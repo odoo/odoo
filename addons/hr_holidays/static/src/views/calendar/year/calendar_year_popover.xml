@@ -21,18 +21,25 @@
        t-inherit="web.CalendarYearPopover.record"
        t-inherit-mode="primary">
         <xpath expr="//a/span[last()]" position="replace">
-            <span class="d-flex align-items-center gap-2 w-100">
-                <i area-hidden="true" t-if="record.titleIcon" t-attf-class="oi me-1" t-att-data-icon="record.titleIcon"/>
-                <span class="o_event_title text-truncate" style="max-width: 200px;" t-att-title="record.title">
-                    <t t-out="record.title"/>
+            <span class="d-flex flex-column w-100">
+                <span class="d-flex align-items-center gap-2 w-100">
+                    <i area-hidden="true" t-if="record.titleIcon" t-attf-class="oi me-1" t-att-data-icon="record.titleIcon"/>
+                    <span class="o_event_title text-truncate" style="max-width: 200px;" t-att-title="record.title">
+                        <t t-out="record.title"/>
+                    </span>
+                    <span
+                        t-attf-class="badge rounded-pill px-2 py-1 flex-shrink-0 {{
+                            record.rawRecord.state === 'validate' ? 'text-bg-success' :
+                            record.rawRecord.state === 'refuse' ? 'text-bg-danger' :
+                            'text-bg-warning'
+                        }}">
+                        <t t-out="record.stateLabel"/>
+                    </span>
                 </span>
-                <span
-                    t-attf-class="badge rounded-pill px-2 py-1 flex-shrink-0 {{
-                        record.rawRecord.state === 'validate' ? 'text-bg-success' :
-                        record.rawRecord.state === 'refuse' ? 'text-bg-danger' :
-                        'text-bg-warning'
-                    }}">
-                    <t t-out="record.stateLabel"/>
+                <span t-if="record.employee" class="d-flex align-items-center gap-1">
+                    <img class="o_avatar rounded object-fit-cover flex-shrink-0" width="24" height="24" alt=""
+                         t-attf-src="/web/image/hr.employee.public/{{ record.employee.id }}/avatar_128"/>
+                    <span class="text-truncate" t-out="record.employee.name"/>
                 </span>
             </span>
         </xpath>

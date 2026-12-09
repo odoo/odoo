@@ -10,7 +10,11 @@ import { TimeOffCalendarModel } from "@hr_holidays/views/calendar/calendar_model
 describe.current.tags("desktop");
 defineHrHolidaysModels();
 
-async function mountYearCalendar(context = {}, getUnusualDays = () => ({})) {
+async function mountYearCalendar(
+    context = {},
+    getUnusualDays = () => ({}),
+    jsClass = "time_off_calendar_dashboard"
+) {
     onRpc("get_mandatory_days", () => ({}));
     onRpc("get_unusual_days", getUnusualDays);
     onRpc("get_special_days_data", () => ({ bankHolidays: [], mandatoryDays: [] }));
@@ -23,7 +27,7 @@ async function mountYearCalendar(context = {}, getUnusualDays = () => ({})) {
         resModel: "hr.leave",
         context,
         arch: `
-            <calendar js_class="time_off_calendar_dashboard"
+            <calendar js_class="${jsClass}"
                       date_start="date_from"
                       date_stop="date_to"
                       event_open_popup="1"
@@ -161,3 +165,33 @@ test("a time off in hours ends inside the day it names", async () => {
     await clickDate("2024-01-10");
     expect(".o_calendar_popover_holidays").toHaveCount(0);
 });
+
+for (const [jsClass, shown] of [
+    ["time_off_management_calendar", true],
+    ["time_off_calendar_dashboard", false],
+]) {
+    test(`${jsClass} popover ${shown ? "shows" : "hides"} the employee line`, async () => {
+        mockDate("2024-01-03 12:00:00", 0);
+        HrLeave._records = [
+            {
+                id: 1,
+                employee_id: 100,
+                state: "validate",
+                date_from: "2024-01-09 00:00:00",
+                date_to: "2024-01-10 00:00:00",
+                work_entry_type_request_unit: "day",
+            },
+        ];
+        await mountYearCalendar({}, () => ({}), jsClass);
+
+        await clickDate("2024-01-09");
+        await waitFor(".o_calendar_popover_holidays");
+        const employeeLine = ".o_calendar_popover_holidays .o_calendar_popover_link img.o_avatar";
+        expect(employeeLine).toHaveCount(shown ? 1 : 0);
+        if (shown) {
+            expect(".o_calendar_popover_holidays .o_calendar_popover_link").toHaveText(/Richard/);
+        } else {
+            expect(".o_calendar_popover_holidays .o_calendar_popover_link").not.toHaveText(/Richard/);
+        }
+    });
+}
