@@ -917,6 +917,8 @@ describe("popover with empty URL", () => {
         await expectElementCount(".o-we-linkpopover", 1);
     });
     test("should close the popover and create a link with href '#' when URL is empty and clicking outside", async () => {
+        onRpc("/web/tests", () => "");
+        onRpc("/html_editor/link_preview_internal", () => ({}));
         const { editor, el } = await setupEditor("<p>ab[]</p>");
         await insertText(editor, "/link");
         await animationFrame();
@@ -944,6 +946,8 @@ describe("popover with empty URL", () => {
         expect(getContent(el)).toBe('<p>[]ab\ufeff<a href="#">\ufefflabel\ufeff</a>\ufeff</p>');
     });
     test("should close the popover and fallback href to '#' on empty URL when clicking outside", async () => {
+        onRpc("/web/tests", () => "");
+        onRpc("/html_editor/link_preview_internal", () => ({}));
         const { el } = await setupEditor("<p>[abc]</p>");
         await waitFor(".o-we-toolbar");
         await click(".o-we-toolbar .fa-link");
