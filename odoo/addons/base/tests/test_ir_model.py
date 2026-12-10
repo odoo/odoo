@@ -1,12 +1,14 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from unittest.mock import patch
+
 from psycopg2 import IntegrityError
 from psycopg2.errors import NotNullViolation
 
-from odoo.exceptions import UserError, ValidationError
-from odoo.tests import Form, TransactionCase, HttpCase, tagged
-from odoo.tools import mute_logger, sql
 from odoo import Command
+from odoo.exceptions import UserError, ValidationError
+from odoo.tests import Form, HttpCase, TransactionCase, tagged
+from odoo.tools import mute_logger, sql
 
 
 @tagged('at_install', '-post_install')
@@ -253,6 +255,22 @@ class TestXMLID(TransactionCase):
         self.get_data(xmlid).unlink()
         self.env['ir.model.constraint']._reflect_constraints(['ir.model.data'])
         self.assertEqual(self.env.ref(xmlid), constraint)
+
+    def test_update_unchanged_values(self):
+        model = self.env['res.partner.category']
+        data = dict(xml_id='test_convert.category_unchanged', values={'name': 'Foo', 'color': 3})
+        category = model._load_records([data])
+
+        with patch.object(type(category), 'write', autospec=True, side_effect=type(category).write) as write:
+            # the stored values are not written again
+            model._load_records([data], update=True)
+            write.assert_not_called()
+
+            # one changed value writes all the values of the record
+            data['values']['color'] = 4
+            model._load_records([data], update=True)
+            write.assert_called_once_with(category, {'name': 'Foo', 'color': 4})
+        self.assertEqual(category.color, 4)
 
 
 @tagged('-at_install', 'post_install')
