@@ -500,6 +500,11 @@ export class SpacingPlugin extends Plugin {
             when: isBlockquote,
             how: () => ({ propertyValue: "0", propertyPriority: "important" }),
         });
+        // the actual margin-bottom is handled separately as a padding of the wrapper cell
+        rules.require("margin-bottom", {
+            when: isBlockquote,
+            how: () => ({ propertyValue: "0", propertyPriority: "important" }),
+        });
     }
 }
 
