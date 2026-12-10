@@ -2,6 +2,11 @@ import { registry } from "@web/core/registry";
 
 registry.category("web_tour.tours").add("test_product_replenishment", {
     steps: () => [
+        {
+            content: "Confirm the server action opened from the URL",
+            trigger: ".modal .btn-primary:contains(Confirm)",
+            run: "click",
+        },
         // Show Route column
         {
             content: "Open line fields list",
