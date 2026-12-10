@@ -105,6 +105,9 @@
 }
 
 .oe_structure_empty_message {
+    --o-we-dropzone-font-size: #{$o-we-dropzone-font-size};
+    --o-we-dropzone-text-color: #{$o-we-dropzone-text-color};
+
     // Empty structure NOT during drag & drop
     &:not(:has(> .oe_drop_zone)) {
         &:after {

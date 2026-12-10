@@ -1,3 +1,22 @@
+:root {
+    --o-hb-row-min-height: #{$o-hb-row-min-height};
+    --o-hb-row-spacing: #{$o-hb-row-spacing};
+    /* the spacers of Bootstrap in rem, which the builder keeps whatever
+       the spacers of the backend */
+    --o-hb-spacer-1: .25rem;
+    --o-hb-spacer-2: .5rem;
+    --o-hb-spacer-3: 1rem;
+    --o-we-sidebar-blocks-content-spacing: 10px;
+    --o-we-sidebar-content-field-border-color: var(--o-we-bg-darker);
+    --o-we-sidebar-content-field-border-radius: var(--o-we-item-border-radius);
+    --o-we-sidebar-content-field-clickable-spacing: var(--o-we-sidebar-content-field-label-spacing);
+    --o-we-sidebar-content-field-input-border-color: var(--o-we-color-accent);
+    --o-we-sidebar-content-field-label-spacing: 6px;
+    --o-we-sidebar-content-field-spacing: var(--o-we-item-spacing);
+    --o-we-sidebar-content-field-toggle-active-bg: var(--o-we-color-accent);
+    --o-we-sidebar-tabs-active-border-width: 2px;
+}
+
 .o_hb_snippets_menu {
     background-color: var(--o-we-bg-darker);
     font-family: var(--o-we-font-family);
@@ -137,6 +156,8 @@
 }
 
 .o_we_color_preview {
+    --o-we-sidebar-content-field-colorpicker-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5);
+
     flex: 0 0 auto;
     display: block;
     width: var(--o-we-sidebar-content-field-colorpicker-size);
@@ -157,6 +178,9 @@
 }
 
 .o_we_lower_panel {
+    --o-we-item-standup-top: inset 0 1px 0;
+    --o-we-sidebar-blocks-content-bg: var(--o-we-bg-dark);
+
     z-index: 11;
     max-height: 220px;
     overflow-y: auto;

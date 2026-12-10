@@ -1,4 +1,12 @@
+:root {
+    --o-we-dropzone-sanitized-color: #{$o-we-dropzone-sanitized-color};
+    --o-we-dropzone-size: #{$o-we-dropzone-size};
+    --o-we-dropzone-z-index: 1029;
+}
+
 .oe_drop_zone {
+    --o-we-dropzone-border-width: #{$o-we-dropzone-border-width};
+
     @include o-we-dropzone-base-style;
 
     &.oe_insert {
@@ -70,6 +78,9 @@
 :not(.oe_structure):not([data-oe-type="html"]) {
     /* "Inner content" drop zones. */
     > .oe_drop_zone.oe_insert:not(.oe_grid_zone):not(.oe_sanitized_drop_zone) {
+        --o-we-inner-content-dropzone-border: calc(var(--o-we-inner-content-dropzone-size) / 2) solid var(--o-we-contrast-border-color);
+        --o-we-inner-content-dropzone-size: 4px;
+
         height: var(--o-we-inner-content-dropzone-size);
         min-height: var(--o-we-inner-content-dropzone-size);
         margin: calc(var(--o-we-inner-content-dropzone-size) * -1 / 2) 0;
