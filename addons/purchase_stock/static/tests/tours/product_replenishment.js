@@ -2,6 +2,11 @@ import { registry } from "@web/core/registry";
 
 registry.category("web_tour.tours").add("test_product_replenishment", {
     steps: () => [
+        {
+            content: "Confirm the server action opened from the URL",
+            trigger: ".modal .btn-primary:contains(Confirm)",
+            run: "click",
+        },
         // Show Route column
         {
             content: "Open line fields list",
@@ -64,6 +69,11 @@ registry.category("web_tour.tours").add("test_product_replenishment", {
 
 registry.category("web_tour.tours").add("test_replenishment_supplier_multicompany_access", {
     steps: () => [
+        {
+            content: "Confirm the server action opened from the URL",
+            trigger: ".modal .btn-primary:contains(Confirm)",
+            run: "click",
+        },
         {
             content: "Open optional columns",
             trigger: ".o_optional_columns_dropdown_toggle",

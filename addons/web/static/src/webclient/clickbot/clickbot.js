@@ -299,9 +299,15 @@ async function testStudio() {
     await triggerClick(studioIcon, "entering studio");
     await waitForCondition(() => document.querySelector(".o_in_studio"));
     await triggerClick(document.querySelector(".o_web_studio_leave"), "leaving studio");
-    await waitForCondition(() =>
-        document.querySelector(".o_main_navbar:not(.o_studio_navbar) .o_menu_toggle")
-    );
+    const hasLeftStudio = () =>
+        document.querySelector(".o_main_navbar:not(.o_studio_navbar) .o_menu_toggle");
+    const getConfirmButton = () =>
+        document.querySelector(".modal:has(#o_server_action_dont_ask_again) .btn-primary");
+    await waitForCondition(() => hasLeftStudio() || getConfirmButton());
+    if (getConfirmButton()) {
+        await triggerClick(getConfirmButton(), "confirm the server action");
+        await waitForCondition(hasLeftStudio);
+    }
     state.studioCount++;
 }
 
