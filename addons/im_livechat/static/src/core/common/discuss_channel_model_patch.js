@@ -2,10 +2,13 @@ import { DiscussChannel } from "@mail/discuss/core/common/discuss_channel_model"
 import { fields } from "@mail/model/misc";
 import { convertBrToLineBreak } from "@mail/utils/common/format";
 
+import { rpc } from "@web/core/network/rpc";
 import { patch } from "@web/core/utils/patch";
 import { _t } from "@web/core/l10n/translation";
 import { formatList } from "@web/core/l10n/utils";
 import { url } from "@web/core/utils/urls";
+
+const { DateTime } = luxon;
 
 /** @type {import("models").DiscussChannel} */
 const discussChannelPatch = {
@@ -88,6 +91,33 @@ const discussChannelPatch = {
         });
         /** @type {import("@web/core/network/rpc").RPCError|import("@web/core/network/rpc").ConnectionLostError|import("@web/core/network/rpc").ConnectionAbortedError|undefined} */
         this.chatbotTriggerFailedError = undefined;
+        /** @type {"1"|"3"|"5"|false|undefined} */
+        this.livechat_rating = undefined;
+        /**
+         * Whether the chatbot is still the one answering the visitor: no human
+         * operator joined yet and the session is ongoing. Only the live chat
+         * widget runs the chatbot script.
+         */
+        this.isLivechatBotInCharge = this.computed(
+            () =>
+                this.channel_type === "livechat" &&
+                Boolean(this.chatbot) &&
+                !this.livechat_agent_history_ids.length &&
+                !this.livechat_end_dt
+        );
+        /**
+         * Whether the visitor should still be asked to rate this session: it
+         * ended less than a day ago and has no rating yet (the first rating is
+         * kept, from whichever tab it comes).
+         */
+        this.isLivechatFeedbackPending = this.computed(
+            () =>
+                this.channel_type === "livechat" &&
+                this.self_member_id?.livechat_member_type === "visitor" &&
+                Boolean(this.livechat_end_dt) &&
+                !this.livechat_rating &&
+                this.livechat_end_dt.plus({ days: 1 }) > DateTime.now()
+        );
     },
     get allowDescriptionTypes() {
         return [...super.allowDescriptionTypes, "livechat"];
@@ -207,6 +237,17 @@ const discussChannelPatch = {
     },
     get transcriptUrl() {
         return url(`/im_livechat/download_transcript/${this.id}`);
+    },
+    /**
+     * End the session as its visitor: the session is closed for everyone, the
+     * visitor stays a member so that they can still read, rate and download it.
+     */
+    async endLivechatAsVisitor() {
+        this.chatbot?.stop();
+        if (this.store.rtc?.localChannel?.eq(this)) {
+            await this.store.rtc.leaveCall(this);
+        }
+        await rpc("/im_livechat/visitor_leave_session", { channel_id: this.id });
     },
 };
 patch(DiscussChannel.prototype, discussChannelPatch);

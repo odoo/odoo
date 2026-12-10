@@ -492,6 +492,7 @@ class DiscussChannel(models.Model):
     def _sync_field_names(self, res):
         super()._sync_field_names(res)
         res[None].attr("livechat_end_dt", predicate=is_livechat_channel)
+        res[None].attr("livechat_rating", predicate=is_livechat_channel)
         res[None].one("chatbot_current_step_id", [], predicate=is_livechat_channel)
         res["internal_users"].attr("description", predicate=is_livechat_channel)
         res["internal_users"].attr("livechat_note", predicate=is_livechat_channel)
@@ -507,6 +508,14 @@ class DiscussChannel(models.Model):
         super()._store_channel_fields(res)
         res.one("country_id", ["code", "name"], predicate=is_livechat_channel)
         res.attr("livechat_end_dt", predicate=is_livechat_channel)
+        res.attr("livechat_rating", predicate=is_livechat_channel)
+        # sudo: im_livechat.channel - the visitor's feedback panel needs the review link
+        res.one(
+            "livechat_channel_id",
+            ["name", "review_link"] if res.is_for_internal_users() else ["review_link"],
+            predicate=is_livechat_channel,
+            sudo=True,
+        )
         # sudo - visitor can access to the channel member history of an accessible channel
         res.many(
             "livechat_channel_member_history_ids",
@@ -515,7 +524,6 @@ class DiscussChannel(models.Model):
             sudo=True,
         )
         if res.is_for_internal_users():
-            res.one("livechat_channel_id", ["name"], predicate=is_livechat_channel, sudo=True)
             res.attr("description", predicate=is_livechat_channel)
             res.one("livechat_lang_id", ["name", "code"], predicate=is_livechat_channel)
             res.attr("livechat_note", predicate=is_livechat_channel)
@@ -780,8 +788,14 @@ class DiscussChannel(models.Model):
         :type rate: int
         :param reason: Feedback received from the customer.
         :type reason: str
+        :return: whether the feedback was applied. A session keeps its first
+            rating: the customer can be asked from several tabs (widget and
+            Discuss), and only the first answer counts.
+        :rtype: bool
         """
         self.ensure_one()
+        if self.livechat_rating:
+            return False
         user, guest = self.env["res.users"]._get_current_persona()
         rated_partner = self.sudo().livechat_agent_partner_ids[:1]
         # sudo: discuss.channel - visitor giving a rating to the session is allowed
@@ -816,6 +830,7 @@ class DiscussChannel(models.Model):
             )
             store.add(user, lambda res: res.one("partner_id", ["name"])).add(guest, ["name"])
             store.add(self, [])
+        return True
 
     # =======================
     # Chatbot

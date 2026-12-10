@@ -13,6 +13,7 @@ patch(ThreadAction.prototype, {
             "meeting-chat",
             "leave",
             "notification-settings",
+            "open-in-discuss",
         ];
         if (
             channel?.channel_type === "livechat" &&
