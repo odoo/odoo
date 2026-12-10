@@ -9,7 +9,7 @@ from odoo.fields import Domain
 from odoo.tools import float_compare, groupby, OrderedSet
 from odoo.tools.image import is_image_size_above
 from odoo.tools.misc import unique
-from odoo.tools.sql import SQL
+from odoo.tools.sql import SQL, escape_psql
 
 
 class ProductProduct(models.Model):
@@ -1017,8 +1017,11 @@ class ProductProduct(models.Model):
         products = self.browse()
         domain = Domain(domain or Domain.TRUE)
         if operator in positive_operators:
-            code_operator = '=ilike' if operator == 'ilike' else '='
-            products = self.search_fetch(domain & Domain('default_code', code_operator, name), ['display_name'], limit=limit) \
+            if operator == 'ilike':
+                code_domain = Domain('default_code', '=ilike', escape_psql(name))
+            else:
+                code_domain = Domain('default_code', '=', name)
+            products = self.search_fetch(domain & code_domain, ['display_name'], limit=limit) \
                 or self.search_fetch(domain & Domain('barcode', '=', name), ['display_name'], limit=limit)
         if not products:
             if is_positive:
