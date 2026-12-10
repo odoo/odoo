@@ -329,7 +329,7 @@ export class CallActionList extends Component {
         this.actions = computedShallowEqual(
             () => {
                 const partition = toRaw(this.callActions).partition;
-                if (this.ui.isSmall() || this.env.pipWindow) {
+                if (this.ui.isSmall() || this.ancestors.inPip) {
                     return this.compactActions(partition);
                 }
                 const other = partition.other.filter(
