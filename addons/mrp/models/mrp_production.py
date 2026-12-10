@@ -979,10 +979,13 @@ class MrpProduction(models.Model):
         for production in self:
             production.product_name = production.product_id.with_context(display_default_code=False).display_name
 
-    @api.depends('workorder_ids.remaining_time')
+    @api.depends('workorder_ids.remaining_time', 'state', 'duration_expected')
     def _compute_remaining_time(self):
         for production in self:
-            production.remaining_time = sum(production.workorder_ids.mapped('remaining_time'))
+            if production.workorder_ids:
+                production.remaining_time = sum(production.workorder_ids.mapped('remaining_time'))
+            else:
+                production.remaining_time = production.duration_expected if production.state not in ('done', 'cancel') else 0.0
 
     @api.depends('workorder_ids.time_ids')
     def _compute_active_workcenter_ids(self):
