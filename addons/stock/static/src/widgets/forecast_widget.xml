@@ -7,10 +7,9 @@
             class="badge rounded-pill align-middle"
             t-att-class="this.decoration"
         >
-            <t t-if="!this.forecastExpectedDate and this.willBeFulfilled">
-                Available
-            </t>
-            <t t-elif="this.forecastExpectedDate and this.willBeFulfilled">
+            <t t-if="this.forecastStatus === 'available'">Available</t>
+            <t t-elif="this.forecastStatus === 'partial'">Partially Available</t>
+            <t t-elif="this.forecastStatus === 'expected' or this.forecastStatus === 'late'">
                 Exp <t t-out="this.forecastExpectedDate"/>
             </t>
             <t t-else="">Not Available</t>
