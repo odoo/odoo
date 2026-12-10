@@ -240,6 +240,13 @@
             background: var(--KanbanGroup-background);
         }
 
+        .o_action_manager > .o_action > .o_component_with_search_panel > & > .o_kanban_group {
+            @media screen and (min-width: 768px) {
+                align-self: flex-start;
+                min-height: 100%;
+            }
+        }
+
         .o_kanban_group,
         .o_column_quick_create:not(.o_quick_create_folded) {
             &:not(.o_column_folded) {
