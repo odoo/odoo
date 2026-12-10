@@ -12,6 +12,7 @@ This module adds a new view called to be able to define a view to display
 an organization such as an Organization Chart for employees for instance.
         """,
     'depends': ['web'],
+    'data': ['tmp_system_param.xml'],
     'assets': {
         'web.assets_backend_lazy': [
             'web_hierarchy/static/src/**/*',

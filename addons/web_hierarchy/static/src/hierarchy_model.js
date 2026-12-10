@@ -8,6 +8,7 @@ class HierarchyList extends DynamicRecordList {
         super._setData(data);
         this.children = new Map(data.children ?? []);
         this.childCounts = data.child_counts ?? {};
+        this.truncated = data.truncated ?? false;
     }
 }
 

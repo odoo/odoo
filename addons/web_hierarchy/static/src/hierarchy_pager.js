@@ -1,17 +1,24 @@
-import { computed } from "@odoo/owl";
-
-import { Pager } from "@web/core/pager/pager";
+import { computed, t, useProps } from "@odoo/owl";
+import { pagerPropsSchema, Pager } from "@web/core/pager/pager";
 
 
 export class HierarchyPager extends Pager {
     static template = "web_hierarchy.HierarchyPager";
 
+    props = useProps({
+        ...pagerPropsSchema,
+        loaded: t.number(),
+        truncated: t.boolean().optional(false),
+    });
+
     canLoadLess = computed(() => this.props.limit > 80);
 
-    canLoadMore = computed(() => Boolean(this.props.updateTotal) || this.props.limit < this.props.total);
+    canLoadMore = computed(() => 
+        !this.props.truncated && (Boolean(this.props.updateTotal) || this.props.limit < this.props.total)
+    );
 
     get value() {
-        return String(this.maximum);
+        return String(Math.min(this.maximum, this.props.loaded));
     }
 
     async setValue(value) {

@@ -35,6 +35,8 @@
                             offset="this.model.root.offset"
                             limit="this.model.root.limit"
                             total="this.model.root.count"
+                            loaded="this.model.root.records.length"
+                            truncated="this.model.root.truncated"
                             onUpdate="({ offset, limit }) => this.model.root.load({ offset, limit })"
                         />
                     </div>

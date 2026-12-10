@@ -12,7 +12,6 @@ import {
 
 import { HierarchyCard } from "./hierarchy_card";
 
-const DRAG_THRESHOLD = 4;
 const INITIAL_MIN_SCALE = 0.7;
 const MIN_SCALE = 0.25;
 const MAX_SCALE = 2;
@@ -24,7 +23,6 @@ const WHEEL_ZOOM_SENSITIVITY = 0.002;
 
 function useGraphLayout(list, parentFieldName, editor) {
     const nodeSizes = signal({});
-    const movedPositions = signal.Object({});
 
     const resizeObserver = new ResizeObserver((entries) => {
         const previous = nodeSizes();
@@ -127,7 +125,7 @@ function useGraphLayout(list, parentFieldName, editor) {
     }
 
     function getNodePosition(id) {
-        return movedPositions()[id] || positioning().get(id);
+        return positioning().get(id);
     }
 
     function getNodeBoundaries(id) {
@@ -136,10 +134,6 @@ function useGraphLayout(list, parentFieldName, editor) {
 
     function getNodesBoundaries() {
         return records().map((record) => getNodeBoundaries(record.resId));
-    }
-
-    function moveNode(id, position) {
-        movedPositions()[id] = position;
     }
 
     function getEdgePath({ source, target, cycle = false }) {
@@ -245,7 +239,6 @@ function useGraphLayout(list, parentFieldName, editor) {
     useOnChange(
         () => records().map((record) => record.resId),
         (...ids) => {
-            movedPositions.set({});
             const displayed = new Set(ids.map(String));
             nodeSizes.set(Object.fromEntries(
                 Object.entries(nodeSizes()).filter(([id]) => displayed.has(id))
@@ -263,7 +256,6 @@ function useGraphLayout(list, parentFieldName, editor) {
         getNodePosition,
         getNodesBoundaries,
         getEdgePath,
-        moveNode,
     };
 
 }
@@ -322,7 +314,9 @@ function usePanAndZoom(editor, canvas, getNodesBoundaries) {
             origin().x = (el.offsetWidth - fitScale * width) / 2 - minX * fitScale;
         } else {
             const anchor = nodesBoundaries.reduce((a, b) => a.y < b.y || (a.y === b.y && a.x < b.x) ? a : b);
-            origin().x = el.offsetWidth / 2 - (anchor.x + anchor.width / 2) * fitScale;
+            const centeredOnAnchor = el.offsetWidth / 2 - (anchor.x + anchor.width / 2) * fitScale;
+            const leftAligned = FIT_MARGIN - minX * fitScale;
+            origin().x = Math.min(centeredOnAnchor, leftAligned);
         }
         origin().y = Math.max(FIT_MARGIN, (el.offsetHeight - fitScale * height) / 2) - minY * fitScale;
     }
@@ -435,13 +429,10 @@ class HierarchyNode extends Component {
     props = useProps({
         node: t.object(),
         layout: t.object(),
-        scale: t.signal(t.number()),
         cardArchInfo: t.object(),
         openRecord: t.function(),
         childLabel: t.string().optional(""),
     });
-
-    dragging = signal(false);
 
     id() {
         return this.props.node.record.resId;
@@ -452,72 +443,6 @@ class HierarchyNode extends Component {
         return `transform: translate(${x}px, ${y}px)`;
     }
 
-    onPointerDown(ev) {
-        if (ev.button !== 0 || ev.target.closest("button, a, input, select, textarea")) {
-            return;
-        }
-
-        ev.preventDefault();
-        const el = ev.currentTarget;
-        const { pointerId, clientX: startX, clientY: startY } = ev;
-        const { x, y } = this.props.layout.getNodePosition(this.id());
-
-        let moved = false;
-        const onPointerMove = (moveEv) => {
-            if (moveEv.pointerId !== pointerId) {
-                return;
-            }
-            if (!(moveEv.buttons & 1)) {
-                stopDrag();
-                return;
-            }
-
-            const dx = moveEv.clientX - startX;
-            const dy = moveEv.clientY - startY;
-            if (!moved) {
-                if (Math.hypot(dx, dy) < DRAG_THRESHOLD) {
-                    return;
-                }
-                moved = true;
-                el.setPointerCapture(pointerId);
-                this.dragging.set(true);
-            }
-            const scale = this.props.scale();
-            this.props.layout.moveNode(this.id(), { x: x + dx / scale, y: y + dy / scale });
-        };
-
-        const stopDrag = (endEv) => {
-            if (endEv?.pointerId !== undefined && endEv.pointerId !== pointerId) {
-                return;
-            }
-            window.removeEventListener("pointermove", onPointerMove);
-            window.removeEventListener("pointerup", stopDrag);
-            window.removeEventListener("pointercancel", stopDrag);
-            el.removeEventListener("lostpointercapture", stopDrag);
-            this.dragging.set(false);
-
-            if (moved) {
-                // The browser may dispatch a click when the pointer is released on the
-                // element it was pressed on, even if it moved in between: dropping a
-                // card would then open its record. When the card has actually been
-                // moved, swallow that click before it reaches the card. The click
-                // immediately follows the pointerup, while the timeout runs in a later
-                // task: it removes the listener when no click came (e.g. pointer released
-                // outside the card), so that the next genuine click is not swallowed.
-                const swallow = (evClick) => {
-                    evClick.stopPropagation();
-                    evClick.preventDefault();
-                };
-                el.addEventListener("click", swallow, { capture: true, once: true });
-                setTimeout(() => el.removeEventListener("click", swallow, { capture: true }));
-            }
-        };
-
-        window.addEventListener("pointermove", onPointerMove);
-        window.addEventListener("pointerup", stopDrag);
-        window.addEventListener("pointercancel", stopDrag);
-        el.addEventListener("lostpointercapture", stopDrag);
-    }
 }
 
 class HierarchyEdge extends Component {

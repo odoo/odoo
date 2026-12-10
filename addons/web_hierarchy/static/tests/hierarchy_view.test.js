@@ -1,5 +1,5 @@
-import { animationFrame, describe, expect, test } from "@odoo/hoot";
-import { drag, queryAllTexts, queryOne, queryRect } from "@odoo/hoot-dom";
+import { describe, expect, test } from "@odoo/hoot";
+import { queryAllTexts, queryOne, queryRect } from "@odoo/hoot-dom";
 import {
     contains,
     defineModels,
@@ -127,32 +127,6 @@ test("the nodes are laid out from top to bottom", async () => {
     });
 });
 
-test("a card can be moved with the mouse, without opening the record", async () => {
-    await mountView({
-        type: "hierarchy",
-        resModel: "hr.employee",
-        selectRecord: (resId) => expect.step(`open ${resId}`),
-    });
-    const edge = queryOne(".o_hierarchy_edge[data-edge='1_2']");
-    const initialPath = edge.getAttribute("d");
-    const initialRect = nodeRect(2);
-
-    // the card is released outside of itself: the drag must not depend on the pointer capture
-    const { drop } = await drag(".o_hierarchy_node_container[data-id='2'] .o_hierarchy_node");
-    await drop(".o_hierarchy_renderer", { position: { x: 5, y: 5 }, relative: true });
-    await animationFrame();
-    expect(nodeRect(2).top).not.toBe(initialRect.top);
-    expect(nodeRect(2).left).not.toBe(initialRect.left);
-    expect(edge.getAttribute("d")).not.toBe(initialPath, {
-        message: "the link follows the moved card",
-    });
-    expect(nodeRect(3).top).toBe(initialRect.top, { message: "the other cards do not move" });
-    expect.verifySteps([]);
-
-    await contains(".o_hierarchy_node_container[data-id='2'] .o_hierarchy_node").click();
-    expect.verifySteps(["open 2"]);
-});
-
 test("a search only displays the matching records", async () => {
     await mountView({
         type: "hierarchy",
@@ -173,7 +147,7 @@ test("a search only displays the matching records", async () => {
     expect(getEdges()).toEqual(["1_2"], {
         message: "Louis is not linked: his manager is not displayed",
     });
-    expect(`${NODE}:contains(Albert) button[title='Unfold']`).toHaveText("2 Subordinates", {
+    expect(`${NODE}:contains(Albert) button[title='Unfold']`).toHaveText("2+ Subordinates", {
         message: "Albert has a child which is not displayed",
     });
     expect(`${NODE}:contains(Louis) button[title='Show ancestor']`).toHaveText("Show manager");
@@ -206,7 +180,7 @@ test("unfold opens the record and its children in a new action", async () => {
         {
             name: "Josephine",
             res_model: "hr.employee",
-            domain: ["|", ["id", "=", 3], ["parent_id", "=", 3]],
+            domain: ["|", ["id", "=", 3], ["parent_id", "child_of", 3]],
             viewType: "hierarchy",
         },
     ]);
@@ -219,10 +193,10 @@ test("the unfold button displays the number of children and the label of the vie
         domain: [["id", "in", [1, 3]]],
     });
     // 1: Albert, 3: Josephine (the card of Josephine also displays her manager, Albert)
-    expect(".o_hierarchy_node_container[data-id='1'] button[title='Unfold']").toHaveText("2 Subordinates", {
+    expect(".o_hierarchy_node_container[data-id='1'] button[title='Unfold']").toHaveText("2+ Subordinates", {
         message: "the children which are not displayed are counted",
     });
-    expect(".o_hierarchy_node_container[data-id='3'] button[title='Unfold']").toHaveText("1 Subordinates");
+    expect(".o_hierarchy_node_container[data-id='3'] button[title='Unfold']").toHaveText("1+ Subordinates");
 });
 
 test("the unfold button has a default label", async () => {
@@ -240,7 +214,7 @@ test("the unfold button has a default label", async () => {
             </hierarchy>
         `,
     });
-    expect(`${NODE}:contains(Josephine) button[title='Unfold']`).toHaveText("1 Sub-records");
+    expect(`${NODE}:contains(Josephine) button[title='Unfold']`).toHaveText("1+ Sub-records");
 });
 
 test("show ancestor opens the parent and its children in a new action", async () => {
@@ -259,7 +233,7 @@ test("show ancestor opens the parent and its children in a new action", async ()
     expect.verifySteps([
         {
             name: "Josephine",
-            domain: ["|", ["id", "=", 3], ["parent_id", "=", 3]],
+            domain: ["|", ["id", "=", 3], ["parent_id", "child_of", 3]],
             viewType: "hierarchy",
         },
     ]);
@@ -542,4 +516,31 @@ test("the nodes are loaded breadth-first, up to the limit", async () => {
     expect(`${NODE}:contains(Albert) button[title='Unfold']`).toHaveCount(1, {
         message: "some children of Albert are not loaded",
     });
+});
+
+test("a warning is displayed when the server truncates the records of the hierarchy", async () => {
+    onRpc("hierarchy_read", function ({ args }) {
+        return {
+            records: this.env["hr.employee"].web_read([1], args[1]),
+            length: 4,
+            children: [[false, [1]]],
+            child_counts: { 1: 2 },
+            truncated: true,
+        };
+    });
+    await mountView({ type: "hierarchy", resModel: "hr.employee" });
+
+    const controlPanel = queryOne(".o_control_panel");
+    expect(NODE).toHaveCount(1);
+    expect(".alert-warning").toHaveText(
+        "Your search matches too many records to build the full hierarchy. Refine your filters for accurate results."
+    );
+    expect(getPagerValue(controlPanel)).toEqual([1], { message: "the pager displays the loaded records" });
+    expect(getPagerLimit(controlPanel)).toBe(4, { message: "the pager displays the real total" });
+    expect(".o_pager_next").not.toBeEnabled({ message: "loading more would not load more records" });
+});
+
+test("no warning is displayed when the records are not truncated", async () => {
+    await mountView({ type: "hierarchy", resModel: "hr.employee" });
+    expect(".alert-warning").toHaveCount(0);
 });

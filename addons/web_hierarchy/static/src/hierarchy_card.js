@@ -37,7 +37,7 @@ export class HierarchyCard extends CardRenderer {
     }
 
     unfoldLabel() {
-        return `${this.props.childCount} ${this.props.childLabel || _t("Sub-records")}`;
+        return `${this.props.childCount}+ ${this.props.childLabel || _t("Sub-records")}`;
     }
 
     getCardClasses() {
@@ -72,7 +72,7 @@ export class HierarchyCard extends CardRenderer {
                 name,
                 res_model: resModel,
                 views: this.env.config.views,
-                domain: ["|", ["id", "=", resId], [parentFieldName, "=", resId]],
+                domain: ["|", ["id", "=", resId], [parentFieldName, "child_of", resId]],
                 context,
                 target: "current",
             },

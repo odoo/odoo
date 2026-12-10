@@ -81,6 +81,24 @@ class TestHierarchyRead(TransactionCase):
             (self.albert, self.josephine),
         ], length=4, child_counts={self.albert: 2, self.josephine: 1})
 
+    def test_hard_limit(self):
+        """ At most ``web_hierarchy.hard_limit`` records are used to build the
+        hierarchy: the result is flagged as truncated, and its length is the number
+        of records matching the domain. """
+        self.env['ir.config_parameter'].sudo().set_int('web_hierarchy.hard_limit', 3)
+        result = self.hierarchy_read(self.partners)
+        self.assertTrue(result['truncated'])
+        # res.partner is sorted by complete_name: Louis is left out
+        self.assertHierarchy(result, [
+            (self.env['res.partner'], self.albert),
+            (self.albert, self.georges + self.josephine),
+        ], length=4, child_counts={self.albert: 2, self.josephine: 1})
+
+        self.env['ir.config_parameter'].sudo().set_int('web_hierarchy.hard_limit', 4)
+        result = self.hierarchy_read(self.partners)
+        self.assertFalse(result['truncated'])
+        self.assertEqual(result['length'], 4)
+
     def test_cycles(self):
         """ A record which is its own parent is a root, and a cycle is broken on its
         first record: each record is loaded once. """
@@ -100,7 +118,7 @@ class TestHierarchyRead(TransactionCase):
 
     def test_no_record(self):
         result = self.hierarchy_read(self.env['res.partner'])
-        self.assertEqual(result, {'records': [], 'length': 0, 'children': [], 'child_counts': {}})
+        self.assertEqual(result, {'records': [], 'length': 0, 'children': [], 'child_counts': {}, 'truncated': False})
 
     def test_invalid_parent_field(self):
         Partner = self.env['res.partner']

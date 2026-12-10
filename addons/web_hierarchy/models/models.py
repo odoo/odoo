@@ -11,7 +11,11 @@ class Base(models.AbstractModel):
         if not field or field.type != 'many2one' or field.comodel_name != self._name:
             raise ValueError(f"Invalid parent field {parent_field_name!r} for {self._name}")
 
-        records = self.search_fetch(domain, [parent_field_name])
+        hard_limit = self.env['ir.config_parameter'].sudo().get_int('web_hierarchy.hard_limit', 1_000_000)
+        records = self.search_fetch(domain, [parent_field_name], limit=hard_limit + 1)
+        truncated = len(records) > hard_limit
+        if truncated:
+            records = records[:hard_limit]
         ids = set(records._ids)
 
         roots = []
@@ -68,7 +72,8 @@ class Base(models.AbstractModel):
         ))
         return {
             'records': self.browse(selected).web_read(specification),
-            'length': len(ids),
+            'length': self.search_count(domain) if truncated else len(ids),
             'children': opened,
             'child_counts': {parent.id: count for parent, count in child_counts.items()},
+            'truncated': truncated,
         }
