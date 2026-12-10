@@ -1,5 +1,6 @@
 import { BaseOptionComponent } from "@html_builder/core/base_option_component";
 import { DependencyManager } from "@html_builder/core/dependency_manager";
+import { usePopupAriaLink } from "@html_editor/toolbar_dropdown_hook";
 import { Component, onMounted, onWillDestroy, proxy, signal, useProps, t } from "@odoo/owl";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { POSITION_BUS } from "@web/core/position/position_hook";
@@ -46,9 +47,10 @@ export class AnimateText extends Component {
     });
 
     root = signal.ref();
+    popoverRef = signal.ref();
 
     setup() {
-        this.state = proxy({});
+        this.state = proxy({ isOpen: false });
         this.updateState();
 
         useSubEnv({
@@ -62,12 +64,16 @@ export class AnimateText extends Component {
         });
         this.popover = usePopover(AnimateTextPopover, {
             onClose: () => {
+                this.state.isOpen = false;
                 if (!this.props.config.editor.isDestroyed) {
                     this.updateState();
                 }
             },
+            ref: this.popoverRef,
+            role: "dialog",
             withScope: true,
         });
+        this.popoverId = usePopupAriaLink(this.root, this.popoverRef, "o_animate_text_popover_");
     }
 
     onClick() {
@@ -88,6 +94,7 @@ export class AnimateText extends Component {
                 this.popover.close();
             },
         });
+        this.state.isOpen = true;
     }
 
     updateState() {
