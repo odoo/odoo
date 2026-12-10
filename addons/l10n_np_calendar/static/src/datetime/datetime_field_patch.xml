@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Bikram Sambat date for Nepal companies, see isBsCalendar -->
+    <t t-inherit="web.DateTimeField" t-inherit-mode="extension">
+        <xpath expr="//t[@t-if='this.picker.activeInput !== this.startDateField and this.values[0]']" position="before">
+            <t t-if="this.isBsCalendar">
+                <t t-call="l10n_np_calendar.BsDateInput" valueIndex="0"
+                   inputId="showSeparator ? this.props.endDateField and this.props.id : this.props.id"/>
+            </t>
+        </xpath>
+        <xpath expr="//t[@t-if='this.picker.activeInput !== this.startDateField and this.values[0]']" position="attributes">
+            <attribute name="t-if"/>
+            <attribute name="t-elif">this.picker.activeInput !== this.startDateField and this.values[0]</attribute>
+        </xpath>
+        <xpath expr="//t[@t-if='this.picker.activeInput !== this.endDateField and this.values[1]']" position="before">
+            <t t-if="this.isBsCalendar">
+                <t t-call="l10n_np_calendar.BsDateInput" valueIndex="1"
+                   inputId="this.props.startDateField and this.props.id"/>
+            </t>
+        </xpath>
+        <xpath expr="//t[@t-if='this.picker.activeInput !== this.endDateField and this.values[1]']" position="attributes">
+            <attribute name="t-if"/>
+            <attribute name="t-elif">this.picker.activeInput !== this.endDateField and this.values[1]</attribute>
+        </xpath>
+    </t>
+
+    <!-- Read-only input: the date is picked in the BS calendar, not typed -->
+    <t t-name="l10n_np_calendar.BsDateInput">
+        <input type="text" readonly=""
+               t-att-id="inputId"
+               class="o_input cursor-pointer user-select-none"
+               t-att-class="{
+                   'o_daterange_start': valueIndex === 0 and this.relatedField,
+                   'o_daterange_end': valueIndex === 1,
+                   'text-danger': this.hasWarning(valueIndex),
+                   'text-primary': this.isPickerOpen() and this.state.focusedDateIndex === valueIndex,
+               }"
+               autocomplete="off"
+               inputmode="none"
+               t-att-value="this.getFormattedValue(valueIndex)"
+               t-att-placeholder="this.props.placeholder"
+               t-att-data-field="valueIndex === 0 ? this.startDateField : this.endDateField"
+               t-att-data-tooltip="this.getTooltip(valueIndex)"
+               t-on-click="() => this.openPicker(valueIndex)"
+               t-on-keydown="(ev) => this.onBsKeydown(ev, valueIndex)"/>
+    </t>
+
+</templates>
