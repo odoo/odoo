@@ -1278,6 +1278,28 @@ class TestPartnerAddressCompany(TransactionCase):
         self.assertEqual(company_c.vat, 'BECOMPANYC')
         self.assertEqual(contact_c.vat, 'BECOMPANYA')
 
+    def test_commercial_field_sync_vat_deduced_identifier(self):
+        """ A new VAT sticks on a company with contacts, together with the identifier it implies. """
+        company = self.env['res.partner'].create({
+            'name': 'Company',
+            'is_company': True,
+            'country_id': self.env.ref('base.be').id,
+            'vat': 'BE0477472701',
+        })
+        contact = self.env['res.partner'].create({'name': 'Contact', 'parent_id': company.id})
+        self.assertEqual(contact.vat, 'BE0477472701')
+        self.assertEqual(contact.additional_identifiers, {'BE_EN': '0477472701'})
+
+        company.vat = 'BE0403019261'
+        for partner in company + contact:
+            self.assertEqual(partner.vat, 'BE0403019261')
+            self.assertEqual(partner.additional_identifiers, {'BE_EN': '0403019261'})
+
+        contact.vat = 'BE0428759497'
+        for partner in company + contact:
+            self.assertEqual(partner.vat, 'BE0428759497')
+            self.assertEqual(partner.additional_identifiers, {'BE_EN': '0428759497'})
+
 
 @tagged('res_partner', 'post_install', '-at_install')
 class TestPartnerForm(TransactionCase):

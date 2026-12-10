@@ -769,10 +769,10 @@ class ResPartner(models.Model):
             return self._convert_fields_to_values(set_commercial_fields)
         return {}
 
-    def _get_synced_commercial_values(self):
-        """ Get synchronized commercial values from ercord. Return only set values
+    def _get_synced_commercial_values(self, fnames=None):
+        """ Get synchronized commercial values from record. Return only set values
         as for other commercial values. """
-        set_synced_fields = [fname for fname in self._synced_commercial_fields() if self[fname]]
+        set_synced_fields = [fname for fname in fnames or self._synced_commercial_fields() if self[fname]]
         if set_synced_fields:
             return self._convert_fields_to_values(set_synced_fields)
         return {}
@@ -905,16 +905,22 @@ class ResPartner(models.Model):
         if address_to_upstream:
             new_address = self._get_address_values()
             self.parent_id.write(new_address)  # is going to trigger _fields_sync again
+        # only push up what was written on the contact: its other synced fields may not have
+        # been synced down yet (e.g. a new VAT writes the deduced BE_EN before syncing itself)
+        upstream_fields = [
+            fname for fname in self._synced_commercial_fields()
+            if fname in values or 'parent_id' in values
+        ]
         commercial_to_upstream = (
             # has a parent and is not a commercial entity itself
             bool(self.parent_id) and (self.commercial_partner_id != self) and
             # actually updated, or parent updated
-            (any(field in values for field in self._synced_commercial_fields()) or 'parent_id' in values) and
+            bool(upstream_fields) and
             # something is actually updated
-            any(self[fname] != self.parent_id[fname] for fname in self._synced_commercial_fields())
+            any(self[fname] != self.parent_id[fname] for fname in upstream_fields)
         )
         if commercial_to_upstream:
-            new_synced_commercials = self._get_synced_commercial_values()
+            new_synced_commercials = self._get_synced_commercial_values(upstream_fields)
             self.parent_id._write_commercial_sync(new_synced_commercials)
 
         # 3. To DOWNSTREAM: sync children
