@@ -455,6 +455,58 @@ class TestL10nPlEdi(TestL10nPlEdiCommon):
         xml = credit_note._l10n_pl_edi_render_xml()
         self.assertFalse(self._get_xml_nodes(xml, "//ns:Platnosc/ns:RachunekBankowy"))
 
+    def _get_rejestry_children(self, xml):
+        """Return the (tag, text) pairs of the Stopka/Rejestry children, in document order."""
+        return [
+            (etree.QName(node).localname, node.text)
+            for node in self._get_xml_nodes(xml, "/ns:Faktura/ns:Stopka/ns:Rejestry/*")
+        ]
+
+    def test_stopka_rejestry_all_values(self):
+        """All registry values present: PelnaNazwa, KRS, REGON and BDO are output in schema order."""
+        self.company.partner_id.additional_identifiers = {
+            'PL_KRS': '0000216571',
+            'PL_REGON': '634608854',
+            'PL_BDO': '000520356',
+        }
+        xml = self.standard_invoice._l10n_pl_edi_render_xml()
+
+        self.assertEqual(len(self._get_xml_nodes(xml, "/ns:Faktura/ns:Stopka")), 1)
+        self.assertEqual(len(self._get_xml_nodes(xml, "/ns:Faktura/ns:Stopka/ns:Rejestry")), 1)
+        # Stopka comes right after Fa
+        self.assertEqual(etree.QName(self._get_xml_nodes(xml, "/ns:Faktura/ns:Stopka/preceding-sibling::*[1]")[0]).localname, 'Fa')
+        self.assertEqual(self._get_rejestry_children(xml), [
+            ('PelnaNazwa', self.company.name),
+            ('KRS', '0000216571'),
+            ('REGON', '634608854'),
+            ('BDO', '000520356'),
+        ])
+
+    def test_stopka_rejestry_some_values(self):
+        """Only the registry values that are set are output."""
+        self.company.partner_id.additional_identifiers = {'PL_REGON': '634608854'}
+        xml = self.standard_invoice._l10n_pl_edi_render_xml()
+
+        self.assertEqual(self._get_rejestry_children(xml), [
+            ('PelnaNazwa', self.company.name),
+            ('REGON', '634608854'),
+        ])
+
+    def test_stopka_rejestry_no_values(self):
+        """Without any registry value, there is neither Rejestry nor an empty Stopka."""
+        self.company.partner_id.additional_identifiers = {}
+        xml = self.standard_invoice._l10n_pl_edi_render_xml()
+
+        self.assertFalse(self._get_xml_nodes(xml, "//ns:Rejestry"))
+        self.assertFalse(self._get_xml_nodes(xml, "//ns:Stopka"))
+
+    def test_stopka_rejestry_krs_padded(self):
+        """A KRS entered without its leading zeros is exported padded to 10 digits."""
+        self.company.partner_id.additional_identifiers = {'PL_KRS': '216571'}
+        xml = self.standard_invoice._l10n_pl_edi_render_xml()
+
+        self.assertEqual(self._get_xml_value(xml, "/ns:Faktura/ns:Stopka/ns:Rejestry/ns:KRS"), '0000216571')
+
     @freeze_time('2026-01-23')
     def test_payment_terms_structure(self):
         """
