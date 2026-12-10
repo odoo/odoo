@@ -322,10 +322,9 @@ class PosSession(models.Model):
                 # Archived values are flagged by ptav_active, there is no active field
                 domain = Domain.AND([domain, [('ptav_active', '=', True)]])
             try:
-                existing_active_records = self.env[model].search_read(domain, ['id'])
+                existing_active_records = self.env[model].search(domain).ids
             except AccessError:
                 continue
-            existing_active_records = [r['id'] for r in existing_active_records]
 
             non_existent_and_inactive_ids[model] = list(set(ids) - set(existing_active_records))
 

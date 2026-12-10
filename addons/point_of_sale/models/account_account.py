@@ -13,4 +13,10 @@ class AccountAccount(models.Model):
 
     @api.model
     def _load_pos_data_domain(self, data):
-        return [('id', 'in', data['res.partner'].property_account_receivable_id.ids)]
+        partners = data['res.partner']
+        # sudo(): partners is already access-filtered; avoid re-evaluating partner record rules.
+        groups = self.env['res.partner'].sudo().with_context(active_test=False)._read_group(
+            [('id', 'in', partners.ids)],
+            groupby=['property_account_receivable_id'],
+        )
+        return [('id', 'in', [account.id for (account,) in groups if account])]

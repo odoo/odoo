@@ -347,3 +347,22 @@ class TestPosDataLoading(CommonPosTest):
         self.assertNotIn('general_customer_note', cashier_fields)
         self.assertNotIn('x_test_manual_pos_order', fields)
         self.assertNotIn('message_ids', fields)
+
+    def test_account_load_pos_data_domain_receivable_accounts(self):
+        custom_acc = self.env['account.account'].create({
+            'name': 'Custom Receivable',
+            'code': '129999',
+            'account_type': 'asset_receivable',
+            'reconcile': True,
+        })
+        p_default = self.env['res.partner'].create({'name': 'Default Acc Partner'})
+        p_custom = self.env['res.partner'].create({
+            'name': 'Custom Acc Partner',
+            'property_account_receivable_id': custom_acc.id,
+            'active': False,
+        })
+        domain = self.env['account.account']._load_pos_data_domain({'res.partner': p_default | p_custom})
+        self.assertEqual(
+            set(domain[0][2]),
+            {custom_acc.id, p_default.property_account_receivable_id.id},
+        )
