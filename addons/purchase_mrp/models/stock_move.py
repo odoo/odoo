@@ -116,6 +116,13 @@ class StockMove(models.Model):
         res = super()._merge_moves_fields()
         if not self.env.context.get('merge_extra'):
             res['cost_share'] = sum(self.mapped('cost_share'))
+            kit = self.purchase_line_id.product_id
+            if self.bom_line_id.bom_id.type == 'phantom' and kit and kit != self.product_id:
+                # A cost share is a percentage of one kit and does not add up over more kits.
+                # Only the lines of one exploded kit with this bom line and cost share are summed.
+                kit_lines = self[0]._get_exploded_kit_lines(kit, 1, kit.uom_id)
+                if kit_lines:
+                    res['cost_share'] = sum(line_data['line_cost_share'] for line_data in kit_lines)
         return res
 
     def _get_valuation_price_and_qty(self, related_aml, to_curr):

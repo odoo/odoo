@@ -1057,3 +1057,49 @@ class TestAngloSaxonValuationPurchaseMRP(TestStockValuationCommon):
             {'quantity': 1.0, 'value': 50.0},
             {'quantity': 1.0, 'value': 50.0},
         ])
+
+    def test_kit_components_cost_share_with_increased_purchase_qty(self):
+        """
+        Buy 1 kit containing a component directly, a sub-kit and a kit with the same sub-kit,
+        increase the quantity to 2 then 3 on the confirmed purchase order and receive it: the
+        component moves keep the cost share of one kit.
+        """
+        kit, kit_b, sub_kit, component01, component02 = self.env['product.product'].create([{
+            'name': name,
+            'categ_id': self.category_avco_auto.id,
+        } for name in ('Kit', 'Kit B', 'Sub-kit', 'Component 01', 'Component 02')])
+        self.env['mrp.bom'].create([{
+            'product_tmpl_id': kit.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [
+                Command.create({'product_id': component02.id, 'cost_share': 40}),
+                Command.create({'product_id': sub_kit.id, 'cost_share': 20}),
+                Command.create({'product_id': kit_b.id, 'cost_share': 40}),
+            ],
+        }, {
+            'product_tmpl_id': kit_b.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [Command.create({'product_id': product.id}) for product in (sub_kit, component01)],
+        }, {
+            'product_tmpl_id': sub_kit.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [Command.create({'product_id': component01.id})],
+        }])
+        purchase_order = self.env['purchase.order'].create({
+            'partner_id': self.vendor.id,
+            'order_line': [Command.create({'product_id': kit.id, 'product_qty': 1, 'price_unit': 100})],
+        })
+        purchase_order.button_confirm()
+        for product_qty in (2, 3):
+            with Form(purchase_order) as purchase_order_form:
+                with purchase_order_form.order_line.edit(0) as line_form:
+                    line_form.product_qty = product_qty
+
+        receipt = purchase_order.picking_ids
+        receipt.button_validate()
+        self.assertRecordValues(receipt.move_ids.sorted('id'), [
+            {'product_id': component02.id, 'quantity': 3.0, 'cost_share': 40.0, 'value': 120.0},
+            {'product_id': component01.id, 'quantity': 4.0, 'cost_share': 40.0, 'value': 80.0},  # Sub-kit twice
+            {'product_id': component01.id, 'quantity': 3.0, 'cost_share': 20.0, 'value': 60.0},
+            {'product_id': component01.id, 'quantity': 2.0, 'cost_share': 40.0, 'value': 40.0},  # Sub-kit twice
+        ])
