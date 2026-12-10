@@ -33,6 +33,7 @@ class SurveyCase(common.TransactionCase):
             'multiple_choice': ('suggestion', 'suggested_answer_id'),  # TDE: still unclear
             'matrix': ('suggestion', ('suggested_answer_id', 'matrix_row_id')),  # TDE: still unclear
         }
+        cls.env = cls.env(context=dict(cls.env.context, lang='en_US'))
 
     # ------------------------------------------------------------
     # ASSERTS
