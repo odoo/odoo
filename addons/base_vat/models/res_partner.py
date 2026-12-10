@@ -113,9 +113,9 @@ class ResPartner(models.Model):
         This has to be done because some countries' code are one character long instead of two (i.e. "T" for Japan)
         '''
         if len(vat) > 1 and vat[1].isalpha():
-            vat_country, vat_number = vat[:2].lower(), vat[2:].replace(' ', '')
+            vat_country, vat_number = vat[:2].lower(), self._clean_vat_number(vat[2:])
         else:
-            vat_country, vat_number = vat[:1].lower(), vat[1:].replace(' ', '')
+            vat_country, vat_number = vat[:1].lower(), self._clean_vat_number(vat[1:])
         return vat_country, vat_number
 
     @api.model
@@ -172,6 +172,14 @@ class ResPartner(models.Model):
             ):
                 vat_base = re.sub(r"\s*(TVA|IVA|MWST)?$", "", vat_formatted.upper())
                 vat_variants.extend([f'{vat_base} {suffix}' for suffix in ('TVA', 'IVA', 'MWST')])
+        if country_prefix.upper() in ('CL', ''):
+            # There may be no country prefix, so we use this to tell if a VAT is Chilean.
+            # Non-Chilean VATs may occasionally pass the check, but that shouldn't cause
+            # an incorrect partner match.
+            if stdnum.util.get_cc_module('cl', 'vat').is_valid(normalized_vat):
+                cl_vat = (normalized_vat[:-1] + '-' + normalized_vat[-1:]).upper().replace('CL', '')
+                vat_variants.append(cl_vat)
+
         return vat_variants
 
     @api.depends_context('company')
