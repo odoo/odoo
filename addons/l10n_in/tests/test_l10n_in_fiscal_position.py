@@ -125,6 +125,22 @@ class TestFiscal(L10nInTestInvoicingCommon):
                 taxes=self.igst_sale_18,
             )
 
+    def test_l10n_in_fiscal_tax_mapping(self):
+        """ The intra-state fiscal position keeps the SGST tax and the inter-state one maps it to IGST,
+        for the parent company and for a branch, which has its own fiscal positions. """
+        branch = self._create_company(name='Branch', parent_id=self.default_company.id)
+        for company in self.default_company + branch:
+            with self.subTest(company=company.name):
+                ChartTemplate = self.env['account.chart.template'].with_company(company)
+                self.assertEqual(
+                    ChartTemplate.ref('fiscal_position_in_intra_state').map_tax(self.sgst_sale_18),
+                    self.sgst_sale_18,
+                )
+                self.assertEqual(
+                    ChartTemplate.ref('fiscal_position_in_inter_state').map_tax(self.sgst_sale_18),
+                    self.igst_sale_18,
+                )
+
     def test_l10n_in_fiscal_in_bill_to_ship_to(self):
         with self._set_env_company(self.default_company):
             # Inter State
