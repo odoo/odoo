@@ -69,9 +69,7 @@
         <BuilderCheckbox dataAttributeAction="'tooltipDisplay'" dataAttributeActionValue="'true'"/>
     </BuilderRow>
 
-    <BuilderRow label.translate="Description" tooltip.translate="Add context for people using screen readers.">
-        <BuilderTextInput attributeAction="'aria-label'" applyTo="'canvas'"/>
-    </BuilderRow>
+    <t t-call="website.aria_label_option"/>
 
     <BuilderRow label.translate="Chart Data">
         <BuilderSlidingPanel
@@ -218,6 +216,12 @@
                 </BuilderRow>
             </t>
         </BuilderSlidingPanel>
+    </BuilderRow>
+</t>
+
+<t t-name="website.aria_label_option">
+    <BuilderRow label.translate="Description" tooltip.translate="Add context for people using screen readers.">
+        <BuilderTextInput attributeAction="'aria-label'" applyTo="'canvas'"/>
     </BuilderRow>
 </t>
 

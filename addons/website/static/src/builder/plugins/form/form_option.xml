@@ -152,29 +152,8 @@
         </BuilderSelect>
         <BuilderCheckbox t-else="" action="'setDescription'" preview="false"/>
     </BuilderRow>
-    <BuilderRow label.translate="Placeholder" t-if="!this.isOtherOptionSupported">
-        <BuilderTextInput attributeAction="'placeholder'"
-            applyTo="`input[type='text'], input[type='email'], input[type='number'], input[type='tel'], input[type='url'], textarea`"
-        />
-    </BuilderRow>
-    <BuilderRow label.translate="Default Value" t-if="!this.isOtherOptionSupported">
-        <BuilderTextInput action="'selectTextareaValue'" applyTo="'textarea'"/>
-        <BuilderCheckbox attributeAction="'checked'" attributeActionValue="'checked'"
-            applyTo="`[data-type='boolean'] input[type='checkbox']`" preview="false"
-        />
-        <BuilderTextInput action="'propertyAndAttributeValue'"
-            applyTo="`input[type='text']:not(.datetimepicker-input), input[type='email'], input[type='tel'], input[type='url']`"
-        />
-        <BuilderNumberInput step="1" action="'propertyAndAttributeValue'"
-            applyTo="`input[type='number']`"
-        />
-        <BuilderDateTimePicker type="'datetime'" action="'propertyAndAttributeValue'" actionParam="{ format: this.format.datetime }"
-            applyTo="'.s_website_form_datetime input'"
-        />
-        <BuilderDateTimePicker type="'date'" action="'propertyAndAttributeValue'" actionParam="{ format: this.format.date }"
-            applyTo="'.s_website_form_date input'"
-        />
-    </BuilderRow>
+    <InputDefaultValueOption t-if="!this.isOtherOptionSupported"/>
+    <InputPlaceholderOption t-if="!this.isOtherOptionSupported"/>
     <t t-if="this.domStateCurrentFieldInput.nodeName === 'SELECT'">
         <BuilderRow label.translate="Allow Empty">
             <BuilderCheckbox id="'allow_empty_opt'" action="'toggleAllowEmpty'"/>
@@ -500,6 +479,34 @@
     </t>
     <BuilderRow label.translate="Visibility" t-if="!this.isActiveItem('hidden_opt')">
         <t t-call="website.DeviceVisibility"/>
+    </BuilderRow>
+</t>
+
+<t t-name="website.s_website_form_placeholder_option">
+    <BuilderRow label.translate="Placeholder" level="this.props.level">
+        <BuilderTextInput attributeAction="'placeholder'"
+            applyTo="`input[type='text'], input[type='email'], input[type='number'], input[type='tel'], input[type='url'], textarea`"/>
+    </BuilderRow>
+</t>
+
+<t t-name="website.s_website_form_default_value_option">
+    <BuilderRow label.translate="Default Value">
+        <BuilderTextInput action="'selectTextareaValue'" applyTo="'textarea'"/>
+        <BuilderCheckbox attributeAction="'checked'" attributeActionValue="'checked'"
+            applyTo="`[data-type='boolean'] input[type='checkbox']`" preview="false"
+        />
+        <BuilderTextInput action="'propertyAndAttributeValue'"
+            applyTo="`input[type='text']:not(.datetimepicker-input), input[type='email'], input[type='tel'], input[type='url']`"
+        />
+        <BuilderNumberInput step="1" action="'propertyAndAttributeValue'"
+            applyTo="`input[type='number']`"
+        />
+        <BuilderDateTimePicker type="'datetime'" action="'propertyAndAttributeValue'" actionParam="{ format: this.format.datetime }"
+            applyTo="'.s_website_form_datetime input'"
+        />
+        <BuilderDateTimePicker type="'date'" action="'propertyAndAttributeValue'" actionParam="{ format: this.format.date }"
+            applyTo="'.s_website_form_date input'"
+        />
     </BuilderRow>
 </t>
 
