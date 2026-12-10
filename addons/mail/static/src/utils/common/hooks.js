@@ -27,6 +27,7 @@ import { getActiveHotkey } from "@web/core/hotkeys/hotkey_utils";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { localization } from "@web/core/l10n/localization";
 import { clamp } from "@web/core/utils/numbers";
+import { useDebounced } from "@web/core/utils/timing";
 
 /**
  * Version of usePlugin() where the plugin is allowed to not be provided by any parented component.
@@ -194,6 +195,36 @@ export function onClickIntent(ref, onIntent, { ignoreSelector } = {}) {
             onIntent(ev);
         }
     });
+}
+
+/**
+ * Calls `onEnter` when a mouse starts moving on the element (after `delay`, if the mouse is
+ * still on it), and `onLeave` when the pointer leaves it. Reacts to a mouse move rather than
+ * to the enter events: a tap, or content moving under a still pointer, fire the enter events
+ * too, but no mouse `pointermove`. `onEnter` is called again only once the pointer left.
+ *
+ * @param {import("@odoo/owl").Signal<Element>} ref
+ * @param {Object} options
+ * @param {() => void} options.onEnter
+ * @param {() => void} [options.onLeave]
+ * @param {number} [options.delay=0] in ms
+ * @returns {{ cancel: () => void }} `cancel` drops a delayed `onEnter` that is not called yet
+ */
+export function useMouseHover(ref, { delay = 0, onEnter, onLeave }) {
+    const enter = useDebounced(onEnter, delay);
+    let hasMouseMoved = false;
+    useListener(ref, "pointermove", (ev) => {
+        if (ev.pointerType === "mouse" && !hasMouseMoved) {
+            hasMouseMoved = true;
+            enter();
+        }
+    });
+    useListener(ref, "pointerleave", () => {
+        hasMouseMoved = false;
+        enter.cancel();
+        onLeave?.();
+    });
+    return { cancel: enter.cancel };
 }
 
 /**
