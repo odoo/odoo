@@ -12,10 +12,9 @@ export const ExpenseCollectionAction = (T) => class ExpenseCollectionAction exte
         super.setup();
 
         onWillStart(async () => {
-            [this.userIsExpenseTeamApprover, this.userIsAccountInvoicing, this.userHasEmployee] =
+            [this.userIsExpenseTeamApprover, this.userHasEmployee] =
                 await Promise.all([
                     user.hasGroup("hr_expense.group_hr_expense_team_approver"),
-                    user.hasGroup("account.group_account_invoice"),
                     rpc(
                         "/web/dataset/call_kw/res.users/read",
                         {
@@ -29,6 +28,14 @@ export const ExpenseCollectionAction = (T) => class ExpenseCollectionAction exte
                 ]);
             this._hookEndOnWillStart();
         });
+
+        this.actionMap = {
+            // role: a function to check if user has some roles, returning a boolean. Need to be a function as some used variables are loaded in async onWillStart
+            // displayConditions: a function taking a record.data as an arg, and returning a boolean to show the action or not
+            'action_submit': {'seq': 996, 'name': 'Submit', 'role': () => true, 'fieldConditions': (record) => record.state === 'draft'},
+            'action_approve': {'seq': 997, 'name': 'Approve', 'role': () => this.userIsExpenseTeamApprover, 'fieldConditions': (record) => record.state === 'submitted'},
+            'action_refuse': {'seq': 998, 'name': 'Refuse', 'role': () => this.userIsExpenseTeamApprover, 'fieldConditions': (record) => record.state === 'submitted'},
+        }
     }
 
     _hookEndOnWillStart() {
@@ -37,13 +44,8 @@ export const ExpenseCollectionAction = (T) => class ExpenseCollectionAction exte
 
     _displayAction(action) {
         const records = this.model.root.selection;
-        const action_map = {
-            'action_submit': {'role': true, 'state': 'draft'},
-            'action_approve': {'role': this.userIsExpenseTeamApprover, 'state': 'submitted'},
-            'action_refuse': {'role': this.userIsExpenseTeamApprover, 'state': 'submitted'},
-        };
-        const action_data = action_map[action];
-        return records.length && action_data?.role && records.every(record => record.data.state === action_data?.state);
+        const actionData = this.actionMap[action] || {role: () => false};
+        return records.length && actionData.role() && records.every(record => actionData['fieldConditions'](record.data));
     }
 
     async onClick(action) {
@@ -74,12 +76,10 @@ export const ExpenseCollectionAction = (T) => class ExpenseCollectionAction exte
 
     getStaticActionMenuItems() {
         const menuItems = super.getStaticActionMenuItems(...arguments);
-        return {
-            ...menuItems,
-            "submitExpense": this._getMenuItem('action_submit', "Submit", 997),
-            "approveExpense": this._getMenuItem('action_approve', "Approve", 998),
-            "refuseExpense": this._getMenuItem('action_refuse', "Refuse", 999),
-        };
+        for (const [actionKey, actionData] of Object.entries(this.actionMap)) {
+            menuItems[`expense_${actionKey}`] = this._getMenuItem(actionKey, actionData.name, actionData?.seq || 999);
+        }
+        return menuItems;
     }
 
     _getMenuItem(action, title, seq) {
