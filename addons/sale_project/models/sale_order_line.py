@@ -211,12 +211,12 @@ class SaleOrderLine(models.Model):
             else:
                 project = project_template.copy(values)
             if (self.order_id.state != 'draft'):
-                project.tasks.write({
+                project.task_ids.write({
                     'sale_line_id': self.id,
                     'partner_id': self.order_id.partner_id.id,
                 })
                 # duplicating a project doesn't set the SO on sub-tasks
-                project.tasks.filtered('parent_id').write({
+                project.task_ids.filtered('parent_id').write({
                     'sale_line_id': self.id,
                     'sale_order_id': self.order_id.id,
                 })

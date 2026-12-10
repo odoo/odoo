@@ -235,7 +235,7 @@ class HrEmployee(models.Model):
         column1='employee_id',
         column2='bank_account_id',
         domain=[('active', '=', True)],
-        ui_domain="[('partner_id', '=', work_contact_id), '|', ('company_id', '=', False), ('company_id', '=', company_id)]",
+        ui_domain="[('active', '=', True), ('partner_id', '=', work_contact_id), '|', ('company_id', '=', False), ('company_id', '=', company_id)]",
         groups="hr.group_hr_user",
         copy=False,
         tracking=True,

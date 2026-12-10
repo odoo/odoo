@@ -35,7 +35,7 @@ class ProductTemplate(models.Model):
     )
     pos_categ_ids = fields.Many2many(
         'pos.category', string='Point of Sale Category',
-        help="Category used in the Point of Sale.")
+        help="Category used in the Point of Sale.", domain=[('active', '=', True)])
     public_description = fields.Html(
         string="Product Description",
         translate=True

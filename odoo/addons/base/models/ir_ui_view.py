@@ -178,7 +178,8 @@ class IrUiView(models.Model):
     arch_prev = fields.Text(string='Previous View Architecture', help="""This field will save the current `arch_db` before writing on it.
                                                                          Useful to (soft) reset a broken view.""")
     inherit_id = fields.Many2one('ir.ui.view', string='Inherited View', ondelete='restrict', index=True)
-    inherit_children_ids = fields.One2many('ir.ui.view', 'inherit_id', string='Views which inherit from this one')
+    all_inherit_children_ids = fields.One2many('ir.ui.view', 'inherit_id', string='All views which inherit from this one')
+    inherit_children_ids = fields.One2many('ir.ui.view', 'inherit_id', string='Views which inherit from this one', domain=[('active', '=', True)])
     model_data_id = fields.Many2one('ir.model.data', string="Model Data",
                                     compute='_compute_model_data_id', search='_search_model_data_id')
     xml_id = fields.Char(string="External ID", compute='_compute_xml_id',
@@ -685,9 +686,9 @@ actual arch.
         if (
             (self.env.context.get('force_delete', False) or
             self.env.context.get('cascade_unlink_views')) and
-            self.inherit_children_ids
+            self.all_inherit_children_ids
         ):
-            self.inherit_children_ids.unlink()
+            self.all_inherit_children_ids.unlink()
         return super().unlink()
 
     def _update_field_translations(self, field_name, translations, digest=None, source_lang=''):

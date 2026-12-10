@@ -108,9 +108,14 @@ class AccountTax(models.Model):
     is_domestic = fields.Boolean(compute='_compute_is_domestic', store=True, precompute=True)
     active = fields.Boolean(default=True, help="Set active to false to hide the tax without removing it.")
     company_id = fields.Many2one('res.company', string='Company', required=True, readonly=True, default=lambda self: self.env.company)
+    all_children_tax_ids = fields.Many2many('account.tax',
+        'account_tax_filiation_rel', 'parent_tax', 'child_tax',
+        check_company=True, copy=False,
+        string='All Children Taxes')
     children_tax_ids = fields.Many2many('account.tax',
         'account_tax_filiation_rel', 'parent_tax', 'child_tax',
         check_company=True,
+        domain=[('active', '=', True)],
         string='Children Taxes')
     sequence = fields.Integer(required=True, default=1,
         help="The sequence field is used to define order in which the tax lines are applied.")
@@ -5241,7 +5246,7 @@ class AccountTaxRepartitionLine(models.Model):
         index='btree_not_null',
         help="Account on which to post the tax amount")
     account_active = fields.Boolean(related='account_id.active', string="Account Active")
-    tag_ids = fields.Many2many(string="Tax Grids", comodel_name='account.account.tag', domain=[('applicability', '=', 'taxes')], copy=True, ondelete='restrict')
+    tag_ids = fields.Many2many(string="Tax Grids", comodel_name='account.account.tag', domain=[('applicability', '=', 'taxes'), ('active', '=', True)], copy=True, ondelete='restrict')
     tax_id = fields.Many2one(comodel_name='account.tax', index='btree_not_null', ondelete='cascade', check_company=True)
     company_id = fields.Many2one(string="Company", comodel_name='res.company', related="tax_id.company_id", store=True, help="The company this distribution line belongs to.")
     sequence = fields.Integer(string="Sequence", default=1,

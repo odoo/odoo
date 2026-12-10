@@ -33,8 +33,8 @@ class ProductTemplateAttributeLine(models.Model):
         comodel_name='product.attribute.value',
         relation='product_attribute_value_product_template_attribute_line_rel',
         string="Values",
-        ui_domain="[('attribute_id', '=', attribute_id)]",
-        ondelete='restrict')
+        ui_domain="[('active', '=', True), ('attribute_id', '=', attribute_id)]",
+        ondelete='restrict', domain=[('active', '=', True)])
     value_count = fields.Integer(compute='_compute_value_count', store=True)
     product_template_value_ids = fields.One2many(
         comodel_name='product.template.attribute.value',

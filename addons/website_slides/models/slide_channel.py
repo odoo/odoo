@@ -80,7 +80,8 @@ class SlideChannel(models.Model):
         'slide.channel.tag', 'slide_channel_tag_rel', 'channel_id', 'tag_id',
         string='Tags', help='Used to categorize and filter displayed channels/courses')
     # slides: promote, statistics
-    slide_ids = fields.One2many('slide.slide', 'channel_id', string="Slides and categories", copy=True)
+    all_slide_ids = fields.One2many('slide.slide', 'channel_id', string="All Slides and categories", copy=False)
+    slide_ids = fields.One2many('slide.slide', 'channel_id', string="Slides and categories", copy=True, domain=[('active', '=', True)])
     slide_content_ids = fields.One2many('slide.slide', string='Content', compute="_compute_category_and_slide_ids")
     slide_category_ids = fields.One2many('slide.slide', string='Categories', compute="_compute_category_and_slide_ids")
     slide_last_update = fields.Date('Last Update', compute='_compute_slide_last_update', store=True)
@@ -199,7 +200,7 @@ class SlideChannel(models.Model):
     prerequisite_channel_ids = fields.Many2many(
         'slide.channel', 'slide_channel_prerequisite_slide_channel_rel', 'channel_id', 'prerequisite_channel_id',
         string='Prerequisites', help='Prerequisite courses to complete before accessing this one.',
-        ui_domain="[('id', '!=', id), ('visibility', '=', visibility), ('website_published', '=', website_published)]")
+        ui_domain="[('active', '=', True), ('id', '!=', id), ('visibility', '=', visibility), ('website_published', '=', website_published)]", domain=[('active', '=', True)])
     prerequisite_of_channel_ids = fields.Many2many(
         'slide.channel', 'slide_channel_prerequisite_slide_channel_rel', 'prerequisite_channel_id', 'channel_id',
         string='Prerequisite Of', help='Courses that have this course as prerequisite.')
@@ -562,7 +563,7 @@ class SlideChannel(models.Model):
 
         (See '_compute_slides_statistics' and '_compute_category_completion_time'). """
 
-        self.slide_ids.unlink()
+        self.all_slide_ids.unlink()
         return super().unlink()
 
     def action_archive(self):
@@ -588,7 +589,7 @@ class SlideChannel(models.Model):
         counts the slides_total by counting slides that are already un-archived.
         """
         to_activate = self.filtered(lambda channel: not channel.active)
-        to_activate.slide_ids.action_unarchive()
+        to_activate.all_slide_ids.action_unarchive()
         return super(SlideChannel, to_activate).action_unarchive()
 
     # ---------------------------------------------------------

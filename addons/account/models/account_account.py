@@ -123,7 +123,7 @@ class AccountAccount(models.Model):
         check_company=True, copy=False)
     note = fields.Text('Internal Notes', tracking=True)
     company_ids = fields.Many2many('res.company', string='Companies', ui_required=True, readonly=False,
-        default=lambda self: self.env.company)
+        default=lambda self: self.env.company, domain=[('active', '=', True)])
     code_mapping_ids = fields.One2many(comodel_name='account.code.mapping', inverse_name='account_id')
     tag_ids = fields.Many2many(
         comodel_name='account.account.tag',

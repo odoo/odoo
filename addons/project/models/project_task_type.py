@@ -23,8 +23,9 @@ class ProjectTaskType(models.Model):
     active = fields.Boolean('Active', default=True, export_string_translation=False)
     name = fields.Char(string='Stage Name', required=True, translate=True)
     sequence = fields.Integer(default=1)
+    all_project_ids = fields.Many2many('project.project', 'project_task_type_rel', 'type_id', 'project_id', string='All Projects', copy=False)
     project_ids = fields.Many2many('project.project', 'project_task_type_rel', 'type_id', 'project_id', string='Projects',
-        default=lambda self: self._get_default_project_ids(),
+        default=lambda self: self._get_default_project_ids(), domain=[('active', '=', True)],
         help="Projects in which this stage is present. If you follow a similar workflow in several projects,"
             " you can share this stage among them and get consolidated information this way.")
     mail_template_id = fields.Many2one(
@@ -86,7 +87,7 @@ class ProjectTaskType(models.Model):
         # retrieves all the projects with a least 1 task in that stage
         # a task can be in a stage even if the project is not assigned to the stage
         readgroup = self.with_context(active_test=False).env['project.task']._read_group([('stage_id', 'in', self.ids)], ['project_id'])
-        project_ids = list(set([project.id for [project] in readgroup] + self.project_ids.ids))
+        project_ids = list(set([project.id for [project] in readgroup] + self.all_project_ids.ids))
 
         wizard = self.with_context(project_ids=project_ids).env['project.task.type.delete.wizard'].create({
             'project_ids': project_ids,

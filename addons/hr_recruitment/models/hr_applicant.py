@@ -146,8 +146,8 @@ class HrApplicant(models.Model):
     medium_id = fields.Many2one(ondelete='set null', help="This displays how the applicant has reached out, e.g. via Email, LinkedIn, Website, etc.")
     source_id = fields.Many2one(ondelete='set null')
     interviewer_ids = fields.Many2many('res.users', 'hr_applicant_res_users_interviewers_rel',
-        string='Interviewers', tracking=True, copy=False,
-        ui_domain="[('share', '=', False), ('company_ids', 'in', company_id)]")
+        string='Interviewers', tracking=True, copy=False, domain=[('active', '=', True)],
+        ui_domain="[('active', '=', True), ('share', '=', False), ('company_ids', 'in', company_id)]")
     application_status = fields.Selection([
         ('ongoing', 'Ongoing'),
         ('hired', 'Hired'),

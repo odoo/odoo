@@ -169,7 +169,7 @@ class IrUiView(models.Model):
             view._create_website_specific_pages_for_view(website_specific_view,
                                                          view.env['website'].browse(current_website_id))
 
-            for inherit_child in view.inherit_children_ids.filter_duplicate().sorted(key=lambda v: (v.priority, v.id)):
+            for inherit_child in view.all_inherit_children_ids.filter_duplicate().sorted(key=lambda v: (v.priority, v.id)):
                 if inherit_child.website_id.id == current_website_id:
                     # In the case the child was already specific to the current
                     # website, we cannot just reattach it to the new specific
@@ -178,7 +178,7 @@ class IrUiView(models.Model):
                     # must remain the same so that the inheritance is applied
                     # in the same order in the copied tree.
                     child = inherit_child.copy({'inherit_id': website_specific_view.id, 'key': inherit_child.key})
-                    inherit_child.inherit_children_ids.write({'inherit_id': child.id})
+                    inherit_child.all_inherit_children_ids.write({'inherit_id': child.id})
                     inherit_child.unlink()
                 else:
                     # Trigger COW on inheriting views

@@ -51,6 +51,7 @@ class PosOrderLine(models.Model):
         column2='account_tax_id',
         string='Taxes',
         readonly=True,
+        domain=[('active', '=', True)],
     )
     tax_ids_after_fiscal_position = fields.Many2many('account.tax', compute='_get_tax_ids_after_fiscal_position', string='Taxes to Apply')
     product_uom_id = fields.Many2one('uom.uom', string='Product Unit', related='product_id.uom_id')

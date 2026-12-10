@@ -343,7 +343,7 @@ class ResPartner(models.Model):
     comment = fields.Html(string='Notes')
 
     category_id: ResPartnerCategory = fields.Many2many('res.partner.category', column1='partner_id',
-                                    column2='category_id', string='Tags', default=_default_category)
+                                    column2='category_id', string='Tags', default=_default_category, domain=[('active', '=', True)])
     active = fields.Boolean(default=True)
     employee = fields.Boolean(help="Check this box if this contact is an Employee.")
     function = fields.Char(string='Job Position')
