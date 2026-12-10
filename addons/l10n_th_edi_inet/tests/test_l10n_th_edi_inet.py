@@ -499,7 +499,7 @@ class TestL10nThEdiInet(AccountTestInvoicingHttpCommon):
         self.assertEqual([endpoint for endpoint, _fields in calls], ['/getdocument/getdocumentparams', '/service/etaxsigndocument'])
 
     def test_rejected_document_can_be_sent_again(self):
-        _invoice, tax_invoice = self._create_tax_invoice()
+        invoice, tax_invoice = self._create_tax_invoice()
         with self._mock_inet({'status': 'ER', 'errorCode': 'FL004', 'errorMessage': "XML file failed for XSD check"}):
             tax_invoice.action_l10n_th_edi_send()
         self.assertRecordValues(tax_invoice, [{
@@ -508,13 +508,13 @@ class TestL10nThEdiInet(AccountTestInvoicingHttpCommon):
         }])
 
         with self._mock_inet(SIGNED):
-            tax_invoice.action_l10n_th_edi_send()
+            self.env['account.move.send.wizard'].with_context(active_model=invoice._name, active_ids=invoice.ids).create({}).action_send_and_print()
         self.assertEqual(tax_invoice.l10n_th_edi_state, 'signed')
 
         # The RD rejected it: once fixed, it is submitted again with the same number, as a new transaction.
         tax_invoice._l10n_th_edi_inet_update_rd_state({'rdStatus': 'Failed', 'rdMessage': "Invalid buyer tax ID"})
         with self._mock_inet({**SIGNED, 'transactionCode': 'TX2'}) as calls:
-            tax_invoice.action_l10n_th_edi_send()
+            self.env['account.move.send.wizard'].with_context(active_model=invoice._name, active_ids=invoice.ids).create({}).action_send_and_print()
         self.assertRecordValues(tax_invoice, [{
             'l10n_th_edi_state': 'signed',
             'l10n_th_edi_rd_state': 'waiting',

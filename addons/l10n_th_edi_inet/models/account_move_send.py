@@ -8,10 +8,23 @@ class AccountMoveSend(models.AbstractModel):
     _inherit = 'account.move.send'
 
     @api.model
+    def _get_th_edi_inet_documents_to_send(self, move):
+        # The documents that have a "Send to INET" button. A credit or debit note is an e-Tax document by itself,
+        # an invoice through its tax invoices.
+        return [
+            document
+            for document in (move, *move.l10n_th_tax_invoice_ids)
+            if document.state == 'posted' and (
+                document.l10n_th_edi_state in ('ready_to_send', 'error', 'processing', 'unknown')
+                or document.l10n_th_edi_rd_state == 'failed'
+            )
+        ]
+
+    @api.model
     def _is_th_edi_inet_applicable(self, move):
         return bool(
             move.company_id.sudo().l10n_th_edi_inet_authorization_code
-            and 'ready_to_send' in (move.l10n_th_edi_state, *move.l10n_th_tax_invoice_ids.mapped('l10n_th_edi_state')),
+            and self._get_th_edi_inet_documents_to_send(move),
         )
 
     def _get_all_extra_edis(self):
@@ -39,10 +52,7 @@ class AccountMoveSend(models.AbstractModel):
             if 'th_inet_send' not in invoice_data['extra_edis']:
                 continue
             errors = []
-            # A credit or debit note is an e-Tax document by itself, an invoice through its tax invoices.
-            for document in (invoice, *invoice.l10n_th_tax_invoice_ids):
-                if document.l10n_th_edi_state != 'ready_to_send':
-                    continue
+            for document in self._get_th_edi_inet_documents_to_send(invoice):
                 try:
                     document.action_l10n_th_edi_send()
                 except UserError as error:
