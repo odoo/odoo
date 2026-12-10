@@ -39,3 +39,10 @@ class PosOrderReceipt(models.AbstractModel):
                 receipt['extra_data']['floor_name'] = self.self_ordering_table_id.floor_id.name if self.self_ordering_table_id and self.self_ordering_table_id.floor_id else False
 
         return data
+
+    def _generate_preparation_output_data(self, line, quantity):
+        data = super()._generate_preparation_output_data(line, quantity)
+        # The kiosk allocates courses without the restaurant option, see _allocate_self_order_courses
+        if line.course_id and self.source == 'kiosk':
+            data['group'] = {"name": line.course_id.name, "index": line.course_id.index}
+        return data
