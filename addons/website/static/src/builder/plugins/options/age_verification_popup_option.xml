@@ -2,6 +2,12 @@
 <templates xml:space="preserve">
 
 <t t-name="website.AgeVerificationOption" t-inherit="website.PopupOption" t-inherit-mode="primary">
+    <!-- Right below the "Backdrop" option, last of the base popup options -->
+    <xpath expr="//t[@t-call='website.base_popup_options']" position="after">
+        <BuilderRow label.translate="Background blur">
+            <BuilderRange action="'setAgeVerificationBackgroundBlur'" min="0" max="32" step="1" unit="'px'" applyWithUnit="false" withNumberInput="true"/>
+        </BuilderRow>
+    </xpath>
     <xpath expr="//BuilderRow[@label.translate=&quot;Display&quot;]" position="replace"/>
     <xpath expr="//BuilderRow[@label.translate=&quot;Delay&quot;]" position="replace"/>
     <xpath expr="." position="inside">
@@ -22,9 +28,6 @@
         </BuilderRow>
         <BuilderRow label.translate="Placeholder" t-if="this.isActiveItem('birth_year_verification') || this.isActiveItem('birth_date_verification')" level="1">
             <BuilderTextInput attributeAction="'placeholder'" applyTo="'input[name^=&quot;age_verification_birth_&quot;]'"/>
-        </BuilderRow>
-        <BuilderRow label.translate="Background blur">
-            <BuilderCheckbox dataAttributeAction="'blurBackground'" dataAttributeActionValue="'true'"/>
         </BuilderRow>
     </xpath>
 </t>
