@@ -8,6 +8,7 @@ export class LabeledFloatField extends FloatField {
     props = useProps({
         ...floatFieldProps,
         label: t.string(),
+        tooltip: t.string(),
     });
 }
 
@@ -17,6 +18,7 @@ export const labeledFloatField = {
     extractProps(fieldInfo, dynamicInfo) {
         const props = floatField.extractProps(fieldInfo, dynamicInfo);
         props.label = getShortLabel(fieldInfo.name) ?? fieldInfo.string;
+        props.tooltip = fieldInfo.string;
         return props;
     },
 };

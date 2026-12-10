@@ -17,7 +17,9 @@ export const shortLabels = {
         return {
             price_total: _t("TI:"),
             price_subtotal: _t("TE:"),
+            qty_delivered: _t("D:"),
             qty_delivered_percent: _t("D%:"),
+            qty_invoiced: _t("I:"),
             margin: _t("M:"),
             margin_percent: _t("M%:"),
         };
