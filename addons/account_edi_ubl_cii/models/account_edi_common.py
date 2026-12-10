@@ -1339,6 +1339,12 @@ class AccountEdiCommon(models.AbstractModel):
                 ('type_tax_use', '=', tax_type),
                 ('amount', '=', amount),
             ]
+            # Peruvian taxes of the same rate (e.g. 0% EXO and 0% INA) only differ by their SUNAT code
+            tax_code = tax_node.getparent().findtext('.//{*}TaxScheme/{*}ID')
+            if tax_code and 'l10n_pe_edi_tax_code' in self.env['account.tax']._fields:
+                code_domain = [*domain, ('l10n_pe_edi_tax_code', '=', tax_code)]
+                if self.env['account.tax'].search_count(code_domain, limit=1):
+                    domain = code_domain
             tax = self.env['account.tax']
             if hasattr(record, '_get_specific_tax'):
                 tax = record._get_specific_tax(line_label, domain).filtered_domain(domain)[:1]
