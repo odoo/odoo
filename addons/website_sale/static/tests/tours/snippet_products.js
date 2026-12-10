@@ -36,6 +36,8 @@ registerWebsitePreviewTour(
                 content: "Verify section title top is selected by default",
                 trigger: "button[data-action-param='d-flex justify-content-between'].active",
             },
+            // Only show the test products, which can be added without configurator
+            ...changeOptionInPopover(productsSnippet.name, "Filter", "Newest"),
             ...clickOnSave(),
             {
                 trigger: ":iframe .s_dynamic_snippet_products .o_carousel_product_card button[name='add_to_cart']:not(:visible)",
