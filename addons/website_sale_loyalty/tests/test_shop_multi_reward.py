@@ -108,6 +108,20 @@ class TestClaimReward(WebsiteSaleCommon):
                 "added reward line should should contain product 2",
             )
 
+    def test_claim_reward_with_multi_products_missing_product_id(self):
+        """Claiming a multi-product reward without picking a product must not silently claim an
+        arbitrary one, it must simply not be claimed (regression test for a missing `return`).
+        """
+        order = self._create_so(order_line=[Command.create({"product_id": self.product1.id})])
+        order._update_programs_and_rewards()
+        with self.mock_request(sale_order_id=order.id):
+            self.WebsiteSaleController.claim_reward(self.promo_program.reward_ids.id)
+            self.assertEqual(
+                len(order.order_line),
+                1,
+                "No reward line should be added when no product was chosen",
+            )
+
     def test_apply_coupon_with_multiple_rewards_claim_discount(self):
         cart = self._create_so(
             partner_id=self.partner_portal.id,

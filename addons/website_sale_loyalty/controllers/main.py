@@ -71,10 +71,12 @@ class WebsiteSale(main.WebsiteSale):
         if not reward_sudo:
             return request.redirect(redirect)
 
-        if reward_sudo.multi_product and "product_id" in post:
+        if reward_sudo.multi_product:
+            if "product_id" not in post:
+                # FIX: a multi-product reward with no product selected cannot be claimed, abort
+                # instead of silently falling back on whichever product comes first.
+                return request.redirect(redirect)
             request.update_context(product_id=int(post["product_id"]))
-        else:
-            request.redirect(redirect)
 
         program_sudo = reward_sudo.program_id
         claimable_rewards = order_sudo._get_claimable_and_showable_rewards()
