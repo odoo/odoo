@@ -483,6 +483,8 @@ class StockMove(models.Model):
                     ml.quantity -= qty_ml_dec
                 quantity -= ml.uom_id._compute_quantity(qty_ml_dec, move.uom_id, round=False)
             self.env['stock.move.line'].browse(mls_to_unlink).unlink()
+            if move.uom_id.compare(move.quantity, 0) < 0:
+                move.quantity = 0
 
         def _process_increase(move, quantity):
             # move._action_assign(quantity)
