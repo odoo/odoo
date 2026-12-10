@@ -160,6 +160,11 @@ export declare function batched(callback: Callback): Callback;
 export interface ReactiveValue<TRead, TWrite = TRead> {
 	(): TRead;
 	/**
+	 * Read the value without subscribing the current computation (an effect, a
+	 * computed value or a render) to it, like `untrack(() => value())`.
+	 */
+	peek(): TRead;
+	/**
 	 * Update the value of the reactive with a new value. If the new value is different
 	 * from the previous values, all computations that depends on this reactive will
 	 * be invalidated, and effects will rerun.
@@ -196,6 +201,11 @@ export declare const isOptional: unique symbol;
 export type Optional<T> = T & {
 	[isOptional]: T;
 };
+export type StringLike<T> = [
+	string
+] extends [
+	T
+] ? T | String : T;
 export declare const typeBrand: unique symbol;
 export type Type<T> = T & {
 	[typeBrand]: T;
@@ -211,7 +221,7 @@ export type Type<T> = T & {
 	 * per consumer, so mutable defaults ([], {}) are not shared. A default for
 	 * a function type must use the factory form.
 	 */
-	optional(value: T extends Function ? () => T : T | (() => T)): WithDefault<T>;
+	optional(value: T extends Function ? () => T : StringLike<T> | (() => StringLike<T>)): WithDefault<T>;
 	type: T;
 };
 /**
@@ -418,10 +428,20 @@ declare class PluginManager extends Scope {
 	plugins: Record<string, Plugin$1>;
 	ready: Promise<void>;
 	private hasPendingReady;
+	private pendingPlugins;
+	private startingPlugin;
 	constructor(app: ScopeApp, options?: PluginManagerOptions);
 	destroy(): void;
 	getPluginById<T extends Plugin$1>(id: string): T | null;
 	getPlugin<T extends PluginConstructor>(pluginConstructor: T): InstanceType<T> | null;
+	/**
+	 * Returns the plugin that a plugin of this manager depends on, which this
+	 * manager or a parent must provide. A plugin that this manager is about to
+	 * start is started now: otherwise, the lookup would find the one of a parent
+	 * manager, and the result would depend on the order of the plugins given to
+	 * `startPlugins`.
+	 */
+	getDependency<T extends PluginConstructor>(pluginConstructor: T): InstanceType<T>;
 	startPlugin<T extends PluginConstructor>(pluginConstructor: T): InstanceType<T> | null;
 	startPlugins(pluginConstructors: PluginConstructor[]): void;
 }
@@ -791,7 +811,7 @@ declare class Markup extends String {
 }
 export declare function htmlEscape(str: any): Markup;
 export declare function markup(strings: TemplateStringsArray, ...placeholders: unknown[]): Markup;
-export declare function markup(value: string): Markup;
+export declare function markup(value: string | String): Markup;
 declare class Fiber {
 	static maxRenderIterations: number;
 	node: ComponentNode;

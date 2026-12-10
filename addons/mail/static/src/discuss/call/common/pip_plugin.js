@@ -3,6 +3,8 @@ import { Meeting } from "@mail/discuss/call/common/meeting";
 
 import { Plugin, signal, usePlugin } from "@odoo/owl";
 
+import { services } from "@web/core/services";
+
 /** Shows the meeting of the call of `discuss.rtc` in a picture-in-picture window. */
 export class PipPlugin extends Plugin {
     #popout = usePlugin(MailPopoutPlugin).createManager("discuss.native.pip");
@@ -36,3 +38,5 @@ export class PipPlugin extends Plugin {
         return pipWindow;
     }
 }
+
+services.add(PipPlugin);

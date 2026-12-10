@@ -1,5 +1,6 @@
 import { proxy, usePlugin, Plugin } from "@odoo/owl";
 import { registry } from "@web/core/registry";
+import { services } from "@web/core/services";
 import { PosDataPlugin } from "./pos_data_plugin";
 import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 import { makeAwaitable } from "@point_of_sale/app/utils/make_awaitable_dialog";
@@ -91,3 +92,5 @@ export class PosPaymentMethodPlugin extends Plugin {
         return true;
     }
 }
+
+services.add(PosPaymentMethodPlugin);

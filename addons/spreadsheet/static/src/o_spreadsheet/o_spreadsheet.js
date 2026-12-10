@@ -77845,12 +77845,17 @@ function useSpreadsheetProviders(config) {
 	const { model, spreadsheetRef } = config;
 	provideSpreadsheetRect(spreadsheetRef);
 	const spreadsheetRectPlugin = usePlugin(SpreadsheetRectPlugin);
+	providePlugins([ModelPlugin], { model });
+	providePluginsIfNotPresent([
+		PrintModePlugin,
+		NotificationPlugin,
+		RendererPlugin
+	]);
 	providePlugins([
 		ZoomPlugin,
 		DOMFocusableElementPlugin,
 		IsSmallPlugin,
 		PopoverContainerPlugin,
-		ModelPlugin,
 		FormulaFingerprintPlugin,
 		ClipboardPlugin,
 		NavigatorClipboardPlugin,
@@ -77877,11 +77882,6 @@ function useSpreadsheetProviders(config) {
 		model,
 		fileStore: model.config.external.fileStore
 	});
-	providePluginsIfNotPresent([
-		PrintModePlugin,
-		NotificationPlugin,
-		RendererPlugin
-	]);
 	const stores = useStoreProvider();
 	stores.inject(ModelStore, model);
 	providePlugins([
@@ -94803,7 +94803,8 @@ const owlPlugins = {
 	HighlightPlugin,
 	DelayedHoveredCellPlugin,
 	FindAndReplacePlugin,
-	SelectionInputPlugin
+	SelectionInputPlugin,
+	SelectionRendererPlugin
 };
 function addFunction(functionName, functionDescription) {
 	functionRegistry.add(functionName, functionDescription);
