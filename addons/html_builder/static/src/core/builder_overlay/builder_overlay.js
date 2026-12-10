@@ -525,7 +525,7 @@ export class BuilderOverlay {
             setElementToMaxZindex(backgroundGridEl, rowEl);
         }
 
-        let sizingConfig, onResize;
+        let sizingConfig, onResize, start;
         if (isGridHandle) {
             sizingConfig = this.getSizingGridConfig();
             onResize = this.onResizeGrid.bind(this);
@@ -535,9 +535,52 @@ export class BuilderOverlay {
         } else {
             sizingConfig = this.getSizingXConfig();
             onResize = this.onResizeX.bind(this);
+            const { classList } = this.overlayTarget;
+            const { classes } = sizingConfig.e;
+            rowEl = this.overlayTarget.closest(".row");
+            const rowStyle = window.getComputedStyle(rowEl);
+            // Not `clientWidth`, which is rounded to whole pixels.
+            const rowWidth =
+                rowEl.getBoundingClientRect().width -
+                parseFloat(rowStyle.borderLeftWidth) -
+                parseFloat(rowStyle.borderRightWidth) -
+                parseFloat(rowStyle.paddingLeft) -
+                parseFloat(rowStyle.paddingRight);
+            if (rowWidth > 0 && !classes.some((c) => classList.contains(c))) {
+                // No step class for this view (e.g. `col`): resize from the
+                // real width, not from 1 column (east) or 12 columns (west).
+                const offset = Math.max(
+                    0,
+                    sizingConfig.w.classes.findIndex((c) => classList.contains(c))
+                );
+                const { width } = this.overlayTarget.getBoundingClientRect();
+                // Round down, a wider step could wrap the column. The 0.015px
+                // are for browsers laying out in 1/64px: a column exactly N
+                // steps wide can measure slightly less.
+                const span = Math.min(
+                    12 - offset,
+                    Math.max(1, Math.floor(((width + 0.015) * 12) / rowWidth))
+                );
+                const { className } = this.overlayTarget;
+                start = { className, width, index: span - 1, step: rowWidth / 12 };
+                sizingConfig.e.values = classes.map((c, i) => start.step * (i + 1));
+                sizingConfig.w.values = classes.map((c, i) => start.step * i);
+            }
         }
 
         const directions = this.getDirections(ev, handleEl, sizingConfig);
+        if (start) {
+            // The size class is only added while the pointer is far enough
+            // from where it was pressed: pressing the handle, or dragging back
+            // to the start, does not change the layout.
+            const [dir] = directions;
+            dir.startClass = sizingConfig.e.classes[start.index];
+            dir.initialClasses += ` ${dir.startClass}`;
+            if (dir.compass === "e") {
+                dir.initialIndex = dir.currentIndex = start.index;
+                dir.initialValue = start.width;
+            }
+        }
 
         // Set the cursor.
         const cursorClass = `${window.getComputedStyle(handleEl)["cursor"]}-important`;
@@ -561,7 +604,26 @@ export class BuilderOverlay {
                 if (dir.XY === "X" && this.isRtl) {
                     deltaRaw = -deltaRaw;
                 }
-                const delta = deltaRaw + configValues[dir.initialIndex];
+                const delta = deltaRaw + (dir.initialValue ?? configValues[dir.initialIndex]);
+
+                if (dir.startClass) {
+                    // Same distance as to snap from one step to the next.
+                    if (Math.abs(deltaRaw) <= (2 * start.step) / 3) {
+                        // Snapping could pick a step wider than the column.
+                        if (dir.isStarted) {
+                            this.overlayTarget.className = start.className;
+                            dir.currentIndex = dir.initialIndex;
+                            dir.isStarted = false;
+                        }
+                        continue;
+                    }
+                    if (!dir.isStarted) {
+                        dir.isStarted = true;
+                        if (dir.compass === "e") {
+                            this.overlayTarget.classList.add(dir.startClass);
+                        }
+                    }
+                }
 
                 // Compute the indexes of the next step and the step before it,
                 // based on the delta.
@@ -604,7 +666,9 @@ export class BuilderOverlay {
                     }
                 }
 
-                if (change) {
+                // Without a size class, a west handle which cannot move must
+                // not give the column one.
+                if (change && !(dir.startClass && dir.currentIndex === currentIndex)) {
                     onResize(dir.compass, dir.initialClasses, dir.currentIndex);
                     // TODO notify other options (e.g. steps)
                 }
@@ -634,7 +698,10 @@ export class BuilderOverlay {
 
             // Cancel the sizing if the element was not resized (to not have
             // mutations).
-            const wasResized = !directions.every((dir) => dir.initialIndex === dir.currentIndex);
+            const wasResized = directions.some(
+                (dir) =>
+                    dir.initialIndex !== dir.currentIndex || (dir.isStarted && dir.compass === "e")
+            );
             if (wasResized) {
                 this.history.addStep();
             } else {
