@@ -583,24 +583,48 @@ class PosSession(models.Model):
             raise AccessError(_("You don't have the access rights to get the point of sale closing control data."))
         self.ensure_one()
         orders = self._get_order_for_session_closing()
-        payments = orders.payment_ids.filtered(lambda p: p.payment_method_id.type != "pay_later")
+        order_ids = orders.ids
         cash_pm = self.config_id._get_cash_payment_method()
-        cash_payments = payments.filtered_domain([
-            ('payment_method_id', '=', cash_pm.id),
-            ('pos_order_id.is_singly_invoiced', '=', False),
-            ('pos_order_id.is_globally_invoiced', '=', False),
-        ])
-        cash_payments_summary = sum(cash_payments.mapped('amount'))
         non_cash_payment_method_ids = self.payment_method_ids - cash_pm
-        non_cash_payments_grouped_by_method_id = {pm: orders.payment_ids.filtered(lambda p: p.payment_method_id == pm) for pm in non_cash_payment_method_ids}
+
+        orders_amount = 0.0
+        payment_totals = {}
+        if order_ids:
+            orders_amount = self.env['pos.order']._read_group(
+                [('id', 'in', order_ids)], [], ['amount_total:sum'],
+            )[0][0]
+            paid_in_cash = Domain('payment_method_id', '=', cash_pm.id)
+            not_invoiced = Domain('pos_order_id.account_move', '=', False)
+            payment_totals = {
+                payment_method.id: (count, amount)
+                for payment_method, count, amount in self.env['pos.payment']._read_group(
+                    Domain('pos_order_id', 'in', order_ids) & (~paid_in_cash | not_invoiced),
+                    ['payment_method_id'],
+                    ['__count', 'amount:sum'],
+                )
+            }
+        cash_payments_summary = payment_totals.get(cash_pm.id, (0, 0.0))[1]
+
         ending_cash_balance = self.bank_statement_id.balance_end or 0
         cash_in_out_list = self.get_cash_in_out_list()
         opening_amount = self.config_id._get_opening_balance()
 
+        non_cash_payment_methods = []
+        for pm in non_cash_payment_method_ids:
+            count, amount = payment_totals.get(pm.id, (0, 0.0))
+            if amount:
+                non_cash_payment_methods.append({
+                    'name': pm.name,
+                    'amount': self.currency_id.round(amount),
+                    'number': count,
+                    'id': pm.id,
+                    'editable': pm.type == 'bank',
+                })
+
         return {
             'orders_details': {
                 'quantity': len(orders),
-                'amount': sum(orders.mapped('amount_total')),
+                'amount': orders_amount,
             },
             'opening_notes': self.opening_notes or "",
             'default_cash_details': {
@@ -613,14 +637,7 @@ class PosSession(models.Model):
                 'editable': True,
                 'is_default_cash': True,
             } if cash_pm else {},
-            'non_cash_payment_methods': [{
-                'name': pm.name,
-                'amount': self.currency_id.round(amount),
-                'number': len(non_cash_payments_grouped_by_method_id[pm]),
-                'id': pm.id,
-                'editable': pm.type == 'bank',
-            } for pm in non_cash_payment_method_ids
-            if (amount := sum(non_cash_payments_grouped_by_method_id[pm].mapped('amount')))],
+            'non_cash_payment_methods': non_cash_payment_methods,
             'is_manager': self.env.user.has_group("point_of_sale.group_pos_manager"),
             'amount_authorized_diff': self.config_id.amount_authorized_diff if self.config_id.set_maximum_difference else None,
         }
@@ -847,7 +864,10 @@ class PosSession(models.Model):
         self.message_post(body=body, author_id=partner_id)
 
     def _get_closed_orders(self):
-        return self.order_ids.filtered(lambda o: o.state not in ['draft', 'cancel'])
+        return self.env['pos.order'].search([
+            ('session_id', 'in', self.ids),
+            ('state', 'not in', ['draft', 'cancel']),
+        ])
 
     def _get_order_for_session_closing(self):
         return self._get_closed_orders()
