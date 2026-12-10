@@ -44,6 +44,24 @@ describe("PosStore - loyalty essentials", () => {
         expect(changeList[0].product_id).toBe(line.product_id.id);
     });
 
+    test("updatePrograms keeps the gift cards when their number decreases", async () => {
+        const store = await setupPosEnv();
+        const models = store.models;
+        const order = store.addNewOrder();
+        // Get loyalty program #3 with program_type = "gift_card"
+        const program = models["loyalty.program"].get(3);
+        models["loyalty.program"].getAll = () => [program];
+        order._programIsApplicable = () => true;
+
+        order.pointsForPrograms = () => ({ [program.id]: [{ points: 25 }, { points: 25 }] });
+        await store.updatePrograms();
+        expect(Object.values(order.uiState.couponPointChanges)).toHaveLength(2);
+
+        order.pointsForPrograms = () => ({ [program.id]: [{ points: 25 }] });
+        await store.updatePrograms();
+        expect(Object.values(order.uiState.couponPointChanges)).toHaveLength(1);
+    });
+
     test("activateCode", async () => {
         onRpc("loyalty.card", "get_loyalty_card_partner_by_code", () => false);
         const store = await setupPosEnv();
