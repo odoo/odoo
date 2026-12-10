@@ -1,8 +1,6 @@
 import { Component, computed, useProps, t } from "@odoo/owl";
-import { useService } from "@web/core/utils/hooks";
 import { DashboardBlock } from "./components/dashboard_block";
 import { PlanBox } from "./components/plan_box"
-import { SubscriptionDialog } from "./components/subscription_dialog";
 
 export class PlanSection extends Component {
     static template = "mysubscription.PlanSection";
@@ -14,9 +12,6 @@ export class PlanSection extends Component {
     });
 
     setup() {
-        this.dialog = useService("dialog");
-        this.hasEnterpriseAccess = "enterprise_subscription" in this.env.services;
-
         this.hrefCommunityPlan = "https://www.odoo.com/page/editions";
     }
 
@@ -26,28 +21,18 @@ export class PlanSection extends Component {
             : "https://www.odoo.com/pricing";
     });
 
-    enterprisePlanButtons = computed(() => {
-        if (this.props.hasSubscription && this.hasEnterpriseAccess) {
-            return [
-                {
-                    text: "My Account",
-                    class: "btn-primary",
-                    href: this.hrefEnterprisePlan(),
-                },
-                {
-                    text: "Subscription",
-                    class: "btn-secondary",
-                    onClick: () => this.openSubscriptionDialog(),
-                },
-            ]
-        } else {
-            return [{
-                text: "Switch",
-                class: "btn-primary",
-                href: this.hrefEnterprisePlan(),
-            }];
-        }
-    });
+    enterprisePlanButtons = computed(() => this.getEnterprisePlanButtons());
+
+    /**
+     * Overridden in mysubscription_enterprise to manage the subscription.
+     */
+    getEnterprisePlanButtons() {
+        return [{
+            text: "Switch",
+            class: "btn-primary",
+            href: this.hrefEnterprisePlan(),
+        }];
+    }
 
     communityPlanProps = computed(() => {
         return {
@@ -89,10 +74,4 @@ export class PlanSection extends Component {
             onClickPlan: () =>  window.open(this.hrefEnterprisePlan(), "_blank"),
         };
     });
-
-    openSubscriptionDialog() {
-        this.dialog.add(SubscriptionDialog, {
-            placeholder: this.props.enterpriseCode,
-        });
-    }
 }

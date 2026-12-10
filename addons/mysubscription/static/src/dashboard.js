@@ -13,7 +13,7 @@ export class MySubscriptionDashboard extends Component {
         PlanSection,
         DatabaseSection,
         IapSection,
-        MySubscriptionNavBar,
+        NavBar: MySubscriptionNavBar,
     };
 
     setup() {
