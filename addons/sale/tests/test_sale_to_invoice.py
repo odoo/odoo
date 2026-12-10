@@ -1,8 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 # ruff: noqa: E501
 
-from unittest.mock import patch
-
 from odoo import Command, fields
 from odoo.exceptions import UserError
 from odoo.tests import Form, tagged
@@ -1721,17 +1719,14 @@ class TestSaleToInvoice(TestSaleCommon):
 
         sale_order.order_line.qty_delivered = 0
 
-        with patch.object(
-            self.env.registry["account.move"], "_refunds_origin_required", return_value=True
-        ):
-            wizard_context = {"active_model": "sale.order", "active_id": sale_order.id}
-            credit_note = (
-                self
-                .env["sale.advance.payment.inv"]
-                .with_context(wizard_context)
-                .create({})
-                ._create_invoices(sale_order)
-            )
+        wizard_context = {"active_model": "sale.order", "active_id": sale_order.id}
+        credit_note = (
+            self
+            .env["sale.advance.payment.inv"]
+            .with_context(wizard_context)
+            .create({})
+            ._create_invoices(sale_order)
+        )
         credit_note.action_post()
 
         self.assertEqual(credit_note.reversed_entry_id.id, invoice.id)
@@ -1762,17 +1757,14 @@ class TestSaleToInvoice(TestSaleCommon):
         sale_line2.qty_delivered = 1
         sale_line1.qty_delivered = 0
 
-        with patch.object(
-            self.env.registry["account.move"], "_refunds_origin_required", return_value=True
-        ):
-            wizard_context = {"active_model": "sale.order", "active_id": sale_order.id}
-            credit_note = (
-                self
-                .env["sale.advance.payment.inv"]
-                .with_context(wizard_context)
-                .create({})
-                ._create_invoices(sale_order)
-            )
+        wizard_context = {"active_model": "sale.order", "active_id": sale_order.id}
+        credit_note = (
+            self
+            .env["sale.advance.payment.inv"]
+            .with_context(wizard_context)
+            .create({})
+            ._create_invoices(sale_order)
+        )
         credit_note.action_post()
 
         # The invoice contains one invoice line
