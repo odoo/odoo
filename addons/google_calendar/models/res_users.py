@@ -226,7 +226,7 @@ class ResUsers(models.Model):
             _logger.info("Calendar Synchro - Starting synchronization for %s", user)
             try:
                 user.with_user(user).sudo()._sync_google_events(google)
-                self.env.cr.commit()
+                self.env['ir.cron']._commit_progress(1)
             except Exception as e:
                 _logger.exception("[%s] Calendar Synchro - Exception : %s!", user, exception_to_unicode(e))
                 self.env.cr.rollback()
