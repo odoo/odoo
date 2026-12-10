@@ -957,3 +957,10 @@ table element 2
 
 
 [1] /web/image/428-c064ab1b/test-image.jpg?access_token=f72b5ec5-a363-45fb-b9ad-81fc794d6d7b""")
+        html = ('<div><style>p { color: red; }</style><script>alert(1)</script>'
+                '<div style="font-size: 1px; DISPLAY : none !important">Preview</div>'
+                '<p>a<!-- c -->b</p>'
+                '<!--[if mso]><v:roundrect><center>Login</center></v:roundrect><![endif]-->'
+                '<!--[if !mso]><!--><span style="mso-display:none">Login</span><!--<![endif]--></div>')
+        self.assertEqual(html2plaintext(html), 'p { color: red; } alert(1) Preview a b\nLogin   Login')
+        self.assertEqual(html2plaintext(html, strip_hidden=True), 'ab\nLogin')
