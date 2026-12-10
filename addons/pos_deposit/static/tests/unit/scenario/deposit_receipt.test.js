@@ -26,17 +26,10 @@ test("receipt prints each deposit under its own line", async () => {
     expectTicketData(ticket, {
         orderlines: [
             { name: "TEST" },
-            {
-                name: "Deposit",
-                quantity: "1",
-                line_price: "$ 1.00",
-                cssRules: [{ css: ".deposit-indent.w-5", length: 1 }],
-            },
+            { name: "Deposit", quantity: "1", line_price: "+ $ 1.00" },
             { name: "Product combo" },
-            { name: "Wood chair" },
-            { name: "Deposit", cssRules: [{ css: ".deposit-indent.w-10", length: 1 }] },
-            { name: "Steel desk" },
-            { name: "Deposit", cssRules: [{ css: ".deposit-indent.w-5", length: 1 }] },
+            { name: "Deposit", line_price: "+ $" },
+            { name: "Deposit", line_price: "+ $" },
         ],
     });
 });

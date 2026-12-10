@@ -4,17 +4,15 @@
         <xpath expr="//tr[@name='standard-line']" position="attributes">
             <attribute name="t-if" add="not line.get('is_deposit_line')" separator="and"/>
         </xpath>
-        <xpath expr="//tr[@name='combo-child-line']" position="before">
+        <xpath expr="//tr[@name='standard-line']" position="after">
             <tr t-elif="line.get('is_deposit_line')" name="deposit-line" class="lines">
-                <td t-if="line.get('is_combo_child_deposit')" class="deposit-indent text-start w-10 top"/>
-                <td t-else="" class="deposit-indent text-start w-5 top"/>
-                <td class="text-start w-10 top">
-                    <span class="qty text-large"><t t-out="line['qty']" /></span>
+                <td/>
+                <td class="text-start w-60 top text-small">
+                    <span class="qty" t-out="line['qty']"/> <span class="name" t-out="line['product_data']['display_name']"/>
                 </td>
-                <td class="text-start w-50 top">
-                    <t t-call="point_of_sale.pos_orderline_receipt_information" />
+                <td t-if="not conditions['basic_receipt']" class="text-end w-30 top text-small price-incl font-monospace">
+                    + <t t-out="line['price_subtotal_incl']"/>
                 </td>
-                <td t-if="not conditions['basic_receipt']" class="text-end w-30 text-large top price-incl font-monospace" t-out="line['price_subtotal_incl']" />
             </tr>
         </xpath>
     </template>

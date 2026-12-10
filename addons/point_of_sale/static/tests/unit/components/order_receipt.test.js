@@ -51,6 +51,8 @@ test("ticket data renders totals, cashier, payments, order lines and qr code for
                 css: "tbody[name='company_info']",
                 text: "Hoot",
             },
+            { css: "tr[name='taxes_line']", text: "on $ 300.00" },
+            { css: "tr", text: "Base", negation: true },
         ],
     });
 });
@@ -93,7 +95,6 @@ test("ticket data renders tip lines and line css rules", async () => {
             {
                 name: "Tips",
                 quantity: "1",
-                price_unit: "1.00",
                 line_price: "1.00",
             },
         ],
