@@ -1,10 +1,10 @@
 import { expect, test } from "@odoo/hoot";
-import { animationFrame, queryAll, waitForNone, waitUntil } from "@odoo/hoot-dom";
+import { animationFrame, queryAll, queryOne, waitForNone, waitUntil } from "@odoo/hoot-dom";
 import {
     defineWebsiteModels,
     setupWebsiteBuilder,
 } from "@website/../tests/builder/website_helpers";
-import { contains, onRpc } from "@web/../tests/web_test_helpers";
+import { contains, defineModels, models, onRpc } from "@web/../tests/web_test_helpers";
 import { parseHTML } from "@html_editor/utils/html";
 
 defineWebsiteModels();
@@ -78,4 +78,77 @@ test("theme colors preview marks low contrast again once bundles are reloaded", 
     expect(queryWarnings()).toHaveLength(0);
     await builder.getEditor().shared.customizeWebsite.reloadBundles();
     expect(queryWarnings()).toHaveLength(1);
+});
+
+async function openPreviewWithTexts(builder, html) {
+    await contains(".o_hb_snippets_tabs button[data-name=theme]").click();
+    await contains(".o_hb_tab_content .o_hb_theme_color_slider_btn").click();
+    await contains(".o_theme_tab button[title='Colors preview']").click();
+    const previewDocument = await waitUntil(() => builder.getEditor().config.extraPreviewDocument);
+    previewDocument.documentElement.style.setProperty("--o-cc1-text", "#999999");
+    previewDocument.body.append(parseHTML(previewDocument, html));
+    await builder.getEditor().shared.customizeWebsite.reloadBundles();
+    return previewDocument;
+}
+
+test("theme colors preview applies the suggested color of a low contrast text", async () => {
+    class WebsiteAssets extends models.Model {
+        _name = "website.assets";
+        make_scss_customization(location, changes) {
+            expect.step(`${location} ${JSON.stringify(changes)}`);
+        }
+    }
+    defineModels([WebsiteAssets]);
+    onRpc("/website/theme_customize_bundle_reload", () => ({}));
+    const builder = await setupWebsiteBuilder("");
+    const previewDocument = await openPreviewWithTexts(
+        builder,
+        `<div class="o_test_faint" style="background-color: #ffffff;"><span class="o_website_theme_colors_preview_label">Test</span><p style="color: #999999;" data-contrast-color="o-cc1-text">Faint</p></div>`
+    );
+
+    await contains(
+        queryOne(".o_test_faint .o_website_theme_colors_preview_contrast_warning", {
+            root: previewDocument,
+        })
+    ).click();
+    expect(".o_popover .o_website_contrast_fix_popover > span:first").toHaveText(
+        "Contrast: 2.84:1 (minimum 4.5:1)"
+    );
+    expect(".o_popover .o_website_contrast_fix_swatch:last").toHaveAttribute("title", "#757575");
+    await contains(".o_popover .o_website_contrast_fix_popover button").click();
+    expect.verifySteps([
+        '/website/static/src/scss/options/colors/user_color_palette.scss {"o-cc1-text":"#757575"}',
+    ]);
+    await waitForNone(".o_popover .o_website_contrast_fix_popover");
+});
+
+test("theme colors preview highlights the texts sharing the color to fix", async () => {
+    onRpc("/website/theme_customize_bundle_reload", () => ({}));
+    const builder = await setupWebsiteBuilder("");
+    // No gray is readable on both white and #333333.
+    const previewDocument = await openPreviewWithTexts(
+        builder,
+        `<div class="o_test_shared"><span class="o_website_theme_colors_preview_label">Test</span>
+            <p style="background-color: #ffffff; color: #999999;" data-contrast-color="o-cc1-text">On white</p>
+            <p style="background-color: #333333; color: #999999;" data-contrast-color="o-cc1-text">On dark</p>
+        </div>`
+    );
+    const queryTexts = () => queryAll(".o_test_shared p", { root: previewDocument });
+
+    await contains(
+        queryOne(".o_test_shared p:first .o_website_theme_colors_preview_contrast_warning", {
+            root: previewDocument,
+        })
+    ).click();
+    expect(".o_popover .o_website_contrast_fix_popover .text-muted").toHaveText(
+        "No color keeps all the highlighted elements readable."
+    );
+    expect(queryTexts()[1]).toHaveClass("o_website_theme_colors_preview_shared_color");
+    expect(queryTexts()[0]).not.toHaveClass("o_website_theme_colors_preview_shared_color");
+
+    await contains(
+        queryOne(".o_test_shared .o_website_theme_colors_preview_label", { root: previewDocument })
+    ).click();
+    await waitForNone(".o_popover");
+    expect(queryTexts()[1]).not.toHaveClass("o_website_theme_colors_preview_shared_color");
 });

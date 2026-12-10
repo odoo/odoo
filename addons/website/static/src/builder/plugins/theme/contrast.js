@@ -1,4 +1,9 @@
-import { convertCSSColorToRgba, getContrastRatio } from "@web/core/utils/colors";
+import {
+    convertCSSColorToRgba,
+    convertHslToRgb,
+    convertRgbToHsl,
+    getContrastRatio,
+} from "@web/core/utils/colors";
 
 const WHITE = [255, 255, 255];
 
@@ -32,7 +37,7 @@ function getEffectiveBackground(el) {
         return null;
     }
     if (color[3] >= 1) {
-        return color;
+        return color.slice(0, 3);
     }
     const below = getEffectiveBackground(el.parentElement);
     return below && composite(color, below);
@@ -50,15 +55,20 @@ function isLargeText(style) {
 }
 
 /**
- * Find the visible elements of `rootEl` whose own text fails the WCAG 2.x AA
- * contrast minimum against its background. Text over background images or
- * gradients is skipped, as its contrast cannot be computed.
+ * Measure the contrast of the own text of the visible elements of `rootEl`
+ * against its background, with the WCAG 2.x AA minimum it has to reach. Text
+ * over background images or gradients is skipped, as its contrast cannot be
+ * computed.
  *
  * @param {HTMLElement} rootEl
- * @returns {{ el: HTMLElement, ratio: number, threshold: number }[]} in
- *   document order
+ * @returns {{
+ *   el: HTMLElement,
+ *   ratio: number,
+ *   threshold: number,
+ *   background: number[],
+ * }[]} in document order, with the opaque [r, g, b] color of the background
  */
-export function findLowContrastElements(rootEl) {
+export function measureTextContrasts(rootEl) {
     const doc = rootEl.ownerDocument;
     const view = doc.defaultView;
     // Read the final colors, not those of running transitions (e.g. right
@@ -78,14 +88,40 @@ export function findLowContrastElements(rootEl) {
             if (!color || !background) {
                 continue;
             }
-            const ratio = getContrastRatio(composite(color, background), background);
-            const threshold = isLargeText(style) ? 3 : 4.5;
-            if (ratio < threshold) {
-                results.push({ el, ratio, threshold });
-            }
+            results.push({
+                el,
+                ratio: getContrastRatio(composite(color, background), background),
+                threshold: isLargeText(style) ? 3 : 4.5,
+                background,
+            });
         }
     } finally {
         noTransitionEl.remove();
     }
     return results;
+}
+
+/**
+ * Find the color closest to `color` that `isReadable` accepts. Only the
+ * lightness changes, so that the color keeps the hue and the saturation
+ * chosen by the user.
+ *
+ * @param {number[]} color [r, g, b]
+ * @param {(color: number[]) => boolean} isReadable
+ * @returns {number[] | null} [r, g, b], or null when no lightness is accepted
+ */
+export function findReadableColor(color, isReadable) {
+    const { hue, saturation, lightness } = convertRgbToHsl(...color);
+    for (let shift = 0; shift <= 100; shift += 0.5) {
+        for (const candidateLightness of [lightness - shift, lightness + shift]) {
+            if (candidateLightness < 0 || candidateLightness > 100) {
+                continue;
+            }
+            const { red, green, blue } = convertHslToRgb(hue, saturation, candidateLightness);
+            if (isReadable([red, green, blue])) {
+                return [red, green, blue];
+            }
+        }
+    }
+    return null;
 }

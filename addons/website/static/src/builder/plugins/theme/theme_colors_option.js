@@ -8,7 +8,7 @@ import { ThemeColorsPreviewDialog } from "./theme_colors_preview_dialog";
 
 export class ThemeColorsOption extends BaseOptionComponent {
     static template = "website.ThemeColorsOption";
-    static dependencies = ["themeTab"];
+    static dependencies = ["builderActions", "themeTab"];
     isThemeColorsPreviewOpen = signal(false);
 
     setup() {
@@ -102,6 +102,11 @@ export class ThemeColorsOption extends BaseOptionComponent {
         this.closeThemeColorsPreviewDialog = this.services.dialog.add(
             ThemeColorsPreviewDialog,
             {
+                applyColor: (variable, value, colorType) =>
+                    this.dependencies.builderActions.applyAction("customizeWebsiteColor", {
+                        params: { mainParam: variable, colorType },
+                        value,
+                    }),
                 onIframeLoad: (previewDocument) => {
                     this.config.extraPreviewDocument = previewDocument;
                 },

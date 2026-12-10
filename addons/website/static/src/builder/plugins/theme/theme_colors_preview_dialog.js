@@ -1,19 +1,85 @@
+import { getCSSVariableValue } from "@html_editor/utils/formatting";
 import { Component, signal, t, usePlugin, useProps } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
 import { HotkeyPlugin } from "@web/core/hotkeys/hotkey_plugin";
 import { _t } from "@web/core/l10n/translation";
 import { usePopover } from "@web/core/popover/popover_hook";
-import { Tooltip } from "@web/core/tooltip/tooltip";
-import { findLowContrastElements } from "./contrast";
+import {
+    convertCSSColorToRgba,
+    convertRgbaToCSSColor,
+    getContrastRatio,
+} from "@web/core/utils/colors";
+import { findReadableColor, measureTextContrasts } from "./contrast";
+import { ContrastFixPopover } from "./contrast_fix_popover";
 
 const WARNING_CLASS = "o_website_theme_colors_preview_contrast_warning";
 const LOW_CONTRAST_CLASS = "o_website_theme_colors_preview_low_contrast";
+const SHARED_COLOR_CLASS = "o_website_theme_colors_preview_shared_color";
 const LABEL_CLASS = "o_website_theme_colors_preview_label";
+
+// $o-frontend-min-contrast-ratio, used by the color-contrast() SCSS function.
+const AUTO_TEXT_MIN_CONTRAST = 4.5;
+
+/**
+ * Resolve the theme color `name` of `doc` through the browser, as its value
+ * can be a color keyword (e.g. "black").
+ *
+ * @param {Document} doc
+ * @param {string} name
+ * @returns {number[] | null} [r, g, b], or null if the color is not defined
+ */
+function getThemeColor(doc, name) {
+    const style = doc.defaultView.getComputedStyle(doc.documentElement);
+    if (!getCSSVariableValue(name, style)) {
+        return null;
+    }
+    const probeEl = doc.createElement("span");
+    probeEl.style.color = `var(--${name})`;
+    doc.body.append(probeEl);
+    const rgba = convertCSSColorToRgba(doc.defaultView.getComputedStyle(probeEl).color);
+    probeEl.remove();
+    return rgba && [rgba.red, rgba.green, rgba.blue];
+}
+
+/**
+ * Mimic the color-contrast() SCSS function, which computes the text color of
+ * buttons from their background color: the first color with enough contrast,
+ * or the most contrasted one.
+ *
+ * @param {number[]} background [r, g, b]
+ * @param {number[][]} foregrounds [r, g, b] colors, by order of preference
+ * @returns {number[]} [r, g, b]
+ */
+function getAutoTextColor(background, foregrounds) {
+    const ratios = foregrounds.map((color) => getContrastRatio(color, background));
+    const index = ratios.findIndex((ratio) => ratio > AUTO_TEXT_MIN_CONTRAST);
+    return foregrounds[index >= 0 ? index : ratios.indexOf(Math.max(...ratios))];
+}
+
+function formatRatios(ratio, threshold) {
+    return {
+        // Rounding up could display a failing ratio as the minimum.
+        actualRatio: `${Math.floor(ratio * 100) / 100}:1`,
+        thresholdRatio: `${threshold}:1`,
+    };
+}
+
+/**
+ * @typedef {Object} ContrastCheck
+ * @property {HTMLElement} el
+ * @property {number} ratio the current contrast ratio
+ * @property {number} threshold the minimum contrast ratio
+ * @property {string[]} variables the theme colors the contrast depends on
+ * @property {(colorOf: (variable: string) => number[]) => number} getRatio
+ *   the contrast ratio the element would have with the given theme colors
+ * @property {(ratio: number) => string} describe
+ */
 
 export class ThemeColorsPreviewDialog extends Component {
     static template = "website.ThemeColorsPreviewDialog";
     static components = { Dialog };
     props = useProps({
+        applyColor: t.function(),
         close: t.function(),
         onIframeLoad: t.function(),
     });
@@ -21,18 +87,23 @@ export class ThemeColorsPreviewDialog extends Component {
 
     setup() {
         this.hotkey = usePlugin(HotkeyPlugin);
-        this.tooltip = usePopover(Tooltip, { role: "tooltip" });
+        this.fixPopover = usePopover(ContrastFixPopover, {
+            onClose: () =>
+                this.previewDocument
+                    ?.querySelectorAll(`.${SHARED_COLOR_CLASS}`)
+                    .forEach((el) => el.classList.remove(SHARED_COLOR_CLASS)),
+        });
     }
 
     onIframeLoad(ev) {
         this.hotkey.registerIframe(ev.target);
-        const previewDocument = ev.target.contentDocument;
-        this.props.onIframeLoad(previewDocument);
-        this.markLowContrastElements(previewDocument.body);
+        this.previewDocument = ev.target.contentDocument;
+        this.props.onIframeLoad(this.previewDocument);
+        this.markLowContrastElements(this.previewDocument.body);
         // Theme color changes reload the stylesheets of the preview.
-        previewDocument.addEventListener("bundles_reloaded", () => {
-            this.tooltip.close();
-            this.markLowContrastElements(previewDocument.body);
+        this.previewDocument.addEventListener("bundles_reloaded", () => {
+            this.fixPopover.close();
+            this.markLowContrastElements(this.previewDocument.body);
         });
     }
 
@@ -46,21 +117,127 @@ export class ThemeColorsPreviewDialog extends Component {
         rootEl
             .querySelectorAll(`.${LOW_CONTRAST_CLASS}`)
             .forEach((el) => el.classList.remove(LOW_CONTRAST_CLASS));
+        const doc = rootEl.ownerDocument;
+        const themeColors = new Map();
+        const getColor = (variable) => {
+            if (!themeColors.has(variable)) {
+                themeColors.set(variable, getThemeColor(doc, variable));
+            }
+            return themeColors.get(variable);
+        };
+        const autoTextColors = [
+            getColor("white") || [255, 255, 255],
+            getColor("900") || [33, 37, 41],
+            [255, 255, 255],
+            [0, 0, 0],
+        ];
+        /** @type {Map<HTMLElement, { group: string, checks: ContrastCheck[] }>} */
+        const checksByEl = new Map();
         for (const labelEl of rootEl.querySelectorAll(`.${LABEL_CLASS}`)) {
-            for (const lowContrast of findLowContrastElements(labelEl.parentElement)) {
-                this.addWarning(lowContrast, labelEl.textContent.trim());
+            const group = labelEl.textContent.trim();
+            for (const { el, ratio, threshold, background } of measureTextContrasts(
+                labelEl.parentElement
+            )) {
+                // The preview elements tell which theme color they use, and
+                // how, to find the value that fixes them.
+                const variable = el.dataset.contrastColor;
+                const hasColor = Boolean(variable && getColor(variable));
+                const checks = [
+                    {
+                        el,
+                        ratio,
+                        threshold,
+                        variables: hasColor ? [variable] : [],
+                        getRatio: (colorOf) => {
+                            const color = colorOf(variable);
+                            switch (el.dataset.contrastRole) {
+                                // The text color of buttons is computed from
+                                // their background color.
+                                case "button":
+                                    return getContrastRatio(
+                                        color,
+                                        getAutoTextColor(color, autoTextColors)
+                                    );
+                                // Badges show their color over a 90% tint of it.
+                                case "badge":
+                                    return getContrastRatio(
+                                        color,
+                                        color.map((channel) => 255 * 0.9 + channel * 0.1)
+                                    );
+                                default:
+                                    return getContrastRatio(color, background);
+                            }
+                        },
+                        describe: (ratio) =>
+                            _t(
+                                "Contrast: %(actualRatio)s (minimum %(thresholdRatio)s)",
+                                formatRatios(ratio, threshold)
+                            ),
+                    },
+                ];
+                checksByEl.set(el, { group, checks });
+            }
+        }
+        const allChecks = [...checksByEl.values()].flatMap(({ checks }) => checks);
+        for (const [el, { group, checks }] of checksByEl) {
+            const failingChecks = checks.filter((check) => check.ratio < check.threshold);
+            if (failingChecks.length) {
+                this.addWarning(el, group, failingChecks, allChecks, getColor);
             }
         }
         this.hasLowContrast.set(Boolean(rootEl.querySelector(`.${WARNING_CLASS}`)));
     }
 
-    addWarning({ el, ratio, threshold }, group) {
+    /**
+     * @param {HTMLElement} el
+     * @param {string} group
+     * @param {ContrastCheck[]} failingChecks the checks of `el` that fail
+     * @param {ContrastCheck[]} allChecks
+     * @param {(variable: string) => number[]} getColor
+     */
+    addWarning(el, group, failingChecks, allChecks, getColor) {
         const doc = el.ownerDocument;
-        const tooltip = _t("Contrast: %(actualRatio)s (minimum %(thresholdRatio)s)", {
-            // Rounding up could display a failing ratio as the minimum.
-            actualRatio: `${Math.floor(ratio * 100) / 100}:1`,
-            thresholdRatio: `${threshold}:1`,
-        });
+        const issues = failingChecks.map((check) => check.describe(check.ratio));
+        const variable = el.dataset.contrastColor;
+        const currentColor = variable && getColor(variable);
+        let suggestedColor = null;
+        let unmetChecks = [];
+        let sharingEls = [];
+        if (currentColor) {
+            const colorOf = (color) => (name) => name === variable ? color : getColor(name);
+            const isReadable = (checks) => (color) =>
+                checks.every((check) => check.getRatio(colorOf(color)) >= check.threshold);
+            const relatedChecks = allChecks.filter((check) => check.variables.includes(variable));
+            // Prefer a color that keeps readable all the elements using it,
+            // so that a fix does not raise another warning. The checks that
+            // pass although their computed ratio fails are left out, as they
+            // could prevent any suggestion.
+            const requiredChecks = relatedChecks.filter(
+                (check) =>
+                    check.ratio < check.threshold || check.getRatio(getColor) >= check.threshold
+            );
+            suggestedColor =
+                findReadableColor(currentColor, isReadable(requiredChecks)) ||
+                findReadableColor(
+                    currentColor,
+                    isReadable(requiredChecks.filter((check) => check.el === el))
+                );
+            unmetChecks = suggestedColor
+                ? requiredChecks.filter(
+                      (check) => check.getRatio(colorOf(suggestedColor)) < check.threshold
+                  )
+                : [];
+            sharingEls = [...new Set(relatedChecks.map((check) => check.el))].filter(
+                (other) => other !== el
+            );
+        }
+        const toCSSColor = (rgb) => convertRgbaToCSSColor(...rgb);
+        const hints = [];
+        if (unmetChecks.length) {
+            hints.push(_t("No color keeps all the highlighted elements readable."));
+        } else if (sharingEls.length) {
+            hints.push(_t("The highlighted elements use this color too."));
+        }
         const warningEl = doc.createElement("button");
         warningEl.type = "button";
         warningEl.className = WARNING_CLASS;
@@ -68,12 +245,27 @@ export class ThemeColorsPreviewDialog extends Component {
             "aria-label",
             _t("%(group)s, %(text)s, Low contrast", { group, text: el.textContent.trim() })
         );
-        warningEl.setAttribute("aria-description", tooltip);
-        const openTooltip = () => this.tooltip.open(warningEl, { tooltip });
-        warningEl.addEventListener("mouseenter", openTooltip);
-        warningEl.addEventListener("focus", openTooltip);
-        warningEl.addEventListener("mouseleave", () => this.tooltip.close());
-        warningEl.addEventListener("focusout", () => this.tooltip.close());
+        warningEl.setAttribute("aria-description", issues.join(". "));
+        warningEl.setAttribute("aria-haspopup", "dialog");
+        warningEl.addEventListener("click", () => {
+            this.fixPopover.open(warningEl, {
+                issues,
+                ...(suggestedColor && {
+                    currentColor: toCSSColor(currentColor),
+                    suggestedColor: toCSSColor(suggestedColor),
+                    hints,
+                    onApply: () =>
+                        this.props.applyColor(
+                            variable,
+                            toCSSColor(suggestedColor),
+                            el.dataset.contrastColorType
+                        ),
+                }),
+            });
+            // After opening, as opening closes the previous popover, which
+            // removes the highlight.
+            sharingEls.forEach((sharingEl) => sharingEl.classList.add(SHARED_COLOR_CLASS));
+        });
         const iconEl = doc.createElement("span");
         iconEl.className = "oi";
         iconEl.dataset.icon = "priority_high";

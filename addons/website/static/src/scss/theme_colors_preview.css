@@ -11,8 +11,16 @@
     box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #ffc107 !important;
 }
 
+.o_website_theme_colors_preview_shared_color {
+    outline: 2px dashed #0d6efd !important;
+    outline-offset: 2px;
+}
+
 .o_website_theme_colors_preview_contrast_warning {
+    cursor: pointer;
     position: absolute;
+    /* Follow the shape of the flagged element when focused. */
+    border-radius: inherit;
     inset: 0;
     z-index: 1;
     border: 0;

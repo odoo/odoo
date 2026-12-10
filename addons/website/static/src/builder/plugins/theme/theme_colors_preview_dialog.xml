@@ -6,7 +6,7 @@
         contentClass="'o_theme_colors_preview_dialog h-100'" bodyClass="'d-flex flex-column'">
         <div t-if="this.hasLowContrast()" class="alert alert-warning d-flex align-items-center gap-2 rounded-0 mb-0" role="alert">
             <i class="oi" data-icon="warning" aria-hidden="true"/>
-            <span>Some texts have low contrast, which many users find hard to read. Hover a flagged text to see its contrast ratio.</span>
+            <span>Some texts have low contrast, which many users find hard to read. Click a flagged text to see its contrast ratio and how to fix it.</span>
             <a class="alert-link text-decoration-underline text-nowrap ms-auto" href="https://dequeuniversity.com/rules/axe/4.11/color-contrast" target="_blank" rel="noreferrer noopener">Learn more <i class="oi oi-sm" data-icon="open_in_new" role="img" aria-hidden="true"/></a>
         </div>
         <iframe class="d-block flex-grow-1 w-100" src="/website/theme_colors_preview" t-on-load="this.onIframeLoad"/>
