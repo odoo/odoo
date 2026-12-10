@@ -1,9 +1,15 @@
 import { Plugin } from "@html_editor/plugin";
 import { closestElement, selectElements } from "@html_editor/utils/dom_traversal";
-import { leftPos, rightPos } from "@html_editor/utils/position";
+import { endPos, leftPos, rightPos, startPos } from "@html_editor/utils/position";
 import { QWebPicker } from "./qweb_picker";
-import { isElement, PROTECTED_QWEB_SELECTOR } from "@html_editor/utils/dom_info";
-import { normalizeCursorPosition } from "@html_editor/utils/selection";
+import {
+    isElement,
+    isSelfClosingElement,
+    isTextNode,
+    PROTECTED_QWEB_SELECTOR,
+} from "@html_editor/utils/dom_info";
+import { withSequence } from "@html_editor/utils/resource";
+import { normalizeCursorPosition, normalizeDeepCursorPosition } from "@html_editor/utils/selection";
 
 const isUnsplittableQWebElement = (node) =>
     isElement(node) &&
@@ -26,6 +32,12 @@ export class QWebPlugin extends Plugin {
     resources = {
         /** Handlers */
         selectionchange_handlers: this.onSelectionChange.bind(this),
+        beforeinput_handlers: withSequence(1, (ev) => {
+            if (ev.inputType?.startsWith("insert")) {
+                this.normalizeQWebBranchSelection();
+            }
+        }),
+        before_paste_handlers: withSequence(1, this.normalizeQWebBranchSelection.bind(this)),
         clean_handlers: this.clearDataAttributes.bind(this),
         clean_for_save_handlers: ({ root }) => {
             this.clearDataAttributes(root);
@@ -85,6 +97,66 @@ export class QWebPlugin extends Plugin {
         if (this.picker.isOpen) {
             this.picker.close();
         }
+    }
+
+    normalizeQWebBranchSelection() {
+        const { anchorNode, anchorOffset, isCollapsed } =
+            this.dependencies.selection.getEditableSelection();
+        if (!isCollapsed || (isTextNode(anchorNode) && anchorNode.textContent.trim())) {
+            return;
+        }
+        const skipWs = (n, prop) => (n && isTextNode(n) && !n.textContent.trim() ? n[prop] : n);
+        const prev = skipWs(
+            isTextNode(anchorNode)
+                ? anchorNode.previousSibling
+                : anchorNode.childNodes[anchorOffset - 1],
+            "previousElementSibling"
+        );
+        const next = skipWs(
+            isTextNode(anchorNode)
+                ? anchorNode.nextSibling
+                : anchorNode.childNodes[anchorOffset],
+            "nextElementSibling"
+        );
+        if (!prev?.matches?.("[t-if], [t-elif]") || !next?.matches?.("[t-elif], [t-else]")) {
+            return;
+        }
+        const branches = [prev];
+        while (
+            !branches[0].hasAttribute("t-if") &&
+            branches[0].previousElementSibling?.matches("[t-if], [t-elif]")
+        ) {
+            branches.unshift(branches[0].previousElementSibling);
+        }
+        for (let el = next; el?.matches("[t-elif], [t-else]"); el = el.nextElementSibling) {
+            branches.push(el);
+            if (el.hasAttribute("t-else")) {
+                break;
+            }
+        }
+        const active = branches.find((el) => el.dataset.oeTGroupActive === "true");
+        if (!active) {
+            return;
+        }
+        const isOnLeft = branches.indexOf(active) <= branches.indexOf(prev);
+        const canInsertInside = active.isContentEditable && !isSelfClosingElement(active);
+        const [node, offset] = canInsertInside
+            ? isOnLeft
+                ? endPos(active)
+                : startPos(active)
+            : isOnLeft
+            ? rightPos(branches.at(-1))
+            : leftPos(branches[0]);
+        const normalize =
+            canInsertInside &&
+            !closestElement(
+                normalizeDeepCursorPosition(node, offset)[0],
+                "[data-oe-t-group]:not([data-oe-t-group-active])"
+            );
+        this.dependencies.selection.setSelection(
+            { anchorNode: node, anchorOffset: offset },
+            { normalize }
+        );
     }
 
     normalize(root) {

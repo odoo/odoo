@@ -1,5 +1,13 @@
 import { describe, expect, test } from "@odoo/hoot";
-import { click, dblclick, queryAll, queryAllTexts, queryOne, select } from "@odoo/hoot-dom";
+import {
+    click,
+    dblclick,
+    manuallyDispatchProgrammaticEvent,
+    queryAll,
+    queryAllTexts,
+    queryOne,
+    select,
+} from "@odoo/hoot-dom";
 import { animationFrame, tick } from "@odoo/hoot-mock";
 import { setupEditor } from "./_helpers/editor";
 import { getContent, setSelection } from "./_helpers/selection";
@@ -7,7 +15,7 @@ import { QWebPlugin } from "@html_editor/others/qweb_plugin";
 import { MAIN_PLUGINS } from "@html_editor/plugin_sets";
 import { dispatchClean } from "./_helpers/dispatch";
 
-import { bold, setColor, setFontSize } from "./_helpers/user_actions";
+import { bold, insertText, setColor, setFontSize } from "./_helpers/user_actions";
 import { unformat } from "./_helpers/format";
 
 const config = { Plugins: [...MAIN_PLUGINS, QWebPlugin] };
@@ -461,5 +469,39 @@ test("should not apply font tag to t nodes (protects if else nodes separation)",
                 </t>
             </p>
         ]`)
+    );
+});
+
+test("keep caret inside active branch when inserting between conditional branches", async () => {
+    const { editor, el } = await setupEditor(
+        `<div><t t-if="test">if</t>\n    <t t-else="">else</t></div>`,
+        { config }
+    );
+    const gapNode = el.querySelector("[t-else]").previousSibling;
+    setSelection({ anchorNode: gapNode, anchorOffset: gapNode.length });
+    await insertText(editor, "!");
+    setSelection({ anchorNode: gapNode, anchorOffset: gapNode.length });
+    await manuallyDispatchProgrammaticEvent(editor.editable, "beforeinput", {
+        inputType: "insertParagraph",
+    });
+    dispatchClean(editor);
+    expect(getContent(el)).toBe(
+        `<div><t t-if="test">if!<br>[]</t>&nbsp;<t t-else="">else</t></div>`
+    );
+});
+
+test("move caret outside group on insert when active branch is not editable", async () => {
+    const { editor, el } = await setupEditor(
+        `<div><t t-if="test" t-out="x">if</t>\n    <t t-else="">else</t></div>`,
+        { config }
+    );
+    const gapNode = el.querySelector("[t-else]").previousSibling;
+    setSelection({ anchorNode: gapNode, anchorOffset: gapNode.length });
+    await manuallyDispatchProgrammaticEvent(editor.editable, "beforeinput", {
+        inputType: "insertParagraph",
+    });
+    dispatchClean(editor);
+    expect(getContent(el)).toBe(
+        `<div><t t-if="test" t-out="x" data-oe-protected="true" contenteditable="false">if</t>\n    <t t-else="">else</t><br>[]<br></div>`
     );
 });
