@@ -1,6 +1,8 @@
+from contextlib import suppress
 from lxml import etree
 
 from odoo import _, models, Command
+from odoo.exceptions import UserError
 from odoo.tools import html2plaintext
 from odoo.tools.float_utils import float_is_zero, float_round
 from odoo.addons.account.tools import dict_to_xml
@@ -1176,6 +1178,11 @@ class AccountEdiXmlUBL20(models.AbstractModel):
             invoice_values['name'] = ref
         elif ref:
             invoice_values['ref'] = ref
+            if invoice.is_purchase_document() and 'l10n_latam_document_type_id' in invoice._fields and invoice.l10n_latam_document_type_id:
+                # The vendor's number is the document number of LATAM vendor bills, when its format is valid
+                with suppress(UserError):
+                    invoice_values['l10n_latam_document_number'] = invoice.l10n_latam_document_type_id._format_document_number(ref)
+                    del invoice_values['ref']
         invoice_values['invoice_origin'] = (
             tree.findtext('./{*}OrderReference/{*}ID')
             or ' '.join([desc.text for desc in tree.findall('.//{*}Item/{*}Description') if desc.text])
