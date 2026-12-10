@@ -1105,3 +1105,188 @@ test("required checkbox group has one error message for the group", async () => 
         expect(errorMessageEl).toHaveText("Please select at least one option.");
     }
 });
+
+const formWithConditionalRequiredCheckbox = /* html */ `
+    <section class="s_website_form">
+        <form action="/website/form/" method="post" enctype="multipart/form-data" data-model_name="mail.mail">
+            <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom" data-type="boolean">
+                <div class="row s_col_no_resize s_col_no_bgcolor">
+                    <label class="col-sm-auto s_website_form_label" style="width: 200px;" for="checkbox1">
+                        <span class="s_website_form_label_content">Checkbox 1</span>
+                    </label>
+                    <div class="col-sm">
+                        <div class="form-check">
+                            <input type="checkbox" value="Yes" class="s_website_form_input form-check-input" name="Checkbox 1" id="checkbox1">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom s_website_form_required s_website_form_field_hidden_if d-none" data-type="boolean" data-visibility-dependency="Checkbox 1" data-visibility-comparator="!selected" data-visibility-condition="Yes">
+                <div class="row s_col_no_resize s_col_no_bgcolor">
+                    <label class="col-sm-auto s_website_form_label" style="width: 200px;" for="checkbox2">
+                        <span class="s_website_form_label_content">Checkbox 2</span>
+                        <span class="s_website_form_mark"> *</span>
+                    </label>
+                    <div class="col-sm">
+                        <div class="form-check">
+                            <input type="checkbox" value="Yes" class="s_website_form_input form-check-input" name="Checkbox 2" required="" id="checkbox2">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-0 py-2 col-12 s_website_form_submit text-end s_website_form_no_submit_label" data-name="Submit Button">
+                <div style="width: 200px;" class="s_website_form_label"></div>
+                <span id="s_website_form_result"></span>
+                <a href="#" role="button" class="btn btn-primary s_website_form_send">Submit</a>
+            </div>
+        </form>
+    </section>
+`;
+
+test("visible conditional required checkbox blocks the form until checked", async () => {
+    const formSent = Promise.withResolvers();
+    onRpc("/website/form/mail.mail", () => {
+        expect.step("form sent");
+        formSent.resolve();
+        return {};
+    });
+    await startInteractions(formWithConditionalRequiredCheckbox);
+    const checkbox2El = queryOne("input[name='Checkbox 2']");
+    checkField(checkbox2El, true, false);
+
+    await click("a.s_website_form_send");
+    checkField(checkbox2El, true, true);
+    expect.verifySteps([]);
+
+    await click(checkbox2El);
+    await advanceTime(400); // Debounce delay.
+    await click("a.s_website_form_send");
+    await formSent.promise;
+    expect.verifySteps(["form sent"]);
+});
+
+test("hidden conditional required checkbox does not block the form", async () => {
+    const formSent = Promise.withResolvers();
+    onRpc("/website/form/mail.mail", () => {
+        expect.step("form sent");
+        formSent.resolve();
+        return {};
+    });
+    await startInteractions(formWithConditionalRequiredCheckbox);
+    const checkbox2El = queryOne("input[name='Checkbox 2']");
+
+    await click("input[name='Checkbox 1']");
+    await advanceTime(400); // Debounce delay.
+    // Hidden, hence disabled: no longer required.
+    checkField(checkbox2El, false, false);
+
+    await click("a.s_website_form_send");
+    checkField(checkbox2El, false, false);
+    await formSent.promise;
+    expect.verifySteps(["form sent"]);
+});
+
+test("a custom field whose name has quotes is submitted under that name", async () => {
+    // The form editor stores `Test1"'` as `Test1&quot;'`: the server decodes it.
+    const fieldName = "Test1&quot;'";
+    const formSent = Promise.withResolvers();
+    onRpc("/website/form/mail.mail", async (request) => {
+        const formData = await request.formData();
+        expect(formData.get(fieldName)).toBe("test1");
+        expect.step("form sent");
+        formSent.resolve();
+        return {};
+    });
+    await startInteractions(`
+        <section class="s_website_form" data-snippet="s_website_form">
+            <div class="container">
+                <form action="/website/form/" method="post" enctype="multipart/form-data" class="o_mark_required" data-mark="*" data-model_name="mail.mail">
+                    <div class="s_website_form_rows row s_col_no_bgcolor">
+                        <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom" data-type="char">
+                            <div class="row s_col_no_resize s_col_no_bgcolor">
+                                <label class="col-form-label col-sm-auto s_website_form_label" style="width: 200px" for="special">
+                                    <span class="s_website_form_label_content">Test1"'</span>
+                                </label>
+                                <div class="col-sm">
+                                    <input class="form-control s_website_form_input" type="text" name="${fieldName.replaceAll("&", "&amp;")}" id="special"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-0 py-2 col-12 s_website_form_submit" data-name="Submit Button">
+                            <div style="width: 200px;" class="s_website_form_label"/>
+                            <a href="#" role="button" class="btn btn-primary s_website_form_send">Submit</a>
+                            <span id="s_website_form_result"/>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+    `);
+    expect("input.s_website_form_input").toHaveAttribute("name", fieldName);
+    // Blur rather than Enter, which would already submit the form.
+    await contains("input.s_website_form_input").fill("test1", { confirm: "blur" });
+    await advanceTime(400); // Debounce delay.
+    await click("a.s_website_form_send");
+    await formSent.promise;
+    expect.verifySteps(["form sent"]);
+});
+
+function contactUsForm(emailTo = "") {
+    return `
+        <span class="hidden" data-for="contactus_form" data-values="{'email_to': 'company@mail.com'}"></span>
+        <section class="s_website_form" data-snippet="s_website_form">
+            <div class="container">
+                <form id="contactus_form" action="/website/form/" method="post" enctype="multipart/form-data" class="o_mark_required" data-mark="*" data-model_name="mail.mail">
+                    <div class="s_website_form_rows row s_col_no_bgcolor">
+                        <div class="mb-3 col-12 s_website_form_field s_website_form_dnone">
+                            <div class="row s_col_no_resize s_col_no_bgcolor">
+                                <label class="col-form-label col-sm-auto s_website_form_label" style="width: 200px" for="contact7">
+                                    <span class="s_website_form_label_content">Email To</span>
+                                </label>
+                                <div class="col-sm">
+                                    <input id="contact7" type="hidden" class="form-control s_website_form_input" name="email_to"${emailTo ? ` value="${emailTo}"` : ""}/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-0 py-2 col-12 s_website_form_submit" data-name="Submit Button">
+                            <div style="width: 200px;" class="s_website_form_label"/>
+                            <a href="#" role="button" class="btn btn-primary s_website_form_send">Submit</a>
+                            <span id="s_website_form_result"/>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+    `;
+}
+
+async function expectContactUsSentTo(html, expectedEmailTo) {
+    const formSent = Promise.withResolvers();
+    onRpc("/website/form/mail.mail", async (request) => {
+        const formData = await request.formData();
+        expect.step(`sent to ${formData.get("email_to")}`);
+        formSent.resolve();
+        return {};
+    });
+    await startInteractions(html);
+    await click("a.s_website_form_send");
+    await formSent.promise;
+    expect.verifySteps([`sent to ${expectedEmailTo}`]);
+}
+
+test("contact us form without recipient is sent to the email given by the server", async () => {
+    await expectContactUsSentTo(contactUsForm(), "company@mail.com");
+});
+
+test("contact us form with an edited recipient is sent to that recipient", async () => {
+    await expectContactUsSentTo(contactUsForm("test@test.test"), "test@test.test");
+});
+
+test("the server recipient email is not left in the form when interactions stop", async () => {
+    // Interactions stop when the editor starts: the company email must not
+    // become the saved recipient.
+    const { core } = await startInteractions(contactUsForm());
+    expect("input[name='email_to']").toHaveAttribute("value", "company@mail.com");
+    core.stopInteractions();
+    expect("input[name='email_to']").not.toHaveAttribute("value", "company@mail.com");
+});

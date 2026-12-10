@@ -17,7 +17,7 @@ import {
     test,
     waitFor,
 } from "@odoo/hoot";
-import { animationFrame } from "@odoo/hoot-dom";
+import { animationFrame, queryAll } from "@odoo/hoot-dom";
 import {
     contains,
     defineModels,
@@ -1158,6 +1158,95 @@ test("contains conditional visibility value for 'record' field", async () => {
 
     await contains(".form-switch input[data-id='1']").click();
     expect(fieldB).toHaveAttribute("data-visibility-condition", '["1","2"]');
+});
+
+describe("Contact us recipient email (from the contactus tours)", () => {
+    // Like /contactus: the hidden email_to input is empty and the company email
+    // comes from a data-for element rendered by the server.
+    const dataFor = `<span class="hidden" data-for="contactus_form" data-values="{'email_to': 'company@mail.com'}"></span>`;
+    function contactUsForm() {
+        return `
+            <section class="s_website_form" data-snippet="s_website_form" data-name="Form">
+                <form id="contactus_form" data-model_name="mail.mail" class="o_mark_required" data-mark="*">
+                    <div class="s_website_form_rows row s_col_no_bgcolor">
+                        <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom" data-type="char">
+                            <div class="row s_col_no_resize s_col_no_bgcolor">
+                                <label class="col-form-label col-sm-auto s_website_form_label" style="width: 200px" for="contact1">
+                                    <span class="s_website_form_label_content">Name</span>
+                                </label>
+                                <div class="col-sm">
+                                    <input class="form-control s_website_form_input" type="text" name="Name" id="contact1"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3 col-12 s_website_form_field s_website_form_dnone">
+                            <div class="row s_col_no_resize s_col_no_bgcolor">
+                                <label class="col-form-label col-sm-auto s_website_form_label" style="width: 200px" for="contact7">
+                                    <span class="s_website_form_label_content">Email To</span>
+                                </label>
+                                <div class="col-sm">
+                                    <input id="contact7" type="hidden" class="form-control s_website_form_input" name="email_to"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="s_website_form_submit">
+                            <div class="s_website_form_label"/>
+                            <a class="btn btn-primary s_website_form_send">Submit</a>
+                        </div>
+                    </div>
+                </form>
+            </section>`;
+    }
+    beforeEach(() => {
+        onRpc("get_authorized_fields", () => ({}));
+        onRpc("res.company", "read", () => [{ email: "company@mail.com" }]);
+    });
+
+    test("saving another option doesn't turn the company email into a fixed recipient", async () => {
+        const savedViews = [];
+        onRpc("ir.ui.view", "save", ({ args }) => {
+            savedViews.push(args[1]);
+            return true;
+        });
+        // Resetting the email_to filled by the live page when the editor starts
+        // is tested in the form interaction tests.
+        await setupWebsiteBuilder(contactUsForm(), {
+            beforeWrapwrapContent: dataFor,
+            loadIframeBuilderTemplates: true,
+        });
+
+        await contains(":iframe .s_website_form_input[name='Name']").click();
+        await unfoldAllOptionsGroups();
+        // The recipient falls back to the company email.
+        expect(".o_hb_row[data-label='Recipient Emails'] input").toHaveValue("company@mail.com");
+        await contains("[data-action-id='setMark'] input").edit("**");
+        expect(":iframe form").toHaveAttribute("data-mark", "**");
+
+        await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
+        expect(savedViews).toHaveLength(1);
+        expect(savedViews[0]).toInclude('data-mark="**"');
+        expect(savedViews[0]).not.toInclude("company@mail.com");
+    });
+
+    test("an edited recipient email is saved in email_to", async () => {
+        const savedViews = [];
+        onRpc("ir.ui.view", "save", ({ args }) => {
+            savedViews.push(args[1]);
+            return true;
+        });
+        await setupWebsiteBuilder(contactUsForm(), {
+            beforeWrapwrapContent: dataFor,
+            loadIframeBuilderTemplates: true,
+        });
+        await contains(":iframe .s_website_form_input[name='Name']").click();
+        await unfoldAllOptionsGroups();
+        await contains(".o_hb_row[data-label='Recipient Emails'] input").edit("test@test.test");
+        expect(":iframe input[name='email_to']").toHaveValue("test@test.test");
+
+        await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
+        expect(savedViews).toHaveLength(1);
+        expect(savedViews[0]).toInclude('name="email_to" value="test@test.test"');
+    });
 });
 
 describe("Many2one Field", () => {
@@ -2366,6 +2455,33 @@ describe("Form editor behaviours", () => {
         expect(fieldB).toHaveAttribute("data-visibility-condition", "Option 2");
     });
 
+    test("'Is not equal to' visibility rule on a single checkbox dependency", async () => {
+        const checkboxField = (name) => `
+            <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom" data-type="boolean">
+                <div class="row s_col_no_resize s_col_no_bgcolor">
+                    <label class="col-sm-auto s_website_form_label" style="width: 200px" for="${name}">
+                        <span class="s_website_form_label_content">${name}</span>
+                    </label>
+                    <div class="col-sm">
+                        <div class="form-check">
+                            <input type="checkbox" value="Yes" class="s_website_form_input form-check-input" name="${name}" id="${name}"/>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        await setupWebsiteBuilder(formWithFields(checkboxField("c1") + checkboxField("c2")));
+        const fieldC2 = fieldSelector("c2");
+        await setVisibleOnlyIf(fieldC2);
+        await contains("button#hidden_condition_opt").click();
+        await contains(".o_popover [data-action-value='c1']").click();
+
+        await contains("button#hidden_condition_record_opt:contains('Is equal to')").click();
+        await contains(".o_popover [data-data-attribute-action-value='!selected']").click();
+        expect(fieldC2).toHaveAttribute("data-visibility-dependency", "c1");
+        expect(fieldC2).toHaveAttribute("data-visibility-comparator", "!selected");
+        expect(fieldC2).toHaveAttribute("data-visibility-condition", "Yes");
+    });
+
     test("model-required fields can't be removed", async () => {
         await setupWebsiteBuilderWithSnippet("s_website_form");
         // Selecting the form loads the available form models (the action name).
@@ -2374,6 +2490,103 @@ describe("Form editor behaviours", () => {
         expect(
             `.o_hb_options_container_header span[title='The field "subject" is mandatory for the action "Send an E-mail".'] > button[data-icon="delete"][disabled]`
         ).toHaveCount(1);
+    });
+
+    test("form fields are not editable text, inner content dropped in the form is", async () => {
+        await setupWebsiteBuilder(`
+            <section class="s_website_form" data-snippet="s_website_form" data-name="Form">
+                <div class="container-fluid">
+                    <form data-model_name="mail.mail">
+                        <div class="s_website_form_rows row s_col_no_bgcolor">
+                            ${customCharField("a")}
+                            <div class="s_website_form_inner_content col-12">
+                                <h2 class="card-title">Inner title</h2>
+                            </div>
+                            <div class="s_website_form_submit">
+                                <div class="s_website_form_label"/>
+                                <a class="btn btn-primary s_website_form_send">Submit</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </section>`);
+        expect(queryOne(":iframe .s_website_form_input[name='a']").isContentEditable).toBe(false);
+        expect(queryOne(":iframe .s_website_form_field .col-sm").isContentEditable).toBe(false);
+        expect(queryOne(":iframe .s_website_form_inner_content h2").isContentEditable).toBe(true);
+    });
+
+    test("a form can't be dropped inside another form", async () => {
+        await setupWebsiteBuilder(`
+            <section>
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <p>Outside</p>
+                        </div>
+                        <div class="col-lg-6">
+                            <form class="o_portal_address_form" action="/my/address/submit">
+                                <div class="row">
+                                    <div class="col-12"><p>Street</p></div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>`);
+        const dragUtils = await contains("#snippet_content [name='Form'] .o_snippet_thumbnail").drag();
+        expect(":iframe .oe_drop_zone").not.toHaveCount(0);
+        expect(":iframe form .oe_drop_zone").toHaveCount(0);
+        await dragUtils.cancel();
+    });
+
+    test("dropping and cloning forms, blocks and fields gives the fields unique ids", async () => {
+        onRpc("res.company", "read", () => [{ email: "company@mail.com" }]);
+        const formSelector = ":iframe .s_website_form form";
+        const expectUniqueFieldIds = () => {
+            const ids = queryAll(":iframe .s_website_form_input[id]").map((el) => el.id);
+            expect(new Set(ids).size).toBe(ids.length);
+        };
+        await setupWebsiteBuilderWithSnippet("s_title_form", { loadIframeBuilderTemplates: true });
+        expectUniqueFieldIds();
+
+        // Drop a second form.
+        const dragUtils = await contains("#snippet_content [name='Form'] .o_snippet_thumbnail").drag();
+        await dragUtils.moveTo(":iframe .oe_drop_zone:last");
+        await dragUtils.drop(getDragHelper());
+        await waitForEndOfOperation();
+        expect(formSelector).toHaveCount(2);
+        expectUniqueFieldIds();
+
+        // Clone the block containing the form(s).
+        let formCount = queryAll(formSelector).length;
+        const formsInBlock = queryAll(":iframe .s_title_form .s_website_form form").length;
+        await contains(":iframe .s_title_form").click();
+        await contains(
+            "[data-container-title='Title - Form'] .o_hb_options_container_header .oe_snippet_clone"
+        ).click();
+        await waitForEndOfOperation();
+        expect(formSelector).toHaveCount(formCount + formsInBlock);
+        expectUniqueFieldIds();
+
+        // Clone a form.
+        formCount = queryAll(formSelector).length;
+        await contains(":iframe .s_title_form:first .s_website_form:first").click();
+        await contains(
+            "[data-container-title='Form'] .o_hb_options_container_header .oe_snippet_clone"
+        ).click();
+        await waitForEndOfOperation();
+        expect(formSelector).toHaveCount(formCount + 1);
+        expectUniqueFieldIds();
+
+        // Clone a field.
+        const fieldCount = queryAll(":iframe .s_website_form_field").length;
+        await contains(":iframe .s_title_form:first .s_website_form_input[name='Your Name']:first").click();
+        await contains(
+            "[data-container-title='Field'] .o_hb_options_container_header .oe_snippet_clone"
+        ).click();
+        await waitForEndOfOperation();
+        expect(":iframe .s_website_form_field").toHaveCount(fieldCount + 1);
+        expectUniqueFieldIds();
     });
 
     test("'Is after' visibility rule on a date dependency", async () => {
