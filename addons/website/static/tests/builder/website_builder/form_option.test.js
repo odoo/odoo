@@ -1373,6 +1373,102 @@ describe("Many2one Field", () => {
     });
 });
 
+describe("Many2one Field refresh button", () => {
+    const refreshBtnSelector = ".o_hb_bg_options_container [data-icon='refresh']";
+    const rowSelector = ".o_we_table_wrapper table tr";
+
+    beforeEach(async () => {
+        onRpc("get_authorized_fields", () => ({
+            country_id: {
+                name: "country_id",
+                relation: "res.country",
+                string: "Country",
+                type: "many2one",
+            },
+        }));
+        await setupWebsiteBuilder(
+            `
+            <section class="s_website_form" data-snippet="s_website_form" data-name="Form">
+                <div class="container-fluid">
+                    <form action="/website/form/" method="post" class="o_mark_required" data-model_name="res.partner">
+                        <div class="s_website_form_rows">
+                            <div data-name="Field" class="s_website_form_field s_website_form_required" data-type="many2one">
+                                <div class="row">
+                                    <label class="s_website_form_label" for="oyeqnysxh10b">
+                                        <span class="s_website_form_label_content">Country</span>
+                                    </label>
+                                    <select class="form-select s_website_form_input" required="" id="oyeqnysxh10b" name="country_id">
+                                        <option selected="selected" id="oyeqnysxh10b0" value="1">Belgium</option>
+                                        <option id="oyeqnysxh10b1" value="2">Spain</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        `,
+            { loadIframeBuilderTemplates: true }
+        );
+        const env = MockServer.env;
+        env["res.country"].create({ name: "Belgium" });
+        env["res.country"].create({ name: "Spain" });
+        env["res.country"].create({ name: "India" });
+    });
+
+    test("refresh updates the name of a listed record", async () => {
+        MockServer.env["res.country"].write([1], { name: "Belgique" });
+        await contains(":iframe section span:contains(Country)").click();
+        expect(`${rowSelector}:first .o_hb_list_readonly_item`).toHaveText("Belgium");
+
+        await contains(refreshBtnSelector).click();
+        await waitForEndOfOperation();
+
+        expect(`${rowSelector}:first .o_hb_list_readonly_item`).toHaveText("Belgique");
+        expect(":iframe select option:first").toHaveText("Belgique");
+        expect(":iframe select option[selected]").toHaveText("Belgique");
+    });
+
+    test("refresh asks for confirmation before removing a listed record deleted from the database", async () => {
+        MockServer.env["res.country"].unlink([2]);
+        await contains(":iframe section span:contains(Country)").click();
+        expect(rowSelector).toHaveCount(2);
+
+        await contains(refreshBtnSelector).click();
+        await waitFor(".modal-dialog");
+        expect(".modal-dialog").toHaveText(/Spain/);
+        await contains(".modal-footer .btn-primary:contains('Refresh')").click();
+
+        await expectElementCount(rowSelector, 1);
+        await expectElementCount(":iframe select option", 1);
+        expect(":iframe select option[selected]").toHaveText("Belgium");
+    });
+
+    test("cancelling the refresh keeps the listed records", async () => {
+        MockServer.env["res.country"].unlink([2]);
+        await contains(":iframe section span:contains(Country)").click();
+
+        await contains(refreshBtnSelector).click();
+        await contains(".modal-footer button:contains('Discard')").click();
+
+        await expectElementCount(rowSelector, 2);
+        await expectElementCount(":iframe select option", 2);
+    });
+
+    test("refresh is prevented when it would remove every listed record", async () => {
+        MockServer.env["res.country"].unlink([1, 2]);
+        await contains(":iframe section span:contains(Country)").click();
+
+        await contains(refreshBtnSelector).click();
+        await waitFor(".modal-dialog");
+        expect(".modal-dialog").toHaveText(/Refreshing would make this field empty/);
+        await contains(".modal-footer .btn-primary").click();
+
+        await expectElementCount(rowSelector, 2);
+        expect(":iframe select option").toHaveCount(2);
+    });
+});
+
 test("other option attributes are preserved when switching between radio and select, removed for other field types", async () => {
     onRpc("get_authorized_fields", () => ({}));
     await setupWebsiteBuilder(formSelectXml, { loadIframeBuilderTemplates: true });
