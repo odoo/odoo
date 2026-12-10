@@ -10,6 +10,19 @@
                 --LineNumber-offset: {{this.lineNumberOffset}}
             </attribute>
         </tbody>
+        <!-- Short headers show the full label set as help, without repeating the short one -->
+        <xpath expr="//div[@t-att-data-tooltip='column.label']" position="attributes">
+            <attribute name="t-att-data-tooltip">column.help or column.label</attribute>
+            <attribute name="t-att-data-tooltip-template">
+                column.help and !this.debugMode.isActive() ? false : tooltipTemplate
+            </attribute>
+        </xpath>
+        <xpath
+            expr="//th[@t-elif=&quot;column.type === 'column_group'&quot;]//div[hasclass('d-flex')]"
+            position="attributes"
+        >
+            <attribute name="t-att-data-tooltip">column.fields[0].help</attribute>
+        </xpath>
     </t>
 
     <t
