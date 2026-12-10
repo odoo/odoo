@@ -7,6 +7,18 @@ from odoo import models, _
 class MrpProduction(models.Model):
     _inherit = 'mrp.production'
 
+    def write(self, vals):
+        res = super().write(vals)
+        if 'date_finished' in vals:
+            self.filtered(lambda p: p.state == 'done')._update_produced_lots_dates()
+        return res
+
+    def _update_produced_lots_dates(self):
+        for production in self:
+            # The lot recomputes its expiration date only if it was not entered by hand.
+            lots = production.move_finished_ids.move_line_ids.lot_id.filtered(lambda l: not l.production_date)
+            lots.production_date = production.date_finished
+
     def pre_button_mark_done(self):
         confirm_expired_lots = self._check_expired_lots()
         if confirm_expired_lots:
