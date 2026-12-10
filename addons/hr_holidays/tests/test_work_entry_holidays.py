@@ -429,6 +429,40 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
         self.assertEqual(sum(vals['duration'] for vals in work_entries_vals), 32, "The combined duration of the work entries for flexible employee should "
                                                                         "be number of days * hours per day")
 
+    def test_flexible_employee_hourly_leave_no_virtual_work(self):
+        work_entry_type_paid = self.env['hr.work.entry.type'].create({
+            'name': 'Paid leave',
+            'code': 'PAID',
+            'count_as': 'absence',
+            'requires_allocation': False,
+            'request_unit': 'hour',
+            'unit_of_measure': 'hour',
+        })
+        calendar_flexible = self.env['resource.calendar'].create({
+            'name': 'Flexible Calendar',
+            'calendar_type': 'undefined',
+            'attendance_ids': [],
+            'hours_per_week': 38,
+            'hours_per_day': 38 / 6,
+        })
+        self.jules_emp.resource_calendar_id = calendar_flexible
+        leave = self.env['hr.leave'].create({
+            'name': 'Paid leave',
+            'employee_id': self.jules_emp.id,
+            'work_entry_type_id': work_entry_type_paid.id,
+            'request_date_from': date(2024, 9, 10),
+            'request_date_to': date(2024, 9, 10),
+            'request_hour_from': 6,
+            'request_hour_to': 10,
+        })
+        leave.with_user(SUPERUSER_ID)._action_validate()
+
+        work_entries_vals = self.jules_emp.generate_work_entries(date(2024, 9, 9), date(2024, 9, 11))
+        self.assertEqual(
+            [(vals['date'], vals['work_entry_type_id'], vals['duration']) for vals in work_entries_vals],
+            [(date(2024, 9, 10), work_entry_type_paid, 4)],
+        )
+
     def test_refuse_approved_leave(self):
         start = datetime(2019, 10, 10, 6, 0)
         end = datetime(2019, 10, 10, 18, 0)
