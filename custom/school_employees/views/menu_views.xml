@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Move the academic staff menu from University > People into the Employees app -->
+    <record id="school_management.menu_school_teacher_all" model="ir.ui.menu">
+        <field name="parent_id" ref="hr.menu_hr_root"/>
+        <field name="sequence">30</field>
+    </record>
+
+    <!-- Move staff management (staff list, attendance) under Employees as well -->
+    <record id="school_management.menu_university_staff_attendance_category" model="ir.ui.menu">
+        <field name="parent_id" ref="hr.menu_hr_root"/>
+        <field name="sequence">32</field>
+    </record>
+
+</odoo>
