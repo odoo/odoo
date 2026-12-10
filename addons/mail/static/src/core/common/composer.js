@@ -10,13 +10,7 @@ import {
 import { groupAttachments } from "@mail/utils/common/attachments";
 import { MessageHighlightPlugin } from "@mail/core/common/message_highlight_plugin";
 import { RecordLinkPlugin } from "@mail/core/common/record_link_plugin";
-import {
-    onExternalClick,
-    propComputed,
-    useMaybePlugin,
-    usePropsPlus,
-    useVisible,
-} from "@mail/utils/common/hooks";
+import { onExternalClick, useMaybePlugin, useVisible } from "@mail/utils/common/hooks";
 import {
     addLink,
     htmlToTextContentInline,
@@ -185,11 +179,11 @@ export class Composer extends Component {
             useViewportChange(updateSoftKeyboardOpen);
         }
         this.store = useService("mail.store");
-        this.props = usePropsPlus({
+        this.props = useProps({
             allowUpload: t.boolean().optional(true),
             autofocus: t.or([t.number(), t.boolean()]).optional(0),
             className: t.string().optional(""),
-            composer: propComputed(t.instanceOf(this.store["Composer"])),
+            composer: t.signal(t.instanceOf(this.store["Composer"])),
             disabled: t.boolean().optional(),
             dropzoneRef: t.signal(t.instanceOf(HTMLElement)).optional(),
             mode: t.selection(["compact", "normal", "extended"]).optional("normal"),
@@ -276,7 +270,8 @@ export class Composer extends Component {
             },
             { capture: true }
         );
-        if (this.props.dropzoneRef) {
+        // an absent dropzoneRef reads undefined, while a passed signal.ref starts at null
+        if (this.props.dropzoneRef() !== undefined) {
             if (this.props.composer().message) {
                 useVisible(this.props.dropzoneRef, (isVisible) => {
                     this.props.composer().isEditComposerVisible = Boolean(isVisible);

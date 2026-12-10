@@ -5,13 +5,7 @@ import { MessagingMenuEmpty } from "@mail/core/public_web/messaging_menu/messagi
 import { MessagingMenuItem } from "@mail/core/public_web/messaging_menu/messaging_menu_item";
 import { NotificationItem } from "@mail/core/public_web/notification_item";
 import { htmlToTextContentInline } from "@mail/utils/common/format";
-import {
-    onClickIntent,
-    propComputed,
-    propStatic,
-    useOnBottomScrolled,
-    usePropsPlus,
-} from "@mail/utils/common/hooks";
+import { onClickIntent, useOnBottomScrolled } from "@mail/utils/common/hooks";
 import { SearchStatePlugin } from "@mail/utils/common/search_state_plugin";
 import { computedShallowEqual, incrementFn } from "@mail/utils/common/signal";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
@@ -27,6 +21,7 @@ import {
     types,
     useEffect,
     usePlugin,
+    useProps,
 } from "@odoo/owl";
 
 import { hasTouch, isDisplayStandalone, isIOS } from "@web/core/browser/feature_detection";
@@ -131,17 +126,15 @@ export class MessagingMenu extends Component {
         this.notification = useService("mail.notification.permission");
         this.store = useService("mail.store");
         this.ui = usePlugin(UIPlugin);
-        this.props = usePropsPlus({
-            close: propStatic(types.function().optional()),
+        this.props = useProps({
+            close: types.function().optional().static(),
             /** In the folded discuss sidebar: only the tabs show. */
-            folded: propComputed(types.boolean().optional(false)),
-            onToggleSidebar: propStatic(types.function().optional()),
-            searchInputAutofocus: propStatic(
-                types.signal(types.number()).optional(() => signal(0))
-            ),
-            selectedState: propStatic(
-                types.signal(types.instanceOf(this.store.MessagingMenuUIState))
-            ),
+            folded: types.signal(types.boolean()).optional(false),
+            onToggleSidebar: types.function().optional().static(),
+            searchInputAutofocus: types
+                .signal(types.number(), { settable: true })
+                .optional(() => signal(0)),
+            selectedState: types.signal(types.instanceOf(this.store.MessagingMenuUIState)),
         });
         this.state = this.props.selectedState;
         this.activeTab = computed(() => this.state().activeTab);

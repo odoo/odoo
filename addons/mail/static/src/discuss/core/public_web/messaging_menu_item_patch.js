@@ -3,19 +3,13 @@ import { useThreadActions } from "@mail/core/common/thread_actions";
 import { useThreadPreview } from "@mail/core/common/thread_preview";
 import { MessagingMenuItem } from "@mail/core/public_web/messaging_menu/messaging_menu_item";
 import { MessageSeenIndicator } from "@mail/discuss/core/common/message_seen_indicator";
-import {
-    mergeProps,
-    onClickIntent,
-    PEEK_DELAY,
-    propStatic,
-    usePropsPlus,
-} from "@mail/utils/common/hooks";
+import { mergeProps, onClickIntent, PEEK_DELAY } from "@mail/utils/common/hooks";
 
 import { isMobileOS } from "@web/core/browser/feature_detection";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { _t } from "@web/core/l10n/translation";
 
-import { signal, types, useListener } from "@odoo/owl";
+import { signal, types, useListener, useProps } from "@odoo/owl";
 import { patch } from "@web/core/utils/patch";
 import { PANEL_CONTAINER_TYPE } from "@mail/core/common/action";
 
@@ -32,8 +26,8 @@ const messagingMenuItemPatch = {
         });
         mergeProps(
             this.props,
-            usePropsPlus({
-                channel: propStatic(types.instanceOf(this.store["discuss.channel"]).optional()),
+            useProps({
+                channel: types.instanceOf(this.store["discuss.channel"]).optional().static(),
             })
         );
         this.isDiscussSidebarChannelActions = true;

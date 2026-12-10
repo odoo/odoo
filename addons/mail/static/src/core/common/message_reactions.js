@@ -1,9 +1,8 @@
-import { Component, t } from "@odoo/owl";
+import { Component, t, useProps } from "@odoo/owl";
 
 import { useMessageActions } from "@mail/core/common/message_actions";
 import { MessageReactionList, openReactionMenuType } from "@mail/core/common/message_reaction_list";
 import { QuickReactionMenu } from "@mail/core/common/quick_reaction_menu";
-import { propComputed, propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { useService } from "@web/core/utils/hooks";
 
@@ -15,11 +14,11 @@ export class MessageReactions extends Component {
         super.setup();
         this.ancestors = useAncestors();
         this.store = useService("mail.store");
-        this.props = usePropsPlus({
-            hasActions: propComputed(t.boolean().optional(true)),
-            isReadOnly: propStatic(t.signal(t.boolean())),
-            message: propComputed(t.instanceOf(this.store["mail.message"])),
-            openReactionMenu: propStatic(openReactionMenuType(this.store)),
+        this.props = useProps({
+            hasActions: t.signal(t.boolean()).optional(true),
+            isReadOnly: t.signal(t.boolean()),
+            message: t.signal(t.instanceOf(this.store["mail.message"])),
+            openReactionMenu: openReactionMenuType(this.store).static(),
         });
         this.messageActions = useMessageActions({ message: this.props.message });
     }
