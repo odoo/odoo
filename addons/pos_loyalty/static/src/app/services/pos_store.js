@@ -31,6 +31,7 @@ patch(PosStore.prototype, {
      * have (e.g. a non-`product.product` field), it can't be evaluated here. Warn and
      * drop such a reward at load, so it doesn't crash the order when it would apply.
      */
+<<<<<<< 5bfc0abd80aaeb2bc1b2c6639da3fbc22db927b9
     _checkRewardDomains() {
         for (const reward of this.models["loyalty.reward"].filter(
             (reward) => reward.reward_type === "discount"
@@ -40,6 +41,232 @@ patch(PosStore.prototype, {
             } catch (error) {
                 if (!(error instanceof InvalidDomainError || error instanceof TypeError)) {
                     throw error;
+||||||| bd952b615612314b8a3caab695890b03ae766e4d
+    async updatePrograms() {
+        return updateProgramsMutex.exec(async () => {
+            await this._updatePrograms();
+        });
+    },
+
+    // This method should never be called directly, use updatePrograms() instead
+    async _updatePrograms() {
+        const order = this.getOrder();
+        // 'order.delivery_provider_id' check is used for UrbanPiper orders (as loyalty points and rewards are not allowed for UrbanPiper orders)
+        if (!order || order.delivery_provider_id) {
+            return;
+        }
+        const changesPerProgram = {};
+        const programsToCheck = new Set();
+        // By default include all programs that are considered 'applicable'
+        for (const program of this.models["loyalty.program"].getAll()) {
+            if (order._programIsApplicable(program)) {
+                programsToCheck.add(program.id);
+            }
+        }
+        for (const pe of Object.values(order.uiState.couponPointChanges)) {
+            if (!changesPerProgram[pe.program_id]) {
+                changesPerProgram[pe.program_id] = [];
+                programsToCheck.add(pe.program_id);
+            }
+            changesPerProgram[pe.program_id].push(pe);
+        }
+        for (const coupon of order._code_activated_coupon_ids) {
+            programsToCheck.add(coupon.program_id.id);
+        }
+        const programs = [...programsToCheck].map((programId) =>
+            this.models["loyalty.program"].get(programId)
+        );
+        const pointsAddedPerProgram = order.pointsForPrograms(programs);
+        for (const program of this.models["loyalty.program"].getAll()) {
+            // Future programs may split their points per unit paid (gift cards for example), consider a non applicable program to give no points
+            const pointsAdded = order._programIsApplicable(program)
+                ? pointsAddedPerProgram[program.id]
+                : [];
+            // For programs that apply to both (loyalty) we always add a change of 0 points, if there is none, since it makes it easier to
+            //  track for claimable rewards, and makes sure to load the partner's loyalty card.
+            if (program.is_nominative && !pointsAdded.length && order.getPartner()) {
+                pointsAdded.push({ points: 0 });
+            }
+            const oldChanges = changesPerProgram[program.id] || [];
+            // Update point changes for those that exist
+            for (
+                let idx = 0;
+                idx < Math.min(pointsAdded.length, oldChanges.length) && !oldChanges[idx].manual;
+                idx++
+            ) {
+                Object.assign(oldChanges[idx], pointsAdded[idx]);
+            }
+            if (pointsAdded.length < oldChanges.length || !order._programIsApplicable(program)) {
+                const removedIds = oldChanges.map((pe) => pe.coupon_id);
+                order.uiState.couponPointChanges = Object.fromEntries(
+                    Object.entries(order.uiState.couponPointChanges).filter(
+                        ([k, pe]) => !removedIds.includes(pe.coupon_id)
+                    )
+                );
+            } else if (pointsAdded.length > oldChanges.length) {
+                const pointsCount = pointsAdded.reduce((acc, pointObj) => {
+                    const { points, barcode = "" } = pointObj;
+                    const key = barcode ? `${points}-${barcode}` : `${points}`;
+                    acc[key] = (acc[key] || 0) + 1;
+                    return acc;
+                }, {});
+
+                oldChanges.forEach((pointObj) => {
+                    const { points, barcode = "" } = pointObj;
+                    const key = barcode ? `${points}-${barcode}` : `${points}`;
+                    if (pointsCount[key] && pointsCount[key] > 0) {
+                        pointsCount[key]--;
+                    }
+                });
+
+                // Get new points added which are not in oldChanges
+                const newPointsAdded = [];
+                Object.keys(pointsCount).forEach((key) => {
+                    const [points, barcode = ""] = key.split("-");
+                    while (pointsCount[key] > 0) {
+                        newPointsAdded.push({ points: Number(points), barcode });
+                        pointsCount[key]--;
+                    }
+                });
+
+                for (const pa of newPointsAdded) {
+                    const coupon = await this.couponForProgram(program);
+                    const couponPointChange = {
+                        points: pa.points,
+                        program_id: program.id,
+                        coupon_id: coupon.id,
+                        barcode: pa.barcode,
+                        appliedRules: pointsForProgramsCountedRules[program.id],
+                    };
+                    if (program && program.program_type === "gift_card") {
+                        couponPointChange.product_id = order.getSelectedOrderline()?.product_id.id;
+                        couponPointChange.expiration_date = serializeDate(
+                            luxon.DateTime.now().plus({ year: 1 })
+                        );
+                        couponPointChange.code = order.getSelectedOrderline()?.gift_code;
+                        couponPointChange.partner_id = order.getPartner()?.id;
+                    }
+
+                    order.uiState.couponPointChanges[coupon.id] = couponPointChange;
+=======
+    async updatePrograms() {
+        return updateProgramsMutex.exec(async () => {
+            await this._updatePrograms();
+        });
+    },
+
+    // This method should never be called directly, use updatePrograms() instead
+    async _updatePrograms() {
+        const order = this.getOrder();
+        // 'order.delivery_provider_id' check is used for UrbanPiper orders (as loyalty points and rewards are not allowed for UrbanPiper orders)
+        if (!order || order.delivery_provider_id) {
+            return;
+        }
+        const changesPerProgram = {};
+        const programsToCheck = new Set();
+        // By default include all programs that are considered 'applicable'
+        for (const program of this.models["loyalty.program"].getAll()) {
+            if (order._programIsApplicable(program)) {
+                programsToCheck.add(program.id);
+            }
+        }
+        for (const pe of Object.values(order.uiState.couponPointChanges)) {
+            if (!changesPerProgram[pe.program_id]) {
+                changesPerProgram[pe.program_id] = [];
+                programsToCheck.add(pe.program_id);
+            }
+            changesPerProgram[pe.program_id].push(pe);
+        }
+        for (const coupon of order._code_activated_coupon_ids) {
+            programsToCheck.add(coupon.program_id.id);
+        }
+        const programs = [...programsToCheck].map((programId) =>
+            this.models["loyalty.program"].get(programId)
+        );
+        const pointsAddedPerProgram = order.pointsForPrograms(programs);
+        for (const program of this.models["loyalty.program"].getAll()) {
+            // Future programs may split their points per unit paid (gift cards for example), consider a non applicable program to give no points
+            const pointsAdded = order._programIsApplicable(program)
+                ? pointsAddedPerProgram[program.id]
+                : [];
+            // For programs that apply to both (loyalty) we always add a change of 0 points, if there is none, since it makes it easier to
+            //  track for claimable rewards, and makes sure to load the partner's loyalty card.
+            if (program.is_nominative && !pointsAdded.length && order.getPartner()) {
+                pointsAdded.push({ points: 0 });
+            }
+            const oldChanges = changesPerProgram[program.id] || [];
+            // Update point changes for those that exist
+            for (
+                let idx = 0;
+                idx < Math.min(pointsAdded.length, oldChanges.length) && !oldChanges[idx].manual;
+                idx++
+            ) {
+                Object.assign(oldChanges[idx], pointsAdded[idx]);
+            }
+            if (pointsAdded.length < oldChanges.length || !order._programIsApplicable(program)) {
+                // Only remove the changes the program no longer gives, manual ones are matched first
+                const changeKey = (pe) => `${pe.points}-${pe.barcode || ""}`;
+                const remaining = {};
+                for (const pa of pointsAdded) {
+                    remaining[changeKey(pa)] = (remaining[changeKey(pa)] || 0) + 1;
+                }
+                const removedIds = [
+                    ...oldChanges.filter((pe) => pe.manual),
+                    ...oldChanges.filter((pe) => !pe.manual),
+                ]
+                    .filter((pe) => !(remaining[changeKey(pe)]-- > 0))
+                    .map((pe) => pe.coupon_id);
+                order.uiState.couponPointChanges = Object.fromEntries(
+                    Object.entries(order.uiState.couponPointChanges).filter(
+                        ([k, pe]) => !removedIds.includes(pe.coupon_id)
+                    )
+                );
+            } else if (pointsAdded.length > oldChanges.length) {
+                const pointsCount = pointsAdded.reduce((acc, pointObj) => {
+                    const { points, barcode = "" } = pointObj;
+                    const key = barcode ? `${points}-${barcode}` : `${points}`;
+                    acc[key] = (acc[key] || 0) + 1;
+                    return acc;
+                }, {});
+
+                oldChanges.forEach((pointObj) => {
+                    const { points, barcode = "" } = pointObj;
+                    const key = barcode ? `${points}-${barcode}` : `${points}`;
+                    if (pointsCount[key] && pointsCount[key] > 0) {
+                        pointsCount[key]--;
+                    }
+                });
+
+                // Get new points added which are not in oldChanges
+                const newPointsAdded = [];
+                Object.keys(pointsCount).forEach((key) => {
+                    const [points, barcode = ""] = key.split("-");
+                    while (pointsCount[key] > 0) {
+                        newPointsAdded.push({ points: Number(points), barcode });
+                        pointsCount[key]--;
+                    }
+                });
+
+                for (const pa of newPointsAdded) {
+                    const coupon = await this.couponForProgram(program);
+                    const couponPointChange = {
+                        points: pa.points,
+                        program_id: program.id,
+                        coupon_id: coupon.id,
+                        barcode: pa.barcode,
+                        appliedRules: pointsForProgramsCountedRules[program.id],
+                    };
+                    if (program && program.program_type === "gift_card") {
+                        couponPointChange.product_id = order.getSelectedOrderline()?.product_id.id;
+                        couponPointChange.expiration_date = serializeDate(
+                            luxon.DateTime.now().plus({ year: 1 })
+                        );
+                        couponPointChange.code = order.getSelectedOrderline()?.gift_code;
+                        couponPointChange.partner_id = order.getPartner()?.id;
+                    }
+
+                    order.uiState.couponPointChanges[coupon.id] = couponPointChange;
+>>>>>>> 07d91acdc9bf4c9f1c0e6bec36adcc0b9455acf3
                 }
                 this.dialog.add(AlertDialog, {
                     title: _t("A reward could not be loaded"),
