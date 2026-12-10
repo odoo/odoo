@@ -30,6 +30,14 @@
         padding: $grid-gutter-width;
         font-size: $font-size-lg;
     }
+    .s_alert_icon {
+        padding: 0;
+        // The email only keeps the glyph: make it as wide as its box to center it.
+        &::before {
+            width: 100%;
+            text-align: center;
+        }
+    }
     .s_alert_content {
         overflow: hidden;
     }
