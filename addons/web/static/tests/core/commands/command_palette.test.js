@@ -486,6 +486,32 @@ test("check the concurrency during a research", async () => {
     expect.verifySteps(["b"]);
 });
 
+test("press enter on a preview command during a research", async () => {
+    await mountWithCleanup(MainComponentsContainer);
+    const searchDef = Promise.withResolvers();
+    const makeCommand = (name) => ({ name, action: () => expect.step(name) });
+    const providers = [
+        {
+            namespace: "@",
+            provide: async () => {
+                await searchDef.promise;
+                return ["c", "a", "b"].map(makeCommand);
+            },
+            providePreview: () => ["a", "b"].map(makeCommand),
+        },
+    ];
+    getService("dialog").add(CommandPalette, { config: { providers } });
+    await animationFrame();
+    await click(".o_command_palette_search input");
+    await edit("@x");
+    await animationFrame();
+    expect(queryAllTexts(".o_command")).toEqual(["a", "b"]);
+    await press("arrowdown");
+    await press("enter");
+    await animationFrame();
+    expect.verifySteps(["b"]);
+});
+
 test("open the command palette with a searchValue already in the searchbar", async () => {
     await mountWithCleanup(MainComponentsContainer);
     const action = () => {};
