@@ -1,4 +1,5 @@
 import { useSearchHighlight } from "@mail/core/common/message_search_plugin";
+import { PollOptionVoteCount } from "@mail/core/common/poll_option_vote_count";
 import { PollVotesPanel } from "@mail/core/common/poll_votes_panel";
 import { computedUntilStale } from "@mail/utils/common/signal";
 
@@ -22,6 +23,7 @@ import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 const { DateTime } = luxon;
 
 export class Poll extends Component {
+    static components = { PollOptionVoteCount };
     static template = "mail.Poll";
 
     setup() {
@@ -128,8 +130,13 @@ export class Poll extends Component {
         }
     }
 
-    onClickNumberOfVotes() {
-        this.dialog.add(PollVotesPanel, { poll: this.props.poll }, { rootRef: this.rootRef });
+    /** @param {import("models").MailPollOptionModel} [option] the option to show first */
+    onClickNumberOfVotes(option) {
+        this.dialog.add(
+            PollVotesPanel,
+            { poll: this.props.poll, initialOptionId: option?.id },
+            { rootRef: this.rootRef }
+        );
     }
 
     onOptionCheckboxToggle(optionId, checked) {

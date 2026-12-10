@@ -40,6 +40,27 @@ export class Tabs extends Component {
                 this.activeHeaderId.set(this.headerRefs.keys().next().value);
             }
         });
+        // Center the initial tab once, as it can be beyond the visible headers. Centered rather
+        // than at the nearest edge: the scroll buttons appear afterwards and shrink the headers,
+        // which would hide a tab at the edge. Only the headers scroll, not their ancestors.
+        let initialTabScrolled = this.props.initialTabId === undefined;
+        useEffect(() => {
+            if (initialTabScrolled) {
+                return;
+            }
+            const headerEl = this.headerRefs.get(this.props.initialTabId)?.();
+            const navEl = this.navRef();
+            if (headerEl && navEl) {
+                initialTabScrolled = true;
+                const header = headerEl.getBoundingClientRect();
+                const nav = navEl.getBoundingClientRect();
+                if (this.props.direction === "v") {
+                    navEl.scrollTop += header.top - nav.top - (nav.height - header.height) / 2;
+                } else {
+                    navEl.scrollLeft += header.left - nav.left - (nav.width - header.width) / 2;
+                }
+            }
+        });
     }
 
     /**

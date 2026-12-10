@@ -7,9 +7,19 @@ import {
     startServer,
     triggerEvents,
 } from "@mail/../tests/mail_test_helpers";
-import { advanceTime, describe, mockTouch, test, waitFor, waitForNone } from "@odoo/hoot";
+import {
+    advanceTime,
+    animationFrame,
+    describe,
+    expect,
+    mockTouch,
+    queryFirst,
+    test,
+    waitFor,
+    waitForNone,
+} from "@odoo/hoot";
 
-import { Command, contains } from "@web/../tests/web_test_helpers";
+import { Command, contains, onRpc } from "@web/../tests/web_test_helpers";
 
 describe.current.tags("desktop");
 defineMailModels();
@@ -105,7 +115,7 @@ test("full label of a truncated poll option is shown in a tooltip", async () => 
     await waitForNone(".o-tooltip");
     await hover(`.o-mail-PollOption span:text('${longLabel}')`);
     await waitFor(`.o-tooltip:text('${longLabel}'):count(1)`);
-    await contains(".o-mail-Poll a:text('0 votes'):count(1)").click();
+    await contains(".o-mail-Poll-totalVotes:text('0 votes')").click();
     await hover(`.o-mail-PollVotesPanel span:text('${longLabel}')`);
     await waitFor(`.o-tooltip:text('${longLabel}'):count(1)`);
 });
@@ -167,4 +177,143 @@ test("tap on the info button of a truncated poll option shows its full label", a
     await waitFor(".o-mail-PollOption input:not(:checked):count(2)");
     await contains(`.o-mail-PollOption span:text('${longLabel}'):count(1)`).click();
     await waitFor(".o-mail-PollOption input:checked:count(1)");
+});
+
+test("option vote count opens the voters list on that option", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const messageId = pyEnv["mail.message"].create({
+        body: "",
+        model: "discuss.channel",
+        res_id: channelId,
+        message_type: "comment",
+    });
+    const partnerId = pyEnv["res.partner"].create({ name: "Marc Demo" });
+    const userId = pyEnv["res.users"].create({ partner_id: partnerId });
+    pyEnv["mail.poll"].create({
+        option_ids: [
+            Command.create({ option_label: "Salad" }),
+            Command.create({ option_label: "Burger", number_of_votes: 1 }),
+        ],
+        poll_question: "Where do we go for the team lunch?",
+        start_message_id: messageId,
+    });
+    const [burgerId] = pyEnv["mail.poll.option"].search([["option_label", "=", "Burger"]]);
+    pyEnv["mail.poll.vote"].create({ option_id: burgerId, user_id: userId });
+    await start();
+    await openDiscuss(channelId);
+    await contains(".o-mail-Poll a:text('View results')").click();
+    await contains(
+        ".o-mail-PollOption:has(:text('Burger')) .o-mail-PollOption-votes:text('1 vote')"
+    ).click();
+    await waitFor(".o-mail-PollVotesPanel .o-mail-TabHeader.o-active:has(:text('Burger'))");
+    await waitFor(".o-mail-PollVotesPanel span:text('Marc Demo')");
+    await contains(".modal .btn-close").click();
+    await waitForNone(".o-mail-PollVotesPanel");
+    await contains(
+        ".o-mail-PollOption:has(:text('Salad')) .o-mail-PollOption-votes:text('0 votes')"
+    ).click();
+    await waitFor(".o-mail-PollVotesPanel .o-mail-TabHeader.o-active:has(:text('Salad'))");
+    await waitFor(".o-mail-PollVotesPanel :text('There are no votes for this answer')");
+    await contains(".modal .btn-close").click();
+    await waitForNone(".o-mail-PollVotesPanel");
+    await contains(".o-mail-Poll-totalVotes:text('1 vote')").click();
+    await waitFor(".o-mail-PollVotesPanel .o-mail-TabHeader.o-active:has(:text('Salad'))");
+});
+
+test("opening the voters list on a far option scrolls its tab into view", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const messageId = pyEnv["mail.message"].create({
+        body: "",
+        model: "discuss.channel",
+        res_id: channelId,
+        message_type: "comment",
+    });
+    pyEnv["mail.poll"].create({
+        option_ids: Array.from({ length: 25 }, (_, i) =>
+            Command.create({ option_label: `Option ${i + 1}` })
+        ),
+        poll_question: "Which one?",
+        start_message_id: messageId,
+    });
+    await start();
+    await openDiscuss(channelId);
+    await contains(".o-mail-Poll a:text('View results')").click();
+    await contains(".o-mail-PollOption:has(:text('Option 13')) .o-mail-PollOption-votes").click();
+    await waitFor(".o-mail-PollVotesPanel .o-mail-TabHeader.o-active:has(:text('Option 13'))");
+    // measured once the list shows its scroll arrows, which make it shorter
+    await waitFor(".o-mail-PollVotesPanel button[aria-label='Next tabs']");
+    const navEl = queryFirst(".o-mail-PollVotesPanel .o-mail-Tabs-scrollContainer");
+    const navRect = navEl.getBoundingClientRect();
+    const headerRect = queryFirst(
+        ".o-mail-PollVotesPanel .o-mail-TabHeader.o-active"
+    ).getBoundingClientRect();
+    expect(navEl.scrollTop).toBeGreaterThan(0);
+    // 1px tolerance for sub-pixel layout
+    expect(headerRect.top).toBeGreaterThan(navRect.top - 1);
+    expect(headerRect.bottom).toBeLessThan(navRect.bottom + 1);
+});
+
+test("hovering an option vote count previews its first voters", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const messageId = pyEnv["mail.message"].create({
+        body: "",
+        model: "discuss.channel",
+        res_id: channelId,
+        message_type: "comment",
+    });
+    pyEnv["mail.poll"].create({
+        option_ids: [
+            Command.create({ option_label: "Salad" }),
+            Command.create({ option_emoji: "🍔", option_label: "Burger", number_of_votes: 5 }),
+        ],
+        poll_question: "Where do we go for the team lunch?",
+        start_message_id: messageId,
+    });
+    const [burgerId] = pyEnv["mail.poll.option"].search([["option_label", "=", "Burger"]]);
+    for (const name of ["Alice", "Bob", "Carol", "Dave", "Eve"]) {
+        const partnerId = pyEnv["res.partner"].create({ name });
+        const userId = pyEnv["res.users"].create({ partner_id: partnerId });
+        pyEnv["mail.poll.vote"].create({ option_id: burgerId, user_id: userId });
+    }
+    const votesLoaded = Promise.withResolvers();
+    onRpc("/mail/store", async (request) => {
+        const { params } = await request.json();
+        if (params.fetch_params.some(([name]) => name === "/mail/poll_option/votes")) {
+            expect.step("fetch votes");
+            await votesLoaded.promise;
+        }
+    });
+    await start();
+    await openDiscuss(channelId);
+    await contains(".o-mail-Poll a:text('View results')").click();
+    const burgerVotes = ".o-mail-PollOption:has(:text('Burger')) .o-mail-PollOption-votes";
+    const preview = ".o-mail-PollOptionVoteCount-preview";
+    // hovering loads the voters at once, and the preview shows once they are loaded
+    await hover(burgerVotes);
+    await expect.waitForSteps(["fetch votes"]);
+    await animationFrame();
+    expect(".o-dropdown--menu").toHaveCount(0);
+    votesLoaded.resolve();
+    await waitFor(`${preview}:text('Alice, Bob, Carol, and 2 others')`);
+    // it disappears as soon as the mouse leaves the count, even onto the preview
+    await hover(preview);
+    await waitForNone(preview);
+    // only the count opens the voters, already loaded; pressing it closes the preview
+    await hover(burgerVotes);
+    await waitFor(preview);
+    await contains(burgerVotes).click();
+    await waitForNone(preview);
+    await waitFor(".o-mail-PollVotesPanel .o-mail-TabHeader.o-active:has(:text('Burger'))");
+    await waitFor(".o-mail-PollVotesPanel span:text('Eve')");
+    expect.verifySteps([]);
+    await contains(".modal .btn-close").click();
+    await waitForNone(".o-mail-PollVotesPanel");
+    // no preview, nor loading, without votes
+    await hover(".o-mail-PollOption:has(:text('Salad')) .o-mail-PollOption-votes");
+    await animationFrame();
+    expect(preview).toHaveCount(0);
+    expect.verifySteps([]);
 });

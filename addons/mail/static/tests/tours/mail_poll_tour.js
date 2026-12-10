@@ -29,7 +29,7 @@ registry.category("web_tour.tours").add("mail_poll_tour.js", {
         { trigger: ".o-mail-PollOption:contains('Blue') input:checked" },
         { trigger: ".o-mail-Poll button:contains('Vote'):enabled", run: "click" },
         { trigger: ".o-mail-PollOption:contains(Blue):contains(1 vote100%)" },
-        { trigger: ".o-mail-Poll a:text('1 vote')", run: "click" },
+        { trigger: ".o-mail-Poll-totalVotes:text('1 vote')", run: "click" },
         {
             trigger:
                 ".o-mail-PollVotesPanel .o-mail-TabHeader:has(:text('Red')) .o-discuss-badge:text(0)",
