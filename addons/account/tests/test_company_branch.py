@@ -126,6 +126,57 @@ class TestCompanyBranch(AccountTestInvoicingCommon):
         with Form(invoice.with_context(allowed_company_ids=self.branch_a.ids)):
             pass
 
+    def test_partner_bank_from_parent_company(self):
+        """ The bank accounts of a partner restricted to the parent company must be proposed on the
+        vendor bills and outbound payments of a branch.
+        """
+        partner = self.env['res.partner'].create({
+            'name': "Vendor",
+            'company_id': self.root_company.id,
+        })
+        bank_account = self.env['res.partner.bank'].create({
+            'acc_number': "BE71096123456769",
+            'partner_id': partner.id,
+            'allow_out_payment': True,
+        })
+        self.assertEqual(bank_account.company_id, self.root_company)
+
+        bill = self.env['account.move'].create({
+            'move_type': 'in_invoice',
+            'invoice_date': '2017-01-01',
+            'company_id': self.branch_a.id,
+            'partner_id': partner.id,
+            'invoice_line_ids': [Command.create({'name': 'product', 'price_unit': 1000})],
+        })
+        self.assertEqual(bill.partner_bank_id, bank_account)
+        bill.action_post()
+
+        wizard = self.env['account.payment.register']\
+            .with_context(active_model='account.move', active_ids=bill.ids)\
+            .create({})
+        self.assertRecordValues(wizard, [{
+            'company_id': self.branch_a.id,
+            'available_partner_bank_ids': bank_account.ids,
+            'partner_bank_id': bank_account.id,
+        }])
+        payment = wizard._create_payments()
+        self.assertRecordValues(payment, [{
+            'company_id': self.branch_a.id,
+            'partner_bank_id': bank_account.id,
+        }])
+
+        payment = self.env['account.payment'].create({
+            'payment_type': 'outbound',
+            'partner_type': 'supplier',
+            'company_id': self.branch_a.id,
+            'partner_id': partner.id,
+        })
+        self.assertRecordValues(payment, [{
+            'company_id': self.branch_a.id,
+            'available_partner_bank_ids': bank_account.ids,
+            'partner_bank_id': bank_account.id,
+        }])
+
     def test_lock_dates(self):
         moves = self.env['account.move'].search([])
         moves.filtered(lambda x: x.state != 'draft').button_draft()

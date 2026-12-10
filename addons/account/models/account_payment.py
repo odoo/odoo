@@ -580,7 +580,7 @@ class AccountPayment(models.Model):
                 pay.available_partner_bank_ids = pay.journal_id.bank_account_id
             else:
                 pay.available_partner_bank_ids = pay.partner_id.bank_ids\
-                        .filtered(lambda x: x.company_id.id in (False, pay.company_id.id))._origin
+                    .filtered(lambda x: not x.company_id or x.company_id in pay.company_id.parent_ids)._origin
 
     @api.depends('available_partner_bank_ids', 'journal_id')
     def _compute_partner_bank_id(self):
