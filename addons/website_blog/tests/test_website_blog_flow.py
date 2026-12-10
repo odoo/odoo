@@ -5,6 +5,7 @@ from werkzeug.exceptions import NotFound
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests.common import users, HttpCase, tagged
 from odoo.addons.http_routing.tests.common import MockRequest
+from odoo.addons.website_blog.controllers.main import WebsiteBlog
 from odoo.addons.website_blog.tests.common import TestWebsiteBlogCommon
 from odoo.addons.mail.controllers.thread import ThreadController
 
@@ -21,6 +22,17 @@ class TestWebsiteBlogFlow(TestWebsiteBlogCommon):
             'notification_type': 'email',
             'group_ids': [(6, 0, [group_portal.id])]
         })
+        self.test_blog_post_unpublished = self.env['blog.post'].create({
+            'name': 'Unpublished Post',
+            'blog_id': self.test_blog.id,
+            'is_published': False,
+        })
+
+    def _get_listed_posts_count(self):
+        website = self.env['website'].get_current_website()
+        with MockRequest(self.env, website=website):
+            values = WebsiteBlog()._prepare_blog_values(self.test_blog, blog=self.test_blog, page=1)
+        return len(values['posts'])
 
     def test_website_blog_followers(self):
         """ Test the flow of followers and notifications for blogs. Intended
@@ -201,6 +213,17 @@ class TestWebsiteBlogFlow(TestWebsiteBlogCommon):
             self.assertIn('<script', record.content)
             with self.assertRaises(UserError):
                 record.with_user(self.user_blogmanager).content = snippet
+
+    @users('admin', 'bastien')
+    def test_unpublished_posts_visible_to_blog_editors(self):
+        self.assertFalse(self.user_blogmanager.has_group('website.group_website_designer'))
+        self.assertEqual(self._get_listed_posts_count(), 2)
+
+    @users('armande', 'public')
+    def test_unpublished_posts_hidden_from_others(self):
+        self.assertFalse(self.user_employee.has_groups(
+            'website.group_website_designer,website_blog.group_website_blog_manager'))
+        self.assertEqual(self._get_listed_posts_count(), 1)
 
 
 @tagged('-at_install', 'post_install')
