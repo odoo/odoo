@@ -52,7 +52,7 @@
           "tag": "chart",
           "data": {
             "type": "scorecard",
-            "keyValue": "='Cost & Revenue'!F11",
+            "keyValue": "='Cost & Revenue'!E7",
             "title": {
               "text": "Forecast Revenues",
               "color": "#01666B",
@@ -61,8 +61,8 @@
             "baselineMode": "text",
             "baselineColorUp": "#43C5B1",
             "baselineColorDown": "#EA6175",
-            "baseline": "=CONCATENATE('Cost & Revenue'!F13,\" invoiced\")",
-            "humanize": false,
+            "baseline": "=CONCATENATE('Cost & Revenue'!E9,\" invoiced\")",
+            "humanize": true,
             "chartId": "bbbb1111-00002"
           }
         },
@@ -79,18 +79,21 @@
           "tag": "chart",
           "data": {
             "type": "scorecard",
-            "keyValue": "='Cost & Revenue'!C5",
+            "keyValue": "='Cost & Revenue'!B1",
             "title": {
               "text": "Forecast Margin %",
               "color": "#01666B",
               "bold": true
             },
-            "baselineMode": "text",
-            "baselineColorUp": "#43C5B1",
-            "baselineColorDown": "#EA6175",
-            "baseline": "=CONCATENATE(\"+\",ROUND(('Cost & Revenue'!C5-'Cost & Revenue'!C6)*100,1),\"% vs. actual\")",
+            "baselineMode": "difference",
+            "baselineColorUp": "#EA6175",
+            "baselineColorDown": "#43C5B1",
+            "baseline": "='Cost & Revenue'!B2",
             "humanize": false,
-            "chartId": "bbbb1111-00004"
+            "chartId": "bbbb1111-00004",
+            "baselineDescr": {
+              "text": "vs. actual"
+            }
           }
         },
         {
@@ -106,7 +109,7 @@
           "tag": "chart",
           "data": {
             "type": "scorecard",
-            "keyValue": "='Cost & Revenue'!C6",
+            "keyValue": "='Cost & Revenue'!B2",
             "title": {
               "text": "Actual Margin %",
               "color": "#01666B",
@@ -136,16 +139,16 @@
               "7a5aef90-aefb": {
                 "dataSetStyles": {},
                 "dataSource": {
-                  "labelRange": "'Cost & Revenue'!J11:J",
+                  "labelRange": "'Cost & Revenue'!I7:I",
                   "type": "range",
                   "dataSets": [
                     {
                       "dataSetId": "0",
-                      "dataRange": "'Cost & Revenue'!H11:H"
+                      "dataRange": "'Cost & Revenue'!G7:G"
                     },
                     {
                       "dataSetId": "1",
-                      "dataRange": "'Cost & Revenue'!I11:I"
+                      "dataRange": "'Cost & Revenue'!H7:H"
                     }
                   ],
                   "dataSetsHaveTitle": false
@@ -172,9 +175,9 @@
                 "rangeData": {
                   "_sheetId": "918fd8b1-b6b0",
                   "_zone": {
-                    "top": 8,
-                    "left": 1,
-                    "right": 2,
+                    "top": 4,
+                    "left": 0,
+                    "right": 1,
                     "hasHeader": true
                   }
                 }
@@ -203,16 +206,16 @@
               "96e8be35-bb0d": {
                 "dataSetStyles": {},
                 "dataSource": {
-                  "labelRange": "'Cost & Revenue'!N11:N100",
+                  "labelRange": "'Cost & Revenue'!M7:M96",
                   "type": "range",
                   "dataSets": [
                     {
                       "dataSetId": "0",
-                      "dataRange": "'Cost & Revenue'!L11:L"
+                      "dataRange": "'Cost & Revenue'!K7:K"
                     },
                     {
                       "dataSetId": "1",
-                      "dataRange": "'Cost & Revenue'!M11:M"
+                      "dataRange": "'Cost & Revenue'!L7:L"
                     }
                   ],
                   "dataSetsHaveTitle": false
@@ -237,9 +240,9 @@
                 "rangeData": {
                   "_sheetId": "918fd8b1-b6b0",
                   "_zone": {
-                    "top": 8,
-                    "left": 4,
-                    "right": 5,
+                    "top": 4,
+                    "left": 3,
+                    "right": 4,
                     "hasHeader": true
                   }
                 }
@@ -283,10 +286,10 @@
                   }
                 },
                 "columnWeights": [
-                  471,
-                  171,
-                  185,
-                  171
+                  264,
+                  75,
+                  75,
+                  75
                 ]
               }
             ],
@@ -307,7 +310,7 @@
           "data": {
             "chartDefinitions": {},
             "title": {
-              "fontSize": 14,
+              "fontSize": 18,
               "text": "Time per task linked product",
               "color": "#01666B",
               "bold": true
@@ -324,10 +327,10 @@
                   }
                 },
                 "columnWeights": [
-                  498,
-                  167,
-                  167,
-                  167
+                  270,
+                  75,
+                  75,
+                  70
                 ]
               }
             ],
@@ -408,13 +411,13 @@
                 },
                 "columnWeights": [
                   300,
+                  100,
+                  100,
+                  100,
+                  100,
                   110,
-                  110,
-                  110,
-                  110,
-                  110,
-                  110,
-                  110
+                  130,
+                  120
                 ]
               }
             ],
@@ -453,13 +456,13 @@
                 },
                 "columnWeights": [
                   300,
+                  100,
+                  100,
+                  100,
+                  100,
                   110,
-                  110,
-                  110,
-                  110,
-                  110,
-                  110,
-                  110
+                  130,
+                  120
                 ]
               }
             ],
@@ -487,77 +490,72 @@
         "0": {
           "size": 210
         },
-        "1": {
-          "size": 210
-        },
-        "4": {
+        "3": {
           "size": 242
         }
       },
       "merges": [],
       "cells": {
-        "B9": "Costs",
-        "C9": "='Cost & Revenue'!C11",
-        "E3": "Date",
-        "E9": "Revenues",
-        "E11": "Future revenues",
-        "E12": "Draft",
-        "E13": "Confirmed",
-        "E16": "Confirmed revenues",
-        "E17": "=PIVOT(4)",
-        "F3": "=ODOO.FILTER.VALUE(\"Date\")",
-        "F9": "='Cost & Revenue'!F16+'Cost & Revenue'!F11",
-        "F11": "=PIVOT.VALUE(3,\"Total:sum\")",
-        "F12": "=IFERROR(PIVOT.VALUE(3,\"Total:sum\",\"state\",\"draft\"),0)+IFERROR(PIVOT.VALUE(3,\"Total:sum\",\"state\",\"sent\"),0)",
-        "F13": "=IFERROR(PIVOT.VALUE(3,\"Total:sum\",\"state\",\"sale\"),0)",
-        "F16": "=PIVOT.VALUE(4,\"amount:sum\")",
-        "H11": "Future",
-        "H13": "Actuals",
-        "I13": "=PIVOT(2)",
-        "L11": "Future",
-        "L14": "Actuals",
-        "M11": "Draft",
-        "M12": "Confirmed",
-        "M14": "=PIVOT(4)",
-        "N11": "=IFERROR(PIVOT.VALUE(3,\"Total:sum\",\"state\",\"draft\"),0)+IFERROR(PIVOT.VALUE(3,\"Total:sum\",\"state\",\"sent\"),0)",
-        "N12": "=IFERROR(PIVOT.VALUE(3,\"Total:sum\",\"state\",\"sale\"),0)",
-        "B5": "Forecast Margin %",
-        "C5": "=IFERROR(('Cost & Revenue'!F11)/'Cost & Revenue'!F11,0)",
-        "B6": "Actual Margin %",
-        "C6": "=IFERROR(('Cost & Revenue'!F9+'Cost & Revenue'!C9)/'Cost & Revenue'!F9,0)",
-        "B11": "Confirmed costs",
-        "B12": "=PIVOT(2)",
-        "C11": "=PIVOT.VALUE(2,\"amount:sum\")"
+        "A5": "Costs",
+        "B5": "='Cost & Revenue'!B7",
+        "D5": "Revenues",
+        "D7": "Future revenues",
+        "D8": "Draft",
+        "D9": "Confirmed",
+        "D12": "Confirmed revenues",
+        "D13": "=PIVOT(4)",
+        "E5": "='Cost & Revenue'!E12+'Cost & Revenue'!E7",
+        "E7": "=PIVOT.VALUE(3,\"Total:sum\")",
+        "E8": "=IFERROR(PIVOT.VALUE(3,\"Total:sum\",\"state\",\"draft\"),0)+IFERROR(PIVOT.VALUE(3,\"Total:sum\",\"state\",\"sent\"),0)",
+        "E9": "=IFERROR(PIVOT.VALUE(3,\"Total:sum\",\"state\",\"sale\"),0)",
+        "E12": "=PIVOT.VALUE(4,\"amount:sum\")",
+        "G7": "Future",
+        "G9": "Actuals",
+        "H9": "=PIVOT(2)",
+        "K7": "Future",
+        "K10": "Actuals",
+        "L7": "Draft",
+        "L8": "Confirmed",
+        "L10": "=PIVOT(4)",
+        "M7": "=IFERROR(PIVOT.VALUE(3,\"Total:sum\",\"state\",\"draft\"),0)+IFERROR(PIVOT.VALUE(3,\"Total:sum\",\"state\",\"sent\"),0)",
+        "M8": "=IFERROR(PIVOT.VALUE(3,\"Total:sum\",\"state\",\"sale\"),0)",
+        "A1": "Forecast Margin %",
+        "B1": "=IFERROR((PIVOT.VALUE(10,\"margin:sum\")+PIVOT.VALUE(11,\"margin:sum\"))/(PIVOT.VALUE(10,\"price_subtotal:sum\")+PIVOT.VALUE(11,\"price_subtotal:sum\")),0)",
+        "A2": "Actual Margin %",
+        "B2": "=IFERROR(('Cost & Revenue'!E12+'Cost & Revenue'!B7)/'Cost & Revenue'!E12,0)",
+        "A7": "Confirmed costs",
+        "A8": "=PIVOT(2)",
+        "B7": "=PIVOT.VALUE(2,\"amount:sum\")"
       },
       "styles": {
-        "B9:C9": 4,
-        "E9:F9": 4,
-        "E11:F11": 5,
-        "E16:F16": 5,
-        "J7:K7": 5,
-        "J9:K10": 5,
-        "B11:C11": 5
+        "A5:B5": 4,
+        "D5:E5": 4,
+        "D7:E7": 5,
+        "D12:E12": 5,
+        "I3:J3": 5,
+        "I5:J6": 5,
+        "A7:B7": 5
       },
       "formats": {
-        "F9": 1,
-        "F16": 1,
-        "C5:C6": 4,
-        "F11:F13": 1,
-        "J11:J12": 1,
-        "N11:N12": 1
+        "E5": 1,
+        "E12": 1,
+        "B1:B2": 4,
+        "E7:E9": 1,
+        "I7:I8": 1,
+        "M7:M8": 1
       },
       "borders": {},
       "conditionalFormats": [
         {
           "id": "margin-below-20",
           "ranges": [
-            "C5:C6"
+            "B1:B2"
           ],
           "rule": {
             "type": "CellIsRule",
             "operator": "customFormula",
             "values": [
-              "=$C$5-$C$6>0.2"
+              "=$B$1-$B$2>0.2"
             ],
             "style": {
               "textColor": "#D50000",
@@ -579,6 +577,7 @@
     },
     {
       "id": "b5363cbb-0ec5",
+      "name": "Hours by Service",
       "colNumber": 26,
       "rowNumber": 98,
       "rows": {
@@ -613,24 +612,6 @@
       "borders": {},
       "conditionalFormats": [
         {
-          "id": "hours-delivered-gt-invoiced",
-          "ranges": [
-            "A2:D100"
-          ],
-          "rule": {
-            "type": "CellIsRule",
-            "operator": "customFormula",
-            "values": [
-              "=$C2>$D2"
-            ],
-            "style": {
-              "textColor": "#D50000",
-              "fillColor": "#FDE0E0",
-              "bold": true
-            }
-          }
-        },
-        {
           "id": "hours-delivered-gt-sold",
           "ranges": [
             "A2:D100"
@@ -645,6 +626,23 @@
               "textColor": "#D50000",
               "fillColor": "#FDE0E0",
               "bold": true
+            }
+          }
+        },
+        {
+          "id": "hours-delivered-gt-invoiced",
+          "ranges": [
+            "D2:D100"
+          ],
+          "rule": {
+            "type": "CellIsRule",
+            "operator": "customFormula",
+            "values": [
+              "=$C2>$D2"
+            ],
+            "style": {
+              "textColor": "#B85C00",
+              "fillColor": "#FDEBD3"
             }
           }
         }
@@ -701,7 +699,7 @@
       },
       "formats": {
         "A1": 2,
-        "B2:D3": 2,
+        "B2:C3": 2,
         "A3": 3
       },
       "borders": {},
@@ -973,7 +971,7 @@
   "pivots": {
     "165588d4-c3df": {
       "type": "ODOO",
-      "name": "Analytic Line",
+      "name": "Analytic Line (Costs)",
       "model": "account.analytic.line",
       "rows": [
         {
@@ -1136,7 +1134,7 @@
     },
     "8beba63f-a1ac": {
       "type": "ODOO",
-      "name": "Analytic Line (copy)",
+      "name": "Analytic Line (Revenues)",
       "model": "account.analytic.line",
       "rows": [
         {
@@ -1194,11 +1192,11 @@
           "offset": 0
         },
         "3d2b2ecb-f255": {
-          "chain": "project_id.last_update_status",
+          "chain": "account_id.project_ids.last_update_status",
           "type": "selection"
         },
         "b111ab1e-0001": {
-          "chain": "project_id.allow_billable",
+          "chain": "account_id.project_ids.allow_billable",
           "type": "boolean"
         }
       },
@@ -1244,7 +1242,7 @@
           "id": "Quantity Sold:sum",
           "fieldName": "Quantity Sold",
           "aggregator": "sum",
-          "userDefinedName": "Hours Sold",
+          "userDefinedName": "Sold",
           "computedBy": {
             "sheetId": "b5363cbb-0ec5",
             "formula": "='product_uom_qty:sum'"
@@ -1254,7 +1252,7 @@
           "id": "Quantity Delivered:sum",
           "fieldName": "Quantity Delivered",
           "aggregator": "sum",
-          "userDefinedName": "Hours Delivered",
+          "userDefinedName": "Delivered",
           "computedBy": {
             "sheetId": "b5363cbb-0ec5",
             "formula": "='qty_delivered:sum'"
@@ -1264,7 +1262,7 @@
           "id": "Quantity Invoiced:sum",
           "fieldName": "Quantity Invoiced",
           "aggregator": "sum",
-          "userDefinedName": "Hours Invoiced",
+          "userDefinedName": "Invoiced",
           "computedBy": {
             "sheetId": "b5363cbb-0ec5",
             "formula": "='qty_invoiced:sum'"
@@ -1372,13 +1370,13 @@
           "id": "allocated_hours:sum",
           "fieldName": "allocated_hours",
           "aggregator": "sum",
-          "userDefinedName": "Allocated Hours"
+          "userDefinedName": "Allocated"
         },
         {
           "id": "effective_hours:sum",
           "fieldName": "effective_hours",
           "aggregator": "sum",
-          "userDefinedName": "Total Time Spent"
+          "userDefinedName": "Spent"
         },
         {
           "id": "remaining_hours:sum",
@@ -1389,7 +1387,8 @@
         {
           "id": "progress",
           "fieldName": "progress",
-          "userDefinedName": "Progress"
+          "userDefinedName": "Progress",
+          "format": "0.00%"
         },
         {
           "id": "Time Remaining:sum",
@@ -1628,12 +1627,13 @@
           "computedBy": {
             "sheetId": "c7d41e2a-5f90",
             "formula": "=MAX(0,'remaining_hours:sum')"
-          }
+          },
+          "format": "#,##0.00"
         },
         {
-          "id": "Progress:avg",
+          "id": "Progress",
           "fieldName": "Progress",
-          "aggregator": "avg",
+          "aggregator": "",
           "userDefinedName": "Progress %",
           "computedBy": {
             "sheetId": "c7d41e2a-5f90",
@@ -1781,9 +1781,9 @@
           "isHidden": true
         },
         {
-          "id": "Forecast Margin %:avg",
+          "id": "Forecast Margin %",
           "fieldName": "Forecast Margin %",
-          "aggregator": "avg",
+          "aggregator": "",
           "userDefinedName": "Forecast Margin %",
           "computedBy": {
             "sheetId": "d1a2b3c4-1001",
@@ -1791,9 +1791,9 @@
           }
         },
         {
-          "id": "Actual Margin %:avg",
+          "id": "Actual Margin %",
           "fieldName": "Actual Margin %",
-          "aggregator": "avg",
+          "aggregator": "",
           "userDefinedName": "Actual Margin %",
           "computedBy": {
             "sheetId": "d1a2b3c4-1001",
@@ -1970,9 +1970,9 @@
           "isHidden": true
         },
         {
-          "id": "Forecast Margin %:avg",
+          "id": "Forecast Margin %",
           "fieldName": "Forecast Margin %",
-          "aggregator": "avg",
+          "aggregator": "",
           "userDefinedName": "Forecast Margin %",
           "computedBy": {
             "sheetId": "d1a2b3c4-1002",
@@ -1980,9 +1980,9 @@
           }
         },
         {
-          "id": "Actual Margin %:avg",
+          "id": "Actual Margin %",
           "fieldName": "Actual Margin %",
-          "aggregator": "avg",
+          "aggregator": "",
           "userDefinedName": "Actual Margin %",
           "computedBy": {
             "sheetId": "d1a2b3c4-1002",
@@ -2084,11 +2084,9 @@
       "modelName": "account.analytic.account",
       "domainOfAllowedValues": [
         [
-          "plan_id",
-          "in",
-          [
-            1
-          ]
+          "project_ids",
+          "!=",
+          false
         ]
       ]
     },
