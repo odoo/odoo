@@ -215,6 +215,33 @@ class TestPurchaseStockValuation(PurchaseTestCommon):
         self.assertEqual(move_in_2.remaining_value, avg_cost * 2)
         self.assertEqual(move_in_3.remaining_value, avg_cost)
 
+    def test_avco_unchanged_bill_after_negative_stock(self):
+        product = self.product_avco
+        with freeze_time('2025-01-01'):
+            self._make_out_move(product, 5)
+
+        with freeze_time('2025-01-02'):
+            first_po = self._create_purchase(product, 3, price_unit=10)
+            second_po = self._create_purchase(product, 4, price_unit=20)
+            first_picking = first_po.picking_ids
+            second_picking = second_po.picking_ids
+            first_move = first_picking.move_ids[0]
+            second_move = second_picking.move_ids[0]
+            first_move.quantity = 3
+            second_move.quantity = 4
+            (first_move | second_move).picked = True
+            (first_picking | second_picking).button_validate()
+
+        self.assertEqual(product.qty_available, 2)
+        self.assertEqual(first_move.value, 30)
+        self.assertEqual(second_move.value, 80)
+
+        with freeze_time('2025-01-03'):
+            self._create_bill(purchase_order=second_po)
+
+        self.assertEqual(second_move.value, 80)
+        self.assertAlmostEqual(product.standard_price, 20)
+
     def test_avco_standard_price_with_several_companies_in_env(self):
         """ Posting a vendor bill recomputes the AVCO cost; with several companies
         active it must only consider the bill company's stock, both for the product
