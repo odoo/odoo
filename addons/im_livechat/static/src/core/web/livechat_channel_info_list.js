@@ -5,7 +5,7 @@ import { ActionPanel } from "@mail/discuss/core/common/action_panel";
 import { prettifyMessageContent } from "@mail/utils/common/format";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
-import { Component, signal, t, useEffect, usePlugin, useProps } from "@odoo/owl";
+import { Component, signal, t, useOnChange, usePlugin, useProps } from "@odoo/owl";
 
 import { startUrl } from "@web/core/browser/router";
 import { rpc } from "@web/core/network/rpc";
@@ -43,15 +43,12 @@ export class LivechatChannelInfoList extends Component {
                     )
                 );
         }
-        useEffect(() => {
-            if (this.props.thread.hasFetchedLivechatSessionData) {
-                return;
+        useOnChange(
+            () => [this.props.thread.channel],
+            (channel) => {
+                channel.livechatSessionDataFetcher.fetch();
             }
-            this.store.fetchStoreData("/im_livechat/session/data", {
-                channel_id: this.props.thread.id,
-            });
-            this.props.thread.hasFetchedLivechatSessionData = true;
-        });
+        );
     }
 
     get answeredChatbotMessages() {

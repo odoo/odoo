@@ -51,6 +51,7 @@ declare module "models" {
         livechat_outcome: string|undefined;
         livechat_status: "in_progress"|"need_help"|undefined;
         livechatNoteText: string|undefined;
+        livechatSessionDataFetcher: ReturnType<Store['makeCachedFetchData']>;
         livechatShouldAskLeaveConfirmation: Readonly<boolean>;
         livechatVisitorMember: ChannelMember;
         livechatWelcomeMessage: Message;
