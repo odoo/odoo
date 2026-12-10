@@ -7,7 +7,7 @@
             <t t-if="group.length">
                 <t t-set="firstActionInGroup" t-value="group[0]"/>
                 <t t-set="groupDescription" t-value="firstActionInGroup.actions?.actionGroupDescriptions.get(firstActionInGroup.sequenceGroup)"/>
-                <t t-set="isSwitcher" t-value="this.props.switcher and group.length gt 1 and this.props.inline and groupDescription?.tags?.includes('ACTION_PANELS')"/>
+                <t t-set="isSwitcher" t-value="this.props.switcher and this.props.inline and groupDescription?.tags?.includes('ACTION_PANELS')"/>
                 <t t-set="activeIndex" t-value="group.findIndex((action) => action.isActive)"/>
                 <span class="o-mail-ActionList-group" t-att-class="{
                     'btn-group': !this.props.dropdown,

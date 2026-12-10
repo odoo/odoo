@@ -3,7 +3,9 @@
 
     <t t-name="event_sale.EventSaleReportGraphView.Buttons" t-inherit="web.GraphView.Buttons" t-inherit-mode="primary">
         <!-- Revenues are aggregated per period: a line chart is not meaningful -->
-        <xpath expr="//button[@data-mode='line']" position="replace"/>
+        <xpath expr="//t[@t-set='modes']" position="attributes">
+            <attribute name="t-value">['bar', 'pie']</attribute>
+        </xpath>
     </t>
 
 </templates>
