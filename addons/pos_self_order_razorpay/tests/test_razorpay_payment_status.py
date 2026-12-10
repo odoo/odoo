@@ -117,6 +117,9 @@ class TestRazorpayPaymentStatus(TestPointOfSaleHttpCommon):
         self.assertTrue(result["result"]["status"])
         self.assertEqual(order.state, "paid")
         self.assertEqual(order.payment_ids.amount, 100)
+        self.assertEqual(order.picking_ids.state, "done")
+        self.assertEqual(order.picking_ids.move_ids.product_id, self.whiteboard_pen)
+        self.assertTrue(order.is_total_cost_computed)
 
     def test_replay_on_another_order_is_rejected(self):
         cheap_order = self._create_order(1)
