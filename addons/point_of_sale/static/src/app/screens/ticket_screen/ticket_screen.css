@@ -10,10 +10,6 @@
     grid-area: search;
 }
 
-.item {
-    grid-area: pagination;
-}
-
 .table > :not(caption) > * > * {
     background-color: unset;
 }
@@ -51,10 +47,10 @@
     }
 
     .controls {
-        grid-template-columns: auto auto;
-        grid-template-areas: 
-            "buttons pagination"
-            "search search";
+        grid-template-columns: auto;
+        grid-template-areas:
+            "buttons"
+            "search";
     }
 }
 

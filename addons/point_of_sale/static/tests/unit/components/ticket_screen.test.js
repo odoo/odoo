@@ -224,44 +224,6 @@ describe("getFilteredOrderList", () => {
         expect(result[0].pos_reference).toBe("O-01");
         expect(result[1].pos_reference).toBe("O-02");
     });
-
-    test("pagination", async () => {
-        const store = await setupPosEnv();
-        const screen = await mountWithCleanup(TicketScreen);
-
-        const now = DateTime.now();
-        // ACTIVE_ORDERS sorts ascending (oldest first); SYNCED/CANCELLED sort descending (newest first)
-        const configs = [
-            { state: "draft", prefix: "A", filter: "ACTIVE_ORDERS", page2Ref: "A-03" },
-            { state: "cancel", prefix: "C", filter: "CANCELLED", page2Ref: "C-01" },
-            { state: "paid", prefix: "S", filter: "SYNCED", page2Ref: "S-01" },
-        ];
-
-        for (const { state, prefix } of configs) {
-            for (let i = 1; i <= 3; i++) {
-                makeOrder(store, {
-                    pos_reference: `${prefix}-0${i}`,
-                    state,
-                    date_order: now.minus({ hours: 4 - i }),
-                });
-            }
-        }
-
-        screen.state.nbrByPage = 2;
-
-        for (const { filter, page2Ref } of configs) {
-            screen.state.filter = filter;
-
-            screen.state.page = 1;
-            const page1 = screen.getFilteredOrderList();
-            expect(page1.length).toBe(2);
-
-            screen.state.page = 2;
-            const page2 = screen.getFilteredOrderList();
-            expect(page2.length).toBe(1);
-            expect(page2[0].pos_reference).toBe(page2Ref);
-        }
-    });
 });
 
 test("setOrder does not open an order being cancelled", async () => {
@@ -368,29 +330,38 @@ test("getStatusDecoration", async () => {
     expect(screen.getStatusDecoration("anything")).toBe("secondary");
 });
 
-test("_updateSyncedOrders", async () => {
+test("synced orders load by scrolling for each filter", async () => {
     await setupPosEnv();
-    const screen = await mountWithCleanup(TicketScreen);
-
-    const capturedCalls = [];
+    const totals = { paid: 45, cancelled: 10 };
     onRpc("pos.order", "search_order_ids", ({ kwargs }) => {
-        capturedCalls.push(kwargs.state_filter);
-        return { ordersInfo: [], totalCount: 0 };
+        const { state_filter, offset, limit } = kwargs;
+        expect.step(`${state_filter}:${offset}`);
+        const count = Math.max(0, Math.min(limit, totals[state_filter] - offset));
+        return {
+            ordersInfo: Array.from({ length: count }, (_, i) => [
+                1000 + offset + i,
+                "2026-01-01 00:00:00",
+            ]),
+            totalCount: totals[state_filter],
+        };
     });
+    await mountWithCleanup(TicketScreen);
 
-    screen.state.filter = "ACTIVE_ORDERS";
-    await screen._updateSyncedOrders();
-    expect(capturedCalls.length).toBe(0);
+    await Utils.selectTicketFilter("Paid");
+    await expect.waitForSteps(["paid:0", "paid:30"]);
+    await waitForNone(".load-more-orders");
 
-    screen.state.filter = "SYNCED";
-    await screen._updateSyncedOrders();
-    expect(capturedCalls.length).toBe(1);
-    expect(capturedCalls[0]).toBe("paid");
+    await Utils.selectTicketFilter("Cancelled");
+    await expect.waitForSteps(["cancelled:0"]);
+    await waitForNone(".load-more-orders");
 
-    screen.state.filter = "CANCELLED";
-    await screen._updateSyncedOrders();
-    expect(capturedCalls.length).toBe(2);
-    expect(capturedCalls[1]).toBe("cancelled");
+    await Utils.selectTicketFilter("Active");
+    expect(".load-more-orders").toHaveCount(0);
+    expect.verifySteps([]);
+
+    await Utils.selectTicketFilter("Paid");
+    await expect.waitForSteps(["paid:0", "paid:30"]);
+    await waitForNone(".load-more-orders");
 });
 
 test("isOrderSynced", async () => {

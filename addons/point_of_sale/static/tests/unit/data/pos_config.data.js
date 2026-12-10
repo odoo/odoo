@@ -50,6 +50,7 @@ export class PosConfig extends models.ServerModel {
         data[0]["_has_cash_move_perm"] = true;
         data[0]["_has_available_products"] = true;
         data[0]["_unit_uom_id"] = 1;
+        data[0]["_limited_partner_count"] = 100;
         return data;
     }
 

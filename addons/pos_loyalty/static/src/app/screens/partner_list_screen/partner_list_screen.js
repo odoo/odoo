@@ -5,8 +5,8 @@ patch(PartnerList.prototype, {
     setup() {
         super.setup(...arguments);
         // Load the loyalty cards of the partners shown on open so their balances
-        // are displayed; freshly fetched partners are handled in getNewPartners.
-        this.pos.loadPartnerCards(this.state.initialPartners.map((partner) => partner.id));
+        // are displayed; freshly fetched partners are handled in onPartnersLoaded.
+        this.pos.loadPartnerCards(this.initialPartners.map((partner) => partner.id));
     },
     /**
      * Show the balance column so each partner's loyalty points can be displayed.
@@ -15,9 +15,8 @@ patch(PartnerList.prototype, {
     get isBalanceDisplayed() {
         return this.pos.models["loyalty.program"].length > 0 || super.isBalanceDisplayed;
     },
-    async getNewPartners() {
-        const partners = await super.getNewPartners();
+    async onPartnersLoaded(partners) {
+        await super.onPartnersLoaded(partners);
         await this.pos.loadPartnerCards(partners.map((partner) => partner.id));
-        return partners;
     },
 });

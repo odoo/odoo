@@ -1257,7 +1257,7 @@ class PosOrder(models.Model):
         order_domain = state_domain & Domain(domain) & Domain(
             'config_id.currency_id', '=', pos_config.currency_id.id
         ) & pos_config._get_paid_orders_config_domain()
-        orders = self.search(order_domain, limit=limit, offset=offset, order='create_date desc')
+        orders = self.search(order_domain, limit=limit, offset=offset, order='date_order desc, id desc')
         PosOrderLineModel = self.env['pos.order.line']
         line_queries = [
             PosOrderLineModel._search([('order_id', 'in', orders.ids)]),
