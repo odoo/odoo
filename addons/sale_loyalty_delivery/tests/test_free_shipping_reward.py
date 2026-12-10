@@ -201,7 +201,11 @@ class TestSaleCouponProgramRules(TestSaleCouponCommon):
 
         self._auto_rewards(order, programs)
         self.assertEqual(
-            len(order.order_line.ids), 4, "We should get both rewards regardless of applying order."
+            len(order.order_line.ids),
+            3,
+            "The 10% discount has brought the order below the free shipping program's 872"
+            " threshold (864 net vs. 960 gross), so free shipping should no longer apply - only"
+            " the product, discount and (now undiscounted) delivery lines remain.",
         )
 
         p_minimum_threshold_free_delivery.sequence = 10

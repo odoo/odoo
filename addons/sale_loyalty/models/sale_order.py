@@ -1526,24 +1526,39 @@ class SaleOrder(models.Model):
         so_products_per_rule = programs._get_valid_products(self.order_line.product_id)
         lines_per_rule = defaultdict(lambda: self.env["sale.order.line"])
         # Skip lines that have no effect on the minimum amount to reach.
-        # TODO(loti): we should NOT exclude discounts when computing amounts (since they reduce the
-        # min amount to reach). We should probably skip EW and GC though (they're currently skipped
-        # since they're automatic, but we probably shouldn't skip ALL automatic programs).
         for line in self.order_line - self._get_no_effect_on_threshold_lines():
+            if line.combo_item_id:
+                continue
             is_discount = line.reward_id.reward_type == "discount"
             reward_program = line.reward_id.program_id
-            # Skip lines for automatic discounts, as well as combo item lines.
-            # TODO(loti): so we only skip "discount" rewards from "automatic" programs.
-            # So "free product" rewards or "with code" programs ar never skipped.
-            # Why?
-            # I guess "free products" have a zero price so they shouldn't change anything (but
-            # then, why keep them?)
-            # So in reality we simply skip automatic discounts. Why? Maybe that's wrong?
-            if (is_discount and reward_program.trigger == "auto") or line.combo_item_id:
+            # FIX: gift card / eWallet discounts represent paying with an already-owned balance,
+            # not a real price reduction, so they must never count towards any program's
+            # threshold. Any other discount (global or not) genuinely reduces how much was
+            # actually bought, so excluding it from every program's threshold - not just the ones
+            # it actually competes with - let a second, unrelated automatic promotion wrongly
+            # trigger on the pre-discount (gross) amount instead of the real (net) one.
+            if is_discount and reward_program.is_payment_program:
                 continue
             for program in programs:
-                # Skip lines for the current program's discounts.
-                if is_discount and reward_program == program:
+                # Skip a program's own reward lines (discount or free product): nothing a
+                # program rewards should count towards re-triggering its own threshold,
+                # regardless of reward type (free product lines happen to be priced at 0 today,
+                # but that's not a reason to only guard against this for discounts).
+                if reward_program == program:
+                    continue
+                # A global discount competes with every other automatic global discount for the
+                # single "only one applies" slot (see `_best_global_discount_already_applied`),
+                # so all global-discount candidates need comparing against the same (gross)
+                # baseline - it's excluded from the threshold of any OTHER program that could
+                # itself produce a competing global discount too (e.g. a "10%+ at $1500, 15%+ at
+                # $1750, ..." tier ladder). A program that can't produce a global discount isn't
+                # competing for that slot, so the already-applied global discount counts as a
+                # real reduction towards its threshold instead.
+                if (
+                    is_discount
+                    and line.reward_id.is_global_discount
+                    and program.reward_ids.filtered("is_global_discount")
+                ):
                     continue
                 for rule in program.rule_ids:
                     # Skip lines to which the rule doesn't apply.

@@ -179,6 +179,120 @@ class TestProgramRules(TestSaleCouponCommon, PaymentCommon):
         self.assertEqual(len(order.order_line), 3)
         self.assertEqual(order.amount_untaxed, 280)
 
+    def test_program_rules_other_programs_discount_reduces_minimum_amount(self):
+        """A discount granted by one automatic program must reduce the amount counted towards
+        another automatic program's `minimum_amount` threshold - that threshold must be checked
+        against the real (net of other discounts) amount, not the pre-discount (gross) one.
+        """
+        self.env["loyalty.program"].search([]).active = False
+        program_x = self.env["loyalty.program"].create({
+            "name": "X: 50% off Product A",
+            "program_type": "promotion",
+            "trigger": "auto",
+            "applies_on": "current",
+            "rule_ids": [
+                Command.create({"minimum_qty": 1, "product_ids": [Command.set(self.product_A.ids)]})
+            ],
+            "reward_ids": [
+                Command.create({
+                    "reward_type": "discount",
+                    "discount": 50,
+                    "discount_mode": "percent",
+                    "discount_applicability": "specific",
+                    "discount_product_ids": [Command.set(self.product_A.ids)],
+                })
+            ],
+        })
+        program_y = self.env["loyalty.program"].create({
+            "name": "Y: needs >= 150 net of other discounts",
+            "program_type": "promotion",
+            "trigger": "auto",
+            "applies_on": "current",
+            "rule_ids": [
+                Command.create({"minimum_amount": 150, "minimum_amount_tax_mode": "excl"})
+            ],
+            "reward_ids": [
+                Command.create({
+                    "reward_type": "discount",
+                    "discount": 5,
+                    "discount_mode": "per_order",
+                    "discount_applicability": "order",
+                })
+            ],
+        })
+        order = self._create_so(
+            order_line=[Command.create({"product_id": self.product_A.id, "product_uom_qty": 2.0})]
+        )
+        self.assertEqual(order.amount_untaxed, 200)
+
+        order._update_programs_and_rewards()
+        self._claim_reward(order, program_x)
+        self.assertEqual(order.amount_untaxed, 100, "X's 50% discount should have been applied")
+
+        order._update_programs_and_rewards()
+        self.assertFalse(
+            self._claim_reward(order, program_y),
+            "Y's minimum_amount of 150 should not be considered met: the real amount, net of"
+            " X's discount, is only 100",
+        )
+
+    def test_program_rules_global_discount_reduces_non_competing_program_threshold(self):
+        """A global discount (whole order, competing for the single "only one applies" slot)
+        must still reduce the amount counted towards a program that does NOT itself offer a
+        global discount - it's only excluded from OTHER global-discount-competing programs'
+        thresholds (see `test_program_step_percentages` for that case), not from every program's.
+        """
+        self.env["loyalty.program"].search([]).active = False
+        program_g = self.env["loyalty.program"].create({
+            "name": "G: 20% off order (global)",
+            "program_type": "promotion",
+            "trigger": "auto",
+            "applies_on": "current",
+            "rule_ids": [Command.create({"minimum_qty": 1})],
+            "reward_ids": [
+                Command.create({
+                    "reward_type": "discount",
+                    "discount": 20,
+                    "discount_mode": "percent",
+                    "discount_applicability": "order",
+                    "required_points": 1,
+                })
+            ],
+        })
+        program_z = self.env["loyalty.program"].create({
+            "name": "Z: needs >= 170, not a global discount",
+            "program_type": "promotion",
+            "trigger": "auto",
+            "applies_on": "current",
+            "rule_ids": [
+                Command.create({"minimum_amount": 170, "minimum_amount_tax_mode": "excl"})
+            ],
+            "reward_ids": [
+                Command.create({
+                    "reward_type": "discount",
+                    "discount": 5,
+                    "discount_mode": "per_order",
+                    "discount_applicability": "specific",
+                    "discount_product_ids": [Command.set(self.product_A.ids)],
+                })
+            ],
+        })
+        order = self._create_so(
+            order_line=[Command.create({"product_id": self.product_A.id, "product_uom_qty": 2.0})]
+        )
+        self.assertEqual(order.amount_untaxed, 200)
+
+        order._update_programs_and_rewards()
+        self._claim_reward(order, program_g)
+        self.assertEqual(order.amount_untaxed, 160, "G's 20% discount should have been applied")
+
+        order._update_programs_and_rewards()
+        self.assertFalse(
+            self._claim_reward(order, program_z),
+            "Z's minimum_amount of 170 should not be considered met: the real amount, net of"
+            " G's discount, is only 160",
+        )
+
     def test_program_rules_coupon_qty_and_amount_remove_not_eligible(self):
         """This test will:
         * Check quantity and amount requirements works as expected (since it's slightly different
