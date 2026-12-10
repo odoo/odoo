@@ -355,9 +355,8 @@ class PaymentTransaction(models.Model):
         if 'amount' not in payment_data or 'currency' not in payment_data:
             return
 
-        fee = payment_data.get("fee") or 0
         amount = payment_utils.to_major_currency_units(
-            payment_data["amount"] - fee, self.currency_id
+            payment_data['amount'], self.currency_id
         )
         return {
             'amount': amount,
