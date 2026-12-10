@@ -3285,7 +3285,8 @@ class TestTimeRulePipeline(TransactionCase):
 @tagged('-at_install', 'post_install', 'work_entry_pipeline', 'time_rule_pipeline')
 class TestTimeRuleCronBehavior(TransactionCase):
     """
-    Attendances recorded today are not processed immediately, the daily cron handles them the next morning.
+    The daily overtime rules run immediately on the attendances recorded today, the undertime ones wait for the daily
+    cron the next morning.
     Past-dated attendances (retroactive entry or modification) re-trigger immediately so outputs stay consistent.
     Day and week crons are independent: each fires only its own rule period and leaves the other's outputs untouched.
     """
@@ -3337,7 +3338,7 @@ class TestTimeRuleCronBehavior(TransactionCase):
         return sum((o.date_to - o.date_from).total_seconds() / 3600 for o in outputs)
 
     def test_today_attendance_deferred_to_day_cron(self):
-        """Today's attendance with expected_hours=0 has no output until the day cron runs (all hours are excess)."""
+        """Today's attendance with expected_hours=0 creates output immediately (all hours are excess)."""
         rule = self.env['hr.time.rule'].create({
             'name': 'All hours -> daily OT',
             'working_hours_mode': 'day',
@@ -3353,17 +3354,42 @@ class TestTimeRuleCronBehavior(TransactionCase):
                     'check_out': datetime(2022, 12, 12, 14),  # 6h
                 })
 
-                self.assertFalse(self._outputs_for(att.id), "today's attendance is deferred to the cron")
-
-            with freeze_time('2022-12-13'):
-                self.env['hr.attendance']._cron_process_day_time_rules()
-
                 outputs = self._outputs_for(att.id)
-                self.assertTrue(outputs, "overtime output should be created by the day cron")
+                self.assertTrue(outputs, "overtime output should be created immediately")
                 self.assertAlmostEqual(
                     self._hours(outputs), 6.0, places=5,
                     msg="all 6h reclassified to daily OT",
                 )
+        finally:
+            rule.write({'active': False})
+
+    def test_today_attendance_undertime_deferred_to_day_cron(self):
+        """Today's attendance shorter than the expected hours has no undertime until the day cron runs: the day is not
+        over."""
+        undertime_type = self.env['hr.work.entry.type'].create({
+            'name': 'Undertime (cron)', 'code': 'CRNDAYUT', 'requires_allocation': False,
+            'request_unit': 'hour',
+        })
+        rule = self.env['hr.time.rule'].create({
+            'name': 'Less than 8h -> undertime',
+            'threshold_operator': 'less_than',
+            'working_hours_mode': 'day',
+            'expected_hours': 8,
+            'work_entry_type_id': undertime_type.id,
+            'condition_work_entry_type_ids': [self.att_type.id],
+        })
+        try:
+            with freeze_time('2022-12-12'):
+                att = self.env['hr.attendance'].create({
+                    'employee_id': self.emp.id,
+                    'check_in': datetime(2022, 12, 12, 8),
+                    'check_out': datetime(2022, 12, 12, 14),  # 6h
+                })
+                self.assertFalse(self._outputs_for(att.id), "today's undertime is deferred to the cron")
+
+            with freeze_time('2022-12-13'):
+                self.env['hr.attendance']._cron_process_day_undertime_rules()
+                self.assertAlmostEqual(self._hours(self._outputs_for(att.id, undertime_type)), 2.0, places=5)
         finally:
             rule.write({'active': False})
 
@@ -3389,14 +3415,16 @@ class TestTimeRuleCronBehavior(TransactionCase):
                     'check_in': datetime(2022, 12, 12, 8),
                     'check_out': datetime(2022, 12, 12, 14),  # 6h
                 })
-                self.assertFalse(self._outputs_for(att.id), "today's attendance is deferred to the cron")
-
-            with freeze_time('2022-12-13'):
-                self.env['hr.attendance']._cron_process_day_time_rules()
                 day_h = self._hours(self._outputs_for(att.id, self.day_ot_type))
                 week_h = self._hours(self._outputs_for(att.id, self.week_ot_type))
-                self.assertAlmostEqual(day_h, 2.0, places=5, msg="2h daily OT created by the day cron")
+                self.assertAlmostEqual(day_h, 2.0, places=5, msg="2h daily OT created immediately")
                 self.assertAlmostEqual(week_h, 0.0, places=5, msg="week rules wait for the cron")
+
+            with freeze_time('2022-12-13'):
+                day_output = self._outputs_for(att.id, self.day_ot_type)
+                self.env['hr.attendance']._cron_process_day_undertime_rules()
+                att.invalidate_recordset()
+                self.assertEqual(self._outputs_for(att.id, self.day_ot_type), day_output, "the day cron leaves the daily OT as is")
 
             with freeze_time('2022-12-19'):
                 # Mon 2022-12-19: week cron processes Mon 12 - Sun 18.
