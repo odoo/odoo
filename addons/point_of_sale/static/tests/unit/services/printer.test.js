@@ -122,3 +122,23 @@ test("printWeb gives the focus back to the POS window after printing", async () 
     expect.verifySteps(["print from iframe"]);
     expect(document.activeElement).not.toBe(iframe);
 });
+
+test("generateIframe decodes the receipt images synchronously", async () => {
+    const store = await setupPosEnv();
+    const order = await getFilledOrder(store);
+    const canvas = document.createElement("canvas");
+    canvas.width = 600;
+    canvas.height = 300;
+    store.config.logo = { content: canvas.toDataURL().split(",")[1] };
+    const container = document.createElement("div");
+    container.id = "receipt-iframe-container";
+    getFixture().appendChild(container);
+    const data = store.ticketPrinter.getOrderReceiptData(order);
+    const iframe = await store.ticketPrinter.generateIframe(
+        "point_of_sale.pos_order_receipt",
+        data
+    );
+    const images = [...iframe.contentDocument.images];
+    expect(images.length).toBeGreaterThan(0);
+    expect(images.every((img) => img.decoding === "sync")).toBe(true);
+});
