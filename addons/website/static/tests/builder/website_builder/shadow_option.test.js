@@ -1,5 +1,5 @@
 import { addBuilderOption } from "@html_builder/../tests/helpers";
-import { advanceTime, animationFrame, expect, test } from "@odoo/hoot";
+import { advanceTime, animationFrame, expect, queryFirst, test } from "@odoo/hoot";
 import { xml } from "@odoo/owl";
 import { contains, onRpc } from "@web/../tests/web_test_helpers";
 import {
@@ -13,17 +13,18 @@ defineWebsiteModels();
 test("bootstrap shadow controls in the theme tab of website builder", async () => {
     mockThemeRpcs();
     await setupWebsiteBuilder("");
+    const rootStyle = queryFirst(":iframe html").style;
 
     await contains("#theme-tab").click();
-    await contains("[data-action-param='box-shadow-offset-x'] input").fill("100");
-    await expect.waitForSteps(['preview user_values.scss {"box-shadow-offset-x":"6.25rem"}']);
+    await contains("[data-action-param='box-shadow-offset-x'] input").edit("100");
+    expect(rootStyle.getPropertyValue("--box-shadow-offset-x")).toBe("6.25rem");
 
     await contains("div.o_hb_row_label:contains('Normal')").click();
     await contains("div[data-label='Color'] button.o_we_color_preview").click();
     await contains("div.o_popover button.o_color_button[data-color='#FF0000']").click();
-    await expect.waitForSteps([
-        'preview user_values.scss {"box-shadow-offset-x":"6.25rem","box-shadow-color":"#FF0000"}',
-    ]);
+    expect(rootStyle.getPropertyValue("--box-shadow-color")).toBe("#FF0000");
+    // Previewed live, without a compile.
+    expect.verifySteps([]);
 });
 
 test("expands and highlights the shadow size that was edited", async () => {
