@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="survey_user_input_dev2" model="survey.user_input">
+        <field name="survey_id" ref="survey_recruitment_form"/>
+        <field name="applicant_id" ref="hr_recruitment.hr_case_dev2"/>
+        <field name="partner_id" model="hr.applicant" eval="obj(ref('hr_recruitment.hr_case_dev2')).partner_id.id"/>
+        <field name="email">c-cile72@msn.example.com</field>
+        <field name="state">done</field>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-17, hours=10)"/>
+        <field name="start_datetime" eval="DateTime.today().date() + relativedelta(days=-15, hours=17)"/>
+        <field name="end_datetime" eval="DateTime.today().date() + relativedelta(days=-15, hours=18)"/>
+    </record>
+    <record id="survey_user_input_dev2_p1_q1" model="survey.user_input.line">
+        <field name="user_input_id" ref="survey_user_input_dev2"/>
+        <field name="question_id" ref="survey_recruitment_form_p1_q1"/>
+        <field name="answer_type">char_box</field>
+        <field name="value_char_box">United States</field>
+    </record>
+    <record id="survey_user_input_dev2_p1_q2" model="survey.user_input.line">
+        <field name="user_input_id" ref="survey_user_input_dev2"/>
+        <field name="question_id" ref="survey_recruitment_form_p1_q2"/>
+        <field name="answer_type">char_box</field>
+        <field name="value_char_box">Innovate University</field>
+    </record>
+    <record id="survey_user_input_dev2_p1_q3" model="survey.user_input.line">
+        <field name="user_input_id" ref="survey_user_input_dev2"/>
+        <field name="question_id" ref="survey_recruitment_form_p1_q3"/>
+        <field name="answer_type">char_box</field>
+        <field name="value_char_box">Yes, by Marc Demo</field>
+    </record>
+    <record id="survey_user_input_dev2_p1_q4" model="survey.user_input.line">
+        <field name="user_input_id" ref="survey_user_input_dev2"/>
+        <field name="question_id" ref="survey_recruitment_form_p1_q4"/>
+        <field name="answer_type">text_box</field>
+        <field name="value_text_box">Bachelor of Science in Computer Science, Innovate University (2012–2016), graduated with honors.</field>
+    </record>
+    <record id="survey_user_input_dev2_p1_q5" model="survey.user_input.line">
+        <field name="user_input_id" ref="survey_user_input_dev2"/>
+        <field name="question_id" ref="survey_recruitment_form_p1_q5"/>
+        <field name="answer_type">text_box</field>
+        <field name="value_text_box">Junior Python developer at CodeFemme Solutions, then data analyst and Python developer at DataVizTech, and senior Python developer at AI-Powered Solutions, where I built a recommendation model for an e-commerce platform.</field>
+    </record>
+    <record id="survey_user_input_dev2_p1_q6" model="survey.user_input.line">
+        <field name="user_input_id" ref="survey_user_input_dev2"/>
+        <field name="question_id" ref="survey_recruitment_form_p1_q6"/>
+        <field name="answer_type">text_box</field>
+        <field name="value_text_box">Python (machine learning, data-driven web applications), C/C++ for embedded systems and a bit of JavaScript.</field>
+    </record>
+    <record id="survey_user_input_dev2_p1_q7" model="survey.user_input.line">
+        <field name="user_input_id" ref="survey_user_input_dev2"/>
+        <field name="question_id" ref="survey_recruitment_form_p1_q7"/>
+        <field name="answer_type">text_box</field>
+        <field name="value_text_box">I teach Python at coding workshops for students, I take part in women in tech communities and I build Raspberry Pi and Arduino projects.</field>
+    </record>
+    <record id="survey_user_input_dev2_p1_q8_row1" model="survey.user_input.line">
+        <field name="user_input_id" ref="survey_user_input_dev2"/>
+        <field name="question_id" ref="survey_recruitment_form_p1_q8"/>
+        <field name="answer_type">suggestion</field>
+        <field name="suggested_answer_id" ref="survey_recruitment_form_p1_q8_col2"/>
+        <field name="matrix_row_id" ref="survey_recruitment_form_p1_q8_row1"/>
+    </record>
+    <record id="survey_user_input_dev2_p1_q8_row2" model="survey.user_input.line">
+        <field name="user_input_id" ref="survey_user_input_dev2"/>
+        <field name="question_id" ref="survey_recruitment_form_p1_q8"/>
+        <field name="answer_type">suggestion</field>
+        <field name="suggested_answer_id" ref="survey_recruitment_form_p1_q8_col3"/>
+        <field name="matrix_row_id" ref="survey_recruitment_form_p1_q8_row2"/>
+    </record>
+    <record id="survey_user_input_dev2_p1_q8_row3" model="survey.user_input.line">
+        <field name="user_input_id" ref="survey_user_input_dev2"/>
+        <field name="question_id" ref="survey_recruitment_form_p1_q8"/>
+        <field name="answer_type">suggestion</field>
+        <field name="suggested_answer_id" ref="survey_recruitment_form_p1_q8_col2"/>
+        <field name="matrix_row_id" ref="survey_recruitment_form_p1_q8_row3"/>
+    </record>
+    <record id="survey_user_input_dev2_p1_q8_row4" model="survey.user_input.line">
+        <field name="user_input_id" ref="survey_user_input_dev2"/>
+        <field name="question_id" ref="survey_recruitment_form_p1_q8"/>
+        <field name="answer_type">suggestion</field>
+        <field name="suggested_answer_id" ref="survey_recruitment_form_p1_q8_col3"/>
+        <field name="matrix_row_id" ref="survey_recruitment_form_p1_q8_row4"/>
+    </record>
+    <record id="survey_user_input_dev2_p1_q8_row5" model="survey.user_input.line">
+        <field name="user_input_id" ref="survey_user_input_dev2"/>
+        <field name="question_id" ref="survey_recruitment_form_p1_q8"/>
+        <field name="answer_type">suggestion</field>
+        <field name="suggested_answer_id" ref="survey_recruitment_form_p1_q8_col2"/>
+        <field name="matrix_row_id" ref="survey_recruitment_form_p1_q8_row5"/>
+    </record>
+    <record id="survey_user_input_dev2_p1_q8_row6" model="survey.user_input.line">
+        <field name="user_input_id" ref="survey_user_input_dev2"/>
+        <field name="question_id" ref="survey_recruitment_form_p1_q8"/>
+        <field name="answer_type">suggestion</field>
+        <field name="suggested_answer_id" ref="survey_recruitment_form_p1_q8_col3"/>
+        <field name="matrix_row_id" ref="survey_recruitment_form_p1_q8_row6"/>
+    </record>
+    <record id="survey_user_input_dev2_p1_q8_row7" model="survey.user_input.line">
+        <field name="user_input_id" ref="survey_user_input_dev2"/>
+        <field name="question_id" ref="survey_recruitment_form_p1_q8"/>
+        <field name="answer_type">suggestion</field>
+        <field name="suggested_answer_id" ref="survey_recruitment_form_p1_q8_col1"/>
+        <field name="matrix_row_id" ref="survey_recruitment_form_p1_q8_row7"/>
+    </record>
+    <record id="survey_user_input_dev2_p1_q8_row8" model="survey.user_input.line">
+        <field name="user_input_id" ref="survey_user_input_dev2"/>
+        <field name="question_id" ref="survey_recruitment_form_p1_q8"/>
+        <field name="answer_type">suggestion</field>
+        <field name="suggested_answer_id" ref="survey_recruitment_form_p1_q8_col1"/>
+        <field name="matrix_row_id" ref="survey_recruitment_form_p1_q8_row8"/>
+    </record>
+
+    <record id="survey_user_input_dev2_message_invite" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_recruitment.hr_case_dev2"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-17, hours=10)"/>
+        <field name="body" model="hr.applicant" eval="'&lt;p&gt;The survey %s has been sent to %s&lt;/p&gt;' % (obj(ref('hr_recruitment.hr_case_dev2')).survey_id._get_html_link(), obj(ref('hr_recruitment.hr_case_dev2')).partner_id._get_html_link())"/>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mail.mt_note"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+    <record id="survey_user_input_dev2_message_done" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_recruitment.hr_case_dev2"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-15, hours=18)"/>
+        <field name="body" type="html"><p>The applicant "Cécile Donth" has finished the survey.</p></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mail.mt_note"/>
+        <field name="author_id" ref="base.partner_root"/>
+    </record>
+
+    <record id="survey_user_input_dev1" model="survey.user_input">
+        <field name="survey_id" ref="survey_recruitment_form"/>
+        <field name="applicant_id" ref="hr_recruitment.hr_case_dev1"/>
+        <field name="partner_id" model="hr.applicant" eval="obj(ref('hr_recruitment.hr_case_dev1')).partner_id.id"/>
+        <field name="email">kelly@wallant.example.com</field>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-7, hours=10)"/>
+        <field name="deadline" eval="DateTime.today().date() + relativedelta(days=8, hours=10)"/>
+    </record>
+    <record id="survey_user_input_dev1_message_invite" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_recruitment.hr_case_dev1"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-7, hours=10)"/>
+        <field name="body" model="hr.applicant" eval="'&lt;p&gt;The survey %s has been sent to %s&lt;/p&gt;' % (obj(ref('hr_recruitment.hr_case_dev1')).survey_id._get_html_link(), obj(ref('hr_recruitment.hr_case_dev1')).partner_id._get_html_link())"/>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mail.mt_note"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+</odoo>
