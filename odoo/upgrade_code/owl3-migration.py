@@ -1162,6 +1162,7 @@ SERVICES_MAPPING = {
     "ui": ['UIPlugin', '@web/core/ui/ui_plugin'],
     "view": ['ViewPlugin', '@web/views/view_plugin'],
     "website_menus": ['WebsiteMenusPlugin', '@website/core/website_menus_plugin'],
+    "website_page": ['WebsitePagePlugin', '@website/core/website_page_plugin'],
     "worker_service": ['WorkerPlugin', '@bus/services/worker_plugin'],
 }
 
