@@ -5,9 +5,21 @@
         <field name="model">res.partner</field>
         <field name="inherit_id" ref="point_of_sale.view_partner_form_pos_ui"/>
         <field name="arch" type="xml">
-            <xpath expr="//div[@name='identifiers']" position="before">
-                <field name="l10n_ar_afip_responsibility_type_id" invisible="'AR' not in fiscal_country_codes"/>
+            <xpath expr="//div[@name='identifiers']" position="after">
+                <field name="l10n_ar_afip_responsibility_type_id" invisible="'AR' not in fiscal_country_codes" readonly="parent_id"/>
             </xpath>
+            <page name="sales_purchases" position="attributes">
+                <attribute name="invisible" add="'AR' not in fiscal_country_codes" separator=" and "/>
+            </page>
+            <group name="fiscal_information" position="inside">
+                <label for="l10n_ar_gross_income_type" string="Gross Income" invisible="'AR' not in fiscal_country_codes"/>
+                <div name="gross_income" class="d-flex gap-2" invisible="'AR' not in fiscal_country_codes">
+                    <field name="l10n_ar_gross_income_type" class="w-50"/>
+                    <field name="l10n_ar_gross_income_number" placeholder="Number..." class="w-50"
+                        invisible="l10n_ar_gross_income_type not in ['multilateral', 'local']"
+                        required="l10n_ar_gross_income_type in ['multilateral', 'local']"/>
+                </div>
+            </group>
         </field>
     </record>
 </odoo>
