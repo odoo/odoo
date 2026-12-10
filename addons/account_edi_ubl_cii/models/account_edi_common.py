@@ -60,7 +60,7 @@ EAS_MAPPING = {
     'AD': {'9922': 'vat'},
     'AE': {'0235': 'vat'},
     'AL': {'9923': 'vat'},
-    'AT': {'9915': 'vat'},
+    'AT': {'9914': 'vat', '9915': None},
     'AU': {'0151': 'vat'},
     'BA': {'9924': 'vat'},
     'BE': {'0208': 'company_registry', '9925': 'vat'},
