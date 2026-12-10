@@ -429,8 +429,8 @@ class WebsiteSale(payment_portal.PaymentPortal):
             # using a sub-query is more efficient than using a query in the shape of "ids in (...)"
             # when there are 100k product ids to match.
             product_query = request.env['product.template']._search(product_domain)
-            search_categories = Category.search(
-                Domain('product_tmpl_ids', 'in', product_query)
+            search_categories = Category.search_fetch(
+                Domain('product_tmpl_ids', 'in', product_query), ['parent_path']
             ).parents_and_self
             categs_domain &= Domain('id', 'in', search_categories.ids)
         else:
