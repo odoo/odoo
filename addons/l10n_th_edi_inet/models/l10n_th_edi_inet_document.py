@@ -161,7 +161,7 @@ class L10nThEdiInetDocument(models.AbstractModel):
                 document_values = self._l10n_th_edi_get_document_values()
                 document_values['move']._message_log(
                     body=self.env._(
-                        "The RD rejected e-Tax document %(number)s: %(message)s",
+                        "The RD rejected e-Tax document %(number)s (%(message)s). Fix it and send it to INET again.",
                         number=document_values['number'],
                         message=response.get('rdMessage'),
                     ),

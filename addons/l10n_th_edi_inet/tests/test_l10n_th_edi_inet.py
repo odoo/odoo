@@ -470,7 +470,7 @@ class TestL10nThEdiInet(AccountTestInvoicingHttpCommon):
         self.env.invalidate_all()
         self.assertRecordValues(tax_invoice, [{'l10n_th_edi_rd_state': 'failed', 'l10n_th_edi_error': "Invalid buyer tax ID"}])
         self.assertRecordValues(invoice.message_ids.filtered(lambda message: "The RD rejected" in message.preview), [{
-            'preview': f"The RD rejected e-Tax document {tax_invoice.tax_invoice_number}: Invalid buyer tax ID",
+            'preview': f"The RD rejected e-Tax document {tax_invoice.tax_invoice_number} (Invalid buyer tax ID). Fix it and send it to INET again.",
             'author_id': self.env.ref('base.partner_root').id,
         }])
 
