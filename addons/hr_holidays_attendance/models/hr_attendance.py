@@ -19,15 +19,18 @@ class HrAttendance(models.Model):
         """Reverse the allocation credits logged on the attendances before an invalidating
         write.
 
-        Credits are reversed when ``check_in``, ``check_out`` or ``employee_id`` change (unless
-        the context has ``skip_time_rules``), or when a validated attendance goes back to
-        ``draft`` or is ``refused``. Re-running the rules credits the new values again.
+        Credits are reversed when ``check_in``, ``check_out``, ``employee_id`` or
+        ``work_entry_type_id`` change (unless the context has ``skip_time_rules``), or when a
+        validated attendance goes back to ``draft`` or is ``refused``. Re-running the rules
+        credits the new values again.
 
         :raise ValidationError: if the allocation was already used beyond its allowed balance
         """
         to_reverse = set()
         if not self.env.context.get('skip_time_rules') and _TIME_FIELDS & vals.keys():
             to_reverse.update(self.ids)
+        if not self.env.context.get('skip_time_rules') and 'work_entry_type_id' in vals:
+            to_reverse.update(self.filtered(lambda a: a.work_entry_type_id.id != vals['work_entry_type_id']).ids)
         if vals.get('state') in _INVALID_STATES:
             to_reverse.update(self.filtered(lambda a: a.state == 'validated').ids)
         if to_reverse:

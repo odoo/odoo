@@ -11,22 +11,32 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
     _inherit = 'hr.time.rule.source.mixin'
 
     def _on_sources_collected(self, sources):
-        """Reverse prior allocation credits before the batch is re-evaluated.
+        """Reverse the prior allocation credits that the batch will compute again.
 
-        - child outputs and sources are reversed so the pipeline can recompute from scratch.
-        - in-place outputs (time_rule_id set, no source pointer) keep their credit
-          because the evaluation will not reclassify them.
+        - sources without time rule are reversed so the pipeline can recompute from scratch.
+        - outputs (time_rule_id set) are reversed when their rule is evaluated and their type is
+          one of its condition types: the evaluation sees them and computes their credit again.
+          The other outputs keep their credit, unless the evaluation credits them again
+          (see ``hr.time.rule._apply_allocation_credits``).
 
         :param sources: records of the source model
         """
         reversed_ids = self.env.context.get('time_rule_reversed_ids')
-        source_field = sources._time_rule_source_field
-        to_reverse = set(sources.filtered(lambda s: not s.time_rule_id or s[source_field]).ids)
+        evaluated_rule_ids = self.env.context.get('time_rule_evaluated_rule_ids', ())
+        to_reverse = set(sources.filtered(lambda s: not s.time_rule_id or (
+            s.time_rule_id.id in evaluated_rule_ids
+            and s.work_entry_type_id in s.time_rule_id.condition_work_entry_type_ids
+        )).ids)
         if reversed_ids is not None:
             to_reverse -= reversed_ids
             reversed_ids |= to_reverse
         if to_reverse:
             self.env['hr.time.rule']._reverse_allocation_credits(self._name, to_reverse)
+
+    def _collect_time_rule_outputs(self, rules, ranges_by_employee):
+        return super(HrTimeRuleSourceMixin, self.with_context(
+            time_rule_evaluated_rule_ids=tuple(rules.ids),
+        ))._collect_time_rule_outputs(rules, ranges_by_employee)
 
 
 class HrTimeRule(models.Model):
@@ -113,11 +123,26 @@ class HrTimeRule(models.Model):
         excess credits go to an open-ended allocation (or a new one is created).
         deficit deducts from earliest-expiring validated allocations first.
 
+        Rules without output type credit a record without changing it, so every run credits it
+        again: the prior credits of these records are reversed first, once per run (shared
+        ``time_rule_reversed_ids`` context).
+
         :param list excess_alloc: ``[employee, rule, hours, source, log_source]`` rows
         :param list deficit_alloc: same rows for the deficits
         :param dict approve_ctx: context to approve the created allocations with
         """
         approve_ctx = approve_ctx or {}
+
+        reversed_ids = self.env.context.get('time_rule_reversed_ids')
+        to_reverse = defaultdict(set)
+        for _employee, rule, _hours, _source, log_source in (*excess_alloc, *deficit_alloc):
+            if not rule.work_entry_type_id:
+                to_reverse[log_source._name].add(log_source.id)
+        for model, ids in to_reverse.items():
+            if reversed_ids is not None:
+                ids -= reversed_ids
+                reversed_ids |= ids
+            self._reverse_allocation_credits(model, ids)
 
         # pre-fetch version-aware hours_per_day for all (employee, source_date) pairs
         emps_by_date = defaultdict(lambda: self.env['hr.employee'])

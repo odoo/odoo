@@ -296,10 +296,11 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
 
     @api.model
     def _cron_process_day_undertime_rules(self):
-        """Cron: evaluate the daily ``less_than`` (undertime) rules on yesterday's records.
+        """Cron: run the rules on yesterday's records, now that their undertime can be decided.
 
         Undertime of the current day cannot be known while the day runs, so it is not
-        evaluated on write. A day without any source record produces no deficit.
+        evaluated on write. A day without any source record produces no deficit. The rules
+        run are those of :meth:`_trigger_time_rules_for_affected`.
         """
         assert 'employee_id' in self._fields
         yesterday = date.today() - timedelta(days=1)
@@ -309,15 +310,16 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
         if not sources:
             return
         affected = [(s.employee_id, s[s._time_rule_span_start_field], s[s._time_rule_span_end_field]) for s in sources]
-        self._process_time_rules_for(affected, rule_period='day', rule_operator='less_than')
+        self._trigger_time_rules_for_affected(affected)
 
     @api.model
     def _cron_process_week_time_rules(self):
-        """Cron: evaluate the weekly rules (both operators) on the week that ended yesterday.
+        """Cron: evaluate the weekly rules (both operators) on the week that ended yesterday, and
+        the daily rules on the records of that week.
 
-        On day X, yesterday was the last day of every week starting on X: only the rules whose
-        ``week_start`` is X are processed, on the records ending in ``[X-7, X-1]``. This assumes a
-        daily run.
+        On day X, yesterday was the last day of every week starting on X: only the weekly rules
+        whose ``week_start`` is X are processed, on the records ending in ``[X-7, X-1]``. This
+        assumes a daily run.
         """
         assert 'employee_id' in self._fields
         today = date.today()
@@ -331,7 +333,7 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
         if not sources:
             return
         affected = [(s.employee_id, s[s._time_rule_span_start_field], s[s._time_rule_span_end_field]) for s in sources]
-        self._process_time_rules_for(affected, rule_period='week', rule_week_start=week_start_key)
+        self._process_time_rules_for(affected, rule_week_start=week_start_key)
 
     def _process_time_rules_for(self, affected, rule_period=None, rule_operator=None, rule_week_start=None):
         """Evaluate and apply the active rules for the given employees and periods.
@@ -435,14 +437,14 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
     def _trigger_time_rules_for_affected(self, affected):
         """Run the rules that can already be decided for the given periods.
 
-        - periods ending before today: all daily rules;
-        - periods ending today or later: daily ``exceed`` rules only;
         - periods ending before the current week (started on the earliest ``week_start`` of the
-          active weekly rules): weekly ``exceed`` rules.
+          active weekly rules): all rules, on their whole weeks;
+        - other periods ending before today: all daily rules;
+        - periods ending today or later: daily ``exceed`` rules only.
 
-        Weekly undertime only runs from :meth:`_cron_process_week_time_rules`. The end of a
-        period is its date in the employee's timezone; today is the server's (UTC) date, as
-        for the crons.
+        A run reverses the allocation credits logged on the records it evaluates, so it evaluates
+        every rule that can have credited them. The end of a period is its date in the employee's
+        timezone; today is the server's (UTC) date, as for the crons.
 
         :param list affected: ``(employee, date_from, date_to)`` tuples
         """
@@ -464,19 +466,26 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
                 for ws in week_starts
             )
         else:
+            week_starts = set()
             latest_week_start = today - timedelta(days=today.weekday())
 
-        end_dates = [_to_local_date(e, dt) for e, _df, dt in affected]
-        past_day = [a for a, end in zip(affected, end_dates) if end < today]
-        today_list = [a for a, end in zip(affected, end_dates) if end >= today]
-        past_week = [a for a, end in zip(affected, end_dates) if end < latest_week_start]
+        local_dates = [(_to_local_date(e, df), _to_local_date(e, dt)) for e, df, dt in affected]
+        past_week = [
+            (
+                employee,
+                min((df - timedelta(days=(df.weekday() - ws) % 7) for ws in week_starts), default=df),
+                max((dt + timedelta(days=(ws - 1 - dt.weekday()) % 7) for ws in week_starts), default=dt),
+            )
+            for (employee, _df, _dt), (df, dt) in zip(affected, local_dates)
+            if dt < latest_week_start
+        ]
+        past_day = [a for a, (_df, dt) in zip(affected, local_dates) if latest_week_start <= dt < today]
+        today_list = [a for a, (_df, dt) in zip(affected, local_dates) if dt >= today]
         # shared set so _on_sources_collected reverses each source at most once
         ctx = self.with_context(time_rule_reversed_ids=set())
+        ctx._process_time_rules_for(past_week)
         ctx._process_time_rules_for(past_day, rule_period='day')
         ctx._process_time_rules_for(today_list, rule_period='day', rule_operator='exceed')
-        # weekly undertime is cron-only: triggering it on every record write would create
-        # spurious outputs while the user is still entering a past week's data.
-        ctx._process_time_rules_for(past_week, rule_period='week', rule_operator='exceed')
 
     def write(self, vals):
         assert 'employee_id' in self._fields
