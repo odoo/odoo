@@ -261,6 +261,21 @@ class TestStockLot(TestStockCommon):
         # ...then checks date fields have the expected values.
         check_expiration_dates(self.apple_product, apple_lot, today_date, time_gap)
 
+        # A production date doesn't change an existing expiration date (here the lot's default, today + 10)...
+        lot_form = Form(apple_lot)
+        lot_form.production_date = today_date - timedelta(days=3)
+        apple_lot = lot_form.save()
+        check_expiration_dates(self.apple_product, apple_lot, today_date, time_gap)
+        # ...unless it is the previous production date + expiration time.
+        apple_lot.production_date = today_date  # matches the default expiration date
+        lot_form = Form(apple_lot)
+        lot_form.production_date = today_date - timedelta(days=1)
+        apple_lot = lot_form.save()
+        check_expiration_dates(self.apple_product, apple_lot, today_date - timedelta(days=1), time_gap)
+        # Same outside of the form view.
+        apple_lot.production_date = today_date - timedelta(days=2)
+        check_expiration_dates(self.apple_product, apple_lot, today_date - timedelta(days=2), time_gap)
+
         difference = timedelta(days=20)
         new_expiration_date = apple_lot.expiration_date + difference
         new_start_date = new_expiration_date - timedelta(days=self.apple_product.expiration_time)
@@ -288,6 +303,12 @@ class TestStockLot(TestStockCommon):
         apple_lot = lot_form.save()
 
         # ...then check all other date fields were correctly updated.
+        check_expiration_dates(self.apple_product, apple_lot, new_start_date, time_gap)
+
+        # The expiration date was entered by hand, so changing the production date keeps it.
+        lot_form = Form(apple_lot)
+        lot_form.production_date = today_date
+        apple_lot = lot_form.save()
         check_expiration_dates(self.apple_product, apple_lot, new_start_date, time_gap)
 
     def test_04_expiration_date_on_receipt(self):

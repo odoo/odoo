@@ -12,6 +12,9 @@ class StockMoveLine(models.Model):
         string='Expiration Date', compute='_compute_expiration_date', inverse='_inverse_expiration_date', store=True,
         help='This is the date on which the goods with this Serial Number may'
         ' become dangerous and must not be consumed.', init_storage=lambda model: None)
+    production_date = fields.Datetime(
+        string='Production Date', compute='_compute_production_date', inverse='_inverse_production_date', store=True,
+        init_storage=lambda model: None)
     is_expired = fields.Boolean(related='lot_id.product_expiry_alert')
     use_expiration_date = fields.Boolean(
         string='Use Expiration Date', related='product_id.use_expiration_date')
@@ -41,6 +44,17 @@ class StockMoveLine(models.Model):
                 lot_id.expiration_date = move_line.expiration_date
                 lot_id._sync_related_dates(time_delta)
 
+    @api.depends('lot_id.production_date', 'quant_id')
+    def _compute_production_date(self):
+        for move_line in self:
+            if lot_id := move_line.quant_id.lot_id or move_line.lot_id:
+                move_line.production_date = lot_id.production_date
+
+    def _inverse_production_date(self):
+        for move_line in self:
+            if move_line.lot_id and move_line.production_date:
+                move_line.lot_id.production_date = move_line.production_date
+
     def _get_removal_date(self):
         self.ensure_one()
         if self.lot_id:
@@ -53,4 +67,6 @@ class StockMoveLine(models.Model):
         vals = super()._prepare_new_lot_vals()
         if self.expiration_date:
             vals['expiration_date'] = self.expiration_date
+        if self.production_date:
+            vals['production_date'] = self.production_date
         return vals
