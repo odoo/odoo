@@ -436,3 +436,38 @@ class TestTimeRuleAllocationLog(TransactionCase):
             ('allocation_id', '=', alloc.id),
         ])
         self.assertFalse(logs, "Log entry must be removed after reversal")
+
+    def test_calendar_based_excess_credits_allocation(self):
+        """An employee who is not attendance based gets the allocation of their overtime, but no time off."""
+        self.emp.work_entry_source = False
+        self._make_rule()
+        att = self._make_att(datetime(2022, 12, 10, 8), datetime(2022, 12, 10, 12))
+        att.invalidate_recordset()
+
+        self.assertFalse(att.related_leave_ids)
+        alloc = self._alloc()
+        self.assertAlmostEqual(alloc.number_of_days, 0.5, places=5, msg="4h * 100% / 8h = 0.5 days")
+        self.assertEqual(self._logs().res_id, att.id)
+
+        att.unlink()
+
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 0.0, places=5)
+
+    def test_calendar_based_deficit_deducts_allocation(self):
+        """An employee who is not attendance based gets the undertime of a short attendance deducted from their
+        allocation, but no time off."""
+        self.emp.work_entry_source = False
+        undertime_type = self.env['hr.work.entry.type'].create({
+            'name': 'Undertime', 'code': 'ULMCAL',
+            'requires_allocation': False,
+        })
+        self._make_deficit_rule(undertime_type)
+        alloc = self._make_deficit_allocation(days=2.0)
+
+        att = self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 14))
+        att.invalidate_recordset()
+
+        self.assertFalse(att.related_leave_ids)
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 2.0 - 2 / 8, places=5, msg="2h deficit / 8h = 0.25 days")

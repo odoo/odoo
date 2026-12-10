@@ -33,8 +33,8 @@ class HrAttendance(models.Model):
     already be decided (see ``hr.time.rule.source.mixin._trigger_time_rules_for_affected``),
     else by the crons.
 
-    Only the validated attendances of attendance based employees with a working schedule
-    (not flexible) are sources. The attendances are never split: the rule outputs are written as
+    Only the validated attendances of employees with a working schedule (not flexible) are
+    sources. The attendances are never split: the rule outputs are written as
     validated time off linked to the attendance (``attendance_id``), see
     ``hr.time.rule._apply_attendance_output``.
     """
@@ -236,18 +236,21 @@ class HrAttendance(models.Model):
     def _trigger_time_rules_on_days(self, days):
         """Run the time rules on days of attendances, as superuser: on their working time
         leaves when the version of the employee that day is attendance based with a flexible
-        schedule, else on the attendances. The rules that cannot be decided yet are left to the
-        crons, see ``hr.time.rule.source.mixin._trigger_time_rules_for_affected``.
+        schedule, on the attendances when it has a working schedule (not flexible). The rules
+        that cannot be decided yet are left to the crons, see
+        ``hr.time.rule.source.mixin._trigger_time_rules_for_affected``.
 
         :param days: ``(employee, first day, last day)`` tuples, see :meth:`_get_time_rule_days`
         """
-        by_flexible = {True: [], False: []}
+        fixed, flexible = [], []
         for employee, first_day, last_day in days:
             version = employee.sudo()._get_version(first_day)
-            if version.work_entry_source == 'attendance':
-                by_flexible[version._is_flexible()].append((employee, first_day, last_day))
-        self.sudo()._trigger_time_rules_for_affected(by_flexible[False])
-        self.env['hr.leave'].sudo()._trigger_time_rules_for_affected(by_flexible[True])
+            if not version._is_flexible():
+                fixed.append((employee, first_day, last_day))
+            elif version.work_entry_source == 'attendance':
+                flexible.append((employee, first_day, last_day))
+        self.sudo()._trigger_time_rules_for_affected(fixed)
+        self.env['hr.leave'].sudo()._trigger_time_rules_for_affected(flexible)
 
     # ------------------------------------------------------------
     # Time rules
@@ -262,11 +265,10 @@ class HrAttendance(models.Model):
         return [('state', '=', 'validated')]
 
     def _get_source_records_for_time_rules(self, start_dt, end_dt, employees=None, check_end=False):
-        """Only keep the attendances of the days the version of the employee is attendance
-        based with a working schedule (not flexible)."""
+        """Only keep the attendances of the days the version of the employee has a working
+        schedule (not flexible)."""
         return super()._get_source_records_for_time_rules(start_dt, end_dt, employees, check_end).filtered(
-            lambda a: (version := a.employee_id._get_version(a.date)).work_entry_source == 'attendance'
-            and not version._is_flexible())
+            lambda a: not a.employee_id._get_version(a.date)._is_flexible())
 
     def _get_pipeline_intervals_local(self, schedule):
         """The time rules see the attendance from ``check_in`` to ``check_out`` minus the break, as the time off of
