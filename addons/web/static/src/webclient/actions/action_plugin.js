@@ -48,6 +48,7 @@ import { View, ViewNotFoundError } from "@web/views/view";
 import { ActionDialog } from "./action_dialog";
 import { ReportAction } from "./reports/report_action";
 import { downloadReport, getReportUrl } from "./reports/utils";
+import { ServerActionConfirmationDialog } from "./server_action_confirmation_dialog";
 
 class BlankComponent extends Component {
     props = useProps({
@@ -132,6 +133,8 @@ const DIALOG_SIZES = {
 export class ControllerNotFoundError extends Error {}
 
 export class InvalidButtonParamsError extends Error {}
+
+export class ServerActionFromUrlError extends Error {}
 
 // -----------------------------------------------------------------------------
 // ActionManager
@@ -1573,6 +1576,34 @@ export class ActionPlugin extends Plugin {
      * @returns {Promise<void>}
      */
     async #executeServerAction(action, options) {
+        if (options.loadState) {
+            const storageKey = `web.server_actions_without_confirmation_${user.userId}`;
+            const allowedActionIds = JSON.parse(browser.localStorage.getItem(storageKey) || "[]");
+            if (!allowedActionIds.includes(action.id)) {
+                const confirmed = await new Promise((resolve) => {
+                    this.#dialogPlugin.add(
+                        ServerActionConfirmationDialog,
+                        {
+                            actionName: action.name,
+                            confirm: (dontAskAgain) => {
+                                if (dontAskAgain) {
+                                    allowedActionIds.push(action.id);
+                                    browser.localStorage.setItem(
+                                        storageKey,
+                                        JSON.stringify(allowedActionIds)
+                                    );
+                                }
+                                resolve(true);
+                            },
+                        },
+                        { onClose: () => resolve(false) }
+                    );
+                });
+                if (!confirmed) {
+                    throw new ServerActionFromUrlError();
+                }
+            }
+        }
         const runProm = rpc("/web/action/run", {
             action_id: action.id,
             context: makeContext([user.context, action.context]),
@@ -1945,9 +1976,13 @@ export class ActionPlugin extends Plugin {
             } else {
                 options.newStack = newStack;
             }
+            options.loadState = true;
             try {
                 await this.#doAction(actionRequest, options);
             } catch (error) {
+                if (error instanceof ServerActionFromUrlError) {
+                    return false;
+                }
                 if (
                     error.exceptionName === "odoo.addons.web.controllers.action.MissingActionError"
                 ) {
