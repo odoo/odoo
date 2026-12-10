@@ -1064,12 +1064,5 @@ export function productIsNotSnoozed(product_name) {
 }
 
 export function saveOrder() {
-    return [
-        clickReview(),
-        {
-            content: "save order",
-            trigger: ".pads [data-icon='upload']",
-            run: "click",
-        },
-    ];
+    return [clickReview(), ...clickControlButton("Save Order")];
 }
