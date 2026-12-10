@@ -14,6 +14,7 @@ import { CallbackRecorder } from "./action_hook";
 import { ReportAction } from "./reports/report_action";
 import { UPDATE_METHODS } from "@web/core/orm_service";
 import { ControlPanel } from "@web/search/control_panel/control_panel";
+import { ServerActionConfirmationDialog } from "./server_action_confirmation_dialog";
 
 import {
     Component,
@@ -113,6 +114,8 @@ function isHelpEmpty(help) {
 export class ControllerNotFoundError extends Error {}
 
 export class InvalidButtonParamsError extends Error {}
+
+export class ServerActionFromUrlError extends Error {}
 
 // -----------------------------------------------------------------------------
 // ActionManager (Service)
@@ -1143,6 +1146,34 @@ function makeActionManager(env) {
      * @returns {Promise<void>}
      */
     async function _executeServerAction(action, options) {
+        if (options.loadState) {
+            const storageKey = `web.server_actions_without_confirmation_${env.services.user.userId}`;
+            const allowedActionIds = JSON.parse(browser.localStorage.getItem(storageKey) || "[]");
+            if (!allowedActionIds.includes(action.id)) {
+                const confirmed = await new Promise((resolve) => {
+                    env.services.dialog.add(
+                        ServerActionConfirmationDialog,
+                        {
+                            actionName: action.name,
+                            confirm: (dontAskAgain) => {
+                                if (dontAskAgain) {
+                                    allowedActionIds.push(action.id);
+                                    browser.localStorage.setItem(
+                                        storageKey,
+                                        JSON.stringify(allowedActionIds)
+                                    );
+                                }
+                                resolve(true);
+                            },
+                        },
+                        { onClose: () => resolve(false) }
+                    );
+                });
+                if (!confirmed) {
+                    throw new ServerActionFromUrlError();
+                }
+            }
+        }
         const runProm = env.services.rpc("/web/action/run", {
             action_id: action.id,
             context: makeContext([env.services.user.context, action.context]),
@@ -1415,7 +1446,15 @@ function makeActionManager(env) {
             if (actionParams) {
                 // Params valid => performs a "doAction"
                 const { actionRequest, options } = actionParams;
-                await doAction(actionRequest, options);
+                options.loadState = true;
+                try {
+                    await doAction(actionRequest, options);
+                } catch (error) {
+                    if (!(error instanceof ServerActionFromUrlError)) {
+                        throw error;
+                    }
+                    return false;
+                }
                 return true;
             }
         }

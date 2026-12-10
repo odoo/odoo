@@ -648,21 +648,84 @@ QUnit.module("ActionManager", (hooks) => {
         assert.deepEqual(getBreadCrumbTexts(target), ["Partner", "New"]);
     });
 
-    QUnit.test("state with integer active_ids should not crash", async function (assert) {
-        assert.expect(2);
-
+    QUnit.test("server action from the url asks for confirmation", async (assert) => {
+        serverData.actions[2].name = "Server Action 2";
         const mockRPC = async (route, args) => {
             if (route === "/web/action/run") {
-                assert.strictEqual(args.action_id, 2);
+                assert.step(route);
                 assert.deepEqual(args.context.active_ids, [3]);
-                return new Promise(() => {});
+                return 1001;
             }
         };
+        Object.assign(browser.location, { hash: "#action=2&active_ids=3" });
+        await createWebClient({ serverData, mockRPC });
+        await nextTick();
+        assert.strictEqual(
+            target.querySelector(".modal-body p").textContent,
+            "Are you sure you want to run Server Action 2?"
+        );
+        assert.verifySteps([]);
+        await click(target, ".modal .btn-primary");
+        await nextTick();
+        assert.verifySteps(["/web/action/run"]);
+        assert.containsNone(target, ".modal");
+        assert.containsOnce(target, ".test_client_action");
+    });
+
+    QUnit.test("discarded server action from the url is not run", async (assert) => {
+        serverData.actions[2].name = "Server Action 2";
+        const mockRPC = async (route) => {
+            if (route === "/web/action/run") {
+                assert.step(route);
+            }
+        };
+        Object.assign(browser.location, { hash: "#action=2&menu_id=1" });
+        await createWebClient({ serverData, mockRPC });
+        await nextTick();
+        await click(target, ".modal .btn-secondary");
+        await nextTick();
+        assert.containsNone(target, ".modal");
+        assert.containsOnce(target, ".test_client_action");
+        assert.verifySteps([]);
+    });
+
+    QUnit.test("discarded server action of the url menu is not run", async (assert) => {
+        serverData.actions[2].name = "Server Action 2";
+        serverData.menus.root.children.push(3);
+        serverData.menus[3] = { id: 3, children: [], name: "App3", appID: 3, actionID: 2 };
+        const mockRPC = async (route) => {
+            if (route === "/web/action/run") {
+                assert.step(route);
+            }
+        };
+        Object.assign(browser.location, { hash: "#menu_id=3" });
+        await createWebClient({ serverData, mockRPC });
+        await nextTick();
+        await click(target, ".modal .btn-secondary");
+        await nextTick();
+        assert.containsNone(target, ".modal");
+        assert.verifySteps([]);
+    });
+
+    QUnit.test("server action from the url with don't ask again", async (assert) => {
+        serverData.actions[2].name = "Server Action 2";
+        const mockRPC = async (route) => {
+            if (route === "/web/action/run") {
+                assert.step(route);
+                return 1001;
+            }
+        };
+        Object.assign(browser.location, { hash: "#action=2" });
         const webClient = await createWebClient({ serverData, mockRPC });
-        await loadState(webClient, {
-            action: 2,
-            active_ids: 3,
-        });
+        await nextTick();
+        await click(target, ".modal input[type=checkbox]");
+        await click(target, ".modal .btn-primary");
+        await nextTick();
+        assert.verifySteps(["/web/action/run"]);
+
+        await loadState(webClient, { action: 2 });
+        assert.containsNone(target, ".modal");
+        assert.verifySteps(["/web/action/run"]);
     });
 
     QUnit.test(
