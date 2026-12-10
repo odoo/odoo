@@ -4,7 +4,7 @@ import {
     setupWebsiteBuilder,
 } from "@website/../tests/builder/website_helpers";
 import { contains } from "@web/../tests/web_test_helpers";
-import { queryOne } from "@odoo/hoot-dom";
+import { queryOne, queryRect } from "@odoo/hoot-dom";
 import { animationFrame } from "@odoo/hoot-mock";
 
 defineWebsiteModels();
@@ -102,6 +102,51 @@ test("Refresh the overlays when their target size changes", async () => {
     queryOne(":iframe .col-lg-3").style.height = "50px";
     await animationFrame();
     expect(".oe_overlay.oe_active").toHaveStyle({ height: "50px" });
+});
+
+test("Follow the blocks moved by a hover effect during its transition", async () => {
+    await setupWebsiteBuilder(
+        `
+        <section>
+            <div class="container">
+                <div class="row">
+                    <div class="col-12 o_block_hover o_block_hover_slide">
+                        <p>Hovered</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    `,
+        { interactions: ["website.block_hover"] }
+    );
+    await contains(":iframe .o_block_hover").click();
+    const blockEl = queryOne(":iframe .o_block_hover");
+    const { TransitionEvent } = blockEl.ownerDocument.defaultView;
+    const dispatchTransition = (type) =>
+        blockEl.dispatchEvent(new TransitionEvent(type, { propertyName: "transform" }));
+    // Compare plain values: a DOMRect has no own properties to compare.
+    const getRect = () => {
+        const { x, y, width, height } = queryRect(blockEl);
+        return { x, y, width, height };
+    };
+    const restRect = getRect();
+
+    dispatchTransition("transitionrun");
+    blockEl.style.transform = "translateY(-10px)";
+    await animationFrame();
+    expect(".oe_overlay.oe_active").toHaveRect(getRect());
+    blockEl.style.transform = "translateY(-20px)";
+    await animationFrame();
+    expect(".oe_overlay.oe_active").toHaveRect(getRect());
+
+    blockEl.style.transform = "";
+    dispatchTransition("transitionend");
+    await animationFrame();
+    expect(".oe_overlay.oe_active").toHaveRect(restRect);
+    // The overlays are no longer refreshed after the transition.
+    blockEl.style.transform = "translateY(-20px)";
+    await animationFrame();
+    expect(".oe_overlay.oe_active").toHaveRect(restRect);
 });
 
 test("Resize vertically (sizingY)", async () => {
