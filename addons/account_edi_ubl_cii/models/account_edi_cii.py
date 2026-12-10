@@ -912,7 +912,7 @@ class AccountEdiCii(models.AbstractModel):
         [BR-11]-The Buyer postal address shall contain a Buyer country code (BT-55).
         """
         constraints['buyer_postal_address'] = self._check_required_fields(
-                vals['customer'].commercial_partner_id, 'country_id'
+                vals['customer'], 'country_id'
             )
 
     def _cii_check_intracom_delivery(self, vals, constraints):

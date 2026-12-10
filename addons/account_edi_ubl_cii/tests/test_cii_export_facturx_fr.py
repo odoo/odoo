@@ -235,6 +235,32 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
                 self.assertEqual(buyer.findtext('{*}Name'), self.partner_fr.name)
                 self.assertEqual(buyer.findtext('{*}DefinedTradeContact/{*}PersonName'), contact.name)
 
+    def test_invoice_buyer_contact_needs_country(self):
+        """ The Buyer postal address (BG-8) is exported from the invoice partner. When that partner has no
+        country, the export must raise an error (BR-10 / BR-11), even if its commercial partner has one.
+        """
+        invoice_contact = self.env['res.partner'].create({
+            'name': 'FR Partner invoice address',
+            'parent_id': self.partner_fr.id,
+            'type': 'invoice',
+        })
+
+        invoice = self._create_invoice_one_line(
+            product_id=self.product,
+            tax_ids=self.tax_20,
+            partner_id=invoice_contact,
+            partner_bank_id=self.recipient_bank,
+            post=True,
+        )
+
+        # set_param(key, False) would unlink the parameter and fall back to its True default, hence str().
+        for use_new_dict_to_xml_helpers in (False, True):
+            self.env['ir.config_parameter'].sudo().set_param(
+                'account_edi_ubl_cii.use_new_dict_to_xml_helpers', str(use_new_dict_to_xml_helpers))
+            with self.subTest(use_new_dict_to_xml_helpers=use_new_dict_to_xml_helpers):
+                errors = self.env['account.edi.xml.cii']._export_invoice(invoice)[1]
+                self.assertIn(f"The field 'Country' is required on {invoice_contact.display_name}.", errors)
+
     def test_invoice_buyer_unnamed_address(self):
         """ When the customer is an unnamed address of a company, the commercial partner's name is used. """
         invoice_address = self.env['res.partner'].create({
