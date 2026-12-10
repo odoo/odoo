@@ -1,3 +1,4 @@
+import { patchPrism } from "@html_editor/../tests/_helpers/syntax_highlighting";
 import {
     contains as mailContains,
     defineMailModels,
@@ -14,7 +15,7 @@ import {
     insertTextInComposer,
 } from "@mail/../tests/mail_test_helpers_composer";
 import { Thread } from "@mail/core/common/thread_model";
-import { describe, expect, test, waitFor, waitForNone } from "@odoo/hoot";
+import { describe, expect, press, test, waitFor, waitForNone } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-mock";
 import { contains, getService, serverState } from "@web/../tests/web_test_helpers";
 import { patch } from "@web/core/utils/patch";
@@ -110,6 +111,27 @@ test("html composer: send a message in a channel", async () => {
     await contains(".o-mail-Composer button[title='Send']:enabled:count(1)").click();
     await contains(".o-mail-Message[data-persistent]:contains(Hello):count(1)").click();
     await containsTextInComposer(".o-mail-Composer", "");
+});
+
+test.tags("html composer");
+test("html composer: send text converted to a code block", async () => {
+    patchPrism();
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({
+        name: "General",
+        channel_type: "channel",
+    });
+    await start();
+    getService("mail.composer").setHtmlComposer();
+    await openDiscuss(channelId);
+    await insertTextInComposer(".o-mail-Composer", "Hello");
+    await press(["ctrl", "a"]);
+    await contains(".o-we-toolbar button[name='code_block']:count(1)").click();
+    await waitFor(".o-mail-Composer-html .o_syntax_highlighting textarea:count(1)");
+    await contains(".o-mail-Composer button[title='Send']:enabled:count(1)").click();
+    await waitFor(
+        ".o-mail-Message[data-persistent] pre[data-embedded='readonlySyntaxHighlighting']:text(Hello):count(1)"
+    );
 });
 
 test.tags("html composer");
