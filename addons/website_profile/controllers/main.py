@@ -11,6 +11,7 @@ from dateutil.relativedelta import relativedelta
 from operator import itemgetter
 
 from odoo import _, fields, http, tools
+from odoo.addons.portal.controllers.portal import check_page_in_range
 from odoo.exceptions import UserError
 from odoo.fields import Domain
 from odoo.http import request
@@ -225,6 +226,7 @@ class WebsiteProfile(http.Controller):
             dom = Domain.AND([['|', ('name', 'ilike', search_term), ('partner_id.commercial_company_name', 'ilike', search_term)], dom])
 
         user_count = User.sudo().search_count(dom)
+        check_page_in_range(page, user_count, self._users_per_page)
         my_user = request.env.user
         current_user_values = False
         if user_count:

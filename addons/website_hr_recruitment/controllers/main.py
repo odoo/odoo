@@ -9,6 +9,7 @@ from functools import partial
 from operator import itemgetter
 
 from odoo import http, _
+from odoo.addons.portal.controllers.portal import check_page_in_range
 from odoo.addons.website.controllers.form import WebsiteForm
 from odoo.fields import Domain
 from odoo.http import request
@@ -141,6 +142,8 @@ class WebsiteHrRecruitment(WebsiteForm):
         job_filter_values = get_filter_snippets_display_values(searched_jobs)
         found_jobs = searched_jobs.filtered(job_filtering_condition)
         total = len(found_jobs)
+        # Redirect if the country was inferred: the page may exist for others.
+        check_page_in_range(page, total, self._jobs_per_page, redirect=bool(country))
         pager = website.pager(
             url=request.httprequest.path.partition('/page/')[0],
             url_args=request.httprequest.args,
