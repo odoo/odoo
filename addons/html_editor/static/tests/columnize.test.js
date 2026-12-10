@@ -424,6 +424,23 @@ describe("remove columns", () => {
         });
     });
 
+    test("should remove column layout with whitespace between columns", async () => {
+        await testEditor({
+            contentBefore: `<div class="container o_text_columns o-contenteditable-false">
+                <div class="row">
+                    <div class="col-6 o-contenteditable-true">
+                        <p>[]<br></p>
+                    </div>
+                    <div class="col-6 o-contenteditable-true">
+                        <p><br></p>
+                    </div>
+                </div>
+            </div>`,
+            stepFunction: columnize(0),
+            contentAfter: "<p>[]<br></p>",
+        });
+    });
+
     test("apply 'remove columns' powerbox command", async () => {
         const { el, editor } = await setupEditor("<p>ab[]cd</p>");
         await insertText(editor, "/columns");
