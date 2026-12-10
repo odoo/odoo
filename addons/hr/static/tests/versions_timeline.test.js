@@ -1,7 +1,9 @@
 import { expect, test } from "@odoo/hoot";
 import { queryAllTexts, waitFor } from "@odoo/hoot-dom";
 import {
+    contains,
     defineActions,
+    fields,
     getService,
     makeMockServer,
     mountView,
@@ -152,4 +154,88 @@ test("versions_timeline widget still fetches display_name when the form is opene
     expect(".o_dialog .o_form_view .o_control_panel").toHaveCount(0);
     expect.verifySteps(["display_name"]);
     expect(".o_dialog .o_arrow_button_current").toHaveText("Jan 01, 2025");
+});
+
+test("end of collaboration from a future version forwards version_id in context", async () => {
+    const { env } = await makeMockServer();
+    const employeeId = env["hr.employee"].create({ name: "Employee" });
+    const [, futureVersionId] = ["2026-01-01", "2027-01-01"].map((date_version) =>
+        env["hr.version"].create({
+            date_version,
+            display_name: luxon.DateTime.fromISO(date_version).toFormat("MMM dd, yyyy"),
+            employee_id: employeeId,
+        })
+    );
+
+    onRpc("hr.employee", "action_new_departure", ({ kwargs }) => {
+        expect.step(`action_new_departure:${kwargs.context.version_id}`);
+        return { type: "ir.actions.act_window_close" };
+    });
+
+    await mountView({
+        type: "form",
+        resModel: "hr.employee",
+        resId: employeeId,
+        context: { version_id: futureVersionId },
+        arch: `
+            <form js_class="hr_employee_form">
+                <header>
+                    <field name="version_id" widget="versions_timeline"/>
+                </header>
+                <sheet>
+                    <field name="contract_date_end"/>
+                </sheet>
+            </form>`,
+    });
+
+    await contains(".o_field_widget[name='contract_date_end'] input").edit("01/31/2027");
+    await waitFor(".modal #reason_end_collab");
+    await contains(".modal #reason_end_collab").click();
+    await contains(".modal .modal-footer .btn-primary").click();
+
+    expect.verifySteps([`action_new_departure:${futureVersionId}`]);
+});
+
+test("end of collaboration with the user deactivation from a future version forwards version_id in context", async () => {
+    HrEmployee._fields.user_state = fields.Selection({
+        selection: [["active", "Confirmed"]],
+    });
+    const { env } = await makeMockServer();
+    const employeeId = env["hr.employee"].create({ name: "Employee", user_state: "active" });
+    const [, futureVersionId] = ["2026-01-01", "2027-01-01"].map((date_version) =>
+        env["hr.version"].create({
+            date_version,
+            display_name: luxon.DateTime.fromISO(date_version).toFormat("MMM dd, yyyy"),
+            employee_id: employeeId,
+        })
+    );
+
+    onRpc("hr.employee", "read", () => [{ id: employeeId, is_in_contract: true }]);
+    onRpc("hr.employee", "action_deactivate_user_and_depart", ({ kwargs }) => {
+        expect.step(`action_deactivate_user_and_depart:${kwargs.context.version_id}`);
+        return { type: "ir.actions.act_window_close" };
+    });
+
+    await mountView({
+        type: "form",
+        resModel: "hr.employee",
+        resId: employeeId,
+        context: { version_id: futureVersionId },
+        arch: `
+            <form js_class="hr_employee_form">
+                <header>
+                    <field name="user_state" widget="employee_user_status"/>
+                    <field name="version_id" widget="versions_timeline"/>
+                </header>
+                <sheet>
+                    <field name="name"/>
+                </sheet>
+            </form>`,
+    });
+
+    await contains(".o_field_employee_user_status button").click();
+    await contains(".o-dropdown-item:contains(Deactivate)").click();
+    await contains(".modal .btn-primary:contains(End Collaboration)").click();
+
+    expect.verifySteps([`action_deactivate_user_and_depart:${futureVersionId}`]);
 });

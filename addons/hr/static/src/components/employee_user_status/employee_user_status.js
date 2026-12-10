@@ -110,7 +110,9 @@ export class EmployeeUserStatus extends Component {
             await this.props.record.load();
         }
         else if (choice === "end_collaboration") {
-            const action = await this.orm.call("hr.employee", "action_deactivate_user_and_depart", [resId]);
+            const action = await this.orm.call("hr.employee", "action_deactivate_user_and_depart", [resId], {
+                context: this.props.record.context,
+            });
             await this.action.doAction(action, { onClose: () => this.props.record.load() });
         }
     }
