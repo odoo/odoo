@@ -80,9 +80,12 @@ class WebManifest(http.Controller):
         Using this metadata, user agents can provide developers with means to create user
         experiences that are more comparable to that of a native application.
         """
-        return request.make_json_response(self._get_webmanifest(), {
-            'Content-Type': 'application/manifest+json'
+        response = request.make_json_response(self._get_webmanifest(), {
+            'Content-Type': 'application/manifest+json',
+            'Cache-Control': 'private, no-cache',
         })
+        response.add_etag()
+        return response.make_conditional(request.httprequest)
 
     @http.route('/web/service-worker.js', type='http', auth='public', methods=['GET'], replica=True)
     def service_worker(self):
