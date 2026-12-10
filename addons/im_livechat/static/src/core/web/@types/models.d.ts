@@ -11,7 +11,4 @@ declare module "models" {
         livechatSelfExpertises: ReturnType<Store['makeCachedFetchData']>;
         livechatStatusButtons: Readonly<object[]>;
     }
-    export interface Thread {
-        hasFetchedLivechatSessionData: boolean;
-    }
 }

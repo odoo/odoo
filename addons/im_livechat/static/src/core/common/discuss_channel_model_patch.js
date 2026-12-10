@@ -88,6 +88,9 @@ const discussChannelPatch = {
         });
         /** @type {import("@web/core/network/rpc").RPCError|import("@web/core/network/rpc").ConnectionLostError|import("@web/core/network/rpc").ConnectionAbortedError|undefined} */
         this.chatbotTriggerFailedError = undefined;
+        this.livechatSessionDataFetcher = this.computed(() =>
+            this.store.makeCachedFetchData("/im_livechat/session/data", { channel_id: this.id })
+        );
     },
     get allowDescriptionTypes() {
         return [...super.allowDescriptionTypes, "livechat"];
