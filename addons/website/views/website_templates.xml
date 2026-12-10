@@ -276,7 +276,7 @@
 
     <!-- Breadcrumb -->
     <xpath expr="//main/*[1]" position="before">
-        <t t-if="main_object.sudo()._name == 'website.page' and main_object.sudo()['parent_id']">
+        <t t-if="main_object.sudo()._name == 'website.page' and main_object.sudo().parent_ids">
             <div data-name="Breadcrumb"
                 t-attf-class="o_page_breadcrumb #{breadcrumb_bg_color_class} #{breadcrumb_text_color_class} #{'d-none o_snippet_invisible' if 'breadcrumb_visible' in main_object and not main_object.sudo().breadcrumb_visible else ''}"
                 t-attf-style="#{breadcrumb_bg_color_style and ('background-color: %s;' % breadcrumb_bg_color_style)} #{breadcrumb_text_color_style and ('color: %s;' % breadcrumb_text_color_style)}"
