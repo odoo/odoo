@@ -666,7 +666,7 @@ class HrLeaveAllocation(models.Model):
         :param dict allocation_data: accrual data, see :meth:`_process_accrual_plans`
         :rtype: float
         """
-        expiring_days = allocation_data['previous_carryover_allocated_duration'] - allocation_data['leaves_taken']
+        expiring_days = max(allocation_data['previous_carryover_allocated_duration'] - allocation_data['leaves_taken'], 0)
         return max(allocation_data['allocated_duration'] - expiring_days, allocation_data['leaves_taken'])
 
     def _process_carryover_date(self, allocation_data, current_level, carryover_date):
