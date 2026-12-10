@@ -45,12 +45,12 @@ class AccountMove(models.Model):
     @api.depends('move_type')
     def _compute_l10n_es_invoice_type_available(self):
         for move in self:
-            if move.move_type == 'out_invoice':
+            if move.is_refund() or move._l10n_es_is_substitute():
+                move.l10n_es_invoice_type_available = ','.join(INVOICE_TYPES_BY_USE['credit_note'])
+            elif move.move_type == 'out_invoice':
                 move.l10n_es_invoice_type_available = ','.join(INVOICE_TYPES_BY_USE['sale'])
             elif move.move_type == 'in_invoice':
                 move.l10n_es_invoice_type_available = ','.join(INVOICE_TYPES_BY_USE['purchase'])
-            elif move.move_type in ('out_refund', 'in_refund'):
-                move.l10n_es_invoice_type_available = ','.join(INVOICE_TYPES_BY_USE['credit_note'])
             else:
                 move.l10n_es_invoice_type_available = ''
 
@@ -67,7 +67,9 @@ class AccountMove(models.Model):
         simplified_partner = self.env.ref('l10n_es.partner_simplified', raise_if_not_found=False)
         europe = self.env.ref('base.europe')
         for move in self:
-            if move.state == 'posted' and move.l10n_es_invoice_type:
+            is_substitute = move._l10n_es_is_substitute()
+            # A posted move keeps its type, and so does a replacing invoice, which the reversal wizard typed
+            if move.l10n_es_invoice_type and (move.state == 'posted' or is_substitute):
                 continue
 
             if move.country_code != 'ES':
@@ -93,10 +95,9 @@ class AccountMove(models.Model):
                 explicit_simplified = explicit_simplified or (not has_identification and under_limit)
                 explicit_regular = has_identification and not under_limit
 
-            if move.move_type in ('out_invoice', 'in_invoice'):
+            if move.move_type in ('out_invoice', 'in_invoice') and not is_substitute:
                 if explicit_simplified:
-                    if not move._l10n_es_is_substitute():
-                        move.l10n_es_invoice_type = 'F2'
+                    move.l10n_es_invoice_type = 'F2'
                 elif explicit_regular and move.l10n_es_invoice_type in (False, 'F2'):
                     move.l10n_es_invoice_type = 'F1'
                 elif move.move_type == 'out_invoice' and not move.l10n_es_invoice_type:
@@ -112,14 +113,14 @@ class AccountMove(models.Model):
                         move.l10n_es_invoice_type = 'F6'
                     elif move._l10n_es_is_dua():
                         move.l10n_es_invoice_type = 'F5'
-            elif move.move_type in ('out_refund', 'in_refund'):
+            elif move.is_refund() or is_substitute:
                 if explicit_simplified:
                     move.l10n_es_invoice_type = 'R5'
                 elif explicit_regular and move.l10n_es_invoice_type in (False, 'R5'):
                     move.l10n_es_invoice_type = 'R4'
-                elif move.move_type == 'out_refund' and not move.l10n_es_invoice_type:
+                elif move.is_sale_document() and not move.l10n_es_invoice_type:
                     move.l10n_es_invoice_type = 'R5' if is_eu_partner and not move.commercial_partner_id._l10n_es_has_identification() else 'R4'
-                elif move.move_type == 'in_refund' and not move.l10n_es_invoice_type:
+                elif move.is_purchase_document() and not move.l10n_es_invoice_type:
                     move.l10n_es_invoice_type = 'R4'
             elif move.move_type in ('out_receipt', 'in_receipt'):
                 # Receipts are always simplified: anything else would require identifying the
