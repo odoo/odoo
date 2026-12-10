@@ -7,7 +7,10 @@ export class HrEmployee extends models.ServerModel {
     active = fields.Boolean({ related: false });
     department_id = fields.Many2one({ relation: "hr.department" });
     name = fields.Char();
+    contract_date_start = fields.Date();
+    contract_date_end = fields.Date();
     version_id = fields.Many2one({ relation: "hr.version" });
+    version_ids = fields.One2many({ relation: "hr.version", relation_field: "employee_id" });
     user_id = fields.Many2one({ relation: "res.users" });
     work_email = fields.Char();
     work_phone = fields.Char();
