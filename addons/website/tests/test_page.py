@@ -386,6 +386,18 @@ class WithContext(HttpCase):
         self.authenticate('employee_breadcrumb', 'employee_breadcrumb')
         self.assertEqual(get_links(child_2), ['/home', '/child-1'], "Internal users get every link, as in the menu")
 
+    def test_breadcrumb_archived_parent(self):
+        """ A page whose only parent is archived is served without breadcrumb:
+        parent_ids skips archived pages. """
+        Page = self.env['website.page']
+        arch = '<t t-call="website.layout"/>'
+        parent = Page.create({'name': 'Parent', 'type': 'qweb', 'arch': arch, 'url': '/parent', 'is_published': True})
+        child = Page.create({'name': 'Child', 'type': 'qweb', 'arch': arch, 'url': '/child', 'parent_id': parent.id, 'is_published': True})
+        parent.view_id.active = False  # Settings > Technical > Views > Archive
+        r = self.url_open(child.url)
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(html.fromstring(r.content).xpath('//nav[@aria-label="breadcrumb"]'))
+
     def test_unpublished_page_deactivated_user(self):
         designer = common.new_test_user(
             self.env,

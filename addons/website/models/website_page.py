@@ -87,8 +87,6 @@ class WebsitePage(models.Model):
         if self.env.user._is_internal():
             return True
         page = self.sudo()
-        # a password page links to its password form: never try the
-        # request's password on it
         return page.is_visible and (
             page.view_id._get_cached_visibility() == 'password'
             or page.view_id._handle_visibility(do_raise=False)
