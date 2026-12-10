@@ -1150,10 +1150,19 @@ class ResourceCalendar(models.Model):
         attendances = self.env["resource.calendar.attendance"].search_fetch(domain_to_fetch)
         recurrent_attendances = attendances.filtered("recurrency")
         ad_hoc_attendances = (attendances - recurrent_attendances).grouped(lambda a: a.date or a.dayofweek)
+        # place each recurring attendance on its occurrences instead of testing it on every day
+        recurrent_attendance_ids_by_date = defaultdict(list)
+        for attendance in recurrent_attendances:
+            for occurrence_date in attendance._get_occurrence_dates(date_from, date_to):
+                recurrent_attendance_ids_by_date[occurrence_date].append(attendance.id)
+        recurrent_attendances_by_date = {
+            occurrence_date: recurrent_attendances.browse(attendance_ids)
+            for occurrence_date, attendance_ids in recurrent_attendance_ids_by_date.items()
+        }
         for day in rrule(DAILY, date_from, until=date_to):
             result[day.date()] = ad_hoc_attendances.get(day.date(), self.env['resource.calendar.attendance'])
             result[day.date()] += ad_hoc_attendances.get(str(day.weekday()), self.env['resource.calendar.attendance'])
-            result[day.date()] += recurrent_attendances._filter_by_date(day.date())
+            result[day.date()] += recurrent_attendances_by_date.get(day.date(), self.env['resource.calendar.attendance'])
         return result
 
     def get_attendances(self, date_from, date_to, fields_to_fetch, domain=None):

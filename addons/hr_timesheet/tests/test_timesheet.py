@@ -9,26 +9,19 @@ from odoo.fields import Command
 from odoo.tests import tagged, Form, TransactionCase, new_test_user
 from odoo.exceptions import AccessError, RedirectWarning, UserError, ValidationError
 
+from odoo.addons.mail.tests.common import DISABLED_MAIL_CONTEXT
+
 
 class TestCommonTimesheet(TransactionCase):
 
     @classmethod
     def setUpClass(cls):
         super(TestCommonTimesheet, cls).setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CONTEXT))
 
-        cls.env.company.resource_calendar_id = cls.env['resource.calendar'].create({
-            'attendance_ids': [
-                (0, 0,
-                    {
-                        'dayofweek': weekday,
-                        'hour_from': hour,
-                        'hour_to': hour + 4,
-                    })
-                for weekday in ['0', '1', '2', '3', '4']
-                for hour in [8, 13]
-            ],
-            'name': 'Standard 40h/week',
-        })
+        # the company, users and employees are test data shared by every class
+        cls.company = cls.add_class_company('hr_timesheet.test_company')
+        cls.env.user.company_id = cls.company
 
         # Crappy hack to disable the rule from timesheet grid, if it exists
         # The registry doesn't contain the field timesheet_manager_id.
@@ -74,44 +67,13 @@ class TestCommonTimesheet(TransactionCase):
             'state': '1_done',
             'project_id': cls.project_customer.id,
         })
-        # users
-        cls.user_employee = cls.env['res.users'].create({
-            'name': 'User Employee',
-            'login': 'user_employee',
-            'email': 'useremployee@test.com',
-            'group_ids': [(6, 0, [cls.env.ref('hr_timesheet.group_hr_timesheet_user').id])],
-        })
-        cls.user_employee2 = cls.env['res.users'].create({
-            'name': 'User Employee 2',
-            'login': 'user_employee2',
-            'email': 'useremployee2@test.com',
-            'group_ids': [(6, 0, [cls.env.ref('hr_timesheet.group_hr_timesheet_user').id])],
-        })
-        cls.user_approver = cls.env['res.users'].create({
-            'name': 'User Approver',
-            'login': 'user_timesheet_approver',
-            'email': 'userapprover@test.com',
-            'group_ids': [(6, 0, [cls.env.ref('hr_timesheet.group_hr_timesheet_approver').id])],
-        })
-        cls.user_manager = cls.env['res.users'].create({
-            'name': 'User Officer',
-            'login': 'user_manager',
-            'email': 'usermanager@test.com',
-            'group_ids': [(6, 0, [cls.env.ref('hr_timesheet.group_timesheet_manager').id])],
-        })
-        # employees
-        cls.empl_employee = cls.env['hr.employee'].create({
-            'name': 'User Empl Employee',
-            'user_id': cls.user_employee.id,
-        })
-        cls.empl_employee2 = cls.env['hr.employee'].create({
-            'name': 'User Empl Employee 2',
-            'user_id': cls.user_employee2.id,
-        })
-        cls.empl_manager = cls.env['hr.employee'].create({
-            'name': 'User Empl Officer',
-            'user_id': cls.user_manager.id,
-        })
+        cls.user_employee = cls.env.ref('hr_timesheet.test_user_employee')
+        cls.user_employee2 = cls.env.ref('hr_timesheet.test_user_employee2')
+        cls.user_approver = cls.env.ref('hr_timesheet.test_user_approver')
+        cls.user_manager = cls.env.ref('hr_timesheet.test_user_manager')
+        cls.empl_employee = cls.env.ref('hr_timesheet.test_employee_employee')
+        cls.empl_employee2 = cls.env.ref('hr_timesheet.test_employee_employee2')
+        cls.empl_manager = cls.env.ref('hr_timesheet.test_employee_manager')
         cls.project = cls.env['project.project'].create({
             'name': 'Test Project',
             'privacy_visibility': 'followers',
@@ -125,11 +87,7 @@ class TestCommonTimesheet(TransactionCase):
             'task_id': cls.project.task_ids[0].id,
             'employee_id':   cls.empl_employee.id,
         })
-        cls.timesheet_manager_no_project_user = new_test_user(
-            cls.env,
-            login='no_project_user',
-            groups='hr_timesheet.group_timesheet_manager'
-        )
+        cls.timesheet_manager_no_project_user = cls.env.ref('hr_timesheet.test_user_no_project')
 
 
 class TestTimesheet(TestCommonTimesheet):
@@ -1309,3 +1267,138 @@ class TestTimesheet(TestCommonTimesheet):
         })
         self.assertEqual(self.empl_employee.current_version_id, new_version)
         self.assertEqual(timesheet.manager_id, manager_1, "A new current version updates the timesheets")
+
+    # task analysis report
+
+    def test_progress_includes_subtasks(self):
+        self.task1.allocated_hours = 2.0
+        subtask = self.env['project.task'].create({
+            'name': 'Subtask One',
+            'project_id': self.project_customer.id,
+            'parent_id': self.task1.id,
+        })
+        self.env['account.analytic.line'].create({
+            'name': 'Timesheet on subtask',
+            'project_id': self.project_customer.id,
+            'task_id': subtask.id,
+            'unit_amount': 2.0,
+            'employee_id': self.empl_employee.id,
+        })
+        self.env.flush_all()
+
+        task_report = self.env['report.project.task.user'].search([('task_id', '=', self.task1.id)])
+        self.assertEqual(len(task_report), 1, "The task should have exactly one row in the task analysis report")
+        self.assertEqual(self.task1.progress, 1.0)
+        self.assertEqual(
+            task_report.progress, self.task1.progress * 100,
+            "The progress in the task analysis report should account for the time spent on the sub-tasks, as the task does",
+        )
+
+    def test_remaining_hours_includes_subtasks(self):
+        self.task1.allocated_hours = 2.0
+        subtask = self.env['project.task'].create({
+            'name': 'Subtask One',
+            'project_id': self.project_customer.id,
+            'parent_id': self.task1.id,
+        })
+        self.env['account.analytic.line'].create({
+            'name': 'Timesheet on subtask',
+            'project_id': self.project_customer.id,
+            'task_id': subtask.id,
+            'unit_amount': 2.0,
+            'employee_id': self.empl_employee.id,
+        })
+        self.env.flush_all()
+
+        task_report = self.env['report.project.task.user'].search([('task_id', '=', self.task1.id)])
+        self.assertEqual(len(task_report), 1, "The task should have exactly one row in the task analysis report")
+        self.assertEqual(self.task1.remaining_hours, 0.0)
+        self.assertEqual(
+            task_report.remaining_hours, self.task1.remaining_hours,
+            "The time remaining in the task analysis report should subtract the time spent on the sub-tasks, as the task does",
+        )
+
+    # task quick create
+
+    def test_create_task_with_valid_expressions(self):
+        # tuple format = (display name, [expected name, expected tags count, expected users count, expected priority, expected planned hours])
+        valid_expressions = {
+            'task A 30H 2.5h #tag1 @user_employee2.timesheet 2H #tag2 @user_employee.timesheet 5h !': ('task A', 2, 2, "1", 39.5),
+            'task A 30.H 2.h 1H #tag2 ! @user_employee.timesheet ! @user_employee2.timesheet 2.13h !': ('task A 30.H 2.h', 1, 2, "1", 3.13),
+        }
+
+        for expression, values in valid_expressions.items():
+            task_form = Form(self.env['project.task'].with_context({'default_project_id': self.project_customer.id}), view="project.quick_create_task_form")
+            task_form.display_name = expression
+            task = task_form.save()
+            results = (task.name, len(task.tag_ids), len(task.user_ids), task.priority, task.allocated_hours)
+            self.assertEqual(results, values)
+
+    def test_create_task_with_invalid_expressions(self):
+        invalid_expressions = (
+            '30H #tag1 @raouf1 @raouf2 !',
+            '30h #tag1 @raouf1 @raouf2 !',
+        )
+
+        for expression in invalid_expressions:
+            task_form = Form(self.env['project.task'].with_context({'default_project_id': self.project_customer.id}), view="project.quick_create_task_form")
+            task_form.display_name = expression
+            task = task_form.save()
+            results = (task.name, len(task.tag_ids), len(task.user_ids), task.priority, task.allocated_hours)
+            self.assertEqual(results, (expression, 0, 0, '0', 0))
+
+    # employee delete wizard: it refuses the deletion as long as the employee has
+    # timesheets, and offers to archive the employee instead
+
+    def _open_wizard(self, employees, user):
+        action = employees.with_user(user).action_unlink_wizard()
+        self.assertEqual(action['res_model'], 'hr.employee.delete.wizard')
+        return self.env['hr.employee.delete.wizard'].browse(action['res_id'])
+
+    def test_delete_employee_without_timesheet(self):
+        wizard = self._open_wizard(self.empl_employee2, self.user_manager)
+        self.assertFalse(wizard.has_timesheet)
+        self.assertTrue(wizard.has_active_employee)
+
+        wizard.action_confirm_delete()
+        self.assertFalse(self.empl_employee2.exists(), "The employee should have been deleted")
+
+    def test_archive_employee_with_timesheet(self):
+        wizard = self._open_wizard(self.empl_employee, self.user_manager)
+        self.assertTrue(wizard.has_timesheet)
+        self.assertTrue(wizard.has_active_employee)
+
+        wizard.action_archive()
+        self.assertFalse(self.empl_employee.active, "The employee should have been archived")
+        self.assertTrue(self.timesheet.exists(), "The timesheets of the employee should be kept")
+
+    def test_delete_archived_employee_with_timesheet_as_approver(self):
+        """ Once the employee is archived, the only way out is to delete their timesheets,
+            so the wizard gives the approver a way to reach them.
+        """
+        self.empl_employee.action_archive()
+        wizard = self._open_wizard(self.empl_employee, self.user_manager)
+        self.assertTrue(wizard.has_timesheet)
+        self.assertFalse(wizard.has_active_employee)
+
+        action = wizard.action_open_timesheets()
+        self.assertEqual(
+            self.env['account.analytic.line'].search(action['domain']), self.timesheet,
+            "The action should list the timesheets of the archived employee")
+
+    def test_delete_archived_employee_with_timesheet_without_approval_rights(self):
+        user_hr = new_test_user(
+            self.env, 'user_hr',
+            groups='hr.group_hr_manager,hr_timesheet.group_hr_timesheet_user',
+        )
+        self.empl_employee.action_archive()
+        with self.assertRaises(UserError):
+            self.empl_employee.with_user(user_hr).action_unlink_wizard()
+
+    def test_delete_employees_of_which_only_one_has_timesheets(self):
+        employees = self.empl_employee | self.empl_employee2
+        wizard = self._open_wizard(employees, self.user_manager)
+        self.assertTrue(wizard.has_timesheet, "One of the employees has a timesheet")
+
+        wizard.action_archive()
+        self.assertFalse(employees.filtered('active'), "Both employees should have been archived")

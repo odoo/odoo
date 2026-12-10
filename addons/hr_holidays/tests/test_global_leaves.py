@@ -187,9 +187,12 @@ class TestGlobalLeaves(TestHrHolidaysCommon):
     def test_load_public_holidays_opens_preview_wizard(self):
         self.company.country_id = self.env.ref('base.be')
         self.company.tz = 'Europe/Brussels'
-        self.external_company.country_id = self.env.ref('base.in')
-        self.external_company.tz = 'Asia/Kolkata'
-        companies = self.company + self.external_company
+        external_company = self.add_company('base.test_company_template', {
+            'name': 'External Test company',
+            'country_id': self.env.ref('base.in').id,
+            'tz': 'Asia/Kolkata',
+        })
+        companies = self.company + external_company
         public_holidays_domain = [
             ('company_id', 'in', companies.ids),
             ('resource_id', '=', False),
@@ -213,7 +216,7 @@ class TestGlobalLeaves(TestHrHolidaysCommon):
             and line.name == "New Year's Day"
         ))
         self.assertTrue(wizard.line_ids.filtered(
-            lambda line: line.company_id == self.external_company
+            lambda line: line.company_id == external_company
             and line.start_date == date(2026, 1, 26)
             and line.name == "Republic Day"
         ))
@@ -306,6 +309,21 @@ class TestGlobalLeaves(TestHrHolidaysCommon):
             '2026-04-06': True,  # Easter Monday
             '2026-04-07': False,
         })
+
+    @freeze_time('2026-03-19')
+    def test_company_creation_keeps_public_holidays_of_other_companies(self):
+        self.company.country_id = self.env.ref('base.be')
+        public_holidays_domain = [('company_id', '=', self.company.id), ('resource_id', '=', False)]
+        public_holidays_count = self.env['resource.calendar.leaves'].search_count(public_holidays_domain)
+
+        # the public holidays are not generated during tests
+        with patch.dict(config._runtime_options, {'test_enable': False}), \
+                patch.object(modules.module, 'current_test', False):
+            self.env['res.company'].create({'name': 'New Company'})
+
+        self.assertEqual(
+            self.env['resource.calendar.leaves'].search_count(public_holidays_domain), public_holidays_count,
+            "Creating a company should not generate the public holidays of the existing companies.")
 
     @freeze_time('2024-12-01')
     def test_global_leave_keeps_employee_resource_leave(self):

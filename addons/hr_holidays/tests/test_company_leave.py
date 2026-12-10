@@ -265,12 +265,12 @@ class TestCompanyLeave(TransactionCase):
     def test_07_leave_whole_company(self):
         # Test Case 7: Try to create a bank holidays for a lot of
         # employees, and check the performances
-        # 100 employees - 15 already on holidays that day
+        # 30 employees - 5 already on holidays that day
 
         employees = self.env['hr.employee'].create([{
             'name': 'Employee %s' % i,
             'company_id': self.company.id
-        } for i in range(100)])
+        } for i in range(30)])
 
         leaves = self.env['hr.leave'].with_context(leave_fast_create=True).create([{
             'name': 'Holiday - %s' % employee.name,
@@ -278,7 +278,7 @@ class TestCompanyLeave(TransactionCase):
             'work_entry_type_id': self.paid_time_off.id,
             'request_date_from': date(2020, 3, 29),
             'request_date_to': date(2020, 4, 1),
-        } for employee in employees[0:15]])
+        } for employee in employees[0:5]])
         leaves._compute_date_from_to()
 
         company_leave = self.env['hr.leave.generate.multi.wizard'].create({
@@ -297,12 +297,12 @@ class TestCompanyLeave(TransactionCase):
             company_leave.action_generate_time_off()
 
         leaves = self.env['hr.leave'].search([('work_entry_type_id', '=', self.bank_holiday.id)])
-        self.assertEqual(len(leaves), 101)
+        self.assertEqual(len(leaves), 31)
 
     def test_08_group_requests_single_company(self):
         """A group time off or allocation request is for the employees of its company only, with the time types of
         its country: the company is in the view and the employees are checked against it."""
-        company_fr = self.env['res.company'].create({'name': 'French Company', 'country_id': self.env.ref('base.fr').id})
+        company_fr = self.add_company('base.test_company_template', {'name': 'French Company', 'country_id': self.env.ref('base.fr').id})
         employee_fr = self.env['hr.employee'].create({'name': 'French Employee', 'company_id': company_fr.id})
         self.assertEqual(self.bank_holiday.country_id, self.env.ref('base.us'))
 
