@@ -2,10 +2,11 @@
 
 import itertools
 from collections import defaultdict
-from urllib.parse import parse_qs, urlencode, urlparse, urlsplit
+from urllib.parse import parse_qs, parse_qsl, urlencode, urlparse, urlsplit
 
+from werkzeug.datastructures import MultiDict
 from werkzeug.exceptions import Forbidden, NotFound
-from werkzeug.urls import url_decode, url_encode, url_parse
+from werkzeug.urls import url_encode, url_parse
 
 from odoo import fields
 from odoo.exceptions import ValidationError
@@ -976,7 +977,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
         ):
             # Convert prices to the new currency in the query params of the referrer
             decoded_url = url_parse(redirect_url)
-            args = url_decode(decoded_url.query)
+            args = MultiDict(parse_qsl(decoded_url.query, keep_blank_values=True))
             min_price = args.get("min_price")
             max_price = args.get("max_price")
             if min_price or max_price:

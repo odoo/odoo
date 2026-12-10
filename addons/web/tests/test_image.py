@@ -1,8 +1,9 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from datetime import datetime, timedelta
+from urllib.parse import unquote_plus
+
 from freezegun import freeze_time
-from werkzeug.urls import url_unquote_plus
 
 from odoo.addons.base.tests.files import GIF_RAW
 from odoo.tests.common import HttpCase, new_test_user, tagged
@@ -123,7 +124,7 @@ class TestImage(HttpCase):
                 filename_star = ''
 
             filename = remove_prefix(filename, "filename=").strip('"')
-            filename_star = url_unquote_plus(remove_prefix(filename_star, "filename*=UTF-8''").strip('"'))
+            filename_star = unquote_plus(remove_prefix(filename_star, "filename*=UTF-8''").strip('"'))
 
             self.assertEqual(inline, 'inline')
             self.assertEqual(filename, expected_filename, message)

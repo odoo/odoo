@@ -382,7 +382,7 @@ from psycopg2.extensions import TransactionRollbackError
 from psycopg2.errors import ReadOnlySqlTransaction
 from typing import NamedTuple, Literal
 from types import FunctionType
-from urllib.parse import unquote_plus
+from urllib.parse import quote_plus, unquote_plus
 
 from odoo import api, models, tools
 from odoo.modules import Manifest
@@ -1389,7 +1389,7 @@ class IrQweb(models.AbstractModel):
                 request=request,  # might be unbound if we're not in an httprequest context, TODO: remove
                 test_mode_enabled=config['test_enable'],
                 json=qwebJSON,
-                quote_plus=werkzeug.urls.url_quote_plus,
+                quote_plus=quote_plus,
                 time=safe_eval.time,
                 datetime=safe_eval.datetime,
                 relativedelta=relativedelta,

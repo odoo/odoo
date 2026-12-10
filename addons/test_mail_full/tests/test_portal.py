@@ -2,7 +2,9 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from unittest.mock import patch
-from werkzeug.urls import url_parse, url_decode, url_encode
+from urllib.parse import parse_qsl
+
+from werkzeug.urls import url_parse, url_encode
 
 from odoo.addons.auth_signup.models.res_partner import ResPartner
 from odoo.addons.mail.tests.common import MailCommon
@@ -70,7 +72,7 @@ class TestPortalControllers(TestPortal):
 
         notify_url = next(gdata['button_access']['url'] for gname, _gfunc, gdata in groups if gname == 'portal_customer')
         for url in notify_url, share_url:
-            params = url_decode(url_parse(url).query)
+            params = dict(parse_qsl(url_parse(url).query))
             self.assertEqual(params['model'], record_notoken._name)
             self.assertEqual(params['res_id'], str(record_notoken.id))
             # signup params depend on auth_signup_uninvited
@@ -233,7 +235,7 @@ class TestPortalFlow(MailCommon, HttpCase):
             raise AssertionError('Record access URL not found')
         # build altered access_token URL for testing security
         parsed_url = url_parse(cls.record_portal_url_auth)
-        query_params = url_decode(parsed_url.query)
+        query_params = dict(reversed(parse_qsl(parsed_url.query, keep_blank_values=True)))
         cls.record_portal_hash = query_params['hash']
         cls.record_portal_url_auth_wrong_token = parsed_url.replace(
             query=url_encode({
@@ -277,7 +279,7 @@ class TestPortalFlow(MailCommon, HttpCase):
             with self.subTest(url=url):
                 parsed = url_parse(url)
                 self.assertEqual(parsed.path, '/mail/view')
-                params = url_decode(parsed.query)
+                params = dict(reversed(parse_qsl(parsed.query, keep_blank_values=True)))
                 url_params.append(params)
                 # Note that pid, hash and auth_signup_token are not tested by this test but may be present in the URL (config).
                 self.assertEqual(params.get('model'), 'mail.test.portal')

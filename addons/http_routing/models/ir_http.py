@@ -114,7 +114,7 @@ class IrHttp(models.AbstractModel):
         2. The model converter parts will be translated
 
         If it is not possible to rebuild a path, use the current one instead.
-        :func:`url_quote_plus` is applied on the returned path.
+        :func:`urllib.parse.quote_plus` is applied on the returned path.
 
         It will also force the canonical domain is requested.
 
@@ -151,7 +151,7 @@ class IrHttp(models.AbstractModel):
             path = router.build(rule.endpoint, args)
         except (NotFound, AccessError, MissingError):
             # The build method returns a quoted URL so convert in this case for consistency.
-            path = werkzeug.urls.url_quote_plus(url, safe='/')
+            path = urllib.parse.quote_plus(url, safe='/')
         if force_default_lang or lang != request.env['ir.http']._get_default_lang():
             path = f'/{lang.url_code}{path if path != "/" else ""}'
 
@@ -491,8 +491,8 @@ class IrHttp(models.AbstractModel):
             if request.httprequest.method in ('GET', 'HEAD'):
                 _, path = rule.build(args)
                 assert path is not None
-                generated_path = werkzeug.urls.url_unquote_plus(path)
-                current_path = werkzeug.urls.url_unquote_plus(request.httprequest.path)
+                generated_path = urllib.parse.unquote_plus(path)
+                current_path = urllib.parse.unquote_plus(request.httprequest.path)
                 if generated_path != current_path:
                     if request.lang != request.env['ir.http']._get_default_lang():
                         path = f'/{request.lang.url_code}{path}'
