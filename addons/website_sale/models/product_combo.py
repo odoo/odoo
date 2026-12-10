@@ -8,8 +8,10 @@ class ProductCombo(models.Model):
 
     def _get_max_quantity(self, website, sale_order, **kwargs):
         """Return the max quantity of a combo.
-        It is the max quantity of its combo item with the highest max quantity. If one of the combo
-        items has no max quantity, then the combo also has no max quantity.
+        A combo choice can be filled with any mix of its combo items (not just several units of
+        the same one), so the combo's max quantity is the combined max quantity of all its combo
+        items, divided by the included quantity. If one of the combo items has no max quantity,
+        then the combo also has no max quantity.
 
         Note: self.ensure_one()
 
@@ -22,4 +24,9 @@ class ProductCombo(models.Model):
             item.product_id._get_max_quantity(website, sale_order, **kwargs)
             for item in self.combo_item_ids
         ]
-        return max(max_quantities, default=0) if (None not in max_quantities) else None
+        if None in max_quantities:
+            return None
+        if not max_quantities:
+            return 0
+        included_qty = self.included_qty or 1
+        return int(sum(max_quantities) // included_qty)
