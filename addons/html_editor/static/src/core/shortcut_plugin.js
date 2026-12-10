@@ -1,4 +1,5 @@
-import { useScope } from "@odoo/owl";
+import { usePlugin } from "@odoo/owl";
+import { GlobalBusPlugin } from "@web/core/global_bus_plugin";
 import { Plugin, isValidTargetForDomListener } from "../plugin";
 import { leftLeafOnlyNotBlockPath } from "@html_editor/utils/dom_state";
 import { omit } from "@web/core/utils/objects";
@@ -47,8 +48,7 @@ export class ShortCutPlugin extends Plugin {
         "properties",
     ];
 
-    // By id: frontend bundles don't load CommandPlugin, so importing it would break them.
-    command = useScope().pluginManager.getPluginById("CommandPlugin");
+    globalBus = usePlugin(GlobalBusPlugin).bus;
 
     /** @type {import("plugins").EditorResources} */
     resources = {
@@ -95,8 +95,8 @@ export class ShortCutPlugin extends Plugin {
         this.removeEditorCommandPalette = this.services.hotkey.add(
             "control+k",
             () => {
-                this.command?.openMainPalette({}, () => {
-                    this.dependencies.selection.focusEditable();
+                this.globalBus.trigger("COMMAND:OPEN-MAIN-PALETTE", {
+                    onClose: () => this.dependencies.selection.focusEditable(),
                 });
             },
             {

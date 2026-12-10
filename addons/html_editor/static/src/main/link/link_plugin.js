@@ -20,13 +20,16 @@ import {
 } from "@html_editor/utils/dom_info";
 import { KeepLast } from "@web/core/utils/concurrency";
 import { rpc } from "@web/core/network/rpc";
-import { memoize } from "@web/core/utils/functions";
+import { memoize, uniqueId } from "@web/core/utils/functions";
 import { withSequence } from "@html_editor/utils/resource";
 import { isBlock, closestBlock } from "@html_editor/utils/blocks";
 import { isBrowserFirefox, isBrowserSafari } from "@web/core/browser/feature_detection";
 import { session } from "@web/session";
 import { FONT_SIZE_CLASSES } from "@html_editor/utils/formatting";
-import { useScope } from "@odoo/owl";
+import { commandRegistry } from "@web/core/commands/command_registry";
+import { HotkeyPlugin } from "@web/core/hotkeys/hotkey_plugin";
+import { UIPlugin } from "@web/core/ui/ui_plugin";
+import { usePlugin } from "@odoo/owl";
 
 const FONT_SIZED_SPAN_SELECTOR = [
     ...FONT_SIZE_CLASSES.map((className) => `span.${className}`),
@@ -210,8 +213,8 @@ export class LinkPlugin extends Plugin {
     };
     // @phoenix @todo: do we want to have createLink and insertLink methods in link plugin?
     static shared = shared(["createLink", "insertLink", "getPathAsUrlCommand", "supportsLink"]);
-    // By id: frontend bundles don't load CommandPlugin, so importing it would break them.
-    command = useScope().pluginManager.getPluginById("CommandPlugin");
+    hotkey = usePlugin(HotkeyPlugin);
+    ui = usePlugin(UIPlugin);
     /** @type {import("plugins").EditorResources} */
     resources = {
         user_commands: [
@@ -464,11 +467,11 @@ export class LinkPlugin extends Plugin {
                 }
             }
         });
-        // link creation is added to the command service because of a shortcut conflict,
+        // link creation is added to the command registry because of a shortcut conflict,
         // as ctrl+k is used for invoking the command palette
-        this.unregisterLinkCommandCallback = this.command?.add(
-            "Create link",
-            () => {
+        const linkCommand = {
+            name: "Create link",
+            action: () => {
                 this.dependencies.selection.focusEditable();
                 // To avoid a race condition between the events spawn by :
                 // 1. the `focus editable` and
@@ -477,21 +480,26 @@ export class LinkPlugin extends Plugin {
                 // Therefore we need to wait for the next tick before triggering openLinkPopover.
                 setTimeout(() => this.openLinkPopover());
             },
-            {
-                hotkey: LINK_HOTKEY,
-                category: "shortcut_conflict",
-                isAvailable: () => {
-                    const selectionData = this.dependencies.selection.getSelectionData();
-                    return (
-                        selectionData.documentSelectionIsInEditable &&
-                        this.dependencies.dom.supportsHtmlContent(
-                            selectionData.editableSelection
-                        ) &&
-                        this.isLinkAllowedOnSelection()
-                    );
-                },
-            }
-        );
+            hotkey: LINK_HOTKEY,
+            category: "shortcut_conflict",
+            isAvailable: () => {
+                const selectionData = this.dependencies.selection.getSelectionData();
+                return (
+                    selectionData.documentSelectionIsInEditable &&
+                    this.dependencies.dom.supportsHtmlContent(selectionData.editableSelection) &&
+                    this.isLinkAllowedOnSelection()
+                );
+            },
+        };
+        this.linkCommandKey = uniqueId("command_");
+        commandRegistry.add(this.linkCommandKey, linkCommand);
+        // As in useCommand, the active element is only known after the next micro task tick
+        Promise.resolve().then(() => {
+            linkCommand.activeElement = this.ui.activeElement();
+        });
+        this.removeLinkHotkey = this.hotkey.add(linkCommand.hotkey, linkCommand.action, {
+            isAvailable: linkCommand.isAvailable,
+        });
 
         this.getExternalMetaData = memoize(fetchExternalMetaData);
         this.getInternalMetaData = memoize(fetchInternalMetaData);
@@ -503,7 +511,8 @@ export class LinkPlugin extends Plugin {
     }
 
     destroy() {
-        this.unregisterLinkCommandCallback?.();
+        commandRegistry.delete(this.linkCommandKey);
+        this.removeLinkHotkey();
     }
 
     // -------------------------------------------------------------------------

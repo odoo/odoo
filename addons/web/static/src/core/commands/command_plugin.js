@@ -2,8 +2,8 @@ import { registry } from "@web/core/registry";
 import { services } from "@web/core/services";
 import { CommandPalette } from "./command_palette";
 import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
+import { GlobalBusPlugin } from "@web/core/global_bus_plugin";
 import { HotkeyPlugin } from "@web/core/hotkeys/hotkey_plugin";
-import { UIPlugin } from "@web/core/ui/ui_plugin";
 
 import {
     Component,
@@ -12,39 +12,13 @@ import {
     Plugin,
     signal,
     t,
+    useListener,
     usePlugin,
     useProps,
 } from "@odoo/owl";
 
 /**
  * @typedef {import("./command_palette").CommandPaletteConfig} CommandPaletteConfig
- * @typedef {import("../hotkeys/hotkey_plugin").HotkeyOptions} HotkeyOptions
- */
-
-/**
- * @typedef {{
- *  name: TranslatedString;
- *  action: ()=>(void | CommandPaletteConfig);
- *  category?: string;
- *  href?: string;
- *  className?: string;
- * }} Command
- */
-
-/**
- * @typedef {{
- *  category?: string;
- *  isAvailable?: ()=>(boolean);
- *  global?: boolean;
- *  hotkey?: string;
- *  hotkeyOptions?: HotkeyOptions
- * }} CommandOptions
- */
-
-/**
- * @typedef {Command & CommandOptions & {
- *  removeHotkey?: ()=>void;
- * }} CommandRegistration
  */
 
 const commandCategoryRegistry = registry.category("command_categories");
@@ -70,23 +44,29 @@ class DefaultFooter extends Component {
 
 export class CommandPlugin extends Plugin {
     #dialog = usePlugin(DialogPlugin);
+    #globalBus = usePlugin(GlobalBusPlugin).bus;
     #hotkey = usePlugin(HotkeyPlugin);
-    #ui = usePlugin(UIPlugin);
 
-    /** @type {Map<number, CommandRegistration>} */
-    #registeredCommands = new Map();
-    #nextToken = 0;
     #isPaletteOpened = signal(false);
     #bus = new EventBus();
 
     setup() {
-        // The hotkeys use the private open methods, so that patching the public
-        // ones (e.g. knowledge portal) only neutralizes the other callers.
+        // The hotkeys (this one and the commands' ones) use the private open
+        // methods, so that patching the public ones (e.g. knowledge portal) only
+        // neutralizes the other callers.
         const removeHotkey = this.#hotkey.add("control+k", this.#openMainPalette.bind(this), {
             bypassEditableProtection: true,
             global: true,
         });
         onWillDestroy(removeHotkey);
+        useListener(this.#globalBus, "COMMAND:OPEN-PALETTE", ({ detail }) => {
+            if (!this.#isPaletteOpened()) {
+                this.#openPalette(detail.config);
+            }
+        });
+        useListener(this.#globalBus, "COMMAND:OPEN-MAIN-PALETTE", ({ detail }) =>
+            this.openMainPalette(detail?.config, detail?.onClose)
+        );
     }
 
     /**
@@ -177,106 +157,6 @@ export class CommandPlugin extends Plugin {
                     }
                 },
             }
-        );
-    }
-
-    /**
-     * @param {Command} command
-     * @param {CommandOptions} options
-     * @returns {number} token
-     */
-    #registerCommand(command, options) {
-        if (!command.name || !command.action || typeof command.action !== "function") {
-            throw new Error("A Command must have a name and an action function.");
-        }
-        const registration = Object.assign({}, command, options);
-        if (registration.identifier) {
-            const commandsArray = Array.from(this.#registeredCommands.values());
-            const sameName = commandsArray.find((com) => com.name === registration.name);
-            if (sameName) {
-                if (registration.identifier !== sameName.identifier) {
-                    registration.name += ` (${registration.identifier})`;
-                    sameName.name += ` (${sameName.identifier})`;
-                }
-            } else {
-                const sameFullName = commandsArray.find(
-                    (com) => com.name === registration.name + `(${registration.identifier})`
-                );
-                if (sameFullName) {
-                    registration.name += ` (${registration.identifier})`;
-                }
-            }
-        }
-        if (registration.hotkey) {
-            const action = async () => {
-                const config = await command.action();
-                if (!this.#isPaletteOpened() && config) {
-                    this.#openPalette(config);
-                }
-            };
-            registration.removeHotkey = this.#hotkey.add(registration.hotkey, action, {
-                ...options.hotkeyOptions,
-                global: registration.global,
-                isAvailable: (...args) => {
-                    let available = true;
-                    if (registration.isAvailable) {
-                        available = registration.isAvailable(...args);
-                    }
-                    if (available && options.hotkeyOptions?.isAvailable) {
-                        available = options.hotkeyOptions?.isAvailable(...args);
-                    }
-                    return available;
-                },
-            });
-        }
-
-        const token = this.#nextToken++;
-        this.#registeredCommands.set(token, registration);
-        if (!options.activeElement) {
-            // Due to the way elements are mounted in the DOM by Owl (bottom-to-top),
-            // we need to wait the next micro task tick to set the context activate
-            // element of the subscription.
-            Promise.resolve().then(() => {
-                registration.activeElement = this.#ui.activeElement();
-            });
-        }
-
-        return token;
-    }
-
-    /**
-     * Unsubscribes the token corresponding subscription.
-     *
-     * @param {number} token
-     */
-    #unregisterCommand(token) {
-        const cmd = this.#registeredCommands.get(token);
-        if (cmd && cmd.removeHotkey) {
-            cmd.removeHotkey();
-        }
-        this.#registeredCommands.delete(token);
-    }
-
-    /**
-     * @param {TranslatedString} name
-     * @param {()=>(void | CommandPaletteConfig)} action
-     * @param {CommandOptions} [options]
-     * @returns {() => void}
-     */
-    add(name, action, options = {}) {
-        const token = this.#registerCommand({ name, action }, options);
-        return () => {
-            this.#unregisterCommand(token);
-        };
-    }
-
-    /**
-     * @param {HTMLElement} activeElement
-     * @returns {Command[]}
-     */
-    getCommands(activeElement) {
-        return [...this.#registeredCommands.values()].filter(
-            (command) => command.activeElement === activeElement || command.global
         );
     }
 }
