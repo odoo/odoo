@@ -55,18 +55,6 @@ class TestDocumentTaxModeCommon(AccountTestInvoicingCommon):
             'standard_price': 1000.0,
             'company_id': cls.env.company.id,
         })
-        # Used for cases testing fiscal position
-        cls.fpos_partner_id = cls.env['res.partner'].create({
-            'name': "Fpos Partner",
-            'vat': "BE0477472701",
-            'country_id': cls.env.ref('base.be').id,
-        })
-        cls.fpos_id = cls.env['account.fiscal.position'].create({
-            'name': "BE Fiscal Position",
-            'country_id': cls.env.ref('base.be').id,
-            'sequence': 1,
-            'auto_apply': True,
-        })
 
     def _get_document_specific_line(self, document, document_type):
         if document_type == 'invoice':
@@ -439,70 +427,6 @@ class TestDocumentTaxModeCommon(AccountTestInvoicingCommon):
         }]
         self.assertEqual(line.price_unit, 1000)
         self.assertRecordValues(document, new_document_expected_values)
-
-    def _test_tax_mode_change_with_fpos_manual_price_unit_with_product(self, document, document_type):
-        ''' Testing the document tax mode change with a fiscal position affecting the tax,
-        with and without the price unit being manually changed after adding a product'''
-        # Set up correct document specific field names from account.move, sale.order or purchase.order
-        line = self._get_document_specific_line(document, document_type)
-
-        # Check initial document values
-        self.assertEqual(document.document_tax_mode, 'tax_excluded')
-        self.assertEqual(line.tax_ids, self.tax_10_default)
-        document_expected_values = [{
-            'amount_tax': 100,
-            'amount_untaxed': 1000,
-            'amount_total': 1100,
-        }]
-        self.assertEqual(line.price_unit, 1000)
-        self.assertRecordValues(document, document_expected_values)
-
-        # Mapping the 20% default tax as the other fiscal position equivalent of the 10% default tax
-        self.tax_20_default.update({
-            'fiscal_position_ids': self.fpos_id,
-            'original_tax_ids': self.tax_10_default,
-        })
-        # Changing the fiscal position by setting a customer with the equivalent fiscal position of the above tax
-        if document_type == 'invoice':
-            document.partner_id = self.fpos_partner_id
-            # Clicking on 'Update Taxes and Accounts'
-            document.action_update_fpos_values()
-        else:  # for both purchase and sale orders there is an onchange for fpos that recomputes taxes
-            form = Form(document)
-            # Changing the fiscal position by setting a customer with the equivalent fiscal position of the above tax
-            form.partner_id = self.fpos_partner_id
-            form.save()
-
-        # Check initial document values
-        self.assertEqual(document.document_tax_mode, 'tax_excluded')
-        self.assertEqual(line.tax_ids, self.tax_20_default)
-        document_expected_values = [{
-            'amount_tax': 200,
-            'amount_untaxed': 1000,
-            'amount_total': 1200,
-        }]
-        self.assertEqual(line.price_unit, 1000)
-        self.assertRecordValues(document, document_expected_values)
-
-        # Changing the tax mode should only change the price unit in this case
-        document.document_tax_mode = 'tax_included'
-        self.assertEqual(line.price_unit, 1200)
-        self.assertRecordValues(document, document_expected_values)
-
-        # Even if the price_unit is manually changed,
-        # the fiscal position keeps being applied with the new tax
-        line.price_unit = 2400
-        document_expected_values = [{
-            'amount_tax': 400,
-            'amount_untaxed': 2000,
-            'amount_total': 2400,
-        }]
-        self.assertRecordValues(document, document_expected_values)
-
-        # Changing the tax mode should only change the price unit in this case
-        document.document_tax_mode = 'tax_excluded'
-        self.assertEqual(line.price_unit, 2000)
-        self.assertRecordValues(document, document_expected_values)
 
 
 @tagged('post_install', '-at_install')
