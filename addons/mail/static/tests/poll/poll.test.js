@@ -404,6 +404,32 @@ test("opening the voters list on a far option centers its tab", async () => {
     expect(navEl.scrollTop).toBe(0);
 });
 
+test("remaining time is shown in days, rounded up, above 24 hours", async () => {
+    mockDate("2026-01-01 10:00:00", 0);
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const messageId = pyEnv["mail.message"].create({
+        body: "",
+        model: "discuss.channel",
+        res_id: channelId,
+        message_type: "comment",
+    });
+    pyEnv["mail.poll"].create({
+        option_ids: [
+            Command.create({ option_label: "Salad" }),
+            Command.create({ option_label: "Burger" }),
+        ],
+        poll_end_dt: "2026-01-02 10:01:00",
+        poll_question: "Where do we go for the team lunch?",
+        start_message_id: messageId,
+    });
+    await start();
+    await openDiscuss(channelId);
+    await waitFor(".o-mail-Poll :text('2 days left')");
+    await advanceTime(60 * 1000);
+    await waitFor(".o-mail-Poll :text('24 hours left')");
+});
+
 test("hovering an option vote count previews its first voters", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
