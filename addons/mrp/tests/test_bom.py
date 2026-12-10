@@ -2127,6 +2127,13 @@ class TestBoM(TestMrpCommon):
         with self.assertRaises(exceptions.ValidationError):
             self.bom_1.bom_line_ids = [(1, lines[0].id, {'product_id': bom_2_finished_product.id})]
 
+    def test_bom_constraints_on_catalog_line_creation(self):
+        finished_product = self.bom_1.product_id
+        with self.assertRaises(exceptions.ValidationError):
+            self.bom_1._update_order_line_info(finished_product, 1, finished_product.uom_id, child_field='bom_line_ids')
+        with self.assertRaises(exceptions.ValidationError):
+            self.bom_1._update_order_line_info(finished_product, 1, finished_product.uom_id, child_field='byproduct_ids')
+
     def test_cycle_on_bom_unarchive(self):
         finished_product = self.bom_1.product_id
         component = self.bom_1.bom_line_ids.product_id[0]
