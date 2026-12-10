@@ -36,8 +36,6 @@
 .o-mail-DiscussContent {
     /* Its own stacking context: what is stacked inside, like the resize handle of the panel, stays in it. */
     isolation: isolate;
-    /* What is painted inside on the view color blends with the surface. */
-    --o-view-background-color: var(--o-mail-discussMainBgColor);
     /* Clips the panel sliding at the end; `hidden` would scroll the content on focus. */
     overflow: clip;
 

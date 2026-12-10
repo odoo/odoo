@@ -182,7 +182,6 @@ For more specific needs, you may also assign custom-defined actions
     # for js too, even though an import dependency can still change it.
     'assets': {
         'web.assets_backend': [
-            'mail/static/src/scss/*.scss',
             'mail/static/src/scss/*.css',
             'mail/static/lib/idb-keyval/idb-keyval.js',
             'mail/static/lib/selfie_segmentation/selfie_segmentation.js',
@@ -224,7 +223,6 @@ For more specific needs, you may also assign custom-defined actions
             ('remove', 'mail/static/src/**/*.light.css'),
         ],
         "web.assets_frontend": [
-            "mail/static/src/scss/css_variables.scss",
             "mail/static/src/html_editor/common/state_file_model_patch.js",
             "mail/static/src/utils/common/format.js",
             "mail/static/src/utils/common/html.js",
@@ -373,9 +371,6 @@ For more specific needs, you may also assign custom-defined actions
             'bus/static/tests/mock_server/**/*',
             'mail/static/tests/mock_server/**/*',
             'bus/static/tests/mock_*.js',
-        ],
-        'web._assets_bootstrap_backend': [
-            'mail/static/src/scss/css_variables.scss',
         ],
     },
     'author': 'Odoo S.A.',

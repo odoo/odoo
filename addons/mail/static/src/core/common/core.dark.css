@@ -2,6 +2,12 @@
     background-color: color-mix(in srgb, var(--white) 15%, var(--o-webclient-background-color)) !important;
 }
 
+/* Discuss and the chat windows are darker than the views. */
+.o-mail-DiscussContent,
+.o-mail-ChatWindow {
+    --o-view-background-color: color-mix(in srgb, var(--gray-100) 75%, var(--white));
+}
+
 .o-discuss-badge {
     --mail-discuss-badge-mutedBg: var(--gray-500);
 }
