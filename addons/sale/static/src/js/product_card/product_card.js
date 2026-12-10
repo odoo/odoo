@@ -22,7 +22,7 @@ export class ProductCard extends Component {
     shouldShowPtal(ptal) {
         return (
             ptal.selected_ptavs.length > 0 &&
-            (ptal.hasSelectedCustomPtav || ptal.create_variant === 'no_variant')
+            (ptal.hasCustomValue || ptal.create_variant === 'no_variant')
         );
     }
 }
