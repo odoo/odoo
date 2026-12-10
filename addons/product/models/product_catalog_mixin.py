@@ -234,9 +234,11 @@ class ProductCatalogMixin(models.AbstractModel):
         """Create a new product line according to the provided values."""
         self.ensure_one()
 
-        return self.env[self._fields[child_field].comodel_name].create(
+        line = self.env[self._fields[child_field].comodel_name].create(
             self._catalog_prepare_new_line_vals(child_field, product, quantity, uom, **kwargs)
         )
+        self._validate_fields([child_field])
+        return line
 
     def _catalog_prepare_new_line_vals(self, child_field, product, quantity, uom, **kwargs) -> dict:  # noqa: ARG002
         """Prepare the data of the new product line according to the provided values."""
