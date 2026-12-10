@@ -155,7 +155,7 @@
             <div class="row flex-column flex-md-row flex-grow-1 gap-lg-3 align-items-start
                         align-items-md-center"
             >
-                <div class="col col-lg-5">
+                <div class="col-md-auto">
                     <div t-att-class="'form-check mb-0'
                                       + (' ps-0' if not allow_token_selection else '')">
                         <!-- === Radio button === -->
@@ -196,24 +196,9 @@
                 <!-- === Token name (payment details) === -->
                 <div class="col">
                     <p t-out="token_sudo.display_name"
-                       t-att-class="'mb-0 small fw-bold text-break'
+                       t-att-class="'mb-0 small text-break text-md-end'
                                     + (' ms-4 ms-md-0' if allow_token_selection else '')"
                     />
-                </div>
-                <!-- === Provider name (only for desktop and tablet) === -->
-                <t t-set="hide_secured_by" t-value="False"/>
-                <div class="col d-none d-md-block">
-                    <p name="o_payment_secured_by_desktop" t-att-class="'mb-0 small text-600'
-                                    + (' ms-4 ms-md-0' if allow_token_selection else '')
-                                    + (' d-none' if hide_secured_by else '')"
-                    >
-                        <span><i class="oi" data-icon="lock"/> Secured by</span>
-                        <span t-out="dict(provider_sudo._fields['code']._description_selection(
-                                         provider_sudo.env
-                                     ))[provider_sudo.code]"
-                              class="text-break"
-                        />
-                    </p>
                 </div>
             </div>
             <!-- === Payment method logo === -->
@@ -230,24 +215,25 @@
         />
 
         <!-- === Inline form === -->
-        <div t-if="inline_form_xml_id"
+        <t t-set="hide_secured_by" t-value="False"/>
+        <div t-if="inline_form_xml_id or not hide_secured_by"
              name="o_payment_inline_form"
              class="position-relative d-none"
         >
-            <t t-call="{{inline_form_xml_id}}"/>
+            <t t-if="inline_form_xml_id" t-call="{{inline_form_xml_id}}"/>
+            <!-- === Provider name === -->
+            <p name="o_payment_secured_by"
+               t-att-class="'mt-2 mb-0 small text-600 text-center text-sm-end'
+                            + (' d-none' if hide_secured_by else '')"
+            >
+                <span><i class="oi" data-icon="lock"/> Secured by</span>
+                <span t-out="dict(provider_sudo._fields['code']._description_selection(
+                                 provider_sudo.env
+                             ))[provider_sudo.code]"
+                      class="text-break"
+                />
+            </p>
         </div>
-        <!-- === Provider name (only for mobile) === -->
-        <p name="o_payment_secured_by_mobile"
-           t-att-class="'align-self-center d-block d-md-none mb-0 small text-600'
-                        + (' d-none' if hide_secured_by else '')"
-        >
-            <span><i class="oi" data-icon="lock"/> Secured by</span>
-            <span t-out="dict(provider_sudo._fields['code']._description_selection(
-                             provider_sudo.env
-                         ))[provider_sudo.code]"
-                  class="text-break"
-            />
-        </p>
     </template>
 
     <template id="payment.method_form" name="Payment Method Form">
