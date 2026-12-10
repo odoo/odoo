@@ -405,10 +405,17 @@ export class GeneratePrinterData {
             );
         }
 
-        // Print a separate order note ticket only if no other tickets exist
+        // Print a separate order note ticket only if no other tickets exist,
+        // and only on printers concerned by at least one product of the order
+        const hasPrinterProducts =
+            opts.forcePrint ||
+            this.order.lines.some((line) =>
+                line.product_id.parentPosCategIds.some((id) => categoryIdsSet.has(id))
+            );
         if (
             !receiptsData.length &&
-            (orderChange.internal_note || orderChange.general_customer_note)
+            (orderChange.internal_note || orderChange.general_customer_note) &&
+            hasPrinterProducts
         ) {
             receiptsData.push(this.preparePreparationGroupedData({ title: "", data: [] }));
         }
