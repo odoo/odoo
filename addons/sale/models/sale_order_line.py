@@ -738,7 +738,11 @@ class SaleOrderLine(models.Model):
 
     def _reset_price_unit(self):
         self.ensure_one()
+        price_unit = self._get_reset_price_unit()
+        self.update({"price_unit": price_unit, "technical_price_unit": price_unit})
 
+    def _get_reset_price_unit(self):
+        self.ensure_one()
         line = self.with_company(self.company_id)
         price = line._get_display_price()
         product_taxes = line.product_id.taxes_id._filter_taxes_by_company(line.company_id)
@@ -746,13 +750,20 @@ class SaleOrderLine(models.Model):
             price, product_taxes=product_taxes, fiscal_position=line.order_id.fiscal_position_id,
             document_tax_mode=line.document_tax_mode,
         )
-        price_unit = line.product_id._adapt_price_unit_to_document_tax_mode(
+        return line.product_id._adapt_price_unit_to_document_tax_mode(
             price_unit,
             product_taxes,
             line.product_uom_id,
             line.document_tax_mode,
         )
-        line.update({"price_unit": price_unit, "technical_price_unit": price_unit})
+
+    def _update_technical_price_unit_after_tax_mode_change(self):
+        """Re-align the technical price on the catalog price in the new tax mode, so that a kept
+        price differing from it is seen as manual and not converted by a later quantity change."""
+        for line in self.with_context(sale_write_from_compute=True):
+            if line.display_type or not line.product_id or line.is_downpayment or line._is_global_discount():
+                continue
+            line.technical_price_unit = line._get_reset_price_unit()
 
     def _get_order_date(self):
         self.ensure_one()
