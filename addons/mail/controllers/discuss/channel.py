@@ -7,6 +7,7 @@ from odoo import fields, http
 from odoo.exceptions import AccessError
 from odoo.fields import Domain
 from odoo.http import request
+from odoo.tools import email_normalize
 
 from odoo.addons.mail.controllers.webclient import WebclientController
 from odoo.addons.mail.tools.discuss import Store, mail_route
@@ -185,8 +186,11 @@ class DiscussChannelWebclientController(WebclientController):
                     *users.filtered(lambda u: u.share).mapped("email"),
                     *partners.filtered(lambda p: p.partner_share).mapped("email"),
                 ]
-            ):
-                channel.invite_by_email(emails=all_emails)
+            ) and (failed_emails := channel.invite_by_email(emails=all_emails)):
+                users = users.filtered(lambda u: not u.share or email_normalize(u.email) not in failed_emails)
+                partners = partners.filtered(
+                    lambda p: not p.partner_share or email_normalize(p.email) not in failed_emails,
+                )
         else:
             # Non-internal users can only add themselves as guest.
             _, guest = self.env["res.users"]._get_current_persona()
@@ -364,7 +368,7 @@ class ChannelController(http.Controller):
         channel = channel_member.channel_id
         if not channel.self_member_id:
             raise AccessError(self.env._("Only members can send the invitation link again."))
-        channel.invite_by_email([channel_member.guest_id.email or channel_member.partner_id.email])
+        return not channel.invite_by_email([channel_member.guest_id.email or channel_member.partner_id.email])
 
     @mail_route("/discuss/channel/member/set_role", methods=["POST"], type="jsonrpc", auth="public")
     def discuss_channel_set_channel_member_role(self, member_id, channel_role):

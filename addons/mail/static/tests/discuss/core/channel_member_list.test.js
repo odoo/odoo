@@ -532,7 +532,10 @@ test("Can send the invitation again to a member who has not joined yet", async (
         ],
         channel_type: "channel",
     });
-    onRpc("/discuss/channel/member/resend_invitation", () => expect.step("resend_invitation"));
+    onRpc("/discuss/channel/member/resend_invitation", () => {
+        expect.step("resend_invitation");
+        return true;
+    });
     await start();
     await openDiscuss(channelId);
     await waitFor(".o-discuss-ChannelMember:count(2)");
