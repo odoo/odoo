@@ -166,8 +166,17 @@ class AccountUpdateTaxTagsWizard(models.TransientModel):
             'date_from': date_from,
             'company_id': company_id,
         })
+        impacted_aml_ids = self.env.cr.fetchone()[0]
         self.env.invalidate_all()
-        return self.env.cr.fetchone()[0]
+
+        # The updated move lines can be in locked periods: the accounting report snapshots computed from their previous tags are stale
+        if impacted_aml_ids and 'account.report.snapshot' in self.env:
+            self.env['account.report.snapshot']._invalidate_snapshots([{  # noqa: OLS03001
+                'company_ids': [company_id],
+                'date_after': date_from - timedelta(days=1),
+            }])
+
+        return impacted_aml_ids
 
     def update_amls_tax_tags(self):
         parent_taxes = self.env['account.tax'].search([
