@@ -6,7 +6,9 @@ import { _t } from "@web/core/l10n/translation";
 import { usePopover } from "@web/core/popover/popover_hook";
 import {
     convertCSSColorToRgba,
+    convertHslToRgb,
     convertRgbaToCSSColor,
+    convertRgbToHsl,
     getContrastRatio,
 } from "@web/core/utils/colors";
 import { findReadableColor, measureTextContrasts } from "./contrast";
@@ -67,12 +69,14 @@ function formatRatios(ratio, threshold) {
 /**
  * @typedef {Object} ContrastCheck
  * @property {HTMLElement} el
- * @property {number} ratio the current contrast ratio
+ * @property {number} ratio the current contrast ratio, Infinity for the
+ *   constraints that are not displayed, hence not measured
  * @property {number} threshold the minimum contrast ratio
  * @property {string[]} variables the theme colors the contrast depends on
  * @property {(colorOf: (variable: string) => number[]) => number} getRatio
  *   the contrast ratio the element would have with the given theme colors
- * @property {(ratio: number) => string} describe
+ * @property {(ratio: number) => string} [describe] for the checks that can
+ *   fail with the current colors
  * @property {string} [unmetHint] what to do when no color passes this check
  */
 
@@ -210,6 +214,30 @@ export class ThemeColorsPreviewDialog extends Component {
                         ),
                     });
                 }
+                // The hover color of links (15% darker) is not displayed, and
+                // the color presets can adjust it: it is not flagged, but the
+                // suggestions keep it readable, as a darker link can lack
+                // contrast on a dark background.
+                if (hasColor && el.dataset.contrastRole === "link") {
+                    checks.push({
+                        el,
+                        ratio: Infinity,
+                        threshold,
+                        variables: [variable],
+                        getRatio: (colorOf) => {
+                            const { hue, saturation, lightness } = convertRgbToHsl(
+                                ...colorOf(variable)
+                            );
+                            const { red, green, blue } = convertHslToRgb(
+                                hue,
+                                saturation,
+                                Math.max(0, lightness - 15)
+                            );
+                            return getContrastRatio([red, green, blue], background);
+                        },
+                        unmetHint: _t("The suggested link color lacks contrast on hover."),
+                    });
+                }
                 checksByEl.set(el, { group, checks });
             }
         }
@@ -244,21 +272,29 @@ export class ThemeColorsPreviewDialog extends Component {
                 checks.every((check) => check.getRatio(colorOf(color)) >= check.threshold);
             const relatedChecks = allChecks.filter((check) => check.variables.includes(variable));
             // Prefer a color that keeps readable all the elements using it,
-            // so that a fix does not raise another warning. The checks that
-            // pass although their computed ratio fails are left out, as they
-            // could prevent any suggestion.
+            // so that a fix does not raise another warning. The checks whose
+            // measured ratio passes although their computed one fails are
+            // left out, as they could prevent any suggestion.
             const requiredChecks = relatedChecks.filter(
                 (check) =>
-                    check.ratio < check.threshold || check.getRatio(getColor) >= check.threshold
+                    check.ratio < check.threshold ||
+                    check.ratio === Infinity ||
+                    check.getRatio(getColor) >= check.threshold
             );
             const ownChecks = requiredChecks.filter((check) => check.el === el);
-            suggestedColor =
-                findReadableColor(currentColor, isReadable(requiredChecks)) ||
-                findReadableColor(currentColor, isReadable(ownChecks)) ||
-                findReadableColor(
+            suggestedColor = findReadableColor(currentColor, isReadable(requiredChecks));
+            // Otherwise, only the element is kept readable, giving up its
+            // checks that have a hint one at a time, in the order they were
+            // added: a link color distinct from the text before a readable
+            // hover color.
+            const hintedChecks = ownChecks.filter((check) => check.unmetHint);
+            for (let i = 0; !suggestedColor && i <= hintedChecks.length; i++) {
+                const givenUpChecks = hintedChecks.slice(0, i);
+                suggestedColor = findReadableColor(
                     currentColor,
-                    isReadable(ownChecks.filter((check) => !check.unmetHint))
+                    isReadable(ownChecks.filter((check) => !givenUpChecks.includes(check)))
                 );
+            }
             unmetChecks = suggestedColor
                 ? requiredChecks.filter(
                       (check) => check.getRatio(colorOf(suggestedColor)) < check.threshold

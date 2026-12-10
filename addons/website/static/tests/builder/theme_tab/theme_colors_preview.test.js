@@ -193,3 +193,47 @@ test("theme colors preview checks the links against the surrounding text", async
         "No link color is readable on the background and distinct from the text: set the Link Style of the theme to Always Underline."
     );
 });
+
+test("theme colors preview keeps the hover color of the links readable", async () => {
+    onRpc("/website/theme_customize_bundle_reload", () => ({}));
+    const builder = await setupWebsiteBuilder("");
+    const previewDocument = await openPreviewWithTexts(
+        builder,
+        `<div class="o_test_hover" style="background-color: #000000;"><span class="o_website_theme_colors_preview_label">Test</span>
+            <p style="color: #ffffff;" data-contrast-color="o-cc1-text">Text and <a style="color: #3a3a3a; text-decoration: underline;" data-contrast-color="o-cc1-link" data-contrast-role="link">link</a></p>
+        </div>`,
+        { "--o-cc1-text": "#ffffff", "--o-cc1-link": "#3a3a3a" }
+    );
+
+    await contains(
+        queryOne(".o_test_hover a .o_website_theme_colors_preview_contrast_warning", {
+            root: previewDocument,
+        })
+    ).click();
+    // #757575 is readable on black, but not once 15% darker on hover.
+    expect(".o_popover .o_website_contrast_fix_swatch:last").toHaveAttribute("title", "#9B9B9B");
+});
+
+test("theme colors preview keeps the hover color of the links readable rather than distinct from the text", async () => {
+    onRpc("/website/theme_customize_bundle_reload", () => ({}));
+    const builder = await setupWebsiteBuilder("");
+    const previewDocument = await openPreviewWithTexts(
+        builder,
+        `<div class="o_test_hover" style="background-color: #333333;"><span class="o_website_theme_colors_preview_label">Test</span>
+            <p style="color: #ffffff;" data-contrast-color="o-cc1-text">Text and <a style="color: #000000; text-decoration: none;" data-contrast-color="o-cc1-link" data-contrast-role="link">link</a></p>
+        </div>`,
+        { "--o-cc1-text": "#ffffff", "--o-cc1-link": "#000000" }
+    );
+
+    await contains(
+        queryOne(".o_test_hover a .o_website_theme_colors_preview_contrast_warning", {
+            root: previewDocument,
+        })
+    ).click();
+    // No gray is readable on #333333 and distinct from white, but a light
+    // gray is readable on #333333, even once 15% darker on hover.
+    expect(".o_popover .o_website_contrast_fix_swatch:last").toHaveAttribute("title", "#C1C1C1");
+    expect(".o_popover .o_website_contrast_fix_popover .text-muted").toHaveText(
+        "No link color is readable on the background and distinct from the text: set the Link Style of the theme to Always Underline."
+    );
+});
