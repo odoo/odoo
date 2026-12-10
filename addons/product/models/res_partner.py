@@ -1,6 +1,9 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import api, fields, models
+from odoo.tools import LazyTranslate
+
+_lt = LazyTranslate(__name__)
 
 
 class ResPartner(models.Model):
@@ -28,6 +31,7 @@ class ResPartner(models.Model):
         string="Assigned Pricelist",
         comodel_name='product.pricelist',
         company_dependent=True,
+        falsy_value_label=_lt("Default"),
     )
 
     is_pricelist_manually_set = fields.Boolean(
