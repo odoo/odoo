@@ -80,6 +80,20 @@ export class LinkSelectionPlugin extends Plugin {
         system_classes: ["o_link_in_selection"],
     };
 
+    setup() {
+        this.addDomListener(this.editable, "pointerdown", () => {
+            this.isPointerDown = true;
+        });
+        const onPointerUp = () => {
+            if (this.isPointerDown) {
+                this.isPointerDown = false;
+                this.resetLinkInSelection();
+            }
+        };
+        this.addDomListener(this.document, "pointerup", onPointerUp);
+        this.addDomListener(this.document, "pointercancel", onPointerUp);
+    }
+
     addFeffsToLinks(root, cursors) {
         // The inner FEFFs of the link holding the root can be in the root.
         return selectElements(closestElement(root, "a") || root, "a")
@@ -121,6 +135,10 @@ export class LinkSelectionPlugin extends Plugin {
      * @param {SelectionData} [selectionData]
      */
     resetLinkInSelection(selectionData = this.dependencies.selection.getSelectionData()) {
+        if (this.isPointerDown) {
+            // The selection may still change until the pointer is released.
+            return;
+        }
         this.clearLinkInSelectionClass(this.editable);
 
         const { anchorNode, focusNode } = selectionData.editableSelection;
