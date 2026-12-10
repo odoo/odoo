@@ -145,10 +145,11 @@ class ProductTemplate(models.Model):
         ]
 
     def _load_pos_metadata(self, data, search_params={}):
-        result = self._load_pos_data_domain_and_dependencies(data)
+        domain = search_params.get('domain', False)
+        result = self._load_pos_data_domain_and_dependencies(data, domain=domain)
         config = data['pos.config']['records'][0]
         limit_count = config._get_limited_product_count()
-        query = self._search(search_params.get('domain', False) or result['domain'], bypass_access=True)
+        query = self._search(result['domain'], bypass_access=True)
         sql = self._get_load_product_template_sql(query, limit_count)
         product_tmpl_ids = [r[0] for r in self.env.execute_query(sql)]
         products = self._load_product_with_domain([('id', 'in', product_tmpl_ids)])
@@ -157,10 +158,10 @@ class ProductTemplate(models.Model):
         products |= product_combo.combo_ids.combo_item_ids.product_id.product_tmpl_id
         # Ensure optional products are loaded when configured.
         products |= products.pos_optional_product_ids
-        # Ensure products from loaded orders are loaded
-        products |= data['pos.order.line']['records'].product_id.product_tmpl_id
 
-        if not search_params.get('domain', False):
+        if not domain:
+            # Ensure products from loaded orders are loaded
+            products |= data['pos.order.line']['records'].product_id.product_tmpl_id
             special_products = config._get_special_products().filtered(
                         lambda product: not product.sudo().company_id
                                         or product.sudo().company_id == self.env.company

@@ -9,6 +9,8 @@ from odoo.fields import Domain
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import float_is_zero, format_datetime, plaintext2html
 
+from odoo.addons.point_of_sale.models.pos_load_mixin import LazyDict
+
 _logger = logging.getLogger(__name__)
 
 
@@ -213,10 +215,12 @@ class PosSession(models.Model):
         }
         local_data = default_params | local_data
         models = self._load_pos_data_models(self.config_id)
-        metadata = self._load_metadata(models, local_data['search_params'])
+        requested_models = set(local_data['models'])
+        target_models = requested_models if local_data['only_records'] and requested_models else None
+        metadata = self._load_metadata(models, local_data['search_params'], target_models=target_models)
         to_read = metadata
-        if local_data['models']:
-            to_read = {model: data for model, data in metadata.items() if model in local_data['models']}
+        if requested_models:
+            to_read = {model: data for model, data in metadata.items() if model in requested_models}
         data = self._read_from_metadata(to_read, local_data, self.config_id)
         if local_data['only_records']:
             return {model: d['records'] for model, d in data.items()}
@@ -237,27 +241,44 @@ class PosSession(models.Model):
             data[model].update(d)
         return data
 
-    def _load_metadata(self, models, search_params={}):
-        records = {}
-        self._load_pos_metadata(records, search_params.get('pos.session', {'limit': 1}))
-        self.env['pos.config']._load_pos_metadata(records, search_params.get('pos.config', {'limit': 1}))
+    def _load_metadata(self, models, search_params, target_models=None):
+        metadata = {}
+        self._load_pos_metadata(metadata, search_params.get('pos.session', {'limit': 1}))
+        self.env['pos.config']._load_pos_metadata(metadata, search_params.get('pos.config', {'limit': 1}))
+        if target_models is not None:
+            # A scoped load reads only the target models, and the models their domains read
+            allowed_models = set(models)
+            metadata = LazyDict(
+                lambda model: self._load_model_metadata(model, metadata, search_params, allowed_models),
+                metadata,
+            )
+            models = [model for model in models if model in target_models]
         for model in models:
-            if model in ['pos.session', 'pos.config']:
-                continue
+            if model not in metadata:
+                metadata[model] = self._load_model_metadata(model, metadata, search_params)
+        return metadata
+
+    def _load_model_metadata(self, model, metadata, search_params, allowed_models=None):
+        if allowed_models is not None and model not in allowed_models:
+            raise KeyError(model)
+        Model = self.env[model]
+        params = search_params.get(model, {})
+        if context := params.get('context'):
+            Model = Model.with_context({**self.env.context, **context})
+        if Model.has_access('read'):
             try:
-                params = search_params.get(model, {})
-                context = {**self.env.context, **params.get('context', {})}
-                self.env[model].with_context(context)._load_pos_metadata(records, params)
+                return Model._load_pos_metadata(metadata, params)[model]
             except AccessError as e:
-                records[model] = {
-                    **self.env[model]._load_pos_data_domain_and_dependencies(records),
-                    'records': self.env[model],
-                }
                 if model != 'ir.ui.view':
-                    # The model ir.ui.view can rarely be accessed so it will raise a warning
-                    # almost every single time. We load it only to load the templates.
                     _logger.info("Could not load model %s due to AccessError: %s", model, e)
-        return records
+        elif model != 'ir.ui.view':
+            # The model ir.ui.view can rarely be accessed so it will raise a warning
+            # almost every single time. We load it only to load the templates.
+            _logger.info("Could not load model %s due to missing read access", model)
+        return {
+            **Model._load_pos_data_domain_and_dependencies(metadata, domain=params.get('domain', False)),
+            'records': Model,
+        }
 
     @api.model
     def _read_from_metadata(self, server_data, local_data, config_id):

@@ -5,6 +5,27 @@ from odoo import api, models
 from math import floor
 
 
+class LazyDict(dict):
+    """Dict that fills a missing key with ``compute(key)`` on ``d[key]`` and ``d.get(key)``.
+
+    ``key in d`` computes nothing: it only tells whether the key is filled already.
+    """
+
+    def __init__(self, compute, *args):
+        super().__init__(*args)
+        self._compute = compute
+
+    def __missing__(self, key):
+        self[key] = value = self._compute(key)
+        return value
+
+    def get(self, key, default=None):
+        try:
+            return self[key]
+        except KeyError:
+            return default
+
+
 class PosLoadMixin(models.AbstractModel):
     _name = 'pos.load.mixin'
     _description = "PoS data loading mixin"
@@ -79,11 +100,12 @@ class PosLoadMixin(models.AbstractModel):
         return False
 
     @api.model
-    def _load_pos_data_domain_and_dependencies(self, data):
-        adapted_data = {model: d['records'] for model, d in data.items()}
+    def _load_pos_data_domain_and_dependencies(self, data, domain=None):
         fields = self._load_pos_data_fields(data["pos.config"]["records"] if data.get("pos.config") else None)
+        if not domain:
+            domain = self._load_pos_data_domain(LazyDict(lambda model: data[model]['records']))
         return {
-            'domain': self._load_pos_data_domain(adapted_data),
+            'domain': domain,
             'dependencies': self._load_pos_data_dependencies(),
             'fields': fields,
             'relations': self._load_data_relations(fields),
@@ -91,10 +113,11 @@ class PosLoadMixin(models.AbstractModel):
 
     @api.model
     def _load_pos_metadata(self, data, search_params={}):
-        result = self._load_pos_data_domain_and_dependencies(data)
+        domain = search_params.get('domain', False)
+        result = self._load_pos_data_domain_and_dependencies(data, domain=domain)
         data[self._name] = {
             **result,
-            'records': self.search(domain=search_params.get('domain', False) or result['domain'],
+            'records': self.search(domain=result['domain'],
                                    limit=search_params.get('limit', False),
                                    offset=search_params.get('offset', 0))
         }
