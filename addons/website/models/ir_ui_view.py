@@ -8,7 +8,7 @@ from lxml import etree, html
 
 
 from odoo import api, fields, models, _
-from odoo.exceptions import AccessError, MissingError, ValidationError
+from odoo.exceptions import AccessError, MissingError, UserError, ValidationError
 from odoo.fields import Domain
 from odoo.http import request
 
@@ -720,8 +720,14 @@ class IrUiView(models.Model):
                 else:
                     el.getparent().replace(el, empty)
 
-        new_arch = view.replace_arch_section(xpath, arch_section)
         old_arch = etree.fromstring(view.arch.encode('utf-8'))
+        if xpath and not old_arch.xpath(xpath):
+            raise UserError(self.env._(
+                "Could not save your changes because '%s' was modified elsewhere. "
+                "Please refresh the page and try again.",
+                view.name,
+            ))
+        new_arch = view.replace_arch_section(xpath, arch_section)
         if not view._are_archs_equal(old_arch, new_arch):
             view._set_noupdate()
             view.write({'arch': etree.tostring(new_arch, encoding='unicode')})
