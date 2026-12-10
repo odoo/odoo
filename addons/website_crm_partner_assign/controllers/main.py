@@ -8,7 +8,7 @@ from werkzeug.exceptions import NotFound
 from odoo import fields
 from odoo import http
 from odoo.http import request
-from odoo.addons.portal.controllers.portal import CustomerPortal
+from odoo.addons.portal.controllers.portal import CustomerPortal, check_page_in_range
 from odoo.addons.website_google_map.controllers.main import GoogleMap
 from odoo.addons.website_partner.controllers.main import WebsitePartnerPage
 from odoo.fields import Domain
@@ -327,6 +327,8 @@ class WebsiteCrmPartnerAssign(WebsitePartnerPage, GoogleMap):
             url_args['industry'] = slug(current_industry)
 
         partner_count = partner_obj.sudo().search_count(base_partner_domain)
+        if page:
+            check_page_in_range(page, partner_count, references_per_page)
         pager = request.website.pager(
             url=url, total=partner_count, page=page, step=references_per_page, scope=7,
             url_args=url_args)
