@@ -334,6 +334,17 @@ class AccountMove(models.Model):
             rate = vnd.with_context(date=self.invoice_date or self.date).rate
             if not vnd.active or rate == 1:
                 errors.append(_('Please make sure that the VND currency is enabled, and that the exchange rates are set.'))
+        product_lines = self.invoice_line_ids.filtered(lambda line: line.display_type == 'product')
+        if lines_with_wrong_taxes := product_lines.filtered(lambda line: len(line.tax_ids) != 1):
+            errors.append(_(
+                'Each invoice line must have exactly one tax. Please check the following lines: %s',
+                ', '.join(line.name or line.product_id.display_name or '' for line in lines_with_wrong_taxes),
+            ))
+        if taxes_without_percentage := product_lines.tax_ids.filtered(lambda tax: not tax.l10n_vn_sinvoice_tax_percentage):
+            errors.append(_(
+                'The SInvoice Tax Percentage must be set on the following taxes: %s',
+                ', '.join(taxes_without_percentage.mapped('name')),
+            ))
         return errors
 
     def _l10n_vn_edi_send_invoice(self, invoice_json_data):
@@ -560,10 +571,8 @@ class AccountMove(models.Model):
                 'quantity': line.quantity,
                 # This amount should be without discount applied.
                 'itemTotalAmountWithoutTax': line.currency_id.round(line.price_unit * line.quantity),
-                # In Vietnam a line will always have only one tax.
-                # Values are either: -2 (no tax), -1 (not declaring/paying taxes), 0,5,8,10 (the tax %)
-                # Most use cases will be -2 or a tax percentage, so we limit the support to these.
-                'taxPercentage': self._l10n_vn_edi_get_tax_percentage(line.tax_ids[:1]),
+                # In Vietnam a line always has exactly one tax (checked before sending); notes have none and keep no tax values (see below).
+                'taxPercentage': line.tax_ids[:1]._l10n_vn_get_sinvoice_tax_percentage() if line.tax_ids else -2,
                 'taxAmount': line.currency_id.round(line.price_total - line.price_subtotal),
                 'discount': line.discount,
                 'itemTotalAmountAfterDiscount': line.price_subtotal,
@@ -601,7 +610,7 @@ class AccountMove(models.Model):
 
         def grouping_key_generator(base_line, tax_data):
             # Requirement is to generate a tax breakdown per taxPercentage
-            return {'tax_percentage': self._l10n_vn_edi_get_tax_percentage(tax_data['tax'])}
+            return {'tax_percentage': tax_data['tax']._l10n_vn_get_sinvoice_tax_percentage()}
 
         tax_breakdowns = []
 

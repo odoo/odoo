@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tax_form_inherit_l10n_vn_edi_viettel" model="ir.ui.view">
+        <field name="name">account.tax.form.inherit.l10n.vn.edi.viettel</field>
+        <field name="model">account.tax</field>
+        <field name="inherit_id" ref="account.view_tax_form"/>
+        <field name="arch" type="xml">
+            <field name="invoice_label" position="after">
+                <field name="l10n_vn_sinvoice_tax_percentage"
+                       invisible="country_code != 'VN' or type_tax_use != 'sale'"
+                       required="country_code == 'VN' and type_tax_use == 'sale'"
+                       placeholder="e.g. 10, 0, -1, -2"/>
+            </field>
+        </field>
+    </record>
+</odoo>
