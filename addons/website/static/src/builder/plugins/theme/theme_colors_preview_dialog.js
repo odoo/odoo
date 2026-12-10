@@ -5,13 +5,12 @@ import { HotkeyPlugin } from "@web/core/hotkeys/hotkey_plugin";
 import { _t } from "@web/core/l10n/translation";
 import { usePopover } from "@web/core/popover/popover_hook";
 import {
-    convertCSSColorToRgba,
     convertHslToRgb,
     convertRgbaToCSSColor,
     convertRgbToHsl,
     getContrastRatio,
 } from "@web/core/utils/colors";
-import { findReadableColor, measureTextContrasts } from "./contrast";
+import { findReadableColor, formatRatios, getCSSColor, measureTextContrasts } from "./contrast";
 import { ContrastFixPopover } from "./contrast_fix_popover";
 
 const WARNING_CLASS = "o_website_theme_colors_preview_contrast_warning";
@@ -21,27 +20,6 @@ const LABEL_CLASS = "o_website_theme_colors_preview_label";
 
 // $o-frontend-min-contrast-ratio, used by the color-contrast() SCSS function.
 const AUTO_TEXT_MIN_CONTRAST = 4.5;
-
-/**
- * Resolve the theme color `name` of `doc` through the browser, as its value
- * can be a color keyword (e.g. "black").
- *
- * @param {Document} doc
- * @param {string} name
- * @returns {number[] | null} [r, g, b], or null if the color is not defined
- */
-function getThemeColor(doc, name) {
-    const style = doc.defaultView.getComputedStyle(doc.documentElement);
-    if (!getCSSVariableValue(name, style)) {
-        return null;
-    }
-    const probeEl = doc.createElement("span");
-    probeEl.style.color = `var(--${name})`;
-    doc.body.append(probeEl);
-    const rgba = convertCSSColorToRgba(doc.defaultView.getComputedStyle(probeEl).color);
-    probeEl.remove();
-    return rgba && [rgba.red, rgba.green, rgba.blue];
-}
 
 /**
  * Mimic the color-contrast() SCSS function, which computes the text color of
@@ -56,14 +34,6 @@ function getAutoTextColor(background, foregrounds) {
     const ratios = foregrounds.map((color) => getContrastRatio(color, background));
     const index = ratios.findIndex((ratio) => ratio > AUTO_TEXT_MIN_CONTRAST);
     return foregrounds[index >= 0 ? index : ratios.indexOf(Math.max(...ratios))];
-}
-
-function formatRatios(ratio, threshold) {
-    return {
-        // Rounding up could display a failing ratio as the minimum.
-        actualRatio: `${Math.floor(ratio * 100) / 100}:1`,
-        thresholdRatio: `${threshold}:1`,
-    };
 }
 
 /**
@@ -131,7 +101,12 @@ export class ThemeColorsPreviewDialog extends Component {
         const themeColors = new Map();
         const getColor = (variable) => {
             if (!themeColors.has(variable)) {
-                themeColors.set(variable, getThemeColor(doc, variable));
+                themeColors.set(
+                    variable,
+                    getCSSVariableValue(variable, rootStyle)
+                        ? getCSSColor(doc, `var(--${variable})`)
+                        : null
+                );
             }
             return themeColors.get(variable);
         };
@@ -141,7 +116,7 @@ export class ThemeColorsPreviewDialog extends Component {
             [255, 255, 255],
             [0, 0, 0],
         ];
-        /** @type {Map<HTMLElement, { group: string, checks: ContrastCheck[] }>} */
+        /** @type {Map<HTMLElement, { group: string, variable: string, checks: ContrastCheck[] }>} */
         const checksByEl = new Map();
         for (const labelEl of rootEl.querySelectorAll(`.${LABEL_CLASS}`)) {
             const group = labelEl.textContent.trim();
@@ -150,7 +125,20 @@ export class ThemeColorsPreviewDialog extends Component {
             )) {
                 // The preview elements tell which theme color they use, and
                 // how, to find the value that fixes them.
-                const variable = el.dataset.contrastColor;
+                let variable = el.dataset.contrastColor;
+                // A heading level has the color of all the headings unless it
+                // is customized: that color is the one to fix then.
+                const fallbackVariable = el.dataset.contrastColorFallback;
+                if (
+                    variable &&
+                    fallbackVariable &&
+                    getColor(fallbackVariable) &&
+                    getColor(variable)?.every(
+                        (channel, i) => channel === getColor(fallbackVariable)[i]
+                    )
+                ) {
+                    variable = fallbackVariable;
+                }
                 const hasColor = Boolean(variable && getColor(variable));
                 const checks = [
                     {
@@ -238,14 +226,14 @@ export class ThemeColorsPreviewDialog extends Component {
                         unmetHint: _t("The suggested link color lacks contrast on hover."),
                     });
                 }
-                checksByEl.set(el, { group, checks });
+                checksByEl.set(el, { group, variable: hasColor && variable, checks });
             }
         }
         const allChecks = [...checksByEl.values()].flatMap(({ checks }) => checks);
-        for (const [el, { group, checks }] of checksByEl) {
+        for (const [el, { group, variable, checks }] of checksByEl) {
             const failingChecks = checks.filter((check) => check.ratio < check.threshold);
             if (failingChecks.length) {
-                this.addWarning(el, group, failingChecks, allChecks, getColor);
+                this.addWarning(el, group, variable, failingChecks, allChecks, getColor);
             }
         }
         this.hasLowContrast.set(Boolean(rootEl.querySelector(`.${WARNING_CLASS}`)));
@@ -254,14 +242,14 @@ export class ThemeColorsPreviewDialog extends Component {
     /**
      * @param {HTMLElement} el
      * @param {string} group
+     * @param {string|false} variable the theme color to fix
      * @param {ContrastCheck[]} failingChecks the checks of `el` that fail
      * @param {ContrastCheck[]} allChecks
      * @param {(variable: string) => number[]} getColor
      */
-    addWarning(el, group, failingChecks, allChecks, getColor) {
+    addWarning(el, group, variable, failingChecks, allChecks, getColor) {
         const doc = el.ownerDocument;
         const issues = failingChecks.map((check) => check.describe(check.ratio));
-        const variable = el.dataset.contrastColor;
         const currentColor = variable && getColor(variable);
         let suggestedColor = null;
         let unmetChecks = [];

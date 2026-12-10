@@ -49,7 +49,12 @@ function hasOwnText(el) {
     );
 }
 
-function isLargeText(style) {
+/**
+ * @param {{ fontSize: string, fontWeight: string }} style
+ * @returns {boolean} whether the text is large (WCAG), which needs less
+ *   contrast
+ */
+export function isLargeText(style) {
     const size = parseFloat(style.fontSize);
     return size >= 24 || (size >= 18.66 && parseInt(style.fontWeight) >= 700);
 }
@@ -124,4 +129,37 @@ export function findReadableColor(color, isReadable) {
         }
     }
     return null;
+}
+
+/**
+ * Resolve the CSS color `value` through the browser, as it can be a color
+ * keyword (e.g. "black") or a CSS variable of `doc`.
+ *
+ * @param {Document} doc
+ * @param {string} value
+ * @returns {number[] | null} [r, g, b], or null if `value` is not a color
+ */
+export function getCSSColor(doc, value) {
+    const probeEl = doc.createElement("span");
+    probeEl.style.color = value;
+    if (!probeEl.style.color) {
+        return null;
+    }
+    doc.body.append(probeEl);
+    const color = parseColor(doc.defaultView.getComputedStyle(probeEl).color);
+    probeEl.remove();
+    return color && color.slice(0, 3);
+}
+
+/**
+ * @param {number} ratio
+ * @param {number} threshold
+ * @returns {{ actualRatio: string, thresholdRatio: string }} to display
+ */
+export function formatRatios(ratio, threshold) {
+    return {
+        // Rounding up could display a failing ratio as the minimum.
+        actualRatio: `${Math.floor(ratio * 100) / 100}:1`,
+        thresholdRatio: `${threshold}:1`,
+    };
 }
