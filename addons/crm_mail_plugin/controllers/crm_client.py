@@ -35,9 +35,7 @@ class CrmClient(MailPluginController):
             deprecated as of saas-14.3, not needed for newer versions of the mail plugin but necessary
             for supporting older versions
         """
-        server_action = http.request.env.ref("crm_mail_plugin.lead_creation_prefilled_action")
-        return request.redirect(
-            '/web#action=%s&model=crm.lead&partner_id=%s' % (server_action.id, int(partner_id)))
+        return request.redirect('/web#action=crm.crm_lead_opportunities&view_type=form')
 
     @http.route('/mail_plugin/lead/create', type='json', auth='outlook', cors="*")
     def crm_lead_create(self, partner_id, email_body, email_subject):

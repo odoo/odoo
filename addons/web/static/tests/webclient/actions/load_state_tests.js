@@ -894,21 +894,23 @@ QUnit.module("ActionManager", (hooks) => {
         delete core.action_registry.map.ClientAction2;
     });
 
-    QUnit.test("state with integer active_ids should not crash", async function (assert) {
-        assert.expect(2);
+    QUnit.test("server actions are not run from the url", async (assert) => {
+        const handler = (ev) => {
+            assert.step(ev.reason.message);
+            ev.preventDefault();
+        };
+        window.addEventListener("unhandledrejection", handler);
+        registerCleanup(() => window.removeEventListener("unhandledrejection", handler));
+        registry.category("services").add("error", errorService);
 
-        const mockRPC = async (route, args) => {
+        const mockRPC = async (route) => {
             if (route === "/web/action/run") {
-                assert.strictEqual(args.action_id, 2);
-                assert.deepEqual(args.context.active_ids, [3]);
-                return new Promise(() => {});
+                assert.step(route);
             }
         };
         const webClient = await createWebClient({ serverData, mockRPC });
-        await loadState(webClient, {
-            action: 2,
-            active_ids: 3,
-        });
+        await loadState(webClient, { action: 2 });
+        assert.verifySteps(["Server actions can't be executed from the URL."]);
     });
 
     QUnit.test(

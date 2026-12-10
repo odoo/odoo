@@ -1181,6 +1181,9 @@ function makeActionManager(env) {
      * @returns {Promise<void>}
      */
     async function _executeServerAction(action, options) {
+        if (options.loadState) {
+            throw new Error("Server actions can't be executed from the URL.");
+        }
         const runProm = env.services.rpc("/web/action/run", {
             action_id: action.id,
             context: makeContext([env.services.user.context, action.context]),
@@ -1465,6 +1468,7 @@ function makeActionManager(env) {
             if (actionParams) {
                 // Params valid => performs a "doAction"
                 const { actionRequest, options } = actionParams;
+                options.loadState = true;
                 await doAction(actionRequest, options);
                 return true;
             }
