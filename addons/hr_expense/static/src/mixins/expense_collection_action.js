@@ -12,10 +12,9 @@ export const ExpenseCollectionAction = (T) => class ExpenseCollectionAction exte
         super.setup();
 
         onWillStart(async () => {
-            [this.userIsExpenseTeamApprover, this.userIsAccountInvoicing, this.userHasEmployee] =
+            [this.userIsExpenseTeamApprover, this.userHasEmployee] =
                 await Promise.all([
                     user.hasGroup("hr_expense.group_hr_expense_team_approver"),
-                    user.hasGroup("account.group_account_invoice"),
                     rpc(
                         "/web/dataset/call_kw/res.users/read",
                         {
