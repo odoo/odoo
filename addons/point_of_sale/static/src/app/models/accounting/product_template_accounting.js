@@ -298,10 +298,19 @@ export class ProductTemplateAccounting extends Base {
         const productTmpl = isVariant ? this.product_tmpl_id : this;
         const variant = isVariant ? this : this.product_variant_ids?.[0] || false;
         const parentLstPrice = productTmpl.getPrice(pricelist, 1, 0, false, variant);
-        let originalTotal = childLineConf.reduce((acc, conf) => {
-            const originalPrice = conf.combo_item_id.combo_id.base_price * conf.qty;
-            return acc + originalPrice;
-        }, 0);
+        // Lines are weighted by their combo price, or by their product price when every combo
+        // price is zero
+        const getWeigher = (confs) => {
+            const useBasePrice = confs.some((conf) => conf.combo_item_id.combo_id.base_price);
+            return (conf) =>
+                useBasePrice
+                    ? conf.combo_item_id.combo_id.base_price
+                    : conf.combo_item_id.product_id?.lst_price || 0;
+        };
+        const getTotalWeight = (confs, getWeight) =>
+            confs.reduce((acc, conf) => acc + getWeight(conf) * conf.qty, 0);
+        const getWeight = getWeigher(childLineConf);
+        let originalTotal = getTotalWeight(childLineConf, getWeight);
 
         const getAttributesPriceExtra = (attributeValueIds) =>
             (attributeValueIds ?? [])
@@ -326,16 +335,25 @@ export class ProductTemplateAccounting extends Base {
         let remainingTotal = parentLstPrice;
         const ProductPrice =
             this.config.currency_id || decimalPrecision.find((dp) => dp.name === "Product Price");
-        if (childLineConf[childLineConf.length - 1]?.qty > 1) {
-            childLineConf[childLineConf.length - 1].qty -= 1;
-            childLineConf.push({ ...childLineConf[childLineConf.length - 1], qty: 1 });
+        // The rounding balance goes on the last line with a non-zero weight, or on the first line
+        // when every weight is zero
+        const balanceIndex = Math.max(
+            childLineConf.findLastIndex((conf) => getWeight(conf)),
+            0
+        );
+        let balanceConf = childLineConf[balanceIndex];
+        if (balanceConf?.qty > 1) {
+            balanceConf.qty -= 1;
+            balanceConf = { ...balanceConf, qty: 1 };
+            childLineConf.splice(balanceIndex + 1, 0, balanceConf);
         }
         for (const conf of childLineConf) {
             const comboItem = conf.combo_item_id;
-            const combo = comboItem.combo_id;
-            let priceUnit = ProductPrice.round((combo.base_price * parentLstPrice) / originalTotal);
+            let priceUnit = originalTotal
+                ? ProductPrice.round((getWeight(conf) * parentLstPrice) / originalTotal)
+                : 0;
             remainingTotal -= priceUnit * conf.qty;
-            if (conf === childLineConf[childLineConf.length - 1]) {
+            if (conf === balanceConf) {
                 priceUnit += remainingTotal;
                 remainingTotal = 0;
             }
@@ -356,12 +374,13 @@ export class ProductTemplateAccounting extends Base {
             });
         }
 
+        const getExtraWeight = getWeigher(childLineExtra);
         if (remainingTotal !== 0) {
-            originalTotal = childLineExtra.reduce((acc, conf) => {
-                const originalPrice = conf.combo_item_id.combo_id.base_price * conf.qty;
-                return acc + originalPrice;
-            }, 0);
+            originalTotal = getTotalWeight(childLineExtra, getExtraWeight);
         }
+
+        const extraBalance =
+            childLineExtra.findLast((extra) => getExtraWeight(extra)) || childLineExtra[0];
 
         // Process extra child lines using combo 'base_price'
         for (const extra of childLineExtra) {
@@ -369,13 +388,13 @@ export class ProductTemplateAccounting extends Base {
             const combo = comboItem.combo_id;
             let priceUnit = ProductPrice.round(combo.base_price);
             if (remainingTotal !== 0) {
-                const remaining = ProductPrice.round(
-                    (combo.base_price * parentLstPrice) / originalTotal
-                );
+                const remaining = originalTotal
+                    ? ProductPrice.round((getExtraWeight(extra) * parentLstPrice) / originalTotal)
+                    : 0;
                 priceUnit += remaining;
                 remainingTotal -= remaining * extra.qty;
 
-                if (comboItem.id == childLineExtra[childLineExtra.length - 1].combo_item_id.id) {
+                if (extra === extraBalance) {
                     priceUnit += remainingTotal / extra.qty;
                 }
             }
