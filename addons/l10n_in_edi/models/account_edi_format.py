@@ -548,6 +548,9 @@ class AccountEdiFormat(models.Model):
             json_payload.update({
                 "ShipDtls": self._get_l10n_in_edi_partner_details(saler_buyer.get("ship_to_details"), is_overseas=is_overseas)
             })
+            # prevent error of state code and GST state code mismatch if child delivery contact in different state
+            if saler_buyer.get("buyer_details").vat == saler_buyer.get("ship_to_details").vat:
+                json_payload['ShipDtls'].pop('GSTIN')
         if is_overseas:
             json_payload.update({
                 "ExpDtls": {
