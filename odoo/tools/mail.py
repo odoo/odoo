@@ -453,12 +453,16 @@ def create_link(url, label):
     return f'<a href="{url}" target="_blank" rel="noreferrer noopener">{label}</a>'
 
 
-def html2plaintext(html, body_id=None, encoding='utf-8', include_references=True):
+def html2plaintext(html, body_id=None, encoding='utf-8', include_references=True, strip_hidden=False):
     """ From an HTML text, convert the HTML to plain text.
     If @param body_id is provided then this is the tag where the
     body (not necessarily <body>) starts.
     :param include_references: If False, numbered references and
         URLs for links and images will not be included.
+    :param strip_hidden: If True, the text of <style> elements and of
+        comments inside the body is dropped (e.g. Outlook-only copies of
+        buttons). Only for real HTML: plain text with a literal "<style>"
+        would lose the rest.
     """
     ## (c) Fry-IT, www.fry-it.com, 2007
     ## <peter@fry-it.com>
@@ -479,6 +483,11 @@ def html2plaintext(html, body_id=None, encoding='utf-8', include_references=True
         source = tree.xpath('//body')
     if len(source):
         tree = source[0]
+
+    # style contents and comments (e.g. Outlook VML button copies) are not displayed text
+    if strip_hidden:
+        for node in tree.xpath('.//style | .//comment()'):
+            node.text = ''
 
     url_index = []
     linkrefs = itertools.count(1)
