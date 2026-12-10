@@ -76,7 +76,7 @@ class TestAnalyticAccount(AnalyticCommon):
 
         kwargs = {'applicability': 'optional'}
         plans_json = self.env['account.analytic.plan'].get_relevant_plans(**kwargs)
-        self.assertEqual(2, len(plans_json) - self.analytic_plan_offset, "All root plans should be available")
+        self.assertEqual(2, len(plans_json) - self.analytic_plan_forced_offset, "All root plans should be available")
 
     def test_analytic_distribution_model(self):
         """ Test the distribution returned from the distribution model """
