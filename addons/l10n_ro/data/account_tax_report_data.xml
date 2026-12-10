@@ -867,7 +867,7 @@
                 <field name="name">30 - TAX BASE - TOTAL DEDUCTIBLE TAX (amount from row 20 to row 28, except row 20.1, 22.1, 26.1, 26.2)</field>
                 <field name="name@ro">30 - BAZĂ FISCALĂ - TOTAL TAXĂ DEDUCTIBILĂ (sumă de la rd.20  până la rd.28, cu excepţia celor de la rd. 20.1, 22.1, 26.1, 26.2 ) </field>
                 <field name="code">tax_ro_baza_total_rd31</field>
-                <field name="aggregation_formula">tax_ro_baza_intracom_eu_a.balance + tax_ro_baza_achiz.balance</field>
+                <field name="aggregation_formula">tax_ro_baza_intracom_eu_a.balance + tax_ro_baza_rd24.balance + tax_ro_baza_rd25.balance + tax_ro_baza_rd27.balance</field>
             </record>
             <record id="account_tax_report_ro_tva_total_rd31" model="account.report.line">
                 <field name="name">30 - VAT - TOTAL DEDUCTIBLE TAX (amount from row 20 to row 28, except row 20.1, 22.1, 26.1, 26.2)</field>
