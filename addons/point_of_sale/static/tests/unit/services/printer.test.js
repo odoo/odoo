@@ -1,5 +1,6 @@
-import { test, expect, getFixture } from "@odoo/hoot";
+import { test, expect, after, getFixture } from "@odoo/hoot";
 import { patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { registerTemplate } from "@web/core/templates";
 import { getFilledOrder, setupPosEnv } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
 
@@ -83,4 +84,26 @@ test("printWeb gives the focus back to the POS window after printing", async () 
     store.ticketPrinter.printWeb(iframe);
     expect.verifySteps(["print from iframe"]);
     expect(document.activeElement).not.toBe(iframe);
+});
+
+test("generateIframe decodes the receipt images synchronously", async () => {
+    const store = await setupPosEnv();
+    after(
+        registerTemplate(
+            "point_of_sale.test_receipt_image",
+            "/point_of_sale",
+            `<t t-name="point_of_sale.test_receipt_image"><img t-att-src="src"/></t>`
+        )
+    );
+    const container = document.createElement("div");
+    container.id = "receipt-iframe-container";
+    getFixture().appendChild(container);
+    const canvas = document.createElement("canvas");
+    canvas.width = 600;
+    canvas.height = 300;
+    const iframe = await store.ticketPrinter.generateIframe("point_of_sale.test_receipt_image", {
+        src: canvas.toDataURL(),
+    });
+    const [img] = iframe.contentDocument.images;
+    expect(img.decoding).toBe("sync");
 });
