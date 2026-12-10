@@ -5,13 +5,12 @@ import { BuilderAction } from "@html_builder/core/builder_action";
 
 export class PortalOptionPlugin extends Plugin {
     static id = "portalOption";
-    static dependencies = ["customizeWebsite", "history"];
+    static dependencies = ["history"];
     static shared = shared(["getPortalCards", "loadPortalCards", "updatePortalCards"]);
     /** @type {import("plugins").WebsiteResources} */
     resources = {
         builder_actions: {
             SetStylePortalCardAction,
-            SetPortalCardGapAction,
             UpdatePortalCardListAction,
         },
         anchor_excluded_selectors: ".o_portal_index_card",
@@ -97,40 +96,6 @@ export class PortalOptionPlugin extends Plugin {
                 { specification: {} }
             );
         }
-        const portalCardGap =
-            this.document.documentElement.style.getPropertyValue("--portal-card-gap");
-        if (portalCardGap) {
-            await this.dependencies.customizeWebsite.customizeWebsiteVariables(
-                { "portal-card-gap": portalCardGap },
-                "null",
-                false,
-                false
-            );
-        }
-    }
-}
-
-export class SetPortalCardGapAction extends BuilderAction {
-    static id = "setPortalCardGap";
-    static dependencies = ["customizeWebsite", "history"];
-
-    getValue() {
-        return (
-            this.document.documentElement.style.getPropertyValue("--portal-card-gap") ||
-            this.dependencies.customizeWebsite.getWebsiteVariableValue("portal-card-gap")
-        );
-    }
-
-    apply({ value }) {
-        const previousValue = this.getValue();
-        this.dependencies.history.stageCustomOperation({
-            apply: () => this.setGap(value),
-            revert: () => this.setGap(previousValue),
-        });
-    }
-
-    setGap(value) {
-        this.document.documentElement.style.setProperty("--portal-card-gap", value);
     }
 }
 

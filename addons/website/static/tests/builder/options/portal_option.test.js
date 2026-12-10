@@ -105,13 +105,14 @@ test("should preview, undo and redo portal card gaps", async () => {
     );
     const editor = getEditor();
     const builderActions = editor.shared.builderActions;
-    const setPortalGapAction = builderActions.getAction("setPortalCardGap");
-    const getGap = setPortalGapAction.getValue.bind(setPortalGapAction);
+    const gapAction = builderActions.getAction("customizeWebsiteVariable");
+    const params = { mainParam: "portal-card-gap" };
+    const getGap = () => gapAction.getValue({ params });
     expect(getGap()).toBe("1rem");
 
     // Preview a gap, then cancel it.
     const { preview, revert } = editor.shared.history.makePreviewableAsyncOperation(() =>
-        setPortalGapAction.apply({ value: "3rem", isPreviewing: true })
+        gapAction.apply({ params, value: "3rem", isPreviewing: true })
     );
     await preview();
     expect(getGap()).toBe("3rem");
@@ -119,7 +120,7 @@ test("should preview, undo and redo portal card gaps", async () => {
     expect(getGap()).toBe("1rem");
 
     // Change the gap.
-    await builderActions.applyAction("setPortalCardGap", { value: "2rem" });
+    await builderActions.applyAction("customizeWebsiteVariable", { params, value: "2rem" });
     expect(getGap()).toBe("2rem");
 
     // Restore the initial gap.

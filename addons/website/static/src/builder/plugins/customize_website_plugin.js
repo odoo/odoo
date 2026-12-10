@@ -21,8 +21,10 @@ import { loadImage } from "@html_editor/utils/image_processing";
 
 /**
  * A previewed value: written in `file` on save, unless `pending` is undefined.
+ * A live one is set inline on the page's root instead of compiled (see
+ * `LIVE_VARIABLES`).
  *
- * @typedef {{ file: string, pending?: string|number }} PreviewEntry
+ * @typedef {{ file: string, pending?: string|number, live?: boolean }} PreviewEntry
  * @typedef {Object<string, PreviewEntry>} PreviewState by name
  *
  * @typedef {((colors: string[]) => void)[]} on_website_color_updated_handlers
@@ -45,6 +47,30 @@ const PALETTE_RESET_GRADIENTS = [
     "breadcrumb-gradient",
     ...[1, 2, 3, 4, 5].map((i) => `o-cc${i}-bg-gradient`),
 ];
+// The values the page's CSS reads through `var(--<name>)` whatever the
+// compile: set inline on the page's root, they are previewed at once.
+const LIVE_VARIABLES = new Set([
+    "body-line-height",
+    ...["", "-sm", "-lg"].flatMap((size) =>
+        ["offset-x", "offset-y", "blur-radius", "spread-radius", "color"].map(
+            (part) => `box-shadow${size}-${part}`
+        )
+    ),
+    "portal-card-gap",
+]);
+
+/**
+ * Whether values are all live (see `LIVE_VARIABLES`). A reset is not: only
+ * the compile knows the default value.
+ *
+ * @param {Object<string, string>} variables
+ * @param {string} [nullValue="null"]
+ */
+function areLiveValues(variables, nullValue = "null") {
+    return Object.entries(variables).every(
+        ([name, value]) => LIVE_VARIABLES.has(name) && value && value !== nullValue
+    );
+}
 
 export class CustomizeWebsitePlugin extends Plugin {
     static id = "customizeWebsite";
@@ -167,6 +193,8 @@ export class CustomizeWebsitePlugin extends Plugin {
     pendingValues = Object.fromEntries(
         [USER_VALUES_URL, PALETTE_URL, THEME_PALETTE_URL, GRAY_PALETTE_URL].map((url) => [url, {}])
     );
+    /** The live values set inline on the page's root, by name. */
+    liveValues = {};
     /** The update of the preview CSS after undo or redo (see `previewStep`). */
     replayedPreviewCSS = null;
     /** The latest request of the preview CSS (see `updatePreviewCSS`). */
@@ -242,10 +270,14 @@ export class CustomizeWebsitePlugin extends Plugin {
     async previewValues(file, values, nullValue = "null", reloadBundles = true) {
         const state = {};
         for (const [name, value] of Object.entries(values)) {
-            state[name] = { file, pending: value || nullValue };
+            state[name] = {
+                file,
+                pending: value || nullValue,
+                live: areLiveValues({ [name]: value }, nullValue),
+            };
         }
-        this.previewStep(state);
-        if (reloadBundles) {
+        const needsCompile = this.previewStep(state);
+        if (reloadBundles && needsCompile) {
             await this.updatePreviewCSS();
         }
     }
@@ -254,17 +286,26 @@ export class CustomizeWebsitePlugin extends Plugin {
      * next values again, and update the page's CSS.
      *
      * @param {PreviewState} state
+     * @returns {boolean} whether the compiled values change, so that the
+     *          page's CSS must be compiled again
      */
     previewStep(state) {
         const previous = {};
         for (const [name, { file }] of Object.entries(state)) {
-            previous[name] = { file, pending: this.pendingValues[file][name] };
+            previous[name] = {
+                file,
+                pending: this.pendingValues[file][name],
+                live: name in this.liveValues,
+            };
         }
+        const needsCompile = [state, previous].some((stepState) =>
+            Object.values(stepState).some(({ pending, live }) => pending !== undefined && !live)
+        );
         // The change itself: its caller updates the page's CSS.
         let isStaged = false;
         const setState = (stepState) => {
             this.setPreviewState(stepState);
-            if (isStaged) {
+            if (isStaged && needsCompile) {
                 // Once for all the steps undone or redone together.
                 this.replayedPreviewCSS ??= Promise.resolve().then(() => {
                     this.replayedPreviewCSS = null;
@@ -277,6 +318,7 @@ export class CustomizeWebsitePlugin extends Plugin {
             revert: () => setState(previous),
         });
         isStaged = true;
+        return needsCompile;
     }
     /**
      * Same as `customizeWebsiteVariables`, for colors (written in their own
@@ -356,16 +398,40 @@ export class CustomizeWebsitePlugin extends Plugin {
     }
     /**
      * Sets values as pending, or not pending anymore when `pending` is
-     * undefined.
+     * undefined, and the live ones on the page.
      *
      * @param {PreviewState} state
      */
     setPreviewState(state) {
-        for (const [name, { file, pending }] of Object.entries(state)) {
+        for (const [name, { file, pending, live }] of Object.entries(state)) {
             if (pending === undefined) {
                 delete this.pendingValues[file][name];
             } else {
                 this.pendingValues[file][name] = pending;
+            }
+            if (live) {
+                this.liveValues[name] = pending;
+            } else {
+                delete this.liveValues[name];
+            }
+        }
+        for (const document of [this.document, this.config.extraPreviewDocument].filter(Boolean)) {
+            this.setLiveValues(document);
+        }
+    }
+    /**
+     * Sets the live values inline on a document's root, and removes those
+     * not live anymore.
+     *
+     * @param {Document} document
+     */
+    setLiveValues(document) {
+        const style = document.documentElement.style;
+        for (const name of LIVE_VARIABLES) {
+            if (name in this.liveValues) {
+                style.setProperty(`--${name}`, this.liveValues[name]);
+            } else {
+                style.removeProperty(`--${name}`);
             }
         }
     }
@@ -377,7 +443,15 @@ export class CustomizeWebsitePlugin extends Plugin {
      * changing the page.
      */
     async updatePreviewCSS() {
-        const valuesByUrl = this.getPendingValuesByUrl();
+        // The live values are left out: the page has them inline, which wins
+        // over the compiled CSS, so that none can be left over in it.
+        const valuesByUrl = {};
+        for (const [url, values] of Object.entries(this.getPendingValuesByUrl())) {
+            const compiled = Object.entries(values).filter(([name]) => !(name in this.liveValues));
+            if (compiled.length) {
+                valuesByUrl[url] = Object.fromEntries(compiled);
+            }
+        }
         const request = Object.keys(valuesByUrl).length
             ? rpc("/website/theme_preview_css", { values_by_url: valuesByUrl })
             : Promise.resolve({ css: null, font_urls: [] });
@@ -405,12 +479,13 @@ export class CustomizeWebsitePlugin extends Plugin {
     }
     /**
      * Puts the latest preview CSS in a document in place of the frontend
-     * bundle's, which is back when none is pending, and loads the fonts it
-     * uses.
+     * bundle's, which is back when none is pending, loads the fonts it uses,
+     * and sets the live values.
      *
      * @param {Document} document
      */
     setPreviewCSS(document) {
+        this.setLiveValues(document);
         const { css, font_urls: fontURLs } = this.preview;
         const linkEls = document.querySelectorAll('link[href*="web.assets_frontend"]');
         let styleEl = document.querySelector("style.o_theme_preview_css");
@@ -1115,9 +1190,6 @@ export class SelectTemplateAction extends BuilderAction {
 export class CustomizeWebsiteVariableAction extends BuilderAction {
     static id = "customizeWebsiteVariable";
     static dependencies = ["customizeWebsite"];
-    setup() {
-        this.preview = false;
-    }
     isApplied({ params: { mainParam: variable } = {}, value }) {
         const currentValue = this.dependencies.customizeWebsite.getWebsiteVariableValue(variable);
         return (
@@ -1129,13 +1201,21 @@ export class CustomizeWebsiteVariableAction extends BuilderAction {
         const currentValue = this.dependencies.customizeWebsite.getWebsiteVariableValue(variable);
         return currentValue;
     }
-    async apply({ params: { mainParam: variable, nullValue = "null" }, value }) {
-        await this.dependencies.customizeWebsite.customizeWebsiteVariables(
-            {
-                [variable]: value,
-            },
-            nullValue
-        );
+    /**
+     * @returns {Object<string, string>} the values to set, by variable
+     */
+    getVariables({ params: { mainParam: variable }, value }) {
+        return { [variable]: value };
+    }
+    async apply({ params, value, isPreviewing }) {
+        const { nullValue = "null" } = params;
+        const variables = this.getVariables({ params, value });
+        // Only the live values are previewed (hover, typing): the others
+        // need a compile.
+        if (isPreviewing && !areLiveValues(variables, nullValue)) {
+            return;
+        }
+        await this.dependencies.customizeWebsite.customizeWebsiteVariables(variables, nullValue);
     }
 }
 
@@ -1149,7 +1229,7 @@ export class CustomizeWebsiteSubVariablesAction extends CustomizeWebsiteVariable
         const currentValue = this._subVariablesValue([variable, ...subVariables]);
         return currentValue;
     }
-    async apply({
+    getVariables({
         params: { mainParam: variable, nullValue = "null", subVariablesConfig = {} },
         value,
     }) {
@@ -1168,10 +1248,7 @@ export class CustomizeWebsiteSubVariablesAction extends CustomizeWebsiteVariable
                 this._subVariablesValue(otherSubVariables) === value ? value : nullValue,
             ]);
         }
-        await this.dependencies.customizeWebsite.customizeWebsiteVariables(
-            Object.fromEntries(variablesToUpdate),
-            nullValue
-        );
+        return Object.fromEntries(variablesToUpdate);
     }
     /**
      * Returns the shared value of a list of CSS variables, or `null`

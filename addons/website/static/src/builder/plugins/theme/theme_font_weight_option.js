@@ -100,10 +100,7 @@ export class CustomizeWebsiteFontWeightAction extends CustomizeWebsiteVariableAc
         return (currentValue === "" ? null : currentValue) === value;
     }
 
-    async apply({ params: { mainParam: variableNames, nullValue = "null" }, value }) {
-        const variables = Object.fromEntries(
-            variableNames.map((variableName) => [variableName, value])
-        );
-        await this.dependencies.customizeWebsite.customizeWebsiteVariables(variables, nullValue);
+    getVariables({ params: { mainParam: variableNames }, value }) {
+        return Object.fromEntries(variableNames.map((variableName) => [variableName, value]));
     }
 }

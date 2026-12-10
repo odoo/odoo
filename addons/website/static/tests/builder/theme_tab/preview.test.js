@@ -2,12 +2,14 @@ import { expect, test } from "@odoo/hoot";
 import {
     advanceTime,
     animationFrame,
+    press,
     queryAll,
     queryFirst,
     tick,
     waitFor,
     waitForNone,
 } from "@odoo/hoot-dom";
+import { redo, undo } from "@html_editor/../tests/_helpers/user_actions";
 import { contains, getService, onRpc } from "@web/../tests/web_test_helpers";
 import { AddPageDialog } from "@website/components/dialog/add_page_dialog";
 import {
@@ -287,3 +289,132 @@ test("theme tab: a color is written in its file on save, after the values", asyn
         `${PALETTE_URL} {"o-color-1":"#FF0000"}`,
     ]);
 });
+
+// A live value: set inline on the page's root, without a compile.
+const LINE_HEIGHT = numberInput("body-line-height");
+
+function getInlineValue(variable, iframeSelector = "") {
+    const htmlEl = queryFirst(`${iframeSelector} :iframe html`.trim());
+    return htmlEl.style.getPropertyValue(`--${variable}`);
+}
+
+test("theme tab: a live value is set inline, undone, redone and written on save", async () => {
+    mockThemeRpcs();
+    await setupWebsiteBuilder("");
+    await contains("#theme-tab").click();
+
+    await contains(LINE_HEIGHT).edit("2");
+    expect(getInlineValue("body-line-height")).toBe("2");
+    await contains(".o_hb_snippets_top_actions button[data-icon='undo']").click();
+    expect(getInlineValue("body-line-height")).toBe("");
+    await contains(".o_hb_snippets_top_actions button[data-icon='redo']").click();
+    expect(getInlineValue("body-line-height")).toBe("2");
+    expect.verifySteps([]);
+
+    await saveWebsite();
+    expect.verifySteps([`${USER_VALUES} {"body-line-height":"2"}`]);
+});
+
+test("theme tab: a live value is previewed while typing", async () => {
+    mockThemeRpcs();
+    await setupWebsiteBuilder("");
+    await contains("#theme-tab").click();
+
+    await contains(LINE_HEIGHT).fill("2", { confirm: false });
+    expect(getInlineValue("body-line-height")).toBe("2");
+    expect.verifySteps([]);
+});
+
+test("theme tab: a live value is previewed on hover", async () => {
+    mockThemeRpcs();
+    await setupWebsiteBuilder("");
+    await contains("#theme-tab").click();
+    await contains("div.o_hb_row_label:contains('Normal')").click();
+    await contains("div[data-label='Color'] button.o_we_color_preview").click();
+
+    await contains(".o_popover button.o_color_button[data-color='#FF0000']").hover();
+    expect(getInlineValue("box-shadow-color")).toBe("#FF0000");
+    await press("Escape");
+    await animationFrame();
+    expect(getInlineValue("box-shadow-color")).toBe("");
+    expect.verifySteps([]);
+});
+
+test("theme tab: a step with live and compiled values compiles only the others", async () => {
+    mockThemeRpcs();
+    const { getEditor } = await setupWebsiteBuilder("");
+    const editor = getEditor();
+
+    await editor.shared.customizeWebsite.customizeWebsiteVariables({
+        "body-line-height": "2",
+        "paragraph-margin-top": "8px",
+    });
+    editor.shared.history.commit();
+    expect.verifySteps([MARGIN_PREVIEW]);
+    expect(getInlineValue("body-line-height")).toBe("2");
+
+    // Nothing compiled is pending anymore: no compile.
+    undo(editor);
+    await animationFrame();
+    expect(getInlineValue("body-line-height")).toBe("");
+    redo(editor);
+    await expect.waitForSteps([MARGIN_PREVIEW]);
+    expect(getInlineValue("body-line-height")).toBe("2");
+});
+
+test("theme tab: a live value's reset goes through the compile", async () => {
+    mockThemeRpcs();
+    await setupWebsiteBuilder("");
+    await contains("#theme-tab").click();
+    await contains(LINE_HEIGHT).edit("2");
+
+    await contains(LINE_HEIGHT).clear();
+    await expect.waitForSteps(['preview user_values.scss {"body-line-height":"null"}']);
+    expect(getInlineValue("body-line-height")).toBe("");
+
+    // Live again: left out of the compile.
+    await contains(".o_hb_snippets_top_actions button[data-icon='undo']").click();
+    expect(getInlineValue("body-line-height")).toBe("2");
+    expect(":iframe style.o_theme_preview_css").toHaveCount(0);
+});
+
+test("theme tab: the snippets' previews show the live values", async () => {
+    mockThemeRpcs();
+    await setupWebsiteBuilderWithDummySnippet();
+    await contains("#theme-tab").click();
+    await contains(LINE_HEIGHT).edit("2");
+
+    await contains("#blocks-tab").click();
+    await contains("[data-snippet-group='a'] .o_snippet_thumbnail_area").click();
+    await waitForSnippetDialog();
+    expect(getInlineValue("body-line-height", ".o_add_snippet_dialog")).toBe("2");
+    expect.verifySteps([]);
+});
+
+// prettier-ignore
+const PREVIEWED_VALUES = [
+    { option: "box-shadow-offset-x", value: "20", element: ".shadow", property: "box-shadow", expected: "rgba(0, 0, 0, 0.12) 20px 4px 16px 0px" },
+    { option: "box-shadow-color", value: "#FF0000", picker: "Normal", element: ".shadow", property: "box-shadow", expected: "rgb(255, 0, 0) 0px 4px 16px 0px" },
+    { option: "body-line-height", value: "2", element: "p", property: "line-height", expected: "32px" },
+];
+
+for (const { option, value, picker, element, property, expected } of PREVIEWED_VALUES) {
+    test(`theme tab: ${option} is previewed live on the page`, async () => {
+        mockThemeRpcs();
+        await setupWebsiteBuilder(`<p>Text</p><div class="shadow">Shadow</div>`, {
+            loadIframeBundles: true,
+        });
+        await contains("#theme-tab").click();
+        expect(`:iframe ${element}`).not.toHaveStyle({ [property]: expected });
+
+        if (picker) {
+            await contains(`div.o_hb_row_label:contains('${picker}')`).click();
+            await contains("div[data-label='Color'] button.o_we_color_preview").click();
+            await contains(`.o_popover button.o_color_button[data-color='${value}']`).click();
+        } else {
+            await contains(numberInput(option)).edit(value);
+        }
+        expect(`:iframe ${element}`).toHaveStyle({ [property]: expected });
+        expect.verifySteps([]);
+    });
+}
