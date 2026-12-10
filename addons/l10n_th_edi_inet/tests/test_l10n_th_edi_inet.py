@@ -368,6 +368,13 @@ class TestL10nThEdiInet(AccountTestInvoicingHttpCommon):
         with self._mock_inet(), self.assertRaisesRegex(UserError, r'sub-district code(.|\n)*street, postcode and country'):
             tax_invoice.action_l10n_th_edi_send()
 
+    def test_checks_of_company_tax_id_and_inet_account(self):
+        _invoice, tax_invoice = self._create_tax_invoice()
+        self.env.company.sudo().write({'vat': False, 'l10n_th_edi_inet_authorization_code': False})
+
+        with self._mock_inet(), self.assertRaisesRegex(UserError, r'must have 13 digits(.|\n)*INET authorization code'):
+            tax_invoice.action_l10n_th_edi_send()
+
     def test_processing_document_is_not_signed_twice(self):
         _invoice, tax_invoice = self._create_tax_invoice()
         with self._mock_inet({'status': 'PC', 'transactionCode': 'TX1', 'errorCode': 'PC001', 'errorMessage': "Processing"}):
