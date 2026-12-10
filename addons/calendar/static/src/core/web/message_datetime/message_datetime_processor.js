@@ -14,6 +14,15 @@ const EXCLUDED_SELECTOR =
     "a, button, blockquote, code, pre, script, style, [data-embedded], [data-o-mail-quote], " +
     ".o-discuss-readonly-mention, .o-mail-Message-edited";
 
+/** The slot in the author's timezone, fetched unless loaded when the message was rendered. */
+async function authorSlot(message, { start, stop, allDay }) {
+    if (!allDay && message.author_id) {
+        await message.store["res.partner"].getOrFetch(message.author_id.id, ["tz"]);
+    }
+    const toAuthorZone = (date) => date?.setZone(authorZone(message), { keepLocalTime: true });
+    return { start: toAuthorZone(start), stop: toAuthorZone(stop), allDay };
+}
+
 /** The author's timezone if loaded else the reader's. */
 function authorZone(message) {
     const tz = message.author_id?.tz;
@@ -39,15 +48,6 @@ function collectTextRuns(node, runs = [[]]) {
 }
 
 async function openEventDialog(env, message, { start, stop, allDay }) {
-    if (!allDay) {
-        // the author's timezone may not have been loaded when the message was rendered
-        if (message.author_id) {
-            await message.store["res.partner"].getOrFetch(message.author_id.id, ["tz"]);
-        }
-        const timezone = authorZone(message);
-        start = start.setZone(timezone, { keepLocalTime: true });
-        stop = stop?.setZone(timezone, { keepLocalTime: true });
-    }
     if (!stop && !allDay) {
         // the server defaults the stop on now, not on the start
         const hours = await env.services.orm.call("calendar.event", "get_default_duration");
@@ -78,6 +78,16 @@ async function openEventDialog(env, message, { start, stop, allDay }) {
     });
 }
 
+function slotTitle({ start, allDay }) {
+    // Compare offsets at the meeting time to handle timezone aliases i.e., Asia/Kolkata vs Asia/Calcutta.
+    return !allDay && start.offset !== start.toLocal().offset
+        ? _t("Schedule a meeting: %(datetime)s in your timezone (%(timezone)s)", {
+              datetime: formatDateTime(start),
+              timezone: luxon.DateTime.local().zoneName,
+          })
+        : _t("Schedule a meeting");
+}
+
 function wrapDatetimes(bodyEl, env, message) {
     if (!bodyEl || !message.thread || !["comment", "email"].includes(message.message_type)) {
         return;
@@ -97,21 +107,18 @@ function wrapDatetimes(bodyEl, env, message) {
             ({ start, stop, allDay }) => (stop ?? start) >= (allDay ? today : now)
         );
         for (const slot of slots.reverse()) {
-            // Compare offsets at the meeting time to handle timezone aliases i.e., Asia/Kolkata vs Asia/Calcutta.
-            const title =
-                !slot.allDay && slot.start.offset !== slot.start.toLocal().offset
-                    ? _t("Schedule a meeting: %(datetime)s in your timezone (%(timezone)s)", {
-                          datetime: formatDateTime(slot.start),
-                          timezone: now.zoneName,
-                      })
-                    : _t("Schedule a meeting");
-            wrapSlot(textNodes, slot, title, () => openEventDialog(env, message, slot));
+            // the author's timezone is fetched on the first hover, so the tooltip and dialog use it
+            const getZonedSlot = () => (slot.zoned ??= authorSlot(message, slot));
+            wrapSlot(textNodes, slot, slotTitle(slot), {
+                onClick: async () => openEventDialog(env, message, await getZonedSlot()),
+                onMouseenter: async (el) => (el.title = slotTitle(await getZonedSlot())),
+            });
         }
     }
 }
 
 /** Read each node's length before splitting it; slots are wrapped from last to first. */
-function wrapSlot(textNodes, { index, length }, title, onClick) {
+function wrapSlot(textNodes, { index, length }, title, { onClick, onMouseenter }) {
     let start = 0;
     for (const textNode of textNodes) {
         const from = Math.max(index - start, 0);
@@ -137,6 +144,7 @@ function wrapSlot(textNodes, { index, length }, title, onClick) {
             ev.stopPropagation();
             onClick();
         });
+        buttonEl.addEventListener("mouseenter", () => onMouseenter(buttonEl));
     }
 }
 
