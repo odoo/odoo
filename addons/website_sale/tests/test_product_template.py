@@ -257,6 +257,21 @@ class TestWebsiteSaleProductTemplate(WebsiteSaleCommon):
         self.assertFalse(result)
         self.assertEqual(main_uom, template.uom_id)
 
+    def test_get_available_uoms_all_restricted_fallback_main_uom(self):
+        self._enable_uom()
+        product = self._create_product(uom_ids=[Command.link(self.uom_dozen.id)])
+        template = product.product_tmpl_id
+        self.website.restricted_uom_ids = [template.uom_id.id, self.uom_dozen.id]
+
+        template = template.with_context(website_id=self.website.id)
+        product = product.with_context(website_id=self.website.id)
+
+        self.assertEqual(template._get_available_uoms(), template.uom_id)
+        self.assertEqual(product._get_available_uoms(), product.uom_id)
+        self.assertFalse(product._has_multiple_uoms())
+        self.assertEqual(product._get_main_uom(), product.uom_id)
+        self.assertTrue(template._website_show_quick_add())
+
     def test_base_unit_count_supports_high_precision_values(self):
         base_unit = self.env["product.base.unit"].create({"name": "box of 10000"})
         product = self._create_product(
