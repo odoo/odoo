@@ -46,7 +46,7 @@ class TestTimeRulePipeline(TransactionCase):
         cls.cal_emp = cls.env['hr.employee'].create({
             'name': 'Cal Employee',
             'tz': 'UTC',
-            'attendance_based': False,
+            'attendance_based': True,
             'date_version': '2020-01-01',
             'contract_date_start': '2020-01-01',
             'wage': 3500,
@@ -76,11 +76,50 @@ class TestTimeRulePipeline(TransactionCase):
             self.assertEqual(entry['work_entry_type_id'].code, exp_type.code)
 
     def test_no_overtime(self):
-
+        """An attendance-based version without attendance works no time, whatever its schedule."""
         vals = self.cal_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
-        self._check_work_entries(vals, [
-            (date(2022, 12, 12), 8, self.att_type),
-        ])
+        self._check_work_entries(vals, [])
+
+    def test_version_not_attendance_based_ignores_attendances(self):
+        """The work entries of a version that is not attendance based come from its schedule only:
+        its attendances, the overtime the rules make of them and the time they cover in an absence
+        change nothing."""
+        employee = self.env['hr.employee'].create({
+            'name': 'Schedule Employee',
+            'tz': 'UTC',
+            'attendance_based': False,
+            'date_version': '2020-01-01',
+            'contract_date_start': '2020-01-01',
+            'wage': 3500,
+        })
+        version = employee.version_id
+        public_type = self.env['hr.work.entry.type'].create({
+            'name': 'Public Holiday', 'code': 'PUBSCHED', 'count_as': 'absence',
+        })
+        self._make_public_holiday(
+            datetime(2022, 12, 26, 0, 0, 0), datetime(2022, 12, 26, 23, 59, 59), public_type,
+        )
+        self.env['hr.attendance'].create([{
+            'employee_id': employee.id,
+            'check_in': check_in,
+            'check_out': check_out,
+        } for check_in, check_out in [
+            (datetime(2022, 12, 10, 11), datetime(2022, 12, 10, 17)),  # Saturday
+            (datetime(2022, 12, 12, 6), datetime(2022, 12, 12, 20)),   # 14h on an 8h day
+            (datetime(2022, 12, 26, 9), datetime(2022, 12, 26, 12)),   # 3h on a public holiday
+        ]])
+        self.assertTrue(self.env['hr.attendance'].search_count([
+            ('employee_id', '=', employee.id), ('time_rule_id', '=', self.time_rule.id),
+        ]), "The rule still makes overtime of the attendances")
+
+        for day, expected in [
+            (date(2022, 12, 10), []),
+            (date(2022, 12, 12), [(date(2022, 12, 12), 8, self.att_type)]),
+            (date(2022, 12, 13), [(date(2022, 12, 13), 8, self.att_type)]),
+            (date(2022, 12, 26), [(date(2022, 12, 26), 8, public_type)]),
+        ]:
+            with self.subTest(day=day):
+                self._check_work_entries(version.generate_work_entries(day, day), expected)
 
     def test_overtime_before_and_after(self):
         """Attendance 06:00-20:00 (14h) on an 8h day -> 8h att + 6h overtime,
@@ -1917,7 +1956,7 @@ class TestTimeRulePipeline(TransactionCase):
         tokyo_emp = self.env['hr.employee'].create({
             'name': 'Tokyo Cal Employee',
             'tz': 'Asia/Tokyo',
-            'attendance_based': False,
+            'attendance_based': True,
             'resource_calendar_id': self.calendar.id,
             'date_version': '2020-01-01',
             'contract_date_start': '2020-01-01',
@@ -2332,7 +2371,7 @@ class TestTimeRulePipeline(TransactionCase):
         emp = self.env['hr.employee'].create({
             'name': 'Brussels Overtime Employee',
             'tz': 'Europe/Brussels',
-            'attendance_based': False,
+            'attendance_based': True,
             'resource_calendar_id': self.calendar.id,
             'date_version': '2026-01-01',
             'contract_date_start': '2026-01-01',
