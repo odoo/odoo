@@ -3,7 +3,7 @@
 
 from odoo import _, api, models
 from odoo.exceptions import UserError
-from odoo.tools import float_compare
+from odoo.tools import float_compare, float_round, groupby
 
 
 class StockMove(models.Model):
@@ -16,9 +16,53 @@ class StockMove(models.Model):
             if move.bom_line_id and move.bom_line_id.bom_id.type == 'phantom':
                 move.packaging_uom_id = move.product_uom
 
+    def _get_exploded_kit_lines(self, kit, kit_qty, kit_uom):
+        """ Explode ``kit_qty`` ``kit`` and return the rows of the exploded BoM this move stands for.
+
+        A sub-kit used twice gives several rows of this move's bom line with the same cost share, and
+        the receipt merges their moves into one. The move is then one of these rows before that merge,
+        or all of them after it.
+        """
+        self.ensure_one()
+        bom = self.bom_line_id.bom_id
+        if bom.product_id == kit or (not bom.product_id and bom.product_tmpl_id == kit.product_tmpl_id):
+            # The bom line is directly in the kit bom, so it gives the only row of this move
+            factor = kit_uom._compute_quantity(kit_qty, bom.product_uom_id, round=False) / bom.product_qty
+            qty = self.bom_line_id.product_uom_id.round(self.bom_line_id.product_qty * factor, rounding_method='UP')
+            return [{'qty': qty, 'line_cost_share': self.cost_share}]
+        kit_bom = self.env['mrp.bom']._bom_find(kit, company_id=self.company_id.id, bom_type='phantom')[kit]
+        if not kit_bom:
+            return []
+        factor = kit_uom._compute_quantity(kit_qty, kit_bom.product_uom_id, round=False) / kit_bom.product_qty
+        _dummy, exploded_lines = kit_bom.explode(kit, factor)
+        rows = [line_data for bom_line, line_data in exploded_lines if bom_line == self.bom_line_id]
+        share_groups = groupby(rows, key=lambda row: float_round(row['line_cost_share'], precision_digits=6))
+        for row_share, same_share_rows in share_groups:
+            group_share = sum(row['line_cost_share'] for row in same_share_rows)
+            if (
+                float_compare(self.cost_share, row_share, precision_digits=6) == 0
+                or float_compare(self.cost_share, group_share, precision_digits=6) == 0
+            ):
+                return same_share_rows
+        return []
+
+    def _get_component_qty_in_kits(self, kit, kit_qty, kit_uom):
+        """ Return the quantity of this move's component needed for ``kit_qty`` ``kit``, in the
+        product unit, or None if no matching line is found in the kit BoM """
+        kit_lines = self._get_exploded_kit_lines(kit, kit_qty, kit_uom)
+        if not kit_lines:
+            return None
+        component_qty = sum(line_data['qty'] for line_data in kit_lines)
+        return self.bom_line_id.product_uom_id._compute_quantity(component_qty, self.product_id.uom_id, round=False)
+
     def _get_cost_ratio(self, quantity):
         self.ensure_one()
         if self.bom_line_id.bom_id.type == "phantom" and self.purchase_line_id.product_id != self.product_id:
+            line = self.purchase_line_id
+            component_qty = self._get_component_qty_in_kits(line.product_id, line.product_qty, line.product_uom_id)
+            if component_qty:
+                purchase_qty = line.product_uom_id._compute_quantity(line.product_qty, line.product_id.uom_id, round=False)
+                return (self.cost_share / 100) * purchase_qty * quantity / component_qty
             uom_quantity = self.product_uom._compute_quantity(self.quantity, self.product_id.uom_id)
             if not self.product_id.uom_id.is_zero(uom_quantity):
                 unit_kit_purchase = 1
@@ -54,6 +98,11 @@ class StockMove(models.Model):
     def _get_quantity_from_bill(self, aml, quantity):
         self.ensure_one()
         if self.bom_line_id.bom_id.type == "phantom" and self.purchase_line_id.product_id != self.product_id:
+            if aml.product_uom_id.is_zero(aml.quantity):
+                return 0.0
+            component_qty = self._get_component_qty_in_kits(aml.product_id, aml.quantity, aml.product_uom_id)
+            if component_qty is not None:
+                return component_qty
             return aml.product_uom_id._compute_quantity(quantity, self.product_id.uom_id)
         return super()._get_quantity_from_bill(aml, quantity)
 
