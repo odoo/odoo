@@ -1,3 +1,18 @@
+:root,
+:host {
+    --o-mail-Avatar-size: 32px;
+    --o-mail-Avatar-sizeSmall: 24px;
+    --o-mail-CallMenu-bgColor: #1F2937FF;
+    --o-mail-ChatBubble-sizeBig: 50px;
+    --o-mail-ChatWindow-width: 380px; /* same value as WINDOW */
+    --o-mail-Chatter-minWidth: 530px;
+    --o-mail-Composer-chatWindowVPadding: 7px;
+    --o-mail-FontSize-xs: 0.65rem;
+    --o-mail-Meeting-bgColor: #131313;
+    --o-mail-Message-sidebarWidth: 48px;
+    --o-mail-NavigableList-zIndex: 21;
+}
+
 .o-mail-emoji {
     font-size: 121%;
     line-height: var(--o-bs-display-line-height);
@@ -32,26 +47,23 @@
 .o-mail-Message-bubble.o-blue,
 .o-mail-Message-bubbleTail.o-blue,
 .o-mail-ThreadPreview-popover:has(.o-mail-ThreadPreview.o-blue) {
-    --o-bubble-bg: var(--o-mail-bubble-blue-bg);
-    --o-bubble-bg-muted: var(--o-mail-bubble-blue-bg-muted);
-    --o-bubble-border-color: var(--o-mail-bubble-blue-border-color);
-    --o-bubble-color-base: var(--o-mail-bubble-blue-color-base);
+    --o-bubble-bg: color-mix(in srgb, var(--o-colors-bg-subtle-4) 50%, var(--o-view-background-color));
+    --o-bubble-border-color: var(--o-colors-bg-subtle-4);
+    --o-bubble-color-base: var(--o-colors-4);
 }
 .o-mail-Message-bubble.o-green,
 .o-mail-Message-bubbleTail.o-green,
 .o-mail-ThreadPreview-popover:has(.o-mail-ThreadPreview.o-green) {
-    --o-bubble-bg: var(--o-mail-bubble-green-bg);
-    --o-bubble-bg-muted: var(--o-mail-bubble-green-bg-muted);
-    --o-bubble-border-color: var(--o-mail-bubble-green-border-color);
-    --o-bubble-color-base: var(--o-mail-bubble-green-color-base);
+    --o-bubble-bg: color-mix(in srgb, var(--o-colors-bg-subtle-10) 50%, var(--o-view-background-color));
+    --o-bubble-border-color: var(--o-colors-bg-subtle-10);
+    --o-bubble-color-base: var(--o-colors-10);
 }
 .o-mail-Message-bubble.o-orange,
 .o-mail-Message-bubbleTail.o-orange,
 .o-mail-ThreadPreview-popover:has(.o-mail-ThreadPreview.o-orange) {
-    --o-bubble-bg: var(--o-mail-bubble-orange-bg);
-    --o-bubble-bg-muted: var(--o-mail-bubble-orange-bg-muted);
-    --o-bubble-border-color: var(--o-mail-bubble-orange-border-color);
-    --o-bubble-color-base: var(--o-mail-bubble-orange-color-base);
+    --o-bubble-bg: color-mix(in srgb, var(--o-colors-bg-subtle-2) 50%, var(--o-view-background-color));
+    --o-bubble-border-color: var(--o-colors-bg-subtle-2);
+    --o-bubble-color-base: var(--o-colors-2);
 }
 
 .o-discuss-dropdownMenu {
@@ -372,20 +384,17 @@ a.o_mail_redirect, a.o_channel_redirect, a.o-discuss-mention, a.o_message_redire
     outline-offset: -1px;
     font-weight: var(--o-bs-font-weight-bold);
     display: inline-block;
-    /* the colors of `@mixin button-variant`, without requiring the `.btn` classname */
-    color: var(--o-mail-mention-color) !important;
-    background-color: var(--o-mail-mention-bg);
-    outline-color: var(--o-mail-mention-outline-color);
+    color: var(--o-bs-primary-text-emphasis) !important;
+    background-color: var(--o-bs-primary-bg-subtle);
+    outline-color: var(--o-bs-primary-border-subtle);
 }
 
 a.o_mail_redirect:hover, a.o_channel_redirect:hover, a.o_message_redirect_transformed:hover, a.o_record_redirect_transformed:hover {
-    background-color: var(--o-mail-redirect-hover-bg);
-    outline-color: var(--o-mail-redirect-hover-outline-color);
+    background-color: var(--o-bs-primary-border-subtle);
 }
 
 a.o_mail_redirect:active, a.o_channel_redirect:active, a.o-discuss-mention:active, a.o_message_redirect_transformed:active, a.o_record_redirect_transformed:active {
-    background-color: var(--o-mail-mention-active-bg);
-    outline-color: var(--o-mail-mention-active-outline-color);
+    background-color: var(--o-bs-primary-border-subtle);
 }
 
 a.o-discuss-mention {
