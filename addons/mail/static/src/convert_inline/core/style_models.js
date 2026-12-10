@@ -80,12 +80,21 @@ export class StyleInfo extends Map {
         this.dirtySortedEntries = true;
         this.dirtyIndexByPropertyName = true;
     }
+    /**
+     * Setting a property always moves it to the end of the insertion order,
+     * i.e. it is considered declared after every other property with the same
+     * priority and sequence. Avoid calls while iterating over this StyleInfo.
+     * To update a value without changing precedence, mutate the PropertyInfo.
+     */
     set(key, value) {
         this._setDirty();
         if (typeof value === "string" || typeof value === "number") {
             value = { value };
         }
         value = new PropertyInfo(value);
+        // overwriting should also reset map insertion order
+        // (see getSortedEntries).
+        this.delete(key);
         return super.set(key, value);
     }
     delete() {
@@ -150,9 +159,6 @@ export class StyleInfo extends Map {
                 (priority && !thisPriority) ||
                 (priority === thisPriority && winsTie)
             ) {
-                // overwriting should also reset map insertion order
-                // (see getSortedEntries).
-                this.delete(propertyName);
                 this.set(propertyName, {
                     ...propertyInfo,
                     sequence: propertySequence,
