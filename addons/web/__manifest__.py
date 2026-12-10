@@ -217,6 +217,7 @@ This module provides the core of the Odoo Web Client.
             'web/static/src/css/**/*',
             'web/static/src/core/commands/default_providers.js',
             'web/static/src/core/commands/command_palette.js',
+            'web/static/src/core/commands/command_registry.js',
             'web/static/src/public/**/*.js',
             'web/static/src/public/**/*.xml',
             ('remove', 'web/static/src/public/database_manager.js'),

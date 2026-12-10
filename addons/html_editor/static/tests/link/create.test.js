@@ -1,9 +1,9 @@
-import { describe, expect, test } from "@odoo/hoot";
+import { after, describe, expect, test } from "@odoo/hoot";
 import { click, press, fill, queryFirst, queryOne, queryText, waitFor } from "@odoo/hoot-dom";
 import { animationFrame, tick } from "@odoo/hoot-mock";
-import { contains, getService } from "@web/../tests/web_test_helpers";
+import { contains } from "@web/../tests/web_test_helpers";
 import { QWebPlugin } from "@html_editor/others/qweb_plugin";
-import { CommandPlugin } from "@web/core/commands/command_plugin";
+import { commandRegistry } from "@web/core/commands/command_registry";
 import { setupEditor } from "../_helpers/editor";
 import { cleanLinkArtifacts } from "../_helpers/format";
 import { getContent, setSelection } from "../_helpers/selection";
@@ -442,10 +442,14 @@ describe("link creation by toolbar", () => {
 describe("link creation by shortcut", () => {
     test("create link shortcut should be at the first", async () => {
         await setupEditor(`<p>[]</p>`);
-        getService(CommandPlugin).add("A test command", () => {}, {
+        const command = {
+            name: "A test command",
+            action: () => {},
             hotkey: "alt+k",
             category: "app",
-        });
+        };
+        commandRegistry.add(command);
+        after(() => commandRegistry.delete(command));
 
         await press(["ctrl", "k"]);
         await animationFrame();

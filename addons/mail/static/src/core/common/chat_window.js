@@ -19,10 +19,10 @@ import {
     t,
     useProps,
     usePlugin,
-    useScope,
 } from "@odoo/owl";
 
 import { Dropdown } from "@web/core/dropdown/dropdown";
+import { GlobalBusPlugin } from "@web/core/global_bus_plugin";
 import { localization } from "@web/core/l10n/localization";
 import { _t } from "@web/core/l10n/translation";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
@@ -66,8 +66,7 @@ export class ChatWindow extends Component {
             jumpThreadPresent: 0,
         });
         this.ui = usePlugin(UIPlugin);
-        // By id: frontend bundles don't load CommandPlugin, so importing it would break them.
-        this.command = useScope().pluginManager?.getPluginById("CommandPlugin");
+        this.globalBus = usePlugin(GlobalBusPlugin).bus;
         this.chatWindowContentRef = signal.ref(HTMLDivElement);
         this.threadActions = useThreadActions({ thread: () => this.channel?.thread });
         this.quickActionsList = computed(() =>
@@ -204,7 +203,9 @@ export class ChatWindow extends Component {
                 break;
             }
             case "control+k":
-                this.command?.openMainPalette({ searchValue: "@" });
+                this.globalBus.trigger("COMMAND:OPEN-MAIN-PALETTE", {
+                    config: { searchValue: "@" },
+                });
                 ev.preventDefault();
                 break;
         }

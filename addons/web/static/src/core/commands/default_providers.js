@@ -4,9 +4,8 @@ import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { capitalize } from "@web/core/utils/strings";
 import { getVisibleElements } from "@web/core/utils/ui";
-import { DefaultCommandItem } from "./command_palette";
 
-import { Component, t, useProps, usePlugin, useScope } from "@odoo/owl";
+import { Component, t, useProps, usePlugin } from "@odoo/owl";
 import { HotkeyPlugin } from "@web/core/hotkeys/hotkey_plugin";
 
 const commandSetupRegistry = registry.category("command_setup");
@@ -41,40 +40,7 @@ export class HotkeyCommandItem extends Component {
     }
 }
 
-const commandCategoryRegistry = registry.category("command_categories");
 const commandProviderRegistry = registry.category("command_provider");
-commandProviderRegistry.add("command", {
-    provide(options) {
-        // By id: frontend bundles don't load CommandPlugin, so importing it would break them.
-        const commandService = useScope().pluginManager.getPluginById("CommandPlugin");
-        const commands = commandService
-            .getCommands(options.activeElement)
-            .map((cmd) => {
-                cmd.category = commandCategoryRegistry.contains(cmd.category)
-                    ? cmd.category
-                    : "default";
-                return cmd;
-            })
-            .filter((command) => command.isAvailable === undefined || command.isAvailable());
-        // Filter out same category dupplicate commands
-        const uniqueCommands = commands.filter(
-            (obj, index) =>
-                index ===
-                commands.findIndex((o) => obj.name === o.name && obj.category === o.category)
-        );
-        return uniqueCommands.map((command) => ({
-            Component: command.hotkey ? HotkeyCommandItem : DefaultCommandItem,
-            action: command.action,
-            category: command.category,
-            name: command.name,
-            props: {
-                hotkey: command.hotkey,
-                hotkeyOptions: command.hotkeyOptions,
-            },
-        }));
-    },
-});
-
 commandProviderRegistry.add("data-hotkeys", {
     provide(options) {
         const commands = [];

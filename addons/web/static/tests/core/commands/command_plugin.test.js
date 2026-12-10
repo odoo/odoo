@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "@odoo/hoot";
+import { after, beforeEach, describe, expect, test } from "@odoo/hoot";
 import { keyDown, press, queryAllTexts } from "@odoo/hoot-dom";
 import { advanceFrame, advanceTime, animationFrame, mockUserAgent } from "@odoo/hoot-mock";
 import {
@@ -13,7 +13,9 @@ import { Component, proxy, signal, useProps, xml } from "@odoo/owl";
 
 import { useCommand } from "@web/core/commands/command_hook";
 import { CommandPlugin } from "@web/core/commands/command_plugin";
+import { commandRegistry } from "@web/core/commands/command_registry";
 import { HotkeyCommandItem } from "@web/core/commands/default_providers";
+import { GlobalBusPlugin } from "@web/core/global_bus_plugin";
 import { HotkeyPlugin } from "@web/core/hotkeys/hotkey_plugin";
 import { registry } from "@web/core/registry";
 import { useActiveElement } from "@web/core/ui/ui_plugin";
@@ -31,6 +33,12 @@ class Parent extends Component {
 
 const commandProviderRegistry = registry.category("command_provider");
 const commandSetupRegistry = registry.category("command_setup");
+
+function addCommand(name, action, options) {
+    const command = { name, action, ...options };
+    commandRegistry.add(command);
+    after(() => commandRegistry.delete(command));
+}
 
 describe.current.tags("desktop");
 
@@ -54,20 +62,21 @@ beforeEach(async () => {
 
 test("commands evilness 👹", async () => {
     expect(function () {
-        getService(CommandPlugin).add();
-    }).toThrow(/A Command must have a name and an action function/);
+        commandRegistry.add();
+    }).toThrow(/Resource item does not match the type/);
     expect(function () {
-        getService(CommandPlugin).add(null);
-    }).toThrow(/A Command must have a name and an action function/);
+        commandRegistry.add(null);
+    }).toThrow(/Resource item does not match the type/);
     expect(function () {
-        getService(CommandPlugin).add("");
-    }).toThrow(/A Command must have a name and an action function/);
+        commandRegistry.add({ name: "" });
+    }).toThrow(/Resource item does not match the type/);
     expect(function () {
-        getService(CommandPlugin).add("", function action() {});
-    }).toThrow(/A Command must have a name and an action function/);
+        commandRegistry.add({ name: "", action() {} });
+    }).toThrow(/Resource item does not match the type/);
     expect(function () {
-        getService(CommandPlugin).add("command", null);
-    }).toThrow(/A Command must have a name and an action function/);
+        commandRegistry.add({ name: "command", action: null });
+    }).toThrow(/Resource item does not match the type/);
+    expect(commandRegistry.items()).toEqual([]);
 });
 
 test("useCommand hook", async () => {
@@ -156,7 +165,7 @@ test("useCommand hook with isAvailable", async () => {
 
 test("command with hotkey", async () => {
     const hotkey = "a";
-    getService(CommandPlugin).add("test", () => expect.step(hotkey), {
+    addCommand("test", () => expect.step(hotkey), {
         hotkey,
     });
     await animationFrame();
@@ -167,12 +176,12 @@ test("command with hotkey", async () => {
 
 test("global command with hotkey", async () => {
     const globalHotkey = "a";
-    getService(CommandPlugin).add("testA", () => expect.step(globalHotkey), {
+    addCommand("testA", () => expect.step(globalHotkey), {
         global: true,
         hotkey: globalHotkey,
     });
     const hotkey = "b";
-    getService(CommandPlugin).add("testB", () => expect.step(hotkey), {
+    addCommand("testB", () => expect.step(hotkey), {
         hotkey,
     });
     await animationFrame();
@@ -199,7 +208,7 @@ test("global command with hotkey", async () => {
 test("command with hotkey and isAvailable", async () => {
     const hotkey = "a";
     let isAvailable = false;
-    getService(CommandPlugin).add("test", () => expect.step(hotkey), {
+    addCommand("test", () => expect.step(hotkey), {
         hotkey,
         isAvailable: () => isAvailable,
     });
@@ -327,7 +336,7 @@ test("open command palette with command config", async () => {
         },
     ];
     const providers = [{ provide }];
-    getService(CommandPlugin).add(
+    addCommand(
         "test",
         () => ({
             providers,
@@ -389,7 +398,7 @@ test("data-hotkey added to command palette", async () => {
 
 test("access to hotkeys from the command palette", async () => {
     const hotkey = "a";
-    getService(CommandPlugin).add("A", () => expect.step("A"), {
+    addCommand("A", () => expect.step("A"), {
         hotkey,
     });
 
@@ -450,7 +459,7 @@ test("can be searched", async () => {
     // Register some commands
     const names = ["Cersei Lannister", "Jaime Lannister", "Tyrion Lannister", "Tywin Lannister"];
     for (const name of names) {
-        getService(CommandPlugin).add(name, function action() {});
+        addCommand(name, function action() {});
     }
     await animationFrame();
 
@@ -828,10 +837,10 @@ test("command categories", async () => {
 
     // Register some commands
     function action() {}
-    getService(CommandPlugin).add("a", action, { category: "custom-nolabel" });
-    getService(CommandPlugin).add("b", action, { category: "custom" });
-    getService(CommandPlugin).add("c", action);
-    getService(CommandPlugin).add("d", action, { category: "invalid-category" });
+    addCommand("a", action, { category: "custom-nolabel" });
+    addCommand("b", action, { category: "custom" });
+    addCommand("c", action);
+    addCommand("d", action, { category: "invalid-category" });
     await animationFrame();
 
     // Open palette
@@ -889,13 +898,13 @@ test("display shortcuts correctly for non-MacOS ", async () => {
 
     // Register some commands
     function action() {}
-    getService(CommandPlugin).add("a", action);
-    getService(CommandPlugin).add("b", action, { hotkey: "alt+b" });
-    getService(CommandPlugin).add("c", action, { hotkey: "c" });
-    getService(CommandPlugin).add("d", action, {
+    addCommand("a", action);
+    addCommand("b", action, { hotkey: "alt+b" });
+    addCommand("c", action, { hotkey: "c" });
+    addCommand("d", action, {
         hotkey: "control+d",
     });
-    getService(CommandPlugin).add("e", action, {
+    addCommand("e", action, {
         hotkey: "alt+control+e",
     });
     await animationFrame();
@@ -931,13 +940,13 @@ test("display shortcuts correctly for MacOS ", async () => {
 
     // Register some commands
     function action() {}
-    getService(CommandPlugin).add("a", action);
-    getService(CommandPlugin).add("b", action, { hotkey: "alt+b" });
-    getService(CommandPlugin).add("c", action, { hotkey: "c" });
-    getService(CommandPlugin).add("d", action, {
+    addCommand("a", action);
+    addCommand("b", action, { hotkey: "alt+b" });
+    addCommand("c", action, { hotkey: "c" });
+    addCommand("d", action, {
         hotkey: "control+d",
     });
-    getService(CommandPlugin).add("e", action, {
+    addCommand("e", action, {
         hotkey: "alt+control+e",
     });
     await animationFrame();
@@ -1017,9 +1026,24 @@ test("openMainPalette with onClose", async () => {
     expect.verifySteps(["onClose"]);
 });
 
+test("open the main palette through the global bus", async () => {
+    await mountWithCleanup(TestComponent);
+    getService(GlobalBusPlugin).bus.trigger("COMMAND:OPEN-MAIN-PALETTE", {
+        config: { searchValue: "Command" },
+        onClose: () => expect.step("onClose"),
+    });
+    await animationFrame();
+    expect(".o_command_palette").toHaveCount(1);
+    expect(".o_command_palette_search input").toHaveValue("Command");
+
+    await press("escape");
+    await animationFrame();
+    expect.verifySteps(["onClose"]);
+});
+
 test("uses openPalette to modify the config used by the command palette", async () => {
     const action = () => {};
-    getService(CommandPlugin).add("Command1", action);
+    addCommand("Command1", action);
 
     await mountWithCleanup(TestComponent);
 

@@ -1,7 +1,10 @@
 import { registry } from "@web/core/registry";
 import { services } from "@web/core/services";
-import { CommandPalette } from "./command_palette";
+import { CommandPalette, DefaultCommandItem } from "./command_palette";
+import { commandRegistry } from "./command_registry";
+import { HotkeyCommandItem } from "./default_providers";
 import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
+import { GlobalBusPlugin } from "@web/core/global_bus_plugin";
 import { HotkeyPlugin } from "@web/core/hotkeys/hotkey_plugin";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
 
@@ -12,33 +15,17 @@ import {
     Plugin,
     signal,
     t,
+    untrack,
+    useImmediateEffect,
+    useListener,
     usePlugin,
     useProps,
 } from "@odoo/owl";
 
 /**
  * @typedef {import("./command_palette").CommandPaletteConfig} CommandPaletteConfig
- * @typedef {import("../hotkeys/hotkey_plugin").HotkeyOptions} HotkeyOptions
- */
-
-/**
- * @typedef {{
- *  name: TranslatedString;
- *  action: ()=>(void | CommandPaletteConfig);
- *  category?: string;
- *  href?: string;
- *  className?: string;
- * }} Command
- */
-
-/**
- * @typedef {{
- *  category?: string;
- *  isAvailable?: ()=>(boolean);
- *  global?: boolean;
- *  hotkey?: string;
- *  hotkeyOptions?: HotkeyOptions
- * }} CommandOptions
+ * @typedef {import("./command_registry").Command} Command
+ * @typedef {import("./command_registry").CommandOptions} CommandOptions
  */
 
 /**
@@ -70,12 +57,12 @@ class DefaultFooter extends Component {
 
 export class CommandPlugin extends Plugin {
     #dialog = usePlugin(DialogPlugin);
+    #globalBus = usePlugin(GlobalBusPlugin).bus;
     #hotkey = usePlugin(HotkeyPlugin);
     #ui = usePlugin(UIPlugin);
 
-    /** @type {Map<number, CommandRegistration>} */
+    /** @type {Map<Command & CommandOptions, CommandRegistration>} */
     #registeredCommands = new Map();
-    #nextToken = 0;
     #isPaletteOpened = signal(false);
     #bus = new EventBus();
 
@@ -87,6 +74,13 @@ export class CommandPlugin extends Plugin {
             global: true,
         });
         onWillDestroy(removeHotkey);
+        useListener(this.#globalBus, "COMMAND:OPEN-MAIN-PALETTE", ({ detail }) =>
+            this.openMainPalette(detail?.config, detail?.onClose)
+        );
+        useImmediateEffect(() => {
+            const commands = commandRegistry.items();
+            untrack(() => this.#syncCommands(commands));
+        });
     }
 
     /**
@@ -181,15 +175,27 @@ export class CommandPlugin extends Plugin {
     }
 
     /**
-     * @param {Command} command
-     * @param {CommandOptions} options
-     * @returns {number} token
+     * @param {(Command & CommandOptions)[]} commands
      */
-    #registerCommand(command, options) {
-        if (!command.name || !command.action || typeof command.action !== "function") {
-            throw new Error("A Command must have a name and an action function.");
+    #syncCommands(commands) {
+        const current = new Set(commands);
+        for (const command of this.#registeredCommands.keys()) {
+            if (!current.has(command)) {
+                this.#unregisterCommand(command);
+            }
         }
-        const registration = Object.assign({}, command, options);
+        for (const command of commands) {
+            if (!this.#registeredCommands.has(command)) {
+                this.#registerCommand(command);
+            }
+        }
+    }
+
+    /**
+     * @param {Command & CommandOptions} command
+     */
+    #registerCommand(command) {
+        const registration = Object.assign({}, command);
         if (registration.identifier) {
             const commandsArray = Array.from(this.#registeredCommands.values());
             const sameName = commandsArray.find((com) => com.name === registration.name);
@@ -215,24 +221,23 @@ export class CommandPlugin extends Plugin {
                 }
             };
             registration.removeHotkey = this.#hotkey.add(registration.hotkey, action, {
-                ...options.hotkeyOptions,
+                ...command.hotkeyOptions,
                 global: registration.global,
                 isAvailable: (...args) => {
                     let available = true;
                     if (registration.isAvailable) {
                         available = registration.isAvailable(...args);
                     }
-                    if (available && options.hotkeyOptions?.isAvailable) {
-                        available = options.hotkeyOptions?.isAvailable(...args);
+                    if (available && command.hotkeyOptions?.isAvailable) {
+                        available = command.hotkeyOptions?.isAvailable(...args);
                     }
                     return available;
                 },
             });
         }
 
-        const token = this.#nextToken++;
-        this.#registeredCommands.set(token, registration);
-        if (!options.activeElement) {
+        this.#registeredCommands.set(command, registration);
+        if (!command.activeElement) {
             // Due to the way elements are mounted in the DOM by Owl (bottom-to-top),
             // we need to wait the next micro task tick to set the context activate
             // element of the subscription.
@@ -240,34 +245,14 @@ export class CommandPlugin extends Plugin {
                 registration.activeElement = this.#ui.activeElement();
             });
         }
-
-        return token;
     }
 
     /**
-     * Unsubscribes the token corresponding subscription.
-     *
-     * @param {number} token
+     * @param {Command & CommandOptions} command
      */
-    #unregisterCommand(token) {
-        const cmd = this.#registeredCommands.get(token);
-        if (cmd && cmd.removeHotkey) {
-            cmd.removeHotkey();
-        }
-        this.#registeredCommands.delete(token);
-    }
-
-    /**
-     * @param {TranslatedString} name
-     * @param {()=>(void | CommandPaletteConfig)} action
-     * @param {CommandOptions} [options]
-     * @returns {() => void}
-     */
-    add(name, action, options = {}) {
-        const token = this.#registerCommand({ name, action }, options);
-        return () => {
-            this.#unregisterCommand(token);
-        };
+    #unregisterCommand(command) {
+        this.#registeredCommands.get(command).removeHotkey?.();
+        this.#registeredCommands.delete(command);
     }
 
     /**
@@ -282,3 +267,38 @@ export class CommandPlugin extends Plugin {
 }
 
 services.add(CommandPlugin);
+
+commandProviderRegistry.add(
+    "command",
+    {
+        provide(options) {
+            const commands = usePlugin(CommandPlugin)
+                .getCommands(options.activeElement)
+                .map((cmd) => {
+                    cmd.category = commandCategoryRegistry.contains(cmd.category)
+                        ? cmd.category
+                        : "default";
+                    return cmd;
+                })
+                .filter((command) => command.isAvailable === undefined || command.isAvailable());
+            // Filter out same category dupplicate commands
+            const uniqueCommands = commands.filter(
+                (obj, index) =>
+                    index ===
+                    commands.findIndex((o) => obj.name === o.name && obj.category === o.category)
+            );
+            return uniqueCommands.map((command) => ({
+                Component: command.hotkey ? HotkeyCommandItem : DefaultCommandItem,
+                action: command.action,
+                category: command.category,
+                name: command.name,
+                props: {
+                    hotkey: command.hotkey,
+                    hotkeyOptions: command.hotkeyOptions,
+                },
+            }));
+        },
+    },
+    // default_providers.js is imported, so its providers are added before this one
+    { sequence: 10 }
+);

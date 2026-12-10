@@ -1,11 +1,12 @@
-import { onMounted, onWillUnmount, useScope } from "@odoo/owl";
+import { onMounted, onWillUnmount } from "@odoo/owl";
+import { commandRegistry } from "./command_registry";
 
 /**
- * @typedef {import("./command_plugin").CommandOptions} CommandOptions
+ * @typedef {import("./command_registry").CommandOptions} CommandOptions
  */
 
 /**
- * This hook will subscribe/unsubscribe the given subscription
+ * This hook will add/delete the given command to/from the command registry
  * when the caller component will mount/unmount.
  *
  * @param {TranslatedString} name
@@ -13,11 +14,7 @@ import { onMounted, onWillUnmount, useScope } from "@odoo/owl";
  * @param {CommandOptions} [options]
  */
 export function useCommand(name, action, options = {}) {
-    // By id: frontend bundles don't load CommandPlugin, so importing it would break them.
-    const commandService = useScope().pluginManager.getPluginById("CommandPlugin");
-    let remove;
-    onMounted(() => {
-        remove = commandService.add(name, action, options);
-    });
-    onWillUnmount(() => remove?.());
+    const command = { name, action, ...options };
+    onMounted(() => commandRegistry.add(command));
+    onWillUnmount(() => commandRegistry.delete(command));
 }
