@@ -3,11 +3,16 @@
     padding-bottom: var(--ControlPanel-padding-bottom, var(--o-bs-spacer-2));
     background-color: var(--o-control-panel-background-color);
     @media screen {
+        container-type: inline-size;
+
         .o_control_panel_breadcrumbs {
             --breadcrumb-font-size: var(--o-bs-small-font-size);
-            /* Let a long record name be truncated instead of pushing the
-               other sections (button box, pager) out of the control panel. */
-            min-width: 0;
+        }
+
+        /* A percentage does not work here: the width of the breadcrumbs comes
+           from their content. Use the width of the control panel (cqi). */
+        .o_breadcrumb .breadcrumb-item, .o_last_breadcrumb_item {
+            max-width: 25cqi;
         }
 
         @media screen and (max-width: 767.98px), print and (max-width: 187.98mm) {
