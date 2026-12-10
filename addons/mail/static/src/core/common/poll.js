@@ -65,6 +65,13 @@ export class Poll extends Component {
                 if (diff.valueOf() <= 0) {
                     return { text: _t("Poll will end soon") };
                 }
+                if (diff.as("hours") > 24) {
+                    const days = Math.ceil(diff.as("days"));
+                    return {
+                        text: _t("%(days)s days left", { days }),
+                        ms: (diff.as("days") - days + 1) * 24 * 3600 * 1000,
+                    };
+                }
                 const hours = Math.ceil(diff.as("hours"));
                 if (hours > 1) {
                     return {
