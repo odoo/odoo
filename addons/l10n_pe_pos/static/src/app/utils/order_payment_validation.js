@@ -13,7 +13,11 @@ patch(OrderPaymentValidation.prototype, {
             return false;
         }
         const currentPartner = this.order.getPartner();
-        if (currentPartner && !currentPartner.vat) {
+        if (
+            currentPartner &&
+            !currentPartner.vat &&
+            !Object.keys(currentPartner.additional_identifiers || {}).length
+        ) {
             this.pos.editPartner(currentPartner);
             this.pos.dialog.add(AlertDialog, {
                 title: _t("Missing Field"),
