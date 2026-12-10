@@ -3,6 +3,7 @@ import { NotificationPlugin } from "@web/core/notifications/notification_plugin"
 import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 import { PosRouterPlugin } from "@point_of_sale/app/plugins/pos_router_plugin";
 import { PosDataPlugin } from "@point_of_sale/app/plugins/pos_data_plugin";
+import { services } from "@web/core/services";
 import { user } from "@web/core/user";
 
 export class PosAccessRightPlugin extends Plugin {
@@ -248,3 +249,5 @@ export class PosAccessRightPlugin extends Plugin {
         return true;
     }
 }
+
+services.add(PosAccessRightPlugin);

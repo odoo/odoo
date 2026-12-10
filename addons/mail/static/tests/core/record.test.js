@@ -694,7 +694,7 @@ test("record list sort should be manually observable", async () => {
     expect.verifySteps([]);
     store.Message.insert({ id: 3, body: "c", thread });
     expect(`${thread.messages.map((m) => m.id)}`).toBe("2,3,1");
-    expect.verifySteps(["sortMessages", "sortMessages"]);
+    expect.verifySteps(["sortMessages"]);
     messages[0].delete();
     expect(`${thread.messages.map((m) => m.id)}`).toBe("2,3");
     expect.verifySteps(["sortMessages"]);

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, getFixture, test, tick } from "@odoo/hoot";
-import { Component, signal, useProps, xml } from "@odoo/owl";
+import { Component, Plugin, Resource, usePlugin, useProps, xml } from "@odoo/owl";
 import {
     allowTranslations,
     clearRegistry,
@@ -20,10 +20,10 @@ const servicesRegistry = registry.category("services");
 beforeEach(() => {
     clearRegistry(servicesRegistry);
     // ideally, should not be done like this, we should simply start odoo with
-    // the services that we want. but for now, it will do
-    patchWithCleanup(services, {
-        _items: signal.Array([]),
-    });
+    // the services that we want. but for now, it will do. items is computed from
+    // _items: patch both, or items keeps the plugins it read first.
+    const { _items, items } = new Resource();
+    patchWithCleanup(services, { _items, items });
     services.add(LegacyServiceStarterPlugin);
 });
 afterEach(() => {
@@ -194,6 +194,22 @@ test(`startServices: waits for all synchronous code before attempting to start s
 
     await serviceStartingPromise;
     expect(env.services).toEqual({ a: "a", b: "b" });
+});
+
+test(`a service added later starts after the plugins added with it`, async () => {
+    await makeTestApp();
+
+    // as in a lazy loaded bundle: the service that uses the plugin is not the
+    // first one added
+    class LazyPlugin extends Plugin {
+        value = "lazy";
+    }
+    registerService("a", [], () => "a");
+    services.add(LazyPlugin);
+    registerService("b", [], () => usePlugin(LazyPlugin).value);
+    await tick();
+    expect(getService("a")).toBe("a");
+    expect(getService("b")).toBe("lazy");
 });
 
 test(`mountComponent creates an env and sets the application as root`, async () => {
