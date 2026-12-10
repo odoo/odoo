@@ -60,6 +60,50 @@ class TestUnlinkReward(TestSaleCouponCommon):
         self.assertTrue(self.reward.exists())
         self.assertFalse(self.reward.active)
 
+    def test_batch_unlink_reward_mixed_usage(self):
+        """Unlinking several rewards at once must archive the ones still in use and actually
+        delete the ones that aren't, regardless of batch size (regression test: previously only a
+        single-record unlink got the archive-instead-of-delete fallback).
+        """
+        unused_program = self.env["loyalty.program"].create({
+            "name": "Unused promotion",
+            "program_type": "promotion",
+            "applies_on": "current",
+            "company_id": self.env.company.id,
+            "trigger": "auto",
+            "rule_ids": [Command.create({"reward_point_amount": 1, "reward_point_mode": "order"})],
+        })
+        # The program needs a reward to spare (`loyalty.program` requires at least one), the
+        # unused one is the one actually unlinked below.
+        kept_reward, unused_reward = self.env["loyalty.reward"].create([
+            {"program_id": unused_program.id, "reward_type": "discount", "discount": 5},
+            {"program_id": unused_program.id, "reward_type": "discount", "discount": 10},
+        ])
+
+        order = self._create_so(
+            order_line=[
+                Command.create({
+                    "product_id": self.product_A.id,
+                    "name": "Ordinary Product A",
+                    "product_uom_qty": 1.0,
+                }),
+                Command.create({
+                    "product_id": self.product_B.id,
+                    "name": "2 Product B",
+                    "product_uom_qty": 1.0,
+                }),
+            ]
+        )
+        order._update_programs_and_rewards()
+        self._claim_reward(order, self.promotion_program)
+
+        (self.reward | unused_reward).unlink()
+
+        self.assertTrue(self.reward.exists(), "The reward still in use should be archived")
+        self.assertFalse(self.reward.active)
+        self.assertFalse(unused_reward.exists(), "The unused reward should have been deleted")
+        self.assertTrue(kept_reward.exists(), "Rewards not part of the unlink should be untouched")
+
     def test_unlink_expired_coupon_line(self):
         """Ensure that lines linked to expired coupons get unlinked from the order."""
         order = self._create_so(order_line=[Command.create({"product_id": self.product_A.id})])
