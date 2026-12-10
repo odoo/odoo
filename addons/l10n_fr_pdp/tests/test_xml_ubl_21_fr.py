@@ -135,6 +135,50 @@ class TestL10nFrPdpXml(TestL10nFrPdpCommon):
         self._send_patched(credit_note)
         self._assert_invoice_ubl_file(credit_note, "ubl_21_fr_out_credit_note")
 
+    def test_export_paid_credit_note_round_globally(self):
+        """ [BR-FR-CO-09] The tax rounding delta of a paid document must be on its lines, not in PayableRoundingAmount. """
+        self.env.company.tax_calculation_rounding_method = 'round_globally'
+        tax = self.env['account.chart.template'].ref('tva_normale')
+        tax.price_include_override = 'tax_included'
+        invoice = self._create_french_invoice(invoice_line_ids=[
+            Command.create({
+                'product_id': self.product_a.id,
+                'price_unit': 10.0,
+                'tax_ids': [Command.set(tax.ids)],
+            })
+            for _i in range(2)
+        ])
+        invoice.action_post()
+        self.env['account.move.reversal'].with_company(self.company).create({
+            'move_ids': [Command.set(invoice.ids)],
+            'date': invoice.invoice_date,
+            'journal_id': invoice.journal_id.id,
+        }).reverse_moves()
+        credit_note = invoice.reversal_move_ids
+        credit_note.action_post()
+        self.assertEqual(credit_note.payment_state, 'paid')
+
+        xml_tree = etree.fromstring(self.env['account.edi.xml.ubl_21_fr']._export_invoice(credit_note)[0])
+        ns = self.ubl_namespaces
+        self.assertEqual(xml_tree.findtext('cbc:ProfileID', namespaces=ns), 'B2')
+        self.assertEqual(
+            sorted(node.text for node in xml_tree.findall('cac:CreditNoteLine/cbc:LineExtensionAmount', ns)),
+            ['8.33', '8.34'],
+        )
+        self.assertEqual(xml_tree.findtext('cac:TaxTotal/cac:TaxSubtotal/cbc:TaxableAmount', namespaces=ns), '16.67')
+        self.assertEqual(xml_tree.findtext('cac:TaxTotal/cbc:TaxAmount', namespaces=ns), '3.33')
+        monetary_total = {
+            node.tag.split('}')[1]: node.text
+            for node in xml_tree.find('cac:LegalMonetaryTotal', ns)
+        }
+        self.assertEqual(monetary_total, {
+            'LineExtensionAmount': '16.67',
+            'TaxExclusiveAmount': '16.67',
+            'TaxInclusiveAmount': '20.00',
+            'PrepaidAmount': '20.00',
+            'PayableAmount': '0.00',
+        })
+
     def test_export_invoice_partner_fr_b2g(self):
         if self.env['ir.module.module']._get('l10n_fr_facturx_chorus_pro').state != 'installed':
             self.skipTest("'l10n_fr_facturx_chorus_pro' is not installed")
