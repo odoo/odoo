@@ -174,13 +174,13 @@ class IrMail_Server(models.Model):
                 # Skip all further testing. Remove 'redirect' modifiers in this spf_text.
                 modifiers = [mod for mod in modifiers if not 'redirect' in mod]
                 directives.append({ mechanism: qualifier })
-            elif mechanism == 'include':
-            elif mechanism == 'a':
-            elif mechanism == 'mx':
-            elif mechanism == 'ptr':
-            elif mechanism == 'ip4':
-            elif mechanism == 'ip6':
-            elif mechanism == 'exists':
+            # elif mechanism == 'include':
+            # elif mechanism == 'a':
+            # elif mechanism == 'mx':
+            # elif mechanism == 'ptr':
+            # elif mechanism == 'ip4':
+            # elif mechanism == 'ip6':
+            # elif mechanism == 'exists':
             else:
                 pass # ERROR OUT
                 

@@ -4,11 +4,14 @@ import dns.resolver
 from dns.reversename import from_address
 from ipaddress import IPv4Address, ip_address
 
-from addons.mail.tools.mail_server_checker.dns_spf_terms import RFC7208MacroTransformer, SpfNoneResult, SpfPermError, SpfQualifier, SpfTempError
 from odoo import models
+from odoo.addons.mail.tools.mail_server_checker.dns_spf_terms import SpfNoneResult, SpfPermError, SpfQualifier, SpfTempError
+from odoo.addons.mail.tools.mail_server_checker.dns_spf_record_grammar import parser7208record
+from odoo.addons.mail.tools.mail_server_checker.dns_spf_macro_parser import RFC7208MacroTransformer
+from odoo.addons.mail.tools.mail_server_checker.dns_spf_record_parser import SPFRecordInterpreter
 
 
-class SpfCheckHostCtx(models.AbstractModel):
+class SpfCheckHostCtx(models.TransientModel):
     """
     This is a helper class that runs check_host methods in accordance to RFC 7208.
     It is made into an Odoo class to take advantage of the Odoo extending-on-inheritance
@@ -16,10 +19,11 @@ class SpfCheckHostCtx(models.AbstractModel):
     """
     _inherit = 'mail.spf.check.host'
 
+    macro_transformer = RFC7208MacroTransformer()
 
     def new(self, *args, **kwargs):
         ret = super().new(*args, **kwargs)
-        self.macro_transformer = RFC7208MacroTransformer()
+        # self.macro_transformer = RFC7208MacroTransformer()
         return ret
 
     def fetch_spf_record_value(self, domain):
@@ -31,7 +35,7 @@ class SpfCheckHostCtx(models.AbstractModel):
         :raises SpfTempError if query failed for other reasons
         """
         try:
-            dns_answer = dns.resolver.resolve(domain, 'TXT')
+            dns_answer = self.resolve(domain, 'TXT')
             txt_records = [s.decode().lower() for rdata in dns_answer.rrset for s in rdata.strings]
             spf_records = [s for s in txt_records if s.startswith('v=spf1 ')]
         except (dns.resolver.NXDOMAIN, dns.resolver.NoNameservers, dns.exception.Timeout) as e:
@@ -56,9 +60,9 @@ class SpfCheckHostCtx(models.AbstractModel):
         # First, perform a reverse lookup on our passed IP, and record DNS names to be queried.
         query = from_address(ip)
         try:
-            answer = dns.resolver.resolve(query, 'PTR')
+            answer = self.resolve(query, 'PTR')
             dnsnames_to_query = [d.to_text() for d in answer.rrset]
-        except dns.resolver.LifetimeTimeout, dns.resolver.NXDOMAIN:
+        except dns.resolver.LifetimeTimeout, dns.resolver.NoAnswer, dns.resolver.NXDOMAIN:
             #  If a DNS error occurs while doing the PTR RR lookup, then this mechanism fails to match
             return []
         if len(dnsnames_to_query) > 10:

@@ -1,35 +1,35 @@
 from lark import Lark
 
 
-SPF_MACRO_GRAMMAR = r"""
-domain_spec     : macro_string domain_end                       -> fdomain_spec
-!domain_end     : "." toplabel "."? | macro_expand              # ! rule: keeps "."
-toplabel        : alphanum* ALPHA alphanum* | alphanum+ "-" (alphanum | "-")* alphanum
-alphanum        : ALPHA | DIGIT
-
-// ABNF: *( macro-string / SP ). Flattened because macro_string can be empty, and a starred empty rule makes the parse infinitely ambiguous.
-// todo check: is that only valid with earley?
-explain_string  : (macro_expand | macro_literal | SP)*
-
-# "(macro_string can absorb what domain_end needs), so it is not LALR(1)." -> is this fixable? can it be solved with the rest of the grammar.
-macro_string    : (macro_expand | macro_literal)*
-macro_expand    : expansion | escape                            -> fmacroexpand
-expansion       : "%{" macro_letter transformers delimiter* "}" -> fexpansion
-escape          : ESCAPE                                        -> fescape
-macro_literal   : MACRO_LITERAL
-macro_letter    : MACRO_LETTER                                  -> fmacroletter
-transformers    : DIGIT* REVERSE?                               -> ftransformer
-delimiter       : DELIMITER
-
-ESCAPE          : "%%" | "%_" | "%-"
-MACRO_LITERAL   : /[\x21-\x24\x26-\x7e]/
-MACRO_LETTER    : /[slodiphcrtv]/i
-REVERSE         : "r"i
-DELIMITER       : /[.\-+,\/_=]/
-ALPHA           : /[A-Za-z]/
-DIGIT           : /[0-9]/
-SP              : " "
-"""
+# SPF_MACRO_GRAMMAR = r"""
+# domain_spec     : macro_string domain_end                       -> fdomain_spec
+# !domain_end     : "." toplabel "."? | macro_expand              # ! rule: keeps "."
+# toplabel        : alphanum* ALPHA alphanum* | alphanum+ "-" (alphanum | "-")* alphanum
+# alphanum        : ALPHA | DIGIT
+# 
+# // ABNF: *( macro-string / SP ). Flattened because macro_string can be empty, and a starred empty rule makes the parse infinitely ambiguous.
+# // todo check: is that only valid with earley?
+# explain_string  : (macro_expand | macro_literal | SP)*
+# 
+# # "(macro_string can absorb what domain_end needs), so it is not LALR(1)." -> is this fixable? can it be solved with the rest of the grammar.
+# macro_string    : (macro_expand | macro_literal)*
+# macro_expand    : expansion | escape                            -> fmacroexpand
+# expansion       : "%{" macro_letter transformers delimiter* "}" -> fexpansion
+# escape          : ESCAPE                                        -> fescape
+# macro_literal   : MACRO_LITERAL
+# macro_letter    : MACRO_LETTER                                  -> fmacroletter
+# transformers    : DIGIT* REVERSE?                               -> ftransformer
+# delimiter       : DELIMITER
+# 
+# ESCAPE          : "%%" | "%_" | "%-"
+# MACRO_LITERAL   : /[\x21-\x24\x26-\x7e]/
+# MACRO_LETTER    : /[slodiphcrtv]/i
+# REVERSE         : "r"i
+# DELIMITER       : /[.\-+,\/_=]/
+# ALPHA           : /[A-Za-z]/
+# DIGIT           : /[0-9]/
+# SP              : " "
+# """
 
 COMBINED_GRAMMAR = r"""
 record          : version terms SP*
@@ -64,7 +64,7 @@ explanation     : "exp"i "=" domain_spec            -> fmod_explaination
 unknown_modifier.-1 : name "=" macro_string         -> fmod_unknown
 # ^ ; where name is not any known modifier ; priority is lower for disambiguation (matches last)
 
-domain_spec     : macro_string domain_end                       -> fdomain_spec
+domain_spec     : macro_string domain_end                       # -> fdomain_spec
 !domain_end     : "." toplabel "."? | macro_expand              # ! rule: keeps "."
 toplabel        : alphanum* ALPHA alphanum* | alphanum+ "-" (alphanum | "-")* alphanum
 alphanum        : ALPHA | DIGIT
@@ -76,7 +76,7 @@ macro_string    : (macro_expand | macro_literal)*
 macro_expand    : expansion | escape                            -> fmacroexpand
 expansion       : "%{" macro_letter transformers delimiter* "}" -> fexpansion
 escape          : ESCAPE                                        -> fescape
-macro_literal   : MACRO_LITERAL
+!macro_literal   : MACRO_LITERAL
 macro_letter    : MACRO_LETTER                                  -> fmacroletter
 transformers    : DIGIT* REVERSE?                               -> ftransformer
 delimiter       : DELIMITER

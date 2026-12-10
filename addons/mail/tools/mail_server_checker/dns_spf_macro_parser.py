@@ -8,7 +8,7 @@ from lark import Tree, v_args, Transformer
 import ipaddress
 
 if TYPE_CHECKING:
-    from dns_spf_terms import SpfCheckHostCtx
+    from odoo.addons.mail.tools.mail_server_checker.dns_spf_terms import SpfCheckHostCtx
 
 
 @v_args(inline=True)
@@ -22,7 +22,7 @@ class RFC7208MacroTransformer(Transformer):
             ip:str,
             sender:str,
             HELO:str,
-            ctx:SpfCheckHostCtx,
+            ctx,
             ptr_domain='',
             is_exp=False
         ) -> tuple[str, int]:
@@ -32,7 +32,7 @@ class RFC7208MacroTransformer(Transformer):
         :param str ip
         :param str sender
         :param str HELO (matches sender for our purposes)
-        :param str ptr_domain (pre-fill P macro result, for testing purposes)
+        :param str ptr_domain (pre-fill P macro result, for testing purposes) # TODO remove
         :param bool is_exp: whether the macro is parameter of an EXP modifier (affects availability of certain macro expansions)
         :rtype: str: result of the expanded macro
         :rtype int: how many PTR records needed looked up by a P macro (0 or 1)
@@ -113,8 +113,7 @@ class RFC7208MacroTransformer(Transformer):
         # TODO change to base_url
         self.r = 'LOCALYOU'
         # t = current timestamp
-        # TODO correct to cr time.now() + test it?
-        self.t = str(time.gmtime())
+        self.t = str(int(ctx.env.cr.now().timestamp()))
 
         self.is_exp = is_exp
 
@@ -144,6 +143,18 @@ class RFC7208MacroTransformer(Transformer):
                 ar = ar[-digits::]
             expanded = '.'.join(ar)
         return expanded
+
+    def fmacroliteral(self, tok):
+        ret = str(tok)
+        return ret
+
+    def macro_literal(self, tok):
+        ret = str(tok)
+        return ret
+    
+    def MACRO_LITERAL(self, tok):
+        ret = str(tok)
+        return ret
 
     def ftransformer(self, *children):
         # has terminals (but! is a modifier)

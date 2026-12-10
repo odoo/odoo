@@ -1,21 +1,21 @@
-from addons.mail.tools.mail_server_checker.dns_spf_tools import SPFRecordInterpreter
-from odoo import api, models
+from odoo import fields, models
 
 
-from dataclasses import dataclass
-from typing import TYPE_CHECKING, Callable
+from typing import TYPE_CHECKING
 
 from dns.name import Name
 from dns.rdatatype import RdataType
 
-from dns_spf_terms import SpfPermError, SpfQualifier
+from odoo.addons.mail.tools.mail_server_checker.dns_spf_terms import SpfPermError, SpfQualifier
 from dns.resolver import Answer, resolve
+
+from odoo.tools import SQL
 
 if TYPE_CHECKING:
     from odoo.addons.mail.tools.mail_server_checker.dns_spf_macro_parser import RFC7208MacroTransformer
 
-# class SpfCheckHostCtx(models.AbstractModel)
-class SpfCheckHostCtx(models.AbstractModel):
+# class SpfCheckHostCtx(models.TransientModel)
+class SpfCheckHostCtx(models.TransientModel):
     """
     This is a helper class that runs check_host methods in accordance to RFC 7208.
     It is made into an Odoo class to take advantage of the Odoo extending-on-inheritance
@@ -24,8 +24,11 @@ class SpfCheckHostCtx(models.AbstractModel):
     _name = 'mail.spf.check.host'
     _description = 'Module that runs a check_host() method in accordance to RFC 7208'
     # record_interpreter:SPFRecordInterpreter
-    macro_transformer:RFC7208MacroTransformer
-    lookup_count:int
+    macro_transformer:RFC7208MacroTransformer = None
+    _auto = False
+    _table_sql = SQL('(0)')
+    _log_access = True
+    lookup_count = fields.Integer(default=0)
     # def __init__(self, transformer:RFC7208MacroTransformer, get_validated_domain_names:Callable, check_host:Callable):
     #     # super().__init__()
     #     self.lookup_count = 0
@@ -59,6 +62,9 @@ class SpfCheckHostCtx(models.AbstractModel):
         raise Exception('Should be overriden')
 
     def get_validated_domain_names(self, ip:str) -> list:
+        raise Exception('Should be overriden')
+
+    def fetch_spf_record_value(self, domain):
         raise Exception('Should be overriden')
 
 

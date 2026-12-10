@@ -4,7 +4,7 @@ from enum import Enum
 from typing import TYPE_CHECKING, Callable
 
 if TYPE_CHECKING:
-    from dns_spf_macro_parser import RFC7208MacroTransformer
+    from odoo.addons.mail.tools.mail_server_checker.dns_spf_macro_parser import RFC7208MacroTransformer
 # from dns_spf_tools import SPFRecordInterpreter
 
 class SpfPermError(Exception):

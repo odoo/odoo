@@ -5,8 +5,8 @@ from typing import Iterable
 from lark import v_args
 from lark.visitors import Interpreter
 
-from dns_spf_terms import SpfCheckHostCtx, SpfMechanism, SpfQualifier, SpfNoneResult, SpfPermError, SpfTempError
-from dns_spf_parser_classes import SpfDirective, SpfDirectives, SpfADirective, SpfAllDirective, SpfExistsDirective, SpfExplainationModifier, SpfIncludeDirective, SpfIp4Directive, SpfIp6Directive, SpfMxDirective, SpfPtrDirective, SpfRedirectModifier, SpfUnknownModifier
+from odoo.addons.mail.tools.mail_server_checker.dns_spf_terms import SpfCheckHostCtx, SpfMechanism, SpfQualifier, SpfNoneResult, SpfPermError, SpfTempError
+from odoo.addons.mail.tools.mail_server_checker.dns_spf_parser_classes import SpfDirective, SpfDirectives, SpfADirective, SpfAllDirective, SpfExistsDirective, SpfExplainationModifier, SpfIncludeDirective, SpfIp4Directive, SpfIp6Directive, SpfMxDirective, SpfPtrDirective, SpfRedirectModifier, SpfUnknownModifier
 
 
 @v_args(inline=True)
@@ -68,18 +68,18 @@ class SPFRecordInterpreter(Interpreter):
         # children is of length 1 to 2
         # TODO uninline
         domain_spec = ''
-        cidr_length = -1
+        dual_cidr_length = [32, 128]
         for branch in children:
             if not branch:
                 continue
-            elif branch.data == 'fdomain_spec':
-                domain_spec = self.visit(branch)
+            elif branch.data == 'domain_spec':
+                domain_spec = branch
             elif branch.data == 'dual_cidr_length':
-                cidr_length = self.visit(branch)
+                dual_cidr_length = self.visit(branch)
             else:
                 raise Exception('??')
         directive = SpfADirective()
-        directive.cidr_length = cidr_length
+        directive.ip4_cidr_length, directive.ip6_cidr_length = dual_cidr_length
         directive.raw_value_tree = domain_spec
         return directive
 
@@ -87,20 +87,26 @@ class SPFRecordInterpreter(Interpreter):
         # children is of length 0 to 2
         # TODO uninline
         domain_spec = ''
-        cidr_length = ''
+        dual_cidr_length = [32, 128]
         for branch in children:
             if not branch:
                 continue
-            elif branch.data == 'fdomain_spec':
-                domain_spec = self.visit(branch)
+            elif branch.data == 'domain_spec':
+                domain_spec = branch
             elif branch.data == 'dual_cidr_length':
-                cidr_length = self.visit(branch)
+                dual_cidr_length = self.visit(branch)
             else:
                 raise Exception('??')
         directive = SpfMxDirective()
-        directive.cidr_length = cidr_length
+        directive.ip4_cidr_length, directive.ip6_cidr_length = dual_cidr_length
         directive.raw_value_tree = domain_spec
         return directive
+
+    def dual_cidr_length(self, ipv4_cidr_branch, ipv6_cidr_branch):
+        ip4cidr = self.visit(ipv4_cidr_branch) if ipv4_cidr_branch else 32
+        ip6cidr = self.visit(ipv6_cidr_branch) if ipv6_cidr_branch else 128
+        return [ip4cidr, ip6cidr]
+
 
     def fmec_ptr(self, domain_spec=None):
         directive = SpfPtrDirective()
@@ -174,10 +180,3 @@ class SPFRecordInterpreter(Interpreter):
         modifier = SpfUnknownModifier(macro_string)
         modifier.unkwown_name_tree = name
         return modifier
-
-# class SPFRecordInterpreter2(SPFRecordInterpreter):
-#     def __init__(self, ctx):
-#         """
-#         :param ctx 'mail.spf.check.host'
-#         """
-#         pass
