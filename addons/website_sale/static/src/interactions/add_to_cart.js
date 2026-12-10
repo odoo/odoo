@@ -4,8 +4,22 @@ import { registry } from '@web/core/registry';
 export class AddToCart extends Interaction {
     static selector = '.oe_website_sale button[name="add_to_cart"]';
     dynamicContent = {
-        _root: { "t-on-click.prevent": this.locked(this.addToCart, true) },
+        _root: { "t-on-click.prevent": this.locked(this.onClickAddToCart, true) },
     };
+
+    /**
+     * Add the product to the cart, then notify that the action is done, whatever its outcome.
+     *
+     * @param {MouseEvent} ev
+     */
+    async onClickAddToCart(ev) {
+        const button = ev.currentTarget;
+        try {
+            return await this.addToCart(ev);
+        } finally {
+            button.dispatchEvent(new CustomEvent('add_to_cart_done'));
+        }
+    }
 
     /**
      * Add a product to the cart.
