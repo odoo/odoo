@@ -8,6 +8,7 @@ export class MailPollVote extends Record {
     id;
     guest_id = fields.One("mail.guest");
     option_id = fields.One("mail.poll.option", { inverse: "vote_ids" });
+    persona = this.computed(() => this.user_id?.partner_id || this.guest_id);
     user_id = fields.One("res.users");
 }
 MailPollVote.register();

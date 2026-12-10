@@ -63,3 +63,13 @@
 
     cursor: grab;
 }
+
+/* Light card, as a popover, instead of the dark tooltip */
+.o-mail-PollOptionVoteCount-preview {
+    --o-bs-tooltip-bg: var(--popover-bg);
+    --o-bs-tooltip-color: var(--popover-body-color);
+    --o-bs-tooltip-max-width: 216px;
+    --o-bs-tooltip-padding-y: var(--o-bs-spacer-2);
+    --popover-arrow-width: 12px;
+    --popover-arrow-height: 6px;
+}
