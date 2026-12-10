@@ -1,15 +1,7 @@
 import { MessageSeenIndicator } from "@mail/discuss/core/common/message_seen_indicator";
-import { useHover } from "@mail/utils/common/hooks";
+import { useHover, useMouseHover } from "@mail/utils/common/hooks";
 
-import {
-    Component,
-    onWillUnmount,
-    signal,
-    types,
-    useListener,
-    usePlugin,
-    useProps,
-} from "@odoo/owl";
+import { Component, signal, types, useListener, usePlugin, useProps } from "@odoo/owl";
 
 import { GlobalBusPlugin } from "@web/core/global_bus_plugin";
 import { _t } from "@web/core/l10n/translation";
@@ -97,9 +89,6 @@ export function useThreadPreview(
         position,
         setActiveElement: false,
     });
-    /** Whether the mouse moved on the root since the pointer entered it. */
-    let hasMouseMoved = false;
-    let timeout;
     const open = () => {
         if (!hover.isHover || !canOpen()) {
             return;
@@ -108,8 +97,9 @@ export function useThreadPreview(
         popover.open(rootRef(), { channel: channel(), className });
         isOpen.set(true);
     };
+    const mouseHover = useMouseHover(rootRef, { delay, onEnter: open });
     const close = () => {
-        clearTimeout(timeout);
+        mouseHover.cancel();
         popover.close();
     };
     useListener(bus, "ThreadPreview:will-open", ({ detail }) => {
@@ -117,22 +107,6 @@ export function useThreadPreview(
             close();
         }
     });
-    // Opens on a mouse move rather than on enter: a tap, or rows moving under a still pointer,
-    // also fire the enter events, but no mouse `pointermove`.
-    useListener(rootRef, "pointermove", (ev) => {
-        if (ev.pointerType !== "mouse" || hasMouseMoved) {
-            return;
-        }
-        hasMouseMoved = true;
-        clearTimeout(timeout);
-        if (delay) {
-            timeout = setTimeout(open, delay);
-        } else {
-            open();
-        }
-    });
-    useListener(rootRef, "pointerleave", () => (hasMouseMoved = false));
     const hover = useHover(rootRef, { onAway: close });
-    onWillUnmount(() => clearTimeout(timeout));
     return { close, isOpen };
 }
