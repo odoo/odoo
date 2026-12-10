@@ -358,6 +358,10 @@ body {
            of the transparency. */
         @include force-opaque-bg-color($body-bg, $if-necessary: true);
     }
+
+    /* macOS browsers render text heavier than other platforms. This brings it
+       closer to the font weight seen elsewhere (no effect outside macOS). */
+    -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, h4, h5, h6,
