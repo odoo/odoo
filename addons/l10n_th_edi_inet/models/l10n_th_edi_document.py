@@ -89,7 +89,7 @@ class L10nThEdiDocument(models.AbstractModel):
         company = self.company_id
         partner = document_values['partner']
         errors = []
-        if self.l10n_th_edi_state == 'signed':
+        if self.l10n_th_edi_state == 'signed' and self.l10n_th_edi_rd_state != 'failed':
             errors.append(self.env._("e-Tax document %s is already signed.", document_values['number']))
         if not tin.is_valid(company.vat or ''):
             errors.append(self.env._("The tax ID of %s must have 13 digits with a valid check digit.", company.display_name))

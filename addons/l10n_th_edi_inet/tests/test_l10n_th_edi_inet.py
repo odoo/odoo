@@ -500,3 +500,15 @@ class TestL10nThEdiInet(AccountTestInvoicingHttpCommon):
         with self._mock_inet(SIGNED):
             tax_invoice.action_l10n_th_edi_send()
         self.assertEqual(tax_invoice.l10n_th_edi_state, 'signed')
+
+        # The RD rejected it: once fixed, it is submitted again with the same number, as a new transaction.
+        tax_invoice._l10n_th_edi_inet_update_rd_state({'rdStatus': 'Failed', 'rdMessage': "Invalid buyer tax ID"})
+        with self._mock_inet({**SIGNED, 'transactionCode': 'TX2'}) as calls:
+            tax_invoice.action_l10n_th_edi_send()
+        self.assertRecordValues(tax_invoice, [{
+            'l10n_th_edi_state': 'signed',
+            'l10n_th_edi_rd_state': 'waiting',
+            'l10n_th_edi_error': False,
+            'l10n_th_edi_inet_transaction_code': 'TX2',
+        }])
+        self.assertEqual([endpoint for endpoint, _fields in calls], ['/service/etaxsigndocument'])
