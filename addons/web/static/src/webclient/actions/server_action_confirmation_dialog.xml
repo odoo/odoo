@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="web.ServerActionConfirmationDialog">
+        <Dialog size="'md'" title.translate="Server action execution">
+            <p>Are you sure you want to run <strong t-esc="props.actionName"/>?</p>
+            <div class="form-check">
+                <input type="checkbox" class="form-check-input" id="o_server_action_dont_ask_again"
+                    t-on-change="(ev) => this.dontAskAgain = ev.target.checked"/>
+                <label class="form-check-label" for="o_server_action_dont_ask_again">Don't ask me again for this action</label>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary" t-on-click="confirm">Confirm</button>
+                <button class="btn btn-secondary" t-on-click="props.close">Discard</button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>
