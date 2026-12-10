@@ -1,5 +1,9 @@
 import { expect, getFixture, test } from "@odoo/hoot";
-import { findReadableColor, measureTextContrasts } from "@website/builder/plugins/theme/contrast";
+import {
+    findReadableColor,
+    increaseContrast,
+    measureTextContrasts,
+} from "@website/builder/plugins/theme/contrast";
 import { getContrastRatio } from "@web/core/utils/colors";
 import { mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { defineWebsiteModels } from "../website_helpers";
@@ -99,4 +103,12 @@ test("suggests the closest lightness that reaches the contrast", () => {
     const readableOnBoth = (color) =>
         readableOn([51, 51, 51])(color) && readableOn([255, 255, 255])(color);
     expect(findReadableColor([128, 128, 128], readableOnBoth)).toBe(null);
+});
+
+test("increaseContrast mimics the increase-contrast() SCSS function", () => {
+    // Compiled by SCSS: the default links on white and on #F6F5F4.
+    expect(increaseContrast([113, 75, 103], [255, 255, 255])).toEqual([101, 67, 92]);
+    expect(increaseContrast([113, 75, 103], [246, 245, 244])).toEqual([88, 59, 81]);
+    // Already different enough.
+    expect(increaseContrast([0, 0, 0], [255, 255, 255])).toEqual([0, 0, 0]);
 });

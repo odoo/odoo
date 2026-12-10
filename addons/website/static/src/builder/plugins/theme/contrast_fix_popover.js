@@ -4,19 +4,27 @@ export class ContrastFixPopover extends Component {
     static template = "website.ContrastFixPopover";
     props = useProps({
         issues: t.array(t.string()),
-        currentColor: t.string().optional(),
-        suggestedColor: t.string().optional(),
+        fixes: t
+            .array(
+                t.object({
+                    label: t.string(),
+                    currentColor: t.string(),
+                    suggestedColor: t.string(),
+                    note: t.string().optional(),
+                    onApply: t.function(),
+                })
+            )
+            .optional(() => []),
         hints: t.array(t.string()).optional(() => []),
-        onApply: t.function().optional(),
         // Popover service
         close: t.function(),
     });
     isApplying = signal(false);
 
-    async apply() {
+    async apply(fix) {
         this.isApplying.set(true);
         try {
-            await this.props.onApply();
+            await fix.onApply();
         } finally {
             this.isApplying.set(false);
         }

@@ -107,28 +107,65 @@ export function measureTextContrasts(rootEl) {
 }
 
 /**
+ * The colors with the hue and the saturation of `color`, from the closest
+ * lightness to the farthest, so that a fix keeps the choice of the user.
+ *
+ * @param {number[]} color [r, g, b]
+ * @returns {{ color: number[], offset: number }[]} the [r, g, b] colors, with
+ *   their lightness offset from `color`
+ */
+export function getLightnessVariants(color) {
+    const { hue, saturation, lightness } = convertRgbToHsl(...color);
+    const variants = [];
+    for (let shift = 0; shift <= 100; shift += 0.5) {
+        for (const offset of shift ? [-shift, shift] : [0]) {
+            if (lightness + offset >= 0 && lightness + offset <= 100) {
+                const { red, green, blue } = convertHslToRgb(hue, saturation, lightness + offset);
+                variants.push({ color: [red, green, blue], offset });
+            }
+        }
+    }
+    return variants;
+}
+
+/**
  * Find the color closest to `color` that `isReadable` accepts. Only the
- * lightness changes, so that the color keeps the hue and the saturation
- * chosen by the user.
+ * lightness changes.
  *
  * @param {number[]} color [r, g, b]
  * @param {(color: number[]) => boolean} isReadable
  * @returns {number[] | null} [r, g, b], or null when no lightness is accepted
  */
 export function findReadableColor(color, isReadable) {
+    return getLightnessVariants(color).find((variant) => isReadable(variant.color))?.color || null;
+}
+
+/**
+ * Mimic the increase-contrast() SCSS function, which makes a color lighter or
+ * darker, by steps of 1% and up to 25%, until it differs enough from the
+ * background.
+ *
+ * @param {number[]} color [r, g, b]
+ * @param {number[]} background [r, g, b]
+ * @returns {number[]} [r, g, b]
+ */
+export function increaseContrast(color, background) {
+    const getLuma = ([red, green, blue]) => red * 0.299 + green * 0.587 + blue * 0.114;
     const { hue, saturation, lightness } = convertRgbToHsl(...color);
-    for (let shift = 0; shift <= 100; shift += 0.5) {
-        for (const candidateLightness of [lightness - shift, lightness + shift]) {
-            if (candidateLightness < 0 || candidateLightness > 100) {
-                continue;
-            }
-            const { red, green, blue } = convertHslToRgb(hue, saturation, candidateLightness);
-            if (isReadable([red, green, blue])) {
-                return [red, green, blue];
-            }
-        }
+    const step = getLuma(color) < getLuma(background) ? -1 : 1;
+    for (
+        let i = 0, newLightness = lightness;
+        i < 25 &&
+        newLightness > 0.1 &&
+        newLightness < 99.9 &&
+        color.reduce((sum, channel, j) => sum + Math.abs(channel - background[j]), 0) < 500;
+        i++
+    ) {
+        newLightness += step;
+        const { red, green, blue } = convertHslToRgb(hue, saturation, newLightness);
+        color = [red, green, blue];
     }
-    return null;
+    return color;
 }
 
 /**

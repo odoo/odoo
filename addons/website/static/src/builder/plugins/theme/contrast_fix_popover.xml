@@ -4,15 +4,16 @@
 <t t-name="website.ContrastFixPopover">
     <div class="o_website_contrast_fix_popover d-flex flex-column gap-2 p-2">
         <span t-foreach="this.props.issues" t-as="issue" t-key="issue_index" t-out="issue"/>
-        <t t-if="this.props.suggestedColor">
+        <t t-foreach="this.props.fixes" t-as="fix" t-key="fix_index">
             <div class="d-flex align-items-center gap-2">
-                <span>Suggested color:</span>
-                <span class="o_website_contrast_fix_swatch" t-attf-style="background-color: {{ this.props.currentColor }};" t-att-title="this.props.currentColor"/>
+                <span t-out="fix.label"/>
+                <span class="o_website_contrast_fix_swatch flex-shrink-0" t-attf-style="background-color: {{ fix.currentColor }};" t-att-title="fix.currentColor"/>
                 <i class="oi" data-icon="arrow_right" aria-hidden="true"/>
-                <span class="o_website_contrast_fix_swatch" t-attf-style="background-color: {{ this.props.suggestedColor }};" t-att-title="this.props.suggestedColor"/>
+                <span class="o_website_contrast_fix_swatch flex-shrink-0" t-attf-style="background-color: {{ fix.suggestedColor }};" t-att-title="fix.suggestedColor"/>
             </div>
+            <span t-if="fix.note" class="text-muted" t-out="fix.note"/>
             <button type="button" class="btn btn-sm btn-primary align-self-end"
-                t-att-disabled="this.isApplying()" t-on-click="this.apply">
+                t-att-disabled="this.isApplying()" t-on-click="() => this.apply(fix)">
                 Apply
             </button>
         </t>

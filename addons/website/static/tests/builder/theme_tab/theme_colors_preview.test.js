@@ -237,3 +237,50 @@ test("theme colors preview keeps the hover color of the links readable rather th
         "No link color is readable on the background and distinct from the text: set the Link Style of the theme to Always Underline."
     );
 });
+
+test("theme colors preview suggests changing the theme color that several flagged texts follow", async () => {
+    class WebsiteAssets extends models.Model {
+        _name = "website.assets";
+        make_scss_customization(location, changes) {
+            expect.step(`${location} ${JSON.stringify(changes)}`);
+        }
+    }
+    defineModels([WebsiteAssets]);
+    onRpc("/website/theme_customize_bundle_reload", () => ({}));
+    const builder = await setupWebsiteBuilder("");
+    const previewDocument = await openPreviewWithTexts(
+        builder,
+        `<div class="o_test_theme" style="background-color: #ffffff;"><span class="o_website_theme_colors_preview_label">Test</span>
+            <p style="color: #999999;" data-contrast-color="o-cc1-text">First</p>
+            <p style="color: #999999;" data-contrast-color="o-cc2-text">Second</p>
+        </div>`,
+        { "--o-cc1-text": "#999999", "--o-cc2-text": "#999999", "--o-color-5": "#999999" }
+    );
+
+    await contains(
+        queryOne(".o_test_theme p:first .o_website_theme_colors_preview_contrast_warning", {
+            root: previewDocument,
+        })
+    ).click();
+    expect(".o_popover .o_website_contrast_fix_popover > div").toHaveCount(2);
+    // 1% darker than needed: a theme color fix must hold 1% around it.
+    expect(".o_popover .o_website_contrast_fix_popover > div:last > span:first").toHaveText(
+        "Or change the theme color, which fixes 2 flagged elements:"
+    );
+    expect(".o_popover .o_website_contrast_fix_swatch:last").toHaveAttribute("title", "#737373");
+
+    // The other text fixed by the theme color offers the same change.
+    await contains(
+        queryOne(".o_test_theme p:last .o_website_theme_colors_preview_contrast_warning", {
+            root: previewDocument,
+        })
+    ).click();
+    expect(".o_popover .o_website_contrast_fix_popover > div:last > span:first").toHaveText(
+        "Or change the theme color, which fixes 2 flagged elements:"
+    );
+    expect(".o_popover .o_website_contrast_fix_swatch:last").toHaveAttribute("title", "#737373");
+    await contains(".o_popover .o_website_contrast_fix_popover button:last").click();
+    expect.verifySteps([
+        '/website/static/src/scss/options/colors/user_color_palette.scss {"o-color-5":"#737373"}',
+    ]);
+});
