@@ -795,6 +795,7 @@ class PosConfig(models.Model):
     # Methods to open the POS
     def _action_to_open_ui(self):
         if not self.current_session_id:
+            self.env.cr.execute(SQL("UPDATE pos_config SET write_date = write_date WHERE id = %s", self.id))
             self.env['pos.session'].create({'user_id': self.env.uid, 'config_id': self.id})
         pos_url = '/pos/ui/%d?from_backend=True' % self.id
         debug = request and request.session.debug
