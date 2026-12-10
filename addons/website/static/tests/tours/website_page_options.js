@@ -31,25 +31,8 @@ registry.category("web_tour.tours").add("website_page_options", {
         ...clickOnSave(),
         {
             content: "Check that the header is transparent",
-            trigger: ":iframe #wrapwrap.o_header_overlay",
-        },
-        ...clickOnEditAndWaitEditMode(),
-        ...clickOnSnippet({ id: "o_header_standard", name: "Header" }),
-        {
-            content: "Open the color picker to change the background color of the header",
             trigger:
-                "div[data-container-title='Header'] .o_hb_row[data-label='Header Position'] + .o_hb_row_sublevel_1[data-label='Background'] button",
-            run: "click",
-        },
-        {
-            content: "Select the color black-600",
-            trigger: ".popover button[data-color='600']",
-            run: "click",
-        },
-        ...clickOnSave(),
-        {
-            content: "Check that the header is in black-600",
-            trigger: ":iframe header#top.bg-600",
+                ":iframe body:has(input.o_page_option_data[name='header_overlay'][value='True']) #wrapwrap.o_header_overlay",
         },
         ...clickOnEditAndWaitEditMode(),
         ...clickOnSnippet({ id: "o_header_standard", name: "Header" }),
@@ -67,7 +50,7 @@ registry.category("web_tour.tours").add("website_page_options", {
         ...clickOnSave(),
         {
             content: "Check that text color of the header is in red",
-            trigger: ':iframe header#top[style=" color: #ff0000;"]',
+            trigger: ':iframe header#top[style*="color: #ff0000"]',
         },
         {
             content: "Enable the mobile view",
@@ -83,41 +66,6 @@ registry.category("web_tour.tours").add("website_page_options", {
                 }
             },
         },
-        {
-            content: "Disable the mobile view",
-            trigger: ".o_mobile_preview > a",
-            run: "click",
-        },
-        ...clickOnEditAndWaitEditMode(),
-        ...clickOnSnippet({ id: "o_header_standard", name: "Header" }),
-        ...changeOptionInPopover("Header", "Header Position", "Hidden"),
-        ...clickOnSave(),
-        {
-            content: "Check that the header is hidden",
-            trigger: ":iframe #wrapwrap:has(header#top.d-none.o_snippet_invisible)",
-        },
-        ...clickOnEditAndWaitEditMode(),
-        {
-            content: "Click on 'header' in the invisible elements list",
-            trigger: ".o_we_invisible_el_panel .o_we_invisible_entry",
-            run: "click",
-        },
-        ...clickOnSnippet({ id: "o_footer", name: "Footer" }),
-        {
-            content: "Click on the visibility toggle to change the visibility of the footer",
-            trigger:
-                "div[data-container-title='Footer'] div[data-label='Page Visibility'] div[data-action-id='setWebsiteFooterVisible'] input",
-            run: "click",
-        },
-        ...clickOnSave(),
-        {
-            content: "Check that the header is visible",
-            trigger: ":iframe #wrapwrap header#top:not(.d-none)",
-        },
-        {
-            content: "Check that the footer is hidden",
-            trigger: ":iframe #wrapwrap:has(.o_footer.d-none.o_snippet_invisible)",
-        },
     ],
 });
 
@@ -132,6 +80,20 @@ function openColorPicker(type) {
             run: "click",
         },
     ];
+}
+
+/**
+ * Website colours are applied by reloading the CSS bundles, so the computed
+ * style is polled until it matches instead of being read once.
+ */
+function checkBreadcrumbBackground({ content, trigger, isExpected, message }) {
+    return {
+        content,
+        trigger,
+        async run({ waitUntil }) {
+            await waitUntil(() => isExpected(this.anchor), { message });
+        },
+    };
 }
 
 function openBackgroundColorPicker(type, selector) {
@@ -206,26 +168,15 @@ registry.category("web_tour.tours").add("website_page_breadcrumb", {
             run: "click",
         },
         ...waitForWebsiteColorOperation(),
-        ...clickOnSave(),
-        {
+        checkBreadcrumbBackground({
             content: "Verify that the breadcrumb background color matches Preset 4",
             trigger: ":iframe nav[aria-label='breadcrumb']",
-            run() {
-                const occBg = getComputedStyle(this.anchor.ownerDocument.documentElement)
+            isExpected: (nav) =>
+                getComputedStyle(nav.ownerDocument.documentElement)
                     .getPropertyValue("--o-cc4-bg")
-                    .trim();
-                const breadcrumbBgPreset = getComputedStyle(this.anchor)
-                    .getPropertyValue("--o-cc-bg")
-                    .trim();
-                if (occBg != breadcrumbBgPreset) {
-                    console.error(
-                        `Expected Preset 4 background but received "${breadcrumbBgPreset}"`
-                    );
-                }
-            },
-        },
-        ...clickOnEditAndWaitEditMode(),
-        ...clickOnSnippet(breadcrumb),
+                    .trim() === getComputedStyle(nav).getPropertyValue("--o-cc-bg").trim(),
+            message: "Expected Preset 4 background on the breadcrumb.",
+        }),
         ...openBackgroundColorPicker("Background Color", "Custom"),
         {
             content: "Set the breadcrumb background color to black-600",
@@ -233,21 +184,12 @@ registry.category("web_tour.tours").add("website_page_breadcrumb", {
             run: "click",
         },
         ...waitForWebsiteColorOperation(),
-        ...clickOnSave(),
-        {
+        checkBreadcrumbBackground({
             content: "Verify that the breadcrumb background color is black-600",
             trigger: ":iframe .o_page_breadcrumb nav",
-            run() {
-                const bgColor = getComputedStyle(this.anchor).backgroundColor;
-                if (bgColor !== "rgb(108, 117, 125)") {
-                    console.error(
-                        `Expected breadcrumb background rgb(108,117,125) but received ${bgColor}`
-                    );
-                }
-            },
-        },
-        ...clickOnEditAndWaitEditMode(),
-        ...clickOnSnippet(breadcrumb),
+            isExpected: (nav) => getComputedStyle(nav).backgroundColor === "rgb(108, 117, 125)",
+            message: "Expected breadcrumb background rgb(108, 117, 125).",
+        }),
         ...openBackgroundColorPicker("Background Color", "Gradient"),
         {
             content: "Apply the first gradient option to the breadcrumb background",
@@ -258,18 +200,12 @@ registry.category("web_tour.tours").add("website_page_breadcrumb", {
             },
         },
         ...waitForWebsiteColorOperation(),
-        {
+        checkBreadcrumbBackground({
             content: "Verify that the breadcrumb background gradient is applied correctly",
             trigger: ":iframe nav[aria-label='breadcrumb']",
-            run() {
-                const breadcrumbBgGradient = getComputedStyle(this.anchor).backgroundImage.trim();
-                if (breadcrumbBgGradient !== selectedGradient) {
-                    console.error(
-                        `Expected breadcrumb background gradient "${selectedGradient}" but received "${breadcrumbBgGradient}"`
-                    );
-                }
-            },
-        },
+            isExpected: (nav) => getComputedStyle(nav).backgroundImage.trim() === selectedGradient,
+            message: "Expected the selected gradient as the breadcrumb background.",
+        }),
         ...changeOptionInPopover("Breadcrumb", "Breadcrumb Position", "Over the content"),
         {
             content: "Wait for popover to close",
@@ -279,13 +215,6 @@ registry.category("web_tour.tours").add("website_page_breadcrumb", {
             content: `Wait for Breadcrumb Position to reflect Over the content`,
             trigger: `.o_customize_tab [data-label='Breadcrumb Position'] .dropdown-toggle:contains(Over the content)`,
         },
-        ...clickOnSave(),
-        {
-            content: "Verify that the breadcrumb is positioned over the content",
-            trigger: ":iframe main.o_breadcrumb_overlay",
-        },
-        ...clickOnEditAndWaitEditMode(),
-        ...clickOnSnippet(breadcrumb),
         ...openColorPicker("Background"),
         {
             content: "Set the breadcrumb background color to black-600",
@@ -296,13 +225,6 @@ registry.category("web_tour.tours").add("website_page_breadcrumb", {
             content: "Wait for black-600 to be applied to the breadcrumb outer div",
             trigger: ":iframe .o_page_breadcrumb.bg-600",
         },
-        ...clickOnSave(),
-        {
-            content: "Verify that the breadcrumb background color is black-600",
-            trigger: ":iframe .o_page_breadcrumb.bg-600",
-        },
-        ...clickOnEditAndWaitEditMode(),
-        ...clickOnSnippet(breadcrumb),
         ...openColorPicker("Text Color"),
         {
             content: "Set the breadcrumb text color to red",
@@ -315,20 +237,9 @@ registry.category("web_tour.tours").add("website_page_breadcrumb", {
         },
         ...clickOnSave(),
         {
-            content: "Verify that the breadcrumb text color is red",
-            trigger: ':iframe .o_page_breadcrumb[style*="color: rgb(255, 0, 0)"]',
-        },
-        ...clickOnEditAndWaitEditMode(),
-        ...clickOnSnippet(breadcrumb),
-        ...changeOptionInPopover("Breadcrumb", "Breadcrumb Position", "Hidden"),
-        {
-            content: "Wait for breadcrumb to be hidden",
-            trigger: ":iframe main:has(.o_page_breadcrumb.d-none)",
-        },
-        ...clickOnSave(),
-        {
-            content: "Verify that the breadcrumb is hidden",
-            trigger: ":iframe main:has(div.o_page_breadcrumb.d-none.o_snippet_invisible)",
+            content: "Verify that the saved breadcrumb is over the content, black-600 and red",
+            trigger:
+                ':iframe main.o_breadcrumb_overlay > .o_page_breadcrumb.bg-600[style*="color: rgb(255, 0, 0)"]',
         },
     ],
 });

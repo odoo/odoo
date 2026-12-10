@@ -1086,3 +1086,73 @@ class TestUrlDependencies(TransactionCaseWithUserDemo):
             [dep['record_name'] for dep in dependencies.get('Page', [])],
             [form_page.name],
         )
+
+
+@tagged('-at_install', 'post_install')
+class TestPageBreadcrumbRendering(HttpCase):
+    def test_hidden_breadcrumb_rendering(self):
+        view = self.env['ir.ui.view'].create({
+            'name': 'Breadcrumb child',
+            'type': 'qweb',
+            'arch': """<t t-name="test.breadcrumb_child">
+                        <t t-call="website.layout"><div id="wrap"/></t>
+                    </t>""",
+            'key': 'test.breadcrumb_child',
+        })
+        page = self.env['website.page'].create({
+            'view_id': view.id,
+            'url': '/breadcrumb_child',
+            'is_published': True,
+            'parent_id': self.env.ref('website.homepage_page').id,
+            'breadcrumb_visible': False,
+        })
+
+        self.authenticate('admin', 'admin')
+        response = self.url_open(page.url)
+        response.raise_for_status()
+        root = html.fromstring(response.content)
+
+        self.assertTrue(root.xpath("//input[hasclass('o_page_option_data')][@name='breadcrumb_visible']"))
+        [breadcrumb] = root.xpath("//div[hasclass('o_page_breadcrumb')]")
+        self.assertTrue({'d-none', 'o_snippet_invisible'} <= set(breadcrumb.classes))
+        self.assertEqual(breadcrumb.get('data-invisible'), '1')
+
+
+@tagged('-at_install', 'post_install')
+class TestPageHeaderRendering(HttpCase):
+    def test_header_footer_page_options_rendering(self):
+        view = self.env['ir.ui.view'].create({
+            'name': 'Header options page',
+            'type': 'qweb',
+            'arch': """<t t-name="test.header_options_page">
+                        <t t-call="website.layout"><div id="wrap"/></t>
+                    </t>""",
+            'key': 'test.header_options_page',
+        })
+        page = self.env['website.page'].create({
+            'view_id': view.id,
+            'url': '/header_options_page',
+            'is_published': True,
+            'header_color': 'bg-600',
+        })
+
+        # Logged in, so that the page is not served from the cache of public pages.
+        self.authenticate('admin', 'admin')
+
+        def get_root():
+            response = self.url_open(page.url)
+            response.raise_for_status()
+            return html.fromstring(response.content)
+
+        [header] = get_root().xpath("//header[@id='top']")
+        self.assertIn('bg-600', header.classes)
+        self.assertNotIn('d-none', header.classes)
+
+        page.write({'header_visible': False, 'footer_visible': False})
+        root = get_root()
+        [header] = root.xpath("//header[@id='top']")
+        self.assertTrue({'d-none', 'o_snippet_invisible'} <= set(header.classes))
+        self.assertEqual(header.get('data-invisible'), '1')
+        [footer] = root.xpath("//footer[@id='bottom']")
+        self.assertTrue({'d-none', 'o_snippet_invisible'} <= set(footer.classes))
+        self.assertEqual(footer.get('data-invisible'), '1')
