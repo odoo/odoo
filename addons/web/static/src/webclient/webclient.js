@@ -7,6 +7,7 @@ import { MainComponentsContainer } from "@web/core/main_components_container";
 import { registry } from "@web/core/registry";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { ActionContainer } from "./actions/action_container";
+import { ServerActionFromUrlError } from "./actions/action_service";
 import { NavBar } from "./navbar/navbar";
 
 import { Component, onMounted, useExternalListener, useState } from "@odoo/owl";
@@ -58,8 +59,17 @@ export class WebClient extends Component {
             const menu = this.menuService.getAll().find((m) => menuId === m.id);
             const actionId = menu && menu.actionID;
             if (actionId) {
-                await this.actionService.doAction(actionId, { clearBreadcrumbs: true });
-                stateLoaded = true;
+                try {
+                    await this.actionService.doAction(actionId, {
+                        clearBreadcrumbs: true,
+                        loadState: true,
+                    });
+                    stateLoaded = true;
+                } catch (error) {
+                    if (!(error instanceof ServerActionFromUrlError)) {
+                        throw error;
+                    }
+                }
             }
         }
 
