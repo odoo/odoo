@@ -159,6 +159,9 @@ class SaleOrder(models.Model):
             )
         LoyaltyHistory.create(create_vals)
 
+    # TODO(loti): this method can probably do more. In sale_loyalty, there should already be lines
+    # which have no effect on the min amount threshold, unless the doc comment is incorrect and this
+    # method is used for different kinds of thresholds?
     def _get_no_effect_on_threshold_lines(self):
         """Return the lines that have no effect on the minimum amount to reach."""
         self.ensure_one()
@@ -944,7 +947,9 @@ class SaleOrder(models.Model):
         """
         self.ensure_one()
         points = coupon.points
-        if self.state not in ("sale", "done"):  # TODO(loti): `done` doesn't exist.
+        # FIX: `done` was never a valid sale.order state (only draft/sent/sale/cancel), this
+        # condition was equivalent to `self.state != "sale"` already, just less obvious about it.
+        if self.state != "sale":
             if coupon.program_id.applies_on != "future":
                 # Points that will be given by the order upon confirming the order
                 points += self.coupon_point_ids.filtered(lambda p: p.coupon_id == coupon).points
@@ -1726,9 +1731,8 @@ class SaleOrder(models.Model):
                     limit=1,
                 )
                 # Do not apply 'nominative' programs if no point is given and no coupon exists
-                if (
-                    not points and not coupon
-                ):  # TODO(loti): not sure if an error is warranted. We could just skip this case.
+                # TODO(loti): not sure if an error is warranted. We could just skip this case.
+                if not points and not coupon:
                     return {
                         "error": self.env._(
                             "No card found for this loyalty program and no points will be given"
