@@ -23,8 +23,8 @@ class L10nInEwaybill(models.Model):
     _check_company_auto = True
 
     # Ewaybill details generated from the API
-    name = fields.Char("e-Waybill Number", copy=False, readonly=True, tracking=True)
-    ewaybill_date = fields.Date("e-Waybill Date", copy=False, readonly=True, tracking=True)
+    name = fields.Char("e-Waybill Number", copy=False, tracking=True)
+    ewaybill_date = fields.Date("e-Waybill Date", copy=False, tracking=True)
     ewaybill_expiry_date = fields.Date("e-Waybill Valid Upto", copy=False, readonly=True, tracking=True)
 
     state = fields.Selection(string='Status', selection=[

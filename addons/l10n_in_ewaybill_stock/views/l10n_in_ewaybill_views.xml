@@ -7,16 +7,73 @@
         <field name="arch" type="xml">
             <xpath expr="//button[@name='action_reset_to_pending']" position="after">
                 <button name="action_set_to_challan"
-                        string="Use as Challan"
+                        string="Confirm"
                         type="object"
-                        invisible="state != 'pending' or not picking_id"
+                        class="btn btn-primary"
+                        invisible="state != 'pending' or not picking_id or ewaybill_applicability == 'ewaybill'"
                         data-hotkey="d"/>
+                <button name="action_reset_to_pending"
+                        string="Reset"
+                        type="object"
+                        class="btn btn-secondary"
+                        invisible="state != 'challan' or not picking_id or ewaybill_applicability == 'ewaybill'"
+                        data-hotkey="r"/>
+            </xpath>
+            <xpath expr="//button[@name='action_generate_ewaybill']" position="attributes">
+                <attribute name="invisible">state != 'pending' or ewaybill_applicability != 'ewaybill'</attribute>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]" position="before">
+                <field name="ewaybill_applicability"
+                       widget="radio"
+                       options="{'horizontal': true}"
+                       nolabel="1"
+                       readonly="state != 'pending'"
+                       invisible="not picking_id"/>
+            </xpath>
+            <!-- The number of the document received from the other party is encoded manually -->
+            <xpath expr="//div[hasclass('oe_title')]/h1/field[@name='name']" position="attributes">
+                <attribute name="required">ewaybill_applicability == 'received'</attribute>
+                <attribute name="readonly">ewaybill_applicability != 'received'</attribute>
+                <attribute name="invisible">not name and ewaybill_applicability != 'received'</attribute>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]/h1/span" position="attributes">
+                <attribute name="invisible">name or ewaybill_applicability == 'received'</attribute>
+            </xpath>
+            <!-- The date of the document received from the other party is encoded manually -->
+            <xpath expr="//group[@name='document_details']//field[@name='ewaybill_date']" position="attributes">
+                <attribute name="invisible">not ewaybill_date or ewaybill_applicability == 'received'</attribute>
+            </xpath>
+            <xpath expr="//group[@name='document_details']//field[@name='ewaybill_date']" position="after">
+                <field name="ewaybill_date" string="Challan Date" invisible="ewaybill_applicability != 'received'"/>
+            </xpath>
+            <xpath expr="//field[@name='partner_bill_from_id']" position="attributes">
+                <attribute name="readonly">not is_bill_from_editable or state != 'pending' and ewaybill_applicability != 'received'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='partner_bill_to_id']" position="attributes">
+                <attribute name="readonly">not is_bill_to_editable or state != 'pending' and ewaybill_applicability != 'received'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='partner_ship_from_id']" position="attributes">
+                <attribute name="readonly">not is_ship_from_editable or state != 'pending' and ewaybill_applicability != 'received'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='partner_ship_to_id']" position="attributes">
+                <attribute name="readonly">not is_ship_to_editable or state != 'pending' and ewaybill_applicability != 'received'</attribute>
+            </xpath>
+            <!-- The challans are reset by selecting the e-Waybill applicability -->
+            <xpath expr="//button[@name='action_reset_to_pending']" position="attributes">
+                <attribute name="invisible">state in ('pending', 'generated', 'extended') or ewaybill_applicability != 'ewaybill'</attribute>
             </xpath>
             <xpath expr="//button[@name='action_print']" position="attributes">
                 <attribute name="invisible">state not in ['generated', 'extended', 'challan']</attribute>
             </xpath>
-            <xpath expr="//field[@name='state']" position="attributes">
-                <attribute name="invisible">state == 'challan'</attribute>
+            <!-- The challans (by us or received from the other party) are not processed on the e-Waybill portal -->
+            <xpath expr="//header/field[@name='state']" position="attributes">
+                <attribute name="invisible">ewaybill_applicability != 'ewaybill'</attribute>
+            </xpath>
+            <xpath expr="//header/field[@name='state']" position="after">
+                <field name="state"
+                       widget="statusbar"
+                       statusbar_visible="pending,challan"
+                       invisible="ewaybill_applicability == 'ewaybill'"/>
             </xpath>
             <xpath expr="//group[@name='document_details']" position="after">
                 <group name="fiscal_position"

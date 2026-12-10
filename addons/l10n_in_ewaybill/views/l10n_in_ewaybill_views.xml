@@ -7,18 +7,18 @@
             <form string="Ewaybill" create="false">
                 <header>
                     <button name="action_generate_ewaybill"
-                            string="Generate e-Waybill"
+                            string="Generate"
                             class="oe_highlight"
                             type="object"
                             invisible="state != 'pending'"
                             data-hotkey="g"/>
                     <button name="action_cancel_ewaybill"
-                            string="Cancel e-Waybill"
+                            string="Cancel"
                             type="object"
                             invisible="state != 'generated'"
                             data-hotkey="c"/>
                     <button name="action_extend_ewaybill"
-                            string="Extend e-Waybill"
+                            string="Extend"
                             type="object"
                             invisible="state not in ('generated', 'extended')"
                             data-hotkey="e"/>
@@ -63,8 +63,10 @@
                 </div>
                 <sheet>
                     <div class="oe_title">
-                        <h1 invisible="not name">
-                            <field name="name" readonly="1"/>
+                        <h1>
+                            <field name="name" readonly="1" placeholder="/" invisible="not name"/>
+                            <!-- The placeholder of a readonly field is not displayed -->
+                            <span class="text-muted" invisible="name">/</span>
                         </h1>
                     </div>
                     <group name="document_details" string="Document Details">
@@ -77,7 +79,7 @@
                             <field name="transaction_type"/>
                         </group>
                         <group>
-                            <field name="ewaybill_date" invisible="not ewaybill_date"/>
+                            <field name="ewaybill_date" invisible="not ewaybill_date" readonly="1"/>
                             <field name="document_number"/>
                             <field name="document_date" readonly="1" widget="datetime" options="{'show_time': false}"/>
                         </group>
