@@ -500,6 +500,15 @@ export class SpacingPlugin extends Plugin {
             when: isBlockquote,
             how: () => ({ propertyValue: "0", propertyPriority: "important" }),
         });
+        // a positive bottom margin goes through the wrapper cell padding
+        rules.require("margin-bottom", {
+            when: [
+                isBlockquote,
+                ({ referenceNode }) =>
+                    this.getStylePropertyValue(referenceNode, "margin-bottom") === "0px",
+            ],
+            how: () => ({ propertyValue: "0", propertyPriority: "important" }),
+        });
     }
 }
 
