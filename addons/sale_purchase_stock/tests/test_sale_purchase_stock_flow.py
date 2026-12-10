@@ -749,7 +749,7 @@ class TestSalePurchaseStockValuation(TestStockValuationCommon):
             invoice.action_post()
 
             cogs_lines = out_move.cogs_aml_ids
-            self.assertRecordValues(cogs_lines, [
+            self.assertRecordValues(cogs_lines.sorted(), [
                 {'account_id': self.account_stock_valuation.id, 'debit': 0, 'credit': 10},
                 {'account_id': self.account_expense.id, 'debit': 10, 'credit': 0},
             ])
