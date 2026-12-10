@@ -14,7 +14,6 @@ export class PosConfig extends Base {
         "displayBigTrackingNumber",
         "displayTrackingNumber",
         "receiptLogoUrl",
-        "receiptCompanyLogoUrl",
     ];
 
     initState() {
@@ -102,7 +101,7 @@ export class PosConfig extends Base {
     }
 
     get receiptLogoUrl() {
-        return this.logo ? imageDataUri(this.logo.content) : false;
+        return this.receipt_logo ? imageDataUri(this.receipt_logo.content) : false;
     }
 
     get availablePricelists() {

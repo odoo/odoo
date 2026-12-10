@@ -97,7 +97,7 @@ test("sale details ticket renders logo when configured", async () => {
     const store = await setupPosEnv();
     const data =
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z9DwHwAGBQKA3H7sNwAAAABJRU5ErkJggg==";
-    store.config.logo = {
+    store.config.receipt_logo = {
         content: data,
     };
 
@@ -112,7 +112,7 @@ test("sale details ticket renders logo when configured", async () => {
 
 test("sale details ticket does not render logo when not configured", async () => {
     const store = await setupPosEnv();
-    store.config.logo = false;
+    store.config.receipt_logo = false;
 
     const { ticket } = renderSaleDetailsReceipt(store, baseSaleDetails);
 
