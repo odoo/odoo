@@ -120,10 +120,7 @@ export class SyntaxHighlightingPlugin extends Plugin {
         for (const codeBlock of root.querySelectorAll("div.o_syntax_highlighting")) {
             // Save only the `<pre>` element, with information to rebuild the
             // embedded component, so the saved DOM is independent of this plugin.
-            const pre = codeBlock.querySelector("pre");
-            if (!pre) {
-                continue;
-            }
+            const pre = codeBlock.querySelector("pre") || this.document.createElement("pre");
             pre.dataset.embedded = "readonlySyntaxHighlighting"; // Make it work in readonly.
             const embeddedProps = getEmbeddedProps(codeBlock);
             const value = embeddedProps.value;

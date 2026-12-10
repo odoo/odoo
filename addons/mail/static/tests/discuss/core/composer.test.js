@@ -1,3 +1,4 @@
+import { patchPrism } from "@html_editor/../tests/_helpers/syntax_highlighting";
 import { insertText as htmlInsertText } from "@html_editor/../tests/_helpers/user_actions";
 
 import {
@@ -15,6 +16,7 @@ import {
 } from "@mail/../tests/mail_test_helpers";
 import { Composer } from "@mail/core/common/composer";
 import { beforeEach, describe, expect, test } from "@odoo/hoot";
+import { press } from "@odoo/hoot-dom";
 import { getService, patchWithCleanup, serverState } from "@web/../tests/web_test_helpers";
 import { deserializeDateTime } from "@web/core/l10n/dates";
 import { getOrigin } from "@web/core/utils/urls";
@@ -124,6 +126,33 @@ test("html composer: send a message in a channel", async () => {
     await click(".o-mail-Composer button[title='Send']:enabled");
     await click(".o-mail-Message[data-persistent]:contains(Hello)");
     await contains(".o-mail-Composer-html.odoo-editor-editable", { textContent: "" });
+});
+
+test.tags("html composer");
+test("html composer: send text converted to a code block", async () => {
+    patchPrism();
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({
+        name: "General",
+        channel_type: "channel",
+    });
+    await start();
+    await openDiscuss(channelId);
+    getService("mail.composer").setHtmlComposer();
+    await focus(".o-mail-Composer-html.odoo-editor-editable");
+    const editor = {
+        document,
+        editable: document.querySelector(".o-mail-Composer-html.odoo-editor-editable"),
+    };
+    await htmlInsertText(editor, "Hello");
+    await press(["ctrl", "a"]);
+    await click(".o-we-toolbar button[name='code_block']");
+    await contains(".o-mail-Composer-html .o_syntax_highlighting textarea");
+    await click(".o-mail-Composer button[title='Send']:enabled");
+    await contains(
+        ".o-mail-Message[data-persistent] pre[data-embedded='readonlySyntaxHighlighting']",
+        { text: "Hello" }
+    );
 });
 
 test("Show self-avatar in composer of Discuss App", async () => {
