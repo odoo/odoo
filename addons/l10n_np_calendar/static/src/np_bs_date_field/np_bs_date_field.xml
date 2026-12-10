@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Bikram Sambat date for Nepal companies, see isBsCalendar -->
+    <t t-inherit="web.DateTimeField" t-inherit-mode="extension">
+        <xpath expr="//div[@t-ref='this.rootRef']/t[@t-if='this.props.readonly']" position="before">
+            <t t-if="this.isBsCalendar">
+                <span t-if="this.props.readonly" class="text-truncate"
+                      t-att-class="{ 'text-danger': this.hasWarning(0) }"
+                      t-att-data-tooltip="this.getTooltip(0)"
+                      t-out="this.getFormattedValue(0)"/>
+                <!-- Read-only input: the date is picked in the calendar, not typed -->
+                <input t-else="" type="text" readonly=""
+                       t-att-id="this.props.id"
+                       class="o_input cursor-pointer user-select-none"
+                       t-att-class="{ 'text-danger': this.hasWarning(0), 'text-primary': this.isBsCalendarOpen() }"
+                       autocomplete="off"
+                       inputmode="none"
+                       t-att-value="this.getFormattedValue(0)"
+                       t-att-placeholder="this.props.placeholder"
+                       t-att-data-tooltip="this.getWarningMessage(0)"
+                       t-on-click="this.onBsClick"
+                       t-on-keydown="this.onBsKeydown"/>
+            </t>
+        </xpath>
+        <xpath expr="//div[@t-ref='this.rootRef']/t[@t-if='this.props.readonly']" position="attributes">
+            <attribute name="t-if"/>
+            <attribute name="t-elif">this.props.readonly</attribute>
+        </xpath>
+    </t>
+
+</templates>

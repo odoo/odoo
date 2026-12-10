@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Same structure and classes as web.DateTimePicker, so it gets the standard look. -->
+    <t t-name="l10n_np_calendar.NpBsCalendar">
+        <div class="o_datetime_picker o_l10n_np_bs_calendar d-flex flex-column gap-2 user-select-none"
+             style="--DateTimePicker__Day-template-columns: 8">
+            <nav class="o_datetime_picker_header d-flex">
+                <button class="o_previous btn btn-sm opacity-75 opacity-100-hover" tabindex="-1"
+                        t-att-aria-label="this.previousTitle" t-att-disabled="!this.canGoPrevious" t-on-click="this.previous">
+                    <i class="oi" data-icon="chevron_backward" t-att-title="this.previousTitle"/>
+                </button>
+                <button class="o_next btn btn-sm opacity-75 opacity-100-hover" tabindex="-1"
+                        t-att-aria-label="this.nextTitle" t-att-disabled="!this.canGoNext" t-on-click="this.next">
+                    <i class="oi" data-icon="chevron_forward" t-att-title="this.nextTitle"/>
+                </button>
+                <button class="o_zoom_out o_datetime_button btn opacity-75 opacity-100-hover text-truncate" tabindex="-1"
+                        t-att-class="{ 'disabled': !this.canZoomOut }"
+                        t-att-title="this.zoomOutTitle"
+                        t-on-click="this.zoomOut">
+                    <strong class="o_header_part" t-out="this.title"/>
+                </button>
+            </nav>
+
+            <!-- Like web.DateTimePicker.Swiper: the neighbour pages slide in on touch screens -->
+            <ActionSwiper t-props="this.swiperProps">
+                <t t-call="l10n_np_calendar.NpBsCalendar.Page" page="this.state"/>
+                <t t-set-slot="previous">
+                    <div inert="">
+                        <t t-call="l10n_np_calendar.NpBsCalendar.Page" page="this.neighbour(-1)"/>
+                    </div>
+                </t>
+                <t t-set-slot="next">
+                    <div inert="">
+                        <t t-call="l10n_np_calendar.NpBsCalendar.Page" page="this.neighbour(1)"/>
+                    </div>
+                </t>
+            </ActionSwiper>
+        </div>
+    </t>
+
+    <!-- One page of the calendar; `page` is { precision, year, month } -->
+    <t t-name="l10n_np_calendar.NpBsCalendar.Page">
+        <!-- Days -->
+        <div t-if="page.precision === 'days'" class="d-flex gap-3">
+            <div class="o_date_picker d-grid flex-grow-1 rounded overflow-auto">
+                <div class="o_day_of_week_cell" title="Week numbers"/>
+                <t t-foreach="this.daysOfWeek" t-as="dayOfWeek" t-key="dayOfWeek_index">
+                    <div class="o_day_of_week_cell fw-bolder d-flex align-items-center justify-content-center"
+                         t-att-title="dayOfWeek.longName">
+                        <div class="text-nowrap overflow-hidden" t-out="dayOfWeek.label"/>
+                    </div>
+                </t>
+                <t t-foreach="this.getWeeks(page)" t-as="week" t-key="week_index">
+                    <div class="o_week_number_cell d-flex justify-content-center align-items-center fw-bolder"
+                         t-out="week.number"/>
+                    <t t-foreach="week.days" t-as="cell" t-key="cell ? cell.id : 'empty_' + week_index + '_' + cell_index">
+                        <div t-if="!cell" class="o_date_item_cell opacity-50" disabled=""/>
+                        <div t-else=""
+                             class="o_date_item_cell o_datetime_button o_center cursor-pointer"
+                             t-att-class="{
+                                 'o_out_of_range text-muted': cell.isOutOfRange,
+                                 'o_selected o_select_start o_select_end': cell.isSelected,
+                                 'o_today fw-bolder': cell.isToday,
+                             }"
+                             t-on-click="() => this.selectDay(cell.bsDate)">
+                            <div t-att-class="{'w-75 align-content-center text-center rounded-circle': cell.isToday}">
+                                <t t-out="cell.bsDate.day"/>
+                            </div>
+                        </div>
+                    </t>
+                </t>
+            </div>
+        </div>
+
+        <!-- Months -->
+        <div t-elif="page.precision === 'months'" class="o_date_item_picker d-grid">
+            <t t-foreach="this.getMonthItems(page)" t-as="item" t-key="item.id">
+                <div class="o_date_item_cell o_datetime_button o_center cursor-pointer"
+                     t-att-class="{ 'o_selected o_select_start o_select_end': item.isSelected, o_today: item.isToday }"
+                     t-on-click="() => this.selectMonth(item.id)"
+                     t-out="item.label"/>
+            </t>
+        </div>
+
+        <!-- Years -->
+        <div t-else="" class="o_date_item_picker d-grid">
+            <t t-foreach="this.getYearItems(page)" t-as="item" t-key="item.id">
+                <div class="o_date_item_cell o_datetime_button o_center cursor-pointer"
+                     t-att-class="{ 'o_selected o_select_start o_select_end': item.isSelected, o_today: item.isToday }"
+                     t-on-click="() => this.selectYear(item.id)"
+                     t-out="item.label"/>
+            </t>
+        </div>
+    </t>
+
+</templates>
