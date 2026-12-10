@@ -84,7 +84,7 @@ class PosController(PortalAccount):
             # Acquire an row-level lock on the pos_config record to prevent race conditions
             # This prevents multiple concurrent processes from creating duplicate POS sessions
             request.env.cr.execute(
-                "SELECT id FROM pos_config WHERE id = %s FOR UPDATE NOWAIT",
+                "UPDATE pos_config SET write_date = write_date WHERE id = %s",
                 (pos_config.id,)
             )
             try:
