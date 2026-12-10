@@ -80,7 +80,7 @@
         <field name="arch" type="xml">
             <field name="user_id" position="after">
                 <field name="vehicle_id"/>
-                <field name="dock_id"/>
+                <field name="dock_id" groups="stock.group_stock_multi_locations"/>
                 <field name="driver_id"/>
             </field>
             <xpath expr="//filter[@name='state']" position="after">
