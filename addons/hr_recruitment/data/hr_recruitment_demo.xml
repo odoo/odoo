@@ -32,6 +32,7 @@
     </record>
     <record id="hr.job_cto" model="hr.job">
         <field name="expected_degree" ref="degree_licenced"/>
+        <field name="expected_experience">5</field>
         <field name="tag_ids" eval="[(6, 0, [ref('cross_departmental_job_tag')])]"/>
     </record>
     <record id="hr.job_consultant" model="hr.job">
@@ -42,6 +43,7 @@
     <record id="hr.job_hrm" model="hr.job">
         <field name="no_of_recruitment">1</field>
         <field name="expected_degree" ref="degree_graduate"/>
+        <field name="expected_experience">3</field>
         <field name="tag_ids" eval="[(6, 0, [ref('recruiter_sourced_job_tag')])]"/>
     </record>
     <record id="hr.job_marketing" model="hr.job">
@@ -161,6 +163,7 @@
         <field name="email_from">meldona.thang@example.com</field>
         <field name="partner_phone">(212) 555-0187</field>
         <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">7</field>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_sales')])]"/>
         <field name="availability" eval="(DateTime.today() + relativedelta(months=3)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_marketing"/>
@@ -201,6 +204,7 @@
         <field name="email_from">emily.brooks@example.com</field>
         <field name="partner_phone">(312) 555-0124</field>
         <field name="type_id" ref="degree_licenced"/>
+        <field name="experience">3</field>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_manager')])]"/>
         <field name="availability" eval="(DateTime.today() + timedelta(days=15)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_cto"/>
@@ -241,6 +245,7 @@
         <field name="email_from">alex.moreau@example.com</field>
         <field name="partner_phone">(415) 555-0163</field>
         <field name="type_id" ref="degree_bac5"/>
+        <field name="experience">12</field>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_manager')])]"/>
         <field name="availability" eval="(DateTime.today() + timedelta(days=15)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_cto"/>
@@ -307,6 +312,7 @@
         <field name="partner_phone">(617) 555-0119</field>
         <field name="linkedin_profile">https://linkedin.example.com/in/natalie-foster</field>
         <field name="type_id" ref="degree_licenced"/>
+        <field name="experience">8</field>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_manager')])]"/>
         <field name="availability" eval="(DateTime.today() + timedelta(days=15)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_cto"/>
@@ -382,6 +388,7 @@
         <field name="email_from">coincoin@gmail.example.com</field>
         <field name="partner_phone">(503) 555-0178</field>
         <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">5</field>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_it')])]"/>
         <field name="availability" eval="(DateTime.today() + timedelta(days=15)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_developer"/>
@@ -438,6 +445,7 @@
         <field name="email_from">kelly@wallant.example.com</field>
         <field name="partner_phone">(512) 555-0136</field>
         <field name="type_id" ref="degree_graduate"/>
+        <field name="experience">5</field>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_it')])]"/>
         <field name="job_id" ref="hr.job_developer"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
@@ -490,6 +498,7 @@
         <field name="email_from">c-cile72@msn.example.com</field>
         <field name="partner_phone">(646) 555-0152</field>
         <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">5</field>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_it')])]"/>
         <field name="job_id" ref="hr.job_developer"/>
         <field name="medium_id" ref="utm.utm_medium_email"/>
@@ -553,6 +562,7 @@
         <field name="email_from">ohen@yahoo.example.com</field>
         <field name="partner_phone">(702) 555-0193</field>
         <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">7</field>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_it')])]"/>
         <field name="job_id" ref="hr.job_developer"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
@@ -861,6 +871,7 @@
         <field name="email_from">yin.lee@wechat.example.com</field>
         <field name="partner_phone">(206) 555-0174</field>
         <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">20</field>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_manager')])]"/>
         <field name="job_id" ref="hr.job_marketing"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
@@ -899,6 +910,7 @@
         <field name="email_from">st-hubertus@gmail.example.com</field>
         <field name="partner_phone">(303) 555-0158</field>
         <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">2</field>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_manager')])]"/>
         <field name="availability" eval="(DateTime.today() + timedelta(days=15)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_marketing"/>
@@ -991,6 +1003,7 @@
         <field name="partner_phone">(347) 555-0112</field>
         <field name="linkedin_profile">https://linkedin.example.com/in/natalie-foster</field>
         <field name="type_id" ref="degree_licenced"/>
+        <field name="experience">8</field>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_manager')])]"/>
         <field name="availability" eval="(DateTime.today() + timedelta(days=15)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_marketing"/>
@@ -1033,6 +1046,7 @@
         <field name="email_from">johnnyboy@gmail.example.com</field>
         <field name="partner_phone">(214) 555-0166</field>
         <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">4</field>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_manager')])]"/>
         <field name="job_id" ref="hr.job_marketing"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
@@ -1121,6 +1135,7 @@
         <field name="email_from">sandra.elvis.the.king25@gmail.example.com</field>
         <field name="partner_phone">(469) 555-0131</field>
         <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">6</field>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_reserve')])]"/>
         <field name="job_id" ref="hr.job_developer"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
@@ -1209,6 +1224,7 @@
         <field name="email_from">david.strongarm@gmail.example.com</field>
         <field name="partner_phone">(917) 555-0145</field>
         <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">9</field>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_reserve')])]"/>
         <field name="availability" eval="(DateTime.today() + relativedelta(months=3)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_hrm"/>
@@ -1260,6 +1276,7 @@
         <field name="email_from">joren.jacob@outlook.example.com</field>
         <field name="partner_phone">(718) 555-0127</field>
         <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">25</field>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_reserve')])]"/>
         <field name="availability" eval="(DateTime.today() + timedelta(days=15)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_hrm"/>
@@ -1311,6 +1328,7 @@
         <field name="email_from">mitchel.grant@example.com</field>
         <field name="partner_phone">(202) 555-0189</field>
         <field name="type_id" ref="degree_diploma"/>
+        <field name="experience">1</field>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_reserve')])]"/>
         <field name="availability" eval="(DateTime.today() + relativedelta(months=3)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_hrm"/>
@@ -1376,6 +1394,7 @@
         <field name="partner_phone">(650) 555-0114</field>
         <field name="linkedin_profile">https://linkedin.example.com/in/scarlett-rivera</field>
         <field name="type_id" ref="degree_licenced"/>
+        <field name="experience">2</field>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_reserve')])]"/>
         <field name="availability" eval="(DateTime.today() + relativedelta(months=3)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_hrm"/>
@@ -1508,6 +1527,7 @@
         <field name="partner_phone">(720) 555-0161</field>
         <field name="linkedin_profile">https://linkedin.example.com/in/shane-williams</field>
         <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">13</field>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_it')])]"/>
         <field name="availability" eval="(DateTime.today() + relativedelta(months=3)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_developer"/>
@@ -1583,6 +1603,7 @@
         <field name="email_from">billy.boy12@gmail.example.com</field>
         <field name="partner_phone">(617) 555-0198</field>
         <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">6</field>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_it')])]"/>
         <field name="availability" eval="(DateTime.today() + relativedelta(months=3)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_consultant"/>
@@ -2009,17 +2030,25 @@
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_it')])]"/>
     </record>
 
+    <record id="talent_pool_business" model="hr.talent.pool">
+        <field name="name">Business</field>
+        <field name="categ_ids" eval="[Command.set([ref('tag_applicant_sales'), ref('tag_applicant_manager')])]"/>
+    </record>
+
     <record id="hr_talent_dev_1"  model="hr.applicant" context="{'auto_create_partner': True}">
         <field name="partner_name">Cameron Ellis</field>
         <field name="email_from">cameron.ellis@example.com</field>
         <field name="partner_phone">(510) 555-0183</field>
+        <field name="experience">3</field>
         <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="priority">0</field>
         <field name="talent_pool_ids" eval="[Command.link(ref('talent_pool_0'))]"></field>
-    </record>
-
-    <record id="hr_talent_dev_1" model="hr.applicant">
-        <field name="pool_applicant_id" ref="hr_talent_dev_1" />
+        <field name="applicant_skill_ids" eval="[
+            Command.create({'skill_id': ref('hr.hr_skill_python'), 'skill_level_id': ref('hr.hr_skill_level_intermediate'), 'skill_type_id': ref('hr.hr_skill_type_dev')}),
+            Command.create({'skill_id': ref('hr.hr_skill_js'), 'skill_level_id': ref('hr.hr_skill_level_advanced'), 'skill_type_id': ref('hr.hr_skill_type_dev')}),
+            Command.create({'skill_id': ref('hr.hr_skill_html'), 'skill_level_id': ref('hr.hr_skill_level_expert'), 'skill_type_id': ref('hr.hr_skill_type_dev')}),
+            Command.create({'skill_id': ref('hr.hr_skill_css'), 'skill_level_id': ref('hr.hr_skill_level_expert'), 'skill_type_id': ref('hr.hr_skill_type_dev')}),
+        ]"/>
     </record>
 
     <record id="hr_create_dev_applicant_from_talent_2" model="job.add.applicants">
@@ -2035,13 +2064,23 @@
         <field name="partner_name">Ethan Carter</field>
         <field name="email_from">ethan.carter@example.com</field>
         <field name="partner_phone">(617) 555-0177</field>
+        <field name="type_id" ref="degree_licenced"/>
+        <field name="experience">7</field>
         <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="priority">1</field>
         <field name="talent_pool_ids" eval="[Command.link(ref('talent_pool_0'))]"></field>
-    </record>
-
-    <record id="hr_talent_cto_2" model="hr.applicant">
-        <field name="pool_applicant_id" ref="hr_talent_cto_2" />
+        <field name="applicant_skill_ids" eval="[
+            Command.create({'skill_id': ref('hr.hr_skill_leadership'), 'skill_level_id': ref('hr.hr_skill_level_advanced_softskill'), 'skill_type_id': ref('hr.hr_skill_type_softskill')}),
+            Command.create({'skill_id': ref('hr.hr_skill_decision_making'), 'skill_level_id': ref('hr.hr_skill_level_expert_softskill'), 'skill_type_id': ref('hr.hr_skill_type_softskill')}),
+            Command.create({'skill_id': ref('hr.hr_skill_python'), 'skill_level_id': ref('hr.hr_skill_level_advanced'), 'skill_type_id': ref('hr.hr_skill_type_dev')}),
+            Command.create({
+                'skill_id': ref('hr.hr_skill_type_certifications_scrum_master'),
+                'skill_level_id': ref('hr.hr_skill_level_certifications'),
+                'skill_type_id': ref('hr.hr_skill_type_certifications'),
+                'valid_from': (DateTime.today() - relativedelta(days=200)).strftime('%Y-%m-%d'),
+                'valid_to': (DateTime.today() + relativedelta(days=530)).strftime('%Y-%m-%d'),
+            }),
+        ]"/>
     </record>
 
     <record id="hr_create_cto_applicant_from_talent_1" model="job.add.applicants">
@@ -2057,13 +2096,22 @@
         <field name="partner_name">Noah Bennett</field>
         <field name="email_from">noah.bennett@example.com</field>
         <field name="partner_phone">(858) 555-0138</field>
+        <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">2</field>
         <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="priority">3</field>
         <field name="talent_pool_ids" eval="[Command.link(ref('talent_pool_0'))]"></field>
-    </record>
-
-    <record id="hr_talent_cto_3" model="hr.applicant">
-        <field name="pool_applicant_id" ref="hr_talent_cto_3" />
+        <field name="applicant_skill_ids" eval="[
+            Command.create({'skill_id': ref('hr.hr_skill_python'), 'skill_level_id': ref('hr.hr_skill_level_intermediate'), 'skill_type_id': ref('hr.hr_skill_type_dev')}),
+            Command.create({'skill_id': ref('hr.hr_skill_js'), 'skill_level_id': ref('hr.hr_skill_level_beginner'), 'skill_type_id': ref('hr.hr_skill_type_dev')}),
+            Command.create({
+                'skill_id': ref('hr.hr_skill_type_certifications_scrum_master'),
+                'skill_level_id': ref('hr.hr_skill_level_certifications'),
+                'skill_type_id': ref('hr.hr_skill_type_certifications'),
+                'valid_from': (DateTime.today() - relativedelta(days=900)).strftime('%Y-%m-%d'),
+                'valid_to': (DateTime.today() - relativedelta(days=170)).strftime('%Y-%m-%d'),
+            }),
+        ]"/>
     </record>
 
     <record id="hr_create_cto_applicant_from_talent_2" model="job.add.applicants">
@@ -2074,5 +2122,60 @@
     <function model="job.add.applicants" name="action_add_applicants_to_job">
         <value eval="[ref('hr_create_cto_applicant_from_talent_2')]"/>
     </function>
+
+    <record id="hr_talent_dev_4" model="hr.applicant" context="{'auto_create_partner': True}">
+        <field name="partner_name">Liam Novak</field>
+        <field name="email_from">liam.novak@example.com</field>
+        <field name="partner_phone">(206) 555-0115</field>
+        <field name="type_id" ref="degree_licenced"/>
+        <field name="experience">6</field>
+        <field name="recruiter_id" ref="hr.employee_admin"/>
+        <field name="talent_pool_ids" eval="[Command.link(ref('talent_pool_0'))]"/>
+        <field name="applicant_skill_ids" eval="[
+            Command.create({'skill_id': ref('hr.hr_skill_python'), 'skill_level_id': ref('hr.hr_skill_level_expert'), 'skill_type_id': ref('hr.hr_skill_type_dev')}),
+            Command.create({'skill_id': ref('hr.hr_skill_leadership'), 'skill_level_id': ref('hr.hr_skill_level_advanced_softskill'), 'skill_type_id': ref('hr.hr_skill_type_softskill')}),
+            Command.create({'skill_id': ref('hr.hr_skill_decision_making'), 'skill_level_id': ref('hr.hr_skill_level_intermediate_softskill'), 'skill_type_id': ref('hr.hr_skill_type_softskill')}),
+        ]"/>
+    </record>
+
+    <record id="hr_talent_business_1" model="hr.applicant" context="{'auto_create_partner': True}">
+        <field name="partner_name">Sofia Marchetti</field>
+        <field name="email_from">sofia.marchetti@example.com</field>
+        <field name="partner_phone">(312) 555-0170</field>
+        <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">4</field>
+        <field name="recruiter_id" ref="hr.employee_admin"/>
+        <field name="talent_pool_ids" eval="[Command.link(ref('talent_pool_business'))]"/>
+        <field name="applicant_skill_ids" eval="[
+            Command.create({'skill_id': ref('hr.hr_skill_english'), 'skill_level_id': ref('hr.hr_skill_level_c1'), 'skill_type_id': ref('hr.hr_skill_type_lang')}),
+            Command.create({'skill_id': ref('hr.hr_skill_french'), 'skill_level_id': ref('hr.hr_skill_level_b1'), 'skill_type_id': ref('hr.hr_skill_type_lang')}),
+            Command.create({'skill_id': ref('hr.hr_skill_conflict_management'), 'skill_level_id': ref('hr.hr_skill_level_elementary_softskill'), 'skill_type_id': ref('hr.hr_skill_type_softskill')}),
+            Command.create({'skill_id': ref('hr.hr_skill_teamwork'), 'skill_level_id': ref('hr.hr_skill_level_advanced_softskill'), 'skill_type_id': ref('hr.hr_skill_type_softskill')}),
+            Command.create({'skill_id': ref('hr.hr_skill_email'), 'skill_level_id': ref('hr.hr_skill_level_ml2'), 'skill_type_id': ref('hr.hr_skill_type_marketing')}),
+            Command.create({
+                'skill_id': ref('hr.hr_skill_type_certifications_odoo'),
+                'skill_level_id': ref('hr.hr_skill_level_certifications'),
+                'skill_type_id': ref('hr.hr_skill_type_certifications'),
+                'valid_from': (DateTime.today() - relativedelta(days=90)).strftime('%Y-%m-%d'),
+                'valid_to': (DateTime.today() + relativedelta(days=640)).strftime('%Y-%m-%d'),
+            }),
+        ]"/>
+    </record>
+
+    <record id="hr_talent_business_2" model="hr.applicant" context="{'auto_create_partner': True}">
+        <field name="partner_name">Inès Duarte</field>
+        <field name="email_from">ines.duarte@example.com</field>
+        <field name="partner_phone">(646) 555-0133</field>
+        <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">5</field>
+        <field name="recruiter_id" ref="hr.employee_admin"/>
+        <field name="talent_pool_ids" eval="[Command.link(ref('talent_pool_business'))]"/>
+        <field name="applicant_skill_ids" eval="[
+            Command.create({'skill_id': ref('hr.hr_skill_english'), 'skill_level_id': ref('hr.hr_skill_level_c1'), 'skill_type_id': ref('hr.hr_skill_type_lang')}),
+            Command.create({'skill_id': ref('hr.hr_skill_persuasion'), 'skill_level_id': ref('hr.hr_skill_level_intermediate_softskill'), 'skill_type_id': ref('hr.hr_skill_type_softskill')}),
+            Command.create({'skill_id': ref('hr.hr_skill_public'), 'skill_level_id': ref('hr.hr_skill_level_ml3'), 'skill_type_id': ref('hr.hr_skill_type_marketing')}),
+            Command.create({'skill_id': ref('hr.hr_skill_problem_solving'), 'skill_level_id': ref('hr.hr_skill_level_elementary_softskill'), 'skill_type_id': ref('hr.hr_skill_type_softskill')}),
+        ]"/>
+    </record>
 
 </odoo>
