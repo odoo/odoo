@@ -198,7 +198,7 @@ class AccountEdiDocument(models.Model):
         if state == 'to_send':
             with moves._send_only_when_ready():
                 edi_result = method_to_call(moves)
-            _postprocess_post_edi_results(documents, edi_result)
+                _postprocess_post_edi_results(documents, edi_result)
         elif state == 'to_cancel':
             edi_result = method_to_call(moves)
             _postprocess_cancel_edi_results(documents, edi_result)
