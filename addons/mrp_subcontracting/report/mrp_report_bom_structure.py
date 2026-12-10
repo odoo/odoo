@@ -7,6 +7,9 @@ from odoo import api, models, _
 class ReportMrpReport_Bom_Structure(models.AbstractModel):
     _inherit = 'report.mrp.report_bom_structure'
 
+    def _get_subcontractors(self, product, bom):
+        return bom.subcontractor_ids
+
     def _get_subcontracting_line(self, bom, seller_info, level, bom_quantity):
         ratio_uom_seller = seller_info['uom_id'].factor / bom.uom_id.factor
         price = seller_info['currency_id']._convert(seller_info['price'], self.env.company.currency_id, (bom.company_id or self.env.company))
@@ -39,16 +42,19 @@ class ReportMrpReport_Bom_Structure(models.AbstractModel):
         return qty
 
     def _get_bom_data(self, bom, warehouse, product=False, line_qty=False, bom_line=False, level=0, parent_bom=False, parent_product=False, index=0, product_info=False, ignore_stock=False, simulated_leaves_per_workcenter=False):
+        if product_info is False:
+            product_info = {}
         res = super()._get_bom_data(bom, warehouse, product, line_qty, bom_line, level, parent_bom, parent_product, index, product_info, ignore_stock, simulated_leaves_per_workcenter)
         if (bom.type == 'subcontract' or (parent_bom and parent_bom.type == 'subcontract')) and not self.env.context.get('minimized', False):
             seller_info = {}
             if not res['product']:
-                seller_info = bom.product_tmpl_id.seller_ids.filtered(lambda s: s.partner_id in bom.subcontractor_ids)[:1]._get_seller_info()
+                seller_info = bom.product_tmpl_id.seller_ids.filtered(lambda s: s.partner_id in self._get_subcontractors(res['product'], bom))[:1]._get_seller_info()
             elif bom.type == 'subcontract':
-                seller_info = res['product']._select_seller(quantity=res['quantity'], uom_id=bom.uom_id, params={'subcontractor_ids': bom.subcontractor_ids})
+                subcontractors = self._get_subcontractors(res['product'], bom)
+                seller_info = res['product']._select_seller(quantity=res['quantity'], uom_id=bom.uom_id, params={'subcontractor_ids': subcontractors})
                 if not seller_info:
                     # If no vendor found for the right quantity, we still want to display the vendor in red
-                    seller_info = res['product']._select_seller(quantity=None, uom_id=bom.uom_id, params={'subcontractor_ids': bom.subcontractor_ids})
+                    seller_info = res['product']._select_seller(quantity=None, uom_id=bom.uom_id, params={'subcontractor_ids': subcontractors})
                     res['text_danger'] = True
             if seller_info:
                 res['subcontracting'] = self._get_subcontracting_line(bom, seller_info, level + 1, res['quantity'])
@@ -137,10 +143,11 @@ class ReportMrpReport_Bom_Structure(models.AbstractModel):
         res = super()._format_route_info(rules, rules_delay, warehouse, product, bom, quantity)
         subcontract_rules = [rule for rule in rules if rule.action == 'buy' and bom and bom.type == 'subcontract']
         if subcontract_rules:
-            seller_info = product._select_seller(quantity=quantity, uom_id=product.uom_id, params={'subcontractor_ids': bom.subcontractor_ids})
+            subcontractors = self._get_subcontractors(product, bom)
+            seller_info = product._select_seller(quantity=quantity, uom_id=product.uom_id, params={'subcontractor_ids': subcontractors})
             if not seller_info:
                 # If no vendor found for the right quantity, we still want to display a vendor for the lead times
-                seller_info = product._select_seller(quantity=None, uom_id=product.uom_id, params={'subcontractor_ids': bom.subcontractor_ids})
+                seller_info = product._select_seller(quantity=None, uom_id=product.uom_id, params={'subcontractor_ids': subcontractors})
             # for subcontracting, we can't decide the lead time without component's resupply availability
             # we only return necessary info and calculate the lead time late when we have component's data
             if seller_info:
@@ -161,7 +168,10 @@ class ReportMrpReport_Bom_Structure(models.AbstractModel):
         quantities_info = super()._get_quantities_info(product, bom_uom, product_info, bom, parent_bom, parent_product)
         is_parent_subcontract = parent_bom and parent_bom.type == 'subcontract'
         if ((bom and bom.type == 'subcontract') or is_parent_subcontract) and product.is_storable:
-            route_info = product_info.get(parent_product.id, {}).get(parent_bom.id, {}) if is_parent_subcontract else {}
+            if is_parent_subcontract:
+                route_info = product_info.get(parent_product.id, {}).get(parent_bom.id, {})
+            else:
+                route_info = product_info.get(product.id, {}).get(bom.id, {})
             subcontracting_loc = (
                 route_info['supplier'].partner_id.property_stock_subcontractor
                 if route_info.get('route_type') == 'subcontract'
@@ -170,7 +180,7 @@ class ReportMrpReport_Bom_Structure(models.AbstractModel):
             subloc_product = product.with_context(location=subcontracting_loc.id, warehouse_id=False)
             subloc_product.fetch(['free_qty', 'qty_available', 'virtual_available'])
             stock_loc = f"subcontract_{subcontracting_loc.id}"
-            if product_info and not product_info[product.id]['consumptions'].get(stock_loc, False):
+            if not product_info[product.id]['consumptions'].get(stock_loc, False):
                 product_info[product.id]['consumptions'][stock_loc] = 0
             quantities_info['subcontract_free_qty'] = max(product.uom_id._compute_quantity(subloc_product.free_qty, bom_uom), 0)
             quantities_info['subcontract_qty_on_hand'] = product.uom_id._compute_quantity(subloc_product.qty_available, bom_uom)
