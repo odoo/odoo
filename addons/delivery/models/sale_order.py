@@ -158,20 +158,12 @@ class SaleOrder(models.Model):
             context["lang"] = self.partner_id.lang
             carrier = carrier.with_context(lang=self.partner_id.lang)
 
-        # Apply fiscal position
-        taxes = carrier.tax_ids._filter_taxes_by_company(self.company_id)
-        taxes_ids = taxes.ids
-        if self.partner_id and self.fiscal_position_id:
-            taxes_ids = self.fiscal_position_id.map_tax(taxes).ids
-
-        # Create the sales order line
-
         values = {
             "order_id": self.id,
             "name": carrier.name,
             "price_unit": price_unit,
             "product_uom_qty": 1,
-            "tax_ids": [Command.set(taxes_ids)],
+            "tax_ids": [Command.set(self._get_delivery_line_taxes(carrier).ids)],
             "is_delivery": True,
         }
         if carrier.free_over and self.currency_id.is_zero(price_unit):
@@ -180,6 +172,12 @@ class SaleOrder(models.Model):
             values["sequence"] = self.order_line[-1].sequence + 1
         del context
         return values
+
+    def _get_delivery_line_taxes(self, carrier):
+        """Return the taxes of the given delivery method, mapped by the fiscal position."""
+        self.ensure_one()
+        taxes = carrier.tax_ids._filter_taxes_by_company(self.company_id)
+        return self.fiscal_position_id.map_tax(taxes)
 
     def _create_delivery_line(self, carrier, price_unit):
         values = self._prepare_delivery_line_vals(carrier, price_unit)

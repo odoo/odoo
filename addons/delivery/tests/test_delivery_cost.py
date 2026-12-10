@@ -628,3 +628,46 @@ class TestDeliveryCost(DeliveryCommon):
         })
 
         self.assertEqual(delivery._get_price_available(so), 25)
+
+    def test_delivery_line_invoiced_on_ordered_quantity(self):
+        """Delivery lines are never delivered: they must be invoiced on ordered quantities, even if
+        the company invoices product-less lines on delivered quantities."""
+        self.env.company.sudo().sale_invoice_policy = "delivery"
+        sale_order = self._create_so()
+        sale_order.set_delivery_line(self.normal_delivery, 10.0)
+        sale_order.action_confirm()
+
+        delivery_line = sale_order.order_line.filtered("is_delivery")
+        self.assertRecordValues(delivery_line, [{"invoice_policy": "order", "qty_to_invoice": 1.0}])
+        SaleOrderLine = self.env["sale.order.line"]
+        self.assertIn(delivery_line, SaleOrderLine.search([("invoice_policy", "=", "order")]))
+        self.assertNotIn(delivery_line, SaleOrderLine.search([("invoice_policy", "=", "delivery")]))
+
+    def test_delivery_line_taxes_on_taxes_recompute(self):
+        """Recomputing the taxes of an order applies the taxes of the delivery method, mapped by the
+        fiscal position, on its delivery line."""
+        fiscal_position = self.env["account.fiscal.position"].sudo().create({"name": "Export"})
+        delivery_tax, mapped_delivery_tax = (
+            self
+            .env["account.tax"]
+            .sudo()
+            .create([
+                {"name": "Delivery Tax", "amount": 15, "type_tax_use": "sale"},
+                {
+                    "name": "Mapped Delivery Tax",
+                    "amount": 5,
+                    "type_tax_use": "sale",
+                    "fiscal_position_ids": [Command.link(fiscal_position.id)],
+                },
+            ])
+        )
+        mapped_delivery_tax.original_tax_ids = delivery_tax
+        self.normal_delivery.tax_ids = delivery_tax
+        sale_order = self._create_so()
+        sale_order.set_delivery_line(self.normal_delivery, 10.0)
+        delivery_line = sale_order.order_line.filtered("is_delivery")
+        self.assertEqual(delivery_line.tax_ids, delivery_tax)
+
+        sale_order.fiscal_position_id = fiscal_position
+        sale_order._recompute_taxes()
+        self.assertEqual(delivery_line.tax_ids, mapped_delivery_tax)

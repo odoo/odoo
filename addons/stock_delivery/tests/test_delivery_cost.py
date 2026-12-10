@@ -141,3 +141,31 @@ class TestDeliveryCost(common.TransactionCase):
         picking.move_ids.picked = True
         picking._action_done()
         self.assertEqual(picking.carrier_price, 0.0)
+
+    def test_delivery_real_cost_other_delivery_method(self):
+        """The real cost of a picking shipped with another delivery method than the order's must not
+        replace the estimated cost of the order's delivery method."""
+        other_delivery_method = self.delivery_carrier.copy({
+            'name': 'Other Delivery Method',
+            'fixed_price': 25,
+        })
+        so = self.env['sale.order'].create({
+            'partner_id': self.partner_18.id,
+            'order_line': [Command.create({'product_id': self.product_4.id, 'product_uom_qty': 1})],
+        })
+        # Invoiced on the real cost: the delivery line is priced 0 until a picking is done.
+        so.set_delivery_line(self.delivery_carrier, self.delivery_carrier.fixed_price)
+        so.action_confirm()
+        estimated_delivery_line = so.order_line.filtered('is_delivery')
+
+        picking = so.picking_ids
+        picking.carrier_id = other_delivery_method
+        picking.move_ids.quantity = 1.0
+        picking.move_ids.picked = True
+        # Sends the picking to the shipper, then adds its real cost to the order.
+        picking._action_done()
+
+        self.assertEqual(estimated_delivery_line.price_unit, 0)
+        self.assertRecordValues(so.order_line.filtered('is_delivery') - estimated_delivery_line, [
+            {'name': 'Other Delivery Method', 'price_unit': 25},
+        ])
