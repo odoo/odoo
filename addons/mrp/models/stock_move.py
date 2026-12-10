@@ -633,7 +633,7 @@ class StockMove(models.Model):
         """
         qty_ratios = []
         kit_qty = kit_qty / kit_bom.product_qty
-        boms, bom_sub_lines = kit_bom.explode(product_id, kit_qty)
+        _boms, bom_sub_lines = kit_bom.explode(product_id, kit_qty, never_attribute_values=self.never_product_template_attribute_value_ids)
 
         def get_qty(move):
             if move.picked:
