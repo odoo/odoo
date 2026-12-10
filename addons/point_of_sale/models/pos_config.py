@@ -1054,10 +1054,11 @@ class PosConfig(models.Model):
 
     def close_session_snoozes(self):
         """
-        Unlink all snoozes that don't have an end_time when the session is closed
+        Unlink all snoozes that don't have an end_time when the session is closed, except indefinite ones
         """
         snoozes = self.env['pos.snooze'].search([
             ('pos_config_id', 'in', self.ids),
+            ('is_indefinite', '=', False),
             '|',
             ('end_time', '=', False),
             ('end_time', '<', datetime.now()),

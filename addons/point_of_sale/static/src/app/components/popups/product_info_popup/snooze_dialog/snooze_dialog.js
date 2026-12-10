@@ -25,11 +25,14 @@ export class SnoozeDialog extends Component {
     createSnooze() {
         const { hours } = this.state;
         const start_time = DateTime.now();
-        const end_time = hours ? serializeDateTime(start_time.plus({ hours: hours })) : null;
+        const isIndefinite = hours === "indefinite";
+        const end_time =
+            hours && !isIndefinite ? serializeDateTime(start_time.plus({ hours: hours })) : null;
         this.pos.data.create("pos.snooze", [
             {
                 start_time: serializeDateTime(start_time),
                 end_time: end_time,
+                is_indefinite: isIndefinite,
                 pos_config_id: this.pos.config.id,
                 ...this.props.values,
             },
@@ -39,9 +42,9 @@ export class SnoozeDialog extends Component {
     getSnoozeOptions() {
         return [
             { label: _t("1 Hour"), value: 1, id: "1hour" },
-            { label: _t("2 Hours"), value: 2, id: "2hour" },
             { label: _t("4 Hours"), value: 4, id: "4hour" },
             { label: _t("Session"), value: 0, id: "session" },
+            { label: _t("Indefinitely"), value: "indefinite", id: "indefinite" },
         ];
     }
     get headerTitle() {
