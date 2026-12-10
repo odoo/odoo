@@ -559,6 +559,8 @@ class IrAttachment(models.Model):
         raw = values.get('raw', raw) or b''
         # make sure we have a BinaryValue in raw (if we have data)
         raw = self._fields['raw'].convert_to_cache(raw, self) or EMPTY_BINARY
+        if hasattr(raw, 'attachment_id'):
+            raw = BinaryBytes(raw.content, filename=raw.filename)
         if raw or 'raw' in values:
             values['raw'] = raw
 
