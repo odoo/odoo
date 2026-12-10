@@ -281,26 +281,22 @@ class TestWorkEntry(TestWorkEntryBase):
         # the timezones are considered in the split
         all_work_entries_vals = (emp_flex_std + emp_std_flex + emp_fullyflex_std + emp_std_fullyflex).generate_work_entries(date(2025, 9, 1), date(2025, 9, 30))
         flex_std_work_entries_vals = [vals for vals in all_work_entries_vals if vals['employee_id'] == emp_flex_std]
-        self.assertEqual(len(flex_std_work_entries_vals), 26)
+        self.assertEqual(len(flex_std_work_entries_vals), 11)
         half1_entries = [vals for vals in flex_std_work_entries_vals if vals['date'] >= half1_date_start and vals['date'] <= half1_date_end]
         half2_entries = [vals for vals in flex_std_work_entries_vals if vals['date'] >= half2_date_start and vals['date'] <= half2_date_end]
-        self.assertEqual(len(half1_entries), 15)  # 1 work entry per day (including weekend)
-        self.assertTrue(all(entry['duration'] == 3 for entry in half1_entries))
-        self.assertTrue(all(entry['version_id'].name == 'Flex Contract' for entry in half1_entries))
+        self.assertFalse(half1_entries)  # no expected working time without time off
         self.assertEqual(len(half2_entries), 11)  # 1 work entries per day, no work entries for weekend
         self.assertTrue(all(entry['duration'] == 8 for entry in half2_entries))
         self.assertTrue(all(entry['version_id'].name == 'Std Contract' for entry in half2_entries))
 
         std_flex_work_entries = [vals for vals in all_work_entries_vals if vals['employee_id'] == emp_std_flex]
-        self.assertEqual(len(std_flex_work_entries), 26)
+        self.assertEqual(len(std_flex_work_entries), 11)
         half1_entries = [vals for vals in std_flex_work_entries if vals['date'] >= half1_date_start and vals['date'] <= half1_date_end]
         half2_entries = [vals for vals in std_flex_work_entries if vals['date'] >= half2_date_start and vals['date'] <= half2_date_end]
         self.assertEqual(len(half1_entries), 11)  # 1 work entries per day, no work entries for weekend
         self.assertTrue(all(entry['duration'] == 8 for entry in half1_entries))
         self.assertTrue(all(entry['version_id'].name == 'Std Contract' for entry in half1_entries))
-        self.assertEqual(len(half2_entries), 15)  # 1 work entry per day (including weekend)
-        self.assertTrue(all(entry['duration'] == 3 for entry in half2_entries))
-        self.assertTrue(all(entry['version_id'].name == 'Flex Contract' for entry in half2_entries))
+        self.assertFalse(half2_entries)  # no expected working time without time off
 
         fullyflex_std_work_entries_vals = [vals for vals in all_work_entries_vals if vals['employee_id'] == emp_fullyflex_std]
         self.assertEqual(len(fullyflex_std_work_entries_vals), 26)

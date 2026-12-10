@@ -194,7 +194,8 @@ class HrVersion(models.Model):
         Only versions with :meth:`has_static_work_entries` are computed, from their working
         schedule (``_attendance_intervals_batch``). A fully flexible version gets a single interval
         covering the whole period with an empty attendance payload (hence 24h per day once
-        split per day).
+        split per day). A flexible version with hours targets gets no interval: it has no expected
+        working time, only its leaves give entries.
 
         A module making versions non-static must override this method to still put an (empty)
         entry for their resources, as :meth:`_get_version_work_entries_values` indexes the result
@@ -214,7 +215,10 @@ class HrVersion(models.Model):
             fully_flex_versions = versions.filtered(lambda version: version._is_fully_flexible())
             for version in fully_flex_versions:
                 result.update({version.employee_id.resource_id.id: Intervals([(start_dt, end_dt, self.env['resource.calendar.attendance'])])})
-            remaining_versions = (versions - fully_flex_versions).with_prefetch()
+            flex_versions = versions.filtered(lambda version: version._is_flexible()) - fully_flex_versions
+            for version in flex_versions:
+                result[version.employee_id.resource_id.id] = Intervals()
+            remaining_versions = (versions - fully_flex_versions - flex_versions).with_prefetch()
             resources_per_tz = remaining_versions._get_resources_per_tz()
             if remaining_versions:
                 result.update(calendar._attendance_intervals_batch(
