@@ -50,7 +50,7 @@ class LoyaltyCard(models.Model):
     @api.model
     def get_card_status(self, code, config_id):
         config = self.env['pos.config'].browse(config_id)
-        card = self.search([('code', '=', code)], limit=1)
+        card = self._search_by_code(code, limit=1)
         in_config = card.program_id.id in config._get_program_ids().ids
         is_valid_gift_card = card and in_config and (not card.expiration_date or card.expiration_date >= fields.Date.context_today(self)) and card.points > 0
         is_valid_gift_card = is_valid_gift_card and (card.program_id.program_type == 'gift_card') and not card.partner_id
@@ -66,7 +66,7 @@ class LoyaltyCard(models.Model):
     @api.model
     def get_card_data(self, code, config_id):
         config = self.env['pos.config'].browse(config_id)
-        card = self.search([('code', '=', code)], limit=1)
+        card = self._search_by_code(code, limit=1)
         in_config = card.program_id.id in config._get_program_ids().ids
         vals = card.read(self._load_pos_data_fields(config_id), load=False) if in_config else []
         if vals:
@@ -88,7 +88,7 @@ class LoyaltyCard(models.Model):
             if card:
                 return card
         elif code:
-            card = LoyaltyCard.search([('code', '=', code)], limit=1)
+            card = LoyaltyCard._search_by_code(code, limit=1)
             if card:
                 return card
         vals = {
