@@ -311,9 +311,11 @@ export class BackButtonManager {
     constructor() {
         this._listeners = new Map();
         this._onPopstate = this._onPopstate.bind(this);
+        this._onNavigate = this._onNavigate.bind(this);
         this._performLatestBackAction = this._performLatestBackAction.bind(this);
         this._trapState = { trapState: true, nextState: router.current, skipRouteChange: true };
         this._cleanupPending = false;
+        this._navigating = false;
     }
 
     /**
@@ -352,7 +354,9 @@ export class BackButtonManager {
 
     _activate() {
         this._cleanupPending = false;
+        this._navigating = false;
         window.addEventListener("popstate", this._onPopstate);
+        window.navigation?.addEventListener("navigate", this._onNavigate);
         if (!window.history.state?.trapState) {
             router.skipLoad = true;
             window.history.pushState(this._trapState, "");
@@ -368,7 +372,9 @@ export class BackButtonManager {
             if (this._cleanupPending) {
                 this._cleanupPending = false;
                 window.removeEventListener("popstate", this._onPopstate);
-                if (window.history.state?.trapState) {
+                window.navigation?.removeEventListener("navigate", this._onNavigate);
+                // Do not go back while the page is reloading or leaving to another page.
+                if (window.history.state?.trapState && !this._navigating) {
                     router.skipLoad = true;
                     window.history.back();
                 }
@@ -380,6 +386,12 @@ export class BackButtonManager {
         const [listener, func] = [...this._listeners].pop();
         if (listener) {
             func.apply(listener, arguments);
+        }
+    }
+
+    _onNavigate(ev) {
+        if (!ev.destination.sameDocument && ev.downloadRequest === null) {
+            this._navigating = true;
         }
     }
 
