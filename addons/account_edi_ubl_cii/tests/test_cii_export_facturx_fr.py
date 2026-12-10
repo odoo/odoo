@@ -753,3 +753,21 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
 
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_tax_withholding')
+
+    def test_invoice_collapsed_section(self):
+        tax_10 = self.percent_tax(10.0)
+
+        invoice = self._create_invoice(
+            partner_id=self.partner_fr,
+            partner_bank_id=self.recipient_bank,
+            invoice_line_ids=[
+                self._prepare_invoice_line(name="Section", display_type='line_section', collapse_composition=True, price_unit=0.0),
+                self._prepare_invoice_line(price_unit=100, product_id=self.product, tax_ids=self.tax_20),
+                self._prepare_invoice_line(price_unit=50, product_id=self.product, tax_ids=self.tax_20),
+                self._prepare_invoice_line(price_unit=200, product_id=self.product, tax_ids=tax_10),
+            ],
+            post=True,
+        )
+
+        self._generate_invoice_ubl_file(invoice)
+        self._assert_invoice_ubl_file(invoice, 'test_invoice_collapsed_section')
