@@ -1236,6 +1236,16 @@ class TestTrackingInternals(TestTrackingCommon):
         self.assertEqual(monetary_tracking.old_value_float, 500.0)
         self.assertFalse(monetary_tracking.new_value_float)
 
+    def test_mail_track_properties_whatever_the_records(self):
+        """ The properties are tracked as soon as a definition tracks them, whatever the records the tracked fields
+        are first asked on: the result is cached for the whole model. """
+        self.env['mail.test.properties'].create({
+            'name': 'Parent',
+            'definition_properties': [{'name': 'property_char', 'string': 'Property Char', 'type': 'char', 'tracking': True}],
+        })
+        self.env.transaction.invalidate_ormcache()
+        self.assertIn('properties', self.env['mail.test.properties']._track_get_fields())
+
     @users('employee')
     def test_mail_track_selection_invalid(self):
         """ Check that initial invalid selection values are allowed when tracking """
