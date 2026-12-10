@@ -225,9 +225,21 @@ class PosSession(models.Model):
         if local_data['only_records']:
             return {model: d['records'] for model, d in data.items()}
         if local_data['records']:
-            # Add data to remove from the indexedDB
-            data_to_remove = self.filter_local_data({model: list(d.keys()) for model, d in local_data['records'].items()})
-            for model, ids in data_to_remove.items():
+            # Records already loaded with active_test enabled are known to exist and be active
+            to_filter = {}
+            for model, cached in local_data['records'].items():
+                records = metadata.get(model, {}).get('records')
+                if records and records.env.context.get('active_test', True):
+                    active_ids = set(records._ids)
+                    unchecked_ids = [rec_id for rec_id in map(int, cached) if rec_id not in active_ids]
+                    if not unchecked_ids:
+                        if model in data:
+                            data[model]['to_remove'] = []
+                        continue
+                    to_filter[model] = unchecked_ids
+                else:
+                    to_filter[model] = list(cached)
+            for model, ids in self.filter_local_data(to_filter).items():
                 if model in data:
                     data[model]['to_remove'] = ids
 
@@ -312,10 +324,9 @@ class PosSession(models.Model):
                 # Archived values are flagged by ptav_active, there is no active field
                 domain = Domain.AND([domain, [('ptav_active', '=', True)]])
             try:
-                existing_active_records = self.env[model].search_read(domain, ['id'])
+                existing_active_records = self.env[model].search(domain).ids
             except AccessError:
                 continue
-            existing_active_records = [r['id'] for r in existing_active_records]
 
             non_existent_and_inactive_ids[model] = list(set(ids) - set(existing_active_records))
 

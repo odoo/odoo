@@ -125,14 +125,14 @@ class PosLoadMixin(models.AbstractModel):
 
     @api.model
     def _read_pos_data_from_metadata(self, server_data, local_data, config_id):
-        model = self._name
-        cached_records = local_data['records'].get(model)
-        if cached_records and not self.load_pos_data_force_loading():
-            records = server_data['records'].filtered(
-                lambda x: str(x.id) not in cached_records
-                or (x.write_date and floor(x.write_date.timestamp()) > local_data['records'][model][str(x.id)]))
-        else:
-            records = server_data['records']
+        records = server_data['records']
+        cached_records = local_data['records'].get(self._name)
+        if records and cached_records and not self.load_pos_data_force_loading():
+            records.fetch(['write_date'])
+            records = records.filtered(
+                lambda x: (ts := cached_records.get(str(x.id))) is None
+                or (x.write_date and floor(x.write_date.timestamp()) > ts)
+            )
         return {
             **server_data,
             'records': records._load_pos_data_read(records, config_id),
