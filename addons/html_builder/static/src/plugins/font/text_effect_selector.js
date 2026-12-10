@@ -263,12 +263,14 @@ export class TextEffectSelector extends Component {
         revertTextEffect: t.function(),
         getState: t.function(),
         updateState: t.function(),
+        setTransparentSelection: t.function(),
     });
 
     setup() {
         this.props.updateState();
         this.state = this.props.getState();
         this.dropdown = useDropdownState({
+            onOpen: () => this.props.setTransparentSelection(true),
             onClose: () => this.onCloseDropdown(),
         });
         useSubEnv({
@@ -308,6 +310,7 @@ export class TextEffectSelector extends Component {
     }
 
     onCloseDropdown() {
+        this.props.setTransparentSelection(false);
         this.props.revertTextEffect();
         this.activeElement = undefined;
         if (!this.props.config.editor.isDestroyed) {
