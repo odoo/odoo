@@ -9,6 +9,8 @@
     --o-mail-Composer-chatWindowVPadding: 7px;
     --o-mail-FontSize-xs: 0.65rem;
     --o-mail-Meeting-bgColor: #131313;
+    /* The views' color, also in discuss and the chat windows, which darken it */
+    --o-mail-Message-bubbleMixColor: var(--o-view-background-color);
     --o-mail-Message-sidebarWidth: 48px;
     --o-mail-NavigableList-zIndex: 21;
 }
@@ -47,21 +49,21 @@
 .o-mail-Message-bubble.o-blue,
 .o-mail-Message-bubbleTail.o-blue,
 .o-mail-ThreadPreview-popover:has(.o-mail-ThreadPreview.o-blue) {
-    --o-bubble-bg: color-mix(in srgb, var(--o-colors-bg-subtle-4) 50%, var(--o-view-background-color));
+    --o-bubble-bg: color-mix(in srgb, var(--o-colors-bg-subtle-4) 50%, var(--o-mail-Message-bubbleMixColor));
     --o-bubble-border-color: var(--o-colors-bg-subtle-4);
     --o-bubble-color-base: var(--o-colors-4);
 }
 .o-mail-Message-bubble.o-green,
 .o-mail-Message-bubbleTail.o-green,
 .o-mail-ThreadPreview-popover:has(.o-mail-ThreadPreview.o-green) {
-    --o-bubble-bg: color-mix(in srgb, var(--o-colors-bg-subtle-10) 50%, var(--o-view-background-color));
+    --o-bubble-bg: color-mix(in srgb, var(--o-colors-bg-subtle-10) 50%, var(--o-mail-Message-bubbleMixColor));
     --o-bubble-border-color: var(--o-colors-bg-subtle-10);
     --o-bubble-color-base: var(--o-colors-10);
 }
 .o-mail-Message-bubble.o-orange,
 .o-mail-Message-bubbleTail.o-orange,
 .o-mail-ThreadPreview-popover:has(.o-mail-ThreadPreview.o-orange) {
-    --o-bubble-bg: color-mix(in srgb, var(--o-colors-bg-subtle-2) 50%, var(--o-view-background-color));
+    --o-bubble-bg: color-mix(in srgb, var(--o-colors-bg-subtle-2) 50%, var(--o-mail-Message-bubbleMixColor));
     --o-bubble-border-color: var(--o-colors-bg-subtle-2);
     --o-bubble-color-base: var(--o-colors-2);
 }
