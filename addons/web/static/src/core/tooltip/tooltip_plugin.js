@@ -2,6 +2,7 @@ import { services } from "@web/core/services";
 import { Tooltip } from "./tooltip";
 import { hasTouch } from "@web/core/browser/feature_detection";
 import { PopoverPlugin } from "@web/core/popover/popover_plugin";
+import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { generateHTMLId } from "@web/core/utils/strings";
 
 import { onWillDestroy, Plugin, useListener, usePlugin } from "@odoo/owl";
@@ -53,6 +54,7 @@ const TOOLTIP_SELECTOR_WITH_TITLE = TOOLTIP_SELECTOR + ", [title]";
 
 class TooltipPlugin extends Plugin {
     #popover = usePlugin(PopoverPlugin);
+    #ui = usePlugin(UIPlugin);
     #openTooltipTimeout = null;
     #closeTooltip = null;
     #showTimer = null;
@@ -338,6 +340,9 @@ class TooltipPlugin extends Plugin {
      * @param {MouseEvent|FocusEvent} ev a "mouseenter" or "focusin" event
      */
     #onMouseenterOrFocusin(ev) {
+        if (ev.type === "focusin" && this.#ui.lastInputIsPointer) {
+            return;
+        }
         const target = ev.target?.closest(TOOLTIP_SELECTOR_WITH_TITLE);
         if (!target) {
             return;
