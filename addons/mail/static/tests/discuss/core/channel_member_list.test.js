@@ -532,7 +532,17 @@ test("Can send the invitation again to a member who has not joined yet", async (
         ],
         channel_type: "channel",
     });
-    onRpc("/discuss/channel/member/resend_invitation", () => expect.step("resend_invitation"));
+    let isSent = false;
+    onRpc("/discuss/channel/member/resend_invitation", () => {
+        expect.step("resend_invitation");
+        if (!isSent) {
+            pyEnv["bus.bus"]._sendone(serverState.partnerId, "simple_notification", {
+                message: "Could not contact the mail server.",
+                type: "danger",
+            });
+        }
+        return isSent;
+    });
     await start();
     await openDiscuss(channelId);
     await waitFor(".o-discuss-ChannelMember:count(2)");
@@ -544,6 +554,13 @@ test("Can send the invitation again to a member who has not joined yet", async (
         ".o-dropdown-item:eq(0):has(:text(Send Invite again)):has(:text(2 min. ago)):count(1)"
     );
     await waitFor(".o-dropdown-item:eq(1):has(:text(Remove Member)):count(1)");
+    await click(".o-dropdown-item:has(:text(Send Invite again))");
+    await expect.waitForSteps(["resend_invitation"]);
+    await waitFor(".o_notification:has(:text('Could not contact the mail server.')):count(1)");
+    await animationFrame();
+    expect(".o_notification:has(:text('Invitation sent again to a@b.com.'))").toHaveCount(0);
+    isSent = true;
+    await click(".o-discuss-ChannelMember:has(:text('a@b.com')) [title='Member Actions']");
     await click(".o-dropdown-item:has(:text(Send Invite again))");
     await expect.waitForSteps(["resend_invitation"]);
     await waitFor(".o_notification:has(:text('Invitation sent again to a@b.com.')):count(1)");
