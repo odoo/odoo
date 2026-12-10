@@ -41,6 +41,7 @@ const FUZZY_NAMESPACES = ["default"];
  * @typedef {{
  *  namespace?: string;
  *  provide: ()=>CommandItem[];
+ *  providePreview?: ()=>CommandItem[];
  * }} Provider
  */
 
@@ -193,7 +194,30 @@ export class CommandPalette extends Component {
         const { namespace, searchValue } = this.processSearchValue(config.searchValue || "");
         this.switchNamespace(namespace);
         this.state.searchValue = searchValue;
+        const preview = this.previewCommands(searchValue);
+        if (preview) {
+            await preview;
+            // Opened on the preview: Enter waits for the search, as while typing.
+            this.searchValuePromise = this.race.add(this.search(searchValue));
+            return;
+        }
         await this.race.add(this.search(searchValue));
+    }
+
+    /**
+     * Shows the commands that the providers of the namespace give without waiting
+     * (`providePreview`), until the search replaces them.
+     * @param {string} searchValue
+     */
+    previewCommands(searchValue) {
+        const namespace = this.state.namespace;
+        if (this.providersByNamespace[namespace].some((provider) => provider.providePreview)) {
+            return this.setCommands(
+                namespace,
+                { searchValue, activeElement: this.activeElement, sessionId: this._sessionId },
+                { preview: true }
+            );
+        }
     }
 
     /**
@@ -201,13 +225,14 @@ export class CommandPalette extends Component {
      * Selects the first command in the new list.
      * @param {string} namespace
      * @param {object} options
+     * @param {{ preview?: boolean }} [params] whether to take the `providePreview` commands
      */
-    async setCommands(namespace, options = {}) {
+    async setCommands(namespace, options = {}, { preview = false } = {}) {
         this.categoryKeys = ["default"];
         this.categoryNames = {};
         const proms = this.providersByNamespace[namespace].map((provider) => {
-            const { provide } = provider;
-            const result = this.scope.run(() => provide(options));
+            const { provide, providePreview = () => [] } = provider;
+            const result = this.scope.run(() => (preview ? providePreview : provide)(options));
             return result;
         });
         let commands = (await this.keepLast.add(Promise.all(proms))).flat();
@@ -338,6 +363,7 @@ export class CommandPalette extends Component {
             this.switchNamespace(namespace);
         }
         this.state.searchValue = searchValue;
+        this.previewCommands(searchValue);
         this.searchValuePromise = this.lastDebounceSearch(searchValue).catch(() => {
             this.searchValuePromise = null;
         });
