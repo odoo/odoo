@@ -1,3 +1,5 @@
+$o-table-cell-padding: 0.5rem;
+
 th.o_table_header {
     background-color: #F7F7F7;
     font-weight: 900;
@@ -8,6 +10,13 @@ th.o_table_header {
         > *:last-child {
             margin-bottom: 0;
         }
+    }
+
+    // Rows covered by a rowspan may have no cells of their own, while the row
+    // containing the span needs an explicit height to ensure the merged cell
+    // spans the expected height.
+    tr:not(:has(td, th)), tr:has(> [rowspan]) {
+        height: calc(1em * #{$line-height-base} + #{$o-table-cell-padding} * 2);
     }
 }
 
