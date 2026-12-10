@@ -103,6 +103,7 @@ class TestMrpOrder(TestMrpCommon, MailCase):
 
         date_start = fields.Datetime.now() - timedelta(days=1)
         test_quantity = 3.0
+        self.bom_1.duration = 60
         man_order_form = Form(self.env['mrp.production'].with_user(self.user_mrp_user))
         man_order_form.product_id = self.product_4
         man_order_form.bom_id = self.bom_1
@@ -116,6 +117,7 @@ class TestMrpOrder(TestMrpCommon, MailCase):
         self.assertEqual(man_order.state, 'draft', "Production order should be in draft state.")
         man_order.action_confirm()
         self.assertEqual(man_order.state, 'confirmed', "Production order should be in confirmed state.")
+        self.assertEqual(man_order.remaining_time, 60 * test_quantity / self.bom_1.product_qty * self.product_4.uom_id.factor)
 
         # check production move
         production_move = man_order.move_finished_ids
@@ -145,6 +147,7 @@ class TestMrpOrder(TestMrpCommon, MailCase):
         backorder = Form(self.env['mrp.production.backorder'].with_context(**action['context'])).save()
         Form.from_action(self.env, backorder.action_close_mo()).save().action_confirm()
         self.assertEqual(man_order.state, 'done', "Production order should be done.")
+        self.assertEqual(man_order.remaining_time, 0)
 
         # check that copy handles moves correctly
         mo_copy = man_order.copy()

@@ -973,10 +973,18 @@ class MrpProduction(models.Model):
         for production in self:
             production.product_name = production.product_id.with_context(display_default_code=False).display_name
 
-    @api.depends('workorder_ids.remaining_time')
+    @api.depends('workorder_ids.remaining_time', 'state', 'bom_id.duration', 'product_qty', 'uom_id')
     def _compute_remaining_time(self):
         for production in self:
-            production.remaining_time = sum(production.workorder_ids.mapped('remaining_time'))
+            bom = production.bom_id
+            if production.workorder_ids:
+                production.remaining_time = sum(production.workorder_ids.mapped('remaining_time'))
+            elif production.state in ('done', 'cancel') or not bom:
+                production.remaining_time = 0.0
+            else:
+                # Scale the BoM duration to the MO quantity
+                quantity = production.uom_id._compute_quantity(production.product_qty, bom.uom_id)
+                production.remaining_time = bom.duration * quantity / bom.product_qty
 
     @api.depends('workorder_ids.time_ids')
     def _compute_active_workcenter_ids(self):
