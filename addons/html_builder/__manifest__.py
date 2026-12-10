@@ -15,6 +15,7 @@
             'html_builder/static/src/**/*.variables.scss',
         ],
         'web.assets_backend': [
+            'html_builder/static/src/scss/css_variables.css',
             'html_builder/static/src/utils/keyboard_navigation.js',
         ],
         # this bundle is lazy loaded when the editor is ready
@@ -27,7 +28,7 @@
             'web/static/lib/bootstrap/scss/_maps.scss',
             'web/static/fonts/fonts.scss',
             'html_builder/static/src/**/*',
-            ('remove', 'html_builder/static/src/scss/css_variables.scss'),
+            ('remove', 'html_builder/static/src/scss/css_variables.css'),
             ('remove', 'html_builder/static/src/**/*.edit.*'),
             ('remove', 'html_builder/static/src/**/*.dark.css'),
         ],
@@ -53,15 +54,12 @@
             'web/static/lib/bootstrap/scss/_variables.scss',
             'web/static/lib/bootstrap/scss/_maps.scss',
             'html_editor/static/src/scss/css_variables.scss',
-            'html_builder/static/src/scss/css_variables.scss',
+            'html_builder/static/src/scss/css_variables.css',
             'html_builder/static/src/snippets/snippet_viewer.scss',
         ],
         'web.assets_unit_tests': [
             'html_builder/static/tests/**/*',
             ('include', 'html_builder.assets'),
-        ],
-        'web._assets_bootstrap_backend': [
-            'html_builder/static/src/scss/css_variables.scss',
         ],
     },
     'license': 'LGPL-3',

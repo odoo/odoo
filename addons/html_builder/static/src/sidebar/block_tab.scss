@@ -5,6 +5,7 @@ $o-we-zindex: $o-we-overlay-zindex + 1 !default;
 .o_snippet {
     /* No root because can be dragged and dropped and the helper is in the body. */
     --o-hb-snippet-border-radius: .375rem; /* Bootstrap's, not the backend's */
+    --o-we-sidebar-blocks-content-snippet-bg: var(--o-we-bg-lighter);
 
     position: relative;
     z-index: $o-we-zindex;
@@ -150,6 +151,8 @@ $o-we-zindex: $o-we-overlay-zindex + 1 !default;
     }
 
     #snippet_custom_content .o_snippet {
+        --o-we-sidebar-content-field-button-group-button-spacing: var(--o-we-sidebar-content-field-label-spacing);
+
         display: flex;
         width: 100%;
 

@@ -97,7 +97,7 @@
         'mass_mailing.assets_iframe_theme_selector': [
             ('include', 'mass_mailing.assets_iframe_helpers'),
             'html_editor/static/src/scss/css_variables.scss',
-            'html_builder/static/src/scss/css_variables.scss',
+            'html_builder/static/src/scss/css_variables.css',
             'mass_mailing/static/src/themes/iframe_assets/**/*',
         ],
         # Assets for theme selector template preview shadowdom
@@ -143,7 +143,7 @@
             ('include', 'html_builder.assets_inside_builder_iframe'),
             ('include', 'mass_mailing.assets_iframe_style_base'),
             'html_editor/static/src/scss/css_variables.scss',
-            'html_builder/static/src/scss/css_variables.scss',
+            'html_builder/static/src/scss/css_variables.css',
             'mass_mailing/static/src/builder/**/*.inside.css',
         ],
         'mass_mailing.assets_mail_clients': [

@@ -12,6 +12,13 @@ div[data-oe-local-overlay-id="builder-overlay-container"] {
     pointer-events: none;
 
     .oe_overlay {
+        --o-we-handle-contrast-border: 1px solid var(--o-we-contrast-border-color);
+        --o-we-handle-edge-size: var(--o-we-handles-btn-size);
+        --o-we-handles-btn-size: 14px;
+        /* High enough for long pages: 10000px was too small. */
+        --o-we-handles-offset-to-hide: 100000px;
+        --o-we-hover-overlay-color: var(--o-we-contrast-border-color);
+
         position: absolute;
         display: none;
         border-color: var(--o-we-handles-accent-color);
@@ -115,7 +122,7 @@ div[data-oe-local-overlay-id="builder-overlay-container"] {
                         transform: translateY(-50%);
 
                         &::before {
-                            transform: translateY($o-we-handle-border-width * 0.5);
+                            transform: translateY(calc(var(--o-we-handle-border-width) * 0.5));
                         }
                     }
 
@@ -131,7 +138,7 @@ div[data-oe-local-overlay-id="builder-overlay-container"] {
                         transform: translateY(50%);
 
                         &:before {
-                            transform: translateY($o-we-handle-border-width * -0.5);
+                            transform: translateY(calc(var(--o-we-handle-border-width) * -0.5));
                         }
                     }
 
