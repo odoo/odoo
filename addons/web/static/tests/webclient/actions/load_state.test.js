@@ -73,6 +73,7 @@ defineActions([
     {
         id: 2,
         xml_id: "action_2",
+        name: "Server Action 2",
         type: "ir.actions.server",
     },
     {
@@ -1046,6 +1047,7 @@ describe(`new urls`, () => {
         expect(browser.location.href).toBe("http://example.com/odoo/action-2/2", {
             message: "url did not change",
         });
+        await contains(".modal .btn-primary").click();
         expect.verifySteps(["action: 2"]);
     });
 
@@ -1054,6 +1056,7 @@ describe(`new urls`, () => {
             {
                 id: 2000,
                 xml_id: "action_2000",
+                name: "Server Action 2000",
                 type: "ir.actions.server",
                 path: "my-path",
             },
@@ -1074,6 +1077,8 @@ describe(`new urls`, () => {
         redirect("/odoo/my-path/2");
         logHistoryInteractions();
         await mountWebClient();
+        await contains(".modal .btn-primary").click();
+        await animationFrame();
         expect(browser.location.href).toBe("http://example.com/odoo/my-path/2", {
             message: "url did not change",
         });
@@ -1104,6 +1109,44 @@ describe(`new urls`, () => {
         ]);
     });
 
+    test("server action from the url asks for confirmation", async () => {
+        redirect("/odoo/action-2?active_ids=3");
+        onRpc("/web/action/run", async (request) => {
+            const { params } = await request.json();
+            expect.step({ action: params.action_id, active_ids: params.context.active_ids });
+            return 1001;
+        });
+
+        await mountWebClient();
+        expect(".modal-body p").toHaveText("Are you sure you want to run Server Action 2?");
+        expect.verifySteps([]);
+
+        await contains(".modal .btn-primary").click();
+        await animationFrame();
+        expect.verifySteps([{ action: 2, active_ids: [3] }]);
+        expect(".modal").toHaveCount(0);
+        expect(".test_client_action").toHaveCount(1);
+    });
+
+    test("server action from the url with don't ask again", async () => {
+        redirect("/odoo/action-2");
+        onRpc("/web/action/run", () => {
+            expect.step("run");
+            return 1001;
+        });
+
+        await mountWebClient();
+        await contains(".modal input[type=checkbox]").click();
+        await contains(".modal .btn-primary").click();
+        await animationFrame();
+        expect.verifySteps(["run"]);
+
+        await getService("action").loadState({ action: 2, actionStack: [{ action: 2 }] });
+        await animationFrame();
+        expect(".modal").toHaveCount(0);
+        expect.verifySteps(["run"]);
+    });
+
     test(`state with integer active_ids should not crash`, async () => {
         redirect("/odoo/action-2?active_ids=3");
         logHistoryInteractions();
@@ -1119,6 +1162,7 @@ describe(`new urls`, () => {
         expect(browser.location.href).toBe("http://example.com/odoo/action-2?active_ids=3", {
             message: "url did not change",
         });
+        await contains(".modal .btn-primary").click();
         // pushState was not called
         expect.verifySteps([{ action: 2, active_ids: [3] }]);
     });
@@ -2411,6 +2455,30 @@ describe(`legacy urls`, () => {
         ]);
     });
 
+    test("discarded server action from the url opens the action of the menu", async () => {
+        redirect("/web#action=2&menu_id=1");
+        onRpc("/web/action/run", () => expect.step("run"));
+
+        await mountWebClient();
+        await contains(".modal .btn-secondary").click();
+        await animationFrame();
+        expect(".modal").toHaveCount(0);
+        expect(".test_client_action").toHaveText("ClientAction_Id 1");
+        expect.verifySteps([]);
+    });
+
+    test("discarded server action of the url menu is not run", async () => {
+        defineMenus([{ id: 3, actionID: 2 }]);
+        redirect("/web#menu_id=3");
+        onRpc("/web/action/run", () => expect.step("run"));
+
+        await mountWebClient();
+        await contains(".modal .btn-secondary").click();
+        await animationFrame();
+        expect(".modal").toHaveCount(0);
+        expect.verifySteps([]);
+    });
+
     test(`state with integer active_ids should not crash`, async () => {
         redirect("/web#action=2&active_ids=3");
         onRpc("/web/action/run", async (request) => {
@@ -2421,6 +2489,7 @@ describe(`legacy urls`, () => {
         });
 
         await mountWebClient();
+        await contains(".modal .btn-primary").click();
         // pushState was not called
         expect.verifySteps([{ action: 2, active_ids: [3] }]);
     });
