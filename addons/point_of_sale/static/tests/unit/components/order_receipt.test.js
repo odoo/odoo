@@ -327,7 +327,7 @@ test("point_of_sale.test_receipt_company_logo_tour, point_of_sale.test_receipt_n
         const product = store.models["product.template"].get(5);
 
         setProductPrice(product, 5, []);
-        store.config.logo = {
+        store.config.receipt_logo = {
             content: receiptCase.logo,
         };
         store.config.phone = receiptCase.contact_info;
@@ -354,7 +354,7 @@ test("point_of_sale.test_receipt_custom_logo_tour: custom logo and phone display
         content: data,
     };
     store.config.custom_logo = customLogo;
-    store.config.logo = customLogo;
+    store.config.receipt_logo = customLogo;
     store.config.custom_phone = "555-999";
     store.config.phone = "555-999";
     await store.addLineToOrder({ product_tmpl_id: product, qty: 1 }, order);

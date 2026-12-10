@@ -106,14 +106,14 @@ class PosConfig(models.Model):
             'iface_available_categ_ids', 'module_pos_restaurant', 'self_ordering_mode',
             'self_ordering_service_mode', 'self_ordering_default_language_id', 'self_ordering_available_language_ids',
             'self_ordering_image_home_ids', 'self_ordering_default_user_id', 'self_ordering_pay_after',
-            'self_ordering_image_brand', 'self_ordering_image_brand_name', 'currency_id', 'has_paper',
+            'self_ordering_image_brand_name', 'currency_id', 'has_paper',
             'floor_ids', 'fiscal_position_ids', 'receipt_header', 'receipt_footer', 'current_session_id',
             'pricelist_id', 'available_pricelist_ids', 'default_fiscal_position_id', 'use_pricelist', 'module_pos_restaurant',
             'rounding_method', 'cash_rounding', 'only_round_cash_method',
             'available_preset_ids', 'default_preset_id', 'use_presets', 'iface_tax_included',
             'status', 'self_ordering_image_background_ids', 'preparation_printer_ids',
             'receipt_printer_ids', 'use_order_printer', 'pos_snooze_ids', 'self_ordering_primary_color',
-            'logo', 'receipt_address', 'phone', 'email', 'website', 'tip_product_id', 'module_pos_discount',
+            'receipt_logo', 'receipt_address', 'phone', 'email', 'website', 'tip_product_id', 'module_pos_discount',
             'iface_group_by_categ',
         ]
 
