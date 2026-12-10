@@ -176,6 +176,13 @@ export class EditorOverlay extends Component {
                 : targetRect.right - parseFloat(getComputedStyle(closestEl).paddingRight) - closestEl.clientRight;
             rect = new DOMRect(coordX, targetRect.y, 0, targetRect.height);
         }
+        console.log(
+            "[debug check rect]",
+            range.startContainer.nodeName,
+            range.startOffset,
+            JSON.stringify(rect),
+            selection.focusNode?.nodeName
+        );
         return rect;
     }
 
