@@ -358,6 +358,15 @@
             background: var(--KanbanGroup-background);
         }
 
+        .o_action_manager > .o_action > .o_component_with_search_panel > & > .o_kanban_group {
+            @include media-breakpoint-up(md) {
+                @include media-only(screen) {
+                    align-self: flex-start;
+                    min-height: 100%;
+                }
+            }
+        }
+
         .o_kanban_group,
         .o_column_quick_create {
             flex-basis: var(--KanbanGroup-width);
