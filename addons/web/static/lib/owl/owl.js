@@ -154,6 +154,10 @@ var owl = (() => {
     atom.observers.add(currentComputation);
   }
   function onWriteAtom(atom) {
+    invalidateAtom(atom);
+    runWriteEffects();
+  }
+  function invalidateAtom(atom) {
     for (const ctx of atom.observers) {
       const flags = ctx.flags;
       if (!(flags & 3)) {
@@ -170,6 +174,8 @@ var owl = (() => {
         pendingDisposals.add(ctx);
       }
     }
+  }
+  function runWriteEffects() {
     let hasError = false;
     let error;
     if (immediateObservers.length) {
@@ -512,7 +518,15 @@ var owl = (() => {
     if (!keyToAtomItem.has(key)) {
       return;
     }
-    onWriteAtom(keyToAtomItem.get(key));
+    invalidateAtom(keyToAtomItem.get(key));
+    hasInvalidatedAtom = true;
+  }
+  var hasInvalidatedAtom = false;
+  function endTargetWrite() {
+    if (hasInvalidatedAtom) {
+      hasInvalidatedAtom = false;
+      runWriteEffects();
+    }
   }
   function onWriteDroppedIndices(target, newLength) {
     const keyToAtomItem = targetToKeysToAtomItem.get(target);
@@ -597,12 +611,14 @@ var owl = (() => {
             onWriteDroppedIndices(target, target.length);
           }
         }
+        endTargetWrite();
         return ret;
       },
       deleteProperty(target, key) {
         const ret = Reflect.deleteProperty(target, key);
         onWriteTargetKey(target, KEYCHANGES);
         onWriteTargetKey(target, key);
+        endTargetWrite();
         return ret;
       },
       ownKeys(target) {
@@ -660,6 +676,7 @@ var owl = (() => {
       if (originalValue !== target[getterName](key)) {
         onWriteTargetKey(target, key);
       }
+      endTargetWrite();
       return ret;
     };
   }
@@ -671,6 +688,7 @@ var owl = (() => {
       for (const key of allKeys) {
         onWriteTargetKey(target, key);
       }
+      endTargetWrite();
     };
   }
   var rawTypeToFuncHandlers = {
@@ -738,6 +756,7 @@ var owl = (() => {
       return readValue;
     };
     readSignal[atomSymbol] = atom;
+    readSignal.peek = () => readValue;
     readSignal.set = function writeSignal(newValue) {
       if (equalsFn(atom.value, newValue)) {
         return;
@@ -832,7 +851,17 @@ var owl = (() => {
       }
       return computation.value;
     }
+    function peekComputed() {
+      if (computation.flags & 3) {
+        updateComputation(computation);
+      }
+      if (hasError) {
+        throw computation.value;
+      }
+      return computation.value;
+    }
     readComputed[atomSymbol] = computation;
+    readComputed.peek = peekComputed;
     readComputed.set = options.set ?? readonlySetter;
     getScope()?.computations.push(computation);
     return readComputed;
@@ -1611,6 +1640,11 @@ ${issueStrings}`);
     // from Scope.
     ready = Promise.resolve();
     hasPendingReady = false;
+    // Plugins given to `startPlugins` that are not started yet, by id (see
+    // getDependency).
+    pendingPlugins = /* @__PURE__ */ new Map();
+    // The plugin being started, to name it in errors.
+    startingPlugin = null;
     constructor(app, options = {}) {
       super(app);
       this.config = options.config ?? {};
@@ -1630,6 +1664,25 @@ ${issueStrings}`);
     getPlugin(pluginConstructor) {
       return this.getPluginById(pluginConstructor.id);
     }
+    /**
+     * Returns the plugin that a plugin of this manager depends on, which this
+     * manager or a parent must provide. A plugin that this manager is about to
+     * start is started now: otherwise, the lookup would find the one of a parent
+     * manager, and the result would depend on the order of the plugins given to
+     * `startPlugins`.
+     */
+    getDependency(pluginConstructor) {
+      const pending = this.pendingPlugins.get(pluginConstructor.id);
+      if (pending) {
+        return this.startPlugin(pending);
+      }
+      const plugin = this.getPlugin(pluginConstructor);
+      if (!plugin) {
+        const user = this.startingPlugin ? ` (used by plugin "${this.startingPlugin.id}")` : "";
+        throw new OwlError(`Unknown plugin "${pluginConstructor.id}"${user}`);
+      }
+      return plugin;
+    }
     startPlugin(pluginConstructor) {
       if (!pluginConstructor.id) {
         throw new OwlError(`Plugin "${pluginConstructor.name}" has no id`);
@@ -1643,10 +1696,17 @@ ${issueStrings}`);
         }
         return null;
       }
-      const plugin = new pluginConstructor();
-      this.plugins[pluginConstructor.id] = plugin;
-      plugin.setup();
-      return plugin;
+      this.pendingPlugins.delete(pluginConstructor.id);
+      const previous = this.startingPlugin;
+      this.startingPlugin = pluginConstructor;
+      try {
+        const plugin = new pluginConstructor();
+        this.plugins[pluginConstructor.id] = plugin;
+        plugin.setup();
+        return plugin;
+      } finally {
+        this.startingPlugin = previous;
+      }
     }
     startPlugins(pluginConstructors) {
       const fresh = pluginConstructors.filter((ctor) => {
@@ -1658,6 +1718,9 @@ ${issueStrings}`);
       });
       if (!fresh.length) {
         return;
+      }
+      for (const ctor of fresh) {
+        this.pendingPlugins.set(ctor.id, ctor);
       }
       fresh.sort((p1, p2) => p1.sequence - p2.sequence);
       const batches = [];
@@ -1861,9 +1924,9 @@ ${issueStrings}`);
     }
   }
   function makeListener(handler) {
-    const attachedDuring = currentEvent?.deref();
+    const attachedDuring = currentEvent;
     return function(ev) {
-      if (ev === attachedDuring) {
+      if (ev === attachedDuring?.deref()) {
         return;
       }
       setCurrentEvent(ev);
@@ -1875,13 +1938,9 @@ ${issueStrings}`);
   }
   function usePlugin(pluginType) {
     const scope = useScope();
-    let plugin = scope.pluginManager.getPluginById(pluginType.id);
+    const plugin = scope instanceof PluginManager ? scope.getDependency(pluginType) : scope.pluginManager.getPlugin(pluginType);
     if (!plugin) {
-      if (scope instanceof PluginManager) {
-        plugin = scope.pluginManager.startPlugin(pluginType);
-      } else {
-        throw new OwlError(`Unknown plugin "${pluginType.id}"`);
-      }
+      throw new OwlError(`Unknown plugin "${pluginType.id}"`);
     }
     const scoped = pluginType.scoped;
     return scoped ? scoped(plugin, scope) : plugin;
@@ -2505,10 +2564,14 @@ ${issueStrings}`);
     }
     patch(other) {
       const text2 = other.text;
-      if (this.text !== text2) {
-        characterDataSetData.call(this.el, toText(text2));
-        this.text = text2;
+      if (this.text === text2) {
+        return;
       }
+      const data = toText(text2);
+      if (data !== toText(this.text)) {
+        characterDataSetData.call(this.el, data);
+      }
+      this.text = text2;
     }
     toString() {
       return this.text;
@@ -2526,7 +2589,7 @@ ${issueStrings}`);
       case "boolean":
         return value ? "true" : "false";
       default:
-        return value || "";
+        return value ? String(value) : "";
     }
   }
   var getDescriptor3 = (o, p) => Object.getOwnPropertyDescriptor(o, p);
@@ -2754,7 +2817,7 @@ ${issueStrings}`);
             idx: info.idx,
             refIdx: info.refIdx,
             setData: setText,
-            updateData: setText
+            updateData: updateText
           });
           break;
         case "child":
@@ -3008,6 +3071,12 @@ ${issueStrings}`);
   function setText(value) {
     characterDataSetData2.call(this, toText(value));
   }
+  function updateText(value, oldValue) {
+    const data = toText(value);
+    if (data !== toText(oldValue)) {
+      characterDataSetData2.call(this, data);
+    }
+  }
   var getDescriptor4 = (o, p) => Object.getOwnPropertyDescriptor(o, p);
   var nodeInsertBefore3;
   var nodeAppendChild;
@@ -3102,6 +3171,7 @@ ${issueStrings}`);
       let endVn1 = ch1[endIdx1];
       let endVn2 = ch2[endIdx2];
       let mapping = void 0;
+      let newKeys = void 0;
       while (startIdx1 <= endIdx1 && startIdx2 <= endIdx2) {
         if (startVn1 === null) {
           startVn1 = ch1[++startIdx1];
@@ -3145,6 +3215,23 @@ ${issueStrings}`);
           cMoveBefore.call(endVn1, nextChild, _anchor);
           endVn1 = ch1[--endIdx1];
           startVn2 = ch2[++startIdx2];
+          continue;
+        }
+        newKeys = newKeys || createMapping(ch2, startIdx2, endIdx2);
+        if (newKeys[startKey1] === void 0) {
+          if (withBeforeRemove) {
+            beforeRemove.call(startVn1);
+          }
+          cRemove.call(startVn1);
+          startVn1 = ch1[++startIdx1];
+          continue;
+        }
+        if (newKeys[endKey1] === void 0) {
+          if (withBeforeRemove) {
+            beforeRemove.call(endVn1);
+          }
+          cRemove.call(endVn1);
+          endVn1 = ch1[--endIdx1];
           continue;
         }
         mapping = mapping || createMapping(ch1, startIdx1, endIdx1);
@@ -3267,7 +3354,7 @@ ${issueStrings}`);
         return;
       }
       const html2 = other.html;
-      if (this.html !== html2) {
+      if (this.html !== html2 && String(this.html) !== String(html2)) {
         const parent = this.parentEl;
         const afterNode = this.content[0];
         const template = document.createElement("template");
@@ -3406,7 +3493,7 @@ ${issueStrings}`);
   }
 
   // ../owl-runtime/dist/owl-runtime.es.js
-  var version = "3.0.0-beta.2";
+  var version = "3.0.0-beta.3";
   var fibersInError = /* @__PURE__ */ new WeakMap();
   var nodeErrorHandlers = /* @__PURE__ */ new WeakMap();
   function invokeErrorHandlers(node, error, finalize, markFibers) {
@@ -4224,7 +4311,7 @@ ${issueStrings}`);
       if (slotBDom) {
         child1 = dynamic ? toggler(name, slotBDom) : slotBDom;
       } else {
-        child2 = defaultContent(ctx, parent, key);
+        child2 = defaultContent(ctx, parent, key + "__default");
       }
       return multi([child1, child2]);
     }
@@ -4671,6 +4758,7 @@ ${issueStrings}`);
         reject(e);
       }
       let fiber = null;
+      let isMounted = false;
       let preparedPromise = null;
       let resolvePrepared = null;
       let destroyed = false;
@@ -4700,6 +4788,8 @@ ${issueStrings}`);
         });
         preparedPromise = ready;
         node.mounted.push(() => {
+          isMounted = true;
+          fiber = null;
           resolve(node.component);
           handlers.shift();
         });
@@ -4726,7 +4816,7 @@ ${issueStrings}`);
         if (destroyed) {
           return promise;
         }
-        if (error) {
+        if (error || isMounted) {
           return promise;
         }
         _App.validateTarget(target);
@@ -4736,7 +4826,7 @@ ${issueStrings}`);
       };
       const root = {
         get prepared() {
-          return fiber ? fiber.counter === 0 : false;
+          return isMounted || (fiber ? fiber.counter === 0 : false);
         },
         get destroyed() {
           return destroyed;
@@ -5201,13 +5291,13 @@ ${issueStrings}`);
   };
   var __info__ = {
     version: App.version,
-    date: "2026-12-01T15:46:49.893Z",
-    hash: "a7923d7c",
+    date: "2026-12-10T14:41:46.738Z",
+    hash: "c809bec5",
     url: "https://github.com/odoo/owl"
   };
 
   // ../owl-compiler/dist/owl-compiler.es.js
-  var RESERVED_WORDS = "true,false,NaN,null,undefined,debugger,console,window,in,instanceof,new,function,return,eval,void,Math,RegExp,Array,Object,Date,__globals__".split(
+  var RESERVED_WORDS = "true,false,NaN,null,undefined,debugger,console,window,in,instanceof,typeof,new,function,return,eval,void,Math,RegExp,Array,Object,Date,__globals__".split(
     ","
   );
   var WORD_REPLACEMENT = Object.assign(/* @__PURE__ */ Object.create(null), {
@@ -5271,7 +5361,7 @@ ${issueStrings}`);
     let s = expr[0];
     if (s && s.match(/[0-9]/)) {
       let i = 1;
-      while (expr[i] && expr[i].match(/[0-9]|\./)) {
+      while (expr[i] && expr[i].match(/[\w.]/)) {
         s += expr[i];
         i++;
       }
@@ -5349,7 +5439,10 @@ ${issueStrings}`);
   }
   var isLeftSeparator = (token) => token && (token.type === "LEFT_BRACE" || token.type === "COMMA");
   var isRightSeparator = (token) => token && (token.type === "RIGHT_BRACE" || token.type === "COMMA");
-  var paddedValues = /* @__PURE__ */ new Map([["in ", " in "]]);
+  var paddedValues = /* @__PURE__ */ new Map([
+    ["in ", " in "],
+    ["instanceof", " instanceof "]
+  ]);
   function processExpr(expr, seededLocals) {
     const scopeStack2 = [];
     if (seededLocals?.size) {
@@ -5524,11 +5617,10 @@ ${"-".repeat(columnIndex - 1)}^`;
     Value: 8
   };
   var cache2 = /* @__PURE__ */ new WeakMap();
-  function parse(xml2, customDir, templateName) {
+  function parse(xml2, customDir) {
     const ctx = {
       inPreTag: false,
-      customDirectives: customDir,
-      templateName
+      customDirectives: customDir
     };
     if (typeof xml2 === "string") {
       const elem = parseXML(`<t>${xml2}</t>`).firstChild;
@@ -5546,6 +5638,7 @@ ${"-".repeat(columnIndex - 1)}^`;
     return parseNode(xml2, ctx) || { type: ASTType.Text, value: "" };
   }
   var REMOVED_DIRECTIVES = {
+    "t-esc": "use 't-out'",
     "t-raw": "use 't-out' with a value marked as safe with the 'markup' function",
     "t-slot": "use 't-call-slot' to render a slot",
     "t-portal": "use the 'Portal' component"
@@ -5553,7 +5646,6 @@ ${"-".repeat(columnIndex - 1)}^`;
   var KNOWN_DIRECTIVES = /* @__PURE__ */ new Set([
     "t-name",
     "t-out",
-    "t-esc",
     "t-if",
     "t-elif",
     "t-else",
@@ -5585,37 +5677,32 @@ ${"-".repeat(columnIndex - 1)}^`;
   function isKnownDirective(attr) {
     return KNOWN_DIRECTIVES.has(attr) || isAttributeDirective(attr) || KNOWN_DIRECTIVE_PREFIXES.some((prefix) => attr.startsWith(prefix));
   }
-  function directiveMessage(attr, node, usedWith) {
+  function directiveError(attr, node, usedWith) {
     if (!isKnownDirective(attr)) {
       const hint = REMOVED_DIRECTIVES[attr];
-      return `Unknown QWeb directive: '${attr}'${hint ? ` (${hint})` : ""}`;
+      return new OwlError(`Unknown QWeb directive: '${attr}'${hint ? ` (${hint})` : ""}`);
     }
     if (attr === "t-elif" || attr === "t-else") {
-      return "t-elif and t-else directives must be preceded by a t-if or t-elif directive";
+      return new OwlError(
+        "t-elif and t-else directives must be preceded by a t-if or t-elif directive"
+      );
     }
     if (attr === "t-translation") {
-      return `Directive 't-translation' only accepts the value "off"`;
+      return new OwlError(`Directive 't-translation' only accepts the value "off"`);
     }
     if (usedWith) {
-      return `Directive '${attr}' cannot be used with '${usedWith}'`;
+      return new OwlError(`Directive '${attr}' cannot be used with '${usedWith}'`);
     }
-    return `Directive '${attr}' is not supported on <${node.tagName}> nodes`;
-  }
-  function warn(message, ctx) {
-    const template = ctx.templateName ? ` (template "${ctx.templateName}")` : "";
-    console.warn(`${message}${template}`);
-  }
-  function warnIgnoredDirective(message, ctx) {
-    warn(`${message}: it is ignored`, ctx);
+    return new OwlError(`Directive '${attr}' is not supported on <${node.tagName}> nodes`);
   }
   var slotDefinitionNodes = /* @__PURE__ */ new WeakSet();
   function isSlotAttribute(node, attr) {
     return slotDefinitionNodes.has(node) && (attr === "t-slot-scope" || attr.startsWith("t-on-") || attr.startsWith("t-translation-context-"));
   }
-  function checkNoUnknownDirective(node, ctx, isHandled, usedWith) {
+  function checkNoUnknownDirective(node, isHandled, usedWith) {
     for (const attr of node.getAttributeNames()) {
       if (attr.startsWith("t-") && attr !== "t-name" && !isHandled?.(attr) && !isSlotAttribute(node, attr)) {
-        warnIgnoredDirective(directiveMessage(attr, node, usedWith), ctx);
+        throw directiveError(attr, node, usedWith);
       }
     }
   }
@@ -5629,7 +5716,7 @@ ${"-".repeat(columnIndex - 1)}^`;
     if (node.tagName !== "t") {
       return null;
     }
-    checkNoUnknownDirective(node, ctx);
+    checkNoUnknownDirective(node);
     return parseChildNodes(node, ctx);
   }
   var lineBreakRE = /[\r\n]/;
@@ -5776,11 +5863,7 @@ ${"-".repeat(columnIndex - 1)}^`;
           continue;
         }
         if (attr.startsWith("t-") && !isAttributeDirective(attr)) {
-          if (!attr.startsWith("t-att")) {
-            throw new OwlError(directiveMessage(attr, node));
-          }
-          warnIgnoredDirective(directiveMessage(attr, node), ctx);
-          continue;
+          throw directiveError(attr, node);
         }
         const tModel = ctx.tModelInfo;
         if (tModel && ["t-att-value", "t-attf-value"].includes(attr)) {
@@ -5808,27 +5891,20 @@ ${"-".repeat(columnIndex - 1)}^`;
     };
   }
   function parseTOutNode(node, ctx) {
-    if (!node.hasAttribute("t-out") && !node.hasAttribute("t-esc")) {
+    if (!node.hasAttribute("t-out")) {
       return null;
     }
-    if (node.hasAttribute("t-esc")) {
-      warn(
-        `t-esc has been deprecated in favor of t-out. If the value to render is not wrapped by the "markup" function, it will be escaped`,
-        ctx
-      );
-    }
-    const expr = node.getAttribute("t-out") || node.getAttribute("t-esc");
+    const expr = node.getAttribute("t-out");
     node.removeAttribute("t-out");
-    node.removeAttribute("t-esc");
     if (node.hasAttribute("t-set")) {
-      warnIgnoredDirective(directiveMessage("t-set", node, "t-out"), ctx);
+      throw directiveError("t-set", node, "t-out");
     }
     const tOut = { type: ASTType.TOut, expr, body: null };
     const ref2 = node.getAttribute("t-ref");
     node.removeAttribute("t-ref");
     const ast = parseNode(node, ctx);
     if (ref2 && ast?.type !== ASTType.DomNode) {
-      warnIgnoredDirective(directiveMessage("t-ref", node), ctx);
+      throw directiveError("t-ref", node);
     }
     if (!ast) {
       return tOut;
@@ -5911,7 +5987,7 @@ ${"-".repeat(columnIndex - 1)}^`;
     const context = node.getAttribute("t-call-context");
     node.removeAttribute("t-call");
     node.removeAttribute("t-call-context");
-    checkNoUnknownDirective(node, ctx, (attr) => attr.startsWith("t-translation-context-"), "t-call");
+    checkNoUnknownDirective(node, (attr) => attr.startsWith("t-translation-context-"), "t-call");
     let attrs = null;
     let attrsTranslationCtx = null;
     for (let attributeName of node.getAttributeNames()) {
@@ -5940,13 +6016,12 @@ ${"-".repeat(columnIndex - 1)}^`;
       return null;
     }
     if (node.tagName !== "t") {
-      warn(
-        `Directive 't-call-block' can only be used on <t> nodes (used on a <${node.tagName}>): the <${node.tagName}> is ignored`,
-        ctx
+      throw new OwlError(
+        `Directive 't-call-block' can only be used on <t> nodes (used on a <${node.tagName}>)`
       );
     }
     const name = node.getAttribute("t-call-block");
-    checkNoUnknownDirective(node, ctx, (attr) => attr === "t-call-block", "t-call-block");
+    checkNoUnknownDirective(node, (attr) => attr === "t-call-block", "t-call-block");
     return {
       type: ASTType.TCallBlock,
       name
@@ -5990,7 +6065,7 @@ ${"-".repeat(columnIndex - 1)}^`;
     if (!node.hasAttribute("t-set")) {
       return null;
     }
-    checkNoUnknownDirective(node, ctx, (attr) => attr === "t-set" || attr === "t-value", "t-set");
+    checkNoUnknownDirective(node, (attr) => attr === "t-set" || attr === "t-value", "t-set");
     const name = node.getAttribute("t-set");
     const value = node.getAttribute("t-value") || null;
     const defaultValue = node.innerHTML === node.textContent ? node.textContent || null : null;
@@ -6131,16 +6206,14 @@ ${"-".repeat(columnIndex - 1)}^`;
       return null;
     }
     if (node.tagName !== "t") {
-      warn(
-        `Directive 't-call-slot' can only be used on <t> nodes (used on a <${node.tagName}>): the <${node.tagName}> is ignored`,
-        ctx
+      throw new OwlError(
+        `Directive 't-call-slot' can only be used on <t> nodes (used on a <${node.tagName}>)`
       );
     }
     const name = node.getAttribute("t-call-slot");
     node.removeAttribute("t-call-slot");
     checkNoUnknownDirective(
       node,
-      ctx,
       (attr) => attr === "t-props" || attr.startsWith("t-on-") || attr.startsWith("t-translation-context-"),
       "t-call-slot"
     );
@@ -6301,7 +6374,6 @@ ${"-".repeat(columnIndex - 1)}^`;
     normalizeTIf(el);
     normalizeTOut(el);
   }
-  var zero = /* @__PURE__ */ Symbol("zero");
   var whitespaceRE = /\s+/g;
   var xmlDoc;
   if (typeof document !== "undefined") {
@@ -6481,7 +6553,6 @@ ${"-".repeat(columnIndex - 1)}^`;
     translatableAttributes = TRANSLATABLE_ATTRS;
     ast;
     staticDefs = [];
-    slotNames = /* @__PURE__ */ new Set();
     helpers = /* @__PURE__ */ new Set();
     constructor(ast, options) {
       this.translateFn = options.translateFn || ((s) => s);
@@ -6902,13 +6973,7 @@ ${code}`;
     }
     compileZero() {
       this.helpers.add("zero");
-      const isMultiple = this.slotNames.has(zero);
-      this.slotNames.add(zero);
-      let key = this.target.loopLevel ? `key${this.target.loopLevel}` : "key";
-      if (isMultiple) {
-        key = this.generateComponentKey(key);
-      }
-      return `ctx[zero]?.(node, ${key}) || text("")`;
+      return `ctx[zero]?.(node, ${this.generateComponentKey()}) || text("")`;
     }
     compileTOut(ast, ctx) {
       let { block } = ctx;
@@ -7120,24 +7185,12 @@ ${code}`;
         this.helpers.add("zero");
         attrs.push(`[zero]: ${zeroStr}`);
       }
-      let ctxExpr;
-      const ctxString = `{${attrs.join(", ")}}`;
+      let baseCtx = "ctx";
       if (ast.context) {
-        const dynCtxVar = generateId("ctx");
-        this.addLine(`const ${dynCtxVar} = ${compileExpr(ast.context)};`);
-        if (ast.attrs) {
-          ctxExpr = `Object.assign({}, ${dynCtxVar}, {this: ${dynCtxVar}}${attrs.length ? ", " + ctxString : ""})`;
-        } else {
-          const thisCtx = `{this: ${dynCtxVar}}`;
-          ctxExpr = `Object.assign({}, ${dynCtxVar}, ${thisCtx}${attrs.length ? ", " + ctxString : ""})`;
-        }
-      } else {
-        if (attrs.length === 0) {
-          ctxExpr = "ctx";
-        } else {
-          ctxExpr = `Object.assign(Object.create(ctx), ${ctxString})`;
-        }
+        baseCtx = generateId("ctx");
+        this.addLine(`const ${baseCtx} = ${compileExpr(ast.context)};`);
       }
+      const ctxExpr = attrs.length ? `Object.assign(Object.create(${baseCtx}), {${attrs.join(", ")}})` : baseCtx;
       const key = this.generateComponentKey();
       this.helpers.add("callTemplate");
       this.insertBlock(`callTemplate(${subTemplate}, this, app, ${ctxExpr}, node, ${key})`, block, {
@@ -7166,7 +7219,10 @@ ${code}`;
         this.helpers.add("LazyValue");
         const bodyAst = { type: ASTType.Multi, content: ast.body };
         const name = this.compileInNewTarget("value", bodyAst, ctx);
-        let key = this.target.currentKey(ctx);
+        let key = this.generateComponentKey();
+        if (ctx.tKeyExpr) {
+          key = `${ctx.tKeyExpr} + ${key}`;
+        }
         let value = `new LazyValue(${name}, ctx, this, node, ${key})`;
         value = ast.value ? value ? `withDefault(${expr}, ${value})` : expr : value;
         this.helpers.add("withDefault");
@@ -7210,12 +7266,12 @@ ${code}`;
       }
       return null;
     }
-    generateComponentKey(currentKey = "key") {
+    generateComponentKey() {
       const parts = [generateId("__")];
       for (let i = 0; i < this.target.loopLevel; i++) {
         parts.push(`\${key${i + 1}}`);
       }
-      return `${currentKey} + \`${parts.join("__")}\``;
+      return `key + \`${parts.join("__")}\``;
     }
     generateSignalCacheKey() {
       const parts = [generateId("__sig_")];
@@ -7401,23 +7457,16 @@ ${code}`;
       let blockString;
       let slotName;
       let dynamic = false;
-      let isMultiple = false;
       if (ast.name.match(INTERP_REGEXP)) {
         dynamic = true;
-        isMultiple = true;
         slotName = interpolate(ast.name);
       } else {
         slotName = "'" + ast.name + "'";
-        isMultiple = isMultiple || this.slotNames.has(ast.name);
-        this.slotNames.add(ast.name);
       }
       const attrs = { ...ast.attrs };
       const dynProps = attrs["t-props"];
       delete attrs["t-props"];
-      let key = this.target.loopLevel ? `key${this.target.loopLevel}` : "key";
-      if (isMultiple) {
-        key = this.generateComponentKey(key);
-      }
+      const key = this.generateComponentKey();
       const props = ast.attrs ? this.formatPropObject(attrs, ast.attrsTranslationCtx, ctx.translationCtx) : [];
       const scope = this.getPropString(props, dynProps);
       if (ast.defaultContent) {
@@ -7461,7 +7510,7 @@ ${code}`;
   function compile(template, options = {
     hasGlobalValues: false
   }) {
-    const ast = parse(template, options.customDirectives, options.name);
+    const ast = parse(template, options.customDirectives);
     const codeGenerator = new CodeGenerator(ast, options);
     const code = codeGenerator.generateCode();
     try {

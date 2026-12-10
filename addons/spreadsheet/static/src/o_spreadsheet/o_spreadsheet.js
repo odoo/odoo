@@ -94776,7 +94776,8 @@ const owlPlugins = {
 	FindAndReplacePlugin,
 	SelectionInputPlugin,
 	GridRenderer,
-	SidePanelPlugin
+	SidePanelPlugin,
+	SelectionRendererPlugin
 };
 function addFunction(functionName, functionDescription) {
 	functionRegistry.add(functionName, functionDescription);
