@@ -21,6 +21,7 @@ declare module "models" {
         focusStack: RtcSession[];
         hadSelfSession: boolean;
         hasRtcSessionActive: Readonly<boolean>;
+        isCallCollapsed: boolean;
         isCallDisplayedInChatWindow: Readonly<boolean>;
         isSelfInCall: Readonly<boolean>;
         lastSessionIds: Set<number>;

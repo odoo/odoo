@@ -134,6 +134,8 @@ const DiscussChannelPatch = {
             },
             { immediate: true }
         );
+        /** Whether the user collapsed the call view of this channel. */
+        this.isCallCollapsed = this.localStorage(false);
     },
     /** @param {import("models").RtcSession[]} rtcSessions */
     async _playRtcSessionsSoundEffects(rtcSessions) {
