@@ -60,3 +60,26 @@ test("carousel_slider waits for the end of the slide to update min height", asyn
         expect(itemEl).toHaveStyle({ minHeight: "200px" });
     }
 });
+
+test("carousel_slider sets aria-selected on indicators lacking it after a slide", async () => {
+    // Carousels saved before indicators got an aria-selected attribute.
+    await startInteractions(`
+        <div id="slideshow_sample" class="carousel slide" data-bs-ride="false" data-bs-interval="0">
+            <div class="carousel-indicators">
+                <button type="button" data-bs-target="#slideshow_sample" data-bs-slide-to="0" class="active" aria-current="true"/>
+                <button type="button" data-bs-target="#slideshow_sample" data-bs-slide-to="1"/>
+            </div>
+            <div class="carousel-inner">
+                <div class="carousel-item active"><div style="height: 100px;"/></div>
+                <div class="carousel-item"><div style="height: 100px;"/></div>
+            </div>
+            <button class="carousel-control-next" data-bs-target="#slideshow_sample" data-bs-slide="next"/>
+        </div>
+    `);
+    await click(".carousel-control-next");
+    await advanceTime(1000); // Slide duration.
+    expect(".carousel-item:nth-child(2)").toHaveClass("active");
+    expect(".carousel-indicators button:nth-child(1)").toHaveAttribute("aria-selected", "false");
+    expect(".carousel-indicators button:nth-child(2)").toHaveAttribute("aria-selected", "true");
+    expect(".carousel-indicators button:nth-child(2)").not.toHaveAttribute("aria-current");
+});
