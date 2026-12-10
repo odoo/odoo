@@ -338,6 +338,26 @@ describe('Collaboration', () => {
             contentAfter: '<p>ab[c1}{c1]</p>',
         });
     });
+    it('should apply a step containing an invalid attribute name', () => {
+        testMultiEditor({
+            clientIds: ['c1', 'c2'],
+            contentBefore: '<p>a</p>',
+            afterCreate: clientInfos => {
+                const span = document.createElement('span');
+                span.setAttribute('class', 'b');
+                span.textContent = 'c';
+                clientInfos.c1.editable.firstChild.append(span);
+                clientInfos.c1.editor.historyStep();
+                const step = JSON.parse(JSON.stringify(clientInfos.c1.editor._historySteps[1]));
+                const addMutation = step.mutations.find(mutation => mutation.type === 'add');
+                addMutation.node.attributes['d e'] = 'f';
+                clientInfos.c2.editor.onExternalHistorySteps([step]);
+                window.chai
+                    .expect(clientInfos.c2.editor.editable.innerHTML)
+                    .to.equal('<p>a<span class="b">c</span></p>');
+            },
+        });
+    });
     describe('steps whith no parent in history', () => {
         it('should be able to retreive steps when disconnected from clients that has send step', () => {
             testMultiEditor({
