@@ -10,6 +10,13 @@
                 --LineNumber-offset: {{this.lineNumberOffset}}
             </attribute>
         </tbody>
+        <xpath expr="//t[@name='column_group_header']/div" position="attributes">
+            <attribute name="t-att-data-tooltip">
+                column.name !== this.productAndDescriptionColumn
+                and column.label !== column.fields[0].label
+                and column.fields[0].label
+            </attribute>
+        </xpath>
     </t>
 
     <t

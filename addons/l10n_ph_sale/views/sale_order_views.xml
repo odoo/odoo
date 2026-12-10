@@ -21,13 +21,19 @@
                         invisible="l10n_ph_has_discount_privilege or state not in ('draft', 'sent')"
                 />
             </xpath>
-            <xpath expr="//field[@name='order_line']/list/field[@name='discount']" position="after">
+            <xpath
+                expr="//field[@name='order_line']/list/column[@name='discount']"
+                position="after"
+            >
                 <field name="l10n_ph_regular_discount_amount" readonly="1" optional="hide"
                        column_invisible="parent.country_code != 'PH'"/>
                 <field name="l10n_ph_special_discount_amount" readonly="1" optional="hide"
                        column_invisible="parent.country_code != 'PH'"/>
             </xpath>
-            <xpath expr="//field[@name='order_line']/list/field[@name='discount']" position="attributes">
+            <xpath
+                expr="//field[@name='order_line']/list/column/field[@name='discount']"
+                position="attributes"
+            >
                 <attribute name="readonly">l10n_ph_discount_privilege_id</attribute>
             </xpath>
         </field>

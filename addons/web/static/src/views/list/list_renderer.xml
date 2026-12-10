@@ -52,7 +52,7 @@
                                 t-on-pointerup="this.onColumnTitleMouseUp"
                                 t-on-keydown="(ev) => this.onCellKeydown(ev)"
                                 tabindex="-1">
-                                <t t-if="column.hasLabel">
+                                <t t-if="column.hasLabel" name="column_group_header">
                                     <div class="d-flex align-items-center">
                                         <span class="d-block min-w-0 text-truncate flex-grow-1 flex-shrink-1" t-att-class="isNumeric ? 'o_list_number_th' : ''" t-out="column.label"/>
                                         <div class="o_list_header_label_spacer"/>
