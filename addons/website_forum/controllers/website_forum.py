@@ -1,11 +1,11 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import json
 import logging
+from urllib.parse import unquote_plus
 
 import lxml
 import requests
 import werkzeug.exceptions
-import werkzeug.urls
 import werkzeug.wrappers
 
 from odoo import _, http, tools
@@ -131,7 +131,7 @@ class WebsiteForum(WebsiteProfile):
             # check that sorting is valid
             # retro-compatibility for V8 and google links
             try:
-                sorting = werkzeug.urls.url_unquote_plus(sorting)
+                sorting = unquote_plus(sorting)
                 Post._order_to_sql(Post._search([], bypass_access=True).table, sorting)
             except (UserError, ValueError):
                 sorting = False

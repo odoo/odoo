@@ -3,6 +3,7 @@
 import logging
 import random
 import string
+from urllib.parse import quote_plus
 
 from werkzeug import urls
 
@@ -299,7 +300,7 @@ class LinkTracker(models.Model):
 
     def action_download_qrcode(self):
         self.ensure_one()
-        url = urls.url_quote_plus(self.short_url)
+        url = quote_plus(self.short_url)
 
         return {
             "type": "ir.actions.act_url",

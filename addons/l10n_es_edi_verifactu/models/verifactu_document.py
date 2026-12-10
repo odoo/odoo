@@ -3,12 +3,13 @@ import json
 import logging
 import math
 from datetime import datetime, timedelta
+from urllib.parse import quote_plus
 from zoneinfo import ZoneInfo
 
 import requests.exceptions
 from lxml import etree
 from psycopg2 import OperationalError
-from werkzeug.urls import url_quote_plus, url_encode
+from werkzeug.urls import url_encode
 
 from odoo import _, api, fields, models
 from odoo.addons.certificate.tools import CertificateAdapter
@@ -337,7 +338,7 @@ class L10nEsEdiVerifactuDocument(models.Model):
             'fecha': record_identifier['FechaExpedicionFactura'],
             'importe': record_identifier['ImporteTotal'],
         })
-        url = url_quote_plus(f"{endpoint_url}?{url_params}")
+        url = quote_plus(f"{endpoint_url}?{url_params}")
         return f'/report/barcode/?barcode_type=QR&value={url}&barLevel=M&width=180&height=180'
 
     @api.model

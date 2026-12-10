@@ -1,9 +1,9 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import json
+from urllib.parse import unquote_plus
 
 from psycopg2 import IntegrityError
-from werkzeug.urls import url_unquote_plus
 
 from odoo.addons.base.tests.files import PNG_RAW
 from odoo.addons.website_slides.tests import common
@@ -88,7 +88,7 @@ class TestResources(common.SlidesCase, HttpCase):
                 content_disposition = self.url_open(resource.download_url).headers['Content-Disposition']
                 filename_star = content_disposition.split('; ')[-1]
                 filename_star = filename_star.removeprefix("""filename*=UTF-8''""")
-                self.assertEqual(url_unquote_plus(filename_star), expected_download_name)
+                self.assertEqual(unquote_plus(filename_star), expected_download_name)
 
     def test_quiz_resource_link(self):
         """Test that the resource links sent with the quiz are absolute http(s) URLs."""

@@ -4,6 +4,8 @@ import functools
 import io
 import qrcode
 import re
+from urllib.parse import urlunsplit
+
 import werkzeug.urls
 
 from odoo import _, api, fields, models
@@ -36,7 +38,7 @@ class Auth_TotpWizard(models.TransientModel):
         global_issuer = request and request.httprequest.host.split(':', 1)[0]
         for w in self:
             issuer = global_issuer or w.user_id.company_id.display_name
-            w.url = url = werkzeug.urls.url_unparse((
+            w.url = url = urlunsplit((
                 'otpauth', 'totp',
                 werkzeug.urls.url_quote(f'{issuer}:{w.user_id.login}', safe=':'),
                 werkzeug.urls.url_encode({

@@ -1,6 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 
+from urllib.parse import parse_qs
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools.translate import _
@@ -148,7 +150,7 @@ class ResConfigSettings(models.TransientModel):
             if value and value.startswith('http'):
                 try:
                     url = urls.url_parse(value)
-                    config.plausible_shared_key = urls.url_decode(url.query).get('auth', '')
+                    config.plausible_shared_key = parse_qs(url.query, keep_blank_values=True).get('auth', [''])[0]
                     config.plausible_site = url.path.split('/')[-1]
                 except Exception:  # noqa
                     pass

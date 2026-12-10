@@ -9,7 +9,6 @@ from contextlib import suppress
 import odoo.tests
 from odoo.tests.result import Stat
 from odoo.tools.misc import file_open
-from werkzeug.urls import url_quote_plus
 
 RE_FORBIDDEN_STATEMENTS = re.compile(r'test.*\.(only|debug)\(')
 RE_ASSET_ADDON = re.compile(r'^/(\w+)/')

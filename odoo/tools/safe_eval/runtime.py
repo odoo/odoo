@@ -860,6 +860,7 @@ def _initialize_safe_whitelist():
     safe_whitelist.add_function('base64.urlsafe_b64encode')
     # URL
     safe_whitelist.add_function('urllib.parse.quote')
+    safe_whitelist.add_function('urllib.parse.quote_plus')
     # Standard Numbers
     safe_whitelist.add_function('stdnum.pl.nip.compact')
     # Werkzeug

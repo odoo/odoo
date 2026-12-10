@@ -3,7 +3,7 @@ import contextlib
 import json
 import logging
 import secrets
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import quote_plus, unquote_plus, urlencode, urlsplit
 from zoneinfo import ZoneInfo
 
 import werkzeug.urls
@@ -154,7 +154,7 @@ class OAuthLogin(Home):
         state = dict(
             d=request.session.db,
             p=provider['id'],
-            r=werkzeug.urls.url_quote_plus(redirect),
+            r=quote_plus(redirect),
         )
         token = request.params.get('token')
         if token:
@@ -267,7 +267,7 @@ class OAuthController(Controller):
 
             action = state.get('a')
             menu = state.get('m')
-            redirect = werkzeug.urls.url_unquote_plus(state['r']) if state.get('r') else False
+            redirect = unquote_plus(state['r']) if state.get('r') else False
             url = '/odoo'
             if redirect:
                 url = redirect
