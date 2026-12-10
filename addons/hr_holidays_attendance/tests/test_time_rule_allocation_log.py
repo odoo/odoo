@@ -69,10 +69,10 @@ class TestTimeRuleAllocationLog(TransactionCase):
             'check_out': check_out,
         })
 
-    def _alloc(self):
+    def _alloc(self, alloc_type=None):
         return self.env['hr.leave.allocation'].sudo().search([
             ('employee_id', '=', self.emp.id),
-            ('work_entry_type_id', '=', self.comp_type.id),
+            ('work_entry_type_id', '=', (alloc_type or self.comp_type).id),
         ])
 
     def _logs(self):
@@ -354,18 +354,95 @@ class TestTimeRuleAllocationLog(TransactionCase):
         )
         on_call_rule.unlink()
 
-    def test_second_attendance_same_day_keeps_previous_credit(self):
-        """a second attendance on the same day must add to the existing credit, not replace it."""
+    def test_reevaluation_keeps_previous_credits(self):
+        """Running the rules again on a day keeps the credits of its outputs.
+
+        The new evaluation does not reclassify the outputs, whether the source became the output
+        or the output was cut from the source.
+        """
         self._make_rule()
-        # saturday: no schedule, all time worked is excess
-        self._make_att(datetime(2022, 12, 10, 8), datetime(2022, 12, 10, 12))
-        self.assertAlmostEqual(self._alloc().number_of_days, 0.5, places=5,
-                               msg="4h excess / 8h = 0.5d")
-        self._make_att(datetime(2022, 12, 10, 13), datetime(2022, 12, 10, 15))
+        # Saturday: no schedule, the source becomes the output (4h)
+        saturday = self._make_att(datetime(2022, 12, 10, 8), datetime(2022, 12, 10, 12))
+        # Monday: 11h worked for 8h expected, the output is cut from the source (3h)
+        monday = self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 19))
         alloc = self._alloc()
+        self.assertAlmostEqual(alloc.number_of_days, 0.875, places=5, msg="(4h + 3h) / 8h")
+
+        (saturday | monday).action_validate()
         alloc.invalidate_recordset()
-        self.assertAlmostEqual(alloc.number_of_days, 0.75, places=5,
-                               msg="(4h + 2h) excess / 8h = 0.75d, not 0.25d")
+        self.assertAlmostEqual(alloc.number_of_days, 0.875, places=5,
+                               msg="Validating again runs the rules again without changing the credits")
+
+        self._make_att(datetime(2022, 12, 10, 13), datetime(2022, 12, 10, 15))
+        self._make_att(datetime(2022, 12, 12, 19), datetime(2022, 12, 12, 20))
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 1.25, places=5,
+                               msg="(4h + 3h + 2h + 1h) / 8h: new attendances add to the credits")
+
+    def test_reevaluation_keeps_chained_rule_credits(self):
+        """Running the rules again keeps the credits of a rule whose output a later rule reclassifies.
+
+        The later rule reclassifies the output in the same run, or only in a later run.
+        """
+        double_type = self.env['hr.work.entry.type'].create({'name': 'Double Time', 'code': 'DOUBLELOG'})
+        double_comp_type = self.env['hr.work.entry.type'].create({
+            'name': 'Double Rest',
+            'code': 'DCOMPLOG',
+            'requires_allocation': True,
+            'time_off_selectable': True,
+            'leave_validation_type': 'no_validation',
+        })
+        self._make_rule(sequence=10)
+        # the overtime beyond 4h a day becomes double time
+        self.env['hr.time.rule'].create({
+            'name': 'Double Time Rule',
+            'sequence': 20,
+            'working_hours_mode': 'day',
+            'expected_hours': 4,
+            'condition_work_entry_type_ids': [self.overtime_type.id],
+            'work_entry_type_id': double_type.id,
+            'leave_compensation_rate': 1.0,
+            'allocation_type_id': double_comp_type.id,
+        })
+
+        # Monday: 16h worked for 8h expected, 8h overtime of which 4h become double time
+        monday = self._make_att(datetime(2022, 12, 12, 0), datetime(2022, 12, 12, 16))
+        alloc, double_alloc = self._alloc(), self._alloc(double_comp_type)
+        self.assertAlmostEqual(alloc.number_of_days, 1.0, places=5, msg="8h overtime / 8h")
+        self.assertAlmostEqual(double_alloc.number_of_days, 0.5, places=5, msg="4h double time / 8h")
+
+        monday.action_validate()
+        (alloc | double_alloc).invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 1.0, places=5,
+                               msg="Validating again runs the rules again without changing the credits")
+        self.assertAlmostEqual(double_alloc.number_of_days, 0.5, places=5)
+
+        # Saturday: no schedule, 3h of overtime in place, then 2h earlier bring the overtime beyond 4h
+        self._make_att(datetime(2022, 12, 10, 12), datetime(2022, 12, 10, 15))
+        self._make_att(datetime(2022, 12, 10, 8), datetime(2022, 12, 10, 10))
+        (alloc | double_alloc).invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 1.625, places=5,
+                               msg="(8h + 3h + 2h) / 8h, the 3h in place keep their overtime credit")
+        self.assertAlmostEqual(double_alloc.number_of_days, 0.625, places=5,
+                               msg="(4h + 1h) / 8h, the last hour of the 3h in place becomes double time")
+
+    def test_reevaluation_reverses_vanished_excess_credit(self):
+        """Running the rules again reverses the credit of an attendance that has no excess anymore."""
+        self._make_rule(work_entry_type_id=False)
+        # Monday: 8h worked for 8h expected
+        self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 16))
+        holiday = self.env['resource.calendar.leaves'].create({
+            'name': 'Public Holiday',
+            'company_id': self.env.company.id,
+            'date_from': datetime(2022, 12, 12, 0),
+            'date_to': datetime(2022, 12, 12, 23, 59, 59),
+        })
+        alloc = self._alloc()
+        self.assertAlmostEqual(alloc.number_of_days, 1.0, places=5, msg="8h worked on a public holiday / 8h")
+
+        holiday.unlink()
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 0.0, places=5, msg="No excess on a working day")
 
     def _make_deficit_rule(self, undertime_type, **kw):
         defaults = {
@@ -447,3 +524,27 @@ class TestTimeRuleAllocationLog(TransactionCase):
             ('allocation_id', '=', alloc.id),
         ])
         self.assertFalse(logs, "Log entry must be removed after reversal")
+
+    def test_reevaluation_reverses_vanished_deficit_credit(self):
+        """Running the rules again reverses the deficit credit of a day that has no deficit anymore.
+
+        The deficit gives an output, or only a credit.
+        """
+        undertime_type = self.env['hr.work.entry.type'].create({
+            'name': 'Undertime', 'code': 'ULMVAN',
+            'requires_allocation': False,
+        })
+        alloc = self._make_deficit_allocation(days=2.0)
+        for day, output_type in ((12, undertime_type), (13, self.env['hr.work.entry.type'])):
+            with self.subTest(output_type=output_type.name):
+                rule = self._make_deficit_rule(undertime_type, work_entry_type_id=output_type.id)
+                # 4h worked for 8h expected
+                self._make_att(datetime(2022, 12, day, 8), datetime(2022, 12, day, 12))
+                alloc.invalidate_recordset()
+                self.assertAlmostEqual(alloc.number_of_days, 1.5, places=5, msg="2 days - 4h / 8h")
+
+                # a forgotten attendance completes the day
+                self._make_att(datetime(2022, 12, day, 3), datetime(2022, 12, day, 7))
+                alloc.invalidate_recordset()
+                self.assertAlmostEqual(alloc.number_of_days, 2.0, places=5, msg="No deficit anymore")
+                rule.active = False

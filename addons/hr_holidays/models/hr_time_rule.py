@@ -11,11 +11,10 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
     _inherit = 'hr.time.rule.source.mixin'
 
     def _on_sources_collected(self, sources):
-        """Reverse prior allocation credits before the batch is re-evaluated.
+        """Reverse the allocation credits logged on ``sources``, given again by the evaluation result.
 
-        - child outputs and sources are reversed so the pipeline can recompute from scratch.
-        - in-place outputs (time_rule_id set, no source pointer) keep their credit
-          because the evaluation will not reclassify them.
+        In-place outputs (``time_rule_id`` set, no source) keep their credit. It comes from the
+        rule that reclassified them, which does not match them anymore.
 
         :param sources: records of the source model
         """
