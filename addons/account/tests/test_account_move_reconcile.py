@@ -435,6 +435,23 @@ class TestAccountMoveReconcile(AccountTestInvoicingCommon):
             {'amount_residual': 0.0,        'amount_residual_currency': 0.0,    'reconciled': True},
         ])
 
+    def test_reconcile_lines_zero_amount_currency_line_dated_after(self):
+        """ Test that a line having nothing in foreign currency is matched even if dated after the other lines,
+        instead of creating an exchange difference and leaving this line open.
+        """
+        currency = self.other_currency
+
+        line_1 = self.create_line_for_reconciliation(-125.0, -100.0, currency, '2017-01-01')
+        line_2 = self.create_line_for_reconciliation(111.11, 100.0, currency, '2017-01-01')
+        line_3 = self.create_line_for_reconciliation(13.89, 0.0, currency, '2017-02-01')
+        amls = line_1 + line_2 + line_3
+
+        amls.reconcile()
+
+        self.assertTrue(amls.full_reconcile_id)
+        self.assertFalse(amls.full_reconcile_id.exchange_move_id)
+        self.assertRecordValues(amls, [{'amount_residual': 0.0, 'amount_residual_currency': 0.0, 'reconciled': True}] * 3)
+
     def test_reconcile_lines_corner_case_3_zero_balance_one_foreign_currency(self):
         """ Test the special case when one line (credit) has a zero residual amount in company currency probably due to
         some rounding issues or accumulated rounding due to multiple reconciliations.

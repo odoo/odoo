@@ -2445,9 +2445,19 @@ class AccountMoveLine(models.Model):
         all_fully_reconciled_aml_ids = set()
         all_results = []
 
+        def is_exchange_line(aml):
+            # Lines only fixing the amount in company currency are matched first, whatever their date.
+            values = amls_values_map[aml]
+            currency = aml._get_reconciliation_aml_field_value('currency_id', shadowed_aml_values)
+            return (
+                currency != aml.company_currency_id
+                and currency.is_zero(values['amount_residual_currency'])
+                and not aml.company_currency_id.is_zero(values['amount_residual'])
+            )
+
         def process_amls(amls):
             remaining_amls = amls.filtered(lambda aml: aml.id not in all_fully_reconciled_aml_ids).sorted(
-                lambda aml: (aml.partner_id and aml.partner_id.id) or False
+                lambda aml: ((aml.partner_id and aml.partner_id.id) or False, not is_exchange_line(aml))
             )
             amls_results, fully_reconciled_aml_ids = self._prepare_reconciliation_amls(
                 [
