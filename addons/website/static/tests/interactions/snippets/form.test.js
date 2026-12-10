@@ -653,6 +653,87 @@ test("does't contains conditional visibility(multiple checkbox)", async () => {
     expect(fieldB).not.toBeVisible();
 });
 
+test("'Is not equal to' conditional visibility(multiple checkbox)", async () => {
+    const html = formWithVisibilityRulesOnCheckbox("!selected").replace(
+        `data-visibility-condition='["Option 1","Option 2"]'`,
+        `data-visibility-condition="Option 2"`
+    );
+    const { core } = await startInteractions(html);
+    const fieldB = ".s_website_form_field:has(input[name=b])";
+    expect(core.interactions).toHaveLength(1);
+    // Nothing is checked: the dependency is not "Option 2".
+    expect(fieldB).toBeVisible();
+
+    await contains("input[value='Option 3']").click();
+    await advanceTime(400); // Debounce delay.
+    expect(fieldB).toBeVisible();
+
+    await contains("input[value='Option 3']").click();
+    await contains("input[value='Option 2']").click();
+    await advanceTime(400); // Debounce delay.
+    expect(fieldB).not.toBeVisible();
+
+    await contains("input[value='Option 2']").click();
+    await advanceTime(400); // Debounce delay.
+    expect(fieldB).toBeVisible();
+});
+
+test("'Is after' conditional visibility(date)", async () => {
+    mockDate("2025-11-14 12:00:00");
+    // The editor stores the date of the condition as a timestamp in seconds.
+    const march28 = luxon.DateTime.fromISO("2017-03-28").toUnixInteger();
+    const { core } = await startInteractions(/* html */ `
+        <div id="wrapwrap">
+            <section class="s_website_form">
+                <form data-model_name="mail.mail">
+                    <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom" data-type="date">
+                        <div class="row s_col_no_resize s_col_no_bgcolor">
+                            <label class="col-form-label col-sm-auto s_website_form_label" for="date_a">
+                                <span class="s_website_form_label_content">a</span>
+                            </label>
+                            <div class="col-sm">
+                                <div class="s_website_form_date input-group date">
+                                    <input class="form-control datetimepicker-input s_website_form_input" type="text" name="a" id="date_a"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom s_website_form_field_hidden_if d-none" data-type="char" data-visibility-dependency="a" data-visibility-condition="${march28}" data-visibility-comparator="after">
+                        <div class="row s_col_no_resize s_col_no_bgcolor">
+                            <label class="col-form-label col-sm-auto s_website_form_label" for="text_b">
+                                <span class="s_website_form_label_content">b</span>
+                            </label>
+                            <div class="col-sm">
+                                <input class="form-control s_website_form_input" type="text" name="b" id="text_b"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="s_website_form_submit">
+                        <span id="s_website_form_result"></span>
+                        <a href="#" role="button" class="s_website_form_send">Submit</a>
+                    </div>
+                </form>
+            </section>
+        </div>
+    `);
+    const fieldB = ".s_website_form_field:has(input[name=b])";
+    expect(core.interactions).toHaveLength(1);
+    // An empty date is not after anything.
+    expect(fieldB).not.toBeVisible();
+
+    await contains("input[name=a]").edit("03/28/2017");
+    await advanceTime(400); // Debounce delay.
+    expect(fieldB).not.toBeVisible();
+
+    await contains("input[name=a]").edit("03/29/2017");
+    await advanceTime(400); // Debounce delay.
+    expect(fieldB).toBeVisible();
+
+    await contains("input[name=a]").edit("03/27/2017");
+    await advanceTime(400); // Debounce delay.
+    expect(fieldB).not.toBeVisible();
+});
+
 function formWithVisibilityRulesOnText(condition) {
     return `
         <section class="s_website_form">
