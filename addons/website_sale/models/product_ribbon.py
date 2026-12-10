@@ -113,19 +113,27 @@ class ProductRibbon(models.Model):
             return 0
         return (before - after) / before * 100
 
-    def _get_display_name(self, price_data=None):
+    def _get_display_name(self):
         """Return the text to display for this ribbon.
 
-        :param dict price_data: price information for the given product
         :rtype: str
         """
         if self.assign == "sale":
             discount_percent = float_round(
-                self._get_discount_percent(price_data), precision_rounding=1, rounding_method="DOWN"
+                self.env.context.get("ribbon_discount_percent") or 0,
+                precision_rounding=1,
+                rounding_method="DOWN",
             )
             if discount_percent:
                 return f"-{discount_percent:g}%"
         return self.name or ""
+
+    def _is_price_hidden(self, product, price_data):
+        """Return whether the price of the given product is hidden on the website."""
+        if "hide_price" in price_data:
+            return price_data["hide_price"]
+        website = self.env.website
+        return bool(website) and website._hide_product_price(product, price_data["price_reduce"])
 
     def _is_applicable_for(self, product, price_data):
         """Return whether the product matches the criteria of the ribbon automatic assignment.
@@ -158,6 +166,8 @@ class ProductRibbon(models.Model):
                 )
                 or price_data.get("has_discounted_price")
             )
+            # Avoid displaying the discount ribbon on hidden prices
+            and not self._is_price_hidden(product, price_data)
         ):
             return True
         # Check if the product is published within the ribbon's new period.

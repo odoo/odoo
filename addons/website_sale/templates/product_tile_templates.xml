@@ -58,9 +58,7 @@
                     <div class="product_price" aria-label="Price information">
                         <t
                             t-set="hide_price"
-                            t-value="website._hide_product_price(
-                                product, website.currency_id.is_zero(template_price_vals['price_reduce'])
-                            )"
+                            t-value="website._hide_product_price(product, template_price_vals['price_reduce'])"
                         />
                         <t t-if="not hide_price">
                             <span

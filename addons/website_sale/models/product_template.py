@@ -1914,9 +1914,11 @@ class ProductTemplate(models.Model):
 
             for rb in auto_assign_ribbons:
                 if rb._is_applicable_for(variant or self, price_vals):
-                    return rb
+                    ribbon = rb
+                    break
 
-        return ribbon
+        # Used by the ribbon display name to show the discount
+        return ribbon.with_context(ribbon_discount_percent=ribbon._get_discount_percent(price_vals))
 
     def _get_access_action(self, access_uid=None, force_website=False):
         """Instead of the classic form view, redirect to website if it is published."""

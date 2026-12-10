@@ -100,11 +100,7 @@
                                             class="img img-fluid w-100 h-100 object-fit-cover border rounded"
                                             alt="Product image"
                                         />
-                                        <t
-                                            t-call="website_sale.product_ribbon"
-                                            product="product.product_tmpl_id"
-                                            ribbon_price_vals="combination_info"
-                                        />
+                                        <t t-call="website_sale.product_ribbon" product="product.product_tmpl_id"/>
                                     </a>
                                     <button
                                         class="o_comparelist_remove btn position-absolute top-0 end-0 mx-3 my-2 p-2 rounded-circle bg-white-75 lh-1"

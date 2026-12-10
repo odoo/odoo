@@ -70,7 +70,6 @@ class WebsiteSaleVariantController(Controller):
                         "ribbon": ribbon,
                         "bg_color": ribbon.bg_color,
                         "text_color": ribbon.text_color,
-                        "ribbon_price_vals": combination_info,
                     },
                 )
             return combination_info

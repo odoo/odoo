@@ -1307,9 +1307,11 @@ class Website(models.Model):
 
         return False
 
-    def _hide_product_price(self, product_or_template, is_zero_price):
+    def _hide_product_price(self, product_or_template, price):
         """Return whether the price of the provided product should be hidden."""
-        return is_zero_price and self._prevent_product_sale(product_or_template, True)
+        return self.currency_id.is_zero(price) and self._prevent_product_sale(
+            product_or_template, True
+        )
 
     def _get_contact_us_url(self, subject=""):
         """Build the contact us URL with an optional subject parameter.
