@@ -77,7 +77,7 @@ const getSequence = () => sequence++;
 /**
  * @typedef {Object} ToggleVideoOptions
  * @property {boolean} [force] if defined, bypass the toggle to force the state
- * @property {import("@web/env").OdooEnv} [env]
+ * @property {Window} [pipWindow] the picture-in-picture window the request comes from, if any
  * @property {boolean} [refreshStream] if true, the stream be requested from the device again instead of
  *     potentially reusing the current stream.
  */
@@ -2406,13 +2406,13 @@ export class Rtc extends Record {
      */
     async toggleVideo(type, options) {
         let force;
-        let env;
+        let pipWindow;
         let refreshStream;
         if (typeof options === "boolean") {
             force = options;
         } else {
             force = options?.force;
-            env = options?.env;
+            pipWindow = options?.pipWindow;
             refreshStream = options?.refreshStream;
         }
         if (this.isRemote) {
@@ -2436,7 +2436,7 @@ export class Rtc extends Record {
                 if (
                     (await this.setVideo(track, type, {
                         activateVideo: isSendingCamera,
-                        env,
+                        pipWindow,
                         rootRef: options?.rootRef,
                         refreshStream,
                     })) === false
@@ -2449,7 +2449,7 @@ export class Rtc extends Record {
                 const track = this.screenTrack;
                 const isSendingScreen = force ?? !this.isSendingScreen;
                 this.isSendingScreen = false;
-                await this.setVideo(track, type, { activateVideo: isSendingScreen, env });
+                await this.setVideo(track, type, { activateVideo: isSendingScreen, pipWindow });
                 break;
             }
         }
@@ -2524,17 +2524,17 @@ export class Rtc extends Record {
      * @param {String} type 'camera' or 'screen'
      * @param {Object} [options] options
      * @param {Boolean} [options.activateVideo=false] options
-     * @param {import("@web/env").OdooEnv} [options.env]
+     * @param {Window} [options.pipWindow]
      * @param {Boolean} [options.refreshStream] whether we are requesting a new stream
      */
     async setVideo(track, type, options) {
         let activateVideo;
-        let env;
+        let pipWindow;
         if (typeof options === "boolean") {
             activateVideo = options ?? false;
         } else {
             activateVideo = options?.activateVideo ?? false;
-            env = options?.env;
+            pipWindow = options?.pipWindow;
         }
         const cameraRequestId = type === "camera" ? ++this.cameraRequestId : undefined;
         const stopVideo = () => {
@@ -2573,7 +2573,7 @@ export class Rtc extends Record {
         }
         /** @type {MediaStream} */
         let sourceStream;
-        const sourceWindow = env?.pipWindow ?? window;
+        const sourceWindow = pipWindow ?? window;
         try {
             if (type === "camera") {
                 if (this.sourceCameraStream && !options?.refreshStream) {

@@ -1,3 +1,4 @@
+import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { toggleFn } from "@mail/utils/common/signal";
 
 import { Component, onMounted, onPatched, signal, t, useListener, useProps } from "@odoo/owl";
@@ -23,6 +24,7 @@ export class CallDropdown extends Component {
             openByDefault: t.boolean().optional(false),
             position: t.string().optional("bottom"),
         });
+        this.ancestors = useAncestors();
         this.isOpen = signal(this.props.openByDefault);
         usePosition(this.menuRef, () => this.triggerEl, {
             position: this.props.position,
@@ -59,7 +61,7 @@ export class CallDropdown extends Component {
     }
 
     get window() {
-        return this.env.pipWindow || window;
+        return this.ancestors.pipWindow || window;
     }
 
     close() {

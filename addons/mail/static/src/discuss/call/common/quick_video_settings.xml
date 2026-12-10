@@ -17,7 +17,7 @@
                     <input class="form-check-input mx-0 mt-0" type="checkbox" role="switch" t-att-checked="this.store.settings?.useBlur ? 'checked' : ''"/>
                 </div>
             </div>
-            <t t-if="!this.env.pipWindow">
+            <t t-if="!this.ancestors.pipWindow">
                 <hr t-att-class="this.ancestors.inMeetingView ? 'o-mx-2_5 my-2' : 'mx-2 my-1'"/>
                 <button class="btn d-flex align-items-center border-0 lh-sm text-start" t-att-class="rowClass" t-on-click="this.onClickVideoSettings">
                     <i class="oi opacity-75" t-att-class="iconClass" data-icon="settings"/>

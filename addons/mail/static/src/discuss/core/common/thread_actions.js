@@ -114,8 +114,8 @@ registerThreadAction("attachments", {
     sequenceGroup: 10,
 });
 registerThreadAction("invite-people", {
-    condition: ({ channel, owner }) =>
-        channel && !owner.env.pipWindow && !(owner.isDiscussContent && channel?.hasMemberList),
+    condition: ({ ancestors, channel, owner }) =>
+        channel && !ancestors.pipWindow && !(owner.isDiscussContent && channel?.hasMemberList),
     icon: "person_add",
     name: _t("Invite People"),
     panel: {
@@ -126,13 +126,11 @@ registerThreadAction("invite-people", {
     sequenceGroup: ({ owner }) => (owner.isDiscussContent ? 10 : 20),
 });
 registerThreadAction("copy-invite-link", {
-    condition: ({ channel, owner }) => owner.env.pipWindow && channel?.invitationLink,
+    condition: ({ ancestors, channel }) => ancestors.pipWindow && channel?.invitationLink,
     icon: "person_add",
     name: _t("Copy Invite Link"),
-    onSelected: ({ channel, owner }) =>
-        channel.copyInvitationLink({
-            clipboard: owner.env.pipWindow.navigator.clipboard,
-        }),
+    onSelected: ({ ancestors, channel }) =>
+        channel.copyInvitationLink({ clipboard: ancestors.pipWindow.navigator.clipboard }),
     sequence: 20,
     sequenceGroup: ({ owner }) => (owner.isDiscussContent ? 10 : 20),
 });

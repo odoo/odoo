@@ -1269,6 +1269,31 @@ test("Closing PiP natively with mic warning, leaving, then rejoining, generates 
     await waitFor(".o-discuss-Call:count(1)");
 });
 
+test("Picture-in-picture offers only the actions that work in it", async () => {
+    const { popoutIframe } = mockPipWindow();
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(channelId);
+    await click("[title='Channel Actions']");
+    await click(".o-dropdown-item:contains('Start Call')");
+    await waitFor(".o-discuss-Call:count(1)");
+    await click(".o-mail-ActionList-button[name='more-action:call-layout']");
+    await click(".o-dropdown-item[name='picture-in-picture']");
+    const target = popoutIframe.contentDocument;
+    await mailContains(".o-mail-Meeting", { target });
+    await click("[name='more-action:200']", { target });
+    await mailContains("[name='copy-invite-link']", { target });
+    // Layout actions (fullscreen, wide view, PiP, change layout) are all hidden: no menu for them.
+    await mailContains("[name='more-action:call-layout']", { count: 0, target });
+    await click("[name='quick-video-settings']", { target });
+    await mailContains(".o-discuss-QuickVideoSettings", { target });
+    await mailContains("button:contains('Advanced Settings')", { count: 0, target });
+    await click("[name='quick-voice-settings']", { target });
+    await mailContains(".o-discuss-QuickVoiceSettings", { target });
+    await mailContains("button:contains('Advanced Settings')", { count: 0, target });
+});
+
 test("Systray icon shows latest action", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
