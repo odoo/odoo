@@ -46,7 +46,10 @@
                     <attribute name="sum">Duration</attribute>
                 </xpath>
                 <xpath expr="//field[@name='bom_product_template_attribute_value_ids']" position="attributes">
-                    <attribute name="column_invisible">parent.product_id</attribute>
+                    <attribute name="optional">show</attribute>
+                    <attribute name="column_invisible">
+                        parent.product_id or parent.possible_product_template_attribute_value_count &lt; 2
+                    </attribute>
                 </xpath>
                 <xpath expr="//field[@name='blocked_by_operation_ids']" position="replace">
                 </xpath>
@@ -96,7 +99,11 @@
                                 <field name="bom_id" invisible="context.get('bom_id_invisible', False)" domain="[]" readonly="context.get('default_bom_id', False)"/>
                                 <field name="workcenter_id"/>
                                 <field name="possible_bom_product_template_attribute_value_ids" invisible="1"/> <!-- used in the python-declared domain of bom_product_template_attribute_value_ids -->
-                                <field name="bom_product_template_attribute_value_ids" widget="many2many_tags" options="{'no_create': True}" groups="product.group_product_variant"/>
+                                <field name="bom_product_template_attribute_value_ids"
+                                    widget="many2many_tags"
+                                    options="{'no_create': True}"
+                                    groups="product.group_product_variant"
+                                    invisible="possible_bom_product_template_attribute_value_ids.length &lt; 2"/>
                                 <field name="cost_mode" widget="radio" options="{'horizontal': true}"/>
                                 <field name="allow_operation_dependencies" invisible="1"/> <!-- drives invisible of blocked_by_operation_ids -->
                                 <field name="blocked_by_operation_ids" widget="many2many_tags" context="{'default_bom_id':bom_id}" invisible="not allow_operation_dependencies"/>
