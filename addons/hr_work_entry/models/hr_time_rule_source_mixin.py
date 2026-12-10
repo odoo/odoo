@@ -343,7 +343,7 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
     def _process_time_rules_for(self, affected, rule_period=None, rule_operator=None, rule_week_start=None):
         """Evaluate and apply the active rules for the given employees and periods.
 
-        Rules are those of the current companies (or without company), filtered by
+        Rules are those of the companies of the employees (or without company), filtered by
         ``rule_operator`` and period. Daily rules are evaluated on each employee's covering date
         range, weekly rules on that range widened to whole weeks; both results are applied
         together through :meth:`_apply_record_output`.
@@ -359,11 +359,12 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
         if not affected:
             return
 
+        companies = self.env['hr.employee'].sudo().browse([employee.id for employee, _df, _dt in affected]).company_id
         rules = self.env['hr.time.rule'].sudo().search([
             ('active', '=', True),
             '|',
                 ('company_id', '=', False),
-                ('company_id', 'in', self.env.companies.ids),
+                ('company_id', 'in', companies.ids),
         ])
         if not rules:
             return
@@ -459,10 +460,11 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
 
         # find the earliest active week-rule week-start to use as the current-week boundary;
         # using min across all rules ensures a record inside ANY rule's current week is deferred
+        companies = self.env['hr.employee'].sudo().browse([employee.id for employee, _df, _dt in affected]).company_id
         week_rules = self.env['hr.time.rule'].sudo().search([
             ('active', '=', True),
             ('quantity_period', '=', 'week'),
-            '|', ('company_id', '=', False), ('company_id', 'in', self.env.companies.ids),
+            '|', ('company_id', '=', False), ('company_id', 'in', companies.ids),
         ])
         if week_rules:
             week_starts = {int(r.week_start or '0') for r in week_rules}

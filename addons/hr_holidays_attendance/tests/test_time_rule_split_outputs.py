@@ -524,6 +524,27 @@ class TestAttendanceOutputs(TimeRuleOutputsCommon, TransactionCase):
         self.assertEqual(output, self._outputs(self.employee))
         self.assertEqual((output.date_from, output.date_to), (datetime(2026, 6, 8, 15, 0), datetime(2026, 6, 8, 20, 0)))
 
+    def test_outputs_of_rule_of_employee_company_from_other_company(self):
+        company = self.env['res.company'].create({'name': 'Employee Company'})
+        self.rule.company_id = company
+        employee = self.env['hr.employee'].create({
+            'name': 'Other Company Employee',
+            'company_id': company.id,
+            'tz': 'UTC',
+            'work_entry_source': 'attendance',
+            'date_version': date(2026, 1, 1),
+            'contract_date_start': date(2026, 1, 1),
+        })
+        self.env['hr.attendance'].with_user(self.env.ref('base.public_user')).sudo().create({
+            'employee_id': employee.id,
+            'check_in': datetime(2026, 6, 8, 7, 0),
+            'check_out': datetime(2026, 6, 8, 20, 0),
+        })
+        output = self._outputs(employee)
+        self.assertEqual(len(output), 1)
+        self.assertEqual(output.time_rule_id, self.rule)
+        self.assertEqual((output.date_from, output.date_to), (datetime(2026, 6, 8, 15, 0), datetime(2026, 6, 8, 20, 0)))
+
 
 @tagged('post_install', '-at_install', 'time_rule_pipeline')
 class TestAttendanceCheckOutOutputs(TimeRuleOutputsCommon, HttpCase):
