@@ -149,6 +149,11 @@ class ResPartner(models.Model):
                 [('id', '!=', self.env.user.partner_id.id)],
             ]
         )
+        if not with_portal_users:
+            # The planner otherwise walks every partner by name when the term is short or empty.
+            # sudo: res.users - can read the internal users to start the search from their partners
+            internal_partners = self.env["res.users"].sudo().search_fetch([("share", "=", False)], ["partner_id"])
+            domain &= Domain("id", "in", internal_partners.partner_id.ids)
         selectable_partners = self.search(domain, limit=limit + 1, order="name, id")
         store.add(
             selectable_partners,
