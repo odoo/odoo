@@ -1,12 +1,32 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import api, models
+from odoo import api, fields, models
 from odoo.tools import html2plaintext
 
 
 class ProjectTask(models.Model):
     _inherit = 'project.task'
+
+    todo_conversion_user_ids = fields.Many2many(
+        'res.users', string='Conversion Assignees',
+        compute='_compute_todo_conversion_user_ids',
+        inverse='_inverse_todo_conversion_user_ids',
+        ui_domain=lambda self: str(self._domain_user_ids()),
+    )
+
+    def _get_assignable_users_domain(self):
+        self.ensure_one()
+        return self._domain_user_ids(self.company_id.id, self.project_sharing_portal_user_ids.ids)
+
+    @api.depends('user_ids', 'company_id', 'project_sharing_portal_user_ids')
+    def _compute_todo_conversion_user_ids(self):
+        for task in self:
+            task.todo_conversion_user_ids = task.user_ids.filtered_domain(task._get_assignable_users_domain())
+
+    def _inverse_todo_conversion_user_ids(self):
+        for task in self:
+            task.user_ids = task.todo_conversion_user_ids
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -24,6 +44,9 @@ class ProjectTask(models.Model):
     def action_convert_to_task(self):
         self.ensure_one()
         self.company_id = self.project_id.company_id
+        users = self.user_ids.filtered_domain(self._get_assignable_users_domain())
+        if self.user_ids != users:
+            self.user_ids = users
         return {
             'view_mode': 'form',
             'res_model': 'project.task',
