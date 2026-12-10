@@ -432,6 +432,9 @@ class StockMoveLine(models.Model):
         return mls
 
     def write(self, vals):
+        if not self.env.su and not self.env.user.has_group('stock.group_stock_manager') \
+                and any(ml.is_inventory and ml.state == 'done' for ml in self):
+            raise UserError(_("Only inventory administrators can edit inventory adjustments."))
         if 'product_id' in vals and any(vals.get('state', ml.state) != 'draft' and vals['product_id'] != ml.product_id.id for ml in self):
             raise UserError(_("Changing the product is only allowed in 'Draft' state."))
 
