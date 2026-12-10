@@ -1459,8 +1459,7 @@
                     t-set="_span_classes"
                     t-value="_span_classes + ' d-lg-none'"
                 />
-                <span t-att-class="_span_classes" t-if="wish">In your wishlist</span>
-                <span t-att-class="_span_classes" t-else="">Add to wishlist</span>
+                <span t-att-class="_span_classes" t-out="btnTitle"/>
             </button>
         </xpath>
     </template>

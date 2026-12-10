@@ -187,8 +187,7 @@
                 data-icon="favorite"
                 role="presentation"
             />
-            <span t-if="wish" class="o_label small ms-2">In your wishlist</span>
-            <span t-else="" class="o_label small ms-2">Add to wishlist</span>
+            <span class="o_label small ms-2" t-out="btnTitle"/>
         </button>
     </template>
 

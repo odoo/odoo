@@ -121,7 +121,7 @@ export class WishlistButton extends Interaction {
         button.querySelector('.oi[aria-label]')?.setAttribute('aria-label', title);
         const labelEl = button.querySelector('.o_label');
         if (labelEl) {
-            labelEl.textContent = inWishlist ? _t("In your wishlist") : _t("Add to wishlist");
+            labelEl.textContent = title;
         }
     }
 }

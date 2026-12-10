@@ -259,9 +259,17 @@ registry.category("web_tour.tours").add('website_sale.archived_variant', {
             trigger: '#product_detail:not(:has(.o_add_wishlist))',
         },
         {
+            content: "Wait for the red variant to be loaded",
+            trigger: ".js_product.css_not_available",
+        },
+        {
             content: "Select Bottle with second variant (blue) from /product",
             trigger: "input.js_variant_change[data-value-name=blue]",
             run: "click",
+        },
+        {
+            content: "Wait for the blue variant to be loaded",
+            trigger: ".js_product:not(.css_not_available)",
         },
         ...tourUtils.addToWishlistFromProductPage(),
         tourUtils.assertWishlistQuantity(1),
