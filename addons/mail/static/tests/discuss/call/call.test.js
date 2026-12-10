@@ -3380,7 +3380,7 @@ test("camera turns on without blur when the blur model fails", async () => {
     await expect.waitForSteps(["warn: Blur model unavailable", "blur model closed"]);
 });
 
-test("PiP call controls show a single More holding Start recording", async () => {
+test("PiP call controls have a single More, without layout actions nor Advanced Settings", async () => {
     const { popoutIframe } = mockPipWindow();
     await startCallWithRecordingPermissions();
     await contains(".o-discuss-CallActionList button[title='More']:count(1)").click();
@@ -3391,9 +3391,19 @@ test("PiP call controls show a single More holding Start recording", async () =>
     await click(".o-discuss-CallActionList button[title='More']", {
         target: popoutIframe.contentDocument,
     });
-    await mailContains(".o-dropdown-item[name='record-call']", {
-        target: popoutIframe.contentDocument,
-    });
+    const target = popoutIframe.contentDocument;
+    await mailContains(".o-dropdown-item", { count: 5, target });
+    await mailContains(".o-dropdown-item:has(:text('Share Screen'))", { target });
+    await mailContains(".o-dropdown-item:has(:text('Raise Hand'))", { target });
+    await mailContains(".o-dropdown-item:has(:text('Copy Invite Link'))", { target });
+    await mailContains(".o-dropdown-item:has(:text('Chat'))", { target });
+    await mailContains(".o-dropdown-item:has(:text('Start recording'))", { target });
+    await click("[name='quick-video-settings']", { target });
+    await mailContains(".o-discuss-QuickVideoSettings", { target });
+    await mailContains("button:contains('Advanced Settings')", { count: 0, target });
+    await click("[name='quick-voice-settings']", { target });
+    await mailContains(".o-discuss-QuickVoiceSettings", { target });
+    await mailContains("button:contains('Advanced Settings')", { count: 0, target });
     // Main window meeting keeps its clock and has one "More".
     await contains(".o-discuss-CallActionList button[title='More']:count(1)").click();
     await contains("[name='change-layout']:count(1)").click();

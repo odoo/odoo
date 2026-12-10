@@ -30,7 +30,6 @@ export const CALL_ICON_MUTED = "mic_off";
  *
  * @typedef {Object} CallActionAncestors
  * @property {boolean} [inCallMenu] shown in the call menu, @see CallMenu
- * @property {Window} [pipWindow] set by Meeting when it is shown in the picture-in-picture window.
  */
 /**
  * @typedef {Object} CallActionSpecificParams
@@ -147,7 +146,7 @@ export const cameraOnAction = {
     onSelected: ({ action, ancestors, store }) =>
         store.rtc.toggleVideo("camera", {
             rootRef: action.actionRef,
-            sourceWindow: ancestors.pipWindow,
+            sourceWindow: ancestors.inPip?.window,
         }),
     sequence: 10,
     sequenceGroup: 120,
@@ -222,7 +221,7 @@ registerCallAction("share-screen", {
     isActive: ({ store }) => store.rtc.selfSession?.is_screen_sharing_on,
     icon: "desktop_windows",
     onSelected: ({ ancestors, store }) =>
-        store.rtc.toggleVideo("screen", { sourceWindow: ancestors.pipWindow }),
+        store.rtc.toggleVideo("screen", { sourceWindow: ancestors.inPip?.window }),
     sequence: 40,
     sequenceGroup: 200,
     tags: ({ action }) => [
@@ -248,7 +247,7 @@ registerCallAction("record-call", {
 registerCallAction("fullscreen", {
     availableOffline: true,
     condition: ({ ancestors, channel, store }) =>
-        channel?.isSelfInCall && !ancestors.pipWindow && !store.rtc.isBrowserFullscreen,
+        channel?.isSelfInCall && !ancestors.inPip && !store.rtc.isBrowserFullscreen,
     name: _t("Fullscreen"),
     icon: "expand_content",
     onSelected: ({ store }) => {
@@ -261,7 +260,7 @@ registerCallAction("fullscreen", {
 registerCallAction("wide-view", {
     condition: ({ ancestors, channel, store }) =>
         channel?.isSelfInCall &&
-        !ancestors.pipWindow &&
+        !ancestors.inPip &&
         (!store.rtc.isFullscreen || store.rtc.isBrowserFullscreen),
     name: _t("Wide View"),
     icon: "fullscreen",
@@ -274,7 +273,7 @@ registerCallAction("wide-view", {
 });
 registerCallAction("minimize", {
     condition: ({ ancestors, channel, store }) =>
-        channel?.isSelfInCall && store.rtc.isFullscreen && !ancestors.pipWindow,
+        channel?.isSelfInCall && store.rtc.isFullscreen && !ancestors.inPip,
     name: _t("Minimize"),
     icon: "minimize",
     onSelected: ({ store }) => store.rtc.minimize(),
@@ -283,7 +282,7 @@ registerCallAction("minimize", {
 });
 registerCallAction("picture-in-picture", {
     condition: ({ ancestors, channel, store }) =>
-        channel?.isSelfInCall && !store.ui.isSmall() && !ancestors.pipWindow,
+        channel?.isSelfInCall && !store.ui.isSmall() && !ancestors.inPip,
     disabledCondition: ({ store }) => store.rtc?.isRemote,
     name: ({ store }) =>
         store.rtc?.isPipMode ? _t("Exit Picture in Picture") : _t("Picture in Picture"),
@@ -301,7 +300,7 @@ registerCallAction("picture-in-picture", {
 });
 registerCallAction("change-layout", {
     condition: ({ ancestors, channel }) =>
-        channel?.isSelfInCall && !ancestors.inCallMenu && !ancestors.pipWindow,
+        channel?.isSelfInCall && !ancestors.inCallMenu && !ancestors.inPip,
     name: _t("Change Layout"),
     icon: "view_module",
     onSelected: ({ channel, store }) => store.dialog.add(ChangeLayoutDialog, { channel }),
