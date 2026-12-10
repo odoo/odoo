@@ -315,6 +315,12 @@ class Environment(Mapping[str, "BaseModel"]):
                 _logger.debug("Invalid timezone %r", timezone, exc_info=True)
         return UTC
 
+    @property
+    def groups(self) -> BaseModel:
+        if self.uid:
+            return self['res.groups'].browse(self.user._get_group_ids())
+        return self['res.groups']
+
     @functools.cached_property
     def lang(self) -> str | None:
         """Return the current language code."""
