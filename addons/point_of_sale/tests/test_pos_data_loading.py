@@ -125,6 +125,13 @@ class TestPosDataLoading(CommonPosTest):
                 self.assertEqual(model_data['records'], [],
                     f"[{model_name}] Should have empty records when not in requested models")
 
+    def test_load_product_from_pos_returns_only_the_searched_products(self):
+        self.create_backend_pos_order({'line_data': [{'product_id': self.twenty_dollars_no_tax.product_variant_id.id}]})
+        data = self.env['product.template'].load_product_from_pos(
+            self.pos_config_usd.id, [('id', '=', self.ten_dollars_no_tax.id)],
+        )
+        self.assertEqual([product['id'] for product in data['product.template']], self.ten_dollars_no_tax.ids)
+
     # -------------------------------------------------------------------------
     # Incremental sync — skipping up-to-date records
     # -------------------------------------------------------------------------
