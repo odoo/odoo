@@ -15,6 +15,8 @@ class ProductProduct(models.Model):
                 ('active', '=', True),
                 '|',
                 ('discount_line_product_id', 'in', self.ids),
+                # A reward on the whole order keeps the products it had as specific, hidden in the form
+                '&', ('discount_applicability', '!=', 'order'),
                 ('discount_product_ids', 'in', self.ids),
             ], limit=1)
             if rewards:
