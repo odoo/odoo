@@ -154,6 +154,10 @@ var owl = (() => {
     atom.observers.add(currentComputation);
   }
   function onWriteAtom(atom) {
+    invalidateAtom(atom);
+    runWriteEffects();
+  }
+  function invalidateAtom(atom) {
     for (const ctx of atom.observers) {
       const flags = ctx.flags;
       if (!(flags & 3)) {
@@ -170,6 +174,8 @@ var owl = (() => {
         pendingDisposals.add(ctx);
       }
     }
+  }
+  function runWriteEffects() {
     let hasError = false;
     let error;
     if (immediateObservers.length) {
@@ -512,7 +518,15 @@ var owl = (() => {
     if (!keyToAtomItem.has(key)) {
       return;
     }
-    onWriteAtom(keyToAtomItem.get(key));
+    invalidateAtom(keyToAtomItem.get(key));
+    hasInvalidatedAtom = true;
+  }
+  var hasInvalidatedAtom = false;
+  function endTargetWrite() {
+    if (hasInvalidatedAtom) {
+      hasInvalidatedAtom = false;
+      runWriteEffects();
+    }
   }
   function onWriteDroppedIndices(target, newLength) {
     const keyToAtomItem = targetToKeysToAtomItem.get(target);
@@ -597,12 +611,14 @@ var owl = (() => {
             onWriteDroppedIndices(target, target.length);
           }
         }
+        endTargetWrite();
         return ret;
       },
       deleteProperty(target, key) {
         const ret = Reflect.deleteProperty(target, key);
         onWriteTargetKey(target, KEYCHANGES);
         onWriteTargetKey(target, key);
+        endTargetWrite();
         return ret;
       },
       ownKeys(target) {
@@ -660,6 +676,7 @@ var owl = (() => {
       if (originalValue !== target[getterName](key)) {
         onWriteTargetKey(target, key);
       }
+      endTargetWrite();
       return ret;
     };
   }
@@ -671,6 +688,7 @@ var owl = (() => {
       for (const key of allKeys) {
         onWriteTargetKey(target, key);
       }
+      endTargetWrite();
     };
   }
   var rawTypeToFuncHandlers = {
@@ -1611,6 +1629,9 @@ ${issueStrings}`);
     // from Scope.
     ready = Promise.resolve();
     hasPendingReady = false;
+    // Plugins given to `startPlugins` that are not started yet, by id (see
+    // getDependency).
+    pendingPlugins = /* @__PURE__ */ new Map();
     constructor(app, options = {}) {
       super(app);
       this.config = options.config ?? {};
@@ -1630,6 +1651,19 @@ ${issueStrings}`);
     getPlugin(pluginConstructor) {
       return this.getPluginById(pluginConstructor.id);
     }
+    /**
+     * Returns the plugin that a plugin of this manager depends on, and starts it
+     * if needed. A plugin that this manager is about to start is started now:
+     * otherwise, the lookup would find the one of a parent manager, and the
+     * result would depend on the order of the plugins given to `startPlugins`.
+     */
+    getDependency(pluginConstructor) {
+      const pending = this.pendingPlugins.get(pluginConstructor.id);
+      if (pending) {
+        return this.startPlugin(pending);
+      }
+      return this.getPlugin(pluginConstructor) ?? this.startPlugin(pluginConstructor);
+    }
     startPlugin(pluginConstructor) {
       if (!pluginConstructor.id) {
         throw new OwlError(`Plugin "${pluginConstructor.name}" has no id`);
@@ -1643,6 +1677,7 @@ ${issueStrings}`);
         }
         return null;
       }
+      this.pendingPlugins.delete(pluginConstructor.id);
       const plugin = new pluginConstructor();
       this.plugins[pluginConstructor.id] = plugin;
       plugin.setup();
@@ -1658,6 +1693,9 @@ ${issueStrings}`);
       });
       if (!fresh.length) {
         return;
+      }
+      for (const ctor of fresh) {
+        this.pendingPlugins.set(ctor.id, ctor);
       }
       fresh.sort((p1, p2) => p1.sequence - p2.sequence);
       const batches = [];
@@ -1861,9 +1899,9 @@ ${issueStrings}`);
     }
   }
   function makeListener(handler) {
-    const attachedDuring = currentEvent?.deref();
+    const attachedDuring = currentEvent;
     return function(ev) {
-      if (ev === attachedDuring) {
+      if (ev === attachedDuring?.deref()) {
         return;
       }
       setCurrentEvent(ev);
@@ -1875,13 +1913,9 @@ ${issueStrings}`);
   }
   function usePlugin(pluginType) {
     const scope = useScope();
-    let plugin = scope.pluginManager.getPluginById(pluginType.id);
+    const plugin = scope instanceof PluginManager ? scope.getDependency(pluginType) : scope.pluginManager.getPlugin(pluginType);
     if (!plugin) {
-      if (scope instanceof PluginManager) {
-        plugin = scope.pluginManager.startPlugin(pluginType);
-      } else {
-        throw new OwlError(`Unknown plugin "${pluginType.id}"`);
-      }
+      throw new OwlError(`Unknown plugin "${pluginType.id}"`);
     }
     const scoped = pluginType.scoped;
     return scoped ? scoped(plugin, scope) : plugin;
@@ -2505,10 +2539,14 @@ ${issueStrings}`);
     }
     patch(other) {
       const text2 = other.text;
-      if (this.text !== text2) {
-        characterDataSetData.call(this.el, toText(text2));
-        this.text = text2;
+      if (this.text === text2) {
+        return;
       }
+      const data = toText(text2);
+      if (data !== toText(this.text)) {
+        characterDataSetData.call(this.el, data);
+      }
+      this.text = text2;
     }
     toString() {
       return this.text;
@@ -2526,7 +2564,7 @@ ${issueStrings}`);
       case "boolean":
         return value ? "true" : "false";
       default:
-        return value || "";
+        return value ? String(value) : "";
     }
   }
   var getDescriptor3 = (o, p) => Object.getOwnPropertyDescriptor(o, p);
@@ -2754,7 +2792,7 @@ ${issueStrings}`);
             idx: info.idx,
             refIdx: info.refIdx,
             setData: setText,
-            updateData: setText
+            updateData: updateText
           });
           break;
         case "child":
@@ -3008,6 +3046,12 @@ ${issueStrings}`);
   function setText(value) {
     characterDataSetData2.call(this, toText(value));
   }
+  function updateText(value, oldValue) {
+    const data = toText(value);
+    if (data !== toText(oldValue)) {
+      characterDataSetData2.call(this, data);
+    }
+  }
   var getDescriptor4 = (o, p) => Object.getOwnPropertyDescriptor(o, p);
   var nodeInsertBefore3;
   var nodeAppendChild;
@@ -3102,6 +3146,7 @@ ${issueStrings}`);
       let endVn1 = ch1[endIdx1];
       let endVn2 = ch2[endIdx2];
       let mapping = void 0;
+      let newKeys = void 0;
       while (startIdx1 <= endIdx1 && startIdx2 <= endIdx2) {
         if (startVn1 === null) {
           startVn1 = ch1[++startIdx1];
@@ -3145,6 +3190,23 @@ ${issueStrings}`);
           cMoveBefore.call(endVn1, nextChild, _anchor);
           endVn1 = ch1[--endIdx1];
           startVn2 = ch2[++startIdx2];
+          continue;
+        }
+        newKeys = newKeys || createMapping(ch2, startIdx2, endIdx2);
+        if (newKeys[startKey1] === void 0) {
+          if (withBeforeRemove) {
+            beforeRemove.call(startVn1);
+          }
+          cRemove.call(startVn1);
+          startVn1 = ch1[++startIdx1];
+          continue;
+        }
+        if (newKeys[endKey1] === void 0) {
+          if (withBeforeRemove) {
+            beforeRemove.call(endVn1);
+          }
+          cRemove.call(endVn1);
+          endVn1 = ch1[--endIdx1];
           continue;
         }
         mapping = mapping || createMapping(ch1, startIdx1, endIdx1);
@@ -3267,7 +3329,7 @@ ${issueStrings}`);
         return;
       }
       const html2 = other.html;
-      if (this.html !== html2) {
+      if (this.html !== html2 && String(this.html) !== String(html2)) {
         const parent = this.parentEl;
         const afterNode = this.content[0];
         const template = document.createElement("template");
@@ -3406,7 +3468,7 @@ ${issueStrings}`);
   }
 
   // ../owl-runtime/dist/owl-runtime.es.js
-  var version = "3.0.0-beta.2";
+  var version = "3.0.0-saas-19.4";
   var fibersInError = /* @__PURE__ */ new WeakMap();
   var nodeErrorHandlers = /* @__PURE__ */ new WeakMap();
   function invokeErrorHandlers(node, error, finalize, markFibers) {
@@ -4224,7 +4286,7 @@ ${issueStrings}`);
       if (slotBDom) {
         child1 = dynamic ? toggler(name, slotBDom) : slotBDom;
       } else {
-        child2 = defaultContent(ctx, parent, key);
+        child2 = defaultContent(ctx, parent, key + "__default");
       }
       return multi([child1, child2]);
     }
@@ -4671,6 +4733,7 @@ ${issueStrings}`);
         reject(e);
       }
       let fiber = null;
+      let isMounted = false;
       let preparedPromise = null;
       let resolvePrepared = null;
       let destroyed = false;
@@ -4700,6 +4763,8 @@ ${issueStrings}`);
         });
         preparedPromise = ready;
         node.mounted.push(() => {
+          isMounted = true;
+          fiber = null;
           resolve(node.component);
           handlers.shift();
         });
@@ -4726,7 +4791,7 @@ ${issueStrings}`);
         if (destroyed) {
           return promise;
         }
-        if (error) {
+        if (error || isMounted) {
           return promise;
         }
         _App.validateTarget(target);
@@ -4736,7 +4801,7 @@ ${issueStrings}`);
       };
       const root = {
         get prepared() {
-          return fiber ? fiber.counter === 0 : false;
+          return isMounted || (fiber ? fiber.counter === 0 : false);
         },
         get destroyed() {
           return destroyed;
@@ -5201,13 +5266,13 @@ ${issueStrings}`);
   };
   var __info__ = {
     version: App.version,
-    date: "2026-12-01T15:46:49.893Z",
-    hash: "a7923d7c",
+    date: "2026-12-10T14:24:44.350Z",
+    hash: "e0385c2a",
     url: "https://github.com/odoo/owl"
   };
 
   // ../owl-compiler/dist/owl-compiler.es.js
-  var RESERVED_WORDS = "true,false,NaN,null,undefined,debugger,console,window,in,instanceof,new,function,return,eval,void,Math,RegExp,Array,Object,Date,__globals__".split(
+  var RESERVED_WORDS = "true,false,NaN,null,undefined,debugger,console,window,in,instanceof,typeof,new,function,return,eval,void,Math,RegExp,Array,Object,Date,__globals__".split(
     ","
   );
   var WORD_REPLACEMENT = Object.assign(/* @__PURE__ */ Object.create(null), {
@@ -5271,7 +5336,7 @@ ${issueStrings}`);
     let s = expr[0];
     if (s && s.match(/[0-9]/)) {
       let i = 1;
-      while (expr[i] && expr[i].match(/[0-9]|\./)) {
+      while (expr[i] && expr[i].match(/[\w.]/)) {
         s += expr[i];
         i++;
       }
@@ -5349,7 +5414,10 @@ ${issueStrings}`);
   }
   var isLeftSeparator = (token) => token && (token.type === "LEFT_BRACE" || token.type === "COMMA");
   var isRightSeparator = (token) => token && (token.type === "RIGHT_BRACE" || token.type === "COMMA");
-  var paddedValues = /* @__PURE__ */ new Map([["in ", " in "]]);
+  var paddedValues = /* @__PURE__ */ new Map([
+    ["in ", " in "],
+    ["instanceof", " instanceof "]
+  ]);
   function processExpr(expr, seededLocals) {
     const scopeStack2 = [];
     if (seededLocals?.size) {
@@ -6301,7 +6369,6 @@ ${"-".repeat(columnIndex - 1)}^`;
     normalizeTIf(el);
     normalizeTOut(el);
   }
-  var zero = /* @__PURE__ */ Symbol("zero");
   var whitespaceRE = /\s+/g;
   var xmlDoc;
   if (typeof document !== "undefined") {
@@ -6481,7 +6548,6 @@ ${"-".repeat(columnIndex - 1)}^`;
     translatableAttributes = TRANSLATABLE_ATTRS;
     ast;
     staticDefs = [];
-    slotNames = /* @__PURE__ */ new Set();
     helpers = /* @__PURE__ */ new Set();
     constructor(ast, options) {
       this.translateFn = options.translateFn || ((s) => s);
@@ -6902,13 +6968,7 @@ ${code}`;
     }
     compileZero() {
       this.helpers.add("zero");
-      const isMultiple = this.slotNames.has(zero);
-      this.slotNames.add(zero);
-      let key = this.target.loopLevel ? `key${this.target.loopLevel}` : "key";
-      if (isMultiple) {
-        key = this.generateComponentKey(key);
-      }
-      return `ctx[zero]?.(node, ${key}) || text("")`;
+      return `ctx[zero]?.(node, ${this.generateComponentKey()}) || text("")`;
     }
     compileTOut(ast, ctx) {
       let { block } = ctx;
@@ -7166,7 +7226,10 @@ ${code}`;
         this.helpers.add("LazyValue");
         const bodyAst = { type: ASTType.Multi, content: ast.body };
         const name = this.compileInNewTarget("value", bodyAst, ctx);
-        let key = this.target.currentKey(ctx);
+        let key = this.generateComponentKey();
+        if (ctx.tKeyExpr) {
+          key = `${ctx.tKeyExpr} + ${key}`;
+        }
         let value = `new LazyValue(${name}, ctx, this, node, ${key})`;
         value = ast.value ? value ? `withDefault(${expr}, ${value})` : expr : value;
         this.helpers.add("withDefault");
@@ -7210,12 +7273,12 @@ ${code}`;
       }
       return null;
     }
-    generateComponentKey(currentKey = "key") {
+    generateComponentKey() {
       const parts = [generateId("__")];
       for (let i = 0; i < this.target.loopLevel; i++) {
         parts.push(`\${key${i + 1}}`);
       }
-      return `${currentKey} + \`${parts.join("__")}\``;
+      return `key + \`${parts.join("__")}\``;
     }
     generateSignalCacheKey() {
       const parts = [generateId("__sig_")];
@@ -7401,23 +7464,16 @@ ${code}`;
       let blockString;
       let slotName;
       let dynamic = false;
-      let isMultiple = false;
       if (ast.name.match(INTERP_REGEXP)) {
         dynamic = true;
-        isMultiple = true;
         slotName = interpolate(ast.name);
       } else {
         slotName = "'" + ast.name + "'";
-        isMultiple = isMultiple || this.slotNames.has(ast.name);
-        this.slotNames.add(ast.name);
       }
       const attrs = { ...ast.attrs };
       const dynProps = attrs["t-props"];
       delete attrs["t-props"];
-      let key = this.target.loopLevel ? `key${this.target.loopLevel}` : "key";
-      if (isMultiple) {
-        key = this.generateComponentKey(key);
-      }
+      const key = this.generateComponentKey();
       const props = ast.attrs ? this.formatPropObject(attrs, ast.attrsTranslationCtx, ctx.translationCtx) : [];
       const scope = this.getPropString(props, dynProps);
       if (ast.defaultContent) {
