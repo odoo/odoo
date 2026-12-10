@@ -5,7 +5,7 @@ import math
 import re
 
 from werkzeug import urls
-from werkzeug.exceptions import Forbidden
+from werkzeug.exceptions import abort, Forbidden
 
 from odoo import SUPERUSER_ID, _, http
 from odoo.exceptions import AccessDenied, AccessError, MissingError, UserError, ValidationError
@@ -91,6 +91,43 @@ def pager(url, total, page=1, step=30, scope=5, url_args=None):
         },
         "pages": pages
     }
+
+
+def page_out_of_range(page, total, step):
+    """ Return whether ``page`` does not exist when splitting ``total`` items
+    into pages of ``step`` items. The first page always exists, even without
+    any item.
+
+    :param int page: requested page
+    :param int total: total number of items
+    :param int step: number of items per page
+    :rtype: bool
+    """
+    return page < 1 or (page > 1 and (page - 1) * step >= total)
+
+
+def check_page_in_range(page, total, step):
+    """ Interrupt the request when ``page`` does not exist, see
+    :func:`page_out_of_range`.
+
+    A request with a query string, e.g. a filter link that kept the current
+    ``/page/<int:page>``, is redirected to the first page with the same query
+    string, as it always exists. Any other request gets a 404.
+
+    :param int page: requested page, from the trailing ``/page/<int:page>``
+        of the route; any other value, e.g. a ``page`` query string parameter,
+        is left to the pager
+    :param int total: total number of items
+    :param int step: number of items per page
+    :raise werkzeug.exceptions.HTTPException: when ``page`` does not exist
+    """
+    if not isinstance(page, int) or not page_out_of_range(page, total, step):
+        return
+    query_string = request.httprequest.query_string.decode()
+    if page > 1 and query_string:
+        path = request.httprequest.path.rpartition('/page/')[0]
+        abort(request.redirect(f"{request.env['ir.http']._url_for(path)}?{query_string}"))
+    raise request.not_found()
 
 
 def get_records_pager(ids, current):
