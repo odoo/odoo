@@ -3,6 +3,7 @@
     --btn-hover-bg: var(--o-dashboard-card-bg-active);
     --btn-active-bg: var(--o-dashboard-card-bg-active);
     --btn-active-border-color: transparent;
+    --btn-focus-box-shadow: var(--o-focus-ring-gap);
 
     min-width: 7rem;
 
@@ -11,10 +12,11 @@
     }
 
     /* The reboot of Bootstrap drops the outline of a button focused by a click */
-    &.active,
-    &.active:focus {
-        outline: var(--border-width) var(--border-style) var(--o-dashboard-card-color-active);
-        outline-offset: var(--border-width);
+    &.active {
+        &:not(:focus-visible) {
+            outline: var(--border-width) var(--border-style) var(--o-dashboard-card-color-active);
+            outline-offset: var(--border-width);
+        }
 
         .o_dashboard_card_data {
             color: var(--o-dashboard-card-color-active);

@@ -1,0 +1,57 @@
+:root, :host {
+    --o-focus-ring-width: 2px;
+    --o-focus-ring-color: var(--o-component-active-border);
+    --o-focus-ring-inside: calc(-1 * var(--o-focus-ring-width));
+    --o-focus-ring-outside: var(--o-focus-ring-width);
+    --o-focus-ring-offset: var(--o-focus-ring-inside);
+}
+
+:where(:focus-visible:not(
+    input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="range"], [type="color"], [type="file"]),
+    textarea,
+    select,
+    [contenteditable]:not([contenteditable="false"])
+)),
+/* Bootstrap removes their outline: :where() alone would lose to it. */
+.btn:focus-visible,
+.btn-check:focus-visible + .btn,
+.nav-link:focus-visible,
+.btn-close:focus-visible,
+.accordion-button:focus-visible,
+.navbar-toggler:focus-visible,
+.page-link:focus-visible,
+.form-check-input:focus-visible {
+    --o-forced-colors-active-outline-offset: var(--o-focus-ring-offset);
+
+    outline: var(--o-focus-ring-width) solid var(--o-focus-ring-color);
+    outline-offset: var(--o-focus-ring-offset);
+    scroll-margin: max(0px, var(--o-focus-ring-width) + var(--o-focus-ring-offset));
+}
+
+.form-check-input,
+input:is([type="checkbox"], [type="radio"]) {
+    --o-focus-ring-offset: var(--o-focus-ring-outside);
+}
+
+.btn:is(.btn-link-inline, .p-0, .px-0),
+:where(a:not(.btn, .nav-link, .dropdown-item, .list-group-item, .page-link)) {
+    --o-focus-ring-offset: 0px;
+}
+
+.btn {
+    --o-focus-ring-gap: inset 0 0 0 calc(2 * var(--o-focus-ring-width) - var(--btn-border-width)) var(--o-view-background-color);
+    --btn-focus-box-shadow: none;
+}
+
+/* Load after bootstrap_review_backend.scss, at the same specificity. */
+:is(.btn-primary, .btn-success, .btn-danger, .btn-warning, .btn-info, .btn-dark,
+    .btn-outline-primary, .btn-outline-success, .btn-outline-danger, .btn-outline-warning, .btn-outline-info, .btn-outline-dark),
+.btn:is(.bg-500, .bg-600, .bg-700, .bg-800, .bg-900, .text-bg-500, .text-bg-600, .text-bg-700, .text-bg-800, .text-bg-900),
+:is(.btn-group, .btn-group-vertical) > :is(.btn-primary, .btn-success, .btn-danger, .btn-warning, .btn-info, .btn-dark) ~ .btn.dropdown-toggle-split {
+    --btn-focus-box-shadow: var(--o-focus-ring-gap);
+}
+
+.nav-link:focus-visible {
+    position: relative;
+    z-index: 1;
+}

@@ -99,11 +99,12 @@
 .o-mail-MessagingMenu-searchRow button,
 .o-mail-MessagingMenu-searchRow input,
 .o-mail-MessagingMenu-tab {
-    &:focus-visible {
-        box-shadow: none;
+    &:focus-visible, &.focus {
+        box-shadow: var(--btn-focus-box-shadow, none);
     }
 
     &.focus, .o-mail-Discuss &:focus-visible {
-        outline: var(--border-width) solid var(--o-enterprise-action-color) !important;
+        outline: var(--o-focus-ring-width) solid var(--o-focus-ring-color) !important;
+        outline-offset: var(--o-focus-ring-offset);
     }
 }

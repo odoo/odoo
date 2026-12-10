@@ -44,14 +44,17 @@
 }
 
 .o-mail-Attachment-hover {
-    background: var(--gray-100);
     z-index: 2;
-    &.o-bgTranslucent {
-        background: rgba(0, 0, 0, 0.4);
-    }
 
     .btn {
         --btn-group-gap: 0;
+    }
+}
+
+.o-mail-Attachment-hoverBackdrop {
+    background: var(--gray-100);
+    &.o-bgTranslucent {
+        background: rgba(0, 0, 0, 0.4);
     }
 }
 

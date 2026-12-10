@@ -3,6 +3,8 @@
 /* ============================================================================ */
 .o_main_navbar {
     --o-navbar-brand-font-size: 1.2em;
+    --o-focus-ring-color: var(--o-navbar-entry-color--hover);
+
     display: flex;
     height: var(--o-navbar-height);
     padding-top: var(--o-navbar-padding-v);
@@ -64,6 +66,10 @@
         padding: 0;
         margin: 0;
         list-style: none;
+    }
+
+    a {
+        --o-focus-ring-offset: var(--o-focus-ring-inside);
     }
 
     /* = General components & behaviours */

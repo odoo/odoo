@@ -1,9 +1,9 @@
 import { render } from "@web/owl2/utils";
 import { describe, expect, test } from "@odoo/hoot";
-import { press, queryOne } from "@odoo/hoot-dom";
+import { pointerDown, press, queryOne } from "@odoo/hoot-dom";
 import { animationFrame } from "@odoo/hoot-mock";
 import { Component, proxy, signal, xml } from "@odoo/owl";
-import { getService, mountWithCleanup } from "../web_test_helpers";
+import { getService, mountWithCleanup, patchWithCleanup } from "../web_test_helpers";
 
 import { MainComponentsContainer } from "@web/core/main_components_container";
 import { UIPlugin, useActiveElement } from "@web/core/ui/ui_plugin";
@@ -258,4 +258,45 @@ test("UI active element: trap focus is not bypassed using invisible elements", a
     await animationFrame();
     expect(firstEvent.defaultPrevented).toBe(true);
     expect("input[placeholder=withFocus]").toBeFocused();
+});
+
+test("UI active element: focus without the focus ring after a pointer event", async () => {
+    const focusOptions = new Map();
+    patchWithCleanup(HTMLElement.prototype, {
+        focus(options) {
+            focusOptions.set(this, options);
+            super.focus(options);
+        },
+    });
+    class MyComponent extends Component {
+        static template = xml`
+            <div>
+                <div t-if="this.isOpen" t-ref="this.delegatedRef">
+                    <button class="first">First</button>
+                </div>
+            </div>
+        `;
+        delegatedRef = signal.ref();
+        isOpen = false;
+        setup() {
+            useActiveElement(this.delegatedRef);
+        }
+    }
+
+    const comp = await mountWithCleanup(MyComponent);
+    const toggle = async (isOpen) => {
+        comp.isOpen = isOpen;
+        render(comp);
+        await animationFrame();
+    };
+    await pointerDown(document.body);
+    await toggle(true);
+    expect("button.first").toBeFocused();
+    expect(focusOptions.get(queryOne("button.first"))).toEqual({ focusVisible: false });
+
+    await toggle(false);
+    await press("Shift");
+    await toggle(true);
+    expect("button.first").toBeFocused();
+    expect(focusOptions.get(queryOne("button.first"))).toBe(undefined);
 });

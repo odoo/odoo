@@ -1,5 +1,15 @@
 import { expect, test } from "@odoo/hoot";
-import { click, drag, hover, leave, pointerDown, pointerUp, press, queryOne } from "@odoo/hoot-dom";
+import {
+    click,
+    drag,
+    hover,
+    leave,
+    manuallyDispatchProgrammaticEvent,
+    pointerDown,
+    pointerUp,
+    press,
+    queryOne,
+} from "@odoo/hoot-dom";
 import { advanceTime, animationFrame, mockTouch, runAllTimers } from "@odoo/hoot-mock";
 import { Component, proxy, xml } from "@odoo/owl";
 import {
@@ -761,6 +771,24 @@ test("tooltip on focus", async () => {
     await advanceTime(SHOW_AFTER_DELAY);
     await advanceTime(OPEN_DELAY);
     expect(".o_popover").toHaveCount(0);
+});
+
+test.tags("desktop");
+test("no tooltip on a focus given after a pointer event", async () => {
+    class MyComponent extends Component {
+        static template = xml`<button class="tooltip-btn" data-tooltip="hello">Button</button>`;
+    }
+
+    await mountWithCleanup(MyComponent);
+    await pointerDown(document.body);
+    await manuallyDispatchProgrammaticEvent(queryOne(".tooltip-btn"), "focusin");
+    await advanceTime(OPEN_DELAY);
+    expect(".o_popover").toHaveCount(0);
+
+    await press("Shift");
+    await manuallyDispatchProgrammaticEvent(queryOne(".tooltip-btn"), "focusin");
+    await advanceTime(OPEN_DELAY);
+    expect(".o_popover").toHaveCount(1);
 });
 
 test.tags("desktop");

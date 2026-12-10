@@ -68,12 +68,15 @@ export function useActiveElement(ref) {
 
                 el.addEventListener("keydown", trapFocus);
 
+                const focusOptions = uiService.lastInputIsPointer
+                    ? { focusVisible: false }
+                    : undefined;
                 if (firstTabableEl) {
                     if (!el.contains(document.activeElement)) {
-                        firstTabableEl.focus();
+                        firstTabableEl.focus(focusOptions);
                     }
                 } else if (el !== document.activeElement) {
-                    el.focus();
+                    el.focus(focusOptions);
                 }
                 return async () => {
                     // Deactivate right away: the element is being removed, so it mustn't be seen
@@ -127,6 +130,7 @@ export class UIPlugin extends Plugin {
     size = computed(() => this.#size());
     activeElement = computed(() => this.#activeElems()[this.#activeElems().length - 1]);
     isBlocked = computed(() => this.#blockCount() > 0);
+    lastInputIsPointer = false;
 
     setup() {
         const medias = refreshMedias();
@@ -137,6 +141,11 @@ export class UIPlugin extends Plugin {
         registry
             .category("main_components")
             .add("BlockUI", { Component: BlockUI, props: { bus: this.bus } });
+
+        useListener(window, "pointerdown", () => (this.lastInputIsPointer = true), {
+            capture: true,
+        });
+        useListener(window, "keydown", () => (this.lastInputIsPointer = false), { capture: true });
 
         const pointerQuery = window.matchMedia("(pointer: coarse)");
         useListener(pointerQuery, "change", (event) => {

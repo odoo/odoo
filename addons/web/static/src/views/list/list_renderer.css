@@ -253,6 +253,8 @@
         }
 
         .o_list_record_remove button, .o_list_record_open_form_view button {
+            --o-focus-ring-offset: 0px;
+
             padding: 0px;
             background: none;
             border-style: none;
@@ -264,7 +266,6 @@
             th:focus-within, td:focus-within {
                 --table-accent-bg: none;
                 background-color: var(--o-form-lightsecondary);
-                outline: none;
             }
         }
 
@@ -511,10 +512,11 @@
             button:focus,
             button:active {
                 color: var(--link-hover-color);
-                outline: none;
             }
 
             button {
+                --o-focus-ring-offset: 0px;
+
                 font-weight: 400;
                 padding: 0;
                 vertical-align: baseline;
