@@ -674,8 +674,9 @@ actual arch.
 
         res = super().write(self._compute_defaults(vals))
 
-        # Check the xml of the view if it gets re-activated or changed.
-        if 'active' in vals or 'arch_db' in vals or 'inherit_id' in vals:
+        # Check the xml of the view if it gets re-activated or changed. Writing
+        # ``arch`` already checks it, when the inverse writes ``arch_db``.
+        if 'arch_db' in vals or ('arch' not in vals and ('active' in vals or 'inherit_id' in vals)):
             self._check_xml()
 
         return res
