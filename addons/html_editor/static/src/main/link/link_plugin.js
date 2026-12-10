@@ -370,6 +370,8 @@ export class LinkPlugin extends Plugin {
             }
         });
         this.addDomListener(this.editable, "pointerdown", (ev) => {
+            this.isPointerDown = true;
+            this.outsideLinkFeff = null;
             const clickedEl = this.document.elementFromPoint(ev.clientX, ev.clientY);
             if (!clickedEl || !isContentEditable(clickedEl)) {
                 return;
@@ -405,15 +407,35 @@ export class LinkPlugin extends Plugin {
                         ? link.nextSibling
                         : link.previousSibling;
                 if (anchorFeff && isZwnbsp(anchorFeff)) {
-                    ev.preventDefault();
-                    this.dependencies.selection.setSelection({
-                        anchorNode: anchorFeff,
-                        anchorOffset: 1,
-                    });
-                    this.dependencies.selection.focusEditable();
+                    // Don't prevent the event, as it would also prevent the
+                    // native drag selection. Let the browser place the caret
+                    // (inside the link) and move it outside on pointerup if
+                    // nothing got selected.
+                    this.outsideLinkFeff = anchorFeff;
                 }
             }
         });
+        const onPointerUp = () => {
+            if (!this.isPointerDown) {
+                return;
+            }
+            const selection = this.dependencies.selection.getEditableSelection();
+            if (selection.isCollapsed && this.outsideLinkFeff?.isConnected) {
+                this.dependencies.selection.setSelection({
+                    anchorNode: this.outsideLinkFeff,
+                    anchorOffset: 1,
+                });
+                this.dependencies.selection.focusEditable();
+            }
+            this.outsideLinkFeff = null;
+            this.isPointerDown = false;
+            // The link tools are not updated while the pointer is down.
+            this.handleSelectionChange(this.dependencies.selection.getSelectionData());
+        };
+        // Capture, so the caret is moved outside the link before other
+        // pointerup listeners update the UI from the selection.
+        this.addDomListener(this.document, "pointerup", onPointerUp, { capture: true });
+        this.addDomListener(this.document, "pointercancel", onPointerUp, { capture: true });
         this.addDomListener(this.editable, "auxclick", (ev) => {
             if (ev.button === 1) {
                 const link = closestElement(ev.target, "a");
@@ -901,6 +923,10 @@ export class LinkPlugin extends Plugin {
     }
 
     handleSelectionChange(selectionData) {
+        if (this.isPointerDown) {
+            // The selection may still change until the pointer is released.
+            return;
+        }
         const selection = selectionData.editableSelection;
         const anchorNode = this.document.getSelection()?.anchorNode;
         const isSelectionInProtected =
