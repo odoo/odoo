@@ -26,6 +26,7 @@ import { isBlock, closestBlock } from "@html_editor/utils/blocks";
 import { isBrowserFirefox, isBrowserSafari } from "@web/core/browser/feature_detection";
 import { session } from "@web/session";
 import { FONT_SIZE_CLASSES } from "@html_editor/utils/formatting";
+import { commandRegistry } from "@web/core/commands/command_registry";
 
 const FONT_SIZED_SPAN_SELECTOR = [
     ...FONT_SIZE_CLASSES.map((className) => `span.${className}`),
@@ -451,11 +452,11 @@ export class LinkPlugin extends Plugin {
                 }
             }
         });
-        // link creation is added to the command service because of a shortcut conflict,
+        // link creation is added to the command registry because of a shortcut conflict,
         // as ctrl+k is used for invoking the command palette
-        this.unregisterLinkCommandCallback = this.services.command?.add(
-            "Create link",
-            () => {
+        this.linkCommand = {
+            name: "Create link",
+            action: () => {
                 this.dependencies.selection.focusEditable();
                 // To avoid a race condition between the events spawn by :
                 // 1. the `focus editable` and
@@ -464,21 +465,18 @@ export class LinkPlugin extends Plugin {
                 // Therefore we need to wait for the next tick before triggering openLinkPopover.
                 setTimeout(() => this.openLinkPopover());
             },
-            {
-                hotkey: "control+k",
-                category: "shortcut_conflict",
-                isAvailable: () => {
-                    const selectionData = this.dependencies.selection.getSelectionData();
-                    return (
-                        selectionData.documentSelectionIsInEditable &&
-                        this.dependencies.dom.supportsHtmlContent(
-                            selectionData.editableSelection
-                        ) &&
-                        this.isLinkAllowedOnSelection()
-                    );
-                },
-            }
-        );
+            hotkey: "control+k",
+            category: "shortcut_conflict",
+            isAvailable: () => {
+                const selectionData = this.dependencies.selection.getSelectionData();
+                return (
+                    selectionData.documentSelectionIsInEditable &&
+                    this.dependencies.dom.supportsHtmlContent(selectionData.editableSelection) &&
+                    this.isLinkAllowedOnSelection()
+                );
+            },
+        };
+        commandRegistry.add(this.linkCommand);
 
         this.getExternalMetaData = memoize(fetchExternalMetaData);
         this.getInternalMetaData = memoize(fetchInternalMetaData);
@@ -490,7 +488,7 @@ export class LinkPlugin extends Plugin {
     }
 
     destroy() {
-        this.unregisterLinkCommandCallback?.();
+        commandRegistry.delete(this.linkCommand);
     }
 
     // -------------------------------------------------------------------------

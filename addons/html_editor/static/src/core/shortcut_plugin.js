@@ -1,3 +1,5 @@
+import { usePlugin } from "@odoo/owl";
+import { GlobalBusPlugin } from "@web/core/global_bus_plugin";
 import { Plugin, isValidTargetForDomListener } from "../plugin";
 import { leftLeafOnlyNotBlockPath } from "@html_editor/utils/dom_state";
 import { omit } from "@web/core/utils/objects";
@@ -46,6 +48,8 @@ export class ShortCutPlugin extends Plugin {
         "properties",
     ];
 
+    globalBus = usePlugin(GlobalBusPlugin).bus;
+
     /** @type {import("plugins").EditorResources} */
     resources = {
         on_input_handlers: this.onInput.bind(this),
@@ -91,8 +95,8 @@ export class ShortCutPlugin extends Plugin {
         this.removeEditorCommandPalette = this.services.hotkey.add(
             "control+k",
             () => {
-                this.services.command.openMainPalette({}, () => {
-                    this.dependencies.selection.focusEditable();
+                this.globalBus.trigger("COMMAND:OPEN-MAIN-PALETTE", {
+                    onClose: () => this.dependencies.selection.focusEditable(),
                 });
             },
             {

@@ -1,12 +1,12 @@
-import { useService } from "@web/core/utils/hooks";
 import { onMounted, onWillUnmount } from "@odoo/owl";
+import { commandRegistry } from "./command_registry";
 
 /**
- * @typedef {import("./command_service").CommandOptions} CommandOptions
+ * @typedef {import("./command_registry").CommandOptions} CommandOptions
  */
 
 /**
- * This hook will subscribe/unsubscribe the given subscription
+ * This hook will add/delete the given command to/from the command registry
  * when the caller component will mount/unmount.
  *
  * @param {TranslatedString} name
@@ -14,10 +14,7 @@ import { onMounted, onWillUnmount } from "@odoo/owl";
  * @param {CommandOptions} [options]
  */
 export function useCommand(name, action, options = {}) {
-    const commandService = useService("command");
-    let remove;
-    onMounted(() => {
-        remove = commandService.add(name, action, options);
-    });
-    onWillUnmount(() => remove?.());
+    const command = { name, action, ...options };
+    onMounted(() => commandRegistry.add(command));
+    onWillUnmount(() => commandRegistry.delete(command));
 }
