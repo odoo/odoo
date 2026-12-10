@@ -2999,6 +2999,41 @@ class TestSaleMrpFlow(TestSaleMrpFlowCommon):
         cogs_lines = invoice.line_ids.filtered(lambda l: l.display_type == 'cogs' and l.debit > 0)
         self.assertAlmostEqual(cogs_lines.debit, 20.0, places=2)
 
+    def test_kit_never_attribute_qty_delivered(self):
+        """ The BoM lines of the kit apply to 'never' attribute values: only the
+        components matching the value of the SO line are procured and delivered.
+        Increasing the quantity must not procure them twice and the kit must be
+        fully delivered. """
+        never_attribute = self.env['product.attribute'].create({
+            'name': 'Never attribute',
+            'create_variant': 'no_variant',
+            'value_ids': [Command.create({'name': 'A'}), Command.create({'name': 'B'})],
+        })
+        self.kit_1.product_tmpl_id.attribute_line_ids = [Command.create({
+            'attribute_id': never_attribute.id,
+            'value_ids': [Command.set(never_attribute.value_ids.ids)],
+        })]
+        ptav_a, ptav_b = self.kit_1.product_tmpl_id.attribute_line_ids.product_template_value_ids
+        # component_a x2 on value A, component_b x1 and component_c x3 on value B
+        self.bom_kit_1.bom_line_ids[0].bom_product_template_attribute_value_ids = ptav_a
+        self.bom_kit_1.bom_line_ids[1:].bom_product_template_attribute_value_ids = ptav_b
+
+        so = self.env['sale.order'].create({
+            'partner_id': self.partner_a.id,
+            'order_line': [Command.create({
+                'product_id': self.kit_1.id,
+                'product_no_variant_attribute_value_ids': [Command.link(ptav_a.id)],
+            })],
+        })
+        so.action_confirm()
+        so.order_line.product_uom_qty = 2
+        self.assertRecordValues(so.picking_ids.move_ids, [{'product_id': self.component_a.id, 'product_uom_qty': 4}])
+
+        so.picking_ids.move_ids.quantity = 4
+        so.picking_ids.move_ids.picked = True
+        so.picking_ids.button_validate()
+        self.assertEqual(so.order_line.qty_delivered, 2)
+
 
 @tagged('post_install', '-at_install')
 class TestSaleMrpAccessRights(TransactionCase):
