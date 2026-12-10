@@ -265,6 +265,35 @@ class TestSelfOrderController(SelfOrderCommonTest):
 
         self.assertEqual(len(pos_order.payment_ids), 1)
 
+    def test_process_order_allocates_courses(self):
+        starter, main = self.env['pos.course'].create([
+            {'name': 'Starter', 'sequence': 1},
+            {'name': 'Main', 'sequence': 2},
+        ])
+        self.fanta.pos_categ_ids = self.env['pos.category'].create({'name': 'Starters', 'course_id': starter.id})
+        self.cola.pos_categ_ids = self.env['pos.category'].create({'name': 'Mains', 'course_id': main.id})
+        self.pos_config.write({'self_ordering_mode': 'kiosk', 'use_course_allocation': True})
+        self.pos_config.with_user(self.pos_user).open_ui()
+
+        # Ketchup has no course: as first line it joins the first course of the order, as last
+        # line the course before it. The courses sent by the kiosk are ignored.
+        order_data = self._create_order_data(
+            lines=[{'product': product} for product in (self.ketchup, self.cola, self.fanta, self.ketchup)],
+            course_ids=[[Command.CREATE, 0, {'name': 'Dessert', 'fired': True}]],
+        )
+        data = self.make_request_to_controller('/pos-self-order/process-order/kiosk', order_data)
+        pos_order = self.env['pos.order'].browse(data['pos.order'][0]['id'])
+
+        self.assertRecordValues(pos_order.course_ids.sorted('index'), [
+            {'name': 'Starter', 'course_id': starter.id, 'index': 1, 'fired': True},
+            {'name': 'Main', 'course_id': main.id, 'index': 2, 'fired': False},
+        ])
+        lines = pos_order.lines.sorted('id')
+        self.assertEqual([line.course_id.name for line in lines], ['Main', 'Main', 'Starter', 'Starter'])
+        self.assertNotIn('course_ids', data['pos.order'][0])
+        self.assertNotIn('course_id', data['pos.order.line'][0])
+        self.assertEqual(pos_order._generate_preparation_output_data(lines[1], 1)['group'], {'name': 'Main', 'index': 2})
+
     def test_process_order_in_mobile_does_not_allow_payment(self):
         self.pos_config.self_ordering_mode = 'mobile'
         self.pos_config.with_user(self.pos_user).open_ui()

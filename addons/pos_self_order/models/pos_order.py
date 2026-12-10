@@ -118,7 +118,7 @@ class PosOrder(models.Model):
     def _load_pos_self_data_fields(self, config):
         return ['id', 'uuid', 'name', 'display_name', 'access_token', 'date_order', 'amount_total', 'amount_paid', 'amount_return', 'user_id', 'amount_tax', 'lines', 'pricelist_id', 'company_id', 'country_code', 'sequence_number', 'session_id',
                 'config_id', 'currency_id', 'currency_rate', 'is_refund', 'has_refundable_lines', 'state', 'account_move', 'preset_id', 'floating_order_name', 'general_customer_note', 'internal_note', 'nb_print', 'pos_reference', 'fiscal_position_id', 'payment_ids', 'to_invoice',
-                'preset_time', 'is_singly_invoiced', 'is_globally_invoiced', 'is_tipped', 'tip_amount', 'ticket_code', 'tracking_number', 'email', 'mobile', 'table_id', 'course_ids',
+                'preset_time', 'is_singly_invoiced', 'is_globally_invoiced', 'is_tipped', 'tip_amount', 'ticket_code', 'tracking_number', 'email', 'mobile', 'table_id',
                 'table_stand_number', 'self_ordering_table_id', 'create_date', 'write_date', 'source', 'partner_id', 'customer_count']
 
     @api.model
@@ -232,6 +232,39 @@ class PosOrder(models.Model):
             'payment_status': 'done',
             **{field: payment_line.get(field) for field in safe_fields}
         }]]
+
+    def _allocate_self_order_courses(self):
+        """Put the new lines in the course of their product category, like the POS does. A line
+        whose categories have no course follows the line before it, or the first course of the
+        order if no line before it has one. The first course is fired: the order reaches the
+        kitchen as soon as it is sent."""
+        for order in self.filtered('config_id.use_course_allocation'):
+            order_course = self.env['restaurant.order.course']
+            lines_without_course = self.env['pos.order.line']
+            # Combo items follow their combo, so only the top lines decide the course
+            for line in order.lines.filtered(lambda line: not line.combo_parent_id).sorted('id'):
+                if line.course_id:
+                    order_course = line.course_id
+                    continue
+
+                pos_course = line.product_id.pos_categ_ids.course_id.sorted()[:1]
+                if pos_course:
+                    order_course = order.course_ids.filtered(lambda course: course.course_id == pos_course)[:1]
+                    if not order_course:
+                        order_course = self.env['restaurant.order.course'].create({
+                            'order_id': order.id,
+                            'course_id': pos_course.id,
+                            'name': pos_course.name,
+                            'index': pos_course.sequence,
+                        })
+
+                lines_without_course |= line | line.combo_line_ids
+                if order_course:
+                    lines_without_course.course_id = order_course
+                    lines_without_course = self.env['pos.order.line']
+
+            if not order.course_ids.filtered('fired'):
+                order.course_ids.sorted('index')[:1].fired = True
 
     @api.model
     def _get_self_order_floating_name(self, pos_config, order, device_type, table, tracking_number, prefix=""):
