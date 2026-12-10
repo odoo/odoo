@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from unittest.mock import patch
+
 from odoo.addons.account_edi.tests.common import AccountEdiTestCommon
 from odoo.addons.base.tests.test_ir_cron import CronMixinCase
 from odoo.tests import tagged
@@ -163,8 +165,11 @@ class TestAccountEdi(AccountEdiTestCommon, CronMixinCase):
         invoice = self.init_invoice('out_invoice', products=self.product_a)
         with self.with_custom_method('_get_move_applicability', lambda edi_format, inv: {'post': edi_format._test_edi_post_invoice}), \
              self.with_custom_method('_needs_web_services', lambda edi_format: True), \
-             self.with_custom_method('_test_edi_post_invoice', lambda edi_format, inv: {inv: {'success': True}}):
+             self.with_custom_method('_test_edi_post_invoice', lambda edi_format, inv: {inv: {'success': True}}), \
+             patch.object(self.registry['account.move'], '_action_invoice_ready_to_be_sent', autospec=True) as ready_hook:
             invoice.action_post()
             self.assertFalse(invoice._is_ready_to_be_sent())
+            ready_hook.assert_not_called()
             invoice.action_process_edi_web_services(with_commit=False)
             self.assertTrue(invoice._is_ready_to_be_sent())
+            ready_hook.assert_called_once_with(invoice)
