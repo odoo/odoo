@@ -282,3 +282,16 @@ class TestWebsiteSaleDelivery(HttpCase, WebsiteSaleCommon):
 
         with self.assertRaises(ValidationError):
             (program1 + program2).action_unarchive()
+
+    def test_unarchive_batch_when_conflicting_programs_are_on_different_websites(self):
+        """Batch-unarchiving two programs that share the same rule code but are each
+        restricted to a different website should succeed (regression test: previously raised
+        "The promo code must be unique." even though same-code-different-website programs are
+        meant to be allowed to coexist, see `loyalty.rule._constrains_code`).
+        """
+        program1 = self.create_program_with_code("FREE", self.website)
+        program1.action_archive()
+        program2 = self.create_program_with_code("FREE", self.website2)
+        program2.action_archive()
+
+        (program1 + program2).action_unarchive()
