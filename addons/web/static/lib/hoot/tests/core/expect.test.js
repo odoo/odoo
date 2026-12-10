@@ -639,5 +639,13 @@ describe(parseUrl(import.meta.url), () => {
 
             expect.verifySteps(DOM_MATCHERS.map(([matcher]) => matcher));
         });
+
+        test("toHaveValue typed input", async () => {
+            await mountForTest(/* xml */ `
+                <input type="time" value="11:11" />
+            `);
+            expect("input").toHaveValue("1970-01-01T11:11:00.000Z");
+            expect("input").toHaveValue("11:11", { raw: true });
+        });
     });
 });
