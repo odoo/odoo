@@ -20,6 +20,7 @@ from odoo import api, fields, models, tools, _, Command
 from odoo.exceptions import RedirectWarning, UserError, ValidationError
 from odoo.tools import SQL, LazyTranslate, frozendict
 from odoo.tools.business_data import street_split, split_vat
+from odoo.tools.constants import BIG_RECORDSET_SIZE
 from odoo.tools.date_utils import all_timezones
 from odoo.tools.translate import LazyGettext
 from odoo.tools.partner_identifiers import (
@@ -1047,6 +1048,9 @@ class ResPartner(models.Model):
                 if partner.child_ids:
                     partner.child_ids.write({'company_id': company_id})
         result = super().write(vals)
+        if len(self) >= BIG_RECORDSET_SIZE:
+            # no prefetch on big recordsets, load what _fields_sync() reads for all at once
+            self.fetch(['parent_id', 'type', 'commercial_partner_id'])
         for partner, pre_values in zip(self, pre_values_list, strict=True):
             if internal_users := partner.user_ids.filtered(lambda u: u._is_internal() and u != self.env.user):
                 internal_users.check_access('write')
