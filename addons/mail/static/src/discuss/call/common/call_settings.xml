@@ -15,68 +15,101 @@
                     <t t-set-slot="header">
                         <div class="py-1 px-2"><i class="oi me-2" data-icon="mic"/>Voice &amp; Audio</div>
                     </t>
-                    <div class="d-flex flex-column my-2 p-1">
-                        <div class="d-flex gap-2" t-att-class="this.props.isCompact or this.isMobileOS() ? 'flex-column' : 'flex-row'">
-                            <div class="d-flex flex-column flex-grow-1 gap-1 overflow-hidden" t-att-class="this.props.isCompact or this.isMobileOS() ? 'w-100' : 'w-50'" aria-label="Microphone">
-                                <span class="flex-shrink-0 fw-bold text-muted small text-uppercase">
-                                    <i class="oi text-muted ms-1 me-2" data-icon="mic"/>Microphone
-                                </span>
-                                <DeviceSelect kind="'audioinput'"/>
+                    <t t-set="isStacked" t-value="this.props.isCompact or this.isMobileOS()"/>
+                    <div class="d-flex flex-column gap-3 my-2 p-1">
+                        <div class="d-flex o-gap-2_5" t-att-class="isStacked ? 'flex-column' : 'flex-row'">
+                            <div class="d-flex flex-column flex-grow-1 gap-2 min-w-0" t-att-class="isStacked ? 'w-100' : 'w-50'" aria-label="Microphone">
+                                <div class="d-flex align-items-center justify-content-between gap-2">
+                                    <span class="o-discuss-CallSettings-label text-700 small text-uppercase text-truncate">
+                                        <i class="oi ms-1 me-2" data-icon="mic" role="img" aria-hidden="true"/>Microphone
+                                    </span>
+                                    <t t-call="discuss.CallSettings.testButton"
+                                        isActive="this.microphoneTest.isActive"
+                                        isDisabled="this.microphoneTest.isActionPending"
+                                        label.translate="Test microphone"
+                                        onClick="this.microphoneTest.toggle"/>
+                                </div>
+                                <div class="position-relative">
+                                    <DeviceSelect kind="'audioinput'"/>
+                                    <div t-if="this.microphoneTest.isActive" class="o-discuss-CallSettings-level position-absolute bottom-0 rounded-pill bg-success" t-attf-style="--CallSettings__level-value: {{ this.microphoneTest.level() }};"/>
+                                </div>
                             </div>
-                            <div class="d-flex flex-column flex-grow-1 gap-1 overflow-hidden" t-att-class="this.props.isCompact or this.isMobileOS() ? 'w-100' : 'w-50'" aria-label="Speakers">
-                                <span class="flex-shrink-0 fw-bold text-muted small text-uppercase">
-                                    <i class="oi text-muted ms-1 me-2" data-icon="volume_up"/>Speakers
-                                </span>
+                            <div class="d-flex flex-column flex-grow-1 gap-2 min-w-0" t-att-class="isStacked ? 'w-100' : 'w-50'" aria-label="Speakers">
+                                <div class="d-flex align-items-center justify-content-between gap-2">
+                                    <span class="o-discuss-CallSettings-label text-700 small text-uppercase text-truncate">
+                                        <i class="oi ms-1 me-2" data-icon="volume_up" role="img" aria-hidden="true"/>Speakers
+                                    </span>
+                                    <t t-call="discuss.CallSettings.testButton"
+                                        isActive="this.speakerTest.isActive"
+                                        label.translate="Test speakers"
+                                        onClick="this.speakerTest.toggle"/>
+                                </div>
                                 <DeviceSelect kind="'audiooutput'"/>
                             </div>
                         </div>
-                        <hr class="my-3 invisible"/>
-                        <div t-if="!this.isMobileOS()" class="d-flex flex-column gap-2">
-                            <span t-if="this.store.settings.usePushToTalk and !this.isMobileOS() and !this.pttExtension.isEnabled()" class="small text-muted fst-italic alert alert-warning px-3 py-2 m-0" t-out="this.pttExtension.downloadText"/>
-                            <div class="d-flex flex-column border bg-100 rounded-3">
-                                <t t-call="discuss.CallSettings.textToggler"
-                                    text.translate="Enable Push-to-talk"
-                                    value="this.store.settings.usePushToTalk"
-                                    onchange="this.onChangePushToTalk"/>
-                                <div class="o-pb-2_5 pt-1 o-px-2_5">
-                                    <t t-if="!this.store.settings.usePushToTalk">
-                                        <div class="d-flex flex-column gap-2">
-                                            <span class="text-muted o-ps-0_5 pt-2"><i class="oi oi-filled me-2" data-icon="info"/>Adjust the slider to set the voice detection sensitivity.</span>
-                                            <div class="d-flex gap-2" t-att-class="this.props.isCompact or this.isMobileOS() ? 'flex-column' : 'flex-row'">
-                                                <button class="btn px-3 flex-shrink-0" t-att-class="this.microphoneVolume.isActive ? 'btn-danger' : 'btn-secondary'" t-on-click="this.microphoneVolume.toggle" t-att-disabled="!this.microphoneVolume.isReady">
-                                                    <i class="oi me-2" t-att-data-icon="this.microphoneVolume.isActive ? 'stop' : 'mic'"/>
-                                                    <t t-out="this.microphoneVolume.isActive ? this.stopText : this.testText"/>
-                                                </button>
-                                                <div class="d-flex align-items-center flex-grow-1 gap-2 rounded px-2 py-1">
-                                                    <input class="o-Discuss-CallSettings-thresholdInput form-range" t-attf-style="--volume: {{this.microphoneVolume.value * 100}}%;" type="range" min="0.001" max="1" step="0.001" t-model.proxy="this.store.settings.voiceActivationThreshold" title="Voice detection sensitivity"/>
-                                                    <small class="fw-bold"><t t-out="Math.round(this.store.settings.voiceActivationThreshold * 100)"/>%</small>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </t>
-                                    <t t-else="">
-                                        <div class="d-flex flex-column gap-2">
-                                            <span class="text-muted o-ps-0_5 pt-2">
-                                                <i class="oi oi-filled me-2" data-icon="info"/>
-                                                <t t-if="this.isMobileOS()">Delay after releasing push-to-talk</t>
-                                                <t t-elif="this.store.settings.isRegisteringKey">Press any key to register it as your shortcut.</t>
-                                                <t t-else="">Click the button below to register a new shortcut.</t>
-                                            </span>
-                                            <div class="d-flex gap-2" t-att-class="this.props.isCompact or this.isMobileOS() ? 'flex-column' : 'flex-row'">
-                                                <button t-if="!this.isMobileOS()" class="btn px-4 flex-shrink-0" t-att-class="this.store.settings.isRegisteringKey ? 'btn-danger' : 'btn-secondary'" t-on-click="this.onClickRegisterKeyButton" aria-label="Register new shortcut">
-                                                    <i class="oi me-2" t-att-data-icon="this.store.settings.isRegisteringKey ? 'close' : 'keyboard'"/>
-                                                    <t t-out="this.store.settings.pushToTalkKeyText"/>
-                                                </button>
-                                                <div class="d-flex align-items-center flex-grow-1 gap-2 rounded px-2 py-1">
-                                                    <small class="text-muted text-nowrap">Delay:</small>
-                                                    <input class="o-discuss-CallSettings-delayInput form-range" type="range" min="0" max="2000" step="1" t-att-value="this.store.settings.voiceActiveDuration" t-on-input="this.onChangeDelay" title="Delay after releasing push-to-talk"/>
-                                                    <small class="o-discuss-CallSettings-voiceActiveDuration fw-bold"><t t-out="this.store.settings.voiceActiveDuration"/>ms</small>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </t>
-                                </div>
+                        <div t-if="!this.isMobileOS()" class="d-flex flex-column o-gap-2_5 border bg-100 rounded-3 px-3 o-py-2_5">
+                            <div class="o-discuss-CallSettings-voiceMode d-flex border rounded-3" role="group" aria-label="Voice mode">
+                                <t t-call="discuss.CallSettings.voiceModeButton"
+                                    icon="'graphic_eq'"
+                                    isActive="!this.store.settings.usePushToTalk"
+                                    label.translate="Voice activation"
+                                    onClick="() => this.setUsePushToTalk(false)"/>
+                                <t t-call="discuss.CallSettings.voiceModeButton"
+                                    icon="'keyboard'"
+                                    isActive="this.store.settings.usePushToTalk"
+                                    label.translate="Push-to-talk"
+                                    onClick="() => this.setUsePushToTalk(true)"/>
                             </div>
+                            <t t-if="!this.store.settings.usePushToTalk">
+                                <div class="d-flex flex-column gap-1">
+                                    <div class="d-flex align-items-center justify-content-between gap-2">
+                                        <span class="text-700">Sensitivity</span>
+                                        <span class="fw-bold"><t t-out="Math.round(this.store.settings.voiceActivationThreshold * 100)"/>%</span>
+                                    </div>
+                                    <input class="o-Discuss-CallSettings-thresholdInput form-range" t-attf-style="--CallSettings__thresholdInput-level: {{ this.microphoneTest.value * 100 }}%; --CallSettings__thresholdInput-threshold: {{ this.store.settings.voiceActivationThreshold * 100 }}%;" type="range" min="0.001" max="1" step="0.001" t-model.proxy="this.store.settings.voiceActivationThreshold" title="Voice detection sensitivity"/>
+                                </div>
+                                <t t-if="this.microphoneTest.isActive" t-call="discuss.CallSettings.hint" icon="'headphones'" iconClass="'text-success'">
+                                    Speak normally to hear yourself. Green means your voice gets through.
+                                </t>
+                                <t t-else="" t-call="discuss.CallSettings.hint" icon="'info'" iconClass="'oi-filled'">
+                                    Your mic opens when your voice is above the sensitivity level.
+                                </t>
+                            </t>
+                            <t t-else="">
+                                <div class="d-flex gap-3" t-att-class="isStacked ? 'flex-column' : 'flex-row'">
+                                    <div class="d-flex flex-column o-gap-1_5 flex-shrink-0">
+                                        <span class="text-700">Shortcut</span>
+                                        <div class="o-discuss-CallSettings-pttShortcut position-relative d-flex align-items-center gap-2 border rounded-3 o-ps-2_5 pe-2 o-py-1_5" t-att-class="{ 'align-self-start': !isStacked, 'border-success bg-success-subtle': this.microphoneTest.isPttHeld }">
+                                            <i class="oi me-1 text-muted" data-icon="keyboard" role="img" aria-hidden="true"/>
+                                            <span t-if="this.store.settings.pushToTalkKey" class="o-discuss-CallSettings-pttKey small border rounded-2 px-2" t-att-class="{ 'text-bg-success border-success': this.microphoneTest.isPttHeld }" t-out="this.store.settings.pushToTalkKeyText"/>
+                                            <span t-else="" class="o-discuss-CallSettings-pttKeyUnset small text-muted">Not set</span>
+                                            <button class="btn btn-sm stretched-link p-0 ms-auto opacity-50 opacity-100-hover" t-on-click="this.onClickRegisterKeyButton" aria-label="Register new shortcut">
+                                                <t t-if="this.store.settings.isRegisteringKey">Press a key...</t>
+                                                <t t-else="">Change</t>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex flex-column flex-grow-1 o-gap-1_5">
+                                        <span class="text-700">Release delay</span>
+                                        <div class="d-flex flex-grow-1 align-items-center o-gap-2_5">
+                                            <input class="o-discuss-CallSettings-delayInput form-range" type="range" min="0" max="2000" step="1" t-att-value="this.store.settings.voiceActiveDuration" t-on-input="this.onChangeDelay" title="Delay after releasing push-to-talk"/>
+                                            <span class="o-discuss-CallSettings-voiceActiveDuration fw-bold"><t t-out="this.store.settings.voiceActiveDuration"/>ms</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <t t-if="this.store.settings.isRegisteringKey" t-call="discuss.CallSettings.hint" icon="'info'" iconClass="'oi-filled'">
+                                    Press any key to register it as your shortcut.
+                                </t>
+                                <t t-elif="!this.store.settings.pushToTalkKey" t-call="discuss.CallSettings.hint" icon="'info'" iconClass="'oi-filled'">
+                                    Set a shortcut to talk with push-to-talk.
+                                </t>
+                                <t t-elif="this.microphoneTest.isActive" t-call="discuss.CallSettings.hint" icon="'headphones'" iconClass="'text-success'">
+                                    <t t-out="this.pushToTalkTestHint()"/>
+                                </t>
+                                <t t-elif="!this.pttExtension.isEnabled()" t-call="discuss.CallSettings.hint" icon="'warning'" iconClass="'oi-filled text-warning'">
+                                    <t t-out="this.pttExtension.shortDownloadText()"/>
+                                </t>
+                            </t>
                         </div>
                     </div>
                 </Tab>
@@ -154,6 +187,24 @@
                 </Tab>
             </Tabs>
         </div>
+    </t>
+    <t t-name="discuss.CallSettings.testButton">
+        <button class="o-discuss-CallSettings-testButton btn rounded-pill d-flex align-items-center o-gap-1_5 py-0 o-ps-1_5 pe-2 flex-shrink-0" t-att-class="{ 'o-active fw-semibold': isActive }" t-att-disabled="isDisabled" t-att-aria-label="label" t-att-aria-pressed="isActive ? 'true' : 'false'" t-att-title="label" t-on-click="onClick">
+            <t t-if="isActive"><span class="p-1 rounded-circle bg-success" aria-hidden="true"/>Stop</t>
+            <t t-else=""><i class="oi oi-filled oi-sm" data-icon="play_arrow" role="img" aria-hidden="true"/>Test</t>
+        </button>
+    </t>
+    <t t-name="discuss.CallSettings.voiceModeButton">
+        <button class="o-discuss-CallSettings-voiceModeButton btn d-flex flex-grow-1 flex-basis-0 min-w-0 align-items-center justify-content-center gap-2 border-0 rounded-2" t-att-class="{ 'active': isActive }" t-att-aria-pressed="isActive ? 'true' : 'false'" t-on-click="onClick">
+            <i class="oi" t-att-data-icon="icon" role="img" aria-hidden="true"/>
+            <span class="text-truncate" t-out="label"/>
+        </button>
+    </t>
+    <t t-name="discuss.CallSettings.hint">
+        <span class="o-discuss-CallSettings-hint d-flex align-items-baseline gap-2 small text-600">
+            <i class="oi" t-att-class="iconClass" t-att-data-icon="icon" role="img" aria-hidden="true"/>
+            <span><t t-out="0"/></span>
+        </span>
     </t>
     <t t-name="discuss.CallSettings.textToggler">
         <label class="o-discuss-CallSettings-item d-flex align-items-center justify-content-between o-py-2_5 px-3 gap-1 cursor-pointer" t-att-aria-label="text">

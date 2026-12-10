@@ -1,22 +1,91 @@
 .o-Discuss-CallSettings-thresholdInput {
+    --CallSettings__thresholdInput-level: 0%;
+    --CallSettings__thresholdInput-threshold: 0%;
+    --CallSettings__thresholdInput-low: min(
+        var(--CallSettings__thresholdInput-level),
+        var(--CallSettings__thresholdInput-threshold)
+    );
+    --CallSettings__thresholdInput-high: max(
+        var(--CallSettings__thresholdInput-level),
+        var(--CallSettings__thresholdInput-threshold)
+    );
+    --CallSettings__thresholdInput-track: linear-gradient(
+        to right,
+        var(--o-gray-500) var(--CallSettings__thresholdInput-low),
+        var(--o-bs-form-range-track-bg) var(--CallSettings__thresholdInput-low)
+            var(--CallSettings__thresholdInput-threshold),
+        var(--o-success) var(--CallSettings__thresholdInput-threshold)
+            var(--CallSettings__thresholdInput-high),
+        var(--o-bs-form-range-track-bg) var(--CallSettings__thresholdInput-high)
+    );
+
     &::-moz-range-track {
-        background: linear-gradient(
-            to right,
-            var(--o-success) 0%,
-            var(--o-success) var(--volume),
-            var(--o-bs-form-range-track-bg) var(--volume),
-            var(--o-bs-form-range-track-bg) 100%
-        );
+        background: var(--CallSettings__thresholdInput-track);
     }
+
     &::-webkit-slider-runnable-track {
-        background: linear-gradient(
-            to right,
-            var(--o-success) 0%,
-            var(--o-success) var(--volume),
-            var(--o-bs-form-range-track-bg) var(--volume),
-            var(--o-bs-form-range-track-bg) 100%
-        );
+        background: var(--CallSettings__thresholdInput-track);
     }
+}
+
+.o-discuss-CallSettings-level {
+    left: 3px;
+    width: calc((100% - 6px) * var(--CallSettings__level-value));
+    height: 3px;
+    transition: width 0.1s linear;
+}
+
+.o-discuss-CallSettings-label {
+    letter-spacing: 0.5px;
+}
+
+.o-discuss-CallSettings-testButton {
+    --btn-font-size: var(--o-font-size-base-smaller);
+    --btn-border-color: var(--border-color);
+    --btn-color: var(--gray-600);
+    --btn-hover-border-color: var(--o-gray-400);
+    --btn-hover-bg: color-mix(in srgb, var(--emphasis-color) 6%, transparent);
+    --btn-hover-color: var(--body-color);
+    --btn-active-border-color: var(--btn-hover-border-color);
+    --btn-active-bg: var(--btn-hover-bg);
+    --btn-active-color: var(--btn-hover-color);
+    --btn-disabled-border-color: var(--btn-border-color);
+    --btn-disabled-color: var(--btn-color);
+
+    &.o-active {
+        --btn-border-color: color-mix(in srgb, var(--success) 55%, transparent);
+        --btn-bg: color-mix(in srgb, var(--success) 15%, transparent);
+        --btn-color: var(--body-color);
+        --btn-hover-border-color: var(--success);
+        --btn-hover-bg: color-mix(in srgb, var(--success) 22%, transparent);
+        --btn-hover-color: var(--btn-color);
+    }
+}
+
+.o-discuss-CallSettings-voiceMode {
+    gap: 3px;
+    padding: 3px;
+    background-color: color-mix(in srgb, var(--gray-100) 80%, var(--white));
+}
+
+.o-discuss-CallSettings-voiceModeButton {
+    --btn-color: var(--gray-700);
+    --btn-hover-color: var(--body-color);
+    --btn-active-bg: color-mix(in srgb, var(--gray-300), var(--gray-400));
+    --btn-active-color: var(--body-color);
+}
+
+.o-discuss-CallSettings-pttShortcut {
+    background-color: color-mix(in srgb, var(--emphasis-color) 4%, transparent);
+
+    &:hover,
+    &:has(.btn:focus-visible) {
+        background-color: color-mix(in srgb, var(--emphasis-color) 8%, transparent);
+    }
+}
+
+.o-discuss-CallSettings-pttKey {
+    background-color: color-mix(in srgb, var(--emphasis-color) 8%, transparent);
 }
 
 .o-discuss-CallSettings .o-mail-TabHeader {

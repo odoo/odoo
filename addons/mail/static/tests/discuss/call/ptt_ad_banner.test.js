@@ -25,7 +25,7 @@ test("display banner when ptt extension is not enabled", async () => {
     await openDiscuss(channelId);
     await contains("[title='Open Actions Menu']:count(1)").click();
     await contains(".o-dropdown-item:text('Voice & Video Settings'):count(1)").click();
-    await contains("label[aria-label='Enable Push-to-talk']:count(1)").click();
+    await contains(".o-discuss-CallSettings-voiceModeButton:text('Push-to-talk'):count(1)").click();
     await contains("[title*='Close Chat Window']:count(1)").click();
     await contains(".o-mail-MessagingMenu-tab[data-id='meeting']:count(1)").click();
     await contains("button:text('Meeting'):count(1)").click();

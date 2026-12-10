@@ -834,13 +834,18 @@ export class Rtc extends Record {
         this.isScreenTrackPaused = paused;
     }
 
-    setPttReleaseTimeout(duration = PTT_RELEASE_DURATION) {
+    /** @param {number} [duration] */
+    getPttReleaseDelay(duration = PTT_RELEASE_DURATION) {
+        return Math.max(this.store.settings.voiceActiveDuration || 0, duration);
+    }
+
+    setPttReleaseTimeout(duration) {
         this.pttReleaseTimeout = window.setTimeout(() => {
             this.setTalking(false);
             if (!this.localSession?.isMute) {
                 this.soundEffects.play("ptt-release");
             }
-        }, Math.max(this.store.settings.voiceActiveDuration || 0, duration));
+        }, this.getPttReleaseDelay(duration));
     }
 
     onPushToTalk() {
