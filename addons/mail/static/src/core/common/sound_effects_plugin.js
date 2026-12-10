@@ -23,6 +23,7 @@ export class SoundEffectsPlugin extends Plugin {
                 path: "/mail/static/src/audio/screen-sharing",
             },
             "member-leave": { defaultVolume: 0.5, path: "/mail/static/src/audio/channel_01_out" },
+            "speaker-test": { defaultVolume: 0.75, path: "/mail/static/src/audio/ting" },
         };
     }
 
@@ -41,12 +42,7 @@ export class SoundEffectsPlugin extends Plugin {
         if (!soundEffect) {
             return;
         }
-        if (!soundEffect.audio) {
-            const audio = new window.Audio();
-            const ext = audio.canPlayType("audio/ogg; codecs=vorbis") ? ".ogg" : ".mp3";
-            this._setAudioSrc(audio, url(soundEffect.path + ext));
-            soundEffect.audio = audio;
-        }
+        soundEffect.audio ??= this.createAudio(soundEffectName);
         if (!soundEffect.audio.paused) {
             soundEffect.audio.pause();
         }
@@ -54,6 +50,20 @@ export class SoundEffectsPlugin extends Plugin {
         soundEffect.audio.loop = loop;
         soundEffect.audio.volume = volume ?? soundEffect.defaultVolume ?? 1;
         Promise.resolve(soundEffect.audio.play()).catch(() => {});
+    }
+    /**
+     * Creates a new audio element for the given sound effect.
+     *
+     * @param {String} soundEffectName
+     * @returns {HTMLAudioElement}
+     */
+    createAudio(soundEffectName) {
+        const { defaultVolume, path } = this.soundEffects[soundEffectName];
+        const audio = new window.Audio();
+        const ext = audio.canPlayType("audio/ogg; codecs=vorbis") ? ".ogg" : ".mp3";
+        this._setAudioSrc(audio, url(path + ext));
+        audio.volume = defaultVolume ?? 1;
+        return audio;
     }
     /** To be patched in tests to use data-src */
     _setAudioSrc(audio, srcPath) {

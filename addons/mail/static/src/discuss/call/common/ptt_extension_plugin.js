@@ -36,6 +36,16 @@ export class PttExtensionPlugin extends Plugin {
         );
     }
 
+    shortDownloadText() {
+        return _t(
+            "Works only while this tab is focused. %(anchor_start)sInstall the extension%(anchor_end)s to use it anywhere.",
+            {
+                anchor_start: markup`<a href="${this.downloadURL}" target="_blank" class="text-reset text-decoration-underline">`,
+                anchor_end: markup`</a>`,
+            }
+        );
+    }
+
     notifyIsTalking(isTalking) {
         this.sendMessage("is-talking", isTalking);
     }
