@@ -693,7 +693,7 @@ class AccountMove(models.Model):
         for base_line, aggregated_values in base_lines_aggregated_values:
             line = base_line['record']
             tax_details = base_line['tax_details']
-            has_full_line_discount = float_compare(line.discount, 100.00, precision_digits=2)
+            has_full_line_discount = float_compare(line.discount, 100.00, precision_digits=2) == 0
             # ETA needs positive quantities and prices: -1 x -10 is sent as 1 x 10.
             quantity = abs(base_line['quantity'])
             # The tax details also hold the split discounts, so the amount sold starts from the line, minus its returns.
@@ -702,12 +702,12 @@ class AccountMove(models.Model):
                 for sub_base_line in base_line['return_of_merchandise_base_lines']
             )
             price_unit = (
-                (line.quantity and has_full_line_discount)
+                (line.quantity and not has_full_line_discount)
                 and self._l10n_eg_edi_round(abs((line.balance / line.quantity) / (1 - (line.discount / 100.0))))
                 or abs(line.price_unit)
             )
             price_subtotal_before_discount = (
-                has_full_line_discount
+                not has_full_line_discount
                 and self._l10n_eg_edi_round(sold_balance / (1 - (line.discount / 100)))
                 or self._l10n_eg_edi_round(price_unit * quantity)
             )
