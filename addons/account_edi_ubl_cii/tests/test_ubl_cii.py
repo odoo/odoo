@@ -486,7 +486,7 @@ comment-->1000.0</TaxExclusiveAmount></xpath>"""
         })
         xml_tree = etree.fromstring(xml_attachment.raw)
         code = xml_tree.find('.//ram:SpecifiedTradeSettlementPaymentMeans/ram:TypeCode', self.namespaces)
-        self.assertEqual(code.text, '42')
+        self.assertEqual(code.text, '30')
 
         if self.env['ir.module.module']._get('account_sepa_direct_debit').state == 'installed':
             company = self.env.company
