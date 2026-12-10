@@ -322,7 +322,7 @@ class MailingList(models.Model):
         """Return a tuple of lists of models to flush and SQL condition."""
         return (
             [self.env['mail.blacklist']],
-            SQL("src_contact.email_normalized NOT IN (select email from mail_blacklist where active = TRUE)")
+            SQL("(src_contact.email_normalized IS NULL OR src_contact.email_normalized NOT IN (select email from mail_blacklist where active = TRUE))")
         )
 
     def _mailing_list_get_select_fields(self):
