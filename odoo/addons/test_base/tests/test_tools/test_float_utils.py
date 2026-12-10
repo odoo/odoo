@@ -1,7 +1,9 @@
+from decimal import Decimal
 from math import copysign
 
 from odoo.tests.common import BaseCase, tagged
 from odoo.tools import (
+    convert_to_decimal,
     float_compare,
     float_div,
     float_is_zero,
@@ -309,6 +311,44 @@ class TestFloatPrecision(BaseCase):
         self.assertIsInstance(float_utils_round(2.4), float)
         # the sign of zero is kept
         self.assertEqual(copysign(1, float_utils_round(-0.4)), -1)
+
+    def test_convert_to_decimal(self):
+        # Compare str() as Decimal equality ignores the exponent: Decimal('1.00') == Decimal('1').
+        cases = [
+            # (value, digits, expected)
+            # no digits: converted as is, falsy values give 0
+            (None, None, '0'),
+            (False, None, '0'),
+            ('', None, '0'),
+            (3, None, '3'),
+            (0.1, None, '0.1'),  # shortest repr, not the binary expansion
+            ('1.25', None, '1.25'),
+            (Decimal('1.230'), None, '1.230'),
+            # digits: rounded half-up, padded to `digits` decimals
+            (None, 2, '0.00'),
+            (1, 2, '1.00'),
+            (2.674, 2, '2.67'),
+            (2.675, 2, '2.68'),
+            (-2.675, 2, '-2.68'),
+            (1.5, 0, '2'),
+            (1.5, False, '2'),  # digits=(16, False) means 0 decimals
+            # same number: float noise is absorbed, str and Decimal are rounded as given
+            (0.015 * 11, 2, '0.17'),  # 0.16499999999999998
+            (0.16499999999999998, 2, '0.17'),
+            ('0.16499999999999998', 2, '0.16'),
+            (Decimal('0.16499999999999998'), 2, '0.16'),
+            # float with digits beyond its precision: noise kept
+            (0.015 * 11, 17, '0.16499999999999998'),
+            (0.1, 20, '0.10000000000000000555'),
+            # large float: rounded without float arithmetic
+            (123456789012345.675, 2, '123456789012345.67'),
+            (1e20, 2, '100000000000000000000.00'),
+        ]
+        for value, digits, expected in cases:
+            with self.subTest(value=value, digits=digits):
+                result = convert_to_decimal(value, digits)
+                self.assertIsInstance(result, Decimal)
+                self.assertEqual(str(result), expected)
 
     def test_invalid_precision(self):
         """ verify that invalid parameters are forbidden """
