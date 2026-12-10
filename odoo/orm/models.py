@@ -65,7 +65,7 @@ from .fields_textual import Char, StoredTranslations
 from .identifiers import NewId
 from .query import Query, TableSQL
 from .utils import (
-    OriginIds, Prefetch, RegistrySetupError, ReversibleComparator, check_object_name, parse_field_expr, setup_warning,
+    Prefetch, RegistrySetupError, ReversibleComparator, check_object_name, parse_field_expr, setup_warning,
     COLLECTION_TYPES, SQL_OPERATORS,
     SUPERUSER_ID,
 )
@@ -5610,7 +5610,7 @@ class BaseModel(metaclass=MetaModel):
         """ Return the list of actual record ids corresponding to ``self``. """
         if all(self._ids):
             return list(self._ids)  # already real records
-        return list(OriginIds(self._ids))
+        return [oid for id_ in self._ids if (oid := id_ or id_.origin)]
 
     #
     # Conversion methods
@@ -6258,8 +6258,8 @@ class BaseModel(metaclass=MetaModel):
         """ Return the actual records corresponding to ``self``. """
         if all(self._ids):
             return self  # already real records
-        ids = tuple(OriginIds(self._ids))
-        prefetch_ids = OriginIds(self._prefetch_ids)
+        ids = tuple([oid for id_ in self._ids if (oid := id_ or id_.origin)])
+        prefetch_ids = Prefetch.origin(self._prefetch_ids)
         return self.__class__(self.env, ids, prefetch_ids)
 
     #

@@ -172,7 +172,7 @@ class PrefetchRelational(Iterable):
                     yield from coids
 
 
-class OriginIds(Iterable):
+class PrefetchOrigin(Iterable):
     """ A reversible iterable returning the origin ids of a collection of ``ids``.
         Actual ids are returned as is, and ids without origin are not returned.
     """
@@ -182,7 +182,7 @@ class OriginIds(Iterable):
         self.ids = ids
 
     def __eq__(self, other):
-        return isinstance(other, OriginIds) and self.ids == other.ids
+        return isinstance(other, PrefetchOrigin) and self.ids == other.ids
 
     def __hash__(self):
         return freehash(self.ids) ^ 1
@@ -207,7 +207,7 @@ class PrefetchUnion(Iterable):
 
 class Prefetch:
     relational = PrefetchRelational
-    origin = OriginIds
+    origin = PrefetchOrigin
 
     @staticmethod
     def union(*prefetches: Iterable) -> Iterable:
