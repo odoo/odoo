@@ -3,11 +3,16 @@
     padding-bottom: var(--ControlPanel-padding-bottom, #{map-get($spacers, 2)});
     background-color: $o-control-panel-background-color;
     @include media-only(screen) {
+        container-type: inline-size;
+
         .o_control_panel_breadcrumbs {
             --#{$variable-prefix}breadcrumb-font-size: #{$small-font-size};
-            // Let a long record name be truncated instead of pushing the
-            // other sections (button box, pager) out of the control panel.
-            min-width: 0;
+        }
+
+        /* A percentage does not work here: the width of the breadcrumbs comes
+           from their content. Use the width of the control panel (cqi). */
+        .o_breadcrumb .breadcrumb-item, .o_last_breadcrumb_item {
+            max-width: 25cqi;
         }
 
         @include media-breakpoint-down(md) {

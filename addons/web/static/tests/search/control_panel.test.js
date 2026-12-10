@@ -239,6 +239,34 @@ test("hotkey overlay not overlapped by active view button", async () => {
 });
 
 test.tags("desktop");
+test("breadcrumbs are not hidden by a wide search bar", async () => {
+    const filterIds = [...Array(8).keys()].map((i) => `filter_${i}`);
+    const filters = filterIds.map(
+        (id) => '<filter name="' + id + '" string="A long filter name" domain="[]"/><separator/>'
+    );
+    Foo._views.search = "<search>" + filters.join("") + "</search>";
+    onRpc("has_group", () => true);
+
+    await mountWithCleanup(WebClient);
+    await getService("action").doAction({
+        name: "Foos",
+        res_model: "foo",
+        type: "ir.actions.act_window",
+        views: [[false, "list"]],
+        context: Object.fromEntries(filterIds.map((id) => [`search_default_${id}`, 1])),
+    });
+    expect(`.o_searchview_facet`).toHaveCount(8);
+
+    const name = queryFirst(`.o_last_breadcrumb_item span`);
+    expect(name).toHaveText("Foos");
+    expect(name.clientWidth).toBeGreaterThan(0);
+    expect(name.scrollWidth).toBe(name.clientWidth);
+    expect(queryFirst(`.o_list_button_add`).getBoundingClientRect().right).toBeLessThan(
+        queryFirst(`.o_control_panel_actions`).getBoundingClientRect().left
+    );
+});
+
+test.tags("desktop");
 test("control panel layout buttons in dialog", async () => {
     onRpc("has_group", () => true);
     Foo._fields.char = fields.Char();
