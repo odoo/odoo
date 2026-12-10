@@ -1505,38 +1505,68 @@ class PaymentTransaction(models.Model):
         if self.operation == "validation":
             return None  # Don't log anything as the token is not yet created.
 
-        # Choose the message based on the transaction's state.
+        # Choose the message based on the transaction's state. Each operation has its own sentences,
+        # so that each language can agree the article and the verb with the noun.
         msg_values = {
-            "tx_label": "refund" if self.operation == "refund" else "transaction",
             "ref": self._get_html_link(),
             "formatted_amount": self.currency_id.format(self.amount),
         }
+        is_refund = self.operation == "refund"
         received_message = None
         match self.state:
             case "pending":
-                received_message = self.env._(
-                    "The %(tx_label)s %(ref)s of %(formatted_amount)s is pending.", **msg_values
-                )
+                if is_refund:
+                    received_message = self.env._(
+                        "The refund %(ref)s of %(formatted_amount)s is pending.", **msg_values
+                    )
+                else:
+                    received_message = self.env._(
+                        "The transaction %(ref)s of %(formatted_amount)s is pending.", **msg_values
+                    )
             case "authorized":
-                received_message = self.env._(
-                    "The %(tx_label)s %(ref)s of %(formatted_amount)s has been authorized.",
-                    **msg_values,
-                )
+                if is_refund:
+                    received_message = self.env._(
+                        "The refund %(ref)s of %(formatted_amount)s has been authorized.",
+                        **msg_values,
+                    )
+                else:
+                    received_message = self.env._(
+                        "The transaction %(ref)s of %(formatted_amount)s has been authorized.",
+                        **msg_values,
+                    )
             case "done":
-                received_message = self.env._(
-                    "The %(tx_label)s %(ref)s of %(formatted_amount)s has been confirmed.",
-                    **msg_values,
-                )
+                if is_refund:
+                    received_message = self.env._(
+                        "The refund %(ref)s of %(formatted_amount)s has been confirmed.",
+                        **msg_values,
+                    )
+                else:
+                    received_message = self.env._(
+                        "The transaction %(ref)s of %(formatted_amount)s has been confirmed.",
+                        **msg_values,
+                    )
             case "cancel":
-                received_message = self.env._(
-                    "The %(tx_label)s %(ref)s of %(formatted_amount)s has been canceled.",
-                    **msg_values,
-                )
+                if is_refund:
+                    received_message = self.env._(
+                        "The refund %(ref)s of %(formatted_amount)s has been canceled.",
+                        **msg_values,
+                    )
+                else:
+                    received_message = self.env._(
+                        "The transaction %(ref)s of %(formatted_amount)s has been canceled.",
+                        **msg_values,
+                    )
             case "error":
-                received_message = self.env._(
-                    "The %(tx_label)s %(ref)s of %(formatted_amount)s encountered an error.",
-                    **msg_values,
-                )
+                if is_refund:
+                    received_message = self.env._(
+                        "The refund %(ref)s of %(formatted_amount)s encountered an error.",
+                        **msg_values,
+                    )
+                else:
+                    received_message = self.env._(
+                        "The transaction %(ref)s of %(formatted_amount)s encountered an error.",
+                        **msg_values,
+                    )
 
         # Append any state_message for cancel or error.
         if self.state in {"cancel", "error"} and self.state_message:
