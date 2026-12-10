@@ -292,4 +292,10 @@ commandProviderRegistry.add("find_or_start_conversation", {
         }
         return palette.commands;
     },
+    providePreview(options) {
+        const palette = new DiscussCommandPalette(options);
+        palette.buildResults();
+        // The store can hold a conversation before its name, which the search loads.
+        return palette.commands.filter((command) => command.name);
+    },
 });
