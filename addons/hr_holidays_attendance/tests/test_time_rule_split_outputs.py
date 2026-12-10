@@ -498,12 +498,9 @@ class TestAttendanceOutputs(TimeRuleOutputsCommon, TransactionCase):
         output = self._outputs(self.employee)
         self.assertEqual(len(output), 1)
         self.assertEqual((output.date_from, output.date_to), (datetime(2026, 6, 9, 15, 0), datetime(2026, 6, 9, 20, 0)))
-        # moved to a day still running: the output goes, the cron writes the new one
+        # moved to a day still running: its output is written at once
         with freeze_time('2026-06-10 21:00:00'):
             att.write({'check_in': datetime(2026, 6, 10, 7, 0), 'check_out': datetime(2026, 6, 10, 20, 0)})
-        self.assertFalse(self._outputs(self.employee))
-        with freeze_time('2026-06-11 01:00:00'):
-            self.env['hr.attendance']._cron_process_day_time_rules()
         output = self._outputs(self.employee)
         self.assertEqual((output.date_from, output.date_to), (datetime(2026, 6, 10, 15, 0), datetime(2026, 6, 10, 20, 0)))
 
@@ -549,7 +546,8 @@ class TestAttendanceOutputs(TimeRuleOutputsCommon, TransactionCase):
 @tagged('post_install', '-at_install', 'time_rule_pipeline')
 class TestAttendanceCheckOutOutputs(TimeRuleOutputsCommon, HttpCase):
     """The time off written after a check-out from the systray and the kiosk. The day of the
-    check-out is still running: its rules run from the daily cron, the day after."""
+    check-out is still running: its overtime rules run at once, its undertime ones from the
+    daily cron, the day after."""
 
     @classmethod
     def setUpClass(cls):
@@ -610,7 +608,7 @@ class TestAttendanceCheckOutOutputs(TimeRuleOutputsCommon, HttpCase):
     def _run_daily_cron(self):
         """The day after the check-out, the daily cron evaluates the attendances of the day."""
         with freeze_time('2026-06-09 01:00:00'):
-            self.env['hr.attendance']._cron_process_day_time_rules()
+            self.env['hr.attendance']._cron_process_day_undertime_rules()
 
     def _assert_overtime_output(self, hours, start):
         outputs = self._outputs(self.employee)
@@ -628,9 +626,7 @@ class TestAttendanceCheckOutOutputs(TimeRuleOutputsCommon, HttpCase):
         self._systray_check_out()
         attendance = self.employee.last_attendance_id
         self.assertEqual(attendance.state, 'validated')
-        # 9h for 8h scheduled; the day is still running: no output before the cron
-        self.assertFalse(self._outputs(self.employee))
-        self._run_daily_cron()
+        # 9h for 8h scheduled
         self._assert_overtime_output(1.0, datetime(2026, 6, 8, 16, 0))
         self.assertEqual((attendance.check_in, attendance.check_out),
                          (datetime(2026, 6, 8, 8, 0), datetime(2026, 6, 8, 17, 0)))
@@ -674,7 +670,5 @@ class TestAttendanceCheckOutOutputs(TimeRuleOutputsCommon, HttpCase):
         self.company.attendance_validation_tolerance = 60
         self._check_in(datetime(2026, 6, 8, 8, 0))
         self._kiosk_check_out()
-        self.assertFalse(self._outputs(self.employee))
-        self._run_daily_cron()
         self._assert_overtime_output(1.0, datetime(2026, 6, 8, 16, 0))
         self.assertEqual(self._attendances(self.employee), self.employee.last_attendance_id)
