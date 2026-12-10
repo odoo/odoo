@@ -8,12 +8,19 @@ import json
 import logging
 import odoo
 import werkzeug
+from markupsafe import Markup
 
-from odoo import http
+from odoo import _, http
 from odoo.http import request
 from werkzeug.exceptions import NotFound
 
 _logger = logging.getLogger(__name__)
+
+PLUGIN_REDIRECT_URLS = {
+    'https://download.odoo.com/plugins/outlook/taskpane.html',
+    'https://download.odoo.com/plugins/v15/outlook/taskpane.html',
+    'https://script.google.com/macros/d/1wAzxJBkBYbIs_P2K76RpoBGovgjNNfSoRASf7660wgkxwYa89WZmh2gS/usercallback',
+}
 
 
 class Authenticate(http.Controller):
@@ -27,6 +34,8 @@ class Authenticate(http.Controller):
          old route name "/mail_client_extension/auth is deprecated as of saas-14.3,it is not needed for newer
          versions of the mail plugin but necessary for supporting older versions
          """
+        if not self._is_plugin_redirect(values.get('redirect')):
+            return self._render_redirect_refused(values.get('redirect'))
         return request.render('mail_plugin.app_auth', values)
 
     @http.route(['/mail_client_extension/auth/confirm', '/mail_plugin/auth/confirm'], type='http', auth="user", methods=['POST'])
@@ -40,6 +49,8 @@ class Authenticate(http.Controller):
         old route name "/mail_client_extension/auth/confirm is deprecated as of saas-14.3,it is not needed for newer
         versions of the mail plugin but necessary for supporting older versions
         """
+        if not self._is_plugin_redirect(redirect):
+            return self._render_redirect_refused(redirect)
         parsed_redirect = werkzeug.urls.url_parse(redirect)
         params = parsed_redirect.decode_query()
         if do:
@@ -79,6 +90,35 @@ class Authenticate(http.Controller):
         scope = 'odoo.plugin.' + auth_message.get('scope', '')
         api_key = request.env['res.users.apikeys']._generate(scope, auth_message['name'])
         return {'access_token': api_key}
+
+    def _is_plugin_redirect(self, redirect):
+        if redirect in PLUGIN_REDIRECT_URLS:
+            return True
+        custom_urls = request.env['ir.config_parameter'].sudo().get_param('mail_plugin.auth_redirect_urls') or ''
+        return redirect in [url.strip() for url in custom_urls.splitlines() if url.strip()]
+
+    def _render_redirect_refused(self, redirect):
+        _logger.info(
+            "Mail plugin authorization refused: %r is not a registered plugin page"
+            " (add one URL per line to the system parameter mail_plugin.auth_redirect_urls)", redirect)
+        html = Markup(
+            "<!DOCTYPE html><html><head><meta charset=\"utf-8\"/>"
+            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><title>{title}</title>"
+            "<style>body {{font-family: sans-serif; max-width: 40em; margin: 2em auto; padding: 0 1em}}"
+            " code {{display: block; word-break: break-all}}</style></head>"
+            "<body><h3>{title}</h3><p>{explanation}</p><p><code>{redirect}</code></p>"
+            "<p>{how_to}</p><p><code>{parameter}</code></p><p>{warning}</p></body></html>"
+        ).format(
+            title=_("This mail plugin isn't allowed to connect to this database."),
+            explanation=_("It wants to receive the access code on a page that Odoo doesn't publish:"),
+            redirect=redirect or '',
+            how_to=_(
+                "If you host this plugin yourself, an administrator can allow it by adding this URL, on its own line, "
+                "to the system parameter (Settings > Technical > System Parameters, in developer mode):"),
+            parameter='mail_plugin.auth_redirect_urls',
+            warning=_("Only add a URL you trust: that plugin can then access the database as any user who allows it."),
+        )
+        return request.make_response(html, status=403)
 
     def _get_auth_code_data(self, auth_code):
         data, auth_code_signature = auth_code.split('.')
