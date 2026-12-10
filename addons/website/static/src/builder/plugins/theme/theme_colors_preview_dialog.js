@@ -73,6 +73,7 @@ function formatRatios(ratio, threshold) {
  * @property {(colorOf: (variable: string) => number[]) => number} getRatio
  *   the contrast ratio the element would have with the given theme colors
  * @property {(ratio: number) => string} describe
+ * @property {string} [unmetHint] what to do when no color passes this check
  */
 
 export class ThemeColorsPreviewDialog extends Component {
@@ -84,6 +85,7 @@ export class ThemeColorsPreviewDialog extends Component {
         onIframeLoad: t.function(),
     });
     hasLowContrast = signal(false);
+    areLinksNeverUnderlined = signal(false);
 
     setup() {
         this.hotkey = usePlugin(HotkeyPlugin);
@@ -118,6 +120,10 @@ export class ThemeColorsPreviewDialog extends Component {
             .querySelectorAll(`.${LOW_CONTRAST_CLASS}`)
             .forEach((el) => el.classList.remove(LOW_CONTRAST_CLASS));
         const doc = rootEl.ownerDocument;
+        const rootStyle = doc.defaultView.getComputedStyle(doc.documentElement);
+        this.areLinksNeverUnderlined.set(
+            getCSSVariableValue("link-underline", rootStyle).replace(/['"]/g, "") === "never"
+        );
         const themeColors = new Map();
         const getColor = (variable) => {
             if (!themeColors.has(variable)) {
@@ -175,6 +181,35 @@ export class ThemeColorsPreviewDialog extends Component {
                             ),
                     },
                 ];
+                // A link that is not underlined is told apart from the text
+                // around it by its color only (WCAG 1.4.1).
+                const textVariable =
+                    el.parentElement.closest("[data-contrast-color]")?.dataset.contrastColor;
+                if (
+                    el.dataset.contrastRole === "link" &&
+                    hasColor &&
+                    textVariable &&
+                    getColor(textVariable) &&
+                    !doc.defaultView.getComputedStyle(el).textDecorationLine.includes("underline")
+                ) {
+                    const getRatio = (colorOf) =>
+                        getContrastRatio(colorOf(variable), colorOf(textVariable));
+                    checks.push({
+                        el,
+                        ratio: getRatio(getColor),
+                        threshold: 3,
+                        variables: [variable, textVariable],
+                        getRatio,
+                        describe: (ratio) =>
+                            _t(
+                                "Contrast with the surrounding text: %(actualRatio)s (minimum %(thresholdRatio)s)",
+                                formatRatios(ratio, 3)
+                            ),
+                        unmetHint: _t(
+                            "No link color is readable on the background and distinct from the text: set the Link Style of the theme to Always Underline."
+                        ),
+                    });
+                }
                 checksByEl.set(el, { group, checks });
             }
         }
@@ -216,26 +251,39 @@ export class ThemeColorsPreviewDialog extends Component {
                 (check) =>
                     check.ratio < check.threshold || check.getRatio(getColor) >= check.threshold
             );
+            const ownChecks = requiredChecks.filter((check) => check.el === el);
             suggestedColor =
                 findReadableColor(currentColor, isReadable(requiredChecks)) ||
+                findReadableColor(currentColor, isReadable(ownChecks)) ||
                 findReadableColor(
                     currentColor,
-                    isReadable(requiredChecks.filter((check) => check.el === el))
+                    isReadable(ownChecks.filter((check) => !check.unmetHint))
                 );
             unmetChecks = suggestedColor
                 ? requiredChecks.filter(
                       (check) => check.getRatio(colorOf(suggestedColor)) < check.threshold
                   )
                 : [];
+            // The current color can be the closest one when only checks with
+            // a hint fail: there is no color to suggest then.
+            if (suggestedColor?.every((channel, i) => channel === currentColor[i])) {
+                suggestedColor = null;
+            }
             sharingEls = [...new Set(relatedChecks.map((check) => check.el))].filter(
                 (other) => other !== el
             );
         }
         const toCSSColor = (rgb) => convertRgbaToCSSColor(...rgb);
-        const hints = [];
-        if (unmetChecks.length) {
-            hints.push(_t("No color keeps all the highlighted elements readable."));
-        } else if (sharingEls.length) {
+        const hints = [
+            ...new Set(
+                unmetChecks.map(
+                    (check) =>
+                        check.unmetHint ||
+                        _t("No color keeps all the highlighted elements readable.")
+                )
+            ),
+        ];
+        if (!hints.length && sharingEls.length) {
             hints.push(_t("The highlighted elements use this color too."));
         }
         const warningEl = doc.createElement("button");
@@ -250,10 +298,10 @@ export class ThemeColorsPreviewDialog extends Component {
         warningEl.addEventListener("click", () => {
             this.fixPopover.open(warningEl, {
                 issues,
+                hints,
                 ...(suggestedColor && {
                     currentColor: toCSSColor(currentColor),
                     suggestedColor: toCSSColor(suggestedColor),
-                    hints,
                     onApply: () =>
                         this.props.applyColor(
                             variable,

@@ -80,12 +80,14 @@ test("theme colors preview marks low contrast again once bundles are reloaded", 
     expect(queryWarnings()).toHaveLength(1);
 });
 
-async function openPreviewWithTexts(builder, html) {
+async function openPreviewWithTexts(builder, html, themeColors = { "--o-cc1-text": "#999999" }) {
     await contains(".o_hb_snippets_tabs button[data-name=theme]").click();
     await contains(".o_hb_tab_content .o_hb_theme_color_slider_btn").click();
     await contains(".o_theme_tab button[title='Colors preview']").click();
     const previewDocument = await waitUntil(() => builder.getEditor().config.extraPreviewDocument);
-    previewDocument.documentElement.style.setProperty("--o-cc1-text", "#999999");
+    for (const [name, value] of Object.entries(themeColors)) {
+        previewDocument.documentElement.style.setProperty(name, value);
+    }
     previewDocument.body.append(parseHTML(previewDocument, html));
     await builder.getEditor().shared.customizeWebsite.reloadBundles();
     return previewDocument;
@@ -151,4 +153,43 @@ test("theme colors preview highlights the texts sharing the color to fix", async
     ).click();
     await waitForNone(".o_popover");
     expect(queryTexts()[1]).not.toHaveClass("o_website_theme_colors_preview_shared_color");
+});
+
+test("theme colors preview checks the links against the surrounding text", async () => {
+    onRpc("/website/theme_customize_bundle_reload", () => ({}));
+    const builder = await setupWebsiteBuilder("");
+    const previewDocument = await openPreviewWithTexts(
+        builder,
+        `<div class="o_test_links" style="background-color: #ffffff;"><span class="o_website_theme_colors_preview_label">Test</span>
+            <p style="color: #000000;" data-contrast-color="o-cc1-text">Text and <a style="color: #333333; text-decoration: none;" data-contrast-color="o-cc1-link" data-contrast-role="link">link</a></p>
+            <p style="color: #555555;" data-contrast-color="o-cc2-text">Text and <a style="color: #333333; text-decoration: none;" data-contrast-color="o-cc2-link" data-contrast-role="link">link</a></p>
+        </div>`,
+        {
+            "--o-cc1-text": "#000000",
+            "--o-cc1-link": "#333333",
+            "--o-cc2-text": "#555555",
+            "--o-cc2-link": "#333333",
+        }
+    );
+    const openLinkPopover = async (index) => {
+        await contains(
+            queryAll(".o_test_links a .o_website_theme_colors_preview_contrast_warning", {
+                root: previewDocument,
+            })[index]
+        ).click();
+    };
+
+    // A lighter gray is both readable on white and distinct from black.
+    await openLinkPopover(0);
+    expect(".o_popover .o_website_contrast_fix_popover > span:first").toHaveText(
+        "Contrast with the surrounding text: 1.66:1 (minimum 3:1)"
+    );
+    expect(".o_popover .o_website_contrast_fix_swatch:last").toHaveAttribute("title", "#5B5B5B");
+
+    // No gray is readable on white and distinct from #555555.
+    await openLinkPopover(1);
+    expect(".o_popover .o_website_contrast_fix_swatch").toHaveCount(0);
+    expect(".o_popover .o_website_contrast_fix_popover .text-muted").toHaveText(
+        "No link color is readable on the background and distinct from the text: set the Link Style of the theme to Always Underline."
+    );
 });

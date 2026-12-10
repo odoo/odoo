@@ -11,12 +11,12 @@
                 <i class="oi" data-icon="arrow_right" aria-hidden="true"/>
                 <span class="o_website_contrast_fix_swatch" t-attf-style="background-color: {{ this.props.suggestedColor }};" t-att-title="this.props.suggestedColor"/>
             </div>
-            <span t-foreach="this.props.hints" t-as="hint" t-key="hint_index" class="text-muted" t-out="hint"/>
             <button type="button" class="btn btn-sm btn-primary align-self-end"
                 t-att-disabled="this.isApplying()" t-on-click="this.apply">
                 Apply
             </button>
         </t>
+        <span t-foreach="this.props.hints" t-as="hint" t-key="hint_index" class="text-muted" t-out="hint"/>
     </div>
 </t>
 
