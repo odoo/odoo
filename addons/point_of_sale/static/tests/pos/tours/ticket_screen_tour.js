@@ -22,7 +22,6 @@ registry.category("web_tour.tours").add("TicketScreenTour", {
             OfflineUtil.setOfflineMode(),
             // ensure that even after refreshing the page while being offline all data is correctly reloaded
             refresh(),
-            Dialog.confirm("Continue with limited functionality"),
             Chrome.clickOrders(),
             OfflineUtil.setOnlineMode(),
             Chrome.createFloatingOrder(),

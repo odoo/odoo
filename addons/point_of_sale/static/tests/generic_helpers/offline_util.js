@@ -2,12 +2,14 @@
 
 import { run } from "@point_of_sale/../tests/generic_helpers/utils";
 import { ConnectionLostError } from "@web/core/network/rpc";
+import { registry } from "@web/core/registry";
 
 const originalFetch = window.fetch;
 const originalSend = XMLHttpRequest.prototype.send;
 const originalConsoleError = console.error;
 const OFFLINE_MODE_KEY = "pos.tests.offline_mode";
 const OFFLINE_CACHE_NAME = "odoo-pos-cache";
+const OFFLINE_RELOAD_ERROR_HANDLER = "pos-tests-offline-reload";
 
 const navigatorPrototype = Object.getPrototypeOf(window.navigator);
 const originalNavigatorOnLine =
@@ -87,6 +89,7 @@ function applyOfflineOverrides() {
 
 function restoreOnlineOverrides() {
     window.removeEventListener("unhandledrejection", preventConnectionLostRejection);
+    registry.category("error_handlers").remove(OFFLINE_RELOAD_ERROR_HANDLER);
     Object.defineProperty(navigatorPrototype, "onLine", originalNavigatorOnLine);
     Object.defineProperty(navigatorPrototype, "sendBeacon", originalNavigatorSendBeacon);
     window.fetch = originalFetch;
@@ -96,6 +99,13 @@ function restoreOnlineOverrides() {
 }
 
 if (sessionStorage.getItem(OFFLINE_MODE_KEY) === "1") {
+    registry
+        .category("error_handlers")
+        .add(
+            OFFLINE_RELOAD_ERROR_HANDLER,
+            ({ originalError }) => originalError instanceof ConnectionLostError,
+            { sequence: 0 }
+        );
     applyOfflineOverrides();
 }
 
@@ -110,8 +120,9 @@ export function setOfflineMode(doNotShownPopup = false) {
 }
 
 export function setOnlineMode() {
-    return run(() => {
+    return run(async ({ waitUntil }) => {
         persistOfflineState(false);
         restoreOnlineOverrides();
+        await waitUntil(() => !posmodel.data.network.offline, { timeout: 10000 });
     }, "Offline mode is now disabled");
 }

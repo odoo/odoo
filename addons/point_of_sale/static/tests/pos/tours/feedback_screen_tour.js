@@ -21,7 +21,6 @@ registry.category("web_tour.tours").add("FeedbackScreenTour", {
             Dialog.cancel(), // Offline mode after opening register will trigger the offline popup since the device try to sync
             // ensure that even after refreshing the page while being offline all data is correctly reloaded
             refresh(),
-            Dialog.confirm("Continue with limited functionality"),
             ProductScreen.addOrderline("Letter Tray", "10", "5"),
             ProductScreen.clickPartnerButton(),
             ProductScreen.clickCustomer("APartner Full"),
