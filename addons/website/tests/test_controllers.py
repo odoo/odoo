@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import json
+import re
 from urllib.parse import parse_qs
 
 import lxml.html
@@ -336,6 +337,33 @@ class TestControllers(tests.HttpCase):
                 html = lxml.html.fromstring(res.content)
                 self.assertTrue(html.xpath(template_xpath))
                 self.assertEqual(html.get("data-is-error-page"), "True" if is_error_page else None)
+
+    def test_dynamic_svg_theme_colors(self):
+        url = '/html_editor/shape/illustration/dynamic-svg-test'
+        self.env['ir.attachment'].create({
+            'name': 'dynamic svg test',
+            'type': 'binary',
+            'mimetype': 'image/svg+xml',
+            'raw': b'<svg xmlns="http://www.w3.org/2000/svg">'
+                   b'<rect fill="#3AADAA"/><rect fill="#7C6576"/><rect fill="#000000"/></svg>',
+            'public': True,
+            'url': url,
+        })
+        # Theme colors are resolved against the frontend CSS served to visitors.
+        home = self.url_open('/').text
+        css_url = re.search(r'href="(/web/assets/[^"]*web\.assets_frontend[^"]*\.css)"', home).group(1)
+        theme_color_3 = re.search(r'--o-color-3:\s*(#[0-9A-Fa-f]{6,8})', self.url_open(css_url).text).group(1)
+
+        response = self.url_open(f'{url}?c1=o-color-3&c2=%23123456')
+        self.assertEqual(response.status_code, 200)
+        svg = response.text
+        self.assertIn(f'<rect fill="{theme_color_3}"/>', svg)
+        self.assertIn('<rect fill="#123456"/>', svg)
+        self.assertIn('<rect fill="#000000"/>', svg)
+
+        for invalid in ('red', '', 'o-color-9'):
+            with self.subTest(c1=invalid):
+                self.assertEqual(self.url_open(f'{url}?c1={invalid}').status_code, 400)
 
     def _update_broken_links(self, **link):
         admin_env = self.env(user=self.env.ref('base.user_admin'))
