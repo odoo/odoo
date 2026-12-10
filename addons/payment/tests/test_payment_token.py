@@ -7,6 +7,7 @@ from freezegun import freeze_time
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
+from odoo.tools.misc import format_date
 
 from odoo.addons.payment.tests.common import PaymentCommon
 
@@ -56,7 +57,10 @@ class TestPaymentToken(PaymentCommon):
             params=(date.today(), token.id),
         )
         token.invalidate_recordset(fnames=['create_date'])
-        self.assertEqual(token._build_display_name(), "Payment details saved on 01/31/2024")
+        self.assertEqual(
+            token._build_display_name(),
+            f"Payment details saved on {format_date(token.env, date.today())}",
+        )
 
     def test_display_name_is_shortened_to_max_length(self):
         """ Test that the display name is not fully padded when a `max_length` is passed. """
