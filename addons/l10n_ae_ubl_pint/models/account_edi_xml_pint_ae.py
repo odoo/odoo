@@ -1,4 +1,5 @@
 import re
+from collections import defaultdict
 
 from odoo import Command, models
 
@@ -38,7 +39,66 @@ class AccountEdiXmlPintAe(models.AbstractModel):
         """ The transaction type flags (BTAE-02), exported as cbc:ProfileExecutionID. """
         vals = super()._init_invoice_export_values(invoice)
         vals['l10n_ae_transaction_type_code'] = vals['invoice'].l10n_ae_transaction_type_ids._get_flags_code()
+        vals['base_lines'] = self._l10n_ae_dispatch_down_payment_base_lines(vals['base_lines'], vals['company'])
         return vals
+
+    def _l10n_ae_is_down_payment_deduction_base_line(self, base_line):
+        """ Whether a base line deducts a down payment, on a final invoice. """
+        record = base_line['record']
+        return base_line['quantity'] < 0 and (
+            base_line['special_type'] == 'down_payment'
+            or (record and 'is_downpayment' in record._fields and record.is_downpayment)  # noqa: OLS03028
+        )
+
+    def _l10n_ae_dispatch_down_payment_base_lines(self, base_lines, company):
+        """ A final invoice covers only its remaining balance (MoF guidelines 17.1.1): the down payments
+        it deducts are spread over its lines, by line amount among the lines of the same taxes, not to
+        alter their VAT treatment. A down payment without lines of its taxes to bear it stays a line.
+        https://mof.gov.ae/wp-content/uploads/2026/10/UAE-Electronic-Invoicing-Guidelines_En.pdf
+
+        :param base_lines:  The document's base lines, their tax details rounded.
+        :param company:     The company owning the base lines.
+        :return:            The base lines without the down payments spread. The share of a line is in its
+                            tax details and under its 'l10n_ae_advance_tax_details' key, None without one.
+        """
+        AccountTax = self.env['account.tax']
+        new_base_lines = []
+        down_payment_base_lines_by_taxes = defaultdict(list)
+        target_base_lines_by_taxes = defaultdict(list)
+        for base_line in base_lines:
+            new_base_line = {**base_line, 'l10n_ae_advance_tax_details': None}
+            new_base_lines.append(new_base_line)
+            if self._l10n_ae_is_down_payment_deduction_base_line(base_line):
+                down_payment_base_lines_by_taxes[base_line['tax_ids']].append(new_base_line)
+            elif not base_line['special_type'] and base_line['currency_id'].compare_amounts(base_line['tax_details']['total_excluded_currency'], 0) > 0:
+                target_base_lines_by_taxes[base_line['tax_ids']].append(new_base_line)
+
+        dispatched_base_lines = []
+        for taxes, down_payment_base_lines in down_payment_base_lines_by_taxes.items():
+            target_base_lines = target_base_lines_by_taxes[taxes]
+            down_payment_amount = -sum(base_line['tax_details']['total_excluded_currency'] for base_line in down_payment_base_lines)
+            target_amount = sum(base_line['tax_details']['total_excluded_currency'] for base_line in target_base_lines)
+            if not target_base_lines or down_payment_base_lines[0]['currency_id'].compare_amounts(down_payment_amount, target_amount) > 0:
+                continue
+            target_factors = [
+                {'factor': base_line['tax_details']['raw_total_excluded_currency'], 'base_line': base_line}
+                for base_line in target_base_lines
+            ]
+            for down_payment_base_line in down_payment_base_lines:
+                split_tax_details = AccountTax._split_tax_details(down_payment_base_line, company, target_factors)
+                for target_factor, tax_details in zip(target_factors, split_tax_details):
+                    target_base_line = target_factor['base_line']
+                    advance_tax_details = target_base_line['l10n_ae_advance_tax_details']
+                    target_base_line['l10n_ae_advance_tax_details'] = (
+                        AccountTax._merge_tax_details(advance_tax_details, tax_details) if advance_tax_details else tax_details
+                    )
+                    # The gross amount and discount of the line are kept: the advance is an allowance of its own.
+                    target_base_line['tax_details'] = {
+                        **target_base_line['tax_details'],
+                        **AccountTax._merge_tax_details(target_base_line['tax_details'], tax_details),
+                    }
+                dispatched_base_lines.append(down_payment_base_line)
+        return [base_line for base_line in new_base_lines if base_line not in dispatched_base_lines]
 
     def _get_customization_id(self, process_type='billing'):
         """ Specification identifier (IBT-024).
@@ -575,10 +635,24 @@ class AccountEdiXmlPintAe(models.AbstractModel):
             item_node['cbc:Description'] = item_node['cbc:Name']
 
     def _ubl_add_line_allowance_charge_nodes(self, vals):
-        """ Add the discount of the line as its allowance: cac:InvoiceLine/cac:AllowanceCharge (IBG-27). """
+        """ Add the discount of the line as its allowance: cac:InvoiceLine/cac:AllowanceCharge (IBG-27),
+        and the share of the down payments a final invoice deducts from it as another.
+        """
         # EXTENDS account.edi.ubl
         super()._ubl_add_line_allowance_charge_nodes(vals)
         self._ubl_add_line_allowance_charge_nodes_for_discount(vals)
+        base_line = vals['line_vals']['base_line']
+        if advance_tax_details := base_line.get('l10n_ae_advance_tax_details'):
+            currency = base_line['currency_id']
+            vals['line_node']['cac:AllowanceCharge'].append({
+                '_currency': currency,
+                'cbc:ChargeIndicator': {'_text': 'false'},
+                'cbc:AllowanceChargeReason': {'_text': self.env._("Advance payment")},
+                'cbc:Amount': {
+                    '_text': FloatFmt(-advance_tax_details['total_excluded_currency'], max_dp=currency.decimal_places),
+                    'currencyID': currency.name,
+                },
+            })
 
     def _ubl_add_line_price_node(self, vals, in_foreign_currency=True):
         """ ibr-126-ae: Item price base quantity (IBT-149) and gross price (IBT-148) are mandatory.
@@ -592,6 +666,10 @@ class AccountEdiXmlPintAe(models.AbstractModel):
         base_line = vals['line_vals']['base_line']
         currency = base_line['currency_id'] if in_foreign_currency else vals['company_currency']
         price_node = line_node['cac:Price']
+        # The price of a line bearing down payments is its own, from before them: they are an allowance of the line.
+        if base_line.get('l10n_ae_advance_tax_details'):
+            suffix = '_currency' if in_foreign_currency else ''
+            price_node['cbc:PriceAmount']['_text'] = FloatFmt(base_line['tax_details'][f'raw_gross_price_unit{suffix}'], min_dp=1, max_dp=10)
         price_node['cbc:BaseQuantity'] = {
             '_text': 1,
             'unitCode': self._get_uom_unece_code(base_line['product_uom_id']),
