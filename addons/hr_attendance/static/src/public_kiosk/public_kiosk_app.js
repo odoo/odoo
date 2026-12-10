@@ -5,12 +5,13 @@ import { makeEnv, startServices } from "@web/env";
 import { getTemplate } from "@web/core/templates";
 import { _t } from "@web/core/l10n/translation";
 import { MainComponentsContainer } from "@web/core/main_components_container";
-import { rpc } from "@web/core/network/rpc";
+import { ConnectionLostError, rpc } from "@web/core/network/rpc";
 import { useService, useBus } from "@web/core/utils/hooks";
 import { url } from "@web/core/utils/urls";
 import { KioskGreetings } from "@hr_attendance/components/greetings/greetings";
 import { KioskPinCode } from "@hr_attendance/components/pin_code/pin_code";
 import { KioskBarcodeScanner } from "@hr_attendance/components/kiosk_barcode/kiosk_barcode";
+import { notifyConnectionLost } from "@hr_attendance/public_kiosk/notify_connection_lost";
 import { browser } from "@web/core/browser/browser";
 import { DocumentationLink } from "@web/views/widgets/documentation_link/documentation_link";
 import { session } from "@web/session";
@@ -165,12 +166,21 @@ class kioskAttendanceApp extends Component{
     }
 
     async onManualSelection(employeeId, enteredPin) {
-        const result = await this.makeRpcWithGeolocation('manual_selection',
-            {
-                'token': this.props.token,
-                'employee_id': employeeId,
-                'pin_code': enteredPin
-            })
+        let result;
+        try {
+            result = await this.makeRpcWithGeolocation('manual_selection',
+                {
+                    'token': this.props.token,
+                    'employee_id': employeeId,
+                    'pin_code': enteredPin
+                })
+        } catch (error) {
+            if (!(error instanceof ConnectionLostError)) {
+                throw error;
+            }
+            notifyConnectionLost(this.notification);
+            return;
+        }
         if (result && result.attendance) {
             this.employeeData = result
             this.switchDisplay('greet')
@@ -205,7 +215,11 @@ class kioskAttendanceApp extends Component{
                 );
             }
         } catch (error) {
-            this.displayNotification(error.data.message);
+            if (error instanceof ConnectionLostError) {
+                notifyConnectionLost(this.notification);
+            } else {
+                this.displayNotification(error.data.message);
+            }
         } finally {
             this.lockScanner = false;
             this.ui.unblock();
