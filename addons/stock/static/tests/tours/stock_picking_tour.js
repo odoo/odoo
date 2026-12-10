@@ -241,6 +241,11 @@ registry.category("web_tour.tours").add('test_generate_serial_2', {  steps: () =
 
 registry.category('web_tour.tours').add('test_inventory_adjustment_apply_all', {  steps: () => [
     {
+        content: "Confirm the server action opened from the URL",
+        trigger: ".modal .btn-primary:contains(Confirm)",
+        run: "click",
+    },
+    {
         trigger: '.o_list_button_add',
         run: "click",
     },

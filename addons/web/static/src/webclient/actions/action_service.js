@@ -16,6 +16,7 @@ import { UPDATE_METHODS } from "@web/core/orm_service";
 import { CallbackRecorder } from "@web/search/action_hook";
 import { ControlPanel } from "@web/search/control_panel/control_panel";
 import { PATH_KEYS, router as _router } from "@web/core/browser/router";
+import { ServerActionConfirmationDialog } from "./server_action_confirmation_dialog";
 
 import { Component, markup, onMounted, onWillUnmount, onError, xml, status } from "@odoo/owl";
 import { downloadReport, getReportUrl } from "./reports/utils";
@@ -104,6 +105,8 @@ const DIALOG_SIZES = {
 export class ControllerNotFoundError extends Error {}
 
 export class InvalidButtonParamsError extends Error {}
+
+export class ServerActionFromUrlError extends Error {}
 
 // -----------------------------------------------------------------------------
 // ActionManager (Service)
@@ -1431,6 +1434,34 @@ export function makeActionManager(env, router = _router) {
      * @returns {Promise<void>}
      */
     async function _executeServerAction(action, options) {
+        if (options.loadState) {
+            const storageKey = `web.server_actions_without_confirmation_${user.userId}`;
+            const allowedActionIds = JSON.parse(browser.localStorage.getItem(storageKey) || "[]");
+            if (!allowedActionIds.includes(action.id)) {
+                const confirmed = await new Promise((resolve) => {
+                    env.services.dialog.add(
+                        ServerActionConfirmationDialog,
+                        {
+                            actionName: action.name,
+                            confirm: (dontAskAgain) => {
+                                if (dontAskAgain) {
+                                    allowedActionIds.push(action.id);
+                                    browser.localStorage.setItem(
+                                        storageKey,
+                                        JSON.stringify(allowedActionIds)
+                                    );
+                                }
+                                resolve(true);
+                            },
+                        },
+                        { onClose: () => resolve(false) }
+                    );
+                });
+                if (!confirmed) {
+                    throw new ServerActionFromUrlError();
+                }
+            }
+        }
         const runProm = rpc("/web/action/run", {
             action_id: action.id,
             context: makeContext([user.context, action.context]),
@@ -1800,9 +1831,13 @@ export function makeActionManager(env, router = _router) {
             } else {
                 options.newStack = newStack;
             }
+            options.loadState = true;
             try {
                 await doAction(actionRequest, options);
             } catch (error) {
+                if (error instanceof ServerActionFromUrlError) {
+                    return false;
+                }
                 if (
                     error.exceptionName === "odoo.addons.web.controllers.action.MissingActionError"
                 ) {
