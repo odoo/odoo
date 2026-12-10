@@ -210,10 +210,13 @@ class MailTrackMixin(models.AbstractModel):
             if getattr(field, 'tracking', None)
         }
 
-        # track properties if any property definition contains a tracking = True
+        # track properties if any property definition contains a tracking = True. The definitions are read on the
+        # definition records, not through `self`: the result is cached for the whole model, and reading the definition
+        # record of a new record computes its fields before its values are set.
         for fname, f in self._fields.items():
             if f.type == "properties":
-                properties = self.sudo()[f.definition_record].mapped(f.definition_record_field)
+                definition_records = self.env[self._fields[f.definition_record].comodel_name].sudo().with_context(active_test=False)
+                properties = definition_records.search([(f.definition_record_field, '!=', False)]).mapped(f.definition_record_field)
                 tracking_properties = [any(x.get('tracking') for x in p) for p in properties]
                 if any(tracking_properties):
                     model_fields.add(fname)
