@@ -126,6 +126,19 @@ test(`mount a CalendarCommonPopover`, async () => {
     expect(`.o_popover_footer .o_cw_popover_delete`).toHaveCount(1);
 });
 
+test(`default body with special characters in field label`, async () => {
+    await start({
+        arch: `
+            <calendar date_start="start">
+                <field name="name" string="R&amp;D"/>
+                <field name="display_name" string="Size &quot;XL&quot;" options="{'icon': 'label'}"/>
+            </calendar>
+        `,
+    });
+    expect(`.o_card_record span.fw-bold:last`).toHaveText("R&D");
+    expect(`.o_card_record i[data-icon=label]`).toHaveAttribute("title", `Size "XL"`);
+});
+
 test(`date duration: is all day and is same day`, async () => {
     await start({
         record: { ...FAKE_RECORD, isAllDay: true, isTimeHidden: true },
