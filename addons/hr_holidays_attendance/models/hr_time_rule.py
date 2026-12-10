@@ -38,7 +38,8 @@ class HrTimeRule(models.Model):
           placed as time off of the rule's type in the free slots after the deficit start (not
           covered by other attendances), as in :meth:`_apply_output`.
 
-        Allocations are logged on the attendances.
+        Allocations are logged on the attendances. The employees who are not attendance based
+        only get the allocations, no time off.
 
         :param dict excess: ``{employee: {attendance: [_Iv]}}``
         :param dict deficit: ``{employee: {attendance: [(start, stop, rule)]}}``
@@ -97,5 +98,7 @@ class HrTimeRule(models.Model):
                         create_vals.append(attendance._get_time_rule_output_vals(iv.rule, _to_utc(iv.start, tz), _to_utc(iv.end, tz), iv.pp))
 
         self._apply_allocation_credits(excess_alloc, deficit_alloc)
+        attendances = self.env['hr.attendance'].browse({vals['attendance_id'] for vals in create_vals if vals})
+        attendance_based = attendances.filtered(lambda a: a.employee_id._get_version(a.date).work_entry_source == 'attendance')
         Leave = self.env['hr.leave'].sudo().with_context(**_WORKING_TIME_LEAVE_CTX)
-        return Leave.create([vals for vals in create_vals if vals])
+        return Leave.create([vals for vals in create_vals if vals and vals['attendance_id'] in attendance_based.ids])
