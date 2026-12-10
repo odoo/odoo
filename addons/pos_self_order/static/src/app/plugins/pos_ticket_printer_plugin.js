@@ -23,8 +23,9 @@ patch(PosTicketPrinterPlugin.prototype, {
         // try to print via RPC first. This ensures that the receipt is printed in the
         // correct language and format for self-ordering scenarios. The backend will
         // always use the default user language for rendering receipts.
+        // Courses are only known by the backend, which allocates them.
         const kioskPrinters =
-            lang === this.config._default_user_lang
+            lang === this.config._default_user_lang && !this.config.use_course_allocation
                 ? printers
                 : await this.printServerGeneratedOrderChanges(order, printers);
 
