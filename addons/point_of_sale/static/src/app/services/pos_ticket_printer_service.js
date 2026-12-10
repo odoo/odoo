@@ -361,6 +361,9 @@ export class PosTicketPrinterService {
                 "Timeout while waiting for images to load in the receipt."
             );
         }
+        for (const img of iframe.contentDocument.images) {
+            img.decoding = "sync";
+        }
         return iframe;
     }
 
