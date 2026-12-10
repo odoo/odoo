@@ -1734,6 +1734,16 @@ class SaleOrder(models.Model):
             return status
         return self.__try_apply_program(program, coupon, status)
 
+    def _get_rule_from_code(self, code):
+        """Return the first rule matching `code`, see `loyalty.rule._search_by_code`."""
+        return self.env["loyalty.rule"]._search_by_code(
+            code, domain=self._get_trigger_domain(), limit=1
+        )
+
+    def _get_coupon_from_code(self, code):
+        """Return the first coupon matching `code`, see `loyalty.card._search_by_code`."""
+        return self.env["loyalty.card"]._search_by_code(code, limit=1)
+
     def _try_apply_code(self, code):
         """Try to apply a promotional code to the sales order.
 
@@ -1747,9 +1757,7 @@ class SaleOrder(models.Model):
         """
         self.ensure_one()
 
-        base_domain = self._get_trigger_domain()
-        domain = Domain.AND([base_domain, [("mode", "=", "with_code"), ("code", "=", code)]])
-        rule = self.env["loyalty.rule"].search(domain)
+        rule = self._get_rule_from_code(code)
         program = rule.program_id
         coupon = False
         check_date = self._get_confirmed_tx_create_date()
@@ -1772,7 +1780,7 @@ class SaleOrder(models.Model):
 
         # No trigger was found from the code, try to find a coupon
         if not program:
-            coupon = self.env["loyalty.card"].search([("code", "=", code)])
+            coupon = self._get_coupon_from_code(code)
             if (
                 not coupon
                 or not coupon.program_id.active

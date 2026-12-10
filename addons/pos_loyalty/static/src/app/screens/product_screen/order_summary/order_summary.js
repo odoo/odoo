@@ -55,11 +55,16 @@ patch(OrderSummary.prototype, {
                 if (isNaN(amount)) {
                     return;
                 }
-                // A card code is unique: reject it when another line on this order already
-                // claims it, otherwise both lines would try to create the same card.
+                // A card code is unique regardless of case: reject it when another line on this
+                // order already claims it, otherwise both lines would fund the same card.
+                const lowerCode = code.toLowerCase();
                 const duplicate = this.currentOrder
                     .getOrderlines()
-                    .some((other) => other !== line && other.gift_card_vals?.code === code);
+                    .some(
+                        (other) =>
+                            other !== line &&
+                            other.gift_card_vals?.code?.toLowerCase() === lowerCode
+                    );
                 if (duplicate) {
                     this.dialog.add(AlertDialog, {
                         title: _t("Validation Error"),

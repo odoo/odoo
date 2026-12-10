@@ -6,6 +6,7 @@ import { ask, makeAwaitable } from "@point_of_sale/app/utils/make_awaitable_dial
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { InvalidDomainError } from "@web/core/domain";
 import { logPosMessage } from "@point_of_sale/app/utils/pretty_console_log";
+import { findCardByCode } from "@pos_loyalty/app/models/loyalty_card";
 
 patch(PosStore.prototype, {
     async setup() {
@@ -216,7 +217,7 @@ patch(PosStore.prototype, {
      * @returns {Promise<string>} "" when the card is in memory, otherwise the rejection reason
      */
     async loadCode(code) {
-        let card = this.models["loyalty.card"].find((card) => card.code === code);
+        let card = findCardByCode(this.models["loyalty.card"], code);
 
         let result = null;
         if (!card) {
