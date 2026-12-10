@@ -1382,8 +1382,9 @@ class PosOrder(models.Model):
         for base_line in base_lines:
             line = base_line['record']
             product = base_line['product_id']
+            is_combo_title = line.product_id.type == 'combo' and not base_line['price_unit']
 
-            if line.product_id.type == 'combo' and not self.env.context.get('hide_combo_title'):
+            if is_combo_title and not self.env.context.get('hide_combo_title'):
                 to_create.append({
                     'account.move.line': {
                         'display_type': 'line_section',
@@ -1395,7 +1396,7 @@ class PosOrder(models.Model):
                         'line': line,
                     },
                 })
-            elif line.product_id.type != 'combo':
+            elif not is_combo_title:
                 to_create.append({
                     'account.move.line': {
                         'name': product.description_sale,

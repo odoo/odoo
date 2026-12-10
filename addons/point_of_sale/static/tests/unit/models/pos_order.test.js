@@ -695,6 +695,7 @@ test("comboLineSplitFollowsChoicesSequence", async () => {
         // The prices are recomputed when the pricelist is set
         order.setPricelist(order.pricelist_id);
         expect(getComboLines()).toEqual(expectedLines);
+        return order.lines[0];
     };
 
     // The last chair absorbs the rounding difference
@@ -717,13 +718,14 @@ test("comboLineSplitFollowsChoicesSequence", async () => {
         [chair.id, 1, 0],
         [chair.id, 1, 0],
     ]);
-    // All the chosen products are free: the last chair gets the combo price
+    // All the chosen products are free: the combo line keeps the combo price
     desk.product_id.lst_price = 0;
-    await checkComboLines(0, [
+    const parentLine = await checkComboLines(0, [
         [desk.id, 1, 0],
         [chair.id, 1, 0],
-        [chair.id, 1, 100],
+        [chair.id, 1, 0],
     ]);
+    expect(parentLine.price_unit).toBe(100);
 });
 
 test("Ignore attribute always extra price with combo", async () => {

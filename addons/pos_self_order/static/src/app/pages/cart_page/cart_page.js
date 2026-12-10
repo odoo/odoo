@@ -593,7 +593,7 @@ export class CartPage extends Component {
         if (childLines.length === 0) {
             return line.getDisplayPriceWithQty(qty);
         } else {
-            let price = 0;
+            let price = line.getDisplayPriceWithQty(qty);
             for (const child of childLines) {
                 price += child.getDisplayPriceWithQty(this.getLineDisplayQty(child));
             }

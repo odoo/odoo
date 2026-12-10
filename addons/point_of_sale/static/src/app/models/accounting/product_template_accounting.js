@@ -279,6 +279,9 @@ export class ProductTemplateAccounting extends Base {
                 },
             })
         );
+        if (this.getComboParentPrice(combos, opts.overridedValues?.pricelist || false)) {
+            baseLines.push(this.getBaseLine(opts));
+        }
         accountTaxHelpers.add_tax_details_in_base_lines(baseLines, this.config.company_id);
         accountTaxHelpers.round_base_lines_tax_details(baseLines, this.config.company_id);
 
@@ -289,6 +292,18 @@ export class ProductTemplateAccounting extends Base {
         return taxDetails;
     }
 
+    // Without any price to split the combo price on, it stays on the combo line itself
+    getComboParentPrice(comboItems, pricelist = false) {
+        const hasWeight = ({ combo_item_id }) =>
+            combo_item_id.combo_id.base_price || combo_item_id.product_id.lst_price;
+        if (comboItems.some(hasWeight)) {
+            return 0;
+        }
+        const productTmpl = this.product_tmpl_id || this;
+        const variant = this.product_tmpl_id ? this : this.product_variant_ids?.[0] || false;
+        return productTmpl.getPrice(pricelist, 1, 0, false, variant);
+    }
+
     getComboPrice(childLineConf = [], childLineExtra = [], pricelist = false) {
         const comboItems = [];
         const productTemplateAttributeValueById =
@@ -297,7 +312,9 @@ export class ProductTemplateAccounting extends Base {
         const isVariant = Boolean(this.product_tmpl_id);
         const productTmpl = isVariant ? this.product_tmpl_id : this;
         const variant = isVariant ? this : this.product_variant_ids?.[0] || false;
-        const parentLstPrice = productTmpl.getPrice(pricelist, 1, 0, false, variant);
+        const parentLstPrice = this.getComboParentPrice([...childLineConf, ...childLineExtra])
+            ? 0
+            : productTmpl.getPrice(pricelist, 1, 0, false, variant);
         // Without any combo base price, the combo price is split on the chosen products price.
         const getComboWeights = (confs) => {
             const useProductPrice = !confs.some((conf) => conf.combo_item_id.combo_id.base_price);

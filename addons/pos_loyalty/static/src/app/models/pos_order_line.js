@@ -18,9 +18,7 @@ patch(PosOrderline.prototype, {
      */
     get linePriceTaxIncluded() {
         return this.combo_line_ids.length
-            ? this.getAllLinesInCombo()
-                  .filter((line) => !line.combo_line_ids.length)
-                  .reduce((total, lines) => total + lines.priceIncl, 0)
+            ? this.getAllLinesInCombo().reduce((total, lines) => total + lines.priceIncl, 0)
             : this.priceIncl;
     },
     /**
@@ -30,9 +28,7 @@ patch(PosOrderline.prototype, {
      */
     get linePriceTaxExcluded() {
         return this.combo_line_ids.length
-            ? this.getAllLinesInCombo()
-                  .filter((line) => !line.combo_line_ids.length)
-                  .reduce((total, lines) => total + lines.priceExcl, 0)
+            ? this.getAllLinesInCombo().reduce((total, lines) => total + lines.priceExcl, 0)
             : this.priceExcl;
     },
     /**

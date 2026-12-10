@@ -41,28 +41,16 @@ export class PosOrderlineAccounting extends Base {
      * Display price depending on the tax configuration (included or excluded).
      */
     get displayPrice() {
-        return !this.combo_line_ids.length
-            ? this.config.iface_tax_included === "total"
-                ? this.priceIncl
-                : this.priceExcl
-            : this.combo_line_ids.reduce((total, cl) => {
-                  const price =
-                      this.config.iface_tax_included === "total" ? cl.priceIncl : cl.priceExcl;
-                  return total + price;
-              }, 0);
+        const getPrice = (line) =>
+            this.config.iface_tax_included === "total" ? line.priceIncl : line.priceExcl;
+        return this.combo_line_ids.reduce((total, cl) => total + getPrice(cl), getPrice(this));
     }
     get displayPriceNoDiscount() {
-        return !this.combo_line_ids.length
-            ? this.config.iface_tax_included === "total"
-                ? this.priceInclNoDiscount
-                : this.priceExclNoDiscount
-            : this.combo_line_ids.reduce((total, cl) => {
-                  const price =
-                      this.config.iface_tax_included === "total"
-                          ? cl.priceInclNoDiscount
-                          : cl.priceExclNoDiscount;
-                  return total + price;
-              }, 0);
+        const getPrice = (line) =>
+            this.config.iface_tax_included === "total"
+                ? line.priceInclNoDiscount
+                : line.priceExclNoDiscount;
+        return this.combo_line_ids.reduce((total, cl) => total + getPrice(cl), getPrice(this));
     }
     get displayPriceUnit() {
         return this.config.iface_tax_included === "total"

@@ -1365,6 +1365,10 @@ export class PosStore extends WithLazyGetterTrap {
     // This actions cannot be handled inside pos_order.js or pos_order_line.js
     async handleComboProduct(values, order, configure = true, opts = {}) {
         const compleValue = (comboPrices) => {
+            values.price_unit = values.product_id.getComboParentPrice(
+                comboPrices,
+                order.pricelist_id
+            );
             values.combo_line_ids = comboPrices.map((comboItem) => [
                 "create",
                 {

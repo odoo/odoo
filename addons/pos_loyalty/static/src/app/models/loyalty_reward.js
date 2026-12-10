@@ -78,7 +78,7 @@ export class LoyaltyReward extends Base {
 
         const pricedLines = lines.flatMap((line) =>
             line.combo_line_ids.length
-                ? line.getAllLinesInCombo().filter((l) => !l.combo_line_ids.length)
+                ? line.getAllLinesInCombo().filter((l) => !l.combo_line_ids.length || l.price_unit)
                 : [line]
         );
 
