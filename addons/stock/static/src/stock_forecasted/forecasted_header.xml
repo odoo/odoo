@@ -68,9 +68,9 @@
         <table>
             <tr>
                 <td>Today</td>
-                <td><span t-out="this.today"/></td>
+                <td><span t-out="today"/></td>
             </tr>
-            <t t-foreach="this.details" t-as="detail" t-key="detail[0]">
+            <t t-foreach="details" t-as="detail" t-key="detail[0]">
                 <tr>
                     <td><span t-out="detail[0]"/></td>
                     <td><span t-out="detail[1]"/></td>
@@ -78,7 +78,7 @@
             </t>
             <tr>
                 <td>Earliest Possible Arrival</td>
-                <td><span t-out="this.earliestPossibleArrival"/></td>
+                <td><span t-out="earliestPossibleArrival"/></td>
             </tr>
         </table>
     </t>
