@@ -101,6 +101,10 @@ export class DialogPlugin extends Plugin {
         return remove;
     }
 
+    get activeDialog() {
+        return this.stack.at(-1);
+    }
+
     closeAll(params) {
         for (const dialog of [...this.stack].reverse()) {
             dialog.close(params);
