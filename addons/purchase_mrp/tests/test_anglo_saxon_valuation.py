@@ -1103,3 +1103,39 @@ class TestAngloSaxonValuationPurchaseMRP(TestStockValuationCommon):
             {'product_id': component01.id, 'quantity': 3.0, 'cost_share': 20.0, 'value': 60.0},
             {'product_id': component01.id, 'quantity': 2.0, 'cost_share': 40.0, 'value': 40.0},  # Sub-kit twice
         ])
+
+    def test_kit_same_component_on_two_bom_lines_value_from_bill(self):
+        """
+        Buy a kit containing a component directly and through a sub-kit, then bill it at twice the
+        price: each component move gets its own part of the bill.
+        """
+        kit, sub_kit, component01, component02 = self.env['product.product'].create([{
+            'name': name,
+            'categ_id': self.category_avco_auto.id,
+        } for name in ('Kit', 'Sub-kit', 'Component 01', 'Component 02')])
+        self.env['mrp.bom'].create([{
+            'product_tmpl_id': kit.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [Command.create({'product_id': product.id}) for product in (component01, sub_kit)],
+        }, {
+            'product_tmpl_id': sub_kit.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [Command.create({'product_id': component.id}) for component in (component01, component02)],
+        }])
+        purchase_order = self.env['purchase.order'].create({
+            'partner_id': self.vendor.id,
+            'order_line': [Command.create({'product_id': kit.id, 'product_qty': 1, 'price_unit': 100})],
+        })
+        purchase_order.button_confirm()
+        receipt = purchase_order.picking_ids
+        receipt.button_validate()
+        bill_form = Form(self.env['account.move'].browse(purchase_order.action_create_invoice()['res_id']))
+        bill_form.invoice_date = Date.today()
+        with bill_form.invoice_line_ids.edit(0) as line_form:
+            line_form.price_unit = 200
+        bill_form.save().action_post()
+        self.assertRecordValues(receipt.move_ids, [
+            {'product_id': component01.id, 'cost_share': 50.0, 'value': 100.0},
+            {'product_id': component01.id, 'cost_share': 25.0, 'value': 50.0},
+            {'product_id': component02.id, 'cost_share': 25.0, 'value': 50.0},
+        ])

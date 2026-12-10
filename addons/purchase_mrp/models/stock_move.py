@@ -55,6 +55,17 @@ class StockMove(models.Model):
         component_qty = sum(line_data['qty'] for line_data in kit_lines)
         return self.bom_line_id.product_uom_id._compute_quantity(component_qty, self.product_id.uom_id, round=False)
 
+    def _is_bill_candidate(self, move):
+        res = super()._is_bill_candidate(move)
+        if self.bom_line_id.bom_id.type == "phantom" and self.purchase_line_id.product_id != self.product_id:
+            # Billed quantities of kit components are allocated per bom line and cost share
+            return (
+                res
+                and move.bom_line_id == self.bom_line_id
+                and float_compare(move.cost_share, self.cost_share, precision_digits=6) == 0
+            )
+        return res
+
     def _get_cost_ratio(self, quantity):
         self.ensure_one()
         if self.bom_line_id.bom_id.type == "phantom" and self.purchase_line_id.product_id != self.product_id:

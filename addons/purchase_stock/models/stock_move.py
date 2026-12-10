@@ -210,7 +210,7 @@ class StockMove(models.Model):
         for move in self.purchase_line_id.move_ids:
             if move == self:
                 continue
-            if move.product_id != self.product_id:
+            if not self._is_bill_candidate(move):
                 continue
             if move.date > self.date or (move.date == self.date and move.id > self.id):
                 continue
@@ -237,6 +237,10 @@ class StockMove(models.Model):
             value=self.company_currency_id.format(value), quantity=aml_quantity, unit=self.product_id.uom_id.name,
             bills=account_moves.mapped('display_name'))
         return valuation_data
+
+    def _is_bill_candidate(self, move):
+        """ Return whether ``move`` takes from the same billed quantity as ``self`` """
+        return move.product_id == self.product_id
 
     def _get_value_from_bill(self, aml):
         self.ensure_one()
