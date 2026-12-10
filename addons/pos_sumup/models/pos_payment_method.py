@@ -212,10 +212,13 @@ class PosPaymentMethod(models.Model):
             return {"error": {"message": _("Could not reach SumUp. Please try again.")}}
 
         if not response.ok:
-            try:
-                error_detail = response.json().get("errors").get("detail")
-            except ValueError:
-                error_detail = None
+            if response.status_code == 401:
+                error_detail = _("It seem the SumUp API key is invalid. Please check your configuration.")
+            else:
+                try:
+                    error_detail = response.json().get("errors").get("detail")
+                except ValueError:
+                    error_detail = None
             return {
                 "error": {
                     "status_code": response.status_code,
