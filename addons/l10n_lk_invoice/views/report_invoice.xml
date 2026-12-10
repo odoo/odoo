@@ -19,7 +19,7 @@
             </div>
         </xpath>
 
-        <xpath expr="//div[hasclass('row')]" position="replace">
+        <xpath expr="//t[@t-set='address']" position="after">
             <t t-set="invoice_address_body">
                 <address class="mb-0" t-field="o.partner_id" t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": True}'/>
                 <div t-if="o.partner_id.vat" id="partner_vat">
