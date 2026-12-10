@@ -11,6 +11,8 @@ class AnalyticCommon(BaseCommon):
         super().setUpClass()
 
         cls.analytic_plan_offset = len(cls.env['account.analytic.plan'].get_relevant_plans())
+        # Forcing the applicability also includes the existing plans unavailable by default (e.g. demo data)
+        cls.analytic_plan_forced_offset = len(cls.env['account.analytic.plan'].get_relevant_plans(applicability='optional'))
         cls.analytic_plan_1, cls.analytic_plan_2 = cls.env['account.analytic.plan'].create([
             {
                 'name': 'Plan 1',
