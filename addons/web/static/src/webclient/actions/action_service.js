@@ -11,6 +11,7 @@ import { useBus, useService } from "@web/core/utils/hooks";
 import { View, ViewNotFoundError } from "@web/views/view";
 import { ActionDialog } from "./action_dialog";
 import { ReportAction } from "./reports/report_action";
+import { ServerActionConfirmationDialog } from "./server_action_confirmation_dialog";
 import { UPDATE_METHODS } from "@web/core/orm_service";
 import { CallbackRecorder } from "@web/search/action_hook";
 import { ControlPanel } from "@web/search/control_panel/control_panel";
@@ -116,6 +117,8 @@ const DIALOG_SIZES = {
 export class ControllerNotFoundError extends Error {}
 
 export class InvalidButtonParamsError extends Error {}
+
+export class ServerActionFromUrlError extends Error {}
 
 // -----------------------------------------------------------------------------
 // ActionManager (Service)
@@ -1364,6 +1367,34 @@ export function makeActionManager(env, router = _router) {
      * @returns {Promise<void>}
      */
     async function _executeServerAction(action, options) {
+        if (options.loadState) {
+            const storageKey = `web.server_actions_without_confirmation_${user.userId}`;
+            const allowedActionIds = JSON.parse(browser.localStorage.getItem(storageKey) || "[]");
+            if (!allowedActionIds.includes(action.id)) {
+                const confirmed = await new Promise((resolve) => {
+                    env.services.dialog.add(
+                        ServerActionConfirmationDialog,
+                        {
+                            actionName: action.name,
+                            confirm: (dontAskAgain) => {
+                                if (dontAskAgain) {
+                                    allowedActionIds.push(action.id);
+                                    browser.localStorage.setItem(
+                                        storageKey,
+                                        JSON.stringify(allowedActionIds)
+                                    );
+                                }
+                                resolve(true);
+                            },
+                        },
+                        { onClose: () => resolve(false) }
+                    );
+                });
+                if (!confirmed) {
+                    throw new ServerActionFromUrlError();
+                }
+            }
+        }
         const runProm = rpc("/web/action/run", {
             action_id: action.id,
             context: makeContext([user.context, action.context]),
@@ -1713,7 +1744,15 @@ export function makeActionManager(env, router = _router) {
             } else {
                 options.newStack = newStack;
             }
-            await doAction(actionRequest, options);
+            options.loadState = true;
+            try {
+                await doAction(actionRequest, options);
+            } catch (error) {
+                if (!(error instanceof ServerActionFromUrlError)) {
+                    throw error;
+                }
+                return false;
+            }
             return true;
         }
     }
