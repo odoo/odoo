@@ -229,10 +229,10 @@
             <form string="Employee attendances" duplicate="false">
                 <header>
                     <button name="action_validate" string="Approve" type="object"
-                            class="btn-primary"
+                            class="btn-primary" close="1"
                             invisible="state != 'draft' or not check_out or not is_manager or not id"
                             groups="hr_attendance.group_hr_attendance_officer"/>
-                    <button name="action_refuse" string="Refuse" type="object"
+                    <button name="action_refuse" string="Refuse" type="object" close="1"
                             invisible="state not in ('draft', 'validated') or not is_manager or not id"
                             groups="hr_attendance.group_hr_attendance_officer"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,validated"
