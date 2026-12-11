@@ -154,6 +154,17 @@ class TestMailingListMerge(MassMailCommon):
         # The mailing list C contains the same email address than 'Norbert' in list B
         # This test ensure that the mailing lists are correctly merged and no
         # duplicates are appearing in C
+        # A nonempty blacklist must preserve the contacts with an invalid email or without one.
+        blacklisted = self.mailing_list_1.contact_ids.filtered(lambda c: c.email == 'gorramts@example.com')
+        self.env['mail.blacklist'].sudo().create({'email': blacklisted.email})
+        invalid = self.env['mailing.contact'].create(
+            {'name': 'Invalid', 'email': 'not-an-email', 'list_ids': self.mailing_list_1.ids})
+        # both ways of storing no email, in the source and destination lists
+        no_emails = self.env['mailing.contact'].create([
+            {'name': 'No Email', 'email': email, 'list_ids': mailing_list.ids}
+            for email in (False, '')
+            for mailing_list in (self.mailing_list_1, self.mailing_list_2, self.mailing_list_3)
+        ])
         merge_form = Form(self.env['mailing.list.merge'].with_context(
             active_ids=[self.mailing_list_1.id, self.mailing_list_2.id],
             active_model='mailing.list'
@@ -166,14 +177,19 @@ class TestMailingListMerge(MassMailCommon):
         merge_form.archive_src_lists = False
         result_list = merge_form.save().action_mailing_lists_merge()
 
+        self.assertNotIn(blacklisted, result_list.contact_ids)
+        for contact in invalid + no_emails:
+            self.assertIn(contact, result_list.contact_ids)
+
         # Assert the number of contacts is correct
         self.assertEqual(
-            len(result_list.contact_ids.ids), 5,
-            'The number of contacts on the mailing list C is not equal to 5')
+            len(result_list.contact_ids.ids), 11,
+            'The number of contacts on the mailing list C is not equal to 11')
 
         # Assert there's no duplicated email address
+        emails = [email for email in result_list.contact_ids.mapped('email') if email]
         self.assertEqual(
-            len(list(set(result_list.contact_ids.mapped('email')))), 5,
+            len(emails), len(set(emails)),
             'Duplicates have been merged into the destination mailing list. Check %s' % (result_list.contact_ids.mapped('email')))
 
     @users('user_marketing')
