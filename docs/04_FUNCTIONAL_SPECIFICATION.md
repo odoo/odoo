@@ -1,0 +1,31 @@
+# Functional Specification — SP00 and SP01
+
+## Implemented-domain contracts
+
+The maritime release extends current native records: mg.vessel remains vessel identity; mg.voyage remains voyage identity; mg.shipment remains the shared cargo/shipment anchor; mg.location remains port/location identity. Record and external IDs are retained. Legacy land/container apps remain on disk for compatibility but are outside the maritime suite.
+
+| Workspace | First-slice behavior | Explicitly later |
+|---|---|---|
+| Company setup | Configure maritime profile using standard companies | Legal incorporation, localization and group policies |
+| Maritime partners | Standard-partner maritime service-role flags | Agency SLA, responsibility and credit rules |
+| Ports/terminals | Retained locations; identification, hierarchy and restrictions | Official FAL exchange and port clearance |
+| Vessel 360° foundation | General Cargo particulars and hold/hatch/crane masters | Full transactional fuel, insurance and financial consolidation |
+| Reference data | Company-bound classifications, operation areas and package types | Licensed catalogs and statutory applicability matrix |
+| Control center | Accessible real-record counts and installed navigation | Eight complete cross-domain dashboards |
+| Governance baseline | Existing server approval/audit and maritime role catalog | Full multi-dimensional versioned delegation engine |
+
+## Master rules
+
+Company-owned codes are unique in their defined scope. Entered maritime identifiers use format/checksum checks where applicable. Missing optional values differ from invalid entered values. UN/LOCODE format validation is not registry verification. Capacity/dimension values must be finite and nonnegative. Hold/hatch/crane records belong to one vessel/company; direct RPC/context values cannot attach foreign-company children. Used records are archived instead of losing history.
+
+No test fleet or effective financial policy is production seed data. Technical particulars must cite approved vessel documents before SP06 operational loading controls rely on them. Holds and cranes do not calculate stability or certify engineering safety.
+
+## Existing voyage baseline
+
+The retained voyage has draft/planned/pending/approved/ready/in-progress/suspended/completed/review/closed/rejected/cancelled actions and half-open interval overlap checking. Readiness currently checks configured certificate coverage, minimum crew, critical maintenance, legs, cargo and DWT. This is a subset of the required flag/GT/area/voyage/cargo matrix.
+
+Without the old land-dependent accounting bridge, voyage close is an administrative review-and-note transition. The new suite must not call it the completed SP15 financial-closing wizard. A later close must review invoices, accrual decisions, fuel/agent advances, claims and analytic completeness without universally requiring collection of receivables.
+
+## Future contracts
+
+SP04 preserves original estimate versions and independent forecasts. SP06 adds packages/allocations/tally and separates customer cargo from owned stock. SP07 adds legal issue authority and immutable document revisions. SP08 explains laytime counting periods and separates claims from recognition. SP09 reconciles ROB with stock. SP10 produces unique scheduled maintenance jobs and controlled completion. SP12 protects personnel/medical/payroll data. SP16 avoids repeated reservation/commitment/actual/payment counting. SP17 authenticates deferred events and excludes offline financial approval/payment.

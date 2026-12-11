@@ -1,0 +1,34 @@
+flowchart TD
+  %% Generated from manifests; arrows run dependency --> consumer.
+  mg_container["mg_container"]
+  mg_land_transport["mg_land_transport"]
+  mg_logistics_accounting["mg_logistics_accounting"]
+  mg_logistics_approval["mg_logistics_approval"]
+  mg_logistics_core["mg_logistics_core"]
+  mg_logistics_integration["mg_logistics_integration"]
+  mg_logistics_suite["mg_logistics_suite"]
+  mg_shipment["mg_shipment"]
+  mg_vessel["mg_vessel"]
+  mg_voyage["mg_voyage"]
+  mg_shipment --> mg_container
+  mg_logistics_approval --> mg_land_transport
+  mg_shipment --> mg_land_transport
+  mg_shipment --> mg_logistics_accounting
+  mg_voyage --> mg_logistics_accounting
+  mg_land_transport --> mg_logistics_accounting
+  mg_logistics_core --> mg_logistics_approval
+  mg_logistics_core --> mg_logistics_integration
+  mg_logistics_core --> mg_logistics_suite
+  mg_logistics_approval --> mg_logistics_suite
+  mg_shipment --> mg_logistics_suite
+  mg_container --> mg_logistics_suite
+  mg_vessel --> mg_logistics_suite
+  mg_voyage --> mg_logistics_suite
+  mg_land_transport --> mg_logistics_suite
+  mg_logistics_accounting --> mg_logistics_suite
+  mg_logistics_integration --> mg_logistics_suite
+  mg_logistics_core --> mg_shipment
+  mg_logistics_core --> mg_vessel
+  mg_logistics_approval --> mg_voyage
+  mg_vessel --> mg_voyage
+  mg_shipment --> mg_voyage

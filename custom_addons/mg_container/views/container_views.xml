@@ -1,0 +1,48 @@
+<odoo>
+  <record id="view_container_list" model="ir.ui.view">
+    <field name="name">mg.container.list</field><field name="model">mg.container</field>
+    <field name="arch" type="xml"><list><field name="name"/><field name="type_id"/><field name="owner_id"/>
+      <field name="load_state"/><field name="condition"/><field name="location_id"/><field name="shipment_id"/>
+      <field name="last_movement_at"/><field name="company_id" groups="base.group_multi_company"/>
+    </list></field>
+  </record>
+  <record id="view_container_form" model="ir.ui.view">
+    <field name="name">mg.container.form</field><field name="model">mg.container</field>
+    <field name="arch" type="xml"><form><sheet>
+      <widget name="web_ribbon" text="Archived" bg_color="text-bg-danger" invisible="active"/>
+      <div class="oe_title"><label for="name"/><h1><field name="name" placeholder="e.g. CSQU3054383"/></h1></div>
+      <group><group><field name="active" invisible="1"/><field name="company_id" groups="base.group_multi_company"/>
+        <field name="type_id"/><field name="iso_validation"/><field name="owner_id"/><field name="leasing_company_id"/>
+        <field name="seal_number"/><field name="condition"/><field name="load_state"/>
+      </group><group><field name="gross_weight"/><field name="vgm"/><field name="vgm_verified_at"/>
+        <field name="vgm_verified_by_id"/><field name="location_id"/><field name="shipment_id"/><field name="last_movement_at"/>
+      </group></group>
+      <notebook><page string="Movement Timeline"><field name="movement_ids">
+        <list editable="bottom" delete="0"><field name="kind"/><field name="occurred_at"/><field name="from_location_id"/>
+          <field name="location_id"/><field name="responsible_id"/><field name="shipment_id"/>
+          <field name="external_reference"/><field name="notes"/>
+        </list>
+      </field></page></notebook>
+    </sheet><chatter/></form></field>
+  </record>
+  <record id="view_container_movement_list" model="ir.ui.view"><field name="name">mg.container.movement.list</field><field name="model">mg.container.movement</field>
+    <field name="arch" type="xml"><list edit="0" delete="0"><field name="container_id"/><field name="kind"/><field name="occurred_at"/>
+      <field name="from_location_id"/><field name="location_id"/><field name="responsible_id"/><field name="shipment_id"/>
+      <field name="external_reference"/><field name="company_id" groups="base.group_multi_company"/>
+    </list></field>
+  </record>
+  <record id="view_container_movement_form" model="ir.ui.view"><field name="name">mg.container.movement.form</field><field name="model">mg.container.movement</field>
+    <field name="arch" type="xml"><form edit="0" delete="0"><sheet><group><field name="container_id"/><field name="kind"/>
+      <field name="occurred_at"/><field name="from_location_id"/><field name="location_id"/><field name="responsible_id"/>
+      <field name="shipment_id"/><field name="external_reference"/><field name="company_id" groups="base.group_multi_company"/>
+      <field name="notes"/>
+    </group></sheet></form></field>
+  </record>
+  <record id="action_container" model="ir.actions.act_window"><field name="name">Containers</field><field name="res_model">mg.container</field><field name="view_mode">list,form</field></record>
+  <record id="action_container_movement" model="ir.actions.act_window"><field name="name">Container Movements</field><field name="res_model">mg.container.movement</field><field name="view_mode">list,form</field></record>
+  <record id="action_container_type" model="ir.actions.act_window"><field name="name">Container Types</field><field name="res_model">mg.container.type</field><field name="view_mode">list,form</field></record>
+  <menuitem id="menu_containers" name="Containers" parent="mg_logistics_core.menu_mg_root" sequence="40" groups="mg_logistics_core.group_logistics_user"/>
+  <menuitem id="menu_container_register" name="Container Register" parent="menu_containers" action="action_container" sequence="10"/>
+  <menuitem id="menu_container_movements" name="Movements" parent="menu_containers" action="action_container_movement" sequence="20"/>
+  <menuitem id="menu_container_types" name="Container Types" parent="menu_containers" action="action_container_type" sequence="30" groups="mg_logistics_core.group_logistics_manager"/>
+</odoo>

@@ -1,0 +1,35 @@
+# MG-MMS 19 delivery backlog
+
+Controlling scope: maritime brief of 2026-12-02. Existing logistics functionality
+is retained, with independent maritime installation. Status vocabulary:
+Not Implemented, In Progress, Blocked, Implemented — Not Verified, Verified,
+Accepted. No item is Accepted without named owner UAT evidence.
+
+| Phase | Deliverable / completion gate | Current work |
+|---|---|---|
+| MG-SP00 | Repository identity, source audit, benchmarks, dependency and Enterprise gap assessment | Verified locally — Enterprise/Odoo.sh gates remain Blocked; final evidence in numbered docs |
+| MG-SP01 | Native maritime masters, company boundaries, General Cargo vessel structures, responsive control center, clean install and upgrade | Verified locally — Enterprise/Odoo.sh gates remain Blocked; final evidence in numbered docs |
+| MG-SP02 | Effective/versioned DoA, transaction snapshots, delegation/escalation, conditional and vessel-specific access with accumulated-role tests | Not Implemented beyond inherited approval subset and new role foundation |
+| MG-SP03 | Complete Vessel360 operational/technical/commercial links and ownership responsibility matrix | Not Implemented beyond inherited vessel profile and foundation masters |
+| MG-SP04 | Chartering, versioned estimates, sensitivity, original/forecast/actual separation | Not Implemented |
+| MG-SP05 | Voyage control, report/event clocks, readiness, forecasts and documented exceptions | Not Implemented beyond existing voyage subset |
+| MG-SP06 | Cargo packages, stowage/tally/damage and technical capacity allocation | Not Implemented beyond existing shipment/cargo links and master limits |
+| MG-SP07 | Port agency PDA/FDA and authorized immutable maritime documents | Not Implemented |
+| MG-SP08 | Auditable contract-specific laytime and claims lifecycle | Not Implemented |
+| MG-SP09 | Tanks/ROB/stock-linked fuel operations and performance | Not Implemented |
+| MG-SP10 | PMS scheduling, material usage, hull surveys and Project drydock | Not Implemented beyond standard equipment/readiness references |
+| MG-SP11 | Marine requisition-to-pay and vessel inventory with channel-wide gates | Not Implemented |
+| MG-SP12 | Protected crew profile, qualifications, work/rest, agency/direct employment and localized payroll | Not Implemented beyond existing assignments |
+| MG-SP13 | QHSE/SMS, versioned applicability, statutory readiness and insurance | Not Implemented beyond existing vessel certificate checks |
+| MG-SP14 | Versioned environmental factors and applicable verified reporting | Not Implemented |
+| MG-SP15 | Maritime-only standard accounting dimensions, P&L and financial close | Not Implemented; legacy land-coupled accounting is not pulled into new suite |
+| MG-SP16 | Budget lifecycle/concurrency, treasury separation and intercompany controls | Not Implemented |
+| MG-SP17 | Authenticated adapters and encrypted tested ship/shore offline synchronization | Not Implemented beyond preserved mock outbox subset |
+| MG-SP18 | Eight real-data dashboards, KPI formulas and drilldown/export | Not Implemented beyond foundation overview and native lists |
+| MG-SP19 | Enterprise UAT, asset authorization, migration, load/security/restore acceptance | Blocked in part by Enterprise/Odoo.sh access; local foundation tests proceed |
+| MG-SP20 | Reviewed PR, Odoo.sh development/staging, owner UAT, signed production release | Blocked for remote hosting/production; local delivery is independently reviewable |
+
+For each future slice, first refine its requirement IDs in `docs/requirements.json`,
+then implement models, rules, workflows, native views, integration, meaningful
+tests and documentation. Do not mark a capability complete because its module
+name appears in the planned dependency graph.

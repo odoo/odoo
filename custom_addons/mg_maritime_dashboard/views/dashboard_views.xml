@@ -1,0 +1,17 @@
+<odoo>
+    <record id="action_maritime_control_center" model="ir.actions.client">
+        <field name="name">Maritime Control Center</field>
+        <field name="tag">mg_maritime_dashboard.control_center</field>
+    </record>
+    <record id="company_alert_form" model="ir.ui.view">
+        <field name="name">res.company.maritime.alert.form</field>
+        <field name="model">res.company</field>
+        <field name="arch" type="xml">
+            <form string="Maritime Company Settings" create="0" delete="0">
+                <sheet><group><field name="name" readonly="1"/><field name="mg_certificate_alert_days" groups="base.group_system"/></group></sheet>
+            </form>
+        </field>
+    </record>
+    <menuitem id="menu_control_center" name="Maritime Control Center" parent="mg_maritime_core.menu_maritime_root"
+              action="action_maritime_control_center" sequence="1" groups="mg_logistics_core.group_logistics_user"/>
+</odoo>

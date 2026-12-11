@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_connector_user,MG connector read,model_mg_integration_connector,mg_logistics_core.group_logistics_user,1,0,0,0
+access_connector_manager,MG connector manager,model_mg_integration_connector,group_integration_manager,1,1,1,0
+access_message_user,MG outbox enqueue,model_mg_integration_message,mg_logistics_core.group_logistics_user,1,0,1,0
+access_message_manager,MG outbox worker,model_mg_integration_message,group_integration_manager,1,1,1,0
+access_attempt_user,MG delivery attempt read,model_mg_integration_attempt,mg_logistics_core.group_logistics_user,1,0,0,0
+access_attempt_manager,MG delivery attempt worker,model_mg_integration_attempt,group_integration_manager,1,0,1,0

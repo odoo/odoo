@@ -1,3 +1,12 @@
+# MG-MMS 19 — Majestic Global Maritime
+
+The maritime project entry point is [MG_MMS_README.md](MG_MMS_README.md).
+Current delivery: MG-SP00 / MG-SP01. Target: Odoo19 Enterprise / Odoo.sh;
+actual runtime and verification limits are documented explicitly.
+The upstream Odoo README below is preserved.
+
+---
+
 # Odoo
 
 [![Build Status](https://runbot.odoo.com/runbot/badge/flat/1/master.svg)](https://runbot.odoo.com/runbot)

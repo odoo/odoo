@@ -1,0 +1,1454 @@
+{
+  "schema_version": "1.0",
+  "product": "MG-MMS 19",
+  "brief_date": "2026-12-02",
+  "current_phases": [
+    "MG-SP00",
+    "MG-SP01"
+  ],
+  "status_semantics": {
+    "Not Implemented": "No delivered capability for this requirement",
+    "In Progress": "Actively being built or researched",
+    "Blocked": "External evidence/access/approval unavailable",
+    "Implemented — Not Verified": "Source/artifact exists but current requirement evidence not yet executed",
+    "Verified": "Executed evidence covers the stated acceptance, not owner UAT",
+    "Accepted": "Explicit owner UAT acceptance only"
+  },
+  "notes": [
+    "Requirements cover the controlling maritime brief sections01–52; bundled capability lists preserve each requested functional family.",
+    "Future test_ids are empty until executable tests exist; named current-slice tests remain Implemented — Not Verified until actual run evidence is linked.",
+    "Legacy logistics release evidence is historical; Enterprise/Odoo.sh and owner UAT are distinct gates.",
+    "Current SP00/SP01 Verified statuses refer only to their stated local common-code/artifact criteria; Enterprise/Odoo.sh remain Blocked and no owner UAT is Accepted."
+  ],
+  "requirements": [
+    {
+      "id": "MG-REQ-01-001",
+      "section": 1,
+      "title": "Product mission and phase boundary",
+      "phase": "MG-SP00",
+      "module": "project",
+      "model": "documentation",
+      "business_rule": "MG-MMS 19 maritime brief supersedes logistics expansion; preserve valid prior data/models.",
+      "acceptance": "Charter records maritime-only target and runnable SP00/SP01 boundary.",
+      "test_ids": [],
+      "status": "Verified",
+      "evidence": [
+        "docs/01_PROJECT_CHARTER.md",
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-02-001",
+      "section": 2,
+      "title": "Configurable maritime corporate profile",
+      "phase": "MG-SP01",
+      "module": "mg_maritime_core",
+      "model": "res.company",
+      "business_rule": "Corporate KL and Turkish entity are context, not auto-created companies/currencies.",
+      "acceptance": "Enable maritime profile without creating legal entities, vessels or fiscal policy.",
+      "test_ids": [
+        "TestMaritimeFoundation.test_company_profile_and_standard_identity"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-02-002",
+      "section": 2,
+      "title": "Configurable business models",
+      "phase": "MG-SP03",
+      "module": "mg_vessel_management",
+      "model": "planned contract version",
+      "business_rule": "Ownership/charter/management/direct-or-agency models are available but not assumed active.",
+      "acceptance": "Each selected arrangement identifies parties, scope and dates explicitly.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-02-003",
+      "section": 2,
+      "title": "Scalable fleet and multi-currency",
+      "phase": "MG-SP01",
+      "module": "mg_maritime_core",
+      "model": "res.company / mg.vessel",
+      "business_rule": "No fixed fleet size, ship identities, flags, currencies or authority values.",
+      "acceptance": "Multiple vessels/companies can be configured using standard currencies.",
+      "test_ids": [
+        "TestMaritimeFoundation.test_company_profile_and_standard_identity"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-03-001",
+      "section": 3,
+      "title": "Public functional benchmarking",
+      "phase": "MG-SP00",
+      "module": "project",
+      "model": "documentation",
+      "business_rule": "Use primary public sources and distinguish observed capabilities from design inference; no copying protected code/UI.",
+      "acceptance": "Source register records accessible URL, date, observed capability and applicable design decision.",
+      "test_ids": [],
+      "status": "Verified",
+      "evidence": [
+        "docs/03_MARITIME_BENCHMARKING.md",
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/benchmark_sources.json"
+      ]
+    },
+    {
+      "id": "MG-REQ-03-002",
+      "section": 3,
+      "title": "Regulatory applicability and licensing",
+      "phase": "MG-SP13",
+      "module": "mg_marine_qhse",
+      "model": "planned requirement version",
+      "business_rule": "IMO/BIMCO/MLC/STCW/CSS/environmental standards are scoped/versioned, not universal hardcoded certification.",
+      "acceptance": "Specialist can identify framework/version/applicability/evidence for a requirement.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-04-001",
+      "section": 4,
+      "title": "Integrated maritime platform boundaries",
+      "phase": "MG-SP00",
+      "module": "project",
+      "model": "documentation",
+      "business_rule": "Commercial, technical, corporate ERP, BI and integration share Odoo sources with defined domain bridges.",
+      "acceptance": "Architecture separates source records, business services, standard ERP and provider adapters.",
+      "test_ids": [],
+      "status": "Verified",
+      "evidence": [
+        "docs/06_SOLUTION_ARCHITECTURE.md",
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-05-001",
+      "section": 5,
+      "title": "Native Odoo and standard-first reuse",
+      "phase": "MG-SP01",
+      "module": "mg_maritime_core",
+      "model": "retained and standard models",
+      "business_rule": "Use native ORM/_inherit; no Core edits, parallel companies/contacts/ledger or separate enterprise DB.",
+      "acceptance": "Diff and installed model registry retain standard identities and compatible prior IDs.",
+      "test_ids": [
+        "TestMaritimeFoundation.test_company_profile_and_standard_identity"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-05-002",
+      "section": 5,
+      "title": "Server integrity and authorization",
+      "phase": "MG-SP01",
+      "module": "mg_maritime_core",
+      "model": "vessel child masters",
+      "business_rule": "ORM/import/RPC checks finite capacity, company consistency and protected fields.",
+      "acceptance": "Negative/nonfinite/context-forged/crosscompany writes fail and permitted writes succeed.",
+      "test_ids": [
+        "TestMaritimeFoundation.test_nonfinite_and_negative_capacities_rejected",
+        "TestMaritimeFoundation.test_company_isolation_and_context_forgery"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-05-003",
+      "section": 5,
+      "title": "Upgrade and transaction safety",
+      "phase": "MG-SP19",
+      "module": "project",
+      "model": "addons / migrations",
+      "business_rule": "Existing IDs and relations survive additive upgrades; races use atomic DB transactions.",
+      "acceptance": "Clean install, data-preserving upgrade and independent-connection critical race cases pass.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-06-001",
+      "section": 6,
+      "title": "Layered modular-monolith architecture",
+      "phase": "MG-SP00",
+      "module": "project",
+      "model": "documentation",
+      "business_rule": "Presentation/domain/service/integration/data layers share Odoo transaction authority.",
+      "acceptance": "Physical dependency closure is acyclic and matches documented ownership.",
+      "test_ids": [],
+      "status": "Verified",
+      "evidence": [
+        "docs/06_SOLUTION_ARCHITECTURE.md",
+        "docs/07_TECHNICAL_DESIGN.md",
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-07-001",
+      "section": 7,
+      "title": "Maritime-only installation suite",
+      "phase": "MG-SP01",
+      "module": "mg_maritime_suite",
+      "model": "ir.module.module",
+      "business_rule": "New suite composes implemented maritime addons, excludes land/container dependency, retains prior IDs.",
+      "acceptance": "Fresh install yields expected maritime closure without mg_land_transport/mg_container.",
+      "test_ids": [
+        "TestMaritimeComposition.test_maritime_profile_excludes_land_and_legacy_finance",
+        "TestMaritimeComposition.test_existing_model_and_identifier_continuity"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-07-002",
+      "section": 7,
+      "title": "M01–M26 capability map and DAG",
+      "phase": "MG-SP00",
+      "module": "project",
+      "model": "addon manifests",
+      "business_rule": "Planned capabilities are not represented as empty installed addons; shared/domain dependencies never point back to wrappers.",
+      "acceptance": "Manifest sorter has no cycles and planned/actual module map distinguishes packages from capabilities.",
+      "test_ids": [],
+      "status": "Verified",
+      "evidence": [
+        "docs/08_MODULE_DEPENDENCIES.md",
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-08-001",
+      "section": 8,
+      "title": "Vessel maritime identity and history",
+      "phase": "MG-SP03",
+      "module": "mg_vessel",
+      "model": "mg.vessel / mg.vessel.history",
+      "business_rule": "Keep name/code/IMO/MMSI/callsign/flag/registry/type/owners/managers/class/build/dimensions; prevent duplicate identity and deletion of used ships.",
+      "acceptance": "IMO checksum/uniqueness and changed operating-identity history remain enforced across upgrade.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-08-002",
+      "section": 8,
+      "title": "General Cargo master capacity",
+      "phase": "MG-SP01",
+      "module": "mg_maritime_core",
+      "model": "mg.vessel",
+      "business_rule": "Extend beneficial owner/ISM/shipyard/delivery/bale/grain/condition without inventing approved loading limits.",
+      "acceptance": "Additive fields preserve vessel ID and reject invalid entered capacity.",
+      "test_ids": [
+        "TestMaritimeFoundation.test_vessel_cargo_equipment_and_smart_buttons",
+        "TestMaritimeFoundation.test_nonfinite_and_negative_capacities_rejected"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-08-003",
+      "section": 8,
+      "title": "Hold/hatch/crane foundation",
+      "phase": "MG-SP01",
+      "module": "mg_maritime_core",
+      "model": "mg.vessel.hold / mg.vessel.hatch / mg.vessel.crane",
+      "business_rule": "Vessel-scoped unique codes, parent-company consistency, finite capacities and documented source; no stability certification.",
+      "acceptance": "Create permitted masters, use smart actions, reject duplicate codes/foreign-company and nonfinite geometry.",
+      "test_ids": [
+        "TestMaritimeFoundation.test_vessel_cargo_equipment_and_smart_buttons",
+        "TestMaritimeFoundation.test_unique_master_identifiers",
+        "TestMaritimeFoundation.test_hatch_hold_and_crane_equipment_vessel_consistency",
+        "TestMaritimeFoundation.test_company_isolation_and_context_forgery"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-08-004",
+      "section": 8,
+      "title": "Vessel 360 transactional drill-down",
+      "phase": "MG-SP03",
+      "module": "mg_vessel",
+      "model": "mg.vessel",
+      "business_rule": "Link contracts/voyages/cargo/fuel/equipment/PMS/crew/stock/budget/actual P&L without duplicate asset identity.",
+      "acceptance": "Each smart button respects ACL/company and drills to the vessel's actual source records.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-09-001",
+      "section": 9,
+      "title": "Dated ownership/operation agreements",
+      "phase": "MG-SP03",
+      "module": "mg_vessel_management",
+      "model": "planned agreement / version",
+      "business_rule": "Owned/charter-in/out/bareboat/management/COA use explicit parties, dates and versions.",
+      "acceptance": "Multiple agreement forms identify vessel and valid operational roles without contradictory unreviewed overlaps.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-09-002",
+      "section": 9,
+      "title": "Contractual responsibility matrix",
+      "phase": "MG-SP04",
+      "module": "mg_vessel_management",
+      "model": "planned responsibility line",
+      "business_rule": "Configure owner/operator/technical/crew/bunker/port/maintenance/insurance responsibility, cost bearer/payer/revenue party/rebillability per version.",
+      "acceptance": "Changing charter type does not silently assign costs; cost source resolves the applicable approved line.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-10-001",
+      "section": 10,
+      "title": "Chartering desk CRM and Sales",
+      "phase": "MG-SP04",
+      "module": "mg_chartering",
+      "model": "planned inquiry/fixture / crm.lead / sale.order",
+      "business_rule": "Use CRM opportunities and Sales offers; preserve inquiry, availability, negotiation, fixture and recap history.",
+      "acceptance": "Offer converts to standard Sale with traceable commercial source and no duplicate invoice generator.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-10-002",
+      "section": 10,
+      "title": "Many-to-many charter commitments",
+      "phase": "MG-SP04",
+      "module": "mg_chartering",
+      "model": "planned contract allocation",
+      "business_rule": "A contract may cover multiple cargoes/vessels/voyages and has amendments/brokerage/freight/hire schedules.",
+      "acceptance": "Allocation links retain one source identity and validate dates/company/capacity under approved terms.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-11-001",
+      "section": 11,
+      "title": "Estimate revenue and expense engine",
+      "phase": "MG-SP04",
+      "module": "mg_voyage_estimation",
+      "model": "planned estimate version / line",
+      "business_rule": "Freight/hire/additional/deadfreight/rebill/other revenue and bunker/port/canal/agency/handling/brokerage/hire/other costs are separate commercial inputs.",
+      "acceptance": "Deterministic fixtures reproduce revenue, expenses and contribution with currency/units stated.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-11-002",
+      "section": 11,
+      "title": "Operational time and fuel estimate",
+      "phase": "MG-SP04",
+      "module": "mg_voyage_estimation",
+      "model": "planned scenario",
+      "business_rule": "Laden/ballast distance/speed and port/wait/load/discharge days drive sea/port fuel quantities using configured profiles.",
+      "acceptance": "Known scenarios validate unit conversions and reject zero/negative speed or contradictory duration.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-11-003",
+      "section": 11,
+      "title": "TCE and unit economics",
+      "phase": "MG-SP04",
+      "module": "mg_voyage_estimation",
+      "model": "planned financial policy",
+      "business_rule": "Define contract/model-specific TCE denominator/cost exclusions; separate it from net profit.",
+      "acceptance": "Reproducible scenario yields contribution/TCE/result/break-even freight/cost-per-ton/nm/margin with explained formula.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-11-004",
+      "section": 11,
+      "title": "Original forecast actual separation",
+      "phase": "MG-SP04",
+      "module": "mg_voyage_estimation",
+      "model": "planned version / forecast",
+      "business_rule": "Approved original is immutable; revised forecasts/scenarios never overwrite original; actual is posted accounting.",
+      "acceptance": "Approval freezes original, revision creates linked version, and actual drill-down reads standard move lines.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-11-005",
+      "section": 11,
+      "title": "Sensitivity analysis",
+      "phase": "MG-SP04",
+      "module": "mg_voyage_estimation",
+      "model": "planned scenario matrix",
+      "business_rule": "Fuel price/time/distance/cargo/freight changes produce explicit scenario deltas.",
+      "acceptance": "Compare controlled variable sweeps and reproduce base/changed results without hidden parameter changes.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-12-001",
+      "section": 12,
+      "title": "Voyage lifecycle and resource reservation",
+      "phase": "MG-SP05",
+      "module": "mg_voyage",
+      "model": "mg.voyage",
+      "business_rule": "Preserve stable voyage ID, half-open vessel intervals, server actions and explicit cancel/suspend/reopen.",
+      "acceptance": "Overlapping reservations fail under simultaneous DB connections; adjacent voyages succeed.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-12-002",
+      "section": 12,
+      "title": "Voyage types and independent phase states",
+      "phase": "MG-SP05",
+      "module": "mg_voyage",
+      "model": "mg.voyage / leg / planned port call",
+      "business_rule": "Laden/ballast/multiport/positioning/commercial/technical/internal voyage types do not collapse leg/port states into one general state.",
+      "acceptance": "Itinerary ETA/ETD/ATA/ATD and status history remain independently traceable.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-12-003",
+      "section": 12,
+      "title": "Voyage budget forecast readiness close records",
+      "phase": "MG-SP05",
+      "module": "mg_voyage",
+      "model": "planned voyage budget/forecast/readiness/close",
+      "business_rule": "Distinct budget/forecast/readiness/close evidence links to voyage and analytics.",
+      "acceptance": "Operational completion differs from financial review; separate records retain revisions and reviewer evidence.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-13-001",
+      "section": 13,
+      "title": "Daily vessel report types and payload",
+      "phase": "MG-SP05",
+      "module": "mg_voyage",
+      "model": "mg.voyage.noon.report / planned report extension",
+      "business_rule": "Noon/departure/arrival/in-port/load/discharge/bunker/delay/sea-passage/technical reports capture vessel/voyage/time/position/distance/speed/hours/fuel/ROB/weather/equipment/ETA/remarks.",
+      "acceptance": "Each report type validates required operational fields and links operational consequences explicitly.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-13-002",
+      "section": 13,
+      "title": "Daily event clocks and duplicate prevention",
+      "phase": "MG-SP17",
+      "module": "mg_ship_shore",
+      "model": "planned message / report",
+      "business_rule": "Event, registration, receipt and version timestamps differ; retry does not create another report.",
+      "acceptance": "Same UUID/digest replays one result; conflicting payload fails; late report preserves original time.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-14-001",
+      "section": 14,
+      "title": "General Cargo shipment/package record",
+      "phase": "MG-SP06",
+      "module": "mg_general_cargo",
+      "model": "mg.shipment / planned package",
+      "business_rule": "Reuse cargo identity for steel/timber/machinery/bagged/palletized/project/heavy-lift/mixed goods; add notify/contract/commodity/package/weights/volume/dimensions/stowage/handling/freight/condition/DG/BL/customs data.",
+      "acceptance": "Packages reconcile to cargo totals and standard parties/units; DG entry does not imply specialist approval.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-14-002",
+      "section": 14,
+      "title": "Stowage allocation and tally",
+      "phase": "MG-SP06",
+      "module": "mg_general_cargo",
+      "model": "planned hold allocation / tally",
+      "business_rule": "Planned/actual hold stowage/load/discharge, tally/survey/shortage/damage/securing use approved limits and quantity reconciliation.",
+      "acceptance": "Concurrent allocations cannot exceed configured hold/ship limits; exceptions preserve survey evidence; no stability approval claim.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-15-001",
+      "section": 15,
+      "title": "Port master and terminal hierarchy",
+      "phase": "MG-SP01",
+      "module": "mg_maritime_core",
+      "model": "mg.location",
+      "business_rule": "Reuse locations with UN/LOCODE/timezone/restrictions/parent port and country/company consistency.",
+      "acceptance": "Valid port/terminal accepted; malformed code, foreign-parent company and inconsistent hierarchy rejected.",
+      "test_ids": [
+        "TestMaritimeFoundation.test_unlocode_and_terminal_consistency"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-15-002",
+      "section": 15,
+      "title": "Agency appointment and port event workflow",
+      "phase": "MG-SP07",
+      "module": "mg_port_agency",
+      "model": "planned port call / SOF",
+      "business_rule": "Appointment/arrival/clearance/NOR/SOF/pilot/tug/berth/handling/services reference voyage and agent.",
+      "acceptance": "Event time order and actor/evidence are reviewable without pretending official port exchange.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-15-003",
+      "section": 15,
+      "title": "PDA FDA advances and reconciliation",
+      "phase": "MG-SP07",
+      "module": "mg_port_agency",
+      "model": "planned agency account / standard purchase/move/payment",
+      "business_rule": "Estimate→review→approval→advance→service→final→variance→settlement links agent/vessel/voyage/port with standard finance.",
+      "acceptance": "PDA/FDA versions explain differences, prevent duplicate recognized cost and retain advance reconciliation.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-15-004",
+      "section": 15,
+      "title": "FAL and IMO Compendium exchange",
+      "phase": "MG-SP17",
+      "module": "mg_ship_shore",
+      "model": "planned official adapter schema",
+      "business_rule": "Scope/version official data exchange separately from internal port records.",
+      "acceptance": "Schema mapping and actual authorized provider test are documented before Verified.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-16-001",
+      "section": 16,
+      "title": "Reviewable laytime counting engine",
+      "phase": "MG-SP08",
+      "module": "mg_laytime_claims",
+      "model": "planned counting period / rule",
+      "business_rule": "NOR/commencement/SOF/work/weather/holiday/exclusions/reversible/nonreversible/timebar/rates are contractual versioned inputs.",
+      "acceptance": "Each counted/excluded period explains applied rule; deterministic cases cover boundary/overlap/weather/reversible examples.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-16-002",
+      "section": 16,
+      "title": "Commercial claims lifecycle",
+      "phase": "MG-SP08",
+      "module": "mg_laytime_claims",
+      "model": "planned claim",
+      "business_rule": "Demurrage/despatch/deadfreight/offhire/cargo/bunker/port/freight disputes progress estimated→prepared→submitted→disputed→agreed→recognition→settled→closed.",
+      "acceptance": "Calculation/submission never automatically posts; agreed claim links authorized accounting recognition and settlement.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-17-001",
+      "section": 17,
+      "title": "Controlled maritime document lifecycle",
+      "phase": "MG-SP07",
+      "module": "mg_maritime_documents",
+      "model": "planned document version",
+      "business_rule": "Number/version/draft/approval/authority/sign/amend/cancel/replace/archive preserve issuer and source evidence.",
+      "acceptance": "Unauthorized legal issuance fails; new revision preserves original and replacement/cancellation lineage.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-17-002",
+      "section": 17,
+      "title": "Maritime document catalog and QWeb",
+      "phase": "MG-SP07",
+      "module": "mg_maritime_documents",
+      "model": "planned QWeb reports / attachments",
+      "business_rule": "Charter/recap/booking/instructions/BL/waybill/manifest/mate/NOR/SOF/tally/survey/stowage/order/LOI/protest/damage/clearance/BDN/origin templates honor jurisdiction/authority.",
+      "acceptance": "Generated PDF uses approved data/version/private access; PDF is not claimed electronic negotiable BL.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-18-001",
+      "section": 18,
+      "title": "Equipment hierarchy and PMS trigger modes",
+      "phase": "MG-SP10",
+      "module": "mg_marine_pms",
+      "model": "maintenance.equipment / planned plan",
+      "business_rule": "Vessel→system→equipment→component→task→spares supports preventive/corrective/calendar/hours/condition/critical/defect/breakdown/overhaul history.",
+      "acceptance": "Changing meter/time/condition produces correct due plan with parent/equipment/company consistency.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-18-002",
+      "section": 18,
+      "title": "Idempotent maintenance scheduling",
+      "phase": "MG-SP10",
+      "module": "mg_marine_pms",
+      "model": "planned plan occurrence / maintenance.request",
+      "business_rule": "One due occurrence creates one standard work request even concurrent/repeated cron.",
+      "acceptance": "Two schedulers produce one occurrence; later due cycle creates a different request.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-18-003",
+      "section": 18,
+      "title": "Controlled work completion",
+      "phase": "MG-SP10",
+      "module": "mg_marine_pms",
+      "model": "maintenance.request / checklist / stock.move",
+      "business_rule": "Completion requires configured work/checklist/inspection/material issue/approval evidence; deferment is dated and explained.",
+      "acceptance": "Direct stage/write/API cannot close missing evidence; spares/work history and downtime/cost source are traceable.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-19-001",
+      "section": 19,
+      "title": "Hull integrity evidence",
+      "phase": "MG-SP10",
+      "module": "mg_hull_integrity",
+      "model": "planned structure/inspection/measurement/defect",
+      "business_rule": "Structural location/steel thickness/corrosion/damage/survey/class recommendation/repair/CAPA link vessel and work order.",
+      "acceptance": "Measurements retain units/source/inspection; repairs close through work evidence; no engineering fitness certification from estimates.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-20-001",
+      "section": 20,
+      "title": "Drydock project workflow",
+      "phase": "MG-SP10",
+      "module": "mg_drydock",
+      "model": "project.project / task / planned change order",
+      "business_rule": "Specifications/yard tender/contractor/budget/packages/schedule/materials/change/progress/inspection/completion/settlement use standard Project.",
+      "acceptance": "Approved change preserves baseline budget/scope; actual costs drill to standard entries and CAPEX/OPEX follows approved policy.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-21-001",
+      "section": 21,
+      "title": "Bunker tank and delivery master",
+      "phase": "MG-SP09",
+      "module": "mg_bunker",
+      "model": "planned tank / delivery / product / stock.picking",
+      "business_rule": "Product/tank/capacity/request/procurement/BDN/quality/sampling link physical receipt to standard stock/purchase.",
+      "acceptance": "Receipt references vessel/tank/product/source and cannot exceed capacity or be applied twice.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-21-002",
+      "section": 21,
+      "title": "ROB reconciliation and transfers",
+      "phase": "MG-SP09",
+      "module": "mg_bunker",
+      "model": "planned fuel movement/reconciliation",
+      "business_rule": "Opening+receipts+transfer-in−consumption−transfer-out±approved adjustment=closing; conserve transfer quantity across tanks.",
+      "acceptance": "Known movement sequence reconciles ROB, blocks negative stock/overcapacity and requires authority for adjustments.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-21-003",
+      "section": 21,
+      "title": "Bunker performance and cost integrity",
+      "phase": "MG-SP09",
+      "module": "mg_bunker",
+      "model": "planned fuel metrics / standard valuation",
+      "business_rule": "Daily/laden/ballast/port/nm/variance/price metrics distinguish physical data, expected profile and actual financial cost.",
+      "acceptance": "Purchase/consumption cannot double expense; Odoo19 stock valuation method is source-reviewed and tested before postings.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-22-001",
+      "section": 22,
+      "title": "Marine requisition-to-pay workflow",
+      "phase": "MG-SP11",
+      "module": "mg_marine_supply",
+      "model": "planned requisition / purchase.order / stock.picking / account.move",
+      "business_rule": "Request→technical→budget→RFQ/bids→approval→PO→vessel receipt/quality→invoice matching→payment/reconciliation with emergency evidence.",
+      "acceptance": "All API/import/posting channels enforce configured authorizations; partial receipts/bills reconcile remaining quantities.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-22-002",
+      "section": 22,
+      "title": "Marine supplier and item references",
+      "phase": "MG-SP11",
+      "module": "mg_marine_supply",
+      "model": "product / partner / planned evaluation",
+      "business_rule": "Engine/deck/cabin/provision/safety/services use standard items/vendors; maker/part/IMPA/ISSA data entered only with supplied rights.",
+      "acceptance": "Item source/version and vessel delivery port are traceable; no copyrighted catalog is silently shipped.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-23-001",
+      "section": 23,
+      "title": "Vessel inventory and ownership separation",
+      "phase": "MG-SP11",
+      "module": "mg_marine_supply",
+      "model": "stock.warehouse / location / move / lot",
+      "business_rule": "Central/vessel/engine/deck/provision/fuel/transit stores, serials/lots/transfers/reservations/consumption/adjustments/counts/reorder/slow-moving use native Stock.",
+      "acceptance": "Owned stores reconcile in Odoo; cargo transported for others is never automatically company inventory asset.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-24-001",
+      "section": 24,
+      "title": "Seafarer identity and engagement",
+      "phase": "MG-SP12",
+      "module": "mg_crew",
+      "model": "hr.employee / planned seafarer agreement",
+      "business_rule": "Recruitment/rank/qualifications/certificates/direct-or-agency agreements/join/signoff/service/rotation/travel/repatriation use standard HR where appropriate.",
+      "acceptance": "Agency and employee relationships retain distinct legal source without duplicate person identity.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-24-002",
+      "section": 24,
+      "title": "Crew qualification and safe manning",
+      "phase": "MG-SP12",
+      "module": "mg_crew",
+      "model": "planned requirement / assignment",
+      "business_rule": "Assignment requires valid applicable qualifications/medical status and no incompatible overlap; minimum matrix is scoped/versioned.",
+      "acceptance": "Expired/missing mandatory credentials block assignment/readiness; valid qualified assignment succeeds.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-24-003",
+      "section": 24,
+      "title": "Crew work rest and private finance",
+      "phase": "MG-SP12",
+      "module": "mg_crew",
+      "model": "planned rest record / payroll bridge / standard payment",
+      "business_rule": "Rest/work/performance/wages/allowances/advances/allotments/final settlements protect personal/medical/financial fields.",
+      "acceptance": "Unauthorized roles cannot read protected data; applicable localization/payroll and standard ledger links are verified separately.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-25-001",
+      "section": 25,
+      "title": "Controlled SMS procedures and risk",
+      "phase": "MG-SP13",
+      "module": "mg_marine_qhse",
+      "model": "planned procedure/version/risk/permit/drill/audit",
+      "business_rule": "ISM manuals/DPA/risk/hazard/PTW/drills/internal/external audit/PSC/nonconformity/CAPA/review retain responsible actor and approved version.",
+      "acceptance": "Only effective approved versions guide action; findings and CAPA remain traceable through closure evidence.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-25-002",
+      "section": 25,
+      "title": "Emergency incident reporting",
+      "phase": "MG-SP13",
+      "module": "mg_marine_qhse",
+      "model": "planned incident / investigation",
+      "business_rule": "Near miss/incident/accident/emergency/root cause capture must not await financial or administrative approval.",
+      "acceptance": "Authorized ship reporter records emergency immediately; investigation/approval workflow cannot erase initial report.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-26-001",
+      "section": 26,
+      "title": "Applicability matrix and renewals",
+      "phase": "MG-SP13",
+      "module": "mg_marine_qhse",
+      "model": "planned compliance requirement version / certificate",
+      "business_rule": "Vessel/class/statutory/safety/radio/crew/insurance/survey requirements depend on type/flag/GT/area/voyage/cargo/framework/effective date.",
+      "acceptance": "Scope matches expected vessels only; expiry/renewal alerts and evidence show rule/version applied.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-26-002",
+      "section": 26,
+      "title": "Operational readiness legal gates",
+      "phase": "MG-SP13",
+      "module": "mg_marine_qhse",
+      "model": "planned readiness evidence",
+      "business_rule": "Certificates/critical equipment/crew/insurance/PMS/restrictions checked before administrative ready; mandatory legal condition is non-waivable.",
+      "acceptance": "Configured legal blocker remains blocked even with executive/finance roles; evidence snapshot shows each input.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-27-001",
+      "section": 27,
+      "title": "Environmental factor versions",
+      "phase": "MG-SP14",
+      "module": "mg_marine_environment",
+      "model": "planned factor/rule/report",
+      "business_rule": "Fuel/CO2/DCS/SEEMP/CII/EEXI/MRV/ETS/FuelEU applicability/versioned calculation distinguishes estimated and verified values.",
+      "acceptance": "Changed factor makes new version; historical calculation reproducible; reviewer verification is explicit.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-27-002",
+      "section": 27,
+      "title": "Waste ballast and energy records",
+      "phase": "MG-SP14",
+      "module": "mg_marine_environment",
+      "model": "planned garbage/ballast/incident/energy record",
+      "business_rule": "Waste/garbage/ballast/incidents and efficiency connect vessel/voyage/time/source and applicable framework.",
+      "acceptance": "Records retain corrections/history and never imply statutory compliance merely from data entry.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-28-001",
+      "section": 28,
+      "title": "Marine insurance policies and claims",
+      "phase": "MG-SP13",
+      "module": "mg_marine_insurance",
+      "model": "planned policy/claim",
+      "business_rule": "H&M/P&I/cargo/war coverage/limits/deductible/premiums/renewals/surveyor/incident/claim/settlement/recovery link vessel/voyage/cargo/source accounting.",
+      "acceptance": "Policy validity and claim financial source are company-consistent; settlement does not create duplicate ledger.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-29-001",
+      "section": 29,
+      "title": "Maritime dimensions and classifications",
+      "phase": "MG-SP15",
+      "module": "mg_maritime_accounting",
+      "model": "account.move / line / payment / analytic_distribution",
+      "business_rule": "Legal entity/vessel/voyage/charter/cargo/port/department/project/costcategory and VOYEX/OPEX/hire/CAPEX/depreciation/finance/G&A use standard accounting.",
+      "acceptance": "Posted dimensions are controlled and reports drill to actual standard journal lines with historic currency.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-29-002",
+      "section": 29,
+      "title": "Recognition and exposure layers",
+      "phase": "MG-SP15",
+      "module": "mg_maritime_accounting",
+      "model": "planned source allocation / standard moves",
+      "business_rule": "Estimate/budget/commitment/accrual/actual/payment are separate; source movement between stages avoids duplicate totals.",
+      "acceptance": "Partial invoice/accrual reversal/payment cases demonstrate one recognized cost and correctly remaining commitment.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-30-001",
+      "section": 30,
+      "title": "Posted maritime profitability drill-down",
+      "phase": "MG-SP15",
+      "module": "mg_maritime_accounting",
+      "model": "account.move.line / planned report",
+      "business_rule": "Voyage/vessel/charter/cargo/customer/port/bunker/technical/fleet P&L, TCE and estimated/budget variance distinguish recognized results from commercial forecasts.",
+      "acceptance": "Report fixtures match posted source balances and ACL/company filters; no fixture KPI in production.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-30-002",
+      "section": 30,
+      "title": "Voyage financial closing wizard",
+      "phase": "MG-SP15",
+      "module": "mg_maritime_accounting",
+      "model": "planned close wizard / evidence",
+      "business_rule": "Review revenues/invoices/cost/accrual decisions/fuel/agency advances/claims/analytics without requiring collection of all recognized receivables.",
+      "acceptance": "Missing required evidence blocks close; authorized documented decisions preserve uncollected recognized receivables.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-31-001",
+      "section": 31,
+      "title": "Approved budget types and versions",
+      "phase": "MG-SP16",
+      "module": "mg_maritime_treasury",
+      "model": "planned budget/version/transfer",
+      "business_rule": "Corporate/vessel/voyage/PMS/drydock/CAPEX/crew/cashflow/department budgets support approvals/transfers/revisions/exceptions.",
+      "acceptance": "Original and revised envelopes retain authorization and effective period; transfers balance source/destination.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-31-002",
+      "section": 31,
+      "title": "Concurrent budget source stages",
+      "phase": "MG-SP16",
+      "module": "shared budget service (planned)",
+      "model": "planned budget bucket / source stage",
+      "business_rule": "Reservation→commitment→actual updates source exposure, not cumulative triple counting; lock shared bucket.",
+      "acceptance": "Two independent DB transactions whose sum exceeds availability cannot both succeed; partial transitions reconcile.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-32-001",
+      "section": 32,
+      "title": "Treasury segregation and immutable approval",
+      "phase": "MG-SP16",
+      "module": "mg_maritime_treasury",
+      "model": "planned payment request / account.payment",
+      "business_rule": "Preparation→review→approval→execution→reconciliation; changing beneficiary/amount/currency invalidates authority.",
+      "acceptance": "Creator cannot authorize own request; API/import cannot execute changed or unapproved payment.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-32-002",
+      "section": 32,
+      "title": "Advances cash forecast and execution evidence",
+      "phase": "MG-SP16",
+      "module": "mg_maritime_treasury",
+      "model": "standard moves/payments / planned forecast",
+      "business_rule": "Supplier/agent/vessel/crew advances/cash accounts/multicurrency/transfers/schedules/commitments/FX/reconciliation use native finance.",
+      "acceptance": "Registered payment remains distinct from verified bank execution; reconciled advances and cash forecast have source drill-down.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-33-001",
+      "section": 33,
+      "title": "Intercompany services and billing",
+      "phase": "MG-SP16",
+      "module": "mg_maritime_intercompany",
+      "model": "planned agreement / standard sale/purchase/move",
+      "business_rule": "Service provider/beneficiary/contract/costbearer identified for fees/shared services/advances/allocations/reconciliation.",
+      "acceptance": "Each company retains legal/accounting independence; paired authorized documents reconcile without crosscompany unauthorized writes.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-33-002",
+      "section": 33,
+      "title": "Consolidated management reports",
+      "phase": "MG-SP18",
+      "module": "mg_maritime_dashboard",
+      "model": "planned consolidated report",
+      "business_rule": "Management consolidation uses explicit currency/elimination policy, not mixed statutory balances.",
+      "acceptance": "Consolidation reports disclose translation basis and reconcile each company source before eliminations.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-34-001",
+      "section": 34,
+      "title": "Retained explicit approval baseline",
+      "phase": "MG-SP02",
+      "module": "mg_maritime_governance / mg_logistics_approval",
+      "model": "mg.approval.policy / mixin",
+      "business_rule": "Company/model/amount, quorum/sequential/deadline, creator/beneficiary exclusion and material invalidation retained.",
+      "acceptance": "New maritime suite preserves direct-state/context guard and independent decision behavior.",
+      "test_ids": [],
+      "status": "Implemented — Not Verified",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-34-002",
+      "section": 34,
+      "title": "Enterprise delegation and contextual matrix",
+      "phase": "MG-SP02",
+      "module": "mg_maritime_governance",
+      "model": "planned policy version/delegation/stage",
+      "business_rule": "Company/department/model/vessel/voyage/amount/currency/budget/risk/effective-policy conditions plus parallel/sequential/quorum/exclusive/delegated/escalation/emergency routes.",
+      "acceptance": "Temporary delegated vote cannot exceed source scope, conflict of interest or validity; routing reproducible from snapshot.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-34-003",
+      "section": 34,
+      "title": "Immutable approval snapshot and anti-splitting",
+      "phase": "MG-SP02",
+      "module": "mg_maritime_governance",
+      "model": "planned snapshot/aggregation",
+      "business_rule": "Material transaction snapshot survives approval; beneficiary/amount/currency/terms edits reapprove; related split requests cannot evade DoA.",
+      "acceptance": "Tampered snapshots fail, revision retains original, and configured related-source aggregation flags/safely blocks split thresholds.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-35-001",
+      "section": 35,
+      "title": "Role catalog and no implied finance authority",
+      "phase": "MG-SP01",
+      "module": "mg_maritime_governance",
+      "model": "res.groups",
+      "business_rule": "Requested job titles are configuration labels; baseline internal identity grants no automatic Accounting/Payroll/System financial powers.",
+      "acceptance": "Declared job groups preserve explicit functional grants and do not bypass standard applications.",
+      "test_ids": [
+        "TestMaritimeGovernance.test_role_catalog_is_exact_and_titles_do_not_grant_authority",
+        "TestMaritimeGovernance.test_accumulated_titles_and_operator_do_not_grant_financial_authority",
+        "TestMaritimeGovernance.test_configuration_is_separate_from_operational_role",
+        "TestMaritimeGovernance.test_accumulated_roles_cannot_cross_company_boundary",
+        "TestMaritimeGovernance.test_native_attachment_authorization_follows_vessel",
+        "TestMaritimeGovernance.test_existing_technical_identifiers_are_preserved"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-35-002",
+      "section": 35,
+      "title": "Vessel/company/API/attachment security",
+      "phase": "MG-SP19",
+      "module": "mg_maritime_governance",
+      "model": "ir.model.access / ir.rule / fields / controllers",
+      "business_rule": "Company and assigned-vessel scope survives accumulated roles, direct ID, report, attachment and API access.",
+      "acceptance": "Positive/negative crossrole/foreign-company/foreign-vessel/attachment/report/JSON2 tests pass; ordinary users cannot alter audit.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-36-001",
+      "section": 36,
+      "title": "Standard application identity reuse",
+      "phase": "MG-SP01",
+      "module": "mg_maritime_core",
+      "model": "res.partner / res.company / maintenance / hr / stock / analytic",
+      "business_rule": "Reuse retained standard/domain records instead of duplicating ERP functions.",
+      "acceptance": "Foundation tests prove inherited standard identity and no duplicate company/contact/cargo/vessel master.",
+      "test_ids": [
+        "TestMaritimeFoundation.test_company_profile_and_standard_identity"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-36-002",
+      "section": 36,
+      "title": "Optional Enterprise integrations",
+      "phase": "MG-SP19",
+      "module": "optional Enterprise bridges (planned)",
+      "model": "Assets / Documents / Sign / Payroll / Spreadsheet / Studio",
+      "business_rule": "Inspect actual licensed Odoo19 names before hooks; keep bridges separable.",
+      "acceptance": "Install/test against licensed Enterprise19 and applicable localization; no unknown model references in common addon.",
+      "test_ids": [],
+      "status": "Blocked",
+      "evidence": [
+        "docs/00_ENVIRONMENT_ASSESSMENT.md",
+        "docs/28_KNOWN_LIMITATIONS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-37-001",
+      "section": 37,
+      "title": "Replaceable authenticated integration gateway",
+      "phase": "MG-SP17",
+      "module": "mg_ship_shore / retained integration",
+      "model": "planned provider adapter",
+      "business_rule": "AIS/weather/port/MSW/class/bunker/bank/customs/e-doc platforms use provider adapters, JSON2/controllers, schema/version/auth/rate/idempotency/correlation/outbox/retries/DLQ/reconciliation.",
+      "acceptance": "Mock and real providers distinguish status; real connection is Verified only after authorized successful test.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-37-002",
+      "section": 37,
+      "title": "Webhook security and monitoring",
+      "phase": "MG-SP17",
+      "module": "mg_ship_shore",
+      "model": "planned ingress/attempt/reconciliation",
+      "business_rule": "Validate signature/replay/schema/authorization before effect; monitor attempts and controlled DLQ replay without credential leakage.",
+      "acceptance": "Forged/replayed webhook fails; retry cannot duplicate effect; incident log exposes correlation but not secrets.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-38-001",
+      "section": 38,
+      "title": "Secure ship-to-shore offline capture",
+      "phase": "MG-SP17",
+      "module": "mg_ship_shore",
+      "model": "planned local queue / server message",
+      "business_rule": "Online/offline local drafts for daily/bunker/technical/PMS/requisition/crew/incident/documents use protected local storage, UUID and delayed sync.",
+      "acceptance": "Actual offline persistence, encryption/key lifecycle, duplicate/late/conflict behavior and authenticated replay tested.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-38-002",
+      "section": 38,
+      "title": "Offline financial prohibition",
+      "phase": "MG-SP17",
+      "module": "mg_ship_shore",
+      "model": "planned command allowlist",
+      "business_rule": "Financial approval/payment and sensitive commands require secure online authorization.",
+      "acceptance": "Tampered local queue cannot invoke approval, posting, payment or unassigned-vessel commands.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-39-001",
+      "section": 39,
+      "title": "Native maritime UX foundation",
+      "phase": "MG-SP01",
+      "module": "mg_maritime_dashboard",
+      "model": "OWL action / native views",
+      "business_rule": "Preserve Odoo navigation/accessibility while adding responsive maritime composition using real records.",
+      "acceptance": "Working navigation and truthful empty states on target viewports, no decorative dead buttons.",
+      "test_ids": [
+        "TestMaritimeDashboard.test_counts_and_drilldowns_use_same_scoped_sources"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/mms-ui-results.json"
+      ]
+    },
+    {
+      "id": "MG-REQ-40-001",
+      "section": 40,
+      "title": "Maritime design tokens and bilingual rendering",
+      "phase": "MG-SP01",
+      "module": "mg_maritime_dashboard",
+      "model": "SCSS / i18n",
+      "business_rule": "Prescribed navy/blue/teal/cyan/gold/light/slate/white palette, logical RTL spacing, licensed fonts or system fallback.",
+      "acceptance": "English/Arabic foundation renders at1440×1080 and390×844 in Chromium with keyboard drilldown, no horizontal overflow and selected text/focus token contrast; full assistive-technology certification remains later.",
+      "test_ids": [],
+      "status": "Verified",
+      "evidence": [
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/mms-ui-results.json",
+        "docs/evidence/mms-contrast.json"
+      ]
+    },
+    {
+      "id": "MG-REQ-41-001",
+      "section": 41,
+      "title": "Permission-aware maritime workspace",
+      "phase": "MG-SP01",
+      "module": "mg_maritime_dashboard",
+      "model": "ir.actions / ir.ui.menu / OWL",
+      "business_rule": "MAJESTIC GLOBAL MARITIME CONTROL CENTER links installed permitted functional areas; later areas tracked without fake working claims.",
+      "acceptance": "Each visible action works and denied user cannot obtain data through hidden action API.",
+      "test_ids": [
+        "TestMaritimeDashboard.test_dashboard_requires_operations_access_and_action_allowlist",
+        "TestMaritimeDashboard.test_context_cannot_enable_unauthorized_company",
+        "TestMaritimeDashboard.test_record_rules_are_applied_to_aggregates"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/mms-ui-results.json"
+      ]
+    },
+    {
+      "id": "MG-REQ-42-001",
+      "section": 42,
+      "title": "Domain workspace and drill-down views",
+      "phase": "MG-SP18",
+      "module": "mg_maritime_dashboard",
+      "model": "native form/list/kanban/calendar/pivot/graph / optional Gantt",
+      "business_rule": "Vessel/commercial/estimate/voyage/cargo/technical/crew/QHSE/finance surfaces use actual source actions, filters and timelines.",
+      "acceptance": "Each view has working ACL-filtered drill-down; maps/Gantt require actual data/module/license, not imitation.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-43-001",
+      "section": 43,
+      "title": "Eight executive dashboards",
+      "phase": "MG-SP18",
+      "module": "mg_maritime_dashboard",
+      "model": "planned domain metric service",
+      "business_rule": "Executive/commercial/voyage/technical/crew/supply/QHSE/finance metrics derive real records with documented period/company/currency.",
+      "acceptance": "Known accounting/operational fixtures reconcile counts/sums; live empty datasets never display invented values.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-44-001",
+      "section": 44,
+      "title": "KPI dictionary and export",
+      "phase": "MG-SP18",
+      "module": "mg_maritime_dashboard",
+      "model": "planned KPI/report",
+      "business_rule": "Define formula/source/period/exclusions/owner for all requested utilization/TCE/P&L/OPEX/fuel/PMS/crew/certificate/delivery/port/supply/approval/close/budget/DSO/cashforecast metrics.",
+      "acceptance": "Report values match fixtures, filters and PDF/Excel exports respect same ACL/source/currency basis.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-45-001",
+      "section": 45,
+      "title": "Repository governance and layout",
+      "phase": "MG-SP00",
+      "module": "project",
+      "model": "Git / AGENTS / root documents",
+      "business_rule": "Feature branch in verified repository; preserve vendor/core/prior code, keep operational data/secrets out.",
+      "acceptance": "Remote/revision/branch assessment and project instructions/readme/backlog/decision/changelog/deployment files exist.",
+      "test_ids": [],
+      "status": "Verified",
+      "evidence": [
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-45-002",
+      "section": 45,
+      "title": "Addon structure and data separation",
+      "phase": "MG-SP01",
+      "module": "mg_maritime_core",
+      "model": "addon packages",
+      "business_rule": "Each addon contains needed source/security/views/tests/i18n; seed only safe reference definitions, tests separate.",
+      "acceptance": "Manifests resolve installed data files; no dummy production ship/customer/account/authority fixtures.",
+      "test_ids": [],
+      "status": "Verified",
+      "evidence": [
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-46-001",
+      "section": 46,
+      "title": "Data model dictionary and ERD",
+      "phase": "MG-SP00",
+      "module": "project",
+      "model": "documentation",
+      "business_rule": "Actual/planned entities are distinguished; cardinalities support multiple contracts/vessels/voyages/cargo without duplication.",
+      "acceptance": "Dictionary/ERD match installed field contracts and mark future schemas explicitly.",
+      "test_ids": [],
+      "status": "Verified",
+      "evidence": [
+        "docs/09_DATA_DICTIONARY.md",
+        "docs/10_ENTITY_RELATIONSHIPS.md",
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-46-002",
+      "section": 46,
+      "title": "Native integrity and history",
+      "phase": "MG-SP01",
+      "module": "mg_maritime_core",
+      "model": "vessel/port/reference child models",
+      "business_rule": "Required/unique/FK/company/server checks, indexed identities, archive/history and concurrency operate at ORM/DB.",
+      "acceptance": "Invalid writes fail server-side and used references stay resolvable; direct context defaults cannot forge company.",
+      "test_ids": [
+        "TestMaritimeFoundation.test_company_isolation_and_context_forgery",
+        "TestMaritimeFoundation.test_reference_version_dates",
+        "TestMaritimeFoundation.test_unique_master_identifiers",
+        "TestMaritimeFoundation.test_hatch_hold_and_crane_equipment_vessel_consistency"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-47-001",
+      "section": 47,
+      "title": "Actual Odoo test evidence",
+      "phase": "MG-SP01",
+      "module": "project",
+      "model": "TransactionCase / suite",
+      "business_rule": "Installation and upgrade plus critical master/security tests are executed in actual19, never replaced by syntax-only claims.",
+      "acceptance": "Exact command/log/database/revision and failed/passed test count are recorded.",
+      "test_ids": [],
+      "status": "Verified",
+      "evidence": [
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-47-002",
+      "section": 47,
+      "title": "Full assurance strategy",
+      "phase": "MG-SP19",
+      "module": "project",
+      "model": "TransactionCase / HttpCase / independent DB / browser / backup",
+      "business_rule": "Business/workflow/vessel/company/approval/financial/allocation/fuel/PMS/crew/laytime/budget/payment/API/offline/report/RTL/performance/recovery gates are independent.",
+      "acceptance": "Each gate has executable evidence and explicit untested/blocked status; no blanket pass from module install.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-48-001",
+      "section": 48,
+      "title": "Vertical phase plan",
+      "phase": "MG-SP00",
+      "module": "project",
+      "model": "backlog / status",
+      "business_rule": "SP00–SP20 each deliver data/rules/UI/security/workflow/finance as applicable/tests/docs; security starts now.",
+      "acceptance": "Phase owner/scope/dependency/acceptance and current boundary are in project backlog/status.",
+      "test_ids": [],
+      "status": "Verified",
+      "evidence": [
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-49-001",
+      "section": 49,
+      "title": "Thirty controlled project documents",
+      "phase": "MG-SP00",
+      "module": "project",
+      "model": "docs",
+      "business_rule": "All prescribed numbered documents remain linked/current, substantive and distinguish designs from evidence.",
+      "acceptance": "Readback checks required filenames/links and requirement IDs align across architecture/status/traceability.",
+      "test_ids": [],
+      "status": "Verified",
+      "evidence": [
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-50-001",
+      "section": 50,
+      "title": "Odoo.sh release pipeline",
+      "phase": "MG-SP20",
+      "module": "deployment",
+      "model": "GitHub feature/PR / Odoo.sh dev/staging/prod",
+      "business_rule": "Code review→development tests→staging UAT→approved production; no production branch/DB mutation by routine work.",
+      "acceptance": "Authorized project build/test/backup/staging/UAT/release/rollback evidence required before production.",
+      "test_ids": [],
+      "status": "Blocked",
+      "evidence": [
+        "docs/00_ENVIRONMENT_ASSESSMENT.md",
+        "docs/28_KNOWN_LIMITATIONS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-50-002",
+      "section": 50,
+      "title": "Upgrade rollback backup and staging isolation",
+      "phase": "MG-SP19",
+      "module": "deployment",
+      "model": "migration / backup / restore / adapters",
+      "business_rule": "Test database+filestore recovery and data upgrade; effectful external integrations disabled in nonproduction.",
+      "acceptance": "Restore and rollback drill checks links/permissions/source counts without contacting real providers.",
+      "test_ids": [],
+      "status": "Not Implemented",
+      "evidence": []
+    },
+    {
+      "id": "MG-REQ-51-001",
+      "section": 51,
+      "title": "Enterprise final acceptance",
+      "phase": "MG-SP20",
+      "module": "project",
+      "model": "UAT / release record",
+      "business_rule": "All20final criteria require actual Enterprise19 install/integrations/cycle/security/UI/data/release evidence, not file/module count.",
+      "acceptance": "Owner records Accepted only after full legal/technical/financial UAT, zero unresolved critical security findings and preserved data.",
+      "test_ids": [],
+      "status": "Blocked",
+      "evidence": [
+        "docs/00_ENVIRONMENT_ASSESSMENT.md",
+        "docs/28_KNOWN_LIMITATIONS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-52-001",
+      "section": 52,
+      "title": "Start SP00 and SP01 without reset",
+      "phase": "MG-SP01",
+      "module": "project",
+      "model": "retained sources / maritime extensions",
+      "business_rule": "Inspect existing repository and reuse valid identifiers; routine design independent; major real data/policy/license/prod choices separate.",
+      "acceptance": "Deliver runnable native foundation, source preservation, recorded tests and clear remaining phase statuses.",
+      "test_ids": [],
+      "status": "Verified",
+      "evidence": [
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    }
+  ]
+}
