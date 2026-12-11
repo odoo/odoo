@@ -5,6 +5,8 @@ from datetime import datetime, timedelta
 import json
 import random
 
+from odoo.addons.account.models.company import PEPPOL_LIST, E_INVOICING_APP_COUNTRIES
+
 from odoo import models, api, _, fields, tools
 from odoo.exceptions import AccessError, UserError
 from odoo.fields import Command, Domain
@@ -1005,12 +1007,13 @@ class AccountJournal(models.Model):
         return count, target_currency.round(total_amount)
 
     def _get_onboarding_action_data(self):
-        """This method can be overridden by other localisations to give specific action for Sales Journal onboarding"""
+        """This method can be overridden by other localizations to give specific action for Sales Journal onboarding"""
         self.ensure_one()
-        return {
-            'title': self.env._("Activate E-Invoicing"),
-            'action': self.env.ref('account.action_account_config')._get_action_dict(),
-        }
+        if self.country_code in PEPPOL_LIST + E_INVOICING_APP_COUNTRIES:
+            return {
+                'title': self.env._("Activate E-Invoicing"),
+                'action': self.env.ref('account.action_account_config')._get_action_dict(),
+            }
 
     def _get_journal_dashboard_bank_running_balance(self):
         # In order to not recompute everything from the start, we take the last

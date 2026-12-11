@@ -52,6 +52,12 @@ PEPPOL_LIST = PEPPOL_DEFAULT_COUNTRIES + [
     'TF', 'TR', 'VA', 'WF', 'YT'
 ]
 
+# List of countries where an e-invoicing app other than Peppol is supported by Odoo
+E_INVOICING_APP_COUNTRIES = [
+    'AR', 'AU', 'BR', 'CL', 'CO', 'CI', 'DO', 'EC', 'EG', 'GT', 'IN', 'ID', 'JP', 'JO', 'KE',
+    'MY', 'MX', 'NZ', 'PK', 'PE', 'SA', 'SG', 'TW', 'AE', 'UY', 'VN', 'XI'
+]
+
 STORNO_MANDATORY_COUNTRIES = {'BA', 'CN', 'CZ', 'HR', 'PL', 'RO', 'RS', 'RU', 'SI', 'SK', 'UA'}
 STORNO_OPTIONAL_COUNTRIES = {'AT', 'CH', 'DE', 'IT', 'MK'}
 
