@@ -74,6 +74,7 @@ export const pointerState = proxy({
     content: "",
     isZone: false,
     position: "bottom",
+    reposition: () => {},
 });
 
 class TourPointerPopover extends Component {
@@ -199,6 +200,7 @@ export class TourPointer extends Component {
             },
             pointerPositionOptions
         );
+        pointerState.reposition = () => this.pointerUsePosition.unlock();
 
         const uiService = useService("ui");
         const onActiveElementChanged = () => {
