@@ -134,3 +134,13 @@ activation does not silently rewrite prior ownership/operator history.
 - Evidence: uploaded stored binary → material snapshot → permanent submission freeze. A later source reset does not unfreeze historical bytes.
 
 Native final service invoices remain standard Sales documents. Downpayment line creation after fixing is blocked until a typed financial amendment bridge exists.
+
+## MG-SP05 execution, reporting and planning
+
+Voyage keeps the existing server keys: draft → planned → pending → approved → ready → in_progress → completed → financial_review → closed. Manager-authorized suspension/resumption and review/reopen remain guarded. Once departed, replan/reset cannot erase departure or move physical identity. Adjacent planned periods are allowed, but simultaneous physical operation on the same vessel is blocked independently of planned end dates.
+
+A leg follows planned → sailing → completed; a port call follows planned → arrived → departed. Cancellation applies to unexecuted children only. Source plans remain frozen after commitment while typed actual facts are recorded independently. Complete active children before parent completion. No actual time is invented for an unstarted legacy leg or call.
+
+Report draft → filed is permanent. Save the draft before uploading native binary evidence; then file during execution, suspension or operational completion. Correction from a filed report opens a new draft with a reason and next revision; continue from the latest filed revision. New report/file changes stop at financial handover; an authorized identical UUID replay can still return the existing identity. Factual reporting does not consume renewed financial approval merely because prior financial authority expired.
+
+A manager can capture a budget basis or forecast from an independently approved matching commercial study. A new capture appends a version; it does not overwrite the old planning snapshot or move a financial budget balance. Administrative close/reopen appends evidence; complete voyage financial closing remains SP15.

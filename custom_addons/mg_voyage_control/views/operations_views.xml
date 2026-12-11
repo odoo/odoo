@@ -1,0 +1,41 @@
+<odoo>
+    <record id="voyage_leg_control_list" model="ir.ui.view"><field name="name">mg.voyage.leg.control.list</field><field name="model">mg.voyage.leg</field><field name="arch" type="xml"><list decoration-info="state == 'sailing'" decoration-success="state == 'completed'" decoration-muted="state == 'cancelled'"><field name="voyage_id"/><field name="sequence"/><field name="origin_id"/><field name="destination_id"/><field name="planned_start"/><field name="planned_end"/><field name="state" widget="badge"/><field name="actual_start"/><field name="actual_end"/></list></field></record>
+    <record id="voyage_leg_control_form" model="ir.ui.view">
+        <field name="name">mg.voyage.leg.control.form</field><field name="model">mg.voyage.leg</field>
+        <field name="arch" type="xml"><form string="Voyage Leg" class="o_mg_voyage_control">
+            <header>
+                <button name="action_start" type="object" string="Start Leg" class="oe_highlight" invisible="state != 'planned' or voyage_state != 'in_progress'"/>
+                <button name="action_complete" type="object" string="Complete Leg" class="oe_highlight" invisible="state != 'sailing' or voyage_state not in ['in_progress','suspended']"/>
+                <button name="action_cancel" type="object" string="Cancel Leg" invisible="state != 'planned' or voyage_state in ['closed','financial_review']" confirm="Cancel this unstarted voyage leg?"/>
+                <field name="state" widget="statusbar" statusbar_visible="planned,sailing,completed"/><field name="voyage_state" invisible="1"/>
+            </header>
+            <sheet>
+                <div class="o_mg_voyage_heading"><span class="o_mg_voyage_eyebrow">VOYAGE OPERATIONS · SEA PASSAGE</span><h1><field name="voyage_id" readonly="id"/></h1></div>
+                <group><group string="Planned Passage"><field name="company_id" readonly="id"/><field name="sequence" readonly="state != 'planned' or voyage_state not in ['draft','planned','rejected']"/><field name="origin_id" readonly="state != 'planned' or voyage_state not in ['draft','planned','rejected']"/><field name="destination_id" readonly="state != 'planned' or voyage_state not in ['draft','planned','rejected']"/><field name="distance_nm" readonly="state != 'planned' or voyage_state not in ['draft','planned','rejected']"/></group><group string="Passage Timing"><field name="planned_start" readonly="state != 'planned' or voyage_state not in ['draft','planned','rejected']"/><field name="planned_end" readonly="state != 'planned' or voyage_state not in ['draft','planned','rejected']"/><field name="actual_start" readonly="1"/><field name="actual_end" readonly="1"/></group></group>
+                <div class="o_mg_voyage_note">Actual passage times are recorded by authorized workflow actions. A leg's operational state is independent of the overall voyage state.</div>
+            </sheet>
+        </form></field>
+    </record>
+    <record id="port_call_list" model="ir.ui.view"><field name="name">mg.voyage.port.call.list</field><field name="model">mg.voyage.port.call</field><field name="arch" type="xml"><list decoration-info="state == 'arrived'" decoration-success="state == 'departed'" decoration-muted="state == 'cancelled'"><field name="voyage_id"/><field name="sequence"/><field name="port_id"/><field name="terminal_name"/><field name="agent_id"/><field name="planned_start"/><field name="planned_end"/><field name="state" widget="badge"/><field name="actual_arrival"/><field name="actual_departure"/></list></field></record>
+    <record id="port_call_form" model="ir.ui.view">
+        <field name="name">mg.voyage.port.call.form</field><field name="model">mg.voyage.port.call</field>
+        <field name="arch" type="xml"><form string="Port Call" class="o_mg_voyage_control">
+            <header>
+                <button name="action_arrive" type="object" string="Record Arrival" class="oe_highlight" invisible="state != 'planned' or voyage_state != 'in_progress'"/>
+                <button name="action_depart" type="object" string="Record Departure" class="oe_highlight" invisible="state != 'arrived' or voyage_state not in ['in_progress','suspended']"/>
+                <button name="action_cancel" type="object" string="Cancel Call" invisible="state != 'planned' or voyage_state in ['closed','financial_review']" confirm="Cancel this unstarted port call?"/>
+                <field name="state" widget="statusbar" statusbar_visible="planned,arrived,departed"/><field name="voyage_state" invisible="1"/>
+            </header>
+            <sheet>
+                <div class="o_mg_voyage_heading"><span class="o_mg_voyage_eyebrow">VOYAGE OPERATIONS · PORT CALL</span><h1><field name="port_id" readonly="state != 'planned' or voyage_state not in ['draft','planned','rejected']"/></h1></div>
+                <group><group string="Port and Agency"><field name="voyage_id" readonly="id"/><field name="company_id" readonly="id"/><field name="sequence" readonly="state != 'planned' or voyage_state not in ['draft','planned','rejected']"/><field name="terminal_name" readonly="state != 'planned' or voyage_state not in ['draft','planned','rejected']"/><field name="agent_id" readonly="state != 'planned' or voyage_state not in ['draft','planned','rejected']"/></group><group string="Port Timing"><field name="planned_start" string="ETA" readonly="state != 'planned' or voyage_state not in ['draft','planned','rejected']"/><field name="planned_end" string="ETD" readonly="state != 'planned' or voyage_state not in ['draft','planned','rejected']"/><field name="actual_arrival" string="ATA" readonly="1"/><field name="actual_departure" string="ATD" readonly="1"/></group></group>
+                <field name="notes" placeholder="Port restrictions, handling and operational notes…" readonly="voyage_state in ['financial_review','closed']"/>
+                <div class="o_mg_voyage_note">Port timing records describe operations. Agency disbursements, advances and settlement belong to the port agency and financial phases.</div>
+            </sheet>
+        </form></field>
+    </record>
+    <record id="port_call_calendar" model="ir.ui.view"><field name="name">mg.voyage.port.call.calendar</field><field name="model">mg.voyage.port.call</field><field name="arch" type="xml"><calendar string="Port Call Schedule" date_start="planned_start" date_stop="planned_end" color="voyage_id" mode="month" event_open_popup="true"><field name="port_id"/><field name="voyage_id"/><field name="agent_id"/><field name="state"/></calendar></field></record>
+    <record id="port_call_search" model="ir.ui.view"><field name="name">mg.voyage.port.call.search</field><field name="model">mg.voyage.port.call</field><field name="arch" type="xml"><search><field name="port_id"/><field name="voyage_id"/><field name="agent_id"/><filter name="arrived" string="In Port" domain="[('state','=','arrived')]"/><filter name="planned" string="Planned Calls" domain="[('state','=','planned')]"/><filter name="by_port" string="Port" context="{'group_by':'port_id'}"/><filter name="by_state" string="Status" context="{'group_by':'state'}"/></search></field></record>
+    <record id="action_port_calls" model="ir.actions.act_window"><field name="name">Port Calls</field><field name="res_model">mg.voyage.port.call</field><field name="view_mode">list,calendar,form</field><field name="search_view_id" ref="port_call_search"/></record>
+    <menuitem id="menu_port_calls" name="Port Calls" parent="mg_vessel.menu_mg_marine" action="action_port_calls" sequence="22" groups="mg_logistics_core.group_logistics_user"/>
+</odoo>

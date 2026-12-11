@@ -256,3 +256,13 @@ as-of dates remain distinct checks.
 ## Chartering and estimation setup
 
 Assign Chartering Desk User and explicit native Sales access; assign Chartering Manager only to designated fixing/configuration staff. Configure independent company/model approval policies and dated TCE methodologies with no assumed financial defaults. Maintain native FX rates and correct service products/taxes/UOM. Assign all covered vessels to restricted users or use the explicit fleet-wide role. Actuals need an appropriate native accounting role; the maritime role never grants it. Review expiry/master changes before billing fixed fixtures.
+
+## MG-SP05 voyage control administration
+
+Upgrade the actual suite and verify the Voyage Control Center, passages, port calls and vessel reports under the intended users' accumulated groups/company selections. Assign complete fixture/study vessel scope; restricting a user to one vessel cannot expose an A+B commercial source. Original planning-source scope remains effective even after an editable voyage clears its anchors. Do not work around scope errors by widening every user to fleet-wide access.
+
+Configure explicit voyage approval routes and vessel readiness inputs; no default financial authority or legal applicability matrix is supplied. A new voyage receives a generated stable reference and explicit type; its legal entity cannot be changed later. Fixture/study anchors must match and carry live authority before commitment. Draft planning evidence requires an approved study, manager authority and a reason.
+
+Reports may be prepared as drafts, then receive stored binary attachments after the draft has been saved. Filed facts/files are permanent; corrections are new linked drafts with reasons. Files also lock at financial handover. Do not upload medical/payroll information into general operational reports. Late exact authorized UUID retries return the existing identity; inspect state rather than assuming a retry changes it. New ingestion after handover/closure requires an implemented authorized later process, not direct state edits.
+
+Readiness history captures configured facts and administrative close records review evidence. Full statutory compliance, reconciled bunker/stock consequences, financial close and encrypted offline client are outside this slice. Use the implementation-status record to distinguish tested common code from Enterprise/Odoo.sh or owner acceptance.

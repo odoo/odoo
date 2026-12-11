@@ -90,3 +90,9 @@ P&L. Full M21 recognition/dimension controls, voyage financial close, accruals,
 budget transitions, bunker valuation and localization/Enterprise verification
 remain separate requirements. See [dictionary](09_DATA_DICTIONARY.md),
 [technical design](07_TECHNICAL_DESIGN.md) and [status](26_IMPLEMENTATION_STATUS.md).
+
+## MG-SP05 financial separation
+
+Daily fuel/ROB figures are reported observations: they create no `stock.move`, valued inventory entry or fuel expense. `mg.voyage.budget` and `mg.voyage.forecast` capture approved SP04 commercial study values with original currency/authority; neither maintains a reservation, commitment, available-budget balance or accounting actual. Shared planning and execution revisions are transaction-control counters, not financial postings.
+
+`mg.voyage.close` is immutable administrative review evidence. The maritime-only suite does not claim invoice/accrual/agent advance/bunker/claim completeness or recognized Voyage P&L. When separately installed, the retained legacy accounting bridge keeps its own existing close guards. Native Accounting/Analytic remains authoritative; full maritime dimensions and financial close are SP15, budget/treasury lifecycle SP16.

@@ -95,3 +95,20 @@ risk/budget conditions and all-vessel access remain independently enforced.
 3. Reproduce the 5-day/1000-tonne commercial example in SP04 design, then create a fuel-price scenario and revised forecast. Confirm original inputs/results remain unchanged.
 4. Configure a native analytic account, post native income/expense with distributions, compare separate company-currency actuals and drill to journal items. Verify draft entries do not count.
 5. Review the documented blocked downpayment/financial amendment paths before any business rollout. Record named-owner approval separately from automated evidence.
+
+## MG-SP05 owner scenarios — pending acceptance
+
+| Scenario | Expected result / acceptance evidence |
+|---|---|
+| Ballast versus laden readiness | Ballast needs no invented customer cargo; laden/unknown cargo requirements and applicable configured checks remain enforced. |
+| Adjacent plans, actual execution | Adjacent half-open plans can coexist; second actual start/resume on one vessel is blocked, including a multi-record request and after the first planned end. |
+| Leg/port execution | Planned terms remain unchanged; independent actual states/clocks do not silently complete the voyage; active sailing/arrived children block completion. |
+| Suspension and identity | Resume rechecks current readiness and retains first departure; reset/replan cannot reassign a departed voyage. |
+| Report and correction | Save/upload/file a report, verify its bytes/facts are frozen; create a reasoned correction, preserve original event time and lineage, file the next revision. |
+| Duplicate delivery | Authorized exact UUID retry returns one existing ID; changed content/parent and unauthorized replay fail. Unknown position remains distinct from measured0/0. |
+| Planning histories | Capture approved estimate baseline and revised forecast; original value/hash/source remains intact with no journal/budget balance. |
+| Historical permissions | A-only user cannot read shared A+B commercial snapshots even after draft voyage links are cleared; foreign-company records/files remain denied. |
+| Administrative handover | Review/close/reopen appends evidence; confirm users understand this does not certify full financial close or statutory readiness. |
+| Bilingual use | Exercise actual native actions in Arabic RTL/English LTR on desktop/mobile, including validation text and private upload. |
+
+Record named owner, date, version, actual result and defects before Accepted. Automated or engineering browser evidence is not owner sign-off.

@@ -84,3 +84,9 @@ These measures belong to one study/version and its stated currency, not the eigh
 | Accessible posted analytic result | Signed native income analytic amounts − negative-signed native expense analytic amounts | Exact configured analytic scope/company, posted linked entries only, native ACL/rules; company currency; Accountant |
 
 Actuals can be restricted or unconfigured. Accessible results are not a claim that excluded/unallocated ledger entries are complete or that a voyage is financially closed. Scenario records expose controlled factor changes with their reason and parent version.
+
+## MG-SP05 operational measurement inputs
+
+SP05 adds auditable inputs rather than the eight SP18 dashboards. A port call's observed turnaround is `actual_departure − actual_arrival`; incomplete calls have no completed duration. Passage elapsed time uses its actual endpoints. Reports expose observed fuel, distance and ROB with source clocks and explicit position presence. A report observation is not verified bunker consumption or a reconciled stock balance.
+
+No fleet-day utilization, standardized fuel-efficiency, accounting closing-time or budget-variance KPI is declared implemented merely because these fields exist. Corrections must use the latest filed lineage while preserving prior versions; aggregating every filed revision would double count the same observation. Financial close time must not use administrative close history as a substitute. Future KPI implementations must state verified source selection, version, period and missing-data policy and receive their own tests.

@@ -7,7 +7,8 @@
     "MG-SP01",
     "MG-SP02",
     "MG-SP03",
-    "MG-SP04"
+    "MG-SP04",
+    "MG-SP05"
   ],
   "status_semantics": {
     "Not Implemented": "No delivered capability for this requirement",
@@ -762,52 +763,178 @@
       "section": 12,
       "title": "Voyage lifecycle and resource reservation",
       "phase": "MG-SP05",
-      "module": "mg_voyage",
+      "module": "mg_voyage_control / mg_voyage",
       "model": "mg.voyage",
       "business_rule": "Preserve stable voyage ID, half-open vessel intervals, server actions and explicit cancel/suspend/reopen.",
       "acceptance": "Overlapping reservations fail under simultaneous DB connections; adjacent voyages succeed.",
-      "test_ids": [],
-      "status": "Not Implemented",
-      "evidence": []
+      "test_ids": [
+        "TestVoyageControl.test_adjacent_plans_do_not_authorize_two_physical_executions",
+        "TestVoyageControl.test_one_batch_cannot_start_two_adjacent_voyages_on_the_same_vessel",
+        "TestVoyageControl.test_one_batch_can_start_independent_vessels",
+        "TestVoyageControl.test_operational_completion_releases_execution_without_rewriting_plans",
+        "TestVoyageControl.test_started_identity_cannot_be_reset_and_reassigned_through_planning",
+        "TestVoyageControl.test_resume_rechecks_current_readiness_and_preserves_original_departure",
+        "TestVoyageControl.test_voyage_distance_rejects_nonfinite_values_on_create_and_edit",
+        "TestVoyageControl.test_ballast_readiness_does_not_require_invented_customer_cargo",
+        "TestVoyageControl.test_leg_execution_is_independent_and_does_not_reapprove_planned_terms",
+        "TestVoyageControl.test_port_call_actuals_and_parent_completion_remain_independent",
+        "TestVoyageControl.test_port_schedule_rejects_outside_parent_and_overlaps_but_accepts_adjacency",
+        "TestVoyageControl.test_leg_and_port_workflow_and_actual_timestamps_are_server_controlled",
+        "TestVoyageControl.test_typed_leg_and_port_actions_require_an_active_parent",
+        "TestVoyageControl.test_draft_legal_entity_cannot_move_even_with_all_foreign_targets_rebound",
+        "TestVoyageControlSecurity.test_partial_fixture_scope_hides_voyage_children_and_approval_history",
+        "TestVoyageControlSecurity.test_hidden_commercial_voyage_still_reserves_the_visible_vessel",
+        "TestVoyageControlSecurity.test_destination_links_cannot_rebind_a_visible_operation_to_hidden_sources",
+        "TestVoyageControlSecurity.test_operational_evidence_attachment_uses_full_source_authority",
+        "TestVoyageControlSecurity.test_readiness_evidence_cannot_be_supplied_or_rewritten_as_user_data",
+        "TestVoyageControlSecurity.test_existing_operation_loses_access_when_parent_scope_is_revoked",
+        "TestVoyageControlHTTP.test_json2_cannot_forge_voyage_execution_or_readiness_evidence",
+        "TestVoyageControlHTTP.test_json2_and_native_download_reject_hidden_linked_voyage",
+        "TestVoyageControlHTTP.test_native_import_cannot_manufacture_executed_voyage"
+      ],
+      "status": "Implemented — Not Verified",
+      "evidence": [
+        "docs/sp05_design.md"
+      ]
     },
     {
       "id": "MG-REQ-12-002",
       "section": 12,
       "title": "Voyage types and independent phase states",
       "phase": "MG-SP05",
-      "module": "mg_voyage",
+      "module": "mg_voyage_control / mg_voyage",
       "model": "mg.voyage / leg / planned port call",
       "business_rule": "Laden/ballast/multiport/positioning/commercial/technical/internal voyage types do not collapse leg/port states into one general state.",
       "acceptance": "Itinerary ETA/ETD/ATA/ATD and status history remain independently traceable.",
-      "test_ids": [],
-      "status": "Not Implemented",
-      "evidence": []
+      "test_ids": [
+        "TestVoyageControl.test_adjacent_plans_do_not_authorize_two_physical_executions",
+        "TestVoyageControl.test_one_batch_cannot_start_two_adjacent_voyages_on_the_same_vessel",
+        "TestVoyageControl.test_one_batch_can_start_independent_vessels",
+        "TestVoyageControl.test_operational_completion_releases_execution_without_rewriting_plans",
+        "TestVoyageControl.test_started_identity_cannot_be_reset_and_reassigned_through_planning",
+        "TestVoyageControl.test_resume_rechecks_current_readiness_and_preserves_original_departure",
+        "TestVoyageControl.test_voyage_distance_rejects_nonfinite_values_on_create_and_edit",
+        "TestVoyageControl.test_ballast_readiness_does_not_require_invented_customer_cargo",
+        "TestVoyageControl.test_leg_execution_is_independent_and_does_not_reapprove_planned_terms",
+        "TestVoyageControl.test_port_call_actuals_and_parent_completion_remain_independent",
+        "TestVoyageControl.test_port_schedule_rejects_outside_parent_and_overlaps_but_accepts_adjacency",
+        "TestVoyageControl.test_leg_and_port_workflow_and_actual_timestamps_are_server_controlled",
+        "TestVoyageControl.test_typed_leg_and_port_actions_require_an_active_parent",
+        "TestVoyageControl.test_draft_legal_entity_cannot_move_even_with_all_foreign_targets_rebound"
+      ],
+      "status": "Implemented — Not Verified",
+      "evidence": [
+        "docs/sp05_design.md"
+      ]
     },
     {
       "id": "MG-REQ-12-003",
       "section": 12,
       "title": "Voyage budget forecast readiness close records",
       "phase": "MG-SP05",
-      "module": "mg_voyage",
+      "module": "mg_voyage_control / later financial and technical integrations",
       "model": "planned voyage budget/forecast/readiness/close",
       "business_rule": "Distinct budget/forecast/readiness/close evidence links to voyage and analytics.",
       "acceptance": "Operational completion differs from financial review; separate records retain revisions and reviewer evidence.",
       "test_ids": [],
-      "status": "Not Implemented",
-      "evidence": []
+      "status": "In Progress",
+      "evidence": [
+        "docs/sp05_design.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-12-004",
+      "section": 12,
+      "title": "Execution-preserving operational voyage control",
+      "phase": "MG-SP05",
+      "module": "mg_voyage_control",
+      "model": "mg.voyage / mg.voyage.leg / mg.voyage.port.call",
+      "business_rule": "Typed operational facts preserve departure and source authority; actual execution is exclusive per vessel regardless of planned adjacency.",
+      "acceptance": "Two physical transactions cannot reserve overlapping intervals or start overlapping actual execution; started voyages cannot reset/replan and factual child clocks are server-controlled.",
+      "status": "Implemented — Not Verified",
+      "test_ids": [
+        "TestVoyageControl.test_adjacent_plans_do_not_authorize_two_physical_executions",
+        "TestVoyageControl.test_one_batch_cannot_start_two_adjacent_voyages_on_the_same_vessel",
+        "TestVoyageControl.test_one_batch_can_start_independent_vessels",
+        "TestVoyageControl.test_operational_completion_releases_execution_without_rewriting_plans",
+        "TestVoyageControl.test_started_identity_cannot_be_reset_and_reassigned_through_planning",
+        "TestVoyageControl.test_resume_rechecks_current_readiness_and_preserves_original_departure",
+        "TestVoyageControl.test_voyage_distance_rejects_nonfinite_values_on_create_and_edit",
+        "TestVoyageControl.test_ballast_readiness_does_not_require_invented_customer_cargo",
+        "TestVoyageControl.test_leg_execution_is_independent_and_does_not_reapprove_planned_terms",
+        "TestVoyageControl.test_port_call_actuals_and_parent_completion_remain_independent",
+        "TestVoyageControl.test_port_schedule_rejects_outside_parent_and_overlaps_but_accepts_adjacency",
+        "TestVoyageControl.test_leg_and_port_workflow_and_actual_timestamps_are_server_controlled",
+        "TestVoyageControl.test_typed_leg_and_port_actions_require_an_active_parent",
+        "TestVoyageControl.test_draft_legal_entity_cannot_move_even_with_all_foreign_targets_rebound",
+        "TestVoyageControlSecurity.test_partial_fixture_scope_hides_voyage_children_and_approval_history",
+        "TestVoyageControlSecurity.test_hidden_commercial_voyage_still_reserves_the_visible_vessel",
+        "TestVoyageControlSecurity.test_destination_links_cannot_rebind_a_visible_operation_to_hidden_sources",
+        "TestVoyageControlSecurity.test_operational_evidence_attachment_uses_full_source_authority",
+        "TestVoyageControlSecurity.test_readiness_evidence_cannot_be_supplied_or_rewritten_as_user_data",
+        "TestVoyageControlSecurity.test_existing_operation_loses_access_when_parent_scope_is_revoked",
+        "TestVoyageControlHTTP.test_json2_cannot_forge_voyage_execution_or_readiness_evidence",
+        "TestVoyageControlHTTP.test_json2_and_native_download_reject_hidden_linked_voyage",
+        "TestVoyageControlHTTP.test_native_import_cannot_manufacture_executed_voyage"
+      ],
+      "evidence": [
+        "docs/sp05_design.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-12-005",
+      "section": 12,
+      "title": "Immutable operational and planning evidence",
+      "phase": "MG-SP05",
+      "module": "mg_voyage_control",
+      "model": "mg.voyage.readiness / mg.voyage.close / mg.voyage.budget / mg.voyage.forecast",
+      "business_rule": "Readiness and administrative handover retain configured checks and authority; approved estimate snapshots remain commercial planning evidence.",
+      "acceptance": "Public CRUD cannot forge history; authorized actions preserve actor/time/company/source/hash. No budget reservation, ledger or certified financial close is inferred.",
+      "status": "Implemented — Not Verified",
+      "test_ids": [
+        "TestVoyageReadinessEvidence.test_actual_configured_readiness_failures_are_recorded_without_granting_authority",
+        "TestVoyageReadinessEvidence.test_readiness_history_retains_approved_departure_facts_when_current_condition_changes",
+        "TestVoyageReadinessEvidence.test_readiness_snapshot_retains_the_mutable_certificate_and_policy_facts",
+        "TestVoyageReadinessEvidence.test_public_crud_and_parent_relation_commands_cannot_manufacture_or_rewrite_history",
+        "TestVoyageReadinessEvidence.test_stored_vessel_scope_protects_historical_assessment_after_draft_reallocation",
+        "TestVoyageReadinessEvidence.test_source_access_is_checked_before_any_new_readiness_capture",
+        "TestVoyagePlanningEvidence.test_planning_capture_uses_the_approved_estimate_without_creating_an_accounting_balance",
+        "TestVoyagePlanningEvidence.test_new_approved_forecast_creates_another_planning_version_and_keeps_original_snapshot",
+        "TestVoyagePlanningEvidence.test_planning_capture_requires_explicit_manager_and_live_independent_estimate_authority",
+        "TestVoyagePlanningEvidence.test_planning_source_must_match_company_vessel_fixture_and_reason",
+        "TestVoyagePlanningEvidence.test_planning_snapshots_and_parent_links_cannot_be_rewritten_or_deleted",
+        "TestVoyagePlanningEvidence.test_shared_fixture_scope_covers_planning_snapshot_reads_and_capture",
+        "TestVoyagePlanningEvidence.test_planning_history_keeps_full_source_scope_after_draft_anchors_are_cleared",
+        "TestVoyagePlanningEvidence.test_financial_handover_and_closed_voyages_reject_new_planning_captures",
+        "TestVoyagePlanningEvidence.test_actual_administrative_close_and_reopen_append_independent_immutable_reviews",
+        "TestVoyageControlSecurity.test_partial_fixture_scope_hides_voyage_children_and_approval_history",
+        "TestVoyageControlSecurity.test_hidden_commercial_voyage_still_reserves_the_visible_vessel",
+        "TestVoyageControlSecurity.test_destination_links_cannot_rebind_a_visible_operation_to_hidden_sources",
+        "TestVoyageControlSecurity.test_operational_evidence_attachment_uses_full_source_authority",
+        "TestVoyageControlSecurity.test_readiness_evidence_cannot_be_supplied_or_rewritten_as_user_data",
+        "TestVoyageControlSecurity.test_existing_operation_loses_access_when_parent_scope_is_revoked",
+        "TestVoyageControlHTTP.test_json2_cannot_forge_voyage_execution_or_readiness_evidence",
+        "TestVoyageControlHTTP.test_json2_and_native_download_reject_hidden_linked_voyage",
+        "TestVoyageControlHTTP.test_native_import_cannot_manufacture_executed_voyage"
+      ],
+      "evidence": [
+        "docs/sp05_design.md"
+      ]
     },
     {
       "id": "MG-REQ-13-001",
       "section": 13,
       "title": "Daily vessel report types and payload",
       "phase": "MG-SP05",
-      "module": "mg_voyage",
+      "module": "mg_voyage_control / later financial and technical integrations",
       "model": "mg.voyage.noon.report / planned report extension",
       "business_rule": "Noon/departure/arrival/in-port/load/discharge/bunker/delay/sea-passage/technical reports capture vessel/voyage/time/position/distance/speed/hours/fuel/ROB/weather/equipment/ETA/remarks.",
       "acceptance": "Each report type validates required operational fields and links operational consequences explicitly.",
       "test_ids": [],
-      "status": "Not Implemented",
-      "evidence": []
+      "status": "In Progress",
+      "evidence": [
+        "docs/sp05_design.md"
+      ]
     },
     {
       "id": "MG-REQ-13-002",
@@ -821,6 +948,49 @@
       "test_ids": [],
       "status": "Not Implemented",
       "evidence": []
+    },
+    {
+      "id": "MG-REQ-13-003",
+      "section": 13,
+      "title": "Versioned vessel reports and source-authorized UUID retries",
+      "phase": "MG-SP05",
+      "module": "mg_voyage_control",
+      "model": "mg.voyage.noon.report / ir.attachment",
+      "business_rule": "Typed report filing freezes facts and uploaded bytes; corrections retain lineage and reason. UUID retries normalize content and authorize the source before returning an existing result.",
+      "acceptance": "Exact replay returns one ID even under concurrent requests; conflicting payload/parent fails. Filed content and bytes cannot change; legacy clocks/IDs remain factual, and unknown position is distinct from0/0.",
+      "status": "Implemented — Not Verified",
+      "test_ids": [
+        "TestVoyageDailyReports.test_uuid_replay_returns_one_filed_report_without_revising_approved_voyage",
+        "TestVoyageDailyReports.test_duplicate_uuid_cannot_change_payload_or_rebind_to_another_voyage",
+        "TestVoyageDailyReports.test_distinct_report_types_can_share_the_same_event_clock",
+        "TestVoyageDailyReports.test_source_issue_registration_and_receipt_clocks_preserve_delayed_events",
+        "TestVoyageDailyReports.test_filed_facts_are_immutable_and_correction_retains_original_evidence",
+        "TestVoyageDailyReports.test_clocks_identity_and_filing_authority_cannot_be_supplied_by_create_or_context",
+        "TestVoyageDailyReports.test_filing_operational_reports_remains_available_after_financial_authority_expires",
+        "TestVoyageDailyReports.test_locked_voyage_accepts_only_authenticated_identical_replay",
+        "TestVoyageDailyReports.test_replay_checks_source_access_before_disclosing_an_existing_identifier",
+        "TestVoyageDailyReports.test_nonfinite_operational_values_and_unknown_payload_fields_fail_without_new_reports",
+        "TestVoyageDailyReports.test_report_cannot_link_to_another_voyages_leg_or_port_call",
+        "TestVoyageDailyReports.test_correction_requires_a_filed_source_and_a_documented_reason",
+        "TestVoyageDailyReports.test_unknown_position_does_not_assert_zero_coordinates_and_correction_preserves_provenance",
+        "TestVoyageDailyReports.test_explicit_observed_zero_coordinates_are_a_valid_reported_position",
+        "TestVoyageDailyReports.test_position_presence_requires_boolean_and_observed_coordinates_require_a_valid_pair",
+        "TestVoyageDailyReports.test_future_actual_events_cannot_be_received_or_written_over_known_receipt",
+        "TestVoyageDailyReports.test_timezone_aware_report_clocks_normalize_to_utc_before_receipt_validation",
+        "TestVoyageDailyReports.test_unfiled_report_documents_lock_at_financial_handover",
+        "TestVoyageControlSecurity.test_partial_fixture_scope_hides_voyage_children_and_approval_history",
+        "TestVoyageControlSecurity.test_hidden_commercial_voyage_still_reserves_the_visible_vessel",
+        "TestVoyageControlSecurity.test_destination_links_cannot_rebind_a_visible_operation_to_hidden_sources",
+        "TestVoyageControlSecurity.test_operational_evidence_attachment_uses_full_source_authority",
+        "TestVoyageControlSecurity.test_readiness_evidence_cannot_be_supplied_or_rewritten_as_user_data",
+        "TestVoyageControlSecurity.test_existing_operation_loses_access_when_parent_scope_is_revoked",
+        "TestVoyageControlHTTP.test_json2_cannot_forge_voyage_execution_or_readiness_evidence",
+        "TestVoyageControlHTTP.test_json2_and_native_download_reject_hidden_linked_voyage",
+        "TestVoyageControlHTTP.test_native_import_cannot_manufacture_executed_voyage"
+      ],
+      "evidence": [
+        "docs/sp05_design.md"
+      ]
     },
     {
       "id": "MG-REQ-14-001",

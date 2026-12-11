@@ -1,0 +1,45 @@
+<odoo>
+    <record id="vessel_report_list" model="ir.ui.view"><field name="name">mg.voyage.noon.report.control.list</field><field name="model">mg.voyage.noon.report</field><field name="arch" type="xml"><list decoration-success="state == 'filed'"><field name="voyage_id"/><field name="report_type"/><field name="reported_at"/><field name="revision_number"/><field name="state" widget="badge"/><field name="distance_nm"/><field name="fuel_consumed_tonnes"/><field name="remaining_on_board_tonnes" optional="show"/><field name="issued_at" optional="hide"/><field name="received_at" optional="show"/></list></field></record>
+    <record id="vessel_report_form" model="ir.ui.view">
+        <field name="name">mg.voyage.noon.report.control.form</field><field name="model">mg.voyage.noon.report</field>
+        <field name="arch" type="xml"><form string="Daily Vessel Report" class="o_mg_voyage_control">
+            <header>
+                <button name="action_file" type="object" string="File Report" class="oe_highlight" invisible="state != 'draft' or voyage_state not in ['in_progress','suspended','completed']" confirm="File this report? Its recorded facts will become immutable."/>
+                <button name="action_correction" type="object" string="Prepare Correction" icon="fa-code-fork" invisible="state != 'filed' or voyage_state in ['financial_review','closed']"/>
+                <field name="state" widget="statusbar" statusbar_visible="draft,filed"/><field name="voyage_state" invisible="1"/>
+            </header>
+            <sheet>
+                <div class="o_mg_voyage_heading"><span class="o_mg_voyage_eyebrow">MAJESTIC GLOBAL · DAILY VESSEL REPORTING</span><h1><field name="report_type" readonly="state != 'draft'"/></h1><div class="o_mg_voyage_version"><span>Revision</span><field name="revision_number" readonly="1"/></div></div>
+                <group><group string="Operational Source"><field name="voyage_id" readonly="id"/><field name="company_id" readonly="id"/><field name="leg_id" readonly="state != 'draft'" options="{'no_create': True}" domain="[('voyage_id','=',voyage_id)]"/><field name="port_call_id" readonly="state != 'draft'" options="{'no_create': True}" domain="[('voyage_id','=',voyage_id)]"/><field name="previous_report_id" readonly="1"/><field name="correction_reason" readonly="1" invisible="not previous_report_id"/></group><group string="Event and Receipt Clocks"><field name="reported_at" readonly="state != 'draft'"/><field name="issued_at" readonly="state != 'draft'"/><field name="recorded_at" readonly="1"/><field name="received_at" readonly="1"/><field name="updated_eta" readonly="state != 'draft'"/></group></group>
+                <div class="o_mg_voyage_note">Event time, issue time, server receipt and recorded time are separate. Filing preserves the reported facts; corrections create a new linked version. Fuel and ROB are operational observations, not stock or accounting movements.</div>
+                <notebook>
+                    <page string="Passage and Position"><group><group><field name="position_reported" readonly="state != 'draft'"/><field name="latitude" readonly="state != 'draft'" invisible="not position_reported"/><field name="longitude" readonly="state != 'draft'" invisible="not position_reported"/><field name="distance_nm" readonly="state != 'draft'"/><field name="average_speed" readonly="state != 'draft'"/></group><group><field name="sailing_hours" readonly="state != 'draft'"/><field name="running_hours" readonly="state != 'draft'"/><field name="fuel_consumed_tonnes" readonly="state != 'draft'"/><field name="remaining_on_board_tonnes" readonly="state != 'draft'"/></group></group></page>
+                    <page string="Condition and Remarks"><group><field name="weather" readonly="state != 'draft'"/><field name="equipment_status" readonly="state != 'draft'"/><field name="remarks" readonly="state != 'draft'"/></group></page>
+                    <page string="Evidence Files">
+                        <div class="o_mg_voyage_note">Save the report draft before adding evidence. Filing freezes its bound files together with the report facts; a correction keeps the original files with the original version.</div>
+                        <field name="attachment_ids" nolabel="1" invisible="not id" readonly="state != 'draft' or voyage_state in ['financial_review','closed']" context="{'default_res_model': 'mg.voyage.noon.report', 'default_res_id': id, 'default_company_id': company_id, 'default_type': 'binary'}">
+                            <list>
+                                <field name="name"/>
+                                <field name="datas" widget="binary" filename="name" string="Evidence File"/>
+                                <field name="mimetype" readonly="1"/>
+                                <field name="create_date" readonly="1"/>
+                            </list>
+                            <form string="Report Evidence File"><group>
+                                <field name="name"/>
+                                <field name="datas" widget="binary" filename="name" string="Evidence File"/>
+                                <field name="type" invisible="1"/>
+                                <field name="res_model" invisible="1"/>
+                                <field name="res_id" invisible="1"/>
+                                <field name="company_id" invisible="1"/>
+                            </group></form>
+                        </field>
+                    </page>
+                    <page string="Traceability"><group><field name="source_uuid" readonly="1"/><field name="payload_digest" readonly="1"/></group><div class="o_mg_voyage_note">The message identifier and digest support authorized replay checks. This connected capture workflow does not provide offline storage or ship-to-shore synchronization.</div></page>
+                </notebook>
+            </sheet>
+        </form></field>
+    </record>
+    <record id="vessel_report_search" model="ir.ui.view"><field name="name">mg.voyage.noon.report.control.search</field><field name="model">mg.voyage.noon.report</field><field name="arch" type="xml"><search><field name="voyage_id"/><field name="report_type"/><field name="source_uuid"/><filter name="drafts" string="Draft Reports" domain="[('state','=','draft')]"/><filter name="filed" string="Filed Reports" domain="[('state','=','filed')]"/><filter name="event_date" string="Event Time" date="reported_at"/><group><filter name="by_voyage" string="Voyage" context="{'group_by':'voyage_id'}"/><filter name="by_report_type" string="Report Type" context="{'group_by':'report_type'}"/><filter name="by_status" string="Status" context="{'group_by':'state'}"/></group></search></field></record>
+    <record id="action_vessel_reports" model="ir.actions.act_window"><field name="name">Daily Vessel Reports</field><field name="res_model">mg.voyage.noon.report</field><field name="view_mode">list,form</field><field name="search_view_id" ref="vessel_report_search"/></record>
+    <menuitem id="menu_vessel_reports" name="Daily Vessel Reports" parent="mg_vessel.menu_mg_marine" action="action_vessel_reports" sequence="24" groups="mg_logistics_core.group_logistics_user"/>
+</odoo>

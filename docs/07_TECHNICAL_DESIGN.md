@@ -120,3 +120,13 @@ The native drilldown applies destination permissions again. See
 [accounting integration](14_ACCOUNTING_INTEGRATION.md) for signed amounts, currency
 and scope limitations. Final runtime outcomes are maintained in
 [status](26_IMPLEMENTATION_STATUS.md), not inferred from this implementation contract.
+
+## MG-SP05 implementation boundaries
+
+`mg_voyage_control` inherits the retained voyage, leg, event and noon-report models. Its port-call and evidence models inherit the retained company boundary. A child hook separates planned configuration from typed actual facts: lower-level consumers retain their prior all-fields behavior unless they explicitly provide a configuration-field set. Public context values cannot select an internal authorization path.
+
+`mg_operations_revision` is server controlled and touched under a native parent row lock. Planned half-open reservations and actual in-progress/suspended exclusivity use the vessel reservation lock/revision; a batch cannot start/resume two voyages on one vessel. Fixed-scope, metadata-only conflict searches see hidden competing reservations without returning their contents.
+
+Reports canonicalize finite allowlisted quantities, UTC clocks, Boolean position presence, same-parent operation links and UUID/digest. SQL uniqueness covers company/UUID, voyage/type/event-time/revision, and one successor per report revision. Filing freezes content; a correction preserves original type/time and linked lineage. The native private binary source/checksum binding is captured when filed; files cannot be edited after filing or financial handover.
+
+Immutable planning evidence retains the approved source-estimate and its request, explicit reason, version and prior record. Record scope includes that original source even after draft voyage anchors change. Existing records with no new optional commercial terms retain their old approval payload; no historical report receipt/UUID is manufactured. See the upgrade-preservation proof and current status for execution evidence.

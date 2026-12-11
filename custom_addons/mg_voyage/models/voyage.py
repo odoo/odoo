@@ -192,8 +192,16 @@ class VoyageChildMixin(models.AbstractModel):
     _mg_configuration = False
     voyage_id = fields.Many2one('mg.voyage', required=True, ondelete='cascade', check_company=True, index=True)
 
-    def _check_editable(self):
-        if self._mg_configuration and any(record.voyage_id.state not in ('draft', 'planned', 'rejected') for record in self):
+    def _mg_configuration_fields(self):
+        # None preserves the original all-fields configuration behavior.
+        return None
+
+    def _mg_touches_configuration(self, values=None):
+        names = self._mg_configuration_fields()
+        return self._mg_configuration and (values is None or names is None or bool(set(values) & names))
+
+    def _check_editable(self, values=None):
+        if self._mg_touches_configuration(values) and any(record.voyage_id.state not in ('draft', 'planned', 'rejected') for record in self):
             raise UserError(_('Return the voyage to draft before changing cargo or legs.'))
         if any(record.voyage_id.state in ('closed', 'financial_review') for record in self):
             raise UserError(_('Closed and financially reviewed voyages cannot be modified.'))
@@ -214,7 +222,7 @@ class VoyageChildMixin(models.AbstractModel):
         return super().create(vals_list)
 
     def write(self, vals):
-        self._check_editable()
+        self._check_editable(vals)
         if 'voyage_id' in vals:
             raise UserError(_('Reassigning voyage records is not allowed.'))
         return super().write(vals)

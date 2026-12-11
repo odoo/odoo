@@ -12,7 +12,7 @@ Earlier logistics addons remain on disk and retain their records. `mg.vessel`,
 `mg.voyage`, `mg.shipment`, `mg.location`, shared policy/audit/history and analytic
 links remain the same models/tables/IDs. New maritime wrappers use `_inherit`
 and add necessary specialized models. Legacy land/container/land-dependent
-accounting bundles remain outside the fourteen-addon maritime closure.
+accounting bundles remain outside the fifteen-addon maritime closure.
 
 | Physical addon | Delivered responsibility |
 |---|---|
@@ -29,6 +29,7 @@ accounting bundles remain outside the fourteen-addon maritime closure.
 | `mg_vessel_management` | Contract versions, explicit party/cost responsibility, amendments, multi-vessel authority/evidence bridge and real Vessel360 native navigation |
 | `mg_chartering` | Native CRM/Sales fixture binding, independent approval, guarded fixing and native invoicing boundary; SP04 Verified for the stated SP04 common-code slice |
 | `mg_voyage_estimation` | Commercial studies, captured FX, TCE policies, versioned forecasts/scenarios and accessible posted analytic actuals; SP04 Verified for the stated SP04 common-code slice |
+| `mg_voyage_control` | SP05 voyage/leg/port execution, versioned daily reports and immutable operational/planning evidence; final verification pending |
 | `mg_maritime_suite` | Installation composition of these implemented domains; no placeholder capability modules |
 
 Actual manifests and the installed registry are authoritative. The generated
@@ -149,10 +150,18 @@ to native entries without financial elevation. This projection does not establis
 complete voyage financial closing, full M21 accounting, cost allocation, payment
 execution or eight operational dashboards. Those future boundaries remain tracked.
 
-The new suite closure has fourteen custom addons; standard `sale_management` and
+The SP04 suite closure had fourteen custom addons; standard `sale_management` and
 `sale_crm` add the real quotation/opportunity paths. Native Sales/CRM records retain
 ordinary behavior when unbound; restricted maritime actors also require complete
 fixture/agreement/opportunity asset scope. Typed fixture/estimate request links
 extend immutable history scope. Enterprise source, Odoo.sh, owner UAT and production
 deployment remain separate gates. Root-coordinated actual test results supersede
 this provisional implementation label in [status](26_IMPLEMENTATION_STATUS.md).
+
+## MG-SP05 bridge and evidence flow
+
+`mg_voyage_control` is the fifteenth custom addon in the actual maritime suite closure. It depends on commercial estimation and inherits the same retained `mg.voyage`, leg/event/cargo/noon identities. New port calls and immutable readiness/close/budget-basis/forecast models sit above those anchors. Standard Odoo remains the single company/contact/currency/inventory/financial store.
+
+Planned terms → shared approval snapshot; typed actual/report changes → separate locked operations revision; configured readiness → immutable facts/hash; approved study → immutable versioned planning evidence; administrative review → immutable close/reopen evidence. Report draft → filed bytes/facts → reasoned linked correction. UUID replay authorizes the source before returning the existing identity. Global company/vessel/current-parent scope applies, and planning retains the original source-estimate scope.
+
+Native view/actions use scoped maritime design tokens and real records. The package adds no independent ledger, fuel balance, provider service or offline database. Current verification is the root-coordinated release record in document26; later-domain and target-platform acceptance remain explicit requirements.

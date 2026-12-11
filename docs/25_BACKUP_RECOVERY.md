@@ -73,3 +73,9 @@ The official [Odoo 19 Odoo.sh administration documentation](https://www.odoo.com
 is the platform reference; project-specific controls and contractual guarantees
 must be verified in the actual licensed environment. No production backup or
 production restore was attempted by this phase.
+
+## MG-SP05 recovery checks
+
+Restore database and matching private filestore together. Verify immutable report content/lineage, stored evidence bytes/checksum, readiness/close/planning snapshots and source authority links in addition to retained vessel/voyage IDs. Do not reconstruct unknown legacy receipt/UUID facts during restore or reset execution states to resolve a recovery discrepancy.
+
+Source-preservation or clean-install evidence does not constitute a production backup/recovery drill. The target Enterprise/Odoo.sh staging drill must prove access rules, counts, pending operational states and native attachments under original users, then record actual recovery time/data loss and owner acceptance. Disable external effects on restored development/staging copies.

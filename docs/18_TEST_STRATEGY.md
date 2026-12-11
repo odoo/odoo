@@ -196,3 +196,11 @@ The actual executed report and selected screenshots live in `docs/evidence/`.
 ## SP04 executable validation
 
 Run `scripts/sp04_validate.sh` against a new disposable mg_*test* database for clean install and all-closure upgrade. Set SP04_INCLUDE_LEGACY=1 for preserved legacy regression. `sp04_concurrency.py` uses separate physical PostgreSQL backends; `sp04_preservation.py` installs actual previous-commit source before current-suite upgrade. Native HttpCase covers JSON-2/RPC/import/download denial. UI smoke uses real records in English/Arabic desktop/mobile and private local screenshots. Syntax checks alone do not satisfy these gates.
+
+## MG-SP05 release gates
+
+The actual `mg_voyage_control` `TransactionCase`/`HttpCase` suite covers execution-preserving workflow, batch/interval conflicts, configured readiness snapshots, planning-version authority, complete historical source scope, report clocks/normalization, immutable facts/files/corrections, source-authorized UUID replay, native JSON-2/import/download and accumulated company/vessel permissions. The final selected test tags must include every test-bearing addon in the real maritime closure; mixed regression must additionally select the retained legacy suite.
+
+Use `scripts/sp05_validate.sh` against a new disposable `mg_*test*` database for clean installation and module upgrade. Use `scripts/sp05_concurrency.py` for separate physical PostgreSQL reservation, execution and UUID races; `scripts/sp05_preservation.py` for actual released-SP04 source to current registry/data preservation. `scripts/sp05_ui_seed.py` and `sp05_ui_smoke.mjs` exercise isolated native records and independent users in EN/AR desktop/mobile.
+
+Freeze addon contents before final proofs, retain before/after fingerprints and fail missing/empty native test summaries. Package proof collection through `scripts/sp05_package.py`; syntax checks do not replace native runs. These are required procedures, not a claim that they have all passed. Final outcomes and target-platform limits belong in document26. Enterprise/Odoo.sh, owner UAT, comprehensive penetration/load/restore acceptance remain separate gates.

@@ -114,3 +114,13 @@ Native final and partial service invoicing is the billing path. Creating a post-
 Sensitivity uses explicit scenario factors and stored linked records; no automatic matrix sweep, market forecast or route optimization is claimed. Actuals cover the selected native analytic account and accessible posted income/expense lines. They do not prove complete allocation, period cut-off, revenue recognition, vessel/voyage P&L or financial closing. Enterprise optional bridges and real Odoo.sh remain Blocked.
 
 Native Sales-generated refunds on bound fixed fixtures are blocked pending a typed financial/refund workflow. Native Accounting credit notes retain their standard accounting permissions; fixture approval is not a substitute for accounting authorization.
+
+## MG-SP05 operational boundaries
+
+The implemented source covers connected voyage control, independent passage/port facts, immutable configured-readiness/administrative review and approved-estimate planning evidence, and versioned reports with source-authorized UUID retries. Final release verification is recorded in document26; Enterprise/Odoo.sh and owner UAT are separate.
+
+Readiness is the configured certificate/crew/critical-maintenance/itinerary/cargo subset, not a full flag/GT/area/cargo statutory applicability engine. Existing unstarted itinerary records are not assigned invented actual times. Factual reports do not automatically produce bunker stock/valuation, PMS work orders or regulatory submissions. Report ROB and position are observations with explicit provenance.
+
+Budget-basis/forecast histories do not reserve/consume available funds, create commitments or recognize actual accounting. Administrative close is not the SP15 financial close wizard. Port calls do not implement PDA/FDA, agent settlement, legal documentation or official FAL exchange. Full cargo/stowage/tally remains SP06; bunker reconciliation SP09; technical/PMS SP10; statutory matrix SP13; financial close SP15; financial budgets SP16; encrypted offline capture/providers SP17.
+
+New reports/corrections and attachment edits stop at financial handover/closure; a closed-voyage correction gateway is not delivered. Exact authorized replay returns an existing ID, including an existing manual draft without changing its state. No offline support, external provider certification, route optimization, electronic Bill of Lading or complete accessibility/penetration assurance is claimed.

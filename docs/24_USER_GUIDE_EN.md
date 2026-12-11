@@ -210,3 +210,13 @@ contract as-of effectiveness are separate from activation approval validity.
 Create the opportunity and quotation in native CRM/Sales, then bind the existing quote to a fixture with vessels, laycan and agreement version. Submit for independent approval; the chartering manager fixes it through guarded native order confirmation. Quote edits before fixing revoke old authority.
 
 Create a commercial estimate with distances/speeds/days/cargo, revenue/cost lines and fuel profiles. Choose an explicit company TCE methodology. Use the revision wizard for a scenario or revised forecast; approved originals remain unchanged. Actuals use accessible posted native analytic entries in company currency and are separate from commercial estimates. Post-fix downpayments and financial amendments are deferred; expired authority or changed billing terms fail closed.
+
+## MG-SP05 Voyage Control Center
+
+Create a voyage with its type, vessel, itinerary, dates and applicable cargo. Optional fixture/study anchors must match and carry independent authority before commitment. The generated reference and legal entity are permanent. Submit, obtain independent approval, inspect configured readiness and use the guarded departure action. A departed voyage cannot return to draft to change its vessel or erase departure.
+
+Start/complete sea passages and arrive/depart port calls from their individual records. Planned dates and server actual clocks remain separate. Complete active sailing/arrived children before voyage completion. Suspension preserves departure; resume rechecks current readiness.
+
+Prepare a vessel-report draft with its actual event time, type and readings. Explicitly mark whether coordinates are an observed position; unknown position is not a measured0/0. Save the draft before adding private stored binary evidence. File to freeze facts/files. For a correction, open the correction action on the latest filed revision, give a reason and complete the new linked draft; the original remains intact. Files also lock at financial handover.
+
+Managers may capture an approved-estimate budget basis or forecast with a reason. Each version retains its source, currency and values; this does not reserve money or post accounting. Fuel/ROB readings are observations, not reconciled stock or recognized costs. Administrative review/close evidence does not certify complete financial closing or statutory readiness. This slice has no offline client.

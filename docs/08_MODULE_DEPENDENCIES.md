@@ -2,7 +2,7 @@
 
 ## Current physical policy
 
-The manifest is authoritative. mg_maritime_suite composes mg_maritime_core, mg_maritime_governance, mg_maritime_dashboard, mg_maritime_security, mg_maritime_audit, mg_vessel_management and mg_voyage_estimation (which brings mg_chartering). Core extends retained mg_logistics_core, mg_logistics_approval, mg_vessel and mg_voyage. Voyage already depends on vessel, approval and mg_shipment. Shared/domain anchors never depend back on maritime wrappers. Governance/dashboard depend on core; security/audit depend on governance, never the reverse. Shared approval owns immutable requests/decisions and exposure locks; the governance extension owns policy versions/delegation.
+The manifest is authoritative. mg_maritime_suite composes mg_maritime_core, mg_maritime_governance, mg_maritime_dashboard, mg_maritime_security, mg_maritime_audit, mg_vessel_management and mg_voyage_control (which brings mg_voyage_estimation and mg_chartering). Core extends retained mg_logistics_core, mg_logistics_approval, mg_vessel and mg_voyage. Voyage already depends on vessel, approval and mg_shipment. Shared/domain anchors never depend back on maritime wrappers. Governance/dashboard depend on core; security/audit depend on governance, never the reverse. Shared approval owns immutable requests/decisions and exposure locks; the governance extension owns policy versions/delegation.
 
 The generated graph must be refreshed from actual manifests before release. The new suite's installed closure must exclude mg_land_transport and mg_container. Existing legacy addons remain on disk; preserving them is not permission to pull them into the maritime suite.
 
@@ -18,7 +18,7 @@ Future rows are design boundaries, not installed empty packages.
 | M04 | Ownership | mg_vessel_management → maritime governance/security and retained vessel anchors; current SP03 slice |
 | M05 | Chartering | mg_chartering → mg_vessel_management + native sale_crm/sale_management; SP04 Verified for the stated SP04 common-code slice |
 | M06 | Estimation | mg_voyage_estimation → mg_chartering; SP04 Verified for the stated SP04 common-code slice |
-| M07 | Voyage | Existing mg_voyage → vessel/shipment/approval |
+| M07 | Voyage | Retained mg_voyage → vessel/shipment/approval; mg_voyage_control → mg_voyage_estimation adds the active SP05 bridge |
 | M08 | General Cargo | Future mg_general_cargo → shipment/vessel/voyage |
 | M09 | Ports | Future mg_port_agency → voyage/governance/Purchase/Accounting |
 | M10 | Documents | Future mg_maritime_documents → cargo/ports; optional Sign/Documents |
@@ -49,7 +49,7 @@ Parse manifests and topologically sort. Fail missing dependencies/cycles. Instal
 ## Generated actual maritime manifest graph
 
 Arrows point from prerequisite to dependent. Standard Odoo applications are shown;
-exactly 14 custom addons are in this current closure. This is the installed
+exactly 15 custom addons are in this current closure. This is the installed
 profile, not the future M01–M26 capability plan.
 
 ```mermaid
@@ -85,7 +85,8 @@ flowchart LR
     mg_vessel_management --> mg_chartering
     mg_vessel_management --> mg_maritime_suite
     mg_voyage --> mg_maritime_core
-    mg_voyage_estimation --> mg_maritime_suite
+    mg_voyage_control --> mg_maritime_suite
+    mg_voyage_estimation --> mg_voyage_control
     product --> mg_shipment
     sale_crm --> mg_chartering
     sale_management --> mg_chartering
@@ -93,7 +94,7 @@ flowchart LR
     web --> mg_maritime_dashboard
 ```
 
-Custom closure: `mg_chartering`, `mg_logistics_approval`, `mg_logistics_core`, `mg_maritime_audit`, `mg_maritime_core`, `mg_maritime_dashboard`, `mg_maritime_governance`, `mg_maritime_security`, `mg_maritime_suite`, `mg_shipment`, `mg_vessel`, `mg_vessel_management`, `mg_voyage`, `mg_voyage_estimation`.
+Custom closure: `mg_chartering`, `mg_logistics_approval`, `mg_logistics_core`, `mg_maritime_audit`, `mg_maritime_core`, `mg_maritime_dashboard`, `mg_maritime_governance`, `mg_maritime_security`, `mg_maritime_suite`, `mg_shipment`, `mg_vessel`, `mg_vessel_management`, `mg_voyage`, `mg_voyage_control`, `mg_voyage_estimation`.
 
 ## Planned capability dependency boundaries
 
@@ -155,6 +156,10 @@ integration; the estimate reads posted analytic/journal sources rather than addi
 a posting or reverse dependency. Optional Enterprise products remain separate.
 
 The graph above and [standalone Mermaid source](mms-module-dependencies.mmd) are
-generated from the current manifests and have an acyclic fourteen-addon custom
+generated from the current manifests and have an acyclic fifteen-addon custom
 closure. Source graph validation is distinct from installation/upgrade execution;
 see [implementation status](26_IMPLEMENTATION_STATUS.md) for actual test results.
+
+## MG-SP05 dependency boundary
+
+The suite now selects `mg_voyage_control`; it selects `mg_voyage_estimation` transitively. The bridge owns new operational behavior/views/history above the retained anchors and introduces no reverse import into the shared voyage/governance/security models. Later port-agency accounting, bunker, technical and financial consumers extend these sources through higher-level modules. Native approval/security helpers remain overridable hooks without circular dependencies. The graph is manifest-derived; runtime verification is separate.

@@ -1,6 +1,6 @@
 # 26 · MG-MMS implementation status
 
-Controlling brief: 2026-12-02. Current delivery scope is **MG-SP04**, retaining the verified MG-SP00 / MG-SP01 / MG-SP02 / MG-SP03 baseline.
+Controlling brief: 2026-12-02. Current delivery scope is **MG-SP05**, retaining the verified MG-SP00 / MG-SP01 / MG-SP02 / MG-SP03 baseline.
 Statuses apply to the stated capability, not to every requirement bearing the
 same module name. No status is Accepted without business-owner UAT.
 
@@ -224,3 +224,7 @@ pending typed future workflows; native Accounting permissions remain independent
 Posted analytic results describe the selected accessible account scope, not full
 voyage P&L or financial close. No bank execution, legal signature or external
 provider integration is implied.
+
+## MG-SP05 — In Progress
+
+Voyage control, independent leg/port states, immutable configured readiness/administrative close, approved-estimate planning snapshots and versioned UUID vessel reports are implemented in source. Initial native install ran32 methods; two authorization-test expectations are being corrected. This is not final verification. Full budgets, automatic bunker/PMS consequences, financial close, Enterprise/Odoo.sh and owner UAT remain separate gates. See sp05_design.md.

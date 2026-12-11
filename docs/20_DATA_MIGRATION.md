@@ -76,3 +76,11 @@ data-integrity assertions and a rehearsed rollback. See `migration/README.md`.
 ## SP03 → SP04 additive upgrade
 
 Retain existing technical IDs, activated contract versions, source snapshots/decisions and frozen evidence bytes. New fixture/study records are not manufactured from prior agreements. The preservation harness uses the actual SP03 Git revision, then installs the current suite on that database and compares retained IDs/state/digests. No production migration is authorized by this rehearsal.
+
+## MG-SP05 additive upgrade
+
+Preserve existing voyage/leg/cargo/event/report IDs and native XML IDs. New voyage classifications remain unknown on existing rows; the upgrade does not infer laden/ballast from cargo. New report receipt/UUID fields remain unknown for old reports rather than receiving fabricated historical clocks/identities. Their original creation time remains the factual recorded clock. Existing noon rows retain noon classification and original values.
+
+The report uniqueness definition becomes voyage/type/event-time/revision, while company/UUID and correction-successor constraints apply to new identity/history. Run duplicate/integrity preflight on a restored staging database and resolve approved data issues without deleting source records. An unchanged legacy voyage with absent new optional commercial terms retains its genuine existing material approval payload; new terms require ordinary reapproval.
+
+Run the genuine released-SP04 source preservation harness before staging promotion; verify live approval, activated agreement, fixed fixture/approved study, native private bytes and legacy report facts survive. Runtime evidence is recorded separately. Legal-entity changes are not a migration shortcut: a created voyage's company is permanent. Use a separately reviewed migration for real legal transfers rather than rewriting history.

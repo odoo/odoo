@@ -131,3 +131,9 @@ controlled amendment dialog; future-domain placeholders are not displayed.
 ## SP04 native workspaces
 
 Chartering Desk and Voyage Estimation use native list, form, Kanban, graph and pivot views with scoped commercial SCSS tokens. Forms show the actual quote, covered vessels, approval history, operational quantities, explicit TCE methodology, version lineage and accessible posted analytic result. Native Vessel360 links open actual fixture/study records. Count graphs avoid adding incomparable study currencies. Undefined unit indicators are labeled through computed availability flags. Bilingual and responsive runtime evidence is a separate verification gate.
+
+## MG-SP05 native Voyage Control Center
+
+The voyage bridge uses scoped navy/teal/gold maritime SCSS with logical spacing and native Odoo fonts. Native list/Kanban/calendar/graph/pivot/forms show real voyages, while passage, port call, report and evidence forms keep distinct status bars and planned/actual clocks. Currency amounts are not summed across currencies in counts/graphs. Existing voyage XML IDs and native access-driven navigation are retained.
+
+Forms expose real readiness inspection, report filing/correction, planning-capture dialogs and immutable history links. A saved draft report provides native binary evidence upload; filing freezes the source. Planning values are labelled as estimate-based evidence, and administrative close is visibly distinct from future financial closing. Bilingual desktop/mobile rendering and actual operations are checked by `scripts/sp05_ui_smoke.mjs`; only document26 records actual passed results. No map, optimizer, offline interface or complete accessibility certification is inferred.

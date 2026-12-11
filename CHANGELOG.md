@@ -45,3 +45,7 @@ Those results describe the older release; current phase evidence is independent.
 ## 19.0.4.0.0 — MG-SP04 common-code verified
 
 Added native chartering fixtures with guarded CRM/Sales confirmation and billing; complete asset scope; immutable uploaded commercial evidence; versioned voyage estimates, captured FX, explicit TCE policy and scenario/forecast wizard; separate posted analytic result drilldown; native bilingual commercial workspaces and Vessel360 links. Runtime outcomes and release gates are recorded in document26.
+
+## 19.0.5.0.0 — MG-SP05 verification pending
+
+Added native Voyage Control Center bridge, independent passage/port execution, protected operational identity/clocks, immutable configured-readiness and administrative-review evidence, approved-estimate planning versions and versioned vessel reports with source-authorized UUID replay. Filed facts and stored files are permanent; corrections append a linked reasoned revision. Retained model/XML identities and legacy unknown report facts are preserved. Final native test/source-preservation/race/UI outcomes belong to document26; full financial close, bunker/PMS consequences, offline capture, Enterprise/Odoo.sh and owner acceptance remain separate.

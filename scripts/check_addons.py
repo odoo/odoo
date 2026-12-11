@@ -39,6 +39,8 @@ class Checker:
         self.manifests: dict[str, dict] = {}
         self.issues: list[dict] = []
         self.xml_ids: set[str] = set()
+        self.xml_id_models: dict[str, str | None] = {}
+        self.xml_updates: list[tuple[str, str, str | None, Path]] = []
         self.models: dict[str, dict] = {}
         self.acl_models: set[str] = set()
         self.global_rule_models: set[str] = set()
@@ -52,11 +54,46 @@ class Checker:
             display = str(path)
         self.issues.append({"level": level, "file": display, "message": message})
 
-    def declare_id(self, module: str, record_id: str, path: Path):
+    def declare_id(self, module: str, record_id: str, path: Path,
+                   record_model: str | None = None, *, xml_update: bool = False):
         xml_id = record_id if "." in record_id else f"{module}.{record_id}"
+        owner = xml_id.split(".", 1)[0]
+        if owner != module:
+            if xml_update:
+                # A qualified XML record updates an existing dependency's ID.
+                # Defer until all declarations have been collected: alphabetical
+                # directory traversal is not Odoo's dependency loading order.
+                self.xml_updates.append((module, xml_id, record_model, path))
+            else:
+                self.issue("error", path, f"Cross-module external ID is not a local declaration: {xml_id}")
+            return
         if xml_id in self.xml_ids:
             self.issue("error", path, f"Duplicate external ID: {xml_id}")
+        else:
+            self.xml_id_models[xml_id] = record_model
         self.xml_ids.add(xml_id)
+
+    def check_xml_updates(self):
+        for module, xml_id, record_model, path in self.xml_updates:
+            if xml_id not in self.xml_ids:
+                self.issue("error", path, f"Qualified update targets an undeclared external ID: {xml_id}")
+                continue
+            owner = xml_id.split(".", 1)[0]
+            dependencies: set[str] = set()
+            pending = list(self.manifests[module].get("depends", []))
+            while pending:
+                dependency = pending.pop()
+                if dependency in dependencies:
+                    continue
+                dependencies.add(dependency)
+                pending.extend(self.manifests.get(dependency, {}).get("depends", []))
+            if owner not in dependencies:
+                self.issue("error", path, f"Qualified update requires a declared dependency on {owner}: {xml_id}")
+            declared_model = self.xml_id_models.get(xml_id)
+            if not record_model or not declared_model or record_model != declared_model:
+                self.issue("error", path,
+                           f"Qualified update model differs from its declaration: {xml_id} "
+                           f"({record_model!r} != {declared_model!r})")
 
     def load_manifests(self):
         for path in sorted(self.addons.glob("mg_*/__manifest__.py")):
@@ -112,7 +149,9 @@ class Checker:
                         "inherits": inherits, "file": path,
                     }
                     if not abstract:
-                        self.xml_ids.add(f"{module}.model_{model.replace('.', '_')}")
+                        model_xml_id = f"{module}.model_{model.replace('.', '_')}"
+                        self.xml_ids.add(model_xml_id)
+                        self.xml_id_models[model_xml_id] = "ir.model"
 
     def check_xml(self):
         for module in self.manifests:
@@ -126,7 +165,12 @@ class Checker:
                 for element in tree.iter():
                     if element.tag in {"record", "menuitem", "template", "report", "act_window"}:
                         if element.get("id"):
-                            self.declare_id(module, element.get("id"), path)
+                            record_model = (element.get("model") if element.tag == "record" else {
+                                "menuitem": "ir.ui.menu", "template": "ir.ui.view",
+                                "report": "ir.actions.report", "act_window": "ir.actions.act_window",
+                            }[element.tag])
+                            self.declare_id(module, element.get("id"), path, record_model,
+                                            xml_update=True)
                     if element.get("ref"):
                         ref = element.get("ref")
                         self.references.append((path, ref if "." in ref else f"{module}.{ref}"))
@@ -160,7 +204,7 @@ class Checker:
                             if not row.get("id") or None in row:
                                 self.issue("error", path, f"Malformed ACL row {row_number}")
                                 continue
-                            self.declare_id(module, row["id"], path)
+                            self.declare_id(module, row["id"], path, "ir.model.access")
                             for column in ("model_id:id", "group_id:id"):
                                 value = row.get(column, "")
                                 if not value:
@@ -259,6 +303,7 @@ class Checker:
         self.check_xml()
         self.check_acls()
         self.check_translations()
+        self.check_xml_updates()
         self.check_graph_and_security()
         errors = sum(issue["level"] == "error" for issue in self.issues)
         return {

@@ -58,3 +58,9 @@ Assets and other licensed Enterprise bridges remain Blocked by absent source and
 runtime. See [technical design](07_TECHNICAL_DESIGN.md), [financial source
 semantics](14_ACCOUNTING_INTEGRATION.md) and [implementation
 status](26_IMPLEMENTATION_STATUS.md) for the executed verification gates.
+
+## MG-SP05 operational bridge
+
+`mg_voyage_control → mg_voyage_estimation → mg_chartering` adds the voyage/control presentation and behavior above retained domain anchors. The actual suite now composes 15 custom addons without a reverse dependency into shared governance or voyage. `mg.voyage.cargo` remains the cargo allocation identity; no duplicate cargo model is created.
+
+Planned terms participate in shared approval material; typed execution/report facts serialize through a separate protected voyage revision. Vessel-row locking serializes planned reservation and actual-execution exclusion. Immutable readiness, administrative-close and commercial-planning records retain actor/time/source/hash. Native Odoo ACLs/rules and private filestore delivery apply across these records. This bridge creates neither a financial ledger nor an inventory movement.
