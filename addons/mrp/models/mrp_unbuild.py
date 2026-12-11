@@ -70,9 +70,6 @@ class MrpUnbuild(models.Model):
         check_company=True,
         compute='_compute_location_dest_id', store=True, readonly=False, precompute=True,
         required=True, help="Location where you want to send the components resulting from the unbuild order.")
-    consume_line_ids = fields.One2many(
-        'stock.move', 'consume_unbuild_id', readonly=True,
-        string='Consumed Disassembly Lines')
     produce_line_ids = fields.One2many(
         'stock.move', 'unbuild_id', readonly=True,
         string='Processed Disassembly Lines')
