@@ -38,6 +38,7 @@
 	        <BuilderMany2Many
                 id="'product_ribbon_opt'"
                 model="'product.ribbon'"
+                domain="[['assign', '=', 'manual']]"
                 dataAttributeAction="'productRibbonIds'"
 	        />
 	    </BuilderRow>
