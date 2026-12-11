@@ -251,6 +251,20 @@ class TestProductPricelist(ProductCommon):
         # product price use the currency of the pricelist
         self.assertEqual(price, 10090)
 
+    def test_23_price_min_margin_without_max_margin(self):
+        pricelist = self.env['product.pricelist'].create({
+            'name': 'Min Margin Pricelist',
+            'item_ids': [Command.create({
+                'compute_price': 'formula',
+                'base': 'list_price',
+                'price_discount': 5,
+                'price_min_margin': 10,
+            })],
+        })
+        price = pricelist._get_product_price(self.monitor, quantity=1.0)
+        # 1000 - 5% = 950, raised to 1000 + 10 by the minimum margin
+        self.assertEqual(price, 1010)
+
     def test_price_without_pricelist_fallback_product_price(self):
         ProductPricelist = self.env['product.pricelist']
         spam = self.env['product.product'].create({
