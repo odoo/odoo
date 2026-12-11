@@ -27,7 +27,7 @@ with registry.cursor() as cr:
     location = env['equipment.operation.location'].create({'name': 'Concurrent Yard', 'code': 'CONCURRENT'})
     category = env['maintenance.equipment.category'].create({'name': 'Concurrent Forklifts'})
     operation = env['equipment.operation.type'].create({'name': 'Concurrency test', 'qualification_required': False})
-    equipment = env['maintenance.equipment'].create({'name': 'Concurrent FL', 'operation_code': 'CFL', 'operation_enabled': True, 'company_id': company.id, 'location_id': location.id, 'category_id': category.id})
+    equipment = env['maintenance.equipment'].create({'name': 'Concurrent FL', 'operation_code': 'CFL', 'operation_enabled': True, 'company_id': company.id, 'operation_location_id': location.id, 'category_id': category.id})
     operator = env['res.users'].create({'name': 'Concurrent Operator', 'login': 'eq-concurrent', 'company_id': company.id, 'company_ids': [Command.set(company.ids)]})
     ids = []
     for index in range(2):

@@ -10,7 +10,7 @@ class EquipmentMeter(models.Model):
 
     name = fields.Char(required=True)
     equipment_id = fields.Many2one('maintenance.equipment', required=True, check_company=True, ondelete='restrict', index=True)
-    location_id = fields.Many2one(related='equipment_id.location_id', store=True)
+    location_id = fields.Many2one(related='equipment_id.operation_location_id', store=True)
     kind = fields.Selection([('engine', 'Engine Hours'), ('operation', 'Operating Hours'),
                              ('distance', 'Distance'), ('cycle', 'Cycles'), ('production', 'Production'), ('other', 'Other')], required=True, default='engine')
     uom_id = fields.Many2one('uom.uom', required=True)

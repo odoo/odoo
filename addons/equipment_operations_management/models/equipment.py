@@ -66,7 +66,7 @@ class Equipment(models.Model):
     company_id = fields.Many2one('res.company', required=False, default=lambda self: self.env.company)
     operation_code = fields.Char(copy=False, tracking=True, index=True)
     operation_image = fields.Image(max_width=1024, max_height=1024)
-    location_id = fields.Many2one('equipment.operation.location', check_company=True, tracking=True, ondelete='restrict')
+    operation_location_id = fields.Many2one('equipment.operation.location', check_company=True, tracking=True, ondelete='restrict')
     operation_state = fields.Selection(EQUIPMENT_STATES, required=True, default='available', copy=False, tracking=True)
     ownership = fields.Selection([('owned', 'Owned'), ('rented', 'Rented In'), ('contractor', 'Contractor')], default='owned', required=True, tracking=True)
     manufacturer_id = fields.Many2one('res.partner', check_company=True)
@@ -91,7 +91,7 @@ class Equipment(models.Model):
     def write(self, vals):
         if 'operation_state' in vals:
             raise AccessError(_('Use the controlled status action to change equipment status.'))
-        if set(vals) & {'company_id', 'category_id', 'location_id', 'operation_enabled'} and 'equipment.operation.assignment' in self.env:
+        if set(vals) & {'company_id', 'category_id', 'operation_location_id', 'operation_enabled'} and 'equipment.operation.assignment' in self.env:
             # The boolean existence check must include reservations hidden by site rules.
             if self.env['equipment.operation.assignment'].sudo().search_count([
                 ('equipment_id', 'in', self.ids), ('state', '=', 'reserved'),
@@ -99,10 +99,10 @@ class Equipment(models.Model):
                 raise UserError(_('Release equipment reservations before changing its company, category or site.'))
         return super().write(vals)
 
-    @api.constrains('operation_enabled', 'company_id', 'operation_code', 'category_id', 'location_id')
+    @api.constrains('operation_enabled', 'company_id', 'operation_code', 'category_id', 'operation_location_id')
     def _check_operation_setup(self):
         for equipment in self:
-            if equipment.operation_enabled and not (equipment.company_id and equipment.operation_code and equipment.category_id and equipment.location_id):
+            if equipment.operation_enabled and not (equipment.company_id and equipment.operation_code and equipment.category_id and equipment.operation_location_id):
                 raise ValidationError(_('Managed equipment requires a company, code, category and operating location.'))
             if equipment.category_id.company_id and equipment.category_id.company_id != equipment.company_id:
                 raise ValidationError(_('Equipment category must belong to the equipment company.'))

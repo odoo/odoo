@@ -45,3 +45,17 @@ Enterprise sources are not installed. This is NOT an Enterprise/Odoo.sh certific
   overlap rejection, unauthorized early start, protected timestamps and segments.
 - Log: /workspace/eq-phase4-rerun.log. Mobile/RTL rendering and independent shifts
   need further acceptance; this is a tested execution subset, not full phase sign-off.
+
+## EQ-SP05 (stock issue and measured consumption subset)
+
+- Native stock_maintenance auto-install exposed a location_id comodel collision.
+  Renamed custom equipment field to operation_location_id; preserved the native
+  stock location field and corrected all dependent rules/views/tests.
+- Full upgrade suite at 15:05:02 UTC: **0 failed, 0 errors of 16 tests**.
+- Actual stock transfer of 20 litres validated through native stock.move._action_done.
+  Repeated create-transfer action returns the same picking. No measured-consumption
+  record is fabricated from an issue. Missing equipment assignment is rejected.
+- Consumption measurements have unique evidence, product/UoM-scoped rates and
+  standard-rate alert activities; no accounting entry is created by this addon.
+- Log: /workspace/eq-phase5-final.log. Purchase procurement, stock returns/net issue
+  reports and battery lifecycle management remain outside this subset.

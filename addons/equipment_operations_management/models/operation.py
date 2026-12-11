@@ -289,7 +289,7 @@ class OperationAssignment(models.Model):
             order = assignment.order_id
             if assignment.company_id != order.company_id or equipment.company_id != order.company_id:
                 raise ValidationError(_('Assignment, equipment and order must belong to the same company.'))
-            if not equipment.operation_enabled or not equipment.active or equipment.location_id != assignment.location_id:
+            if not equipment.operation_enabled or not equipment.active or equipment.operation_location_id != assignment.location_id:
                 raise ValidationError(_('Equipment must be managed, active and present at the operating site.'))
             if equipment.operation_state in ('broken', 'maintenance', 'inspection', 'out_of_service', 'disposed'):
                 raise ValidationError(_('This equipment is not ready for operation.'))

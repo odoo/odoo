@@ -14,7 +14,7 @@ class TestEquipmentFoundation(TransactionCase):
         cls.category = cls.env['maintenance.equipment.category'].create({'name': 'Forklift', 'company_id': cls.company.id})
         cls.equipment = cls.env['maintenance.equipment'].create({
             'name': 'Forklift 01', 'operation_code': 'FL-001', 'operation_enabled': True,
-            'location_id': cls.location.id, 'category_id': cls.category.id, 'company_id': cls.company.id,
+            'operation_location_id': cls.location.id, 'category_id': cls.category.id, 'company_id': cls.company.id,
         })
         cls.meter = cls.env['equipment.operation.meter'].create({
             'name': 'Engine', 'equipment_id': cls.equipment.id, 'uom_id': cls.env.ref('uom.product_uom_hour').id,
@@ -62,7 +62,7 @@ class TestEquipmentFoundation(TransactionCase):
     def test_company_and_site_isolation(self):
         other = self.env['res.company'].create({'name': 'Other Equipment Company'})
         site = self.env['equipment.operation.location'].create({'name': 'Other Yard', 'code': 'Y02', 'company_id': other.id})
-        hidden = self.env['maintenance.equipment'].create({'name': 'Other', 'company_id': other.id, 'operation_code': 'OTHER', 'category_id': False, 'location_id': site.id})
+        hidden = self.env['maintenance.equipment'].create({'name': 'Other', 'company_id': other.id, 'operation_code': 'OTHER', 'category_id': False, 'operation_location_id': site.id})
         self.env.invalidate_all()
         self.assertNotIn(hidden, self.env['maintenance.equipment'].with_user(self.requester).search([]))
         second_site = self.env['equipment.operation.location'].create({'name': 'Restricted', 'code': 'Y03'})
