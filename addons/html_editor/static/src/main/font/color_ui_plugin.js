@@ -2,6 +2,7 @@ import { proxy } from "@odoo/owl";
 import { Plugin, shared } from "@html_editor/plugin";
 import { _t } from "@web/core/l10n/translation";
 import { ColorSelector } from "./color_selector";
+import { keepFocus } from "@html_editor/utils/dom";
 import { isStylable, isTextNode } from "@html_editor/utils/dom_info";
 import { closestElement, findUpTo } from "@html_editor/utils/dom_traversal";
 import { closestBlock } from "@html_editor/utils/blocks";
@@ -117,15 +118,17 @@ export class ColorUIPlugin extends Plugin {
      * @param {string} param.mode 'color' or 'backgroundColor'
      */
     applyColorPreview({ color, mode }) {
-        // Preview the color before applying it.
-        this.previewableApplyColor.preview(color, mode);
+        // Preview the color before applying it. Keep the focus in the color
+        // picker so that it keeps receiving the keyboard events (e.g. arrow
+        // keys on its sliders).
+        keepFocus(() => this.previewableApplyColor.preview(color, mode));
         this.updateSelectedColor();
     }
     /**
      * Reset the color applied in preview mode.
      */
     applyColorResetPreview() {
-        this.previewableApplyColor.revert();
+        keepFocus(() => this.previewableApplyColor.revert());
         this.updateSelectedColor();
     }
 

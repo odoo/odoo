@@ -340,3 +340,23 @@ export function mergeAdjacentTextNodes(node, cursor) {
         }
     }
 }
+
+/**
+ * Calls `callback`, then gives the focus back to the element that had it if
+ * the callback moved it. Setting the selection in an editable makes the
+ * browser focus that editable (crbug.com/690272), so previewing a change from
+ * a UI outside of the editable (e.g. a toolbar dropdown or a color picker)
+ * would otherwise take the focus away from that UI.
+ *
+ * @template T
+ * @param {() => T} callback
+ * @returns {T} the result of `callback`
+ */
+export function keepFocus(callback) {
+    const { activeElement } = document;
+    const result = callback();
+    if (activeElement && document.activeElement !== activeElement) {
+        activeElement.focus();
+    }
+    return result;
+}

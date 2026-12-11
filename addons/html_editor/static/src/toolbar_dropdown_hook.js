@@ -1,4 +1,5 @@
 import { proxy, untrack, useEffect, useListener } from "@odoo/owl";
+import { keepFocus } from "@html_editor/utils/dom";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { Tooltip } from "@web/core/tooltip/tooltip";
 import { uniqueId } from "@web/core/utils/functions";
@@ -78,11 +79,7 @@ export function useToolbarDropdownPreview({ dropdown, menuRef, previewableOperat
 
     const revertPreview = () => {
         previewedItem = undefined;
-        const { activeElement } = document;
-        previewableOperation.revert();
-        if (activeElement && document.activeElement !== activeElement) {
-            activeElement.focus();
-        }
+        keepFocus(() => previewableOperation.revert());
     };
 
     useListener(menuRef, "mouseleave", revertPreview);
@@ -99,11 +96,7 @@ export function useToolbarDropdownPreview({ dropdown, menuRef, previewableOperat
                 return;
             }
             previewedItem = item;
-            const { activeElement } = document;
-            previewableOperation.preview(item);
-            if (activeElement && document.activeElement !== activeElement) {
-                activeElement.focus();
-            }
+            keepFocus(() => previewableOperation.preview(item));
         },
         commit(item) {
             previewedItem = undefined;
