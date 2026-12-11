@@ -47,6 +47,8 @@ class AccountEdiXmlUBLPINTMY(models.AbstractModel):
         """ [aligned-ibrp-cl-01-my]-Malaysian invoice tax categories MUST be coded using Malaysian codes. """
         # EXTENDS account_edi_ubl_cii
         tax_scheme_vals_list = super()._get_partner_party_tax_scheme_vals_list(partner, role)
+        if not tax_scheme_vals_list:
+            tax_scheme_vals_list = [{'tax_scheme_vals': {'id': partner.peppol_eas}}]
         # See https://docs.peppol.eu/poac/my/pint-my/bis/#_seller_tax_identifier
         tax_scheme_vals_list[0]['company_id'] = partner.sst_registration_number or 'NA'
         if role == 'supplier':
