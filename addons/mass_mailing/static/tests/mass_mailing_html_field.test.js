@@ -124,6 +124,7 @@ class Mailing extends models.Model {
                             <div class="col o_mail_no_options o_mail_wrapper_td bg-white oe_structure">
                                 <section class="s_text_block o_mail_snippet_general" data-snippet="s_text_block">
                                     <div class="container">
+                                        <h1>Title</h1>
                                         <p>Builder</p>
                                     </div>
                                 </section>
@@ -308,7 +309,7 @@ describe("field HTML", () => {
         resumeConversion();
         expect(
             (
-                await waitFor(".o_field_widget[name='body_html']:contains(BuilderUpdated)", {
+                await waitFor(".o_field_widget[name='body_html'] p:contains(BuilderUpdated)", {
                     timeout: 3000,
                 })
             ).innerText.trim()
@@ -352,7 +353,7 @@ describe("field HTML", () => {
         await htmlField.commitChanges();
         expect(
             (
-                await waitFor(".o_field_widget[name='body_html']:contains(Builder)", {
+                await waitFor(".o_field_widget[name='body_html'] p:contains(Builder)", {
                     timeout: 3000,
                 })
             ).innerText.trim()
@@ -363,7 +364,7 @@ describe("field HTML", () => {
         await formController.beforeLeave();
         expect(
             (
-                await waitFor(".o_field_widget[name='body_html']:contains(BuilderUpdated)", {
+                await waitFor(".o_field_widget[name='body_html'] p:contains(BuilderUpdated)", {
                     timeout: 3000,
                 })
             ).innerText.trim()
@@ -501,4 +502,19 @@ describe("field HTML", () => {
         expect(htmlField.state.activeTheme).toBe("default");
         expect(fixture.querySelectorAll(".o_mass_mailing-builder_sidebar")).toHaveCount(0);
     });
+});
+
+// Outside of "field HTML": the iframe assets are needed to compute font sizes.
+test("toolbar shows the font size of a mailing heading", async () => {
+    await mountView({ type: "form", resModel: "mailing.mailing", resId: 5, arch: mailViewArch });
+    const h1 = await waitFor(":iframe h1");
+    htmlField.editor.shared.selection.setSelection({
+        anchorNode: h1.firstChild,
+        anchorOffset: 0,
+        focusOffset: h1.firstChild.length,
+    });
+    const input = await waitFor(
+        ".o-we-toolbar [name='font_size_selector'] iframe:iframe input:value(28)"
+    );
+    expect(input).toHaveValue("28");
 });

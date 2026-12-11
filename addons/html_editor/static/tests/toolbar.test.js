@@ -514,6 +514,16 @@ test("toolbar font size selector reflects heading size after remove format", asy
     expect(inputEl).toHaveValue(getFontSizeFromVar("h2-font-size").toString());
 });
 
+test("toolbar shows the computed size of a heading overriding its theme variable", async () => {
+    await setupEditor("<h1>[title]</h1>", {
+        styleContent: "h1 { --h1-font-size: 4rem; font-size: 40px; }",
+    });
+    const input = await waitFor(
+        ".o-we-toolbar [name='font_size_selector'] iframe:iframe input:value(40)"
+    );
+    expect(input).toHaveValue("40");
+});
+
 test("toolbar font size selector reflects default size with o_default_font_size class", async () => {
     await setupEditor(
         '<p class="display-3-fs">abc <span class="o_default_font_size">[def]</span> ghi</p>'
