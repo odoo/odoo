@@ -2481,7 +2481,8 @@ class TestComposerResultsComment(TestMailComposer, CronMixinCase):
                 'name': 'NotBike@Home',
             }
         ])
-        email_ccs = ['"Raoul" <test.cc.1@example.com>', '"Raoulette" <test.cc.2@example.com>', 'test.cc.2.2@example.com>', 'invalid', '  ']
+        email_ccs = ['"Raoul" <test.cc.1@example.com>', '"Raoulette" <test.cc.2@example.com>', 'test.cc.2.2@example.com>', 'invalid', '  ',
+                     self.mail_alias_domain.catchall_email]  # alias: not linked to a partner
         email_tos = ['"Micheline, l\'Immense" <test.to.1@example.com>', 'test.to.2@example.com', 'wrong', '  ']
 
         self.template.write({
