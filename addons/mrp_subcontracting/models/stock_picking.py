@@ -66,7 +66,7 @@ class StockPicking(models.Model):
             production_moves = productions_to_done.move_raw_ids | productions_to_done.move_finished_ids
             if production_moves:
                 minimum_date = min(picking.move_line_ids.mapped('date'))
-                production_moves.write({'date': minimum_date - timedelta(seconds=1)})
+                production_moves.with_context(skip_valuation_replay=True).write({'date': minimum_date - timedelta(seconds=1)})
                 production_moves.move_line_ids.write({'date': minimum_date - timedelta(seconds=1)})
 
         return res
