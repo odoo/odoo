@@ -99,3 +99,36 @@ company audit sink. Omit logins, passwords and API-key metadata/secrets. Elevate
 only typed technical revisions, history/audit appends, authorized assignment and
 minimal permission/source metadata, as listed in `docs/sp02_design.md`.
 Database administrators and trusted addon code remain explicit trust boundaries.
+
+## ADR13 · SP03 immutable contract versions (2026-12-03)
+
+Use one `mg.vessel.agreement` record per company/reference/version. Amendments
+copy explicit terms to a new draft; independent approval precedes manager activation.
+A recorded cutover preserves old declared dates and snapshots. Activation authority
+is checked once; later administrative approval expiry does not erase binding terms.
+No contract type allocates financial responsibility implicitly. Missing/ambiguous
+responsibility, including hidden matches, fails closed. Future postings/payments
+must apply their own financial approval and localization gates.
+
+## ADR14 · All-vessel scope and document bytes
+
+Shared contract versions require every covered vessel. Native domain AST `any!` /
+`not any!` checks only authorized-scope IDs including archived ships; ordinary
+related-record rules must not hide an excluded vessel. Typed agreement links
+protect generic approval requests/decisions. Stored binary evidence and checksums
+enter material snapshots; submission freezes bytes permanently. URL references
+are rejected as immutable evidence. Native attachment delivery remains authorized
+as the original user. Metadata-only lookups are described in `docs/sp03_design.md`.
+
+## ADR15 · Vessel360 follows implemented native sources
+
+Extend the existing vessel card and history. Expose actual contracts, voyages,
+cargo, equipment, maintenance, crew, stock locations and analytic lines under
+native permissions. Analytic drilldown uses Odoo19 `auto_account_id` across plans.
+No inferred fuel balance, budget, accounting profit or future-domain button is
+installed. Added MMSI uniqueness requires duplicate preflight on existing data.
+
+Cancelled agreement versions remain terminal history. The agreement override
+blocks the inherited reset action; replacement amendments receive a new version
+number. A regression test covers cancellation followed by another amendment and
+an attempted reset/resubmission of the old version.

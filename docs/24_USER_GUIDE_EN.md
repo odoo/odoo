@@ -1,6 +1,6 @@
 # MG-MMS 19 user guide
 
-This guide covers the MG-SP01 foundation and MG-SP02 governance/security. Consult the implementation
+This guide covers the MG-SP01 foundation, MG-SP02 governance/security and the MG-SP03 vessel-management slice. Consult the implementation
 status register for each capability. A job title or visible application name is
 not evidence that every commercial, technical or financial workflow is complete.
 
@@ -123,6 +123,65 @@ return execution to planning. Safety suspension remains available; later approva
 does not automatically resume it. Financial review/close needs current valid
 authority and remains distinct from the future complete financial-close wizard.
 
+## Vessel agreements and responsibility versions — SP03
+
+`mg.vessel.agreement` retains a company contract reference with a separate record
+for each version. Selecting a type does not decide ownership, cost allocation or
+payment responsibility. Enter the actual reviewed contractual terms; the record
+alone does not establish legal enforceability.
+
+1. Select the correct company and search the existing reference before preparing
+   a new agreement. Record its relationship type, covered vessels and effective
+   start and optional end date.
+2. Record each vessel's explicit parties using existing Odoo Contacts. Add cost
+   rules using the company's cost categories and separately identify responsible
+   party, cost bearer, payer and revenue beneficiary. When rebilling is allowed,
+   select its recipient explicitly.
+3. Review and submit the version under the company's agreement policy. Eligible
+   independent approvers use their own accounts. Preparation permission does not
+   authorize self approval or activation.
+4. After independent approval, a user with the explicit **Agreement Manager**
+   role activates the version. Every vessel needs party and cost-rule coverage,
+   and approval must be current at activation. Activation creates no invoice,
+   ledger balance or bank transfer.
+5. Retain the version, approval and activation references. Do not force protected
+   state fields, edit retained terms or replace protected evidence bytes.
+
+A joint A+B agreement requires access to all covered vessels. Permission for A
+alone does not disclose the shared contract, request, decisions or attachments.
+Ask administration to review the appropriate grant instead of moving private
+files or publishing a public link.
+
+## Amendments and as-of responsibility
+
+Use the amendment action to open the wizard and enter an effective start,
+optional end and reason. It creates a linked new draft containing the prior
+business terms. Review that draft, amend only its terms, then obtain independent
+approval and explicit activation. The earlier record's dates, material terms and
+snapshot remain retained.
+
+An explicit supersession date controls cutover: dates before it use the earlier
+applicable version, and dates on or after it use the new applicable version
+within its own end date. A later approval-deadline expiry does not rewrite terms
+that were already activated. When resolving a vessel, cost category and date,
+missing or multiple applicable rules stop for review unless the applicable
+contract series is explicitly selected. The engine does not infer parties from
+the type or choose the first visible agreement. Refer conflicts to the contract
+and finance owners.
+
+## Working Vessel 360° links
+
+Available smart buttons open actual authorized agreements, voyages/cargo
+references, equipment/maintenance, crew, certificates and native stock/analytic
+records where installed and permitted. Inspect the source record for its detail.
+An analytic link is not a new maritime P&L, and equipment records do not imply a
+complete PMS, bunker, insurance or later commercial workflow. Vessel master
+owner/manager contacts remain the recorded profile; contract activation does not
+silently overwrite them.
+
+Executed results and acceptance status belong to the implementation register.
+This guide does not establish Enterprise/Odoo.sh verification or owner UAT.
+
 ## Attachments, access errors and reporting
 
 Attach private source files to their correct authorized record. Do not rebind a
@@ -139,3 +198,9 @@ chatter. The current scope has no verified offline capture or ship portal. Use t
 secure online system, and never approve sensitive financial actions offline.
 Report defects with record reference, time, steps and expected result, omitting
 passwords, API keys and unrelated personal information.
+
+Use an explicit company/model approval policy for `mg.vessel.agreement`.
+A policy restricted by a single `vessel_id` does not match a multi-vessel
+agreement source. Company-currency amount and applicable shared date/department/
+risk/budget-reference conditions remain supported; all-vessel access and
+contract as-of effectiveness are separate from activation approval validity.

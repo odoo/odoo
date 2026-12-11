@@ -84,3 +84,23 @@ Development PostgreSQL settings, fixture users and test-only data are not
 production setup. Backup/restore evidence applies only to the named disposable
 database and filestore in its report; a production recovery drill still requires
 company-specific RPO/RTO, secure storage and authorized operators.
+
+## MG-SP03 boundaries
+
+Current source implements versioned ownership/management agreements and current
+native Vessel360 sources. It does not implement complete Chartering, commercial
+fixtures/estimation, statutory contract execution, financial posting/costing or
+full Vessel P&L. Multiple overlapping agreements are retained; the resolver
+requires an explicit series when otherwise ambiguous and never silently chooses
+a visible contract over hidden terms. Agreement approval uses explicit company/
+model policies; a single-vessel policy is not expanded to a multi-vessel source.
+
+Amendment dates and cost-party allocations are explicit approved business inputs;
+no legal applicability or retrospective accounting restatement is inferred.
+Activated terms do not become void just because administrative approval expires.
+Only uploaded stored binary evidence is frozen; external URL evidence is rejected.
+Existing owner/operator card contacts are retained as master facts, without
+automatically overwriting them when an agreement is activated. Added MMSI
+uniqueness requires existing-data duplicate preflight; no automatic data deletion
+or identity rewriting is performed. Broader statutory/privacy/financial-domain
+assurance and Enterprise/Odoo.sh/UAT remain separate gates.

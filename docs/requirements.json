@@ -236,13 +236,21 @@
       "section": 8,
       "title": "Vessel maritime identity and history",
       "phase": "MG-SP03",
-      "module": "mg_vessel",
+      "module": "mg_vessel / mg_vessel_management",
       "model": "mg.vessel / mg.vessel.history",
       "business_rule": "Keep name/code/IMO/MMSI/callsign/flag/registry/type/owners/managers/class/build/dimensions; prevent duplicate identity and deletion of used ships.",
       "acceptance": "IMO checksum/uniqueness and changed operating-identity history remain enforced across upgrade.",
-      "test_ids": [],
-      "status": "Not Implemented",
-      "evidence": []
+      "test_ids": [
+        "TestVessel360.test_history_captures_new_management_fields_once_and_keeps_prior_values",
+        "TestVessel360.test_mmsi_identity_is_unique_and_referenced_vessels_are_archived"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/sp03_design.md",
+        "docs/evidence/sp03-validation.json",
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/sp03-preservation.json"
+      ]
     },
     {
       "id": "MG-REQ-08-002",
@@ -287,13 +295,51 @@
       "section": 8,
       "title": "Vessel 360 transactional drill-down",
       "phase": "MG-SP03",
-      "module": "mg_vessel",
+      "module": "mg_vessel_management",
       "model": "mg.vessel",
       "business_rule": "Link contracts/voyages/cargo/fuel/equipment/PMS/crew/stock/budget/actual P&L without duplicate asset identity.",
-      "acceptance": "Each smart button respects ACL/company and drills to the vessel's actual source records.",
-      "test_ids": [],
-      "status": "Not Implemented",
-      "evidence": []
+      "acceptance": "Implemented current-source buttons respect native ACL/company/vessel scope; complete future fuel/PMS/budget/actual P&L domains remain Not Implemented in their own slices.",
+      "test_ids": [
+        "TestVessel360.test_native_drilldowns_keep_vessel_filter_and_explicit_views",
+        "TestVessel360.test_shared_agreement_is_not_counted_in_partial_vessel_scope",
+        "TestVessel360.test_history_captures_new_management_fields_once_and_keeps_prior_values",
+        "TestVessel360.test_current_crew_excludes_future_assignments",
+        "TestVessel360.test_store_drilldown_requires_native_permission_and_configured_root",
+        "TestVessel360.test_analytic_drilldown_uses_native_all_plan_search_field",
+        "TestVessel360.test_mmsi_identity_is_unique_and_referenced_vessels_are_archived"
+      ],
+      "status": "In Progress",
+      "evidence": [
+        "docs/sp03_design.md",
+        "docs/evidence/sp03-validation.json",
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-08-005",
+      "section": 8,
+      "title": "Current-source Vessel360 workspace",
+      "phase": "MG-SP03",
+      "module": "mg_vessel_management",
+      "model": "mg.vessel / mg.vessel.history",
+      "business_rule": "Keep one vessel identity and expose accessible contracts, voyages, cargo, equipment, maintenance, crew, stock roots and native all-plan analytic sources.",
+      "acceptance": "Native actions preserve vessel filters and permission checks; history and preserved source records remain unchanged. Browser verifies EN/AR desktop/mobile and real workflow buttons.",
+      "test_ids": [
+        "TestVessel360.test_native_drilldowns_keep_vessel_filter_and_explicit_views",
+        "TestVessel360.test_shared_agreement_is_not_counted_in_partial_vessel_scope",
+        "TestVessel360.test_history_captures_new_management_fields_once_and_keeps_prior_values",
+        "TestVessel360.test_current_crew_excludes_future_assignments",
+        "TestVessel360.test_store_drilldown_requires_native_permission_and_configured_root",
+        "TestVessel360.test_analytic_drilldown_uses_native_all_plan_search_field",
+        "TestVessel360.test_mmsi_identity_is_unique_and_referenced_vessels_are_archived"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/sp03_design.md",
+        "docs/evidence/sp03-validation.json",
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/sp03-ui.json"
+      ]
     },
     {
       "id": "MG-REQ-09-001",
@@ -301,25 +347,107 @@
       "title": "Dated ownership/operation agreements",
       "phase": "MG-SP03",
       "module": "mg_vessel_management",
-      "model": "planned agreement / version",
-      "business_rule": "Owned/charter-in/out/bareboat/management/COA use explicit parties, dates and versions.",
-      "acceptance": "Multiple agreement forms identify vessel and valid operational roles without contradictory unreviewed overlaps.",
-      "test_ids": [],
-      "status": "Not Implemented",
-      "evidence": []
+      "model": "mg.vessel.agreement / mg.vessel.agreement.amendment / mg.vessel.agreement.party",
+      "business_rule": "One immutable record per company/reference/version; owned/charter/management/COA classifications use explicit vessels, parties and date periods. Independent approval precedes manager activation; approved amendments record a cutover without rewriting original terms.",
+      "acceptance": "Controlled amendment workflow preserves original dates/snapshots and resolves exactly one version before/from cutover; activation cannot bypass current independent approval.",
+      "test_ids": [
+        "TestVesselAgreements.test_contract_type_never_supplies_default_parties_or_cost_allocation",
+        "TestVesselAgreements.test_independent_approval_and_manager_activation_are_separate_controls",
+        "TestVesselAgreements.test_direct_create_write_and_context_cannot_forge_version_or_authority",
+        "TestVesselAgreements.test_submission_snapshots_children_and_pending_terms_are_frozen",
+        "TestVesselAgreements.test_activated_terms_cannot_be_rewritten_or_reset_through_approval_actions",
+        "TestVesselAgreements.test_resolver_returns_only_explicit_contractual_parties",
+        "TestVesselAgreements.test_ambiguous_concurrent_contracts_require_explicit_series_selection",
+        "TestVesselAgreements.test_effective_dates_are_inclusive_and_missing_period_fails_closed",
+        "TestVesselAgreements.test_amendment_preserves_original_terms_and_resolves_at_cutover",
+        "TestVesselAgreements.test_only_latest_active_version_can_start_another_amendment",
+        "TestVesselAgreements.test_approval_expiry_after_activation_does_not_erase_binding_terms",
+        "TestVesselAgreements.test_expired_approval_cannot_activate_a_contract",
+        "TestVesselAgreements.test_rebillable_cost_requires_an_explicit_recipient",
+        "TestVesselAgreements.test_cost_rules_require_cost_classification_and_same_vessel_scope",
+        "TestVesselAgreements.test_foreign_company_relations_and_direct_series_duplication_are_rejected",
+        "TestVesselAgreements.test_cancelled_version_cannot_be_reopened_or_reused"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/sp03_design.md",
+        "docs/evidence/sp03-validation.json",
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/sp03-preservation.json"
+      ]
     },
     {
       "id": "MG-REQ-09-002",
       "section": 9,
       "title": "Contractual responsibility matrix",
-      "phase": "MG-SP04",
+      "phase": "MG-SP03",
       "module": "mg_vessel_management",
-      "model": "planned responsibility line",
-      "business_rule": "Configure owner/operator/technical/crew/bunker/port/maintenance/insurance responsibility, cost bearer/payer/revenue party/rebillability per version.",
-      "acceptance": "Changing charter type does not silently assign costs; cost source resolves the applicable approved line.",
+      "model": "mg.vessel.responsibility / mg.vessel.agreement.party",
+      "business_rule": "Versioned covered-vessel/cost-category rules explicitly specify responsible party, cost bearer, payer, optional revenue beneficiary and rebilling recipient. No allocation is inferred from agreement type.",
+      "acceptance": "As-of resolution returns only explicit parties from exactly one activated applicable version; missing/ambiguous or inaccessible competing terms fail closed. No journal/payment is generated.",
+      "test_ids": [
+        "TestVesselAgreements.test_contract_type_never_supplies_default_parties_or_cost_allocation",
+        "TestVesselAgreements.test_resolver_returns_only_explicit_contractual_parties",
+        "TestVesselAgreements.test_ambiguous_concurrent_contracts_require_explicit_series_selection",
+        "TestVesselAgreements.test_effective_dates_are_inclusive_and_missing_period_fails_closed",
+        "TestVesselAgreements.test_rebillable_cost_requires_an_explicit_recipient",
+        "TestVesselAgreements.test_cost_rules_require_cost_classification_and_same_vessel_scope",
+        "TestAgreementSecurity.test_hidden_matching_contract_never_causes_automatic_visible_rule_selection"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/sp03_design.md",
+        "docs/evidence/sp03-validation.json",
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-09-003",
+      "section": 9,
+      "title": "Whole-contract scope and immutable uploaded evidence",
+      "phase": "MG-SP03",
+      "module": "mg_vessel_management",
+      "model": "mg.vessel.agreement / mg.approval.request / ir.attachment",
+      "business_rule": "Shared agreement versions and authority history require all covered vessels, including archived ships. Submission freezes uploaded binary bytes and binding/checksum history permanently; URL evidence is rejected.",
+      "acceptance": "Partial assignment, revocation, target reassignment, direct RPC forgery and binary/download attempts are denied; authorized scope and independent workflows remain usable.",
+      "test_ids": [
+        "TestAgreementSecurity.test_existing_amendment_wizard_loses_access_when_vessel_scope_is_revoked",
+        "TestAgreementSecurity.test_agreement_evidence_rejects_external_urls_and_keeps_uploaded_bytes",
+        "TestAgreementSecurity.test_multi_vessel_contract_cannot_leak_through_partial_assignment",
+        "TestAgreementSecurity.test_archiving_an_excluded_vessel_does_not_widen_contract_scope",
+        "TestAgreementSecurity.test_approval_request_and_decisions_follow_whole_contract_scope",
+        "TestAgreementSecurity.test_scope_revocation_and_explicit_fleet_override_change_contract_access",
+        "TestAgreementSecurity.test_target_vessel_and_parent_rebinding_cannot_bypass_scope",
+        "TestAgreementSecurity.test_hidden_matching_contract_never_causes_automatic_visible_rule_selection",
+        "TestAgreementSecurity.test_evidence_is_private_source_authorized_and_immutable_after_submission",
+        "TestAgreementHTTP.test_real_rpc_cannot_forge_state_version_or_call_private_amendment",
+        "TestAgreementHTTP.test_native_http_download_denies_partially_assigned_contract"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/sp03_design.md",
+        "docs/evidence/sp03-validation.json",
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-09-004",
+      "section": 9,
+      "title": "Concurrent amendment allocation",
+      "phase": "MG-SP03",
+      "module": "mg_vessel_management",
+      "model": "mg.vessel.agreement.amendment / mg.vessel.agreement",
+      "business_rule": "A shared series row/revision serializes amendment generation; unique company/reference/version preserves cancelled versions.",
+      "acceptance": "Two independent database connections cannot allocate competing amendments; retry detects the outstanding draft and cancelled version2 is retained before version3.",
       "test_ids": [],
-      "status": "Not Implemented",
-      "evidence": []
+      "status": "Verified",
+      "evidence": [
+        "docs/sp03_design.md",
+        "docs/evidence/sp03-validation.json",
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "scripts/sp03_concurrency.py",
+        "docs/evidence/sp03-concurrency.json"
+      ]
     },
     {
       "id": "MG-REQ-10-001",

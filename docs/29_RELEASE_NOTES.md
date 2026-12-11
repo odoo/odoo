@@ -1,4 +1,68 @@
-# 29 · MG-MMS19 MG-SP02 cumulative release notes
+# 29 · MG-MMS19 MG-SP03 cumulative release notes
+
+Date: 2026-12-03. Target: Odoo19 Enterprise / Odoo.sh. The supplied runtime is
+actual Community19; licensed Enterprise applications, Odoo.sh staging and owner
+acceptance remain separate gates. Final results and source identifiers belong in
+[implementation status](26_IMPLEMENTATION_STATUS.md), not in an inferred file count.
+
+## SP03 changes over the retained baseline
+
+- Added `mg_vessel_management` for versioned ownership/management agreements over
+  retained vessel and approval identities, with native models/views and an
+  explicit activation permission.
+- Added vessel parties and explicit cost responsibility: responsible party, cost
+  bearer, payer, revenue beneficiary and rebilling decision. Agreement type does
+  not supply financial allocations or seed an operative policy.
+- Added an amendment wizard creating a new draft version with dates/reason,
+  preserved original terms, independent approval and recorded effective cutover.
+- Added date/category/vessel responsibility resolution requiring one authorized
+  applicable result, including fail-closed hidden ambiguity.
+- Extended all-vessel company/asset rules and typed approval-history/evidence
+  protection for shared multi-vessel agreements.
+- Added real Vessel360 links to implemented agreements and existing operational,
+  technical and native inventory/analytic records. No invented P&L, future-module
+  button or duplicate ledger is part of this delivery.
+- Added guarded SP03 clean-install/upgrade CI and source-bound packaging. The
+  archive includes numbered documents00–30, retained evidence and current safe
+  release reports; private runtime accounts, database/filestore and secrets stay
+  excluded.
+
+## Compatibility and rollout
+
+The actual maritime closure contains twelve custom addons after installation of
+`mg_vessel_management`; manifests are authoritative. Existing vessel, voyage,
+shipment, location, authority and audit identities remain. No company, vessel,
+functional currency, legal party, cost rule, threshold or agreement is created as
+production data. Existing card contacts/history are not silently replaced by
+contract activation.
+
+Restore a staging copy and upgrade every changed dependency before use. Verify
+existing IDs/values/history and SP02 approval/evidence controls, then configure
+explicit policy, contract manager permissions and covered vessels. Multi-vessel
+shared terms require authority for every covered vessel. No financial entry or
+bank execution follows merely from activation or resolution.
+
+An approval deadline controls activation authority. Already activated contract
+terms follow recorded effective dates/cutover; a later policy expiry does not
+silently rewrite legal responsibility. A reviewed new amendment makes material
+changes. Finance/payment consumers still need their later independent controls.
+
+## Verification boundary
+
+The SP03 test source/runner covers the new domain and retained common-code
+regressions. Until final executed results are entered in document26, new controls
+are **Implemented — Not Verified** or **In Progress** as tracked there. Existing
+SP02 results below are retained historical evidence; they do not establish SP03
+or target Enterprise acceptance. Production promotion and owner UAT are separate.
+
+See [SP03 design](sp03_design.md), [deployment](21_DEPLOYMENT_GUIDE.md) and
+[known limitations](28_KNOWN_LIMITATIONS.md). Complete commercial chartering,
+certified loading, bunker/PMS/crew/QHSE/insurance, maritime accounting, treasury,
+ship-shore and full BI remain later domains, not implied by Vessel360 navigation.
+
+---
+
+# Retained MG-SP02 release notes
 
 Date: 2026-12-02. Target: Odoo19 Enterprise / Odoo.sh. Available verification
 runtime: actual Community19 source, Python3.12, PostgreSQL16.16. Enterprise
@@ -60,3 +124,5 @@ Feature branch review does not merge or deploy production. All later full
 commercial/technical/financial/ship-shore/BI capabilities remain tracked in
 `BACKLOG.md` and [limitations](28_KNOWN_LIMITATIONS.md); parity with commercial
 benchmark products is not asserted.
+
+MG-SP03 actual common-code release evidence: clean119/upgrade119/mixed149 methods, all0 failures/0 errors; genuine SP02 archive upgrade, physical-connection amendment race and8 native EN/AR desktop/mobile form renders plus real activation/amendment workflow passed. Enterprise/Odoo.sh and owner acceptance remain separate. See document26 for scope and artifacts.

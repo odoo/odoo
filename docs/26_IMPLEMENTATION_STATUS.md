@@ -1,6 +1,6 @@
 # 26 · MG-MMS implementation status
 
-Controlling brief: 2026-12-02. Current delivery scope is **MG-SP02**, retaining the verified MG-SP00 / MG-SP01 baseline.
+Controlling brief: 2026-12-02. Current delivery scope is **MG-SP03**, retaining the verified MG-SP00 / MG-SP01 / MG-SP02 baseline.
 Statuses apply to the stated capability, not to every requirement bearing the
 same module name. No status is Accepted without business-owner UAT.
 
@@ -43,7 +43,7 @@ supply financial policy, budget balances, bank execution or statutory waivers.
 
 ## Beyond this delivery
 
-MG-SP03–MG-SP20 remain Not Implemented for their complete phase criteria.
+MG-SP04–MG-SP20 remain Not Implemented for their complete phase criteria.
 Existing code supplies reusable subsets (vessels, voyages, shipment references,
 approval and audit) and is documented as such. A rootmenu or pre-existing form
 does not make a later phase complete.
@@ -122,3 +122,65 @@ ran62 methods on install and62 on upgrade plus legacy fixture preservation.
 [CI report](evidence/sp02-ci-result.json) binds outcomes to the tested commit.
 The subsequent documentation/evidence/package-only commit does not change the
 tested addon fingerprint; archive hashes, contents and links were checked locally.
+
+## MG-SP03 · Vessel360 and contractual responsibility · 2026-12-03
+
+This verified common-code slice adds the twelfth custom addon,
+`mg_vessel_management`. The full future Vessel360 financial/fuel/technical
+catalog remains In Progress (MG-REQ-08-004); current native-source links have
+a separate verified criterion (MG-REQ-08-005). No item is Accepted without owner UAT.
+
+| Gate | Status | Actual evidence |
+|---|---|---|
+| SP03-AGREEMENT | Verified | Immutable company/reference/version records; independent approval, manager activation, amendment cutover and unchanged originals; actual Odoo methods |
+| SP03-RESPONSIBILITY | Verified | Explicit cost/party matrix; as-of resolver rejects missing, ambiguous and inaccessible competing terms; no entries/payments |
+| SP03-SECURITY | Verified | All-vessel scope including archived ships; requests/decisions/wizard revocation; private uploaded evidence frozen permanently; URLs rejected; real HTTP/RPC tests |
+| SP03-360 | Verified | Current contracts/voyages/cargo/maintenance/equipment/crew/stock/analytic drilldowns, extended history and MMSI uniqueness; native all-plan analytic source tested |
+| SP03-INSTALL | Verified | Clean install119 methods, upgrade119 methods, both0 failures/0 errors; addon fingerprint checked before/after |
+| SP03-COMPAT | Verified | Mixed legacy/maritime clean install149 methods,0/0; genuine released-SP02 source upgrade preserves existing records/authority/evidence |
+| SP03-RACE | Verified | Physical PG backends1381/1383; competing amendment rejected; retry detects outstanding draft; cancelled version2 retained before version3 |
+| SP03-UI | Verified | Eight native form renders across EN/AR desktop/mobile; correctRTL/LTR, no overflow/JS errors; six native drilldowns and actual approve/activate/amendment wizard |
+| SP03-EE/UAT | Blocked | Licensed Enterprise/Odoo.sh environment, legal policy/owner acceptance and production release remain separate |
+
+[Validation](evidence/sp03-validation.json), [mixed regression](evidence/sp03-mixed-result.json),
+[amendment race](evidence/sp03-concurrency.json), [prior-source preservation](evidence/sp03-preservation.json),
+[browser result](evidence/sp03-ui.json), [implemented design](sp03_design.md).
+
+The source fingerprint is `091389a3ded00313aeaa454d0ece662824ff234ca4a4babca76648a41416ab66`.
+Actual Odoo19 PO parsing read1482 records; traceability covers104 requirements
+across52 sections with132 executable references. The34 new addon methods run
+inside the119/149 totals, not as extra asserted test executions.
+
+The SP02 release archive checksum and129 extracted old custom source files were
+verified before the upgrade rehearsal. Existing vessel/history/certificate,
+shipment/voyage/leg/cargo and immutable approval-request/decision IDs, snapshots,
+policy hash/votes, in-progress state, actual_start and private certificate bytes
+were unchanged. The upgrade created no assumed management contract.
+
+Tests used isolated Community19/Python3.12/PostgreSQL16 development databases.
+Contract activation is internal administration; it is not legal signature,
+statutory approval, accounting recognition or bank execution. Current approval
+routing uses an explicit company/model policy, without expanding a single-vessel
+policy to a multi-vessel source. Native financial/stock/HR permissions remain
+independently required. Remote code review/CI results are recorded separately.
+
+### MG-SP03 remote review and CI
+
+[Draft PR3](https://github.com/yalnajjar2/odoo1/pull/3) is stacked on the SP02
+feature branch; it merges/deploys nothing. Application commit
+`b64ad4946672e4dca141b1a1cd0654931da6afb2` passed all three remote workflows:
+[SP03](https://github.com/yalnajjar2/odoo1/actions/runs/47175181345),
+[governance](https://github.com/yalnajjar2/odoo1/actions/runs/47175181159) and
+[foundation](https://github.com/yalnajjar2/odoo1/actions/runs/47175181070).
+SP03 executed149 methods on clean install and149 on upgrade, with0 failures/
+errors and a successful independent-connection amendment race. The combined
+source fingerprint matches the local checkout. [CI evidence](evidence/sp03-ci-result.json)
+records the exact tested commit and hashes. Subsequent documentation/evidence-only
+updates keep those addon bytes unchanged and skip redundant application tests.
+
+The native UI report verifies layout/direction, six current-source drilldowns and
+real independent approval/activation/amendment actions, not comprehensive
+cross-browser/accessibility certification. Public GitHub review contains the
+structured text report. Automatic approval review declined public publication of
+two UI screenshots because they could include test names/identifiers; all new UI
+images remain in the local delivery archive and are gitignored.

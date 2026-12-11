@@ -16,7 +16,7 @@ BINDING_FIELDS = {'res_model', 'res_id', 'res_field', 'public', 'access_token', 
 
 def _maritime_source(env, model_name, record_id):
     """Classify only relationship IDs, never elevate attachment bytes/names."""
-    if model_name not in MARITIME_MODELS or not record_id or model_name not in env:
+    if model_name not in env['ir.attachment']._mg_maritime_models() or not record_id or model_name not in env:
         return False
     if model_name in ('maintenance.equipment', 'maintenance.request'):
         record = env[model_name].sudo().browse(record_id).exists()
@@ -29,6 +29,11 @@ def _maritime_source(env, model_name, record_id):
 
 class Attachment(models.Model):
     _inherit = 'ir.attachment'
+
+    @api.model
+    def _mg_maritime_models(self):
+        """Server-private extension point for higher-level maritime domains."""
+        return MARITIME_MODELS
 
     def _mg_maritime_source_map(self):
         # The native attachment implementation similarly reads SECURITY_FIELDS
@@ -61,8 +66,9 @@ class Attachment(models.Model):
             # Also filter legacy public attachments, which Odoo normally grants
             # directly in SQL before evaluating parent checks. Subqueries apply
             # the normal parent ACL/rules without materializing business data.
-            alternatives = [Domain('res_model', 'not in', sorted(MARITIME_MODELS))]
-            for model_name in sorted(MARITIME_MODELS):
+            maritime_models = self._mg_maritime_models()
+            alternatives = [Domain('res_model', 'not in', sorted(maritime_models))]
+            for model_name in sorted(maritime_models):
                 if model_name not in self.env:
                     continue
                 model = self.env[model_name]

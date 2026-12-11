@@ -1,0 +1,120 @@
+{
+  "passed": true,
+  "scope": "Native SP03 forms/workflows in Chromium; no Enterprise/UAT or complete accessibility certification.",
+  "scenarios": [
+    {
+      "scenario": "desktop-en",
+      "forms": [
+        {
+          "kind": "vessel",
+          "direction": "ltr",
+          "layout": {
+            "client": 1440,
+            "scroll": 1440,
+            "viewport": 1440
+          }
+        },
+        {
+          "kind": "agreement",
+          "direction": "ltr",
+          "layout": {
+            "client": 1440,
+            "scroll": 1440,
+            "viewport": 1440
+          }
+        }
+      ],
+      "drilldowns": [
+        "action_agreements",
+        "action_voyages",
+        "action_marine_equipment"
+      ],
+      "page_errors": []
+    },
+    {
+      "scenario": "mobile-en",
+      "forms": [
+        {
+          "kind": "vessel",
+          "direction": "ltr",
+          "layout": {
+            "client": 390,
+            "scroll": 390,
+            "viewport": 390
+          }
+        },
+        {
+          "kind": "agreement",
+          "direction": "ltr",
+          "layout": {
+            "client": 390,
+            "scroll": 390,
+            "viewport": 390
+          }
+        }
+      ],
+      "page_errors": []
+    },
+    {
+      "scenario": "desktop-ar",
+      "forms": [
+        {
+          "kind": "vessel",
+          "direction": "rtl",
+          "layout": {
+            "client": 1440,
+            "scroll": 1440,
+            "viewport": 1440
+          }
+        },
+        {
+          "kind": "agreement",
+          "direction": "rtl",
+          "layout": {
+            "client": 1440,
+            "scroll": 1440,
+            "viewport": 1440
+          }
+        }
+      ],
+      "drilldowns": [
+        "action_agreements",
+        "action_voyages",
+        "action_marine_equipment"
+      ],
+      "page_errors": []
+    },
+    {
+      "scenario": "mobile-ar",
+      "forms": [
+        {
+          "kind": "vessel",
+          "direction": "rtl",
+          "layout": {
+            "client": 390,
+            "scroll": 390,
+            "viewport": 390
+          }
+        },
+        {
+          "kind": "agreement",
+          "direction": "rtl",
+          "layout": {
+            "client": 390,
+            "scroll": 390,
+            "viewport": 390
+          }
+        }
+      ],
+      "page_errors": []
+    }
+  ],
+  "workflow": {
+    "independent_approve": "passed",
+    "manager_activate": "passed",
+    "native_amendment_wizard": "passed",
+    "new_version": 2,
+    "original_preserved": true
+  },
+  "completed_at_utc": "2026-12-03T18:22:48.745Z"
+}

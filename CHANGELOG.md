@@ -1,5 +1,15 @@
 # MG-MMS change log
 
+## MG-MMS 19 · MG-SP03 · 2026-12-03
+
+- Added versioned ownership/management agreements, explicit role/cost-party matrix,
+  independent activation, controlled amendments and date-specific resolution.
+- Added complete multi-vessel scope, approval history bridge and permanently frozen
+  uploaded contract evidence; URL evidence rejected.
+- Added actual native Vessel360 drilldowns, extended immutable management history
+  and unique MMSI identity; no parallel financial/inventory subsystem.
+- Actual release evidence is in document26; Enterprise/Odoo.sh and UAT remain separate.
+
 ## MG-MMS 19 · MG-SP02 · 2026-12-02
 
 - Added immutable transaction requests/decisions and policy version snapshots,
