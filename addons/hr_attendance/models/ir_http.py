@@ -15,6 +15,7 @@ class IrHttp(models.AbstractModel):
         if employee or not employee.search_count([], limit=1):
             company = employee.company_id or self.env.company
             res.update({
+                'attendance_based': employee.attendance_based,
                 'attendance_state': employee.attendance_state,
                 'attendance_check_in_ability': employee._has_attendance_check_in_ability() if employee else company.attendance_from_systray,
                 'attendance_device_tracking': company.attendance_device_tracking,
