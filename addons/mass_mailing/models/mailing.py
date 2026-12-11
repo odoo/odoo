@@ -30,9 +30,13 @@ _logger = logging.getLogger(__name__)
 # Syntax of the data URL Scheme: https://tools.ietf.org/html/rfc2397#section-3
 # Used to find inline images
 image_re = re.compile(r"data:(image/[A-Za-z]+);base64,(.*)")
+# Used to find the images of the dynamic product blocks
+product_image_re = re.compile(r"/web/image/product\.template/(\d+)/image_1024")
 DEFAULT_IMAGE_CHUNK_SIZE = 32768
 
 mso_re = re.compile(r"\[if mso\]>[\s\S]*<!\[endif\]")
+# Start of the source of an img tag written as text; quoted values are skipped as a whole.
+img_src_prefix = r"""<img\b(?:[^>"']|"[^"]*"|'[^']*')*?\ssrc=\""""
 
 
 class MailingMailing(models.Model):
@@ -577,6 +581,11 @@ class MailingMailing(models.Model):
         return mailings
 
     def write(self, vals):
+        if len(self) > 1 and any(self._has_product_image(vals.get(fname)) for fname in ('body_arch', 'body_html')):
+            # The product images are converted to attachments owned by one mailing.
+            for mailing in self:
+                mailing.write(dict(vals))
+            return True
         values = vals
         if values.get('body_arch'):
             values['body_arch'] = self._convert_inline_images_to_urls(values['body_arch'])
@@ -1374,13 +1383,15 @@ class MailingMailing(models.Model):
         """
         Find inline base64 encoded images, make an attachement out of
         them and replace the inline image with an url to the attachement.
+        Do the same for product images, as the recipients may not be allowed to
+        read the product (e.g. if it is not published).
         Find VML v:image elements, crop their source images, make an attachement
         out of them and replace their source with an url to the attachement.
         """
         root = lxml.html.fromstring(html_content)
         did_modify_body = False
 
-        conversion_info = []  # list of tuples (image: base64 image, node: lxml node, old_url: string or None, original_id))
+        conversion_info = []  # list of tuples (image: base64 image, node: lxml node, old_url: string, pattern or None, original_id))
         with requests.Session() as session:
             for node in root.iter(lxml.etree.Element, lxml.etree.Comment):
                 if node.tag == 'img':
@@ -1425,6 +1436,13 @@ class MailingMailing(models.Model):
                                 image = image_processor.crop_resize(target_width, target_height, 0, 0)
                                 conversion_info.append((base64.b64encode(image.source), node, url, int(node.attrib.get('data-original-id') or "0")))
 
+        # Convert product images, after the VML ones: they may share the same url.
+        for node, url in self._iter_product_image_sources(root):
+            if image := self._get_product_image(url):
+                # In comments, only replace image sources: the url may appear elsewhere.
+                old_url = None if node.tag == 'img' else re.compile(rf'({img_src_prefix}){re.escape(url)}(?=")')
+                conversion_info.append((image, node, old_url, 0))
+
         # Apply the changes.
         urls = self._create_attachments_from_inline_images([(image, original_id) for (image, _, _, original_id) in conversion_info])
         for ((_image, node, old_url, _original_id), new_url) in zip(conversion_info, urls):
@@ -1433,12 +1451,43 @@ class MailingMailing(models.Model):
                 node.attrib['src'] = new_url
             elif 'base64' in (node.attrib.get('style') or ''):
                 node.attrib['style'] = node.attrib['style'].replace(old_url, new_url)
+            elif isinstance(old_url, re.Pattern):
+                node.text = old_url.sub(rf'\g<1>{new_url}', node.text)
             else:
                 node.text = node.text.replace(old_url, new_url)
 
         if did_modify_body:
             return lxml.html.tostring(root, encoding='unicode')
         return html_content
+
+    def _has_product_image(self, html_content):
+        return bool(html_content) and any(self._iter_product_image_sources(lxml.html.fromstring(html_content)))
+
+    def _iter_product_image_sources(self, root):
+        """ Yield (node, url) for each product image used as the source of an img
+        tag, including the img tags of mso comments. """
+        for node in root.iter(lxml.etree.Element, lxml.etree.Comment):
+            if node.tag == 'img':
+                urls = [node.get('src', '')]
+            elif isinstance(node, lxml.etree._Comment) and mso_re.match(node.text or ''):
+                urls = re.findall(rf'{img_src_prefix}([^"]+)"', node.text)
+            else:
+                continue
+            for url in urls:
+                if product_image_re.fullmatch(url):
+                    yield node, url
+
+    def _get_product_image(self, url):
+        """ Return the base64 image behind a product image url, if the current user can read it. """
+        match = product_image_re.fullmatch(url)
+        if not match:
+            return None
+        try:
+            product = self.env['ir.binary']._find_record(res_model='product.template', res_id=int(match[1]), field='image_1024')
+        except UserError:
+            return None
+        image = product.image_1024
+        return image.to_base64().encode() if image else None
 
     def _create_attachments_from_inline_images(self, b64images):
         if not b64images:
