@@ -66,6 +66,9 @@ class AccountMove(models.Model):
             'domain': [('id', 'in', self.peppol_response_ids.ids)],
         }
 
+    def _get_peppol_move_state_responses(self):
+        return self.peppol_response_ids.filtered(lambda r: r.peppol_state == 'done')
+
     def action_send_and_print(self):
         for move in self:
             move.commercial_partner_id.button_account_peppol_check_partner_endpoint(company=move.company_id)
@@ -100,7 +103,7 @@ class AccountMove(models.Model):
     @api.depends('state', 'peppol_response_ids.peppol_state')
     def _compute_peppol_move_state(self):
         for move in self:
-            if valid_statuses := move.peppol_response_ids.filtered(lambda r: r.peppol_state == 'done').mapped('response_code'):
+            if valid_statuses := move._get_peppol_move_state_responses().mapped('response_code'):
                 if 'RE' in valid_statuses:
                     move.peppol_move_state = 'RE'
                 elif any(status in {'AP', 'PD'} for status in valid_statuses):
