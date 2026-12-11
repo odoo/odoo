@@ -5,6 +5,7 @@ import werkzeug
 
 from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError
+from odoo.http import request
 
 import logging
 _logger = logging.getLogger(__name__)
@@ -77,6 +78,7 @@ class WebsiteRewrite(models.Model):
 
     @api.depends('url_from', 'redirect_type', 'website_id')
     def _compute_is_url_from_exist(self):
+<<<<<<< 3899fb2c5ab7abcba8518bdba342e32b4e138753
         all_websites = self.env['website'].search([])
         self.is_url_from_exist = False
         # The redirection is served as a fallback when the visitors end up in a
@@ -101,6 +103,36 @@ class WebsiteRewrite(models.Model):
                 if url_by_rewrite[rewrite] in served_urls:
                     rewrite.is_url_from_exist = True
                     del url_by_rewrite[rewrite]
+||||||| 370206b888c1433ac1e49cd5f8b9e9f79c9a4c39
+        for rewrite in self:
+            exists = False
+            if rewrite.url_from and rewrite.redirect_type in ['301', '302']:
+                url = rewrite.url_from.rstrip('/')
+                exists = self.env['website.page'].search_count([('url', '=', rewrite.url_from)], limit=1) > 0
+                if not exists:
+                    try:
+                        self.env['ir.http']._match(url)
+                        exists = True
+                    except werkzeug.exceptions.NotFound:
+                        exists = False
+
+            rewrite.is_url_from_exist = exists
+=======
+        for rewrite in self:
+            exists = False
+            if rewrite.url_from and rewrite.redirect_type in ['301', '302']:
+                url = rewrite.url_from.rstrip('/')
+                exists = self.env['website.page'].search_count([('url', '=', rewrite.url_from)], limit=1) > 0
+                # `_match` needs the HTTP request
+                if not exists and request:
+                    try:
+                        self.env['ir.http']._match(url)
+                        exists = True
+                    except werkzeug.exceptions.NotFound:
+                        exists = False
+
+            rewrite.is_url_from_exist = exists
+>>>>>>> ad4a782d3ccfe73e41d103f7e5251530fea6a1f3
 
     @api.onchange('route_id')
     def _onchange_route_id(self):
