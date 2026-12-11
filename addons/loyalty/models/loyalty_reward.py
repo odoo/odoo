@@ -203,58 +203,84 @@ class LoyaltyReward(models.Model):
                  'discount', 'currency_id', 'discount_applicability', 'all_discount_product_ids')
     def _compute_description(self):
         for reward in self:
-            reward_string = ""
-            if reward.program_type == 'gift_card':
-                reward_string = _("Gift Card")
-            elif reward.program_type == 'ewallet':
-                reward_string = _("eWallet")
-            elif reward.reward_type == 'product':
-                max_product_in_description = 5
-                products = reward.reward_product_ids
-                if len(products) == 0:
-                    reward_string = _('Free Product')
-                elif len(products) == 1:
-                    reward_string = _('Free Product - %s', reward.reward_product_id.with_context(display_default_code=False).display_name)
-                elif len(products) <= max_product_in_description:
-                    reward_string = _('Free Product - [%s]', ', '.join(products.with_context(display_default_code=False).mapped('display_name')))
+            reward.description = reward._get_default_description()
+
+    def _get_default_description(self):
+        """Return the generated description in the language of the environment."""
+        self.ensure_one()
+        _ = self.env._
+        reward_string = ""
+        if self.program_type == 'gift_card':
+            reward_string = _("Gift Card")
+        elif self.program_type == 'ewallet':
+            reward_string = _("eWallet")
+        elif self.reward_type == 'product':
+            max_product_in_description = 5
+            products = self.reward_product_ids
+            if len(products) == 0:
+                reward_string = _('Free Product')
+            elif len(products) == 1:
+                reward_string = _('Free Product - %s', self.reward_product_id.with_context(display_default_code=False).display_name)
+            elif len(products) <= max_product_in_description:
+                reward_string = _('Free Product - [%s]', ', '.join(products.with_context(display_default_code=False).mapped('display_name')))
+            else:
+                # the description names the discount product, whose name is indexed:
+                # listing hundreds of products overflows the index row size
+                reward_string = _(
+                    'Free Product - [%(products)s, and %(count)s more]',
+                    products=', '.join(
+                        products[:max_product_in_description].with_context(display_default_code=False).mapped('display_name')
+                    ),
+                    count=len(products) - max_product_in_description,
+                )
+        elif self.reward_type == 'discount':
+            format_string = '%(amount)g %(symbol)s'
+            if self.currency_id.position == 'before':
+                format_string = '%(symbol)s %(amount)g'
+            formatted_amount = format_string % {'amount': self.discount, 'symbol': self.currency_id.symbol}
+            if self.discount_mode == 'percent':
+                reward_string = _('%g%% on ', self.discount)
+            elif self.discount_mode == 'per_point':
+                reward_string = _('%s per point on ', formatted_amount)
+            elif self.discount_mode == 'per_order':
+                reward_string = _('%s on ', formatted_amount)
+            # translations tend to lose the trailing space of the terms above
+            if reward_string:
+                reward_string = reward_string.rstrip() + ' '
+            if self.discount_applicability == 'order':
+                reward_string += _('your order')
+            elif self.discount_applicability == 'cheapest':
+                reward_string += _('the cheapest product')
+            elif self.discount_applicability == 'specific':
+                product_available = self.env['product.product'].search(self._get_discount_product_domain(), limit=2)
+                if len(product_available) == 1:
+                    reward_string += product_available.with_context(display_default_code=False).display_name
                 else:
-                    # the description names the discount product, whose name is indexed:
-                    # listing hundreds of products overflows the index row size
-                    reward_string = _(
-                        'Free Product - [%(products)s, and %(count)s more]',
-                        products=', '.join(
-                            products[:max_product_in_description].with_context(display_default_code=False).mapped('display_name')
-                        ),
-                        count=len(products) - max_product_in_description,
-                    )
-            elif reward.reward_type == 'discount':
+                    reward_string += _('specific products')
+            if self.discount_max_amount:
                 format_string = '%(amount)g %(symbol)s'
-                if reward.currency_id.position == 'before':
+                if self.currency_id.position == 'before':
                     format_string = '%(symbol)s %(amount)g'
-                formatted_amount = format_string % {'amount': reward.discount, 'symbol': reward.currency_id.symbol}
-                if reward.discount_mode == 'percent':
-                    reward_string = _('%g%% on ', reward.discount)
-                elif reward.discount_mode == 'per_point':
-                    reward_string = _('%s per point on ', formatted_amount)
-                elif reward.discount_mode == 'per_order':
-                    reward_string = _('%s on ', formatted_amount)
-                if reward.discount_applicability == 'order':
-                    reward_string += _('your order')
-                elif reward.discount_applicability == 'cheapest':
-                    reward_string += _('the cheapest product')
-                elif reward.discount_applicability == 'specific':
-                    product_available = self.env['product.product'].search(reward._get_discount_product_domain(), limit=2)
-                    if len(product_available) == 1:
-                        reward_string += product_available.with_context(display_default_code=False).display_name
-                    else:
-                        reward_string += _('specific products')
-                if reward.discount_max_amount:
-                    format_string = '%(amount)g %(symbol)s'
-                    if reward.currency_id.position == 'before':
-                        format_string = '%(symbol)s %(amount)g'
-                    formatted_amount = format_string % {'amount': reward.discount_max_amount, 'symbol': reward.currency_id.symbol}
-                    reward_string += _(' (Max %s)', formatted_amount)
-            reward.description = reward_string
+                formatted_amount = format_string % {'amount': self.discount_max_amount, 'symbol': self.currency_id.symbol}
+                reward_string += _(' (Max %s)', formatted_amount)
+        return reward_string
+
+    def _update_default_description_translations(self):
+        """Store the generated description in every installed language.
+
+        The compute only produces the description in the language of the
+        current user, which would otherwise be shown to all customers.
+        A description edited by the user is left untouched.
+        """
+        langs = [code for code, _name in self.env['res.lang'].get_installed()]
+        for reward in self:
+            if not reward.description or reward.description != reward._get_default_description():
+                continue
+            # update_field_translations writes the field again, avoid recursing via write
+            reward.with_context(loyalty_skip_description_translations=True).update_field_translations('description', {
+                lang: reward.with_context(lang=lang)._get_default_description()
+                for lang in set(langs) | {'en_US'}
+            })
 
     @api.depends('reward_type', 'discount_applicability', 'discount_mode')
     def _compute_is_global_discount(self):
@@ -286,6 +312,7 @@ class LoyaltyReward(models.Model):
     def create(self, vals_list):
         res = super().create(vals_list)
         res._create_missing_discount_line_products()
+        res._update_default_description_translations()
         return res
 
     def write(self, vals):
@@ -295,6 +322,12 @@ class LoyaltyReward(models.Model):
             # Keep the name of our discount product up to date
             for reward in self:
                 reward.discount_line_product_id.write({'name': reward.description})
+        if not self.env.context.get('loyalty_skip_description_translations') and vals.keys() & {
+            'description', 'reward_type', 'reward_product_id', 'reward_product_tag_id', 'discount',
+            'discount_mode', 'discount_applicability', 'discount_max_amount', 'discount_product_ids',
+            'discount_product_category_id', 'discount_product_tag_id', 'discount_product_domain',
+        }:
+            self._update_default_description_translations()
         if 'active' in vals:
             if vals['active']:
                 self.discount_line_product_id.action_unarchive()
