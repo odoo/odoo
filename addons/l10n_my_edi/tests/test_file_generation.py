@@ -1032,6 +1032,21 @@ class L10nMyEDITestFileGeneration(L10nMyEDITestFileGenerationCommon):
         _file, errors = myinvois_document._myinvois_generate_xml_file()
         self.assertFalse(errors)
 
+    @freeze_time("2024-07-15 10:00:00")
+    def test_31_phone_number_national_format(self):
+        """ A phone number in the national format is sent in the E.164 format required by MyInvois. """
+        self.partner_a.phone = '017-123 4567'
+        invoice = self.init_invoice('out_invoice', taxes=self.company_data['default_tax_sale'], products=self.product_a, post=True)
+        myinvois_document = invoice._create_myinvois_document()
+
+        file, errors = myinvois_document._myinvois_generate_xml_file()
+        self.assertFalse(errors)
+        self._assert_node_values(
+            etree.fromstring(file),
+            'cac:AccountingCustomerParty/cac:Party/cac:Contact/cbc:Telephone',
+            '+60171234567',
+        )
+
     def _assert_node_values(self, root, node_path, text, attributes=None):
         node = root.xpath(node_path, namespaces=NS_MAP)
 

@@ -327,7 +327,7 @@ class AccountEdiXmlUBLMyInvoisMY(models.AbstractModel):
             'cac:Contact': {
                 'cbc:ID': {'_text': partner.id},
                 'cbc:Name': {'_text': partner.name},
-                'cbc:Telephone': {'_text': self._l10n_my_edi_get_formatted_phone_number(partner.phone)},
+                'cbc:Telephone': {'_text': self._l10n_my_edi_get_formatted_phone_number(partner)},
                 'cbc:ElectronicMail': {'_text': partner.email},
             } if role != 'delivery' else None,
         }
@@ -582,7 +582,7 @@ class AccountEdiXmlUBLMyInvoisMY(models.AbstractModel):
             phone_number = partner.phone
             # 'NA' is a valid value in some cases, e.g. consolidated invoices.
             if phone_number != 'NA':
-                phone = self._l10n_my_edi_get_formatted_phone_number(phone_number)
+                phone = self._l10n_my_edi_get_formatted_phone_number(partner)
                 if E_164_REGEX.match(phone) is None:
                     self._l10n_my_edi_make_validation_error(constraints, 'phone_number_format', partner_type, partner.display_name)
             elif not phone_number:
@@ -827,9 +827,9 @@ class AccountEdiXmlUBLMyInvoisMY(models.AbstractModel):
         return prepaid_amount
 
     @api.model
-    def _l10n_my_edi_get_formatted_phone_number(self, number):
+    def _l10n_my_edi_get_formatted_phone_number(self, partner):
         # the phone number MUST follow the E.164 format.
-        # Don't try to reformat too much, we don't want to risk messing it up
+        number = partner.phone_sanitized or partner.phone
         if not number:
             return ''  # This wouldn't happen in the file as it's caught in the validation errors, but the vals are exported before these checks are done.
         return number.replace(' ', '').replace('(', '').replace(')', '').replace('-', '')
