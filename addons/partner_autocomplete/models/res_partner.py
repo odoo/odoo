@@ -326,6 +326,7 @@ class ResPartner(models.Model):
                     field: value for field, value in partner_data.items()
                     if field in partner._fields and value and (field in partner_fields or not partner[field])
                 }
+                partner_data.update(self._extract_m2o_ids(partner_data))
                 if additional_identifiers := partner_data.get('additional_identifiers'):
                     # additional_identifiers will be updated by the new values but we don't modify the existing ones.
                     partner_data['additional_identifiers'] = {
@@ -400,3 +401,11 @@ class ResPartner(models.Model):
             return False
 
         return partner_domain
+
+    def _extract_m2o_ids(self, iap_data):
+        """ Extract m2o ids from data (because of _format_data_company) """
+        extracted_data = {}
+        for fname, val in iap_data.items():
+            if isinstance(val, dict) and self._fields[fname].type == 'many2one':
+                extracted_data[fname] = val.get('id', False)
+        return extracted_data
