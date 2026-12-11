@@ -315,7 +315,7 @@ class PricelistItem(models.Model):
 
     @api.constrains('price_min_margin', 'price_max_margin')
     def _check_margin(self):
-        if any(item.price_min_margin > item.price_max_margin for item in self):
+        if any(item.price_max_margin and item.price_min_margin > item.price_max_margin for item in self):
             raise ValidationError(_('The minimum margin should be lower than the maximum margin.'))
 
     @api.constrains('product_id', 'product_tmpl_id', 'categ_id')
