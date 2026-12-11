@@ -1,6 +1,6 @@
 # 26 · MG-MMS implementation status
 
-Controlling brief: 2026-12-02. Current delivery scope is **MG-SP04**, retaining the verified MG-SP00 / MG-SP01 / MG-SP02 / MG-SP03 baseline.
+Controlling brief: 2026-12-02. Current delivery scope is **MG-SP05**, retaining the verified MG-SP00 / MG-SP01 / MG-SP02 / MG-SP03 / MG-SP04 baseline.
 Statuses apply to the stated capability, not to every requirement bearing the
 same module name. No status is Accepted without business-owner UAT.
 
@@ -224,3 +224,58 @@ pending typed future workflows; native Accounting permissions remain independent
 Posted analytic results describe the selected accessible account scope, not full
 voyage P&L or financial close. No bank execution, legal signature or external
 provider integration is implied.
+
+## MG-SP05 · Voyage control and daily reports · 2026-12-11
+
+The stated operational common-code slice is **Verified** locally. Broader
+technical consequences, financial budget control and certified voyage financial
+close remain separate requirements; no owner UAT status is Accepted.
+
+| Gate | Status | Executed evidence |
+|---|---|---|
+| SP05-CONTROL | Verified | Permanent reference/legal entity; executed identity and departure preserved; half-open reservation and independent actual execution exclusion, including batch calls |
+| SP05-PASSAGES | Verified | Independent sea-leg sailing/completion and port arrival/departure, typed server clocks, active children block parent completion |
+| SP05-REPORTS | Verified | Ten report types, explicit unknown position, separate factual clocks, immutable filed content/files, correction lineage and source-authorized UUID/digest replay |
+| SP05-EVIDENCE | Verified | Immutable configured readiness input facts and administrative close/reopen; approved-estimate planning versions preserve original source scope after anchor changes |
+| SP05-SECURITY | Verified | Complete commercial/vessel/company scope on source, children, historical JSON, approvals and files; native JSON-2/import/download and forged state/default tests |
+| SP05-INSTALL | Verified | Final15-addon clean281 and upgrade281 methods, all0 failures/0 errors; all13 test-bearing modules executed |
+| SP05-COMPAT | Verified | Full20-addon mixed regression311 methods,0/0; both suites and all18 test-bearing modules included |
+| SP05-PRESERVE | Verified | Actual released-SP04 source248 verified blobs; IDs, executing voyage/live approval/departure, fixed native Sales fixture, approved estimate and private bytes preserved |
+| SP05-RACE | Verified | Independent physical PostgreSQL backends reject simultaneous planning/execution and duplicate report creation; exact retry retains receipt/authority/revision |
+| SP05-UI | Verified |36 EN/AR desktop/mobile native forms,2 Kanban; real independent approval, passage/port execution, binary upload/download/freeze, correction, forecastv2 and administrative close/reopen; zero page errors |
+| SP05-CI | Verified | Five actual GitHub Actions workflows passed on35f2b23188355747dbb73a0d744f43df86b1f06b; SP02–SP05 each311 clean/311 upgrade, foundation62/62; independent SP05 races and source hashes match local |
+| SP05-EE/UAT | Blocked | Licensed Enterprise/Odoo.sh, owner acceptance and production release remain separate gates |
+
+Application commit: `7699b8dc7de580bfff7d0e8d2247c50919ac4b4c`.
+Canonical15-addon fingerprint: `3e6dc54ad553cf074f8264a1b450f50ac95fbcf6ee95d583c596a1c9df1eda1b`.
+Full20-addon regression fingerprint: `941f77e183dec98ef4e3c17f47d3287f323c59c023d91afab8454441dc54c820`.
+The actual SP04 baseline was commit `45858a60661af9eb77f5919a00ddfddc344c3e30`,
+tree `e649625a0a0c98e7658facef91dba938a8ee0ed0`. Every current proof binds the
+same frozen15-addon source; mixed regression additionally binds all legacy addons.
+
+[Original PR#8](https://github.com/yalnajjar2/odoo1/pull/8) targeted PR#4. The repository owner subsequently merged that completed implementation into the current19.0 target. The requested [PR#6 repair](https://github.com/yalnajjar2/odoo1/pull/6) updates its feature branch only; it does not modify19.0 or a production database. Evidence:
+[validation](evidence/sp05-validation.json), [mixed regression](evidence/sp05-mixed-result.json),
+[preservation](evidence/sp05-preservation.json), [concurrency](evidence/sp05-concurrency.json),
+[native UI](evidence/sp05-ui.json). Review details: [SP05 verification](sp05_verification.md).
+Screenshots are local, gitignored archive artifacts; public review contains only
+structured text evidence. Synthetic UI accounts/policies/company were archived,
+temporary actions removed and the private password file deleted after testing.
+
+These planning histories reserve no money and create no journal entries. Reported
+ROB is not inventory reconciliation. Administrative close does not certify full
+financial close or statutory readiness. The retained legacy accounting profile
+keeps its own native posted-accounting guard. No bank execution, provider
+connection, encrypted offline client or complete ship-to-shore synchronization
+is asserted by this release.
+
+### MG-SP05 remote verification
+
+Final CI commit: `35f2b23188355747dbb73a0d744f43df86b1f06b`. The earlier implementation commit7699b8dc7de580bfff7d0e8d2247c50919ac4b4c and the final CI commit contain identical addon bytes; the latter also corrects the historical SP04 validation script to accept the additive15-addon bridge. All original required-module and forbidden-legacy guards remain.
+
+[SP05](https://github.com/yalnajjar2/odoo1/actions/runs/48679809500), [SP04](https://github.com/yalnajjar2/odoo1/actions/runs/48679809259), [SP03](https://github.com/yalnajjar2/odoo1/actions/runs/48679809220) and [SP02](https://github.com/yalnajjar2/odoo1/actions/runs/48679809321) each executed311 clean and311 upgrade methods,0 failures/0 errors. All20-addon source hashes equal the local mixed fingerprint. [Foundation](https://github.com/yalnajjar2/odoo1/actions/runs/48679809178) executed62/62 and preserved legacy values. SP05 additionally verified reservation/execution/report races against the canonical15-addon hash. [Structured remote evidence](evidence/sp05-ci-result.json) records actual runs, steps and method summaries. Subsequent documentation/evidence-only updates keep those tested addon bytes unchanged.
+
+### PR6 reconciliation after owner merges
+
+The user reported the older SP05 request conflicting with19.0. A real merge at target52d73ea5c9532529ca629e1a073db3ac3f8abf75 identified55 unmerged paths. The resolution retains the target's canonical15-addon bridge, removes the competing unmerged foundational implementation and adapts its useful native posted-GL close/reopen regression. MG-SP06 is excluded. The canonical maritime implementation fingerprint remains unchanged; fresh mixed validation and GitHub state are recorded in [the resolution note](sp05_pr6_resolution.md) and [structured evidence](evidence/sp05-pr6-resolution.json).
+
+Fresh PR6 repair validation:312 clean-install and312 upgrade methods,0/0, across20 custom addons andall18 test-bearing modules. The15-addon runtime code remains identical to the completed SP05 implementation; the additional method strengthens the optional legacy accounting-profile closing guard. [Actual repair validation](evidence/sp05-pr6-validation.json).

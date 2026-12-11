@@ -37,8 +37,9 @@ if not required <= selected:
     raise SystemExit('The actual maritime suite does not yet install all SP04 chartering, estimation and governance components.')
 if {'mg_land_transport','mg_container','mg_logistics_accounting','mg_logistics_suite'} & selected:
     raise SystemExit('Maritime suite unexpectedly includes legacy land/container/accounting dependencies.')
-if len(selected) != 14:
-    raise SystemExit('Expected the documented 14-addon maritime closure; found '+str(len(selected)))
+# Later additive maritime slices remain part of the actual suite. Required
+# commercial/governance modules and forbidden legacy dependencies above stay
+# enforced; a historical module count must not reject a valid higher bridge.
 installs=['mg_maritime_suite']
 if legacy:
     visit('mg_logistics_suite');installs.append('mg_logistics_suite')

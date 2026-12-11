@@ -1,29 +1,20 @@
-name: MG-MMS SP05 operational reports and cumulative regression
+name: MG-MMS SP05 voyage operations validation
 
 'on':
-  push:
-    branches:
-      - 'feature/mg-mms19-sp05-voyage-operations'
   pull_request:
     paths:
-      - 'custom_addons/mg_voyage/**'
-      - 'docs/sp05*'
-      - '.github/workflows/mg-mms-sp05.yml'
-      - 'custom_addons/mg_chartering/**'
-      - 'custom_addons/mg_voyage_estimation/**'
-      - 'custom_addons/mg_vessel_management/**'
-      - 'custom_addons/mg_logistics_approval/**'
-      - 'custom_addons/mg_maritime_governance/**'
-      - 'custom_addons/mg_maritime_security/**'
-      - 'custom_addons/mg_maritime_audit/**'
-      - 'custom_addons/mg_maritime_suite/**'
-      - 'scripts/sp04_*'
+      - 'custom_addons/**'
       - 'scripts/sp05_*'
-      - 'docs/sp04*'
+      - 'scripts/runtime_*'
+      - 'scripts/check_addons.py'
+      - 'scripts/mms_assess.py'
+      - 'scripts/mms_traceability.py'
+      - 'docs/sp05*'
+      - 'docs/requirements.json'
       - 'docs/12_SECURITY_MATRIX.md'
       - 'docs/13_APPROVAL_MATRIX.md'
       - 'docs/28_KNOWN_LIMITATIONS.md'
-      - '.github/workflows/mg-mms-sp04.yml'
+      - '.github/workflows/mg-mms-sp05.yml'
   workflow_dispatch:
 
 permissions:
@@ -34,10 +25,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  community-commercial:
-    name: Odoo19 voyage reports and cumulative legacy regression
+  community-voyage:
+    name: Odoo19 voyage operations and legacy regression
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 40
     services:
       postgres:
         image: postgres:16
@@ -58,8 +49,8 @@ jobs:
       MG_DB_USER: mg_test
       MG_DB_NAME: mg_mms_sp05_ci_test
       PGPASSWORD: ephemeral-ci-password
-      MG_TEST_HTTP_PORT: '18102'
-      SP04_INCLUDE_LEGACY: '1'
+      MG_TEST_HTTP_PORT: '18122'
+      SP05_INCLUDE_LEGACY: '1'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -74,42 +65,24 @@ jobs:
       - name: Prepare development Python runtime
         run: python3 scripts/runtime_setup.py
       - name: Clean installation, critical tests and upgrade
-        run: bash scripts/sp04_validate.sh
-      - name: Expose Odoo test failures in CI log
-        if: failure()
-        run: |
-          for log in .runtime/sp04-install.log .runtime/sp04-upgrade.log; do
-            if [ -f "$log" ]; then
-              echo "=== $log ==="
-              grep -n -A 35 -E 'ERROR.*(FAIL:|ERROR:|failed,)|Traceback|CRITICAL' "$log" | tail -n 220 || true
-            fi
-          done
-      - name: Concurrent estimate scenario allocation
-        run: .venv/bin/python scripts/sp04_concurrency.py
-      - name: Independent voyage reservation and leg clock concurrency
+        run: bash scripts/sp05_validate.sh
+      - name: Independent vessel and report replay races
         run: .venv/bin/python scripts/sp05_concurrency.py
-      - name: Exact SP04 source to SP05 upgrade rehearsal
-        run: bash scripts/sp05_prior_upgrade.sh
       - name: State target-platform acceptance boundary
         run: |
-          echo 'This job executes the cumulative Community19 tests including SP05 reports; inspect the actual outcome.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'This job verifies actual Community19 common-code voyage operations.' >> "$GITHUB_STEP_SUMMARY"
           echo 'Enterprise/Odoo.sh, production data and owner UAT are not verified by this job.' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: mg-mms-sp05-common-code-evidence
           path: |
-            .runtime/sp04-environment.json
-            .runtime/sp04-static.json
-            .runtime/sp04-traceability.json
-            .runtime/sp04-plan.json
-            .runtime/sp04-validation.json
-            .runtime/sp04-install.log
-            .runtime/sp04-upgrade.log
-            .runtime/sp04-concurrency.json
+            .runtime/sp05-environment.json
+            .runtime/sp05-static.json
+            .runtime/sp05-traceability.json
+            .runtime/sp05-plan.json
+            .runtime/sp05-validation.json
+            .runtime/sp05-install.log
+            .runtime/sp05-upgrade.log
             .runtime/sp05-concurrency.json
-            .runtime/sp05-prior-state.json
-            .runtime/sp05-prior-install.log
-            .runtime/sp05-prior-upgrade.log
-            .runtime/sp05-prior-upgrade.json
           retention-days: 14

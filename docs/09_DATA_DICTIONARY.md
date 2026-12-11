@@ -122,3 +122,23 @@ Native `sale.order.line.product_uom_id`, `tax_ids`, invoice relations/counters,
 `account.analytic.line.auto_account_id` and `move_line_id` were checked against this
 Odoo19 checkout. Master definitions and standard accounting remain native; study
 versions do not create a parallel price list, exchange-rate table or ledger.
+
+## MG-SP05 additive operational schema
+
+| Model / field group | Meaning and integrity contract |
+|---|---|
+| `mg.voyage`: `voyage_type`, `fixture_id`, `estimate_id` | Explicit operational classification and optional existing commercial anchors; matching company/vessel/fixture; legal entity/reference permanent. Unknown legacy type remains unknown. |
+| `mg.voyage`: `mg_operations_revision` | Private server revision for serialized operational writes; independent of material approval revision. |
+| `mg.voyage.leg`: `state`, `actual_start`, `actual_end` | Planned/sailing/completed/cancelled; guarded actual clocks. Existing planned endpoints/distance remain source terms. |
+| `mg.voyage.port.call` | Voyage/company/port, sequence, terminal and optional agent; planned ETA/ETD, guarded ATA/ATD; planned/arrived/departed/cancelled. |
+| `mg.voyage.event`: `leg_id`, `port_call_id` | Optional authorized same-voyage operation references. |
+| `mg.voyage.noon.report`: type/clocks | Ten `report_type` values; event `reported_at`, client `issued_at`, server `received_at`, native creation `recorded_at`. Legacy unknown receipt is not backdated. |
+| Report facts | Explicit `position_reported`, coordinates, distance/hours/speed, reported fuel/ROB, weather/equipment status, updated ETA; reported ROB is not stock valuation. |
+| Report identity/history | Server `source_uuid`, `payload_digest`, draft/filed, filing actor/time/evidence, revision/predecessor/correction reason. Company/UUID unique; a revision has at most one successor. |
+| `mg.voyage.readiness` | Immutable stage/result plus actor/time/company/vessel and configured-check facts/JSON/hash. |
+| `mg.voyage.close` | Immutable administrative close/reopen notes, reviewer/source authority and snapshot; no GL closing certification. |
+| `mg.voyage.budget`, `.forecast` | Immutable approved-estimate planning values, currency, source request, reason, version and predecessor; no reserved/available money balance. |
+| `mg.approval.request.mg_control_voyage_id` | Server-captured typed link for new voyage requests. Legacy requests retain source-model/source-ID protection. |
+| Report correction / planning capture wizards | Transient source-authorized dialogs, not persistent transaction substitutes. |
+
+All new operation/evidence links use native company consistency and restricted deletion. `mg.voyage.cargo` remains canonical; no `mg.voyage.cargo.allocation` shadow table is introduced.

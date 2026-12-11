@@ -1,3 +1,6 @@
+from copy import deepcopy
+from datetime import timedelta
+
 from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import new_test_user, tagged
@@ -126,71 +129,94 @@ class TestLogisticsAccounting(AccountTestInvoicingCommon):
                 'mg_shipment_id': foreign_shipment.id,
             })
 
-    def test_sp05_controlled_voyage_closure_requires_real_posted_gl(self):
+    def test_sp05_voyage_close_requires_posted_gl_and_preserves_review_history(self):
+        # This module also supports the standalone legacy logistics profile;
+        # the extra integration assertion applies when the maritime bridge is
+        # actually installed, rather than introducing a reverse dependency.
+        if 'mg.voyage.close' not in self.env:
+            self.skipTest('SP05 voyage control is not installed in this profile.')
         company = self.env.company
-        typ = self.env['mg.vessel.type'].create({
+        vessel_type = self.env['mg.vessel.type'].create({
             'name': 'Accounting closure vessel type', 'company_id': company.id,
             'minimum_crew': 0, 'block_critical_maintenance': False})
         vessel = self.env['mg.vessel'].create({
             'name': 'SP05 accounting closure vessel', 'code': 'SP05-GL-CLOSE',
-            'company_id': company.id, 'vessel_type_id': typ.id, 'operational_state': 'available'})
+            'company_id': company.id, 'vessel_type_id': vessel_type.id,
+            'operational_state': 'available'})
+        start = fields.Datetime.now() - timedelta(days=1)
         voyage = self.env['mg.voyage'].create({
             'company_id': company.id, 'currency_id': company.currency_id.id,
             'vessel_id': vessel.id, 'origin_id': self.origin.id,
-            'destination_id': self.destination.id, 'planned_start': '2026-12-10 00:00:00',
-            'planned_end': '2026-12-15 00:00:00', 'operation_control_enabled': True,
+            'destination_id': self.destination.id,
+            'planned_start': start, 'planned_end': start + timedelta(days=5),
             'voyage_type': 'ballast'})
         leg = self.env['mg.voyage.leg'].create({
-            'voyage_id': voyage.id, 'origin_id': self.origin.id, 'destination_id': self.destination.id,
+            'voyage_id': voyage.id, 'origin_id': self.origin.id,
+            'destination_id': self.destination.id,
             'planned_start': voyage.planned_start, 'planned_end': voyage.planned_end})
         approver = new_test_user(self.env, login='sp05_gl_approver',
-            groups='mg_logistics_core.group_logistics_user',
-            company_id=company.id, company_ids=[Command.set(company.ids)])
+            groups='mg_logistics_core.group_logistics_user', company_id=company.id,
+            company_ids=[Command.set(company.ids)])
         self.env['mg.approval.policy'].create({
             'name': 'SP05 accounting closure approval', 'company_id': company.id,
             'model_id': self.env['ir.model']._get_id('mg.voyage'), 'minimum_amount': 0,
             'approver_ids': [Command.set(approver.ids)]})
+        voyage.action_plan()
         voyage.action_submit()
         voyage.with_user(approver).action_approve()
         voyage.action_ready()
         voyage.action_start()
-        leg.action_start_leg()
-        leg.action_complete_leg()
+        departure = voyage.actual_start
+        leg.action_start()
+        leg.action_complete()
         voyage.action_complete()
         voyage.action_financial_review()
-        voyage.write({'financial_review_note': 'Native GL reviewed', 'close_note': 'Controlled file complete'})
+        voyage.write({'financial_review_note': 'Native GL reviewed',
+                      'close_note': 'Synthetic operational review complete'})
         self.env.user.group_ids += self.env.ref('account.group_account_readonly')
         with self.assertRaisesRegex(UserError, 'posted income or expense'), self.cr.savepoint():
             voyage.action_close()
+        self.assertEqual(voyage.state, 'financial_review')
+        self.assertFalse(voyage.close_ids)
         move = self.env['account.move'].create({
-            'date': fields.Date.today(), 'journal_id': self.company_data['default_journal_misc'].id,
+            'date': fields.Date.today(),
+            'journal_id': self.company_data['default_journal_misc'].id,
             'mg_voyage_id': voyage.id,
             'line_ids': [
                 Command.create({'name': 'Synthetic voyage revenue',
-                    'account_id': self.company_data['default_account_revenue'].id, 'credit': 200}),
+                    'account_id': self.company_data['default_account_revenue'].id,
+                    'credit': 200}),
                 Command.create({'name': 'Synthetic voyage cost',
-                    'account_id': self.company_data['default_account_expense'].id, 'debit': 200}),
+                    'account_id': self.company_data['default_account_expense'].id,
+                    'debit': 200}),
             ]})
         with self.assertRaisesRegex(UserError, 'draft journal entries'), self.cr.savepoint():
             voyage.action_close()
+        self.assertFalse(voyage.close_ids)
         move.action_post()
         self.assertEqual(move.state, 'posted')
         voyage.action_close()
         self.assertEqual(voyage.state, 'closed')
-        closed = voyage.operation_record_ids.filtered(lambda r: r.record_type == 'close')
+        closed = voyage.close_ids
         self.assertEqual(len(closed), 1)
+        self.assertEqual(closed.kind, 'administrative_close')
         self.assertEqual(closed.actor_id, self.env.user)
+        self.assertEqual(closed.source_request_id, voyage.approval_request_id)
+        original_snapshot = deepcopy(closed.snapshot)
+        original_hash = closed.snapshot_hash
         voyage.write({'reopen_reason': 'Synthetic follow-up review'})
         voyage.action_reopen()
         self.assertEqual(voyage.state, 'financial_review')
-        # A previously-read One2many need not be re-sorted after the append.
-        records = self.env['mg.voyage.operation.record'].search([
-            ('voyage_id', '=', voyage.id),
-        ])
-        reopened = records.filtered(lambda record: record.record_type == 'reopen')
+        records = self.env['mg.voyage.close'].search([('voyage_id', '=', voyage.id)])
+        reopened = records.filtered(lambda record: record.kind == 'reopen')
+        self.assertEqual(len(records), 2)
         self.assertEqual(len(reopened), 1)
         self.assertEqual(records[:1], reopened)
-        self.assertGreater(reopened.revision, closed.revision)
+        self.assertGreater(reopened.id, closed.id)
         self.assertEqual(reopened.actor_id, self.env.user)
         self.assertEqual(reopened.note, 'Synthetic follow-up review')
-        self.assertEqual(records.filtered(lambda record: record.record_type == 'close'), closed)
+        self.assertEqual(records.filtered(lambda record: record.kind == 'administrative_close'), closed)
+        self.assertEqual(closed.snapshot, original_snapshot)
+        self.assertEqual(closed.snapshot_hash, original_hash)
+        self.assertEqual(voyage.actual_start, departure)
+        self.assertEqual(move.state, 'posted')

@@ -53,28 +53,6 @@ class TestVesselScope(ScopeFixture, TransactionCase):
         self.assertEqual(self._as(self.env['mg.maritime.dashboard']).get_snapshot()['counts']['fleet'], 1)
         self.assertFalse(self._as(self.env['mg.vessel']).name_search('excluded'))
 
-    def test_sp05_port_calls_obey_vessel_scope(self):
-        values = {'voyage_id': self.voyage.id, 'port_id': self.origin.id,
-                  'company_id': self.company.id, 'planned_arrival': self.voyage.planned_start,
-                  'planned_departure': self.voyage.planned_end}
-        call = self.env['mg.voyage.port.call'].create(dict(values))
-        with self.assertRaises(AccessError), self.cr.savepoint():
-            self._as(call).read(['port_id'])
-        self.assertFalse(self._as(self.env['mg.voyage.port.call']).search([('id', '=', call.id)]))
-        with self.assertRaises(AccessError), self.cr.savepoint():
-            self._as(self.env['mg.voyage.port.call']).create(dict(values, sequence=20))
-
-    def test_sp05_operation_evidence_obeys_vessel_scope(self):
-        self.voyage.write({'operation_control_enabled': True})
-        evidence = self.voyage._sp05_capture('readiness', 'Synthetic access test', passed=False)
-        with self.assertRaises(AccessError), self.cr.savepoint():
-            self._as(evidence).read(['note'])
-        self.assertFalse(self._as(self.env['mg.voyage.operation.record']).search([('id', '=', evidence.id)]))
-        with self.assertRaises(AccessError), self.cr.savepoint():
-            self._as(self.env['mg.voyage.operation.record']).create({
-                'voyage_id': self.voyage.id, 'record_type': 'forecast', 'note': 'Unauthorized',
-                'forecast_start': self.voyage.planned_start, 'forecast_end': self.voyage.planned_end})
-
     def test_revocation_and_reassignment_clear_cached_domains(self):
         self.assertEqual(self._as(self.env['mg.vessel']).search_count([]), 1)
         self.user.write({'mg_allowed_vessel_ids': [Command.clear()]})

@@ -5,9 +5,9 @@
 MAJESTIC GLOBAL SHIPPING — MG-MMS 19. The controlling brief is the maritime
 specification dated 2026-12-02. MG-SP00 (assessment) and MG-SP01
 (maritime foundation) and MG-SP02 governance form the retained baseline. The delivered
-slice is MG-SP04 (native chartering fixtures and versioned voyage estimation),
-verified on Community19 with 225 clean / 225 upgrade / 255 mixed methods, native UI and CI.
-MG-SP05 is next: refine voyage/report requirement IDs before creating new models;
+slice is MG-SP05 (voyage control and versioned daily reports), locally verified
+on Community19 with281 clean /281 upgrade /311 mixed methods and native UI.
+All five remote CI workflows passed; exact hashes and run URLs are in document26. The mg_voyage_control bridge extends existing voyage identities;
 preserve all SP00–SP04 models, workflows, approvals and operational identities. Later phases remain
 tracked requirements, not installed placeholder addons. Existing logistics and
 land addons are preserved for data compatibility but are outside the new suite.
@@ -78,7 +78,15 @@ land addons are preserved for data compatibility but are outside the new suite.
 
 - Native standard-model overrides must preserve JSON-2 keyword signatures (`write(self, vals)` for CRM/Sales/attachments). Custom approval sources retain their documented typed interface.
 
+## SP05 operational invariants
 
-## SP05 increment 01
+- Actual departure fixes voyage identity: never return an executed voyage to draft or overwrite its original start.
+- Planned reservations use half-open intervals; actual in-progress/suspended execution is exclusive per vessel independently of scheduled dates.
+- Full commercial fixture/estimate scope intersects voyage, children, evidence, requests and native file delivery.
+- Child planned terms remain in approval snapshots; typed execution facts use a separate shared parent revision. Never trust public context flags.
+- Filed daily reports and stored evidence bytes are immutable; corrections append new revisions. UUID retries authorize their source before returning existing IDs.
+- Readiness evidence records configured administrative checks; planning snapshots do not reserve money, and administrative close is not full financial closing.
 
-Development has started; see `docs/sp05_increment01.md`. Preserve existing voyage and noon report IDs, approval authority, company/vessel restrictions and the SP04 common-code baseline. The new increment is unverified until actual CI results exist. Do not claim SP05 complete; implement independent port/leg clocks and versioned readiness/forecast/closure evidence in follow-up increments. No production deployment.
+## SP05 branch reconciliation
+
+The user requested repairing PR6 against19.0 before continuing SP06. The target already contains the canonical mg_voyage_control bridge. Do not reactivate the old parallel foundational sp05.py/port_call.py/operations.py schema; retain the target's planned/actual hooks and forward-port useful tests to the bridge. See docs/sp05_pr6_resolution.md. No production merge or deployment is implied.

@@ -1,0 +1,80 @@
+/*!rtl:begin:ignore*/
+.o_eid_active .o_main_navbar { display: none !important; }
+.o_eid_command_center {
+    --eid-navy: #071426;
+    --eid-gold: #d4a843;
+    background: #071426;
+    color: #e4eaf2;
+    font-variant-numeric: tabular-nums;
+    .eid_header { position: relative; background: linear-gradient(112deg,#14273e,#071426 47%,#10243b); min-height: 46px; height: 46px; padding: 5px 12px; display:flex; align-items:center; gap:14px; flex-shrink:0; border-bottom:1px solid #ae8e47; overflow:visible; }
+    .eid_header:before { content:""; position:absolute; pointer-events:none; width:36%; height:45px; top:0; left:27%; opacity:.35; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='46' viewBox='0 0 500 46'%3E%3Cg fill='none' stroke='%23D4A843' stroke-width='.7'%3E%3Cpath d='M0 42Q130-14 240 24T500 35'/%3E%3Cpath d='M0 45Q130-9 240 28T500 38'/%3E%3Cpath d='M0 46Q130-4 240 32T500 40'/%3E%3Cpath d='M0 48Q130 1 240 35T500 43'/%3E%3C/g%3E%3C/svg%3E"); background-size:100% 100%; }
+    .eid_odoo_brand { font-family:Arial,sans-serif; font-size:24px; color:#fff; padding-inline:8px 16px; border-inline-end:1px solid #b99a5560; white-space:nowrap; }
+    .eid_odoo_brand b { color:#f1d58a; font-size:20px; }
+    h1 { position:relative; margin:0; color:#ecd087; font-size:19px; font-weight:700; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    h1 i { color:#d4a843; margin-inline-end:8px; font-size:19px; }
+    .eid_controls { position:relative; display:flex; align-items:center; gap:9px; flex-shrink:0; }
+    .eid_controls .btn { padding:3px 5px; color:#dce7f3; border:0; line-height:1; font-size:12px; }
+    .eid_controls .btn:hover { color:#f1d58a; }
+    .eid_live { border-inline-end:1px solid #536175; padding-inline-end:10px; font-size:9px; }
+    .eid_live label { display:flex; gap:4px; align-items:center; }
+    .eid_live input { width:10px; height:10px; accent-color:#d4a843; }
+    .eid_live label span { height:5px; width:5px; border-radius:50%; background:#9aa9ba; }
+    .eid_live:has(input:checked) label span { background:#41b47d; }
+    .eid_refresh_note { display:block; color:#a8b7cb; font-size:8px; }
+    .eid_profile { display:flex; align-items:center; gap:6px; background:none; color:#d7e1ef; border:0; padding:0; font-size:10px; max-width:140px; }
+    .eid_profile i { font-size:20px; color:#9ab5d6; }
+    .eid_profile span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .eid_apps_menu { position:absolute; inset-inline-end:8px; top:46px; z-index:1200; background:#fff; border:1px solid #b99a55; border-radius:5px; padding:7px; box-shadow:0 6px 25px #0004; width:240px; max-height:70vh; overflow:auto; }
+    .eid_apps_menu button { width:100%; border:0; padding:9px; text-align:start; background:#fff; color:#142033; font-size:12px; }
+    .eid_apps_menu button:hover { background:#fff6dc; }
+    .eid_apps_menu i { margin-inline-end:9px; color:#ad8530; }
+    .o_control_panel { background:#0c1d32; padding:4px 10px !important; gap:0 !important; border:0; border-bottom:1px solid #5c513a; min-height:39px; color:#d5deeb; }
+    .o_control_panel_breadcrumbs, .breadcrumb, .o_control_panel_main_buttons { display:none !important; }
+    .o_control_panel_main { column-gap:7px !important; row-gap:4px !important; align-items:center; }
+    .o_control_panel_actions { flex-wrap:nowrap !important; gap:5px; align-items:center !important; overflow:visible; }
+    .o_cp_top_left { min-width:0; flex:1; }
+    .o_cp_top_right { flex:initial; align-items:center; }
+    .o_searchview { background:#f7f8fa !important; color:#142033; font-size:10px; min-height:27px; padding:2px 6px !important; min-width:125px; }
+    .o_sp_dashboard_search { gap:4px !important; align-items:center; flex:1; min-width:160px; }
+    .o_sp_dashboard_search .btn { min-height:27px; padding:3px 6px; font-size:10px; }
+    .o_sp_dashboard_search input { font-size:10px; }
+    .o_sp_date_filter_button { flex-shrink:0; }
+    .o_searchview_dropdown_toggler { min-height:27px !important; }
+    .o_dashboard_star { font-size:12px; color:#f1d58a; margin-inline:2px; }
+    .eid_company_filter { display:flex; align-items:center; gap:6px; background:#fff; border:1px solid #dde3ed; border-radius:4px; padding:3px 7px; color:#152338; height:27px; margin:0; flex-shrink:0; }
+    .eid_company_filter i { color:#8a743e; font-size:11px; }
+    .eid_company_filter select { border:0; outline:0; background:transparent; color:#142033; font-size:10px; max-width:140px; }
+    .eid_tabs { display:flex; gap:0; border:1px solid #77643b; background:#071426; border-radius:5px; overflow:hidden; flex-shrink:0; }
+    .eid_tabs button { background:none; border:0; border-inline-end:1px solid #78613745; font-size:10px; padding:6px 8px; color:#e0e6ee; white-space:nowrap; display:flex; gap:6px; align-items:center; }
+    .eid_tabs button.active { background:linear-gradient(#f6dfa0,#cfa54c); color:#18202a; font-weight:700; }
+    .o_content { min-height:0; background:#071426; }
+    .eid_reference_sidebar { width:105px; min-width:105px; max-width:105px; background:linear-gradient(90deg,#0b1b30,#10243b) !important; color:#d6e0ee; border:0; padding:5px 3px !important; overflow:auto; flex-shrink:0; }
+    .eid_sidebar_heading { display:flex; align-items:center; justify-content:center; gap:6px; padding:9px 3px; margin-bottom:3px; width:100%; color:#f1d58a; font-size:9px; border:0; border-bottom:1px solid #a2844255; background:transparent; }
+    .eid_nav_item, .eid_source_toggle { display:flex; align-items:center; width:100%; gap:9px; border:0; border-radius:3px; margin-block:2px; padding:9px 7px; color:#d7e0eb; background:transparent; text-align:start; font-size:10px; }
+    .eid_nav_item i { width:14px; font-size:14px; flex-shrink:0; }
+    .eid_nav_item:hover, .eid_source_toggle:hover { background:#20364f; }
+    .eid_nav_item.active { color:#202630; background:linear-gradient(#edcf89,#c49b41); font-weight:700; box-shadow:0 0 8px #e4bf5422; }
+    .eid_source_toggle { margin-top:20px; border-top:1px solid #c0a66b44; border-radius:0; font-size:9px; }
+    .o_renderer { min-width:0; height:100%; background:#071426; overflow:auto; }
+
+    .o_renderer .o-spreadsheet { direction:ltr; }
+    &[dir="rtl"] > .o_content { direction:ltr; flex-direction:row-reverse; > .eid_reference_sidebar { direction:rtl; } }
+
+    button:focus-visible, a:focus-visible { outline:2px solid #d4a843; outline-offset:2px; }
+    @media (max-width:1100px) { .eid_tabs button { padding-inline:5px; font-size:9px; } h1 { font-size:16px; } .eid_profile span { display:none; } }
+    @media (max-width:768px) {
+        .eid_header { height:50px; min-height:50px; padding:5px 8px; gap:7px; }
+        .eid_odoo_brand { font-size:18px; padding-inline:2px 7px; }
+        .eid_odoo_brand b { font-size:14px; }
+        h1 { font-size:13px; white-space:normal; }
+        h1 i, .eid_profile, .eid_live { display:none; }
+        .eid_controls { gap:4px; }
+        .o_control_panel { padding:5px; }
+        .eid_company_filter select { max-width:110px; }
+        .o_renderer { overflow:auto; }
+        .o_content.o_mobile_dashboard { overflow:auto; }
+    }
+    @media print { .eid_controls, .eid_reference_sidebar, .o_control_panel { display:none !important; } }
+}
+
+/*!rtl:end:ignore*/

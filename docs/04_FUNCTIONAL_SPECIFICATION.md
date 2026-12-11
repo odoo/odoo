@@ -35,3 +35,14 @@ SP04 preserves original estimate versions and independent forecasts. SP06 adds p
 Native CRM opportunity → existing Sales quotation → maritime fixture with vessels/laycan and optional versioned agreement → independent approval → manager fix/native Sales confirmation → native service invoicing. No duplicate invoice generator exists. Active agreement coverage and live quotation terms are rechecked before fixing.
 
 A commercial study derives laden/ballast sea days, port days, fuel, revenue, voyage contribution, operating result, explicit-policy TCE and unit economics. Draft scenarios and revised forecasts create linked records with reasons and sensitivity factors. Posted analytic results are displayed separately. See [SP04 design](sp04_design.md) for formulas and limitations; executed status belongs in document26.
+
+## MG-SP05 voyage control and vessel reporting
+
+Implemented source, pending the final verification recorded in document26:
+
+- The retained voyage gains an explicit voyage type, optional native commercial fixture/study anchors, stable reference and permanent legal entity. Existing unknown classifications remain unknown.
+- Voyage approval, readiness, departure, suspension, resumption and completion retain the shared server workflow. Passage and port-call states are separate. Active sailing/arrived operations block operational completion; actual departure cannot be reset through planning.
+- Ten report types use distinct event, issue, receipt and creation clocks. Filing freezes facts and stored uploaded bytes; corrections append a reasoned new revision. Authenticated UUID replay returns the existing report identity only after source authorization.
+- Readiness/close records capture administrative evidence. Approved-estimate budget-basis/forecast histories retain their source versions and currency. They do not reserve funds, certify statutory readiness, or establish SP15 financial closing.
+
+Full cargo handling, PDA/FDA, bunker reconciliation, technical consequences and ship/shore offline capture remain their later vertical slices.

@@ -1,0 +1,10 @@
+<odoo>
+    <record id="report_correction_form" model="ir.ui.view">
+        <field name="name">mg.voyage.report.correction.form</field><field name="model">mg.voyage.report.correction</field>
+        <field name="arch" type="xml"><form string="Prepare Report Correction"><group><field name="report_id" readonly="1"/><field name="reason"/></group><div class="o_mg_voyage_note">The filed source and its evidence remain unchanged. The correction is a new draft that must be filed separately.</div><footer><button name="action_create" type="object" string="Create Correction" class="btn-primary"/><button string="Cancel" special="cancel" class="btn-secondary"/></footer></form></field>
+    </record>
+    <record id="plan_capture_form" model="ir.ui.view">
+        <field name="name">mg.voyage.plan.capture.form</field><field name="model">mg.voyage.plan.capture</field>
+        <field name="arch" type="xml"><form string="Capture Voyage Planning Basis"><group><field name="voyage_id" readonly="1"/><field name="kind" readonly="1"/><field name="estimate_id" options="{'no_create': True}" domain="[('state','=','approved')]"/><field name="reason"/></group><div class="o_mg_voyage_note">Choose an approved commercial estimate with the same legal entity, vessel and commercial scope. Capturing a planning record does not post accounting or reserve a financial budget.</div><footer><button name="action_create" type="object" string="Capture Planning Record" class="btn-primary"/><button string="Cancel" special="cancel" class="btn-secondary"/></footer></form></field>
+    </record>
+</odoo>

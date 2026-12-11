@@ -56,7 +56,7 @@ class VoyageChild(models.AbstractModel):
         return super().create(vals_list)
 
     def write(self, values):
-        if self._mg_configuration:
+        if self._mg_touches_configuration(values):
             self.voyage_id._approval_touch_content()
         return super().write(values)
 

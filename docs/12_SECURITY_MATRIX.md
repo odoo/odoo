@@ -112,3 +112,17 @@ release archive; public GitHub review contains structured text evidence.
 | Assigned-vessel user | Complete-source assigned vessels only | Added Sales Manager role cannot widen the global asset restriction |
 
 Fixture/estimate source rules also protect child records, typed request/decision links and private evidence. Shared CRM/quotation visibility requires the complete linked maritime scope. Native unbound Sales/CRM remains usable without MG field access. Attachment binary authorization remains the original actor's.
+
+## MG-SP05 scope and immutable evidence
+
+| Surface | Server boundary |
+|---|---|
+| Voyage and operational children | Enabled company, vessel assignment and complete linked fixture/study scope intersect globally; extra functional groups cannot widen vessel scope. |
+| Readiness/close history | Original stored vessel plus current authorized voyage scope; no public create/write/delete or parent-command forgery. |
+| Budget-basis/forecast history | History scope plus retained source-estimate scope, including its multi-vessel commercial source after draft anchors are cleared. |
+| Approval requests/decisions | Original-actor native source subquery also covers requests made before SP05; cached rules do not retain evaluated source IDs. |
+| Report ingest/replay | Authenticate and authorize voyage write before returning an old UUID result; payload/parent conflict rejected. |
+| Report documents | Native private source-bound binary access; filed bytes/checksum permanent; no rebinding, public token or late draft-file edits after financial handover. |
+| State, actual clocks, history/revision | Typed server actions only; JSON-2, import and context defaults cannot manufacture execution, filing or evidence. |
+
+Narrow metadata elevation is limited to reservation/execution existence and immutable version allocation. It does not read commercial terms, financial balances, report bytes or hidden personal data. Live tests and HTTP/import/download checks are recorded separately in document26; source presence alone is not security acceptance.

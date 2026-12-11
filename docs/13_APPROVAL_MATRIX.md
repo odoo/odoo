@@ -59,3 +59,11 @@ Future postings and payments still require their own independent authorization.
 ## SP04 consumers
 
 Configure company-specific authority for `mg.charter.fixture` (native quote total) and `mg.voyage.estimate` (total voyage plus operating cost). No production limits or TCE policies are seeded. Quotation product/tax/UOM metadata and private uploaded bytes enter immutable snapshots. A manager cannot self-approve a submission. Fixed billing fails closed if authority expires or material master data changes; the financial amendment workflow remains future work.
+
+## MG-SP05 operational authority
+
+The existing voyage approval source captures voyage type, optional fixture/study anchors, planned legs/cargo and port-call terms. A supplied fixture must be fixed and independently approved; a supplied commercial study must be approved and consistent. Empty new optional terms on legacy voyages do not manufacture a new historical approval payload.
+
+Readiness, departure and resumption recheck configured readiness and current execution exclusion. A batch cannot assign one vessel to two simultaneous executions. Typed passage/port actuals and factual report filing use separate operational revision locking and do not alter approved planned terms. Factual reporting remains available on open operational workflows after financial authority expires; parent completion retains its shared live authority checks.
+
+Readiness inspection creates no approval waiver. Legal/statutory blockers cannot be overridden by this administrative evidence. Planning capture requires a manager, explicit reason and live independent source-estimate authority. Administrative close/reopen retains source approval evidence, but is not the SP15 financial-closing authorization.

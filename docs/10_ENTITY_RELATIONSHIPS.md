@@ -163,3 +163,24 @@ The configured analytic account can occur in any native analytic plan column;
 `auto_account_id` selects it and native journal-item rules constrain the linked
 posted source. Standard Sales retains invoice generation and native invoice-line
 relations. No custom invoice generator or recognized-revenue table is introduced.
+
+## MG-SP05 operational relationships
+
+```mermaid
+erDiagram
+    MG_VOYAGE ||--o{ MG_VOYAGE_LEG : has
+    MG_VOYAGE ||--o{ MG_VOYAGE_PORT_CALL : visits
+    MG_VOYAGE ||--o{ MG_VOYAGE_NOON_REPORT : reports
+    MG_VOYAGE ||--o{ MG_VOYAGE_READINESS : assessed
+    MG_VOYAGE ||--o{ MG_VOYAGE_CLOSE : reviewed
+    MG_VOYAGE ||--o{ MG_VOYAGE_BUDGET : planned
+    MG_VOYAGE ||--o{ MG_VOYAGE_FORECAST : forecast
+    MG_CHARTER_FIXTURE o|--o{ MG_VOYAGE : anchors
+    MG_VOYAGE_ESTIMATE o|--o{ MG_VOYAGE : anchors
+    MG_VOYAGE_ESTIMATE ||--o{ MG_VOYAGE_BUDGET : source
+    MG_VOYAGE_ESTIMATE ||--o{ MG_VOYAGE_FORECAST : source
+    MG_VOYAGE_NOON_REPORT o|--o| MG_VOYAGE_NOON_REPORT : corrected_by
+    MG_VOYAGE_NOON_REPORT ||--o{ IR_ATTACHMENT : private_evidence
+```
+
+Report leg/port references, when present, belong to the same voyage. Immutable histories store their original vessel/company as well as their current source link. Planning scope additionally retains the original approved estimate scope. The diagram is operational: native journal/analytic entries remain the only recognized financial source.

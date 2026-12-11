@@ -30,7 +30,8 @@ flowchart LR
     mg_vessel_management --> mg_chartering
     mg_vessel_management --> mg_maritime_suite
     mg_voyage --> mg_maritime_core
-    mg_voyage_estimation --> mg_maritime_suite
+    mg_voyage_control --> mg_maritime_suite
+    mg_voyage_estimation --> mg_voyage_control
     product --> mg_shipment
     sale_crm --> mg_chartering
     sale_management --> mg_chartering

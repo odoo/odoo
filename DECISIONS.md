@@ -144,3 +144,11 @@ Original, forecast and scenario are separate records. The native revision wizard
 ## ADR18 · Whole commercial source scope and immutable uploaded evidence
 
 Global ID-only native any!/not any! scopes intersect company and native Sales/CRM rules, requiring every fixture/contract vessel including archived assets. The finite CRM/fixture expression has no recursive rule expansion. Typed source links protect approval snapshots. Stored binary commercial evidence freezes permanently on submission; native quotation sharing retains native Sales semantics and is not converted into private maritime attachment behavior. No public screenshots are included in GitHub source delivery.
+
+## ADR19 · Voyage control bridge preserves source identities
+
+A higher-level mg_voyage_control depends on commercial estimation without adding reverse dependencies to foundational mg_voyage. It inherits existing operational models and introduces port-call/evidence records only. Cargo allocation remains mg.voyage.cargo. Planned child terms and typed actual facts use separate hooks/revisions; public context flags grant no transition authority.
+
+## ADR20 · Execution and report facts do not manufacture financial completion
+
+Actual vessel exclusivity is checked independently of planned reservations. Executed identity cannot return to draft. Filed reports and bytes are permanent with linked correction revisions and source-authorized UUID replay. Readiness is configured administrative evidence; planning baselines consume approved estimates and administrative close captures review. None creates a financial budget balance, journal entry, technical certification or offline client.
