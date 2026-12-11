@@ -238,6 +238,10 @@ class AccountMove(models.Model):
                     collected_amounts[percent] = float(collected_amounts.get(percent, 0)) + float(payment_info.get('amount', 0))
         return collected_amounts
 
+    def _get_peppol_move_state_responses(self):
+        # EXTENDS account_peppol_response: only keep the regular Peppol responses, see `_pdp_get_response_status` for flow 2
+        return super()._get_peppol_move_state_responses().filtered(lambda r: not r.pdp_flow_number)
+
     def _pdp_get_response_status(self):
         """Return the PDP response status of the message"""
         self.ensure_one()
