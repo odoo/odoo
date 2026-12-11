@@ -267,9 +267,10 @@ export function getHtmlStyle(document) {
  *
  * @param {Selection} sel The current selection.
  * @param {Document} document The document of the current selection.
+ * @param {Boolean} [computeHeadingSize] Show the computed size of headings.
  * @returns {Float} The font size to display.
  */
-export function getFontSizeDisplayValue(sel, document) {
+export function getFontSizeDisplayValue(sel, document, computeHeadingSize) {
     const tagNameRelatedToFontSize = ["h1", "h2", "h3", "h4", "h5", "h6"];
     const closestStartContainerEl = closestElement(sel.startContainer);
     const closestFontSizedEl = findUpTo(
@@ -312,6 +313,8 @@ export function getFontSizeDisplayValue(sel, document) {
         } else if (activeClass) {
             // e.g. o_small-fs -> small-font-size
             fsName = `${activeClass.replace(/^o_/, "").replace(/-fs$/, "")}-font-size`;
+        } else if (computeHeadingSize) {
+            return parseFloat(getComputedStyle(closestStartContainerEl).fontSize);
         } else {
             fsName = `${closestFontSizedEl.tagName.toLowerCase()}-font-size`;
         }
