@@ -53,12 +53,14 @@ class AccountEdiXmlUblTr(models.AbstractModel):
 
         For export invoices, a buyer party node is created based on the customer,
         and the PartyIdentification values are updated to indicate an export customer.
+        The PartyName is kept even when the customer is an individual.
 
         :param document_node: dict representing the invoice XML structure to modify.
         :param vals: dict containing invoice-related values, including 'invoice'.
         """
         if vals['invoice'].l10n_tr_is_export_invoice:
             buyer_party_node = self._get_party_node({**vals, 'partner': vals['customer'], 'role': 'buyer'})
+            buyer_party_node['cac:PartyName'] = {'cbc:Name': {'_text': vals['customer'].display_name}}
             buyer_party_node['cac:PartyIdentification'] = [{'cbc:ID': {
                 '_text': 'EXPORT',
                 'schemeID': 'PARTYTYPE',

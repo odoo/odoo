@@ -194,7 +194,7 @@ class AccountEdiXmlUblTr(models.AbstractModel):
             'cac:PartyIdentification': self._get_party_identification_node_list(partner),
             'cac:PartyName': {
                 'cbc:Name': {'_text': partner.display_name}
-            },
+            } if partner.is_company else None,
             'cac:PostalAddress': self._get_address_node(vals),
             'cac:PartyTaxScheme': {
                 'cac:TaxScheme': {
