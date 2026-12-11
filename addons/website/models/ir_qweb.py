@@ -5,6 +5,7 @@ from collections import OrderedDict
 
 from odoo import models
 from odoo.http import request
+from odoo.addons.base.models.ir_qweb import keep_query
 from odoo.addons.website.tools import add_form_signature
 
 
@@ -24,6 +25,23 @@ class IrQweb(models.AbstractModel):
         'script': 'src',
         'img': 'src',
     }
+
+    def _prepare_environment(self, values):
+        irQweb = super()._prepare_environment(values)
+        page = values.get('main_object')
+        if page and page._name == 'website.page':
+            # pages are not routes: url_localized can't translate their URL
+            url_localized = values['url_localized']
+
+            def page_url_localized(url=None, lang_code=None, **kwargs):
+                if not url:
+                    qs = keep_query()
+                    url = page.with_context(lang=lang_code or request.lang.code, prefetch_langs=True).url
+                    url += f'?{qs}' if qs else ''
+                return url_localized(url, lang_code, **kwargs)
+
+            values['url_localized'] = page_url_localized
+        return irQweb
 
     def _compile_root(self, element, compile_context):
         # Removes the attributes used by the "/website/snippet/filter_templates"
