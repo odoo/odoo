@@ -200,7 +200,7 @@ class LunchOrder(models.Model):
                     'toppings': toppings,
                     'lunch_location_id': values.get('lunch_location_id', default_location_id),
                     'state': values.get('state'),
-                }) - line
+                }).filtered(lambda order: order.state not in ['sent', 'confirmed']) - line
                 if matching_lines:
                     lines_to_deactivate |= line
                     matching_lines.update_quantity(line.quantity)
