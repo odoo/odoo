@@ -30,3 +30,18 @@ Enterprise sources are not installed. This is NOT an Enterprise/Odoo.sh certific
 - Logs: /workspace/eq-phase3-rerun.log and /workspace/eq-concurrency2.log.
 - Gantt deliberately not declared without web_gantt Enterprise validation.
   Native Calendar/List/Form dispatch views installed and XML-validated.
+
+## EQ-SP04 (execution subset)
+
+- Initial restricted-operator run: 3 access errors. Fixed source-request read scope
+  for assigned operators and status-only elevated equipment writes after server
+  authorization. No equipment master write permission was granted to operators.
+- Upgrade suite at 15:00:21 UTC: **0 failed, 0 errors of 14 tests**.
+- Real restricted operator creates/starts/pauses/resumes/finishes/submits a log;
+  independent supervisor approves it and completes the order/request.
+- Verified 1.5 productive hours + 0.5 waiting hours over a 2-hour interval,
+  quantity 30 and productivity 20 per productive hour; unapproved output excluded.
+- Verified downtime classification, start/end immutable meter evidence, actual
+  overlap rejection, unauthorized early start, protected timestamps and segments.
+- Log: /workspace/eq-phase4-rerun.log. Mobile/RTL rendering and independent shifts
+  need further acceptance; this is a tested execution subset, not full phase sign-off.
