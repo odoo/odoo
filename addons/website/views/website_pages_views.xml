@@ -92,6 +92,9 @@
                 <label for="parent_id" string="/" invisible="not has_parent_page"/>
                 <field name="parent_id" widget="many2one" invisible="not has_parent_page" required="has_parent_page and not is_homepage"/>
             </div>
+            <div colspan="2" class="alert alert-warning" role="alert" invisible="not has_inaccessible_parent">
+                Some parent pages are unpublished or restricted: visitors see them in the breadcrumb without a link.
+            </div>
         </field>
         <xpath expr="//group/*[last()]" position="after"> <!-- Bottom -->
             <label for="website_indexed" string="Indexed"/>
