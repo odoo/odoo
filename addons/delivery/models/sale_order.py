@@ -112,7 +112,7 @@ class SaleOrder(models.Model):
             name = self.env._("Update shipping cost")
             carrier = self.carrier_id
         else:
-            name = self.env._("Add a delivery method")
+            name = self.env._("Shipping")
             shipping_partner_id = self.with_company(self.company_id).partner_shipping_id
             carrier_property = shipping_partner_id.property_delivery_carrier_id.filtered(
                 "active"
