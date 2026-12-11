@@ -1146,7 +1146,11 @@ class Meeting(models.Model):
                 create_trigger = not existing_trigger or existing_trigger and existing_trigger.call_at != at
                 if create_trigger and (not cron.lastcall or at > cron.lastcall):
                     # Don't trigger for past alarms, they would be skipped by design
-                    trigger = cron._trigger(at=at)
+                    # A recurrence only keeps one of its triggers: the ones of its other alarms
+                    # already exist and must not be created again.
+                    trigger = existing_trigger and self.env['ir.cron.trigger'].sudo().search(
+                        [('cron_id', '=', cron.id), ('call_at', '=', at)], limit=1)
+                    trigger = trigger or cron._trigger(at=at)
                     triggers_by_events[event.id] = trigger.id
             if any(alarm.alarm_type == 'notification' for alarm in event.alarm_ids):
                 # filter events before notifying attendees through calendar_alarm_manager

@@ -412,6 +412,33 @@ class TestEventNotifications(TransactionCase, MailCase, CronMixinCase):
             "The alarm of the fourth occurrence should be scheduled")
         self.assertEqual(event.recurrence_id.trigger_id, capt.records)
 
+    def test_recurrence_with_several_email_alarms_creates_each_trigger_once(self):
+        """A recurrence only keeps one of its triggers, setting up its alarms again must not
+        duplicate the triggers of the other alarms."""
+        alarms = self.env['calendar.alarm'].create([{
+            'name': 'Alarm %s' % duration,
+            'alarm_type': 'email',
+            'interval': 'minutes',
+            'duration': duration,
+        } for duration in (5, 30)])
+        self.env.ref('calendar.ir_cron_scheduler_alarm').lastcall = False
+        with self.capture_triggers('calendar.ir_cron_scheduler_alarm') as capt, freeze_time('2022-04-13 10:00+0000'):
+            now = fields.Datetime.now()
+            event = self.env['calendar.event'].create({
+                'name': "Recurring Event",
+                'start': now + relativedelta(hours=2),
+                'stop': now + relativedelta(hours=3),
+                'partner_ids': [fields.Command.link(self.partner.id)],
+                'recurrency': True,
+                'rrule_type': 'daily',
+                'count': 3,
+                'alarm_ids': alarms.ids,
+            })
+            event.recurrence_id._setup_alarms()
+            event.recurrence_id._setup_alarms()
+        self.assertEqual(sorted(capt.records.mapped('call_at')),
+            [datetime(2022, 4, 13, 11, 30), datetime(2022, 4, 13, 11, 55)])
+
     def test_notification_event_timezone(self):
         """
             Check the domain that decides when calendar events should be notified to the user.
