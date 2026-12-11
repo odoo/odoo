@@ -128,6 +128,11 @@
                                 </div>
                             </t>
                             <t t-call="discuss.CallSettings.textToggler"
+                                text.translate="Mirror my camera"
+                                description.translate="Only changes how you see yourself."
+                                value="this.store.settings.useCameraMirror"
+                                onchange="this.onChangeCameraMirror"/>
+                            <t t-call="discuss.CallSettings.textToggler"
                                 text.translate="Auto-focus speaker"
                                 description.translate="Automatically enlarge the person currently speaking."
                                 value="this.store.settings.useCallAutoFocus"

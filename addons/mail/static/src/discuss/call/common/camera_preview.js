@@ -1,7 +1,9 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { CameraPreviewPlugin } from "@mail/discuss/call/common/camera_preview_plugin";
 
 import {
     Component,
+    computed,
     onMounted,
     onWillDestroy,
     onWillUnmount,
@@ -26,6 +28,12 @@ export class CameraPreview extends Component {
         this.cameraPreview = usePlugin(CameraPreviewPlugin);
         this.rtc = useService("discuss.rtc");
         this.state = this.cameraPreview.state;
+        this.store = usePlugin(StorePlugin);
+        this.isSelfViewMirrored = computed(() =>
+            this.store.settings.shouldMirrorCamera(
+                this.rtc.sourceCameraStream ?? this.state.videoStream
+            )
+        );
         this.cameraPreviewAcquired = false;
         this.isMounted = false;
         this.lastCameraErrorCount = this.state.cameraErrorCount;

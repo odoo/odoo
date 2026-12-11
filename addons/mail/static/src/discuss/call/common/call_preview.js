@@ -181,6 +181,18 @@ export class CallPreview extends Component {
             },
             tags: ({ action }) => (action.isActive ? [ACTION_TAGS.SUCCESS] : []),
         };
+        const videoMirrorAction = {
+            condition: () => this.state.isCameraActive,
+            icon: () => "swap_horiz",
+            iconClass: () => "oi oi-fw",
+            isActive: ({ store }) => store.settings.useCameraMirror,
+            name: ({ action }) =>
+                action.isActive ? _t("Stop mirroring my camera") : _t("Mirror my camera"),
+            onSelected: ({ store }) => {
+                store.settings.useCameraMirror = !store.settings.useCameraMirror;
+            },
+            tags: ({ action }) => (action.isActive ? [ACTION_TAGS.SUCCESS] : []),
+        };
         const callAudioActions = [
             new Action({
                 id: "toggle-microphone",
@@ -206,6 +218,13 @@ export class CallPreview extends Component {
                     ancestors: this.ancestors,
                     owner: this,
                     definition: videoBlurAction,
+                    store: this.store,
+                }),
+                new Action({
+                    id: "video-mirror",
+                    ancestors: this.ancestors,
+                    owner: this,
+                    definition: videoMirrorAction,
                     store: this.store,
                 })
             );

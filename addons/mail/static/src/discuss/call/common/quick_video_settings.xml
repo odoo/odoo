@@ -17,6 +17,13 @@
                     <input class="form-check-input mx-0 mt-0" type="checkbox" role="switch" t-att-checked="this.store.settings?.useBlur ? 'checked' : ''"/>
                 </div>
             </div>
+            <div class="btn d-flex align-items-center border-0 lh-sm text-start" t-att-class="rowClass" t-on-click="() => this.store.settings.useCameraMirror = !this.store.settings.useCameraMirror">
+                <i class="oi opacity-75" t-att-class="iconClass" data-icon="swap_horiz" role="img" aria-hidden="true"/>
+                <span class="fw-medium flex-grow-1 text-truncate">Mirror my camera</span>
+                <div class="form-check form-switch d-flex align-items-center mb-0 ps-0">
+                    <input class="form-check-input mx-0 mt-0" type="checkbox" role="switch" t-att-checked="this.store.settings.useCameraMirror"/>
+                </div>
+            </div>
             <t t-if="!this.env.pipWindow">
                 <hr t-att-class="this.ancestors.inMeetingView ? 'o-mx-2_5 my-2' : 'mx-2 my-1'"/>
                 <button class="btn d-flex align-items-center border-0 lh-sm text-start" t-att-class="rowClass" t-on-click="this.onClickVideoSettings">

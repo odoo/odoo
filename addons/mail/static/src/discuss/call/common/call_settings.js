@@ -94,6 +94,10 @@ export class CallSettings extends Component {
         this.store.settings.useBlur = ev.target.checked;
     }
 
+    onChangeCameraMirror(ev) {
+        this.store.settings.useCameraMirror = ev.target.checked;
+    }
+
     onChangeCallAutoFocus() {
         this.store.settings.useCallAutoFocus = !this.store.settings.useCallAutoFocus;
     }
