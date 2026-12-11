@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="enterprise_intelligence_dashboard.CommandCenter">
+        <div class="o_action o_spreadsheet_dashboard_action o_field_highlight o_eid_command_center" t-att-dir="dashboardDirection">
+            <t t-call="enterprise_intelligence_dashboard.CommandCenterInner"/>
+        </div>
+    </t>
+    <t t-name="enterprise_intelligence_dashboard.CommandCenterInner" t-inherit="spreadsheet_dashboard.DashboardAction" t-inherit-mode="primary">
+        <xpath expr="//div[hasclass('o_spreadsheet_dashboard_action')]" position="attributes">
+            <attribute name="class" add="o_eid_command_center" separator=" "/>
+        </xpath>
+        <xpath expr="//ControlPanel" position="before">
+            <header class="eid_header">
+                <div class="eid_odoo_brand" dir="ltr"><t t-esc="'Odoo'"/> <b>19</b></div>
+                <h1><i class="fa fa-bar-chart" aria-hidden="true"/> <t t-esc="boardTitle"/></h1>
+                <div class="eid_controls">
+                    <div class="eid_live"><label><input type="checkbox" t-model="eid.autoRefresh"/><span/><t t-esc="label('Refresh · 60s', 'تحديث دوري · 60 ث')"/></label><small class="eid_refresh_note" t-if="eid.requestedAt"><t t-esc="label('Requested ', 'طلب تحديث ')"/><t t-esc="eid.requestedAt"/></small></div>
+                    <button type="button" class="btn eid_refresh" t-on-click="refreshSources" title="Refresh live sources" aria-label="Refresh live sources"><i class="fa fa-refresh"/></button>
+                    <button type="button" class="btn eid_fullscreen" t-on-click="toggleFullscreen" title="Toggle full screen" aria-label="Toggle full screen"><i class="fa fa-expand"/></button>
+                    <button type="button" class="eid_profile" t-on-click="openProfile"><i class="fa fa-user-circle-o"/><span t-esc="userName"/></button>
+                    <button type="button" class="btn eid_apps_toggle" t-on-click="() => this.eid.appMenuOpen = !this.eid.appMenuOpen" t-att-title="label('Odoo applications', 'تطبيقات أودو')" aria-label="Odoo applications"><i class="fa fa-th"/></button>
+                </div>
+                <div t-if="eid.appMenuOpen" class="eid_apps_menu"><button t-foreach="menuService.getApps()" t-as="app" t-key="app.id" t-on-click="() => this.selectApp(app)"><i class="fa fa-th-large"/><t t-esc="app.name"/></button></div>
+            </header>
+        </xpath>
+        <xpath expr="//SpreadsheetShareButton" position="replace"/>
+        <xpath expr="//t[@t-set-slot='layout-actions']/div" position="inside">
+            <label class="eid_company_filter"><i class="fa fa-building-o"/><select t-att-value="companyId" t-on-change="changeCompany"><option t-foreach="companies" t-as="company" t-key="company.id" t-att-value="company.id" t-esc="company.name"/></select></label>
+        </xpath>
+        <xpath expr="//t[@t-set-slot='control-panel-navigation-additional']" position="inside">
+            <nav class="eid_tabs" t-if="!env.isSmall"><button t-foreach="navigationItems" t-as="item" t-key="item.id" t-att-class="{active: item.id === activeDashboardId}" t-on-click="() => this.openDashboard(item.id)"><i t-att-class="'fa '+item.icon"/><t t-esc="item.label"/></button></nav>
+        </xpath>
+        <xpath expr="//t[@t-call='spreadsheet_dashboard.DashboardAction.Expanded']" position="attributes"><attribute name="t-call">enterprise_intelligence_dashboard.Sidebar</attribute></xpath>
+        <xpath expr="//MobileFigureContainer" position="replace"/>
+        <xpath expr="//div[hasclass('o_renderer')]" position="attributes"><attribute name="t-else"/></xpath>
+        <xpath expr="//div[hasclass('o_renderer')]/SpreadsheetComponent" position="replace">
+            <ReferenceBoard t-if="!eid.sourceView and dashboard.model.getters.getEidPresentation?.()" model="dashboard.model" t-key="dashboard.data.id"/>
+            <MobileFigureContainer t-elif="env.isSmall" spreadsheetModel="dashboard.model" t-key="dashboard.data.id"/>
+            <SpreadsheetComponent t-else="" model="dashboard.model" t-key="dashboard.data.id"/>
+        </xpath>
+    </t>
+    <t t-name="enterprise_intelligence_dashboard.Sidebar">
+        <aside class="o_spreadsheet_dashboard_search_panel o_search_panel eid_reference_sidebar">
+            <button class="eid_sidebar_heading" t-on-click="toggleSidebar"><i class="fa fa-bars"/><t t-esc="label('Command Center', 'لوحة القيادة')"/></button>
+            <button t-foreach="navigationItems" t-as="item" t-key="item.id" t-att-data-name="item.name" t-att-title="item.name" class="eid_nav_item" t-att-class="{active: item.id === activeDashboardId}" t-on-click="() => this.openDashboard(item.id)"><i t-att-class="'fa '+item.icon"/><span t-esc="item.label"/></button>
+            <button class="eid_source_toggle" t-on-click="() => this.eid.sourceView = !this.eid.sourceView"><i class="fa fa-table"/><t t-esc="eid.sourceView ? label('Dashboard', 'اللوحة') : label('Spreadsheet', 'جدول البيانات')"/></button>
+        </aside>
+    </t>
+</templates>
