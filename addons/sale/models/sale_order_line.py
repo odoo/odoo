@@ -769,10 +769,17 @@ class SaleOrderLine(models.Model):
 
     @api.depends("product_id", "product_uom_id", "product_uom_qty")
     def _compute_price_unit(self):
+        previous_currency = self.env["res.currency"].browse(
+            self.env.context.get("sale_previous_currency_id")
+        )
+
         def has_manual_price(line):
             # `line.currency_id` can be False for NewId records
             currency = (
-                line.currency_id or line.company_id.currency_id or line.env.company.currency_id
+                previous_currency
+                or line.currency_id
+                or line.company_id.currency_id
+                or line.env.company.currency_id
             )
             return currency.compare_amounts(line.technical_price_unit, line.price_unit)
 
@@ -793,6 +800,21 @@ class SaleOrderLine(models.Model):
             # If the price was manually set (!= technical_price_unit), price shouldn't be reset
             # unless it was requested (pricelist change).
             if not force_recompute and manual_price:
+                continue
+
+            if (
+                force_recompute
+                and manual_price
+                and previous_currency
+                and previous_currency != line.currency_id
+            ):
+                price_unit = previous_currency._convert(
+                    line.price_unit, line.currency_id, line.company_id, line._get_order_date()
+                )
+                line = line.with_context(sale_write_from_compute=True)
+                if line.product_id and line.product_uom_id:
+                    line._reset_price_unit()
+                line.price_unit = price_unit
                 continue
 
             # The price of productless lines shouldn't be reset when the pricelist changes

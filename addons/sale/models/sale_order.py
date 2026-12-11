@@ -1302,6 +1302,11 @@ class SaleOrder(models.Model):
                 # invoice & delivery address with higher `customer_rank` should take priority
                 res_partner_search_mode="customer",
             )
+        elif "pricelist_id" in field_names:
+            # The form holds the currency displayed before the change, which may not be saved yet
+            self_with_context = self.with_context(
+                sale_previous_currency_id=values.get("currency_id", self.currency_id.id)
+            )
         return super(SaleOrder, self_with_context).onchange(values, field_names, fields_spec)
 
     @api.onchange("commitment_date", "expected_date")
@@ -1822,12 +1827,23 @@ class SaleOrder(models.Model):
     def _recompute_prices(self):
         lines_to_recompute = self._get_update_prices_lines()
         lines_to_recompute.invalidate_recordset(["pricelist_item_id"])
+        previous_currency = self.env["res.currency"].browse(
+            self.env.context.get("sale_previous_currency_id")
+        )
+        # Manual prices are converted to the new currency and keep their discount
+        converted_lines = lines_to_recompute.filtered(
+            lambda line: previous_currency
+            and previous_currency != line.currency_id
+            and line.qty_invoiced <= 0
+            and previous_currency.compare_amounts(line.technical_price_unit, line.price_unit)
+        )
         lines_to_recompute.with_context(force_price_recomputation=True)._compute_price_unit()
+        lines_to_reset = lines_to_recompute - converted_lines
         # Special case: we want to overwrite the existing discount on _recompute_prices call
         # i.e. to make sure the discount is correctly reset
         # if pricelist rule is different than when the price was first computed.
-        lines_to_recompute.discount = 0.0
-        lines_to_recompute._compute_discount()
+        lines_to_reset.discount = 0.0
+        lines_to_reset._compute_discount()
 
     @api.readonly
     def action_open_business_doc(self):
