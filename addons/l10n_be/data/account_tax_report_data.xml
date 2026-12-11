@@ -686,4 +686,223 @@
             </record>
         </field>
     </record>
+    <record id="tax_report_special_declaration" model="account.report">
+        <field name="name">Special VAT Return (629)</field>
+        <field name="name@nl">Bijzondere btw-aangifte (629)</field>
+        <field name="name@fr">Déclaration spéciale à la TVA (629)</field>
+        <field name="name@de">MwSt- Sondererklärung (629)</field>
+        <field name="root_report_id" ref="account.generic_tax_report"/>
+        <field name="country_id" ref="base.be"/>
+        <field name="allow_foreign_vat" eval="False"/>
+        <field name="active_fallback" eval="False"/>
+        <field name="availability_condition">country</field>
+        <field name="column_ids">
+            <record id="tax_report_special_declaration_balance" model="account.report.column">
+                <field name="name">Balance</field>
+                <field name="name@nl">Saldo</field>
+                <field name="name@fr">Solde</field>
+                <field name="name@de">Saldo</field>
+                <field name="expression_label">balance</field>
+            </record>
+        </field>
+        <field name="line_ids">
+            <record id="tax_report_title_operation_declarer" model="account.report.line">
+                <field name="name">II. Transactions to be reported (Amount excluding VAT)</field>
+                <field name="name@nl">II. Aan te geven handelingen (Bedrag excl. btw)</field>
+                <field name="name@fr">II. Opérations à déclarer (Montant hors T.V.A.)</field>
+                <field name="name@de">II. Anzumeldende Umsätze (Betrag ohne MwSt.)</field>
+                <field name="hierarchy_level">1</field>
+                <field name="children_ids">
+                    <record id="tax_report_line_special_71" model="account.report.line">
+                        <field name="name">71 - Intra-Community acquisitions of goods other than new vehicles and products subject to excise taxes</field>
+                        <field name="name@nl">71 - Intracommunautaire verwervingen van andere goederen dan nieuwe vervoermiddelen en accijnsproducten</field>
+                        <field name="name@fr">71 - Acquisitions intracommunautaires de biens autres que des moyens de transport neufs et produits soumis à accises</field>
+                        <field name="name@de">71 - Innergemeinschaftliche Erwerbe von anderen Gütern als Neufahrzeugen und Akzisenprodukten</field>
+                        <field name="code">special_71</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_line_special_71_tag" model="account.report.expression">
+                                <field name="label">balance</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">special_71</field>
+                            </record>
+                        </field>
+                    </record>
+                    <record id="tax_report_line_special_72" model="account.report.line">
+                        <field name="name">72 - Intra-Community acquisitions of new vehicles</field>
+                        <field name="name@nl">72 - Intracommunautaire verwervingen van nieuwe vervoermiddelen</field>
+                        <field name="name@fr">72 - Acquisitions intracommunautaires de moyens de transport neufs</field>
+                        <field name="name@de">72 - Innergemeinschaftliche Erwerbe von Neufahrzeugen</field>
+                        <field name="code">special_72</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_line_special_72_tag" model="account.report.expression">
+                                <field name="label">balance</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">special_72</field>
+                            </record>
+                        </field>
+                    </record>
+                    <record id="tax_report_line_special_73" model="account.report.line">
+                        <field name="name">73 - Intra-Community acquisitions of products subject to excise taxes</field>
+                        <field name="name@nl">73 - Intracommunautaire verwervingen van accijnsproducten</field>
+                        <field name="name@fr">73 - Acquisitions intracommunautaires de produits soumis à accises</field>
+                        <field name="name@de">73 - Innergemeinschaftliche Erwerbe von Akzisenprodukten</field>
+                        <field name="code">special_73</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_line_special_73_tag" model="account.report.expression">
+                                <field name="label">balance</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">special_73</field>
+                            </record>
+                        </field>
+                    </record>
+                    <record id="tax_report_line_special_75" model="account.report.line">
+                        <field name="name">75 - Amount for intra-Community services with reverse charge</field>
+                        <field name="name@nl">75 - Bedrag van de intracommunautaire diensten met verlegging van heffing</field>
+                        <field name="name@fr">75 - Montant des services intracommunautaires avec report de perception</field>
+                        <field name="name@de">75 - Betrag der innergemeinschaftlichen Leistungen mit Verlegung der Erhebung</field>
+                        <field name="code">special_75</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_line_special_75_tag" model="account.report.expression">
+                                <field name="label">balance</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">special_75</field>
+                            </record>
+                        </field>
+                    </record>
+                    <record id="tax_report_line_special_76" model="account.report.line">
+                        <field name="name">76 - Amount of other transactions for which the filer is required to pay the tax</field>
+                        <field name="name@nl">76 - Bedrag van de andere handelingen waarvoor de aangever de btw moet voldoen</field>
+                        <field name="name@fr">76 - Montant des autres opérations pour lesquelles le déclarant est tenu au paiement de la taxe</field>
+                        <field name="name@de">76 - Betrag der sonstigen Umsätze, für die der Anmeldepflichtige die Steuer entrichten muss</field>
+                        <field name="code">special_76</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_line_special_76_tag" model="account.report.expression">
+                                <field name="label">balance</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">special_76</field>
+                            </record>
+                        </field>
+                    </record>
+                    <record id="tax_report_line_special_77" model="account.report.line">
+                        <field name="name">77 - Amount of credit notes received and negative adjustments related to transactions recorded in grids 71, 72, 73, and 75</field>
+                        <field name="name@nl">77 - Bedrag van de ontvangen creditnota's en negatieve verbeteringen m.b.t. de handelingen ingeschreven in de roosters 71, 72, 73 en 75</field>
+                        <field name="name@fr">77 - Montant des notes de crédit reçues et des corrections négatives relatif aux opérations inscrites en grilles 71,72, 73 et 75</field>
+                        <field name="name@de">77 - Betrag der erhaltenen Gutschriften und der negativen Berichtigungen die sich auf Umsätze aus Raster 71, 72, 73 und 75 beziehen</field>
+                        <field name="code">special_77</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_line_special_77_tag" model="account.report.expression">
+                                <field name="label">balance</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">-special_77</field>
+                            </record>
+                        </field>
+                    </record>
+                    <record id="tax_report_line_special_78" model="account.report.line">
+                        <field name="name">78 - Amount of credit notes received and negative adjustments related to transactions recorded in grid 76</field>
+                        <field name="name@nl">78 - Bedrag van de ontvangen creditnota's en negatieve verbeteringen m.b.t. de handelingen ingeschreven in de rooster 76</field>
+                        <field name="name@fr">78 - Montant des notes de crédit reçues et des corrections négatives relatif aux opérations inscrites en grille 76</field>
+                        <field name="name@de">78 - Betrag der erhaltenen Gutschriften und der negativen Berichtigungen die sich auf Umsätze aus Raster 76 beziehen</field>
+                        <field name="code">special_78</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_line_special_78_tag" model="account.report.expression">
+                                <field name="label">balance</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">-special_78</field>
+                            </record>
+                        </field>
+                    </record>
+                </field>
+            </record>
+            <record id="tax_report_title_taxes_dues_regularisations" model="account.report.line">
+                <field name="name">III. Due Taxes and Tax Adjustments</field>
+                <field name="name@nl">III. Verschuldigde belasting en herzieningen van de belasting</field>
+                <field name="name@fr">III. Taxes dues et régularisations de la taxe</field>
+                <field name="name@de">III. Geschuldete Steuer und Berichtigungen der Steuer</field>
+                <field name="hierarchy_level">1</field>
+                <field name="children_ids">
+                    <record id="tax_report_line_special_80" model="account.report.line">
+                        <field name="name">80 - Amount of taxes due on transactions reported in grids 71, 72, 73, 75, and 76</field>
+                        <field name="name@nl">80 - Bedrag van de belasting verschuldigd over de in de roosters 71, 72, 73, 75 en 76 aangegeven handelingen</field>
+                        <field name="name@fr">80 - Montant des taxes dues sur les opérations déclarées en grilles 71, 72, 73, 75 et 76</field>
+                        <field name="name@de">80 - Betrag der geschuldeten Steuer auf die in Raster 71, 72, 73, 75 und 76 erklärten Umsätze</field>
+                        <field name="code">special_80</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_line_special_80_tag" model="account.report.expression">
+                                <field name="label">balance</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">-special_80</field>
+                            </record>
+                        </field>
+                    </record>
+                    <record id="tax_report_line_special_81" model="account.report.line">
+                        <field name="name">81 - Tax adjustment in favor of the State</field>
+                        <field name="name@nl">81 - Herziening van de belasting in het voordeel van de Staat</field>
+                        <field name="name@fr">81 - Régularisation de la taxe en faveur de l'Etat</field>
+                        <field name="name@de">81 - Berichtigung der Steuer zugunsten des Staates</field>
+                        <field name="code">special_81</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_line_special_81_tag" model="account.report.expression">
+                                <field name="label">balance</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">-special_81</field>
+                            </record>
+                        </field>
+                    </record>
+                    <record id="tax_report_line_special_82" model="account.report.line">
+                        <field name="name">82 - Tax adjustment in favor of the filer (s. grids 77 and 78)</field>
+                        <field name="name@nl">82 - Herziening van de belasting in het voordeel van de aangever (z. roosters 77 en 78)</field>
+                        <field name="name@fr">82 - Régularisation de la taxe en faveur du déclarant (v. grilles 77 et 78)</field>
+                        <field name="name@de">82 - Berichtigung der Steuer zugunsten des Anmeldepflichtigen (s. Raster 77 und 78)</field>
+                        <field name="code">special_82</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_line_special_82_tag" model="account.report.expression">
+                                <field name="label">balance</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">special_82</field>
+                            </record>
+                        </field>
+                    </record>
+                </field>
+            </record>
+            <record id="tax_report_title_resultats_trimestre" model="account.report.line">
+                <field name="name">IV. Quarterly results</field>
+                <field name="name@nl">IV. Resultaat van het kwartaal</field>
+                <field name="name@fr">IV. Résultat du trimestre</field>
+                <field name="name@de">IV. Endergebnis des Quartals</field>
+                <field name="hierarchy_level">1</field>
+                <field name="children_ids">
+                    <record id="tax_report_line_special_83" model="account.report.line">
+                        <field name="name">83 - Amount of taxes owed to the State: grids (80 + 81) - 82</field>
+                        <field name="name@nl">83 - Aan de Staat verschuldigde belasting: roosters (80 + 81) - 82</field>
+                        <field name="name@fr">83 - Montant des taxes dues à l'Etat : grilles (80 + 81) - 82</field>
+                        <field name="name@de">83 - Dem Staat geschuldete Steuern: Raster (80 + 81) - 82</field>
+                        <field name="code">special_83</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_line_special_83_formula" model="account.report.expression">
+                                <field name="label">balance</field>
+                                <field name="engine">aggregation</field>
+                                <field name="formula">(special_80.balance + special_81.balance) - special_82.balance</field>
+                                <field name="subformula">if_above(EUR(0))</field>
+                            </record>
+                        </field>
+                    </record>
+                    <record id="tax_report_line_special_84" model="account.report.line">
+                        <field name="name">84 - Amounts owed by the State: grids 82 - (80 + 81)</field>
+                        <field name="name@nl">84 - Door de Staat verschuldigde belasting: roosters 82 - (80 + 81)</field>
+                        <field name="name@fr">84 - Montant des sommes dues par l'Etat : grilles 82 - (80 + 81)</field>
+                        <field name="name@de">84 - Vom Staat geschuldete Steuern: Raster 82 - (80 + 81)</field>
+                        <field name="code">special_84</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_line_special_84_formula" model="account.report.expression">
+                                <field name="label">balance</field>
+                                <field name="engine">aggregation</field>
+                                <field name="formula">special_82.balance - (special_80.balance + special_81.balance)</field>
+                                <field name="subformula">if_above(EUR(0))</field>
+                            </record>
+                        </field>
+                    </record>
+                </field>
+            </record>
+        </field>
+    </record>
 </odoo>
