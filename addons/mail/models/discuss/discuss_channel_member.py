@@ -3,7 +3,7 @@
 import logging
 import requests
 from markupsafe import Markup
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from odoo import api, fields, models, _
 from odoo.addons.mail.tools.discuss import Store
@@ -286,7 +286,7 @@ class ChannelMember(models.Model):
     def _notify_mute(self):
         for member in self:
             member._bus_send_store(member.channel_id, {"mute_until_dt": member.mute_until_dt})
-            if member.mute_until_dt and member.mute_until_dt != -1:
+            if member.mute_until_dt and member.mute_until_dt != datetime.max:
                 self.env.ref("mail.ir_cron_discuss_channel_member_unmute")._trigger(member.mute_until_dt)
 
     def set_custom_notifications(self, custom_notifications):

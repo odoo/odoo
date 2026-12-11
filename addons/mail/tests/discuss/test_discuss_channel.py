@@ -948,3 +948,17 @@ class TestChannelInternals(MailCommon, HttpCase):
         actual_member_ids = [m.partner_id.id if m.partner_id else m.guest_id.id for m in channel.channel_member_ids]
         expected_member_ids = [self.partner_employee.id, self.guest.id, self.env.user.partner_id.id]
         self.assertCountEqual(actual_member_ids, expected_member_ids)
+
+    def test_mute_forever_does_not_schedule_unmute(self):
+        self.authenticate("employee", "employee")
+        crons = self.env.ref("mail.ir_cron_discuss_channel_member_unmute") + self.env.ref(
+            "mail.ir_cron_discuss_users_settings_unmute",
+        )
+        trigger_domain = [("cron_id", "in", crons.ids)]
+        self.env["ir.cron.trigger"].search(trigger_domain).unlink()
+        self.make_jsonrpc_request(
+            "/discuss/settings/mute",
+            {"channel_id": self.test_channel.id, "minutes": -1},
+        )
+        self.make_jsonrpc_request("/discuss/settings/mute", {"minutes": -1})
+        self.assertFalse(self.env["ir.cron.trigger"].search(trigger_domain))
