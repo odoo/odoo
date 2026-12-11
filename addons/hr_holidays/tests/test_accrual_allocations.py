@@ -80,7 +80,7 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             return plan_signature[:-1]
 
         def _get_work_entry_type_signature(work_entry_type):
-            return (f"{work_entry_type.count_as},{work_entry_type.requires_allocation},{work_entry_type.elligible_for_accrual_rate},{work_entry_type.request_unit},"
+            return (f"{work_entry_type.count_as},{work_entry_type.requires_allocation},{work_entry_type.counts_as_worked_for_accrual},{work_entry_type.request_unit},"
                 f"{work_entry_type.unit_of_measure},{work_entry_type.allocation_validation_type},{work_entry_type.allows_negative}")
 
         cls.work_entry_type = _create_work_entry_type(work_entry_type_by_signature, {
@@ -883,7 +883,7 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             'code': 'Paid Time Off 2',
             'count_as': 'absence',
             'requires_allocation': False,
-            'elligible_for_accrual_rate': False,
+            'counts_as_worked_for_accrual': False,
             'request_unit': 'day',
             'unit_of_measure': 'day',
         })
@@ -892,7 +892,7 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             'code': 'Paid Time Off 2',
             'count_as': 'absence',
             'requires_allocation': False,
-            'elligible_for_accrual_rate': True,
+            'counts_as_worked_for_accrual': True,
             'request_unit': 'day',
             'unit_of_measure': 'day',
         })

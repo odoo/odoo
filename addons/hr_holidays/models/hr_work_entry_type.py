@@ -108,9 +108,37 @@ class HrWorkEntryType(models.Model):
     allow_request_on_top = fields.Boolean(string='Allow Request on Top', default=False,
         tracking=True,
         help="If checked, users can request another leave on top of the ones of this type.")
-    elligible_for_accrual_rate = fields.Boolean(string='Eligible for Accrual Rate', compute="_compute_eligible_for_accrual_rate", store=True, readonly=False,
+    counts_as_worked_for_accrual = fields.Boolean(string='Counts as Worked Time for Accruals', compute="_compute_counts_as_worked_for_accrual", store=True, readonly=False,
         tracking=True,
-        help="If checked, this time type will be taken into account for accruals computation.")
+        help="If checked, time off of this type counts as worked time when accruals are based on worked time.")
+    # Policies applied to allocations granted by accrual rules (hr.leave.accrual.rule)
+    accrual_cap = fields.Boolean(string='Cap Accrued Balance', tracking=True,
+        help="Accrual rules never grant more than what is needed to reach the maximum balance.")
+    accrual_max_balance = fields.Float(string='Maximum Balance', tracking=True,
+        help="Maximum remaining balance of this time type an employee can reach through accrual rules. "
+             "All valid allocations of this time type are taken into account.")
+    accrual_carryover = fields.Selection([
+        ('none', 'None'),
+        ('all', 'All'),
+        ('limited', 'Up to'),
+    ], string='Carry-Over', default='none', required=True, tracking=True,
+        help="What happens to the unused balance of an accrual rule allocation when it expires.")
+    accrual_max_carryover = fields.Float(string='Maximum Carry-Over', tracking=True)
+    accrual_carryover_validity_count = fields.Integer(string='Carried-Over Validity', default=3, tracking=True)
+    accrual_carryover_validity_type = fields.Selection([
+        ('day', 'Days'),
+        ('month', 'Months'),
+    ], default='month', required=True, tracking=True)
+
+    _accrual_max_balance_positive = models.Constraint(
+        'CHECK(NOT accrual_cap OR accrual_max_balance > 0)',
+        'The maximum accrued balance must be greater than zero.')
+    _accrual_max_carryover_positive = models.Constraint(
+        "CHECK(accrual_carryover != 'limited' OR accrual_max_carryover > 0)",
+        'The maximum carry-over must be greater than zero.')
+    _accrual_carryover_validity_positive = models.Constraint(
+        "CHECK(accrual_carryover = 'none' OR accrual_carryover_validity_count > 0)",
+        'The carried-over validity must be greater than zero.')
     count_days_as = fields.Selection([
         ('working', 'Working Days'),
         ('calendar', 'Calendar Days'),
@@ -174,12 +202,12 @@ class HrWorkEntryType(models.Model):
             if leave.count_as == "absence" and leave.allow_request_on_top:
                 raise ValidationError(self.env._("You cannot allow requests on top of leaves of type 'Absence'."))
 
-    @api.constrains('elligible_for_accrual_rate')
-    def _check_elligible_for_accrual_rate(self):
+    @api.constrains('counts_as_worked_for_accrual')
+    def _check_counts_as_worked_for_accrual(self):
         """Working time types always count for the accruals."""
         for leave in self:
-            if leave.count_as == "working_time" and not leave.elligible_for_accrual_rate:
-                raise ValidationError(self.env._("leaves of type 'Worked Time' should be always eligible for accrual rate."))
+            if leave.count_as == "working_time" and not leave.counts_as_worked_for_accrual:
+                raise ValidationError(self.env._("leaves of type 'Worked Time' should always count as worked time for accruals."))
 
     @api.constrains('include_public_holidays_in_duration')
     def _check_overlapping_public_holidays(self):
@@ -454,9 +482,9 @@ been taken for this time type. Changing it now would affect existing employee ba
         return None
 
     @api.depends('count_as')
-    def _compute_eligible_for_accrual_rate(self):
+    def _compute_counts_as_worked_for_accrual(self):
         for work_entry_type in self:
-            work_entry_type.elligible_for_accrual_rate = work_entry_type.count_as != 'absence'
+            work_entry_type.counts_as_worked_for_accrual = work_entry_type.count_as != 'absence'
 
     @api.model
     def _search(self, domain, offset=0, limit=None, order=None, **kwargs):

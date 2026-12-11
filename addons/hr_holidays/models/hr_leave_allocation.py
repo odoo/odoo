@@ -106,7 +106,7 @@ class HrLeaveAllocation(models.Model):
         tracking=True, required=True)
     date_to = fields.Date('End Date', copy=False, tracking=True)
     work_entry_type_id = fields.Many2one(
-        "hr.work.entry.type", compute='_compute_work_entry_type_id', store=True, string="Time Type", required=True, index=True, readonly=False,
+        "hr.work.entry.type", compute='_compute_work_entry_type_id', store=True, precompute=True, string="Time Type", required=True, index=True, readonly=False,
         ui_domain=_domain_work_entry_type_id)
     allowed_work_entry_type_ids = fields.Many2many(
         'hr.work.entry.type', compute='_compute_allowed_work_entry_type_ids')
@@ -158,6 +158,9 @@ class HrLeaveAllocation(models.Model):
 
     # ============================== Accrual type allocation fields ==============================
     accrual_plan_id = fields.Many2one('hr.leave.accrual.plan', index='btree_not_null', tracking=True)
+    accrual_rule_id = fields.Many2one(
+        'hr.leave.accrual.rule', string='Accrual Rule', index='btree_not_null',
+        ondelete='restrict', tracking=True, copy=False, readonly=True)
     hide_accrual_plan_id = fields.Boolean(compute='_compute_hide_accrual_plan_id')
     # `last_accrual`, `lastcall` and `nextcall` will be assigned a value when:
     # `date_from <= first_level_start <= today` AND `_process_accrual_plans` has been called
@@ -167,6 +170,14 @@ class HrLeaveAllocation(models.Model):
     yearly_accrued_days = fields.Float('Number of accrued days since the last carryover', export_string_translation=False)
     previous_carryover_number_of_days = fields.Float('The number of days on previous carryover date', export_string_translation=False)
     carried_over_days_expiration_date = fields.Date('Carried over days expiration date', export_string_translation=False)
+
+    is_accrual_rule_carryover = fields.Boolean(
+        'Carried Over by Accrual Rule', readonly=True, copy=False, export_string_translation=False)
+
+    _accrual_plan_or_rule = models.Constraint(
+        'CHECK(accrual_plan_id IS NULL OR accrual_rule_id IS NULL)',
+        'An allocation cannot be linked to both an accrual plan and an accrual rule.',
+    )
 
     @api.constrains('date_from', 'date_to')
     def _check_date_from_date_to(self):
@@ -182,6 +193,101 @@ class HrLeaveAllocation(models.Model):
     def _check_accrual_plan_work_entry_type(self):
         if any(allocation.accrual_plan_id and allocation.accrual_plan_id.work_entry_type_id != allocation.work_entry_type_id for allocation in self):
             raise UserError(_("Selected Time Type must be the same one set on accrual plan"))
+
+    @api.constrains('accrual_rule_id', 'work_entry_type_id', 'employee_id')
+    def _check_accrual_rule(self):
+        for allocation in self:
+            rule = allocation.accrual_rule_id
+            if not rule:
+                continue
+            if rule.company_id and rule.company_id != allocation.employee_company_id:
+                raise ValidationError(self.env._('The allocation employee must belong to the accrual rule company.'))
+            if not rule.company_id and rule.country_id and rule.country_id != allocation.employee_company_id.country_id:
+                raise ValidationError(self.env._('The allocation employee must belong to a company of the accrual rule country.'))
+            if rule.work_entry_type_id != allocation.work_entry_type_id:
+                raise ValidationError(self.env._('The allocation time type must be the one of its accrual rule.'))
+
+    # ============================== Accrual rules ==============================
+
+    def _add_accrual_rule_amount(self, amount):
+        """ Add `amount`, expressed in the time type unit, to a validated accrual rule allocation. """
+        self.ensure_one()
+        if self.work_entry_type_id.unit_of_measure == 'hour':
+            self.number_of_hours += amount
+        else:
+            self.number_of_days += amount
+
+    @api.model
+    def _create_accrual_rule_allocation(self, rule, employee, amount, date_from, date_to, carryover=False):
+        """ Create a validated allocation of `amount` (time type unit) granted by `rule`,
+        whatever the time type allocation validation. """
+        if rule.work_entry_type_id.unit_of_measure == 'hour':
+            amount /= employee._get_hours_per_day(date_from) or 8.0
+        allocation = self.sudo().with_context(allocation_skip_auto_approve=True, mail_notrack=True).create({
+            'employee_id': employee.id,
+            'work_entry_type_id': rule.work_entry_type_id.id,
+            'accrual_rule_id': rule.id,
+            'date_from': date_from,
+            'date_to': date_to,
+            'number_of_days': amount,
+            'is_accrual_rule_carryover': carryover,
+        })
+        if allocation.state != 'validate':
+            allocation._action_validate()
+            allocation.activity_update()  # clear the approval activity scheduled at creation
+        return allocation
+
+    @api.model
+    def _process_accrual_rule_expirations(self, expiry_date):
+        """ Carry over the unused balance of accrual rule allocations that expired on `expiry_date`,
+        following the carry-over policy of their time type. Carried-over allocations are not
+        carried over again. """
+        allocations = self.sudo().search([
+            ('accrual_rule_id', '!=', False),
+            ('state', '=', 'validate'),
+            ('date_to', '=', expiry_date),
+            ('is_accrual_rule_carryover', '=', False),
+            ('work_entry_type_id.accrual_carryover', '!=', 'none'),
+        ])
+        if not allocations:
+            return
+        carryover_date = expiry_date + relativedelta(days=1)
+        consumed = allocations.employee_id._get_consumed_leaves(
+            allocations.work_entry_type_id, expiry_date, ignore_future=True)[0]
+        carried_over = self.env['hr.leave.allocation']
+        for allocation in allocations:
+            time_type = allocation.work_entry_type_id
+            if self.search_count([
+                ('accrual_rule_id', '=', allocation.accrual_rule_id.id),
+                ('employee_id', '=', allocation.employee_id.id),
+                ('is_accrual_rule_carryover', '=', True),
+                ('date_from', '=', carryover_date),
+                ('work_entry_type_id', '=', time_type.id),
+            ], limit=1):
+                continue  # already processed
+            unit = 'hour' if time_type.unit_of_measure == 'hour' else 'day'
+            unused = consumed[allocation.employee_id][time_type][allocation][f'{unit}_virtual_remaining_leaves']
+            if time_type.accrual_carryover == 'limited':
+                unused = min(unused, time_type.accrual_max_carryover)
+            if float_compare(unused, 0, precision_digits=5) <= 0:
+                continue
+            validity = relativedelta(**{f'{time_type.accrual_carryover_validity_type}s': time_type.accrual_carryover_validity_count})
+            carried_over |= self._create_accrual_rule_allocation(
+                allocation.accrual_rule_id, allocation.employee_id, unused,
+                carryover_date, carryover_date + validity - relativedelta(days=1), carryover=True)
+        return carried_over
+
+    def action_open_accrual_rule(self):
+        self.ensure_one()
+        self.check_access('read')
+        self.accrual_rule_id.check_access('read')
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._('Accrual Rule'),
+            'res_model': 'hr.leave.accrual.rule',
+            'view_mode': 'form',
+            'res_id': self.accrual_rule_id.id,
+        }
 
     # The compute does not get triggered without a depends on record creation
     # aka keep the 'useless' depends
@@ -372,10 +478,13 @@ class HrLeaveAllocation(models.Model):
             country = allocation.employee_company_id.country_id
             allocation.allowed_work_entry_type_ids = work_entry_types_by_country.get(country, self.env['hr.work.entry.type'])
 
-    @api.depends('accrual_plan_id')
+    @api.depends('accrual_plan_id', 'accrual_rule_id')
     def _compute_work_entry_type_id(self):
         default_work_entry_type_id = None
         for allocation in self:
+            if allocation.accrual_rule_id:
+                allocation.work_entry_type_id = allocation.accrual_rule_id.work_entry_type_id
+                continue
             if not allocation.work_entry_type_id:
                 if not default_work_entry_type_id:  # fetch when we need it
                     default_work_entry_type_id = self._default_work_entry_type_id()
@@ -655,7 +764,7 @@ class HrLeaveAllocation(models.Model):
         calendar = self.employee_id._get_calendars(start_dt)[self.employee_id.id]
         worked_hours = self.employee_id._get_work_days_data_batch(start_dt, end_dt, calendar=calendar)[self.employee_id.id]['hours']
         worked_hours += self.employee_id.sudo()._get_leave_days_data_batch(start_dt, end_dt, calendar=calendar,
-            domain=[('count_as', '=', 'absence'), ('elligible_for_accrual_rate', '=', True)])[self.employee_id.id]['hours']
+            domain=[('count_as', '=', 'absence'), ('counts_as_worked_for_accrual', '=', True)])[self.employee_id.id]['hours']
         if start_period != start_date or end_period != end_date:
             version = self.employee_id._get_version(start_period)
             resource_tz = ZoneInfo(version._get_tz() or 'UTC')
@@ -663,12 +772,12 @@ class HrLeaveAllocation(models.Model):
             end_dt = datetime.combine(end_period, time.min, tzinfo=resource_tz)
             period_worked_hours = self.employee_id._get_work_days_data_batch(start_dt, end_dt, calendar=calendar)[self.employee_id.id]['hours']
             period_worked_hours += self.employee_id.sudo()._get_leave_days_data_batch(start_dt, end_dt, calendar=calendar,
-                domain=[('count_as', '=', 'absence'), ('elligible_for_accrual_rate', '=', True)])[self.employee_id.id]['hours']
+                domain=[('count_as', '=', 'absence'), ('counts_as_worked_for_accrual', '=', True)])[self.employee_id.id]['hours']
         else:
             period_worked_hours = worked_hours
 
         left = self.employee_id.sudo()._get_leave_days_data_batch(start_dt, end_dt, calendar=calendar,
-            domain=[('count_as', '=', 'absence'), ('elligible_for_accrual_rate', '=', False)])[self.employee_id.id]['hours']
+            domain=[('count_as', '=', 'absence'), ('counts_as_worked_for_accrual', '=', False)])[self.employee_id.id]['hours']
         if level.frequency in level._get_hourly_frequencies():
             return period_worked_hours if level.accrual_plan_id.is_based_on_worked_time \
                 else period_worked_hours + left

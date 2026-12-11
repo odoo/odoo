@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_leave_accrual_rule_view_list" model="ir.ui.view">
+        <field name="name">hr.leave.accrual.rule.view.list</field>
+        <field name="model">hr.leave.accrual.rule</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="work_entry_type_id"/>
+                <field name="employee_domain" string="Employees" widget="domain_count" options="{'model': 'hr.employee'}"/>
+                <field name="frequency_count"/>
+                <field name="frequency"/>
+                <field name="added_value"/>
+                <field name="unit_of_measure"/>
+                <field name="expiry_type" optional="show"/>
+                <field name="date_start" optional="hide"/>
+                <field name="last_run_date" optional="hide"/>
+                <field name="country_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="hr_leave_accrual_rule_view_form" model="ir.ui.view">
+        <field name="name">hr.leave.accrual.rule.view.form</field>
+        <field name="model">hr.leave.accrual.rule</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_run" type="object" string="Run Now" icon="play_arrow"
+                        class="oe_highlight" groups="hr_holidays.group_hr_holidays_manager"
+                        invisible="not id or not active"
+                        help="Grant every period ended since the last run (or since the start date)."/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_allocations" type="object" class="oe_stat_button" icon="description"
+                            invisible="not allocation_count">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="allocation_count"/></span>
+                                <span class="o_stat_text">Allocations</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <field name="country_work_entry_type_ids" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. One day per month"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="country_id" readonly="company_id" placeholder="All countries"/>
+                            <field name="company_id" groups="base.group_multi_company" placeholder="All companies"/>
+                            <field name="date_start"/>
+                            <field name="last_run_date" invisible="not last_run_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Details" name="details">
+                            <group style="grid-template-columns: max-content 1fr">
+                                <field name="employee_domain" widget="accrual_rule_domain" options="{'model': 'hr.employee'}"/>
+                                <label for="added_value" string="Allocate"/>
+                                <div class="d-flex flex-wrap align-items-baseline gap-2">
+                                    <field name="added_value" class="oe_inline o_hr_narrow_field-3"/>
+                                    <field name="unit_of_measure" class="oe_inline w-auto" readonly="1"/>
+                                    <span>of</span>
+                                    <field name="work_entry_type_id" class="oe_inline w-auto" options="{'no_create': True}"/>
+                                    <span>every</span>
+                                    <field name="frequency_count" class="oe_inline o_hr_narrow_field-3"/>
+                                    <field name="frequency" class="oe_inline w-auto"/>
+                                </div>
+                                <label for="expiry_type"/>
+                                <div class="d-flex flex-wrap align-items-baseline gap-2">
+                                    <field name="expiry_type" class="oe_inline w-auto"/>
+                                    <span invisible="expiry_type != 'delay'">valid for</span>
+                                    <field name="validity_count" class="oe_inline o_hr_narrow_field-3"
+                                        invisible="expiry_type != 'delay'"/>
+                                    <field name="validity_type" class="oe_inline w-auto"
+                                        invisible="expiry_type != 'delay'"/>
+                                    <span invisible="expiry_type != 'delay'">after</span>
+                                    <field name="validity_anchor" class="oe_inline w-auto"
+                                        invisible="expiry_type != 'delay'"/>
+                                    <span invisible="expiry_type != 'fixed'">valid until</span>
+                                    <field name="valid_until_day" class="oe_inline o_hr_narrow_field-3" widget="day_selection"
+                                        month_field="valid_until_month"
+                                        invisible="expiry_type != 'fixed'" required="expiry_type == 'fixed'"/>
+                                    <field name="valid_until_month" class="oe_inline w-auto"
+                                        invisible="expiry_type != 'fixed'" required="expiry_type == 'fixed'"/>
+                                </div>
+                            </group>
+                            <div class="alert alert-warning" role="alert" invisible="not many_allocations_warning">
+                                Each grant expires on a different date, so this rule creates a new allocation every time it runs.
+                                Consider a longer frequency or another expiry mode.
+                            </div>
+                            <div class="text-muted">
+                                Balance cap and carry-over are configured on the time type.
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="hr_leave_accrual_rule_view_search" model="ir.ui.view">
+        <field name="name">hr.leave.accrual.rule.view.search</field>
+        <field name="model">hr.leave.accrual.rule</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="work_entry_type_id"/>
+                <field name="country_id"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_time_type" string="Time Type" context="{'group_by': 'work_entry_type_id'}"/>
+                    <filter name="group_country" string="Country" context="{'group_by': 'country_id'}"/>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="hr_leave_accrual_rule_action" model="ir.actions.act_window">
+        <field name="name">Accrual Rules</field>
+        <field name="res_model">hr.leave.accrual.rule</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="hr_leave_accrual_rule_view_search"/>
+    </record>
+</odoo>
