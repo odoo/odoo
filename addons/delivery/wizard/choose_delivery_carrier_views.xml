@@ -58,7 +58,7 @@
                         type="object"
                         invisible="context.get('carrier_recompute') or delivery_type != 'in_house' and not display_price"
                         string="Add"
-                        class="btn-primary"
+                        class="btn-primary o_delivery_add_button"
                         data-hotkey="q"/>
                     <button
                         name="button_confirm"
@@ -66,7 +66,7 @@
                         invisible="context.get('carrier_recompute') or display_price or delivery_type == 'in_house'"
                         confirm="Are you sure you want the delivery to be free for this order? You might have forgotten to compute the rates."
                         string="Add"
-                        class="btn-primary"
+                        class="btn-primary o_delivery_add_free_button"
                         data-hotkey="q"/>
                     <button special="cancel" data-hotkey="x" class="btn-secondary"/>
                 </footer>
