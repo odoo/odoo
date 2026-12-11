@@ -44,6 +44,7 @@ export class AddPageConfirmDialog extends Component {
         close: t.function(),
         createPage: t.function(),
         name: t.string(),
+        pageUrl: t.string().optional(),
         sectionsArch: t.string(),
         templateId: t.string(),
     });
@@ -70,7 +71,12 @@ export class AddPageConfirmDialog extends Component {
     }
 
     async addPage() {
-        await this.props.createPage(this.state.sectionsArch, this.state.name, this.state.addMenu);
+        await this.props.createPage(
+            this.state.sectionsArch,
+            this.props.pageUrl || this.state.name,
+            this.state.addMenu,
+            this.state.name
+        );
     }
 }
 
@@ -531,26 +537,56 @@ export class AddPageDialog extends Component {
         this.lastTabName = name;
     }
 
+    // Remove any leading slash, plus and hyphen marks. Also convert the page
+    // title to title case.
+    normalizePageTitle(url) {
+        return (
+            url
+                .replace(/^\//, "")
+                .replace(/\+/g, " ")
+                .replace(/-/g, " ")
+                .replace(/(?<!\.)\b\w/g, (char) => char.toUpperCase()) || _t("New Page")
+        );
+    }
+
     async addPage(sectionsArch, name, templateId) {
         if (this.props.forcedURL) {
             // We also skip the possibility to choose to add in menu in that
             // case (e.g. in creation from 404 page button). The user can still
             // create its menu afterwards if needed.
-            await this.createPage(sectionsArch, this.props.forcedURL, false, this.props.pageTitle);
+            await this.createPage(
+                sectionsArch,
+                this.props.forcedURL,
+                false,
+                this.props.pageTitle || name || this.normalizePageTitle(this.props.forcedURL)
+            );
         } else {
-            this.dialogs.add(AddPageConfirmDialog, {
-                createPage: (...args) => this.createPage(...args),
-                name: name || this.lastTabName,
-                sectionsArch: sectionsArch || "",
-                templateId: templateId || "",
-            });
+            this.openAddPageConfirmDialog(sectionsArch, name || this.lastTabName, templateId);
         }
     }
 
-    async createPage(sectionsArch, name = "", addMenu = false, pageTitle = "") {
+    getDialogParams(sectionsArch, pageTitle, templateId, pageUrl) {
+        return {
+            createPage: (...args) => this.createPage(...args),
+            name: pageTitle,
+            pageUrl,
+            sectionsArch: sectionsArch || "",
+            templateId: templateId || "",
+        };
+    }
+
+    openAddPageConfirmDialog(sectionsArch, name, templateId, pageUrl) {
+        const pageTitle = this.normalizePageTitle(name);
+        this.dialogs.add(
+            AddPageConfirmDialog,
+            this.getDialogParams(sectionsArch, pageTitle, templateId, pageUrl)
+        );
+    }
+
+    async createPage(sectionsArch, pageUrl, addMenu = false, pageTitle = "") {
         // Remove any leading slash.
-        const pageName = name.replace(/^\/*/, "") || _t("New Page");
-        const data = await this.http.post(`/website/add/${encodeURIComponent(pageName)}`, {
+        pageUrl = pageUrl.replace(/^\/*/, "") || _t("New Page");
+        const data = await this.http.post(`/website/add/${encodeURIComponent(pageUrl)}`, {
             // Needed to be passed as a (falsy) string because false would be
             // converted to 'false' with a POST.
             sections_arch: sectionsArch || "",

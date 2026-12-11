@@ -326,6 +326,15 @@ class TestPage(common.TransactionCase):
         self.assertFalse(self.env['website.page'].search(domain))
         self.assertFalse(websites.cookie_policy_id)
 
+    def test_new_page_menu_uses_page_title(self):
+        website = self.env.ref('base.default_website')
+        result = website.new_page('my-new+page', add_menu=True, page_title='Contact Us')
+        page = self.env['website.page'].browse(result['page_id'])
+        menu = self.env['website.menu'].browse(result['menu_id'])
+        self.assertEqual(page.url, '/my-new-page')
+        self.assertEqual(page.name, 'Contact Us')
+        self.assertEqual(menu.name, 'Contact Us')
+
 
 @tagged('-at_install', 'post_install')
 class WithContext(HttpCase):

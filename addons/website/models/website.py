@@ -1584,7 +1584,7 @@ class Website(models.CachedModel):
             ], limit=1)
             if not menu:
                 default_menu_values = {
-                    'name': name,
+                    'name': page_title or name,
                     'parent_id': website.menu_id.id,
                     'page_id': page.id,
                     'website_id': website.id,
