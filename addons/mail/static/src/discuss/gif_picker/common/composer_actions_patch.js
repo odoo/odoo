@@ -9,6 +9,7 @@ registerComposerAction("add-gif", {
         (store.hasGifPickerFeature || store.self_user?.is_admin) &&
         !ancestors.inChatter &&
         !composer.message,
+    disabledCondition: ({ areAllActionsDisabled }) => areAllActionsDisabled(),
     icon: "gif_box",
     name: _t("Send GIF"),
     onSelected(params, ev) {

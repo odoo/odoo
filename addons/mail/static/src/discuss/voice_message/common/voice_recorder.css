@@ -1,15 +1,100 @@
 .o-mail-VoiceRecorder {
-    --o-btn-circle-height: initial;
+    /* As tall as a one-line input, less its my-1 margins: it keeps its size and
+       stays on the first line when the dictated text takes more lines. */
+    height: calc(
+        1em * var(--o-mail-Composer-lineHeight) +
+        2 * var(--o-mail-Composer-vPadding) -
+        2 * var(--o-bs-spacer-1)
+    );
+
+    /* The pill is 4px shorter than the text input on each side: 26px in a chat
+       window, too short for the vertical margins of its buttons. */
+    .o_btn_circle {
+        margin-block: 0;
+    }
 
     .o-mail-VoiceRecorder-elapsed {
         width: max-content;
         font-variant-numeric: tabular-nums;
     }
 
+    .o-mail-VoiceRecorder-visualizer {
+        /* Same bars as the waveform of voice_player.js: keep in sync with its
+           BAR_WIDTH and BAR_GAP. */
+        --VoiceRecorder__bar-width: 3px;
+        --VoiceRecorder__bar-gap: 2px;
+        --VoiceRecorder__bar-maxHeight: 1.25rem;
+
+        /* The oldest bars fade out over the first 25%, so they leave smoothly. */
+        mask-image: linear-gradient(to right, transparent, black 25%);
+    }
+
+    .o-mail-VoiceRecorder-bars {
+        gap: var(--VoiceRecorder__bar-gap);
+    }
+
     .o-mail-VoiceRecorder-bar {
-        width: 2px;
-        transform-origin: center;
-        will-change: transform;
-        transition: transform 0.05s linear;
+        width: var(--VoiceRecorder__bar-width);
+        height: calc(
+            var(--VoiceRecorder__bar-width) +
+            (var(--VoiceRecorder__bar-maxHeight) - var(--VoiceRecorder__bar-width)) *
+            var(--VoiceRecorder__bar-level)
+        );
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .o-mail-VoiceRecorder-dot {
+            animation: o-mail-VoiceRecorder-dotPulse 1.5s ease-in-out infinite;
+        }
+
+        .o-mail-VoiceRecorder-bars {
+            animation: o-mail-VoiceRecorder-scroll 80ms linear;
+        }
+    }
+}
+
+/* Up to 3 lines, like the text input, so the latest words stay in view. */
+.o-mail-VoiceRecorder-transcript {
+    max-height: calc(
+        3em * var(--o-mail-Composer-lineHeight) +
+        2 * var(--o-mail-Composer-vPadding)
+    );
+    padding: var(--o-mail-Composer-vPadding) var(--o-bs-spacer-1);
+    line-height: var(--o-mail-Composer-lineHeight);
+}
+
+/* Faded like the disabled buttons, cut to its first line out of its padding,
+   and given only the room the recorder leaves: its text is gone 1rem before it. */
+.o-mail-Composer-recordingEditor {
+    flex-basis: 0;
+    max-height: calc(
+        1em * var(--o-mail-Composer-lineHeight) +
+        2 * var(--o-mail-Composer-vPadding)
+    );
+    overflow: hidden;
+    clip-path: inset(var(--o-mail-Composer-vPadding) 0);
+    opacity: 25%;
+    mask-image: linear-gradient(to left, transparent 1rem, black 3rem);
+}
+
+/* A composer without focus already shows its buttons at 50%. */
+.o-mail-Composer .o-mail-Composer-inputContainer:has(> .o-mail-Composer-recordingEditor) {
+    .o-mail-Composer-mainActions button:disabled {
+        opacity: var(--btn-disabled-opacity);
+    }
+}
+
+@keyframes o-mail-VoiceRecorder-dotPulse {
+    /* Dims to 30%, so the dot pulses without disappearing. */
+    50% {
+        opacity: 30%;
+    }
+}
+
+@keyframes o-mail-VoiceRecorder-scroll {
+    from {
+        transform: translateX(
+            calc(var(--VoiceRecorder__bar-width) + var(--VoiceRecorder__bar-gap))
+        );
     }
 }

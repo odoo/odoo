@@ -494,6 +494,10 @@ export class Composer extends Component {
         return this.props.disabled;
     }
 
+    getEditorAttClass() {
+        return { "text-muted": this.props.composer().restoredFromFullComposer };
+    }
+
     get areAllActionsDisabled() {
         return this.props.disabled;
     }
