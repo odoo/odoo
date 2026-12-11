@@ -9,7 +9,7 @@ from unittest.mock import patch
 from freezegun import freeze_time
 
 from odoo import Command, fields
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.tests import tagged
 
@@ -554,7 +554,7 @@ class TestVNEDI(AccountTestInvoicingCommon):
                 'name': 'Discount',
                 'price_unit': -200.0,
                 'quantity': 1.0,
-                'tax_ids': [],
+                'tax_ids': [Command.set(self.tax_sale_a.ids)],
             })]
         })
         invoice.action_post()
@@ -600,7 +600,7 @@ class TestVNEDI(AccountTestInvoicingCommon):
                 'name': 'POS Discount',
                 'price_unit': -100.0,
                 'quantity': 1.0,
-                'tax_ids': [],
+                'tax_ids': [Command.set(self.tax_sale_a.ids)],
             })]
         })
         pos_session = self.env['pos.session'].create({'config_id': pos_config.id})
@@ -737,18 +737,70 @@ class TestVNEDI(AccountTestInvoicingCommon):
         itemInfo = json_values['itemInfo'][0]
         self.assertEqual(itemInfo['taxAmount'], 100.03, "Tax amount should be correctly rounded to 2 decimals.")
 
-    @freeze_time('2024-01-01')
-    def test_zero_percent_tax_is_not_sent_as_exemption(self):
-        """ A 0% tax is sent as 0, a VAT exemption tax as -2 (not subject to VAT). """
+    def test_tax_percentage_mapping(self):
+        """ The taxPercentage sent to SInvoice comes from the SInvoice Tax Percentage field of the tax. """
         ChartTemplate = self.env['account.chart.template']
-        taxes = ChartTemplate.ref('tax_sale_vat0') + ChartTemplate.ref('tax_sale_vat_exemption')
-        invoice = self.init_invoice('out_invoice', amounts=[100.0, 200.0], post=False)
-        for line, tax in zip(invoice.invoice_line_ids, taxes):
-            line.tax_ids = tax
+        tax_10 = ChartTemplate.ref('tax_sale_vat10')
+        tax_0 = ChartTemplate.ref('tax_sale_vat0')
+        tax_exemption = ChartTemplate.ref('tax_sale_vat_exemption')
+        tax_not_declared = ChartTemplate.ref('tax_unsaled_goods_and_services')
+        tax_not_included = ChartTemplate.ref('tax_sale_ktgtt')
+        tax_out_of_scope = ChartTemplate.ref('tax_sale_ktpvdc')
+        taxes = tax_10 + tax_0 + tax_exemption + tax_not_declared + tax_not_included + tax_out_of_scope
+        invoice = self.env['account.move'].create({
+            'move_type': 'out_invoice',
+            'partner_id': self.partner_a.id,
+            'invoice_date': '2024-01-01',
+            'invoice_line_ids': [
+                Command.create({'product_id': self.product_a.id, 'price_unit': 100.0, 'tax_ids': [Command.set(tax.ids)]})
+                for tax in taxes
+            ] + [Command.create({'display_type': 'line_note', 'name': 'A note has no tax'})],
+        })
         invoice.action_post()
         json_values = invoice._l10n_vn_edi_generate_invoice_json()
-        self.assertEqual([item['taxPercentage'] for item in json_values['itemInfo']], [0.0, -2])
-        self.assertEqual(sorted(breakdown['taxPercentage'] for breakdown in json_values['taxBreakdowns']), [-2, 0.0])
+
+        *product_items, note_item = json_values['itemInfo']
+        self.assertEqual(
+            [item['taxPercentage'] for item in product_items],
+            [10.0, 0.0, -2.0, -1.0, -4.0, -5.0],
+        )
+        self.assertNotIn('taxPercentage', note_item)
+        self.assertEqual(
+            sorted(breakdown['taxPercentage'] for breakdown in json_values['taxBreakdowns']),
+            [-5.0, -4.0, -2.0, -1.0, 0.0, 10.0],
+        )
+
+    def test_sinvoice_tax_percentage_default(self):
+        """ A new or duplicated sale tax has no SInvoice Tax Percentage, so that the user sets it; other taxes get -2. """
+        sale_tax = self.tax_sale_a.copy({'name': 'Duplicated 10%'})
+        purchase_tax = self.env['account.tax'].create({'name': 'New purchase tax', 'amount': 5.0, 'type_tax_use': 'purchase'})
+        self.assertFalse(sale_tax.l10n_vn_sinvoice_tax_percentage)
+        self.assertEqual(purchase_tax.l10n_vn_sinvoice_tax_percentage, '-2')
+        with self.assertRaises(ValidationError):
+            sale_tax.l10n_vn_sinvoice_tax_percentage = '10%'
+
+    def test_check_invoice_configuration_taxes(self):
+        """ Each invoice line must have exactly one tax, and that tax must have an SInvoice Tax Percentage. """
+        tax_10 = self.tax_sale_a
+        tax_without_percentage = tax_10.copy({'name': 'Tax without percentage'})
+        invoice = self.env['account.move'].create({
+            'move_type': 'out_invoice',
+            'partner_id': self.partner_a.id,
+            'invoice_date': '2024-01-01',
+            'invoice_line_ids': [
+                Command.create({'name': name, 'product_id': self.product_a.id, 'price_unit': 100.0, 'tax_ids': [Command.set(taxes.ids)]})
+                for name, taxes in (
+                    ('Line with one tax', tax_10),
+                    ('Line without tax', self.env['account.tax']),
+                    ('Line with two taxes', tax_10 + tax_without_percentage),
+                    ('Line with tax without percentage', tax_without_percentage),
+                )
+            ],
+        })
+        self.assertEqual(invoice._l10n_vn_edi_check_invoice_configuration(), [
+            'Each invoice line must have exactly one tax. Please check the following lines: Line without tax, Line with two taxes',
+            'The SInvoice Tax Percentage must be set on the following taxes: Tax without percentage',
+        ])
 
     def test_unzip_single_zip_response(self):
         invoice = self.init_invoice(
