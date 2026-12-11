@@ -172,6 +172,28 @@ describe(parseUrl(import.meta.url), () => {
         expect(peerConnection.signalingState).toBe("closed");
     });
 
+    test("storage events", async () => {
+        window.addEventListener("storage", (ev) => {
+            const area = ev.storageArea === localStorage ? "local" : "session";
+            expect.step(`${area}:${ev.key}:${ev.oldValue}->${ev.newValue}`);
+        });
+
+        localStorage.setItem("a", 1);
+        localStorage.setItem("a", 2);
+        sessionStorage.setItem("b", 3);
+        localStorage.removeItem("a");
+        sessionStorage.clear();
+        sessionStorage.clear();
+
+        expect.verifySteps([
+            "local:a:null->1",
+            "local:a:1->2",
+            "session:b:null->3",
+            "local:a:2->null",
+            "session:null:null->null",
+        ]);
+    });
+
     describe("Web Audio", () => {
         test("AudioContext lifecycle", async () => {
             const audioContext = new AudioContext();

@@ -49,7 +49,7 @@ import {
 } from "./network";
 import { MockNotification } from "./notification";
 import { cleanupResources, getDisposableDescriptors } from "./resources";
-import { MockStorage } from "./storage";
+import { cleanupStorage, MockStorage } from "./storage";
 import {
     cleanupWebAudio,
     MockAnalyserNode,
@@ -644,8 +644,8 @@ export function cleanupWindow() {
     const view = _getWindow();
 
     // Storages
-    mockLocalStorage.clear();
-    mockSessionStorage.clear();
+    cleanupStorage(mockLocalStorage);
+    cleanupStorage(mockSessionStorage);
 
     // IndexedDB
     cleanupIndexedDB();
