@@ -111,7 +111,7 @@ test("chat window: basic rendering", async () => {
     await contains(".o-mail-ChatWindow-header .o-mail-ChatWindow-threadAvatar");
     await contains(".o-mail-ChatWindow-header button", { count: 5 });
     await contains("[title='Start Call']");
-    await contains("[title='Start Video Call']");
+    await contains(".o-mail-ChatWindow-callGroup [title='More']");
     await contains("[title='Open Actions Menu']");
     await contains("[title='Fold']");
     await contains("[title*='Close Chat Window']");

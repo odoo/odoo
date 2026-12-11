@@ -572,7 +572,8 @@ test("starting a video call from a chat window opens the wide meeting view", asy
     await click(".o_menu_systray i[aria-label='Messages']");
     await click(".o-mail-NotificationItem-name:text('Partner 2')");
     await contains(".o-mail-ChatWindow");
-    await click(".o-mail-ChatWindow button[title='Start Video Call']");
+    await click(".o-mail-ChatWindow-callGroup button[title='More']");
+    await click(".o-dropdown-item:text('Start Video Call')");
     await contains(".o-mail-Meeting");
     await contains(".o-discuss-Call", { count: 1 });
     await contains(".o-mail-Meeting:has(.o-discuss-Call)");

@@ -1,4 +1,5 @@
 import { useSubEnv } from "@web/owl2/utils";
+import { ACTION_TAGS } from "@mail/core/common/action";
 import { ActionList } from "@mail/core/common/action_list";
 import { Composer } from "@mail/core/common/composer";
 import { DiscussAvatar } from "@mail/core/common/discuss_avatar";
@@ -66,12 +67,42 @@ export class ChatWindow extends Component {
         this.ui = useService("ui");
         this.chatWindowContentRef = signal.ref(HTMLDivElement);
         this.threadActions = useThreadActions({ thread: () => this.channel?.thread });
+        this.callActionsList = computed(() => {
+            const callActions = this.threadActions.partition.quick.filter((action) =>
+                action.tags.includes(ACTION_TAGS.JOIN_LEAVE_CALL)
+            );
+            if (this.ui.isSmall || callActions.length < 2) {
+                return [];
+            }
+            const callMenu = this.threadActions.more(
+                { thread: () => this.channel?.thread },
+                {
+                    actions: callActions,
+                    dropdownPosition: "bottom-end",
+                    hasBtnBg: true,
+                    icon: "keyboard_arrow_down",
+                    id: "call-menu",
+                    name: _t("More"),
+                    tags: [ACTION_TAGS.SUCCESS, ACTION_TAGS.JOIN_LEAVE_CALL],
+                },
+                "call-menu"
+            );
+            return [callActions[0], callMenu];
+        });
+        this.quickActions = computed(() => {
+            const quick = this.threadActions.partition.quick;
+            return this.callActionsList().length
+                ? quick.filter((action) => !action.tags.includes(ACTION_TAGS.JOIN_LEAVE_CALL))
+                : quick;
+        });
         this.quickActionsList = computed(() =>
-            this.threadActions.partition.quick.slice(0, this.ui.isSmall ? 2 : 4).reverse()
+            this.quickActions()
+                .slice(0, this.ui.isSmall ? 2 : 4)
+                .reverse()
         );
         this.dropdownActionsList = computed(() => {
             const partition = this.threadActions.partition;
-            const quickInDropdown = partition.quick.slice(this.ui.isSmall ? 2 : 4);
+            const quickInDropdown = this.quickActions().slice(this.ui.isSmall ? 2 : 4);
             return [quickInDropdown, partition.other, ...partition.group];
         });
         this.actionsMenuButtonHover = useHover(this.actionsMenuButtonRef);

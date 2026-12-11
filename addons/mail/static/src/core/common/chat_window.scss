@@ -68,6 +68,61 @@
         --gradient: transparent;
         padding: 0;
     }
+
+    .o-mail-ChatWindow-callGroup button.o_btn_circle {
+        --o-btn-circle-radius: #{$border-radius-lg} 0 0 #{$border-radius-lg};
+        --btn-color: #{shade-color($success, 45%)};
+        --btn-bg: #{tint-color($success, 75%)};
+        --btn-border-width: 0;
+        --btn-hover-bg: #{tint-color($success, 65%)};
+        --btn-disabled-bg: var(--btn-bg);
+
+        height: var(--o-btn-circle-height);
+        margin: 0;
+        padding: 0 map-get($spacers, 1) * 1.5 0 map-get($spacers, 1) * 2.5;
+
+        &::before {
+            width: 100%;
+            aspect-ratio: auto;
+        }
+
+        i {
+            color: var(--btn-color) !important;
+        }
+
+        &.o-last {
+            --o-btn-circle-radius: 0 #{$border-radius-lg} #{$border-radius-lg} 0;
+            --btn-bg: #{tint-color($success, 85%)};
+
+            padding: 0 map-get($spacers, 1) * .5;
+
+            i {
+                font-size: .75em;
+            }
+        }
+
+        &.active::before {
+            background-color: var(--btn-hover-bg);
+        }
+    }
+
+    .o-mail-ChatWindow-windowControl {
+        @include media-breakpoint-up(md) {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+
+            i {
+                font-size: 1.25em;
+            }
+
+            &:hover, &:focus-visible {
+                background-color: rgba($black, .08);
+            }
+        }
+    }
 }
 
 .o-mail-ChatWindow-imStatus {
