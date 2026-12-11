@@ -2610,38 +2610,46 @@ class CodeTranslations:
         # current, we assume the fileobj is from the source code, which only contains the translation for the current module
         # don't use it in the import logic
         translations = {}
-        fileobj.seek(0)
-        reader = translation_file_reader(fileobj, fileformat='po')
-        for row in reader:
-            if row.get('type') == 'code' and row.get('src') and filter_func(row):
+        for row in CodeTranslations._read_code_rows(fileobj):
+            if filter_func(row):
                 translations[row['src']] = row['value']
         return translations
 
     @staticmethod
-    def _get_code_translations(module_name, lang, filter_func):
+    def _read_code_rows(fileobj):
+        fileobj.seek(0)
+        reader = translation_file_reader(fileobj, fileformat='po')
+        for row in reader:
+            if row.get('type') == 'code' and row.get('src'):
+                yield row
+
+    @staticmethod
+    def _get_code_translations(module_name, lang, *filter_funcs):
+        """ read the po files of the module once and return one dict of
+        translations per filter function, in the same order """
         po_paths = get_po_paths(module_name, lang)
-        translations = {}
+        translations = [{} for _ in filter_funcs]
         for po_path in po_paths:
             try:
                 with file_open(po_path, mode='rb') as fileobj:
-                    p = CodeTranslations._read_code_translations_file(fileobj, filter_func)
-                translations.update(p)
+                    for row in CodeTranslations._read_code_rows(fileobj):
+                        for filter_func, result in zip(filter_funcs, translations):
+                            if filter_func(row):
+                                result[row['src']] = row['value']
             except IOError:
                 iso_lang = get_iso_codes(lang)
                 filename = '[lang: %s][format: %s]' % (iso_lang or 'new', 'po')
                 _logger.exception("couldn't read translation file %s", filename)
         return translations
 
-    def _load_python_translations(self, module_name, lang):
-        def filter_func(row):
+    def _load_code_translations(self, module_name, lang):
+        def python_filter(row):
             return row.get('value') and PYTHON_TRANSLATION_COMMENT in row['comments']
-        translations = CodeTranslations._get_code_translations(module_name, lang, filter_func)
-        self.python_translations[module_name, lang] = frozendict(translations)
 
-    def _load_web_translations(self, module_name, lang):
-        def filter_func(row):
+        def web_filter(row):
             return row.get('value') and JAVASCRIPT_TRANSLATION_COMMENT in row['comments']
-        translations = CodeTranslations._get_code_translations(module_name, lang, filter_func)
+        python, translations = CodeTranslations._get_code_translations(module_name, lang, python_filter, web_filter)
+        self.python_translations[module_name, lang] = frozendict(python)
         self.web_translations[module_name, lang] = frozendict({
             "messages": tuple(
                 frozendict({"id": src, "string": value})
@@ -2650,12 +2658,12 @@ class CodeTranslations:
 
     def get_python_translations(self, module_name, lang):
         if (module_name, lang) not in self.python_translations:
-            self._load_python_translations(module_name, lang)
+            self._load_code_translations(module_name, lang)
         return self.python_translations[(module_name, lang)]
 
     def get_web_translations(self, module_name, lang):
         if (module_name, lang) not in self.web_translations:
-            self._load_web_translations(module_name, lang)
+            self._load_code_translations(module_name, lang)
         return self.web_translations[(module_name, lang)]
 
 
