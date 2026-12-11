@@ -322,7 +322,7 @@
             >
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb container p-2 mb-0">
-                        <t t-set="ancestors" t-value="main_object.sudo().parent_ids"/>
+                        <t t-set="ancestors" t-value="main_object.sudo()._get_parent_pages()"/>
                         <!-- Grand Parent -->
                         <li class="breadcrumb-item">
                             <a t-att-href="ancestors[0].url" t-out="ancestors[0].name"/>
