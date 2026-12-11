@@ -18,7 +18,8 @@ class Users(models.Model):
         return action
 
     def get_totp_invite_url(self):
-        return '/web#action=auth_totp_mail.action_activate_two_factor_authentication'
+        return '/web#model=res.users&id=%s&view_type=form&view_id=%s' % (
+            self.id, self.env.ref('auth_totp_mail.res_users_view_form').id)
 
     def action_totp_invite(self):
         invite_template = self.env.ref('auth_totp_mail.mail_template_totp_invite')
