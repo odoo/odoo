@@ -20,6 +20,7 @@ import {
     deleteForward,
     ensureDistinctHistoryCommit,
     insertText,
+    pasteOdooEditorHtml,
     undo,
 } from "./_helpers/user_actions";
 import { cleanHints } from "./_helpers/dispatch";
@@ -1208,6 +1209,42 @@ test("should copy an image along with its caption", async () => {
             </figure>
         `)
     );
+});
+
+test("should paste an image with a caption copied from a readonly editor", async () => {
+    const captionId = 1;
+    const caption = "Hello";
+    await testEditor({
+        config: configWithEmbeddedCaption,
+        contentBefore: "<p>[]<br></p>",
+        stepFunction: async (editor) => {
+            pasteOdooEditorHtml(
+                editor,
+                unformat(
+                    `<figure>
+                        <img class="img-fluid test-image" src="${base64Img}">
+                        <figcaption>${caption}</figcaption>
+                    </figure>`
+                )
+            );
+        },
+        contentAfterEdit: unformat(
+            `<p data-selection-placeholder=""><br></p>
+            <figure contenteditable="false">
+                <img class="img-fluid test-image o_editable_media" src="${base64Img}" data-caption-id="${captionId}" data-caption="${caption}">
+                <figcaption ${getFigcaptionAttributes(caption)}>
+                    ${getCaptionSpan(captionId, caption)}
+                </figcaption>
+            </figure>
+            <p data-selection-placeholder="" style="margin: -9px 0px 8px;" class="o-horizontal-caret o-we-hint" o-we-hint-text='Type "/" for commands'>[]<br></p>`
+        ),
+        contentAfter: unformat(
+            `<figure>
+                <img class="img-fluid test-image" src="${base64Img}">
+                <figcaption>${caption}</figcaption>
+            </figure>[]`
+        ),
+    });
 });
 
 test("should properly parse figure without fig caption", async () => {
