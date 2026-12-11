@@ -152,11 +152,14 @@ export class PosSession extends models.ServerModel {
                 modelName,
                 response[modelName].fields
             );
-            response[modelName].records = await this.processPosReadData(
-                model,
-                model.search_read([], response[modelName].fields, false, false, false, false),
-                false
-            );
+            const searchParams = local_data.search_params?.[modelName];
+            // Like `res.partner._load_pos_metadata`: an offset without domain asks for the
+            // partners after the ones loaded at startup, which are all of them here.
+            const records =
+                modelName === "res.partner" && searchParams?.offset && !searchParams.domain
+                    ? []
+                    : model.search_read([], response[modelName].fields, false, false, false, false);
+            response[modelName].records = await this.processPosReadData(model, records, false);
         }
         if (local_data.only_records) {
             return Object.fromEntries(

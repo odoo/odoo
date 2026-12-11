@@ -2,7 +2,7 @@
 <templates id="template" xml:space="preserve">
 
     <t t-name="point_of_sale.PartnerList">
-        <Dialog bodyClass="'partner-list'" modalRef="this.modalRef" contentClass="'h-100'">
+        <Dialog bodyClass="'partner-list'" contentClass="'h-100'">
             <t t-set-slot="header">
                 <button t-if="!this.ui.isSmall() and this.pos.accessRight.canEditDetails" class="btn btn-primary btn-lg lh-lg me-2" role="img" aria-label="Add a customer"
                         t-on-click="() => this.editPartner()"
@@ -20,10 +20,10 @@
                     debounceMillis="300"
                     getRef.bind="(ref) => this.searchInputRef = ref" />
             </t>
-            <t t-set="initialPartners" t-value="this.getPartners(this.state.initialPartners)"/>
+            <t t-set="initialPartners" t-value="this.getInitialPartners()"/>
             <t t-set="loadedPartners" t-value="this.getPartners(this.state.loadedPartners)"/>
             <t t-set="nbrPartners" t-value="initialPartners.length + loadedPartners.length"/>
-            <div class="h-100" t-att-class="{'d-flex justify-content-center align-items-center text-center': !nbrPartners}">
+            <div class="h-100" t-att-class="{'d-flex flex-column justify-content-center align-items-center text-center': !nbrPartners}">
                 <table t-if="nbrPartners" class="table table-hover">
                     <tbody class="h-100">
                         <t t-foreach="initialPartners" t-as="partner" t-key="partner.id">
@@ -55,6 +55,9 @@
                         <i class="oi oi-filled oi-3x" data-icon="group"></i>
                         <p class="mt-3 fs-4 text-dark">No customers found, press <strong>Enter</strong> to load more.</p>
                     </div>
+                </div>
+                <div t-if="this.partnerScroll.canLoadMore()" t-ref="this.partnerScroll.listEndRef" class="d-flex justify-content-center p-3">
+                    <i t-if="this.partnerScroll.state.isLoading" class="oi oi-spin" data-icon="autorenew" role="img" aria-label="Loading more customers" title="Loading more customers"/>
                 </div>
             </div>
             <t t-set-slot="footer">

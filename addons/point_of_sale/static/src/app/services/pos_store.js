@@ -131,13 +131,8 @@ export class PosStore extends WithLazyGetterTrap {
 
         this.loadingOrderState = false; // used to prevent orders fetched to be put in the update set during the reactive change
         this.screenState = {
-            ticketScreen: {
-                offsetByDomain: {},
-                totalCount: 0,
-            },
-            partnerList: {
-                offsetBySearch: {},
-            },
+            ticketScreen: {},
+            partnerList: {},
         };
         // Handle offline mode
         // All of Set of ids
@@ -607,7 +602,7 @@ export class PosStore extends WithLazyGetterTrap {
         this.user = this.data.models["res.users"].getFirst();
         this.currency = this.config.currency_id;
         this.models = this.data.models;
-        this.screenState.partnerList.offsetBySearch = {
+        this.screenState.partnerList.offsetByKey = {
             "": this.config._limited_partner_count,
         };
 

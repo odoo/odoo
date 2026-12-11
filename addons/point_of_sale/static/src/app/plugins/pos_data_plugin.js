@@ -1061,7 +1061,8 @@ export class PosDataPlugin extends Plugin {
         offset = {},
         limit = {},
         context = {},
-        loadRelated = true
+        loadRelated = true,
+        useLocalCache = true
     ) {
         if (loadRelated) {
             models = new Set(models);
@@ -1071,7 +1072,7 @@ export class PosDataPlugin extends Plugin {
             }
             models = [...models];
         }
-        const localData = await this.getCachedServerIdsFromIndexedDB(models);
+        const localData = useLocalCache ? await this.getCachedServerIdsFromIndexedDB(models) : {};
         const search_params = {};
         for (const model of models) {
             search_params[model] = {
