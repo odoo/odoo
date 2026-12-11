@@ -366,7 +366,7 @@ class AccountMove(models.Model):
 
         for subtotal in tax_totals.get('subtotals', []):
             for tax_group in subtotal.get('tax_groups', []):
-                tax_lines = lines_group_by_tax_group_id[tax_group['id']]
+                tax_lines = lines_group_by_tax_group_id.get(tax_group['id'], self.env['account.move.line'])
 
                 if any(tax.l10n_in_reverse_charge for tax in tax_lines.tax_line_id):
                     # Because it's Reverse Charge, there is a Debit (+100) and Credit (-100).
