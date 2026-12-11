@@ -1,8 +1,9 @@
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
 
+from odoo import Command
 from odoo.addons.mass_mailing.tests.common import MassMailCommon
-from odoo.tests import tagged
+from odoo.tests import RecordCapturer, tagged
 
 
 @tagged('mail_mail')
@@ -118,3 +119,29 @@ class TestMailMail(MassMailCommon):
         self.assertEqual(all_mails, valid_mails_2, 'Should keep only "keep archives" composer sent email')
         all_messages = all_messages.exists()
         self.assertEqual(all_messages, chatter_msgs_2, 'Should keep only "keep archives" messages (even with deleted email), without the blacklisted one')
+
+    def test_mail_mail_send_access(self):
+        """ System administrators can send mailing emails without mass mailing
+        rights, as traces only track sending. """
+        self.user_admin.group_ids = [Command.set((self.env.ref('base.group_user') + self.env.ref('base.group_system')).ids)]
+        self.assertFalse(self.user_admin.has_group('mass_mailing.group_mass_mailing_user'))
+        partners = self.env['res.partner'].create([
+            {'name': f'Partner {idx}', 'email': f'partner.{idx}@test.example.com'}
+            for idx in range(2)
+        ])
+        mailing = self.env['mailing.mailing'].with_user(self.user_marketing).create({
+            'body_html': '<p>Hello</p>',
+            'mailing_domain': [('id', 'in', partners.ids)],
+            'mailing_model_id': self.env['ir.model']._get_id('res.partner'),
+            'subject': 'Test',
+        })
+        with RecordCapturer(self.env['mail.mail']) as capture:
+            mailing.action_send_mail()
+        mails = capture.records
+        self.assertEqual(mails.mailing_id, mailing)
+        self.assertEqual(mails.mapped('state'), ['outgoing', 'outgoing'])
+
+        with self.mock_mail_gateway(mail_unlink_sent=False):
+            mails.with_user(self.user_admin).send()
+        self.assertEqual(mails.mapped('state'), ['sent', 'sent'])
+        self.assertEqual(mails.mailing_trace_ids.mapped('trace_status'), ['sent', 'sent'])

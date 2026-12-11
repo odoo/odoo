@@ -181,7 +181,9 @@ class MailMail(models.Model):
         mail_msg_cascade_ids = [mail.mail_message_id.id for mail in self if not mail.is_notification]
         res = super(MailMail, self).unlink()
         if mail_msg_cascade_ids:
-            self.env['mail.message'].browse(mail_msg_cascade_ids).unlink()
+            # standalone messages only support their mail, whose deletion was just
+            # granted: do not depend on message access, based on related document
+            self.env['mail.message'].browse(mail_msg_cascade_ids).sudo().unlink()
         return res
 
     def action_retry(self):
@@ -296,9 +298,10 @@ class MailMail(models.Model):
                         'failure_type': failure_type,
                         'failure_reason': failure_reason,
                     })
-                    messages = notifications.mapped('mail_message_id').filtered(lambda m: m._is_thread_message())
+                    # sudo: mail.message - access on linked message not granted (e.g. restricted document)
+                    messages_su = notifications.mapped('mail_message_id').sudo().filtered(lambda m: m._is_thread_message())
                     # TDE TODO: could be great to notify message-based, not notifications-based, to lessen number of notifs
-                    messages._notify_message_notification_update()  # notify user that we have a failure
+                    messages_su._notify_message_notification_update()  # notify user that we have a failure
         if not failure_type or failure_type in ['mail_email_invalid', 'mail_email_missing']:  # if we have another error, we want to keep the mail.
             self.sudo().filtered(lambda mail: mail.auto_delete).unlink()
 
@@ -362,12 +365,15 @@ class MailMail(models.Model):
         )
 
     def _filter_mail_mail_servers(self, mail_servers):
+        # message creators only drive server choice: do not depend on message
+        # access, based on related document, as mail.mail access is enough
+        creators = self.mail_message_id.sudo().create_uid
         if (
-            len(self.mail_message_id.create_uid) > 1 or  # multiple create_uids -> subset that's allowed for all
+            len(creators) > 1 or  # multiple create_uids -> subset that's allowed for all
             self.env['ir.config_parameter'].sudo().get_bool('mail.disable_personal_mail_servers')
         ):
             return mail_servers.filtered(lambda server: not server.owner_user_id)
-        return mail_servers.filtered(lambda server: server.owner_user_id in [self.env['res.users'], self.mail_message_id.create_uid])
+        return mail_servers.filtered(lambda server: server.owner_user_id in [self.env['res.users'], creators])
 
     def _prepare_outgoing_body(self):
         """Return a specific ir_email body. The main purpose of this method
@@ -463,12 +469,13 @@ class MailMail(models.Model):
                     'partner_id': False,
                 })
         # specific behavior to customize the send email for notified partners
-        for partner in self.recipient_ids:
+        # sudo: res.partner: avoid MC acl issues, send should not depend on current user
+        for partner_su in self.sudo().recipient_ids:
             # check partner email content
-            email_to_normalized = tools.mail.email_normalize_all(partner.email)
+            email_to_normalized = tools.mail.email_normalize_all(partner_su.email)
             email_to = [
-                tools.formataddr((partner.name or "", email or "False"))
-                for email in email_to_normalized or [partner.email]
+                tools.formataddr((partner_su.name or "", email or "False"))
+                for email in email_to_normalized or [partner_su.email]
             ]
             email_list.append({
                 'email_cc': [],
@@ -476,45 +483,46 @@ class MailMail(models.Model):
                 # list of normalized emails to help extract_rfc2822
                 'email_to_normalized': email_to_normalized,
                 # keep raw initial value for incoming pre processing of outgoing emails
-                'email_to_raw': partner.email or '',
-                'partner_id': partner,
+                'email_to_raw': partner_su.email or '',
+                'partner_id': partner_su,
             })
 
-        attachments = self.attachment_ids
+        # Attachments are sent with the email, whatever their access (record rules filter them out)
+        attachments_su = self.sudo().attachment_ids
         # Prepare attachments:
         # Remove attachments if user send the link with the access_token.
-        if body and attachments:
-            attachments = attachments - self.env['ir.attachment'].browse(extract_attachment_ids_from_html(body))
+        if body and attachments_su:
+            attachments_su = attachments_su - self.env['ir.attachment'].browse(extract_attachment_ids_from_html(body))
 
         # Convert URL-only attachments (e.g. cloud or plain external links) into email links
-        url_attachments = attachments.sudo().filtered(
+        url_attachments = attachments_su.filtered(
             lambda a: a.url and not a.file_size and a.url.startswith(('http://', 'https://', 'ftp://')))
         if url_attachments:
-            url_attachments.sudo().generate_access_token()
+            url_attachments.generate_access_token()
             attachments_links = self.env['ir.qweb']._render('mail.mail_attachment_links', {'attachments': url_attachments})
             body = tools.mail.append_content_to_html(body, attachments_links, plaintext=False)
-            attachments -= url_attachments
+            attachments_su -= url_attachments
 
         # Turn remaining attachments into links if they are too heavy and
         # their ownership are business models (i.e. something != mail.message,
         # otherwise they will be deleted along with the mail message leading to a 404)
-        if record_owned_attachments := attachments.sudo().filtered(
+        if record_owned_attachments := attachments_su.filtered(
                 lambda a: a.res_model and a.res_id and a.res_model != 'mail.message'):
             estimated_email_size_bytes = self._estimate_email_size(
-                headers, body, [a.file_size for a in attachments.sudo()])
+                headers, body, [a.file_size for a in attachments_su])
             max_email_size_bytes = self.env['ir.mail_server'].sudo()._get_max_email_size() * 1024 * 1024
             if estimated_email_size_bytes > max_email_size_bytes:
                 # Remove attachments and prepare downloadable links to be added in the body
-                record_owned_attachments.sudo().generate_access_token()
+                record_owned_attachments.generate_access_token()
                 attachments_links = self.env['ir.qweb']._render('mail.mail_attachment_links',
                                                                 {'attachments': record_owned_attachments})
                 body = tools.mail.prepend_html_content(str(body), str(attachments_links))
-                attachments -= record_owned_attachments
+                attachments_su -= record_owned_attachments
         # attachments sorted by increasing ID to match front-end and upload ordering
-        attachments.sudo().fetch(['name', 'raw', 'mimetype'])
+        attachments_su.fetch(['name', 'raw', 'mimetype'])
         email_attachments = [
             (a.name, a.raw, a.mimetype)
-            for a in attachments.sudo().sorted('id')
+            for a in attachments_su.sorted('id')
             if a.raw is not False
         ]
 
@@ -636,18 +644,20 @@ class MailMail(models.Model):
         for mail in self.sorted(lambda k: (k.create_date, k.id)):
             if mail_server.owner_limit_count >= MAX_SEND:
                 to_delay |= mail
-            elif mail_server.owner_limit_count + (len(mail.recipient_ids) or 1) > MAX_SEND:
+                continue
+            # Record rules can hide cross-company recipients from the user sending the mail.
+            recipient_ids = mail.sudo().recipient_ids.ids
+            if mail_server.owner_limit_count + (len(recipient_ids) or 1) > MAX_SEND:
                 # Because we split for each recipient, if we want to
                 # respect the limit we have to create new mails
                 # (the first one keep the email_to and the email_cc
                 # so it might send 2 emails instead of 1,
                 # see `_prepare_outgoing_list`)
                 to_keep = MAX_SEND - mail_server.owner_limit_count
-                recipient_ids = mail.recipient_ids
                 new_mail = mail.with_user(mail.create_uid).sudo().copy({
                     'headers': mail.headers,
                     'mail_message_id': mail.mail_message_id.id,
-                    'recipient_ids': recipient_ids[:to_keep].ids,
+                    'recipient_ids': recipient_ids[:to_keep],
                 })
                 mail.write({
                     'recipient_ids': recipient_ids[to_keep:],
@@ -660,16 +670,17 @@ class MailMail(models.Model):
                 to_delay |= mail
             else:
                 to_send |= mail
-                mail_server.owner_limit_count += len(mail.recipient_ids) or 1
+                mail_server.owner_limit_count += len(recipient_ids) or 1
 
         # Delay if necessary
         if to_delay:
             owner_limit_count = mail_server.owner_limit_count
             for mail in to_delay:
+                recipient_count = len(mail.sudo().recipient_ids) or 1
                 if owner_limit_count < MAX_SEND:
-                    owner_limit_count += len(mail.recipient_ids) or 1
+                    owner_limit_count += recipient_count
                 else:
-                    owner_limit_count = len(mail.recipient_ids) or 1
+                    owner_limit_count = recipient_count
                     server_limit_minute += timedelta(minutes=1)
 
                 mail.scheduled_date = server_limit_minute
@@ -802,7 +813,8 @@ class MailMail(models.Model):
                 mail = self.browse(mail_id)
                 if mail.state != 'outgoing':
                     continue
-                no_recipients = (not (mail.email_to or '').strip() and not mail.recipient_ids and not (mail.email_cc or '').strip())
+                # Record rules can hide recipients (e.g. other companies): read them as sudo.
+                no_recipients = (not (mail.email_to or '').strip() and not mail.sudo().recipient_ids and not (mail.email_cc or '').strip())
 
                 message_id = mail.message_id
                 # Writing on the mail object may fail (e.g. lock on user) which
@@ -903,7 +915,11 @@ class MailMail(models.Model):
                             raise
                 if res:  # mail has been sent at least once, no major exception occurred
                     message_id = res
-                    mail.write({'state': 'sent', 'message_id': res, 'failure_type': False, 'failure_reason': False})
+                    mail.write({'state': 'sent', 'failure_type': False, 'failure_reason': False})
+                    if res != mail.message_id:
+                        # Message-Id is stored on mail.message, whose write access is based
+                        # on related document: do not depend on it, mail is already sent
+                        mail.mail_message_id.sudo().message_id = res
                     if not modules.module.current_test:
                         _logger.info(
                             "Mail (mail.mail) with ID %r and Message-Id %r from %r to (redacted) %s successfully sent",

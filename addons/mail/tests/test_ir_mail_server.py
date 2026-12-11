@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from odoo.addons.mail.tests.common import MailCommon
 from odoo.exceptions import UserError
-from odoo.tests import tagged, users
+from odoo.tests import RecordCapturer, tagged, users
 from odoo.tools import config, mute_logger, split_every
 
 
@@ -749,3 +749,38 @@ class TestPersonalServer(MailCommon):
         self.assertEqual(self.mail_server_1.owner_limit_count, 3)
         mails = self.env["mail.mail"].search([('mail_message_id', 'in', (mail.mail_message_id.id, other_mail.mail_message_id.id))])
         self.assertEqual(set(mails.mapped('state')), {'sent'})
+
+    def test_personal_mail_server_limit_many_recipient_access(self):
+        """ Admin sending emails to recipients they cannot access (e.g. other
+        company): none should be skipped, including when splitting emails due
+        to personal mail server limit. """
+        self.env['ir.config_parameter'].set_int('mail.server.personal.limit.minutes', 5)
+        partners = self.env['res.partner'].create([
+            {
+                'company_id': self.company_2.id if idx % 4 == 0 else False,
+                'email': f'partner_{idx}@test.com',
+                'name': f'Partner {idx}',
+            } for idx in range(8)
+        ])
+        partners_restricted = partners.filtered('company_id')
+        # sent through employee personal server (split) and through default server
+        mail_personal = self.env["mail.mail"].with_user(self.user_employee).sudo().create({
+            'email_from': self.user_employee.email,
+            'recipient_ids': partners.ids,
+        })
+        mail_default = self.env["mail.mail"].create({
+            'recipient_ids': partners_restricted.ids,
+        })
+        mails = (mail_personal + mail_default).with_user(self.user_admin).with_context(allowed_company_ids=self.company_admin.ids)
+        self.assertFalse(partners_restricted.with_env(mails.env)._filtered_access('read'))
+
+        self.env.invalidate_all()  # queue sends with a cold cache, as it commits after each email
+        with self.mock_smtplib_connection(), RecordCapturer(self.env['mail.mail']) as capture:
+            mails.send()
+        mail_personal_split = capture.records
+        self.assertEqual(len(mail_personal_split), 1, 'Should split personal email, as reaching the limit')
+        self.assertEqual(mail_personal_split.mail_message_id, mail_personal.mail_message_id)
+        self.assertEqual((mail_personal + mail_personal_split + mail_default).mapped('state'), ['outgoing', 'sent', 'sent'])
+        self.assertEqual(len(mail_personal_split.recipient_ids), 5)
+        self.assertEqual((mail_personal + mail_personal_split).recipient_ids, partners)
+        self.assertEqual(len(self.emails), 7, 'Should send 5 emails on personal server (limit), 2 on default one')
