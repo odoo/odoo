@@ -1826,3 +1826,19 @@ class TestChannelInternals(MailCommon, HttpCase):
                     ],
                 }
             )
+
+    def test_mute_forever_does_not_schedule_unmute(self):
+        self.authenticate("employee", "employee")
+        cron = self.env.ref("mail.ir_cron_discuss_channel_member_unmute")
+        trigger_domain = [("cron_id", "=", cron.id)]
+        self.env["ir.cron.trigger"].search(trigger_domain).unlink()
+        self.make_jsonrpc_request(
+            "/discuss/settings/mute",
+            {"channel_id": self.test_channel.id, "minutes": -1},
+        )
+        self.assertFalse(self.env["ir.cron.trigger"].search(trigger_domain))
+        self.make_jsonrpc_request(
+            "/discuss/settings/mute",
+            {"channel_id": self.test_channel.id, "minutes": 60},
+        )
+        self.assertEqual(len(self.env["ir.cron.trigger"].search(trigger_domain)), 1)
