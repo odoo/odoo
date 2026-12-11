@@ -10,6 +10,9 @@ import { _t } from "@web/core/l10n/translation";
 import { localeCompare, normalize } from "@web/core/l10n/utils";
 import { debounce } from "@web/core/utils/timing";
 
+const DISPLAY_LIMIT_STEP = 100;
+const MAX_DISPLAY_LIMIT = 1000;
+
 export class PartnerList extends Component {
     static components = { PartnerLine, Dialog, Input };
     static template = "point_of_sale.PartnerList";
@@ -28,16 +31,18 @@ export class PartnerList extends Component {
         this.modalRef = signal.ref();
         this.modalContent = computed(() => this.modalRef()?.querySelector(".modal-body") ?? null);
         this.searchInputRef = signal.ref();
+        this.initialPartners = this.pos.models["res.partner"].toRaw().filter((p) => {
+            const par = p.property_account_receivable_id;
+            return !par || par.non_trade !== true;
+        });
+        this.sortedInitialPartners = this.sortPartners(this.initialPartners);
         this.state = proxy({
-            initialPartners: this.pos.models["res.partner"].filter((p) => {
-                const par = p.property_account_receivable_id;
-                return !par || par.non_trade !== true;
-            }),
             loadedPartners: [],
             query: "",
             loading: false,
+            displayLimit: DISPLAY_LIMIT_STEP,
         });
-        this.loadedPartnerIds = new Set(this.state.initialPartners.map((p) => p.id));
+        this.loadedPartnerIds = new Set(this.initialPartners.map((p) => p.id));
         useHotkey("enter", () => this.onEnter(), {
             bypassEditableProtection: true,
         });
@@ -57,9 +62,23 @@ export class PartnerList extends Component {
         const scrollTop = modalContent.scrollTop;
         const scrollHeight = modalContent.scrollHeight;
 
-        if (scrollTop + height >= scrollHeight * 0.8) {
-            this.getNewPartners();
+        if (scrollTop + height < scrollHeight * 0.8) {
+            return;
         }
+        if (!this.state.query?.trim()) {
+            const maxLocalDisplay = Math.min(this.initialPartners.length, MAX_DISPLAY_LIMIT);
+            if (this.state.displayLimit < maxLocalDisplay) {
+                this.state.displayLimit = Math.min(
+                    this.state.displayLimit + DISPLAY_LIMIT_STEP,
+                    maxLocalDisplay
+                );
+                return;
+            }
+            if (maxLocalDisplay + this.state.loadedPartners.length >= MAX_DISPLAY_LIMIT) {
+                return;
+            }
+        }
+        this.getNewPartners();
     }
     async editPartner(p = false) {
         if (this.state.query) {
@@ -114,39 +133,47 @@ export class PartnerList extends Component {
         this.props.resolve({ confirmed: true, payload: this.state.selectedPartner });
         this.pos.closeTempScreen();
     }
-    getPartners(partners) {
+    sortPartners(partners) {
+        const selectedPartnerId = this.props.partner?.id;
+        return partners
+            .slice(0, MAX_DISPLAY_LIMIT)
+            .toSorted(
+                (a, b) =>
+                    (b.id === selectedPartnerId) - (a.id === selectedPartnerId) ||
+                    localeCompare(a.name, b.name) ||
+                    a.id - b.id
+            );
+    }
+    getPartners(partners, limit = MAX_DISPLAY_LIMIT) {
         const searchWord = normalize(this.state.query?.trim() ?? "");
-        const exactMatches = partners.filter((partner) => partner.exactMatch(searchWord));
+        if (!searchWord) {
+            if (partners === this.initialPartners) {
+                return this.sortedInitialPartners.slice(0, limit);
+            }
+            return this.sortPartners(partners).slice(0, limit);
+        }
 
+        const exactMatches = partners.filter((partner) => partner.exactMatch(searchWord));
         if (exactMatches.length > 0) {
             return exactMatches;
         }
+
         const numberString = searchWord.replace(/[+\s()-]/g, "");
         const isSearchWordNumber = /^[0-9]+$/.test(numberString);
-
         const patternBase = isSearchWordNumber ? numberString : searchWord;
-        // Build a RegExp that mimics SQL ILIKE behavior:
-        // 1) Escape all RegExp metacharacters so user input is treated literally
-        //    (e.g. '.', '+', '[', ']' should not change regex meaning or cause errors)
-        // 2) Replace SQL wildcard '%' with RegExp wildcard '.*'
         const regex = new RegExp(
-            patternBase
-                .replace(/[.*+?^${}()|[\]\\]/g, "\\$&") // escape regex special characters
-                .replace(/%/g, ".*") // convert SQL wildcard to regex wildcard
+            patternBase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*")
         );
 
-        const availablePartners = searchWord
-            ? partners.filter((p) => regex.test(normalize(p.searchString))).slice(0, 50)
-            : partners
-                  .slice(0, 1000)
-                  .toSorted((a, b) =>
-                      this.props.partner?.id === a.id
-                          ? -1
-                          : this.props.partner?.id === b.id
-                          ? 1
-                          : localeCompare(a.name, b.name)
-                  );
-
+        const availablePartners = [];
+        for (const partner of partners) {
+            if (regex.test(partner.searchString)) {
+                availablePartners.push(partner);
+                if (availablePartners.length === 50) {
+                    break;
+                }
+            }
+        }
         return availablePartners;
     }
     _getSearchFields(query) {
@@ -209,9 +236,7 @@ export class PartnerList extends Component {
                 ["res.partner", "account.fiscal.position"],
                 modelDomain,
                 modelOffset,
-                modelLimit,
-                {},
-                false
+                modelLimit
             );
 
             this.globalState.offsetBySearch[query] =

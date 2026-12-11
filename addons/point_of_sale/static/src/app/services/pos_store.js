@@ -916,7 +916,7 @@ export class PosStore extends WithLazyGetterTrap {
             "product.template": limit,
         };
         const result = await this.data.loadRecordsFromPos(
-            ["product.template"],
+            this.data.getModelsLoadedWith("product.template"),
             modelDomain,
             modelOffset,
             modelLimit

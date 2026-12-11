@@ -16,12 +16,12 @@ import {
 import { _t } from "@web/core/l10n/translation";
 import DeviceIdentifierSequence from "../utils/devices_identifier_sequence";
 import { logPosMessage } from "../utils/pretty_console_log";
-import { deserializeDateTime } from "@web/core/l10n/dates";
 import { registerPythonTemplate } from "../utils/convert_python_template";
 import { Base, createRelatedModels } from "@point_of_sale/app/models/related_models";
 import { registry } from "@web/core/registry";
 import { services } from "@web/core/services";
 import { DebugModePlugin } from "@web/core/debug_mode_plugin";
+import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 
 const { DateTime } = luxon;
 const CONSOLE_COLOR = "#28ffeb";
@@ -39,6 +39,7 @@ export class PosDataPlugin extends Plugin {
     debugMode = usePlugin(DebugModePlugin);
     bus = usePlugin(BusPlugin);
     orm = usePlugin(ORM);
+    notification = usePlugin(NotificationPlugin);
     syncInProgress = signal(false);
     dataLoadedFromCache = signal(false);
     localUnsyncedPaidOrderUuids = signal.Set(new Set()); // UUIDs of paid orders written to IndexedDB but not yet confirmed synced to the server.
@@ -456,21 +457,30 @@ export class PosDataPlugin extends Plugin {
         return results;
     }
 
-    async getCachedServerIdsFromIndexedDB(models = []) {
-        const allModels = this.indexedDB.dbStores.map((store) => store[1]);
-        const modelsToIgnore = allModels.filter((model) => !models.includes(model));
-        const data = await this.indexedDB.readAllExceptStores(modelsToIgnore);
+    async getCachedServerIdsFromIndexedDB(models = [], cachedData = null) {
+        let data = cachedData;
+        if (!data) {
+            if (models.length) {
+                const allModels = this.indexedDB.dbStores.map((store) => store[1]);
+                const modelsToIgnore = allModels.filter((model) => !models.includes(model));
+                data = await this.indexedDB.readAllExceptStores(modelsToIgnore);
+            } else {
+                data = await this.indexedDB.readAll();
+            }
+        }
         const results = {};
 
         for (const name in data) {
+            if (models.length > 0 && !models.includes(name)) {
+                continue;
+            }
             results[name] = data[name].reduce((acc, item) => {
                 if (typeof item.id === "number") {
-                    // deserializeDateTime(item.write_date) is precise to the second,
-                    // we can divide by 1000 without losing precision.
-                    // Timestamp in Python is giving timestamp in seconds,
-                    // we will thus compare both in seconds.
-                    const date = deserializeDateTime(item.write_date).ts / 1000 || 0; // seconds since epoch
-                    acc[item.id] = date;
+                    // write_date is "YYYY-MM-DD HH:MM:SS" in UTC: make it ISO ("T" + "Z") so
+                    // Date.parse reads it as UTC without Luxon (too slow on every cached record).
+                    acc[item.id] = item.write_date
+                        ? Date.parse(item.write_date.replace(" ", "T") + "Z") / 1000
+                        : Date.now() / 1000;
                 }
                 return acc;
             }, {});
@@ -533,7 +543,10 @@ export class PosDataPlugin extends Plugin {
         try {
             if (!this.network.offline) {
                 if (this.indexedDB) {
-                    recordsWriteDate = await this.getCachedServerIdsFromIndexedDB();
+                    recordsWriteDate = await this.getCachedServerIdsFromIndexedDB(
+                        [],
+                        params ? localData : null
+                    );
                 }
 
                 // Include newly enabled models even when they are absent from the cache.
@@ -546,7 +559,25 @@ export class PosDataPlugin extends Plugin {
                     testLocalData,
                 ]);
                 params = this.getFieldsAndRelations(data);
-                localStorage.setItem(key, JSON.stringify(params));
+                try {
+                    localStorage.setItem(key, JSON.stringify(params));
+                } catch (error) {
+                    logPosMessage(
+                        "DataService",
+                        "loadInitialData",
+                        "Unable to store the data parameters in the local storage",
+                        CONSOLE_COLOR,
+                        [error]
+                    );
+                    if (error?.name === "QuotaExceededError") {
+                        this.notification.add(
+                            _t(
+                                "The browser storage is full: new orders may not be created. Ask your administrator to free some space in this browser."
+                            ),
+                            { type: "warning", sticky: true }
+                        );
+                    }
+                }
                 await this.initIndexedDB(params);
                 this.dataLoadedFromCache.set(true);
             }
@@ -571,7 +602,15 @@ export class PosDataPlugin extends Plugin {
 
     async syncInitialData(data, localData) {
         await this.cleanLocalData(data, localData);
-        this.synchronizeServerDataInIndexedDB(localData);
+        const updatedRecords = {};
+        for (const [model, values] of Object.entries(data)) {
+            if (values.records?.length) {
+                updatedRecords[model] = values.records;
+            }
+        }
+        if (Object.keys(updatedRecords).length) {
+            this.synchronizeServerDataInIndexedDB(updatedRecords);
+        }
     }
 
     async cleanOldModels(localData, data) {
@@ -1009,9 +1048,6 @@ export class PosDataPlugin extends Plugin {
                 idsMap[model] = idsMap[model] = new Set([...idsMap[model], ...ids]);
             }
 
-            const models = this.getRelatedModels(model);
-            data.models.push(...models);
-
             const domain = [["id", "in", Array.from(ids)]];
             if (["product.product", "product.template"].includes(model)) {
                 if (model === "product.product") {
@@ -1039,10 +1075,18 @@ export class PosDataPlugin extends Plugin {
                 };
             }
         }
-        data.models = [...new Set(data.models)];
-        data.records = await this.getCachedServerIdsFromIndexedDB(data.models);
+        const modelsToLoad = Object.keys(data.search_params).flatMap((model) =>
+            this.getModelsLoadedWith(model)
+        );
+        data.models = [...new Set(modelsToLoad)];
 
         if (data.models.length > 0) {
+            const modelsWithoutDomain = data.models.filter(
+                (model) => !data.search_params[model]?.domain?.length
+            );
+            data.records = modelsWithoutDomain.length
+                ? await this.getCachedServerIdsFromIndexedDB(modelsWithoutDomain)
+                : {};
             await this.callRelated(
                 "pos.session",
                 "load_data",
@@ -1055,23 +1099,11 @@ export class PosDataPlugin extends Plugin {
         return acc;
     }
 
-    async loadRecordsFromPos(
-        models,
-        domain = {},
-        offset = {},
-        limit = {},
-        context = {},
-        loadRelated = true
-    ) {
-        if (loadRelated) {
-            models = new Set(models);
-            for (const model of models) {
-                const related = this.getRelatedModels(model);
-                related.forEach((m) => models.add(m));
-            }
-            models = [...models];
-        }
-        const localData = await this.getCachedServerIdsFromIndexedDB(models);
+    async loadRecordsFromPos(models, domain = {}, offset = {}, limit = {}, context = {}) {
+        const modelsWithoutDomain = models.filter((model) => !domain[model]?.length);
+        const localData = modelsWithoutDomain.length
+            ? await this.getCachedServerIdsFromIndexedDB(modelsWithoutDomain)
+            : {};
         const search_params = {};
         for (const model of models) {
             search_params[model] = {
@@ -1293,42 +1325,29 @@ export class PosDataPlugin extends Plugin {
         return data;
     }
 
-    getRelatedModels(model) {
-        // The list of dependent models can be compare to a graph.
-        // We give it a node and it gives all nodes connected to it in the graph.
-        // We also add the independent nodes at the end as those should always be loaded
-        // if they change.
+    getModelsLoadedWith(model) {
         const graph = this.dependencies;
-        const adj = {};
-        for (const [model, dep_models] of Object.entries(graph)) {
-            if (!adj[model]) {
-                adj[model] = new Set();
-            }
-            for (const dep_model of dep_models) {
-                if (!adj[dep_model]) {
-                    adj[dep_model] = new Set();
+        const models = new Set([model]);
+        let added = true;
+        while (added) {
+            added = false;
+            for (const [dependent, dependencies] of Object.entries(graph)) {
+                if (!models.has(dependent) && dependencies.some((dep) => models.has(dep))) {
+                    models.add(dependent);
+                    added = true;
                 }
-                adj[model].add(dep_model);
-                adj[dep_model].add(model);
             }
         }
-
-        const visited = new Set();
-        const stack = [model];
-
+        const stack = [...models];
         while (stack.length) {
-            const mod = stack.pop();
-            if (!visited.has(mod)) {
-                visited.add(mod);
-                (adj[mod] || []).forEach((dep_model) => {
-                    if (!visited.has(dep_model)) {
-                        stack.push(dep_model);
-                    }
-                });
+            for (const dependency of graph[stack.pop()] || []) {
+                if (!models.has(dependency)) {
+                    models.add(dependency);
+                    stack.push(dependency);
+                }
             }
         }
-
-        return Array.from(visited);
+        return Array.from(models);
     }
 }
 
