@@ -84,3 +84,16 @@ Enterprise sources are not installed. This is NOT an Enterprise/Odoo.sh certific
   fuel/maintenance responsibility; native purchasing/bills remain authoritative.
 - Log: /workspace/eq-phase7-rerun.log. Tiered rates, automated rental overage,
   partial-log billing and canceled-allocation correction require later extensions.
+
+## EQ-SP08 (posted cost allocations)
+
+- Posted-cost and commercial suite: **0 failed, 0 errors of 4 tests**.
+- A draft journal expense cannot be approved as actual cost. After native posting,
+  a 60% share of a 100 expense produces 60 cost without creating any journal.
+  Another 50% allocation is rejected; documented reversal frees that share.
+- Operator/requester access to financial cost records is rejected by server ACLs.
+- Estimates/standards remain separate from posted costs. Actual values use journal
+  balance in company currency. Monetary aggregates reject mixed currencies unless
+  grouped by currency/company; currency rounding cannot overallocate a source.
+- Log: /workspace/eq-phase8-final.log. Enterprise asset book values and automated
+  payroll/overhead allocation policies remain deployment-specific extensions.

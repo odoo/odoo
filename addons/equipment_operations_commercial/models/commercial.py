@@ -131,10 +131,3 @@ class PurchaseOrderLine(models.Model):
         if self.equipment_operation_equipment_id:
             vals['equipment_operation_equipment_id'] = self.equipment_operation_equipment_id.id
         return vals
-
-
-class AccountMoveLine(models.Model):
-    _inherit = 'account.move.line'
-
-    equipment_operation_equipment_id = fields.Many2one('maintenance.equipment', check_company=True, ondelete='restrict', index=True)
-    equipment_operation_order_id = fields.Many2one('equipment.operation.order', check_company=True, ondelete='restrict', index=True)
