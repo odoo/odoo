@@ -1,6 +1,6 @@
 from urllib.parse import urlencode
 
-from odoo import api, fields, models
+from odoo import api, fields, models, modules
 from odoo.addons.l10n_gr_edi import utils
 from odoo.addons.l10n_gr_edi.models.l10n_gr_edi_document import _make_mydata_request
 from odoo.exceptions import UserError, ValidationError
@@ -28,6 +28,7 @@ class StockPicking(models.Model):
         selection=[
             ('delivery_note_sent', "Delivery note sent"),
             ('delivery_note_error', "Delivery note send failed"),
+            ('delivery_note_cancelled', "Delivery note cancelled"),
         ],
         string="myDATA Status",
         compute='_compute_from_l10n_gr_edi_document_ids',
@@ -77,6 +78,11 @@ class StockPicking(models.Model):
     l10n_gr_edi_delivery_address_zip = fields.Char()
     l10n_gr_edi_delivery_address_city = fields.Char()
     l10n_gr_edi_vehicle_number = fields.Char(string="Vehicule number")
+    l10n_gr_edi_is_cancellation_return = fields.Boolean(
+        string="myDATA Cancellation Return",
+        copy=False,
+        readonly=True,
+    )
 
     @api.depends('company_id.account_fiscal_country_id.code')
     def _compute_is_greek_company(self):
@@ -91,8 +97,10 @@ class StockPicking(models.Model):
 
         for picking in self:
             for document in picking.l10n_gr_edi_document_ids.sorted():
-                if document.state == 'delivery_note_sent':
-                    picking.l10n_gr_edi_state = document.state
+                if document.state == 'delivery_note_cancelled':
+                    picking.l10n_gr_edi_state = 'delivery_note_cancelled'
+                elif document.state == 'delivery_note_sent':
+                    picking.l10n_gr_edi_state = picking.l10n_gr_edi_state or document.state
                     picking.l10n_gr_edi_mark = document.mydata_mark
                     picking.l10n_gr_edi_attachment_id = document.attachment_id
                     break
@@ -102,6 +110,8 @@ class StockPicking(models.Model):
     @api.depends(
         'is_greek_company',
         'state',
+        'l10n_gr_edi_state',
+        'l10n_gr_edi_is_cancellation_return',
         'company_id',
         'company_id.l10n_gr_edi_aade_id',
         'company_id.l10n_gr_edi_aade_key',
@@ -121,7 +131,12 @@ class StockPicking(models.Model):
         for picking in self:
             # Warnings are only calculated when the picking state is done.
             # We use `._origin` to make sure the validated picking have all the needed data for validation.
-            if picking.is_greek_company and picking.state == 'done':
+            if (
+                picking.is_greek_company
+                and picking.state == 'done'
+                and picking.l10n_gr_edi_state != 'delivery_note_cancelled'
+                and not picking.l10n_gr_edi_is_cancellation_return
+            ):
                 picking.l10n_gr_edi_alerts = picking._origin._l10n_gr_edi_get_pre_error_dict()
             else:
                 picking.l10n_gr_edi_alerts = False
@@ -426,7 +441,74 @@ class StockPicking(models.Model):
 
     def action_l10n_gr_edi_try_send_delivery_note(self):
         self.ensure_one()
+        if self.l10n_gr_edi_state in ('delivery_note_sent', 'delivery_note_cancelled'):
+            raise UserError(self.env._("This delivery note has already been sent to myDATA."))
+        if self.l10n_gr_edi_is_cancellation_return:
+            raise UserError(self.env._("This return cancels a myDATA delivery note and must not be sent to myDATA."))
         if self._l10n_gr_edi_get_pre_error_dict():
             raise ValidationError(self.env._("Please resolve all warnings before sending the Delivery Note to myDATA."))
         self.env['res.company']._with_locked_records(self)
         self._l10n_gr_edi_send_delivery_note()
+
+    def _l10n_gr_edi_create_full_return(self):
+        self.ensure_one()
+        return_picking = self._create_return()
+        return_picking.l10n_gr_edi_is_cancellation_return = True
+        return_picking.action_return_all()
+        return_picking.move_ids.filtered(lambda m: m.uom_id.is_zero(m.product_uom_qty)).unlink()
+        if not return_picking.move_ids:
+            raise UserError(self.env._("All the products of %s have already been returned.", self.display_name))
+
+        return_picking.button_validate()
+        if return_picking.state != 'done':
+            raise UserError(self.env._(
+                "The return of %s could not be validated automatically. "
+                "Please process the return manually before cancelling the delivery note on myDATA.",
+                self.display_name,
+            ))
+        return return_picking
+
+    def action_l10n_gr_edi_cancel_delivery_note(self):
+        self.ensure_one()
+        if not (self.is_greek_company and self.l10n_gr_edi_mark and self.l10n_gr_edi_state == 'delivery_note_sent'):
+            raise UserError(self.env._("Only delivery notes successfully sent to myDATA can be cancelled."))
+        self.env['res.company']._with_locked_records(self)
+
+        return_picking = self._l10n_gr_edi_create_full_return()
+
+        result = _make_mydata_request(
+            company=self.company_id,
+            endpoint=f'CancelInvoice?mark={self.l10n_gr_edi_mark}',
+            xml_content=None,
+        )
+        response = result.get(0, {})
+        error = result.get('error') or response.get('error')
+        if not error and not response:
+            error = self.env._("No response received from myDATA.")
+        if error:
+            raise UserError(self.env._(
+                "Error when cancelling delivery note %(name)s on myDATA:\n\n%(error)s",
+                name=self.name,
+                error=error,
+            ))
+
+        self.env['l10n_gr_edi.document'].sudo()._l10n_gr_edi_create_cancelled_document(self, {
+            'mydata_mark': self.l10n_gr_edi_mark,
+            'mydata_cancel_mark': response.get('mydata_cancel_mark'),
+        })
+        # Commit if we can, in case an issue arises later.
+        if not modules.module.current_test:
+            self.env.cr.commit()
+
+        self.message_post(body=self.env._(
+            "Delivery note cancelled on myDATA (cancellation mark: %(cancel_mark)s). Products returned with %(return_link)s.",
+            cancel_mark=response.get('mydata_cancel_mark'),
+            return_link=return_picking._get_html_link(),
+        ))
+        return {
+            'name': self.env._("Returned Picking"),
+            'type': 'ir.actions.act_window',
+            'res_model': 'stock.picking',
+            'res_id': return_picking.id,
+            'view_mode': 'form',
+        }
