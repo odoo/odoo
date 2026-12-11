@@ -149,7 +149,6 @@ test("Analytic readonly list: unknown accounts are left untouched", async () => 
             <list multi_edit="1" default_order="id DESC">
                 <field name="account_id"/>
                 <field name="x_plan1_id"/>
-                <field name="x_plan2_id"/>
                 <field name="analytic_distribution" widget="analytic_distribution" options="{'multi_edit': True}"/>
             </list>`,
     });
