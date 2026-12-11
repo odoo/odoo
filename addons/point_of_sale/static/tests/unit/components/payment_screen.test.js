@@ -85,14 +85,14 @@ test("showPaymentMethod", async () => {
 
     // The payment method must be available for the order
     order.is_refund = true;
-    card.payment_interface = { supports_refunds: false };
+    card.payment_interface = { supportsRefunds: () => false, supportsReversals: () => false };
     expect(comp.showPaymentMethod(card)).toBe(false);
 });
 
 test("displayedPaymentMethods", async () => {
     const store = await setupPosEnv();
     const order = await getFilledOrder(store);
-    const [terminal1, terminal2] = addTestTerminals(store);
+    const [terminal1, terminal2] = await addTestTerminals(store);
     const comp = await mountWithCleanup(PaymentScreen, {
         props: { orderUuid: order.uuid },
     });
@@ -124,7 +124,7 @@ test("displayedPaymentMethods", async () => {
 test("onClickProvider", async () => {
     const store = await setupPosEnv();
     const order = await getFilledOrder(store);
-    const [, terminal2] = addTestTerminals(store);
+    const [, terminal2] = await addTestTerminals(store);
     const comp = await mountWithCleanup(PaymentScreen, {
         props: { orderUuid: order.uuid },
     });
@@ -160,7 +160,7 @@ test("onClickProvider", async () => {
 test("force done dialog closes once the payment ends", async () => {
     const store = await setupPosEnv();
     const order = await getFilledOrder(store);
-    const [terminal] = addTestTerminals(store, 1);
+    const [terminal] = await addTestTerminals(store, 1);
     const comp = await mountWithCleanup(PaymentScreen, {
         props: { orderUuid: order.uuid },
     });
@@ -181,7 +181,7 @@ test("force done dialog closes once the payment ends", async () => {
 test("force done dialog on a payment already done", async () => {
     const store = await setupPosEnv();
     const order = await getFilledOrder(store);
-    const [terminal] = addTestTerminals(store, 1);
+    const [terminal] = await addTestTerminals(store, 1);
     const comp = await mountWithCleanup(PaymentScreen, {
         props: { orderUuid: order.uuid },
     });
@@ -292,7 +292,7 @@ test("payment methods: select a payment currency", async () => {
 
 test("configFastPaymentMethod uses the provider default", async () => {
     const store = await setupPosEnv();
-    const [terminal1, terminal2] = addTestTerminals(store);
+    const [terminal1, terminal2] = await addTestTerminals(store);
     terminal1.sequence = -2;
     terminal2.sequence = -1;
     expect(store.configFastPaymentMethod[0]).toBe(terminal1);
