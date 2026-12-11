@@ -736,6 +736,10 @@ class StoredTranslations(dict):
                 # in case the new text term is used for TRANSLATED_ATTRS
                 continue
             if not closest_is_text and term_adapter:
+                if old_is_text:
+                    # Structures can't match, and old_term may not be valid XML
+                    # (e.g. unescaped attribute term "A & B")
+                    continue
                 adapter = term_adapter(closest_term)
                 if adapter(old_term) is None:
                     # Don't migrate if old term and closest_term have different structures when adapter is applied
