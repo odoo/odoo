@@ -33,7 +33,7 @@
                         t-on-input="(ev) => this.props.onSetVolume(ev)"
                     />
                 </div>
-                <select class="o-CallDebrief-control o-CallDebrief-select btn btn-secondary rounded-pill py-1 px-2 lh-lg" t-on-change="(ev) => this.props.onSetPlaybackRate(ev)" data-control-feedback="playback-speed" data-tooltip-template="mail.CallDebriefPlaybackSpeedTooltip">
+                <select class="o-CallDebrief-control o-CallDebrief-select btn btn-secondary rounded-pill py-1 px-2 lh-lg" t-on-change="(ev) => this.props.onSetPlaybackRate(ev)" t-on-mousedown="(ev) => this.clearTooltip(ev)" data-control-feedback="playback-speed" data-tooltip-template="mail.CallDebriefPlaybackSpeedTooltip">
                     <t t-foreach="this.props.playbackRates" t-as="rate" t-key="rate">
                         <option t-att-value="rate" t-att-selected="this.props.playbackRate === rate ? 'selected' : null">
                             <t t-out="rate"/>x
