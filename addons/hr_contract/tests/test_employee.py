@@ -2,6 +2,8 @@
 
 from datetime import datetime
 
+from odoo.tests import new_test_user
+
 from .common import TestContractCommon
 
 
@@ -66,3 +68,9 @@ class TestHrEmployee(TestContractCommon):
             self.employee.first_contract_date, start2,
             'The first_contract_date should be the start date of the second contract.',
         )
+
+    def test_departure_wizard_hr_officer_without_contract_rights(self):
+        self.create_contract('close', 'normal', datetime(2015, 11, 1), datetime(2016, 6, 30))
+        officer = new_test_user(self.env, 'hr_officer', groups='base.group_user,hr.group_hr_user')
+        wizard = self.env['hr.departure.wizard'].with_user(officer).with_context(active_id=self.employee.id)
+        self.assertEqual(str(wizard.default_get(['departure_date'])['departure_date']), '2016-06-30')
