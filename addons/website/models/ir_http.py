@@ -272,8 +272,14 @@ class IrHttp(models.AbstractModel):
             context['allowed_company_ids'] = user.company_id.ids
 
         # Allow to preview draft content by passing `?draft_preview=1` in the URL.
-        if request.httprequest.args.get('draft_preview') and cls._can_preview_draft():
-            context['draft_preview'] = True
+        # `?website_version=<id>` shows a published version instead.
+        args = request.httprequest.args
+        if (args.get('draft_preview') or args.get('website_version')) and cls._can_preview_draft():
+            Version = request.env['website.version']
+            if version := Version._get_of_website(args.get('website_version'), website.id):
+                context['website_version'] = version.id
+            elif args.get('draft_preview'):
+                context['draft_preview'] = True
 
         request.update_context(**context)
 

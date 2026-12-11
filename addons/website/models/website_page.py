@@ -460,5 +460,17 @@ class WebsitePage(models.Model):
                 'group_ids': page.group_ids.ids,
             }
 
+    def _website_version_capture(self):
+        return [
+            {'res_model': self._name, 'res_id': page.id}
+            for page in self
+        ]
+
+    @api.model
+    def _website_version_restore(self, lines):
+        # A draft cannot unpublish a page, so the pages created since the
+        # version stay published.
+        pass
+
     def _publish_created_in_draft(self):
         self.write({'is_published': True, 'created_in_draft': False})

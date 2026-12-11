@@ -12,7 +12,7 @@ from odoo.exceptions import AccessError, MissingError, UserError, ValidationErro
 from odoo.fields import Domain
 from odoo.http import request
 from odoo.tools import SQL
-from odoo.tools.translate import xml_translate
+from odoo.tools.translate import StoredTranslations, xml_translate
 
 from odoo.addons.website.tools import is_draft_active
 
@@ -48,10 +48,16 @@ class IrUiView(models.Model):
         help='Stores the active state for this view in the draft mode, equals to -1 if it\'s equal to the "active" field.')
 
     @api.depends('arch_draft')
-    @api.depends_context('website_id', 'draft_preview')
+    @api.depends_context('website_id', 'draft_preview', 'website_version')
     def _compute_arch(self):
         super()._compute_arch()
-        if self.env.context.get('draft_preview'):
+        if version_id := self.env.context.get('website_version'):
+            overlay = self.env['website.version']._get_overlay(version_id).get('ir.ui.view', {})
+            for view in self:
+                archs = overlay.get(view.id, {}).get('arch')
+                if archs:
+                    view.arch = archs.get(self.env.lang) or archs['en_US']
+        elif self.env.context.get('draft_preview'):
             for view in self.filtered('arch_draft'):
                 view.arch = view.arch_draft
 
@@ -366,6 +372,13 @@ class IrUiView(models.Model):
         views = super(IrUiView, self.with_context(active_test=False))._get_inheriting_views()
         # prefer inactive website-specific views over active generic ones
         views = views.filter_duplicate()
+        if version_id := self.env.context.get('website_version'):
+            overlay = self.env['website.version']._get_overlay(version_id).get('ir.ui.view', {})
+            return views.filtered(lambda view: (
+                # a view without arch was not published yet
+                bool(overlay[view.id]['arch']) and overlay[view.id]['active']
+                if view.id in overlay else view.active
+            ))
         if self.env.context.get('draft_preview'):
             return views.filtered(is_draft_active)
         return views.filtered('active')
@@ -406,6 +419,7 @@ class IrUiView(models.Model):
         return super()._get_template_minimal_cache_keys() + (
             self.env.context.get('website_id'),
             self.env.context.get('draft_preview'),
+            self.env.context.get('website_version'),
         )
 
     @api.model
@@ -512,7 +526,7 @@ class IrUiView(models.Model):
             return False
 
     def _read_template_keys(self):
-        return super()._read_template_keys() + ['website_id', 'draft_preview']
+        return super()._read_template_keys() + ['website_id', 'draft_preview', 'website_version']
 
     # ------------------------------------------------------
     # Save from html
@@ -786,6 +800,30 @@ class IrUiView(models.Model):
         draft_only = self.filtered(lambda v: not v.arch_db)
         draft_only.unlink()
         (self - draft_only).write({'arch_draft': False, 'active_draft': -1})
+
+    def _website_version_capture(self):
+        return [{
+            'res_model': self._name,
+            'res_id': view.id,
+            'value': {'arch': view._get_stored_translations('arch_db'), 'active': view.active},
+        } for view in self if view.arch_draft or view.active_draft != -1]
+
+    @api.model
+    def _website_version_restore(self, lines):
+        for line in lines:
+            view = self.with_context(active_test=False).browse(line.res_id).exists()
+            if not view:
+                continue
+            value = line.value
+            if not value['arch']:
+                # the view was not published yet
+                view.active_draft = 0
+                continue
+            if value['arch'] != view._get_stored_translations('arch_db'):
+                # a dict is refused when it holds the outdated translations
+                view.arch_draft = StoredTranslations(value['arch'])
+            if value['active'] != view.active:
+                view.active_draft = int(value['active'])
 
     @api.model
     def _draft_views_domain(self, website_id):

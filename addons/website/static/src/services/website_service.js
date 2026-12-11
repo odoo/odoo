@@ -51,6 +51,8 @@ export const websiteService = {
 
         const context = proxy({
             showResourceEditor: false,
+            /** @type {false|"page"|"website"} whose history is shown */
+            showVersionHistory: false,
             edition: false,
             isPublicRootReady: false,
             snippetsLoaded: false,
@@ -150,6 +152,10 @@ export const websiteService = {
             get hasDraft() {
                 return !!currentMetadata.hasDraft;
             },
+            /** The id of the version shown instead of the live website, if any. */
+            get previewVersion() {
+                return currentMetadata.websiteVersion || false;
+            },
             /** Whether edits are saved in the draft (always, when enabled). */
             get isDraftEnabled() {
                 return isDraftEnabled === true;
@@ -183,6 +189,7 @@ export const websiteService = {
                         langName,
                         draftPreview,
                         hasDraft,
+                        websiteVersion,
                     } = dataset;
                     // We ignore multiple menus with the same `content_menu_id`
                     // in the DOM, since it's possible to have different
@@ -222,6 +229,7 @@ export const websiteService = {
                         langName: langName,
                         draftPreview: !!draftPreview,
                         hasDraft: !!hasDraft,
+                        websiteVersion: Number(websiteVersion) || false,
                         direction: document.documentElement.querySelector("#wrapwrap.o_rtl")
                             ? "rtl"
                             : "ltr",

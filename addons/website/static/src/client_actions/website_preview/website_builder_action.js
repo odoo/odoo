@@ -39,6 +39,7 @@ import { ResourceEditor } from "@website/components/resource_editor/resource_edi
 import { showPreview, withDraftParam } from "@website/utils/misc";
 import { CreatePageMessage } from "./create_page_message";
 import { isHTTPSorNakedDomainRedirection } from "./utils";
+import { VersionHistoryPanel } from "./version_history_panel";
 import { WebsiteSystrayItem } from "./website_systray_item";
 
 const websiteSystrayRegistry = registry.category("website_systray");
@@ -51,6 +52,7 @@ export class WebsiteBuilderClientAction extends Component {
         ResizablePanel,
         ResourceEditor,
         CreatePageMessage,
+        VersionHistoryPanel,
     };
     props = useProps({
         ...standardActionServiceProps,
@@ -96,7 +98,13 @@ export class WebsiteBuilderClientAction extends Component {
         this.snippetsTemplate = "website.snippets";
 
         this.containerRef = signal.ref();
-        this.state = proxy({ isEditing: false, showSidebar: true, key: 1, is404: false });
+        this.state = proxy({
+            isEditing: false,
+            showSidebar: true,
+            key: 1,
+            is404: false,
+            isPastVersion: false,
+        });
         this.websiteContext = proxy(this.websiteService.context);
 
         const scope = useScope();
@@ -104,7 +112,10 @@ export class WebsiteBuilderClientAction extends Component {
         useBus(
             websiteSystrayRegistry,
             "CONTENT-UPDATED",
-            () => (this.state.is404 = this.websiteService.is404)
+            () => {
+                this.state.is404 = this.websiteService.is404;
+                this.state.isPastVersion = !!this.websiteService.previewVersion;
+            }
         );
 
         let disposeToggleMobileEffect = () => {};
@@ -337,6 +348,7 @@ export class WebsiteBuilderClientAction extends Component {
             await this.iframeLoaded;
         }
         this.websiteContext.showResourceEditor = false;
+        this.websiteContext.showVersionHistory = false;
         this.blockIframe();
 
         // Wait for navigation to complete if currently navigating
@@ -557,12 +569,13 @@ export class WebsiteBuilderClientAction extends Component {
                             }
                             this.websiteService.isNavigatingToAnotherPage = Promise.withResolvers();
                         }
-                        // Keep showing the draft: inject its param before the
-                        // browser navigates
-                        const { isDraftPreview: draft } = this.websiteService;
+                        // Keep showing the draft or the version: inject its
+                        // param before the browser navigates
+                        const { isDraftPreview: draft, previewVersion: version } =
+                            this.websiteService;
                         if (
                             !ev.defaultPrevented &&
-                            draft &&
+                            (draft || version) &&
                             new URL(href).origin === window.location.origin
                         ) {
                             ev.preventDefault();
@@ -570,6 +583,7 @@ export class WebsiteBuilderClientAction extends Component {
                                 href,
                                 isNewEntry: true,
                                 draft,
+                                version,
                             });
                             return;
                         }

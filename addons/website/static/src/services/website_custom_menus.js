@@ -120,6 +120,10 @@ registry.category("website_custom_menus").add("website.menu_ace_editor", {
         env.services.website.currentWebsite.metadata.viewXmlid &&
         !env.services.ui.isSmall,
 });
+registry.category("website_custom_menus").add("website.menu_version_history", {
+    openWidget: (services) => (services.website.context.showVersionHistory = "website"),
+    isDisplayed: (env) => env.services.website.isDraftEnabled && !env.services.ui.isSmall,
+});
 registry
     .category("website.should_display_page_properties")
     .add(

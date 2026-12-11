@@ -1,4 +1,4 @@
-import { Component, onWillStart, useProps, t } from "@odoo/owl";
+import { Component, onWillStart, proxy, useProps, t } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { EditInBackendSystrayItem } from "./edit_in_backend";
 import { EditWebsiteSystrayItem } from "./edit_website_systray_item";
@@ -28,9 +28,14 @@ export class WebsiteSystrayItem extends Component {
 
     setup() {
         this.website = useService("website");
+        this.websiteContext = proxy(this.website.context);
         onWillStart(async () => {
             this.iframeEl = await this.props.iframeLoaded;
         });
+    }
+
+    toggleVersionHistory() {
+        this.websiteContext.showVersionHistory = this.websiteContext.showVersionHistory ? false : "page";
     }
 
     get hasMultiWebsites() {

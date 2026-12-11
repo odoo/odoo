@@ -34,6 +34,7 @@ from . import theme_models
 from . import website_configurator_feature
 from . import website_form
 from . import website_snippet_filter
+from . import website_version
 from . import website_visitor
 from . import website_controller_page
 from . import website_technical_page

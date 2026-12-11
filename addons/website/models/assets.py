@@ -403,6 +403,40 @@ class WebsiteAssets(models.AbstractModel):
         return bundle, f'/{url}'
 
     @api.model
+    def _website_version_capture(self, version):
+        """ Save the customized files the draft is about to change. The
+        copies belong to the version, so they are deleted with it. """
+        WebsiteAssets = self.with_context(website_id=version.website_id.id)
+        vals_list = []
+        for draft in self._get_draft_attachments(version.website_id.id):
+            bundle, url = self._split_draft_url(draft.url)
+            custom_url = self._make_custom_asset_url(url, bundle)
+            attachment = WebsiteAssets._get_custom_attachment(custom_url).sudo()
+            attachment_url = False
+            if attachment:
+                attachment_url = f'/_custom_version/{version.id}/{bundle}{url}'
+                attachment.copy({'url': attachment_url, 'res_model': version._name, 'res_id': version.id})
+            vals_list.append({
+                'res_model': self._name,
+                'res_url': custom_url,
+                'value': {'url': url, 'bundle': bundle, 'attachment_url': attachment_url},
+            })
+        return vals_list
+
+    @api.model
+    def _website_version_restore(self, lines):
+        for line in lines:
+            value = line.value
+            Attachment = self.env['ir.attachment'].sudo()
+            content = (
+                Attachment.search([('url', '=', value['attachment_url'])]).raw
+                if value['attachment_url'] else self._get_content_from_url(value['url'])
+            ).decode()
+            live_url = line.res_url if self._get_custom_attachment(line.res_url) else value['url']
+            if content != self._get_content_from_url(live_url).decode():
+                self.save_asset(value['url'], value['bundle'], content, value['url'].rpartition('.')[2], draft=True)
+
+    @api.model
     def _publish_draft(self, website_id):
         WebsiteAssets = self.with_context(website_id=website_id)
         draft_attachments = self._get_draft_attachments(website_id)
