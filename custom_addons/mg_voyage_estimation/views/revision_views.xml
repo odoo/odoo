@@ -1,0 +1,17 @@
+<odoo>
+    <record id="voyage_estimate_revision_form" model="ir.ui.view">
+        <field name="name">mg.voyage.estimate.revision.form</field>
+        <field name="model">mg.voyage.estimate.revision</field>
+        <field name="arch" type="xml">
+            <form string="Create Forecast or Scenario">
+                <group><field name="estimate_id" readonly="1"/><field name="revision_kind"/><field name="estimate_date"/><field name="reason"/></group>
+                <group string="Sensitivity Factors">
+                    <group><field name="fuel_price_factor"/><field name="duration_factor"/><field name="distance_factor"/></group>
+                    <group><field name="cargo_factor"/><field name="freight_factor"/></group>
+                </group>
+                <div class="o_mg_commercial_note">A factor of 1 retains the source assumption. For example, 1.10 applies a 10% increase. The source estimate remains unchanged.</div>
+                <footer><button name="action_create" type="object" string="Create Version" class="btn-primary"/><button string="Cancel" special="cancel" class="btn-secondary"/></footer>
+            </form>
+        </field>
+    </record>
+</odoo>

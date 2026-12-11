@@ -4,8 +4,11 @@
 
 MAJESTIC GLOBAL SHIPPING — MG-MMS 19. The controlling brief is the maritime
 specification dated 2026-12-02. MG-SP00 (assessment) and MG-SP01
-(maritime foundation) and MG-SP02 governance form the retained baseline. The active
-slice is MG-SP03 (Vessel360 and versioned ownership/responsibility agreements). Later phases remain
+(maritime foundation) and MG-SP02 governance form the retained baseline. The delivered
+slice is MG-SP05 (voyage control and versioned daily reports), locally verified
+on Community19 with281 clean /281 upgrade /311 mixed methods and native UI.
+Remote CI is tracked in document26. The mg_voyage_control bridge extends existing voyage identities;
+preserve all SP00–SP04 models, workflows, approvals and operational identities. Later phases remain
 tracked requirements, not installed placeholder addons. Existing logistics and
 land addons are preserved for data compatibility but are outside the new suite.
 
@@ -62,3 +65,24 @@ land addons are preserved for data compatibility but are outside the new suite.
 - Do not claim future screens, APIs, offline behavior or benchmarks are implemented.
 - No production deployment, production data, license decisions or provider
   credentials are authorized by routine implementation work.
+
+## SP04 commercial invariants
+
+- Bind one existing native Sales quotation to each fixture; Sales alone creates invoices.
+- Native confirmation, raw state writes, line edits and billing must enforce the same source authority.
+- Fixed fixtures and approved estimates retain their terms. Revised forecasts/scenarios create linked versions.
+- TCE requires an explicit dated company methodology, not a seeded financial policy.
+- Stored FX inputs preserve historical results; actuals read accessible posted native analytic entries in company currency.
+- Multi-vessel source scope intersects CRM, Sales, snapshots, child records and private evidence.
+- Post-fix downpayments and in-place financial reapproval are not delivered; fail closed.
+
+- Native standard-model overrides must preserve JSON-2 keyword signatures (`write(self, vals)` for CRM/Sales/attachments). Custom approval sources retain their documented typed interface.
+
+## SP05 operational invariants
+
+- Actual departure fixes voyage identity: never return an executed voyage to draft or overwrite its original start.
+- Planned reservations use half-open intervals; actual in-progress/suspended execution is exclusive per vessel independently of scheduled dates.
+- Full commercial fixture/estimate scope intersects voyage, children, evidence, requests and native file delivery.
+- Child planned terms remain in approval snapshots; typed execution facts use a separate shared parent revision. Never trust public context flags.
+- Filed daily reports and stored evidence bytes are immutable; corrections append new revisions. UUID retries authorize their source before returning existing IDs.
+- Readiness evidence records configured administrative checks; planning snapshots do not reserve money, and administrative close is not full financial closing.

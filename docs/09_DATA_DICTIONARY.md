@@ -13,7 +13,7 @@ The installed runtime registry is authoritative. This document distinguishes ins
 | maintenance.equipment / maintenance.request | Existing vessel/criticality extensions; advanced PMS later |
 | hr.employee | Employment identity; assignment links, separate sensitive-data controls |
 | stock.location / stock.move | Owned vessel stores and movement evidence |
-| account.move / account.move.line | Future recognized financial source, not custom balances |
+| account.move / account.move.line | Native recognized financial source; SP04 posted analytic projection, no custom balances |
 | account.analytic.account / account.analytic.plan | Analysis dimensions and standard distribution |
 
 ## Retained maritime/shared models
@@ -44,7 +44,7 @@ Vessel adds beneficial_owner_id, ism_company_id, shipyard_id, delivery_date, bal
 
 ## Planned entities
 
-Estimate/forecast/scenario, package/tally/stowage, port PDA/FDA, laytime period/claim, tank/fuel movement, PMS plan/due occurrence, hull inspection, drydock package, crew certificate/rest, QHSE procedure/incident, emission factor/version, budget source/stage and sync message/digest remain phase-specific planned schemas. A dictionary entry does not create a model/API.
+Package/tally/stowage, port PDA/FDA, laytime period/claim, tank/fuel movement, PMS plan/due occurrence, hull inspection, drydock package, crew certificate/rest, QHSE procedure/incident, emission factor/version, budget source/stage and sync message/digest remain phase-specific planned schemas. A dictionary entry does not create a model/API.
 
 
 The dashboard adds `res.company.mg_certificate_alert_days` as a configurable calendar alert horizon, not a statutory rule. Standard `maintenance.equipment.mg_mms_crane_revision` is a protected shared-row binding revision for incoming crane references and reverse reassignment integrity; it is not a financial or running-hours balance.
@@ -98,3 +98,47 @@ classification society, registry port and technical condition/reference snapshot
 identities before upgrade, without silently merging or deleting operational rows.
 Native analytic drilldown uses Odoo19 `account.analytic.line.auto_account_id`,
 covering native plan columns rather than assuming one fixed primary plan.
+
+## SP04 commercial and estimation fields — Verified for the stated SP04 common-code slice
+
+| Model | Important fields | Integrity / meaning |
+|---|---|---|
+| `mg.charter.fixture` | Existing native `sale_order_id`, optional `lead_id`, `agreement_id`, covered `vessel_ids`, laycan interval, cargo description/tonnes, commercial notes | Unique quotation binding. Agreement required for fixing; activated version must cover all vessels and full interval. No duplicated ship/customer/invoice registry. |
+| `mg.charter.fixture` authority | Native-derived `amount`, `partner_id`, `currency_id`; protected `fixed_at`, `fixed_by_id`; shared request/snapshot/revision fields | Fixture exposure equals native quotation total; independent approval then explicit chartering-manager fixing. `fixed` and `cancelled` protect terms. |
+| `sale.order` extension | `mg_charter_fixture_id`, native opportunity/customer/price/tax/payment/order/line fields | Protected permanent non-copying bridge; unbound orders remain ordinary Sales. Linked confirmation/cancellation/invoicing recheck source authority. |
+| `crm.lead` extension | `mg_maritime_inquiry`, `mg_vessel_ids`, `mg_charter_fixture_ids`, `fixture_count` | Native opportunity identity; explicit company and company-consistent vessels for maritime scope. Fixture relation is maintained through chartering. |
+| `mg.voyage.estimate` identity | `fixture_id`, `vessel_id`, `estimate_date`, currency, optional `analytic_account_id`, `tce_policy_id` | Required fixture-covered vessel and company consistency; complete fixture access remains required even for a singular study vessel. |
+| `mg.voyage.estimate` versions | `estimate_kind`, `revision_number`, `original_id`, `previous_estimate_id`, `revision_reason`, `series_revision`, `active` | Original/forecast/scenario are distinct rows. Protected root lineage, unique revision, native row serialization; approved history immutable. |
+| `mg.voyage.estimate` operations | Laden/ballast distance/speed, loading/discharging/waiting/other port days, cargo tonnes; computed sea/port/total days and distance | Explicit nm/knots/days/tonnes, finite nonnegative inputs and positive speed for positive distance. |
+| `mg.voyage.estimate` results | `voyage_revenue`, `bunker_cost`, `voyage_expenses`, `operating_expenses`, `total_expenses`, `voyage_contribution`, `operating_result`, cost/tonne, cost/nm, break-even freight, margin, TCE and `can_compute_*` | Stored commercial calculations, not ledger balances. Shared approval `amount` equals total estimated cost. Formula definitions are in [technical design](07_TECHNICAL_DESIGN.md). |
+| `mg.voyage.estimate.line` | Parent, description, line/revenue kind or cost category, quantity basis/multiplier, unit price, source currency, protected `fx_rate`/`fx_date`, effective quantity, source and study amounts | Revenue and cost classifications are mutually checked; cost categories belong to the same company. Captured native FX, immutable approved child terms; no reparenting. |
+| `mg.voyage.estimate.bunker` | Parent, standard `product.product`, laden/ballast/port t/day, price in study currency, computed tonnes/amount | Estimation only: no tank ROB, stock receipt/consumption or accounting entry. Parent-serialized editable draft assumptions. |
+| `mg.voyage.tce.policy` | Company/name/definition, explicit `denominator`, `include_bunker`, selected cost categories, effective dates, `active`, protected `locked`/`use_revision` | No default financial methodology. Formula immutable after completed independent approval; archive permitted without rewriting history. |
+| `mg.voyage.estimate.revision` | Source, derived company, revision kind/date/reason and five positive finite sensitivity factors | Transient typed input to create a new draft forecast/scenario; no overwrite of the original. |
+| `mg.approval.request` bridges | `mg_charter_fixture_id`, `mg_voyage_estimate_id` | Source factory fixes the exact domain binding; whole-source scope also protects request and decision history. |
+| `mg.voyage.estimate` actual projection | `actual_state`, `actual_currency_id`, `actual_revenue`, `actual_cost`, `actual_result`, `actual_line_count`, native drilldown | Nonstored actor-authorized posted analytic projection in company currency. Not configured/restricted/no data/available states; no financial elevation or writable result inputs. |
+
+Native `sale.order.line.product_uom_id`, `tax_ids`, invoice relations/counters,
+`account.analytic.line.auto_account_id` and `move_line_id` were checked against this
+Odoo19 checkout. Master definitions and standard accounting remain native; study
+versions do not create a parallel price list, exchange-rate table or ledger.
+
+## MG-SP05 additive operational schema
+
+| Model / field group | Meaning and integrity contract |
+|---|---|
+| `mg.voyage`: `voyage_type`, `fixture_id`, `estimate_id` | Explicit operational classification and optional existing commercial anchors; matching company/vessel/fixture; legal entity/reference permanent. Unknown legacy type remains unknown. |
+| `mg.voyage`: `mg_operations_revision` | Private server revision for serialized operational writes; independent of material approval revision. |
+| `mg.voyage.leg`: `state`, `actual_start`, `actual_end` | Planned/sailing/completed/cancelled; guarded actual clocks. Existing planned endpoints/distance remain source terms. |
+| `mg.voyage.port.call` | Voyage/company/port, sequence, terminal and optional agent; planned ETA/ETD, guarded ATA/ATD; planned/arrived/departed/cancelled. |
+| `mg.voyage.event`: `leg_id`, `port_call_id` | Optional authorized same-voyage operation references. |
+| `mg.voyage.noon.report`: type/clocks | Ten `report_type` values; event `reported_at`, client `issued_at`, server `received_at`, native creation `recorded_at`. Legacy unknown receipt is not backdated. |
+| Report facts | Explicit `position_reported`, coordinates, distance/hours/speed, reported fuel/ROB, weather/equipment status, updated ETA; reported ROB is not stock valuation. |
+| Report identity/history | Server `source_uuid`, `payload_digest`, draft/filed, filing actor/time/evidence, revision/predecessor/correction reason. Company/UUID unique; a revision has at most one successor. |
+| `mg.voyage.readiness` | Immutable stage/result plus actor/time/company/vessel and configured-check facts/JSON/hash. |
+| `mg.voyage.close` | Immutable administrative close/reopen notes, reviewer/source authority and snapshot; no GL closing certification. |
+| `mg.voyage.budget`, `.forecast` | Immutable approved-estimate planning values, currency, source request, reason, version and predecessor; no reserved/available money balance. |
+| `mg.approval.request.mg_control_voyage_id` | Server-captured typed link for new voyage requests. Legacy requests retain source-model/source-ID protection. |
+| Report correction / planning capture wizards | Transient source-authorized dialogs, not persistent transaction substitutes. |
+
+All new operation/evidence links use native company consistency and restricted deletion. `mg.voyage.cargo` remains canonical; no `mg.voyage.cargo.allocation` shadow table is introduced.

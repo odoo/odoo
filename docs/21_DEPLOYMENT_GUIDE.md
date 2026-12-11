@@ -176,3 +176,28 @@ any conflict through approved data stewardship; the upgrade does not silently
 merge vessels, delete transactions or manufacture new marine identities. A
 constraint failure is a blocked data-migration gate, not permission to discard
 existing records.
+
+## SP04 release commands
+
+Use a feature branch and draft PR; install `mg_maritime_suite` to pull the14-addon maritime closure including native CRM/Sales dependencies. Local tests use Community19 common code. Run `MG_DB_NAME=mg_mms_sp04_test bash scripts/sp04_validate.sh`, then the concurrency/preservation harnesses and UI smoke as documented in the SP04 report. Package with `python3 scripts/sp04_package.py --evidence`. Enterprise build, Odoo.sh staging, owner UAT and independently approved production release remain separate gates.
+
+## Local Arabic CSS prerequisite
+
+The native Odoo RTL asset pipeline requires `rtlcss` on the Odoo process PATH.
+The SP04 local rehearsal uses task-local rtlcss4.3.0 under
+`.runtime/node-tools/node_modules/.bin`, installed with
+`npm install --prefix .runtime/node-tools rtlcss@4.3.0`. Start the disposable UI
+server with that directory prepended to PATH and `--http-interface=127.0.0.1`.
+If RTL assets were generated before the converter was installed, regenerate
+only the disposable database's cached `/web/assets/` RTL CSS attachments; do not
+delete private maritime evidence. Odoo.sh/Enterprise must verify its own standard
+runtime dependency before Arabic acceptance. This changes neither Odoo core nor
+the product's translation direction.
+
+## MG-SP05 build and review sequence
+
+Install `mg_maritime_suite` on the feature branch to compose the 15-addon maritime closure including `mg_voyage_control`; do not add the land-dependent legacy suite to the product install. Use a new disposable database, for example `MG_DB_NAME=mg_mms_sp05_release_test bash scripts/sp05_validate.sh`. The harness tests actual clean install and upgrade and records selected modules/tags/source fingerprints. A distinct mixed-regression run selects both suites for compatibility testing only.
+
+Run the SP05 physical-connection race, genuine prior-source preservation and native bilingual UI harnesses, then `python3 scripts/sp05_package.py --evidence`. Keep disposable account credentials and UI image captures local; published evidence must omit private state/secrets. Local UI binds loopback and includes task-local `rtlcss` on PATH for Arabic. Exact commands/results and artifact hashes belong to the final release report.
+
+Review the draft PR and repeat installation/upgrade on licensed Enterprise19/Odoo.sh development/staging. Neither local Community tests nor a ZIP authorize production. Retain the database+filestore backup, rollback point, staged migration integrity checks and named owner UAT before independently approved production release.

@@ -1,6 +1,6 @@
 # MG-MMS 19 documentation index
 
-Controlling brief: 2026-12-02. Current slice: MG-SP03, retaining MG-SP00 / MG-SP01 / MG-SP02.
+Controlling brief: 2026-12-02. Current slice: MG-SP04, retaining MG-SP00 / MG-SP01 / MG-SP02 / MG-SP03.
 
 The numbered documents are the active project baseline. Future designs and
 unimplemented acceptance gates are labeled explicitly. Historical unnumbered
@@ -47,3 +47,9 @@ Supporting artifacts: [requirement register](requirements.json),
 - [MG-SP02 permission audit design](sp02_audit.md)
 
 - [MG-SP03 Vessel360 and contractual responsibility](sp03_design.md)
+
+- [SP04 commercial design](sp04_design.md)
+
+SP04 executed evidence: [validation](evidence/sp04-validation.json), [mixed regression](evidence/sp04-mixed-result.json), [preservation](evidence/sp04-preservation.json), [concurrency](evidence/sp04-concurrency.json), [bilingual UI](evidence/sp04-ui.json), [remote CI](evidence/sp04-ci-result.json).
+
+- [SP05 actual verification](sp05_verification.md)
