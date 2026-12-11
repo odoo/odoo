@@ -160,7 +160,7 @@ class StockMove(models.Model):
             for move in moves:
                 move.remaining_qty = remaining_by_product.get(move.product_id, {}).get(move, 0)
 
-    @api.depends('value', 'remaining_qty')
+    @api.depends('value', 'remaining_qty', 'product_id.standard_price')
     def _compute_remaining_value(self):
         for move in self:
             if not move.is_in:
@@ -249,8 +249,20 @@ class StockMove(models.Model):
         moves = super()._action_done(cancel_backorder=cancel_backorder)
         moves_out = moves.filtered(lambda m: m.is_out)
         moves_in = moves.filtered(lambda m: m.is_in or m.is_dropship)
+<<<<<<< a84a2d9daaf3868925109f26e160dea1ded8e71d
         moves_out.with_context(no_create_missing=True)._set_value()
         moves_in.with_context(no_create_missing=True)._set_value()
+||||||| bdf1f276a8c884af5a20ac72ba6b6e61b7b56b88
+        moves_in._set_value()
+=======
+        out_products = moves_out.product_id
+        moves_in_incremental = moves_in.filtered(lambda m: not moves_out or (
+            m.product_id not in out_products
+            and m.product_id.with_company(m.company_id).cost_method == 'average'
+        ))
+        moves_in_incremental.with_context(std_price_incremental_recompute=True)._set_value()
+        (moves_in - moves_in_incremental).with_context(std_price_incremental_recompute=False)._set_value()
+>>>>>>> 928d78a4f8e96caf84dd8aaec0a1b887d6cc4e37
         moves._create_account_move()
         (moves_in | moves_out).sudo()._create_analytic_move()
         return moves
@@ -508,6 +520,7 @@ class StockMove(models.Model):
             else:
                 fifo_qty_already_processed[move.product_id] -= move._get_valued_qty()
 
+<<<<<<< a84a2d9daaf3868925109f26e160dea1ded8e71d
         for move in self:
             move = move.with_company(move.company_id)
             old_value = move.value
@@ -557,12 +570,112 @@ class StockMove(models.Model):
                     move.value = - value
             if old_value != move.value:
                 edited_move_ids.add(move.id)
+||||||| bdf1f276a8c884af5a20ac72ba6b6e61b7b56b88
+        for move in self:
+            move = move.with_company(move.company_id)
+            # Incoming moves
+            if move.is_in:
+                products_to_recompute.add(move.product_id.id)
+                if move.product_id.lot_valuated:
+                    if any(not ml.lot_id for ml in move.move_line_ids):
+                        raise UserError(self.env._(
+                            "A lot/serial number is required for product '%s' as it has lot valuation enabled.",
+                            move.product_id.display_name))
+                    lots_to_recompute.update(move.move_line_ids.lot_id.ids)
+                move.value = move.sudo()._get_value()
+                continue
+            # Outgoing moves
+            if not move._is_out():
+                continue
+            if correction_quantity:
+                previous_qty = move._quantity_sml() - correction_quantity
+                if previous_qty:
+                    ratio = correction_quantity / previous_qty if previous_qty else 0
+                    move.value += ratio * move.value
+                    continue
+            if move.product_id.lot_valuated:
+                value = 0.0
+                for move_line in move.move_line_ids:
+                    if move_line.lot_id:
+                        value += move_line.lot_id.standard_price * move_line.quantity_product_uom
+                    else:
+                        value += move.product_id.standard_price * move_line.quantity_product_uom
+                move.value = value
+                continue
 
+            if move.product_id.cost_method == 'fifo':
+                valued_qty = move._get_valued_qty()
+                move.value = move.product_id.with_context(fifo_qty_already_processed=fifo_qty_processed[move.product_id])._run_fifo(valued_qty)
+                fifo_qty_processed[move.product_id] += valued_qty
+            else:
+                move.value = move.product_id.standard_price * move._get_valued_qty()
+=======
+        for company, moves in self.grouped('company_id').items():
+            extra_value_by_product = defaultdict(float)
+            extra_qty_by_product = defaultdict(float)
+
+            for move in moves:
+                move = move.with_company(company.id)
+                # Incoming moves
+                if move.is_in:
+                    products_to_recompute.add(move.product_id.id)
+                    if move.product_id.lot_valuated:
+                        if any(not ml.lot_id for ml in move.move_line_ids):
+                            raise UserError(self.env._(
+                                "A lot/serial number is required for product '%s' as it has lot valuation enabled.",
+                                move.product_id.display_name))
+                        lots_to_recompute.update(move.move_line_ids.lot_id.ids)
+                    move.value = move.sudo()._get_value()
+                    if self.env.context.get('std_price_incremental_recompute') and move.product_id.is_storable:
+                        # fast path: add extra_value/extra_qty to standard price (only realtime)
+                        extra_value_by_product[move.product_id] += move.value
+                        extra_qty_by_product[move.product_id] += move._get_valued_qty()
+                    continue
+                # Outgoing moves
+                if not move._is_out():
+                    continue
+                if correction_quantity:
+                    previous_qty = move._quantity_sml() - correction_quantity
+                    if previous_qty:
+                        ratio = correction_quantity / previous_qty if previous_qty else 0
+                        move.value += ratio * move.value
+                        continue
+                if move.product_id.lot_valuated:
+                    value = 0.0
+                    for move_line in move.move_line_ids:
+                        if move_line.lot_id:
+                            value += move_line.lot_id.standard_price * move_line.quantity_product_uom
+                        else:
+                            value += move.product_id.standard_price * move_line.quantity_product_uom
+                    move.value = value
+                    continue
+
+                if move.product_id.cost_method == 'fifo':
+                    valued_qty = move._get_valued_qty()
+                    move.value = move.product_id.with_context(fifo_qty_already_processed=fifo_qty_processed[move.product_id])._run_fifo(valued_qty)
+                    fifo_qty_processed[move.product_id] += valued_qty
+                else:
+                    move.value = move.product_id.standard_price * move._get_valued_qty()
+>>>>>>> 928d78a4f8e96caf84dd8aaec0a1b887d6cc4e37
+
+<<<<<<< a84a2d9daaf3868925109f26e160dea1ded8e71d
         # Recompute the standard price
         self.env['product.product'].browse(products_to_recompute)._update_standard_price()
         self.env['stock.lot'].browse(lots_to_recompute)._update_standard_price()
         self.env['stock.move'].browse(edited_move_ids)._update_accounting_entries()
         return changed_moves
+||||||| bdf1f276a8c884af5a20ac72ba6b6e61b7b56b88
+        # Recompute the standard price
+        self.env['product.product'].browse(products_to_recompute)._update_standard_price()
+        self.env['stock.lot'].browse(lots_to_recompute)._update_standard_price()
+=======
+            # Recompute the standard price
+            self.env['product.product'].browse(products_to_recompute).with_company(company)._update_standard_price(
+                extra_value=extra_value_by_product,
+                extra_quantity=extra_qty_by_product,
+            )
+            self.env['stock.lot'].browse(lots_to_recompute).with_company(company)._update_standard_price()
+>>>>>>> 928d78a4f8e96caf84dd8aaec0a1b887d6cc4e37
 
     def _get_value(self, forced_std_price=False, ignore_manual_update=False):
         return self._get_value_data(forced_std_price, ignore_manual_update)['value']

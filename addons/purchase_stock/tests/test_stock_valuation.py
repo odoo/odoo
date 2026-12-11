@@ -85,7 +85,14 @@ class TestPurchaseStockValuation(PurchaseTestCommon):
 
         self.assertEqual(self.product_avco.total_value, 120)
         self.assertEqual(self.product_avco.with_context(to_date="2025-01-01").total_value, 0)
+<<<<<<< a84a2d9daaf3868925109f26e160dea1ded8e71d
         self.assertEqual(self.product_avco.with_context(to_date="2025-01-02").total_value, 120)
+||||||| bdf1f276a8c884af5a20ac72ba6b6e61b7b56b88
+        self.assertEqual(self.product_avco.with_context(to_date="2025-01-02").total_value, 80)
+=======
+        # There is no recomputation for the move's value at_date.
+        self.assertEqual(self.product_avco.with_context(to_date="2025-01-02").total_value, 120)
+>>>>>>> 928d78a4f8e96caf84dd8aaec0a1b887d6cc4e37
         self.assertEqual(self.product_avco.with_context(to_date="2025-01-03").total_value, 120)
 
     def test_move_value_with_small_decimals(self):
@@ -111,13 +118,22 @@ class TestPurchaseStockValuation(PurchaseTestCommon):
 
         with freeze_time('2025-01-03'):
             self._receive(purchase_order=po)
+            self.assertEqual(self.product_avco.total_value, 66.67)
 
         with freeze_time('2025-01-05'):
             self._create_bill(purchase_order=po)
 
         self.assertEqual(self.product_avco.total_value, 50)
         self.assertEqual(self.product_avco.with_context(to_date="2025-01-02").total_value, 0)
+<<<<<<< a84a2d9daaf3868925109f26e160dea1ded8e71d
         self.assertEqual(self.product_avco.with_context(to_date="2025-01-03").total_value, 50)
+||||||| bdf1f276a8c884af5a20ac72ba6b6e61b7b56b88
+        # It takes the rate from the delivery date (inverse of 1.5 = 0.666666667)
+        self.assertEqual(self.product_avco.with_context(to_date="2025-01-03").total_value, 66.67)
+=======
+        # It takes the rate from the delivery date (inverse of 1.5 = 0.666666667)
+        self.assertEqual(self.product_avco.with_context(to_date="2025-01-03").total_value, 50.0)
+>>>>>>> 928d78a4f8e96caf84dd8aaec0a1b887d6cc4e37
         # Bill date rate
         self.assertEqual(self.product_avco.with_context(to_date="2025-01-05").total_value, 50)
 
