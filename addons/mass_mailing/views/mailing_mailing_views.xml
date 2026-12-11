@@ -308,7 +308,7 @@
                                             string="Campaign"
                                             groups="mass_mailing.group_mass_mailing_campaign"
                                             options="{'create_name_field': 'title'}"
-                                            readonly="state in ('sending', 'done')"/>
+                                            readonly="state in ('sending', 'done') or ab_testing_enabled"/>
                                         <field name="medium_id"
                                              string="Medium"
                                              required="True"/>
