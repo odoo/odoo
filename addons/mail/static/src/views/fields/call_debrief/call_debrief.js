@@ -585,8 +585,8 @@ export class CallDebrief extends Component {
         this.showVideoFeedback(undefined, direction);
     }
 
-    setPlaybackRate(ev) {
-        this.state.playbackRate = parseFloat(ev.target.value);
+    setPlaybackRate(rate) {
+        this.state.playbackRate = rate;
     }
 
     adjustVolume(delta) {

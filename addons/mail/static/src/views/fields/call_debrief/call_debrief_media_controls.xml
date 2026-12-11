@@ -33,13 +33,18 @@
                         t-on-input="(ev) => this.props.onSetVolume(ev)"
                     />
                 </div>
-                <select class="o-CallDebrief-control o-CallDebrief-select btn btn-secondary rounded-pill py-1 px-2 lh-lg" t-on-change="(ev) => this.props.onSetPlaybackRate(ev)" data-control-feedback="playback-speed" data-tooltip-template="mail.CallDebriefPlaybackSpeedTooltip">
-                    <t t-foreach="this.props.playbackRates" t-as="rate" t-key="rate">
-                        <option t-att-value="rate" t-att-selected="this.props.playbackRate === rate ? 'selected' : null">
-                            <t t-out="rate"/>x
-                        </option>
+                <Dropdown position="'top'" menuClass="'min-w-0'">
+                    <button class="o-CallDebrief-control btn btn-secondary rounded-pill py-1 px-2 lh-lg" data-control-feedback="playback-speed" data-tooltip-template="mail.CallDebriefPlaybackSpeedTooltip">
+                        <t t-out="this.props.playbackRate"/>x
+                    </button>
+                    <t t-set-slot="content">
+                        <t t-foreach="this.props.playbackRates" t-as="rate" t-key="rate">
+                            <DropdownItem class="{ 'active': this.props.playbackRate === rate }" onSelected="() => this.props.onSetPlaybackRate(rate)">
+                                <t t-out="rate"/>x
+                            </DropdownItem>
+                        </t>
                     </t>
-                </select>
+                </Dropdown>
                 <button t-if="this.props.hasVideo" t-on-click="this.props.onToggleFullscreen" class="o-CallDebrief-control btn btn-secondary rounded-pill p-1" t-att-data-tooltip="this.fullscreenTooltip" data-control-feedback="fullscreen">
                     <i class="oi oi-stack" t-att-data-icon="this.props.isFullscreen ? 'close_fullscreen' : 'expand_content'"/>
                 </button>
