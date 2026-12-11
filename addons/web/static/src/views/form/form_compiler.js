@@ -155,8 +155,14 @@ export class FormCompiler extends ViewCompiler {
                 "t-set-slot": `slot_${slotId++}`,
                 isVisible: isVisibleExpr,
             });
-            if (child.tagName === "button" || child.children.tagName === "button") {
-                child.classList.add(
+            let buttons = [];
+            if (child.tagName === "button") {
+                buttons = [child];
+            } else if (child.tagName === "t") {
+                buttons = child.querySelectorAll(":scope > button");
+            }
+            for (const button of buttons) {
+                button.classList.add(
                     "oe_stat_button",
                     "btn",
                     "btn-outline-secondary",

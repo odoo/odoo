@@ -1171,6 +1171,33 @@ test(`button box rendering invisible`, async () => {
     expect(`.o_control_panel .o_control_panel_actions`).toHaveInnerHTML("");
 });
 
+test.tags("desktop");
+test(`button box: buttons wrapped in a <t> get the stat button classes`, async () => {
+    await mountView({
+        resModel: "partner",
+        type: "form",
+        arch: `
+            <form>
+                <div name="button_box">
+                    <button id="btn1" class="oe_stat_button">Direct</button>
+                    <t groups="base.group_user">
+                        <button id="btn2" class="oe_stat_button">Wrapped</button>
+                    </t>
+                </div>
+            </form>`,
+        resId: 1,
+    });
+    for (const id of ["btn1", "btn2"]) {
+        expect(`.o-form-buttonbox button#${id}`).toHaveClass([
+            "oe_stat_button",
+            "btn",
+            "btn-outline-secondary",
+            "flex-grow-1",
+            "flex-lg-grow-0",
+        ]);
+    }
+});
+
 test(`form view gets size class on small and big screens`, async () => {
     let uiSize = SIZES.MD;
     const bus = new EventBus();
