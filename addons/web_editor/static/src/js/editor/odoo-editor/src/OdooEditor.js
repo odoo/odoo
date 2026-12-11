@@ -1192,7 +1192,7 @@ export class OdooEditor extends EventTarget {
                     continue;
                 }
                 if (this._collabClientId) {
-                    const fakeNode = document.createElement('fake-el');
+                    const fakeNode = node.ownerDocument.createElement('fake-el');
                     fakeNode.appendChild(node);
                     DOMPurify.sanitize(fakeNode, {
                         IN_PLACE: true,
@@ -1351,7 +1351,7 @@ export class OdooEditor extends EventTarget {
                             continue;
                         }
                         nodeToRemove = this.unserializeNode(mutation.node);
-                        const fakeNode = document.createElement('fake-el');
+                        const fakeNode = nodeToRemove.ownerDocument.createElement('fake-el');
                         fakeNode.appendChild(nodeToRemove);
                         DOMPurify.sanitize(fakeNode, {
                             IN_PLACE: true,
