@@ -9,5 +9,11 @@
                 <t t-out="externalOrder.counter"/>
             </div>
         </xpath>
+        <xpath expr="//div[@t-out='externalOrder.done']" position="attributes">
+            <attribute name="t-if">externalOrder.type !== 'SOURCE'</attribute>
+        </xpath>
+        <xpath expr="//div[@t-out='externalOrder.done']" position="after">
+            <div t-else="" class="fs-3"><i class="oi" data-icon="open_in_new" aria-hidden="true"/></div>
+        </xpath>
     </t>
 </templates>
