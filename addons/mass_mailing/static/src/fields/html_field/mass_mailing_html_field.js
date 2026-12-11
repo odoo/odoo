@@ -280,6 +280,8 @@ export class MassMailingHtmlField extends HtmlField {
             allowChecklist: false,
             record: this.props.record,
             mobileBreakpoint: "md",
+            // Show the font size rendered at the mailing selection.
+            showComputedFontSize: true,
             defaultImageMimetype: "image/png",
             onEditorReady: () => this.commitChanges(),
             mediaModalParams: { ...config.mediaModalParams, validateUrl },
@@ -297,6 +299,7 @@ export class MassMailingHtmlField extends HtmlField {
         }
         return {
             ...config,
+            showComputedFontSize: true,
             onEditorReady: () => this.commitChanges(),
             mediaModalParams: { ...config.mediaModalParams, validateUrl },
             Plugins: [
