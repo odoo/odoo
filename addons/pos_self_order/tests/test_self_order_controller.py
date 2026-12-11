@@ -179,6 +179,34 @@ class TestSelfOrderController(SelfOrderCommonTest):
 
         self.assertEqual(len(pos_order.payment_ids), 0)
 
+    def test_kiosk_terminal_payment_processes_order(self):
+        terminal = self.env['pos.payment.method'].create({
+            'name': 'Terminal',
+            'journal_id': self.bank_journal.id,
+            'payment_provider': 'stripe',
+        })
+        self.pos_config.write({
+            'self_ordering_mode': 'kiosk',
+            'payment_method_ids': [Command.link(terminal.id)],
+        })
+        self.pos_config.with_user(self.pos_user).open_ui()
+        order_data = self._create_order_data(
+            state='draft',
+            product=self.cola,
+            qty=1,
+            price_unit=2.2,
+            price_subtotal_incl=2.53,
+            payments=[[0, 0, {"payment_method_id": terminal.id, "amount": 2.53}]]
+        )
+        del order_data['table_identifier']
+        order_data['payment_method_id'] = terminal.id
+
+        data = self.make_request_to_controller(f'/kiosk/payment/{self.pos_config.id}/kiosk', order_data)
+        pos_order = self.env['pos.order'].browse(data['order'][0]['id'])
+
+        self.assertEqual(pos_order.state, 'paid')
+        self.assertTrue(all(pos_order.lines.mapped('is_total_cost_computed')))
+
     def test_access_right_with_message_follower(self):
         """ Test to ensure that user data is still displayed when a message follower is set on the order """
         self.pos_config.self_ordering_mode = 'mobile'
