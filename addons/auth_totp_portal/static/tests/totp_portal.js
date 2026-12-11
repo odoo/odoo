@@ -21,6 +21,14 @@ registry.category("web_tour.tours").add('totportal_tour_setup', {
     content: "Check the wizard has opened",
     trigger: '.o_auth_totp_enable_2FA',
 }, {
+    content: "Check the qrcode is correctly displayed",
+    trigger: `.modal-content img.img-fluid`,
+    run() {
+        if (!this.anchor.complete || this.anchor.naturalWidth === 0) {
+            throw new Error("QR code image failed to load!");
+        }
+    }
+},{
     content: "Get secret from collapsed div",
     trigger: 'a:contains("Cannot scan it?")',
 },
