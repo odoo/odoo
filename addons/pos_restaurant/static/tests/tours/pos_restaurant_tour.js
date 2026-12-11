@@ -21,7 +21,7 @@ import {
 } from "@point_of_sale/../tests/tours/utils/common";
 import { registry } from "@web/core/registry";
 import * as Numpad from "@point_of_sale/../tests/tours/utils/numpad_util";
-import { delay } from "@odoo/hoot-dom";
+import { delay, waitUntil } from "@odoo/hoot-dom";
 import * as TextInputPopup from "@point_of_sale/../tests/tours/utils/text_input_popup_util";
 
 const ProductScreen = { ...ProductScreenPos, ...ProductScreenResto };
@@ -758,12 +758,11 @@ registry.category("web_tour.tours").add("test_book_and_release_table", {
             {
                 content: "Check if order has a server ID",
                 trigger: "body",
-                run: () => {
-                    const order = posmodel.models["pos.order"].getFirst();
-
-                    if (typeof order.id !== "number") {
-                        throw new Error("Order does not have a valid server ID");
-                    }
+                run: async () => {
+                    await waitUntil(
+                        () => typeof posmodel.models["pos.order"].getFirst()?.id === "number",
+                        { timeout: 10000, message: "Order does not have a valid server ID" }
+                    );
                 },
             },
             FloorScreen.clickTable("5"),
