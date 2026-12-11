@@ -9,7 +9,7 @@ Accepted. No item is Accepted without named owner UAT evidence.
 |---|---|---|
 | MG-SP00 | Repository identity, source audit, benchmarks, dependency and Enterprise gap assessment | Verified locally — Enterprise/Odoo.sh gates remain Blocked; final evidence in numbered docs |
 | MG-SP01 | Native maritime masters, company boundaries, General Cargo vessel structures, responsive control center, clean install and upgrade | Verified locally — Enterprise/Odoo.sh gates remain Blocked; final evidence in numbered docs |
-| MG-SP02 | Effective/versioned DoA, transaction snapshots, delegation/escalation, conditional and vessel-specific access with accumulated-role tests | Not Implemented beyond inherited approval subset and new role foundation |
+| MG-SP02 | Effective/versioned DoA, transaction snapshots, delegation/escalation, conditional and vessel-specific access with accumulated-role tests | Verified for current common-code slice — 85 clean/upgrade methods, 115 mixed regression, actual races/source upgrade/UI passed; Enterprise/owner acceptance and wider later-domain assurance remain separate gates |
 | MG-SP03 | Complete Vessel360 operational/technical/commercial links and ownership responsibility matrix | Not Implemented beyond inherited vessel profile and foundation masters |
 | MG-SP04 | Chartering, versioned estimates, sensitivity, original/forecast/actual separation | Not Implemented |
 | MG-SP05 | Voyage control, report/event clocks, readiness, forecasts and documented exceptions | Not Implemented beyond existing voyage subset |

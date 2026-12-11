@@ -4,7 +4,8 @@
   "brief_date": "2026-12-02",
   "current_phases": [
     "MG-SP00",
-    "MG-SP01"
+    "MG-SP01",
+    "MG-SP02"
   ],
   "status_semantics": {
     "Not Implemented": "No delivered capability for this requirement",
@@ -18,7 +19,8 @@
     "Requirements cover the controlling maritime brief sections01–52; bundled capability lists preserve each requested functional family.",
     "Future test_ids are empty until executable tests exist; named current-slice tests remain Implemented — Not Verified until actual run evidence is linked.",
     "Legacy logistics release evidence is historical; Enterprise/Odoo.sh and owner UAT are distinct gates.",
-    "Current SP00/SP01 Verified statuses refer only to their stated local common-code/artifact criteria; Enterprise/Odoo.sh remain Blocked and no owner UAT is Accepted."
+    "Current SP00/SP01 Verified statuses refer only to their stated local common-code/artifact criteria; Enterprise/Odoo.sh remain Blocked and no owner UAT is Accepted.",
+    "SP02 source coverage is linked to executable tests; its final release outcomes are recorded in document26. Broader cross-consumer/JSON-2/penetration acceptance remains incomplete."
   ],
   "requirements": [
     {
@@ -1015,41 +1017,90 @@
     {
       "id": "MG-REQ-34-001",
       "section": 34,
-      "title": "Retained explicit approval baseline",
+      "title": "Versioned server-enforced approval baseline",
       "phase": "MG-SP02",
       "module": "mg_maritime_governance / mg_logistics_approval",
-      "model": "mg.approval.policy / mixin",
-      "business_rule": "Company/model/amount, quorum/sequential/deadline, creator/beneficiary exclusion and material invalidation retained.",
-      "acceptance": "New maritime suite preserves direct-state/context guard and independent decision behavior.",
-      "test_ids": [],
-      "status": "Implemented — Not Verified",
-      "evidence": []
+      "model": "mg.approval.policy / mg.approval.mixin / mg.approval.request / mg.approval.decision",
+      "business_rule": "Explicit company/model policy and company-currency amount; independent route, immutable material/policy snapshots, expiry and live authority consumption; no direct state/context/import bypass.",
+      "acceptance": "Authorized native actions succeed; public RPC/import cannot forge state or append history; material and policy changes revoke prior authority while history remains unchanged.",
+      "test_ids": [
+        "TestSP02HTTP.test_authenticated_rpc_cannot_write_state_or_call_private_transition",
+        "TestSP02HTTP.test_rpc_cannot_append_request_or_decision_and_import_cannot_approve",
+        "TestSP02HTTP.test_internal_user_without_operations_cannot_invoke_approval",
+        "TestSP02Workflow.test_request_snapshot_is_immutable_and_material_edit_starts_new_revision",
+        "TestSP02Workflow.test_context_and_external_record_creation_cannot_forge_approval",
+        "TestSP02Workflow.test_policy_version_change_revokes_authority_without_rewriting_history",
+        "TestSP02Workflow.test_expired_authority_fails_at_consumption",
+        "TestSP02Workflow.test_structural_child_writes_are_locked_after_submission",
+        "TestSP02Routes.test_ongoing_reapproval_preserves_execution_and_safety_suspension",
+        "TestSP02Routes.test_rejected_ongoing_reapproval_never_resets_operational_state",
+        "TestSP02HTTP.test_json2_bearer_api_enforces_workflow_and_private_boundary"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/sp02_design.md",
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/sp02-validation.json"
+      ]
     },
     {
       "id": "MG-REQ-34-002",
       "section": 34,
-      "title": "Enterprise delegation and contextual matrix",
+      "title": "Conditional routes and independently activated delegation",
       "phase": "MG-SP02",
       "module": "mg_maritime_governance",
-      "model": "planned policy version/delegation/stage",
-      "business_rule": "Company/department/model/vessel/voyage/amount/currency/budget/risk/effective-policy conditions plus parallel/sequential/quorum/exclusive/delegated/escalation/emergency routes.",
-      "acceptance": "Temporary delegated vote cannot exceed source scope, conflict of interest or validity; routing reproducible from snapshot.",
-      "test_ids": [],
-      "status": "Not Implemented",
-      "evidence": []
+      "model": "mg.approval.policy.version / mg.approval.delegation",
+      "business_rule": "Effective company/model/department/vessel/voyage/budget-reference/risk conditions; amounts normalized to company currency; quorum/sequential-user-ID/exclusive routes, dated capped delegation, review-only escalation and reasoned emergency route.",
+      "acceptance": "A live scoped grant cannot exceed aggregate source authority, fill multiple seats or launder creator/submitter/beneficiary conflicts; emergency route cannot waive mandatory readiness; escalation changes no authority.",
+      "test_ids": [
+        "TestSP02Workflow.test_department_vessel_risk_and_budget_conditions_are_enforced",
+        "TestSP02Workflow.test_delegated_actor_can_fill_only_one_quorum_seat",
+        "TestSP02Workflow.test_delegation_cannot_launder_requestor_or_beneficiary_seat",
+        "TestSP02Workflow.test_delegation_cannot_launder_beneficiary_seat",
+        "TestSP02Workflow.test_document_maker_cannot_vote_through_another_principal",
+        "TestSP02Workflow.test_sequential_policy_uses_principal_order",
+        "TestSP02Workflow.test_exclusive_policy_closes_after_one_independent_vote",
+        "TestSP02Workflow.test_expired_delegation_does_not_allow_pending_vote",
+        "TestSP02Routes.test_exclusive_and_sequential_routes_have_distinct_quorum",
+        "TestSP02Routes.test_emergency_route_still_requires_independent_approval_and_readiness",
+        "TestSP02Routes.test_policy_validity_is_checked_at_consumption_with_server_date",
+        "TestSP02Routes.test_escalation_notifies_without_granting_or_changing_authority",
+        "TestSP02Routes.test_delegation_chains_overlaps_and_term_edits_are_blocked",
+        "TestSP02Routes.test_actual_submitter_cannot_approve_anothers_document",
+        "TestSP02Routes.test_currency_normalization_and_delegation_cap_use_company_currency"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/13_APPROVAL_MATRIX.md",
+        "docs/sp02_design.md",
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/sp02-validation.json"
+      ]
     },
     {
       "id": "MG-REQ-34-003",
       "section": 34,
-      "title": "Immutable approval snapshot and anti-splitting",
+      "title": "Immutable approval snapshots and related-request aggregation",
       "phase": "MG-SP02",
       "module": "mg_maritime_governance",
-      "model": "planned snapshot/aggregation",
-      "business_rule": "Material transaction snapshot survives approval; beneficiary/amount/currency/terms edits reapprove; related split requests cannot evade DoA.",
-      "acceptance": "Tampered snapshots fail, revision retains original, and configured related-source aggregation flags/safely blocks split thresholds.",
-      "test_ids": [],
-      "status": "Not Implemented",
-      "evidence": []
+      "model": "mg.approval.request / mg.approval.decision / res.company",
+      "business_rule": "Material JSON/digests and source revision survive decisions; related pending/approved company/model/beneficiary requests aggregate base company-currency amounts within a configured window under a company lock/revision.",
+      "acceptance": "Snapshot tampering and material edits cannot retain approval; aggregate threshold selects the required policy without recursively double counting; concurrent requests must retry before relying on stale exposure.",
+      "test_ids": [
+        "TestSP02Workflow.test_request_snapshot_is_immutable_and_material_edit_starts_new_revision",
+        "TestSP02Workflow.test_split_transactions_select_aggregate_authority",
+        "TestSP02Routes.test_related_transactions_use_aggregate_amount_without_recursive_double_count"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/sp02_design.md",
+        "scripts/sp02_concurrency.py",
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/sp02-validation.json",
+        "scripts/sp02_exposure_concurrency.py",
+        "docs/evidence/sp02-concurrency.json",
+        "docs/evidence/sp02-exposure-concurrency.json"
+      ]
     },
     {
       "id": "MG-REQ-35-001",
@@ -1077,14 +1128,47 @@
       "id": "MG-REQ-35-002",
       "section": 35,
       "title": "Vessel/company/API/attachment security",
-      "phase": "MG-SP19",
-      "module": "mg_maritime_governance",
-      "model": "ir.model.access / ir.rule / fields / controllers",
-      "business_rule": "Company and assigned-vessel scope survives accumulated roles, direct ID, report, attachment and API access.",
-      "acceptance": "Positive/negative crossrole/foreign-company/foreign-vessel/attachment/report/JSON2 tests pass; ordinary users cannot alter audit.",
-      "test_ids": [],
-      "status": "Not Implemented",
-      "evidence": []
+      "phase": "MG-SP02",
+      "module": "mg_maritime_security / mg_maritime_audit / mg_maritime_governance",
+      "model": "res.users / ir.rule / ir.attachment / ir.binary / mg.audit.event",
+      "business_rule": "Global company and assigned-vessel scope survives accumulated roles, cache revocation, direct IDs, attachments and implemented native RPC/download consumers; permission changes retain actor/IDs without secrets.",
+      "acceptance": "Current ORM/RPC/import/native JSON-2/download and audit tests pass; all future report/export consumers, external providers, medical privacy and penetration assurance remain separate incomplete gates.",
+      "test_ids": [
+        "TestVesselScope.test_accumulated_manager_roles_do_not_widen_global_vessel_rule",
+        "TestVesselScope.test_revocation_and_reassignment_clear_cached_domains",
+        "TestVesselScope.test_self_assignment_and_context_forgery_are_denied",
+        "TestVesselScope.test_explicit_fleet_scope_still_intersects_company_isolation",
+        "TestVesselScope.test_evidence_cannot_be_read_published_rebound_or_tokenized",
+        "TestVesselScope.test_child_models_and_maintenance_obey_parent_vessel_scope",
+        "TestVesselEvidenceHTTP.test_hidden_vessel_evidence_download_is_denied",
+        "TestSecurityAudit.test_native_user_grant_revoke_preserves_actor_and_ids",
+        "TestSecurityAudit.test_group_side_and_implied_access_changes_are_audited",
+        "TestSecurityAudit.test_company_membership_emits_metadata_in_affected_companies",
+        "TestSecurityAudit.test_credential_mutation_values_never_enter_audit",
+        "TestSecurityAudit.test_audit_cannot_be_disabled_created_or_modified_by_context",
+        "TestSecurityAudit.test_unauthorized_user_mutation_is_not_elevated",
+        "TestSecurityAudit.test_acl_and_rule_edits_log_ids_and_domain_hash_only",
+        "TestSecurityAudit.test_api_key_audit_omits_key_name_and_secret",
+        "TestVesselScope.test_destination_vessel_is_authorized_before_certificate_and_crew_rebinding",
+        "TestVesselScope.test_maintenance_destination_scope_cannot_be_injected_through_write",
+        "TestVesselScope.test_plain_native_maintenance_request_needs_no_equipment_write_authority",
+        "TestVesselScope.test_policy_destination_check_precedes_history_changes",
+        "TestVesselScope.test_vessel_scoped_policy_attachments_are_private_and_parent_authorized",
+        "TestVesselScope.test_delegation_cannot_lend_a_principal_seat_after_vessel_access_revocation",
+        "TestVesselScope.test_source_and_child_default_destination_cannot_bypass_scope",
+        "TestVesselScope.test_native_settings_admin_can_create_plain_user_without_maritime_acl",
+        "TestSP02HTTP.test_json2_bearer_api_enforces_workflow_and_private_boundary"
+      ],
+      "status": "In Progress",
+      "evidence": [
+        "docs/12_SECURITY_MATRIX.md",
+        "docs/sp02_design.md",
+        "docs/sp02_audit.md",
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/sp02-validation.json",
+        "docs/evidence/sp02-ui.json",
+        "docs/evidence/sp02-preservation.json"
+      ]
     },
     {
       "id": "MG-REQ-36-001",

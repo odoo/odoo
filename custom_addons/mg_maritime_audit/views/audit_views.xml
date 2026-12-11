@@ -1,0 +1,28 @@
+<odoo>
+    <record id="security_audit_search" model="ir.ui.view">
+        <field name="name">mg.audit.event.security.search</field>
+        <field name="model">mg.audit.event</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="actor_id"/>
+                <field name="res_model"/>
+                <field name="res_id"/>
+                <field name="event"/>
+                <filter name="user_changes" string="User Access Changes" domain="[('res_model', '=', 'res.users')]"/>
+                <filter name="group_changes" string="Group Changes" domain="[('res_model', '=', 'res.groups')]"/>
+                <filter name="rule_changes" string="ACL and Rule Changes" domain="[('res_model', 'in', ['ir.model.access', 'ir.rule'])]"/>
+                <filter name="actor" string="Actor" context="{'group_by':'actor_id'}"/>
+                <filter name="company" string="Company" context="{'group_by':'company_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="security_audit_action" model="ir.actions.act_window">
+        <field name="name">Security Audit History</field>
+        <field name="res_model">mg.audit.event</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('event', '=like', 'security.%')]</field>
+        <field name="search_view_id" ref="security_audit_search"/>
+        <field name="context">{'create': False, 'edit': False, 'delete': False}</field>
+    </record>
+    <menuitem id="menu_security_audit" name="Security Audit History" parent="mg_maritime_core.menu_maritime_root" action="security_audit_action" sequence="95" groups="mg_logistics_core.group_logistics_auditor,mg_logistics_core.group_logistics_manager"/>
+</odoo>

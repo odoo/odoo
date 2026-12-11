@@ -1,6 +1,6 @@
 # 26 · MG-MMS implementation status
 
-Controlling brief: 2026-12-02. Delivery scope is **MG-SP00 / MG-SP01**.
+Controlling brief: 2026-12-02. Current delivery scope is **MG-SP02**, retaining the verified MG-SP00 / MG-SP01 baseline.
 Statuses apply to the stated capability, not to every requirement bearing the
 same module name. No status is Accepted without business-owner UAT.
 
@@ -20,9 +20,30 @@ same module name. No status is Accepted without business-owner UAT.
 | SP01-COMPAT | Existing identifiers and historical addon compatibility | Verified | Two composition methods, 64-test mixed regression and committed-fixture preservation report |
 | SP01-UAT | Named company-owner acceptance in Enterprise staging | Blocked | Enterprise staging and owner UAT have not occurred |
 
+## MG-SP02 coordinated release gates
+
+The following common-code gates passed the final current-source runs. Earlier
+SP01 counts below remain historical foundation evidence. Enterprise/Odoo.sh and
+business-owner acceptance remain separate gates.
+
+| Gate | Scope | Status | Evidence / outstanding check |
+|---|---|---|---|
+| SP02-POLICY | Immutable request/decision/policy versions, contextual routing, route modes and live expiry | Verified | 85-method clean install and 85-method upgrade, 0/0; native JSON-2 and import bypass tests; `evidence/sp02-validation.json` |
+| SP02-DELEGATION | Independently activated, scoped, dated, capped delegation; actor-seat conflicts; escalation/emergency | Verified | Independent routes, dated/capped delegation, company-currency conversion, conflicts and escalation/emergency tests in both runs |
+| SP02-SCOPE | Global assigned-vessel/company rules, accumulated roles, revocation and private evidence | Verified | 15 ORM/HTTP methods including target-parent rebinding, accumulated roles, principal revocation and native compatibility; 0/0 |
+| SP02-AUDIT | Native successful permission mutations, original actor/ID metadata, no secrets | Verified | Eight native permission/API-key audit methods, 0/0; original actors and no secret payloads |
+| SP02-RACE | Independent physical connections for quorum and related exposure | Verified | Two physical-connection rehearsals passed: quorum/duplicate vote and cross-vessel aggregate200; evidence JSON reports |
+| SP02-UPGRADE | Previous-source record/attachment preservation and explicit ongoing reapproval | Verified | Genuine SP01 archive-source upgrade preserved IDs/values/in-progress/actual_start/file bytes; fresh independent reapproval and old public/token denial passed |
+| SP02-ASSURANCE | All future report/export consumers, external JSON-2, medical privacy and penetration review | Not Implemented | Scope-specific later assurance; current native tests do not imply completion |
+| SP02-EE/UAT | Enterprise/Odoo.sh staging and owner acceptance | Blocked | Licensed source/project and owner UAT not available |
+
+See [implemented SP02 design](sp02_design.md), [security matrix](12_SECURITY_MATRIX.md)
+and [approval matrix](13_APPROVAL_MATRIX.md). Governance acceptance does not
+supply financial policy, budget balances, bank execution or statutory waivers.
+
 ## Beyond this delivery
 
-MG-SP02–MG-SP20 remain Not Implemented for their complete phase criteria.
+MG-SP03–MG-SP20 remain Not Implemented for their complete phase criteria.
 Existing code supplies reusable subsets (vessels, voyages, shipment references,
 approval and audit) and is documented as such. A rootmenu or pre-existing form
 does not make a later phase complete.
@@ -41,7 +62,7 @@ links, and `28_KNOWN_LIMITATIONS.md` for practical restrictions. Historical
 43-test logistics release evidence is not used as a claim of new Enterprise
 verification.
 
-## Final executed evidence
+## Retained SP00/SP01 executed evidence
 
 | Verification | Result | Artifact in workspace / source archive |
 |---|---|---|
@@ -58,7 +79,7 @@ The test counts are Odoo's actual test-result method totals, not per-module
 fixture/setup counters. Tests ran on Community 19 source at the inspected vendor
 baseline with Python 3.12 / PostgreSQL 16.16. Source-only package checksums identify
 the delivered custom files. These results do not verify Enterprise/Odoo.sh,
-certify general maritime compliance, or accept MG-SP02–20.
+certify general maritime compliance, or accept the current or later phases.
 
 The browser revealed a missing native `views` list in dynamic drilldown actions;
 this was fixed and added to backend assertions. An Arabic catalog was corrected
@@ -66,6 +87,38 @@ to include Odoo module-provenance comments; actual importer and browser checks
 then passed. Earlier failing development logs remain local and are not release
 evidence. UI screenshots use isolated test fixtures, not production vessel data.
 
-## Code review
+## Retained foundation code review
 
 Feature branch: `feature/mg-mms19-sp00-sp01`. [Draft pull request1](https://github.com/yalnajjar2/odoo1/pull/1) targets `19.0`; it does not merge or deploy production. [GitHub workflow](https://github.com/yalnajjar2/odoo1/actions/workflows/mg-mms.yml) records remote CI separately from the completed local results.
+
+## Final MG-SP02 executed evidence
+
+Code review: [draft PR2](https://github.com/yalnajjar2/odoo1/pull/2), stacked on
+PR1's feature branch. Tested code commit `234acf0a832cf5b15778199213f15fdecf97459a`;
+custom-source SHA-256 `893a90eb660b93129ace0c7aaaad9ac55c7adaafac1fb9347b34aa75bf3aacfb`.
+The package rejects a mismatch with this tested addon fingerprint.
+
+| Verification | Actual result | Evidence |
+|---|---|---|
+| Clean maritime installation | 85 methods, 0 failures, 0 errors | [Validation](evidence/sp02-validation.json); archive `verification/sp02-install.log` |
+| Maritime upgrade | 85 methods, 0 failures, 0 errors | Same validation report; `verification/sp02-upgrade.log` |
+| Mixed legacy/maritime regression | 115 methods, 0 failures, 0 errors | [Mixed result](evidence/sp02-mixed-result.json); `verification/sp02-mixed-final.log` |
+| Quorum concurrency | Separate PG backends; concurrent vote blocked, independent retry reaches quorum, duplicate rejected | [Vote race](evidence/sp02-concurrency.json) |
+| Cross-vessel anti-splitting | Distinct source/vessel/policy rows; shared company lock blocks race; retry selects aggregate200 from100+100 | [Exposure race](evidence/sp02-exposure-concurrency.json) |
+| Genuine prior-source upgrade | 90 SP01 custom source files checksum-verified; committed identities, values and file bytes preserved; fail-closed legacy authority; ongoing reapproval verified | [Preservation](evidence/sp02-preservation.json) |
+| Native UI | 16 form renderings across EN/AR desktop/mobile, correct LTR/RTL, no overflow/JS errors, four transaction drills; real independent approval and state-preserving reapproval buttons | [Browser report](evidence/sp02-ui.json) |
+| Native JSON-2 bearer API | Authorized read/submission200; protected state/private helper403 | `TestSP02HTTP.test_json2_bearer_api_enforces_workflow_and_private_boundary` in actual runs |
+| PO and traceability | Actual Odoo importer reads1287 translation records; 101 requirements covering52 brief sections; no reference/import errors | `verification/sp02-traceability.json` |
+
+Tests used isolated Community19 databases, Python3.12 and PostgreSQL16.16.
+Earlier failing development runs were corrected and are not final evidence.
+These results verify the stated common-code controls, not complete future
+financial consumers, maritime statutory compliance, Enterprise/Odoo.sh, or UAT.
+Remote CI completed successfully for the tested application sources:
+[SP02 governance](https://github.com/yalnajjar2/odoo1/actions/runs/46890074703)
+ran115 methods on clean install and115 on upgrade plus both physical-connection
+races; [foundation CI](https://github.com/yalnajjar2/odoo1/actions/runs/46890073780)
+ran62 methods on install and62 on upgrade plus legacy fixture preservation.
+[CI report](evidence/sp02-ci-result.json) binds outcomes to the tested commit.
+The subsequent documentation/evidence/package-only commit does not change the
+tested addon fingerprint; archive hashes, contents and links were checked locally.

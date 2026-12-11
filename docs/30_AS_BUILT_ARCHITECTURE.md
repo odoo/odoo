@@ -1,26 +1,91 @@
-# As-Built Architecture — MG-SP00 / MG-SP01
+# As-Built Architecture — MG-SP00 / MG-SP01 / MG-SP02
 
-**Brief:** MG-MMS 19 maritime-only specification, 2026-12-02. **Repository:** yalnajjar2/odoo1, public Odoo fork. **Local feature branch:** feature/mg-mms19-sp00-sp01. **Vendor baseline:** Odoo 19.0 aa255c890a231708f4b16a467edf9a8235b0020a. Remote default 19.0 was inspected; local work is not production deployment.
+**Brief:** maritime-only MG-MMS19, 2026-12-02. **Repository:** public fork
+`yalnajjar2/odoo1`. **Current feature branch:**
+`feature/mg-mms19-sp02-governance`, based on the reviewed SP00/SP01 branch.
+**Vendor source:** actual Community19 at
+`aa255c890a231708f4b16a467edf9a8235b0020a`. Work does not deploy production.
 
-## Preservation
+## Preserved domain identities
 
-The ten prior custom logistics addons remain. mg.vessel, mg.voyage, mg.shipment, mg.location, approvals, immutable audit/history and analytic links are retained. New maritime wrappers extend existing IDs/tables. Legacy land/container and land-dependent accounting bundle remain outside the new suite closure.
+Earlier logistics addons remain on disk and retain their records. `mg.vessel`,
+`mg.voyage`, `mg.shipment`, `mg.location`, shared policy/audit/history and analytic
+links remain the same models/tables/IDs. New maritime wrappers use `_inherit`
+and add necessary specialized models. Legacy land/container/land-dependent
+accounting bundles remain outside the eleven-addon maritime closure.
 
-| Addition | Responsibility | Evidence boundary |
-|---|---|---|
-| mg_maritime_core | Company/partner/port and General Cargo master extensions | Actual models/rules/views/tests; results in status |
-| mg_maritime_governance | Maritime role/security surface over approval/audit | Full DoA/delegation not implied |
-| mg_maritime_dashboard | Native foundation control center/design tokens | Real accessible data, not eight complete future dashboards |
-| mg_maritime_suite | Installs implemented maritime capabilities | Suite installation does not accept full product |
+| Physical addon | Delivered responsibility |
+|---|---|
+| `mg_logistics_core` | Company mixin, shared locations/classifications, native access/audit anchors |
+| `mg_logistics_approval` | Shared explicit policy baseline, protected approval mixin, immutable request/decision evidence, company exposure synchronization |
+| `mg_vessel` | Retained vessel/identity/history/certificates/crew and standard equipment/readiness links |
+| `mg_shipment` | Retained unified shipment source and cargo references |
+| `mg_voyage` | Retained voyage/legs/cargo/noon reports, controlled execution and reservations |
+| `mg_maritime_core` | Maritime company/contact/port/General Cargo master extensions, holds/hatches/cranes and smart actions |
+| `mg_maritime_governance` | Explicit functional roles, policy versions/conditions, scoped delegation, voyage material snapshot/reapproval extensions and native views |
+| `mg_maritime_security` | Static vessel scope, global accumulated-role rules, guarded assignments, private source evidence/native binary checks |
+| `mg_maritime_audit` | Native permission mutation metadata with original actor, IDs and secret omission |
+| `mg_maritime_dashboard` | Native OWL foundation workspace and scoped design tokens, actual authorized counts/drilldowns |
+| `mg_maritime_suite` | Installation composition of these implemented domains; no placeholder capability modules |
 
-Source manifests/runtime registry are authoritative. [Data dictionary](09_DATA_DICTIONARY.md) records field contracts; [dependencies](08_MODULE_DEPENDENCIES.md) distinguish current wrappers from planned capabilities. No empty package is added to inflate module counts.
+Actual manifests and the installed registry are authoritative. The generated
+[dependency graph](08_MODULE_DEPENDENCIES.md), [dictionary](09_DATA_DICTIONARY.md)
+and [ERD](10_ENTITY_RELATIONSHIPS.md) describe the current structure. Planned
+M01–M26 capabilities are distinguished from installed physical packages.
 
-## Runtime/trust
+## Runtime and trust boundaries
 
-Native Web Client/ORM/XML/OWL/SCSS operate over Odoo PostgreSQL/private attachments. Company/rule/field/method controls apply at the server. Role labels do not replace accumulated-rights tests. Standard HR/Maintenance/Inventory/Analytic models are reused. Standard Accounting remains the only future financial authority, without full new maritime closing/budget claims in SP01.
+Native Odoo Web Client/XML/OWL/SCSS and ORM operate over the same PostgreSQL and
+private filestore. Standard Companies/Contacts/Currencies/HR/Maintenance/Stock/
+Analytic sources remain authoritative. No parallel identity, general ledger,
+budget balance, inventory registry or enterprise database is introduced.
 
-## Not as-built
+The shared approval service records normalized transaction/policy JSON and
+digests, revision/route/deadline and actual principal/actor decisions. Live
+consumers recheck policy/material/expiry and source access. Policy edits preserve
+old immutable evidence but revoke its authority. Row locks, protected shared-row
+revisions and uniqueness guard transitions; configured company/beneficiary
+exposure includes hidden related vessels through restricted metadata only.
 
-Enterprise-only source and Odoo.sh environment; full responsibility/estimation/laytime; cargo loading/tally; agency accounts; bunker/PMS/hull/drydock; complete crew/QHSE/environment/insurance; finance/budget/treasury/intercompany; offline ship/shore; and the full dashboard catalog remain future requirements. Baseline subsets do not complete those domains.
+Dated delegation is independently activated and non-transitive. One actual
+actor cannot fill two route seats or launder creator/submitter/beneficiary
+conflicts. Escalation changes no authority, and emergency routing never waives
+mandatory readiness. Legacy ongoing records obtain explicit new approval
+without fabricated history or resetting execution/safety suspension.
 
-Current commands/results belong in [status](26_IMPLEMENTATION_STATUS.md), [test strategy](18_TEST_STRATEGY.md), [release notes](29_RELEASE_NOTES.md) and [limitations](28_KNOWN_LIMITATIONS.md). Prior docs/verification.md is retained historical logistics evidence. No item is Accepted without owner UAT and no Community run is relabelled Enterprise verification.
+Company isolation and global assigned-vessel rules intersect native functional
+roles. Static assignments and explicit restricted/fleet-wide groups are
+configuration, not job-title defaults. Source/target relation checks and native
+attachment/binary hooks prevent moving hidden records or using old public/token
+paths to bypass source access. Certificate-bound evidence bytes remain immutable.
+
+The audit hooks follow successful native user/group/ACL/rule/API-key operations;
+they record original actors and permission metadata, never credential payloads.
+Reviewed narrow elevation purposes are enumerated in [SP02 design](sp02_design.md).
+Settings administrators, superuser, trusted addon code and database administrators
+remain explicit trust boundaries; this is not externally anchored audit storage.
+
+## Validation boundary
+
+Current Odoo TransactionCase/HttpCase tests cover the implemented invariants;
+independent physical-connection scripts test vote and exposure contention;
+SP01-source preservation and native bilingual form smoke are release rehearsals.
+`scripts/sp02_validate.sh` derives the closure, runs actual install/upgrade/tests
+and records a custom-source fingerprint. The evidence package refuses source
+changes after validation. Final executed outcomes are in
+[implementation status](26_IMPLEMENTATION_STATUS.md), never inferred from file
+counts or source declarations.
+
+## Outside the as-built scope
+
+Licensed Enterprise integrations and Odoo.sh staging remain unavailable in this
+checkout. Full ownership responsibility/chartering/estimation/laytime, cargo
+stowage/tally, agency accounts, bunker/PMS/hull/drydock, crew/QHSE/environment/
+insurance, maritime finance/budget/treasury/intercompany, tested encrypted offline
+ship-shore and eight full dashboards remain future requirements. Broader
+report/export/JSON-2/privacy/penetration acceptance needs consumer-specific
+verification. Administrative voyage close is not complete financial settlement.
+
+No production deployment, owner acceptance or certified maritime engineering/
+legal/regulatory result follows from this implementation. Continue through the
+existing backlog and requirement IDs; do not reconstruct valid models next session.
