@@ -426,6 +426,20 @@ class TestCalendar(TestResourceCommon):
             compute_leaves=True)
         self.assertAlmostEqual(res, 24.0)
 
+    def test_calendar_ignores_global_leaves_of_other_companies(self):
+        other_company = self.env['res.company'].create({'name': 'Other Company'})
+        for name, company, day in [('Own Holiday', self.env.company, 9), ('Other Holiday', other_company, 10)]:
+            self.env['resource.calendar.leaves'].with_company(company).create({
+                'name': name,
+                'date_from': datetime_str(2018, 4, day, 0, 0, 0, tzinfo=self.jean.tz),
+                'date_to': datetime_str(2018, 4, day, 23, 59, 59, tzinfo=self.jean.tz),
+            }).flush_recordset()
+        leave_intervals = self.calendar_jean._leave_intervals_batch(
+            datetime_tz(2018, 4, 9, 0, 0, 0, tzinfo=self.jean.tz),
+            datetime_tz(2018, 4, 13, 23, 59, 59, tzinfo=self.jean.tz),
+        )[False]
+        self.assertEqual([leave.name for _start, _stop, leave in leave_intervals], ['Own Holiday'])
+
     def test_plan_hours(self):
         self.env['resource.calendar.leaves'].create({
             'name': 'global',
