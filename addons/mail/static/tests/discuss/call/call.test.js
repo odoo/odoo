@@ -2959,7 +2959,7 @@ test("show warning when blur hardware acceleration is not available", async () =
     await click("[title='Start Call']");
     await click("button[title='Turn camera on']");
     await click("button[title='Video Settings']");
-    await click(":has(:text(Blur background)) .form-switch");
+    await click(".btn:has(:text(Blur background)) .form-switch");
     await waitFor(".o-discuss-BlurPerformanceWarning-button:count(1)");
     expect(".o-discuss-BlurPerformanceWarning-button").toBeVisible();
     await waitFor(".o-discuss-CallDropdown-content:has(:text('Performance Warning:')):count(1)");
@@ -3477,4 +3477,53 @@ test("meeting chat shows pinned messages button when pinned message is not loade
     await waitForNone(".o-mail-Meeting .o-mail-Message:text('Pinned message')");
     await click(".o-mail-ActionPanel-header button[title='Pinned Messages']");
     await waitFor(".o-mail-ActionPanel-content .o-mail-Message:has(:text('Pinned message'))");
+});
+
+test("mirror own camera, except the rear camera and the screen share", async () => {
+    let trackFacingMode = "user";
+    patch(navigator.mediaDevices, {
+        async getUserMedia(constraints) {
+            const stream = await super.getUserMedia(constraints);
+            if (constraints.video) {
+                const track = stream.getVideoTracks()[0];
+                const getSettings = track.getSettings.bind(track);
+                track.getSettings = () => ({ ...getSettings(), facingMode: trackFacingMode });
+            }
+            return stream;
+        },
+    });
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const channelMemberId = pyEnv["discuss.channel.member"].create({
+        channel_id: channelId,
+        partner_id: pyEnv["res.partner"].create({ name: "Mario" }),
+    });
+    const env = await start();
+    const store = getService("mail.store");
+    const network = await makeMockRtcNetwork({ env, channelId });
+    const marioRemote = network.makeMockRemote(channelMemberId);
+    await openDiscuss(channelId);
+    await contains("[title='Join Call']:count(1)").click();
+    await marioRemote.updateUpload("camera", createVideoStream().getVideoTracks()[0]);
+    await waitFor(".o-discuss-CallParticipantCard[aria-label='Mario'] video");
+    await contains("[title='Turn camera on']:count(1)").click();
+    await contains("[title='Video Settings']:count(1)").click();
+    await contains(
+        ".o-discuss-QuickVideoSettings button:has(:text('Advanced Settings')):count(1)"
+    ).click();
+    await contains(".o-discuss-CallSettings-item[aria-label='Preview Camera']:count(1)").click();
+    expect("video.oi-flip-horizontal").toHaveCount(2);
+    await contains(".o-discuss-CallSettings-item[aria-label='Mirror camera']:count(1)").click();
+    expect("video.oi-flip-horizontal").toHaveCount(0);
+    await contains(".o-discuss-CallSettings-item[aria-label='Mirror camera']:count(1)").click();
+    await contains(".modal-header button[title='Close']:count(1)").click();
+    expect("video.oi-flip-horizontal").toHaveCount(1);
+    await contains("[title='Share Screen']:count(1)").click();
+    await waitFor("video[type='screen']");
+    expect("video.oi-flip-horizontal").toHaveCount(1);
+    await contains("[title='Stop Sharing Screen']:count(1)").click();
+    await waitFor("video[type='camera'].oi-flip-horizontal:count(1)");
+    trackFacingMode = "environment";
+    store.settings.cameraInputDeviceId = "rearCameraId"; // trigger getUserMedia again
+    await waitForNone("video[type='camera'].oi-flip-horizontal");
 });
