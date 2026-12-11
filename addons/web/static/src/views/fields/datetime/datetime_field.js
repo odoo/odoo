@@ -105,45 +105,50 @@ export class DateTimeField extends Component {
         return this.showSeconds() ? 0 : 5;
     });
 
-    fieldNames = computed(() => [this.startDateField, this.endDateField]);
     timeFields = (() => {
-        const timesEqual = (t1, t2) => t1 && t2 && t1.equals(t2, this.showSeconds());
-        const timeValues = computed(() =>
-            ensureArray(this.getRecordValue()).map((v) => Time.from(v))
+        const map = new Map();
+        const reactiveMap = proxy(map);
+        const _get = reactiveMap.get.bind(reactiveMap);
+        map.setter = (key) => _get(key)?.set;
+        map.value = (key) => _get(key)?.();
+        const timesEqual = (t1, t2) => t1 && t1.equals(t2, this.showSeconds());
+        const fieldNames = computed(() => [this.startDateField, this.endDateField].filter(Boolean));
+        const recordValues = computed(() =>
+            Object.fromEntries(fieldNames().map((fname) => [fname, this.props.record.data[fname]]))
         );
-        const timeFields = proxy([]);
-        timeFields.set = decoUntrack((vals) => {
+        const timeValues = computed(() =>
+            Object.fromEntries(
+                Object.entries(recordValues()).map(([name, datetime]) => [
+                    name,
+                    Time.from(datetime),
+                ])
+            )
+        );
+        const setValues = decoUntrack((vals) => {
             const data = {};
-            const fieldNames = this.fieldNames();
-            const currentVals = this.values;
-            for (let index = 0; index < fieldNames.length; index++) {
-                const time = vals[index];
+            const currentVals = recordValues();
+            for (const fname of fieldNames()) {
+                const time = vals[fname];
                 if (!time) {
                     continue;
                 }
-                const date = currentVals[index] || DateTime.local().startOf("day");
-                data[fieldNames[index]] = date.set(time.toObject());
+                const date = currentVals[fname] || DateTime.local().startOf("day");
+                data[fname] = date.set(time.toObject());
             }
             this.props.record.update(data);
         });
+        map.setValues = setValues;
         useEffect(() => {
-            this.fieldNames().forEach((fname, index) => {
-                if (!fname) {
-                    timeFields[index] = undefined;
-                    return;
-                }
-                const field = computed(() => timeValues()[index], {
-                    set: (val) => {
-                        const vals = [];
-                        vals[index] = val;
-                        timeFields.set(vals);
-                    },
+            reactiveMap.clear();
+            fieldNames().forEach((fname) => {
+                const field = computed(() => timeValues()[fname], {
+                    set: (val) => setValues({ [fname]: val }),
                     equals: timesEqual,
                 });
-                timeFields[index] = field;
+                reactiveMap.set(fname, field);
             });
         });
-        return timeFields;
+        return reactiveMap;
     })();
 
     //-------------------------------------------------------------------------
@@ -320,10 +325,9 @@ export class DateTimeField extends Component {
             let placeholder = localization.dateFormat.toLowerCase();
             // we purposely avoid using the dateTimeFormat because we don't want to see the `a`
             // token (which stands for AM/PM)
-            const fieldIndex = this.fieldNames().indexOf(fieldName);
             if (
                 this.field.type === "datetime" &&
-                (!this.isTimeInline() || !this.timeFields[fieldIndex]())
+                (!this.isTimeInline() || !this.timeFields.value(fieldName))
             ) {
                 placeholder += " hh:mm";
             }

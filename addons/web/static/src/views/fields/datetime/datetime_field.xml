@@ -41,12 +41,12 @@
                     />
                 </t>
                 <TimePicker
-                    t-if="this.isTimeInline() and this.timeFields[0]()"
+                    t-if="this.isTimeInline() and this.timeFields.value(this.startDateField)"
                     inputRef="this.timePickerRefs[0]"
                     cssClass="'o_datetime_field_time flex-shrink-0'"
                     inputCssClass="'o_input'"
-                    value="this.timeFields[0]()"
-                    onChange="this.timeFields[0].set"
+                    value="this.timeFields.value(this.startDateField)"
+                    onChange="this.timeFields.setter(this.startDateField)"
                     minutesRounding="this.timeRounding()"
                     showSeconds="this.showSeconds()"
                 />
@@ -95,12 +95,12 @@
                         />
                     </t>
                     <TimePicker
-                        t-if="this.isTimeInline() and this.timeFields[1]()"
+                        t-if="this.isTimeInline() and this.timeFields.value(this.endDateField)"
                         inputRef="this.timePickerRefs[1]"
                         cssClass="'o_datetime_field_time flex-shrink-0'"
                         inputCssClass="'o_input'"
-                        value="this.timeFields[1]()"
-                        onChange="this.timeFields[1].set"
+                        value="this.timeFields.value(this.endDateField)"
+                        onChange="this.timeFields.setter(this.endDateField)"
                         minutesRounding="this.timeRounding()"
                         showSeconds="this.showSeconds()"
                     />
