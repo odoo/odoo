@@ -185,7 +185,7 @@ class StockMove(models.Model):
         from the earliest impacted date.
         """
         recompute_date = None
-        if vals.get('date'):
+        if vals.get('date') and not self.env.context.get('skip_valuation_replay'):
             new_date = fields.Datetime.to_datetime(vals['date'])
             impacted_moves = self.filtered(lambda m: (m.is_in or m.is_out) and m.date != new_date)
             recompute_date = min([*impacted_moves.mapped('date'), new_date]) if impacted_moves else False
