@@ -15,7 +15,13 @@ import { MAIN_PLUGINS, EMBEDDED_COMPONENT_PLUGINS } from "@html_editor/plugin_se
 import { MAIN_EMBEDDINGS } from "@html_editor/others/embedded_components/embedding_sets";
 import { setupEditor, testEditor } from "./_helpers/editor";
 import { unformat } from "./_helpers/format";
-import { deleteBackward, deleteForward, insertText, undo } from "./_helpers/user_actions";
+import {
+    deleteBackward,
+    deleteForward,
+    insertText,
+    pasteOdooEditorHtml,
+    undo,
+} from "./_helpers/user_actions";
 import { cleanHints } from "./_helpers/dispatch";
 import { getContent, setSelection } from "./_helpers/selection";
 import { expectElementCount } from "./_helpers/ui_expectations";
@@ -1207,6 +1213,42 @@ test("should copy an image along with its caption", async () => {
             </figure>
         `)
     );
+});
+
+test("should paste an image with a caption copied from a readonly editor", async () => {
+    const captionId = 1;
+    const caption = "Hello";
+    await testEditor({
+        config: configWithEmbeddedCaption,
+        contentBefore: "<p>[]<br></p>",
+        stepFunction: async (editor) => {
+            pasteOdooEditorHtml(
+                editor,
+                unformat(
+                    `<figure>
+                        <img class="img-fluid test-image" src="${base64Img}">
+                        <figcaption>${caption}</figcaption>
+                    </figure>`
+                )
+            );
+        },
+        contentAfterEdit: unformat(
+            `<p data-selection-placeholder=""><br></p>
+            <figure contenteditable="false">
+                <img src="${base64Img}" class="img-fluid test-image o_editable_media" data-caption-id="${captionId}" data-caption="${caption}">
+                <figcaption ${getFigcaptionAttributes(caption)}>
+                    ${getCaptionSpan(captionId, caption, false, true)}
+                </figcaption>
+            </figure>
+            <p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
+        ),
+        contentAfter: unformat(
+            `<figure>
+                <img src="${base64Img}" class="img-fluid test-image">[]
+                <figcaption>${caption}</figcaption>
+            </figure>`
+        ),
+    });
 });
 
 test("should properly parse figure without fig caption", async () => {
