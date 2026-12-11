@@ -10,6 +10,12 @@ class ProductProduct(models.Model):
     def write(self, vals):
         if not vals.get("active", True) and any(product.active for product in self):
             # Prevent archiving products used for giving rewards
+            # TODO(claude): this only checks `discount_line_product_id`/`discount_product_ids`
+            # (discount-type rewards). A product set as `reward_product_id`/referenced via
+            # `reward_product_tag_id` for a "Free Product" reward can be archived here without
+            # any warning; `sale.order._get_claimable_rewards()` does filter those out of
+            # claimable rewards afterwards, so it fails silently rather than breaking, but it's an
+            # inconsistent experience vs. the hard block below for discount products.
             rewards = (
                 self
                 .env["loyalty.reward"]
@@ -35,11 +41,11 @@ class ProductProduct(models.Model):
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_loyalty_products(self):
-        product_data = [
+        default_loyalty_products = [
             self.env.ref("loyalty.gift_card_product_50", False),
             self.env.ref("loyalty.ewallet_product_50", False),
         ]
-        for product in self.filtered(lambda p: p in product_data):
+        for product in self.filtered(lambda p: p in default_loyalty_products):
             raise UserError(
                 product.env._(
                     "You cannot delete %(name)s as it is used in 'Coupons & Loyalty'."

@@ -18,6 +18,12 @@ class SaleOrder(models.Model):
         "loyalty.reward", relation="sale_order_disabled_auto_rewards_rel"
     )
 
+    # TODO(claude): fragile: this mutates the parent domain by scanning for a leaf whose first
+    # element happens to equal "sale_ok"/"program_id.sale_ok", replaces only the FIRST match found,
+    # and returns immediately. Works today because the base domain has exactly one such leaf, but
+    # it's a silent no-op (falls through to `return res` unchanged) if a future change to the base
+    # domain removes that leaf, and would silently ignore a second occurrence if one were added.
+    # No test currently exercises "base domain has no sale_ok leaf" or "has two".
     def _get_program_domain(self):
         res = super()._get_program_domain()
         # Replace `sale_ok` leaf with `ecommerce_ok` if order is linked to a website
@@ -252,7 +258,7 @@ class SaleOrder(models.Model):
     def _get_claimable_and_showable_rewards(self):
         self.ensure_one()
         res = self._get_claimable_rewards()
-        loyality_cards = self.env["loyalty.card"].search([
+        loyalty_cards = self.env["loyalty.card"].search([
             ("partner_id", "=", self.partner_id.id),
             ("program_id", "any", self._get_program_domain()),
             "|",
@@ -271,7 +277,7 @@ class SaleOrder(models.Model):
         total_is_zero = self.currency_id.is_zero(self.amount_total)
         global_discount_reward = self._get_applied_global_discount()
         discountable = lazy(lambda: self._discountable_amount(global_discount_reward))
-        for coupon in loyality_cards:
+        for coupon in loyalty_cards:
             points = self._get_real_points_for_coupon(coupon)
             for reward in coupon.program_id.reward_ids - self.order_line.reward_id:
                 if points < reward.required_points:
@@ -280,7 +286,7 @@ class SaleOrder(models.Model):
                     reward.is_global_discount
                     and global_discount_reward
                     and self._best_global_discount_already_applied(
-                        global_discount_reward, reward, discountable,
+                        global_discount_reward, reward, discountable
                     )
                 ):
                     continue

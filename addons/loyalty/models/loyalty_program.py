@@ -27,6 +27,7 @@ class LoyaltyProgram(models.Model):
                 default_values = program_default_values[program_type]
                 defaults.update({k: v for k, v in default_values.items() if k in fields})
         return defaults
+
     name = fields.Char(string="Program Name", translate=True, required=True)
     active = fields.Boolean(default=True)
     sequence = fields.Integer(copy=False)
@@ -109,7 +110,12 @@ class LoyaltyProgram(models.Model):
         ],
         required=True,
         default="promotion",
-    )
+    )  # TODO(loti): should this really be a model field? Or simply used to initialize some fields?
+    # Because no matter the type, you can still do whatever in the rules and rewards. It seems like
+    # this only constrains `applies_on` and `trigger`.
+    # TODO(loti): gift cards and eWallets might be better off in a separate model.
+    # TODO(loti): it seems weird that all programs use points and loyalty cards. It's probably
+    # possible to do without for some
     date_from = fields.Date(
         string="Start Date",
         help="The start date is included in the validity period of this program",
@@ -200,7 +206,8 @@ class LoyaltyProgram(models.Model):
         ):
             raise UserError(
                 self.env._(
-                    "The loyalty program's currency must be the same as all it's pricelists ones."
+                    "The loyalty program's currency must be the same as all its pricelists'"
+                    " currencies."
                 )
             )
 
@@ -272,6 +279,8 @@ class LoyaltyProgram(models.Model):
     @api.depends("program_type", "applies_on")
     def _compute_is_nominative(self):
         for program in self:
+            # TODO(loti): I don't get this condition. True if ewallet or loyalty card (future or
+            # both). I feel like we could write it in a more obvious way.
             program.is_nominative = program.applies_on == "both" or (
                 program.program_type in ("ewallet", "loyalty") and program.applies_on == "future"
             )
@@ -446,6 +455,11 @@ class LoyaltyProgram(models.Model):
                     Command.clear(),
                     Command.create({
                         "mode": "with_code",
+                        # TODO(claude): only 4 hex chars of entropy (~65536 combinations) for
+                        # something explicitly meant to avoid a unique-constraint collision. Rule
+                        # codes share a global uniqueness namespace with loyalty card codes too
+                        # (see loyalty.rule._constrains_code), so the collision surface is bigger
+                        # than just other promo_code programs.
                         "code": "PROMO_CODE_"
                         + str(uuid4())[:4],  # We should try not to trigger any unicity constraint
                         "minimum_qty": 0,
@@ -521,8 +535,9 @@ class LoyaltyProgram(models.Model):
         for program_type, programs in grouped_programs.items():
             if program_type in program_type_defaults:
                 # this enables to clear reward_ids
-                programs = programs.with_context(loyalty_skip_reward_check=True)
-                programs.update(program_type_defaults[program_type])
+                programs.with_context(loyalty_skip_reward_check=True).update(
+                    program_type_defaults[program_type]
+                )
 
     @api.depends("currency_id", "program_type")
     def _compute_portal_point_name(self):
@@ -530,19 +545,6 @@ class LoyaltyProgram(models.Model):
             if program.program_type not in ("ewallet", "gift_card"):
                 continue
             program.portal_point_name = program.currency_id.symbol or ""
-
-    def _get_valid_products(self, products):
-        """Return a dict containing the products that match per rule of the program."""
-        rule_products = dict()
-        for rule in self.rule_ids:
-            domain = rule._get_valid_product_domain()
-            if domain:
-                rule_products[rule] = products.filtered_domain(domain)
-            elif not domain and rule.program_type != "gift_card":
-                rule_products[rule] = products
-            else:
-                continue
-        return rule_products
 
     def action_open_loyalty_cards(self):
         self.ensure_one()
@@ -571,17 +573,19 @@ class LoyaltyProgram(models.Model):
         if "reward_ids" in vals and self._fields["reward_ids"].convert_to_cache(
             vals["reward_ids"], self.browse()
         ):
-            self = self.with_context(loyalty_skip_reward_check=True)
+            records = self.with_context(loyalty_skip_reward_check=True)
             # We need add the program type to the context to avoid getting the default value
             # ('discount') for reward type when calling the `default_get` method of
             # `loyalty.reward`.
             if "program_type" in vals:
-                self = self.with_context(program_type=vals["program_type"])
-                res = super().write(vals)
+                res = super(
+                    LoyaltyProgram, records.with_context(program_type=vals["program_type"])
+                ).write(vals)
             else:
-                for program in self:
-                    program = program.with_context(program_type=program.program_type)
-                    super(LoyaltyProgram, program).write(vals)
+                for program in records:
+                    super(
+                        LoyaltyProgram, program.with_context(program_type=program.program_type)
+                    ).write(vals)
                 res = True
         else:
             res = super().write(vals)
@@ -592,6 +596,11 @@ class LoyaltyProgram(models.Model):
                 program.rule_ids.active = program.active
                 program.reward_ids.active = program.active
                 program.communication_plan_ids.active = program.active
+                # TODO(claude): the `with_context(active_test=True)` here looks like it's meant to
+                # undo the outer `active_test=False`, but `active_test` only affects implicit
+                # domains on search/One2many/Many2many - a plain Many2one traversal like
+                # `.discount_line_product_id` isn't filtered by it either way, so this looks like a
+                # no-op that doesn't do what it visually suggests.
                 program.reward_ids.with_context(
                     active_test=True
                 ).discount_line_product_id.active = program.active

@@ -16,15 +16,16 @@ class ResPartner(models.Model):
     def _compute_count_active_cards(self):
         loyalty_groups = self.env["loyalty.card"]._read_group(
             domain=[
-                "|",
-                ("company_id", "=", False),
-                ("company_id", "in", self.env.companies.ids),
+                # `company_id` False (no company) or in the allowed companies: `in` with `False`
+                # in the list matches both, per `_condition_to_sql`'s "field in {val, False} =>
+                # field IN vals OR field IS NULL".
+                ("company_id", "in", [*self.env.companies.ids, False]),
                 (
                     "partner_id",
                     "in",
                     self.with_context(active_test=False)._search([("id", "child_of", self.ids)]),
                 ),
-                ("points", ">", "0"),
+                ("points", ">", 0),
                 ("program_id.active", "=", True),
                 "|",
                 ("expiration_date", ">=", fields.Date().context_today(self)),
@@ -34,11 +35,15 @@ class ResPartner(models.Model):
             aggregates=["__count"],
         )
         self.loyalty_card_count = 0
-        for partner, count in loyalty_groups:
-            while partner:
-                if partner in self:
-                    partner.loyalty_card_count += count
-                partner = partner.parent_id
+        for (
+            partner,
+            count,
+        ) in loyalty_groups:  # TODO(loti): seems complex. There's probably an easier way.
+            ancestor = partner
+            while ancestor:
+                if ancestor in self:
+                    ancestor.loyalty_card_count += count
+                ancestor = ancestor.parent_id
 
     def action_view_loyalty_cards(self):
         action = self.env["ir.actions.act_window"]._for_xml_id("loyalty.loyalty_card_action")

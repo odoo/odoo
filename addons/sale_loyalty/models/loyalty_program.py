@@ -14,7 +14,7 @@ class LoyaltyProgram(models.Model):
         read_group_res = self.env["sale.order.line"]._read_group(
             [("reward_id", "in", self.reward_ids.ids)], ["order_id"], ["reward_id:array_agg"]
         )
-        for program in self:
+        for program in self:  # TODO(loti): ugly and unclear. Find a better way.
             program_reward_ids = program.reward_ids.ids
             program.order_count = sum(
                 any(id_ in reward_ids for id_ in program_reward_ids)
@@ -25,3 +25,19 @@ class LoyaltyProgram(models.Model):
         super()._compute_total_order_count()
         for program in self:
             program.total_order_count += program.order_count
+
+    def _get_valid_products(self, products):
+        """Return a dict containing the products that match per rule of the program."""
+        rule_products = {}
+        for rule in self.rule_ids:
+            domain = rule._get_valid_product_domain()
+            if domain:
+                rule_products[rule] = products.filtered_domain(domain)
+            elif not domain and rule.program_type != "gift_card":
+                # TODO(loti): why not gift card? (see
+                # https://www.odoo.com/odoo/project.task/3415384) Probably also true for eWallet,
+                # but fixed in sale/SO model (fix in SO seems nicer)
+                rule_products[rule] = products
+            else:
+                continue
+        return rule_products

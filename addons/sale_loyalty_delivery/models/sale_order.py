@@ -44,7 +44,6 @@ class SaleOrder(models.Model):
                 "price_unit": -min(max_discount, delivery_line.price_unit or 0),
                 "product_uom_qty": 1,
                 "order_id": self.id,
-                "is_reward_line": True,
                 "sequence": max(
                     self.order_line.filtered(lambda x: not x.is_reward_line).mapped("sequence"),
                     default=0,
@@ -57,9 +56,9 @@ class SaleOrder(models.Model):
     def _get_reward_line_values(self, reward, coupon, **kwargs):
         self.ensure_one()
         if reward.reward_type == "shipping":
-            self = self.with_context(lang=self._get_lang())
+            order = self.with_context(lang=self._get_lang())
             reward = reward.with_context(lang=self._get_lang())
-            return self._get_reward_values_free_shipping(reward, coupon, **kwargs)
+            return order._get_reward_values_free_shipping(reward, coupon, **kwargs)
         return super()._get_reward_line_values(reward, coupon, **kwargs)
 
     def _get_claimable_rewards(self, forced_coupons=None):

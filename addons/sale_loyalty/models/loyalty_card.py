@@ -17,7 +17,7 @@ class LoyaltyCard(models.Model):
         string="Sale Order Customer", comodel_name="res.partner", related="order_id.partner_id"
     )
 
-    def _get_default_template(self):
+    def _get_default_template(self):  # TODO(loti): should this really be an override?
         default_template = super()._get_default_template()
         if not default_template:
             default_template = self.env.ref(
@@ -45,6 +45,8 @@ class LoyaltyCard(models.Model):
         read_group_res = self.env["sale.order.line"]._read_group(
             [("coupon_id", "in", self.ids)], ["coupon_id"], ["__count"]
         )
+        # NOTE(claude): this dict-then-map-back pattern is the standard idiom for aggregating a
+        # _read_group result per record of a recordset - didn't find a way to avoid it here.
         count_per_coupon = {coupon.id: count for coupon, count in read_group_res}
         for card in self:
             card.use_count += count_per_coupon.get(card.id, 0)

@@ -16,7 +16,7 @@ class LoyaltyCardUpdateBalance(models.TransientModel):
     def action_update_card_point(self):
         if self.old_balance == self.new_balance or self.new_balance < 0:
             raise ValidationError(
-                self.env._("New Balance should be positive and different then old balance.")
+                self.env._("New Balance should be positive and different from old balance.")
             )
         difference = self.new_balance - self.old_balance
         self.card_id._adjust_points(
