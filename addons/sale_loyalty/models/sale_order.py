@@ -1235,6 +1235,82 @@ class SaleOrder(models.Model):
         # |       STEP 1: Retrieve all applicable programs    |
         # +===================================================+
 
+        (
+            points_programs,
+            coupon_programs,
+            automatic_programs,
+            all_coupons,
+            domain_matching_programs,
+            all_programs_status,
+        ) = self._get_applicable_programs()
+        lines_to_unlink, point_entries_to_unlink, points_per_program = (
+            self._sync_coupon_point_entries()
+        )
+        # TODO(loti): I don't really like that we call loyalty.card records "coupons". It's
+        # misleading IMO.
+        coupons_to_unlink = self.env["loyalty.card"]
+
+        # +==========================================+
+        # |       STEP 2: Update applied programs    |
+        # +==========================================+
+
+        all_coupons, lines_to_unlink, coupons_to_unlink, point_entries_to_unlink = (
+            self._update_applied_programs(
+                points_programs,
+                coupon_programs,
+                domain_matching_programs,
+                all_programs_status,
+                points_per_program,
+                all_coupons,
+                lines_to_unlink,
+                coupons_to_unlink,
+                point_entries_to_unlink,
+            )
+        )
+
+        # +==========================================+
+        # |       STEP 3: Update reward lines        |
+        # +==========================================+
+
+        lines_to_unlink |= self._update_reward_lines(domain_matching_programs, all_coupons)
+
+        # +==========================================+
+        # |       STEP 4: Apply new programs         |
+        # +==========================================+
+
+        for program in automatic_programs:
+            program_status = all_programs_status[program]
+            if "error" in program_status:
+                continue
+            self.__try_apply_program(program, False, program_status)
+
+        # +==========================================+
+        # |       STEP 5: Cleanup                    |
+        # +==========================================+
+
+        # Delay all unlinks to this point since they cause a full cache invalidation
+        order_line_update = [Command.delete(line.id) for line in lines_to_unlink]
+        if order_line_update:
+            self.order_line = order_line_update
+        if coupons_to_unlink:
+            coupons_to_unlink.sudo().unlink()
+        if point_entries_to_unlink:
+            point_entries_to_unlink.sudo().unlink()
+
+    def _get_applicable_programs(self):
+        """Determine which programs currently apply to the order and their status.
+
+        Returns a tuple:
+        - points_programs: programs applied to the order that are not tied to a coupon
+        - coupon_programs: programs applied to the order through a coupon
+        - automatic_programs: automatic programs not yet applied, candidates to be applied
+        - all_coupons: coupons (loyalty.card) currently relevant to the order
+        - domain_matching_programs: programs among the above that still match the base program
+          domain (e.g. still active)
+        - all_programs_status: per-program applicability/points status, see
+          `_program_check_compute_points`
+        """
+        self.ensure_one()
         # Automatically load in eWallet and loyalty cards coupons with previously received points
         if self._allow_nominative_programs():
             loyalty_cards = self.env["loyalty.card"].search([
@@ -1287,11 +1363,25 @@ class SaleOrder(models.Model):
         # Compute applicability and points given for all programs that passed the domain check
         # Note that points are computed with reward lines present
         all_programs_status.update(self._program_check_compute_points(domain_matching_programs))
-        # Delay any unlink to the end of the function since they cause a full cache invalidation
+        return (
+            points_programs,
+            coupon_programs,
+            automatic_programs,
+            all_coupons,
+            domain_matching_programs,
+            all_programs_status,
+        )
+
+    def _sync_coupon_point_entries(self):
+        """Drop expired coupons and point entries that no longer belong to the order's customer.
+
+        Returns a tuple:
+        - lines_to_unlink: order lines tied to a coupon that was just removed for being expired
+        - point_entries_to_unlink: point entries tied to a coupon that changed customer
+        - points_per_program: the remaining point entries, grouped by program
+        """
+        self.ensure_one()
         lines_to_unlink = self.env["sale.order.line"]
-        # TODO(loti): I don't really like that we call loyalty.card records "coupons". It's
-        # misleading IMO.
-        coupons_to_unlink = self.env["loyalty.card"]
         # TODO(loti): why "entries"?
         point_entries_to_unlink = self.env["sale.order.coupon.points"]
         # Remove any coupons that are expired
@@ -1313,11 +1403,29 @@ class SaleOrder(models.Model):
                 point_entries_to_unlink |= pe
             else:
                 points_per_program[pe.coupon_id.program_id] |= pe
+        return lines_to_unlink, point_entries_to_unlink, points_per_program
 
-        # +==========================================+
-        # |       STEP 2: Update applied programs    |
-        # +==========================================+
+    def _update_applied_programs(
+        self,
+        points_programs,
+        coupon_programs,
+        domain_matching_programs,
+        all_programs_status,
+        points_per_program,
+        all_coupons,
+        lines_to_unlink,
+        coupons_to_unlink,
+        point_entries_to_unlink,
+    ):
+        """Update coupons/points/reward lines for programs already applied to the order.
 
+        Drops programs/coupons that are no longer applicable and updates the point entries of
+        the ones that are.
+
+        Returns the updated (all_coupons, lines_to_unlink, coupons_to_unlink,
+        point_entries_to_unlink).
+        """
+        self.ensure_one()
         # Programs that were not applied via a coupon
         for program in points_programs:
             status = all_programs_status[program]
@@ -1406,11 +1514,14 @@ class SaleOrder(models.Model):
                 lines_to_unlink |= program_reward_lines
                 self.applied_coupon_ids -= applied_coupon_per_program[program]
                 all_coupons -= applied_coupon_per_program[program]
+        return all_coupons, lines_to_unlink, coupons_to_unlink, point_entries_to_unlink
 
-        # +==========================================+
-        # |       STEP 3: Update reward lines        |
-        # +==========================================+
+    def _update_reward_lines(self, domain_matching_programs, all_coupons):
+        """Recompute the value of every current reward line, keeping existing lines where possible.
 
+        Returns the reward lines that are no longer applicable and should be removed.
+        """
+        self.ensure_one()
         # We will reuse these lines as much as possible, this resets the order in a reward-less
         # state.
         # TODO(loti): I'd rather remove them all, but that might be slower and cause some
@@ -1462,30 +1573,7 @@ class SaleOrder(models.Model):
             reward_line_pool = self._write_vals_from_reward_vals(
                 values_list, reward_line_pool, delete=False
             )
-
-        lines_to_unlink |= reward_line_pool
-
-        # +==========================================+
-        # |       STEP 4: Apply new programs         |
-        # +==========================================+
-
-        for program in automatic_programs:
-            program_status = all_programs_status[program]
-            if "error" in program_status:
-                continue
-            self.__try_apply_program(program, False, program_status)
-
-        # +==========================================+
-        # |       STEP 5: Cleanup                    |
-        # +==========================================+
-
-        order_line_update = [Command.delete(line.id) for line in lines_to_unlink]
-        if order_line_update:
-            self.order_line = order_line_update
-        if coupons_to_unlink:
-            coupons_to_unlink.sudo().unlink()
-        if point_entries_to_unlink:
-            point_entries_to_unlink.sudo().unlink()
+        return reward_line_pool
 
     def _get_not_rewarded_order_lines(self):
         return self.order_line.filtered(
