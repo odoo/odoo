@@ -618,6 +618,29 @@ class TestAccountAnalyticAccount(AccountTestInvoicingCommon, AnalyticCommon):
         invoice.invoice_line_ids.account_id = accounts_by_code.get('641000')
         self.assertEqual(invoice.invoice_line_ids.analytic_distribution, {str(self.analytic_account_4.id): 100})
 
+    def test_analytic_distribution_prefixes_with_extra_separators(self):
+        """ A trailing separator or a space before a separator in the prefixes must not make the model
+        match every account, nor prevent a listed prefix from matching. """
+        self.env['account.analytic.distribution.model'].create([{
+            'account_prefix': '61, 62, ',
+            'analytic_distribution': {self.analytic_account_3.id: 100},
+            'company_id': False,
+        }, {
+            'account_prefix': '63 ;64',
+            'analytic_distribution': {self.analytic_account_4.id: 100},
+            'company_id': False,
+        }])
+        accounts_by_code = self.env['account.account'].search([('code', 'ilike', '6%')]).grouped('code')
+        invoice = self.create_invoice(self.env['res.partner'], self.product_a)
+        # The income account of the product matches none of the prefixes.
+        self.assertEqual(invoice.invoice_line_ids.analytic_distribution, False)
+
+        invoice.invoice_line_ids.account_id = accounts_by_code.get('620000')
+        self.assertEqual(invoice.invoice_line_ids.analytic_distribution, {str(self.analytic_account_3.id): 100})
+
+        invoice.invoice_line_ids.account_id = accounts_by_code.get('630000')
+        self.assertEqual(invoice.invoice_line_ids.analytic_distribution, {str(self.analytic_account_4.id): 100})
+
     def test_analytic_applicability_multiple_prefixes(self):
         # This applicability should block all invoices with lines having account_code who starts with '40' or '41'
         self.env['account.analytic.applicability'].create([
