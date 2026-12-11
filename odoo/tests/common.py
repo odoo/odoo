@@ -1588,6 +1588,7 @@ class ChromeBrowser:
         self._logger = test_case._logger
         self.test_case = test_case
         self.success_signal = success_signal
+        self.headless = headless
         if websocket is None:
             self._logger.warning("websocket-client module is not installed")
             raise unittest.SkipTest("websocket-client module is not installed")
@@ -2079,6 +2080,9 @@ class ChromeBrowser:
         # current version modifies the args in place which could and should
         # probably be improved
         if args:
+            if self.headless and any('objectId' in arg for arg in args):
+                # the inspector keeps them alive: release them, unless watched
+                self._websocket_send('Runtime.discardConsoleEntries')
             arg0, args = str(self._from_remoteobject(args[0])), args[1:]
         else:
             arg0, args = '', []
