@@ -83,7 +83,7 @@ export class SaleTemplateDropdown extends Component {
             await this.props.record.model.load({
                 resId: false,
                 mode: "edit",
-                context: additionalContext,
+                context: { ...this.props.record.model.config.context, ...additionalContext },
             });
             return;
         }
