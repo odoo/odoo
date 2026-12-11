@@ -66,13 +66,13 @@ export class NavigableList extends Component {
             options: t.array(option),
             optionTemplate: t.string().optional(),
         });
-        useAncestors({ inNavigableList: true });
+        const ancestors = useAncestors({ inNavigableList: true });
         this.state = proxy({
             activeIndex: null,
             open: false,
             showLoading: false,
         });
-        useListener(this.env.pipWindow || window, "keydown", (ev) => this.onKeydown(ev), true);
+        useListener(ancestors.pipWindow || window, "keydown", (ev) => this.onKeydown(ev), true);
         onExternalClick(this.rootRef, async (ev) => {
             // Let event be handled by bubbling handlers first.
             await new Promise(setTimeout);

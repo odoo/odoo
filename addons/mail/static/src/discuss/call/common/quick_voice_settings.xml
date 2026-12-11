@@ -28,7 +28,7 @@
                     <input class="form-check-input mx-0 mt-0" type="checkbox" role="switch" t-att-checked="this.store.rtc.selfSession.is_deaf ? 'checked' : ''"/>
                 </div>
             </button>
-            <t t-if="!this.env.pipWindow">
+            <t t-if="!this.ancestors.pipWindow">
                 <hr t-att-class="dividerClass"/>
                 <button class="btn d-flex align-items-center border-0 lh-sm text-start" t-att-class="rowClass" t-on-click="this.onClickVoiceSettings">
                     <i class="oi opacity-75" t-att-class="iconClass" data-icon="settings"/>

@@ -136,8 +136,11 @@ export const cameraOnAction = {
             : _t("Turn camera on"),
     isActive: ({ store }) => store.rtc.selfSession?.is_camera_on,
     icon: "videocam",
-    onSelected: ({ action, owner, store }) =>
-        store.rtc.toggleVideo("camera", { env: owner.env, rootRef: action.actionRef }),
+    onSelected: ({ action, ancestors, store }) =>
+        store.rtc.toggleVideo("camera", {
+            pipWindow: ancestors.pipWindow,
+            rootRef: action.actionRef,
+        }),
     sequence: 10,
     sequenceGroup: 120,
     tags: ({ action, store, channel }) => {
@@ -210,7 +213,8 @@ registerCallAction("share-screen", {
             : _t("Share Screen"),
     isActive: ({ store }) => store.rtc.selfSession?.is_screen_sharing_on,
     icon: "desktop_windows",
-    onSelected: ({ owner, store }) => store.rtc.toggleVideo("screen", { env: owner.env }),
+    onSelected: ({ ancestors, store }) =>
+        store.rtc.toggleVideo("screen", { pipWindow: ancestors.pipWindow }),
     sequence: 40,
     sequenceGroup: 200,
     tags: ({ action }) => [
@@ -235,8 +239,8 @@ registerCallAction("record-call", {
 
 registerCallAction("fullscreen", {
     availableOffline: true,
-    condition: ({ channel, owner, store }) =>
-        channel?.isSelfInCall && !owner.env.pipWindow && !store.rtc.isBrowserFullscreen,
+    condition: ({ ancestors, channel, store }) =>
+        channel?.isSelfInCall && !ancestors.pipWindow && !store.rtc.isBrowserFullscreen,
     name: _t("Fullscreen"),
     icon: "expand_content",
     onSelected: ({ channel, store }) => {
@@ -247,9 +251,9 @@ registerCallAction("fullscreen", {
     tags: ACTION_TAGS.CALL_LAYOUT,
 });
 registerCallAction("wide-view", {
-    condition: ({ channel, owner, store }) =>
+    condition: ({ ancestors, channel, store }) =>
         channel?.isSelfInCall &&
-        !owner.env.pipWindow &&
+        !ancestors.pipWindow &&
         (!store.rtc.isFullscreen || store.rtc.isBrowserFullscreen),
     name: _t("Wide View"),
     icon: "fullscreen",
@@ -261,8 +265,8 @@ registerCallAction("wide-view", {
     tags: ACTION_TAGS.CALL_LAYOUT,
 });
 registerCallAction("minimize", {
-    condition: ({ channel, owner, store }) =>
-        channel?.isSelfInCall && store.rtc.isFullscreen && !owner.env.pipWindow,
+    condition: ({ ancestors, channel, store }) =>
+        channel?.isSelfInCall && store.rtc.isFullscreen && !ancestors.pipWindow,
     name: _t("Minimize"),
     icon: "minimize",
     onSelected: ({ store }) => store.rtc.minimize(),
@@ -270,8 +274,8 @@ registerCallAction("minimize", {
     tags: ACTION_TAGS.CALL_LAYOUT,
 });
 registerCallAction("picture-in-picture", {
-    condition: ({ owner, channel, store }) =>
-        channel?.isSelfInCall && !store.ui.isSmall() && !owner.env.pipWindow,
+    condition: ({ ancestors, channel, store }) =>
+        channel?.isSelfInCall && !store.ui.isSmall() && !ancestors.pipWindow,
     disabledCondition: ({ store }) => store.rtc?.isRemote,
     name: ({ store }) =>
         store.rtc?.isPipMode ? _t("Exit Picture in Picture") : _t("Picture in Picture"),
@@ -289,8 +293,8 @@ registerCallAction("picture-in-picture", {
     tags: ACTION_TAGS.CALL_LAYOUT,
 });
 registerCallAction("change-layout", {
-    condition: ({ ancestors, channel, owner }) =>
-        channel?.isSelfInCall && !ancestors.inCallMenu && !owner.env.pipWindow,
+    condition: ({ ancestors, channel }) =>
+        channel?.isSelfInCall && !ancestors.inCallMenu && !ancestors.pipWindow,
     name: _t("Change Layout"),
     icon: "view_module",
     onSelected: ({ channel, store }) => store.dialog.add(ChangeLayoutDialog, { channel }),

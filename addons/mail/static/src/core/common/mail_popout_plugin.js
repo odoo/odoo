@@ -1,3 +1,4 @@
+import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { OverlayPlugin } from "@web/core/overlay/overlay_plugin";
 import { Component, Plugin, types, usePlugin, useProps, xml } from "@odoo/owl";
 import { useOwnDebugContext } from "@web/core/debug/debug_context";
@@ -18,8 +19,12 @@ class OverlayWrapper extends Component {
     props = useProps({
         component: types.any(),
         componentProps: types.object(),
+        pipWindow: types.object(),
     });
     setup() {
+        // Sub components may need the external window to access information such as its
+        // dimensions, or to attach event listeners.
+        useAncestors({ pipWindow: this.props.pipWindow });
         this.overlay = usePlugin(OverlayPlugin);
         useOwnDebugContext();
     }
@@ -176,17 +181,10 @@ export class PopoutManager {
         }
         await this.reset({ useAlternativeAssets });
         externalWindow.document.host = { ...externalWindow.document.host, id: this.#id };
-        const rootEnv = Object.assign({}, this.#env, {
-            /**
-             * Some sub components may need a reference to the external window to
-             * access window information such as its dimensions, or to attach event listeners.
-             */
-            pipWindow: externalWindow,
-            rootId: this.#id,
-        });
+        const rootEnv = Object.assign({}, this.#env, { rootId: this.#id });
         this.#root = this.#createRoot(OverlayWrapper, {
             env: rootEnv,
-            props: { component, componentProps: props },
+            props: { component, componentProps: props, pipWindow: externalWindow },
         });
         this.#root.mount(externalWindow.document.body);
         this.#registerWindow(externalWindow);
