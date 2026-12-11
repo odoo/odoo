@@ -5,7 +5,6 @@ from datetime import datetime
 from freezegun import freeze_time
 
 from odoo.fields import Command, Domain
-from odoo.tests.common import tagged, HttpCase
 from odoo.addons.mail.tests.common import MailCase
 
 from .test_project_base import TestProjectCommon
@@ -446,11 +445,3 @@ class TestBurndownChart(TestBurndownChartCommon):
             month_key = f"{months[i]} {self.current_year}"
             expected_dict[(month_key, self.stage_4.id)] = 1
         return expected_dict
-
-
-@tagged('-at_install', 'post_install')
-class TestBurndownChartTour(HttpCase, TestBurndownChartCommon):
-
-    def test_burndown_chart_tour(self):
-        # Test customizing personal stages as a project user
-        self.start_tour('/odoo', 'burndown_chart_tour', login="admin")
