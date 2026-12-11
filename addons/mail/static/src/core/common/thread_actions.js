@@ -49,6 +49,7 @@ export function describeThreadActionGroup(id, definition) {
 
 registerThreadAction("fold-chat-window", {
     btnAttrs: { "data-available-offline": true },
+    btnClass: "o-mail-ChatWindow-windowControl rounded-3",
     condition: ({ owner }) => owner.props.chatWindow && !owner.isDiscussSidebarChannelActions,
     icon: "remove",
     name: ({ owner }) => (!owner.props.chatWindow?.isOpen ? _t("Open") : _t("Fold")),
@@ -68,6 +69,7 @@ registerThreadAction("rename-thread", {
 });
 registerThreadAction("close", {
     btnAttrs: { "data-available-offline": true },
+    btnClass: "o-mail-ChatWindow-windowControl rounded-3",
     condition: ({ owner }) => owner.props.chatWindow && !owner.isDiscussSidebarChannelActions,
     icon: "close_small",
     name: _t("Close Chat Window (ESC)"),
