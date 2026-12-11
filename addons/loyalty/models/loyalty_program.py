@@ -553,10 +553,30 @@ class LoyaltyProgram(models.Model):
             "program_type": self.program_type,
             "program_item_name": self._program_items_name()[self.program_type],
             "default_program_id": self.id,
-            # For the wizard
-            "default_mode": (self.program_type == "ewallet" and "selected") or "anonymous",
+            # For the generate wizard opened from the card list
+            **self._get_generate_wizard_defaults(),
         }
         return action
+
+    def action_open_generate_wizard(self):
+        self.ensure_one()
+        action = self.env["ir.actions.act_window"]._for_xml_id(
+            "loyalty.loyalty_generate_wizard_action"
+        )
+        action["context"] = {
+            "default_program_id": self.id,
+            **self._get_generate_wizard_defaults(),
+        }
+        return action
+
+    def _get_generate_wizard_defaults(self):
+        """Return the context defaults of the generate wizard for this program."""
+        self.ensure_one()
+        return {
+            "coupons": {"default_coupon_qty": 1},
+            "gift_card": {"default_coupon_qty": 1, "default_points_granted": 50},
+            "ewallet": {"default_mode": "selected", "default_points_granted": 0},
+        }.get(self.program_type, {})
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_active(self):
