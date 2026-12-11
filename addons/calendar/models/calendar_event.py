@@ -1162,7 +1162,10 @@ class Meeting(models.Model):
     def get_next_alarm_date(self, events_by_alarm):
         self.ensure_one()
         now = fields.datetime.now()
-        sorted_alarms = self.alarm_ids.sorted("duration_minutes")
+        # Only the alarms creating a trigger run the cron: the date of another alarm
+        # (e.g. a notification) would only set up the current event again.
+        alarm_types = self._get_trigger_alarm_types()
+        sorted_alarms = self.alarm_ids.filtered(lambda alarm: alarm.alarm_type in alarm_types).sorted("duration_minutes")
         triggered_alarms = sorted_alarms.filtered(lambda alarm: alarm.id in events_by_alarm)[0]
         event_has_future_alarms = sorted_alarms[0] != triggered_alarms
         next_date = None

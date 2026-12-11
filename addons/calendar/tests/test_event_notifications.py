@@ -439,6 +439,32 @@ class TestEventNotifications(TransactionCase, MailCase, CronMixinCase):
         self.assertEqual(sorted(capt.records.mapped('call_at')),
             [datetime(2022, 4, 13, 11, 30), datetime(2022, 4, 13, 11, 55)])
 
+    def test_recurrence_reminder_with_shorter_notification_alarm(self):
+        """The notification due after the email reminder creates no cron trigger, the email of
+        the next occurrence must be scheduled when the reminder is sent."""
+        alarms = self.env['calendar.alarm'].create([{
+            'name': alarm_type,
+            'alarm_type': alarm_type,
+            'interval': 'minutes',
+            'duration': duration,
+        } for alarm_type, duration in (('email', 30), ('notification', 5))])
+        self.env.ref('calendar.ir_cron_scheduler_alarm').lastcall = False
+        with freeze_time('2022-04-13 10:00+0000'):
+            now = fields.Datetime.now()
+            self.env['calendar.event'].create({
+                'name': "Recurring Event",
+                'start': now + relativedelta(hours=2),
+                'stop': now + relativedelta(hours=3),
+                'partner_ids': [fields.Command.link(self.partner.id)],
+                'recurrency': True,
+                'rrule_type': 'daily',
+                'count': 3,
+                'alarm_ids': alarms.ids,
+            })
+        with self.capture_triggers('calendar.ir_cron_scheduler_alarm') as capt, freeze_time('2022-04-13 11:31+0000'):
+            self.env['calendar.alarm_manager']._send_reminder()
+        self.assertEqual(capt.records.mapped('call_at'), [datetime(2022, 4, 14, 11, 30)])
+
     def test_notification_event_timezone(self):
         """
             Check the domain that decides when calendar events should be notified to the user.
