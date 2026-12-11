@@ -1,5 +1,7 @@
 import json
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+
+import requests
 
 from odoo.addons.point_of_sale.tests.common import CommonPosTest
 from odoo.addons.point_of_sale.tests.test_frontend import TestPointOfSaleHttpCommon
@@ -380,7 +382,7 @@ class TestL10nPkEdiPos(CommonPosTest):
         ):
             unreachable._process_saved_order(draft=False)
         self.assertEqual(unreachable.l10n_pk_edi_pos_state, "unsuccessful")
-        self.assertIn("connection unsuccessful", unreachable.l10n_pk_edi_pos_error)
+        self.assertEqual(unreachable.l10n_pk_edi_pos_error, "FBR submission error: unexpected failure.")
         self.assertFalse(unreachable.to_invoice)
 
         self.pos_config_usd.l10n_pk_edi_pos_enabled = False
@@ -419,3 +421,19 @@ class TestL10nPkEdiPosTours(TestPointOfSaleHttpCommon):
         )
         self.main_pos_config.with_user(self.pos_user).open_ui()
         self.start_pos_tour("l10n_pk_edi_pos_custom_service_fee_tour")
+
+    @mute_logger("odoo.addons.l10n_pk_edi_pos.models.pos_order")
+    def test_send_to_fbr_from_pos(self):
+        """The cashier sees why the FBR refused an order and resends it from the PoS until it goes through."""
+        pk = self.env.ref("base.pk")
+        self.env.company.write({"country_id": pk.id, "account_fiscal_country_id": pk.id})
+        self.letter_tray.write({"hs_code": "1100.1010", "default_code": "PK-001"})
+        self.main_pos_config._get_cash_payment_method().l10n_pk_edi_pos_fbr_payment_code = "1"
+        self.main_pos_config.write({"l10n_pk_edi_pos_enabled": True, "l10n_pk_edi_pos_sandbox": True, "l10n_pk_edi_pos_test_identifier": 900005})
+        self.main_pos_config.with_user(self.pos_user).open_ui()
+        rejected = Mock(**{"json.return_value": {"Code": "101", "Errors": "Invalid HS Code"}})
+        accepted = Mock(**{"json.return_value": OK_RESPONSE})
+        with patch("odoo.addons.l10n_pk_edi_pos.models.pos_order.requests.post", side_effect=[requests.exceptions.ConnectionError, rejected, accepted]):
+            self.start_pos_tour("l10n_pk_edi_pos_send_to_fbr_tour")
+        order = self.main_pos_config.current_session_id.order_ids
+        self.assertRecordValues(order, [{"l10n_pk_edi_pos_state": "successful_demo", "l10n_pk_edi_pos_invoice_number": OK_RESPONSE["InvoiceNumber"], "l10n_pk_edi_pos_error": False}])

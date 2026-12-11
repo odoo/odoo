@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="l10n_pk_edi_pos.OrderDetailsDialog" t-inherit="point_of_sale.OrderDetailsDialog" t-inherit-mode="extension">
+        <xpath expr="//Dialog/div" position="before">
+            <div t-if="order.isFbrUnsuccessful() and order.l10n_pk_edi_pos_error" class="alert alert-danger mb-3" role="alert">
+                <strong>The order was not sent to the FBR.</strong>
+                <div class="text-prewrap" t-out="order.l10n_pk_edi_pos_error"/>
+            </div>
+        </xpath>
+        <xpath expr="//t[@t-foreach='this.getOrderFields()']" position="after">
+            <div t-if="order.isFbrUnsuccessful()" class="col-sm-6 d-flex align-items-center">
+                <t t-set="isSending" t-value="this.sendToFbr.status === 'loading'"/>
+                <button class="btn btn-secondary btn-sm d-flex align-items-center" t-att-disabled="isSending or this.pos.data.network.offline" t-on-click="() => this.sendToFbr.call()">
+                    <i t-if="isSending" class="oi oi-spin me-1" data-icon="autorenew" aria-hidden="true"/>
+                    <i t-else="" class="oi me-1" data-icon="send" aria-hidden="true"/>
+                    Send to FBR
+                </button>
+            </div>
+        </xpath>
+    </t>
+</templates>
