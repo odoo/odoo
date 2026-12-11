@@ -1,1 +1,71 @@
-<odoo><record id="group_safety" model="res.groups"><field name="name">Equipment Safety Officer</field><field name="privilege_id" ref="equipment_operations_management.privilege_equipment_operations"/><field name="implied_ids" eval="[Command.link(ref('equipment_operations_management.group_operator'))]"/></record><record id="equipment_operations_management.group_manager" model="res.groups"><field name="implied_ids" eval="[Command.link(ref('group_safety'))]"/></record><record id="sequence_inspection" model="ir.sequence"><field name="name">Equipment Inspection</field><field name="code">equipment.operation.inspection</field><field name="prefix">EQI/%(year)s/</field><field name="padding">5</field></record><record id="rule_inspection_template_company" model="ir.rule"><field name="name">Inspection company scope</field><field name="model_id" ref="model_equipment_operation_inspection_template"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record><record id="rule_inspection_template_line_company" model="ir.rule"><field name="name">Inspection company scope</field><field name="model_id" ref="model_equipment_operation_inspection_template_line"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record><record id="rule_inspection_company" model="ir.rule"><field name="name">Inspection company scope</field><field name="model_id" ref="model_equipment_operation_inspection"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record><record id="rule_inspection_site" model="ir.rule"><field name="name">Inspection site scope</field><field name="model_id" ref="model_equipment_operation_inspection"/><field name="domain_force">[('location_id', 'in', user.equipment_location_ids.ids)] if user.equipment_location_ids else [(1, '=', 1)]</field></record><record id="rule_inspection_line_company" model="ir.rule"><field name="name">Inspection company scope</field><field name="model_id" ref="model_equipment_operation_inspection_line"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record><record id="rule_inspection_line_site" model="ir.rule"><field name="name">Inspection site scope</field><field name="model_id" ref="model_equipment_operation_inspection_line"/><field name="domain_force">[('location_id', 'in', user.equipment_location_ids.ids)] if user.equipment_location_ids else [(1, '=', 1)]</field></record><record id="rule_inspection_own" model="ir.rule"><field name="name">Inspection own access</field><field name="model_id" ref="model_equipment_operation_inspection"/><field name="domain_force">[('inspector_id', '=', user.id)]</field><field name="groups" eval="[Command.link(ref('equipment_operations_management.group_operator'))]"/></record><record id="rule_inspection_safety" model="ir.rule"><field name="name">Inspection safety access</field><field name="model_id" ref="model_equipment_operation_inspection"/><field name="domain_force">[(1, '=', 1)]</field><field name="groups" eval="[Command.link(ref('group_safety'))]"/></record><record id="rule_inspection_line_own" model="ir.rule"><field name="name">Inspection own access</field><field name="model_id" ref="model_equipment_operation_inspection_line"/><field name="domain_force">[('inspection_id.inspector_id', '=', user.id)]</field><field name="groups" eval="[Command.link(ref('equipment_operations_management.group_operator'))]"/></record><record id="rule_inspection_line_safety" model="ir.rule"><field name="name">Inspection safety access</field><field name="model_id" ref="model_equipment_operation_inspection_line"/><field name="domain_force">[(1, '=', 1)]</field><field name="groups" eval="[Command.link(ref('group_safety'))]"/></record></odoo>
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <record id="group_safety" model="res.groups">
+    <field name="name">Equipment Safety Officer</field>
+    <field name="privilege_id" ref="equipment_operations_management.privilege_equipment_operations"/>
+    <field name="implied_ids" eval="[Command.link(ref('equipment_operations_management.group_operator'))]"/>
+  </record>
+  <record id="equipment_operations_management.group_manager" model="res.groups">
+    <field name="implied_ids" eval="[Command.link(ref('group_safety'))]"/>
+  </record>
+  <record id="sequence_inspection" model="ir.sequence">
+    <field name="name">Equipment Inspection</field>
+    <field name="code">equipment.operation.inspection</field>
+    <field name="prefix">EQI/%(year)s/</field>
+    <field name="padding">5</field>
+  </record>
+  <record id="rule_inspection_template_company" model="ir.rule">
+    <field name="name">Inspection company scope</field>
+    <field name="model_id" ref="model_equipment_operation_inspection_template"/>
+    <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+  </record>
+  <record id="rule_inspection_template_line_company" model="ir.rule">
+    <field name="name">Inspection company scope</field>
+    <field name="model_id" ref="model_equipment_operation_inspection_template_line"/>
+    <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+  </record>
+  <record id="rule_inspection_company" model="ir.rule">
+    <field name="name">Inspection company scope</field>
+    <field name="model_id" ref="model_equipment_operation_inspection"/>
+    <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+  </record>
+  <record id="rule_inspection_site" model="ir.rule">
+    <field name="name">Inspection site scope</field>
+    <field name="model_id" ref="model_equipment_operation_inspection"/>
+    <field name="domain_force">[('location_id', 'in', user.equipment_location_ids.ids)] if user.equipment_location_ids else [(1, '=', 1)]</field>
+  </record>
+  <record id="rule_inspection_line_company" model="ir.rule">
+    <field name="name">Inspection company scope</field>
+    <field name="model_id" ref="model_equipment_operation_inspection_line"/>
+    <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+  </record>
+  <record id="rule_inspection_line_site" model="ir.rule">
+    <field name="name">Inspection site scope</field>
+    <field name="model_id" ref="model_equipment_operation_inspection_line"/>
+    <field name="domain_force">[('location_id', 'in', user.equipment_location_ids.ids)] if user.equipment_location_ids else [(1, '=', 1)]</field>
+  </record>
+  <record id="rule_inspection_own" model="ir.rule">
+    <field name="name">Inspection own access</field>
+    <field name="model_id" ref="model_equipment_operation_inspection"/>
+    <field name="domain_force">[('inspector_id', '=', user.id)]</field>
+    <field name="groups" eval="[Command.link(ref('equipment_operations_management.group_operator'))]"/>
+  </record>
+  <record id="rule_inspection_safety" model="ir.rule">
+    <field name="name">Inspection safety access</field>
+    <field name="model_id" ref="model_equipment_operation_inspection"/>
+    <field name="domain_force">[(1, '=', 1)]</field>
+    <field name="groups" eval="[Command.link(ref('group_safety'))]"/>
+  </record>
+  <record id="rule_inspection_line_own" model="ir.rule">
+    <field name="name">Inspection own access</field>
+    <field name="model_id" ref="model_equipment_operation_inspection_line"/>
+    <field name="domain_force">[('inspection_id.inspector_id', '=', user.id)]</field>
+    <field name="groups" eval="[Command.link(ref('equipment_operations_management.group_operator'))]"/>
+  </record>
+  <record id="rule_inspection_line_safety" model="ir.rule">
+    <field name="name">Inspection safety access</field>
+    <field name="model_id" ref="model_equipment_operation_inspection_line"/>
+    <field name="domain_force">[(1, '=', 1)]</field>
+    <field name="groups" eval="[Command.link(ref('group_safety'))]"/>
+  </record>
+</odoo>

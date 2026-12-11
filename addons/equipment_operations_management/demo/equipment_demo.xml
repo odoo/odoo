@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="demo_location_yard" model="equipment.operation.location">
+        <field name="name">DEMO Central Logistics Yard / الساحة المركزية التجريبية</field>
+        <field name="code">DEMO-YARD</field><field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="demo_category_forklift" model="maintenance.equipment.category">
+        <field name="name">DEMO Forklifts / الرافعات الشوكية</field><field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="demo_category_crane" model="maintenance.equipment.category">
+        <field name="name">DEMO Mobile Cranes / الرافعات المتحركة</field><field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="demo_equipment_forklift" model="maintenance.equipment">
+        <field name="name">DEMO Forklift 5T / رافعة شوكية 5 طن</field><field name="operation_enabled" eval="True"/>
+        <field name="operation_code">DEMO-FL-005</field><field name="category_id" ref="demo_category_forklift"/>
+        <field name="operation_location_id" ref="demo_location_yard"/><field name="company_id" ref="base.main_company"/>
+        <field name="ownership">owned</field><field name="maximum_load">5</field>
+    </record>
+    <record id="demo_equipment_crane" model="maintenance.equipment">
+        <field name="name">DEMO Mobile Crane 50T / رافعة متحركة 50 طن</field><field name="operation_enabled" eval="True"/>
+        <field name="operation_code">DEMO-CR-050</field><field name="category_id" ref="demo_category_crane"/>
+        <field name="operation_location_id" ref="demo_location_yard"/><field name="company_id" ref="base.main_company"/>
+        <field name="ownership">rented</field><field name="maximum_load">50</field>
+    </record>
+    <record id="demo_meter_forklift" model="equipment.operation.meter">
+        <field name="name">Engine Hours / ساعات المحرك</field><field name="equipment_id" ref="demo_equipment_forklift"/>
+        <field name="uom_id" ref="uom.product_uom_hour"/><field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="demo_operation_loading" model="equipment.operation.type">
+        <field name="name">Loading / تحميل البضائع</field><field name="company_id" ref="base.main_company"/>
+        <field name="category_ids" eval="[Command.link(ref('demo_category_forklift'))]"/>
+    </record>
+</odoo>

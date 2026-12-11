@@ -1,1 +1,114 @@
-<odoo><record id="view_checklists_list" model="ir.ui.view"><field name="name">equipment.operation.inspection.template.list</field><field name="model">equipment.operation.inspection.template</field><field name="arch" type="xml"><list><field name="name"/><field name="company_id"/><field name="category_id"/><field name="active"/></list></field></record><record id="view_checklists_form" model="ir.ui.view"><field name="name">equipment.operation.inspection.template.form</field><field name="model">equipment.operation.inspection.template</field><field name="arch" type="xml"><form><header></header><sheet><group><field name="name"/><field name="company_id"/><field name="category_id"/><field name="active"/></group><field name="line_ids"><list editable="bottom"><field name="sequence"/><field name="name"/><field name="critical"/></list></field></sheet></form></field></record><record id="action_checklists" model="ir.actions.act_window"><field name="name">Checklists</field><field name="res_model">equipment.operation.inspection.template</field><field name="view_mode">list,form</field></record><record id="view_inspections_list" model="ir.ui.view"><field name="name">equipment.operation.inspection.list</field><field name="model">equipment.operation.inspection</field><field name="arch" type="xml"><list><field name="name"/><field name="state"/><field name="company_id"/><field name="location_id"/><field name="equipment_id"/><field name="template_id"/><field name="kind"/><field name="inspector_id"/><field name="reviewed_by_id"/><field name="critical_failure"/><field name="maintenance_id"/><field name="corrective_action"/><field name="released_by_id"/><field name="released_at"/></list></field></record><record id="view_inspections_form" model="ir.ui.view"><field name="name">equipment.operation.inspection.form</field><field name="model">equipment.operation.inspection</field><field name="arch" type="xml"><form><header><button name="action_submit" string="Submit" type="object" invisible="state not in ['draft']"/><button name="action_approve" string="Review" type="object" invisible="state not in ['submitted']"/><button name="action_create_maintenance" string="Create / Open Maintenance" type="object" invisible="state not in ['submitted', 'approved']"/><button name="action_resolve" string="Release After Correction" type="object" invisible="state not in ['approved']"/></header><sheet><group><field name="name"/><field name="state"/><field name="company_id"/><field name="location_id"/><field name="equipment_id"/><field name="template_id"/><field name="kind"/><field name="inspector_id"/><field name="reviewed_by_id"/><field name="critical_failure"/><field name="maintenance_id"/><field name="corrective_action"/><field name="released_by_id"/><field name="released_at"/></group><field name="line_ids"><list editable="bottom" create="false" delete="false"><field name="name"/><field name="critical"/><field name="result"/><field name="note"/></list></field></sheet></form></field></record><record id="action_inspections" model="ir.actions.act_window"><field name="name">Inspections</field><field name="res_model">equipment.operation.inspection</field><field name="view_mode">list,form</field></record><menuitem id="menu_safety" name="Maintenance and Safety" parent="equipment_operations_management.menu_root" sequence="50"/><menuitem id="menu_inspections" name="Inspections" parent="menu_safety" action="action_inspections"/><menuitem id="menu_checklists" name="Inspection Templates" parent="equipment_operations_management.menu_settings" action="action_checklists"/></odoo>
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <record id="view_checklists_list" model="ir.ui.view">
+    <field name="name">equipment.operation.inspection.template.list</field>
+    <field name="model">equipment.operation.inspection.template</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="name"/>
+        <field name="company_id"/>
+        <field name="category_id"/>
+        <field name="active"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_checklists_form" model="ir.ui.view">
+    <field name="name">equipment.operation.inspection.template.form</field>
+    <field name="model">equipment.operation.inspection.template</field>
+    <field name="arch" type="xml">
+      <form>
+        <header/>
+        <sheet>
+          <group>
+            <field name="name"/>
+            <field name="company_id"/>
+            <field name="category_id"/>
+            <field name="active"/>
+          </group>
+          <field name="line_ids">
+            <list editable="bottom">
+              <field name="sequence"/>
+              <field name="name"/>
+              <field name="critical"/>
+            </list>
+          </field>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_checklists" model="ir.actions.act_window">
+    <field name="name">Checklists</field>
+    <field name="res_model">equipment.operation.inspection.template</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_inspections_list" model="ir.ui.view">
+    <field name="name">equipment.operation.inspection.list</field>
+    <field name="model">equipment.operation.inspection</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="name"/>
+        <field name="state"/>
+        <field name="company_id"/>
+        <field name="location_id"/>
+        <field name="equipment_id"/>
+        <field name="template_id"/>
+        <field name="kind"/>
+        <field name="inspector_id"/>
+        <field name="reviewed_by_id"/>
+        <field name="critical_failure"/>
+        <field name="maintenance_id"/>
+        <field name="corrective_action"/>
+        <field name="released_by_id"/>
+        <field name="released_at"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_inspections_form" model="ir.ui.view">
+    <field name="name">equipment.operation.inspection.form</field>
+    <field name="model">equipment.operation.inspection</field>
+    <field name="arch" type="xml">
+      <form>
+        <header>
+          <button name="action_submit" string="Submit" type="object" invisible="state not in ['draft']"/>
+          <button name="action_approve" string="Review" type="object" invisible="state not in ['submitted']"/>
+          <button name="action_create_maintenance" string="Create / Open Maintenance" type="object" invisible="state not in ['submitted', 'approved']"/>
+          <button name="action_resolve" string="Release After Correction" type="object" invisible="state not in ['approved']"/>
+        </header>
+        <sheet>
+          <group>
+            <field name="name"/>
+            <field name="state"/>
+            <field name="company_id"/>
+            <field name="location_id"/>
+            <field name="equipment_id"/>
+            <field name="template_id"/>
+            <field name="kind"/>
+            <field name="inspector_id"/>
+            <field name="reviewed_by_id"/>
+            <field name="critical_failure"/>
+            <field name="maintenance_id"/>
+            <field name="corrective_action"/>
+            <field name="released_by_id"/>
+            <field name="released_at"/>
+          </group>
+          <field name="line_ids">
+            <list editable="bottom" create="false" delete="false">
+              <field name="name"/>
+              <field name="critical"/>
+              <field name="result"/>
+              <field name="note"/>
+            </list>
+          </field>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_inspections" model="ir.actions.act_window">
+    <field name="name">Inspections</field>
+    <field name="res_model">equipment.operation.inspection</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <menuitem id="menu_safety" name="Maintenance and Safety" parent="equipment_operations_management.menu_root" sequence="50"/>
+  <menuitem id="menu_inspections" name="Inspections" parent="menu_safety" action="action_inspections"/>
+  <menuitem id="menu_checklists" name="Inspection Templates" parent="equipment_operations_management.menu_settings" action="action_checklists"/>
+</odoo>

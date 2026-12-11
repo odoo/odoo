@@ -1,8 +1,104 @@
+<?xml version='1.0' encoding='utf-8'?>
 <odoo>
-<record id="view_costs_list" model="ir.ui.view"><field name="name">equipment.cost.list</field><field name="model">equipment.operation.cost</field><field name="arch" type="xml"><list><field name="name"/><field name="date"/><field name="company_id"/><field name="equipment_id"/><field name="order_id"/><field name="basis"/><field name="kind"/><field name="state"/><field name="estimated_amount"/><field name="actual_amount"/><field name="currency_id"/></list></field></record>
-<record id="view_costs_form" model="ir.ui.view"><field name="name">equipment.cost.form</field><field name="model">equipment.operation.cost</field><field name="arch" type="xml"><form><header><button name="action_approve" type="object" string="Approve Allocation" invisible="state != 'draft'"/><button name="action_reverse" type="object" string="Reverse Allocation" invisible="state != 'approved'"/><field name="state" widget="statusbar"/></header><sheet><group><field name="name"/><field name="company_id"/><field name="location_id"/><field name="date"/><field name="equipment_id"/><field name="order_id"/><field name="basis"/><field name="kind"/><field name="source_line_id"/><field name="allocation_ratio"/><field name="estimated_amount"/><field name="actual_amount"/><field name="currency_id"/><field name="analytic_distribution" widget="analytic_distribution"/><field name="reversal_reason"/></group><field name="note"/></sheet><chatter/></form></field></record>
-<record id="view_costs_pivot" model="ir.ui.view"><field name="name">equipment.cost.pivot</field><field name="model">equipment.operation.cost</field><field name="arch" type="xml"><pivot><field name="company_id" type="row"/><field name="currency_id" type="row"/><field name="equipment_id" type="row"/><field name="kind" type="col"/><field name="actual_amount" type="measure"/></pivot></field></record>
-<record id="action_costs" model="ir.actions.act_window"><field name="name">Equipment Costs</field><field name="res_model">equipment.operation.cost</field><field name="view_mode">list,form,pivot</field></record>
-<record id="action_actual_costs" model="ir.actions.act_window"><field name="name">Approved Posted Cost Allocations</field><field name="res_model">equipment.operation.cost</field><field name="view_mode">pivot,list,form</field><field name="domain">[('basis', '=', 'actual'), ('state', '=', 'approved'), ('source_line_id.parent_state', '=', 'posted')]</field></record>
-<menuitem id="menu_costs" name="Costs and Profitability" parent="equipment_operations_management.menu_root" groups="group_finance" sequence="70"/><menuitem id="menu_cost_records" name="Equipment Cost Allocations" parent="menu_costs" action="action_costs"/><menuitem id="menu_actual_costs" name="Posted Costs Analysis" parent="menu_costs" action="action_actual_costs"/>
+  <record id="view_costs_list" model="ir.ui.view">
+    <field name="name">equipment.cost.list</field>
+    <field name="model">equipment.operation.cost</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="name"/>
+        <field name="date"/>
+        <field name="company_id"/>
+        <field name="equipment_id"/>
+        <field name="order_id"/>
+        <field name="basis"/>
+        <field name="kind"/>
+        <field name="state"/>
+        <field name="estimated_amount"/>
+        <field name="actual_amount"/>
+        <field name="currency_id"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_costs_form" model="ir.ui.view">
+    <field name="name">equipment.cost.form</field>
+    <field name="model">equipment.operation.cost</field>
+    <field name="arch" type="xml">
+      <form>
+        <header>
+          <button name="action_approve" type="object" string="Approve Allocation" invisible="state != 'draft'"/>
+          <button name="action_reverse" type="object" string="Reverse Allocation" invisible="state != 'approved'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <group>
+            <field name="name"/>
+            <field name="company_id"/>
+            <field name="location_id"/>
+            <field name="date"/>
+            <field name="equipment_id"/>
+            <field name="order_id"/>
+            <field name="basis"/>
+            <field name="kind"/>
+            <field name="source_line_id"/>
+            <field name="allocation_ratio"/>
+            <field name="estimated_amount"/>
+            <field name="actual_amount"/>
+            <field name="currency_id"/>
+            <field name="analytic_distribution" widget="analytic_distribution"/>
+            <field name="reversal_reason"/>
+          </group>
+          <field name="note"/>
+        </sheet>
+        <chatter/>
+      </form>
+    </field>
+  </record>
+  <record id="view_costs_pivot" model="ir.ui.view">
+    <field name="name">equipment.cost.pivot</field>
+    <field name="model">equipment.operation.cost</field>
+    <field name="arch" type="xml">
+      <pivot>
+        <field name="company_id" type="row"/>
+        <field name="currency_id" type="row"/>
+        <field name="equipment_id" type="row"/>
+        <field name="kind" type="col"/>
+        <field name="actual_amount" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+  <record id="action_costs" model="ir.actions.act_window">
+    <field name="name">Equipment Costs</field>
+    <field name="res_model">equipment.operation.cost</field>
+    <field name="view_mode">list,form,pivot</field>
+  </record>
+  <record id="action_actual_costs" model="ir.actions.act_window">
+    <field name="name">Approved Posted Cost Allocations</field>
+    <field name="res_model">equipment.operation.cost</field>
+    <field name="view_mode">pivot,list,form</field>
+    <field name="domain">[('basis', '=', 'actual'), ('state', '=', 'approved'), ('source_line_id.parent_state', '=', 'posted')]</field>
+  </record>
+  <menuitem id="menu_costs" name="Costs and Profitability" parent="equipment_operations_management.menu_root" groups="group_finance" sequence="70"/>
+  <menuitem id="menu_cost_records" name="Equipment Cost Allocations" parent="menu_costs" action="action_costs"/>
+  <menuitem id="menu_actual_costs" name="Posted Costs Analysis" parent="menu_costs" action="action_actual_costs"/>
+  <record id="view_financial_dashboard" model="ir.ui.view">
+    <field name="name">equipment.financial.dashboard</field>
+    <field name="model">equipment.operation.dashboard</field>
+    <field name="inherit_id" ref="equipment_operations_dashboard.view_dashboard_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//sheet" position="inside">
+        <group string="Posted Finance in Company Currency" groups="equipment_operations_account.group_finance">
+          <field name="currency_id"/>
+          <field name="posted_external_revenue"/>
+          <field name="allocated_posted_cost"/>
+          <field name="allocated_result"/>
+          <field name="cost_per_hour_defined"/>
+          <field name="cost_per_operating_hour" invisible="not cost_per_hour_defined"/>
+          <field name="margin_defined"/>
+          <field name="allocated_margin" invisible="not margin_defined"/>
+          <button name="action_open_posted_costs" type="object" string="Open Source Cost Allocations"/>
+        </group>
+        <div class="alert alert-warning" groups="equipment_operations_account.group_finance">Result includes only approved allocations from posted expenses. Reconcile complete cost allocation before treating this as operating profit. Internal operations are excluded from external service revenue.</div>
+      </xpath>
+    </field>
+  </record>
 </odoo>

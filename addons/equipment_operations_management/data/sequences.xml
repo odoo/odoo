@@ -1,1 +1,30 @@
-<odoo noupdate="1"><record id="sequence_request" model="ir.sequence"><field name="name">Equipment request</field><field name="code">equipment.operation.request</field><field name="prefix">EQR/%(year)s/</field><field name="padding">5</field><field name="company_id" eval="False"/></record><record id="sequence_order" model="ir.sequence"><field name="name">Equipment order</field><field name="code">equipment.operation.order</field><field name="prefix">EQW/%(year)s/</field><field name="padding">5</field><field name="company_id" eval="False"/></record><record id="sequence_log" model="ir.sequence"><field name="name">Equipment Operating Log</field><field name="code">equipment.operation.log</field><field name="prefix">EQL/%(year)s/</field><field name="padding">5</field><field name="company_id" eval="False"/></record></odoo>
+<?xml version='1.0' encoding='utf-8'?>
+<odoo noupdate="1">
+  <record id="sequence_request" model="ir.sequence">
+    <field name="name">Equipment request</field>
+    <field name="code">equipment.operation.request</field>
+    <field name="prefix">EQR/%(year)s/</field>
+    <field name="padding">5</field>
+    <field name="company_id" eval="False"/>
+  </record>
+  <record id="sequence_order" model="ir.sequence">
+    <field name="name">Equipment order</field>
+    <field name="code">equipment.operation.order</field>
+    <field name="prefix">EQW/%(year)s/</field>
+    <field name="padding">5</field>
+    <field name="company_id" eval="False"/>
+  </record>
+  <record id="sequence_log" model="ir.sequence">
+    <field name="name">Equipment Operating Log</field>
+    <field name="code">equipment.operation.log</field>
+    <field name="prefix">EQL/%(year)s/</field>
+    <field name="padding">5</field>
+    <field name="company_id" eval="False"/>
+  </record>
+  <record id="seq_transfer" model="ir.sequence">
+    <field name="name">Equipment Site Transfer</field>
+    <field name="code">equipment.operation.transfer</field>
+    <field name="prefix">EQT/%(year)s/</field>
+    <field name="padding">5</field>
+  </record>
+</odoo>

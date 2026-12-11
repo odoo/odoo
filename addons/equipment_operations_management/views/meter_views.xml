@@ -1,5 +1,80 @@
-<odoo><record id="view_meters_list" model="ir.ui.view"><field name="name">equipment.operation.meter.list</field><field name="model">equipment.operation.meter</field><field name="arch" type="xml"><list><field name="name"/><field name="company_id"/><field name="equipment_id"/><field name="kind"/><field name="uom_id"/><field name="current_value"/></list></field></record>
-<record id="view_meters_form" model="ir.ui.view"><field name="name">equipment.operation.meter.form</field><field name="model">equipment.operation.meter</field><field name="arch" type="xml"><form><sheet><group><field name="name"/><field name="company_id"/><field name="equipment_id"/><field name="kind"/><field name="uom_id"/><field name="current_value"/><field name="replaces_id"/><field name="replacement_reason"/><field name="active"/></group></sheet></form></field></record>
-<record id="action_meters" model="ir.actions.act_window"><field name="name">Meters</field><field name="res_model">equipment.operation.meter</field><field name="view_mode">list,form</field></record><record id="view_readings_list" model="ir.ui.view"><field name="name">equipment.operation.meter.reading.list</field><field name="model">equipment.operation.meter.reading</field><field name="arch" type="xml"><list><field name="meter_id"/><field name="company_id"/><field name="date"/><field name="value"/><field name="source"/><field name="note"/></list></field></record>
-<record id="view_readings_form" model="ir.ui.view"><field name="name">equipment.operation.meter.reading.form</field><field name="model">equipment.operation.meter.reading</field><field name="arch" type="xml"><form><sheet><group><field name="meter_id"/><field name="company_id"/><field name="date"/><field name="value"/><field name="source"/><field name="note"/></group></sheet></form></field></record>
-<record id="action_readings" model="ir.actions.act_window"><field name="name">Readings</field><field name="res_model">equipment.operation.meter.reading</field><field name="view_mode">list,form</field></record></odoo>
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <record id="view_meters_list" model="ir.ui.view">
+    <field name="name">equipment.operation.meter.list</field>
+    <field name="model">equipment.operation.meter</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="name"/>
+        <field name="company_id"/>
+        <field name="equipment_id"/>
+        <field name="kind"/>
+        <field name="uom_id"/>
+        <field name="current_value"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_meters_form" model="ir.ui.view">
+    <field name="name">equipment.operation.meter.form</field>
+    <field name="model">equipment.operation.meter</field>
+    <field name="arch" type="xml">
+      <form>
+        <sheet>
+          <group>
+            <field name="name"/>
+            <field name="company_id"/>
+            <field name="equipment_id"/>
+            <field name="kind"/>
+            <field name="uom_id"/>
+            <field name="current_value"/>
+            <field name="replaces_id"/>
+            <field name="replacement_reason"/>
+            <field name="active"/>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_meters" model="ir.actions.act_window">
+    <field name="name">Meters</field>
+    <field name="res_model">equipment.operation.meter</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_readings_list" model="ir.ui.view">
+    <field name="name">equipment.operation.meter.reading.list</field>
+    <field name="model">equipment.operation.meter.reading</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="meter_id"/>
+        <field name="company_id"/>
+        <field name="date"/>
+        <field name="value"/>
+        <field name="source"/>
+        <field name="note"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_readings_form" model="ir.ui.view">
+    <field name="name">equipment.operation.meter.reading.form</field>
+    <field name="model">equipment.operation.meter.reading</field>
+    <field name="arch" type="xml">
+      <form>
+        <sheet>
+          <group>
+            <field name="meter_id"/>
+            <field name="company_id"/>
+            <field name="date"/>
+            <field name="value"/>
+            <field name="source"/>
+            <field name="note"/>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_readings" model="ir.actions.act_window">
+    <field name="name">Readings</field>
+    <field name="res_model">equipment.operation.meter.reading</field>
+    <field name="view_mode">list,form</field>
+  </record>
+</odoo>

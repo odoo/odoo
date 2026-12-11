@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <record id="rule_capacity_company" model="ir.rule">
+    <field name="name">Capacity company scope</field>
+    <field name="model_id" ref="model_equipment_operation_capacity"/>
+    <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+  </record>
+  <record id="rule_capacity_site" model="ir.rule">
+    <field name="name">Capacity site scope</field>
+    <field name="model_id" ref="model_equipment_operation_capacity"/>
+    <field name="domain_force">[('location_id', 'in', user.equipment_location_ids.ids)] if user.equipment_location_ids else [(1, '=', 1)]</field>
+  </record>
+  <record id="seq_capacity" model="ir.sequence">
+    <field name="name">Equipment Capacity</field>
+    <field name="code">equipment.operation.capacity</field>
+    <field name="prefix">EQP/%(year)s/</field>
+    <field name="padding">5</field>
+  </record>
+</odoo>

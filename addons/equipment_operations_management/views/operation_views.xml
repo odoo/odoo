@@ -1,1 +1,258 @@
-<odoo><record id="view_requests_list" model="ir.ui.view"><field name="name">equipment.operation.request.list</field><field name="model">equipment.operation.request</field><field name="arch" type="xml"><list><field name="name"/><field name="company_id"/><field name="location_id"/><field name="requester_id"/><field name="operation_type_id"/><field name="category_id"/><field name="purpose"/><field name="requested_equipment_count"/><field name="planned_start"/><field name="planned_end"/><field name="target_quantity"/><field name="uom_id"/><field name="priority"/><field name="customer_id"/><field name="approver_id"/><field name="approved_at"/><field name="decision_reason"/><field name="state"/></list></field></record><record id="view_requests_form" model="ir.ui.view"><field name="name">equipment.operation.request.form</field><field name="model">equipment.operation.request</field><field name="arch" type="xml"><form><header><button name="action_submit" type="object" string="Submit" invisible="state not in ['draft']" groups="equipment_operations_management.group_requester"/><button name="action_approve" type="object" string="Approve" invisible="state not in ['submitted']" groups="equipment_operations_management.group_supervisor"/><button name="action_reject" type="object" string="Reject" invisible="state not in ['submitted']" groups="equipment_operations_management.group_supervisor"/><button name="action_return_to_draft" type="object" string="Return for Amendment" invisible="state not in ['submitted', 'rejected', 'approved']" groups="equipment_operations_management.group_supervisor"/><button name="action_create_order" type="object" string="Create Work Order" invisible="state not in ['approved', 'scheduled', 'running']" groups="equipment_operations_management.group_dispatcher"/><button name="action_cancel" type="object" string="Cancel" invisible="state not in ['draft', 'submitted', 'approved', 'scheduled']" groups="equipment_operations_management.group_supervisor"/><button name="action_close" type="object" string="Close" invisible="state not in ['completed']" groups="equipment_operations_management.group_supervisor"/></header><sheet><group><field name="name"/><field name="company_id"/><field name="location_id"/><field name="requester_id"/><field name="operation_type_id"/><field name="category_id"/><field name="purpose"/><field name="requested_equipment_count"/><field name="planned_start"/><field name="planned_end"/><field name="target_quantity"/><field name="uom_id"/><field name="priority"/><field name="customer_id"/><field name="approver_id"/><field name="approved_at"/><field name="decision_reason"/><field name="state"/></group><notebook><page string="Work Orders"><field name="order_ids" readonly="1"/></page><page string="Notes"><field name="note"/></page></notebook></sheet><chatter/></form></field></record><record id="action_requests" model="ir.actions.act_window"><field name="name">Requests</field><field name="res_model">equipment.operation.request</field><field name="view_mode">list,form</field></record><record id="view_work_orders_list" model="ir.ui.view"><field name="name">equipment.operation.order.list</field><field name="model">equipment.operation.order</field><field name="arch" type="xml"><list><field name="name"/><field name="company_id"/><field name="request_id"/><field name="location_id"/><field name="operation_type_id"/><field name="planned_start"/><field name="planned_end"/><field name="actual_start"/><field name="actual_end"/><field name="supervisor_id"/><field name="state"/></list></field></record><record id="view_work_orders_form" model="ir.ui.view"><field name="name">equipment.operation.order.form</field><field name="model">equipment.operation.order</field><field name="arch" type="xml"><form><header><button name="action_schedule" type="object" string="Schedule" invisible="state not in ['draft']" groups="equipment_operations_management.group_dispatcher"/><button name="action_start" type="object" string="Start" invisible="state not in ['scheduled']" groups="equipment_operations_management.group_supervisor"/><button name="action_cancel" type="object" string="Cancel" invisible="state not in ['draft', 'scheduled']" groups="equipment_operations_management.group_dispatcher"/></header><sheet><group><field name="name"/><field name="company_id"/><field name="request_id"/><field name="location_id"/><field name="operation_type_id"/><field name="planned_start"/><field name="planned_end"/><field name="actual_start"/><field name="actual_end"/><field name="supervisor_id"/><field name="state"/></group><field name="assignment_ids" context="{'default_company_id': company_id, 'default_planned_start': planned_start, 'default_planned_end': planned_end}"><list editable="bottom"><field name="company_id" column_invisible="True"/><field name="equipment_id"/><field name="operator_id"/><field name="planned_start"/><field name="planned_end"/><field name="state"/></list></field></sheet><chatter/></form></field></record><record id="action_work_orders" model="ir.actions.act_window"><field name="name">Work Orders</field><field name="res_model">equipment.operation.order</field><field name="view_mode">list,form</field></record><record id="view_assignments_list" model="ir.ui.view"><field name="name">equipment.operation.assignment.list</field><field name="model">equipment.operation.assignment</field><field name="arch" type="xml"><list><field name="order_id"/><field name="company_id"/><field name="equipment_id"/><field name="operator_id"/><field name="location_id"/><field name="planned_start"/><field name="planned_end"/><field name="state"/></list></field></record><record id="view_assignments_form" model="ir.ui.view"><field name="name">equipment.operation.assignment.form</field><field name="model">equipment.operation.assignment</field><field name="arch" type="xml"><form><header><button name="action_cancel" type="object" string="Cancel" invisible="state not in ['reserved']" groups="equipment_operations_management.group_dispatcher"/></header><sheet><group><field name="order_id"/><field name="company_id"/><field name="equipment_id"/><field name="operator_id"/><field name="location_id"/><field name="planned_start"/><field name="planned_end"/><field name="state"/></group></sheet><chatter/></form></field></record><record id="action_assignments" model="ir.actions.act_window"><field name="name">Assignments</field><field name="res_model">equipment.operation.assignment</field><field name="view_mode">calendar,list,form</field></record><record id="view_assignments_calendar" model="ir.ui.view"><field name="name">equipment.assignments.calendar</field><field name="model">equipment.operation.assignment</field><field name="arch" type="xml"><calendar date_start="planned_start" date_stop="planned_end" color="equipment_id" create="false" quick_create="false" event_open_popup="true"><field name="equipment_id"/><field name="operator_id"/><field name="order_id"/></calendar></field></record><record id="view_qualifications_list" model="ir.ui.view"><field name="name">equipment.operation.operator.qualification.list</field><field name="model">equipment.operation.operator.qualification</field><field name="arch" type="xml"><list><field name="operator_id"/><field name="company_id"/><field name="category_id"/><field name="certificate"/><field name="valid_from"/><field name="valid_until"/><field name="active"/></list></field></record><record id="view_qualifications_form" model="ir.ui.view"><field name="name">equipment.operation.operator.qualification.form</field><field name="model">equipment.operation.operator.qualification</field><field name="arch" type="xml"><form><header></header><sheet><group><field name="operator_id"/><field name="company_id"/><field name="category_id"/><field name="certificate"/><field name="valid_from"/><field name="valid_until"/><field name="active"/></group></sheet><chatter/></form></field></record><record id="action_qualifications" model="ir.actions.act_window"><field name="name">Qualifications</field><field name="res_model">equipment.operation.operator.qualification</field><field name="view_mode">list,form</field></record><record id="action_dispatch" model="ir.actions.act_window"><field name="name">Dispatch Center</field><field name="res_model">equipment.operation.order</field><field name="view_mode">list,calendar,form</field><field name="domain">[('state', 'in', ['draft', 'scheduled', 'running'])]</field></record><record id="view_orders_calendar" model="ir.ui.view"><field name="name">equipment.order.calendar</field><field name="model">equipment.operation.order</field><field name="arch" type="xml"><calendar date_start="planned_start" date_stop="planned_end" color="location_id" create="false" quick_create="false"><field name="name"/><field name="state"/></calendar></field></record></odoo>
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <record id="view_requests_list" model="ir.ui.view">
+    <field name="name">equipment.operation.request.list</field>
+    <field name="model">equipment.operation.request</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="name"/>
+        <field name="company_id"/>
+        <field name="location_id"/>
+        <field name="requester_id"/>
+        <field name="operation_type_id"/>
+        <field name="category_id"/>
+        <field name="purpose"/>
+        <field name="requested_equipment_count"/>
+        <field name="planned_start"/>
+        <field name="planned_end"/>
+        <field name="target_quantity"/>
+        <field name="uom_id"/>
+        <field name="priority"/>
+        <field name="customer_id"/>
+        <field name="approver_id"/>
+        <field name="approved_at"/>
+        <field name="decision_reason"/>
+        <field name="state"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_requests_form" model="ir.ui.view">
+    <field name="name">equipment.operation.request.form</field>
+    <field name="model">equipment.operation.request</field>
+    <field name="arch" type="xml">
+      <form>
+        <header>
+          <button name="action_submit" type="object" string="Submit" invisible="state not in ['draft']" groups="equipment_operations_management.group_requester"/>
+          <button name="action_approve" type="object" string="Approve" invisible="state not in ['submitted']" groups="equipment_operations_management.group_supervisor"/>
+          <button name="action_reject" type="object" string="Reject" invisible="state not in ['submitted']" groups="equipment_operations_management.group_supervisor"/>
+          <button name="action_return_to_draft" type="object" string="Return for Amendment" invisible="state not in ['submitted', 'rejected', 'approved']" groups="equipment_operations_management.group_supervisor"/>
+          <button name="action_create_order" type="object" string="Create Work Order" invisible="state not in ['approved', 'scheduled', 'running']" groups="equipment_operations_management.group_dispatcher"/>
+          <button name="action_cancel" type="object" string="Cancel" invisible="state not in ['draft', 'submitted', 'approved', 'scheduled']" groups="equipment_operations_management.group_supervisor"/>
+          <button name="action_close" type="object" string="Close" invisible="state not in ['completed']" groups="equipment_operations_management.group_supervisor"/>
+        </header>
+        <sheet>
+          <group>
+            <field name="name"/>
+            <field name="company_id"/>
+            <field name="location_id"/>
+            <field name="requester_id"/>
+            <field name="operation_type_id"/>
+            <field name="category_id"/>
+            <field name="purpose"/>
+            <field name="requested_equipment_count"/>
+            <field name="planned_start"/>
+            <field name="planned_end"/>
+            <field name="target_quantity"/>
+            <field name="uom_id"/>
+            <field name="priority"/>
+            <field name="customer_id"/>
+            <field name="approver_id"/>
+            <field name="approved_at"/>
+            <field name="decision_reason"/>
+            <field name="state"/>
+          </group>
+          <notebook>
+            <page string="Work Orders">
+              <field name="order_ids" readonly="1"/>
+            </page>
+            <page string="Notes">
+              <field name="note"/>
+            </page>
+          </notebook>
+        </sheet>
+        <chatter/>
+      </form>
+    </field>
+  </record>
+  <record id="action_requests" model="ir.actions.act_window">
+    <field name="name">Requests</field>
+    <field name="res_model">equipment.operation.request</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_work_orders_list" model="ir.ui.view">
+    <field name="name">equipment.operation.order.list</field>
+    <field name="model">equipment.operation.order</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="name"/>
+        <field name="company_id"/>
+        <field name="request_id"/>
+        <field name="location_id"/>
+        <field name="operation_type_id"/>
+        <field name="planned_start"/>
+        <field name="planned_end"/>
+        <field name="actual_start"/>
+        <field name="actual_end"/>
+        <field name="supervisor_id"/>
+        <field name="state"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_work_orders_form" model="ir.ui.view">
+    <field name="name">equipment.operation.order.form</field>
+    <field name="model">equipment.operation.order</field>
+    <field name="arch" type="xml">
+      <form>
+        <header>
+          <button name="action_schedule" type="object" string="Schedule" invisible="state not in ['draft']" groups="equipment_operations_management.group_dispatcher"/>
+          <button name="action_start" type="object" string="Start" invisible="state not in ['scheduled']" groups="equipment_operations_management.group_supervisor"/>
+          <button name="action_cancel" type="object" string="Cancel" invisible="state not in ['draft', 'scheduled']" groups="equipment_operations_management.group_dispatcher"/>
+        </header>
+        <sheet>
+          <group>
+            <field name="name"/>
+            <field name="company_id"/>
+            <field name="request_id"/>
+            <field name="location_id"/>
+            <field name="operation_type_id"/>
+            <field name="planned_start"/>
+            <field name="planned_end"/>
+            <field name="actual_start"/>
+            <field name="actual_end"/>
+            <field name="supervisor_id"/>
+            <field name="state"/>
+          </group>
+          <field name="assignment_ids" context="{'default_company_id': company_id, 'default_planned_start': planned_start, 'default_planned_end': planned_end}">
+            <list editable="bottom">
+              <field name="company_id" column_invisible="True"/>
+              <field name="equipment_id"/>
+              <field name="operator_id"/>
+              <field name="planned_start"/>
+              <field name="planned_end"/>
+              <field name="state"/>
+            </list>
+          </field>
+        </sheet>
+        <chatter/>
+      </form>
+    </field>
+  </record>
+  <record id="action_work_orders" model="ir.actions.act_window">
+    <field name="name">Work Orders</field>
+    <field name="res_model">equipment.operation.order</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_assignments_list" model="ir.ui.view">
+    <field name="name">equipment.operation.assignment.list</field>
+    <field name="model">equipment.operation.assignment</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="order_id"/>
+        <field name="company_id"/>
+        <field name="equipment_id"/>
+        <field name="operator_id"/>
+        <field name="location_id"/>
+        <field name="planned_start"/>
+        <field name="planned_end"/>
+        <field name="state"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_assignments_form" model="ir.ui.view">
+    <field name="name">equipment.operation.assignment.form</field>
+    <field name="model">equipment.operation.assignment</field>
+    <field name="arch" type="xml">
+      <form>
+        <header>
+          <button name="action_cancel" type="object" string="Cancel" invisible="state not in ['reserved']" groups="equipment_operations_management.group_dispatcher"/>
+        </header>
+        <sheet>
+          <group>
+            <field name="order_id"/>
+            <field name="company_id"/>
+            <field name="equipment_id"/>
+            <field name="operator_id"/>
+            <field name="location_id"/>
+            <field name="planned_start"/>
+            <field name="planned_end"/>
+            <field name="state"/>
+          </group>
+        </sheet>
+        <chatter/>
+      </form>
+    </field>
+  </record>
+  <record id="action_assignments" model="ir.actions.act_window">
+    <field name="name">Assignments</field>
+    <field name="res_model">equipment.operation.assignment</field>
+    <field name="view_mode">calendar,list,form</field>
+  </record>
+  <record id="view_assignments_calendar" model="ir.ui.view">
+    <field name="name">equipment.assignments.calendar</field>
+    <field name="model">equipment.operation.assignment</field>
+    <field name="arch" type="xml">
+      <calendar date_start="planned_start" date_stop="planned_end" color="equipment_id" create="false" quick_create="false" event_open_popup="true">
+        <field name="equipment_id"/>
+        <field name="operator_id"/>
+        <field name="order_id"/>
+      </calendar>
+    </field>
+  </record>
+  <record id="view_qualifications_list" model="ir.ui.view">
+    <field name="name">equipment.operation.operator.qualification.list</field>
+    <field name="model">equipment.operation.operator.qualification</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="operator_id"/>
+        <field name="company_id"/>
+        <field name="category_id"/>
+        <field name="certificate"/>
+        <field name="valid_from"/>
+        <field name="valid_until"/>
+        <field name="active"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_qualifications_form" model="ir.ui.view">
+    <field name="name">equipment.operation.operator.qualification.form</field>
+    <field name="model">equipment.operation.operator.qualification</field>
+    <field name="arch" type="xml">
+      <form>
+        <header/>
+        <sheet>
+          <group>
+            <field name="operator_id"/>
+            <field name="company_id"/>
+            <field name="category_id"/>
+            <field name="certificate"/>
+            <field name="valid_from"/>
+            <field name="valid_until"/>
+            <field name="active"/>
+          </group>
+        </sheet>
+        <chatter/>
+      </form>
+    </field>
+  </record>
+  <record id="action_qualifications" model="ir.actions.act_window">
+    <field name="name">Qualifications</field>
+    <field name="res_model">equipment.operation.operator.qualification</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="action_dispatch" model="ir.actions.act_window">
+    <field name="name">Dispatch Center</field>
+    <field name="res_model">equipment.operation.order</field>
+    <field name="view_mode">list,calendar,form</field>
+    <field name="domain">[('state', 'in', ['draft', 'scheduled', 'running'])]</field>
+  </record>
+  <record id="view_orders_calendar" model="ir.ui.view">
+    <field name="name">equipment.order.calendar</field>
+    <field name="model">equipment.operation.order</field>
+    <field name="arch" type="xml">
+      <calendar date_start="planned_start" date_stop="planned_end" color="location_id" create="false" quick_create="false">
+        <field name="name"/>
+        <field name="state"/>
+      </calendar>
+    </field>
+  </record>
+</odoo>

@@ -1,9 +1,50 @@
+<?xml version='1.0' encoding='utf-8'?>
 <odoo>
-<record id="view_commercial_log" model="ir.ui.view"><field name="name">equipment.commercial.log</field><field name="model">equipment.operation.log</field><field name="inherit_id" ref="equipment_operations_management.view_logs_form"/><field name="arch" type="xml"><xpath expr="//header" position="inside"><button name="action_prepare_sale" type="object" string="Prepare / Open Service Sale" invisible="state != 'approved'" groups="equipment_operations_commercial.group_commercial"/></xpath><xpath expr="//sheet" position="inside"><group string="External Service Billing" groups="equipment_operations_commercial.group_commercial"><field name="service_product_id"/><field name="billing_basis"/><field name="sale_line_ids" readonly="1"/></group></xpath></field></record>
-<record id="view_purchase_rental" model="ir.ui.view"><field name="name">equipment.rental.purchase</field><field name="model">purchase.order</field><field name="inherit_id" ref="purchase.purchase_order_form"/><field name="arch" type="xml"><xpath expr="//field[@name='order_line']/list" position="inside"><field name="equipment_operation_equipment_id" optional="hide"/><field name="equipment_rental_start" optional="hide"/><field name="equipment_rental_end" optional="hide"/><field name="equipment_minimum_hours" optional="hide"/><field name="equipment_fuel_responsibility" optional="hide"/><field name="equipment_maintenance_responsibility" optional="hide"/></xpath></field></record>
-<record id="action_equipment_sales" model="ir.actions.act_window"><field name="name">Equipment Service Sales</field><field name="res_model">sale.order</field><field name="view_mode">list,form</field><field name="domain">[('equipment_operation_order_id', '!=', False)]</field></record>
-<record id="action_equipment_rentals" model="ir.actions.act_window"><field name="name">Equipment Rental Purchases</field><field name="res_model">purchase.order</field><field name="view_mode">list,form</field><field name="domain">[('order_line.equipment_operation_equipment_id', '!=', False)]</field></record>
-<menuitem id="menu_commercial" name="Rental and Services" parent="equipment_operations_management.menu_root" groups="group_commercial" sequence="60"/>
-<menuitem id="menu_sales" name="Customer Service Sales" parent="menu_commercial" action="action_equipment_sales"/>
-<menuitem id="menu_rentals" name="Equipment Rental Purchases" parent="menu_commercial" action="action_equipment_rentals"/>
+  <record id="view_commercial_log" model="ir.ui.view">
+    <field name="name">equipment.commercial.log</field>
+    <field name="model">equipment.operation.log</field>
+    <field name="inherit_id" ref="equipment_operations_management.view_logs_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//header" position="inside">
+        <button name="action_prepare_sale" type="object" string="Prepare / Open Service Sale" invisible="state != 'approved'" groups="equipment_operations_commercial.group_commercial"/>
+      </xpath>
+      <xpath expr="//sheet" position="inside">
+        <group string="External Service Billing" groups="equipment_operations_commercial.group_commercial">
+          <field name="service_product_id"/>
+          <field name="billing_basis"/>
+          <field name="sale_line_ids" readonly="1"/>
+        </group>
+      </xpath>
+    </field>
+  </record>
+  <record id="view_purchase_rental" model="ir.ui.view">
+    <field name="name">equipment.rental.purchase</field>
+    <field name="model">purchase.order</field>
+    <field name="inherit_id" ref="purchase.purchase_order_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//field[@name='order_line']/list" position="inside">
+        <field name="equipment_operation_equipment_id" optional="hide"/>
+        <field name="equipment_rental_start" optional="hide"/>
+        <field name="equipment_rental_end" optional="hide"/>
+        <field name="equipment_minimum_hours" optional="hide"/>
+        <field name="equipment_fuel_responsibility" optional="hide"/>
+        <field name="equipment_maintenance_responsibility" optional="hide"/>
+      </xpath>
+    </field>
+  </record>
+  <record id="action_equipment_sales" model="ir.actions.act_window">
+    <field name="name">Equipment Service Sales</field>
+    <field name="res_model">sale.order</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('equipment_operation_order_id', '!=', False)]</field>
+  </record>
+  <record id="action_equipment_rentals" model="ir.actions.act_window">
+    <field name="name">Equipment Rental Purchases</field>
+    <field name="res_model">purchase.order</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('order_line.equipment_operation_equipment_id', '!=', False)]</field>
+  </record>
+  <menuitem id="menu_commercial" name="Rental and Services" parent="equipment_operations_management.menu_root" groups="group_commercial" sequence="60"/>
+  <menuitem id="menu_sales" name="Customer Service Sales" parent="menu_commercial" action="action_equipment_sales"/>
+  <menuitem id="menu_rentals" name="Equipment Rental Purchases" parent="menu_commercial" action="action_equipment_rentals"/>
 </odoo>

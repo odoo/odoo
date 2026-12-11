@@ -1,0 +1,45 @@
+.o_equipment_dashboard {
+    .oe_title {
+        margin-block-end: 24px;
+        padding-block: 16px;
+        border-block-end: 3px solid #ef8b2c;
+        color: #19344d;
+    }
+
+    .o_horizontal_separator {
+        color: #19344d;
+    }
+
+    .o_field_widget[name$="_count"],
+    .o_field_widget[name$="_hours"] {
+        color: #19344d;
+        font-weight: 600;
+    }
+}
+
+.o_equipment_kpi {
+    display: flex;
+    flex-direction: column;
+    min-height: 112px;
+    height: 100%;
+    padding: 20px;
+    border: 1px solid #d8e2ec;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.o_equipment_kpi_highlight {
+    border-block-start: 3px solid #ef8b2c;
+}
+
+.o_equipment_kpi_label {
+    margin-block-end: 12px;
+    color: #526374;
+    font-size: 0.9rem;
+}
+
+.o_equipment_kpi .o_field_widget {
+    color: #19344d;
+    font-size: 2rem;
+    font-weight: 700;
+}

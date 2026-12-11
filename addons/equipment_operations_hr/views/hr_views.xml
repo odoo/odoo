@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <record id="view_employee_assignment" model="ir.ui.view">
+    <field name="name">equipment.assignment.employee</field>
+    <field name="model">equipment.operation.assignment</field>
+    <field name="inherit_id" ref="equipment_operations_management.view_assignments_form"/>
+    <field name="arch" type="xml">
+      <field name="operator_id" position="after">
+        <field name="operation_employee_id"/>
+      </field>
+    </field>
+  </record>
+  <record id="view_employee_category" model="ir.ui.view">
+    <field name="name">equipment.category.employee</field>
+    <field name="model">maintenance.equipment.category</field>
+    <field name="inherit_id" ref="maintenance.hr_equipment_category_view_form"/>
+    <field name="arch" type="xml">
+      <field name="company_id" position="after">
+        <field name="operation_employee_required"/>
+      </field>
+    </field>
+  </record>
+</odoo>

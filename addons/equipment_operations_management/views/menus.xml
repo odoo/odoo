@@ -1,11 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
 <odoo>
-<menuitem id="menu_root" name="Equipment Operations" sequence="25" groups="group_requester" web_icon="equipment_operations_management,static/description/icon.svg"/>
-<menuitem id="menu_equipment_root" name="Equipment" parent="menu_root" sequence="20"/>
-<menuitem id="menu_equipment" name="Equipment Register" parent="menu_equipment_root" action="action_equipment"/>
-<menuitem id="menu_meters" name="Meters" parent="menu_equipment_root" action="action_meters"/>
-<menuitem id="menu_readings" name="Meter Readings" parent="menu_equipment_root" action="action_readings"/>
-<menuitem id="menu_settings" name="Configuration" parent="menu_root" groups="group_manager" sequence="90"/>
-<menuitem id="menu_locations" name="Operating Locations" parent="menu_settings" action="action_locations"/>
-<menuitem id="menu_types" name="Operation Types" parent="menu_settings" action="action_operation_types"/>
-<menuitem id="menu_overview" name="Overview" parent="menu_root" sequence="10" groups="group_dispatcher"/><menuitem id="menu_dispatch" name="Dispatch Center" parent="menu_overview" action="action_dispatch"/>
-<menuitem id="menu_operations" name="Operations" parent="menu_root" sequence="30"/><menuitem id="menu_requests" name="Operation Requests" parent="menu_operations" action="action_requests"/><menuitem id="menu_orders" name="Work Orders" parent="menu_operations" action="action_work_orders"/><menuitem id="menu_assignments" name="Scheduling and Assignments" parent="menu_operations" action="action_assignments"/><menuitem id="menu_qualifications" name="Operator Qualifications" parent="menu_settings" action="action_qualifications"/><menuitem id="menu_logs" name="Daily Operating Logs" parent="menu_operations" action="action_logs"/><menuitem id="menu_analysis" name="Approved Operating Hours" parent="menu_overview" action="action_productivity"/></odoo>
+  <menuitem id="menu_root" name="Equipment Operations" sequence="25" groups="group_requester" web_icon="equipment_operations_management,static/description/icon.svg"/>
+  <menuitem id="menu_equipment_root" name="Equipment" parent="menu_root" sequence="20"/>
+  <menuitem id="menu_equipment" name="Equipment Register" parent="menu_equipment_root" action="action_equipment"/>
+  <menuitem id="menu_meters" name="Meters" parent="menu_equipment_root" action="action_meters"/>
+  <menuitem id="menu_readings" name="Meter Readings" parent="menu_equipment_root" action="action_readings"/>
+  <menuitem id="menu_settings" name="Configuration" parent="menu_root" groups="group_manager" sequence="90"/>
+  <menuitem id="menu_locations" name="Operating Locations" parent="menu_settings" action="action_locations"/>
+  <menuitem id="menu_types" name="Operation Types" parent="menu_settings" action="action_operation_types"/>
+  <menuitem id="menu_overview" name="Overview" parent="menu_root" sequence="10" groups="group_dispatcher"/>
+  <menuitem id="menu_dispatch" name="Dispatch Center" parent="menu_overview" action="action_dispatch"/>
+  <menuitem id="menu_operations" name="Operations" parent="menu_root" sequence="30"/>
+  <menuitem id="menu_requests" name="Operation Requests" parent="menu_operations" action="action_requests"/>
+  <menuitem id="menu_orders" name="Work Orders" parent="menu_operations" action="action_work_orders"/>
+  <menuitem id="menu_assignments" name="Scheduling and Assignments" parent="menu_operations" action="action_assignments"/>
+  <menuitem id="menu_qualifications" name="Operator Qualifications" parent="menu_settings" action="action_qualifications"/>
+  <menuitem id="menu_logs" name="Daily Operating Logs" parent="menu_operations" action="action_logs"/>
+  <menuitem id="menu_analysis" name="Approved Operating Hours" parent="menu_overview" action="action_productivity"/>
+  <menuitem id="menu_transfers" name="Equipment Site Transfers" parent="menu_equipment_root" action="action_transfers"/>
+  <menuitem id="menu_categories" name="Equipment Categories" parent="menu_settings" action="maintenance.hr_equipment_category_action"/>
+</odoo>

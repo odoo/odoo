@@ -1,5 +1,86 @@
-<odoo><record id="view_locations_list" model="ir.ui.view"><field name="name">equipment.operation.location.list</field><field name="model">equipment.operation.location</field><field name="arch" type="xml"><list><field name="name"/><field name="code"/><field name="company_id"/><field name="parent_id"/><field name="kind"/><field name="responsible_id"/></list></field></record>
-<record id="view_locations_form" model="ir.ui.view"><field name="name">equipment.operation.location.form</field><field name="model">equipment.operation.location</field><field name="arch" type="xml"><form><sheet><group><field name="name"/><field name="code"/><field name="company_id"/><field name="parent_id"/><field name="kind"/><field name="responsible_id"/></group></sheet></form></field></record>
-<record id="action_locations" model="ir.actions.act_window"><field name="name">Locations</field><field name="res_model">equipment.operation.location</field><field name="view_mode">list,form</field></record><record id="view_operation_types_list" model="ir.ui.view"><field name="name">equipment.operation.type.list</field><field name="model">equipment.operation.type</field><field name="arch" type="xml"><list><field name="name"/><field name="company_id"/><field name="category_ids"/><field name="qualification_required"/></list></field></record>
-<record id="view_operation_types_form" model="ir.ui.view"><field name="name">equipment.operation.type.form</field><field name="model">equipment.operation.type</field><field name="arch" type="xml"><form><sheet><group><field name="name"/><field name="company_id"/><field name="category_ids"/><field name="qualification_required"/></group></sheet></form></field></record>
-<record id="action_operation_types" model="ir.actions.act_window"><field name="name">Operation Types</field><field name="res_model">equipment.operation.type</field><field name="view_mode">list,form</field></record></odoo>
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <record id="view_locations_list" model="ir.ui.view">
+    <field name="name">equipment.operation.location.list</field>
+    <field name="model">equipment.operation.location</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="name"/>
+        <field name="code"/>
+        <field name="company_id"/>
+        <field name="parent_id"/>
+        <field name="kind"/>
+        <field name="responsible_id"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_locations_form" model="ir.ui.view">
+    <field name="name">equipment.operation.location.form</field>
+    <field name="model">equipment.operation.location</field>
+    <field name="arch" type="xml">
+      <form>
+        <sheet>
+          <group>
+            <field name="name"/>
+            <field name="code"/>
+            <field name="company_id"/>
+            <field name="parent_id"/>
+            <field name="kind"/>
+            <field name="responsible_id"/>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_locations" model="ir.actions.act_window">
+    <field name="name">Locations</field>
+    <field name="res_model">equipment.operation.location</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_operation_types_list" model="ir.ui.view">
+    <field name="name">equipment.operation.type.list</field>
+    <field name="model">equipment.operation.type</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="name"/>
+        <field name="company_id"/>
+        <field name="category_ids"/>
+        <field name="qualification_required"/>
+      </list>
+    </field>
+  </record>
+  <record id="view_operation_types_form" model="ir.ui.view">
+    <field name="name">equipment.operation.type.form</field>
+    <field name="model">equipment.operation.type</field>
+    <field name="arch" type="xml">
+      <form>
+        <sheet>
+          <group>
+            <field name="name"/>
+            <field name="company_id"/>
+            <field name="category_ids"/>
+            <field name="qualification_required"/>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_operation_types" model="ir.actions.act_window">
+    <field name="name">Operation Types</field>
+    <field name="res_model">equipment.operation.type</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="view_category_operation_setup" model="ir.ui.view">
+    <field name="name">equipment.category.operations</field>
+    <field name="model">maintenance.equipment.category</field>
+    <field name="inherit_id" ref="maintenance.hr_equipment_category_view_form"/>
+    <field name="arch" type="xml">
+      <field name="company_id" position="after">
+        <field name="operation_parent_id"/>
+        <field name="operation_uom_id"/>
+        <field name="standard_productivity"/>
+        <field name="standard_fuel_rate"/>
+      </field>
+    </field>
+  </record>
+</odoo>

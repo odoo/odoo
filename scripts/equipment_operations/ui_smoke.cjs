@@ -1,0 +1,56 @@
+// Run against a disposable review DB; settings contain its temporary login only.
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+let browser;
+(async () => {
+    const settings = JSON.parse(fs.readFileSync(process.env.EQ_REVIEW_SETTINGS || '/workspace/eq-review-settings.json', 'utf8'));
+    const base = process.env.EQ_REVIEW_URL || 'http://127.0.0.1:8070';
+    const evidence = path.resolve(__dirname, '../../docs/equipment_operations/evidence');
+    browser = await chromium.launch({executablePath: process.env.EQ_CHROMIUM || '/usr/bin/chromium', headless: true, args: ['--no-sandbox']});
+    const context = await browser.newContext({viewport: {width: 1440, height: 1080}});
+    const login = await context.request.post(`${base}/web/session/authenticate`, {data: {jsonrpc: '2.0', method: 'call', params: {db: settings.database, login: settings.login, password: settings.password}}});
+    const auth = await login.json();
+    assert(auth.result && auth.result.uid, JSON.stringify(auth.error));
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(`${base}/odoo/action-${settings.dashboard_action}/${settings.dashboard_id}`, {waitUntil: 'domcontentloaded'});
+    await page.locator('.o_form_view').waitFor({timeout: 120000});
+    await page.locator('.o_loading_indicator').waitFor({state: 'hidden', timeout: 120000}).catch(() => {});
+    await page.screenshot({path: path.join(evidence, 'dashboard-ar-desktop.png'), fullPage: true});
+    const direction = await page.evaluate(() => getComputedStyle(document.body).direction);
+    assert.equal(direction, 'rtl');
+    const body = await page.locator('body').innerText();
+    assert(body.includes('عدد المعدات'));
+    assert(!body.includes('Equipment Count'));
+    await page.setViewportSize({width: 390, height: 844});
+    await page.screenshot({path: path.join(evidence, 'dashboard-ar-mobile.png'), fullPage: true});
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
+    assert.equal(overflow, false, 'Dashboard overflows phone viewport');
+    await page.goto(`${base}/odoo/action-${settings.equipment_action}/${settings.equipment_id}`, {waitUntil: 'domcontentloaded'});
+    await page.locator('.o_field_widget[name="operation_code"]').waitFor({timeout: 60000});
+    await page.setViewportSize({width: 1440, height: 1080});
+    const brokenResponse = page.waitForResponse(response => response.url().includes('call_button') && response.status() === 200);
+    await page.locator('button[name="action_mark_broken"]').click();
+    async function state() {
+        const response = await context.request.post(`${base}/web/dataset/call_kw/maintenance.equipment/read`, {data: {jsonrpc: '2.0', method: 'call', params: {model: 'maintenance.equipment', method: 'read', args: [[settings.equipment_id], ['operation_state']], kwargs: {}}}});
+        const result = await response.json();
+        assert(result.result, JSON.stringify(result.error));
+        return result.result[0].operation_state;
+    }
+    await brokenResponse;
+    assert.equal(await state(), 'broken');
+    const availableResponse = page.waitForResponse(response => response.url().includes('call_button') && response.status() === 200);
+    await page.locator('button[name="action_mark_available"]').click();
+    await availableResponse;
+    await page.setViewportSize({width: 390, height: 844});
+    assert.equal(await state(), 'available');
+    await page.screenshot({path: path.join(evidence, 'equipment-ar-mobile.png'), fullPage: true});
+    assert.deepEqual(errors, [], `Browser exceptions: ${errors.join('; ')}`);
+    const result = {arabic: 'PASS', direction, desktop: '1440x1080', phone: '390x844', horizontalOverflow: overflow, equipmentStatusActions: 'PASS', browserExceptions: errors.length};
+    fs.writeFileSync(path.join(evidence, 'ui-result.json'), JSON.stringify(result, null, 2) + '\n');
+    console.log(JSON.stringify(result));
+    await browser.close();
+})().catch(async error => { console.error(error.message); if (browser) await browser.close(); process.exitCode = 1; });
