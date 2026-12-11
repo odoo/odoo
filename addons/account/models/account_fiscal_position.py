@@ -13,6 +13,8 @@ class AccountFiscalPosition(models.Model):
     _order = 'sequence, id'
     _check_company_auto = True
     _check_company_domain = models.check_company_domain_parent_of
+    _clear_cache_name = 'stable'
+    _clear_cache_on_fields = ('active', 'auto_apply', 'company_id')
 
     sequence = fields.Integer()
     name = fields.Char(string='Fiscal Position', required=True, translate=True)
@@ -195,7 +197,7 @@ class AccountFiscalPosition(models.Model):
         return super().write(vals)
 
     def _get_first_matching_fpos(self, partner):
-        sorted_fpos = self.sorted(key=lambda f: (-len(f.company_id.sudo().parent_ids), f.sequence))  # company specific first, then sequence
+        sorted_fpos = self.sorted(key=lambda f: (-len(f.company_id.sudo().parent_ids), f.sequence, f.id))  # company specific first, then sequence
         for fpos in sorted_fpos:
             if all(fn(fpos) for fn in self._get_fpos_validation_functions(partner)):
                 return fpos
@@ -263,9 +265,14 @@ class AccountFiscalPosition(models.Model):
         if not partner.country_id:
             return self.env['account.fiscal.position']
 
-        all_auto_apply_fpos = self.search(self._check_company_domain(self.env.company) + [('auto_apply', '=', True)])
-
+        all_auto_apply_fpos = self.browse(self._get_auto_apply_fiscal_position_ids())
         return all_auto_apply_fpos._get_first_matching_fpos(delivery)
+
+    @api.model
+    @api.ormcache('self.env.company.id', cache='stable')
+    def _get_auto_apply_fiscal_position_ids(self):
+        auto_apply_domain = [*self._check_company_domain(self.env.company), ('auto_apply', '=', True)]
+        return self.with_context(active_test=True)._search(auto_apply_domain).get_result_ids()
 
     def action_open_related_taxes(self):
         list_view = self.env.ref('account.account_tax_fiscal_position_view_tree', raise_if_not_found=False)

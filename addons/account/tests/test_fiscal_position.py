@@ -472,3 +472,15 @@ class TestFiscalPosition(common.TransactionCase):
         self.assertEqual(fp_vat, self.env['account.fiscal.position']._get_fiscal_position(partner_with_vat))
         self.assertEqual(fp_no_vat, self.env['account.fiscal.position']._get_fiscal_position(partner_slash_vat))
         self.assertEqual(fp_no_vat, self.env['account.fiscal.position']._get_fiscal_position(partner_without_vat))
+
+    def test_auto_apply_fiscal_positions_searched_once(self):
+        self.fp._get_fiscal_position(self.ben)
+        with self.assertQueryCount(0):
+            self.assertEqual(self.fp._get_fiscal_position(self.ben), self.be_nat)
+
+        self.be_nat.action_archive()
+        self.assertFalse(self.fp._get_fiscal_position(self.ben))
+
+    def test_first_matching_fpos_prefers_lowest_id_on_same_sequence(self):
+        be_nat_twin = self.be_nat.copy()
+        self.assertEqual((be_nat_twin | self.be_nat)._get_first_matching_fpos(self.ben), self.be_nat)
