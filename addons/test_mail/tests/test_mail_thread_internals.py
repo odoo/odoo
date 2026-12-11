@@ -1057,6 +1057,27 @@ class TestAPI(ThreadRecipients):
                 for sugg, expected_sugg in zip(suggested_recipients, expected_recipients, strict=True):
                     self.assertDictEqual(sugg, expected_sugg)
 
+    @users("employee")
+    def test_message_pin(self):
+        """ Test (un)pinning a message sends the updated pinned messages count. """
+        test_record = self.ticket_record.with_env(self.env)
+        message = test_record.message_post(body="<p>Pinned</p>", message_type="comment")
+
+        for pinned, pinned_at, count in [(True, "2025-04-08 10:00:00", 1), (False, False, 0)]:
+            with self.subTest(pinned=pinned), freeze_time("2025-04-08 10:00:00"), self.assertBus(
+                BusResult(
+                    self.user_employee,
+                    "mail.record/insert",
+                    {
+                        "mail.message": [{"id": message.id, "pinned_at": pinned_at}],
+                        "mail.thread": [
+                            {"id": test_record.id, "model": test_record._name, "pinned_message_count": count},
+                        ],
+                    },
+                ),
+            ):
+                self.assertTrue(test_record.set_message_pin(message.id, pinned))
+
     @mute_logger('openerp.addons.mail.models.mail_mail')
     @users('employee')
     def test_message_update_content(self):

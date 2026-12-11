@@ -91,7 +91,7 @@ test("simple chatter on a record", async () => {
                     "contact_fields",
                     "defaultSubject",
                     "followers",
-                    "has_pinned_messages",
+                    "pinned_message_count",
                     "scheduledMessages",
                     "showSubjectInSmallComposer",
                     "suggestedRecipients",
@@ -343,25 +343,16 @@ test("chatter: drop attachment should refresh thread data with hasParentReloadOn
     await waitFor(".o-mail-Attachment iframe:count(1)");
 });
 
-test("chatter: dropping attachments should close pinned messages and search panels", async () => {
+test("chatter: dropping attachments should close search panel", async () => {
     patchUiSize({ size: SIZES.XXL });
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({ name: "Armstrong" });
-    pyEnv["mail.message"].create([
-        {
-            body: "Pinned message",
-            model: "res.partner",
-            pinned_at: "2025-01-01 00:00:00",
-            res_id: partnerId,
-        },
-        {
-            body: "Searched text",
-            model: "res.partner",
-            res_id: partnerId,
-        },
-    ]);
+    pyEnv["mail.message"].create({
+        body: "Searched text",
+        model: "res.partner",
+        res_id: partnerId,
+    });
     const text = new File(["hello, world"], "text.txt", { type: "text/plain" });
-    const text2 = new File(["hello, world"], "text2.txt", { type: "text/plain" });
     await start();
     await openFormView("res.partner", partnerId);
     await contains("[title='Search Messages']:count(1)").click();
@@ -378,17 +369,6 @@ test("chatter: dropping attachments should close pinned messages and search pane
     await waitForNone(".o-mail-SearchMessageResult");
     // the search is cleared, so its term is not highlighted in the file names
     await waitForNone(`.${HIGHLIGHT_CLASS}`);
-    await contains("button[title='Pinned Messages']:count(1)").click();
-    await waitFor(".o-mail-pinnedMessages:count(1)");
-    await dragenterFiles(".o-mail-Chatter", [text2]);
-    await dropFiles(".o-Dropzone", [text2]);
-    await waitFor(
-        ".o-mail-AttachmentContainer:not(.o-isUploading):has(:text('text.txt')):count(1)"
-    );
-    await waitFor(
-        ".o-mail-AttachmentContainer:not(.o-isUploading):has(:text('text2.txt')):count(1)"
-    );
-    await waitForNone(".o-mail-pinnedMessages");
 });
 
 test("chatter: drop attachment while editing a message", async () => {
@@ -1340,4 +1320,191 @@ test("late suggested recipients don't overwrite the next record's recipients", a
     await animationFrame();
     expect(".o-mail-RecipientsInput .o_tag_badge_text:text('Jane Doe')").toHaveCount(1);
     expect(".o-mail-RecipientsInput .o_tag_badge_text:text('Mitchell Admin')").toHaveCount(0);
+});
+
+test("chatter: pinned messages section can be toggled and is reset when switching records", async () => {
+    const pyEnv = await startServer();
+    const [partnerId_1, partnerId_2] = pyEnv["res.partner"].create([
+        { name: "Armstrong" },
+        { name: "Aldrin" },
+    ]);
+    const [firstMessageId, secondMessageId, thirdMessageId] = pyEnv["mail.message"].create(
+        [
+            ["First pinned message", partnerId_1, "2025-01-01 00:00:00"],
+            ["Second pinned message", partnerId_1, "2025-01-02 00:00:00"],
+            ["Third message", partnerId_1, false],
+            ["Pinned message of Aldrin", partnerId_2, "2025-01-01 00:00:00"],
+        ].map(([body, res_id, pinned_at]) => ({ body, model: "res.partner", pinned_at, res_id }))
+    );
+    await start();
+    await openFormView("res.partner", partnerId_1, { resIds: [partnerId_1, partnerId_2] });
+    await contains(
+        ".o-mail-pinnedMessages button[aria-expanded='false'] .badge:text('2'):count(1)"
+    ).click();
+    await waitFor(".o-mail-pinnedMessages .o-mail-Message:count(2)");
+    // Pinned by another user, then loaded here with its pinned date only, as when the
+    // messages are fetched again: the pinned messages count does not come with it.
+    pyEnv["mail.message"].write([thirdMessageId], { pinned_at: "2025-01-03 00:00:00" });
+    getService("mail.store")["mail.message"].insert({
+        id: thirdMessageId,
+        pinned_at: "2025-01-03 00:00:00",
+    });
+    await waitFor(".o-mail-pinnedMessages .o-mail-Message:count(3)");
+    await contains(".o-mail-pinnedMessages button[aria-expanded='true']:count(1)").click();
+    await waitFor(".o-mail-pinnedMessages button[aria-expanded='false'] .badge:text('3'):count(1)");
+    await waitForNone(".o-mail-pinnedMessages .o-mail-Message");
+    // Unpinned by another user: no notification reaches the current user.
+    pyEnv["mail.message"].write([firstMessageId], { pinned_at: false });
+    await contains(".o_pager_next:count(1)").click();
+    await waitFor(".o-mail-pinnedMessages button[aria-expanded='false'] .badge:text('1'):count(1)");
+    await waitForNone(".o-mail-pinnedMessages .o-mail-Message");
+    // Back on the first record, the fresh count replaces the list loaded before, even when it
+    // is the count that was fetched with that list.
+    await contains(".o_pager_previous:count(1)").click();
+    await contains(
+        ".o-mail-pinnedMessages button[aria-expanded='false']:has(.badge:text('2')):count(1)"
+    ).click();
+    await waitFor(".o-mail-pinnedMessages .o-mail-Message:count(2)");
+    await waitForNone(".o-mail-pinnedMessages .o-mail-Message:has(:text('First pinned message'))");
+    // Collapsing then expanding the section fetches the pinned messages again.
+    pyEnv["mail.message"].write([secondMessageId], { pinned_at: false });
+    await contains(".o-mail-pinnedMessages button[aria-expanded='true']:count(1)").click();
+    await contains(".o-mail-pinnedMessages button[aria-expanded='false']:count(1)").click();
+    await waitFor(".o-mail-pinnedMessages .o-mail-Message:count(1)");
+    await waitForNone(".o-mail-pinnedMessages .o-mail-Message:has(:text('Second pinned message'))");
+});
+
+test("chatter: pinning and unpinning a message updates the pinned messages section", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Armstrong" });
+    pyEnv["mail.message"].create({ body: "Hello world", model: "res.partner", res_id: partnerId });
+    await start();
+    await openFormView("res.partner", partnerId);
+    listenStoreFetch("mail.thread", { logParams: ["mail.thread"] });
+    await contains(".o-mail-Message:has(:text('Hello world')):count(1)").hover();
+    await contains(".o-mail-Message [title='Expand']:count(1)").click();
+    await contains(".dropdown-item:text('Pin'):count(1)").click();
+    // The section shows with the count of the pin notification: only expanding it fetches
+    // the pinned messages.
+    await contains(
+        ".o-mail-pinnedMessages button[aria-expanded='false']:has(.badge:text('1')):count(1)"
+    ).click();
+    await waitStoreFetch([
+        [
+            "mail.thread",
+            {
+                thread_model: "res.partner",
+                thread_id: partnerId,
+                request_list: ["pinned_message_count", "pinnedMessages"],
+            },
+        ],
+    ]);
+    await contains(
+        ".o-mail-pinnedMessages .card:has(:text('Hello world')) button[title='Unpin']:count(1)"
+    ).click();
+    await waitForNone(".o-mail-pinnedMessages");
+    // Pinned again, the section shows collapsed.
+    await contains(".o-mail-Message:has(:text('Hello world')):count(1)").hover();
+    await contains(".o-mail-Message [title='Expand']:count(1)").click();
+    await contains(".dropdown-item:text('Pin'):count(1)").click();
+    await waitFor(".o-mail-pinnedMessages button[aria-expanded='false'] .badge:text('1'):count(1)");
+});
+
+test("chatter: pinned messages can be fetched again after a failure", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Armstrong" });
+    pyEnv["mail.message"].create({
+        body: "Pinned message",
+        model: "res.partner",
+        pinned_at: "2025-01-01 00:00:00",
+        res_id: partnerId,
+    });
+    let failFetch = true;
+    onRpc("/mail/store", async (request) => {
+        const { params } = await request.json();
+        if (
+            failFetch &&
+            params.fetch_params.some(
+                ([name, fetchParams]) =>
+                    name === "mail.thread" && fetchParams.request_list.includes("pinnedMessages")
+            )
+        ) {
+            failFetch = false;
+            throw new Error("pinned messages fetch failed");
+        }
+    });
+    await start();
+    await openFormView("res.partner", partnerId);
+    await contains(".o-mail-pinnedMessages button[aria-expanded='false']:count(1)").press("Enter");
+    await waitFor(
+        `.o-mail-pinnedMessages-error[role='alert']:contains("Couldn't load the pinned messages."):count(1)`
+    );
+    await waitForNone(".o-mail-pinnedMessages .o-mail-MessageCardList");
+    await contains(".o-mail-pinnedMessages-error button:text('Retry'):count(1)").press("Enter");
+    await waitFor(".o-mail-pinnedMessages .o-mail-Message:has(:text('Pinned message')):count(1)");
+    await waitForNone(".o-mail-pinnedMessages-error");
+    // The Retry button went away with the error: the focus stays on the section.
+    await waitFor(".o-mail-pinnedMessages button[aria-expanded='true']:focus:count(1)");
+});
+
+test("chatter: section toggles can be used with the keyboard", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Armstrong" });
+    pyEnv["mail.activity"].create({ res_id: partnerId, res_model: "res.partner" });
+    pyEnv["mail.scheduled.message"].create({
+        body: "<p>Scheduled message</p>",
+        model: "res.partner",
+        res_id: partnerId,
+        scheduled_date: "2100-01-01 00:00:00",
+    });
+    await start();
+    await openFormView("res.partner", partnerId);
+    await waitFor(".o-mail-ActivityList .o-mail-Activity:count(1)");
+    await contains(".o-mail-ActivityList button[aria-expanded='true']:count(1)").press("Enter");
+    await waitFor(".o-mail-ActivityList button[aria-expanded='false']:count(1)");
+    await waitForNone(".o-mail-ActivityList .o-mail-Activity");
+    await waitFor(".o-mail-ScheduledMessagesList .o-mail-Scheduled-Message:count(1)");
+    await contains(".o-mail-ScheduledMessagesList button[aria-expanded='true']:count(1)").press(
+        "Enter"
+    );
+    await waitFor(".o-mail-ScheduledMessagesList button[aria-expanded='false']:count(1)");
+    await waitForNone(".o-mail-ScheduledMessagesList .o-mail-Scheduled-Message");
+});
+
+test("chatter: a fresher pinned messages count fetches the expanded list again", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Armstrong" });
+    const messageIds = pyEnv["mail.message"].create(
+        [...Array(40).keys()].map((i) => ({
+            body: `Message ${i}`,
+            message_type: "comment",
+            model: "res.partner",
+            res_id: partnerId,
+        }))
+    );
+    pyEnv["mail.message"].write(messageIds.slice(37), { pinned_at: "2025-01-01 00:00:00" });
+    await start();
+    await openFormView("res.partner", partnerId);
+    await waitFor(".o-mail-pinnedMessages button[aria-expanded='false'] .badge:text('3'):count(1)");
+    // Unpinned by other users: no notification reaches the current user, posting fetches the
+    // count with the new messages.
+    pyEnv["mail.message"].write([messageIds[37]], { pinned_at: false });
+    await contains("button:text('Log note'):count(1)").click();
+    await insertTextInComposer(".o-mail-Composer", "A note");
+    await contains(".o-mail-Composer button:enabled:text('Log'):count(1)").click();
+    await waitFor(".o-mail-pinnedMessages button[aria-expanded='false'] .badge:text('2'):count(1)");
+    pyEnv["mail.message"].write([messageIds[38]], { pinned_at: false });
+    await contains(".o-mail-pinnedMessages button[aria-expanded='false']:count(1)").click();
+    await waitFor(".o-mail-pinnedMessages .o-mail-Message:count(1)");
+    // Pinned from another tab: the notification has the count, not the message data. This
+    // count is the one fetched after posting, but not the one fetched with the list.
+    pyEnv["mail.thread"].set_message_pin.call(pyEnv["res.partner"], partnerId, messageIds[0], true);
+    await waitFor(".o-mail-pinnedMessages .o-mail-Message:has(:text('Message 0')):count(1)");
+    await waitFor(".o-mail-pinnedMessages .o-mail-Message:count(2)");
+    pyEnv["mail.message"].write([messageIds[39]], { pinned_at: false });
+    await contains("button:text('Log note'):count(1)").click();
+    await insertTextInComposer(".o-mail-Composer", "Another note");
+    await contains(".o-mail-Composer button:enabled:text('Log'):count(1)").click();
+    await waitForNone(".o-mail-pinnedMessages .o-mail-Message:has(:text('Message 39'))");
+    await waitFor(".o-mail-pinnedMessages .o-mail-Message:count(1)");
 });
