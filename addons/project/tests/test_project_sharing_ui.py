@@ -97,9 +97,9 @@ class TestProjectSharingUi(HttpCase):
             Since a problem to logout Mitchell Admin to log in as Georges user, this test is created
             to launch a tour with portal user.
         """
-        self.project_portal.collaborator_ids.filtered(
-            lambda c: c.partner_id == self.partner_portal
-        ).write({'access_mode': 'advanced_edit'})
+        self.project_portal.write({
+            'collaborator_ids': [Command.create({'partner_id': self.partner_portal.id, 'access_mode': 'advanced_edit'})],
+        })
         self.project_portal.write({
             'task_ids': [Command.create({
                 'name': "Test Project Sharing",
@@ -109,9 +109,9 @@ class TestProjectSharingUi(HttpCase):
         self.start_tour("/my/projects", 'portal_project_sharing_tour', login='georges1')
 
     def test_03_project_sharing(self):
-        self.project_portal.collaborator_ids.filtered(
-            lambda c: c.partner_id == self.partner_portal
-        ).write({'access_mode': 'advanced_edit'})
+        self.project_portal.write({
+            'collaborator_ids': [Command.create({'partner_id': self.partner_portal.id, 'access_mode': 'advanced_edit'})],
+        })
 
         self.project_portal.write({
             'task_ids': [Command.create({
