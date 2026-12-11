@@ -386,6 +386,38 @@ class TestPeppolParticipant(PeppolConnectorCommon):
             self.assertEqual(p_rec.commercial_partner_id, p_rec)
             self.assertEqual(p_rec.commercial_partner_id.name, "test")
 
+    def test_registration_wizard_recompute_endpoint(self):
+        """ The wizard adapts the endpoint to the EAS, like the partner form, the company is only written on save. """
+        self.env.company.write({'country_id': self.env.ref('base.be').id, 'vat': 'BE0477472701'})
+        self.env.company.peppol_endpoint = '0239843188'  # saved endpoint not matching the VAT
+        with self._mock_requests([self._mock_lookup_participant()]):
+            # On opening, the endpoint is recomputed from the VAT for the company's EAS
+            wizard_form = Form(self.env['peppol.registration'])
+            self.assertEqual(wizard_form.peppol_eas, '0208')
+            self.assertEqual(wizard_form.peppol_endpoint, '0477472701')
+            # Changing the EAS adapts the endpoint, the company is not written yet
+            wizard_form.peppol_eas = '9925'
+            self.assertEqual(wizard_form.peppol_endpoint, 'BE0477472701')
+            self.assertRecordValues(self.env.company, [{'peppol_eas': '0208', 'peppol_endpoint': '0239843188'}])
+            wizard_form.save()
+        self.assertRecordValues(self.env.company, [{'peppol_eas': '9925', 'peppol_endpoint': 'BE0477472701'}])
+
+        # No number available for the new EAS: the typed endpoint is saved together with it
+        self.env.company.partner_id.write({
+            'country_id': self.env.ref('base.se').id,
+            'vat': 'SE556036079301',
+            'company_registry': False,
+            'peppol_eas': '9955',
+            'peppol_endpoint': 'SE556036079301',
+        })
+        with self._mock_requests([self._mock_lookup_participant()]):
+            wizard_form = Form(self.env['peppol.registration'])
+            wizard_form.peppol_eas = '0007'
+            self.assertEqual(wizard_form.peppol_endpoint, 'SE556036079301')
+            wizard_form.peppol_endpoint = '5560360793'
+            wizard_form.save()
+        self.assertRecordValues(self.env.company, [{'peppol_eas': '0007', 'peppol_endpoint': '5560360793'}])
+
     def test_do_not_reset_peppol_endpoint(self):
         be_country = self.env.ref('base.be')
         self.env.company.write({
