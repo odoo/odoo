@@ -1,3 +1,4 @@
+from odoo import fields
 from odoo.fields import Command
 from odoo.tests.common import tagged
 
@@ -12,6 +13,13 @@ class TestPortalInvoice(AccountTestInvoicingHttpCommon):
         super().setUpClass()
         cls.user_portal = cls._create_new_portal_user()
         cls.portal_partner = cls.user_portal.partner_id
+        cls.early_payment_term = cls.env['account.payment.term'].create({
+            'name': '2% 10 Net 30',
+            'early_discount': True,
+            'discount_days': 10,
+            'discount_percentage': 2,
+            'line_ids': [Command.create({'value': 'percent', 'value_amount': 100, 'nb_days': 30})],
+        })
 
     def test_portal_my_invoice_detail_not_his_invoice(self):
         not_his_invoice = self.env['account.move'].create({
@@ -73,3 +81,78 @@ class TestPortalInvoice(AccountTestInvoicingHttpCommon):
         res = self.url_open(url)
         self.assertEqual(res.status_code, 200)
         self.assertIn("Proforma", res.content.decode('utf-8'))
+
+    def _register_unreconciled_payment(self, invoice, **values):
+        """ Register a payment for the invoice without reconciling it (no outstanding account). """
+        self.inbound_payment_method_line.payment_account_id = False
+        self.env['account.payment.register'] \
+            .with_context(active_model='account.move', active_ids=invoice.ids) \
+            .create({'payment_method_line_id': self.inbound_payment_method_line.id, **values}) \
+            ._create_payments()
+
+    def test_portal_pay_with_installments_unreconciled_payment(self):
+        term_0_5_10_days = self.env['account.payment.term'].create({
+            'name': 'term_0_5_10_days',
+            'line_ids': [
+                Command.create({'value': 'percent', 'value_amount': 10.0, 'nb_days': 0}),
+                Command.create({'value': 'percent', 'value_amount': 30.0, 'nb_days': 5}),
+                Command.create({'value': 'percent', 'value_amount': 60.0, 'nb_days': 10}),
+            ],
+        })
+        invoice = self._create_invoice_one_line(
+            product_id=self.product_a,  # Price = 1150
+            invoice_date=fields.Date.today(),
+            partner_id=self.partner_a,
+            invoice_payment_term_id=term_0_5_10_days.id,
+            post=True,
+        )
+
+        # Pay the first installment (115) without reconciling it.
+        self._register_unreconciled_payment(invoice)
+
+        # The first installment is already paid: nothing remains to pay for it,
+        # but the remaining full amount must still be proposed.
+        values = invoice._get_invoice_next_payment_values()
+        self.assertEqual(values['installment_state'], 'next')
+        self.assertEqual(values['unreconciled_paid_amount'], 115.0)
+        self.assertEqual(values['next_amount_to_pay'], 0.0)
+        self.assertEqual(values['amount_due'], 1035.0)
+
+    def test_portal_pay_epd_unreconciled_partial_payment(self):
+        invoice = self._create_invoice_one_line(
+            price_unit=100,
+            invoice_date=fields.Date.today(),
+            partner_id=self.partner_a,
+            invoice_payment_term_id=self.early_payment_term.id,
+            post=True,
+        )
+        values = invoice._get_invoice_next_payment_values()
+        self.assertEqual(values['installment_state'], 'epd')
+        self.assertEqual(values['amount_due'], 98.0)
+
+        # A payment in several parts loses the discount.
+        self._register_unreconciled_payment(invoice, amount=50.0)
+
+        values = invoice._get_invoice_next_payment_values()
+        self.assertFalse(values['installment_state'])
+        self.assertNotIn('epd_discount_amount_currency', values)
+        self.assertEqual(values['unreconciled_paid_amount'], 50.0)
+        self.assertEqual(values['next_amount_to_pay'], 50.0)
+        self.assertEqual(values['amount_due'], 50.0)
+
+    def test_portal_pay_epd_unreconciled_full_payment(self):
+        invoice = self._create_invoice_one_line(
+            price_unit=100,
+            invoice_date=fields.Date.today(),
+            partner_id=self.partner_a,
+            invoice_payment_term_id=self.early_payment_term.id,
+            post=True,
+        )
+
+        # A single payment of the discounted amount keeps the discount.
+        self._register_unreconciled_payment(invoice)
+
+        values = invoice._get_invoice_next_payment_values()
+        self.assertFalse(values['installment_state'])
+        self.assertEqual(values['unreconciled_paid_amount'], 100.0)
+        self.assertEqual(values['amount_due'], 0.0)
