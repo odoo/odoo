@@ -67,6 +67,7 @@ patch(OrderSummary.prototype, {
                     });
                     return;
                 }
+                line.price_type = "manual";
                 line.setUnitPrice(amount);
                 line.gift_card_vals = {
                     ...line.gift_card_vals,
