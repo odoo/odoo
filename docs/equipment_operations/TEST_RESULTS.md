@@ -59,3 +59,15 @@ Enterprise sources are not installed. This is NOT an Enterprise/Odoo.sh certific
   standard-rate alert activities; no accounting entry is created by this addon.
 - Log: /workspace/eq-phase5-final.log. Purchase procurement, stock returns/net issue
   reports and battery lifecycle management remain outside this subset.
+
+## EQ-SP06 (inspection and corrective maintenance subset)
+
+- Full upgrade suite at 15:08:21 UTC: **0 failed, 0 errors of 18 tests**.
+- A critical brake failure immediately blocks the equipment; dispatch and manual
+  return-to-service fail. A native corrective maintenance request is created once.
+  Release requires independent safety review, documented correction and completed
+  linked maintenance. Reservation succeeds only after release.
+- Checklist identity and severity are snapshots; callers cannot forge them or
+  edit submitted results. Reported critical failures cannot be overwritten/deleted.
+- Log: /workspace/eq-phase6-final.log. Condition-based maintenance, license expiry
+  automation, incident/injury management and operating-hour MTBF/MTTR remain open.
