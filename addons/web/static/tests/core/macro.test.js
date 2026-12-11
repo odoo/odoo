@@ -160,8 +160,8 @@ test("onStep function is called at each step", async () => {
         },
         steps: [
             {
-                action: () => {
-                    console.log("brol");
+                action() {
+                    expect.step("brol");
                 },
             },
             {
@@ -174,7 +174,7 @@ test("onStep function is called at each step", async () => {
     }).start();
     await waitForMacro();
     expect(span).toHaveText("1");
-    expect.verifySteps([0, 1]);
+    expect.verifySteps(["brol", 0, 1]);
 });
 
 test("trigger can be a function returning an htmlelement", async () => {
