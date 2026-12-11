@@ -629,15 +629,19 @@ Please change the quantity done or the rounding precision in your settings.""",
         2. Additional lots should be handled sequentially assigning the macimum between the
            remaining demand and the available quantity of the lot if none is available.
         """
+        # Read the lots to set beforehand: writing the move lines of a move
+        # recomputes `lot_ids` of the other moves from their move lines
+        lots_by_move = {move: move.lot_ids for move in self}
         for move in self:
             if move.product_id.tracking == 'none':
                 continue
-            if move.state == 'assigned' and all(ml.lot_id in move.lot_ids for ml in move.move_line_ids) and move.move_line_ids.lot_id == move.lot_ids:
+            move_lots = lots_by_move[move]
+            if move.state == 'assigned' and all(ml.lot_id in move_lots for ml in move.move_line_ids) and move.move_line_ids.lot_id == move_lots:
                 continue
             product = move.product_id
             uom = move.product_id.uom_id if move.product_id.tracking == 'serial' else move.product_uom
             move_lines_commands = []
-            lot_id_by_name = {lot.name: lot.id for lot in move.lot_ids}
+            lot_id_by_name = {lot.name: lot.id for lot in move_lots}
             available_move_line_ids = []
             free_uom_qty = move.product_uom._compute_quantity(max(move.quantity, move.product_uom_qty), product.uom_id)
             assigned_lot_ids = set()
@@ -659,10 +663,10 @@ Please change the quantity done or the rounding precision in your settings.""",
             # Since each lot needs to be represented by a move line we will by default
             # reserve at least 1 unit (in the product.uom_id) for each lot the
             # exceeding free_uom_qty can then be assigned from available quantity
-            extra_uom_qty = free_uom_qty - len(set(move.lot_ids.ids) - assigned_lot_ids)
+            extra_uom_qty = free_uom_qty - len(set(move_lots.ids) - assigned_lot_ids)
             if not should_bypass_reservation:
                 quants_by_lot = self.env['stock.quant']._gather(move.product_id, move.location_id).grouped('lot_id')
-            for lot in move.lot_ids:
+            for lot in move_lots:
                 if lot.id in assigned_lot_ids:
                     continue
                 if should_bypass_reservation:
@@ -685,7 +689,7 @@ Please change the quantity done or the rounding precision in your settings.""",
                         if move.product_id.tracking == 'lot' and product.uom_id.compare(extra_uom_qty, 0.0) > 0:
                             quantity_to_reserve += extra_uom_qty
                             extra_uom_qty = 0
-                        move_line_vals = self._prepare_move_line_vals(quantity=quantity_to_reserve)
+                        move_line_vals = move._prepare_move_line_vals(quantity=quantity_to_reserve)
                         move_line_vals.update({'lot_id': lot.id, 'lot_name': lot.name})
                         if move.product_id.tracking == 'serial':
                             move_line_vals.update({'quantity': 1.0, 'product_uom_id': product.uom_id.id})
@@ -700,7 +704,7 @@ Please change the quantity done or the rounding precision in your settings.""",
                             continue
                         quantity_to_reserve = min(quant.available_quantity, max(extra_uom_qty if reserved else extra_uom_qty + 1, 1))
                         if product.uom_id.compare(quantity_to_reserve, 0.0) > 0:
-                            move_line_vals = self._prepare_move_line_vals(quantity=quantity_to_reserve, reserved_quant=quant)
+                            move_line_vals = move._prepare_move_line_vals(quantity=quantity_to_reserve, reserved_quant=quant)
                             move_line_vals.update({'lot_id': lot.id, 'lot_name': lot.name})
                             if move.product_id.tracking == 'serial':
                                 quantity_to_reserve = 1
@@ -710,7 +714,7 @@ Please change the quantity done or the rounding precision in your settings.""",
                             reserved = True
                     # If no reservation has been made from existing quant reserve a qty of 1 product.uom_id
                     if not reserved:
-                        move_line_vals = self._prepare_move_line_vals(quantity=1.0)
+                        move_line_vals = move._prepare_move_line_vals(quantity=1.0)
                         move_line_vals.update({'lot_id': lot.id, 'lot_name': lot.name})
                         if move.product_id.tracking == 'serial':
                             move_line_vals.update({'quantity': 1.0, 'product_uom_id': product.uom_id.id})
@@ -734,7 +738,7 @@ Please change the quantity done or the rounding precision in your settings.""",
         # user-set value is kept and the recompute triggered by this
         # inverse rewriting `move_line_ids` does not override it. Force
         # the recompute to keep `quantity` in sync with the move lines
-        self.env.add_to_compute(move._fields['quantity'], move)
+        self.env.add_to_compute(self._fields['quantity'], self)
 
     @api.depends('picking_type_id', 'date', 'priority', 'state')
     def _compute_reservation_date(self):
