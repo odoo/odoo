@@ -1011,3 +1011,30 @@ class TestMassMailingActions(MassMailCommon):
         action = mailing_with_attachment.action_new_mailing_from_template()
 
         self.assertNotEqual(action['context']['default_attachment_ids'], mailing_with_attachment.attachment_ids.ids)
+
+    def test_mailing_action_preview_new_mailing_from_template(self):
+        """ The defaults given by "Use this" must not leak into the preview and test wizards. """
+        template = self.env['mailing.mailing'].create({
+            'body_html': '<p>Template Body</p>',
+            'is_template': True,
+            'subject': 'Template Subject',
+        })
+        action = template.action_new_mailing_from_template()
+        mailing = self.env['mailing.mailing'].with_user(self.user_marketing).with_context(action['context']).create({
+            'subject': 'New Subject',
+            'body_html': '<p>New Body</p>',
+        })
+
+        preview_action = mailing.action_preview()
+        for wizard_action in (preview_action, mailing.action_test()):
+            self.assertEqual(
+                [key for key in wizard_action['context'] if key.startswith('default_')],
+                ['default_mass_mailing_id'],
+            )
+
+        preview = Form.from_action(self.env(user=self.user_marketing), preview_action)
+        self.assertEqual(preview.subject, 'New Subject')
+        self.assertIn('New Body', preview.body_html)
+        self.assertEqual(preview.email_from, mailing.email_from)
+        self.assertTrue(preview.reply_to)
+        self.assertTrue(preview.preview_record_ref)
