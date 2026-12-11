@@ -104,12 +104,12 @@ class SaleOrderLine(models.Model):
         """
         for line in self:
             last_purchase_line = self.env['purchase.order.line'].search([('sale_line_id', '=', line.id)], order='create_date DESC', limit=1)
+            increased_qty = new_qty - origin_values.get(line.id, 0.0)
             if last_purchase_line.state in ['draft', 'sent', 'to approve']:  # update qty for draft PO lines
-                quantity = line.product_uom._compute_quantity(new_qty, last_purchase_line.product_uom)
-                last_purchase_line.write({'product_qty': quantity})
+                quantity = line.product_uom._compute_quantity(increased_qty, last_purchase_line.product_uom)
+                last_purchase_line.write({'product_qty': last_purchase_line.product_qty + quantity})
             elif last_purchase_line.state in ['purchase', 'done', 'cancel']:  # create new PO, by forcing the quantity as the difference from SO line
-                quantity = new_qty - origin_values.get(line.id, 0.0)
-                line._purchase_service_create(quantity=quantity)
+                line._purchase_service_create(quantity=increased_qty)
 
     def _purchase_get_date_order(self, supplierinfo):
         """ return the ordered date for the purchase order, computed as : SO commitment date - supplier delay """
