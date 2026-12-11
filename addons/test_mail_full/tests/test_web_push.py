@@ -4,11 +4,18 @@ import json
 import socket
 from datetime import datetime
 
+import requests
+
 import odoo
 from odoo.tools.misc import mute_logger
 from odoo.addons.mail.models.partner_devices import InvalidVapidError
 from odoo.addons.mail.tests.common import mail_new_test_user
-from odoo.addons.mail.web_push import ENCRYPTION_BLOCK_OVERHEAD, ENCRYPTION_HEADER_SIZE
+from odoo.addons.mail.web_push import (
+    ENCRYPTION_BLOCK_OVERHEAD,
+    ENCRYPTION_HEADER_SIZE,
+    DeviceUnreachableError,
+    push_to_end_point,
+)
 from odoo.addons.sms.tests.common import SMSCommon
 from odoo.addons.test_mail.data.test_mail_data import MAIL_TEMPLATE
 from odoo.tests import tagged
@@ -59,6 +66,19 @@ class TestWebPushNotification(SMSCommon):
 
         cls.env['mail.partner.device'].get_web_push_vapid_public_key()
 
+        addresses = {"private.odoo.com": "10.0.0.1", "test.odoo.com": "1.1.1.1"}
+
+        def mock_getaddrinfo(host, port, *args, **kwargs):
+            if host == "unresolved.odoo.com":
+                raise socket.gaierror(socket.EAI_NONAME, "Name or service not known")
+            address = addresses.get(host, host)
+            family = socket.AF_INET6 if ":" in address else socket.AF_INET
+            return [(family, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", (address, port))]
+
+        cls.startClassPatcher(patch.object(socket, "getaddrinfo", mock_getaddrinfo))
+        cls.registry.enter_test_mode(cls.cr)
+        cls.addClassCleanup(cls.registry.leave_test_mode)
+
         cls.vapid_public_key = cls.env['mail.partner.device'].get_web_push_vapid_public_key()
 
         cls.env['mail.partner.device'].sudo().create([{
@@ -98,6 +118,7 @@ class TestWebPushNotification(SMSCommon):
             record_name=self.record_simple._name,
         )
 
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         push_to_end_point.assert_not_called()
 
@@ -109,6 +130,7 @@ class TestWebPushNotification(SMSCommon):
             record_name=self.record_simple._name,
         )
 
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         push_to_end_point.assert_called_once()
         payload_value = json.loads(push_to_end_point.call_args.kwargs['payload'])
@@ -144,6 +166,7 @@ class TestWebPushNotification(SMSCommon):
             'container_id': container.id,
         })
         self.flush_tracking()
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         push_to_end_point.assert_not_called()
 
@@ -158,6 +181,7 @@ class TestWebPushNotification(SMSCommon):
             'container_id': container2.id,
         })
         self.flush_tracking()
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         push_to_end_point.assert_called_once()
         payload_value = json.loads(push_to_end_point.call_args.kwargs['payload'])
@@ -170,6 +194,7 @@ class TestWebPushNotification(SMSCommon):
         self.direct_message_channel.with_user(self.user_email).message_post(
             body='Test', message_type='comment', subtype_xmlid='mail.mt_comment')
 
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         push_to_end_point.assert_called_once()
         self.assertEqual(push_to_end_point.call_args.kwargs['device']['endpoint'], 'https://test.odoo.com/webpush/user2')
@@ -182,6 +207,7 @@ class TestWebPushNotification(SMSCommon):
         self.group_chat_channel.with_user(self.user_email).message_post(
             body='Test', message_type='comment', subtype_xmlid='mail.mt_comment')
 
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         push_to_end_point.assert_called_once()
         payload_value = json.loads(push_to_end_point.call_args.kwargs['payload'])
@@ -197,6 +223,7 @@ class TestWebPushNotification(SMSCommon):
         self.group_chat_channel.with_user(self.env.ref('base.public_user')).with_context(guest=self.guest).message_post(
             body='Test', message_type='comment', subtype_xmlid='mail.mt_comment')
 
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         self.assertEqual(push_to_end_point.call_count, 2)  # the 2 partners
         payload_value = json.loads(push_to_end_point.call_args.kwargs['payload'])
@@ -216,6 +243,7 @@ class TestWebPushNotification(SMSCommon):
         self.direct_message_channel.with_user(self.user_email).message_post(
             body='Test', message_type='comment', subtype_xmlid='mail.mt_comment')
 
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         push_to_end_point.assert_not_called()
 
@@ -226,6 +254,7 @@ class TestWebPushNotification(SMSCommon):
         self.record_simple.with_user(self.user_email).message_post(
             body='Test', message_type='comment', subtype_xmlid='mail.mt_comment'
         )
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         push_to_end_point.assert_called_once()
 
@@ -236,6 +265,7 @@ class TestWebPushNotification(SMSCommon):
         self.group_channel.with_user(self.user_email).message_post(
             body='Test', partner_ids=self.user_inbox.partner_id.ids,
             message_type='comment', subtype_xmlid='mail.mt_comment')
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         push_to_end_point.assert_called_once()
 
@@ -248,8 +278,31 @@ class TestWebPushNotification(SMSCommon):
                  self.user_inbox.partner_id.id,
             message_type='comment', subtype_xmlid='mail.mt_comment'
         )
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         push_to_end_point.assert_called_once()
+
+    @patch.object(odoo.addons.mail.models.mail_thread, "push_to_end_point")
+    def test_notify_by_push_after_commit(self, push_to_end_point):
+        bus_pending_at_push = []
+        push_to_end_point.side_effect = lambda **kwargs: bus_pending_at_push.append(
+            "bus.bus.channels" in self.env.cr.postcommit.data,
+        )
+        chat = (
+            self.env["discuss.channel"]
+            .with_user(self.user_email)
+            .channel_get(partners_to=self.user_inbox.partner_id.ids)
+        )
+        self.env.cr.postcommit.run()
+        chat.with_user(self.user_email).message_post(
+            body="Test Push",
+            message_type="comment",
+            subtype_xmlid="mail.mt_comment",
+        )
+        push_to_end_point.assert_not_called()
+        self.assertIn("bus.bus.channels", self.env.cr.postcommit.data)
+        self.env.cr.postcommit.run()
+        self.assertEqual(bus_pending_at_push, [False], "bus notify should run before the push")
 
     @patch.object(odoo.addons.mail.models.mail_thread, 'push_to_end_point')
     def test_push_notifications_mail_replay(self, push_to_end_point):
@@ -275,6 +328,7 @@ class TestWebPushNotification(SMSCommon):
             subject='Test Subject Reply By mail',
             extra='In-Reply-To:\r\n\t%s\n' % fake_email.message_id,
         )
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         push_to_end_point.assert_called_once()
         payload_value = json.loads(push_to_end_point.call_args.kwargs['payload'])
@@ -325,6 +379,7 @@ class TestWebPushNotification(SMSCommon):
             record_name=self.record_simple._name,
         )
 
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         post.assert_called_once()
         self.assertEqual(post.call_args.args[0], 'https://test.odoo.com/webpush/user2')
@@ -340,13 +395,15 @@ class TestWebPushNotification(SMSCommon):
     @patch.object(odoo.addons.mail.models.mail_thread.Session, 'post',
                   return_value=SimpleNamespace(**{'status_code': 404, 'text': 'Device Unreachable'}))
     def test_push_notifications_device_unreachable(self, post):
-        with mute_logger('odoo.addons.mail.web_push'):
-            self.record_simple.with_user(self.user_email).message_notify(
-                partner_ids=self.user_inbox.partner_id.ids,
-                body='Test message send via Web Push',
-                subject='Test Activity',
-                record_name=self.record_simple._name,
-            )
+        with mute_logger("odoo.addons.mail.web_push"):
+            for _ in range(2):
+                self.record_simple.with_user(self.user_email).message_notify(
+                    partner_ids=self.user_inbox.partner_id.ids,
+                    body="Test message send via Web Push",
+                    subject="Test Activity",
+                    record_name=self.record_simple._name,
+                )
+            self.env.cr.postcommit.run()
 
         self._assert_notification_count_for_cron(0)
         post.assert_called_once()
@@ -377,6 +434,7 @@ class TestWebPushNotification(SMSCommon):
             record_name=self.record_simple._name,
         )
 
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         post.assert_called_once()
         # Test that the device with the invalid TLD is deleted from the DB
@@ -411,6 +469,173 @@ class TestWebPushNotification(SMSCommon):
                 'ERROR:odoo.addons.mail.models.web_push:An error occurred while trying to send web push: Oops, network error',
             ] * 5)
 
+    def _register_device(self, user, endpoint, **kwargs):
+        self.env["mail.partner.device"].with_user(user).register_devices(
+            endpoint=endpoint,
+            keys={
+                "p256dh": "BGbhnoP_91U7oR59BaaSx0JnDv2oEooYnJRV2AbY5TBeKGCRCf0HcIJ9bOKchUCDH4cHYWo9SYDz3U-8vSxPL_A",
+                "auth": "DJFdtAgZwrT6yYkUMgUqow",
+            },
+            vapid_public_key=self.vapid_public_key,
+            **kwargs,
+        )
+
+    def test_register_devices_endpoint(self):
+        for endpoint, is_registered in [
+            ("https://test.odoo.com/webpush/new", True),
+            ("http://test.odoo.com/webpush/http", False),
+            ("https://127.0.0.1/webpush/loopback", False),
+            ("https://169.254.169.254/webpush/link-local", False),
+            ("https://[::1]/webpush/loopback-v6", False),
+            ("https://private.odoo.com\\@test.odoo.com/webpush/host", False),
+            ("https://private.odoo.com/webpush/private", False),
+            ("https://test.odoo.invalid/webpush/invalid", False),
+        ]:
+            with self.subTest(endpoint=endpoint):
+                self._register_device(self.user_email, endpoint)
+                self.assertEqual(
+                    bool(self.env["mail.partner.device"].search([("endpoint", "=", endpoint)])),
+                    is_registered,
+                )
+
+    def test_push_to_end_point_connected_address(self):
+        device = self.env["mail.partner.device"].search([("endpoint", "like", "/user2")])
+        addresses = []
+
+        def getaddrinfo(host, port, *args, **kwargs):
+            addresses.append("127.0.0.1" if addresses else "1.1.1.1")
+            return [(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", (addresses[-1], port))]
+
+        def send(session, request, allow_redirects, **kwargs):
+            return session.get_adapter(request.url).send(request, **kwargs)
+
+        session = requests.Session()
+        session.trust_env = False
+        with (
+            socket.create_server(("127.0.0.1", 0)) as server,
+            patch.object(socket, "getaddrinfo", getaddrinfo),
+            patch.object(requests.Session, "send", send),
+            self.assertRaises(DeviceUnreachableError),
+        ):
+            push_to_end_point(
+                base_url=self.env["mail.partner.device"].get_base_url(),
+                device={
+                    "id": device.id,
+                    "endpoint": f"https://push.odoo.com:{server.getsockname()[1]}/webpush",
+                    "keys": device.keys,
+                },
+                payload=json.dumps({"title": "Test"}),
+                vapid_private_key=self.env["ir.config_parameter"].sudo().get_param("mail.web_push_vapid_private_key"),
+                vapid_public_key=self.vapid_public_key,
+                session=session,
+            )
+        self.assertEqual(addresses, ["1.1.1.1", "127.0.0.1"])
+
+    def test_register_devices_endpoint_unresolved(self):
+        for proxies, is_registered in [
+            ({}, False),
+            ({"https": "http://proxy.odoo.com:3128"}, True),
+        ]:
+            endpoint = f"https://unresolved.odoo.com/webpush/{is_registered}"
+            with (
+                self.subTest(proxies=proxies),
+                patch.object(
+                    odoo.addons.mail.web_push,
+                    "get_environ_proxies",
+                    return_value=proxies,
+                ),
+            ):
+                self._register_device(self.user_email, endpoint)
+                self.assertEqual(
+                    bool(self.env["mail.partner.device"].search([("endpoint", "=", endpoint)])),
+                    is_registered,
+                )
+
+    def test_register_devices_previous_endpoint(self):
+        self._register_device(
+            self.user_email,
+            "https://test.odoo.com/webpush/new1",
+            previousEndpoint="https://test.odoo.com/webpush/user2",
+        )
+        devices = self.env["mail.partner.device"].search([])
+        self.assertEqual(
+            devices.filtered(lambda d: d.endpoint.endswith("/user2")).partner_id,
+            self.user_inbox.partner_id,
+        )
+        self.assertEqual(
+            devices.filtered(lambda d: d.endpoint.endswith("/new1")).partner_id,
+            self.user_email.partner_id,
+        )
+        self._register_device(
+            self.user_email,
+            "https://test.odoo.com/webpush/new2",
+            previousEndpoint="https://test.odoo.com/webpush/user1",
+        )
+        self.assertEqual(
+            set(
+                self.env["mail.partner.device"]
+                .search([("partner_id", "=", self.user_email.partner_id.id)])
+                .mapped("endpoint")
+            ),
+            {"https://test.odoo.com/webpush/new1", "https://test.odoo.com/webpush/new2"},
+        )
+
+    def test_register_devices_endpoint_changed(self):
+        for _ in range(2):
+            self._register_device(
+                self.user_email,
+                "https://test.odoo.com/webpush/user1-new",
+                previousEndpoint="https://test.odoo.com/webpush/user1",
+            )
+            self.assertEqual(
+                self.env["mail.partner.device"]
+                .search([("partner_id", "=", self.user_email.partner_id.id)])
+                .mapped("endpoint"),
+                ["https://test.odoo.com/webpush/user1-new"],
+            )
+
+    def test_unregister_devices(self):
+        device_model = self.env["mail.partner.device"]
+        device_model.with_user(self.user_email).unregister_devices(
+            endpoint="https://test.odoo.com/webpush/user2"
+        )
+        self.assertTrue(
+            device_model.search([("endpoint", "=", "https://test.odoo.com/webpush/user2")])
+        )
+        device_model.with_user(self.user_email).unregister_devices(
+            endpoint="https://test.odoo.com/webpush/user1"
+        )
+        self.assertFalse(
+            device_model.search([("endpoint", "=", "https://test.odoo.com/webpush/user1")])
+        )
+
+    @patch.object(
+        odoo.addons.mail.models.mail_thread.Session,
+        "post",
+        return_value=SimpleNamespace(status_code=201, text="Ok"),
+    )
+    def test_push_notifications_endpoint_refused(self, post):
+        keys = self.env["mail.partner.device"].search([("endpoint", "like", "/user2")]).keys
+        self.env["mail.partner.device"].sudo().create([
+            {"endpoint": endpoint, "keys": keys, "partner_id": self.user_inbox.partner_id.id}
+            for endpoint in ["http://test.odoo.com/webpush/http", "https://10.0.0.2/webpush/private"]
+        ])
+        self.record_simple.with_user(self.user_email).message_notify(
+            partner_ids=self.user_inbox.partner_id.ids,
+            body="Test message send via Web Push",
+            subject="Test Activity",
+            record_name=self.record_simple._name,
+        )
+        self.env.cr.postcommit.run()
+        post.assert_called_once()
+        self.assertEqual(post.call_args.args[0], "https://test.odoo.com/webpush/user2")
+        self.assertFalse(post.call_args.kwargs["allow_redirects"])
+        self.assertEqual(
+            self.env["mail.partner.device"]
+            .search([("partner_id", "=", self.user_inbox.partner_id.id)])
+            .mapped("endpoint"),
+            ["https://test.odoo.com/webpush/user2"],
+        )
 
     def test_push_notification_regenerate_vpaid_keys(self):
         ir_params_sudo = self.env['ir.config_parameter'].sudo()
@@ -460,6 +685,7 @@ class TestWebPushNotification(SMSCommon):
             subject='Test Payload',
             record_name=self.record_simple._name,
         )
+        self.env.cr.postcommit.run()
         base_payload_size = len(thread_push_mock.call_args.kwargs['payload'].encode())
         effective_payload_size_limit = self.env['mail.thread']._truncate_payload_get_max_payload_length()
         # this is just a sanity check that the value makes sense, feel free to update as needed
@@ -492,6 +718,7 @@ class TestWebPushNotification(SMSCommon):
                     subject='Test Payload',
                     record_name=self.record_simple._name,
                 )
+                self.env.cr.postcommit.run()
 
                 encrypted_payload = session_post_mock.call_args.kwargs['data']
                 payload_before_encryption = thread_push_mock.call_args.kwargs['payload']
@@ -532,6 +759,7 @@ class TestWebPushNotification(SMSCommon):
             subject='Test Payload',
             record_name=self.record_simple._name,
         )
+        self.env.cr.postcommit.run()
         base_payload = thread_push_mock.call_args.kwargs['payload'].encode()
         base_payload_size = len(base_payload)
         encryption_overhead = ENCRYPTION_HEADER_SIZE + ENCRYPTION_BLOCK_OVERHEAD
@@ -559,6 +787,7 @@ class TestWebPushNotification(SMSCommon):
                     subject='Test Payload',
                     record_name=self.record_simple._name,
                 )
+                self.env.cr.postcommit.run()
                 payload_at_push = thread_push_mock.call_args.kwargs['payload']
                 payload_before_encrypt = web_push_encrypt_payload_mock.call_args.args[0]
                 encrypted_payload = session_post_mock.call_args.kwargs['data']
