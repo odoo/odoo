@@ -1591,8 +1591,34 @@ class SaleOrder(models.Model):
         'points'.
         """
         self.ensure_one()
+        products_qties, products_per_rule, productless_order_lines_per_rule = (
+            self._get_program_check_quantities(programs)
+        )
+        so_products_per_rule, lines_per_rule = self._get_program_check_amounts(
+            programs, productless_order_lines_per_rule
+        )
+        return {
+            program: self._compute_program_points(
+                program,
+                products_qties,
+                products_per_rule,
+                productless_order_lines_per_rule,
+                so_products_per_rule,
+                lines_per_rule,
+            )
+            for program in programs
+        }
 
-        # Prepare quantities
+    def _get_program_check_quantities(self, programs):
+        """Compute how much of each ordered product (ignoring already-rewarded lines) is on the
+        order, and which products/lines each of `programs`' rules can apply to.
+
+        Returns a tuple:
+        - products_qties: ordered quantity per product, rewarded lines excluded
+        - products_per_rule: valid products per rule, among the ordered (non-rewarded) products
+        - productless_order_lines_per_rule: order lines with no product, per rule they trigger
+        """
+        self.ensure_one()
         order_lines = self._get_not_rewarded_order_lines()
         productless_order_lines = order_lines.filtered(lambda line: not line.product_id)
         products = order_lines.product_id
@@ -1609,8 +1635,17 @@ class SaleOrder(models.Model):
             for rule in programs.rule_ids
             if rule._get_valid_product_domain().is_true() and rule.program_type != "gift_card"
         }
+        return products_qties, products_per_rule, productless_order_lines_per_rule
 
-        # Prepare amounts
+    def _get_program_check_amounts(self, programs, productless_order_lines_per_rule):
+        """Group order lines (and their price) per rule of `programs` they count towards, for the
+        purpose of checking the rule's minimum amount to reach.
+
+        Returns a tuple:
+        - so_products_per_rule: valid products per rule, among every order line's product
+        - lines_per_rule: order lines (with a non-zero price) that count towards each rule
+        """
+        self.ensure_one()
         so_products_per_rule = programs._get_valid_products(self.order_line.product_id)
         lines_per_rule = defaultdict(lambda: self.env["sale.order.line"])
         # Skip lines that have no effect on the minimum amount to reach.
@@ -1654,168 +1689,176 @@ class SaleOrder(models.Model):
                         rule, []
                     ) or line in productless_order_lines_per_rule.get(rule, []):
                         lines_per_rule[rule] |= line._get_lines_with_price()
+        return so_products_per_rule, lines_per_rule
 
-        result = {}
-        for program in programs:
-            # Used for error messages
-            # By default False, but True if no rules and applies_on current -> misconfigured coupons
-            # program.
-            # Stays false if all triggers have a code and none have been activated.
-            code_matched = not bool(program.rule_ids) and program.applies_on == "current"
-            minimum_amount_matched = code_matched
-            product_qty_matched = code_matched
-            points = 0
-            # Some rules may split their points per unit / money spent
-            #  (i.e. gift cards 2x50$ must result in two 50$ codes)
-            rule_points = []
-            program_result = result.setdefault(program, {})
-            for rule in program.rule_ids:
-                # prevent bottomless ewallet spending
-                if (
-                    program.program_type == "ewallet" and not program.trigger_product_ids
-                ):  # TODO(loti): should probably do the same for gift card (see https://www.odoo.com/odoo/project.task/3756134)
-                    break
-                if rule.mode == "with_code" and rule not in self.code_enabled_rule_ids:
-                    continue
-                code_matched = True
-                rule_amount = rule._compute_amount(self.currency_id)
-                untaxed_amount = sum(lines_per_rule[rule].mapped("price_subtotal"))
-                tax_amount = sum(lines_per_rule[rule].mapped("price_tax"))
-                if rule_amount > (
-                    (rule.minimum_amount_tax_mode == "incl" and (untaxed_amount + tax_amount))
-                    or untaxed_amount
-                ):
-                    continue
-                minimum_amount_matched = True
-                rule_products = products_per_rule.get(rule, self.env["product.product"])
-                rule_productless_lines = productless_order_lines_per_rule.get(
-                    rule, self.env["sale.order.line"]
-                )
-                if not rule_products and not rule_productless_lines:
-                    continue
-                ordered_rule_products_qty = sum(
-                    products_qties[product] for product in rule_products
-                ) + sum(rule_productless_lines.mapped("product_uom_qty"))
-                if ordered_rule_products_qty < rule.minimum_qty:
-                    continue
-                product_qty_matched = True
-                if not rule.reward_point_amount:
-                    continue
-                # Count all points separately if the order is for the future and the split option is
-                # enabled.
-                if (
-                    program.applies_on == "future"
-                    and rule.reward_point_split
-                    and rule.reward_point_mode != "order"
-                ):
-                    if rule.reward_point_mode == "unit":
-                        rule_points.extend(
-                            rule.reward_point_amount for _ in range(int(ordered_rule_products_qty))
-                        )
-                    elif rule.reward_point_mode == "money":
-                        # NOTE(claude): investigated and empirically verified - not a bug. Despite
-                        # iterating the full `self.order_line`, the filter right below already
-                        # scopes correctly to this rule's own products (`rule_products`/
-                        # `rule_productless_lines`), plus the reward/combo exclusions that are
-                        # needed regardless (a reward line can share a product_id with a regular
-                        # eligible line). Iterating a pre-filtered line set instead would be more
-                        # efficient/readable, but produces the exact same result.
-                        for line in self.order_line:
-                            if (
-                                line.is_reward_line
-                                or line.combo_item_id
-                                or (
-                                    line.product_id not in rule_products
-                                    and line not in rule_productless_lines
-                                )
-                                or line.product_uom_qty <= 0
-                            ):
-                                continue
-                            line_price_total = self._get_order_line_price(line, "price_total")
-                            points_per_unit = float_round(
-                                (
-                                    rule.reward_point_amount
-                                    * line_price_total
-                                    / line.product_uom_qty
-                                ),
-                                # TODO(loti): should we use the currency's rounding instead?
-                                precision_digits=2,
-                                rounding_method="DOWN",
-                            )
-                            if not points_per_unit:
-                                continue
-                            # TODO(loti): this isn't really a split per unit (since unit is money
-                            # and not uom_qty). Is this intended?
-                            rule_points.extend([points_per_unit] * int(line.product_uom_qty))
-                # TODO(loti): this comment seems oddly placed...
-                # All checks have been passed we can now compute the points to give
-                elif rule.reward_point_mode == "order":
-                    points += rule.reward_point_amount
+    def _compute_program_points(
+        self,
+        program,
+        products_qties,
+        products_per_rule,
+        productless_order_lines_per_rule,
+        so_products_per_rule,
+        lines_per_rule,
+    ):
+        """Check whether `program` is applicable to the order and compute the points it gives.
+
+        Returns a dict with either an 'error' key (the reason the program can't apply) or a
+        'points' key (the list of point batches the program's rules give - usually a single
+        value, but some rules split their points, e.g. gift cards: 2x50$ must result in two 50$
+        codes).
+        """
+        self.ensure_one()
+        # Used for error messages
+        # By default False, but True if no rules and applies_on current -> misconfigured coupons
+        # program.
+        # Stays false if all triggers have a code and none have been activated.
+        code_matched = not bool(program.rule_ids) and program.applies_on == "current"
+        minimum_amount_matched = code_matched
+        product_qty_matched = code_matched
+        points = 0
+        # Some rules may split their points per unit / money spent
+        #  (i.e. gift cards 2x50$ must result in two 50$ codes)
+        rule_points = []
+        program_result = {}
+        for rule in program.rule_ids:
+            # prevent bottomless ewallet spending
+            if (
+                program.program_type == "ewallet" and not program.trigger_product_ids
+            ):  # TODO(loti): should probably do the same for gift card (see https://www.odoo.com/odoo/project.task/3756134)
+                break
+            if rule.mode == "with_code" and rule not in self.code_enabled_rule_ids:
+                continue
+            code_matched = True
+            rule_amount = rule._compute_amount(self.currency_id)
+            untaxed_amount = sum(lines_per_rule[rule].mapped("price_subtotal"))
+            tax_amount = sum(lines_per_rule[rule].mapped("price_tax"))
+            if rule_amount > (
+                (rule.minimum_amount_tax_mode == "incl" and (untaxed_amount + tax_amount))
+                or untaxed_amount
+            ):
+                continue
+            minimum_amount_matched = True
+            rule_products = products_per_rule.get(rule, self.env["product.product"])
+            rule_productless_lines = productless_order_lines_per_rule.get(
+                rule, self.env["sale.order.line"]
+            )
+            if not rule_products and not rule_productless_lines:
+                continue
+            ordered_rule_products_qty = sum(
+                products_qties[product] for product in rule_products
+            ) + sum(rule_productless_lines.mapped("product_uom_qty"))
+            if ordered_rule_products_qty < rule.minimum_qty:
+                continue
+            product_qty_matched = True
+            if not rule.reward_point_amount:
+                continue
+            # Count all points separately if the order is for the future and the split option is
+            # enabled.
+            if (
+                program.applies_on == "future"
+                and rule.reward_point_split
+                and rule.reward_point_mode != "order"
+            ):
+                if rule.reward_point_mode == "unit":
+                    rule_points.extend(
+                        rule.reward_point_amount for _ in range(int(ordered_rule_products_qty))
+                    )
                 elif rule.reward_point_mode == "money":
-                    # Compute amount paid for rule
-                    # NOTE: this accounts for discounts -> 1 point per $ * (100$ - 30%) will
-                    # result in 70 points
-                    amount_paid = 0.0
-                    # TODO(claude): shadows the `rule_products` assigned above (from
-                    # `products_per_rule`, i.e. `_get_not_rewarded_order_lines().product_id`) with
-                    # a different source (`so_products_per_rule`, i.e. the unfiltered
-                    # `self.order_line.product_id`, reward/combo lines included). Harmless today -
-                    # this branch and the split "money" one above are mutually exclusive, and
-                    # `rule_products` gets reassigned fresh at the top of every rule iteration
-                    # anyway - but reusing the same name for a different value is confusing.
-                    rule_products = so_products_per_rule.get(rule, [])
-                    for line in self.order_line - self._get_no_effect_on_threshold_lines():
-                        if line.combo_item_id or line.reward_id.program_id.program_type in [
-                            "ewallet",
-                            # TODO(loti): ignore EW and GC because they're not really "free"
-                            # since you've already paid for them. They're more like payment
-                            # methods.
-                            "gift_card",
-                            program.program_type,
-                        ]:
+                    # NOTE(claude): investigated and empirically verified - not a bug. Despite
+                    # iterating the full `self.order_line`, the filter right below already
+                    # scopes correctly to this rule's own products (`rule_products`/
+                    # `rule_productless_lines`), plus the reward/combo exclusions that are
+                    # needed regardless (a reward line can share a product_id with a regular
+                    # eligible line). Iterating a pre-filtered line set instead would be more
+                    # efficient/readable, but produces the exact same result.
+                    for line in self.order_line:
+                        if (
+                            line.is_reward_line
+                            or line.combo_item_id
+                            or (
+                                line.product_id not in rule_products
+                                and line not in rule_productless_lines
+                            )
+                            or line.product_uom_qty <= 0
+                        ):
                             continue
                         line_price_total = self._get_order_line_price(line, "price_total")
-                        amount_paid += (
-                            line_price_total
-                            if line.product_id in rule_products or line in rule_productless_lines
-                            else 0.0
+                        points_per_unit = float_round(
+                            (rule.reward_point_amount * line_price_total / line.product_uom_qty),
+                            # TODO(loti): should we use the currency's rounding instead?
+                            precision_digits=2,
+                            rounding_method="DOWN",
                         )
+                        if not points_per_unit:
+                            continue
+                        # TODO(loti): this isn't really a split per unit (since unit is money
+                        # and not uom_qty). Is this intended?
+                        rule_points.extend([points_per_unit] * int(line.product_uom_qty))
+            # TODO(loti): this comment seems oddly placed...
+            # All checks have been passed we can now compute the points to give
+            elif rule.reward_point_mode == "order":
+                points += rule.reward_point_amount
+            elif rule.reward_point_mode == "money":
+                # Compute amount paid for rule
+                # NOTE: this accounts for discounts -> 1 point per $ * (100$ - 30%) will
+                # result in 70 points
+                amount_paid = 0.0
+                # TODO(claude): shadows the `rule_products` assigned above (from
+                # `products_per_rule`, i.e. `_get_not_rewarded_order_lines().product_id`) with
+                # a different source (`so_products_per_rule`, i.e. the unfiltered
+                # `self.order_line.product_id`, reward/combo lines included). Harmless today -
+                # this branch and the split "money" one above are mutually exclusive, and
+                # `rule_products` gets reassigned fresh at the top of every rule iteration
+                # anyway - but reusing the same name for a different value is confusing.
+                rule_products = so_products_per_rule.get(rule, [])
+                for line in self.order_line - self._get_no_effect_on_threshold_lines():
+                    if line.combo_item_id or line.reward_id.program_id.program_type in [
+                        "ewallet",
+                        # TODO(loti): ignore EW and GC because they're not really "free"
+                        # since you've already paid for them. They're more like payment
+                        # methods.
+                        "gift_card",
+                        program.program_type,
+                    ]:
+                        continue
+                    line_price_total = self._get_order_line_price(line, "price_total")
+                    amount_paid += (
+                        line_price_total
+                        if line.product_id in rule_products or line in rule_productless_lines
+                        else 0.0
+                    )
 
-                    points += float_round(
-                        rule.reward_point_amount * amount_paid,
-                        # TODO(loti): should we use the currency's rounding instead?
-                        precision_digits=2,
-                        rounding_method="DOWN",
-                    )
-                elif rule.reward_point_mode == "unit":
-                    points += rule.reward_point_amount * ordered_rule_products_qty
-            # NOTE: for programs that are nominative, we always allow the program to be "applied" on
-            # the order with 0 points so that `_get_claimable_rewards` returns the rewards
-            # associated with those programs.
-            if not program.is_nominative:
-                if not code_matched:
-                    program_result["error"] = self.env._(
-                        "This program requires a code to be applied."
-                    )
-                elif not minimum_amount_matched:
-                    program_result["error"] = self.env._(
-                        "To take advantage of this offer, your order must include at least"
-                        " %(amount)s %(currency)s of the eligible products.",
-                        amount=min(program.rule_ids.mapped("minimum_amount")),
-                        currency=program.currency_id.name,
-                    )
-                elif not product_qty_matched:
-                    program_result["error"] = self.env._(
-                        "You don't have the required product quantities on your sales order."
-                    )
-            # TODO(loti): the `is_public` check should be in `_allow_nominative_programs` IMO
-            elif self.partner_id.is_public and not self._allow_nominative_programs():
-                program_result["error"] = self.env._(
-                    "This program is not available for public users."
+                points += float_round(
+                    rule.reward_point_amount * amount_paid,
+                    # TODO(loti): should we use the currency's rounding instead?
+                    precision_digits=2,
+                    rounding_method="DOWN",
                 )
-            if "error" not in program_result:
-                program_result["points"] = [points] + rule_points
-        return result
+            elif rule.reward_point_mode == "unit":
+                points += rule.reward_point_amount * ordered_rule_products_qty
+        # NOTE: for programs that are nominative, we always allow the program to be "applied" on
+        # the order with 0 points so that `_get_claimable_rewards` returns the rewards
+        # associated with those programs.
+        if not program.is_nominative:
+            if not code_matched:
+                program_result["error"] = self.env._("This program requires a code to be applied.")
+            elif not minimum_amount_matched:
+                program_result["error"] = self.env._(
+                    "To take advantage of this offer, your order must include at least"
+                    " %(amount)s %(currency)s of the eligible products.",
+                    amount=min(program.rule_ids.mapped("minimum_amount")),
+                    currency=program.currency_id.name,
+                )
+            elif not product_qty_matched:
+                program_result["error"] = self.env._(
+                    "You don't have the required product quantities on your sales order."
+                )
+        # TODO(loti): the `is_public` check should be in `_allow_nominative_programs` IMO
+        elif self.partner_id.is_public and not self._allow_nominative_programs():
+            program_result["error"] = self.env._("This program is not available for public users.")
+        if "error" not in program_result:
+            program_result["points"] = [points] + rule_points
+        return program_result
 
     def __try_apply_program(self, program, coupon, status):
         self.ensure_one()
