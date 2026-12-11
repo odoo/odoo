@@ -144,6 +144,13 @@ class TestPdf(TransactionCase):
         attachments = list(pdf_reader.get_attachments())
         self.assertEqual(len(attachments), 2)
 
+    def test_odoo_pdf_file_reader_attachment_name_not_pdf_text(self):
+        # A name written as UTF-8 is not valid PDF text ('ß' = C3 9F)
+        with file_open('base/tests/files/attachment_name_not_pdf_text.pdf', 'rb') as file:
+            pdf_reader = pdf.OdooPdfFileReader(file, strict=False)
+            names = [name for name, _data in pdf_reader.get_attachments()]
+        self.assertEqual(names, ['Rechnung_Gießen.xml'])
+
     def test_odoo_pdf_file_reader_object_is_indirect_reference(self):
         # macOS Preview can write `/Info 5 0 R` in the catalog, with `5 0 obj 4 0 R endobj`
         objects = {
