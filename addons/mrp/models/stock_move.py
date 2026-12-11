@@ -410,11 +410,15 @@ class StockMove(models.Model):
         moves_ids_to_return = OrderedSet()
         moves_ids_to_unlink = OrderedSet()
         phantom_moves_vals_list = []
+        bom_by_company = {
+            company: self.env['mrp.bom'].sudo()._bom_find(moves.product_id, company_id=company.id, bom_type='phantom')
+            for company, moves in self.grouped('company_id').items()
+        }
         for move in self:
             if (not move.picking_type_id and not (move.is_scrap or self.env.context.get('skip_picking_assignation'))) or (move.production_id and move.production_id.product_id == move.product_id):
                 moves_ids_to_return.add(move.id)
                 continue
-            bom = self.env['mrp.bom'].sudo()._bom_find(move.product_id, company_id=move.company_id.id, bom_type='phantom')[move.product_id]
+            bom = bom_by_company[move.company_id][move.product_id]
             if not bom:
                 moves_ids_to_return.add(move.id)
                 continue
