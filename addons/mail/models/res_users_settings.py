@@ -1,5 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from datetime import datetime
+
 from odoo import api, fields, models
 
 
@@ -46,7 +48,7 @@ class ResUsersSettings(models.Model):
     def _notify_mute(self):
         for setting in self:
             setting._bus_send("res.users.settings", {"mute_until_dt": setting.mute_until_dt})
-            if setting.mute_until_dt and setting.mute_until_dt != -1:
+            if setting.mute_until_dt and setting.mute_until_dt != datetime.max:
                 self.env.ref("mail.ir_cron_discuss_users_settings_unmute")._trigger(setting.mute_until_dt)
 
     def set_custom_notifications(self, custom_notifications):
