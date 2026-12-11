@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextvars
 import logging
 import random
 import time
@@ -108,5 +109,5 @@ def retrying[T](func: Callable[[], T], env: Environment, *, close_on_commit: boo
 
     if not env.cr.closed:
         env.cr._closing = close_on_commit  # cursor should not be used after the commit
-        env.cr.commit()  # effectively commits and execute post-commits
+        contextvars.Context().run(env.cr.commit)  # effectively commits and execute post-commits
     return result
