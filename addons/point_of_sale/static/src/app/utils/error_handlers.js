@@ -3,7 +3,9 @@ import { odooExceptionTitleMap, ErrorDialog } from "@web/core/errors/error_dialo
 import { ConnectionLostError, RPCError } from "@web/core/network/rpc";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { useService } from "@web/core/utils/hooks";
+import { useEnv } from "@web/owl2/utils";
 import { _t } from "@web/core/l10n/translation";
+import { showConnectionLostDialog } from "@point_of_sale/app/plugins/pos_data_plugin";
 
 export function handleRPCError(error, dialog) {
     const { data } = error;
@@ -36,22 +38,13 @@ registry.category("error_handlers").add("pos-rpcErrorHandler", rpcErrorHandler);
 
 /** @type {import("registries").ErrorHandler} */
 export function offlineErrorHandler({ originalError }) {
-    const pos = useService("pos");
-    const dialog = useService("dialog");
-    if (originalError instanceof ConnectionLostError) {
-        if (!pos.data.network.warningTriggered) {
-            dialog.add(AlertDialog, {
-                title: _t("Connection Lost"),
-                body: _t(
-                    "Until the connection is reestablished, Odoo Point of Sale will operate with limited functionality."
-                ),
-                confirmLabel: _t("Continue with limited functionality"),
-            });
-            pos.data.network.warningTriggered = true;
-        }
-
-        return true;
+    if (!(originalError instanceof ConnectionLostError)) {
+        return;
     }
+    // The pos service is not available yet when the connection drops at start
+    const network = useEnv().services.pos?.data.network ?? {};
+    showConnectionLostDialog(useService("dialog"), network);
+    return true;
 }
 registry.category("error_handlers").add("pos-offlineErrorHandler", offlineErrorHandler);
 

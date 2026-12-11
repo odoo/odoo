@@ -112,6 +112,7 @@ export class DebugWidget extends Component {
             ),
             confirm: () => {
                 this.pos.data.network.unsyncData = [];
+                this.pos.data.saveUnsyncData();
                 const orders = this.pos.models["pos.order"].filter(
                     (order) => order.finalized === paid
                 );

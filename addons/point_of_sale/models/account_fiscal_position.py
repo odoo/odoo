@@ -1,4 +1,5 @@
-from odoo import models, api
+from odoo import api, models
+from odoo.fields import Domain
 
 
 class AccountFiscalPosition(models.Model):
@@ -7,8 +8,15 @@ class AccountFiscalPosition(models.Model):
 
     @api.model
     def _load_pos_data_domain(self, data):
-        partner_fp_ids = data['res.partner'].fiscal_position_id.ids if data['res.partner'] else []
-        return [('id', 'in', data['pos.config'].fiscal_position_ids.ids + data['pos.preset'].fiscal_position_id.ids + partner_fp_ids)]
+        config = data['pos.config']
+        # A partner's fiscal position can be any fiscal position of the company (set manually,
+        # applied automatically, or returned by a localization override of _get_fiscal_position).
+        # Loading them all is cheap, whereas computing fiscal_position_id on every loaded partner
+        # costs one query per partner.
+        return Domain.OR([
+            [('id', 'in', config.fiscal_position_ids.ids + data['pos.preset'].fiscal_position_id.ids)],
+            self._check_company_domain(config.company_id),
+        ])
 
     @api.model
     def _load_pos_data_dependencies(self):

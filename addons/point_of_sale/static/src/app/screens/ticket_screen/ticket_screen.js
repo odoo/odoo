@@ -1090,6 +1090,8 @@ export class TicketScreen extends Component {
                                 tip_amount: tipLine[0].price_unit,
                             });
                         }
+                        order.unmarkDirty();
+                        this.pos.removePendingOrder(order);
                         resolve();
                     };
                     fn();
