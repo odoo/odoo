@@ -2,6 +2,7 @@ import { Component } from "@odoo/owl";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
+import { _t } from "@web/core/l10n/translation";
 
 const filterMapping = {
     NEW: "ONGOING",
@@ -24,6 +25,9 @@ export class OrderTrackerDropdown extends Component {
     }
     getClass(type) {
         return "";
+    }
+    getSoundLabel(isSoundMuted) {
+        return isSoundMuted ? _t("Unmute sound") : _t("Mute sound");
     }
     // Shared methods used by both Self Order and Urban Piper
     goToOrders(serviceName, state, searchTerm = "") {
