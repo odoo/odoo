@@ -37,6 +37,10 @@ export class CallDebriefMediaControls extends Component {
         window.open(this.props.mediaUrl + "?download=1", "_blank");
     }
 
+    clearTooltip(ev) {
+        ev.currentTarget.dispatchEvent(new MouseEvent("mouseleave"));
+    }
+
     get formattedTotalDuration() {
         return this.formatDuration(this.props.totalDuration);
     }
