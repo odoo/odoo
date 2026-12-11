@@ -39,9 +39,9 @@ class TestProjectSharingUi(HttpCase):
             'allow_milestones': True,
         })
         cls.env.user.group_ids |= cls.env.ref('project.group_project_milestone')
-        cls.project_portal.collaborator_ids.filtered(
-            lambda c: c.partner_id == cls.partner_portal
-        ).write({'access_mode': 'advanced_edit'})
+        cls.project_portal.write({
+            'collaborator_ids': [Command.create({'partner_id': cls.partner_portal.id, 'access_mode': 'advanced_edit'})],
+        })
         cls.project_portal.allow_task_dependencies = True
         cls.project_portal.message_subscribe(partner_ids=mail_new_test_user(cls.env, 'alice', name='Alice').partner_id.ids)
         blocking_task = cls.env['project.task'].with_context({'mail_create_nolog': True}).create({
