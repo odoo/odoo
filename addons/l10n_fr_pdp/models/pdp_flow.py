@@ -57,6 +57,7 @@ class PdpFlow(models.Model):
         selection=[('initial', "Initial"), ('rectificative', "Rectificative")],
         help="Type of flow transmission.",
         compute='_compute_transmission_type',
+        store=True,
     )
     initial_flow_id = fields.Many2one(comodel_name='l10n.fr.pdp.reports.flow')
     rectificative_flow_ids = fields.One2many(comodel_name='l10n.fr.pdp.reports.flow', inverse_name='initial_flow_id')
