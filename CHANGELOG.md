@@ -46,6 +46,8 @@ Those results describe the older release; current phase evidence is independent.
 
 Added native chartering fixtures with guarded CRM/Sales confirmation and billing; complete asset scope; immutable uploaded commercial evidence; versioned voyage estimates, captured FX, explicit TCE policy and scenario/forecast wizard; separate posted analytic result drilldown; native bilingual commercial workspaces and Vessel360 links. Runtime outcomes and release gates are recorded in document26.
 
-## 19.0.5.0.0 — MG-SP05 verification pending
+## 19.0.5.0.0 — MG-SP05 common-code operational slice
 
 Added native Voyage Control Center bridge, independent passage/port execution, protected operational identity/clocks, immutable configured-readiness and administrative-review evidence, approved-estimate planning versions and versioned vessel reports with source-authorized UUID replay. Filed facts and stored files are permanent; corrections append a linked reasoned revision. Retained model/XML identities and legacy unknown report facts are preserved. Final native test/source-preservation/race/UI outcomes belong to document26; full financial close, bunker/PMS consequences, offline capture, Enterprise/Odoo.sh and owner acceptance remain separate.
+
+SP05 local evidence:281 clean /281 upgrade /311 mixed methods,0/0; actual released-source preservation, physical-backend races and36 bilingual responsive forms passed. Review: https://github.com/yalnajjar2/odoo1/pull/8. Remote CI and Enterprise/UAT boundaries are recorded in document26.

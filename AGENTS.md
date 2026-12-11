@@ -5,9 +5,9 @@
 MAJESTIC GLOBAL SHIPPING — MG-MMS 19. The controlling brief is the maritime
 specification dated 2026-12-02. MG-SP00 (assessment) and MG-SP01
 (maritime foundation) and MG-SP02 governance form the retained baseline. The delivered
-slice is MG-SP04 (native chartering fixtures and versioned voyage estimation),
-verified on Community19 with 225 clean / 225 upgrade / 255 mixed methods, native UI and CI.
-MG-SP05 is active: the mg_voyage_control bridge extends existing voyage identities;
+slice is MG-SP05 (voyage control and versioned daily reports), locally verified
+on Community19 with281 clean /281 upgrade /311 mixed methods and native UI.
+Remote CI is tracked in document26. The mg_voyage_control bridge extends existing voyage identities;
 preserve all SP00–SP04 models, workflows, approvals and operational identities. Later phases remain
 tracked requirements, not installed placeholder addons. Existing logistics and
 land addons are preserved for data compatibility but are outside the new suite.

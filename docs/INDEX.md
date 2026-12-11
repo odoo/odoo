@@ -51,3 +51,5 @@ Supporting artifacts: [requirement register](requirements.json),
 - [SP04 commercial design](sp04_design.md)
 
 SP04 executed evidence: [validation](evidence/sp04-validation.json), [mixed regression](evidence/sp04-mixed-result.json), [preservation](evidence/sp04-preservation.json), [concurrency](evidence/sp04-concurrency.json), [bilingual UI](evidence/sp04-ui.json), [remote CI](evidence/sp04-ci-result.json).
+
+- [SP05 actual verification](sp05_verification.md)

@@ -225,6 +225,46 @@ Posted analytic results describe the selected accessible account scope, not full
 voyage P&L or financial close. No bank execution, legal signature or external
 provider integration is implied.
 
-## MG-SP05 — In Progress
+## MG-SP05 · Voyage control and daily reports · 2026-12-11
 
-Voyage control, independent leg/port states, immutable configured readiness/administrative close, approved-estimate planning snapshots and versioned UUID vessel reports are implemented in source. Initial native install ran32 methods; two authorization-test expectations are being corrected. This is not final verification. Full budgets, automatic bunker/PMS consequences, financial close, Enterprise/Odoo.sh and owner UAT remain separate gates. See sp05_design.md.
+The stated operational common-code slice is **Verified** locally. Broader
+technical consequences, financial budget control and certified voyage financial
+close remain separate requirements; no owner UAT status is Accepted.
+
+| Gate | Status | Executed evidence |
+|---|---|---|
+| SP05-CONTROL | Verified | Permanent reference/legal entity; executed identity and departure preserved; half-open reservation and independent actual execution exclusion, including batch calls |
+| SP05-PASSAGES | Verified | Independent sea-leg sailing/completion and port arrival/departure, typed server clocks, active children block parent completion |
+| SP05-REPORTS | Verified | Ten report types, explicit unknown position, separate factual clocks, immutable filed content/files, correction lineage and source-authorized UUID/digest replay |
+| SP05-EVIDENCE | Verified | Immutable configured readiness input facts and administrative close/reopen; approved-estimate planning versions preserve original source scope after anchor changes |
+| SP05-SECURITY | Verified | Complete commercial/vessel/company scope on source, children, historical JSON, approvals and files; native JSON-2/import/download and forged state/default tests |
+| SP05-INSTALL | Verified | Final15-addon clean281 and upgrade281 methods, all0 failures/0 errors; all13 test-bearing modules executed |
+| SP05-COMPAT | Verified | Full20-addon mixed regression311 methods,0/0; both suites and all18 test-bearing modules included |
+| SP05-PRESERVE | Verified | Actual released-SP04 source248 verified blobs; IDs, executing voyage/live approval/departure, fixed native Sales fixture, approved estimate and private bytes preserved |
+| SP05-RACE | Verified | Independent physical PostgreSQL backends reject simultaneous planning/execution and duplicate report creation; exact retry retains receipt/authority/revision |
+| SP05-UI | Verified |36 EN/AR desktop/mobile native forms,2 Kanban; real independent approval, passage/port execution, binary upload/download/freeze, correction, forecastv2 and administrative close/reopen; zero page errors |
+| SP05-CI | In Progress | GitHub Actions running on the exact application commit; final outcomes will be recorded in sp05-ci-result.json |
+| SP05-EE/UAT | Blocked | Licensed Enterprise/Odoo.sh, owner acceptance and production release remain separate gates |
+
+Application commit: `7699b8dc7de580bfff7d0e8d2247c50919ac4b4c`.
+Canonical15-addon fingerprint: `3e6dc54ad553cf074f8264a1b450f50ac95fbcf6ee95d583c596a1c9df1eda1b`.
+Full20-addon regression fingerprint: `941f77e183dec98ef4e3c17f47d3287f323c59c023d91afab8454441dc54c820`.
+The actual SP04 baseline was commit `45858a60661af9eb77f5919a00ddfddc344c3e30`,
+tree `e649625a0a0c98e7658facef91dba938a8ee0ed0`. Every current proof binds the
+same frozen15-addon source; mixed regression additionally binds all legacy addons.
+
+[Draft PR#8](https://github.com/yalnajjar2/odoo1/pull/8) is stacked on PR#4;
+default/production branches and production databases are unchanged. Evidence:
+[validation](evidence/sp05-validation.json), [mixed regression](evidence/sp05-mixed-result.json),
+[preservation](evidence/sp05-preservation.json), [concurrency](evidence/sp05-concurrency.json),
+[native UI](evidence/sp05-ui.json). Review details: [SP05 verification](sp05_verification.md).
+Screenshots are local, gitignored archive artifacts; public review contains only
+structured text evidence. Synthetic UI accounts/policies/company were archived,
+temporary actions removed and the private password file deleted after testing.
+
+These planning histories reserve no money and create no journal entries. Reported
+ROB is not inventory reconciliation. Administrative close does not certify full
+financial close or statutory readiness. The retained legacy accounting profile
+keeps its own native posted-accounting guard. No bank execution, provider
+connection, encrypted offline client or complete ship-to-shore synchronization
+is asserted by this release.

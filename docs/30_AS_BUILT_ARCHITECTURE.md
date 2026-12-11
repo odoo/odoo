@@ -29,7 +29,7 @@ accounting bundles remain outside the fifteen-addon maritime closure.
 | `mg_vessel_management` | Contract versions, explicit party/cost responsibility, amendments, multi-vessel authority/evidence bridge and real Vessel360 native navigation |
 | `mg_chartering` | Native CRM/Sales fixture binding, independent approval, guarded fixing and native invoicing boundary; SP04 Verified for the stated SP04 common-code slice |
 | `mg_voyage_estimation` | Commercial studies, captured FX, TCE policies, versioned forecasts/scenarios and accessible posted analytic actuals; SP04 Verified for the stated SP04 common-code slice |
-| `mg_voyage_control` | SP05 voyage/leg/port execution, versioned daily reports and immutable operational/planning evidence; final verification pending |
+| `mg_voyage_control` | SP05 voyage/leg/port execution, versioned daily reports and immutable operational/planning evidence; local common-code verification in document26 |
 | `mg_maritime_suite` | Installation composition of these implemented domains; no placeholder capability modules |
 
 Actual manifests and the installed registry are authoritative. The generated

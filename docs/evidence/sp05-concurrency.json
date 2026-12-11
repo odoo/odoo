@@ -1,0 +1,76 @@
+{
+  "scope": "Independent physical PostgreSQL backends reserving and executing voyages, then replaying one vessel report UUID",
+  "database": "mg_mms_sp05_preservation_test_20261210_finish",
+  "fixture_token": "92e56fc0db",
+  "passed": true,
+  "started_at_utc": "2026-12-10T23:45:59.290024+00:00",
+  "edition": "Actual Community19 common-code rehearsal; Enterprise/Odoo.sh and owner UAT are separate gates",
+  "custom_modules": [
+    "mg_chartering",
+    "mg_logistics_approval",
+    "mg_logistics_core",
+    "mg_maritime_audit",
+    "mg_maritime_core",
+    "mg_maritime_dashboard",
+    "mg_maritime_governance",
+    "mg_maritime_security",
+    "mg_maritime_suite",
+    "mg_shipment",
+    "mg_vessel",
+    "mg_vessel_management",
+    "mg_voyage",
+    "mg_voyage_control",
+    "mg_voyage_estimation"
+  ],
+  "custom_source_sha256_before": "3e6dc54ad553cf074f8264a1b450f50ac95fbcf6ee95d583c596a1c9df1eda1b",
+  "fixture_company_id": 3,
+  "voyage_ids": [
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "planning": {
+    "backend_pids": [
+      1072,
+      1080
+    ],
+    "concurrent_reservation_blocked": true,
+    "fresh_retry_rejected_overlap": true,
+    "half_open_adjacent_interval_accepted": true
+  },
+  "execution": {
+    "backend_pids": [
+      1072,
+      1080
+    ],
+    "concurrent_actual_departure_blocked": true,
+    "fresh_retry_rejected_while_other_voyage_executing": true,
+    "delayed_past_planned_end_still_exclusive": true,
+    "first_departure_preserved": true,
+    "second_candidate_remains_ready_without_departure": true
+  },
+  "report_replay": {
+    "backend_pids": [
+      1072,
+      1080
+    ],
+    "report_id": 2,
+    "concurrent_report_ingestion_blocked": true,
+    "exact_retry_returns_original_id": true,
+    "single_uuid_record": true,
+    "exact_replay_does_not_append_operations": true,
+    "voyage_approval_request_and_snapshot_preserved": true,
+    "original_digest_receipt_and_filing_preserved": true,
+    "different_payload_rejected": true,
+    "different_source_voyage_rejected": true
+  },
+  "cleanup": {
+    "synthetic_company_users_vessels_and_policy_archived": true,
+    "voyage_report_readiness_and_approval_history_retained": true,
+    "no_invoice_journal_entry_or_payment_created": true
+  },
+  "custom_source_sha256": "3e6dc54ad553cf074f8264a1b450f50ac95fbcf6ee95d583c596a1c9df1eda1b",
+  "completed_at_utc": "2026-12-10T23:46:09.032971+00:00"
+}

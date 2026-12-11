@@ -1,6 +1,6 @@
 # MG-SP05 — Voyage control and daily reporting
 
-Status: Implemented — Not Verified until final native installation, upgrade, security, concurrency, preservation and UI evidence is recorded.
+Status: Verified for the stated local Community19 operational slice. Actual install/upgrade/security/concurrency/preservation/UI results and remote CI gates are recorded in document26; Enterprise/Odoo.sh and owner UAT remain separate.
 
 ## Module and identity
 

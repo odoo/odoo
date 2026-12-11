@@ -792,9 +792,16 @@
         "TestVoyageControlHTTP.test_json2_and_native_download_reject_hidden_linked_voyage",
         "TestVoyageControlHTTP.test_native_import_cannot_manufacture_executed_voyage"
       ],
-      "status": "Implemented — Not Verified",
+      "status": "Verified",
       "evidence": [
-        "docs/sp05_design.md"
+        "docs/sp05_design.md",
+        "docs/sp05_verification.md",
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/sp05-validation.json",
+        "docs/evidence/sp05-mixed-result.json",
+        "docs/evidence/sp05-preservation.json",
+        "docs/evidence/sp05-concurrency.json",
+        "docs/evidence/sp05-ui.json"
       ]
     },
     {
@@ -822,9 +829,16 @@
         "TestVoyageControl.test_typed_leg_and_port_actions_require_an_active_parent",
         "TestVoyageControl.test_draft_legal_entity_cannot_move_even_with_all_foreign_targets_rebound"
       ],
-      "status": "Implemented — Not Verified",
+      "status": "Verified",
       "evidence": [
-        "docs/sp05_design.md"
+        "docs/sp05_design.md",
+        "docs/sp05_verification.md",
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/sp05-validation.json",
+        "docs/evidence/sp05-mixed-result.json",
+        "docs/evidence/sp05-preservation.json",
+        "docs/evidence/sp05-concurrency.json",
+        "docs/evidence/sp05-ui.json"
       ]
     },
     {
@@ -851,7 +865,7 @@
       "model": "mg.voyage / mg.voyage.leg / mg.voyage.port.call",
       "business_rule": "Typed operational facts preserve departure and source authority; actual execution is exclusive per vessel regardless of planned adjacency.",
       "acceptance": "Two physical transactions cannot reserve overlapping intervals or start overlapping actual execution; started voyages cannot reset/replan and factual child clocks are server-controlled.",
-      "status": "Implemented — Not Verified",
+      "status": "Verified",
       "test_ids": [
         "TestVoyageControl.test_adjacent_plans_do_not_authorize_two_physical_executions",
         "TestVoyageControl.test_one_batch_cannot_start_two_adjacent_voyages_on_the_same_vessel",
@@ -878,7 +892,14 @@
         "TestVoyageControlHTTP.test_native_import_cannot_manufacture_executed_voyage"
       ],
       "evidence": [
-        "docs/sp05_design.md"
+        "docs/sp05_design.md",
+        "docs/sp05_verification.md",
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/sp05-validation.json",
+        "docs/evidence/sp05-mixed-result.json",
+        "docs/evidence/sp05-preservation.json",
+        "docs/evidence/sp05-concurrency.json",
+        "docs/evidence/sp05-ui.json"
       ]
     },
     {
@@ -890,7 +911,7 @@
       "model": "mg.voyage.readiness / mg.voyage.close / mg.voyage.budget / mg.voyage.forecast",
       "business_rule": "Readiness and administrative handover retain configured checks and authority; approved estimate snapshots remain commercial planning evidence.",
       "acceptance": "Public CRUD cannot forge history; authorized actions preserve actor/time/company/source/hash. No budget reservation, ledger or certified financial close is inferred.",
-      "status": "Implemented — Not Verified",
+      "status": "Verified",
       "test_ids": [
         "TestVoyageReadinessEvidence.test_actual_configured_readiness_failures_are_recorded_without_granting_authority",
         "TestVoyageReadinessEvidence.test_readiness_history_retains_approved_departure_facts_when_current_condition_changes",
@@ -918,7 +939,14 @@
         "TestVoyageControlHTTP.test_native_import_cannot_manufacture_executed_voyage"
       ],
       "evidence": [
-        "docs/sp05_design.md"
+        "docs/sp05_design.md",
+        "docs/sp05_verification.md",
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/sp05-validation.json",
+        "docs/evidence/sp05-mixed-result.json",
+        "docs/evidence/sp05-preservation.json",
+        "docs/evidence/sp05-concurrency.json",
+        "docs/evidence/sp05-ui.json"
       ]
     },
     {
@@ -958,7 +986,7 @@
       "model": "mg.voyage.noon.report / ir.attachment",
       "business_rule": "Typed report filing freezes facts and uploaded bytes; corrections retain lineage and reason. UUID retries normalize content and authorize the source before returning an existing result.",
       "acceptance": "Exact replay returns one ID even under concurrent requests; conflicting payload/parent fails. Filed content and bytes cannot change; legacy clocks/IDs remain factual, and unknown position is distinct from0/0.",
-      "status": "Implemented — Not Verified",
+      "status": "Verified",
       "test_ids": [
         "TestVoyageDailyReports.test_uuid_replay_returns_one_filed_report_without_revising_approved_voyage",
         "TestVoyageDailyReports.test_duplicate_uuid_cannot_change_payload_or_rebind_to_another_voyage",
@@ -989,7 +1017,14 @@
         "TestVoyageControlHTTP.test_native_import_cannot_manufacture_executed_voyage"
       ],
       "evidence": [
-        "docs/sp05_design.md"
+        "docs/sp05_design.md",
+        "docs/sp05_verification.md",
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/sp05-validation.json",
+        "docs/evidence/sp05-mixed-result.json",
+        "docs/evidence/sp05-preservation.json",
+        "docs/evidence/sp05-concurrency.json",
+        "docs/evidence/sp05-ui.json"
       ]
     },
     {

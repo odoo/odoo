@@ -133,7 +133,7 @@ Adds `mg_chartering` and `mg_voyage_estimation` to the actual suite closure. Pre
 
 Final common-code verification:225 local clean/225 upgrade and255 mixed methods; SP04 CI255/255, plus independent preservation/concurrency and20 bilingual/responsive forms. Final application commit476faa465430ef7a468d1725a4f59b072f1e9e9f. No owner UAT or production release is implied.
 
-## 19.0.5.0.0 — MG-SP05 source delivery, verification pending
+## 19.0.5.0.0 — MG-SP05 common-code operational slice
 
 - Added the additive `mg_voyage_control` bridge and 15-addon maritime installation profile while preserving retained operational IDs and legacy compatibility.
 - Added explicit voyage types/commercial anchors, stable legal/reference identity, actual execution exclusion, independent sea-leg/port states and protected actual clocks.
@@ -142,3 +142,5 @@ Final common-code verification:225 local clean/225 upgrade and255 mixed methods;
 - Added complete commercial-source/historical scope, native import/JSON-2/private-download tests and the SP05 validation/preservation/race/UI/package tooling.
 
 This note describes source changes. Executed outcomes, source/artifact hashes and review links belong to document26. No Enterprise/Odoo.sh, owner UAT, full financial close, bunker/PMS consequences or offline client acceptance is inferred.
+
+SP05 local verification:281 clean/281 upgrade/311 mixed methods,0/0; actual preservation/concurrency and36 bilingual responsive native forms passed. Remote CI and final review evidence: document26.

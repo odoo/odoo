@@ -124,3 +124,7 @@ Readiness is the configured certificate/crew/critical-maintenance/itinerary/carg
 Budget-basis/forecast histories do not reserve/consume available funds, create commitments or recognize actual accounting. Administrative close is not the SP15 financial close wizard. Port calls do not implement PDA/FDA, agent settlement, legal documentation or official FAL exchange. Full cargo/stowage/tally remains SP06; bunker reconciliation SP09; technical/PMS SP10; statutory matrix SP13; financial close SP15; financial budgets SP16; encrypted offline capture/providers SP17.
 
 New reports/corrections and attachment edits stop at financial handover/closure; a closed-voyage correction gateway is not delivered. Exact authorized replay returns an existing ID, including an existing manual draft without changing its state. No offline support, external provider certification, route optimization, electronic Bill of Lading or complete accessibility/penetration assurance is claimed.
+
+### SP05 observed presentation limits
+
+The retained native report model has no human display-name field, so breadcrumbs may show its technical model/ID; the form heading is localized. The inherited voyage statusbar follows native selection order, placing the appended Planned label after Approved even though guarded workflow actions require planning before submission. These presentation items do not change state-transition authorization and remain UX followups.
