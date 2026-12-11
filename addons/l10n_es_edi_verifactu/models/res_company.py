@@ -48,11 +48,13 @@ class ResCompany(models.Model):
 
     def _l10n_es_edi_verifactu_get_certificate(self):
         self.ensure_one()
-        return self.env['certificate.certificate'].search(
-            [('company_id', '=', self.id), ('scope', '=', 'verifactu')],
+        certificates = self.env['certificate.certificate'].search(
+            [('company_id', '=', self.id), ('scope', 'in', ('verifactu', 'general'))],
             order='date_end desc',
-            limit=1,
         )
+        # A general certificate is only used when there is no Veri*Factu-specific one
+        verifactu_certificates = certificates.filtered(lambda certificate: certificate.scope == 'verifactu')
+        return (verifactu_certificates or certificates)[:1]
 
     def _l10n_es_regime_available_codes(self, use, applicability=None):
         # EXTENDS 'l10n_es'
