@@ -271,6 +271,7 @@ class AccountAccruedOrdersWizard(models.TransientModel):
                         if qty_to_invoice > 0:
                             # Invoices to be issued.
                             amount_currency = order_line.amount_to_invoice_at_date
+                            price_unit = amount_currency / qty_to_invoice
                             amount = order.currency_id._convert(amount_currency, self.company_id.currency_id, self.company_id)
                         elif qty_to_invoice < 0:
                             # Invoiced not delivered.
