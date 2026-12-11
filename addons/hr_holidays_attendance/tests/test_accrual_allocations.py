@@ -70,6 +70,7 @@ class TestAccrualAllocationsAttendance(TestHrHolidaysCommon):
                 allocation._update_accrual()
                 self.assertAlmostEqual(allocation.number_of_days, 4.37, places=2)
 
+    @freeze_time('2024-04-05')  # the form computes the accrual for each day from date_from until today
     def test_accrual_allocation_based_on_attendance(self):
         accrual_plan = self.env['hr.leave.accrual.plan'].create({
             'name': 'Accrual Plan For Test',

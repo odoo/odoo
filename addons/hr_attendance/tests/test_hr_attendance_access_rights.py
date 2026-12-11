@@ -14,6 +14,7 @@ class TestHrAttendanceAccessRights(common.TransactionCase):
             cls.env,
             login='attendance_officer',
             groups='hr_attendance.group_hr_attendance_officer',
+            context={'no_reset_password': True},
         )
         cls.attendance_officer = cls.env['hr.employee'].create({
             'name': 'Attendance Officer Employee',

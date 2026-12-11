@@ -1,7 +1,7 @@
 from odoo.tests.common import TransactionCase, tagged
 from odoo.exceptions import AccessError
 from datetime import date, datetime
-from odoo.tests import new_test_user
+from odoo.tests import Form, new_test_user
 
 
 @tagged('hr_attendance_self_edit_role')
@@ -17,9 +17,9 @@ class TestHrAttendanceSelfEdit(TransactionCase):
             'country_id': cls.env.ref('base.us').id,
         })
 
-        cls.admin = new_test_user(cls.env, login='user_admin', groups='hr_attendance.group_hr_attendance_manager', company_id=cls.company.id).with_company(cls.company)
+        cls.admin = new_test_user(cls.env, login='user_admin', groups='hr_attendance.group_hr_attendance_manager', company_id=cls.company.id, context={'no_reset_password': True}).with_company(cls.company)
 
-        cls.user_self_edit = new_test_user(cls.env, login='user_self_edit', groups='hr_attendance.group_hr_attendance_own', company_id=cls.company.id).with_company(cls.company)
+        cls.user_self_edit = new_test_user(cls.env, login='user_self_edit', groups='hr_attendance.group_hr_attendance_own', company_id=cls.company.id, context={'no_reset_password': True}).with_company(cls.company)
         cls.emp_self_edit = cls.env['hr.employee'].create({
             'name': "Youssef Ahmed",
             'user_id': cls.user_self_edit.id,
@@ -29,7 +29,7 @@ class TestHrAttendanceSelfEdit(TransactionCase):
             'contract_date_start': date(2020, 1, 1),
         })
 
-        cls.user_other = new_test_user(cls.env, login='user_other', groups='base.group_user', company_id=cls.company.id).with_company(cls.company)
+        cls.user_other = new_test_user(cls.env, login='user_other', groups='base.group_user', company_id=cls.company.id, context={'no_reset_password': True}).with_company(cls.company)
         cls.emp_other = cls.env['hr.employee'].create({
             'name': "Ali Mohammed",
             'user_id': cls.user_other.id,
@@ -76,9 +76,9 @@ class TestHrAttendanceSelfEditViews(TransactionCase):
         cls.company = cls.env['res.company'].create({'name': 'SweatChipChop Inc.'})
         cls.user_self_edit = new_test_user(
             cls.env, login='user_self_edit_views', groups='hr_attendance.group_hr_attendance_own',
-            company_id=cls.company.id)
+            company_id=cls.company.id, context={'no_reset_password': True})
         cls.user_reader = new_test_user(
-            cls.env, login='user_reader_views', groups='base.group_user', company_id=cls.company.id)
+            cls.env, login='user_reader_views', groups='base.group_user', company_id=cls.company.id, context={'no_reset_password': True})
         cls.employees = cls.env['hr.employee'].create([{
             'name': user.name,
             'user_id': user.id,
@@ -117,3 +117,11 @@ class TestHrAttendanceSelfEditViews(TransactionCase):
             data = employee.with_user(user).get_attendance_data_by_employee(
                 datetime(2023, 1, 1), datetime(2023, 1, 8))
             self.assertEqual(data[employee.id]['entries'][0]['worked_hours'], 8)
+
+    def test_self_edit_sends_back_to_review(self):
+        """An employee who edits their own reviewed attendance sends it back to To Review."""
+        attendance = self.attendances.filtered(lambda attendance: attendance.employee_id.user_id == self.user_self_edit)
+        attendance.state = 'validated'
+        with Form(attendance.with_user(self.user_self_edit), view='hr_attendance.hr_attendance_my_form_view') as form:
+            form.break_duration = 0.5
+        self.assertEqual(attendance.state, 'draft')

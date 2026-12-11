@@ -181,7 +181,7 @@ class TestAttendanceOvertime(TransactionCase):
                 self.assertAlmostEqual(attendance.overtime_hours, overtime, places=4)
 
     def test_attendance_reviewed_at_once(self):
-        officer = new_test_user(self.env, login='attendance_officer', groups='base.group_user,hr_attendance.group_hr_attendance_officer')
+        officer = new_test_user(self.env, login='attendance_officer', groups='base.group_user,hr_attendance.group_hr_attendance_officer', context={'no_reset_password': True})
         self.employee.attendance_manager_id = officer
         attendance = self.env['hr.attendance'].with_user(officer).create({
             'employee_id': self.employee.id,
