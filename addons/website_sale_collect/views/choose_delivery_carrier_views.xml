@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="choose_delivery_carrier_view_form" model="ir.ui.view">
+        <field name="name">choose.delivery.carrier.form.inherit.website.sale.collect</field>
+        <field name="model">choose.delivery.carrier</field>
+        <field name="inherit_id" ref="delivery.choose_delivery_carrier_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[hasclass('o_delivery_add_button')]" position="attributes">
+                <attribute
+                    name="invisible"
+                    add="delivery_type != 'in_store' or context.get('carrier_recompute')"
+                    separator=" and "
+                />
+            </xpath>
+            <xpath expr="//button[hasclass('o_delivery_add_free_button')]" position="attributes">
+                <attribute name="invisible" add="delivery_type == 'in_store'" separator=" or "/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
