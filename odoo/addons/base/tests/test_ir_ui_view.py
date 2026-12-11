@@ -5260,7 +5260,6 @@ class TestInvisibleField(TransactionCaseWithUserDemo):
             'delivery_shiprocket',
             'delivery_starshipit',
             'delivery_ups',
-            'delivery_ups_rest',
             'delivery_usps',
             'helpdesk_fsm',
             'helpdesk_fsm_report',
