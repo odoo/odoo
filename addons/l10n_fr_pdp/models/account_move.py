@@ -218,7 +218,8 @@ class AccountMove(models.Model):
 
     def _pdp_get_paid_amount(self):
         reconciled_amls = self._pdp_get_reconciled_amls()
-        return self.direction_sign * sum(reconciled_amls.mapped('balance'))
+        invoice_partials, _exchange_diff_moves = self._get_reconciled_invoices_partials()
+        return sum(partial.amount for partial, _amount, counterpart_line in invoice_partials if counterpart_line in reconciled_amls)
 
     def _pdp_get_paid_lifecycle_total_amount(self):
         self.ensure_one()
