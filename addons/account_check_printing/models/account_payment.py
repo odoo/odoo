@@ -175,7 +175,7 @@ class AccountPayment(models.Model):
                 ORDER BY payment.check_number::BIGINT DESC
                    LIMIT 1
             """, {
-                'journal_id': self.journal_id.id,
+                'journal_id': valid_payments[0].journal_id.id,
             })
             last_check_number = (self.env.cr.fetchone() or (False,))[0]
             number_len = len(last_check_number or "")
