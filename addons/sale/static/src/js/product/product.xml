@@ -55,7 +55,7 @@
                     <QuantityButtons
                         quantity="this.props.quantity"
                         setQuantity="quantity => this.env.setQuantity(this.props.product_tmpl_id, quantity)"
-                        isMinusButtonDisabled="this.props.quantity === 1 &amp;&amp; this.isMainProduct"
+                        isMinusButtonDisabled="this.isMinusButtonDisabled"
                     />
                 </t>
                 <span
