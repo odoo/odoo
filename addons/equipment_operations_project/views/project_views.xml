@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <record id="view_project_request" model="ir.ui.view">
+    <field name="name">equipment.request.project</field>
+    <field name="model">equipment.operation.request</field>
+    <field name="inherit_id" ref="equipment_operations_management.view_requests_form"/>
+    <field name="arch" type="xml">
+      <field name="purpose" position="after">
+        <field name="project_id"/>
+        <field name="task_id" domain="[('project_id', '=', project_id)]"/>
+      </field>
+    </field>
+  </record>
+</odoo>

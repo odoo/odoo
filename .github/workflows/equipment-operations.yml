@@ -1,0 +1,57 @@
+name: Equipment Operations / Odoo 19
+on:
+  pull_request:
+    branches: ['19.0']
+    paths: ['addons/equipment_operations_*/**', 'scripts/equipment_operations/**', '.github/workflows/equipment-operations.yml']
+  push:
+    branches: ['codex/equipment-operations-19']
+permissions:
+  contents: read
+jobs:
+  odoo19:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: eq_ci
+          POSTGRES_PASSWORD: eq_ci
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U eq_ci -d postgres"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      PGPASSWORD: eq_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install native and Python requirements
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libldap2-dev libsasl2-dev libpq-dev
+          pip install -r requirements.txt
+      - name: Verify target series and addon syntax
+        run: |
+          python -c "from odoo.release import series; assert series == '19.0', series"
+          python -m compileall -q addons/equipment_operations_*
+      - name: Install and test all equipment addons
+        run: |
+          modules=$(find addons -maxdepth 2 -path '*/equipment_operations_*/__manifest__.py' -printf '%h\n' | sed 's|addons/||' | sort | paste -sd,)
+          tags=$(printf '%s' "$modules" | sed 's|^|/|; s|,|,/|g')
+          python odoo-bin -d eq_ci --db_host=127.0.0.1 --db_user=eq_ci --db_password=eq_ci --addons-path=addons -i "$modules" --without-demo --test-enable --test-tags="$tags" --stop-after-init --http-interface=127.0.0.1 --logfile=eq-ci.log
+          python scripts/equipment_operations/assert_test_result.py eq-ci.log 27
+      - name: Verify independent transaction race
+        run: |
+          python -c "import psycopg2; c=psycopg2.connect(host='127.0.0.1', user='eq_ci', password='eq_ci', dbname='postgres'); c.autocommit=True; c.cursor().execute('CREATE DATABASE eq_concurrency TEMPLATE eq_ci'); c.close()"
+          PYTHONPATH=. python scripts/equipment_operations/test_concurrency.py -d eq_concurrency --db_host=127.0.0.1 --db_user=eq_ci --db_password=eq_ci --addons-path=addons > eq-concurrency.log 2>&1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: equipment-operations-test-evidence
+          path: |
+            eq-ci.log
+            eq-concurrency.log

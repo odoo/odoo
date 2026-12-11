@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <record id="view_fleet_equipment" model="ir.ui.view">
+    <field name="name">equipment.native.fleet</field>
+    <field name="model">maintenance.equipment</field>
+    <field name="inherit_id" ref="equipment_operations_management.view_equipment_form"/>
+    <field name="arch" type="xml">
+      <field name="ownership" position="after">
+        <field name="operation_vehicle_id"/>
+      </field>
+    </field>
+  </record>
+</odoo>

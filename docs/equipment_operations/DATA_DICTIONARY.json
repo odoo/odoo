@@ -1,0 +1,4243 @@
+{
+  "equipment.operation.assignment": {
+    "description": "Equipment and Operator Reservation",
+    "fields": {
+      "company_id": {
+        "label": "Company",
+        "type": "many2one",
+        "relation": "res.company",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "create_date": {
+        "label": "Created on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "create_uid": {
+        "label": "Created by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "display_name": {
+        "label": "Display Name",
+        "type": "char",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "equipment_id": {
+        "label": "Equipment",
+        "type": "many2one",
+        "relation": "maintenance.equipment",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "has_message": {
+        "label": "Has Message",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "id": {
+        "label": "ID",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "location_id": {
+        "label": "Location",
+        "type": "many2one",
+        "relation": "equipment.operation.location",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "lock_revision": {
+        "label": "Lock Revision",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "operation_employee_id": {
+        "label": "Employee",
+        "type": "many2one",
+        "relation": "hr.employee.public",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "operator_id": {
+        "label": "Operator",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "order_id": {
+        "label": "Order",
+        "type": "many2one",
+        "relation": "equipment.operation.order",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "planned_end": {
+        "label": "Planned End",
+        "type": "datetime",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "planned_start": {
+        "label": "Planned Start",
+        "type": "datetime",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "rating_ids": {
+        "label": "Ratings",
+        "type": "one2many",
+        "relation": "rating.rating",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": "base.group_user"
+      },
+      "state": {
+        "label": "State",
+        "type": "selection",
+        "relation": null,
+        "required": true,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "website_message_ids": {
+        "label": "Website Messages",
+        "type": "one2many",
+        "relation": "mail.message",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "write_date": {
+        "label": "Last Updated on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "write_uid": {
+        "label": "Last Updated by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      }
+    }
+  },
+  "equipment.operation.capacity": {
+    "description": "Approved Equipment Daily Capacity Calendar",
+    "fields": {
+      "available_hours": {
+        "label": "Available Hours",
+        "type": "float",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "company_id": {
+        "label": "Company",
+        "type": "many2one",
+        "relation": "res.company",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "create_date": {
+        "label": "Created on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "create_uid": {
+        "label": "Created by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "date": {
+        "label": "Date",
+        "type": "date",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "display_name": {
+        "label": "Display Name",
+        "type": "char",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "equipment_id": {
+        "label": "Equipment",
+        "type": "many2one",
+        "relation": "maintenance.equipment",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "has_message": {
+        "label": "Has Message",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "id": {
+        "label": "ID",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "location_id": {
+        "label": "Location",
+        "type": "many2one",
+        "relation": "equipment.operation.location",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "lock_revision": {
+        "label": "Lock Revision",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "my_activity_date_deadline": {
+        "label": "My Activity Deadline",
+        "type": "date",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": "base.group_user"
+      },
+      "name": {
+        "label": "Name",
+        "type": "char",
+        "relation": null,
+        "required": true,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "note": {
+        "label": "Note",
+        "type": "text",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "planned_hours": {
+        "label": "Planned Hours",
+        "type": "float",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "rating_ids": {
+        "label": "Ratings",
+        "type": "one2many",
+        "relation": "rating.rating",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": "base.group_user"
+      },
+      "state": {
+        "label": "State",
+        "type": "selection",
+        "relation": null,
+        "required": true,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "website_message_ids": {
+        "label": "Website Messages",
+        "type": "one2many",
+        "relation": "mail.message",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "write_date": {
+        "label": "Last Updated on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "write_uid": {
+        "label": "Last Updated by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      }
+    }
+  },
+  "equipment.operation.cost": {
+    "description": "Equipment Cost Estimate and Posted Expense Allocation",
+    "fields": {
+      "actual_amount": {
+        "label": "Actual Amount",
+        "type": "monetary",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "allocation_key": {
+        "label": "Allocation Key",
+        "type": "char",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "allocation_ratio": {
+        "label": "Allocation Ratio",
+        "type": "float",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "analytic_distribution": {
+        "label": "Analytic Distribution",
+        "type": "json",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "analytic_precision": {
+        "label": "Analytic Precision",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": false,
+        "groups": null
+      },
+      "basis": {
+        "label": "Basis",
+        "type": "selection",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "company_id": {
+        "label": "Company",
+        "type": "many2one",
+        "relation": "res.company",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "create_date": {
+        "label": "Created on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "create_uid": {
+        "label": "Created by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "currency_id": {
+        "label": "Currency",
+        "type": "many2one",
+        "relation": "res.currency",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "date": {
+        "label": "Date",
+        "type": "date",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "display_name": {
+        "label": "Display Name",
+        "type": "char",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "distribution_analytic_account_ids": {
+        "label": "Distribution Analytic Account",
+        "type": "many2many",
+        "relation": "account.analytic.account",
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "equipment_id": {
+        "label": "Equipment",
+        "type": "many2one",
+        "relation": "maintenance.equipment",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "estimated_amount": {
+        "label": "Estimated Amount",
+        "type": "monetary",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "has_message": {
+        "label": "Has Message",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "id": {
+        "label": "ID",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "kind": {
+        "label": "Kind",
+        "type": "selection",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "location_id": {
+        "label": "Location",
+        "type": "many2one",
+        "relation": "equipment.operation.location",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "lock_revision": {
+        "label": "Lock Revision",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "my_activity_date_deadline": {
+        "label": "My Activity Deadline",
+        "type": "date",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": "base.group_user"
+      },
+      "name": {
+        "label": "Name",
+        "type": "char",
+        "relation": null,
+        "required": true,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "note": {
+        "label": "Note",
+        "type": "text",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "order_id": {
+        "label": "Order",
+        "type": "many2one",
+        "relation": "equipment.operation.order",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "rating_ids": {
+        "label": "Ratings",
+        "type": "one2many",
+        "relation": "rating.rating",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": "base.group_user"
+      },
+      "reversal_reason": {
+        "label": "Reversal Reason",
+        "type": "text",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "source_line_id": {
+        "label": "Source Line",
+        "type": "many2one",
+        "relation": "account.move.line",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "state": {
+        "label": "State",
+        "type": "selection",
+        "relation": null,
+        "required": true,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "website_message_ids": {
+        "label": "Website Messages",
+        "type": "one2many",
+        "relation": "mail.message",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "write_date": {
+        "label": "Last Updated on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "write_uid": {
+        "label": "Last Updated by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      }
+    }
+  },
+  "equipment.operation.dashboard": {
+    "description": "Live Equipment Operations Overview",
+    "fields": {
+      "allocated_margin": {
+        "label": "Allocated Margin",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": "equipment_operations_account.group_finance"
+      },
+      "allocated_posted_cost": {
+        "label": "Allocated Posted Cost",
+        "type": "monetary",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": "equipment_operations_account.group_finance"
+      },
+      "allocated_result": {
+        "label": "Allocated Result",
+        "type": "monetary",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": "equipment_operations_account.group_finance"
+      },
+      "availability": {
+        "label": "Availability",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "availability_defined": {
+        "label": "Availability Defined",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "available_count": {
+        "label": "Available Count",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "available_hours": {
+        "label": "Available Hours",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "broken_count": {
+        "label": "Broken Count",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "capacity_complete": {
+        "label": "Capacity Complete",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "company_id": {
+        "label": "Company",
+        "type": "many2one",
+        "relation": "res.company",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "cost_per_hour_defined": {
+        "label": "Cost Per Hour Defined",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": "equipment_operations_account.group_finance"
+      },
+      "cost_per_operating_hour": {
+        "label": "Cost Per Operating Hour",
+        "type": "monetary",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": "equipment_operations_account.group_finance"
+      },
+      "create_date": {
+        "label": "Created on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "create_uid": {
+        "label": "Created by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "currency_id": {
+        "label": "Currency",
+        "type": "many2one",
+        "relation": "res.currency",
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "date_from": {
+        "label": "Date From",
+        "type": "date",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "date_to": {
+        "label": "Date To",
+        "type": "date",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "display_name": {
+        "label": "Display Name",
+        "type": "char",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "downtime_hours": {
+        "label": "Downtime Hours",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "equipment_count": {
+        "label": "Equipment Count",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "equipment_id": {
+        "label": "Equipment",
+        "type": "many2one",
+        "relation": "maintenance.equipment",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "id": {
+        "label": "ID",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "location_id": {
+        "label": "Location",
+        "type": "many2one",
+        "relation": "equipment.operation.location",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "maintenance_count": {
+        "label": "Maintenance Count",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "margin_defined": {
+        "label": "Margin Defined",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": "equipment_operations_account.group_finance"
+      },
+      "name": {
+        "label": "Name",
+        "type": "char",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "operating_count": {
+        "label": "Operating Count",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "operating_hours": {
+        "label": "Operating Hours",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "planned_hours": {
+        "label": "Planned Hours",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "posted_external_revenue": {
+        "label": "Posted External Revenue",
+        "type": "monetary",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": "equipment_operations_account.group_finance"
+      },
+      "productive_hours": {
+        "label": "Productive Hours",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "rented_count": {
+        "label": "Rented Count",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "updated_at": {
+        "label": "Updated At",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "utilization": {
+        "label": "Utilization",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "utilization_defined": {
+        "label": "Utilization Defined",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "waiting_hours": {
+        "label": "Waiting Hours",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "write_date": {
+        "label": "Last Updated on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "write_uid": {
+        "label": "Last Updated by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      }
+    }
+  },
+  "equipment.operation.document": {
+    "description": "Controlled Equipment Workflow Document",
+    "fields": {
+      "company_id": {
+        "label": "Company",
+        "type": "many2one",
+        "relation": "res.company",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "display_name": {
+        "label": "Display Name",
+        "type": "char",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "has_message": {
+        "label": "Has Message",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "id": {
+        "label": "ID",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "location_id": {
+        "label": "Location",
+        "type": "many2one",
+        "relation": "equipment.operation.location",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "lock_revision": {
+        "label": "Lock Revision",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "my_activity_date_deadline": {
+        "label": "My Activity Deadline",
+        "type": "date",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": "base.group_user"
+      },
+      "name": {
+        "label": "Name",
+        "type": "char",
+        "relation": null,
+        "required": true,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "note": {
+        "label": "Note",
+        "type": "text",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "rating_ids": {
+        "label": "Ratings",
+        "type": "one2many",
+        "relation": "rating.rating",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": "base.group_user"
+      },
+      "website_message_ids": {
+        "label": "Website Messages",
+        "type": "one2many",
+        "relation": "mail.message",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      }
+    }
+  },
+  "equipment.operation.fuel.log": {
+    "description": "Measured Fuel and Energy Consumption",
+    "fields": {
+      "company_id": {
+        "label": "Company",
+        "type": "many2one",
+        "relation": "res.company",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "create_date": {
+        "label": "Created on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "create_uid": {
+        "label": "Created by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "display_name": {
+        "label": "Display Name",
+        "type": "char",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "energy_kind": {
+        "label": "Energy Kind",
+        "type": "selection",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "equipment_id": {
+        "label": "Equipment",
+        "type": "many2one",
+        "relation": "maintenance.equipment",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "evidence_reference": {
+        "label": "Evidence Reference",
+        "type": "char",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "excess_consumption": {
+        "label": "Excess Consumption",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "has_message": {
+        "label": "Has Message",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "id": {
+        "label": "ID",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "location_id": {
+        "label": "Location",
+        "type": "many2one",
+        "relation": "equipment.operation.location",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "lock_revision": {
+        "label": "Lock Revision",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "measured_at": {
+        "label": "Measured At",
+        "type": "datetime",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "measured_quantity": {
+        "label": "Measured Quantity",
+        "type": "float",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "my_activity_date_deadline": {
+        "label": "My Activity Deadline",
+        "type": "date",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": "base.group_user"
+      },
+      "name": {
+        "label": "Name",
+        "type": "char",
+        "relation": null,
+        "required": true,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "note": {
+        "label": "Note",
+        "type": "text",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "operation_log_id": {
+        "label": "Operation Log",
+        "type": "many2one",
+        "relation": "equipment.operation.log",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "product_id": {
+        "label": "Product",
+        "type": "many2one",
+        "relation": "product.product",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "rate": {
+        "label": "Rate",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "rate_defined": {
+        "label": "Rate Defined",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "rating_ids": {
+        "label": "Ratings",
+        "type": "one2many",
+        "relation": "rating.rating",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": "base.group_user"
+      },
+      "state": {
+        "label": "State",
+        "type": "selection",
+        "relation": null,
+        "required": true,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "uom_id": {
+        "label": "Unit",
+        "type": "many2one",
+        "relation": "uom.uom",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "variance_percent": {
+        "label": "Variance Percent",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "website_message_ids": {
+        "label": "Website Messages",
+        "type": "one2many",
+        "relation": "mail.message",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "write_date": {
+        "label": "Last Updated on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "write_uid": {
+        "label": "Last Updated by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      }
+    }
+  },
+  "equipment.operation.fuel.request": {
+    "description": "Equipment Fuel Issue Authorization",
+    "fields": {
+      "approver_id": {
+        "label": "Approver",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "company_id": {
+        "label": "Company",
+        "type": "many2one",
+        "relation": "res.company",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "create_date": {
+        "label": "Created on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "create_uid": {
+        "label": "Created by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "destination_location_id": {
+        "label": "Destination Location",
+        "type": "many2one",
+        "relation": "stock.location",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "display_name": {
+        "label": "Display Name",
+        "type": "char",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "equipment_id": {
+        "label": "Equipment",
+        "type": "many2one",
+        "relation": "maintenance.equipment",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "has_message": {
+        "label": "Has Message",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "id": {
+        "label": "ID",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "issued_quantity": {
+        "label": "Issued Quantity",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "location_id": {
+        "label": "Location",
+        "type": "many2one",
+        "relation": "equipment.operation.location",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "lock_revision": {
+        "label": "Lock Revision",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "my_activity_date_deadline": {
+        "label": "My Activity Deadline",
+        "type": "date",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": "base.group_user"
+      },
+      "name": {
+        "label": "Name",
+        "type": "char",
+        "relation": null,
+        "required": true,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "note": {
+        "label": "Note",
+        "type": "text",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "order_id": {
+        "label": "Order",
+        "type": "many2one",
+        "relation": "equipment.operation.order",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "picking_id": {
+        "label": "Picking",
+        "type": "many2one",
+        "relation": "stock.picking",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "picking_type_id": {
+        "label": "Picking Type",
+        "type": "many2one",
+        "relation": "stock.picking.type",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "product_id": {
+        "label": "Product",
+        "type": "many2one",
+        "relation": "product.product",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "quantity": {
+        "label": "Quantity",
+        "type": "float",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "rating_ids": {
+        "label": "Ratings",
+        "type": "one2many",
+        "relation": "rating.rating",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": "base.group_user"
+      },
+      "requester_id": {
+        "label": "Requester",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": true,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "source_location_id": {
+        "label": "Source Location",
+        "type": "many2one",
+        "relation": "stock.location",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "state": {
+        "label": "State",
+        "type": "selection",
+        "relation": null,
+        "required": true,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "uom_id": {
+        "label": "Unit",
+        "type": "many2one",
+        "relation": "uom.uom",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "website_message_ids": {
+        "label": "Website Messages",
+        "type": "one2many",
+        "relation": "mail.message",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "write_date": {
+        "label": "Last Updated on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "write_uid": {
+        "label": "Last Updated by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      }
+    }
+  },
+  "equipment.operation.inspection": {
+    "description": "Equipment Inspection and Corrective Release",
+    "fields": {
+      "company_id": {
+        "label": "Company",
+        "type": "many2one",
+        "relation": "res.company",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "corrective_action": {
+        "label": "Corrective Action",
+        "type": "text",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "create_date": {
+        "label": "Created on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "create_uid": {
+        "label": "Created by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "critical_failure": {
+        "label": "Critical Failure",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "display_name": {
+        "label": "Display Name",
+        "type": "char",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "equipment_id": {
+        "label": "Equipment",
+        "type": "many2one",
+        "relation": "maintenance.equipment",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "has_message": {
+        "label": "Has Message",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "id": {
+        "label": "ID",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "inspector_id": {
+        "label": "Inspector",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": true,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "kind": {
+        "label": "Kind",
+        "type": "selection",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "line_ids": {
+        "label": "Line",
+        "type": "one2many",
+        "relation": "equipment.operation.inspection.line",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "location_id": {
+        "label": "Location",
+        "type": "many2one",
+        "relation": "equipment.operation.location",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "lock_revision": {
+        "label": "Lock Revision",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "maintenance_id": {
+        "label": "Maintenance",
+        "type": "many2one",
+        "relation": "maintenance.request",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "my_activity_date_deadline": {
+        "label": "My Activity Deadline",
+        "type": "date",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": "base.group_user"
+      },
+      "name": {
+        "label": "Name",
+        "type": "char",
+        "relation": null,
+        "required": true,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "note": {
+        "label": "Note",
+        "type": "text",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "rating_ids": {
+        "label": "Ratings",
+        "type": "one2many",
+        "relation": "rating.rating",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": "base.group_user"
+      },
+      "released_at": {
+        "label": "Released At",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "released_by_id": {
+        "label": "Released By",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "reviewed_by_id": {
+        "label": "Reviewed By",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "state": {
+        "label": "State",
+        "type": "selection",
+        "relation": null,
+        "required": true,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "template_id": {
+        "label": "Template",
+        "type": "many2one",
+        "relation": "equipment.operation.inspection.template",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "website_message_ids": {
+        "label": "Website Messages",
+        "type": "one2many",
+        "relation": "mail.message",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "write_date": {
+        "label": "Last Updated on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "write_uid": {
+        "label": "Last Updated by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      }
+    }
+  },
+  "equipment.operation.inspection.line": {
+    "description": "Equipment Inspection Result Snapshot",
+    "fields": {
+      "company_id": {
+        "label": "Company",
+        "type": "many2one",
+        "relation": "res.company",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "create_date": {
+        "label": "Created on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "create_uid": {
+        "label": "Created by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "critical": {
+        "label": "Critical",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "display_name": {
+        "label": "Display Name",
+        "type": "char",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "id": {
+        "label": "ID",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "inspection_id": {
+        "label": "Inspection",
+        "type": "many2one",
+        "relation": "equipment.operation.inspection",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "location_id": {
+        "label": "Location",
+        "type": "many2one",
+        "relation": "equipment.operation.location",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "name": {
+        "label": "Name",
+        "type": "char",
+        "relation": null,
+        "required": true,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "note": {
+        "label": "Note",
+        "type": "text",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "result": {
+        "label": "Result",
+        "type": "selection",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "sequence": {
+        "label": "Sequence",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "write_date": {
+        "label": "Last Updated on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "write_uid": {
+        "label": "Last Updated by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      }
+    }
+  },
+  "equipment.operation.inspection.template": {
+    "description": "Equipment Inspection Checklist Template",
+    "fields": {
+      "active": {
+        "label": "Active",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "category_id": {
+        "label": "Category",
+        "type": "many2one",
+        "relation": "maintenance.equipment.category",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "company_id": {
+        "label": "Company",
+        "type": "many2one",
+        "relation": "res.company",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "create_date": {
+        "label": "Created on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "create_uid": {
+        "label": "Created by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "display_name": {
+        "label": "Display Name",
+        "type": "char",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "id": {
+        "label": "ID",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "line_ids": {
+        "label": "Line",
+        "type": "one2many",
+        "relation": "equipment.operation.inspection.template.line",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "name": {
+        "label": "Name",
+        "type": "char",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "write_date": {
+        "label": "Last Updated on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "write_uid": {
+        "label": "Last Updated by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      }
+    }
+  },
+  "equipment.operation.inspection.template.line": {
+    "description": "Equipment Checklist Item",
+    "fields": {
+      "company_id": {
+        "label": "Company",
+        "type": "many2one",
+        "relation": "res.company",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "create_date": {
+        "label": "Created on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "create_uid": {
+        "label": "Created by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "critical": {
+        "label": "Critical",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "display_name": {
+        "label": "Display Name",
+        "type": "char",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "id": {
+        "label": "ID",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "name": {
+        "label": "Name",
+        "type": "char",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "sequence": {
+        "label": "Sequence",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "template_id": {
+        "label": "Template",
+        "type": "many2one",
+        "relation": "equipment.operation.inspection.template",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "write_date": {
+        "label": "Last Updated on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "write_uid": {
+        "label": "Last Updated by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      }
+    }
+  },
+  "equipment.operation.location": {
+    "description": "Equipment Operating Location",
+    "fields": {
+      "active": {
+        "label": "Active",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "code": {
+        "label": "Code",
+        "type": "char",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "company_id": {
+        "label": "Company",
+        "type": "many2one",
+        "relation": "res.company",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "create_date": {
+        "label": "Created on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "create_uid": {
+        "label": "Created by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "display_name": {
+        "label": "Display Name",
+        "type": "char",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "id": {
+        "label": "ID",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "kind": {
+        "label": "Kind",
+        "type": "selection",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "name": {
+        "label": "Name",
+        "type": "char",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "parent_id": {
+        "label": "Parent",
+        "type": "many2one",
+        "relation": "equipment.operation.location",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "responsible_id": {
+        "label": "Responsible",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "write_date": {
+        "label": "Last Updated on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "write_uid": {
+        "label": "Last Updated by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      }
+    }
+  },
+  "equipment.operation.log": {
+    "description": "Equipment Operating Shift Log",
+    "fields": {
+      "actual_end": {
+        "label": "Actual End",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "actual_start": {
+        "label": "Actual Start",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "approved_at": {
+        "label": "Approved At",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "approved_by_id": {
+        "label": "Approved By",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "assignment_id": {
+        "label": "Assignment",
+        "type": "many2one",
+        "relation": "equipment.operation.assignment",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "billing_basis": {
+        "label": "Billing Basis",
+        "type": "selection",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": "equipment_operations_commercial.group_commercial"
+      },
+      "company_id": {
+        "label": "Company",
+        "type": "many2one",
+        "relation": "res.company",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "completed_quantity": {
+        "label": "Completed Quantity",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "create_date": {
+        "label": "Created on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "create_uid": {
+        "label": "Created by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "date": {
+        "label": "Date",
+        "type": "date",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "display_name": {
+        "label": "Display Name",
+        "type": "char",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "downtime_hours": {
+        "label": "Downtime Hours",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "downtime_reason": {
+        "label": "Downtime Reason",
+        "type": "selection",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "elapsed_hours": {
+        "label": "Elapsed Hours",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "end_value": {
+        "label": "End Value",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "equipment_id": {
+        "label": "Equipment",
+        "type": "many2one",
+        "relation": "maintenance.equipment",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "has_message": {
+        "label": "Has Message",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "id": {
+        "label": "ID",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "location_id": {
+        "label": "Location",
+        "type": "many2one",
+        "relation": "equipment.operation.location",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "lock_revision": {
+        "label": "Lock Revision",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "meter_id": {
+        "label": "Meter",
+        "type": "many2one",
+        "relation": "equipment.operation.meter",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "my_activity_date_deadline": {
+        "label": "My Activity Deadline",
+        "type": "date",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": "base.group_user"
+      },
+      "name": {
+        "label": "Name",
+        "type": "char",
+        "relation": null,
+        "required": true,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "nonproductive_hours": {
+        "label": "Nonproductive Hours",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "note": {
+        "label": "Note",
+        "type": "text",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "operating_hours": {
+        "label": "Operating Hours",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "operator_id": {
+        "label": "Operator",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "order_id": {
+        "label": "Order",
+        "type": "many2one",
+        "relation": "equipment.operation.order",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "productive_hours": {
+        "label": "Productive Hours",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "productivity": {
+        "label": "Productivity",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "productivity_defined": {
+        "label": "Productivity Defined",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "rating_ids": {
+        "label": "Ratings",
+        "type": "one2many",
+        "relation": "rating.rating",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": "base.group_user"
+      },
+      "sale_line_ids": {
+        "label": "Sale Line",
+        "type": "one2many",
+        "relation": "sale.order.line",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": "equipment_operations_commercial.group_commercial"
+      },
+      "segment_ids": {
+        "label": "Segment",
+        "type": "one2many",
+        "relation": "equipment.operation.time.segment",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "service_product_id": {
+        "label": "Service Product",
+        "type": "many2one",
+        "relation": "product.product",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": "equipment_operations_commercial.group_commercial"
+      },
+      "start_value": {
+        "label": "Start Value",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "state": {
+        "label": "State",
+        "type": "selection",
+        "relation": null,
+        "required": true,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "trips": {
+        "label": "Trips",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "uom_id": {
+        "label": "Uom",
+        "type": "many2one",
+        "relation": "uom.uom",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "waiting_hours": {
+        "label": "Waiting Hours",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "website_message_ids": {
+        "label": "Website Messages",
+        "type": "one2many",
+        "relation": "mail.message",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "write_date": {
+        "label": "Last Updated on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "write_uid": {
+        "label": "Last Updated by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      }
+    }
+  },
+  "equipment.operation.meter": {
+    "description": "Equipment Meter",
+    "fields": {
+      "active": {
+        "label": "Active",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "company_id": {
+        "label": "Company",
+        "type": "many2one",
+        "relation": "res.company",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "create_date": {
+        "label": "Created on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "create_uid": {
+        "label": "Created by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "current_value": {
+        "label": "Current Value",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "display_name": {
+        "label": "Display Name",
+        "type": "char",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "equipment_id": {
+        "label": "Equipment",
+        "type": "many2one",
+        "relation": "maintenance.equipment",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "has_message": {
+        "label": "Has Message",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "id": {
+        "label": "ID",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "kind": {
+        "label": "Kind",
+        "type": "selection",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "location_id": {
+        "label": "Operation Location",
+        "type": "many2one",
+        "relation": "equipment.operation.location",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "lock_revision": {
+        "label": "Lock Revision",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "name": {
+        "label": "Name",
+        "type": "char",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "rating_ids": {
+        "label": "Ratings",
+        "type": "one2many",
+        "relation": "rating.rating",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": "base.group_user"
+      },
+      "reading_ids": {
+        "label": "Reading",
+        "type": "one2many",
+        "relation": "equipment.operation.meter.reading",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "replacement_reason": {
+        "label": "Replacement Reason",
+        "type": "text",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "replaces_id": {
+        "label": "Replaces",
+        "type": "many2one",
+        "relation": "equipment.operation.meter",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "uom_id": {
+        "label": "Uom",
+        "type": "many2one",
+        "relation": "uom.uom",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "website_message_ids": {
+        "label": "Website Messages",
+        "type": "one2many",
+        "relation": "mail.message",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "write_date": {
+        "label": "Last Updated on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "write_uid": {
+        "label": "Last Updated by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      }
+    }
+  },
+  "equipment.operation.meter.reading": {
+    "description": "Immutable Equipment Meter Reading",
+    "fields": {
+      "company_id": {
+        "label": "Company",
+        "type": "many2one",
+        "relation": "res.company",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "create_date": {
+        "label": "Created on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "create_uid": {
+        "label": "Created by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "date": {
+        "label": "Date",
+        "type": "datetime",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "display_name": {
+        "label": "Display Name",
+        "type": "char",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "id": {
+        "label": "ID",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "location_id": {
+        "label": "Operation Location",
+        "type": "many2one",
+        "relation": "equipment.operation.location",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "meter_id": {
+        "label": "Meter",
+        "type": "many2one",
+        "relation": "equipment.operation.meter",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "note": {
+        "label": "Note",
+        "type": "text",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "operation_log_id": {
+        "label": "Operation Log",
+        "type": "many2one",
+        "relation": "equipment.operation.log",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "source": {
+        "label": "Source",
+        "type": "selection",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "value": {
+        "label": "Value",
+        "type": "float",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "write_date": {
+        "label": "Last Updated on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "write_uid": {
+        "label": "Last Updated by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      }
+    }
+  },
+  "equipment.operation.mixin": {
+    "description": "Equipment Company and Security Helpers",
+    "fields": {
+      "company_id": {
+        "label": "Company",
+        "type": "many2one",
+        "relation": "res.company",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "display_name": {
+        "label": "Display Name",
+        "type": "char",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "id": {
+        "label": "ID",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      }
+    }
+  },
+  "equipment.operation.operator.qualification": {
+    "description": "Operator Category Qualification",
+    "fields": {
+      "active": {
+        "label": "Active",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "category_id": {
+        "label": "Category",
+        "type": "many2one",
+        "relation": "maintenance.equipment.category",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "certificate": {
+        "label": "Certificate",
+        "type": "char",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "company_id": {
+        "label": "Company",
+        "type": "many2one",
+        "relation": "res.company",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "create_date": {
+        "label": "Created on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "create_uid": {
+        "label": "Created by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "display_name": {
+        "label": "Display Name",
+        "type": "char",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "has_message": {
+        "label": "Has Message",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "id": {
+        "label": "ID",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "operator_id": {
+        "label": "Operator",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "rating_ids": {
+        "label": "Ratings",
+        "type": "one2many",
+        "relation": "rating.rating",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": "base.group_user"
+      },
+      "valid_from": {
+        "label": "Valid From",
+        "type": "date",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "valid_until": {
+        "label": "Valid Until",
+        "type": "date",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "website_message_ids": {
+        "label": "Website Messages",
+        "type": "one2many",
+        "relation": "mail.message",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "write_date": {
+        "label": "Last Updated on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "write_uid": {
+        "label": "Last Updated by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      }
+    }
+  },
+  "equipment.operation.order": {
+    "description": "Equipment Work Order",
+    "fields": {
+      "actual_end": {
+        "label": "Actual End",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "actual_start": {
+        "label": "Actual Start",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "assignment_ids": {
+        "label": "Assignment",
+        "type": "one2many",
+        "relation": "equipment.operation.assignment",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "company_id": {
+        "label": "Company",
+        "type": "many2one",
+        "relation": "res.company",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "completed_quantity": {
+        "label": "Completed Quantity",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "create_date": {
+        "label": "Created on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "create_uid": {
+        "label": "Created by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "display_name": {
+        "label": "Display Name",
+        "type": "char",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "has_message": {
+        "label": "Has Message",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "id": {
+        "label": "ID",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "location_id": {
+        "label": "Location",
+        "type": "many2one",
+        "relation": "equipment.operation.location",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "lock_revision": {
+        "label": "Lock Revision",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "log_ids": {
+        "label": "Log",
+        "type": "one2many",
+        "relation": "equipment.operation.log",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "my_activity_date_deadline": {
+        "label": "My Activity Deadline",
+        "type": "date",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": "base.group_user"
+      },
+      "name": {
+        "label": "Name",
+        "type": "char",
+        "relation": null,
+        "required": true,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "note": {
+        "label": "Note",
+        "type": "text",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "operating_hours": {
+        "label": "Operating Hours",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "operation_type_id": {
+        "label": "Operation Type",
+        "type": "many2one",
+        "relation": "equipment.operation.type",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "planned_end": {
+        "label": "Planned End",
+        "type": "datetime",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "planned_start": {
+        "label": "Planned Start",
+        "type": "datetime",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "productive_hours": {
+        "label": "Productive Hours",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "rating_ids": {
+        "label": "Ratings",
+        "type": "one2many",
+        "relation": "rating.rating",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": "base.group_user"
+      },
+      "request_id": {
+        "label": "Request",
+        "type": "many2one",
+        "relation": "equipment.operation.request",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "state": {
+        "label": "State",
+        "type": "selection",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "supervisor_id": {
+        "label": "Supervisor",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "website_message_ids": {
+        "label": "Website Messages",
+        "type": "one2many",
+        "relation": "mail.message",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "write_date": {
+        "label": "Last Updated on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "write_uid": {
+        "label": "Last Updated by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      }
+    }
+  },
+  "equipment.operation.request": {
+    "description": "Equipment Operation Request",
+    "fields": {
+      "approved_at": {
+        "label": "Approved At",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "approver_id": {
+        "label": "Approver",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "category_id": {
+        "label": "Category",
+        "type": "many2one",
+        "relation": "maintenance.equipment.category",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "company_id": {
+        "label": "Company",
+        "type": "many2one",
+        "relation": "res.company",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "create_date": {
+        "label": "Created on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "create_uid": {
+        "label": "Created by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "customer_id": {
+        "label": "Customer",
+        "type": "many2one",
+        "relation": "res.partner",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "decision_reason": {
+        "label": "Decision Reason",
+        "type": "text",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "display_name": {
+        "label": "Display Name",
+        "type": "char",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "has_message": {
+        "label": "Has Message",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "id": {
+        "label": "ID",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "location_id": {
+        "label": "Location",
+        "type": "many2one",
+        "relation": "equipment.operation.location",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "lock_revision": {
+        "label": "Lock Revision",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "my_activity_date_deadline": {
+        "label": "My Activity Deadline",
+        "type": "date",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": "base.group_user"
+      },
+      "name": {
+        "label": "Name",
+        "type": "char",
+        "relation": null,
+        "required": true,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "note": {
+        "label": "Note",
+        "type": "text",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "operation_type_id": {
+        "label": "Operation Type",
+        "type": "many2one",
+        "relation": "equipment.operation.type",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "order_ids": {
+        "label": "Order",
+        "type": "one2many",
+        "relation": "equipment.operation.order",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "planned_end": {
+        "label": "Planned End",
+        "type": "datetime",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "planned_start": {
+        "label": "Planned Start",
+        "type": "datetime",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "priority": {
+        "label": "Priority",
+        "type": "selection",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "project_id": {
+        "label": "Project",
+        "type": "many2one",
+        "relation": "project.project",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "purpose": {
+        "label": "Purpose",
+        "type": "text",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "rating_ids": {
+        "label": "Ratings",
+        "type": "one2many",
+        "relation": "rating.rating",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": "base.group_user"
+      },
+      "request_date": {
+        "label": "Request Date",
+        "type": "datetime",
+        "relation": null,
+        "required": true,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "requested_equipment_count": {
+        "label": "Requested Equipment Count",
+        "type": "integer",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "requester_id": {
+        "label": "Requester",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": true,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "state": {
+        "label": "State",
+        "type": "selection",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "target_quantity": {
+        "label": "Target Quantity",
+        "type": "float",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "task_id": {
+        "label": "Task",
+        "type": "many2one",
+        "relation": "project.task",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "uom_id": {
+        "label": "Uom",
+        "type": "many2one",
+        "relation": "uom.uom",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "website_message_ids": {
+        "label": "Website Messages",
+        "type": "one2many",
+        "relation": "mail.message",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "write_date": {
+        "label": "Last Updated on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "write_uid": {
+        "label": "Last Updated by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      }
+    }
+  },
+  "equipment.operation.time.segment": {
+    "description": "Immutable Equipment Time Segment",
+    "fields": {
+      "company_id": {
+        "label": "Company",
+        "type": "many2one",
+        "relation": "res.company",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "create_date": {
+        "label": "Created on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "create_uid": {
+        "label": "Created by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "display_name": {
+        "label": "Display Name",
+        "type": "char",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "end": {
+        "label": "End",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "id": {
+        "label": "ID",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "kind": {
+        "label": "Kind",
+        "type": "selection",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "location_id": {
+        "label": "Location",
+        "type": "many2one",
+        "relation": "equipment.operation.location",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "log_id": {
+        "label": "Log",
+        "type": "many2one",
+        "relation": "equipment.operation.log",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "operator_id": {
+        "label": "Operator",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "reason": {
+        "label": "Reason",
+        "type": "char",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "start": {
+        "label": "Start",
+        "type": "datetime",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "write_date": {
+        "label": "Last Updated on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "write_uid": {
+        "label": "Last Updated by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      }
+    }
+  },
+  "equipment.operation.transfer": {
+    "description": "Equipment Site Handover",
+    "fields": {
+      "company_id": {
+        "label": "Company",
+        "type": "many2one",
+        "relation": "res.company",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "create_date": {
+        "label": "Created on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "create_uid": {
+        "label": "Created by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "destination_id": {
+        "label": "Destination",
+        "type": "many2one",
+        "relation": "equipment.operation.location",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "dispatched_at": {
+        "label": "Dispatched At",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "dispatched_by_id": {
+        "label": "Dispatched By",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "display_name": {
+        "label": "Display Name",
+        "type": "char",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "equipment_id": {
+        "label": "Equipment",
+        "type": "many2one",
+        "relation": "maintenance.equipment",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "has_message": {
+        "label": "Has Message",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "id": {
+        "label": "ID",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "location_id": {
+        "label": "Location",
+        "type": "many2one",
+        "relation": "equipment.operation.location",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "lock_revision": {
+        "label": "Lock Revision",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "my_activity_date_deadline": {
+        "label": "My Activity Deadline",
+        "type": "date",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": "base.group_user"
+      },
+      "name": {
+        "label": "Name",
+        "type": "char",
+        "relation": null,
+        "required": true,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "note": {
+        "label": "Note",
+        "type": "text",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "planned_date": {
+        "label": "Planned Date",
+        "type": "datetime",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "rating_ids": {
+        "label": "Ratings",
+        "type": "one2many",
+        "relation": "rating.rating",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": "base.group_user"
+      },
+      "received_at": {
+        "label": "Received At",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "received_by_id": {
+        "label": "Received By",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "state": {
+        "label": "State",
+        "type": "selection",
+        "relation": null,
+        "required": true,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "website_message_ids": {
+        "label": "Website Messages",
+        "type": "one2many",
+        "relation": "mail.message",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "write_date": {
+        "label": "Last Updated on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "write_uid": {
+        "label": "Last Updated by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      }
+    }
+  },
+  "equipment.operation.type": {
+    "description": "Equipment Operation Type",
+    "fields": {
+      "active": {
+        "label": "Active",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "category_ids": {
+        "label": "Category",
+        "type": "many2many",
+        "relation": "maintenance.equipment.category",
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "company_id": {
+        "label": "Company",
+        "type": "many2one",
+        "relation": "res.company",
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "create_date": {
+        "label": "Created on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "create_uid": {
+        "label": "Created by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "display_name": {
+        "label": "Display Name",
+        "type": "char",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": false,
+        "groups": null
+      },
+      "id": {
+        "label": "ID",
+        "type": "integer",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "name": {
+        "label": "Name",
+        "type": "char",
+        "relation": null,
+        "required": true,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "qualification_required": {
+        "label": "Qualification Required",
+        "type": "boolean",
+        "relation": null,
+        "required": false,
+        "readonly": false,
+        "stored": true,
+        "groups": null
+      },
+      "write_date": {
+        "label": "Last Updated on",
+        "type": "datetime",
+        "relation": null,
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      },
+      "write_uid": {
+        "label": "Last Updated by",
+        "type": "many2one",
+        "relation": "res.users",
+        "required": false,
+        "readonly": true,
+        "stored": true,
+        "groups": null
+      }
+    }
+  }
+}

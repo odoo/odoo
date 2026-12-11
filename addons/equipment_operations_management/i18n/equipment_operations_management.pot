@@ -1,0 +1,2257 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* equipment_operations_management
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 15:41+0000\n"
+"PO-Revision-Date: 2026-12-11 15:41+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: equipment_operations_management
+#: model:ir.model.constraint,message:equipment_operations_management.constraint_equipment_operation_meter_reading_date_unique
+msgid "A meter reading already exists at that instant."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/meter.py:0
+msgid "A meter with readings cannot be redefined. Create a replacement meter."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "A new assignment must be reserved."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/meter.py:0
+msgid "A replacement requires the same equipment and a documented reason."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "A request with work orders cannot be returned to draft."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation_log.py:0
+msgid "A single open segment and a later end time are required."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_assignment__message_needaction
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__message_needaction
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__message_needaction
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__message_needaction
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_operator_qualification__message_needaction
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__message_needaction
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__message_needaction
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_location__active
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__active
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_operator_qualification__active
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_type__active
+msgid "Active"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__activity_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__activity_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__activity_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__activity_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__activity_exception_decoration
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__activity_exception_decoration
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__activity_exception_decoration
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__activity_exception_decoration
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__activity_state
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__activity_state
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__activity_state
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__activity_state
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__activity_type_icon
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__activity_type_icon
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__activity_type_icon
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__activity_type_icon
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__actual_end
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__actual_end
+msgid "Actual End"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__actual_start
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__actual_start
+msgid "Actual Start"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.constraint,message:equipment_operations_management.constraint_equipment_operation_log_actual_period
+msgid "Actual end cannot precede actual start."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "Add reservations while the work order is in draft."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_res_users__equipment_location_ids
+msgid "Allowed Equipment Locations"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "An approved request is required."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/transfer.py:0
+msgid "An independent recipient must accept a dispatched transfer."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "Approval evidence is populated only by approval actions."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_requests_form
+msgid "Approve"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_logs_form
+msgid "Approve Log"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_log__state__approved
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_request__state__approved
+msgid "Approved"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__approved_at
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__approved_at
+msgid "Approved At"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__approved_by_id
+msgid "Approved By"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_order_execution
+msgid "Approved Execution"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.actions.act_window,name:equipment_operations_management.action_productivity
+#: model:ir.ui.menu,name:equipment_operations_management.menu_analysis
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_log_hours_graph
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_log_hours_pivot
+msgid "Approved Operating Hours"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__approver_id
+msgid "Approver"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/equipment.py:0
+msgid "Archive managed equipment instead of deleting its operational history."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__assignment_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__assignment_ids
+msgid "Assignment"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "Assignment must fit within the work order planned period."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "Assignment, equipment and order must belong to the same company."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation_log.py:0
+msgid "Assignment, execution times and approval evidence are protected."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.actions.act_window,name:equipment_operations_management.action_assignments
+msgid "Assignments"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid ""
+"Assignments are immutable. Cancel and create a new assignment to reschedule."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_assignment__message_attachment_count
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__message_attachment_count
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__message_attachment_count
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__message_attachment_count
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_operator_qualification__message_attachment_count
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__message_attachment_count
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__message_attachment_count
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__maintenance_equipment__operation_state__available
+msgid "Available"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__maintenance_equipment__operation_state__broken
+msgid "Broken Down"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_assignments_form
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_requests_form
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_transfers_form
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_work_orders_form
+msgid "Cancel"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "Cancel existing assignments before rescheduling the order."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "Cancel reservations instead of deleting their audit trail."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "Cancel the work order to release a scheduled assignment."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "Cancel work orders before cancelling their request."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_assignment__state__cancelled
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_order__state__cancelled
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_request__state__cancelled
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_transfer__state__cancelled
+msgid "Cancelled"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_operator_qualification__category_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__category_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_type__category_ids
+msgid "Category"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_operator_qualification__certificate
+msgid "Certificate"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_maintenance_equipment__chassis_number
+msgid "Chassis Number"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation_log.py:0
+msgid "Choose a downtime reason first."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_order_execution
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_requests_form
+msgid "Close"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_order__state__closed
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_request__state__closed
+msgid "Closed"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_location__code
+msgid "Code"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_maintenance_equipment__commissioning_date
+msgid "Commissioning Date"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_assignment__company_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__company_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_location__company_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__company_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__company_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter_reading__company_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_mixin__company_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_operator_qualification__company_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__company_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__company_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_time_segment__company_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__company_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_type__company_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_maintenance_equipment__company_id
+msgid "Company"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_order_execution
+msgid "Complete"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation_log.py:0
+msgid "Complete execution and approve all operating logs first."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_assignment__state__completed
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_order__state__completed
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_request__state__completed
+msgid "Completed"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__completed_quantity
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__completed_quantity
+msgid "Completed Quantity"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.ui.menu,name:equipment_operations_management.menu_settings
+msgid "Configuration"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__maintenance_equipment__ownership__contractor
+msgid "Contractor"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model,name:equipment_operations_management.model_equipment_operation_document
+msgid "Controlled Equipment Workflow Document"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_requests_form
+msgid "Create Work Order"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "Create requests in your own name."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_assignment__create_uid
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_location__create_uid
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__create_uid
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__create_uid
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter_reading__create_uid
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_operator_qualification__create_uid
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__create_uid
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__create_uid
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_time_segment__create_uid
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__create_uid
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_type__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_assignment__create_date
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_location__create_date
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__create_date
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__create_date
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter_reading__create_date
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_operator_qualification__create_date
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__create_date
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__create_date
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_time_segment__create_date
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__create_date
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_type__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__current_value
+msgid "Current Value"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__customer_id
+msgid "Customer"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_location__kind__customer
+msgid "Customer Site"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_meter__kind__cycle
+msgid "Cycles"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.actions.act_window,name:equipment_operations_management.action_logs
+#: model:ir.ui.menu,name:equipment_operations_management.menu_logs
+msgid "Daily Operating Logs"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.constraint,message:equipment_operations_management.constraint_maintenance_equipment_hours_positive
+msgid "Daily hours must be between zero and 24."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__date
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter_reading__date
+msgid "Date"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__decision_reason
+msgid "Decision Reason"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__destination_id
+msgid "Destination"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_transfers_form
+msgid "Dispatch"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.actions.act_window,name:equipment_operations_management.action_dispatch
+#: model:ir.ui.menu,name:equipment_operations_management.menu_dispatch
+msgid "Dispatch Center"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/transfer.py:0
+msgid "Dispatch available equipment from its actual source location."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__dispatched_at
+msgid "Dispatched At"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__dispatched_by_id
+msgid "Dispatched By"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_assignment__display_name
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__display_name
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_location__display_name
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__display_name
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__display_name
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter_reading__display_name
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_mixin__display_name
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_operator_qualification__display_name
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__display_name
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__display_name
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_time_segment__display_name
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__display_name
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_type__display_name
+#: model:ir.model.fields,field_description:equipment_operations_management.field_maintenance_equipment__display_name
+#: model:ir.model.fields,field_description:equipment_operations_management.field_maintenance_equipment_category__display_name
+#: model:ir.model.fields,field_description:equipment_operations_management.field_res_users__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__maintenance_equipment__operation_state__disposed
+msgid "Disposed"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/equipment.py:0
+msgid "Disposed equipment cannot be returned to service."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_meter__kind__distance
+msgid "Distance"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_time_segment__kind__downtime
+msgid "Downtime"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__downtime_hours
+msgid "Downtime Hours"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__downtime_reason
+msgid "Downtime Reason"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_log__state__draft
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_order__state__draft
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_request__state__draft
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_transfer__state__draft
+msgid "Draft"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.constraint,message:equipment_operations_management.constraint_equipment_operation_time_segment_start_unique
+msgid "Duplicate time segment start."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__elapsed_hours
+msgid "Elapsed Hours"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,help:equipment_operations_management.field_res_users__equipment_location_ids
+msgid ""
+"Empty means all locations in allowed companies. Managed only by system "
+"administrators."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_time_segment__end
+msgid "End"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__end_value
+msgid "End Value"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.constraint,message:equipment_operations_management.constraint_equipment_operation_order_period
+#: model:ir.model.constraint,message:equipment_operations_management.constraint_equipment_operation_request_period
+msgid "End must be later than start."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation_log.py:0
+msgid "End reading cannot be lower than start reading."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_meter__kind__engine
+msgid "Engine Hours"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_assignment__equipment_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__equipment_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__equipment_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__equipment_id
+#: model:ir.ui.menu,name:equipment_operations_management.menu_equipment_root
+msgid "Equipment"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_users_equipment_locations
+msgid "Equipment Access"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:res.groups,name:equipment_operations_management.group_auditor
+msgid "Equipment Auditor"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.ui.menu,name:equipment_operations_management.menu_categories
+msgid "Equipment Categories"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model,name:equipment_operations_management.model_equipment_operation_mixin
+msgid "Equipment Company and Security Helpers"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:res.groups,name:equipment_operations_management.group_dispatcher
+msgid "Equipment Dispatcher"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_res_users__equipment_lock_revision
+msgid "Equipment Lock Revision"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model,name:equipment_operations_management.model_equipment_operation_meter
+msgid "Equipment Meter"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model,name:equipment_operations_management.model_equipment_operation_location
+msgid "Equipment Operating Location"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model,name:equipment_operations_management.model_equipment_operation_log
+msgid "Equipment Operating Shift Log"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model,name:equipment_operations_management.model_equipment_operation_request
+msgid "Equipment Operation Request"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model,name:equipment_operations_management.model_equipment_operation_type
+msgid "Equipment Operation Type"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.ui.menu,name:equipment_operations_management.menu_root
+#: model:res.groups.privilege,name:equipment_operations_management.privilege_equipment_operations
+msgid "Equipment Operations"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:res.groups,name:equipment_operations_management.group_manager
+msgid "Equipment Operations Manager"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:res.groups,name:equipment_operations_management.group_operator
+msgid "Equipment Operator"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.actions.act_window,name:equipment_operations_management.action_equipment
+#: model:ir.ui.menu,name:equipment_operations_management.menu_equipment
+msgid "Equipment Register"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model,name:equipment_operations_management.model_equipment_operation_transfer
+msgid "Equipment Site Handover"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.actions.act_window,name:equipment_operations_management.action_transfers
+#: model:ir.ui.menu,name:equipment_operations_management.menu_transfers
+msgid "Equipment Site Transfers"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model,name:equipment_operations_management.model_equipment_operation_order
+msgid "Equipment Work Order"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model,name:equipment_operations_management.model_equipment_operation_assignment
+msgid "Equipment and Operator Reservation"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/equipment.py:0
+msgid "Equipment categories cannot form a cycle."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "Equipment category does not match the request."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "Equipment category is not permitted for this operation."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/equipment.py:0
+msgid "Equipment category must belong to the equipment company."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.constraint,message:equipment_operations_management.constraint_maintenance_equipment_code_unique
+msgid "Equipment code must be unique per company."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/transfer.py:0
+msgid "Equipment handover evidence is action-controlled."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "Equipment must be managed, active and present at the operating site."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation_log.py:0
+msgid "Equipment or operator already has an overlapping execution log."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "Equipment or operator is already reserved during this period."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation_log.py:0
+msgid "Every assignment requires an approved operating log."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/equipment.py:0
+msgid "Execution states are controlled by dispatch and operating logs."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation_log.py:0
+msgid "Execution times, segments and approval evidence are action-controlled."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_logs_form
+msgid "Finish Operation"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_log__state__finished
+msgid "Finished"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_assignment__message_follower_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__message_follower_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__message_follower_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__message_follower_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_operator_qualification__message_follower_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__message_follower_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__message_follower_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_assignment__message_partner_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__message_partner_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__message_partner_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__message_partner_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_operator_qualification__message_partner_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__message_partner_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__message_partner_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_document__activity_type_icon
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_log__activity_type_icon
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_order__activity_type_icon
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_request__activity_type_icon
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_transfer__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_log__downtime_reason__fuel
+msgid "Fuel Shortage"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_assignment__has_message
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__has_message
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__has_message
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__has_message
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_operator_qualification__has_message
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__has_message
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__has_message
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_request__priority__1
+msgid "High"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_assignment__id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_location__id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter_reading__id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_mixin__id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_operator_qualification__id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_time_segment__id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_type__id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_maintenance_equipment__id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_maintenance_equipment_category__id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_res_users__id
+msgid "ID"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__activity_exception_icon
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__activity_exception_icon
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__activity_exception_icon
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__activity_exception_icon
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_document__activity_exception_icon
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_log__activity_exception_icon
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_order__activity_exception_icon
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_request__activity_exception_icon
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_transfer__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_assignment__message_needaction
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_document__message_needaction
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_log__message_needaction
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_meter__message_needaction
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_operator_qualification__message_needaction
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_order__message_needaction
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_request__message_needaction
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_transfer__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_assignment__message_has_error
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_document__message_has_error
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_log__message_has_error
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_meter__message_has_error
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_operator_qualification__message_has_error
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_order__message_has_error
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_request__message_has_error
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_transfer__message_has_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model,name:equipment_operations_management.model_equipment_operation_meter_reading
+msgid "Immutable Equipment Meter Reading"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model,name:equipment_operations_management.model_equipment_operation_time_segment
+msgid "Immutable Equipment Time Segment"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_meter_reading__source__import
+msgid "Import"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_order__state__running
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_request__state__running
+msgid "In Progress"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_transfer__state__dispatched
+msgid "In Transit"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_assignment__message_is_follower
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__message_is_follower
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__message_is_follower
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__message_is_follower
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_operator_qualification__message_is_follower
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__message_is_follower
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__message_is_follower
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_location__kind
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__kind
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_time_segment__kind
+msgid "Kind"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_assignment__write_uid
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_location__write_uid
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__write_uid
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__write_uid
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter_reading__write_uid
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_operator_qualification__write_uid
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__write_uid
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__write_uid
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_time_segment__write_uid
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__write_uid
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_type__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_assignment__write_date
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_location__write_date
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__write_date
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__write_date
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter_reading__write_date
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_operator_qualification__write_date
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__write_date
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__write_date
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_time_segment__write_date
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__write_date
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_type__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_assignment__location_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__location_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__location_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__location_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__location_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_time_segment__location_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__location_id
+msgid "Location"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.constraint,message:equipment_operations_management.constraint_equipment_operation_location_code_unique
+msgid "Location code must be unique per company."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.actions.act_window,name:equipment_operations_management.action_locations
+msgid "Locations"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_assignment__lock_revision
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__lock_revision
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__lock_revision
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__lock_revision
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__lock_revision
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__lock_revision
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__lock_revision
+#: model:ir.model.fields,field_description:equipment_operations_management.field_maintenance_equipment__lock_revision
+msgid "Lock Revision"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__log_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_time_segment__log_id
+msgid "Log"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model,name:equipment_operations_management.model_maintenance_equipment
+msgid "Maintenance Equipment"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model,name:equipment_operations_management.model_maintenance_equipment_category
+msgid "Maintenance Equipment Category"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/equipment.py:0
+msgid ""
+"Managed equipment requires a company, code, category and operating location."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_maintenance_equipment__operation_enabled
+msgid "Managed in Operations"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_meter_reading__source__manual
+msgid "Manual"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_maintenance_equipment__manufacturer_id
+msgid "Manufacturer"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_maintenance_equipment__manufacturing_year
+msgid "Manufacturing Year"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_equipment_form
+msgid "Mark Available"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_equipment_form
+msgid "Mark Broken"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_maintenance_equipment__maximum_load
+msgid "Maximum Load"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_assignment__message_has_error
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__message_has_error
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__message_has_error
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__message_has_error
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_operator_qualification__message_has_error
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__message_has_error
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__message_has_error
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_assignment__message_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__message_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__message_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__message_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_operator_qualification__message_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__message_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__message_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__meter_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter_reading__meter_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_maintenance_equipment__meter_ids
+msgid "Meter"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.ui.menu,name:equipment_operations_management.menu_readings
+msgid "Meter Readings"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/meter.py:0
+msgid ""
+"Meter readings are immutable. Document a replacement or a correction "
+"request."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.constraint,message:equipment_operations_management.constraint_equipment_operation_meter_reading_nonnegative
+msgid "Meter readings cannot be negative."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/meter.py:0
+msgid "Meter readings must be retained for audit."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/meter.py:0
+msgid "Meter replacement chain cannot contain a cycle."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.actions.act_window,name:equipment_operations_management.action_meters
+#: model:ir.ui.menu,name:equipment_operations_management.menu_meters
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_equipment_form
+msgid "Meters"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__my_activity_date_deadline
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__my_activity_date_deadline
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__my_activity_date_deadline
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__my_activity_date_deadline
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__name
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_location__name
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__name
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__name
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__name
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__name
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__name
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_type__name
+msgid "Name"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "New documents must start in draft."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/equipment.py:0
+msgid "New equipment must start as available."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "New work orders require an active approved request."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__activity_date_deadline
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__activity_date_deadline
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__activity_date_deadline
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__activity_date_deadline
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__activity_summary
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__activity_summary
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__activity_summary
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__activity_summary
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__activity_type_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__activity_type_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__activity_type_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__activity_type_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__nonproductive_hours
+msgid "Nonproductive Hours"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_time_segment__kind__nonproductive
+msgid "Nonproductive Operation"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_request__priority__0
+msgid "Normal"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__note
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__note
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter_reading__note
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__note
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__note
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__note
+msgid "Note"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_equipment_form
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_logs_form
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_requests_form
+msgid "Notes"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_assignment__message_needaction_counter
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__message_needaction_counter
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__message_needaction_counter
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__message_needaction_counter
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_operator_qualification__message_needaction_counter
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__message_needaction_counter
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__message_needaction_counter
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_assignment__message_has_error_counter
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__message_has_error_counter
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__message_has_error_counter
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__message_has_error_counter
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_operator_qualification__message_has_error_counter
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__message_has_error_counter
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__message_has_error_counter
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_assignment__message_needaction_counter
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_document__message_needaction_counter
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_log__message_needaction_counter
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_meter__message_needaction_counter
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_operator_qualification__message_needaction_counter
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_order__message_needaction_counter
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_request__message_needaction_counter
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_transfer__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_assignment__message_has_error_counter
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_document__message_has_error_counter
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_log__message_has_error_counter
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_meter__message_has_error_counter
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_operator_qualification__message_has_error_counter
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_order__message_has_error_counter
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_request__message_has_error_counter
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_transfer__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation_log.py:0
+msgid "Only active logs can be finished."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "Only dispatchers can reserve resources."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "Only draft documents can be deleted."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation_log.py:0
+msgid "Only draft logs can be started."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation_log.py:0
+msgid "Only paused logs can be resumed."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation_log.py:0
+msgid "Only running logs can be paused."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation_log.py:0
+msgid "Only submitted logs can be approved."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "Only submitted requests can be approved."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation_log.py:0
+msgid "Only the assigned operator can create the operating log."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation_log.py:0
+msgid "Only the assigned operator can execute this log."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "Open corrective or overlapping planned maintenance prevents operation."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__maintenance_equipment__operation_state__operating
+msgid "Operating"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_maintenance_equipment__operating_capacity
+msgid "Operating Capacity"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__operating_hours
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__operating_hours
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_meter__kind__operation
+msgid "Operating Hours"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.ui.menu,name:equipment_operations_management.menu_locations
+msgid "Operating Locations"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_meter_reading__source__operation
+msgid "Operating Log"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_equipment_form
+msgid "Operating Logs"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_maintenance_equipment_category__operation_uom_id
+msgid "Operating Unit"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/equipment.py:0
+msgid "Operating locations cannot form a cycle."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation_log.py:0
+msgid "Operating log must retain the assignment company and location."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_maintenance_equipment__operation_code
+msgid "Operation Code"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_maintenance_equipment__operation_image
+msgid "Operation Image"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__location_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter_reading__location_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_maintenance_equipment__operation_location_id
+msgid "Operation Location"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter_reading__operation_log_id
+msgid "Operation Log"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_maintenance_equipment_category__operation_parent_id
+msgid "Operation Parent"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:res.groups,name:equipment_operations_management.group_requester
+msgid "Operation Requester"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.ui.menu,name:equipment_operations_management.menu_requests
+msgid "Operation Requests"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_maintenance_equipment__operation_state
+msgid "Operation State"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:res.groups,name:equipment_operations_management.group_supervisor
+msgid "Operation Supervisor"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__operation_type_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__operation_type_id
+msgid "Operation Type"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.actions.act_window,name:equipment_operations_management.action_operation_types
+#: model:ir.ui.menu,name:equipment_operations_management.menu_types
+msgid "Operation Types"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation_log.py:0
+msgid "Operation must start within the authorized assignment period."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.ui.menu,name:equipment_operations_management.menu_operations
+msgid "Operations"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_assignment__operator_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__operator_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_operator_qualification__operator_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_time_segment__operator_id
+msgid "Operator"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model,name:equipment_operations_management.model_equipment_operation_operator_qualification
+msgid "Operator Category Qualification"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.ui.menu,name:equipment_operations_management.menu_qualifications
+msgid "Operator Qualifications"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_log__downtime_reason__operator
+msgid "Operator Unavailable"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation_log.py:0
+msgid "Operators cannot approve their own execution logs."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_assignment__order_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__order_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__order_ids
+msgid "Order"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_location__kind__other
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_log__downtime_reason__other
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_meter__kind__other
+msgid "Other"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__maintenance_equipment__operation_state__out_of_service
+msgid "Out of Service"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.ui.menu,name:equipment_operations_management.menu_overview
+msgid "Overview"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__maintenance_equipment__ownership__owned
+msgid "Owned"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_maintenance_equipment__ownership
+msgid "Ownership"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_location__parent_id
+msgid "Parent"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_logs_form
+msgid "Pause / Wait"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__maintenance_equipment__operation_state__paused
+msgid "Paused"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__planned_date
+msgid "Planned Date"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_assignment__planned_end
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__planned_end
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__planned_end
+msgid "Planned End"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_log__downtime_reason__planned
+msgid "Planned Maintenance"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_assignment__planned_start
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__planned_start
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__planned_start
+msgid "Planned Start"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__maintenance_equipment__operation_state__preparing
+msgid "Preparing"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__priority
+msgid "Priority"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_meter__kind__production
+msgid "Production"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_time_segment__kind__productive
+msgid "Productive"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__productive_hours
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__productive_hours
+msgid "Productive Hours"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__productivity
+msgid "Productivity"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__productivity_defined
+msgid "Productivity Defined"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_location__kind__project
+msgid "Project"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__purpose
+msgid "Purpose"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_type__qualification_required
+msgid "Qualification Required"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.constraint,message:equipment_operations_management.constraint_equipment_operation_operator_qualification_period
+msgid "Qualification expiry cannot precede its start date."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.actions.act_window,name:equipment_operations_management.action_qualifications
+msgid "Qualifications"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.constraint,message:equipment_operations_management.constraint_equipment_operation_log_quantities
+msgid "Quantities, trips and readings cannot be negative."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_assignment__rating_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__rating_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__rating_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__rating_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_operator_qualification__rating_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__rating_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__rating_ids
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__rating_ids
+msgid "Ratings"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__reading_ids
+msgid "Reading"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/meter.py:0
+msgid "Reading must be consistent with both neighboring readings."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.actions.act_window,name:equipment_operations_management.action_readings
+msgid "Readings"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/meter.py:0
+msgid "Readings cannot be added to an archived meter."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_time_segment__reason
+msgid "Reason"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_transfers_form
+msgid "Receive"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/transfer.py:0
+msgid "Receive the equipment handover before returning it to service."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_transfer__state__received
+msgid "Received"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__received_at
+msgid "Received At"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__received_by_id
+msgid "Received By"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_logs_form
+msgid "Record Downtime"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "Record a decision reason before rejection."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_logs_form
+msgid "Recorded Hours (closed intervals)"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_requests_form
+msgid "Reject"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_request__state__rejected
+msgid "Rejected"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/equipment.py:0
+msgid ""
+"Release equipment reservations before changing its company, category or "
+"site."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/transfer.py:0
+msgid "Release reservations before moving equipment."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__maintenance_equipment__ownership__rented
+msgid "Rented In"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__replacement_reason
+msgid "Replacement Reason"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__replaces_id
+msgid "Replaces"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__request_id
+msgid "Request"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__request_date
+msgid "Request Date"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "Request and approval identities are protected."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__requested_equipment_count
+msgid "Requested Equipment Count"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.constraint,message:equipment_operations_management.constraint_equipment_operation_request_positive
+msgid ""
+"Requested equipment count must be positive and target quantity nonnegative."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__requester_id
+msgid "Requester"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.actions.act_window,name:equipment_operations_management.action_requests
+msgid "Requests"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.constraint,message:equipment_operations_management.constraint_equipment_operation_assignment_period
+msgid "Reservation end must be later than start."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "Reserve at least one equipment and operator assignment."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_assignment__state__reserved
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__maintenance_equipment__operation_state__reserved
+msgid "Reserved"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_location__responsible_id
+msgid "Responsible"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_document__activity_user_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__activity_user_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__activity_user_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__activity_user_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_logs_form
+msgid "Resume"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_requests_form
+msgid "Return for Amendment"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "Return the document to draft before editing it."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_log__state__running
+msgid "Running"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_log__downtime_reason__safety
+msgid "Safety Conditions"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_work_orders_form
+msgid "Schedule"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_order__state__scheduled
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_request__state__scheduled
+msgid "Scheduled"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.ui.menu,name:equipment_operations_management.menu_assignments
+msgid "Scheduling and Assignments"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__segment_ids
+msgid "Segment"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_log__downtime_reason__site
+msgid "Site Conditions"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_equipment_form
+msgid "Site Transfers"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter_reading__source
+msgid "Source"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_maintenance_equipment__standard_daily_hours
+msgid "Standard Daily Hours"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_maintenance_equipment_category__standard_fuel_rate
+msgid "Standard Fuel per Operating Hour"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_maintenance_equipment_category__standard_productivity
+msgid "Standard Quantity per Productive Hour"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__maintenance_equipment__operation_state__standby
+msgid "Standby"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_time_segment__start
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_work_orders_form
+msgid "Start"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_logs_form
+msgid "Start Operation"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__start_value
+msgid "Start Value"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_assignment__state
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__state
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__state
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__state
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_transfer__state
+msgid "State"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_document__activity_state
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_log__activity_state
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_order__activity_state
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_request__activity_state
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_transfer__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_requests_form
+msgid "Submit"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_logs_form
+msgid "Submit for Approval"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_log__state__submitted
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_request__state__submitted
+msgid "Submitted"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_order__supervisor_id
+msgid "Supervisor"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__target_quantity
+msgid "Target Quantity"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_log__downtime_reason__technical
+msgid "Technical Failure"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_equipment_form
+msgid "Technical Properties"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation_log.py:0
+msgid "The assignment is no longer active."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation_log.py:0
+msgid "The authorized period has ended. Finish the log."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation_log.py:0
+msgid "The meter must belong to the assigned equipment."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "The operator must be an active internal user in the operating company."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid ""
+"The operator needs a valid category qualification covering the entire "
+"assignment."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "The requester cannot approve their own request."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "The source request must be approved."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation_log.py:0
+msgid "The supervisor must start the work order first."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "This equipment is not ready for operation."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation_log.py:0
+msgid "This operating log is not active."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "This workflow transition is not allowed from the current state."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_logs_form
+msgid "Time Segments"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation_log.py:0
+msgid "Time segments are action-controlled."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation_log.py:0
+msgid "Time segments are audit evidence and cannot be deleted."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation_log.py:0
+msgid "Time segments are created only by operating controls."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.constraint,message:equipment_operations_management.constraint_equipment_operation_time_segment_period
+msgid "Time segments cannot have negative duration."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_maintenance_equipment__transfer_ids
+msgid "Transfer"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/transfer.py:0
+msgid "Transfer source and destination must differ."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__trips
+msgid "Trips"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_document__activity_exception_decoration
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_log__activity_exception_decoration
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_order__activity_exception_decoration
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_request__activity_exception_decoration
+#: model:ir.model.fields,help:equipment_operations_management.field_equipment_operation_transfer__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__maintenance_equipment__operation_state__inspection
+msgid "Under Inspection"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__maintenance_equipment__operation_state__maintenance
+msgid "Under Maintenance"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/equipment.py:0
+msgid "Unknown equipment state."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/equipment.py:0
+msgid "Unsupported equipment operation link."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__uom_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter__uom_id
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_request__uom_id
+msgid "Uom"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_request__priority__2
+msgid "Urgent"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/equipment.py:0
+msgid "Use the controlled status action to change equipment status."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model,name:equipment_operations_management.model_res_users
+msgid "User"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_operator_qualification__valid_from
+msgid "Valid From"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_operator_qualification__valid_until
+msgid "Valid Until"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_meter_reading__value
+msgid "Value"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_time_segment__kind__waiting
+msgid "Waiting"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_log__state__paused
+msgid "Waiting / Stopped"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields,field_description:equipment_operations_management.field_equipment_operation_log__waiting_hours
+msgid "Waiting Hours"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_log__downtime_reason__customer
+msgid "Waiting for Customer"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_log__downtime_reason__goods
+msgid "Waiting for Goods"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_location__kind__warehouse
+msgid "Warehouse"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.actions.act_window,name:equipment_operations_management.action_work_orders
+#: model:ir.ui.menu,name:equipment_operations_management.menu_orders
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_equipment_form
+#: model_terms:ir.ui.view,arch_db:equipment_operations_management.view_requests_form
+msgid "Work Orders"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "Work order must use its request location."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "Work order source and execution times are controlled."
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/operation.py:0
+msgid "Workflow state and document identity cannot be changed directly."
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_location__kind__workshop
+msgid "Workshop"
+msgstr ""
+
+#. module: equipment_operations_management
+#: model:ir.model.fields.selection,name:equipment_operations_management.selection__equipment_operation_location__kind__yard
+msgid "Yard"
+msgstr ""
+
+#. module: equipment_operations_management
+#. odoo-python
+#: code:addons/equipment_operations_management/models/common.py:0
+msgid "Your equipment operations role does not permit this action."
+msgstr ""
