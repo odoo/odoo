@@ -260,7 +260,7 @@ class WebsiteMenu(models.Model):
 
     def _compute_visible(self):
         IrHttp = self.env['ir.http']
-        current_website_id = self.env.website.id
+        current_website = self.env.website
         for menu in self:
             visible = True
             if menu.page_id and not menu.env.user._is_internal():
@@ -282,14 +282,10 @@ class WebsiteMenu(models.Model):
             # ir_http) so they can still reach the page to re-enable it.
             if (
                 visible and request and menu.url
-                and menu.url not in ('#', '#top', '#bottom')
                 and not menu.env.user.has_group('website.group_website_designer')
             ):
-                website_id = menu.website_id.id or current_website_id
-                disabled_modules = website_id and IrHttp._get_disabled_modules(website_id)
-                # Resolve the route's addon from the routing map only (no SQL) and
-                # test membership in the cached disabled set: anything in that set
-                # is already a known disable-eligible module.
+                website = menu.website_id or current_website
+                disabled_modules = website._get_disabled_modules()
                 if disabled_modules and IrHttp._get_route_module_name(menu.url) in disabled_modules:
                     visible = False
 

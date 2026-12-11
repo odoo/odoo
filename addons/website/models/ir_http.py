@@ -3,6 +3,7 @@ import contextlib
 import functools
 import logging
 import unittest
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfoNotFoundError, ZoneInfo
 
 import werkzeug
@@ -238,7 +239,7 @@ class IrHttp(models.AbstractModel):
             and website_id
             and not request.env.user.has_group('website.group_website_designer')
         ):
-            disabled_modules = request.env['ir.http']._get_disabled_modules(website_id)
+            disabled_modules = request.env['website'].browse(website_id)._get_disabled_modules()
             if disabled_modules and cls._get_route_module(rule) in disabled_modules:
                 raise werkzeug.exceptions.NotFound()
 
@@ -267,48 +268,24 @@ class IrHttp(models.AbstractModel):
                 return path[2] if path[:2] == ['odoo', 'addons'] else None
         return None
 
-    @api.ormcache('website_id', cache='routing')
-    def _get_disabled_modules(self, website_id):
-        """Frozenset of module names that are disabled on the given
-        website. Cached in the 'routing' group: should be cleared on module
-        install/uninstall and on `website.disabled_module_ids` writes.
-        """
-        website = self.env['website'].sudo().browse(website_id)
-        return frozenset(website.disabled_module_ids.mapped('name'))
-
     def _get_route_module_name(self, url):
         """Return the name of the addon that introduced the website route
         serving ``url`` (or None). Pure routing-map lookup, no SQL: safe to call
-        on hot paths such as per-menu visibility. Use ``_get_module_for_url``
-        instead when an ``ir.module.module`` recordset is required.
+        on hot paths such as per-menu visibility. Use
+        ``website._get_disableable_module_for_url`` instead when an
+        ``ir.module.module`` recordset is required.
         """
         if not url or not url.startswith('/'):
             return None
+        path = urlsplit(url).path
         router = self.routing_map().bind('')
         try:
-            rule, _args = router.match(path_info=url, return_rule=True)
+            rule, _args = router.match(path_info=path, return_rule=True)
         except (werkzeug.exceptions.NotFound, werkzeug.exceptions.MethodNotAllowed, werkzeug.routing.RequestRedirect):
             return None
         if not rule.endpoint.routing.get('website'):
             return None
         return self._get_route_module(rule)
-
-    def _get_module_for_url(self, url):
-        """Return the installed, disable-eligible module that defines the website
-        route serving ``url`` (empty recordset if none). Resolved from the route
-        the URL matches.
-        """
-        Module = self.env['ir.module.module']
-        addon = self._get_route_module_name(url)
-        if not addon:
-            return Module
-        return Module.sudo().search(
-            [
-                ('name', '=', addon),
-                *self.env['website']._get_disableable_modules_domain(),
-            ],
-            limit=1,
-        )
 
     @classmethod
     def _get_editor_context(cls):

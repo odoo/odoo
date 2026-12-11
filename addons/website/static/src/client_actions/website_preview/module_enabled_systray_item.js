@@ -2,6 +2,7 @@ import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { CheckBox } from "@web/core/checkbox/checkbox";
 import { useService, useBus } from "@web/core/utils/hooks";
+import { x2ManyCommands } from "@web/core/orm_plugin";
 import { Component, onWillStart, proxy, useProps } from "@odoo/owl";
 
 const websiteSystrayRegistry = registry.category("website_systray");
@@ -45,9 +46,9 @@ export class ModuleEnabledSystrayItem extends Component {
         this.state.processing = true;
         const enable = !this.state.enabled;
         try {
-            // disabled_module_ids: unlink (3) to enable, link (4) to disable.
+            const command = enable ? x2ManyCommands.unlink : x2ManyCommands.link;
             await this.orm.write("website", [this.website.currentWebsite.id], {
-                disabled_module_ids: [[enable ? 3 : 4, this.state.moduleId]],
+                disabled_module_ids: [command(this.state.moduleId)],
             });
             this.state.enabled = enable;
             this.website.contentWindow.location.reload();

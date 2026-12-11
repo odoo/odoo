@@ -85,9 +85,9 @@ class WebsitePagePropertiesBase(models.TransientModel):
 
     @api.depends('url')
     def _compute_module_id(self):
-        IrHttp = self.env['ir.http']
+        Website = self.env['website']
         for record in self:
-            record.module_id = record.url and IrHttp._get_module_for_url(record.url)
+            record.module_id = record.url and Website._get_disableable_module_for_url(record.url)
 
     @api.depends('module_id', 'website_id.disabled_module_ids')
     def _compute_is_module_enabled(self):

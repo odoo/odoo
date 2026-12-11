@@ -120,10 +120,32 @@ class Website(models.CachedModel):
         return Domain('website_id', 'in', [False, *self.ids])
 
     def _get_disableable_modules_domain(self):
-        """Modules eligible to be disabled per-website: installed modules that
-        depend on `website` (i.e. website feature modules).
+        return [
+            ('state', '=', 'installed'),
+            ('name', 'not in', [
+                'website',       # /, sitemap, robots, favicon, cookie policy
+                'web',           # /web/login, /web/login_successful
+                'http_routing',  # /web/session/logout
+                'auth_signup',   # /web/signup, /web/reset_password
+            ]),
+        ]
+
+    def _get_disableable_module_for_url(self, url):
+        """Return the installed, disable-eligible module that defines the website
+        route serving ``url`` (empty recordset if none). Resolved from the route
+        the URL matches.
         """
-        return [('state', '=', 'installed'), ('dependencies_id.name', '=like', 'website%')]
+        Module = self.env['ir.module.module']
+        addon = self.env['ir.http']._get_route_module_name(url)
+        if not addon:
+            return Module
+        return Module.sudo().search(
+            [
+                ('name', '=', addon),
+                *self._get_disableable_modules_domain(),
+            ],
+            limit=1,
+        )
 
     def get_module_toggle_info(self, path):
         """Systray helper (RPC): the disable-eligible module serving ``path`` and
@@ -132,7 +154,7 @@ class Website(models.CachedModel):
         requires the ``disabled_module_ids`` group (website designer).
         """
         self.ensure_one()
-        module = self.env['ir.http']._get_module_for_url(path)
+        module = self._get_disableable_module_for_url(path)
         if not module:
             return False
         return {
@@ -228,17 +250,7 @@ class Website(models.CachedModel):
 
     favicon = fields.Binary(string="Website Favicon", help="This field holds the image used to display a favicon on the website.", default=_default_favicon)
     theme_id = fields.Many2one('ir.module.module', help='Installed theme')
-    disabled_module_ids = fields.Many2many(
-        comodel_name='ir.module.module',
-        relation='website_disabled_module_rel',
-        column1='website_id',
-        column2='module_id',
-        string="Disabled Frontend Modules",
-        domain=_get_disableable_modules_domain,
-        groups='website.group_website_designer',
-        help="Installed modules whose public frontend (routes, menus, sitemap) is turned off "
-             "for this website. Module data is preserved and restored when re-enabled.",
-    )
+    disabled_module_ids = fields.Many2many('ir.module.module', groups='website.group_website_designer')
 
     specific_user_account = fields.Boolean('Specific User Account', help='If True, new accounts will be associated to the current website')
     auth_signup_uninvited = fields.Selection([
@@ -414,6 +426,14 @@ class Website(models.CachedModel):
             self._ensure_default_website_consistency()
 
         return result
+
+    @api.ormcache('self.id', cache='routing')
+    def _get_disabled_modules(self):
+        """Frozenset of module names disabled on this website. Cached in the
+        'routing' group: cleared on module install/uninstall and on
+        `website.disabled_module_ids` writes.
+        """
+        return frozenset(self.sudo().disabled_module_ids.mapped('name'))
 
     def _ensure_logo_media_attachment(self):
         """ Clone the bound logo as a media-library attachment so it shows up
@@ -1979,7 +1999,7 @@ class Website(models.CachedModel):
             return f
 
         IrHttp = self.env['ir.http']
-        disabled_modules = IrHttp._get_disabled_modules(self.id)
+        disabled_modules = self._get_disabled_modules()
 
         for rule in router.iter_rules():
             if (

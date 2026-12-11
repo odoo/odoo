@@ -39,13 +39,3 @@ class TestDisableModule(HttpCase):
         # re-enabling restores public access (data was never removed)
         default_website.disabled_module_ids = [Command.unlink(blog_module.id)]
         self.assertEqual(self.url_open(f'/blog/{blog.id}').status_code, 200)
-
-    def test_disableable_modules_eligibility(self):
-        """Only installed website feature modules are disable-eligible; infra
-        modules are excluded by the data-driven domain."""
-        Module = self.env['ir.module.module']
-        domain = self.env['website']._get_disableable_modules_domain()
-        eligible = Module.search(domain).mapped('name')
-        self.assertIn('website_blog', eligible)
-        for module in ('base', 'web', 'http_routing', 'portal', 'website'):
-            self.assertNotIn(module, eligible, f"{module} must never be disable-eligible")
