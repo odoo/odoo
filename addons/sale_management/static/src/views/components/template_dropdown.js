@@ -75,6 +75,7 @@ export class SaleTemplateDropdown extends Component {
         isDisabled: t.boolean().optional(false),
         record: t.object().optional(),
         action: t.string().optional(),
+        onCreate: t.function().optional(),
     });
 
     setup() {
@@ -132,6 +133,11 @@ export class SaleTemplateDropdown extends Component {
         if (!additionalContext.default_sale_order_template_id) {
             // If the user doesn't specify a template, we remove the previous one from the context
             additionalContext.default_sale_order_template_id = false;
+        }
+
+        if (this.props.onCreate) {
+            await this.props.onCreate(additionalContext);
+            return;
         }
 
         if (this.props.action) {
