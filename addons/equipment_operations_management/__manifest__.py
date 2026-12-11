@@ -1,0 +1,20 @@
+{
+    'name': 'Equipment Operations Management',
+    'summary': 'Equipment register, dispatch, operating logs and control',
+    'version': '19.0.1.0.0',
+    'category': 'Services/Equipment Operations',
+    'license': 'LGPL-3',
+    'depends': ['maintenance', 'uom'],
+    'data': [
+        'security/groups.xml',
+        'security/ir.model.access.csv',
+        'security/rules.xml',
+        'data/sequences.xml',
+        'views/equipment_views.xml',
+        'views/configuration_views.xml',
+        'views/meter_views.xml',
+        'views/menus.xml',
+    ],
+    'application': True,
+    'installable': True,
+}

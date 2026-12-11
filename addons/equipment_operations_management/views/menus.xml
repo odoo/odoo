@@ -1,0 +1,10 @@
+<odoo>
+<menuitem id="menu_root" name="Equipment Operations" sequence="25" groups="group_requester" web_icon="equipment_operations_management,static/description/icon.svg"/>
+<menuitem id="menu_equipment_root" name="Equipment" parent="menu_root" sequence="20"/>
+<menuitem id="menu_equipment" name="Equipment Register" parent="menu_equipment_root" action="action_equipment"/>
+<menuitem id="menu_meters" name="Meters" parent="menu_equipment_root" action="action_meters"/>
+<menuitem id="menu_readings" name="Meter Readings" parent="menu_equipment_root" action="action_readings"/>
+<menuitem id="menu_settings" name="Configuration" parent="menu_root" groups="group_manager" sequence="90"/>
+<menuitem id="menu_locations" name="Operating Locations" parent="menu_settings" action="action_locations"/>
+<menuitem id="menu_types" name="Operation Types" parent="menu_settings" action="action_operation_types"/>
+</odoo>
