@@ -7,7 +7,16 @@ export class LoyaltyCard extends models.ServerModel {
     _name = "loyalty.card";
 
     _load_pos_data_fields() {
-        return ["partner_id", "code", "points", "program_id", "expiration_date", "write_date"];
+        return [
+            "partner_id",
+            "code",
+            "points",
+            "points_display",
+            "program_id",
+            "expiration_date",
+            "write_date",
+            "source_pos_order_id",
+        ];
     }
 
     _get_card_entry(code, config_id) {
@@ -89,6 +98,14 @@ export class LoyaltyCard extends models.ServerModel {
             points: 3,
             partner_id: 1,
             program_id: 7,
+            write_date: DateTime.now().minus({ days: 2 }).toFormat("yyyy-MM-dd HH:mm:ss"),
+        },
+        {
+            id: 5,
+            code: "EXISTING_CARD",
+            points: 121,
+            partner_id: false,
+            program_id: 3,
             write_date: DateTime.now().minus({ days: 2 }).toFormat("yyyy-MM-dd HH:mm:ss"),
         },
     ];
