@@ -111,6 +111,49 @@ class TestCorsLivechat(HttpCase):
             )
         self.assertEqual(res.status_code, 404)
 
+    def test_web_content(self):
+        data = self.make_jsonrpc_request(
+            "/im_livechat/cors/get_session",
+            {
+                "channel_id": self.livechat_channel.id,
+                "persisted": True,
+            },
+        )
+        guest_token = data["store_data"]["Store"]["guest_token"]
+        attachment = self.env["ir.attachment"].create({
+            "name": "notes.txt",
+            "raw": b"livechat file",
+            "mimetype": "text/plain",
+            "res_model": "discuss.channel",
+            "res_id": data["channel_id"],
+        })
+        attachment.generate_access_token()
+        admin_attachment = self.env["ir.attachment"].create({"name": "admin.txt", "raw": b"admin file"})
+        self.authenticate("admin", "admin")
+        res = self.url_open(
+            f"/im_livechat/cors/web_content/{attachment.id}"
+            f"?access_token={attachment.access_token}&guest_token={guest_token}",
+            headers={"Origin": "https://example.com"},
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.content, b"livechat file")
+        self.assertEqual(res.headers["Access-Control-Allow-Origin"], "*")
+        self.assertNotIn("attachment", res.headers.get("Content-Disposition", ""))
+        res = self.url_open(
+            f"/im_livechat/cors/web_content/{attachment.id}"
+            f"?access_token={attachment.access_token}&guest_token={guest_token}&download=true",
+        )
+        self.assertTrue(res.headers["Content-Disposition"].startswith("attachment"))
+        for record, query in [
+            (attachment, f"access_token={attachment.access_token}"),
+            (attachment, f"access_token=wrong&guest_token={guest_token}"),
+            # the session user is dropped
+            (admin_attachment, f"guest_token={guest_token}"),
+        ]:
+            with self.subTest(query=query), mute_logger("odoo.http"):
+                res = self.url_open(f"/im_livechat/cors/web_content/{record.id}?{query}")
+                self.assertEqual(res.status_code, 404)
+
     def test_body_that_is_not_an_object_is_rejected_by_the_dispatcher(self):
         self.authenticate(None, None)
         for body in ("[]", "not json"):
