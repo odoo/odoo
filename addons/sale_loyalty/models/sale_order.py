@@ -213,8 +213,21 @@ class SaleOrder(models.Model):
         points = self._get_real_points_for_coupon(coupon)
         claimable_count = float_round(points / reward.required_points, precision_rounding=1, rounding_method='DOWN') if not reward.clear_wallet else 1
         cost = points if reward.clear_wallet else claimable_count * reward.required_points
+        name = reward.description
+        if len(reward_products) > 1:
+            # The default description lists all the reward products: describe the line as a reward
+            # of the chosen product only, unless the description was customized.
+            Reward = self.env['loyalty.reward']
+            reward_values = {'program_id': reward.program_id.id, 'reward_type': 'product'}
+            default_reward = Reward.new({
+                **reward_values,
+                'reward_product_id': reward.reward_product_id.id,
+                'reward_product_tag_id': reward.reward_product_tag_id.id,
+            })
+            if reward.description == default_reward.description:
+                name = Reward.new({**reward_values, 'reward_product_id': product.id}).description
         return [{
-            'name': reward.description,
+            'name': name,
             'product_id': product.id,
             'discount': 100,
             'product_uom_qty': reward.reward_product_qty * claimable_count,
