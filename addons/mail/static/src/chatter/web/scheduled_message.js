@@ -2,6 +2,7 @@ import { AttachmentList } from "@mail/core/common/attachment_list";
 import { useSearchHighlight } from "@mail/core/common/message_search_plugin";
 import { RelativeTime } from "@mail/core/common/relative_time";
 import { AvatarCard } from "@mail/core/web/avatar_card/avatar_card";
+import { useMentionPreview } from "@mail/core/web/mention_preview";
 import { groupAttachments } from "@mail/utils/common/attachments";
 import { toggleFn } from "@mail/utils/common/signal";
 
@@ -34,6 +35,7 @@ export class ScheduledMessage extends Component {
         this.readMore = signal(false);
         this.toggleFn = toggleFn;
         this.avatarCard = usePopover(AvatarCard);
+        this.mentionPreview = useMentionPreview();
         this.dialog = usePlugin(DialogPlugin);
         this.maybeHighlight = useSearchHighlight();
     }
@@ -70,6 +72,9 @@ export class ScheduledMessage extends Component {
     }
 
     onClick(ev) {
+        if (this.mentionPreview.handleClick(ev)) {
+            return;
+        }
         this.props.scheduledMessage.store.handleClickOnLink(ev, this.props.scheduledMessage.thread);
     }
 

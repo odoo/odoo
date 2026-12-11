@@ -5,11 +5,13 @@ import { _t } from "@web/core/l10n/translation";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { patch } from "@web/core/utils/patch";
 import { AvatarCard } from "@mail/core/web/avatar_card/avatar_card";
+import { useMentionPreview } from "@mail/core/web/mention_preview";
 
 patch(Message.prototype, {
     setup() {
         super.setup(...arguments);
         this.avatarCard = usePopover(AvatarCard);
+        this.mentionPreview = useMentionPreview();
     },
     get attClass() {
         return {
@@ -41,6 +43,13 @@ patch(Message.prototype, {
     },
     hasAuthorClickable() {
         return this.message.author_id;
+    },
+    /** @param {MouseEvent} ev */
+    async onClick(ev) {
+        if (this.mentionPreview.handleClick(ev)) {
+            return;
+        }
+        return super.onClick(...arguments);
     },
     onClickAuthor(ev) {
         if (this.hasAuthorClickable()) {

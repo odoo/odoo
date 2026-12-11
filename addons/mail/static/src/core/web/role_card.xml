@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mail.RoleCard">
+        <!-- focusable: the popover then takes the focus, so that escape closes it and not its parent -->
+        <div class="o-mail-RoleCard d-flex flex-column py-2" tabindex="0" style="max-height: min(500px, 50vh);">
+            <t t-set="name" t-value="this.role.name or this.props.name"/>
+            <h5 class="o-mail-RoleCard-name mb-0 px-2 pt-1 pb-2 text-truncate" t-att-title="name" t-out="name"/>
+            <div t-if="this.members().length" class="o-mail-RoleCard-list o-scrollbar-thin overflow-y-auto d-flex flex-column gap-1">
+                <div t-foreach="this.members()" t-as="member" t-key="member.id" class="o-mail-RoleCard-member d-flex align-items-center rounded-3 mx-1 px-2 py-1">
+                    <img class="o-mail-Follower-avatar o_avatar me-2 rounded flex-shrink-0" t-att-src="member.avatarUrl" alt=""/>
+                    <span class="text-truncate lh-sm" t-att-title="member.name" t-out="member.name"/>
+                </div>
+                <!-- loads the next members once scrolled into view, or when clicked.
+                     t-key: a new button per page, so that useVisible sees it enter the view again -->
+                <button t-if="this.hasMore()" t-key="this.members().length" type="button" class="o-mail-RoleCard-loadMore btn btn-link" t-on-click="() => this.loadMore()" t-ref="this.loadMoreRef">Load more</button>
+            </div>
+            <div t-else="" class="text-muted px-2" role="status">
+                <i class="oi oi-spin me-1" data-icon="autorenew" role="img" aria-hidden="true"/> Loading...
+            </div>
+        </div>
+    </t>
+</templates>
