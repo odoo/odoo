@@ -28,6 +28,16 @@ export function computeTotalComboPrice(selfOrder, productTemplate, comboValues, 
             attribute_value_ids: comboLine.attribute_value_ids?.map((a) => a.id),
         });
     });
+    if (baseLineValues.price_unit) {
+        transientLines.push(
+            createTransientLine(order, {
+                product_id: baseLineValues.product_id.id,
+                qty: baseLineValues.qty,
+                price_unit: baseLineValues.price_unit,
+                tax_ids: baseLineValues.tax_ids.map((t) => t.id),
+            })
+        );
+    }
 
     const taxDetails = order.getPriceWithOptions({ lines: transientLines }).taxDetails;
     return selfOrder.isTaxesIncludedInPrice() ? taxDetails.total_amount : taxDetails.base_amount;
@@ -158,7 +168,7 @@ export function getOrderLineValues(
         }
 
         const comboPrices = product.getComboPrice(freeItems, extraItems, order.pricelist_id);
-        values.price_unit = 0;
+        values.price_unit = product.getComboParentPrice(comboPrices, order.pricelist_id);
         values.combo_id = product.combo_id;
         values.combo_line_ids = comboPrices.map((comboItem) => [
             "create",

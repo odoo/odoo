@@ -242,8 +242,8 @@ class PosOrderLine(models.Model):
         for line in self:
             sign = -1 if line.order_id.is_refund_or_negative() else 1
             if line.product_id.type == 'combo':
-                line.margin = 0
-                line.margin_percent = 0
+                line.margin = line.price_subtotal * sign
+                line.margin_percent = 1 if line.price_subtotal else 0
             else:
                 line.margin = (line.price_subtotal * sign) - line.total_cost
                 line.margin_percent = (not float_is_zero(line.price_subtotal, precision_rounding=line.currency_id.rounding)
@@ -276,9 +276,7 @@ class PosOrderLine(models.Model):
                 else data['total_excluded']
             )
 
-        if not self.combo_line_ids:
-            return get_total(self)
-        return sum(get_total(cl) for cl in self.combo_line_ids)
+        return sum(get_total(line) for line in self | self.combo_line_ids)
 
     ##############################################################
     #                 Accounting related methods                 #

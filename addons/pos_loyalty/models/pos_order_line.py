@@ -42,14 +42,13 @@ class PosOrderLine(models.Model):
 
     def _get_loyalty_price(self, tax_included=True):
         """
-        Total price of these lines, a combo being priced through its child lines (the
-        combo line itself carries no price).
+        Total price of these lines, including combo lines and their child lines.
         mirror of *static/src/app/models/pos_order_line.js* PosOrderline.linePriceTaxIncluded
         and PosOrderline.linePriceTaxExcluded
         """
         priced_lines, lines = self.browse(), self
         while lines:
-            priced_lines |= lines.filtered(lambda l: not l.combo_line_ids)
+            priced_lines |= lines
             lines = lines.combo_line_ids
         return sum(priced_lines.mapped('price_subtotal_incl' if tax_included else 'price_subtotal'))
 

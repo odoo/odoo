@@ -279,6 +279,9 @@ export class ProductTemplateAccounting extends Base {
                 },
             })
         );
+        if (this.getComboParentPrice(combos, opts.overridedValues?.pricelist || false)) {
+            baseLines.push(this.getBaseLine(opts));
+        }
         accountTaxHelpers.add_tax_details_in_base_lines(baseLines, this.config.company_id);
         accountTaxHelpers.round_base_lines_tax_details(baseLines, this.config.company_id);
 
@@ -289,6 +292,18 @@ export class ProductTemplateAccounting extends Base {
         return taxDetails;
     }
 
+    // Without any price to split the combo price on, it stays on the combo line itself
+    getComboParentPrice(comboItems, pricelist = false) {
+        const hasWeight = ({ combo_item_id }) =>
+            combo_item_id.combo_id.base_price || combo_item_id.product_id.lst_price;
+        if (comboItems.some(hasWeight)) {
+            return 0;
+        }
+        const productTmpl = this.product_tmpl_id || this;
+        const variant = this.product_tmpl_id ? this : this.product_variant_ids?.[0] || false;
+        return productTmpl.getPrice(pricelist, 1, 0, false, variant);
+    }
+
     getComboPrice(childLineConf = [], childLineExtra = [], pricelist = false) {
         const comboItems = [];
         const productTemplateAttributeValueById =
@@ -297,11 +312,19 @@ export class ProductTemplateAccounting extends Base {
         const isVariant = Boolean(this.product_tmpl_id);
         const productTmpl = isVariant ? this.product_tmpl_id : this;
         const variant = isVariant ? this : this.product_variant_ids?.[0] || false;
-        const parentLstPrice = productTmpl.getPrice(pricelist, 1, 0, false, variant);
-        let originalTotal = childLineConf.reduce((acc, conf) => {
-            const originalPrice = conf.combo_item_id.combo_id.base_price * conf.qty;
-            return acc + originalPrice;
-        }, 0);
+        const parentLstPrice = this.getComboParentPrice([...childLineConf, ...childLineExtra])
+            ? 0
+            : productTmpl.getPrice(pricelist, 1, 0, false, variant);
+        // Without any combo base price, the combo price is split on the chosen products price.
+        const getComboWeights = (confs) => {
+            const useProductPrice = !confs.some((conf) => conf.combo_item_id.combo_id.base_price);
+            const getWeight = (conf) =>
+                useProductPrice
+                    ? conf.combo_item_id.product_id.lst_price
+                    : conf.combo_item_id.combo_id.base_price;
+            return [getWeight, confs.reduce((acc, conf) => acc + getWeight(conf) * conf.qty, 0)];
+        };
+        let [getWeight, originalTotal] = getComboWeights(childLineConf);
 
         const getAttributesPriceExtra = (attributeValueIds) =>
             (attributeValueIds ?? [])
@@ -332,10 +355,13 @@ export class ProductTemplateAccounting extends Base {
         }
         for (const conf of childLineConf) {
             const comboItem = conf.combo_item_id;
-            const combo = comboItem.combo_id;
-            let priceUnit = ProductPrice.round((combo.base_price * parentLstPrice) / originalTotal);
+            let priceUnit = ProductPrice.round((getWeight(conf) * parentLstPrice) / originalTotal);
             remainingTotal -= priceUnit * conf.qty;
-            if (conf === childLineConf[childLineConf.length - 1]) {
+            // Without any weight, the remainder goes to the extra items, if any
+            if (
+                (originalTotal || !childLineExtra.length) &&
+                conf === childLineConf[childLineConf.length - 1]
+            ) {
                 priceUnit += remainingTotal;
                 remainingTotal = 0;
             }
@@ -357,10 +383,7 @@ export class ProductTemplateAccounting extends Base {
         }
 
         if (remainingTotal !== 0) {
-            originalTotal = childLineExtra.reduce((acc, conf) => {
-                const originalPrice = conf.combo_item_id.combo_id.base_price * conf.qty;
-                return acc + originalPrice;
-            }, 0);
+            [getWeight, originalTotal] = getComboWeights(childLineExtra);
         }
 
         // Process extra child lines using combo 'base_price'
@@ -370,7 +393,7 @@ export class ProductTemplateAccounting extends Base {
             let priceUnit = ProductPrice.round(combo.base_price);
             if (remainingTotal !== 0) {
                 const remaining = ProductPrice.round(
-                    (combo.base_price * parentLstPrice) / originalTotal
+                    (getWeight(extra) * parentLstPrice) / originalTotal
                 );
                 priceUnit += remaining;
                 remainingTotal -= remaining * extra.qty;

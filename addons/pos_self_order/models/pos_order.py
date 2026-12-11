@@ -537,6 +537,10 @@ class PosOrder(models.Model):
         taxes = self.fiscal_position_id.map_tax(parent_line.product_id.taxes_id)
         parent_line.tax_ids = taxes
         parent_lst_price = self.pricelist_id._get_product_price(parent_line.product_id, parent_line.qty)
+        # Without any price to split the combo price on, it stays on the combo line itself
+        is_priced_on_parent = not any(
+            line.combo_item_id.combo_id.base_price or line.product_id.lst_price for line in child_lines
+        )
         child_line_free = []
         child_line_extra = []
 
@@ -562,23 +566,29 @@ class PosOrder(models.Model):
                 if extra_qty > 0:
                     child_line_extra.append(line)
 
+        # Without any combo base price, the combo price is split on the chosen products price.
+        def get_weight_getter(lines):
+            if any(line.combo_item_id.combo_id.base_price for line in lines):
+                return lambda line: line.combo_item_id.combo_id.base_price
+            return lambda line: line.product_id.lst_price
+
+        get_weight = get_weight_getter(child_line_free)
         original_total = sum(
-            line.combo_item_id.combo_id.base_price * (
+            get_weight(line) * (
                 line.qty / line.combo_parent_id.qty
                 if line.combo_parent_id.qty
                 else line.qty
             ) for line in child_line_free if line.combo_item_id.combo_id.qty_free > 0
         )
-        remaining_total = parent_lst_price
+        remaining_total = 0 if is_priced_on_parent else parent_lst_price
 
         for index, child in enumerate(child_line_free):
-            combo_item = child.combo_item_id
-            combo = combo_item.combo_id
             unit_devision_factor = original_total or 1
-            price_unit = currency.round(combo.base_price * parent_lst_price / unit_devision_factor)
+            price_unit = currency.round(get_weight(child) * parent_lst_price / unit_devision_factor)
             remaining_total -= price_unit * (child.qty / child.combo_parent_id.qty if child.combo_parent_id.qty else child.qty)
 
-            if index == len(child_line_free) - 1:
+            # Without any weight, the remainder goes to the extra items, if any
+            if (original_total or not child_line_extra) and index == len(child_line_free) - 1:
                 price_unit += remaining_total
                 remaining_total = 0
 
@@ -587,10 +597,15 @@ class PosOrder(models.Model):
             total_price = price_unit + price_extra + child.combo_item_id.extra_price
             child.price_unit = total_price
 
+        get_extra_weight = get_weight_getter(child_line_extra)
         extra_original_total = 0
         if remaining_total and child_line_extra:
             extra_original_total = sum(
-                line.combo_item_id.combo_id.base_price * line.qty
+                get_extra_weight(line) * (
+                    line.qty / line.combo_parent_id.qty
+                    if line.combo_parent_id.qty
+                    else line.qty
+                )
                 for line in child_line_extra
             ) or 1
 
@@ -599,22 +614,22 @@ class PosOrder(models.Model):
             price_unit = currency.round(combo_item.combo_id.base_price)
 
             if extra_original_total:
+                qty_per_line = child.qty / child.combo_parent_id.qty if child.combo_parent_id.qty else child.qty
                 remaining_proportion = currency.round(
-                    combo_item.combo_id.base_price * parent_lst_price / extra_original_total
+                    get_extra_weight(child) * parent_lst_price / extra_original_total
                 )
                 price_unit += remaining_proportion
-                remaining_total -= remaining_proportion * child.qty
+                remaining_total -= remaining_proportion * qty_per_line
 
                 if index == len(child_line_extra) - 1:
-                    price_unit += remaining_total / child.qty
+                    price_unit += remaining_total / qty_per_line
 
             selected_attributes = child.attribute_value_ids
             price_extra = sum(attr.price_extra for attr in selected_attributes)
             total_price = price_unit + price_extra + child.combo_item_id.extra_price
             child.price_unit = total_price
 
-        # The whole combo price is carried by the child lines, the parent line is always free.
-        parent_line.price_unit = 0.0
+        parent_line.price_unit = parent_lst_price if is_priced_on_parent else 0.0
         # Only the unit prices are computed above; the subtotals the order total is derived from
         # must be recomputed too, on the parent line as well as on every child line.
         combo_lines = parent_line | parent_line.combo_line_ids

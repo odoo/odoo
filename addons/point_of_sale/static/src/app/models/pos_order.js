@@ -297,6 +297,9 @@ export class PosOrder extends PosOrderAccounting {
             (line) => line.price_type === "original" && line.combo_line_ids?.length
         );
         for (const pLine of combo_parent_lines) {
+            pLine.setUnitPrice(
+                pLine.product_id.getComboParentPrice(pLine.combo_line_ids, pricelist)
+            );
             const { childLineFree, childLineExtra } = this.getFreeAndExtraChildLines(pLine);
             attributes_prices[pLine.uuid] = pLine.product_id.getComboPrice(
                 childLineFree,

@@ -119,15 +119,22 @@ export class ComboSuggestion {
             extraItems,
             order.pricelist_id
         );
-        return comboPrices.map((comboPrice) =>
+        const parentPrice = comboProduct.getComboParentPrice(comboPrices, order.pricelist_id);
+        const lines = comboPrices.map((comboPrice) => ({
+            quantity: comboPrice.qty,
+            price_unit: comboPrice.price_unit,
+            product_id: comboPrice.combo_item_id.product_id,
+        }));
+        if (parentPrice) {
+            lines.push({ quantity: 1, price_unit: parentPrice, product_id: comboProduct });
+        }
+        return lines.map((line) =>
             accountTaxHelpers.prepare_base_line_for_taxes_computation(
                 {},
                 {
+                    ...line,
                     currency_id: this.currency,
-                    quantity: comboPrice.qty,
-                    price_unit: comboPrice.price_unit,
-                    tax_ids: comboPrice.combo_item_id.product_id.taxes_id,
-                    product_id: comboPrice.combo_item_id.product_id,
+                    tax_ids: line.product_id.taxes_id,
                 }
             )
         );
