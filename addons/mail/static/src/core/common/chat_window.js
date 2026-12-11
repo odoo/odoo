@@ -1,6 +1,7 @@
 import { ActionList } from "@mail/core/common/action_list";
 import { Composer } from "@mail/core/common/composer";
 import { DiscussAvatar } from "@mail/core/common/discuss_avatar";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { Thread } from "@mail/core/common/thread";
 import { AutoresizeInput } from "@mail/core/common/autoresize_input";
 import { CountryFlag } from "@mail/core/common/country_flag";
@@ -25,7 +26,7 @@ import { Dropdown } from "@web/core/dropdown/dropdown";
 import { localization } from "@web/core/l10n/localization";
 import { _t } from "@web/core/l10n/translation";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { useBackButton, useService } from "@web/core/utils/hooks";
+import { useBackButton } from "@web/core/utils/hooks";
 import { Typing } from "@mail/discuss/typing/common/typing";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { getActiveHotkey, isEditableTarget } from "@web/core/hotkeys/hotkey_utils";
@@ -52,7 +53,7 @@ export class ChatWindow extends Component {
     setup() {
         super.setup(...arguments);
         this.ancestors = useAncestors({ inChatWindow: true });
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             chatWindow: t.instanceOf(this.store.ChatWindow),
             right: t.number().optional(),

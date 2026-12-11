@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import {
     Component,
     onWillDestroy,
@@ -12,7 +13,6 @@ import {
 import { _t } from "@web/core/l10n/translation";
 import { delay } from "@web/core/utils/concurrency";
 import { uniqueId } from "@web/core/utils/functions";
-import { useService } from "@web/core/utils/hooks";
 import { DropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { ConnectionAbortedError, rpc } from "@web/core/network/rpc";
 import { SearchInput } from "@mail/core/common/search_input";
@@ -75,7 +75,7 @@ export class FollowerList extends Component {
     setup() {
         super.setup();
         this.action = usePlugin(ActionPlugin);
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.dialog = usePlugin(DialogPlugin);
         this.props = useProps({
             dropdown: types.instanceOf(DropdownState),

@@ -1,10 +1,11 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { useDialogCloseOnClickAway } from "@mail/utils/common/hooks";
 
 import { Component, signal, t, usePlugin, useProps } from "@odoo/owl";
 
 import { Dialog } from "@web/core/dialog/dialog";
 import { _t } from "@web/core/l10n/translation";
-import { useBackButton, useService } from "@web/core/utils/hooks";
+import { useBackButton } from "@web/core/utils/hooks";
 import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 class MessageSeenIndicatorDialog extends Component {
@@ -15,7 +16,7 @@ class MessageSeenIndicatorDialog extends Component {
 
     setup() {
         super.setup();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             close: t.function([]).optional(),
             message: t.instanceOf(this.store["mail.message"]),
@@ -30,7 +31,7 @@ export class MessageSeenIndicator extends Component {
 
     setup() {
         super.setup();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             className: t.string().optional(),
             message: t.instanceOf(this.store["mail.message"]),

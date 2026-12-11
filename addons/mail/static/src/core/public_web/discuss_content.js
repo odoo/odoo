@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import {
     Component,
     computed,
@@ -23,7 +24,6 @@ import { attClassObjectToString } from "@mail/utils/common/format";
 
 import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { FileUploader } from "@web/views/fields/file_handler";
-import { useService } from "@web/core/utils/hooks";
 import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 import { computedShallowEqual } from "@mail/utils/common/signal";
 import { ACTION_GROUP_TAGS, PANEL_CONTAINER_TYPE } from "@mail/core/common/action";
@@ -54,7 +54,7 @@ export class DiscussContent extends Component {
                 setPanelWidth: (width) => (this.store.discuss.panelWidth = width),
             },
         });
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = usePropsPlus({
             channel: propStatic(
                 types

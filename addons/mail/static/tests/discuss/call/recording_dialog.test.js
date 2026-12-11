@@ -1,4 +1,5 @@
 import { defineMailModels, start } from "@mail/../tests/mail_test_helpers";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { RecordingDialog } from "@mail/discuss/call/common/recording_dialog";
 
 import { describe, expect, test, waitFor, waitForNone } from "@odoo/hoot";
@@ -9,7 +10,7 @@ describe.current.tags("desktop");
 defineMailModels();
 
 function configureRecording() {
-    const rtc = getService("discuss.rtc");
+    const rtc = getService(StorePlugin).store.rtc;
     rtc.can_record_audio = true;
     rtc.can_record_transcription = true;
     rtc.can_record_video = true;
@@ -86,7 +87,7 @@ test("start is disabled without a selected output", async () => {
 
 test("audio-only permission can stop a legacy cycle but cannot start one", async () => {
     await start();
-    const rtc = getService("discuss.rtc");
+    const rtc = getService(StorePlugin).store.rtc;
     rtc.can_record_audio = true;
 
     expect(rtc.canRecord()).toBe(false);

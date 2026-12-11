@@ -24,10 +24,12 @@ import { Store } from "@mail/../tests/mock_server/store";
 
 import { Message as MessageComponent } from "@mail/core/common/message";
 import { Message } from "@mail/core/common/message_model";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { Thread } from "@mail/core/common/thread";
 import { Thread as ThreadModel } from "@mail/core/common/thread_model";
 import { ScrollManager } from "@mail/utils/common/scroll";
 import { UseForwardRefsToParent } from "@mail/utils/common/hooks";
+import { ComposerPlugin } from "@mail/core/common/composer_plugin";
 
 import { describe, expect, test } from "@odoo/hoot";
 import {
@@ -80,7 +82,7 @@ test("messages still render when thread is reloaded twice in a row", async () =>
     await start();
     await openDiscuss(channelId);
     await waitFor(".o-mail-Message:count(1)");
-    const thread = getService("mail.store")["discuss.channel"].get(channelId);
+    const thread = getService(StorePlugin).store["discuss.channel"].get(channelId);
     thread.isLoaded = false;
     thread.isLoaded = true;
     await advanceFrame(1);
@@ -1029,7 +1031,7 @@ test("Opening thread with needaction messages should mark all messages of thread
         ignoreParamKeys: ["is_prefetch"],
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await expect.waitForSteps([
         `store fetch: /discuss/channel/messages - {"channel_id":${channelId},"fetch_params":{"limit":60,"around":0}}`,

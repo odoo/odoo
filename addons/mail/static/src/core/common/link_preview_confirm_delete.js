@@ -1,7 +1,7 @@
-import { Component, types, useProps } from "@odoo/owl";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { Component, types, usePlugin, useProps } from "@odoo/owl";
 
 import { Dialog } from "@web/core/dialog/dialog";
-import { useService } from "@web/core/utils/hooks";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
 export class LinkPreviewConfirmDelete extends Component {
@@ -10,7 +10,7 @@ export class LinkPreviewConfirmDelete extends Component {
 
     setup() {
         super.setup();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             close: types.function([]),
             LinkPreview: types.component(), // cannot import LinkPreview due to circular dependency

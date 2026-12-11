@@ -26,7 +26,7 @@ export class PortalChatter extends Component {
         const portalChatterPlugin = usePlugin(PortalChatterPlugin);
         portalChatterPlugin.displayRating.set(this.props.displayRating);
         useAncestors({ inFrontendPortalChatter: true });
-        this.overlayService = usePlugin(OverlayPlugin);
+        this.overlay = usePlugin(OverlayPlugin);
         useListener(this.env.bus, "reload_chatter_content", () =>
             this.env.bus.trigger("MAIL:RELOAD-THREAD", {
                 id: this.props.resId,

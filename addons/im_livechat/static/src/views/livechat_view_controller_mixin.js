@@ -1,12 +1,12 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { usePlugin } from "@odoo/owl";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { useService } from "@web/core/utils/hooks";
 
 export const LivechatViewControllerMixin = (ViewController) =>
     class extends ViewController {
         setup() {
             super.setup(...arguments);
-            this.store = useService("mail.store");
+            this.store = usePlugin(StorePlugin);
             this.ui = usePlugin(UIPlugin);
         }
 

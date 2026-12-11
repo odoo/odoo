@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { attClassObjectToString } from "@mail/utils/common/format";
 import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 import { Component, onWillUnmount, t, usePlugin, useProps, xml } from "@odoo/owl";
@@ -11,7 +12,6 @@ import {
 } from "@mail/core/common/action";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { useService } from "@web/core/utils/hooks";
 import { computedShallowEqual } from "@mail/utils/common/signal";
 
 /**
@@ -107,7 +107,7 @@ export class BaseAction extends Component {
             style: t.string().optional(),
             ...actionListPropsSchema,
         });
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.ui = usePlugin(UIPlugin);
         // A dropdown goes with its button; a popover or a dialog outlives it, e.g. when the button
         // is in a menu that closes as the panel opens.
@@ -432,7 +432,7 @@ export class ActionList extends Component {
             switcher: t.boolean().optional(),
             ...actionListPropsSchema,
         });
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.actionListProps = actionListProps;
     }
 

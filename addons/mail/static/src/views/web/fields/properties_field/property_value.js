@@ -1,4 +1,5 @@
-import { useService } from "@web/core/utils/hooks";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { useMaybePlugin } from "@mail/utils/common/hooks";
 import { patch } from "@web/core/utils/patch";
 import { PropertyValue } from "@web/views/fields/properties/property_value";
 
@@ -9,9 +10,7 @@ import { PropertyValue } from "@web/views/fields/properties/property_value";
 patch(PropertyValue.prototype, {
     setup() {
         super.setup();
-        if (this.env.services["mail.store"]) {
-            this.store = useService("mail.store");
-        }
+        this.store = useMaybePlugin(StorePlugin);
     },
 
     get propertyValue() {

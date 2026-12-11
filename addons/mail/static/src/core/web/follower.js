@@ -1,4 +1,4 @@
-import { useService } from "@web/core/utils/hooks";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { Component, signal, types, usePlugin, useProps } from "@odoo/owl";
 import { FollowerSubtypeDialog } from "@mail/core/web/follower_subtype_dialog";
 import { AvatarCard } from "@mail/core/web/avatar_card/avatar_card";
@@ -11,7 +11,7 @@ export class Follower extends Component {
     isEditing = signal(false);
 
     setup() {
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.dialog = usePlugin(DialogPlugin);
         this.props = useProps({
             follower: types.instanceOf(this.store["mail.followers"]),

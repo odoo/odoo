@@ -1,4 +1,5 @@
 import { defineMailModels, start, startServer } from "@mail/../tests/mail_test_helpers";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { describe, test, waitFor, waitForNone } from "@odoo/hoot";
 import { Command, getService, serverState } from "@web/../tests/web_test_helpers";
 
@@ -9,7 +10,7 @@ test("openChat: display notification for partner without user", async () => {
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({});
     await start();
-    await getService("mail.store").openChat({ partnerId });
+    await getService(StorePlugin).store.openChat({ partnerId });
     await waitFor(
         ".o_notification:has(.o_notification_bar.bg-info):text('You can only chat with partners that have a dedicated user.'):count(1)"
     );
@@ -20,7 +21,7 @@ test("openChat: display notification for wrong user", async () => {
     pyEnv["res.users"].create({});
     await start();
     // userId not in the server data
-    await getService("mail.store").openChat({ userId: 4242 });
+    await getService(StorePlugin).store.openChat({ userId: 4242 });
     await waitFor(
         ".o_notification:has(.o_notification_bar.bg-warning):text('You can only chat with existing users.'):count(1)"
     );
@@ -33,7 +34,7 @@ test("openChat: open new chat for user", async () => {
     await start();
     await waitFor(".o-mail-ChatHub:count(1)");
     await waitForNone(".o-mail-ChatWindow");
-    getService("mail.store").openChat({ partnerId });
+    getService(StorePlugin).store.openChat({ partnerId });
     await waitFor(".o-mail-ChatWindow:count(1)");
 });
 
@@ -50,6 +51,6 @@ test("openChat: open existing chat for user", async () => {
         channel_type: "chat",
     });
     await start();
-    getService("mail.store").openChat({ partnerId });
+    getService(StorePlugin).store.openChat({ partnerId });
     await waitFor(".o-mail-ChatWindow .o-mail-Composer-html:focus:count(1)");
 });

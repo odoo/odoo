@@ -11,6 +11,7 @@ import {
     start,
     startServer,
 } from "@mail/../tests/mail_test_helpers";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { describe, expect, test } from "@odoo/hoot";
 import { waitFor, waitForNone, waitUntil } from "@odoo/hoot-dom";
 import { mockUserAgent, tick } from "@odoo/hoot-mock";
@@ -176,7 +177,7 @@ test("keep banner after mark as unread when scrolling to bottom", async () => {
     await contains(".o-dropdown-item:text('Mark as Unread'):count(1)").click();
     await waitFor(".o-mail-Thread-banner:has(:text('1 new message')):count(1)");
     await focus(".o-mail-Thread");
-    const channel = getService("mail.store")["discuss.channel"].get(channelId);
+    const channel = getService(StorePlugin).store["discuss.channel"].get(channelId);
     await scroll(".o-mail-Thread", "bottom");
     await waitUntil(() => !channel.loadNewer);
     // The browser dispatches no scroll event when scrollTop does not change.
@@ -353,7 +354,7 @@ test("keep banner for messages received while scrolled up", async () => {
     await waitFor(".o-mail-Composer.o-focused:count(1)");
     await mailContains(".o-mail-Thread", { scroll: "bottom" });
     await scroll(".o-mail-Thread", 0);
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     const channel = store["discuss.channel"].get(channelId);
     await waitUntil(() => channel.scrollTop === 0);
     await withUser(bobUserId, () =>

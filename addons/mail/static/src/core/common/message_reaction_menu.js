@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { Tab, Tabs } from "@mail/core/common/tabs";
 import { useDialogCloseOnClickAway } from "@mail/utils/common/hooks";
 
@@ -16,7 +17,6 @@ import {
 import { Dialog } from "@web/core/dialog/dialog";
 import { emojiLoader, useLoadEmoji } from "@web/core/emoji_picker/emoji_loader";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { useService } from "@web/core/utils/hooks";
 
 export class MessageReactionMenu extends Component {
     static components = { Dialog, Tabs, Tab };
@@ -25,7 +25,7 @@ export class MessageReactionMenu extends Component {
     setup() {
         super.setup();
         this.modalRef = signal.ref();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             close: t.function([]),
             initialReaction: t.instanceOf(this.store.MessageReactions).optional(),

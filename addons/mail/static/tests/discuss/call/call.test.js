@@ -28,6 +28,7 @@ import {
 import { insertTextInComposer } from "@mail/../tests/mail_test_helpers_composer";
 import { Store } from "@mail/../tests/mock_server/store";
 import { SoundEffectsPlugin } from "@mail/core/common/sound_effects_plugin";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { CALL_GRID_LAYOUT } from "@mail/discuss/call/common/call_layout";
 import { CallParticipantCard } from "@mail/discuss/call/common/call_participant_card";
 import { CallPreview } from "@mail/discuss/call/common/call_preview";
@@ -36,7 +37,7 @@ import {
     CROSS_TAB_HOST_MESSAGE,
     CROSS_TAB_INIT_TIMEOUT,
     Rtc,
-} from "@mail/discuss/call/common/rtc_service";
+} from "@mail/discuss/call/common/rtc_model";
 import { ChannelMember } from "@mail/discuss/core/common/channel_member_model";
 import { Meeting } from "@mail/discuss/call/common/meeting";
 import { POLL_CLOSE_WINDOW_TIMEOUT } from "@mail/core/common/mail_popout_plugin";
@@ -102,7 +103,10 @@ test("basic rendering", async () => {
     await waitFor(
         ".o-discuss-CallMenu-actionsAudioBars .o-discuss-TalkingAudioBars:not(.o-isTalking):count(1)"
     );
-    Object.assign(getService("discuss.rtc").selfSession, { is_muted: false, isTalking: true });
+    Object.assign(getService(StorePlugin).store.rtc.selfSession, {
+        is_muted: false,
+        isTalking: true,
+    });
     await waitFor(
         "button[aria-label='Voice Settings'] .o-discuss-TalkingAudioBars.o-isTalking:count(1)"
     );
@@ -124,7 +128,7 @@ test("show the recording indicator to all and the stop control to recorders", as
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
-    const rtc = getService("discuss.rtc");
+    const rtc = getService(StorePlugin).store.rtc;
     await openDiscuss(channelId);
     await contains("[title='Start Call']:count(1)").click();
     await waitFor(".o-discuss-Call:count(1)");
@@ -233,7 +237,7 @@ test("start a recording alone in a call", async () => {
     await openDiscuss(channelId);
     await contains("[title='Start Call']:count(1)").click();
     await waitFor(".o-discuss-CallParticipantCard:count(1)");
-    const rtc = getService("discuss.rtc");
+    const rtc = getService(StorePlugin).store.rtc;
     rtc.can_record_audio = true;
     rtc.can_record_video = true;
     patch(rtc, {
@@ -359,7 +363,7 @@ test("partial recording requests stop only when no output remains", async () => 
 
 test("stopping cancels a recording request waiting for an SFU connection", async () => {
     const rtc = await startCallWithRecordingPermissions();
-    rtc.p2pService.disconnect();
+    rtc.p2p.disconnect();
     patch(rtc, {
         serverInfo: undefined,
         sfuClient: undefined,
@@ -454,7 +458,7 @@ async function startCallWithRecordingPermissions() {
     await openDiscuss(channelId);
     await contains("[title='Join Call']:count(1)").click();
     await waitFor(".o-discuss-CallParticipantCard[aria-label='Mitchell Admin']:count(1)");
-    const rtc = getService("discuss.rtc");
+    const rtc = getService(StorePlugin).store.rtc;
     rtc.can_record_audio = true;
     rtc.can_record_video = true;
     return rtc;
@@ -610,7 +614,7 @@ test("starting a plain call from the Discuss app stays inline (no meeting view)"
             expect.step(`play - ${name}`);
         },
     });
-    const rtc = getService("discuss.rtc");
+    const rtc = getService(StorePlugin).store.rtc;
     await openDiscuss(channelId);
     await contains("[title='Start Call']:count(1)").click();
     await waitFor(".o-discuss-Call:count(1)");
@@ -698,7 +702,7 @@ test("should display invitations", async () => {
 test("switching camera device updates the video element stream", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    const env = await start();
+    await start();
     await openDiscuss(channelId);
     await contains("[title='Start Call']:count(1)").click();
     await contains("[title='Turn camera on']:count(1)").click();
@@ -706,7 +710,7 @@ test("switching camera device updates the video element stream", async () => {
     const videoEl = queryFirst("video[type='camera']");
     const initialStream = videoEl.srcObject;
     expect(initialStream).toBeInstanceOf(MediaStream);
-    env.services["mail.store"].settings.cameraInputDeviceId = "mockVideoDeviceId";
+    getService(StorePlugin).store.settings.cameraInputDeviceId = "mockVideoDeviceId";
     await waitUntil(() => videoEl.srcObject !== initialStream, {
         message: "the video element should be given the stream of the new camera device",
         timeout: 5000,
@@ -811,7 +815,7 @@ test("Inset card is hidden when sidebar is open", async () => {
         channel_id: channelId,
     });
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     store.settings.callLayout = CALL_GRID_LAYOUT.SPOTLIGHT;
     await openDiscuss(channelId);
     await click("[title='Join Call']");
@@ -847,8 +851,8 @@ test("Inset card removed while being dragged", async () => {
     });
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    const env = await start();
-    const rtc = env.services["discuss.rtc"];
+    await start();
+    const rtc = getService(StorePlugin).store.rtc;
     await openDiscuss(channelId);
     await click("[title='Start Call']");
     await click("[title='Share Screen']");
@@ -873,13 +877,15 @@ test("join/leave sounds are only played on main tab", async () => {
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     listenStoreFetch("/mail/messaging_menu/discuss.channel/load_more");
     const env1 = await start({ asTab: true });
+    const store1 = getService(StorePlugin).store;
     const env2 = await start({ asTab: true, waitUntilSubscribe: false });
-    patch(env1.services["mail.store"].soundEffects, {
+    const store2 = getService(StorePlugin).store;
+    patch(store1.soundEffects, {
         play(name) {
             expect.step(`tab1 - play - ${name}`);
         },
     });
-    patch(env2.services["mail.store"].soundEffects, {
+    patch(store2.soundEffects, {
         play(name) {
             expect.step(`tab2 - play - ${name}`);
         },
@@ -981,7 +987,7 @@ test("Fullscreen button enters browser fullscreen; the menu then offers Wide Vie
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
-    const rtc = getService("discuss.rtc");
+    const rtc = getService(StorePlugin).store.rtc;
     await openDiscuss(channelId);
     await contains("[title='Start Call']:count(1)").click();
     await contains(".o-discuss-CallActionList button[title='More']:count(1)").click();
@@ -1014,7 +1020,7 @@ test("Fullscreen button label reflects a denied browser fullscreen request", asy
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
-    const rtc = getService("discuss.rtc");
+    const rtc = getService(StorePlugin).store.rtc;
     await openDiscuss(channelId);
     await contains("[title='Start Call']:count(1)").click();
     await contains(".o-discuss-CallActionList button[title='More']:count(1)").click();
@@ -1033,7 +1039,7 @@ test("Leaving browser fullscreen externally (e.g. Escape) closes the meeting vie
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
-    const rtc = getService("discuss.rtc");
+    const rtc = getService(StorePlugin).store.rtc;
     await openDiscuss(channelId);
     await contains("[title='Start Call']:count(1)").click();
     await contains(".o-discuss-CallActionList button[title='More']:count(1)").click();
@@ -1052,7 +1058,7 @@ test("Closing picture-in-picture from browser fullscreen restores the windowed m
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
-    const rtc = getService("discuss.rtc");
+    const rtc = getService(StorePlugin).store.rtc;
     await openDiscuss(channelId);
     await contains("[title='Start Call']:count(1)").click();
     await contains(".o-discuss-CallActionList button[title='More']:count(1)").click();
@@ -1078,7 +1084,7 @@ test("Minimize button leaves the meeting view like pressing Escape", async () =>
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
-    const rtc = getService("discuss.rtc");
+    const rtc = getService(StorePlugin).store.rtc;
     await openDiscuss(channelId);
     await contains("[title='Start Call']:count(1)").click();
     await contains(".o-discuss-CallActionList button[title='More']:count(1)").click();
@@ -1133,7 +1139,7 @@ test("Leaving the meeting view brings the Discuss call back to its tiles", async
     createCallParticipant(pyEnv, channelId, "Alice");
     createCallParticipant(pyEnv, channelId, "Bob");
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     store.settings.callLayout = CALL_GRID_LAYOUT.SPOTLIGHT;
     await openDiscuss(channelId);
     await contains("[title='Join Call']:count(1)").click();
@@ -1152,7 +1158,7 @@ test("Leaving the meeting view keeps the pinned participant focused", async () =
     const { sessionId: aliceSessionId } = createCallParticipant(pyEnv, channelId, "Alice");
     createCallParticipant(pyEnv, channelId, "Bob");
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     store.settings.callLayout = CALL_GRID_LAYOUT.SPOTLIGHT;
     await openDiscuss(channelId);
     await contains("[title='Join Call']:count(1)").click();
@@ -1175,9 +1181,9 @@ test("Leaving the meeting view keeps a shared screen focused", async () => {
         partner_id: pyEnv["res.partner"].create({ name: "Streamer" }),
     });
     createCallParticipant(pyEnv, channelId, "Bob");
-    const env = await start();
-    const store = getService("mail.store");
-    const network = await makeMockRtcNetwork({ env, channelId });
+    await start();
+    const store = getService(StorePlugin).store;
+    const network = await makeMockRtcNetwork({ channelId });
     const streamerRemote = network.makeMockRemote(channelMemberId);
     await openDiscuss(channelId);
     await contains("[title='Join Call']:count(1)").click();
@@ -1209,8 +1215,8 @@ test("Leaving the meeting view auto-focuses the participant video in a chat wind
         partner_id: pyEnv["res.partner"].create({ name: "Batman" }),
     });
     setupChatHub({ opened: [channelId] });
-    const env = await start();
-    const network = await makeMockRtcNetwork({ env, channelId });
+    await start();
+    const network = await makeMockRtcNetwork({ channelId });
     const mockedRemote = network.makeMockRemote(channelMemberId);
     await contains("[title='Join Call']:count(1)").click();
     await waitFor(".o-discuss-CallParticipantCard:count(2)");
@@ -1337,8 +1343,8 @@ test("Systray icon keeps track of earlier actions", async () => {
 test("changing the microphone while muted keeps the microphone muted", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    const env = await start();
-    const rtc = env.services["discuss.rtc"];
+    await start();
+    const rtc = getService(StorePlugin).store.rtc;
     await openDiscuss(channelId);
     await click("[title='Start Call']");
     await click("[title='Mute']");
@@ -1354,8 +1360,8 @@ test("changing the microphone while muted keeps the microphone muted", async () 
 test("changing the microphone twice in a row keeps the microphone unmuted", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    const env = await start();
-    const rtc = env.services["discuss.rtc"];
+    await start();
+    const rtc = getService(StorePlugin).store.rtc;
     await openDiscuss(channelId);
     await click("[title='Start Call']");
     await waitFor("[title='Mute']");
@@ -1499,8 +1505,8 @@ test("call participant shows appropriate status icon", async () => {
         channel_id: channelId,
         partner_id: pyEnv["res.partner"].create({ name: "bob" }),
     });
-    const env = await start();
-    const network = await makeMockRtcNetwork({ env, channelId });
+    await start();
+    const network = await makeMockRtcNetwork({ channelId });
     const bobRemote = network.makeMockRemote(bobMemberId);
     await openDiscuss(channelId);
     await contains("[title='Join Call']:count(1)").click();
@@ -1592,8 +1598,8 @@ test("collapsed call participants show who is talking", async () => {
         channel_id: channelId,
         partner_id: pyEnv["res.partner"].create({ name: "bob" }),
     });
-    const env = await start();
-    const network = await makeMockRtcNetwork({ env, channelId });
+    await start();
+    const network = await makeMockRtcNetwork({ channelId });
     const bobRemote = network.makeMockRemote(bobMemberId);
     await openDiscuss(channelId);
     await contains("[title='Join Call']:count(1)").click();
@@ -1757,8 +1763,8 @@ test("Cross tab calls: opening the fullscreen URL of the hosted call does not le
         }
     };
     redirect("?fullscreen=1");
-    const env = await start();
-    await waitUntil(() => env.services["mail.store"].rtc.isRemote);
+    await start();
+    await waitUntil(() => getService(StorePlugin).store.rtc.isRemote);
     await openDiscuss(channelId);
     await waitFor(".o-mail-Meeting .o-discuss-Call:count(1)");
     await expect.waitForSteps([]);
@@ -1788,11 +1794,11 @@ test("Cross tab calls: opening the fullscreen URL waits for the host tab to answ
     };
     redirect("?fullscreen=1");
     freezeTime();
-    const env = await start({ waitUntilSubscribe: false });
+    await start({ waitUntilSubscribe: false });
     await expect.waitForSteps(["init"]);
     await openDiscuss(channelId);
     await advanceTime(CROSS_TAB_INIT_TIMEOUT / 2);
-    expect(env.services["mail.store"].discuss.hasRestoredThread).toBe(true);
+    expect(getService(StorePlugin).store.discuss.hasRestoredThread).toBe(true);
     broadcastChannel.postMessage({
         type: CROSS_TAB_HOST_MESSAGE.UPDATE_REMOTE,
         hostedChannelId: channelId,
@@ -1880,7 +1886,7 @@ test("Cross tab calls: rejecting an invitation to another channel keeps the host
 test("Cross tab calls: the host tab keeps its call when another tab closes the call", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    const env = await start();
+    await start();
     await openDiscuss(channelId);
     await click("[title='Start Call']");
     await waitFor("[title='Disconnect']");
@@ -1892,7 +1898,7 @@ test("Cross tab calls: the host tab keeps its call when another tab closes the c
     };
     broadcastChannel.postMessage({
         type: CROSS_TAB_HOST_MESSAGE.CLOSE,
-        hostedSessionId: env.services["mail.store"].rtc.localSession.id,
+        hostedSessionId: getService(StorePlugin).store.rtc.localSession.id,
     });
     broadcastChannel.postMessage({ type: CROSS_TAB_CLIENT_MESSAGE.INIT });
     await expect.waitForSteps(["pip_change"]);
@@ -2056,8 +2062,8 @@ test("pausing the user's own screen keeps other participants' screens visible", 
         channel_id: channelId,
         partner_id: pyEnv["res.partner"].create({ name: "Bob" }),
     });
-    const env = await start();
-    const network = await makeMockRtcNetwork({ env, channelId });
+    await start();
+    const network = await makeMockRtcNetwork({ channelId });
     const bobRemote = network.makeMockRemote(channelMemberId);
     await openDiscuss(channelId);
     await click("[title='Join Call']");
@@ -2148,7 +2154,7 @@ test("dynamic focus switches to talking participant", async () => {
     });
 
     await start();
-    const rtc = getService("discuss.rtc");
+    const rtc = getService(StorePlugin).store.rtc;
     await openDiscuss(channelId);
     await contains("[title='Join Call']:count(1)").click();
     await waitFor(".o-discuss-CallParticipantCard[aria-label='Mitchell Admin']:count(1)");
@@ -2187,7 +2193,7 @@ test("Shows warning badge on mic/camera on non-granted permission in meeting con
         channel_id: channelId,
     });
     await start();
-    const rtc = getService("discuss.rtc");
+    const rtc = getService(StorePlugin).store.rtc;
     rtc.microphonePermission = "denied";
     rtc.cameraPermission = "denied";
     await openDiscuss(channelId);
@@ -2239,7 +2245,7 @@ test("only notified of a call disconnection when the server ends the session", a
     // A session removal that does not come from leaving locally is a server disconnection.
     await contains("[title='Start Call']:enabled:count(1)").click();
     await waitFor(".o-discuss-Call:count(1)");
-    pyEnv["discuss.channel.rtc.session"].unlink([getService("discuss.rtc").selfSession.id]);
+    pyEnv["discuss.channel.rtc.session"].unlink([getService(StorePlugin).store.rtc.selfSession.id]);
     await waitForNone(".o-discuss-Call");
     await waitFor(".o_notification:text('Disconnected from the call by the server'):count(1)");
     await expect.waitForSteps(["notifyServerDisconnect"]);
@@ -2303,7 +2309,7 @@ test("all streams are properly closed when abruptly disconnected", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
-    const rtc = getService("discuss.rtc");
+    const rtc = getService(StorePlugin).store.rtc;
     await openDiscuss(channelId);
     await contains("[title='Start Call']:count(1)").click();
     await waitFor(".o-discuss-Call:count(1)");
@@ -2426,8 +2432,8 @@ test("stopping the screen share sends the microphone alone", async () => {
     mockScreenShareWithAudio();
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    const env = await start();
-    const rtc = env.services["discuss.rtc"];
+    await start();
+    const rtc = getService(StorePlugin).store.rtc;
     await openDiscuss(channelId);
     await click("[title='Start Call']");
     await waitFor("[title='Mute']:count(1)");
@@ -2442,8 +2448,8 @@ test("losing the microphone keeps sharing the screen audio", async () => {
     const screenAudioTracks = mockScreenShareWithAudio();
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    const env = await start();
-    const rtc = env.services["discuss.rtc"];
+    await start();
+    const rtc = getService(StorePlugin).store.rtc;
     await openDiscuss(channelId);
     await click("[title='Start Call']");
     await waitFor("[title='Mute']:count(1)");
@@ -2502,8 +2508,8 @@ test("turning the camera on twice while its background blur starts keeps the blu
     });
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    const env = await start();
-    const store = env.services["mail.store"];
+    await start();
+    const store = getService(StorePlugin).store;
     store.settings.useBlur = true;
     await openDiscuss(channelId);
     await click("[title='Start Call']");
@@ -2544,9 +2550,10 @@ test("a camera request outdated while its background blur starts closes its blur
     });
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    const env = await start();
-    const rtc = env.services["discuss.rtc"];
-    env.services["mail.store"].settings.useBlur = true;
+    await start();
+    const store = getService(StorePlugin).store;
+    const rtc = store.rtc;
+    store.settings.useBlur = true;
     await openDiscuss(channelId);
     await click("[title='Start Call']");
     await waitFor("[title='Unmute']:count(1)");
@@ -2601,8 +2608,8 @@ test("Show connecting state on cards", async () => {
         channel_id: channelId,
         partner_id: pyEnv["res.partner"].create({ name: "Bob" }),
     });
-    const env = await start();
-    const network = await makeMockRtcNetwork({ env, channelId });
+    await start();
+    const network = await makeMockRtcNetwork({ channelId });
     const bobRemote = network.makeMockRemote(channelMemberId);
     await openDiscuss(channelId);
     await contains("[title='Join Call']:count(1)").click();
@@ -2622,8 +2629,8 @@ test("Can see raised hands from other call participants", async () => {
         channel_id: channelId,
         partner_id: pyEnv["res.partner"].create({ name: "Bob" }),
     });
-    const env = await start();
-    const network = await makeMockRtcNetwork({ env, channelId });
+    await start();
+    const network = await makeMockRtcNetwork({ channelId });
     const bobRemote = network.makeMockRemote(channelMemberId);
     await openDiscuss(channelId);
     await contains("[title='Join Call']:count(1)").click();
@@ -2643,8 +2650,8 @@ test("show all participants on other user stops screen share", async () => {
         channel_id: channelId,
         partner_id: pyEnv["res.partner"].create({ name: "Streamer" }),
     });
-    const env = await start();
-    const network = await makeMockRtcNetwork({ env, channelId });
+    await start();
+    const network = await makeMockRtcNetwork({ channelId });
     const streamerRemote = network.makeMockRemote(channelMemberId);
     await openDiscuss(channelId);
     await contains("[title='Join Call']:count(1)").click();
@@ -2672,8 +2679,8 @@ test("auto-focus participant video in one-to-one call in chat window", async () 
         partner_id: pyEnv["res.partner"].create({ name: "Batman" }),
     });
     setupChatHub({ opened: [channelId] });
-    const env = await start();
-    const network = await makeMockRtcNetwork({ env, channelId });
+    await start();
+    const network = await makeMockRtcNetwork({ channelId });
     const mockedRemote = network.makeMockRemote(channelMemberId);
     await contains("[title='Join Call']:count(1)").click();
     await waitFor(".o-discuss-CallParticipantCard:count(2)");
@@ -2741,7 +2748,7 @@ test("Meeting chat panel excludes call notifications for 'New Meeting' channels"
     mockDate("2026-01-01 10:00:00");
     const pyEnv = await startServer();
     await start();
-    const rtc = getService("discuss.rtc");
+    const rtc = getService(StorePlugin).store.rtc;
     await openDiscuss(MENU_ACTIVE_IDS.MEETING);
     await contains("[title='New Meeting']:count(1)").click();
     await contains(".o-dropdown-item:text('Start Now'):count(1)").click();
@@ -2818,9 +2825,9 @@ test("shows a presenter bar when screen-sharing in discuss calls and meetings", 
         { channel_id: channelId, partner_id: partnerIds[0] },
         { channel_id: channelId, partner_id: partnerIds[1] },
     ]);
-    const env = await start();
-    const network = await makeMockRtcNetwork({ env, channelId });
-    const rtc = getService("discuss.rtc");
+    await start();
+    const network = await makeMockRtcNetwork({ channelId });
+    const rtc = getService(StorePlugin).store.rtc;
     await openDiscuss(channelId);
     await contains("[title='Start Call']:count(1)").click();
     await waitFor(".o-discuss-Call:count(1)");
@@ -2972,7 +2979,7 @@ test("Adjust view: switching between Tiled and Spotlight changes the meeting gri
         });
     }
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     store.settings.callLayout = "auto";
     await openDiscuss(channelId);
     await click("[title='Join Call']");
@@ -2998,7 +3005,7 @@ test("Change layout dialog closes when the call is removed by the server", async
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
-    const rtc = getService("discuss.rtc");
+    const rtc = getService(StorePlugin).store.rtc;
     await openDiscuss(channelId);
     await contains("[title='Start Call']:count(1)").click();
     await contains(".o-discuss-CallActionList button[title='More']:count(1)").click();
@@ -3014,7 +3021,7 @@ test("Auto layout switches to the sidebar while someone is presenting", async ()
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     store.settings.callLayout = "auto";
     await openDiscuss(channelId);
     await click("[title='Start Call']");
@@ -3036,7 +3043,7 @@ test("Adjust view: sidebar layout always shows the sidebar, even alone", async (
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     store.settings.callLayout = "sidebar";
     await openDiscuss(channelId);
     await contains("[title='Start Call']:count(1)").click();
@@ -3051,7 +3058,7 @@ test("Auto layout spotlights whoever joins a call, when self was alone in the ca
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     store.settings.callLayout = "auto";
     await openDiscuss(channelId);
     await contains("[title='Start Call']:count(1)").click();
@@ -3108,9 +3115,9 @@ test("fullscreen hint is shown once the microphone warning is dismissed and anot
         partner_id: pyEnv["res.partner"].create({ name: "Alice" }),
     });
     setupChatHub({ opened: [channelId] });
-    const env = await start();
-    const rtc = getService("discuss.rtc");
-    const network = await makeMockRtcNetwork({ env, channelId });
+    await start();
+    const rtc = getService(StorePlugin).store.rtc;
+    const network = await makeMockRtcNetwork({ channelId });
     const aliceRemote = network.makeMockRemote(aliceMemberId);
     await contains("[title='Join Call']:count(1)").click();
     await aliceRemote.updateConnectionState("connected");
@@ -3133,9 +3140,9 @@ test("fullscreen hint is not shown for own camera", async () => {
         partner_id: pyEnv["res.partner"].create({ name: "Alice" }),
     });
     setupChatHub({ opened: [channelId] });
-    const env = await start();
-    const rtc = getService("discuss.rtc");
-    const network = await makeMockRtcNetwork({ env, channelId });
+    await start();
+    const rtc = getService(StorePlugin).store.rtc;
+    const network = await makeMockRtcNetwork({ channelId });
     const aliceRemote = network.makeMockRemote(aliceMemberId);
     await contains("[title='Join Call']:count(1)").click();
     await aliceRemote.updateConnectionState("connected");
@@ -3157,9 +3164,9 @@ test("fullscreen hint is shown when another participant shares their screen", as
         partner_id: pyEnv["res.partner"].create({ name: "Alice" }),
     });
     setupChatHub({ opened: [channelId] });
-    const env = await start();
-    const rtc = getService("discuss.rtc");
-    const network = await makeMockRtcNetwork({ env, channelId });
+    await start();
+    const rtc = getService(StorePlugin).store.rtc;
+    const network = await makeMockRtcNetwork({ channelId });
     const aliceRemote = network.makeMockRemote(aliceMemberId);
     await contains("[title='Join Call']:count(1)").click();
     await aliceRemote.updateConnectionState("connected");
@@ -3177,9 +3184,9 @@ test("fullscreen hint is not shown in the Discuss app", async () => {
         partner_id: pyEnv["res.partner"].create({ name: "Alice" }),
     });
     setupChatHub({ opened: [channelId] });
-    const env = await start();
-    const rtc = getService("discuss.rtc");
-    const network = await makeMockRtcNetwork({ env, channelId });
+    await start();
+    const rtc = getService(StorePlugin).store.rtc;
+    const network = await makeMockRtcNetwork({ channelId });
     const aliceRemote = network.makeMockRemote(aliceMemberId);
     await contains("[title='Join Call']:count(1)").click();
     await aliceRemote.updateConnectionState("connected");
@@ -3203,9 +3210,9 @@ test("fullscreen hint closes when picture-in-picture or More is open", async () 
         partner_id: pyEnv["res.partner"].create({ name: "Alice" }),
     });
     setupChatHub({ opened: [channelId] });
-    const env = await start();
-    const rtc = getService("discuss.rtc");
-    const network = await makeMockRtcNetwork({ env, channelId });
+    await start();
+    const rtc = getService(StorePlugin).store.rtc;
+    const network = await makeMockRtcNetwork({ channelId });
     const aliceRemote = network.makeMockRemote(aliceMemberId);
     await contains("[title='Join Call']").click();
     await aliceRemote.updateConnectionState("connected");
@@ -3229,9 +3236,9 @@ test("fullscreen hint does not come back after entering fullscreen", async () =>
         partner_id: pyEnv["res.partner"].create({ name: "Alice" }),
     });
     setupChatHub({ opened: [channelId] });
-    const env = await start();
-    const rtc = getService("discuss.rtc");
-    const network = await makeMockRtcNetwork({ env, channelId });
+    await start();
+    const rtc = getService(StorePlugin).store.rtc;
+    const network = await makeMockRtcNetwork({ channelId });
     const aliceRemote = network.makeMockRemote(aliceMemberId);
     await contains("[title='Join Call']").click();
     await aliceRemote.updateConnectionState("connected");
@@ -3321,8 +3328,9 @@ test("remote audio monitors are closed when replaced or when the remote leaves",
             }
         },
     });
-    const rtc = getService("discuss.rtc");
-    const bobSession = getService("mail.store")["discuss.channel.rtc.session"].get(bobSessionId);
+    const rtc = getService(StorePlugin).store.rtc;
+    const bobSession =
+        getService(StorePlugin).store["discuss.channel.rtc.session"].get(bobSessionId);
     const firstUpdate = rtc.updateStream(bobSession, firstTrack);
     const replacedMonitor = audioContexts.at(-1);
     const secondUpdate = rtc.updateStream(bobSession, secondTrack);

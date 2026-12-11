@@ -1,7 +1,7 @@
 import { isValidEmail } from "@im_livechat/core/common/misc";
-import { Component, proxy, t, useOnChange, useProps } from "@odoo/owl";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { Component, proxy, t, useOnChange, usePlugin, useProps } from "@odoo/owl";
 import { rpc } from "@web/core/network/rpc";
-import { useService } from "@web/core/utils/hooks";
 
 /**
  * @typedef {Object} Props
@@ -29,7 +29,7 @@ export class TranscriptSender extends Component {
             email: this.props.thread.channel?.livechatVisitorMember?.persona.displayEmail,
             status: this.STATUS.IDLE,
         });
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         useOnChange(
             () => [this.props.thread],
             (thread) => {

@@ -6,7 +6,10 @@ import {
     generateSpecialMentionElement,
     getPartnerMentionName,
 } from "@mail/utils/common/format";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { compareStartsWithTerm } from "@mail/utils/common/misc";
+
+import { usePlugin } from "@odoo/owl";
 
 import { localeCompare, normalize } from "@web/core/l10n/utils";
 
@@ -34,7 +37,7 @@ export class PartnerSuggestionPlugin extends Plugin {
 
     setup() {
         this.deps = this.config.composerPluginDependencies;
-        this.store = this.services["mail.store"];
+        this.store = usePlugin(StorePlugin);
     }
 
     /**
