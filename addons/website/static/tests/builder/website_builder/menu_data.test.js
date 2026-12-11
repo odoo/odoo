@@ -345,6 +345,17 @@ describe("EditMenuDialog", () => {
         expect.verifySteps(["editor_has_saved"]);
     });
 
+    test("a new menu item shows the url prefix of the menu", async () => {
+        await setupWebsiteBuilder("", { headerContent: `<header>header</header>` });
+        await contains(":iframe header").click();
+        onRpc("website.menu", "get_tree", () => ({ ...sampleMenuData, url_prefix: "/prefix/" }));
+        await contains("button:contains('Edit Menu')").click();
+        await contains("a:contains(Add Menu Item)").click();
+        await contains("input.form-control:not(#url_input)").edit("My Page");
+        expect(".input-group-text:has(+ #url_input)").toHaveText("/prefix/");
+        expect("#url_input").toHaveValue("my-page");
+    });
+
     describe("should suggest to create the page if it does not exists", () => {
         // NOTE: we use `window.location.origin` as this is what is used by
         // `isAbsoluteURLInCurrentDomain` to tell it is the same domain. If we

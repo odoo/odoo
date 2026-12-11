@@ -43,6 +43,15 @@ class WebsiteMenu(models.Model):
         return res
 
     @api.model
+    def get_tree(self, website_id, menu_id=None):
+        tree = super().get_tree(website_id, menu_id=menu_id)
+        if event_menu := self.env['website.event.menu'].search([
+            ('menu_id.parent_id', '=', tree['fields']['id'])
+        ], limit=1):
+            tree['url_prefix'] = f"{event_menu.event_id.website_url.rstrip('/')}/page/"
+        return tree
+
+    @api.model
     def save(self, website_id, data):
         """
         Method context:
@@ -96,17 +105,17 @@ class WebsiteMenu(models.Model):
             if parent_event_menu := self.env['website.event.menu'].search([
                 ('menu_id.parent_id', '=', parent.id)
             ], limit=1):
-                event_url = parent_event_menu.event_id.website_url.rstrip('/')
+                url_prefix = f"{parent_event_menu.event_id.website_url.rstrip('/')}/page/"
                 event_menu_values = []
                 for new_menu in new_menus:
                     menu_record = self.env['website.menu'].browse(new_menu['id'])
-                    menu_record_url = menu_record.url.lstrip("/")
+                    menu_record_url = menu_record.url.removeprefix(url_prefix).lstrip("/")
                     if not menu_record_url or menu_record_url == '#':
                         # prevent blank URLs, use 't' prefix to avoid slug syntax
                         menu_record_url = f"t{int(datetime.now().timestamp())}"
 
                     menu_record.write({
-                        'url': f'{event_url}/page/{menu_record_url}'
+                        'url': f'{url_prefix}{menu_record_url}'
                     })
                     event_menu_values.append({
                         'menu_id': menu_record.id,
