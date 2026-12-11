@@ -80,6 +80,17 @@ class TestAccountUblCii(AccountTestInvoicingCommon):
         partner_2.country_id = self.env.ref('base.be')
         self.assertEqual((partner_2.peppol_eas, partner_2.peppol_endpoint), ('0208', '12345674'))
 
+    def test_peppol_endpoint_dk_cvr(self):
+        """ The Danish CVR used with 0184 is the VAT number without the 'DK' prefix, 0198 keeps it. """
+        partner = self.env['res.partner'].create({
+            'name': "DK partner",
+            'country_id': self.env.ref('base.dk').id,
+            'vat': 'DK13585628',
+        })
+        self.assertRecordValues(partner, [{'peppol_eas': '0184', 'peppol_endpoint': '13585628'}])
+        partner.peppol_eas = '0198'
+        self.assertEqual(partner.peppol_endpoint, 'DK13585628')
+
     def test_partner_ubl_cii_formats(self):
         def _get_ubl_cii_formats_info(self):
             return {
