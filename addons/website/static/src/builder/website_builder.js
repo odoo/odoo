@@ -6,7 +6,7 @@ import { Component, markup, onMounted, onWillStart, useProps, t } from "@odoo/ow
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
+import { useBus, useService } from "@web/core/utils/hooks";
 import { useSetupAction } from "@web/search/action_hook";
 import { ThemeTab } from "./plugins/theme/theme_tab";
 import { Plugin } from "@html_editor/plugin";
@@ -17,6 +17,7 @@ import {
     localStorageNoDialogKey,
     TranslatorInfoDialog,
 } from "./translation_components/translatorInfoDialog";
+import { withDraftParam } from "@website/utils/misc";
 
 // Other Plugins depend on those 2 plugins, but they are not used in translation
 // mode.
@@ -41,6 +42,7 @@ export class WebsiteBuilder extends Component {
         this.dialog = useService("dialog");
         this.websiteEditService =
             this.websiteService.websiteRootInstance?.env.services["website_edit"];
+        useBus(this.websiteService.bus, "EDIT-PAGE", ({ detail }) => this.onEditPage(detail));
         useSetupAction({
             beforeUnload: (ev) => this.onBeforeUnload(ev),
             beforeLeave: () => this.onBeforeLeave(),
@@ -65,6 +67,29 @@ export class WebsiteBuilder extends Component {
         history.state?.skipRouteChange
             ? history.replaceState(state, "")
             : history.pushState(state, "");
+    }
+
+    /**
+     * Edits another page of the website, without leaving the editor. The
+     * changes made on the current page are saved in the draft first, so this
+     * is only possible when the website has a draft.
+     *
+     * @param {{ url: string, isHandled: boolean }} request
+     */
+    async onEditPage(request) {
+        const { pathname } = this.websiteService.contentWindow.location;
+        if (
+            !this.websiteService.isDraftEnabled ||
+            this.props.translation ||
+            new URL(request.url).pathname === pathname
+        ) {
+            return;
+        }
+        request.isHandled = true;
+        if (this.editor.shared.history.canUndo() && !(await this.save({ shouldClose: false }))) {
+            return;
+        }
+        await this.props.builderProps.reloadEditor(withDraftParam(request.url));
     }
 
     async discard() {

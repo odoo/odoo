@@ -720,12 +720,16 @@ export class WebsiteBuilderClientAction extends Component {
             const pathSegments = urlObj.pathname.split("/").map(encodeURIComponent);
             const encodedPath = pathSegments.join("/");
             const newUrl = new URL(encodedPath, baseUrl);
+            newUrl.search = urlObj.search;
+            newUrl.hash = urlObj.hash;
             if (newUrl.origin !== baseUrl.origin) {
                 console.error("Tried to change the iframe's origin. Reloading instead");
                 this.websiteContent().contentWindow.location.reload();
             } else {
                 if (history.state?.skipRouteChange) {
-                    history.pushState({}, "", newUrl);
+                    // Going back to this entry must stay in the website
+                    // preview, so it holds its state.
+                    history.pushState({ nextState: router.current }, "", newUrl);
                 }
                 this.websiteContent().contentWindow.location.href = newUrl;
             }

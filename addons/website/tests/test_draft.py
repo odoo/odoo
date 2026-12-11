@@ -225,3 +225,16 @@ class TestDraft(HttpCase):
         )
         self.assertIn('Draft content', self.view.arch)
         self.assertFalse(self.website._has_draft())
+
+    def test_edit_another_page_tour(self):
+        self.view.arch = self.view.arch.replace(
+            '<p>Live content</p>',
+            '<p>Live content</p><p><a href="/contactus">Contact us</a></p>',
+        )
+        self.start_tour(
+            self.env['website'].get_client_action_url(self.page.url, True),
+            'website_draft_edit_another_page',
+            login='admin',
+        )
+        self.assertIn('Live content', self.view.arch)
+        self.assertIn('Draft content', self.view.with_context(draft_preview=True).arch)
