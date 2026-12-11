@@ -333,6 +333,7 @@
                     <td t-on-keydown="(ev) => this.onCellKeydown(ev, group, record)"
                         class="o_data_cell"
                         t-att-class="this.getCellClass(column, record)"
+                        t-att-style="this.getCellStyle(column, record)"
                         t-att-name="column.name"
                         t-att-data-column-id="column.id"
                         t-att-colspan="column.colspan"

@@ -96,8 +96,7 @@
             <field name="name">account.account.list</field>
             <field name="model">account.account</field>
             <field name="arch" type="xml">
-                <list create="1" delete="1" multi_edit="1" string="Chart of accounts" js_class="account_hierarchy_list" decoration-muted="not active">
-                    <field name="parent_path" column_invisible="1"/> <!-- read by account_account_list_view.js to compute the hierarchy indentation depth -->
+                <list create="1" delete="1" multi_edit="1" string="Chart of accounts" hierarchy="1" decoration-muted="not active">
                     <field name="placeholder_code" column_invisible="1"/> <!-- referenced by the code column widget char_with_placeholder_field options -->
                     <field name="code" string="Code" widget="char_with_placeholder_field" options="{'placeholder_field': 'placeholder_code'}"/>
                     <field name="name"/>

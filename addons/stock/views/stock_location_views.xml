@@ -111,11 +111,10 @@
         <field name="model">stock.location</field>
         <field name="priority" eval="2"/>
         <field name="arch" type="xml">
-            <list string="Stock Location" js_class="stock_location_hierarchy_list" decoration-info="usage=='view'" multi_edit="1">
+            <list string="Stock Location" js_class="stock_location_hierarchy_list" hierarchy="1" field_to_indent="complete_name" decoration-info="usage=='view'" multi_edit="1">
                 <!-- Following invisible fields are needed by `stock_location_hierarchy_list` JS class -->
                 <field name="id" column_invisible="True"/> <!-- needed to know if parent locations are visible -->
                 <field name="name" column_invisible="True"/> <!-- needed to replace the `complete_name` is use indent -->
-                <field name="parent_path" column_invisible="True"/> <!-- needed to compute the hierarchy indent depth -->
 
                 <field name="company_id" column_invisible="True"/> <!-- kept to feed the visible company_id column's groups toggle -->
                 <field name="active" column_invisible="True"/> <!-- used to allow displaying archived locations in this editable list -->

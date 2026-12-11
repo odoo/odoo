@@ -23,7 +23,7 @@ from odoo.http import request
 from odoo.modules.module import get_resource_from_path
 from odoo.tools import _, config, frozendict, partition, unique, SQL
 from odoo.tools.convert import _fix_multiple_roots
-from odoo.tools.misc import file_path, get_diff, ConstantMapping
+from odoo.tools.misc import file_path, get_diff, str2bool, ConstantMapping
 from odoo.tools.template_inheritance import apply_inheritance_specs, locate_node
 from odoo.tools.translate import xml_translate, TRANSLATED_ATTRS, StoredTranslations
 from odoo.tools.view_validation import valid_view, get_domain_value_names, get_expression_field_names, get_dict_asts
@@ -1838,6 +1838,10 @@ actual arch.
     def _postprocess_tag_list(self, node, name_manager, node_info):
         # reuse form view post-processing
         self._postprocess_tag_form(node, name_manager, node_info)
+        if str2bool(node.get('hierarchy') or '0', default=True):
+            # the parent path field is needed to compute the hierarchy depth
+            parent_path = node.get('parent_path') or 'parent_path'
+            name_manager.must_have_fields(node, {parent_path}, node_info, ('parent_path', parent_path))
 
     def _postprocess_tag_schedulecard(self, node, name_manager, node_info):
         card_id = node.get('card_id')
