@@ -567,6 +567,28 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
                 self.assertNotIn('Failed to process incoming response', move.message_ids[0].body)
                 self.assertNotIn('PA Status:</strong> Error', move.message_ids[0].body)
 
+    def test_pdp_ppf_responses_do_not_set_pa_status(self):
+        move = self._create_french_invoice()
+        move.action_post()
+        move.peppol_message_uuid = FAKE_UUID[0]
+        move.peppol_move_state = 'done'
+
+        # The PPF responses do not come from the customer
+        self.env['account.peppol.response'].create([
+            {'move_id': move.id, 'pdp_flow_number': '6', 'response_code': 'AB', 'peppol_state': 'done'},
+            {'move_id': move.id, 'pdp_flow_number': '1', 'response_code': 'AP', 'peppol_state': 'done'},
+            {'move_id': move.id, 'pdp_flow_number': '10', 'response_code': 'AP', 'peppol_state': 'done'},
+        ])
+        self.assertEqual(move.peppol_move_state, 'done')
+
+        # The regular Peppol responses have no flow number
+        self.env['account.peppol.response'].create({'move_id': move.id, 'response_code': 'AP', 'peppol_state': 'done'})
+        self.assertEqual(move.peppol_move_state, 'AP')
+
+        # The customer platform rejects the invoice (with flow 2)
+        self.env['account.peppol.response'].create({'move_id': move.id, 'pdp_flow_number': '2', 'response_code': 'RE', 'peppol_state': 'done'})
+        self.assertEqual(move.peppol_move_state, 'RE')
+
     def test_pdp_send_invalid_edi_user(self):
         # an invalid edi user should not be able to send invoices via pdp
         self.env.company.account_peppol_proxy_state = 'rejected'
