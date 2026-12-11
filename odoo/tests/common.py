@@ -1013,7 +1013,7 @@ class ChromeBrowser:
             os._exit(0)
 
     def stop(self):
-        if self.ws is not None:
+        if getattr(self, "ws", None) is not None:
             try:
                 self._logger.info("Closing chrome headless with pid %s", self.chrome_pid)
                 self._websocket_send('Browser.close')
@@ -1022,19 +1022,15 @@ class ChromeBrowser:
             except Exception as e:  # noqa: BLE001
                 self._logger.error("Error while terminating chrome: %s", e)
                 self.chrome_log_level = logging.RUNBOT
-        if self.chrome_pid is not None:
+        if self.chrome_pid is not None and self.chrome.poll() is None:
             self._logger.info("Terminating chrome headless with pid %s", self.chrome_pid)
-            os.kill(self.chrome_pid, signal.SIGTERM)
-            t = time.time() + 5
-            while time.time() < t:
-                pid, _status = os.waitpid(self.chrome_pid, os.WNOHANG)
-                if pid == self.chrome_pid:
-                    break
-                time.sleep(0.25)
-            else:
+            self.chrome.terminate()
+            try:
+                self.chrome.wait(5)
+            except subprocess.TimeoutExpired:
                 self.chrome_log_level = logging.RUNBOT
-                os.kill(self.chrome_pid, signal.SIGKILL)
-                os.waitpid(self.chrome_pid, 0)
+                self.chrome.kill()
+                self.chrome.wait()
         if self.user_data_dir and os.path.isdir(self.user_data_dir) and self.user_data_dir != '/':
             log = self.read_log()
             if log:
@@ -1047,6 +1043,16 @@ class ChromeBrowser:
                     logger=self._logger,
                     loglevel=self.chrome_log_level,
                     directory='chrome_logs',
+                )
+            for dump in pathlib.Path(self.user_data_dir, "crash_dumps").rglob("*.dmp"):
+                save_test_file(
+                    self.test_class.__name__,
+                    dump.read_bytes(),
+                    prefix="chrome_crash_",
+                    extension="dmp",
+                    document_type="Chrome crash dump",
+                    logger=self._logger,
+                    directory="chrome_logs",
                 )
             self._logger.info('Removing chrome user profile "%s"', self.user_data_dir)
             shutil.rmtree(self.user_data_dir, ignore_errors=True)
@@ -1093,7 +1099,11 @@ class ChromeBrowser:
             cmd,
             stderr=subprocess.DEVNULL,
             preexec_fn=_preexec,
-            env={**os.environ, 'TMPDIR': self.user_data_dir},
+            env={
+                **os.environ,
+                "BREAKPAD_DUMP_LOCATION": os.path.join(self.user_data_dir, "crash_dumps"),
+                "TMPDIR": self.user_data_dir,
+            },
         )  # noqa: PLW1509
 
         port_file = pathlib.Path(self.user_data_dir, 'DevToolsActivePort')
@@ -1102,6 +1112,7 @@ class ChromeBrowser:
             if port_file.is_file() and port_file.stat().st_size > 5:
                 with port_file.open('r', encoding='utf-8') as f:
                     self.devtools_port = int(f.readline())
+                    self.chrome = proc
                     return proc.pid
 
         if proc.poll() is None:
@@ -1272,16 +1283,20 @@ class ChromeBrowser:
                 self._logger.debug('\n<- %s', msg)
             except websocket.WebSocketTimeoutException:
                 continue
-            except websocket.WebSocketConnectionClosedException as e:
+            except (websocket.WebSocketConnectionClosedException, ConnectionResetError):
                 if not self._result.done():
                     del self.ws
-                    self._result.set_exception(e)
+                    try:
+                        status = "exit status %s" % self.chrome.wait(5)
+                    except subprocess.TimeoutExpired:
+                        status = "still running"
+                    self._result.set_exception(
+                        ChromeBrowserException("Lost connection to browser: %s" % status),
+                    )
                     for f in self._responses.values():
                         f.cancel()
                 return
             except Exception as e:
-                if isinstance(e, ConnectionResetError) and self._result.done():
-                    return
                 # if the socket is still connected something bad happened,
                 # otherwise the client was just shut down
                 if self.ws.connected:
@@ -1314,13 +1329,18 @@ class ChromeBrowser:
         assert threading.get_ident() != self._receiver.ident,\
             "_websocket_request must not be called from the consumer thread"
         if not hasattr(self, 'ws'):
-            return None
+            raise ChromeBrowserException(*self._result.exception(timeout=10).args)
 
         f = self._websocket_send(method, params=params, with_future=True)
         try:
             return f.result(timeout=timeout)
         except concurrent.futures.TimeoutError:
             raise TimeoutError(f'{method}({params or ""})')
+        except CancelledError:
+            exc = self._result.done() and self._result.exception()
+            if exc:
+                raise exc from None
+            raise
 
     def _websocket_send(self, method, *, params=None, with_future=False):
         """send chrome devtools protocol commands through websocket
@@ -1608,6 +1628,9 @@ which leads to stray network requests and inconsistencies."""
                     self._logger.info('The ready code tooks too much time : %s', time_to_ready)
                 return True
 
+        exc = self._result.done() and self._result.exception()
+        if exc:
+            raise exc from None
         self.take_screenshot(prefix='sc_failed_ready_')
         self._logger.info('Ready code last try result: %s', result)
         return False
@@ -1644,7 +1667,7 @@ which leads to stray network requests and inconsistencies."""
 
         if isinstance(err, concurrent.futures.TimeoutError):
             raise ChromeBrowserException('Script timeout exceeded') from err
-        raise ChromeBrowserException("Unknown error") from err
+        raise ChromeBrowserException("Unknown error: %r" % err) from err
 
     def navigate_to(self, url, wait_stop=False):
         self._logger.info('Navigating to: "%s"', url)
