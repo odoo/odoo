@@ -91,6 +91,12 @@ class TestHrHolidaysAccessRightsCommon(TestHrHolidaysCommon):
         # existing mandatory days - they are tested someplace else.
         cls.env['hr.leave.mandatory.day'].search([]).unlink()
 
+    def _assert_approve_ignored(self, leave, user_id):
+        """ Approving without the rights is a no-op, not an error """
+        state = leave.state
+        leave.with_user(user_id).action_approve()
+        self.assertEqual(leave.state, state)
+
     def request_leave(self, user_id, request_date_from, number_of_days, values=None):
         values = dict(values or {}, **{
             'request_date_from': request_date_from,
@@ -341,8 +347,7 @@ class TestAccessRightsWrite(TestHrHolidaysAccessRightsCommon):
     @mute_logger('odoo.models.unlink', 'odoo.addons.mail.models.mail_mail')
     def test_leave_hr_to_validate_by_user(self):
         """ User may not validate any leaves in HR mode """
-        with self.assertRaises(UserError):
-            self.employee_leave.with_user(self.user_employee_id).action_approve()
+        self._assert_approve_ignored(self.employee_leave, self.user_employee_id)
 
         with self.assertRaises(UserError):
             self.employee_leave.with_user(self.user_employee_id).write({'state': 'validate'})
@@ -394,8 +399,7 @@ class TestAccessRightsWrite(TestHrHolidaysAccessRightsCommon):
             'state': 'confirm',
         }
         hr_leave = self.request_leave(self.user_hruser_id, date_utils.start_of(date.today() + relativedelta(days=7), 'week'), 1, values)
-        with self.assertRaises(UserError):
-            hr_leave.with_user(self.user_employee_id).action_approve()
+        self._assert_approve_ignored(hr_leave, self.user_employee_id)
         self.employee_hruser.write({'leave_manager_id': self.user_employee_id})
         hr_leave.with_user(self.user_employee_id).action_approve()
 
@@ -431,13 +435,11 @@ class TestAccessRightsWrite(TestHrHolidaysAccessRightsCommon):
         leave_date = date_utils.start_of(date.today() + relativedelta(days=7), 'week')
         hr_leave = self.request_leave(self.user_hruser_id, leave_date, 1, values)
 
-        with self.assertRaises(UserError):
-            hr_leave.with_user(self.user_employee_id).action_approve()
+        self._assert_approve_ignored(hr_leave, self.user_employee_id)
         self.employee_hrmanager.leave_manager_id = self.user_responsible
         hr_leave.with_user(self.user_responsible_id).action_approve()
 
-        with self.assertRaises(UserError):
-            hr_leave.with_user(self.user_employee_id).action_approve()
+        self._assert_approve_ignored(hr_leave, self.user_employee_id)
         hr_leave.with_user(self.user_hruser_id).action_approve()
 
     # hr_holidays.group_hr_holidays_manager
