@@ -37,7 +37,7 @@ class TestHrWorkEntryType(TestHrHolidaysCommon):
         })
 
         with self.assertRaises(ValidationError):
-            worked_work_entry_type.elligible_for_accrual_rate = False
+            worked_work_entry_type.counts_as_worked_for_accrual = False
 
         leave_0 = self.env['hr.leave'].create({
             'name': 'Remote Work',
