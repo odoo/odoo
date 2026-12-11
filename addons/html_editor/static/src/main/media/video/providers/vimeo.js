@@ -53,7 +53,8 @@ export class Vimeo extends AbstractThirdPartyVideo {
      * @return {Promise[string]} url
      */
     static async getThumbnailUrl(videoId, options = {}) {
-        const apiResponse = await fetch(this.getTitleApiUrl(videoId, options));
+        const width = options.width ? `&width=${options.width}` : "";
+        const apiResponse = await fetch(this.getTitleApiUrl(videoId, options) + width);
         if (!apiResponse.ok) {
             console.warn(
                 `Failed to fetch thumbnail for vimeo video ${videoId} with status ${apiResponse.status}`
@@ -63,6 +64,21 @@ export class Vimeo extends AbstractThirdPartyVideo {
         const data = await apiResponse.json();
         return data.thumbnail_url || "";
     }
+    /**
+     * Returns the url for the poster image of the video.
+     *
+     * @param {string} videoId
+     * @param {Object} [options]
+     * @return {Promise[string]} url
+     */
+    static getPosterUrl(videoId, options = {}) {
+        return this.getThumbnailUrl(videoId, { ...options, width: 1920 });
+    }
+    static playback = {
+        subscription: { method: "addEventListener", value: "timeupdate" },
+        isReady: (message) => message.event === "ready",
+        isPlaying: (message) => message.event === "timeupdate",
+    };
     /**
      * @override
      */

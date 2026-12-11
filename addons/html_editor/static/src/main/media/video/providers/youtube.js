@@ -46,6 +46,24 @@ export class Youtube extends AbstractThirdPartyVideo {
         return `https://img.youtube.com/vi/${videoId}/0.jpg`;
     }
     /**
+     * Returns the url for the poster image of the video, its thumbnail if the
+     * video has no high resolution image.
+     *
+     * @param {string} videoId
+     * @return {Promise<string>} url
+     */
+    static async getPosterUrl(videoId) {
+        const imgEl = Object.assign(new Image(), {
+            src: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
+        });
+        await imgEl.decode().catch(() => {});
+        return imgEl.naturalWidth >= 640 ? imgEl.src : super.getPosterUrl(videoId);
+    }
+    static playback = {
+        subscription: JSON.stringify({ event: "listening" }),
+        isPlaying: (message) => message.info?.playerState === 1,
+    };
+    /**
      * @override
      * @param {URL} url
      */
