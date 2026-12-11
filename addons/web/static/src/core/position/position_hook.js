@@ -42,12 +42,21 @@ export function usePosition(popperRef, getTarget, options = {}) {
     const rememberPosition = options.rememberPosition ?? true;
     const getPopperEl = popperRef;
     let lock = false;
+    let scrolled = false;
     const update = () => {
         const popperEl = getPopperEl();
         const targetEl = getTarget();
         if (!popperEl || !targetEl?.isConnected || lock) {
             // No compute needed
             return false;
+        }
+        const root = targetEl.getRootNode();
+        if (scrolled && root.host) {
+            // Shadow DOM (portal chatter): once the page scrolled, hide the popper while
+            // its target is out of view or covered by a sticky element.
+            const { left, top, width, height } = targetEl.getBoundingClientRect();
+            const elAtTarget = root.elementFromPoint(left + width / 2, top + height / 2);
+            popperEl.style.visibility = targetEl.contains(elAtTarget) ? "" : "hidden";
         }
         const repositionOptions = omit(options, "onPositioned");
         const solution = reposition(popperEl, targetEl, repositionOptions);
@@ -99,10 +108,11 @@ export function usePosition(popperRef, getTarget, options = {}) {
                     // In case the scroll event occurs inside the popper, do not reposition
                     return;
                 }
-                if (!e.target.contains(getTarget())) {
+                if (!e.target.contains(getTarget()?.getRootNode().host ?? getTarget())) {
                     // the position target isn't inside the scrolled area, no need to reposition
                     return;
                 }
+                scrolled = true;
                 throttledUpdate();
             };
             // Get the ownerDocument of the target, and the topmost document
