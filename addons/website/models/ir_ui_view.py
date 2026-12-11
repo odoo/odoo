@@ -38,6 +38,14 @@ class IrUiView(models.Model):
     visibility_password = fields.Char(groups='base.group_system', copy=False)
     visibility_password_display = fields.Char(compute='_get_pwd', inverse='_set_pwd', groups='website.group_website_designer')
 
+    def init(self):
+        super().init()
+        # The `visibility` default is only applied by the ORM. When a module
+        # loaded before `website` (e.g. `account`) is updated, the registry
+        # doesn't know this field yet, so new views would be inserted with
+        # NULL and violate its NOT NULL constraint. Set the default in the DB.
+        self.env.cr.execute("ALTER TABLE ir_ui_view ALTER COLUMN visibility SET DEFAULT 'public'")
+
     @api.depends('visibility_password')
     def _get_pwd(self):
         for r in self:
