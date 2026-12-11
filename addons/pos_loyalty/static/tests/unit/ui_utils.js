@@ -140,6 +140,34 @@ export async function expectRewardButtonHighlighted(highlighted, closeModal = tr
     }
 }
 
+export async function clickSellPhysicalGiftCard() {
+    ensurePane("left");
+    await contains(".info-list a:contains(Sell physical gift card?)").click();
+    await animationFrame();
+}
+
+export async function editManageGiftCardPopup({
+    code,
+    amount,
+    submit = true,
+    button = "Add Balance",
+}) {
+    if (code !== undefined) {
+        await contains(".modal input#code").edit(code);
+        await animationFrame();
+        await advanceTime(500);
+    }
+    if (amount !== undefined) {
+        await contains(".modal input#amount").edit(amount);
+        await animationFrame();
+    }
+    if (submit) {
+        await contains(`.modal button:contains(${button})`).click();
+        await animationFrame();
+        await advanceTime(500);
+    }
+}
+
 export async function finalizeOrder(paymentMethod, amount) {
     await clickPayButton();
     await clickPaymentMethod(paymentMethod);
