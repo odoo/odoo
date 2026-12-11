@@ -32,6 +32,7 @@ class EventSaleReport(models.Model):
 ROW_NUMBER() OVER (ORDER BY event_registration.id) AS id,
 event_registration.id AS event_registration_id,
 event_registration.company_id AS company_id,
+pos_config.currency_id AS currency_id,
 event_registration.event_id AS event_id,
 event_registration.event_slot_id AS event_slot_id,
 event_registration.event_ticket_id AS event_ticket_id,
@@ -77,6 +78,7 @@ END AS sale_price_untaxed""")
 event_registration event_registration
 LEFT JOIN pos_order_line ON pos_order_line.id= event_registration.pos_order_line_id
 LEFT JOIN pos_order ON pos_order.id = pos_order_line.order_id
+LEFT JOIN pos_config ON pos_config.id = pos_order.config_id
 LEFT JOIN event_event ON event_event.id = event_registration.event_id
 LEFT JOIN event_event_ticket ON event_event_ticket.id = event_registration.event_ticket_id
 %s
