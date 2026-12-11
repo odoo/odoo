@@ -961,7 +961,45 @@ font[class*='bg-'] {
     --o-bg-blur-enhance: 1;
 }
 
-@if o-website-value('header-bg-blur') != 0 {
+// The header blur is only visible through a transparent background. Same rules
+// as `isHeaderBgBlurAvailable`, in the order used to render the background: the
+// custom gradient, the custom color, then the color combination gradient (only
+// without custom color) and background color.
+@function o-header-bg-is-transparent() {
+    $-gradient: o-website-value('menu-gradient');
+    $-cc: o-related-color('menu', $max-recursions: 10);
+    @if not $-gradient and not o-color('menu-custom') and type-of($-cc) == 'number' {
+        $-gradient: o-website-value('o-cc#{$-cc}-bg-gradient');
+    }
+    @if not $-gradient {
+        $-color: o-color('menu-custom') or o-color('menu');
+        @return not $-color or alpha($-color) < 1;
+    }
+    // Sass keeps the gradient colors as they are written, except opaque
+    // `rgba()` colors. Look for `rgba()` colors and `#rrggbbaa` colors with an
+    // alpha.
+    $-gradient: to-lower-case('#{$-gradient}');
+    @if str-index($-gradient, 'rgba(') {
+        @return true;
+    }
+    @while str-index($-gradient, '#') {
+        $-gradient: str-slice($-gradient, str-index($-gradient, '#') + 1);
+        $-end: str-length($-gradient) + 1;
+        @each $-separator in (' ', ',', ')') {
+            $-index: str-index($-gradient, $-separator);
+            @if $-index and $-index < $-end {
+                $-end: $-index;
+            }
+        }
+        $-hex: str-slice($-gradient, 1, $-end - 1);
+        @if str-length($-hex) == 8 and str-slice($-hex, 7) != 'ff' {
+            @return true;
+        }
+    }
+    @return false;
+}
+
+@if o-website-value('header-bg-blur') != 0 and o-header-bg-is-transparent() {
     header {
         $-header-blur-navbar-selector: "nav.navbar";
         @if o-website-value('header-template') == 'sidebar' {
