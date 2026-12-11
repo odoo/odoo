@@ -2,7 +2,7 @@
 
 import { expect, describe, test } from "@odoo/hoot";
 import { animationFrame, mockDate } from "@odoo/hoot-mock";
-import { click, freezeTime, queryOne } from "@odoo/hoot-dom";
+import { click, freezeTime, hover, pointerDown, queryOne } from "@odoo/hoot-dom";
 import { contains, startServer, start, openFormView, mailModels } from "@mail/../tests/mail_test_helpers";
 import { defineModels, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { CallDebrief } from "@mail/views/fields/call_debrief/call_debrief";
@@ -268,4 +268,22 @@ test("CallDebrief: generates silence gaps in timeline", async () => {
 
     expect(segments[3].style.width).toBe("25%");
     await contains(".o-CallDebriefTimeline-segment:eq(3).o-CallDebriefTimeline-silence-segment");
+});
+
+test("CallDebrief: playback speed tooltip closed when opening the options", async () => {
+    _setupCallDebriefPatch();
+    const pyEnv = await startServer();
+    const audioId = _createRecording(pyEnv, { start: 0, type: "audio" });
+    const discussCallHistoryId = pyEnv["discuss.call.history"].create({
+        start_date: "2023-01-01 10:00:00",
+        end_date: "2023-01-01 10:01:00",
+        artifact_ids: [audioId],
+    });
+    await start();
+    await _openDebriefView(pyEnv, discussCallHistoryId);
+    const select = "select[data-control-feedback='playback-speed']";
+    await hover(select);
+    await contains(".o-tooltip", { text: "Playback speed" });
+    await pointerDown(select);
+    await contains(".o-tooltip", { text: "Playback speed", count: 0 });
 });
