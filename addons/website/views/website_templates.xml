@@ -276,7 +276,7 @@
 
     <!-- Breadcrumb -->
     <xpath expr="//main/*[1]" position="before">
-        <t t-if="main_object.sudo()._name == 'website.page' and main_object.sudo()['parent_id']">
+        <t t-if="main_object.sudo()._name == 'website.page' and main_object.sudo().parent_ids">
             <div data-name="Breadcrumb"
                 t-attf-class="o_page_breadcrumb #{breadcrumb_bg_color_class} #{breadcrumb_text_color_class} #{'d-none o_snippet_invisible' if 'breadcrumb_visible' in main_object and not main_object.sudo().breadcrumb_visible else ''}"
                 t-attf-style="#{breadcrumb_bg_color_style and ('background-color: %s;' % breadcrumb_bg_color_style)} #{breadcrumb_text_color_style and ('color: %s;' % breadcrumb_text_color_style)}"
@@ -287,11 +287,13 @@
                         <t t-set="ancestors" t-value="main_object.sudo().parent_ids"/>
                         <!-- Grand Parent -->
                         <li class="breadcrumb-item">
-                            <a t-att-href="ancestors[0].url" t-out="ancestors[0].name"/>
+                            <a t-if="ancestors[0]._is_accessible()" t-att-href="ancestors[0].url" t-out="ancestors[0].name"/>
+                            <t t-else="" t-out="ancestors[0].name"/>
                         </li>
                         <t t-if="len(ancestors) &lt;= 2">
                             <li t-foreach="ancestors[1:]" t-as="ancestor" class="breadcrumb-item">
-                                <a t-att-href="ancestor.url" t-out="ancestor.name"/>
+                                <a t-if="ancestor._is_accessible()" t-att-href="ancestor.url" t-out="ancestor.name"/>
+                                <t t-else="" t-out="ancestor.name"/>
                             </li>
                         </t>
                         <t t-else="">
@@ -299,12 +301,16 @@
                             <li class="breadcrumb-item dropdown">
                                 <a role="button" data-bs-toggle="dropdown">...</a>
                                 <div role="menu" class="dropdown-menu">
-                                    <a t-foreach="ancestors[1:len(ancestors)-1]" t-as="ancestor" class="dropdown-item" t-att-href="ancestor.url" t-out="ancestor.name"/>
+                                    <t t-foreach="ancestors[1:-1]" t-as="ancestor">
+                                        <a t-if="ancestor._is_accessible()" class="dropdown-item" t-att-href="ancestor.url" t-out="ancestor.name"/>
+                                        <span t-else="" class="dropdown-item-text" t-out="ancestor.name"/>
+                                    </t>
                                 </div>
                             </li>
                             <!-- Direct Parent -->
                             <li class="breadcrumb-item">
-                                <a t-att-href="ancestors[len(ancestors)-1].url" t-out="ancestors[len(ancestors)-1].name"/>
+                                <a t-if="ancestors[-1]._is_accessible()" t-att-href="ancestors[-1].url" t-out="ancestors[-1].name"/>
+                                <t t-else="" t-out="ancestors[-1].name"/>
                             </li>
                         </t>
                         <!-- Current Page -->
