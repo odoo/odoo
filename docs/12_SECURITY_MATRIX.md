@@ -126,3 +126,16 @@ Fixture/estimate source rules also protect child records, typed request/decision
 | State, actual clocks, history/revision | Typed server actions only; JSON-2, import and context defaults cannot manufacture execution, filing or evidence. |
 
 Narrow metadata elevation is limited to reservation/execution existence and immutable version allocation. It does not read commercial terms, financial balances, report bytes or hidden personal data. Live tests and HTTP/import/download checks are recorded separately in document26; source presence alone is not security acceptance.
+
+## MG-SP06 complete cargo-source scope
+
+| Surface | Required server boundary |
+|---|---|
+| Shipment/lines/packages | Enabled company and complete optional commercial fixture plus every linked voyage's base vessel/commercial scope; an A+B shipment is not a partial A-only source. |
+| Voyage/allocation and retained operational history | Expanded scope also intersects its cargo shipments, preserving the same complete-source restriction through parent/child reads. |
+| Tally/survey/correction | Original allocation, shipment and voyage authority; source-derived company/vessel; no rebind, public filing/clock/lineage/default forgery or editable filed predecessor. |
+| Effective quantities | Actor-visible facts only; existence-only checks fail closed if required source facts are hidden. No elevated financial/personal/file content. |
+| Bound evidence | Native private binary access as the original caller; stored bytes and binding permanent after filing; closed/reviewed/cancelled sources reject changes. |
+| Planning and technical masters | Source edits serialize on connected voyage before shipment/vessel; committed terms cannot be widened by child-only writes or extra functional groups. |
+
+Security helpers use the pre-cargo base voyage domain when deriving shipment visibility, then expand voyage scope from those complete shipments. This avoids recursive shipment→voyage→shipment rule expansion. Company consistency and global asset/source rules remain independent of UI visibility and native role-group accumulation. Native stock package-type read permission does not grant warehouse, stock-adjustment or accounting authority. Actual ORM/HTTP/import/file evidence remains a separate acceptance gate.

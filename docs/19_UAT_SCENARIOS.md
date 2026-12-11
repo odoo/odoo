@@ -112,3 +112,15 @@ risk/budget conditions and all-vessel access remain independently enforced.
 | Bilingual use | Exercise actual native actions in Arabic RTL/English LTR on desktop/mobile, including validation text and private upload. |
 
 Record named owner, date, version, actual result and defects before Accepted. Automated or engineering browser evidence is not owner sign-off.
+
+## MG-SP06 cargo owner scenarios — pending acceptance
+
+1. Configure the real vessel's hold/hatch/technical source references and limits. An unconfigured limit must not appear as certified unlimited capacity or a completed technical approval.
+2. Create a maritime shipment using native customer/shipper/consignee/notify contacts and products; record line kg/m³/pieces and physical-package detail. Keep these carried goods separate from company-owned inventory. Complete the native shipment routing prerequisites before planning.
+3. Allocate the same retained shipment line to voyage holds using tonnes and explicit stowage evidence. Reject foreign-company/other-vessel hold or hatch links and source/hold over-allocation. Check that sequential voyages do not double the source line merely because the transport has multiple stages.
+4. Approve the voyage independently and verify cargo plan terms cannot change through API/import or a child-only edit after commitment. Readiness must report missing managed-cargo evidence without inventing a certified stability result.
+5. Start actual operations, file a partial loading tally and then a partial discharge. A discharge above effective loading must fail for both weight and packages. The result is a cargo observation, not a journal or stock valuation posting.
+6. Attach stored binary evidence to a saved draft, file it, and verify content, binding and bytes remain permanent. Create a reasoned correction: the old filed head remains effective while the correction is draft, and only the replacement head contributes after filing.
+7. Allocate a shipment across vessels A and B. A user assigned only A must not read combined shipment/package/tally/survey terms or private files; adding another functional group must not widen this global source boundary.
+8. Record condition, shortage, damage and securing evidence. Verify no claim settlement, technical certificate or accounting recognition is inferred. After financial handover, new observations/file changes must fail through the same server boundary.
+9. Review the actual bilingual mobile/desktop workflow, upgrade preservation and concurrency evidence. Record Accepted only through a named owner sign-off; automated tests establish Verified only for their documented scope.

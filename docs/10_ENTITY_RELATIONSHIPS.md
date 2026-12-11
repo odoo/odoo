@@ -184,3 +184,25 @@ erDiagram
 ```
 
 Report leg/port references, when present, belong to the same voyage. Immutable histories store their original vessel/company as well as their current source link. Planning scope additionally retains the original approved estimate scope. The diagram is operational: native journal/analytic entries remain the only recognized financial source.
+
+## MG-SP06 cargo packages and observation lineage
+
+```mermaid
+erDiagram
+    MG_SHIPMENT ||--o{ MG_SHIPMENT_LINE : contains
+    MG_SHIPMENT_LINE ||--o{ MG_CARGO_PACKAGE : describes
+    STOCK_PACKAGE_TYPE |o--o{ MG_SHIPMENT_LINE : classifies
+    MG_SHIPMENT ||--o{ MG_VOYAGE_CARGO : retained_source
+    MG_SHIPMENT_LINE |o--o{ MG_VOYAGE_CARGO : detailed_source
+    MG_VOYAGE ||--o{ MG_VOYAGE_CARGO : allocates
+    MG_VESSEL_HOLD |o--o{ MG_VOYAGE_CARGO : stows
+    MG_VESSEL_HATCH |o--o{ MG_VOYAGE_CARGO : optional_access
+    MG_VOYAGE_CARGO ||--o{ MG_CARGO_TALLY : observes
+    MG_VOYAGE_CARGO ||--o{ MG_CARGO_SURVEY : records
+    MG_CARGO_TALLY |o--o| MG_CARGO_TALLY : corrects
+    MG_CARGO_SURVEY |o--o| MG_CARGO_SURVEY : corrects
+    IR_ATTACHMENT }o--o| MG_CARGO_TALLY : private_binding
+    IR_ATTACHMENT }o--o| MG_CARGO_SURVEY : private_binding
+```
+
+Optional line/hold/hatch links remain empty for genuine legacy allocations. New managed cargo requires the explicit applicable sources at readiness. The same line may be transported on sequential voyages; allocation bounds are per voyage/line and hold. Every tally/survey belongs to one retained allocation, and its company/vessel/voyage/shipment are source-derived. A predecessor has at most one correction successor, while only filed chain heads contribute to effective tally quantities. Attachment binding uses native res_model/res_id, not a second file store. Source architecture remains In Progress until root native evidence is recorded.

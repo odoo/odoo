@@ -90,3 +90,11 @@ land addons are preserved for data compatibility but are outside the new suite.
 ## SP05 branch reconciliation
 
 The user requested repairing PR6 against19.0 before continuing SP06. The target already contains the canonical mg_voyage_control bridge. Do not reactivate the old parallel foundational sp05.py/port_call.py/operations.py schema; retain the target's planned/actual hooks and forward-port useful tests to the bridge. See docs/sp05_pr6_resolution.md. No production merge or deployment is implied.
+
+## Active continuation: MG-SP06
+
+- Develop general cargo by inheriting retained shipment/line/allocation/hold identities. Customer-carried cargo creates no owned inventory or parallel ledger.
+- Preserve genuine SP05 live approval hashes when new optional cargo fields are empty. Planned quantities and filed tally facts are different dimensions; corrections append versions.
+- Whole-source shipment scope is derived from the pre-SP06 voyage domain to avoid recursive rules, then intersects voyage/child/history/file access.
+- Source quantities are kg on shipment lines, tonnes on voyage allocations; conversions are explicit. Native stock.package.type supplies package classifications only, not customer stock ownership.
+- PR6 is merged into19.0 and its applicable CI passed; MG-SP06 continues from that merged baseline.
