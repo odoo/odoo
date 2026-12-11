@@ -1022,6 +1022,8 @@ class BaseModel(metaclass=MetaModel):
             # require flushing in order to name_search: the root model and any
             # o2m
             creatable_models = {self._name}
+            # records found by name, by (comodel, name)
+            name_cache = LRU(10000)
             for field_path in fields:
                 if field_path[0] in (None, 'id', '.id'):
                     continue
@@ -1054,6 +1056,8 @@ class BaseModel(metaclass=MetaModel):
                 ]
                 batch.clear()
                 batch_xml_ids.clear()
+                # the created records may match names that were already looked up
+                name_cache.clear()
 
                 # try to create in batch
                 global_error_message = None
@@ -1123,7 +1127,7 @@ class BaseModel(metaclass=MetaModel):
 
             # make 'flush' available to the methods below, in the case where XMLID
             # resolution fails, for instance
-            flush_recordset = self.with_context(import_flush=flush, import_cache=LRU(10000))
+            flush_recordset = self.with_context(import_flush=flush, import_cache=LRU(10000), import_name_cache=name_cache)
             extracted = flush_recordset._extract_records(fields, data, log=messages.append, limit=limit)
             converted = flush_recordset._convert_records(extracted, log=messages.append, savepoint=savepoint)
 
