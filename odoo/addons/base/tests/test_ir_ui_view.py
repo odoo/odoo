@@ -5253,7 +5253,6 @@ class TestInvisibleField(TransactionCaseWithUserDemo):
             'account_qr_code_emv',
             'account_saft_import',
             'account_sepa',
-            'delivery_dhl',
             'delivery_easypost',
             'delivery_iot',
             'delivery_sendcloud',
