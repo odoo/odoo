@@ -165,6 +165,7 @@ class AccountEdiXmlUblTr(models.AbstractModel):
 
         For export invoices, a buyer party node is created based on the customer,
         and the PartyIdentification values are updated to indicate an export customer.
+        The PartyName is kept even when the customer is an individual.
 
         For public sector invoices, a buyer party node is created based on the public sector partner.
 
@@ -174,6 +175,7 @@ class AccountEdiXmlUblTr(models.AbstractModel):
         buyer_party_node = False
         if vals['invoice'].l10n_tr_is_export_invoice:
             buyer_party_node = self._get_party_node({**vals, 'partner': vals['customer'], 'role': 'buyer'})
+            buyer_party_node['cac:PartyName'] = {'cbc:Name': {'_text': vals['customer'].display_name}}
             buyer_party_node['cac:PartyIdentification'] = [{'cbc:ID': {
                 '_text': 'EXPORT',
                 'schemeID': 'PARTYTYPE',
@@ -685,7 +687,7 @@ class AccountEdiXmlUblTr(models.AbstractModel):
             'cac:PartyIdentification': self._get_party_identification_node_list(partner),
             'cac:PartyName': {
                 'cbc:Name': {'_text': partner.display_name}
-            },
+            } if partner.is_company else None,
             'cac:PostalAddress': self._get_address_node(vals),
             'cac:PartyTaxScheme': {
                 'cac:TaxScheme': {
