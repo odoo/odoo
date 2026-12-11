@@ -374,3 +374,21 @@ class TestCarrierPropagationPostInstall(TestCarrierPropagation):
 
         internal = receipt.move_ids.move_dest_ids.picking_id
         self.assertFalse(internal.carrier_id)
+
+    def test_lognote_pickings(self):
+        so = self.SaleOrder.create({
+            'partner_id': self.partner_propagation.id,
+            'order_line': [Command.create({'product_id': self.super_product.id, 'product_uom_qty': 1})],
+        })
+        so.action_confirm()
+        pick = so.picking_ids
+        self.assertEqual(pick._get_lognote_pickings(), pick)
+
+        pick.button_validate()
+        pack = pick._get_next_transfers()
+        self.assertEqual(pick._get_lognote_pickings(), pick | pack)
+
+        pack.button_validate()
+        ship = pack._get_next_transfers()
+        self.assertEqual(pick._get_lognote_pickings(), pick | ship, "Done pickings of the chain should not get the label")
+        self.assertEqual(ship._get_lognote_pickings(), ship)
