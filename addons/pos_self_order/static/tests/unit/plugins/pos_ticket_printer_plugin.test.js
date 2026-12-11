@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test } from "@odoo/hoot";
 import { onRpc } from "@web/../tests/web_test_helpers";
 import { jsToPyLocale } from "@web/core/l10n/utils";
 import { user } from "@web/core/user";
+import { patch } from "@web/core/utils/patch";
 import { getFilledSelfOrder, setupSelfPosEnv } from "../utils";
 import { definePosSelfModels } from "../data/generate_model_definitions";
 
@@ -116,9 +117,11 @@ describe("printOrderChanges", () => {
         onRpc(`${CHANGE_RECEIPT_ROUTE}/${order.id}`, () => {
             throw new Error("Server down");
         });
+        patch(console, { log: (message) => expect.step(message) });
 
         await store.ticketPrinter.printOrderChanges({ order });
 
+        expect.verifySteps([`Failed to print order changes for order ${order.id}`]);
         expect(printedBy(store, "server")).toEqual([]);
         expect(printedBy(store, "client")).toEqual(["Kitchen", "Bar", "Small", "Label"]);
     });
@@ -244,9 +247,11 @@ describe("printOrderChanges", () => {
             onRpc(`${CHANGE_RECEIPT_ROUTE}/${order.id}`, () => {
                 throw new Error("Server down");
             });
+            patch(console, { log: (message) => expect.step(message) });
 
             await store.ticketPrinter.printOrderChanges({ order });
 
+            expect.verifySteps([`Failed to print order changes for order ${order.id}`]);
             expect(printedBy(store, "server")).toEqual([]);
             expect(printedBy(store, "client")).toEqual(["Kitchen", "Label"]);
         });
