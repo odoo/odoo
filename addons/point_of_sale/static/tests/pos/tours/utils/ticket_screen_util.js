@@ -1,3 +1,5 @@
+/* global posmodel */
+
 import * as ProductScreen from "@point_of_sale/../tests/pos/tours/utils/product_screen_util";
 import { inLeftSide } from "@point_of_sale/../tests/pos/tours/utils/common";
 import { isSyncStatusConnected } from "@point_of_sale/../tests/pos/tours/utils/chrome_util";
@@ -99,11 +101,15 @@ export function search(field, searchWord) {
                     : "TSJ/" + new Date().getFullYear() + "/" + searchWord
             }`,
         },
-        suggestionIsOnTop(field),
-        {
-            trigger: `.pos-search-bar .search ul li:contains("${field}")`,
-            run: "click",
-        },
+        ...(searchWord
+            ? [
+                  suggestionIsOnTop(field),
+                  {
+                      trigger: `.pos-search-bar .search ul li:contains("${field}")`,
+                      run: "click",
+                  },
+              ]
+            : []),
     ];
 }
 /**
@@ -232,10 +238,18 @@ export function filterIs(name) {
         },
     ];
 }
-export function invoicePrinted() {
+export function orderIsInvoiced(orderNumber) {
     return [
         {
-            trigger: ProductScreen.controlButtonTrigger("Print Invoice"),
+            content: `wait for order ${orderNumber} to be invoiced`,
+            trigger: `.ticket-screen .order-row:contains("${orderNumber}")`,
+            async run({ waitUntil }) {
+                const order = posmodel.models["pos.order"].find((o) => o.getName() === orderNumber);
+                if (!order) {
+                    throw new Error(`Order ${orderNumber} not found`);
+                }
+                await waitUntil(() => order.is_singly_invoiced, { timeout: 10000 });
+            },
         },
     ];
 }

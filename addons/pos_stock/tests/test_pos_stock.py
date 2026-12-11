@@ -1,11 +1,21 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo.tests.common import tagged
-from odoo.addons.point_of_sale.tests.test_point_of_sale import TestPointOfSale
+from odoo.tests.common import TransactionCase, tagged
 
 
 @tagged('at_install', '-post_install')  # LEGACY at_install
-class TestPosStock(TestPointOfSale):
+class TestPosStock(TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env.user.company_id = cls.add_class_company('base.test_company_template')
+        cls.env['account.journal'].create({
+            'name': 'Bank',
+            'type': 'bank',
+            'code': 'BNK',
+            'company_id': cls.env.user.company_id.id,
+        })
 
     def test_pos_config_creates_warehouse(self):
         warehouse = self.env['stock.warehouse'].search([('company_id', '=', self.env.company.id)])
