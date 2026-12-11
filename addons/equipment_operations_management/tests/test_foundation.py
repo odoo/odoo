@@ -9,6 +9,8 @@ class TestEquipmentFoundation(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(su=True)
+        cls.env.user.group_ids = [Command.link(cls.env.ref('equipment_operations_management.group_manager').id)]
         cls.company = cls.env.company
         cls.location = cls.env['equipment.operation.location'].create({'name': 'Main Yard', 'code': 'Y01'})
         cls.category = cls.env['maintenance.equipment.category'].create({'name': 'Forklift', 'company_id': cls.company.id})

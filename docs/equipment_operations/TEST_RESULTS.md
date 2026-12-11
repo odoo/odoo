@@ -71,3 +71,16 @@ Enterprise sources are not installed. This is NOT an Enterprise/Odoo.sh certific
   edit submitted results. Reported critical failures cannot be overwritten/deleted.
 - Log: /workspace/eq-phase6-final.log. Condition-based maintenance, license expiry
   automation, incident/injury management and operating-hour MTBF/MTTR remain open.
+
+## EQ-SP07 (commercial bridge)
+
+- Commercial integration test at 15:12:35 UTC: **0 failed, 0 errors of 2 tests**.
+- Approved 2 operating hours become one sale line at 100/hour, then a native
+  invoice is posted for 200. Equipment and work order dimensions reach the journal
+  line. Repeating preparation returns the same quotation; repeating invoicing
+  is rejected by Odoo; altering sourced approved quantity is rejected.
+- Internal operation without customer cannot generate external service sales.
+- Rentals-in extend native PO lines with equipment, dates, minimum hours and
+  fuel/maintenance responsibility; native purchasing/bills remain authoritative.
+- Log: /workspace/eq-phase7-rerun.log. Tiered rates, automated rental overage,
+  partial-log billing and canceled-allocation correction require later extensions.
