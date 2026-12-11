@@ -21,6 +21,7 @@
                 iconImg="'/website/static/src/img/snippets_options/content_width_full.svg'"
             />
         </BuilderButtonGroup>
+        <t t-call="website.LiveSettingWarning"/>
     </BuilderRow>
     <BuilderRow label.translate="Images Area">
         <BuilderSelect
@@ -81,6 +82,7 @@
                 </div>
             </BuilderSelectItem>
         </BuilderSelect>
+        <t t-call="website.LiveSettingWarning"/>
     </BuilderRow>
     <BuilderRow
         label.translate="Position"
@@ -107,6 +109,7 @@
                 iconClass="'oi-flip-horizontal oi-filled'"
             />
         </BuilderButtonGroup>
+        <t t-call="website.LiveSettingWarning"/>
     </BuilderRow>
 
     <!-- Image config -->
@@ -130,6 +133,7 @@
                     </div>
                 </BuilderSelectItem>
 	        </BuilderSelect>
+	        <t t-call="website.LiveSettingWarning"/>
 	    </BuilderRow>
     </t>
     <!-- Carousel config -->
@@ -175,6 +179,7 @@
                     <BuilderSelectItem actionValue="2">2</BuilderSelectItem>
                     <BuilderSelectItem actionValue="3">3</BuilderSelectItem>
                 </BuilderSelect>
+                <t t-call="website.LiveSettingWarning"/>
             </BuilderRow>
         </t>
 	    <BuilderRow
@@ -210,6 +215,7 @@
                     </BuilderSelectItem>
                 </t>
 	        </BuilderSelect>
+	        <t t-call="website.LiveSettingWarning"/>
 	    </BuilderRow>
     </t>
     <BuilderRow
@@ -245,6 +251,7 @@
                 </BuilderSelectItem>
             </t>
         </BuilderSelect>
+        <t t-call="website.LiveSettingWarning"/>
     </BuilderRow>
     <BuilderRow
         t-if="!this.isActiveItem('opt_product_page_image_width_hide')"
@@ -280,6 +287,7 @@
                 </BuilderSelectItem>
             </t>
         </BuilderSelect>
+        <t t-call="website.LiveSettingWarning"/>
         <t t-set-slot="collapse">
             <BuilderRow
                 t-if="!this.isActiveItem('opt_product_page_image_width_hide')"
@@ -316,6 +324,7 @@
                         </BuilderSelectItem>
                     </t>
                 </BuilderSelect>
+                <t t-call="website.LiveSettingWarning"/>
             </BuilderRow>
         </t>
     </BuilderRow>

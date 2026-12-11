@@ -10,6 +10,7 @@
             <BuilderButton action="'setCoverBackground'" actionParam="true" preview="false" title.translate="Image" icon="'photo_camera'" iconClass="'oi-fw'" className="'ms-auto'"/>
             <BuilderButton action="'setCoverBackground'" actionParam="false" title.translate="None" icon="'block'" iconClass="'oi-fw'"/>
         </BuilderButtonGroup>
+        <t t-call="website.LiveSettingWarning"/>
     </BuilderRow>
 
     <BuilderRow label.translate="Size" t-if="this.state.useSize">

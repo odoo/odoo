@@ -2,7 +2,7 @@ import { Builder } from "@html_builder/builder";
 import { CORE_PLUGINS, MAIN_PLUGINS } from "@html_builder/core/core_plugins";
 import { removePlugins } from "@html_builder/utils/utils";
 import { closestElement } from "@html_editor/utils/dom_traversal";
-import { Component, onMounted, onWillStart, useProps, t } from "@odoo/owl";
+import { Component, markup, onMounted, onWillStart, useProps, t } from "@odoo/owl";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
@@ -141,8 +141,12 @@ export class WebsiteBuilder extends Component {
      * @param {boolean} [options.reloadIframe=true] - If `true`, the iframe will
      *   be reloaded after the save operation; if `false`, the iframe remains as
      *   is.
+     * @param {boolean} [options.shouldClose=true] - If `true`, the builder will
+     *   be closed after the save operation; if `false`, the builder remains
+     *   open.
+     * @returns {Promise<boolean>} whether the changes were saved
      */
-    async save({ reloadIframe = true }) {
+    async save({ reloadIframe = true, shouldClose = true }) {
         if (this.editor.shared.operation.hasTimedOut()) {
             const shouldContinue = await new Promise((resolve) => {
                 this.dialog.add(ConfirmationDialog, {
@@ -158,19 +162,65 @@ export class WebsiteBuilder extends Component {
                 });
             });
             if (!shouldContinue) {
-                return;
+                return false;
             }
+        }
+
+        if (!(await this.confirmLiveFields())) {
+            return false;
         }
 
         // TODO: handle the urgent save and the fail of the save operation
         await this.editor.shared.operation.next(
             async () => {
                 await this.editor.shared.savePlugin.save();
-                this.props.builderProps.closeEditor(reloadIframe);
+                if (shouldClose) {
+                    this.props.builderProps.closeEditor(reloadIframe);
+                }
             },
             { withLoadingEffect: false, canTimeout: false }
         );
         this.reloadAfterTimeout();
+        return true;
+    }
+
+    /**
+     * Record fields have no draft: asks before saving the edited ones on the
+     * live website.
+     *
+     * @returns {Promise<boolean>} whether the save can go on
+     */
+    async confirmLiveFields() {
+        if (!this.websiteService.isDraftEnabled) {
+            return true;
+        }
+        const models = new Set(
+            [
+                ...this.editor.editable.querySelectorAll(
+                    '[data-oe-model].o_dirty:not([data-oe-model="ir.ui.view"])'
+                ),
+            ].map((el) => el.dataset.oeModel)
+        );
+        if (!models.size) {
+            return true;
+        }
+        const names = await Promise.all(
+            [...models].map((model) => this.websiteService.getUserModelName(model))
+        );
+        return new Promise((resolve) => {
+            this.dialog.add(ConfirmationDialog, {
+                title: _t("Save on the live website?"),
+                body: _t(
+                    "Changes to this content are not kept in the draft:\n\n%(models)s\n\nYour visitors will see them as soon as you save.",
+                    { models: markup`<b>${names.join(", ")}</b>` }
+                ),
+                confirmLabel: _t("Save"),
+                cancelLabel: _t("Cancel"),
+                confirm: () => resolve(true),
+                cancel: () => resolve(false),
+                dismiss: () => resolve(false),
+            });
+        });
     }
 
     get builderProps() {

@@ -103,3 +103,51 @@ export function verifyHttpsUrl(link) {
     }
     return url;
 }
+
+/**
+ * @param {string} href
+ * @param {Object} [preview]
+ * @param {boolean} [preview.draft] show the website's draft
+ * @returns {string} `href` with the params of the given preview, the live
+ *   website by default
+ */
+export function withPreviewParams(href, { draft = false } = {}) {
+    const url = new URL(href, window.location.origin);
+    url.searchParams.delete("draft_preview");
+    if (draft) {
+        url.searchParams.set("draft_preview", "1");
+    }
+    return url.origin === window.location.origin ? url.pathname + url.search + url.hash : url.href;
+}
+
+export function withDraftParam(href) {
+    return withPreviewParams(href, { draft: true });
+}
+
+/**
+ * Shows a page of the website in the given window, at its live state or at
+ * its draft. Only the path of `href` is used, so the window cannot be sent
+ * out of the website.
+ *
+ * @param {Window} contentWindow
+ * @param {Object} [options]
+ * @param {string} [options.href] the page to show, the current one by default
+ * @param {boolean} [options.isNewEntry] add an entry to the browser history
+ * @param {boolean} [options.draft]
+ */
+export function showPreview(
+    contentWindow,
+    { href = contentWindow.location.href, isNewEntry = false, ...preview } = {}
+) {
+    const url = new URL(withPreviewParams(href, preview), window.location.origin);
+    const path = url.pathname + url.search + url.hash;
+    const { location } = contentWindow;
+    if (isNewEntry) {
+        location.assign(path);
+    } else if (url.hash && path === location.pathname + location.search + location.hash) {
+        // replacing a URL by itself only scrolls to its anchor
+        location.reload();
+    } else {
+        location.replace(path);
+    }
+}

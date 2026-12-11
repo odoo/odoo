@@ -4,7 +4,8 @@
 <t t-name="website.WebsiteBuilder">
     <Builder t-props="this.builderProps">
         <t t-set-slot="extraActions">
-            <div class="o_website_discard_save_buttons d-flex">
+            <div class="o_website_discard_save_buttons d-flex"
+                t-att-class="{ 'o_website_draft_actions': this.websiteService.isDraftEnabled }">
                 <button type="button" t-on-click="this.discard"
                     class="o_hb_btn btn" data-action="cancel"
                     data-tooltip="Tip: Esc to preview" accesskey="j">
@@ -15,7 +16,7 @@
                     class="o_hb_btn btn btn-success px-3" data-action="save"
                     accesskey="s">
                     <span class="d-inline-block mw-100 align-bottom"
-                        data-text-truncate-tooltip="">Save</span>
+                        data-text-truncate-tooltip=""><t t-if="this.websiteService.isDraftEnabled">Save draft</t><t t-else="">Save</t></span>
                 </button>
             </div>
         </t>

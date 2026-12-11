@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="website.DraftPreviewSystrayItem">
+    <div class="o_menu_systray_item o_website_draft_preview d-flex align-items-center gap-2 ms-auto mx-2">
+        <div class="btn-group" role="group" aria-label="Website shown">
+            <button type="button" class="btn btn-sm" data-action="show_live"
+                t-att-class="{ active: !this.state.isDraftPreview }"
+                t-att-aria-pressed="this.state.isDraftPreview ? 'false' : 'true'"
+                t-on-click="() => this.show(false)">Live</button>
+            <button type="button" class="btn btn-sm" data-action="show_draft" data-hotkey="d"
+                t-att-class="{ active: this.state.isDraftPreview }"
+                t-att-aria-pressed="this.state.isDraftPreview ? 'true' : 'false'"
+                t-on-click="() => this.show(true)">
+                Draft
+                <span t-if="this.state.hasDraft" class="o_website_draft_dot d-inline-block ms-1 rounded-circle bg-warning align-middle" role="img"
+                    title="Unpublished changes" aria-label="Unpublished changes"/>
+            </button>
+        </div>
+        <div t-if="this.state.hasDraft and this.state.isDraftPreview" class="btn-group" role="group">
+            <button type="button" class="btn btn-sm" data-action="go_live_website"
+                t-att-title="this.changeNames" t-on-click="() => this.publishDraft(false)">Go live</button>
+            <Dropdown t-if="this.hasPageChanges" position="'bottom-end'">
+                <button type="button" class="o-dropdown-caret btn btn-sm" data-action="go_live"
+                    title="More ways to go live" aria-label="More ways to go live"/>
+                <t t-set-slot="content">
+                    <DropdownItem onSelected="() => this.publishDraft(true)"
+                        attrs="{ 'data-action': 'go_live_page' }">
+                        Go live with this page only
+                    </DropdownItem>
+                </t>
+            </Dropdown>
+        </div>
+    </div>
+</t>
+
+</templates>

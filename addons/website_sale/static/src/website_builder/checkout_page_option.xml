@@ -30,6 +30,7 @@
                     action="'setExtraStep'"
                     actionParam="{views: ['website_sale.extra_info']}"
                 />
+                <t t-call="website.LiveSettingWarning"/>
             </BuilderRow>
             <BuilderRow
                 t-if="this.isActiveItem('extra_step')"
@@ -44,6 +45,7 @@
                     displayNameField="'name'"
                     limit="100"
                 />
+                <t t-call="website.LiveSettingWarning"/>
             </BuilderRow>
             <BuilderRow label.translate="Accept Terms">
                 <BuilderCheckbox actionParam="{views: ['website_sale.accept_terms_and_conditions']}"/>

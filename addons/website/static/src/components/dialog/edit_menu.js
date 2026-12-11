@@ -9,6 +9,7 @@ import { AddPageDialog } from "@website/components/dialog/add_page_dialog";
 import { isAbsoluteURLInCurrentDomain } from "@html_editor/utils/url";
 import { useDebounced } from "@web/core/utils/timing";
 import { KeepLast } from "@web/core/utils/concurrency";
+import { withDraftParam } from "@website/utils/misc";
 
 function urlToCheck(url) {
     let relativeUrl = false;
@@ -201,6 +202,11 @@ export class EditMenuDialog extends Component {
         save: t.function().optional(),
     });
 
+    /** Only the main menu of the website has a draft. */
+    get isDraft() {
+        return this.website.isDraftEnabled && !this.props.rootID;
+    }
+
     menuEditor = signal.ref();
 
     setup() {
@@ -215,7 +221,10 @@ export class EditMenuDialog extends Component {
                 "website.menu",
                 "get_tree",
                 [this.website.currentWebsite.id, this.props.rootID],
-                { context: { lang: this.website.currentWebsite.metadata.lang } }
+                {
+                    draft: this.isDraft,
+                    context: { lang: this.website.currentWebsite.metadata.lang },
+                }
             );
             await this.markPageNotFound(menu);
             this.state.rootMenu = menu;
@@ -383,7 +392,7 @@ export class EditMenuDialog extends Component {
         const parent = this.map.get(parentId);
         parent.children = parent.children.filter((menu) => menu.fields["id"] !== id);
         this.map.delete(id);
-        if (parseInt(id)) {
+        if (parseInt(id) || this.isDraft) {
             this.toDelete.push(id);
         }
     }
@@ -405,7 +414,7 @@ export class EditMenuDialog extends Component {
 
         await this.orm.call(
             "website.menu",
-            "save",
+            this.isDraft ? "save_draft" : "save",
             [
                 this.website.currentWebsite.id,
                 {
@@ -418,7 +427,9 @@ export class EditMenuDialog extends Component {
         if (this.props.save) {
             this.props.save(url);
         } else if (goToWebsite) {
-            this.website.goToWebsite();
+            const path = this.website.contentWindow?.location.href;
+            // the changes are saved in the draft, show it
+            this.website.goToWebsite(this.isDraft && path ? { path: withDraftParam(path) } : {});
         }
     }
 

@@ -49,6 +49,16 @@
         button {
             min-width: 40%;
         }
+
+        /* "Save draft" needs more room than half of the sidebar leaves */
+        &.o_website_draft_actions {
+            max-width: none;
+            flex-shrink: 0;
+
+            button {
+                min-width: 0;
+            }
+        }
     }
 
     .btn {
@@ -120,4 +130,29 @@ body.o_builder_open .o_notification_manager {
     left: auto;
     bottom: auto;
     right: calc(var(--o-we-sidebar-width) + 0.5rem);
+}
+
+/* The colors come from the text of the navbar, which each edition and color
+   scheme sets */
+.o_website_draft_preview {
+    .btn {
+        --btn-color: var(--o-navbar-entry-color);
+        --btn-hover-color: var(--o-navbar-entry-color--hover);
+        --btn-hover-bg: color-mix(in srgb, currentColor 10%, transparent);
+        --btn-active-color: var(--o-navbar-entry-color--hover);
+        --btn-active-bg: color-mix(in srgb, currentColor 25%, transparent);
+        --btn-active-border-color: transparent;
+    }
+
+    .btn-group {
+        gap: 0;
+        border: var(--border-width) solid
+            color-mix(in srgb, var(--o-navbar-entry-color) 40%, transparent);
+        border-radius: var(--border-radius);
+    }
+}
+
+.o_website_draft_preview .o_website_draft_dot {
+    width: 0.5em;
+    height: 0.5em;
 }

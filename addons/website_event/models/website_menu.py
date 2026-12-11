@@ -43,8 +43,8 @@ class WebsiteMenu(models.Model):
         return res
 
     @api.model
-    def get_tree(self, website_id, menu_id=None):
-        tree = super().get_tree(website_id, menu_id=menu_id)
+    def get_tree(self, website_id, menu_id=None, draft=False):
+        tree = super().get_tree(website_id, menu_id=menu_id, draft=draft)
         if event_menu := self.env['website.event.menu'].search([
             ('menu_id.parent_id', '=', tree['fields']['id'])
         ], limit=1):

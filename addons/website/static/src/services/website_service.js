@@ -6,6 +6,7 @@ import { isVisible } from "@web/core/utils/ui";
 
 import { FullscreenIndication } from "../components/fullscreen_indication/fullscreen_indication";
 import { WebsiteLoader } from "../components/website_loader/website_loader";
+import { withDraftParam } from "../utils/misc";
 import { EventBus, proxy } from "@odoo/owl";
 
 const websiteSystrayRegistry = registry.category("website_systray");
@@ -38,6 +39,7 @@ export const websiteService = {
         let websiteRootInstance;
         let isRestrictedEditor;
         let isDesigner;
+        let isDraftEnabled;
         let hasMultiWebsites;
         let actionJsId;
         const blockingProcesses = [];
@@ -141,6 +143,17 @@ export const websiteService = {
             get bus() {
                 return bus;
             },
+            /** Whether the page shown is the draft (vs the live website). */
+            get isDraftPreview() {
+                return !!currentMetadata.draftPreview;
+            },
+            get hasDraft() {
+                return !!currentMetadata.hasDraft;
+            },
+            /** Whether edits are saved in the draft (always, when enabled). */
+            get isDraftEnabled() {
+                return isDraftEnabled === true;
+            },
             set pageDocument(document) {
                 pageDocument = document;
                 if (!document) {
@@ -168,6 +181,8 @@ export const websiteService = {
                         viewXmlid,
                         defaultLangName,
                         langName,
+                        draftPreview,
+                        hasDraft,
                     } = dataset;
                     // We ignore multiple menus with the same `content_menu_id`
                     // in the DOM, since it's possible to have different
@@ -205,6 +220,8 @@ export const websiteService = {
                         lang: jsToPyLocale(document.documentElement.getAttribute("lang")),
                         defaultLangName: defaultLangName,
                         langName: langName,
+                        draftPreview: !!draftPreview,
+                        hasDraft: !!hasDraft,
                         direction: document.documentElement.querySelector("#wrapwrap.o_rtl")
                             ? "rtl"
                             : "ltr",
@@ -275,6 +292,9 @@ export const websiteService = {
 
             async goToWebsite({ websiteId, path, edition, translation, lang } = {}) {
                 this.websiteRootInstance = undefined;
+                if (path && this.isDraftPreview) {
+                    path = withDraftParam(path);
+                }
                 if (lang) {
                     invalidateSnippetCache = true;
                     path = `/website/lang/${encodeURIComponent(lang)}?r=${encodeURIComponent(
@@ -298,6 +318,9 @@ export const websiteService = {
                     user.hasGroup("website.group_website_designer"),
                     user.hasGroup("website.group_multi_website"),
                 ]);
+                isDraftEnabled =
+                    isDesigner &&
+                    (await orm.call("res.config.settings", "is_draft_preview_enabled", []));
             },
             async fetchWebsites() {
                 websites = (

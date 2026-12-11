@@ -255,3 +255,15 @@ def add_seo_rels_to_links(html_template, base_url=None):
     result = html.tostring(tree, encoding="unicode")
     result = result[10:-11]
     return type(html_template)(result)
+
+
+def root_view(view):
+    """ Return the view that the given one extends, through its parents. """
+    while view.mode == 'extension' and view.inherit_id:
+        view = view.inherit_id
+    return view
+
+
+def is_draft_active(record):
+    """Effective active state in draft preview: ``active_draft`` when set, else ``active``."""
+    return bool(record.active_draft) if record.active_draft != -1 else record.active

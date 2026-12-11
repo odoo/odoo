@@ -45,6 +45,7 @@
                 preview="false"
                 t-on-click="() => this.state.ribbonEditMode = true"
             />
+            <t t-call="website.LiveSettingWarning"/>
         </BuilderRow>
 
         <t t-if="this.state.ribbonEditMode">
