@@ -1851,6 +1851,21 @@ class PaymentPortal(payment_portal.PaymentPortal):
         return tx_sudo._get_processing_values()
 
 
+class SalePaymentPortal(portal.PaymentPortal):
+
+    @http.route()
+    def portal_order_transaction(self, order_id, access_token, **kwargs):
+        """ Override of `sale` to only allow paying a cart through the checkout. """
+        try:
+            order_sudo = self._document_check_access('sale.order', order_id, access_token)
+        except AccessError:
+            raise ValidationError(_("The access token is invalid."))
+
+        if order_sudo.website_id and order_sudo.state == 'draft':
+            raise ValidationError(_("The cart must be paid through the checkout."))
+        return super().portal_order_transaction(order_id, access_token, **kwargs)
+
+
 class CustomerPortal(portal.CustomerPortal):
     def _sale_reorder_get_line_context(self):
         return {}
