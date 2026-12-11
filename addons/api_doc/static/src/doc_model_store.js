@@ -73,11 +73,9 @@ export class ModelStore {
 
     async loadModels() {
         try {
-            console.info("Loading Models...");
             const response = await tryFetch(`/doc/index.json`);
 
             const { models } = response;
-            console.info("Models List Loaded", models);
 
             models.sort((a, b) => localeCompare(a.model, b.model));
 
@@ -124,7 +122,6 @@ export class ModelStore {
                 method.doc = method.doc ? markup(method.doc) : null;
             });
 
-            console.info("Model Loaded: ", model);
             return model;
         } catch (e) {
             this.error = e;
