@@ -20,12 +20,19 @@ export class LoyaltyRule extends Base {
 
     /**
      * Whether `code` activates this rule: a with_code rule matches either its typed
-     * code or its generated promo barcode.
+     * code or its generated promo barcode, ignoring case and surrounding whitespace.
+     * mirror of *loyalty/models/loyalty_rule.py* LoyaltyRule._search_by_code
      * @param {string} code
      * @returns {boolean}
      */
     matchCode(code) {
-        return this.mode === "with_code" && (this.code === code || this.promo_barcode === code);
+        code = code.trim().toLowerCase();
+        return (
+            this.mode === "with_code" &&
+            [this.code, this.promo_barcode].some(
+                (ruleCode) => ruleCode && ruleCode.toLowerCase() === code
+            )
+        );
     }
 
     /**

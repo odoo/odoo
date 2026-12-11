@@ -2,6 +2,7 @@ import { PosOrder } from "@point_of_sale/app/models/pos_order";
 import { patch } from "@web/core/utils/patch";
 import { _t } from "@web/core/l10n/translation";
 import { logPosMessage } from "@point_of_sale/app/utils/pretty_console_log";
+import { findCardByCode } from "@pos_loyalty/app/models/loyalty_card";
 
 patch(PosOrder.prototype, {
     setup(vals) {
@@ -194,7 +195,7 @@ patch(PosOrder.prototype, {
      * @returns {string} rejection reason or "" for success
      */
     applyCode(code) {
-        const card = this.models["loyalty.card"].find((card) => card.code == code);
+        const card = findCardByCode(this.models["loyalty.card"], code);
         const rule = card ? null : this.models["loyalty.rule"].find((r) => r.matchCode(code));
         if (!card && !rule) {
             return {
@@ -203,7 +204,7 @@ patch(PosOrder.prototype, {
                 rejection_message: _t("That card code is invalid (%s).", code),
             };
         }
-        const appliedCode = rule ? rule.code : code;
+        const appliedCode = rule ? rule.code : card.code;
         if (this.applied_codes.includes(appliedCode)) {
             return {
                 success: false,
