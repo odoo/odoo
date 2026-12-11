@@ -1895,6 +1895,7 @@ class PosOrderLine(models.Model):
             'partner_id': self.order_id.partner_id.id,
             'company_id': self.order_id.company_id,
             'reference_ids': self.order_id.stock_reference_ids,
+            'never_product_template_attribute_value_ids': self.attribute_value_ids.filtered(lambda a: a.attribute_id.create_variant == 'no_variant'),
         }
         return values
 
