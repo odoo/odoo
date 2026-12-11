@@ -17,6 +17,9 @@
         'im_livechat.assets_embed_core': [
             'cloud_storage/static/src/core/common/**/*',
         ],
+        'im_livechat.assets_embed_cors': [
+            'cloud_storage/static/src/embed/cors/**/*',
+        ],
         'mail.assets_public': [
             'cloud_storage/static/src/core/common/**/*',
             'cloud_storage/static/src/core/public_web/**/*',
