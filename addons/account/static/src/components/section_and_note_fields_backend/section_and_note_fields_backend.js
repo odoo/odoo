@@ -30,7 +30,7 @@ export function getSectionRecords(list, record, subSection) {
 
 function hasNextSection(list, record) {
     const { sectionIndex } = getRecordsUntilSection(list, record, true);
-    return sectionIndex < list.records.length && list.records[sectionIndex].data.display_type === record.data.display_type;
+    return sectionIndex >= 0 && sectionIndex < list.records.length && list.records[sectionIndex].data.display_type === record.data.display_type;
 }
 
 function hasPreviousSection(list, record) {
@@ -247,7 +247,7 @@ export class SectionAndNoteListRenderer extends ListRenderer {
     }
 
     async duplicateSection(record) {
-        const left = await this.props.list.leaveEditMode();
+        const left = await this.props.list.leaveEditMode({ canAbandon: false });
         if (!left) {
             return;
         }
