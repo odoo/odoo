@@ -15,7 +15,7 @@ export class PlanSection extends Component {
 
     setup() {
         this.dialog = useService("dialog");
-        this.hasEnterpriseAccess = "enterprise_subscription" in this.env.services;
+        this.hasEnterpriseAccess = odoo.info && odoo.info.isEnterprise;
 
         this.hrefCommunityPlan = "https://www.odoo.com/page/editions";
     }

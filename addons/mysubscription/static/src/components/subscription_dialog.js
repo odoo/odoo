@@ -23,7 +23,7 @@ export class SubscriptionDialog extends Component {
 
         await this.subscription.submitCode(this.code());
 
-        if (this.subscription.lastRequestStatus === "success") {
+        if (this.subscription.lastRequestStatus() === "success") {
             this.props.close();
         } else {
             console.error("Not a success");
