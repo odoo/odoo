@@ -5,7 +5,7 @@ from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.http_routing.tests.common import MockRequest as HttpRoutingMockRequest
 from odoo.addons.product.tests.common import ProductVariantsCommon
-from odoo.addons.website_sale.controllers.main import WebsiteSale
+from odoo.addons.website_sale.controllers.shop import Shop
 from odoo.addons.website_sale.tests.common import MockRequest
 
 
@@ -37,7 +37,7 @@ class TestFuzzy(ProductVariantsCommon):
         self.assertEqual(search_detail['search_fields'], expected_fields)
 
         with MockRequest(self.env, website=website):
-            shop_domain = WebsiteSale()._get_shop_domain('unique_term', None, {})
+            shop_domain = Shop()._get_shop_domain('unique_term', None, {})
 
         searched_products = product_tmpl
         for field in ('name', 'description_sale', 'description_ecommerce'):
@@ -85,7 +85,7 @@ class TestFuzzy(ProductVariantsCommon):
             'product_tag_ids': [Command.link(hidden_tag.id)],
         })
         with MockRequest(self.env, website=website):
-            hidden_tag_domain = WebsiteSale()._get_shop_domain('hidden_unique_term', None, {})
+            hidden_tag_domain = Shop()._get_shop_domain('hidden_unique_term', None, {})
         self.assertFalse(product_by_hidden_tag.filtered_domain(hidden_tag_domain))
 
     def test_variant_default_code(self):
