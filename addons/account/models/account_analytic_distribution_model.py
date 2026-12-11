@@ -35,12 +35,16 @@ class AccountAnalyticDistributionModel(models.Model):
         applicable_models = super()._get_applicable_models(vals)
 
         # Regex pattern to split by either ';' or ','
-        delimiter_pattern = re.compile(r'[;,]\s*')
+        delimiter_pattern = re.compile(r'\s*[;,]\s*')
 
         return applicable_models.filtered(
             lambda model:
             not model.account_prefix or
-            any((vals.get('account_prefix') or '').startswith(prefix) for prefix in delimiter_pattern.split(model.account_prefix))
+            any(
+                (vals.get('account_prefix') or '').startswith(prefix)
+                for prefix in delimiter_pattern.split(model.account_prefix.strip())
+                if prefix
+            ),
         )
 
     def _create_domain(self, fname, value):
