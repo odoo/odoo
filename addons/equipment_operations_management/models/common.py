@@ -20,7 +20,9 @@ class OperationMixin(models.AbstractModel):
         # snapshot. A row lock alone does not make later conflict searches fresh.
         self.check_access('read')
         self.flush_recordset()
-        self.env.cr.execute(SQL('SELECT id FROM %s WHERE id IN %s ORDER BY id FOR UPDATE',
+        # NO KEY UPDATE stays compatible with FK KEY SHARE locks already taken
+        # by new assignments/readings, avoiding a lock-upgrade deadlock.
+        self.env.cr.execute(SQL('SELECT id FROM %s WHERE id IN %s ORDER BY id FOR NO KEY UPDATE',
                                 SQL.identifier(self._table), tuple(self.ids) or (0,)))
         self.env.cr.execute(SQL('UPDATE %s SET lock_revision = lock_revision + 1 WHERE id IN %s',
                                 SQL.identifier(self._table), tuple(self.ids) or (0,)))
@@ -40,3 +42,5 @@ class ResUsers(models.Model):
         if 'equipment_location_ids' in vals:
             self.env.registry.clear_cache()
         return result
+
+    equipment_lock_revision = fields.Integer(default=0, readonly=True, copy=False, groups='base.group_system')

@@ -14,3 +14,19 @@ Enterprise sources are not installed. This is NOT an Enterprise/Odoo.sh certific
   company and site record rules.
 - Logs: /workspace/eq-phase2.log (initial), /workspace/eq-phase2-rerun.log (passing).
 - Local foundation gate passed. Enterprise and end-to-end mobile acceptance remain open.
+
+## EQ-SP03
+
+- Upgrade and full module suite: **0 failed, 0 errors of 10 tests** at 14:55:04 UTC.
+- Covered: independent approval, protected approval through context/defaults,
+  request-to-order workflow, reservations, equipment/operator double booking,
+  cancellation release, immutable assignment, expired qualifications,
+  broken equipment, native open corrective maintenance, server role checks.
+- Independent committed PostgreSQL transactions on disposable eq_concurrency:
+  first attempt found FK lock-upgrade deadlock; replaced FOR UPDATE with
+  FOR NO KEY UPDATE (compatible with FK KEY SHARE), retaining revision updates.
+- Re-run on eq_concurrency2: **PASS**. One committed reservation; second transaction
+  received serialization failure, retried once, then rejected overlapping reservation.
+- Logs: /workspace/eq-phase3-rerun.log and /workspace/eq-concurrency2.log.
+- Gantt deliberately not declared without web_gantt Enterprise validation.
+  Native Calendar/List/Form dispatch views installed and XML-validated.

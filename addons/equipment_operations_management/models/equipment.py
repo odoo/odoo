@@ -91,6 +91,12 @@ class Equipment(models.Model):
     def write(self, vals):
         if 'operation_state' in vals:
             raise AccessError(_('Use the controlled status action to change equipment status.'))
+        if set(vals) & {'company_id', 'category_id', 'location_id', 'operation_enabled'} and 'equipment.operation.assignment' in self.env:
+            # The boolean existence check must include reservations hidden by site rules.
+            if self.env['equipment.operation.assignment'].sudo().search_count([
+                ('equipment_id', 'in', self.ids), ('state', '=', 'reserved'),
+            ], limit=1):
+                raise UserError(_('Release equipment reservations before changing its company, category or site.'))
         return super().write(vals)
 
     @api.constrains('operation_enabled', 'company_id', 'operation_code', 'category_id', 'location_id')
