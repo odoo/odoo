@@ -114,19 +114,19 @@ registerWebsitePreviewTour(
         },
         {
             content: "check upload progress bar is correctly shown (1)",
-            trigger: `.o_we_progressbar:contains('icon.ico'):contains('${formatErrorMsg}')`,
+            trigger: `.o_notification:contains('icon.ico'):contains('${formatErrorMsg}')`,
         },
         {
             content: "check upload progress bar is correctly shown (2)",
-            trigger: ".o_we_progressbar:contains('image.webp') .o_notification_indicator_success",
+            trigger: ".o_upload_progress span:contains('Uploaded image.webp')",
         },
         {
             content: "check upload progress bar is correctly shown (3)",
-            trigger: ".o_we_progressbar:contains('image.png') .o_notification_indicator_success",
+            trigger: ".o_upload_progress span:contains('Uploaded image.png')",
         },
         {
             content: "check upload progress bar is correctly shown (4)",
-            trigger: ".o_we_progressbar:contains('image.jpeg') .o_notification_indicator_success",
+            trigger: ".o_upload_progress span:contains('Uploaded image.jpeg')",
         },
         {
             trigger: ".o_notification",
@@ -164,24 +164,20 @@ registerWebsitePreviewTour(
         },
         {
             content: "check upload progress bar is correctly shown",
-            trigger: ".o_we_progressbar:contains('image.png')",
-        },
-        {
-            content: "there should only have one notification toaster",
-            trigger: ".o_notification:count(1)",
+            trigger: ".o_upload_progress span:contains('image.png')",
         },
         {
             content: "media dialog has closed after the upload",
             trigger: "body:not(:has(.o_select_media_dialog))",
         },
         {
-            content: "the upload progress toast was updated",
-            trigger: ".o_we_progressbar:contains('image.png') .o_notification_indicator_success",
+            content: "the upload progress card was updated",
+            trigger: ".o_upload_progress span:contains('Uploaded image.png')",
         },
         {
             content:
-                "toaster should disappear after a few seconds if the uploaded image is successful",
-            trigger: "body:not(:has(.o_we_progressbar))",
+                "the card should disappear after a few seconds if the uploaded image is successful",
+            trigger: "body:not(:has(.o_upload_progress))",
         },
         // 3. Check error single image upload
         {
@@ -208,7 +204,7 @@ registerWebsitePreviewTour(
         },
         {
             content: "check upload progress bar is correctly shown",
-            trigger: `.o_we_progressbar:contains('icon.ico'):contains('${formatErrorMsg}')`,
+            trigger: `.o_notification:contains('icon.ico'):contains('${formatErrorMsg}')`,
         },
         {
             trigger: "body",
@@ -257,11 +253,11 @@ registerWebsitePreviewTour(
         {
             content: "check that the upload progress bar is correctly shown",
             // ensure it is there so we are sure next step actually test something
-            trigger: ".o_we_progressbar:contains('fox') .o_notification_indicator_success",
+            trigger: ".o_upload_progress span:contains('Uploaded'):contains('fox')",
         },
         {
             content: "notification should close after 3 seconds",
-            trigger: "body:not(:has(.o_we_progressbar))",
+            trigger: "body:not(:has(.o_upload_progress))",
             run: "click",
         },
         {
