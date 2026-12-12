@@ -1201,6 +1201,10 @@ class SaleOrder(models.Model):
         for order in self:
             order.has_overages = any(line.qty_overage for line in order.order_line)
 
+    @api.onchange("document_tax_mode")
+    def _onchange_document_tax_mode(self):
+        self.order_line._update_technical_price_unit_after_tax_mode_change()
+
     @api.depends('company_id')
     def _compute_document_tax_mode(self):
         for order in self:
@@ -1458,6 +1462,15 @@ class SaleOrder(models.Model):
     def write(self, vals):
         if "pricelist_id" in vals and any(so.state == "sale" for so in self):
             raise UserError(self.env._("You cannot change the pricelist of a confirmed order !"))
+        if "document_tax_mode" in vals:
+            # Switch the mode first, so the kept prices are flagged before any line change
+            vals = dict(vals)
+            tax_mode = vals.pop("document_tax_mode")
+            orders_to_switch = self.filtered(lambda so: so.document_tax_mode != tax_mode)
+            super().write({"document_tax_mode": tax_mode})
+            orders_to_switch.order_line._update_technical_price_unit_after_tax_mode_change()
+            if not vals:
+                return True
         return super().write(vals)
 
     # === ACTION METHODS ===#

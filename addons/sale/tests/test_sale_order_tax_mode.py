@@ -92,6 +92,42 @@ class TestSaleOrderTaxMode(TestDocumentTaxModeCommon):
         self.assertEqual(combo_item_line.price_unit, 60.0)
         self.assertRecordValues(combo_item_line, [{"price_subtotal": 54.55, "price_total": 60.0}])
 
+    def test_sale_order_tax_mode_change_price_unit_kept_on_quantity_change(self):
+        """The price kept by a tax mode switch must not be reconverted by a later quantity change,
+        whether the quantity is changed in the same edit or after saving."""
+        sale_order = self.sale_order_one_line_with_product
+        line = sale_order.order_line
+
+        with Form(sale_order) as order_form:
+            order_form.document_tax_mode = 'tax_included'
+        with Form(sale_order) as order_form:
+            with order_form.order_line.edit(0) as line_form:
+                line_form.product_uom_qty = 2
+        self.assertEqual(line.price_unit, 1000)
+        self.assertRecordValues(sale_order, [{'amount_untaxed': 1818.18, 'amount_total': 2000}])
+
+        with Form(sale_order) as order_form:
+            order_form.document_tax_mode = 'tax_excluded'
+            with order_form.order_line.edit(0) as line_form:
+                line_form.product_uom_qty = 3
+        self.assertEqual(line.price_unit, 1000)
+        self.assertRecordValues(sale_order, [{'amount_untaxed': 3000, 'amount_total': 3300}])
+        self.assertEqual(line.technical_price_unit, line.price_unit)
+
+    def test_new_sale_order_tax_mode_change_price_unit_kept_on_quantity_change(self):
+        """Same as above on a quotation that is not saved yet, where only the onchange can keep the price."""
+        order_form = Form(self.env['sale.order'])
+        order_form.partner_id = self.partner_a
+        with order_form.order_line.new() as line_form:
+            line_form.product_id = self.test_product_a
+        order_form.document_tax_mode = 'tax_included'
+        with order_form.order_line.edit(0) as line_form:
+            line_form.product_uom_qty = 2
+        sale_order = order_form.save()
+
+        self.assertEqual(sale_order.order_line.price_unit, 1000)
+        self.assertRecordValues(sale_order, [{'amount_untaxed': 1818.18, 'amount_total': 2000}])
+
     def test_invoice_grouping_different_tax_modes(self):
         order1 = self._create_sale_order_one_line(
             product_id=self.test_product_a,
