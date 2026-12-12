@@ -1,7 +1,10 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from datetime import UTC, date, datetime
+
 from lxml import etree
 
+from odoo import Command
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
@@ -275,3 +278,31 @@ class TestWorkEntryType(TransactionCase):
         })
         self.assertEqual(public_holiday.work_entry_type_id.code, '006.00')
         self.assertIn(public_holiday.work_entry_type_id, public_holiday.allowed_work_entry_type_ids)
+
+    def test_absence_attendances_are_not_work_intervals(self):
+        """The attendances whose work entry type counts as absence are removed from the work
+        intervals, like leaves, unless the leaves are not computed."""
+        absence_type = self.env['hr.work.entry.type'].create({
+            'name': 'Credit time', 'code': 'ABSTEST100', 'count_as': 'absence',
+        })
+        calendar = self.env['resource.calendar'].create({
+            'name': 'Monday with an absence morning',
+            'attendance_ids': [Command.clear(),
+                Command.create({'dayofweek': '0', 'hour_from': 8, 'hour_to': 12, 'work_entry_type_id': absence_type.id}),
+                Command.create({'dayofweek': '0', 'hour_from': 13, 'hour_to': 17}),
+            ],
+        })
+        employee = self.env['hr.employee'].create({
+            'name': 'Employee',
+            'tz': 'UTC',
+            'date_version': date(2026, 1, 1),
+            'contract_date_start': date(2026, 1, 1),
+            'resource_calendar_id': calendar.id,
+        })
+        monday, tuesday = datetime(2026, 1, 5, tzinfo=UTC), datetime(2026, 1, 6, tzinfo=UTC)
+        for compute_leaves, hours in ((True, [(13, 17)]), (False, [(8, 12), (13, 17)])):
+            with self.subTest(compute_leaves=compute_leaves):
+                intervals = employee._work_intervals(monday, tuesday, compute_leaves=compute_leaves)[employee]
+                self.assertEqual([(start, stop) for start, stop, _attendance in intervals], [
+                    (monday.replace(hour=hour_from), monday.replace(hour=hour_to)) for hour_from, hour_to in hours
+                ])
