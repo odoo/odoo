@@ -10,13 +10,15 @@ import {
     start,
     startServer,
     MENU_ACTIVE_IDS,
+    pasteMulti,
 } from "@mail/../tests/mail_test_helpers";
-import { describe, test, waitFor, waitForNone } from "@odoo/hoot";
+import { describe, queryOne, test, waitFor, waitForNone } from "@odoo/hoot";
 import { mockDate } from "@odoo/hoot-mock";
 import {
     Command,
     contains,
     getService,
+    onRpc,
     serverState,
     withUser,
 } from "@web/../tests/web_test_helpers";
@@ -518,4 +520,235 @@ test("Go to conversation from self chat transfers active call to the existing ch
     ).click();
     await waitFor(".o-mail-DiscussContent-threadName:value('TestPartner'):count(1)");
     await waitFor(".o-discuss-CallParticipantCard:count(1)");
+});
+
+const SEARCH = ".o-discuss-ChannelInvitation-search";
+const SELECTED = ".o-discuss-ChannelInvitation-selectedList button";
+
+/**
+ * Creates partners with users from `partners`, a group chat with the current partner and the
+ * ones of `members`, then opens its invite panel.
+ */
+async function openInvitePanel({ partners = [], members = [] } = {}) {
+    const pyEnv = await startServer();
+    const partnerIds = pyEnv["res.partner"].create(partners);
+    pyEnv["res.users"].create(partnerIds.map((partner_id) => ({ partner_id })));
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [serverState.partnerId, ...members.map((i) => partnerIds[i])].map(
+            (partner_id) => Command.create({ partner_id })
+        ),
+        channel_type: "group",
+    });
+    await start();
+    await openDiscuss(channelId);
+    await click("button[title='Chat Actions']");
+    await click(".o-dropdown-item:text('Invite People')");
+}
+
+function htmlTable(...cells) {
+    return `<table>${cells.map((cell) => `<tr><td>${cell}</td></tr>`).join("")}</table>`;
+}
+
+test("Pasted list of emails in the invite form should be joined with commas", async () => {
+    await openInvitePanel();
+    await pasteMulti(SEARCH, { "text/plain": "test1\ntest2\n test3" });
+    await mailContains(SEARCH, { value: "test1,test2,test3" });
+});
+
+test("Pasted html table of emails (coming from spreadsheets) in the invite form should be joined with commas", async () => {
+    await openInvitePanel();
+    await pasteMulti(SEARCH, { "text/html": htmlTable("test1", "test2", "test3") });
+    await mailContains(SEARCH, { value: "test1,test2,test3" });
+});
+
+test("Multi column pasted html table of emails should take all cells and be joined with commas", async () => {
+    await openInvitePanel();
+    await pasteMulti(SEARCH, {
+        "text/html":
+            "<table><tr><td>test1</td><td>test2</td></tr><tr><td>test3</td><td>test4</td></tr></table>",
+    });
+    await mailContains(SEARCH, { value: "test1,test2,test3,test4" });
+});
+
+test("Pasting on selected text, should replace the selection with the pasted text", async () => {
+    await openInvitePanel();
+    await insertText(SEARCH, "test1");
+    queryOne(SEARCH).setSelectionRange(1, 4);
+    await pasteMulti(SEARCH, { "text/plain": "test2\ntest3" });
+    await mailContains(SEARCH, { value: "t,test2,test3,1" });
+});
+
+test("Pasting on selected text, should keep commas around the selection when replacing it with the pasted text", async () => {
+    await openInvitePanel();
+    await insertText(SEARCH, "test1,test2,test3");
+    queryOne(SEARCH).setSelectionRange(6, 11);
+    await pasteMulti(SEARCH, { "text/plain": "test4\ntest5" });
+    await mailContains(SEARCH, { value: "test1,test4,test5,test3" });
+});
+
+test("Pasting in front of existing text, should keep the existing text after the pasted text", async () => {
+    await openInvitePanel();
+    await insertText(SEARCH, "test1,test2");
+    queryOne(SEARCH).setSelectionRange(0, 0);
+    await pasteMulti(SEARCH, { "text/plain": "test3\ntest4" });
+    await mailContains(SEARCH, { value: "test3,test4,test1,test2" });
+});
+
+test("Pasting at the end of existing text, should keep the existing text before the pasted text", async () => {
+    await openInvitePanel();
+    await insertText(SEARCH, "test1,test2");
+    queryOne(SEARCH).setSelectionRange(11, 11);
+    await pasteMulti(SEARCH, { "text/plain": "test3\ntest4" });
+    await mailContains(SEARCH, { value: "test1,test2,test3,test4" });
+});
+
+test("Pasting after 'email, ' should not double the comma", async () => {
+    await openInvitePanel();
+    await insertText(SEARCH, "new0@test.com, ");
+    queryOne(SEARCH).setSelectionRange(15, 15);
+    await pasteMulti(SEARCH, { "text/plain": "Jane Doe\nnew1@test.com" });
+    await waitFor(`${SELECTED}:text(new1@test.com):count(1)`);
+    await mailContains(SEARCH, { value: "new0@test.com,Jane Doe" });
+});
+
+test("Pasting document with table should fallback to text/plain if it contains other elements", async () => {
+    await openInvitePanel();
+    await pasteMulti(SEARCH, {
+        "text/html": `${htmlTable("test1", "test2", "test3")}<p>other element</p>`,
+        "text/plain": "test4\ntest5\n test6",
+    });
+    await mailContains(SEARCH, { value: "test4,test5,test6" });
+});
+
+test("Pasting document with multiple tables should fallback to text/plain", async () => {
+    await openInvitePanel();
+    await pasteMulti(SEARCH, {
+        "text/html": htmlTable("test1", "test2", "test3") + htmlTable("test4", "test5", "test6"),
+        "text/plain": "test7\ntest8\n test9",
+    });
+    await mailContains(SEARCH, { value: "test7,test8,test9" });
+});
+
+test("Pasting html with no table should fallback to text/plain", async () => {
+    await openInvitePanel();
+    await pasteMulti(SEARCH, {
+        "text/html": "<p>test1</p><p>test2</p><p>test3</p>",
+        "text/plain": "test4\ntest5\n test6",
+    });
+    await mailContains(SEARCH, { value: "test4,test5,test6" });
+});
+
+test("Pasted html table drops empty cells and trims the others", async () => {
+    await openInvitePanel();
+    await pasteMulti(SEARCH, { "text/html": htmlTable("test1", " test2 ", "", "test3") });
+    await mailContains(SEARCH, { value: "test1,test2,test3" });
+});
+
+test("Pasted plain text drops empty lines and trims the others", async () => {
+    await openInvitePanel();
+    await pasteMulti(SEARCH, { "text/plain": "test1\n\n test2 \n test3" });
+    await mailContains(SEARCH, { value: "test1,test2,test3" });
+});
+
+test("Pasted html cells are kept whole, spaces and commas included", async () => {
+    await openInvitePanel();
+    await pasteMulti(SEARCH, { "text/html": htmlTable("Doe, John", "Jane Smith") });
+    await mailContains(SEARCH, { value: "Doe, John,Jane Smith" });
+});
+
+test("Pasted plain text lines are kept whole, spaces and commas included", async () => {
+    await openInvitePanel();
+    await pasteMulti(SEARCH, { "text/plain": "Doe, John\nJane Smith" });
+    await mailContains(SEARCH, { value: "Doe, John,Jane Smith" });
+});
+
+test("Pasting a list selects the people it names and keeps the rest in the search", async () => {
+    await openInvitePanel({
+        partners: [
+            { name: "John Doe", email: "john@test.com" },
+            { name: "Jane Doe", email: "jane@test.com" },
+            { name: "Member", email: "member@test.com" },
+        ],
+        members: [2],
+    });
+    await pasteMulti(SEARCH, {
+        "text/plain": `"Doe, John" <john@test.com>, Jane jane@test.com
+            member@test.com
+            new1@test.com, new2@test.com
+            Someone Unknown`,
+    });
+    for (const name of ["John Doe", "Jane Doe", "new1@test.com", "new2@test.com"]) {
+        await waitFor(`${SELECTED}:text(${name}):count(1)`);
+    }
+    await waitFor(`${SELECTED}:count(4)`);
+    await mailContains(SEARCH, { value: "Someone Unknown" });
+    await insertText(SEARCH, "something else", { replace: true });
+    await waitFor(".o-discuss-ChannelInvitation-main p:text('No one found to invite.')");
+    await waitFor(`${SELECTED}:count(4)`);
+});
+
+test("Pasting lines of unquoted names holding commas, separated by semicolons, selects them all", async () => {
+    await openInvitePanel({
+        partners: [
+            { name: "John Doe", email: "john@test.com" },
+            { name: "Jane Smith", email: "jane@test.com" },
+            { name: "Bob Brown", email: "bob@test.com" },
+            { name: "Alice White", email: "alice@test.com" },
+        ],
+    });
+    await pasteMulti(SEARCH, {
+        "text/plain": `Doe, John <john@test.com>; Smith, Jane <jane@test.com>
+            Brown, Bob <bob@test.com>; White, Alice <alice@test.com>`,
+    });
+    for (const name of ["John Doe", "Jane Smith", "Bob Brown", "Alice White"]) {
+        await waitFor(`${SELECTED}:text(${name}):count(1)`);
+    }
+    await mailContains(SEARCH, { value: "" });
+});
+
+test("Pasting an address that already received an invitation leaves it in the search with a hint", async () => {
+    onRpc("res.partner", "search_for_channel_invite", ({ parent }) => {
+        const result = parent();
+        result.emails_already_sent = result.selectable_emails.filter(
+            (email) => email === "sent@test.com"
+        );
+        return result;
+    });
+    await openInvitePanel();
+    await pasteMulti(SEARCH, { "text/plain": "sent@test.com\nnew1@test.com" });
+    await waitFor(`${SELECTED}:text(new1@test.com):count(1)`);
+    await mailContains(SEARCH, { value: "sent@test.com" });
+    await waitFor(
+        ".o-discuss-ChannelInvitation-selectable:has(:text('sent@test.com')):has(:text('Invitation already sent to this address')):count(1)"
+    );
+});
+
+test("Pasting a name holding a comma searches it as a name", async () => {
+    await openInvitePanel({ partners: [{ name: "Doe, John", email: "john@test.com" }] });
+    await pasteMulti(SEARCH, { "text/plain": "Doe, John" });
+    await mailContains(SEARCH, { value: "Doe, John" });
+    await waitFor(".o-discuss-ChannelInvitation-selectable:has(:text('Doe, John')):count(1)");
+});
+
+test("Pasting one address among names selects only the partner owning it", async () => {
+    await openInvitePanel({
+        partners: [
+            { name: "Ann Smith", email: "ann@example.com" },
+            { name: "Joann Miller", email: "joann@example.com" },
+        ],
+    });
+    await pasteMulti(SEARCH, { "text/plain": "Ann Smith\nann@example.com" });
+    await waitFor(`${SELECTED}:text(Ann Smith):count(1)`);
+    await waitFor(`${SELECTED}:count(1)`);
+});
+
+test("Typing several emails suggests them instead of selecting them", async () => {
+    await openInvitePanel({ partners: [{ name: "Demo Partner", email: "demo@partner.com" }] });
+    await insertText(SEARCH, "demo@partner.com,new1@test.com");
+    await waitFor(
+        ".o-discuss-ChannelInvitation-selectable:not(.o-selected):has(:text('new1@test.com')):count(1)"
+    );
+    await waitFor(
+        ".o-discuss-ChannelInvitation-selectable:not(.o-selected):has(:text('Demo Partner')):count(1)"
+    );
 });
