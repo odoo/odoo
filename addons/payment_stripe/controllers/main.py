@@ -94,8 +94,17 @@ class StripeController(http.Controller):
 
                 self._verify_signature(tx_sudo)
 
+<<<<<<< 109e663e163287ce8ccc59daf86ceb37bde7ec5d
                 if event["type"].startswith("payment_intent"):  # Payment operation.
                     if tx_sudo.tokenize:
+||||||| f4336a19c38473a4d0637469db68179d07640cac
+                if event['type'].startswith('payment_intent'):  # Payment operation.
+                    if tx_sudo.tokenize:
+=======
+                if event['type'].startswith('payment_intent'):  # Payment operation.
+                    # Failed payments can come without a payment method
+                    if tx_sudo.tokenize and stripe_object['payment_method']:
+>>>>>>> efbde01a5ea96020372651d3e5cf7a41f1ae5a30
                         payment_method = tx_sudo._send_api_request(
                             "GET", f"payment_methods/{stripe_object['payment_method']}"
                         )
