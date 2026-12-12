@@ -594,3 +594,12 @@ class TestWorkEntry(TestWorkEntryBase):
         self.assertEqual(len(work_entries), 3)
         self.assertEqual(work_entries.mapped('date'), [date(2026, 10, 24), date(2026, 10, 25), date(2026, 10, 26)])
         self.assertEqual(work_entries.mapped('duration'), [24.0, 24.0, 24.0])
+
+    def test_work_entry_type_code_unicity_batch_other_country(self):
+        belgium, france = self.env.ref('base.be'), self.env.ref('base.fr')
+        self.env['hr.work.entry.type'].create({'name': 'Existing FR', 'code': 'UNIQ1', 'country_id': france.id})
+        # same code in another country, in a batch with a type of the french country
+        self.env['hr.work.entry.type'].create([
+            {'name': 'New BE', 'code': 'UNIQ1', 'country_id': belgium.id},
+            {'name': 'New FR', 'code': 'UNIQ2', 'country_id': france.id},
+        ])
