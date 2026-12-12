@@ -282,7 +282,8 @@
         <field name="type">consu</field>
         <field name="list_price">4.9</field>
         <field name="l10n_ae_hs_code">4202</field>
-        <field name="taxes_id" model="account.chart.template" eval="[Command.set(obj().with_company(ref('base.demo_company_ae')).ref('uae_out_of_scope').ids)]"/>
+        <!-- The 'Out of Scope' tax is missing on companies whose chart was loaded before 19.0 -->
+        <field name="taxes_id" model="account.chart.template" eval="[Command.set((obj().with_company(ref('base.demo_company_ae')).ref('uae_out_of_scope', raise_if_not_found=False) or obj().env['account.tax']).ids)]"/>
     </record>
 
     <record id="l10n_ae_ubl_pint_demo_invoice_commercial" model="account.move" context="{'allowed_company_ids': [ref('base.demo_company_ae')]}">
