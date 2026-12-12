@@ -7,7 +7,7 @@ from freezegun import freeze_time
 
 from odoo import Command
 from odoo.exceptions import UserError
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.addons.account.tests.test_account_move_send import TestAccountMoveSendCommon
@@ -493,6 +493,25 @@ class L10nMyEDITestNewSubmission(TestAccountMoveSendCommon):
         with patch(CONTACT_PROXY_METHOD, new=self._test_16_mock), \
              self.assertRaisesRegex(UserError, r'This document is too large to be sent to MyInvois \(350 KB, the maximum is 250 KB\)'):
             self.basic_invoice.action_l10n_my_edi_send_invoice()
+
+    def test_17_invoice_readable_without_accounting_rights(self):
+        """ Users that can read invoices without accounting rights (e.g. salesmen) must be able to read their MyInvois documents. """
+        # Stands in for the sale and purchase access rights on account.move, as this module depends on neither.
+        self.env['ir.model.access'].create({
+            'name': 'account.move internal user',
+            'model_id': self.env.ref('account.model_account_move').id,
+            'group_id': self.env.ref('base.group_user').id,
+            'perm_read': True,
+        })
+        user = new_test_user(self.env, login='my_edi_salesman', groups='base.group_user')
+        document = self.basic_invoice._create_myinvois_document()
+        document.myinvois_state = 'valid'
+        self.env.invalidate_all()
+
+        self.assertEqual(
+            self.basic_invoice.with_user(user).read(['l10n_my_edi_document_ids', 'need_cancel_request']),
+            [{'id': self.basic_invoice.id, 'l10n_my_edi_document_ids': document.ids, 'need_cancel_request': True}],
+        )
 
     # -------------------------------------------------------------------------
     # Patched methods
