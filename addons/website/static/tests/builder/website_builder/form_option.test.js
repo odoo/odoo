@@ -133,6 +133,17 @@ describe("Form action options", () => {
         expect("[data-label='URL'] input").toHaveValue("/contactus-thank-you");
     });
 
+    test("form action fields get an autocomplete token from fillWith", async () => {
+        onRpc("get_authorized_fields", () => ({}));
+        await setupWebsiteBuilderWithSnippet("s_website_form", { withIframeRegistry });
+
+        await contains(":iframe section").click();
+        await contains("[data-label='Action'] button:contains('Send an E-mail')").click();
+        await contains("div.o-dropdown-item:contains('Create a Customer')").click();
+
+        expect(":iframe input[name='name']").toHaveAttribute("autocomplete", "name");
+    });
+
     test("selecting a form action field record doesn't prefetch all records", async () => {
         onRpc("hr.job", "search_read", () => {
             expect.step("search_read"); // shouldn't be called.
@@ -1625,13 +1636,13 @@ test("Changing field type removes data-fill-with attribute", async () => {
                 <label class="s_website_form_label" for="field">
                     <span class="s_website_form_label_content">Company</span>
                 </label>
-                <input id="field" class="s_website_form_input" type="text" data-fill-with="commercial_company_name"/>
+                <input id="field" class="s_website_form_input" type="text" data-fill-with="commercial_company_name" autocomplete="organization"/>
             </div>
             <div class="s_website_form_field" data-type="char">
                 <label class="s_website_form_label" for="field1">
                     <span class="s_website_form_label_content">Phone Number</span>
                 </label>
-                <input id="field1" class="s_website_form_input" type="tel" data-fill-with="phone"/>
+                <input id="field1" class="s_website_form_input" type="tel" data-fill-with="phone" autocomplete="tel"/>
             </div>
         </form>
     `,
@@ -1642,13 +1653,17 @@ test("Changing field type removes data-fill-with attribute", async () => {
     await contains(":iframe input[type='text'][data-fill-with='commercial_company_name']").click();
     await contains(".o_hb_options_container [data-label='Type'] button").click();
     await contains(".o_popover [data-action-value='email']").click();
+    expect(":iframe input[type='email']").toHaveCount(1);
     expect(":iframe input[type='email']").not.toHaveAttribute("data-fill-with");
+    expect(":iframe input[type='email']").not.toHaveAttribute("autocomplete");
 
     // Change the field type to existing field.
     await contains(":iframe input[type='tel'][data-fill-with='phone']").click();
     await contains(".o_hb_options_container [data-label='Type'] button").click();
     await contains(".o_popover [data-action-value='cc']").click();
+    expect(":iframe input[name='cc']").toHaveCount(1);
     expect(":iframe input[name='cc']").not.toHaveAttribute("data-fill-with");
+    expect(":iframe input[name='cc']").not.toHaveAttribute("autocomplete");
 });
 
 test("Changing field type to existing field removes custom label", async () => {

@@ -58,7 +58,7 @@ database, without the s_newsletter_list class. See fixNewsletterListClass.
         </div>
         <div class="js_subscribe_wrap">
             <div t-attf-class="{{_wrap_classes or 'input-group'}}">
-                <input type="email" name="email" t-attf-class="s_newsletter_subscribe_form_input js_subscribe_value o_bs_focus_ring form-control #{_input_classes}" placeholder="Email Address"/>
+                <input type="email" name="email" autocomplete="email" t-attf-class="s_newsletter_subscribe_form_input js_subscribe_value o_bs_focus_ring form-control #{_input_classes}" placeholder="Email Address"/>
                 <a role="button" href="#" t-attf-class="js_subscribe_btn o_submit {{_btn_classes or 'btn btn-primary'}}">Subscribe</a>
             </div>
         </div>
@@ -179,15 +179,15 @@ database, without the s_newsletter_list class. See fixNewsletterListClass.
                             <div t-if="env['mailing.contact']._is_name_split_activated()" class="col-sm row">
                                 <div class="col-sm-6">
                                     <input id="mailing_sub1" type="text" class="form-control s_website_form_input"
-                                           name="first_name" placeholder="First Name" required="1"/>
+                                           name="first_name" autocomplete="given-name" placeholder="First Name" required="1"/>
                                 </div>
                                 <div class="col-sm-6">
                                     <input type="text" class="form-control s_website_form_input"
-                                           name="last_name" placeholder="Last Name" required="1"/>
+                                           name="last_name" autocomplete="family-name" placeholder="Last Name" required="1"/>
                                 </div>
                             </div>
                             <div t-else="" class="col-sm">
-                                <input id="mailing_sub1" type="text" class="form-control s_website_form_input" name="name" required="1" placeholder="John Smith"/>
+                                <input id="mailing_sub1" type="text" class="form-control s_website_form_input" name="name" autocomplete="name" required="1" placeholder="John Smith"/>
                             </div>
                         </div>
                     </div>
@@ -198,7 +198,7 @@ database, without the s_newsletter_list class. See fixNewsletterListClass.
                                 <span class="s_website_form_mark"> *</span>
                             </label>
                             <div class="col-sm">
-                                <input id="mailing_sub2" type='email' class='form-control s_website_form_input' name="email" placeholder="johnsmith@example.com"/>
+                                <input id="mailing_sub2" type='email' class='form-control s_website_form_input' name="email" autocomplete="email" placeholder="johnsmith@example.com"/>
                             </div>
                         </div>
                     </div>
@@ -319,14 +319,14 @@ database, without the s_newsletter_list class. See fixNewsletterListClass.
                                         <span class="s_website_form_label_content">Name</span>
                                         <span class="s_website_form_mark"> *</span>
                                     </label>
-                                    <input id="mailing_sub1" type="text" class="form-control s_website_form_input" name="name" required="1" placeholder="John Smith"/>
+                                    <input id="mailing_sub1" type="text" class="form-control s_website_form_input" name="name" autocomplete="name" required="1" placeholder="John Smith"/>
                                 </div>
                                 <div class="col-lg-6 mb-3 s_website_form_field s_website_form_model_required" data-type="email" data-name="Field">
                                     <label class="s_website_form_label" style="width: 200px" for="mailing_sub2">
                                         <span class="s_website_form_label_content">Email</span>
                                         <span class="s_website_form_mark"> *</span>
                                     </label>
-                                    <input id="mailing_sub2" type='email' class='form-control s_website_form_input' name="email" placeholder="johnsmith@example.com"/>
+                                    <input id="mailing_sub2" type='email' class='form-control s_website_form_input' name="email" autocomplete="email" placeholder="johnsmith@example.com"/>
                                 </div>
                                 <div class="s_hr pt8 pb24" data-snippet="s_hr" data-name="Separator">
                                     <hr class="s_hr_1px s_hr_solid"/>
