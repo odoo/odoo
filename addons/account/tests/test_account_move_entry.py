@@ -1404,3 +1404,41 @@ class TestAccountMove(AccountTestInvoicingCommon):
 
         line = invoice.invoice_line_ids.filtered(lambda l: l.product_id == self.product_a)[:1]
         self.assertEqual(line.name, "product_a\nBouteille d'eau")
+
+    def test_reset_to_draft_keeps_tax_lines(self):
+        """ Resetting a posted entry to draft should not recompute its taxes. """
+        tax = self.company_data['default_tax_sale']
+        move = self.env['account.move'].create({
+            'move_type': 'entry',
+            'line_ids': [
+                Command.create({
+                    'account_id': self.company_data['default_account_revenue'].id,
+                    'balance': -100.0,
+                    'tax_ids': [Command.set(tax.ids)],
+                }),
+                Command.create({
+                    'account_id': self.company_data['default_account_revenue'].id,
+                    'balance': 20.0,
+                    'tax_ids': [Command.set(tax.ids)],
+                }),
+                Command.create({
+                    'display_type': 'tax',
+                    'account_id': self.company_data['default_account_tax_sale'].id,
+                    'balance': -12.0,
+                    'tax_repartition_line_id': tax.invoice_repartition_line_ids.filtered(lambda x: x.repartition_type == 'tax').id,
+                }),
+                Command.create({
+                    'account_id': self.company_data['default_account_receivable'].id,
+                    'balance': 92.0,
+                }),
+            ],
+        })
+        move.action_post()
+        move.button_draft()
+
+        self.assertRecordValues(move.line_ids, [
+            {'balance': -100.0},
+            {'balance': 20.0},
+            {'balance': -12.0},
+            {'balance': 92.0},
+        ])

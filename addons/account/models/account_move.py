@@ -3103,8 +3103,9 @@ class AccountMove(models.Model):
                     and any(line[field] for line in changed_lines for field in ('amount_currency', 'balance'))
                 ):
                     continue
-            elif field_has_changed(moves_values_before, move, 'invoice_currency_rate'):
+            elif move in moves_values_before and field_has_changed(moves_values_before, move, 'invoice_currency_rate'):
                 # Changing the rate should preserve the tax amounts in foreign currency but reapply the currency rate.
+                # Moves that were not in draft before (e.g. reset to draft) have no snapshot: their rate didn't change.
                 round_from_tax_lines = 'reapply_currency_rate'
             else:
                 continue
