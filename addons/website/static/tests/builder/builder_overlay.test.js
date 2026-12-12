@@ -4,7 +4,7 @@ import {
     setupWebsiteBuilder,
 } from "@website/../tests/builder/website_helpers";
 import { contains } from "@web/../tests/web_test_helpers";
-import { queryOne } from "@odoo/hoot-dom";
+import { queryOne, queryRect } from "@odoo/hoot-dom";
 import { animationFrame } from "@odoo/hoot-mock";
 
 defineWebsiteModels();
@@ -95,6 +95,10 @@ test("Resize horizontally (sizingX)", async () => {
                         <p>TEST</p>
                     </div>
                 </div>
+                <div class="row" style="padding: 0 30px;">
+                    <div class="col-auto" style="width: 150px; margin-right: 30.25px;"><p>A</p></div>
+                    <div class="col"><p>TEST</p></div>
+                </div>
             </div>
         </section>
         `,
@@ -107,15 +111,63 @@ test("Resize horizontally (sizingX)", async () => {
     let dragActions = await contains(eHandleSelector).drag({ position: { x: 300, y: 0 } });
     await dragActions.moveTo(eHandleSelector, { position: { x: 600, y: 0 } });
     await dragActions.drop();
-    expect(":iframe .row > div").toHaveClass("col-lg-12");
-    expect(".oe_overlay.oe_active").toHaveRect(":iframe .row > div");
+    expect(":iframe .row:eq(0) > div").toHaveClass("col-lg-12");
+    expect(".oe_overlay.oe_active").toHaveRect(":iframe .row:eq(0) > div");
 
     const wHandleSelector = ".oe_overlay.oe_active .o_handle.w:not(.o_grid_handle)";
     dragActions = await contains(wHandleSelector).drag({ position: { x: 0, y: 0 } });
     await dragActions.moveTo(wHandleSelector, { position: { x: 600, y: 0 } });
     await dragActions.drop();
-    expect(":iframe .row > div").toHaveClass("col-lg-1 offset-lg-11");
-    expect(".oe_overlay.oe_active").toHaveRect(":iframe .row > div");
+    expect(":iframe .row:eq(0) > div").toHaveClass("col-lg-1 offset-lg-11");
+    expect(".oe_overlay.oe_active").toHaveRect(":iframe .row:eq(0) > div");
+
+    // A column without a size class is resized from its width, not from 1
+    // column (east) or 12 columns (west). Pressing the handle changes nothing.
+    await contains(":iframe .col").click();
+    const { width, top } = queryRect(":iframe .col");
+    dragActions = await contains(eHandleSelector).drag({
+        position: { x: 0, y: 0 },
+        initialPointerMoveDistance: 0,
+    });
+    expect(queryRect(":iframe .col").width).toBeCloseTo(width);
+    expect(queryRect(":iframe .col").top).toBe(top);
+    await dragActions.drop();
+    expect(":iframe .col").not.toHaveClass("col-lg-7");
+    // Dragging back to the start restores the column: the nearest step, 360px,
+    // would not fit.
+    const { className } = queryOne(":iframe .col");
+    await contains(":iframe .col").click();
+    dragActions = await contains(eHandleSelector).drag({
+        position: { x: 0, y: 0 },
+        initialPointerMoveDistance: 0,
+    });
+    await dragActions.moveTo(eHandleSelector, { position: { x: -50, y: 0 } });
+    expect(":iframe .col").toHaveClass("col-lg-7");
+    await dragActions.moveTo(eHandleSelector, { position: { x: 0, y: 0 } });
+    await dragActions.drop();
+    expect(queryOne(":iframe .col").className).toBe(className);
+    expect(queryRect(":iframe .col").width).toBeCloseTo(width);
+    expect(queryRect(":iframe .col").top).toBe(top);
+    // 359.75px - 50px: 7 columns of 45px.
+    await contains(":iframe .col").click();
+    dragActions = await contains(eHandleSelector).drag({
+        position: { x: 0, y: 0 },
+        initialPointerMoveDistance: 0,
+    });
+    await dragActions.moveTo(eHandleSelector, { position: { x: -50, y: 0 } });
+    await dragActions.drop();
+    expect(":iframe .col").toHaveClass("col-lg-7");
+    expect(queryRect(":iframe .col").width).toBeCloseTo(315);
+    // Same in the mobile view, where it has no size class either.
+    const iframeEl = queryOne("iframe[data-src^='/website/force/1']");
+    iframeEl.style.width = "400px";
+    await animationFrame();
+    dragActions = await contains(wHandleSelector).drag({ position: { x: 0, y: 0 } });
+    await dragActions.moveTo(wHandleSelector, { position: { x: 50, y: 0 } });
+    await dragActions.drop();
+    expect(":iframe .col").toHaveClass("col-6 offset-1");
+    iframeEl.style.width = "";
+    await animationFrame();
 });
 
 // TODO to fix issue hoot (after rebase)?
