@@ -339,6 +339,30 @@ test("selfAlwaysAttributeVariants: Chair White then Red variants", async () => {
     await Utils.checkIsNoBtn("Order Now");
 });
 
+test("test_packaging_uom_self_order_variant: packagings follow the selected variant", async () => {
+    const store = await setupSelfPosEnv(
+        "mobile",
+        "counter",
+        "each",
+        { use_presets: false, available_preset_ids: [] },
+        true
+    );
+    store.models["product.product"].get(2051).extra_uom_ids = [2];
+
+    await Utils.clickOrderNow();
+    await Utils.clickProduct("Chair");
+    await Utils.setupAttribute([{ name: "Color", value: "White" }]);
+    expect(".uom-selection-value").toHaveCount(0);
+
+    await Utils.setupAttribute([{ name: "Color", value: "Red" }]);
+    await Utils.selectUomOption("Pack of 6");
+    await Utils.clickBtn("Add to cart");
+    const line = store.currentOrder.lines[0];
+    expect(line.product_id.id).toBe(2051);
+    expect(line.product_uom_id.id).toBe(2);
+    expect(line.priceIncl).toBe(90);
+});
+
 test("self_order_product_info: info popup shows product description", async () => {
     await setupSelfPosEnv("mobile", "counter", "each", {}, true);
     await Utils.clickOrderNow();
@@ -1447,6 +1471,49 @@ test("test_slot_limit_orders: slot limit order test", async () => {
     await Utils.clickBtn("Checkout");
     await Utils.clickBtn("Order");
     await Utils.checkSlotDisabled("12:00");
+});
+
+test("test_packaging_uom_self_order: packaging price and line merge", async () => {
+    const store = await setupSelfPosEnv("kiosk", "counter", "each", {}, true);
+    // Add packaging Pack of 6 UoM option for the product template used in the test
+    store.models["product.template"].get(11).uom_ids = [2];
+
+    await Utils.clickOrderNow();
+    await Utils.selectLocation("Out");
+    await Utils.clickCategory("Category 2");
+    await Utils.clickProduct("Steel desk");
+    await Utils.selectUomOption("Units");
+    await Utils.clickBtn("Add to cart");
+    expect(store.currentOrder.lines.length).toBe(1);
+    expect(store.currentOrder.lines[0].priceIncl).toBe(875);
+    expect(store.currentOrder.lines[0].qty).toBe(1);
+    expect(store.currentOrder.lines[0].product_uom_id.id).toBe(1);
+
+    await Utils.clickProduct("Steel desk");
+    await Utils.selectUomOption("Pack of 6");
+    await Utils.clickBtn("Add to cart");
+    expect(store.currentOrder.lines.length).toBe(2);
+    expect(store.currentOrder.lines[1].priceIncl).toBe(5250);
+    expect(store.currentOrder.lines[1].qty).toBe(1);
+    expect(store.currentOrder.lines[1].product_uom_id.id).toBe(2);
+
+    await Utils.clickProduct("Steel desk");
+    await Utils.selectUomOption("Units");
+    await Utils.clickBtn("Add to cart");
+    expect(store.currentOrder.lines.length).toBe(2);
+    expect(store.currentOrder.lines[0].priceIncl).toBe(1750);
+    expect(store.currentOrder.lines[0].qty).toBe(2);
+    expect(store.currentOrder.lines[0].product_uom_id.id).toBe(1);
+
+    await Utils.clickProduct("Steel desk");
+    await Utils.selectUomOption("Pack of 6");
+    await Utils.clickBtn("Add to cart");
+    expect(store.currentOrder.lines.length).toBe(2);
+    expect(store.currentOrder.lines[1].priceIncl).toBe(10500);
+    expect(store.currentOrder.lines[1].qty).toBe(2);
+    expect(store.currentOrder.lines[1].product_uom_id.id).toBe(2);
+
+    expect(store.orderLineNotSend.priceWithTax).toBe(12250);
 });
 
 test("test_self_order_preset_btn: check preset button displays correct preset", async () => {

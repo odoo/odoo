@@ -374,7 +374,7 @@ export class ProductScreen extends Component {
         const allocation = this.pos.autoCourseAllocation(product);
         const line = await this.pos.addLineToCurrentOrder(
             { product_id: product, product_tmpl_id: product.product_tmpl_id },
-            { code },
+            { code, hideUoMSelection: true },
             product.needToConfigure()
         );
         this.pos.cleanAutoCourseAllocation(line, allocation);
@@ -454,7 +454,7 @@ export class ProductScreen extends Component {
 
         const line = await this.pos.addLineToCurrentOrder(
             vals,
-            { code: lotBarcode },
+            { code: lotBarcode, hideUoMSelection: true },
             product.needToConfigure()
         );
         this.numberBuffer.reset();

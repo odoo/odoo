@@ -322,11 +322,11 @@ export class PosOrder extends PosOrderAccounting {
     }
 
     setLinePriceFromPriceList(line, pricelist) {
-        const newPrice = line.product_id.product_tmpl_id.getPrice(
+        const newPrice = line.product_id.product_tmpl_id.getUomPrice(
             pricelist,
             line.getQuantity(),
+            line.product_uom_id,
             line.getPriceExtra(),
-            false,
             line.product_id
         );
         line.setUnitPrice(newPrice);
@@ -721,7 +721,8 @@ export class PosOrder extends PosOrderAccounting {
     getLinesToCompute() {
         return this.lines.filter(
             (line) =>
-                line.price_type === "original" &&
+                (line.price_type === "original" ||
+                    (line.price_type === "automatic" && line.packagingUom)) &&
                 !(line.combo_line_ids?.length || line.combo_parent_id)
         );
     }
@@ -761,6 +762,7 @@ export class PosOrder extends PosOrderAccounting {
                 })),
                 combo_parent_uuid: line?.combo_parent_id?.uuid,
                 uom_is_base_unit: line?.product_id?.uom_id?.id == line?.config?._unit_uom_id,
+                packaging_name: line.packagingUom?.name || false,
             },
         };
     }

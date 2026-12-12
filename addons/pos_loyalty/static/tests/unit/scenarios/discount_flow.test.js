@@ -858,3 +858,31 @@ test("[Old Tour] PosRewardProductScanGS1", async () => {
     patchWithCleanup(session, { nomenclature_id: gs1Nomenclature });
     await scanRewardProduct("0195412427100283");
 });
+
+test("promotion minimum quantity counts the units of a packaging", async () => {
+    await makeMockServer();
+    Utils.clearLoyaltyData();
+
+    const { productId } = Utils.createPosProduct({ name: "Cola", list_price: 1, uom_ids: [2] });
+    Utils.createLoyaltyProgram({
+        programValues: { name: "Promo 6 Cola", program_type: "promotion" },
+        ruleValues: [{ product_ids: [productId], minimum_qty: 6 }],
+        rewardValues: [
+            {
+                description: "10% on your order",
+                reward_type: "discount",
+                discount: 10,
+                discount_mode: "percent",
+                discount_applicability: "order",
+            },
+        ],
+    });
+
+    const store = await setupAndMountPosApp({ use_pricelist: false });
+    await Utils.clickDisplayedProduct("Cola");
+    await Utils.selectUomOption("Pack of 6");
+    await Utils.confirmConfigurator();
+
+    await Utils.waitForOrderTotal(store, 5.4, "Expected the promotion on one pack of 6");
+    Utils.expectRewardLine("10% on your order", "-0.60");
+});

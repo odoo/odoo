@@ -12,6 +12,10 @@ patch(ProductTemplate.prototype, {
         );
     },
 
+    get hasUoMs() {
+        return this.product_variant_ids.some((variant) => this.getPackagingUoms(variant).length);
+    },
+
     showComboSelectionPage() {
         const selectedCombos = [];
         for (const combo of this.combo_ids) {
