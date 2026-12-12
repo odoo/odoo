@@ -1092,6 +1092,15 @@ class HrLeave(models.Model):
                     days = (leave.request_date_to - leave.request_date_from).days + 1
                     hours_per_day = calendar.hours_per_day if calendar else leave.employee_id.sudo().resource_calendar_id.hours_per_day
                     hours = days * (hours_per_day or HOURS_PER_DAY)
+            elif leave._is_custom_hours_on_duration_based_schedule(calendar):
+                # The attendances of such a schedule only have a duration, their hours are an
+                # arbitrary window centered on 12:00 that the user never sees: count the requested
+                # length instead of its overlap with that window.
+                days, hours = leave._get_custom_hours_duration(
+                    calendar,
+                    domain=domain,
+                    compute_leaves=not leave.work_entry_type_id.include_public_holidays_in_duration,
+                )
             else:
                 work_days_data = work_days_data_mapped[leave.date_from, leave.date_to, leave.work_entry_type_id.include_public_holidays_in_duration, calendar, leave.work_entry_type_id.allow_request_on_top][leave.employee_id.id]
                 hours, days = work_days_data['hours'], work_days_data['days']
@@ -1115,6 +1124,123 @@ class HrLeave(models.Model):
                 hours = ceil((leave.date_to - leave.date_from).total_seconds()) / 3600
             result[leave.id] = (days, hours)
         return result
+
+    def _is_custom_hours_on_duration_based_schedule(self, calendar):
+        """Return whether the leave is an hourly absence on a duration-based schedule.
+        Duration-based schedules define daily target hours rather than fixed clock times
+        (their internal window centered around 12:00 is hidden from the user). For such
+        schedules, an hourly absence should count its requested duration directly
+        (see _get_custom_hours_duration) instead of intersecting with that artificial window.
+
+        Returns True when the work entry type is an hourly absence (not counted in
+        calendar days) and calendar is a non-flexible, duration-based resource.calendar.
+
+        :param recordset calendar: resource.calendar on which the leave duration is evaluated
+        :return: True if the leave uses custom hours on a duration-based schedule, False otherwise
+        :rtype: bool
+        """
+        self.ensure_one()
+        work_entry_type = self.work_entry_type_id
+        return (work_entry_type.count_as == 'absence' and work_entry_type.request_unit == 'hour'
+                and work_entry_type.count_days_as != 'calendar'
+                and bool(calendar) and not calendar._is_flexible() and calendar._is_duration_based())
+
+    def _get_custom_hours_per_day(self, calendar, first_day, last_day, domain=None, compute_leaves=True):
+        """Yield what a duration based schedule offers to an absence in hours, day by day.
+
+        The hours of a day are the durations of its attendances (an attendance counted as an
+        absence included): the 12:00 centered window they are placed on is not real.
+
+        :param calendar: the duration based ``resource.calendar`` of the employee
+        :param datetime first_day: timezone-aware start of the first day
+        :param datetime last_day: timezone-aware end of the last day
+        :param domain: leave domain of the leaves deducted, see ``_leave_intervals_batch``
+        :param bool compute_leaves: ``False`` to deduct no leave
+        :return: for each day, ``(free intervals, cap, day hours)``: the part of the
+            day no leave takes, the hours an absence can still take that day and the hours the
+            schedule expects on it
+        :rtype: Iterator[tuple]
+        """
+        self.ensure_one()
+        leave_intervals = Intervals([])
+        if compute_leaves:
+            resource = self.employee_id.resource_id
+            leave_intervals = calendar._leave_intervals_batch(
+                first_day, last_day, {first_day.tzinfo: resource}, domain)[resource.id]
+        for day_count in range((last_day.date() - first_day.date()).days):
+            day_start = datetime.combine(first_day.date() + timedelta(days=day_count), time.min, tzinfo=first_day.tzinfo)
+            day = Intervals([(day_start, day_start + timedelta(days=1), self)])
+            day_hours = sum(calendar.attendance_ids._filter_by_date(day_start.date()).mapped('duration_hours'))
+            cap = day_hours - min(sum_intervals(day & leave_intervals), day_hours)
+            yield day - leave_intervals, cap, day_hours
+
+    def _get_custom_hours_duration(self, calendar, domain=None, compute_leaves=True):
+        """Duration of an absence in hours of an employee whose schedule is duration based.
+
+        Each day counts the requested length (without the time overlapping a public holiday or
+        another leave when ``compute_leaves``), capped at the hours the schedule leaves available
+        that day (see :meth:`_get_custom_hours_per_day`). A day without attendance is never counted.
+
+        :param calendar: the duration based ``resource.calendar`` of the employee
+        :param domain: leave domain of the leaves deducted, see ``_leave_intervals_batch``
+        :param bool compute_leaves: ``False`` to deduct no leave
+        :return: ``(number_of_days, number_of_hours)``
+        :rtype: tuple
+        """
+        self.ensure_one()
+        tz = ZoneInfo(self.employee_id._get_tz(date=self.date_from))
+        date_from = self.date_from.replace(tzinfo=UTC).astimezone(tz)
+        date_to = self.date_to.replace(tzinfo=UTC).astimezone(tz)
+        first_day = datetime.combine(date_from.date(), time.min, tzinfo=tz)
+        last_day = datetime.combine(date_to.date() + timedelta(days=1), time.min, tzinfo=tz)
+        requested = Intervals([(date_from, date_to, self)])
+        hours = days = 0.0
+        for free_intervals, cap, day_hours in self._get_custom_hours_per_day(
+                calendar, first_day, last_day, domain=domain, compute_leaves=compute_leaves):
+            worked_hours = min(sum_intervals(requested & free_intervals), cap)
+            if worked_hours:
+                hours += worked_hours
+                days += worked_hours / day_hours
+        days = float_round(days, precision_rounding=0.001)
+        return days, hours
+
+    def _plan_custom_hours_end(self, hours, calendar, compute_leaves=True):
+        """End of an absence in hours of ``hours`` from ``date_from``, on a duration based schedule.
+
+        The inverse of :meth:`_get_custom_hours_duration`: the first day counts from
+        ``date_from`` on, the next ones from their start, each up to the hours left available
+        that day, without the time of other leaves.
+
+        :param float hours: duration to give to the request
+        :param calendar: the duration based ``resource.calendar`` of the employee
+        :param bool compute_leaves: ``False`` to deduct no leave
+        :return: the timezone-aware end, ``None`` if the hours do not fit in the days of the request
+        :rtype: datetime | None
+        """
+        self.ensure_one()
+        tz = ZoneInfo(self.employee_id._get_tz(date=self.date_from))
+        date_from = self.date_from.replace(tzinfo=UTC).astimezone(tz)
+        # same leaves as the ones deducted by _get_durations
+        domain = [('count_as', '=', 'absence'),
+                  ('company_id', 'in', self.env.companies.ids + self.env.context.get('allowed_company_ids', [])),
+                  '|', ('holiday_id', '=', False),
+                  ('holiday_id', 'not in', (self | self.source_leave_id).ids)]
+        first_day = datetime.combine(self.request_date_from, time.min, tzinfo=tz)
+        last_day = datetime.combine(self.request_date_to + timedelta(days=1), time.min, tzinfo=tz)
+        remaining = hours
+        from_date_from = Intervals([(date_from, last_day, self)])
+        for free_intervals, cap, _day_hours in self._get_custom_hours_per_day(
+                calendar, first_day, last_day, domain=domain, compute_leaves=compute_leaves):
+            free_intervals = list(free_intervals & from_date_from)
+            counted_hours = min(sum_intervals(free_intervals), cap)
+            if float_compare(remaining, counted_hours, precision_digits=2) <= 0:
+                for start, stop, _meta in free_intervals:
+                    free_hours = (stop - start).total_seconds() / 3600
+                    if float_compare(remaining, free_hours, precision_digits=2) <= 0:
+                        return start + timedelta(hours=remaining)
+                    remaining -= free_hours
+            remaining -= counted_hours
+        return None
 
     @api.depends('date_from', 'date_to', 'resource_calendar_id')
     def _compute_duration(self):
@@ -1318,6 +1444,14 @@ class HrLeave(models.Model):
             if leave._plans_hours_on_the_clock(worked_hours) or (
                     calendar._is_flexible() and leave.request_date_from == leave.request_date_to):
                 request_date_hour_to = leave.date_from + relativedelta(hours=leave.number_of_hours)
+            elif leave._is_custom_hours_on_duration_based_schedule(calendar):
+                # the window of the attendances is not real: plan the hours like they are counted
+                request_date_hour_to = leave._plan_custom_hours_end(
+                    leave.number_of_hours, calendar, compute_leaves=compute_leaves)
+                if not request_date_hour_to:
+                    raise ValidationError(self.env._(
+                        "A duration of %s per day does not fit in the working time of the selected dates.",
+                        format_duration(leave.number_of_hours)))
             else:
                 request_date_hour_to = calendar.plan_hours(
                     leave.number_of_hours,
