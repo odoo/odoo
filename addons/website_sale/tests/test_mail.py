@@ -85,6 +85,8 @@ class TestWebsiteSaleMail(HttpCaseWithUserPortal):
             self.assertEqual(res.request.path_url, shop_url)
 
     def test_product_review_highlight(self):
+        """A review's message link takes portal users to the product page and its reviews,
+        keeping the message to highlight. The highlight itself is tested in test_mail_full."""
         self.env["ir.ui.view"].with_context(active_test=False).search([
             ("key", "=", "website_sale.product_comment")
         ]).write({"active": True})
@@ -100,9 +102,14 @@ class TestWebsiteSaleMail(HttpCaseWithUserPortal):
             "res_id": product_template.id,
             "subtype_id": self.ref("mail.mt_comment"),
         })
-        self.start_tour(
-            f"/mail/message/{product_message.id}", "product_review_highlight_tour", login="portal"
+        self.authenticate("portal", "portal")
+        res = self.url_open(f"/mail/message/{product_message.id}")
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(
+            res.request.path_url,
+            f"{product_template.website_url}?highlight_message_id={product_message.id}",
         )
+        self.assertIn('id="o_product_page_reviews"', res.text)
 
 
 @tagged("post_install", "-at_install", "mail_thread")

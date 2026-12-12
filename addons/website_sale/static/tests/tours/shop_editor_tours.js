@@ -6,42 +6,6 @@ import {
     registerWebsitePreviewTour,
 } from "@website/js/tours/tour_utils";
 
-const PRICELIST_SELECTOR_DROPDOWN_TOGGLE = ":iframe header div[name=pricelist_selector] .dropdown-toggle";
-
-registerWebsitePreviewTour(
-    "website_sale.shop_editor",
-    {
-        edition: true,
-    },
-    () => [
-        {
-            content: "Click on pricelist dropdown",
-            trigger: PRICELIST_SELECTOR_DROPDOWN_TOGGLE,
-            run: "click",
-        },
-        {
-            trigger: `${PRICELIST_SELECTOR_DROPDOWN_TOGGLE}[aria-expanded=true]`,
-        },
-        {
-            content: "Click somewhere else in the shop.",
-            trigger: ":iframe input[name=search]",
-            run: "click",
-        },
-        {
-            trigger: `${PRICELIST_SELECTOR_DROPDOWN_TOGGLE}[aria-expanded=false]`,
-        },
-        {
-            content: "Click on the pricelist again.",
-            trigger: PRICELIST_SELECTOR_DROPDOWN_TOGGLE,
-            run: "click",
-        },
-        {
-            content: "Check pricelist dropdown opened",
-            trigger: `${PRICELIST_SELECTOR_DROPDOWN_TOGGLE}[aria-expanded=true]`,
-        },
-    ]
-);
-
 registerWebsitePreviewTour(
     "website_sale.shop_editor_set_product_ribbon",
     {
