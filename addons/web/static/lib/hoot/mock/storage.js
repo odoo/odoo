@@ -5,14 +5,42 @@
 //-----------------------------------------------------------------------------
 
 const {
-    Object: { keys: $keys },
+    Object: { defineProperty: $defineProperty, keys: $keys },
     StorageEvent,
     String,
 } = globalThis;
 
 //-----------------------------------------------------------------------------
+// Internal
+//-----------------------------------------------------------------------------
+
+/**
+ * @param {MockStorage} storageArea
+ * @param {string | null} key
+ * @param {string | null} oldValue
+ * @param {string | null} newValue
+ */
+function dispatchStorageEvent(storageArea, key, oldValue, newValue) {
+    const event = new StorageEvent("storage", { key, newValue, oldValue });
+    // 'storageArea' only accepts actual 'Storage' instances in the event init
+    $defineProperty(event, "storageArea", { value: storageArea });
+    window.dispatchEvent(event);
+}
+
+//-----------------------------------------------------------------------------
 // Exports
 //-----------------------------------------------------------------------------
+
+/**
+ * Empties the given storage without dispatching any event.
+ *
+ * @param {MockStorage} storage
+ */
+export function cleanupStorage(storage) {
+    for (const key in storage) {
+        delete storage[key];
+    }
+}
 
 export class MockStorage {
     get length() {
@@ -21,9 +49,11 @@ export class MockStorage {
 
     /** @type {typeof Storage.prototype.clear} */
     clear() {
-        for (const key in this) {
-            delete this[key];
+        if (!this.length) {
+            return;
         }
+        cleanupStorage(this);
+        dispatchStorageEvent(this, null, null, null);
     }
 
     /** @type {typeof Storage.prototype.getItem} */
@@ -40,15 +70,17 @@ export class MockStorage {
     /** @type {typeof Storage.prototype.removeItem} */
     removeItem(key) {
         key = String(key);
+        const oldValue = this.getItem(key);
         delete this[key];
-        window.dispatchEvent(new StorageEvent("storage", { key, newValue: null }));
+        dispatchStorageEvent(this, key, oldValue, null);
     }
 
     /** @type {typeof Storage.prototype.setItem} */
     setItem(key, value) {
         key = String(key);
         value = String(value);
+        const oldValue = this.getItem(key);
         this[key] = value;
-        window.dispatchEvent(new StorageEvent("storage", { key, newValue: value }));
+        dispatchStorageEvent(this, key, oldValue, value);
     }
 }
