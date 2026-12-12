@@ -397,6 +397,7 @@ export class Composer extends Component {
             embeddedComponentInfo: { app: this.__owl__.app, env: this.env },
             resources: {
                 embedded_components: [syntaxHighlightingEmbedding],
+                on_component_mounted_handlers: () => this.updateComposerHtmlFromEditor(),
             },
             classList: ["o-mail-Composer-html", "min-w-0"],
             onChange: () => this.onChangeWysiwygContent(),
@@ -931,12 +932,16 @@ export class Composer extends Component {
     }
 
     onChangeWysiwygContent() {
-        this.updateFromEditor = true;
-        // markup: editor content is trusted
-        this.props.composer.composerHtml = markup(this.editor.getContent());
+        this.updateComposerHtmlFromEditor();
         if (!this.props.composer.isDirty) {
             this.props.composer.isDirty = true;
         }
+    }
+
+    updateComposerHtmlFromEditor() {
+        this.updateFromEditor = true;
+        // markup: editor content is trusted
+        this.props.composer.composerHtml = markup(this.editor.getContent());
         this.updateFromEditor = false;
     }
 
