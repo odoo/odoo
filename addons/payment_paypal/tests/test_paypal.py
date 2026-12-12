@@ -298,13 +298,24 @@ class PaypalTest(PaypalCommon, PaymentHttpCommon):
             access_token = self.paypal._paypal_fetch_access_token()
         self.assertEqual(access_token, "new_token")
 
-    def test_provide_shipping_address(self):
+    def test_complete_delivery_address_is_provided(self):
         if "sale.order" not in self.env:
             self.skipTest("Skipping shipping address test because sale is not installed.")
 
+        delivery_partner = self.env["res.partner"].create({
+            "name": "Norbert Buyer",
+            "type": "delivery",
+            "parent_id": self.partner.id,
+            "street": "Avenue Louise 54",
+            "city": "Brussels",
+            "zip": "1050",
+            "country_id": self.country_belgium.id,
+        })
         product = self.env["product.product"].create({"name": "$5", "list_price": 5.0})
         order = self.env["sale.order"].create({
             "partner_id": self.partner.id,
+            "partner_invoice_id": self.partner.id,
+            "partner_shipping_id": delivery_partner.id,
             "order_line": [Command.create({"product_id": product.id})],
         })
         paypal_pm = self.env.ref("payment_paypal.payment_method_paypal").id
@@ -323,57 +334,81 @@ class PaypalTest(PaypalCommon, PaymentHttpCommon):
         self.assertDictEqual(
             payload["purchase_units"][0]["shipping"]["address"],
             {
-                "address_line_1": tx.partner_id.street,
-                "address_line_2": tx.partner_id.street2,
-                "postal_code": tx.partner_id.zip,
-                "admin_area_2": tx.partner_id.city,
-                "country_code": tx.partner_id.country_code,
+                "address_line_1": delivery_partner.street,
+                "postal_code": delivery_partner.zip,
+                "admin_area_2": delivery_partner.city,
+                "country_code": delivery_partner.country_code,
             },
         )
 
-        # Set country to one where state is required
-        self.partner.country_id = self.env.ref("base.us")
+    def test_delivery_address_missing_required_state_is_not_provided(self):
+        if "sale.order" not in self.env:
+            self.skipTest("Skipping shipping address test because sale is not installed.")
+
+        delivery_partner = self.env["res.partner"].create({
+            "name": "Norbert Buyer",
+            "type": "delivery",
+            "parent_id": self.partner.id,
+            "street": "40 Wall Street",
+            "city": "New York City",
+            "zip": "10005",
+            "country_id": self.env.ref("base.us").id,
+        })
+        product = self.env["product.product"].create({"name": "$5", "list_price": 5.0})
+        order = self.env["sale.order"].create({
+            "partner_id": self.partner.id,
+            "partner_invoice_id": self.partner.id,
+            "partner_shipping_id": delivery_partner.id,
+            "order_line": [Command.create({"product_id": product.id})],
+        })
+        paypal_pm = self.env.ref("payment_paypal.payment_method_paypal").id
+        tx = self._create_transaction(
+            flow="direct", sale_order_ids=[Command.set(order.ids)], payment_method_id=paypal_pm
+        )
         with patch(
             "odoo.addons.payment.utils.generate_access_token", new=self._generate_test_access_token
         ):
             payload = tx._paypal_prepare_order_payload()
         self.assertEqual(
-            payload["payment_source"]["paypal"]["experience_context"]["shipping_preference"],
-            "NO_SHIPPING",
-            "No shipping should be set if address values are incomplete",
+            (
+                payload["payment_source"]["paypal"]["experience_context"]["shipping_preference"],
+                "shipping" in payload["purchase_units"][0],
+            ),
+            ("NO_SHIPPING", False),
         )
-        self.assertNotIn("shipping", payload["purchase_units"][0])
 
-        self.partner.child_ids = [
-            Command.create({
-                "name": tx.partner_id.name,
-                "type": "delivery",
-                "street": "40 Wall Street",
-                "city": "New York City",
-                "zip": "10005",
-                "state_id": self.env.ref("base.state_us_27").id,
-                "country_id": tx.partner_id.country_id.id,
-            })
-        ]
-        shipping_partner = tx.sale_order_ids.partner_shipping_id = self.partner.child_ids
+    def test_delivery_address_state_is_provided_as_admin_area(self):
+        if "sale.order" not in self.env:
+            self.skipTest("Skipping shipping address test because sale is not installed.")
+
+        delivery_partner = self.env["res.partner"].create({
+            "name": "Norbert Buyer",
+            "type": "delivery",
+            "parent_id": self.partner.id,
+            "street": "40 Wall Street",
+            "city": "New York City",
+            "zip": "10005",
+            "state_id": self.env.ref("base.state_us_27").id,
+            "country_id": self.env.ref("base.us").id,
+        })
+        product = self.env["product.product"].create({"name": "$5", "list_price": 5.0})
+        order = self.env["sale.order"].create({
+            "partner_id": self.partner.id,
+            "partner_invoice_id": self.partner.id,
+            "partner_shipping_id": delivery_partner.id,
+            "order_line": [Command.create({"product_id": product.id})],
+        })
+        paypal_pm = self.env.ref("payment_paypal.payment_method_paypal").id
+        tx = self._create_transaction(
+            flow="direct", sale_order_ids=[Command.set(order.ids)], payment_method_id=paypal_pm
+        )
         with patch(
             "odoo.addons.payment.utils.generate_access_token", new=self._generate_test_access_token
         ):
             payload = tx._paypal_prepare_order_payload()
         self.assertEqual(
-            payload["payment_source"]["paypal"]["experience_context"]["shipping_preference"],
-            "SET_PROVIDED_ADDRESS",
-            "Address should be provided when partner has a complete delivery address",
-        )
-        self.assertDictEqual(
-            payload["purchase_units"][0]["shipping"]["address"],
-            {
-                "address_line_1": shipping_partner.street,
-                "postal_code": shipping_partner.zip,
-                "admin_area_1": shipping_partner.state_id.code,
-                "admin_area_2": shipping_partner.city,
-                "country_code": shipping_partner.country_code,
-            },
+            payload["purchase_units"][0]["shipping"]["address"]["admin_area_1"],
+            delivery_partner.state_id.code,
         )
 
     def test_items_payload_with_taxes_included_amounts(self):
