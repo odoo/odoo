@@ -9,6 +9,9 @@ class TestMailingListMerge(MassMailCommon):
     @users('user_marketing')
     def test_mailing_list_merge(self):
         """Check that merging correctly picks the destination, avoids duplicates and propagates opt-out."""
+        # non-empty blacklists should not exclude contacts without email or phone
+        self.env['mail.blacklist'].sudo().create({'email': 'blacklisted.merge@test.lan'})
+        self.env['phone.blacklist'].sudo().create({'number': '+32468999999'})
         src_list, dst_list, unrelated_list = self.env['mailing.list'].create([
             {'name': 'Source List'},
             {'name': 'Destination List'},
