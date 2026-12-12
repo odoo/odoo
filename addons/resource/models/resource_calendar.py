@@ -385,8 +385,9 @@ class ResourceCalendar(models.Model):
 
         domain = Domain(domain or Domain.TRUE)
         base_result = []
-        fixed_atts = self.attendance_ids if self and self.calendar_type == 'fixed' else None
-        if not self or self.calendar_type == 'undefined':
+        cal_sudo = self.sudo()
+        fixed_atts = cal_sudo.attendance_ids if cal_sudo and cal_sudo.calendar_type == 'fixed' else None
+        if not cal_sudo or cal_sudo.calendar_type == 'undefined':
             pass
         elif fixed_atts is not None and not any(a.date or a.recurrency for a in fixed_atts):
             is_true_domain = domain.is_true()
