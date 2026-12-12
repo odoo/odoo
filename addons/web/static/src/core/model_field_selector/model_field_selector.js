@@ -67,6 +67,9 @@ export class ModelFieldSelector extends Component {
             path: this.props.path,
             readProperty: this.props.readProperty,
             update: (path, _fieldInfo, debug = false) => {
+                if (!this.popover.isOpen) {
+                    return;
+                }
                 this.newPath = path;
                 if (!debug) {
                     this.updateState({ ...this.props, path }, true);
