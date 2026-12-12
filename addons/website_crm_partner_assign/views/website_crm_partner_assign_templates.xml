@@ -192,11 +192,19 @@
 </template>
 
 <template id="search_setting" inherit_id="website_partnership.search_setting">
-    <xpath expr="//div[@id='search_input_group']" position="before">
+    <xpath expr="//t[@t-call='website.website_search_box_input']" position="inside">
         <input t-if="country_all" type="hidden" name="country_all" value="True" />
-    </xpath>
-    <xpath expr="//input[@id='search_input_text']" position="before">
         <input type="hidden" t-if='current_industry' name="industry" t-att-value='slug(current_industry)'/>
+    </xpath>
+</template>
+
+<template id="website_crm_partner_assign.search_result_items" inherit_id="website.search_result_items" name="Search Results: Partner Location">
+    <xpath expr="//div[hasclass('o_search_result_description')]/p" position="after">
+        <div
+            t-elif="result.get('location')"
+            class="o_search_result_location o_line_clamp o_line_clamp_1 small"
+            t-out="result['location']"
+        />
     </xpath>
 </template>
 
