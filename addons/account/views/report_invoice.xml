@@ -151,7 +151,7 @@
                                 <strong>Customer Code</strong>
                                 <div t-field="o.partner_id.ref"/>
                             </div>
-                            <div class="col" t-if="o.ref" name="reference">
+                            <div class="col" t-if="o.ref and o.ref != o.invoice_origin" name="reference">
                                 <strong>Reference</strong>
                                 <div t-field="o.ref">INV/2023/00001</div>
                             </div>
