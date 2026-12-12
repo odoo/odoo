@@ -811,6 +811,88 @@ class TestApplyInheritanceSpecs(ViewCase):
         with self.assertRaises(ValueError):
             self.View.apply_inheritance_specs(self.base_arch, spec)
 
+    def _merge_attribute(self, merge, **attrs):
+        arch = E.form(E.field(name="target", **attrs))
+        spec = E.field(
+            E.attribute(name="domain", merge=merge),
+            name="target", position="attributes")
+        self.View.apply_inheritance_specs(arch, spec)
+        return arch[0].get('domain')
+
+    def test_attribute_merge_list(self):
+        # appending the items of a domain to another one combines both with an
+        # implicit AND, even when the merged domain starts with an operator
+        self.assertEqual(
+            self._merge_attribute("['|', ('b', '=', 2), ('c', '=', 3)]", domain="[('a', '=', 1)]"),
+            "[('a', '=', 1), '|', ('b', '=', 2), ('c', '=', 3)]",
+        )
+        # the values are parsed, not evaluated: they may use names that only
+        # exist when the view is rendered
+        self.assertEqual(
+            self._merge_attribute("[('id', '!=', parent_id)]", domain="[('id', 'in', allowed_ids)]"),
+            "[('id', 'in', allowed_ids), ('id', '!=', parent_id)]",
+        )
+        # commas and brackets inside the items are kept as they are
+        self.assertEqual(
+            self._merge_attribute("[('name', 'ilike', 'a, [b]')]", domain="[('id', 'in', [1, 2])]"),
+            "[('id', 'in', [1, 2]), ('name', 'ilike', 'a, [b]')]",
+        )
+        # trailing commas and blank space around the items are dropped
+        self.assertEqual(
+            self._merge_attribute(" [('b', '=', 2),] ", domain="[\n    ('a', '=', 1),\n]"),
+            "[('a', '=', 1), ('b', '=', 2)]",
+        )
+        # an empty or missing value takes the merged one
+        self.assertEqual(self._merge_attribute("[('b', '=', 2)]", domain="[]"), "[('b', '=', 2)]")
+        self.assertEqual(self._merge_attribute("[('b', '=', 2)]"), "[('b', '=', 2)]")
+        self.assertEqual(self._merge_attribute("[]", domain="[('a', '=', 1)]"), "[('a', '=', 1)]")
+        # comments are dropped, they cannot swallow the merged items
+        self.assertEqual(
+            self._merge_attribute("[('b', '=', 2)] # ]", domain="[('a', '=', 1),  # note\n]"),
+            "[('a', '=', 1), ('b', '=', 2)]",
+        )
+
+    def test_attribute_merge_dict(self):
+        arch = E.form(E.field(name="target", options="{'no_open': True, 'no_create': True}"))
+        spec = E.field(
+            E.attribute(name="options", merge="{'no_create': False, 'limit': 10}"),
+            name="target", position="attributes")
+        self.View.apply_inheritance_specs(arch, spec)
+
+        # a merged key replaces the same key
+        self.assertEqual(arch[0].get('options'), "{'no_open': True, 'no_create': False, 'limit': 10}")
+
+        # keys that are not constants are kept
+        arch = E.form(E.field(name="target", context="{**context, key: 1, 'a': 1}"))
+        spec = E.field(
+            E.attribute(name="context", merge="{'a': 2}"),
+            name="target", position="attributes")
+        self.View.apply_inheritance_specs(arch, spec)
+        self.assertEqual(arch[0].get('context'), "{**context, key: 1, 'a': 2}")
+
+    @mute_logger('odoo.addons.base.models.ir_ui_view')
+    def test_attribute_merge_invalid(self):
+        def merge(attribute):
+            arch = E.form(E.field(name="target", domain="[('a', '=', 1)]", options="{'a': 1}"))
+            spec = E.field(attribute, name="target", position="attributes")
+            self.View.apply_inheritance_specs(arch, spec)
+
+        for value in ["name == 'a'", "dict(a=1)", "{1, 2}", "[x for x in y]", "", "["]:
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "expected a list or a dict"):
+                merge(E.attribute(name="domain", merge=value))
+        # the current value must be a literal of the same type
+        with self.assertRaisesRegex(ValueError, "is not a list"):
+            merge(E.attribute(name="options", merge="[('b', '=', 2)]"))
+        with self.assertRaisesRegex(ValueError, "is not a dict"):
+            merge(E.attribute(name="domain", merge="{'b': 2}"))
+        with self.assertRaisesRegex(ValueError, "cannot contain text"):
+            merge(E.attribute("[]", name="domain", merge="[]"))
+        with self.assertRaisesRegex(ValueError, "cannot combine 'merge'"):
+            merge(E.attribute(name="domain", merge="[]", add="[]"))
+        # a python expression is combined with add/separator, not merged
+        with self.assertRaisesRegex(ValueError, "holds a python expression"):
+            merge(E.attribute(name="invisible", merge="[('state', '=', 'done')]"))
+
 
 @tagged('at_install', '-post_install')
 class TestApplyInheritanceWrapSpecs(ViewCase):
@@ -4933,6 +5015,41 @@ class TestViewCombined(ViewCase):
                 </xpath>
             </data> ''',
             "Invalid separator 'else' for python expression 'invisible'; valid values are 'and' and 'or'",
+            inherit_id=main_view.id,
+            model=main_view.model,
+        )
+
+    def test_inherit_merge(self):
+        main_view = self.View.create({
+            'model': 'res.partner',
+            'arch': """
+                <form>
+                    <field name="parent_id" domain="[('is_company', '=', True)]"
+                           options="{'no_open': True}" context="{'default_is_company': True}"/>
+                </form>""",
+        })
+        view = self.View.create({
+            'model': 'res.partner',
+            'inherit_id': main_view.id,
+            'mode': 'primary',
+            'arch': """
+                <field name="parent_id" position="attributes">
+                    <attribute name="domain" merge="['|', ('id', '=', id), ('name', '!=', False)]"/>
+                    <attribute name="options" merge="{'no_create': True}"/>
+                    <attribute name="context" merge="{'default_is_company': False}"/>
+                </field>""",
+        })
+        field = etree.fromstring(view.get_combined_arch())[0]
+        self.assertEqual(field.get('domain'), "[('is_company', '=', True), '|', ('id', '=', id), ('name', '!=', False)]")
+        self.assertEqual(field.get('options'), "{'no_open': True, 'no_create': True}")
+        self.assertEqual(field.get('context'), "{'default_is_company': False}")
+
+        self.assertInvalid(
+            """ <field name="parent_id" position="attributes">
+                    <attribute name="options" merge="[('id', '=', 1)]"/>
+                </field> """,
+            "Cannot merge \"[('id', '=', 1)]\" into attribute 'options': "
+            "its value \"{'no_open': True}\" is not a list",
             inherit_id=main_view.id,
             model=main_view.model,
         )
