@@ -2,6 +2,7 @@
 <templates xml:space="preserve">
 
     <t t-name="mail.Message">
+<<<<<<< 3fdab6e05c7956f7b9c1c974237047a111038fd1
         <div class="o-mail-Message position-relative rounded-0 bg-inherit"
             t-att-data-bookmarked="this.message.is_bookmarked"
             t-att-data-persistent="this.message.persistent"
@@ -21,6 +22,133 @@
                     <t t-if="!this.props.squashed">
                         <div class="o-mail-Message-avatarContainer position-relative bg-inherit rounded-3" t-att-class="this.getAvatarContainerAttClass()">
                             <img class="o-mail-Message-avatar w-100 h-100 rounded-3" t-att-src="this.message.authorAvatarUrl" t-att-class="this.authorAvatarAttClass"/>
+||||||| 8c1ae5dc2b2f79997de00aea96ee862d44bf77c0
+        <ActionSwiper onRightSwipe="this.onRightSwipe">
+            <t t-set="dummy" t-value="this.computeActions()"/>
+            <div class="o-mail-Message position-relative rounded-0 bg-inherit"
+                t-att-data-bookmarked="this.message.is_bookmarked"
+                t-att-data-persistent="this.message.persistent"
+                t-att-class="this.attClass"
+                role="group"
+                t-att-aria-label="this.messageTypeText"
+                t-on-click="this.onClick"
+                t-on-contextmenu="this.onContextMenu"
+                t-on-mouseenter="this.onMouseenter"
+                t-on-mouseleave="this.onMouseleave"
+                t-custom-ref="root"
+                t-if="this.message.exists()"
+            >
+                <MessageContextMenu anchorRef="this.rightClickAnchor" dropdownState="this.rightClickDropdownState" message="this.message" thread="this.props.thread"/>
+                <div class="o-mail-Message-jumpTarget position-absolute top-0 pe-none"/>
+                <div t-if="this.props.asCard and this.isMobileOS" class="position-absolute end-0 z-1 m-n2"><t t-call="mail.Message.actions"/></div>
+                <div class="o-mail-Message-core position-relative d-flex flex-shrink-0 bg-inherit">
+                    <div class="o-mail-Message-sidebar d-flex flex-shrink-0 align-items-center flex-column bg-inherit" t-att-class="{ 'align-items-start': !this.isAlignedRight, 'o-inChatWindow': this.env.inChatWindow }">
+                        <t t-if="!this.props.squashed">
+                            <div class="o-mail-Message-avatarContainer position-relative bg-inherit rounded-3" t-att-class="this.getAvatarContainerAttClass()">
+                                <img class="o-mail-Message-avatar w-100 h-100 rounded-3" t-att-src="this.authorAvatarUrl" t-att-class="this.authorAvatarAttClass"/>
+                            </div>
+                            <t t-if="this.message.is_bookmarked and !(this.props.thread?.eq(this.store.bookmarkBox))" t-call="mail.Message.sidebarBookmark"/>
+                        </t>
+                        <t t-elif="this.message.isPending" t-call="mail.Message.pendingStatus"/>
+                        <t t-elif="!this.message.is_transient">
+                            <small t-if="this.isActive and this.props.showDates" class="o-mail-Message-date o-xsmaller mt-2 text-center lh-1" t-att-title="this.message.datetimeMedium">
+                                <t t-out="this.message.dateSimple"/>
+                            </small>
+                            <t t-elif="this.message.is_bookmarked  and !(this.props.thread?.eq(this.store.bookmarkBox))" t-call="mail.Message.sidebarBookmark"/>
+                        </t>
+                    </div>
+                    <div class="w-100 min-w-0" t-att-class="{ 'flex-grow-1': this.isEditing }" t-custom-ref="messageContent">
+                        <div t-if="!this.props.squashed" class="o-mail-Message-header d-flex flex-wrap align-items-baseline lh-1" t-att-class="{ 'mb-1': !this.message.isNote, 'pe-2': this.props.asCard and this.isMobileOS }" name="header">
+                            <span t-if="this.message.authorName and this.shouldDisplayAuthorName" class="o-mail-Message-author smaller" t-att-class="this.getAuthorAttClass()">
+                                <strong class="me-1 o-fw-600" t-out="this.props.messageSearch?.highlight(this.message.authorName) ?? this.message.authorName"/>
+                            </span>
+                            <t t-if="!this.isAlignedRight" t-call="mail.Message.notification"/>
+                            <t t-if="this.isAlignedRight and !this.message.bubbleColor and !(this.props.asCard and this.isMobileOS)" t-call="mail.Message.actions"/>
+                            <small t-if="!this.message.is_transient" class="o-mail-Message-date o-xsmaller" t-att-title="this.message.datetimeMedium">
+                                <t t-if="this.message.isPending" t-call="mail.Message.pendingStatus"/>
+                                <t t-else="" t-out="this.message.dateSimpleWithDay"/>
+                            </small>
+                            <small t-if="this.isPersistentMessageFromAnotherThread" t-on-click.prevent="this.openRecord" class="ms-1 text-500">
+                                <t t-if="this.message.channel_id">
+                                    (from <a t-att-href="this.message.resUrl"><t t-out="this.message.thread.prefix"/><t t-out="this.message.channel_id.displayName or this.message.default_subject"/></a>)
+                                </t>
+                                <t t-else="">
+                                    on
+                                    <Priority t-if="this.message.thread.priority" thread="this.message.thread"/>
+                                    <t t-out="this.nbsp"/><a t-if="this.message.thread.displayName" t-att-href="this.message.resUrl" t-out="this.message.thread.displayName"/><em class="pe-1 text-decoration-line-through" t-else="">Deleted document</em>
+                                </t>
+                            </small>
+                            <div t-if="this.props.message.scheduledDatetime" t-att-class="{ 'ms-2': (this.env.inChatWindow and this.isAlignedRight) or (this.isPersistentMessageFromAnotherThread) }" t-att-title="this.props.message.scheduledDateSimple">
+                                <span class="text-600 cursor-pointer">
+                                    <i class="fa fa-calendar-o"/>
+                                </span>
+                            </div>
+                            <t t-if="this.isAlignedRight" t-call="mail.Message.notification"/>
+                            <t t-if="!this.isAlignedRight and !this.message.bubbleColor and !(this.props.asCard and this.isMobileOS)" t-call="mail.Message.actions"/>
+=======
+        <ActionSwiper onRightSwipe="this.onRightSwipe">
+            <t t-set="dummy" t-value="this.computeActions()"/>
+            <div class="o-mail-Message position-relative rounded-0 bg-inherit"
+                t-att-data-bookmarked="this.message.is_bookmarked"
+                t-att-data-persistent="this.message.persistent"
+                t-att-class="this.attClass"
+                role="group"
+                t-att-aria-label="this.messageTypeText"
+                t-on-click="this.onClick"
+                t-on-contextmenu="this.onContextMenu"
+                t-on-mouseenter="this.onMouseenter"
+                t-on-mouseleave="this.onMouseleave"
+                t-custom-ref="root"
+                t-if="this.message.exists()"
+            >
+                <MessageContextMenu anchorRef="this.rightClickAnchor" dropdownState="this.rightClickDropdownState" message="this.message" thread="this.props.thread"/>
+                <div class="o-mail-Message-jumpTarget position-absolute top-0 pe-none"/>
+                <div t-if="this.props.asCard and this.isMobileOS" class="position-absolute end-0 z-1 m-n2"><t t-call="mail.Message.actions"/></div>
+                <div class="o-mail-Message-core position-relative d-flex flex-shrink-0 bg-inherit">
+                    <div class="o-mail-Message-sidebar d-flex flex-shrink-0 align-items-center flex-column bg-inherit" t-att-class="{ 'align-items-start': !this.isAlignedRight, 'o-inChatWindow': this.env.inChatWindow }">
+                        <t t-if="!this.props.squashed">
+                            <div class="o-mail-Message-avatarContainer position-relative bg-inherit rounded-3" t-att-class="this.getAvatarContainerAttClass()">
+                                <img class="o-mail-Message-avatar w-100 h-100 rounded-3" t-att-src="this.authorAvatarUrl" t-att-class="this.authorAvatarAttClass"/>
+                            </div>
+                            <t t-if="this.message.is_bookmarked and !(this.props.thread?.eq(this.store.bookmarkBox))" t-call="mail.Message.sidebarBookmark"/>
+                        </t>
+                        <t t-elif="this.message.isPending" t-call="mail.Message.pendingStatus"/>
+                        <t t-elif="!this.message.is_transient">
+                            <small t-if="this.isActive and this.props.showDates" class="o-mail-Message-date o-xsmaller mt-2 text-center lh-1" t-att-title="this.message.datetimeMedium">
+                                <t t-out="this.message.dateSimple"/>
+                            </small>
+                            <t t-elif="this.message.is_bookmarked  and !(this.props.thread?.eq(this.store.bookmarkBox))" t-call="mail.Message.sidebarBookmark"/>
+                        </t>
+                    </div>
+                    <div class="w-100 min-w-0" t-att-class="{ 'flex-grow-1': this.isEditing }" t-custom-ref="messageContent">
+                        <div t-if="!this.props.squashed" class="o-mail-Message-header d-flex flex-wrap align-items-baseline lh-1" t-att-class="{ 'mb-1': !this.message.isNote, 'pe-2': this.props.asCard and this.isMobileOS }" name="header">
+                            <span t-if="this.message.authorName and this.shouldDisplayAuthorName" class="o-mail-Message-author smaller" t-att-class="this.getAuthorAttClass()">
+                                <strong class="me-1 o-fw-600" t-out="this.props.messageSearch?.highlight(this.message.authorName) ?? this.message.authorName"/>
+                            </span>
+                            <t t-if="!this.isAlignedRight" t-call="mail.Message.notification"/>
+                            <t t-if="this.isAlignedRight and !this.message.bubbleColor and !(this.props.asCard and this.isMobileOS)" t-call="mail.Message.actions"/>
+                            <small t-if="!this.message.is_transient" class="o-mail-Message-date o-xsmaller" t-att-title="this.message.datetimeMedium">
+                                <t t-if="this.message.isPending" t-call="mail.Message.pendingStatus"/>
+                                <t t-else="" t-out="this.message.dateSimpleWithDay"/>
+                            </small>
+                            <small t-if="this.isPersistentMessageFromAnotherThread" t-on-click.prevent="this.openRecord" class="ms-1 text-500">
+                                <t t-if="this.message.channel_id">
+                                    (from <a t-att-href="this.message.resUrl"><t t-out="this.message.thread.prefix"/><t t-out="this.message.channel_id.displayName or this.message.default_subject"/></a>)
+                                </t>
+                                <t t-else="">
+                                    on
+                                    <Priority t-if="this.message.thread.priority" thread="this.message.thread"/>
+                                    <t t-out="this.nbsp"/><a t-if="this.message.thread.displayName" t-att-href="this.message.resUrl" t-out="this.message.thread.displayName"/><em class="pe-1 text-decoration-line-through" t-else="">Deleted document</em>
+                                </t>
+                            </small>
+                            <div t-if="this.props.message.scheduledDatetime" t-att-class="(this.env.inChatWindow and this.isAlignedRight) or (this.isPersistentMessageFromAnotherThread) ? 'ms-2' : 'ms-1'" t-att-title="this.props.message.scheduledDateSimple">
+                                <span class="text-600 cursor-pointer">
+                                    <i class="fa fa-calendar-o"/>
+                                </span>
+                            </div>
+                            <t t-if="this.isAlignedRight" t-call="mail.Message.notification"/>
+                            <t t-if="!this.isAlignedRight and !this.message.bubbleColor and !(this.props.asCard and this.isMobileOS)" t-call="mail.Message.actions"/>
+>>>>>>> e6feb442446a72c270f1a184a31adeb88873ed85
                         </div>
                         <t t-if="this.message.is_bookmarked" t-call="mail.Message.sidebarBookmark"/>
                     </t>
