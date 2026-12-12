@@ -55,7 +55,9 @@ registerThreadAction("fold-chat-window", {
     sequenceQuick: 20,
 });
 registerThreadAction("rename-thread", {
-    condition: ({ action, channel }) => channel && channel.isAllowedToRename && action.editingName,
+    // Channels with a description are renamed in their "Channel information" panel.
+    condition: ({ action, channel }) =>
+        channel && channel.isAllowedToRename && !channel.allowDescription && action.editingName,
     icon: "edit",
     name: _t("Rename Thread"),
     onSelected: ({ action }) => action.editingName.set(true),

@@ -154,6 +154,33 @@ test("Conversation description works in livechat", async () => {
     );
 });
 
+test("Operator edits the livechat description from channel information", async () => {
+    const pyEnv = await startServer();
+    const livechatPartner = pyEnv["res.partner"].create({ name: "Joel Willis" });
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId, livechat_member_type: "agent" }),
+            Command.create({ partner_id: livechatPartner, livechat_member_type: "visitor" }),
+        ],
+        channel_type: "livechat",
+        description: "Yup, that customer again...",
+    });
+    await start();
+    await openDiscuss(channelId);
+    await click(".o-mail-DiscussContent-header button[title='Channel information']");
+    await insertText(
+        ".o-discuss-ChannelInformationPanel-description textarea",
+        "Asked for a refund",
+        {
+            replace: true,
+        }
+    );
+    triggerHotkey("Enter");
+    await waitFor(
+        "input.o-mail-DiscussContent-threadDescription:value(Asked for a refund):count(1)"
+    );
+});
+
 test("reply to message composer should disappear when livechat conversation ends", async () => {
     const pyEnv = await startServer();
     const guestId = pyEnv["mail.guest"].create({ name: "Visitor" });

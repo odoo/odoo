@@ -3,6 +3,7 @@ import { describeThreadActionGroup, registerThreadAction } from "@mail/core/comm
 import { AttachmentPanel } from "@mail/discuss/core/common/attachment_panel";
 import { ChannelInvitation } from "@mail/discuss/core/common/channel_invitation";
 import { ChannelMemberList } from "@mail/discuss/core/common/channel_member_list";
+import { ConversationDetails } from "@mail/discuss/core/common/conversation_details";
 import { DeleteThreadDialog } from "@mail/discuss/core/common/delete_thread_dialog";
 import { NotificationSettings } from "@mail/discuss/core/common/notification_settings";
 import { PinnedMessagesPanel } from "@mail/discuss/core/common/pinned_messages_panel";
@@ -10,6 +11,40 @@ import { PinnedMessagesPanel } from "@mail/discuss/core/common/pinned_messages_p
 import { _t } from "@web/core/l10n/translation";
 
 describeThreadActionGroup(10, { tags: ACTION_GROUP_TAGS.ACTION_PANELS });
+describeThreadActionGroup(30, { tags: ACTION_GROUP_TAGS.SETTINGS_PANELS });
+
+/**
+ * The details of the conversation, from which its panels are reached, @see ConversationDetails.
+ * The owner tells which panels are sections with `isInGroupedPanel` and lists them with
+ * `groupedPanelTabs`.
+ */
+registerThreadAction("conversation-details", {
+    availableOffline: true,
+    condition: ({ actions, ancestors, channel, owner }) =>
+        Boolean(channel && owner.isInGroupedPanel && !ancestors.inMessagingMenu) &&
+        actions.transformedActions.some(
+            (action) => action.hasPanel && owner.isInGroupedPanel(action) && action.condition
+        ),
+    icon: "info",
+    name: _t("Details"),
+    panel: {
+        component: ConversationDetails,
+        // Closed by the user, not left for one of its sections or another panel.
+        onClose: ({ ancestors, nextActiveAction, store }) => {
+            if (ancestors.inDiscussApp && !nextActiveAction) {
+                store.discuss.isDetailsPanelOpenByDefault = false;
+            }
+        },
+        onOpen: ({ ancestors, store }) => {
+            if (ancestors.inDiscussApp) {
+                store.discuss.isDetailsPanelOpenByDefault = true;
+            }
+        },
+        props: ({ channel, owner }) => ({ channel, sections: () => owner.groupedPanelTabs() }),
+    },
+    sequence: 1,
+    sequenceGroup: 10,
+});
 
 registerThreadAction("pinned-messages", {
     availableOffline: true,

@@ -1,0 +1,22 @@
+/* Drilling into a section moves forward, going back to the details moves backward. */
+.o-mail-GroupedPanel {
+    --o-mail-drill-from: 12px;
+    animation: o-mail-drill 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:dir(rtl) .o-mail-GroupedPanel {
+    --o-mail-drill-from: -12px;
+}
+
+@keyframes o-mail-drill {
+    from {
+        opacity: 0.4;
+        transform: translateX(var(--o-mail-drill-from));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o-mail-GroupedPanel {
+        animation: none;
+    }
+}

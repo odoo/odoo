@@ -35,6 +35,8 @@ export class DiscussApp extends Record {
     );
     isActive = false;
     isMemberPanelOpenByDefault = this.localStorage(true);
+    /** Whether the details open beside each conversation, until the user closes them. */
+    isDetailsPanelOpenByDefault = this.localStorage(true);
     isSidebarCollapseEnabled = this.localStorage(false);
     lastActiveId = this.localStorage(undefined);
     /** Width shared by the panels on the side of the conversation. */

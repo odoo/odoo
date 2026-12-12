@@ -20,6 +20,8 @@ export const ACTION_TAGS = Object.freeze({
 
 export const ACTION_GROUP_TAGS = Object.freeze({
     ACTION_PANELS: "ACTION_PANELS",
+    /** Settings opened in a panel: with the action panels, tabs of one panel in a chat window. */
+    SETTINGS_PANELS: "SETTINGS_PANELS",
 });
 
 export const IS_ACTION_DEFINITION_SYM = Symbol("isActionDefinition");

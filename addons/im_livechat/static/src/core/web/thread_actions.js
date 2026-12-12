@@ -25,8 +25,8 @@ registerThreadAction("livechat-info", {
         },
         props: ({ thread }) => ({ thread }),
     },
-    sequence: ({ ancestors }) => (ancestors.inDiscussContent ? 40 : 10),
-    sequenceGroup: ({ ancestors }) => (ancestors.inDiscussContent ? 10 : 7),
+    sequence: ({ ancestors }) => (ancestors.inDiscussContent ? 40 : 1),
+    sequenceGroup: 10,
 });
 registerThreadAction("livechat-status", {
     condition: ({ ancestors, channel, store }) =>
