@@ -1,3 +1,5 @@
+from markupsafe import Markup
+
 from odoo.tests import HttpCase, tagged, users
 
 from odoo.addons.mail.tests.common import MailCommon
@@ -36,6 +38,48 @@ class TestMailMessageSearch(MailCommon, HttpCase):
                     search_term=search_term,
                 )
                 self.assertIn(message, result["messages"])
+
+    def test_message_search_ignores_html_markup(self):
+        message = self.channel.message_post(
+            body=Markup(
+                '<p><b>quarterly</b> report <a href="https://example.com" class="o_link">is ready</a></p>'
+                '<?xml:namespace prefix = o ns="urn:schemas-microsoft-com:office:office" />',
+            ),
+        )
+        for search_term, expected_messages in [
+            ("report", message),
+            ("quarterly report", message),
+            ("is ready", message),
+            ("href", self.env["mail.message"]),
+            ("class", self.env["mail.message"]),
+            ("o_link", self.env["mail.message"]),
+            ("example", self.env["mail.message"]),
+            ("schemas", self.env["mail.message"]),
+        ]:
+            with self.subTest(search_term=search_term):
+                result = self.env["mail.message"]._message_fetch(
+                    domain=[],
+                    thread=self.channel,
+                    search_term=search_term,
+                )
+                self.assertEqual(result["messages"], expected_messages)
+
+    def test_message_search_matches_special_characters_literally(self):
+        for search_term, matching_body, near_miss_body in [
+            ("50%", "50% off", "500 off"),
+            ("file_name", "file_name", "file1name"),
+            ("(1+1)*2", "(1+1)*2", "Room 2"),
+            ("C:\\temp", "C:\\temp", "C:temp"),
+        ]:
+            with self.subTest(search_term=search_term):
+                message = self.channel.message_post(body=matching_body)
+                self.channel.message_post(body=near_miss_body)
+                result = self.env["mail.message"]._message_fetch(
+                    domain=[],
+                    thread=self.channel,
+                    search_term=search_term,
+                )
+                self.assertEqual(result["messages"], message)
 
     def test_message_search_include_polls(self):
         """Ensure that poll messages are included in search results when searching
