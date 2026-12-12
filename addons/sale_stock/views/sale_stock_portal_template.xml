@@ -109,4 +109,102 @@
         </div>
     </template>
 
+<<<<<<< 199fd8bedf424fa1eb53f9990d721d4c6f1f1490
+||||||| 00a9eb56fa384ab326a206d3f4569061a3aa5ca7
+    <template
+        id="sale_stock.portal_my_orders"
+        name="Portal Orders Shipping Status Column"
+        inherit_id="sale.portal_my_orders"
+    >
+        <th name="order_total" position="before">
+            <th class="text-end" name="order_delivery">Shipping Status</th>
+        </th>
+        <td name="order_amount_total" position="before">
+            <td class="text-end" name="order_delivery_status">
+                <span
+                    t-if="order.delivery_status == 'pending'"
+                    class="badge rounded-pill text-bg-warning"
+                >
+                    Not Delivered
+                </span>
+                <span
+                    t-elif="order.delivery_status == 'started'"
+                    class="badge rounded-pill text-bg-primary"
+                >
+                    Started
+                </span>
+                <span
+                    t-elif="order.delivery_status == 'partial'"
+                    class="badge rounded-pill text-bg-info"
+                >
+                    Partially Delivered
+                </span>
+                <span
+                    t-elif="order.delivery_status == 'full'"
+                    class="badge rounded-pill text-bg-success"
+                >
+                    Delivered
+                </span>
+                <span
+                    t-else=""
+                    class="badge rounded-pill text-bg-danger"
+                >
+                    Not Available
+                </span>
+            </td>
+        </td>
+    </template>
+
+=======
+    <template
+        id="sale_stock.portal_my_orders"
+        name="Portal Orders Shipping Status Column"
+        inherit_id="sale.portal_my_orders"
+    >
+        <th name="order_total" position="before">
+            <th class="text-end" name="order_delivery">Shipping Status</th>
+        </th>
+        <td name="order_amount_total" position="before">
+            <td class="text-end" name="order_delivery_status">
+                <span
+                    t-if="order.delivery_status == 'pending'"
+                    class="badge rounded-pill text-bg-warning"
+                >
+                    Not Delivered
+                </span>
+                <span
+                    t-elif="order.delivery_status == 'started'"
+                    class="badge rounded-pill text-bg-primary"
+                >
+                    Started
+                </span>
+                <span
+                    t-elif="order.delivery_status == 'partial'"
+                    class="badge rounded-pill text-bg-info"
+                >
+                    Partially Delivered
+                </span>
+                <span
+                    t-elif="order.delivery_status == 'full'"
+                    class="badge rounded-pill text-bg-success"
+                >
+                    Delivered
+                </span>
+                <span
+                    t-elif="order.delivery_status == 'cancel'"
+                    class="badge rounded-pill text-bg-danger"
+                >
+                    Cancelled
+                </span>
+                <span
+                    t-else=""
+                    class="badge rounded-pill text-bg-danger"
+                >
+                    Not Available
+                </span>
+            </td>
+        </td>
+    </template>
+
+>>>>>>> 8ebcf974cc1452f1f279cce2890f7a9a22bd8c48
 </odoo>
