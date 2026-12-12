@@ -1,4 +1,5 @@
-import { Component, signal, t, useEffect, useListener, useProps, useScope } from "@odoo/owl";
+import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
+import { Component, signal, t, useEffect, useListener, useScope } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 
 export class CallParticipantVideo extends Component {
@@ -12,11 +13,11 @@ export class CallParticipantVideo extends Component {
         super.setup();
         this.rtc = useService("discuss.rtc");
         this.store = useService("mail.store");
-        this.props = useProps({
+        this.props = usePropsPlus({
             inset: t.boolean().optional(),
             isCropped: t.boolean().optional(),
-            session: t.instanceOf(this.store["discuss.channel.rtc.session"]),
-            type: t.selection(["camera", "screen"]),
+            session: propStatic(t.instanceOf(this.store["discuss.channel.rtc.session"])),
+            type: propStatic(t.selection(["camera", "screen"])),
         });
         useEffect(() => {
             const el = this.root();

@@ -40,7 +40,7 @@ import {
 import { htmlInsertText } from "@mail/../tests/mail_test_helpers_html";
 import { advanceTime, describe, expect, queryFirst, test } from "@odoo/hoot";
 import { animationFrame, tick } from "@odoo/hoot-mock";
-import { Component, markup, onMounted, onPatched, onWillStart, proxy, xml } from "@odoo/owl";
+import { Component, markup, onMounted, onPatched, onWillStart, proxy, signal, xml } from "@odoo/owl";
 import {
     Command,
     contains,
@@ -1886,7 +1886,9 @@ test("composer should not restore sent content when unmounted during pending pos
     await start();
     const store = getService("mail.store");
     const thread = await store["mail.thread"].getOrFetch({ model: "res.partner", id: partnerId });
-    await mountWithCleanup(Composer, { props: { composer: thread.composer, type: "message" } });
+    await mountWithCleanup(Composer, {
+        props: { composer: thread.composer, type: signal("message") },
+    });
     await insertTextInComposer(".o-mail-Composer", "One");
     await advanceTime(5000);
     expect(JSON.stringify(await getIndexedDB("composer", thread.composer.localId))).toBe(
@@ -1926,7 +1928,7 @@ test("composer destroyed before being mounted keeps the saved content", async ()
         static components = { Composer, Pending };
         static template = xml`
             <t t-if="this.state.show">
-                <Composer composer="this.composer" type="'message'"/>
+                <Composer composer="this.composer" type.signal="'message'"/>
                 <Pending/>
             </t>
         `;

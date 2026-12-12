@@ -5,7 +5,7 @@ import { rightPos } from "@html_editor/utils/position";
 import { NavigableList } from "@mail/core/common/navigable_list";
 import { SearchStatePlugin } from "@mail/utils/common/search_state_plugin";
 
-import { markRaw, providePlugins, proxy, untrack, useOnChange, usePlugin } from "@odoo/owl";
+import { markRaw, providePlugins, proxy, signal, untrack, useOnChange, usePlugin } from "@odoo/owl";
 
 import { normalize } from "@web/core/l10n/utils";
 
@@ -66,11 +66,11 @@ export class MailSuggestionPlugin extends Plugin {
     /**
      * @type {{
      *   class: string,
-     *   isLoading: boolean,
+     *   isLoading: import("@odoo/owl").Signal<boolean>,
      *   onClose: () => void,
      *   onSelect: (ev: Event, option: Option) => void,
-     *   options: Option[],
-     *   optionTemplate: string|undefined,
+     *   options: import("@odoo/owl").Signal<Option[]>,
+     *   optionTemplate: import("@odoo/owl").Signal<string|undefined>,
      * }}
      */
     listProps;
@@ -82,14 +82,14 @@ export class MailSuggestionPlugin extends Plugin {
     setup() {
         this.deps = this.config.composerPluginDependencies;
         this.detection = proxy({ position: undefined, source: undefined });
-        this.listProps = proxy({
+        this.listProps = {
             class: "o-mail-Composer-suggestionList",
-            isLoading: false,
+            isLoading: signal(false),
             onClose: () => this.dismiss(),
             onSelect: (ev, option) => this.insert(option),
-            options: [],
-            optionTemplate: undefined,
-        });
+            options: signal([]),
+            optionTemplate: signal(undefined),
+        };
         this.overlay = this.dependencies.overlay.createOverlay(
             NavigableList,
             {
@@ -116,17 +116,18 @@ export class MailSuggestionPlugin extends Plugin {
                 const { optionTemplate, options } = results?.source
                     ? results.source.toOptions(results.suggestions)
                     : { options: [] };
+                // set together: the template renders the options of its source
+                this.listProps.optionTemplate.set(optionTemplate);
+                this.listProps.isLoading.set(!!searchTerm && loading);
                 // raw: the list sorts its options in place while rendering
-                Object.assign(this.listProps, {
-                    isLoading: !!searchTerm && loading,
-                    options: markRaw(
+                this.listProps.options.set(
+                    markRaw(
                         options.map((option) => ({
                             ...option,
                             classList: "o-mail-Composer-suggestion",
                         }))
-                    ),
-                    optionTemplate,
-                });
+                    )
+                );
             }
         );
     }
