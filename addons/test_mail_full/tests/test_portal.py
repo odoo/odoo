@@ -34,6 +34,7 @@ class TestPortalControllers(TestPortal):
             'author_id': self.record_portal.partner_id.id,
             'model': self.record_portal._name,
             'res_id': self.record_portal.id,
+            "subtype_id": self.env.ref("mail.mt_comment").id,
         })
         token = self.record_portal.access_token
         formatted_record = mail_record.portal_message_format(options={"token": token})[0]
@@ -59,6 +60,17 @@ class TestPortalControllers(TestPortal):
         self.assertEqual(no_token_response.status_code, 200)
         self.assertEqual(no_token_response.headers.get('Content-Type'), 'image/png')
         self.assertRegex(no_token_response.headers.get('Content-Disposition', ''), r'placeholder\.png')
+
+        unshared_message = self.record_portal.message_post(
+            author_id=self.record_portal.partner_id.id,
+            body="Unshared message",
+            message_type="comment",
+            subtype_xmlid="mail.mt_note",
+        )
+        unshared_response = self.url_open(f"/mail/avatar/mail.message/{unshared_message.id}/author_avatar/50x50?access_token={token}")
+        self.assertEqual(unshared_response.status_code, 200)
+        self.assertEqual(unshared_response.headers.get("Content-Type"), "image/png")
+        self.assertRegex(unshared_response.headers.get("Content-Disposition", ""), r"placeholder\.png")
 
     def test_portal_avatar_with_hash_pid(self):
         self.authenticate(None, None)
