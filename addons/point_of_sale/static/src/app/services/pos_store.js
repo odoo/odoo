@@ -7,7 +7,6 @@ import {
     random5Chars,
     uuidv4,
     Counter,
-    orderUsageUTCtoLocalUtil,
     getTimeUtil,
     generateQRCodeDataUrl,
     getColorScheme,
@@ -2423,14 +2422,10 @@ export class PosStore extends WithLazyGetterTrap {
             order.preset_time = false;
         }
     }
-    orderUsageUTCtoLocal(data) {
-        return orderUsageUTCtoLocalUtil(data);
-    }
     async syncPresetSlotAvaibility(preset) {
         try {
             const result = await this.data.call("pos.preset", "get_available_slots", [preset.id]);
-            const localUsage = this.orderUsageUTCtoLocal(result.usage_utc);
-            preset.computeAvailabilities(localUsage);
+            preset.computeAvailabilities(result.usage_utc);
         } catch {
             // Compute locally if the server is not reachable
             preset.computeAvailabilities();
