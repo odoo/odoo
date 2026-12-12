@@ -3,7 +3,7 @@
 
 import odoo
 
-from odoo import fields
+from odoo import Command, fields
 from odoo.addons.point_of_sale.tests.common import TestPoSCommon
 from odoo.exceptions import ValidationError
 from freezegun import freeze_time
@@ -1804,6 +1804,48 @@ class TestPoSBasicConfig(TestPoSCommon):
         )
 
         # No return picking should be created
+        self.assertFalse(refund_order.picking_ids)
+
+    def test_partial_refund_ship_later_reduces_variant_picking(self):
+        size, engraving = self.env['product.attribute'].create([{
+            'name': 'Size',
+            'value_ids': [Command.create({'name': 'S'}), Command.create({'name': 'M'})],
+        }, {
+            'name': 'Engraving',
+            'create_variant': 'no_variant',
+            'value_ids': [Command.create({'name': 'Yes'}), Command.create({'name': 'No'})],
+        }])
+        product = self.env['product.template'].create({
+            'name': 'Sized Product',
+            'list_price': 10,
+            'taxes_id': [Command.clear()],
+            'attribute_line_ids': [
+                Command.create({'attribute_id': attribute.id, 'value_ids': [Command.set(attribute.value_ids.ids)]})
+                for attribute in size + engraving
+            ],
+        }).product_variant_ids[0]
+        self.config.write({'ship_later': True, 'payment_method_ids': [Command.set(self.cash_pm1.ids)]})
+        self.open_new_session()
+        order = self._create_orders([{
+            'pos_order_lines_ui_args': [{
+                'product': product,
+                'quantity': 2,
+                'attribute_value_ids': [Command.set((product.product_template_variant_value_ids + product.attribute_line_ids.product_template_value_ids.filtered(
+                    lambda ptav: ptav.name == 'Yes'
+                )).ids)],
+            }],
+            'payments': [(self.cash_pm1, 20)],
+            'uuid': 'SHIP-LATER-VARIANT',
+            'customer': self.customer,
+            'pos_order_ui_args': {'shipping_date': fields.Date.to_string(fields.Date.today() + relativedelta(days=1))},
+        }])['SHIP-LATER-VARIANT']
+
+        refund_order = self.env['pos.order'].browse(order.refund()['res_id'])
+        refund_order.lines.qty = -1
+        refund_order._compute_prices()
+        self.make_payment(refund_order, self.cash_pm1, refund_order.amount_total)
+
+        self.assertEqual(order.picking_ids.move_ids.product_uom_qty, 1)
         self.assertFalse(refund_order.picking_ids)
 
     def test_archive_delete_special_product(self):
