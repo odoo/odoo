@@ -75,5 +75,8 @@ class PosMakeInvoice(models.TransientModel):
                 if not tools.config['test_enable'] and not modules.module.current_test:
                     self.env.cr.commit()
 
+        # Set after invoicing, l10n modules read it while generating the invoice
+        selected_orders.write({'to_invoice': True})
+
         if invoices:
             return selected_orders.action_view_invoice()
