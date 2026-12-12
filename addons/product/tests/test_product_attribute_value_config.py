@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-import time
+from unittest.mock import patch
 
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command
@@ -605,11 +605,15 @@ class TestProductAttributeValueConfig(TestProductAttributeValueCommon):
                 value = ptal.product_template_value_ids[2]
             combination += value
 
-        started_at = time.time()
-        self.assertEqual(product_template._get_first_possible_combination(), combination)
-        elapsed = time.time() - started_at
-        # It should be about instantaneous, 0.5 to avoid false positives
-        self.assertLess(elapsed, 0.5)
+        ProductTemplate = self.env.registry["product.template"]
+        with patch.object(
+            ProductTemplate,
+            "_is_combination_possible",
+            autospec=True,
+            side_effect=ProductTemplate._is_combination_possible,
+        ) as is_combination_possible:
+            self.assertEqual(product_template._get_first_possible_combination(), combination)
+        self.assertEqual(is_combination_possible.call_count, 1)
 
     @mute_logger('odoo.models.unlink')
     def test_get_closest_possible_combinations(self):
@@ -686,12 +690,15 @@ class TestProductAttributeValueConfig(TestProductAttributeValueCommon):
         for ptal in product_template.attribute_line_ids:
             combination += ptal.product_template_value_ids[5]
 
-        started_at = time.time()
-        self.assertEqual(product_template._get_closest_possible_combination(combination), combination)
-        elapsed = time.time() - started_at
-        # It should take around 10ms, but to avoid false positives we check an
-        # higher value. Before the fix it would take hours.
-        self.assertLess(elapsed, 0.5)
+        ProductTemplate = self.env.registry["product.template"]
+        with patch.object(
+            ProductTemplate,
+            "_is_combination_possible",
+            autospec=True,
+            side_effect=ProductTemplate._is_combination_possible,
+        ) as is_combination_possible:
+            self.assertEqual(product_template._get_closest_possible_combination(combination), combination)
+        self.assertEqual(is_combination_possible.call_count, 1)
 
     def test_complete_inverse_exclusions(self):
         """Every exclusion holds in both directions, whatever the order of the keys."""
