@@ -697,6 +697,37 @@ test("marking unloaded message as read when notifications are handled by email",
     await waitNotifications(["mail.message/mark_as_read"]);
 });
 
+test("notification tab loads more once handled notifications no longer fill it", async () => {
+    const pyEnv = await startServer();
+    pyEnv["res.users"].write(serverState.userId, { notification_type: "inbox" });
+    const partnerId = pyEnv["res.partner"].create({ name: "Demo" });
+    const messageIds = [];
+    for (let i = 0; i < 30; i++) {
+        const messageId = pyEnv["mail.message"].create({
+            author_id: partnerId,
+            body: `message ${i}`,
+            model: "res.partner",
+            needaction: true,
+            res_id: partnerId,
+        });
+        pyEnv["mail.notification"].create({
+            mail_message_id: messageId,
+            notification_status: "sent",
+            notification_type: "inbox",
+            res_partner_id: serverState.partnerId,
+        });
+        messageIds.push(messageId);
+    }
+    await start();
+    await openMessagingMenu(MENU_ACTIVE_IDS.NOTIFICATION);
+    await contains(".o-mail-MessagingMenuItem", { count: 20 });
+    await contains(".o-mail-NotificationItem-text:text('Demo: message 10')");
+    // Simulate opening 15 of the loaded notifications in other browser tabs.
+    await getService("orm").call("mail.message", "set_message_done", [messageIds.slice(15)]);
+    await contains(".o-mail-MessagingMenuItem", { count: 15 });
+    await contains(".o-mail-NotificationItem-text:text('Demo: message 0')");
+});
+
 test("inbox tab displays message when empty", async () => {
     const pyEnv = await startServer();
     pyEnv["res.users"].write(serverState.userId, { notification_type: "inbox" });
