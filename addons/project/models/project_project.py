@@ -703,18 +703,7 @@ class ProjectProject(models.Model):
         for vals in vals_list:
             if vals.pop('is_favorite', False):
                 vals['favorite_user_ids'] = [self.env.uid]
-        projects = super().create(vals_list)
-        collaborators_to_create = []
-        for project in projects:
-            if project.privacy_visibility in ['portal', 'invited_users'] and project.partner_id:
-                collaborators_to_create.append({
-                    'project_id': project.id,
-                    'partner_id': project.partner_id.id,
-                    'access_mode': 'view',
-                })
-        if collaborators_to_create:
-            self.env['project.collaborator'].create(collaborators_to_create)
-        return projects
+        return super().create(vals_list)
 
     def write(self, vals):
         if vals.get('access_token'):
@@ -807,18 +796,6 @@ class ProjectProject(models.Model):
                     task.user_ids = task.user_ids.filtered(
                         lambda user: project.company_id in user.company_ids
                     )
-        if 'partner_id' in vals or 'privacy_visibility' in vals:
-            collaborators_to_create = []
-            for project in self:
-                if project.privacy_visibility in ['portal', 'invited_users'] and project.partner_id:
-                    if project.partner_id not in project.collaborator_ids.partner_id:
-                        collaborators_to_create.append({
-                            'project_id': project.id,
-                            'partner_id': project.partner_id.id,
-                            'access_mode': 'view',
-                        })
-            if collaborators_to_create:
-                self.env['project.collaborator'].sudo().create(collaborators_to_create)
         return res
 
     def _delete_extra(self):
@@ -1193,12 +1170,6 @@ class ProjectProject(models.Model):
             if project.privacy_visibility == new_visibility:
                 continue
             if new_visibility in ['invited_users', 'portal']:
-                if project.partner_id and project.partner_id not in project.collaborator_ids.partner_id:
-                    self.env['project.collaborator'].create({
-                            'project_id': project.id,
-                            'partner_id': project.partner_id.id,
-                            'access_mode': 'view',
-                        })
                 for task in project.task_ids.filtered('partner_id'):
                     task.message_subscribe(partner_ids=task.partner_id.ids)
             elif project.privacy_visibility in ['invited_users', 'portal']:
