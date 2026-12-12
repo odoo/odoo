@@ -15,12 +15,12 @@ from odoo.addons.sale_loyalty.tests.common import TestSaleCouponCommon
 @tagged("post_install", "-at_install")
 class TestShopLoyaltyPayment(PaymentHttpCommon, TestSaleCouponCommon):
     _test_user_groups = (
-        'base.group_user',
-        'product.group_product_manager',
-        'sales_team.group_sale_manager',  # FIXME: use sales_team.group_sale_salesman
+        "base.group_user",
+        "product.group_product_manager",
+        "sales_team.group_sale_manager",  # FIXME: use sales_team.group_sale_salesman
     )
 
-    _test_user_name = 'Test Sales & Product Manager'
+    _test_user_name = "Test Sales & Product Manager"
 
     @classmethod
     def setUpClass(cls):
@@ -35,7 +35,20 @@ class TestShopLoyaltyPayment(PaymentHttpCommon, TestSaleCouponCommon):
     @mute_logger("odoo.http")
     def test_expired_reward_validation(self):
         """Ensure payments don't process if any applied reward is no longer valid."""
-        program = self.program_gift_card
+        program = self.env["loyalty.program"].create({
+            "name": "Coupons",
+            "program_type": "coupons",
+            "trigger": "with_code",
+            "applies_on": "current",
+            "reward_ids": [
+                Command.create({
+                    "reward_type": "discount",
+                    "discount_mode": "per_order",
+                    "discount": 10,
+                    "discount_applicability": "order",
+                })
+            ],
+        })
 
         program.date_to = date.today() + timedelta(days=1)  # set program to expire after tomorrow
 

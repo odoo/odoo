@@ -48,45 +48,6 @@ class TestWebsiteSaleDelivery(HttpCase, WebsiteSaleCommon):
             "website_published": True,
         })
 
-        cls.product_gift_card = cls.env["product.product"].create({
-            "name": "TEST - Gift Card",
-            "list_price": 50,
-            "type": "service",
-            "is_published": True,
-        })
-
-        gift_card_program = cls.env["loyalty.program"].create({
-            "name": "Gift Cards",
-            "program_type": "gift_card",
-            "applies_on": "future",
-            "trigger": "auto",
-            "rule_ids": [
-                Command.create({
-                    "reward_point_amount": 1,
-                    "reward_point_mode": "money",
-                    "reward_point_split": True,
-                    "product_ids": cls.product_gift_card.ids,
-                })
-            ],
-            "reward_ids": [
-                Command.create({
-                    "reward_type": "discount",
-                    "discount_mode": "per_point",
-                    "discount": 1,
-                    "discount_applicability": "order",
-                    "required_points": 1,
-                    "description": "PAY WITH GIFT CARD",
-                })
-            ],
-        })
-
-        # Create a gift card to be used
-        cls.gift_card = cls.env["loyalty.card"].create({
-            "program_id": gift_card_program.id,
-            "code": "123456",
-        })
-        cls.gift_card._adjust_points({cls.gift_card: 50000}, "Initial balance")
-
         # Create a 50% discount on order code
         cls.promo_discount_code = cls.env["loyalty.program"].create({
             "name": "50% discount code",
@@ -103,27 +64,6 @@ class TestWebsiteSaleDelivery(HttpCase, WebsiteSaleCommon):
                 })
             ],
         })
-
-        ewallet_program = cls.env["loyalty.program"].create({
-            "name": "eWallet",
-            "program_type": "ewallet",
-            "applies_on": "future",
-            "trigger": "auto",
-            "reward_ids": [
-                Command.create({
-                    "description": "Pay with eWallet",
-                    "reward_type": "discount",
-                    "discount_mode": "per_point",
-                    "discount": 1,
-                })
-            ],
-        })
-
-        cls.ewallet = cls.env["loyalty.card"].create({
-            "program_id": ewallet_program.id,
-            "partner_id": cls.partner_admin.id,
-        })
-        cls.ewallet._adjust_points({cls.ewallet: 1000000}, "Initial balance")
 
         delivery_product1, delivery_product2 = cls.env["product.product"].create([
             {"name": "Delivery 1", "invoice_policy": "order", "type": "service"},
@@ -155,20 +95,8 @@ class TestWebsiteSaleDelivery(HttpCase, WebsiteSaleCommon):
             "rule_ids": [Command.create({"code": code, "minimum_amount": 0})],
         })
 
-    def test_shop_sale_gift_card_keep_delivery(self):
-        # Get admin user and set his preferred delivery method to normal delivery
-        # This test also tests that we can indeed pay delivery fees with gift cards/ewallet
-        self.partner_admin.sudo().property_delivery_carrier_id = self.normal_delivery
-        self.start_tour(
-            self.product_plumbus.website_url,
-            "website_sale_loyalty.delivery_with_gift_card",
-            login="admin",
-        )
-
     def test_shipping_discount(self):
-        """Check display of shipping discount promotion on checkout, combined with another reward
-        (eWallet).
-        """
+        """Check display of shipping discount promotion on checkout."""
         self.env["loyalty.program"].create({
             "name": "Buy 3, get up to $6 discount on shipping!",
             "program_type": "promotion",

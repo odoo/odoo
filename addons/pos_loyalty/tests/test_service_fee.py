@@ -52,63 +52,6 @@ class TestPosLoyaltyServiceFee(TestPointOfSaleHttpCommon):
         self.main_pos_config.with_user(self.pos_user).open_ui()
         self.start_tour("/pos/ui/%d" % self.main_pos_config.id, tour, login="pos_user")
 
-    def test_service_fee_single_line_with_a_gift_card(self):
-        """
-        A gift card is not something the fee is taken from. Its reward line used
-        to join that base and add a second fee line to the order.
-        """
-        # A session only opens on a gift card program that can be printed.
-        self.env.ref("loyalty.gift_card_product_50").product_tmpl_id.write({"active": True})
-        program = self.env["loyalty.program"].browse(
-            self.env["loyalty.program"].create_from_template("gift_card")["res_id"]
-        )
-        program.pos_report_print_id = self.env.ref("loyalty.report_gift_card")
-        gift_card = self.env["loyalty.card"].create({
-            "program_id": program.id,
-            "code": "GIFTCARD",
-        })
-        gift_card._adjust_points({gift_card: 100}, "Initial balance")
-        self._start_tour(
-            "ServiceFeeGiftCardSingleLineTour",
-            self._create_preset("Percent 10 before discount", "percent", 0.1),
-        )
-
-    def test_service_fee_covered_by_an_ewallet(self):
-        """
-        An eWallet settles the whole bill, service fee included, and is no part
-        of the total the fee is a percentage of — before or after discount.
-        """
-        ewallet_product = self.env.ref("loyalty.ewallet_product_50")
-        ewallet_product.product_tmpl_id.write({"active": True})
-        program = self.env["loyalty.program"].create({
-            "name": "eWallet Program",
-            "program_type": "ewallet",
-            "applies_on": "future",
-            "trigger": "auto",
-            "rule_ids": [Command.create({
-                "reward_point_mode": "money",
-                "reward_point_amount": 1,
-                "product_ids": ewallet_product,
-            })],
-            "reward_ids": [Command.create({
-                "reward_type": "discount",
-                "discount_mode": "per_point",
-                "discount": 1,
-            })],
-            "trigger_product_ids": ewallet_product,
-        })
-        partner = self.env["res.partner"].create({"name": "AAAAAAA"})
-        ewallet = self.env["loyalty.card"].create({
-            "program_id": program.id,
-            "partner_id": partner.id,
-        })
-        ewallet._adjust_points({ewallet: 100}, "Initial balance")
-        self._start_tour(
-            "ServiceFeeEWalletCoversFeeTour",
-            self._create_preset("Percent 10 before discount", "percent", 0.1),
-            [self._create_preset("Percent 10 after discount", "percent", 0.1, "post_discount")],
-        )
-
     def test_service_fee_fixed_scales_under_a_promotion(self):
         """
         The quantity and the price of a fixed fee are the cashier's: a promotion
@@ -123,8 +66,7 @@ class TestPosLoyaltyServiceFee(TestPointOfSaleHttpCommon):
     def test_service_fee_stays_out_of_the_promotion(self):
         """
         A discount on order discounts what was ordered, and the fee is a charge
-        on top of it: editing the fee used to move the discount. Only a gift card /
-        eWallet reward settles the fee, as it settles the whole bill.
+        on top of it: editing the fee used to move the discount.
         """
         self._create_discount_on_order_program(10)
         self._start_tour(

@@ -5,10 +5,11 @@
     "summary": "Use discounts and loyalty programs in sales orders",
     "description": "Integrate discount and loyalty programs mechanisms in sales orders.",
     "category": "Sales/Sales",
-    "depends": ["sale", "loyalty"],
+    "depends": ["sale", "loyalty", "payment_loyalty"],
     "auto_install": True,
     "data": [
         "data/sale_loyalty_data.xml",
+        "data/ir_cron_data.xml",
         "wizard/sale_loyalty_coupon_wizard_views.xml",
         "wizard/sale_loyalty_reward_wizard_views.xml",
         "views/loyalty_card_views.xml",

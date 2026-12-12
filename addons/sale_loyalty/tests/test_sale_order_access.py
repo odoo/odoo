@@ -32,14 +32,15 @@ class TestSaleOrderInvoicingUserAccess(TestSaleCouponCommon):
         self.assertEqual(len(order._get_reward_coupons()), quantity)
         return order
 
-    def test_gift_card_count_not_readable_by_invoicing_user(self):
+    def test_gift_card_count_readable_by_invoicing_user(self):
+        # Invoicing users read the cards to register payments with them (payment_loyalty)
         order = self._order_with_gift_cards(quantity=2)
         # Start with a clean cache so the read below goes through the
         # invoicing user's own access rights instead of reusing a value
         # cached under another user.
         self.env.invalidate_all()
         result = order.with_user(self.invoicing_user).web_read({"gift_card_count": {}})
-        self.assertEqual(result[0]["gift_card_count"], 0)
+        self.assertEqual(result[0]["gift_card_count"], 2)
 
     def test_user_without_loyalty_access_reads_order_without_error(self):
         # An accounting reader can read sale.order but has no loyalty access

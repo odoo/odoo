@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_account_payment_register_form_inherit_payment_loyalty" model="ir.ui.view">
+        <field name="name">account.payment.register.form.inherit.payment.loyalty</field>
+        <field name="model">account.payment.register</field>
+        <field name="inherit_id" ref="account_payment.view_account_payment_register_form_inherit_payment"/>
+        <field name="arch" type="xml">
+            <field name="payment_token_id" position="attributes">
+                <attribute name="invisible" add="payment_method_code in ('gift_card', 'ewallet')" separator=" or "/>
+            </field>
+            <field name="payment_token_id" position="after">
+                <field
+                    string="Gift Card"
+                    name="gift_card_code"
+                    placeholder="Code"
+                    invisible="payment_method_code != 'gift_card' or not can_edit_wizard or (can_group_payments and not group_payment)"
+                    required="payment_method_code == 'gift_card' and can_edit_wizard and (not can_group_payments or group_payment)"
+                />
+                <field
+                    string="eWallet"
+                    name="loyalty_card_id"
+                    domain="[('id', 'in', available_ewallet_ids)]"
+                    context="{'show_balance': True}"
+                    options="{'no_create': True, 'no_open': True}"
+                    invisible="payment_method_code != 'ewallet' or not can_edit_wizard or (can_group_payments and not group_payment)"
+                    required="payment_method_code == 'ewallet' and can_edit_wizard and (not can_group_payments or group_payment)"
+                />
+            </field>
+        </field>
+    </record>
+
+</odoo>

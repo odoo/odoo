@@ -9,9 +9,9 @@ from odoo.addons.sale.tests.common import SaleCommon
 
 
 class TestSaleCouponCommon(SaleCommon):
-    _test_user_groups = ('sales_team.group_sale_salesman',)
+    _test_user_groups = ("sales_team.group_sale_salesman",)
 
-    _test_user_name = 'Test Sales User'
+    _test_user_name = "Test Sales User"
 
     @classmethod
     def setUpClass(cls):
@@ -123,14 +123,6 @@ class TestSaleCouponCommon(SaleCommon):
                     "reward_point_amount": 1,
                     "reward_point_mode": "money",
                     "reward_point_split": True,
-                })
-            ],
-            "reward_ids": [
-                Command.create({
-                    "reward_type": "discount",
-                    "discount": 1,
-                    "discount_mode": "per_point",
-                    "discount_applicability": "order",
                 })
             ],
         })
@@ -265,9 +257,9 @@ class TestSaleCouponCommon(SaleCommon):
 
 
 class TestSaleCouponNumbersCommon(TestSaleCouponCommon):
-    _test_user_groups = ('sales_team.group_sale_salesman',)
+    _test_user_groups = ("sales_team.group_sale_salesman",)
 
-    _test_user_name = 'Test Sales User'
+    _test_user_name = "Test Sales User"
 
     @classmethod
     def setUpClass(cls):

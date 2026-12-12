@@ -24,16 +24,6 @@ class LoyaltyReward(models.Model):
         self.ensure_one()
         if self.clear_wallet:
             return available_points
-        if self.program_id.is_payment_program:
-            # Payment line, mirrors pos.order.applyPaymentProgram: the line's
-            # tax-included total is the paid amount, the cost is paid / discount.
-            if not self.discount:
-                return 0
-            paid = -sum(reward_lines.mapped('price_subtotal_incl'))
-            # Refund line totals carry the order sign: a negative cost credits the card.
-            if reward_lines.order_id.is_refund:
-                paid = -paid
-            return paid / self.discount
         if self.reward_type == 'product':
             if not self.reward_product_qty:
                 return 0

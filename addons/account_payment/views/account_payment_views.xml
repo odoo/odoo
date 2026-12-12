@@ -22,10 +22,21 @@
                     invisible="refunds_count == 0">
                     <field name="refunds_count" widget="statinfo" string="Refunds"/>
                 </button>
+                <button
+                    name="action_view_payment_transaction"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="currency_exchange"
+                    groups="account.group_account_invoice"
+                    invisible="not payment_transaction_id"
+                >
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">1 Transaction</span>
+                    </div>
+                </button>
             </xpath>
             <xpath expr='//group[2]' position="inside">
                 <field name="source_payment_id" invisible="not source_payment_id"/>
-                <field name="payment_transaction_id" groups="base.group_no_one" invisible="not use_electronic_payment_method"/>
             </xpath>
             <field name="payment_method_line_id" position="after">
                 <field name="payment_token_id" options="{'no_create': True}"

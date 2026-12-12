@@ -26,6 +26,25 @@ class LoyaltyProgram(models.Model):
         readonly=False,
         help="This is used to print the generated gift cards from PoS.")
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        programs = super().create(vals_list)
+        programs._create_pos_payment_methods()
+        return programs
+
+    def _create_pos_payment_methods(self):
+        """Create the POS payment methods that spend the gift cards and eWallets of the programs.
+
+        :return: None
+        """
+        PaymentMethod = self.env['pos.payment.method'].sudo()
+        for program_type, company in {
+            (program.program_type, program.company_id or self.env.company)
+            for program in self
+            if program.program_type in ('gift_card', 'ewallet')
+        }:
+            PaymentMethod._get_or_create_loyalty_payment_method(program_type, company)
+
     @api.model
     def _load_pos_data_domain(self, data):
         return [('id', 'in', data['pos.config']._get_program_ids().ids)]

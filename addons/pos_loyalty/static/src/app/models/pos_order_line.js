@@ -36,18 +36,6 @@ patch(PosOrderline.prototype, {
             : this.priceExcl;
     },
     /**
-     * Get the current balance on the payment program balance
-     * @returns {number|undefined} returns the balance on the payment program,
-     *  or undefined if it's not a payment program line
-     */
-    getPaymentProgramBalance() {
-        const card = this.card_id;
-        if (!this.is_reward_line || !card?.program_id?.is_payment_program) {
-            return undefined;
-        }
-        return card.points;
-    },
-    /**
      * Override the setQuantity method to recompute auto rewards whenever the order changes
      * Additionally, we directly call removeOrderline when the qty on a reward is <= 0, otherwise
      * the reward would be automatically added back on recompute
@@ -111,19 +99,6 @@ patch(PosOrderline.prototype, {
             ...super.getDisplayClasses(),
             "fst-italic": this.is_reward_line,
         };
-    },
-    /**
-     * A gift-card / eWallet reward line is a payment, not goods, so a global discount (from
-     * pos_discount / pos_restaurant) must never apply to it. Other reward lines stay
-     * discountable, deferring to the base behaviour.
-     * @returns {boolean}
-     */
-    isGlobalDiscountApplicable() {
-        const programType = this.card_id?.program_id?.program_type;
-        if (this.is_reward_line && ["gift_card", "ewallet"].includes(programType)) {
-            return false;
-        }
-        return super.isGlobalDiscountApplicable();
     },
     /**
      * A trigger-product line sells a payment instrument (gift card / eWallet top-up), not

@@ -15,6 +15,9 @@
                     </div>
                 </div>
             </xpath>
+            <field name="pos_fast_payment_method_ids" position="attributes">
+                <attribute name="domain">[('id', 'in', pos_payment_method_ids), ('payment_provider', '=', False), ('type', 'not in', ('pay_later', 'gift_card', 'ewallet'))]</attribute>
+            </field>
         </field>
     </record>
 </odoo>

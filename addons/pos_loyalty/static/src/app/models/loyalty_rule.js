@@ -113,14 +113,9 @@ export class LoyaltyRule extends Base {
             case "money": {
                 // Points are earned on the net amount actually paid, so a discount granted
                 // by another program reduces them (mirrors sale_loyalty). A program never
-                // counts its own rewards (it shouldn't cannibalise its own points), nor gift
-                // card / eWallet payment lines (those aren't discounts on the goods).
+                // counts its own rewards (it shouldn't cannibalise its own points).
                 const isExcludedReward = (line) =>
-                    line.is_reward_line &&
-                    (line.reward_id?.program_id?.id === this.program_id.id ||
-                        ["ewallet", "gift_card"].includes(
-                            line.reward_id?.program_id?.program_type
-                        ));
+                    line.is_reward_line && line.reward_id?.program_id?.id === this.program_id.id;
                 const moneyLines = order
                     .getOrderlines()
                     .filter(

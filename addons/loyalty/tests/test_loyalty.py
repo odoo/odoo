@@ -406,3 +406,13 @@ class TestLoyalty(TransactionCase):
         copied_program = program.copy()
         self.assertTrue(copied_program.rule_ids)
         self.assertEqual(copied_program.rule_ids.code, "TEST_CODE (copy)")
+
+    def test_gift_card_program_template_has_no_reward(self):
+        loyalty_program = self.env["loyalty.program"]
+        program = loyalty_program.create(loyalty_program._get_template_values()["gift_card"])
+        self.assertFalse(program.reward_ids)
+
+    def test_ewallet_program_template_has_no_reward(self):
+        loyalty_program = self.env["loyalty.program"]
+        program = loyalty_program.create(loyalty_program._get_template_values()["ewallet"])
+        self.assertFalse(program.reward_ids)

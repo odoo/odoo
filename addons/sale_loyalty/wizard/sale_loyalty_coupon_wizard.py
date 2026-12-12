@@ -18,6 +18,15 @@ class SaleLoyaltyCouponWizard(models.TransientModel):
         self.ensure_one()
         if not self.order_id:
             raise ValidationError(self.env._("Invalid sales order."))
+        if gift_card := (
+            self
+            .env["loyalty.card"]
+            .sudo()
+            ._search_gift_card(self.coupon_code.strip(), self.order_id.company_id)
+        ):
+            # A hold would be released if the quotation is not confirmed within a day
+            self.order_id._debit_loyalty_card(gift_card)
+            return True
         status = self.order_id._try_apply_code(self.coupon_code)
         if "error" in status:
             raise ValidationError(status["error"])

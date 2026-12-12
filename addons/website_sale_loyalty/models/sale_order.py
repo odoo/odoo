@@ -51,6 +51,13 @@ class SaleOrder(models.Model):
             return False
 
         pending_coupon_code = request.session.get("pending_coupon_code")
+        if gift_card := self._get_pending_gift_card():
+            try:
+                self._pay_with_gift_card(gift_card)
+            except UserError as e:
+                return {"error": str(e)}
+            request.session.pop("pending_coupon_code")
+            return {}
         if pending_coupon_code:
             status = self._try_apply_code(pending_coupon_code)
             if "error" not in status:  # Returns an array if everything went right
@@ -62,9 +69,24 @@ class SaleOrder(models.Model):
             return status
         return True
 
+    def _get_pending_gift_card(self):
+        """Return the gift card whose code a coupon link stored in the session, if any.
+
+        Note: self.ensure_one()
+
+        :return: The gift card.
+        :rtype: loyalty.card
+        """
+        self.ensure_one()
+        if not request or not (code := request.session.get("pending_coupon_code")):
+            return self.env["loyalty.card"]
+        return self.env["loyalty.card"].sudo()._search_gift_card(code, self.company_id)
+
     def _update_programs_and_rewards(self):
         for order in self:
-            order._try_pending_coupon()
+            # A gift card holds an amount: it waits for the final total, at the payment step
+            if not order._get_pending_gift_card():
+                order._try_pending_coupon()
         return super()._update_programs_and_rewards()
 
     def _auto_apply_rewards(self):
@@ -257,6 +279,7 @@ class SaleOrder(models.Model):
         loyality_cards = self.env["loyalty.card"].search([
             ("partner_id", "=", self.partner_id.id),
             ("program_id", "any", self._get_program_domain()),
+            ("program_id.program_type", "not in", ("gift_card", "ewallet")),  # Payment programs
             "|",
             ("program_id.trigger", "=", "with_code"),
             "&",
@@ -282,7 +305,7 @@ class SaleOrder(models.Model):
                     reward.is_global_discount
                     and global_discount_reward
                     and self._best_global_discount_already_applied(
-                        global_discount_reward, reward, discountable,
+                        global_discount_reward, reward, discountable
                     )
                 ):
                     continue
@@ -293,6 +316,27 @@ class SaleOrder(models.Model):
                 else:
                     res[coupon] = reward
         return res
+
+    def _get_spendable_ewallets(self):
+        """Return the eWallets of the customer that can pay the cart, oldest first.
+
+        Note: self.ensure_one()
+
+        :return: The eWallets with a balance that don't pay the cart yet.
+        :rtype: loyalty.card
+        """
+        self.ensure_one()
+        provider_sudo = (
+            self.env["payment.provider"].sudo()._get_loyalty_provider("ewallet", self.company_id)
+        )
+        if not provider_sudo:
+            return self.env["loyalty.card"]
+        ewallets = provider_sudo._get_spendable_ewallets(self.partner_id.id, self.currency_id.id)
+        programs = ewallets.program_id.filtered_domain(self._get_program_domain())
+        return (
+            ewallets.filtered(lambda ewallet: ewallet.program_id in programs)
+            - self._get_gift_card_transactions().loyalty_card_id
+        )
 
     def _cart_find_product_line(self, *args, **kwargs):
         # Filter out reward lines, they shouldn't be modified by standard _cart_add logic.
