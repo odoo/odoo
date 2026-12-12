@@ -700,24 +700,24 @@ class HTML_Editor(Controller):
             raise UserError(_("Oops, it looks like our AI is unreachable!"))
 
     @route(["/web_editor/google_translate", "/html_editor/google_translate"], type="jsonrpc", auth="user")
-    def google_translate(self, originalText, targetLang):
+    def google_translate(self, originalHtml, targetLang):
         try:
             IrConfigParameter = request.env['ir.config_parameter'].sudo()
-            gtl_api_endpoint = DEFAULT_OTS_ENDPOINT
+            gtl_api_endpoint = IrConfigParameter.get_str('html_editor.ots_api_endpoint') or DEFAULT_OTS_ENDPOINT
             db_uuid = IrConfigParameter.get_str('database.uuid')
-            response = iap_tools.iap_jsonrpc(gtl_api_endpoint + "/api/html_editor_translate/1/google_translate", params={
-                'original_text': originalText,
-                'target_lang': targetLang,
-                'db_uuid': db_uuid,
-            }, timeout=30)
-
-            if response['status'] == 'success':
-                return {'translated_text': response['translated_text'], 'isError': False}
-            if response['status'] == 'limit_call_reached':
+            response = requests.post(
+                gtl_api_endpoint + "/api/html_editor_translate/2/google_translate",
+                params={'db_uuid': db_uuid},
+                json={'original_html': originalHtml, 'target_lang': targetLang},
+                timeout=30,
+            )
+            if response.status_code == 429:
                 raise UserError(_("You have reached the maximum number of requests for this service. Try again later."))
-            if response['status'] == 'text_too_long':
+            if response.status_code == 413:
                 raise UserError(_("The text you are trying to translate is too long. Please select less text and try it again."))
-            raise UserError(_("Sorry, we could not translate the text. Please try again later."))
+            if not response.ok:
+                raise UserError(_("Sorry, we could not translate the text. Please try again later."))
+            return {'translated_html': response.json()['translated_html'], 'isError': False}
         except requests.RequestException:
             raise UserError(_("Oops, it looks like the Google translation service is unreachable!"))
 
