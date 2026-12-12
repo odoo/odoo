@@ -32,13 +32,14 @@ class ResPartner(models.Model):
         res = super().write(vals)
         company_id = vals.get('company_id')
         if company_id:
-            lots = self.env['stock.lot'].search([
+            # The partner may be edited by a user without access to lots
+            lots_sudo = self.env['stock.lot'].sudo().search([
                 ('company_id', '!=', False),
                 ('company_id', '!=', company_id),
                 ('partner_ids', 'in', self.ids),
             ])
-            for lot in lots:
-                invalid_partners = lot.partner_ids & self
+            for lot_sudo in lots_sudo:
+                invalid_partners = lot_sudo.partner_ids & self
                 if invalid_partners:
-                    lot.partner_ids -= invalid_partners
+                    lot_sudo.partner_ids -= invalid_partners
         return res
