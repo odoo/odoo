@@ -1,12 +1,18 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import base64
+import io
 import json
 import uuid
 from datetime import datetime, timedelta
 from unittest.mock import patch
 
+from PIL import Image
+
 import odoo.tests
 from odoo import Command, fields
+from odoo.tools import BinaryBytes
+from odoo.tools.image import binary_to_image
 
 from odoo.addons.pos_self_order.tests.self_order_common_test import SelfOrderCommonTest
 
@@ -747,6 +753,25 @@ class TestSelfOrderController(SelfOrderCommonTest):
         self.pos_config.write({'self_ordering_mode': 'kiosk'})
         data = self.make_request_to_controller('/pos-self-order/get-user-data', params)
         self.assertNotIn('pos.payment.method', data)
+
+    def test_kiosk_logo_is_public(self):
+        logo = io.BytesIO()
+        Image.new('RGB', (1920, 1344)).save(logo, 'PNG')
+        self.pos_config.write({
+            'self_ordering_mode': 'kiosk',
+            'use_custom_receipt_info': True,
+            'custom_logo': BinaryBytes(logo.getvalue()),
+        })
+        self.pos_config.with_user(self.pos_user).open_ui()
+        self.pos_config.current_session_id.set_opening_control(0, "")
+        data = self.make_request_to_controller(f'/pos-self/data/{self.pos_config.id}', {
+            'access_token': self.pos_config.access_token,
+        })
+
+        config_data = data['pos.config']['records'][0]
+        self.assertNotIn('logo', config_data)
+        receipt_logo = binary_to_image(base64.b64decode(config_data['receipt_logo']['content']))
+        self.assertEqual(receipt_logo.size, (256, 179))
 
     def test_config_session_loaded_fields(self):
         self.pos_config.write({

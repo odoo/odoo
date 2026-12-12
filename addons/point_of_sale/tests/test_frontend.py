@@ -1,23 +1,31 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import base64
 import inspect
-import logging
 import io
-
-from PIL import Image
+import logging
 from contextlib import contextmanager
-from unittest.mock import patch
-from unittest import skip
-from odoo import Command, api
-
-from odoo.tools import BinaryBytes, DEFAULT_SERVER_DATE_FORMAT
-from odoo.tests import tagged, loaded_demo_data
-from odoo.addons.account.tests.common import TestTaxCommon, AccountTestInvoicingHttpCommon
-from odoo.addons.point_of_sale.tests.common_setup_methods import setup_product_combo_items
 from datetime import date, timedelta
-from odoo.addons.point_of_sale.tests.common import archive_products
-from odoo.exceptions import UserError
+from unittest import skip
+from unittest.mock import patch
+
 from freezegun import freeze_time
+from PIL import Image
+
+from odoo import Command, api
+from odoo.exceptions import UserError
+from odoo.tests import loaded_demo_data, tagged
+from odoo.tools import DEFAULT_SERVER_DATE_FORMAT, BinaryBytes
+from odoo.tools.image import binary_to_image
+
+from odoo.addons.account.tests.common import (
+    AccountTestInvoicingHttpCommon,
+    TestTaxCommon,
+)
+from odoo.addons.point_of_sale.tests.common import archive_products
+from odoo.addons.point_of_sale.tests.common_setup_methods import (
+    setup_product_combo_items,
+)
 
 _logger = logging.getLogger(__name__)
 
@@ -1265,6 +1273,20 @@ class TestUi(TestPointOfSaleHttpCommon):
         response = self.url_open(f"/web/image/pos.config/{self.main_pos_config.id}/customer_display_bg_img")
         self.assertEqual(response.status_code, 200)
         self.assertTrue('Shop.png' in response.headers['Content-Disposition'])
+
+    def test_logo_as_public(self):
+        logo = io.BytesIO()
+        Image.new('RGB', (1920, 1344)).save(logo, 'PNG')
+        self.main_pos_config.write({
+            'use_custom_receipt_info': True,
+            'custom_logo': BinaryBytes(logo.getvalue()),
+        })
+        config_data = self.main_pos_config._load_pos_data_read(self.main_pos_config, self.main_pos_config)[0]
+        self.assertFalse(config_data.keys() & {'logo', 'custom_logo', 'customer_display_bg_img'})
+        receipt_logo = binary_to_image(base64.b64decode(config_data['receipt_logo']['content']))
+        self.assertEqual(receipt_logo.size, (256, 179))
+        response = self.url_open(f"/web/image/pos.config/{self.main_pos_config.id}/logo/512x512")
+        self.assertEqual(binary_to_image(response.content).size, (512, 358))
 
     def test_product_with_dynamic_attributes(self):
         dynamic_attribute = self.env['product.attribute'].create({

@@ -5,7 +5,6 @@ import { location } from "@web/core/browser/browser";
 import { cookie } from "@web/core/browser/cookie";
 import { rpc } from "@web/core/network/rpc";
 import { useService } from "@web/core/utils/hooks";
-import { imageDataUri } from "@point_of_sale/utils";
 import { redirect } from "@web/core/utils/urls";
 
 export class ConfirmationPage extends Component {
@@ -203,8 +202,7 @@ export class ConfirmationPage extends Component {
         return this.confirmedOrder.preset_time.toFormat("h:mm a");
     }
     get logoUrl() {
-        return this.selfOrder.config.logo
-            ? imageDataUri(this.selfOrder.config.logo.content)
-            : false;
+        const config = this.selfOrder.config;
+        return config.receipt_logo && `/web/image/pos.config/${config.id}/logo`;
     }
 }

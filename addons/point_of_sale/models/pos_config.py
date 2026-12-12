@@ -211,6 +211,7 @@ class PosConfig(models.Model):
     custom_logo_name = fields.Char(string='Logo Name')
     custom_logo = fields.Image(string="Logo", readonly=False)
     logo = fields.Image(string="Receipt logo", compute="_compute_custom_info", store=True, readonly=False)
+    receipt_logo = fields.Image(string="Receipt logo 256", related='logo', max_width=256, max_height=256, store=True)
     custom_phone = fields.Char(string="Phone Nb", readonly=False)
     phone = fields.Char(string="Receipt phone", compute="_compute_custom_info", store=True, readonly=False)
     use_fast_payment = fields.Boolean('Fast Payment Validation', help="Enable fast payment methods to validate orders on the product screen.")
@@ -322,6 +323,10 @@ class PosConfig(models.Model):
     @api.model
     def _load_pos_data_domain(self, data):
         return [('id', '=', data['pos.session'].config_id.id)]
+
+    @api.model
+    def _load_pos_data_fields(self, config):
+        return [name for name, field in self.fields_get(attributes=['type']).items() if field['type'] != 'binary' or name == 'receipt_logo']
 
     @api.model
     def _load_pos_data_read(self, records, config):
@@ -1141,6 +1146,11 @@ class PosConfig(models.Model):
     def update_customer_display(self, order, identifier):
         self.ensure_one()
         self._notify(f"UPDATE_CUSTOMER_DISPLAY-{identifier}", order)
+
+    def _can_return_content(self, field_name=None, access_token=None):
+        if field_name in ('logo', 'customer_display_bg_img'):
+            return True
+        return super()._can_return_content(field_name, access_token)
 
     def _get_customer_display_data(self):
         self.ensure_one()
