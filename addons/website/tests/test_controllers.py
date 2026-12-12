@@ -4,6 +4,7 @@ import json
 from urllib.parse import parse_qs
 
 import lxml.html
+from lxml import etree
 from urllib3.util import parse_url
 from werkzeug.test import EnvironBuilder
 from werkzeug.urls import url_encode
@@ -221,7 +222,6 @@ class TestControllers(tests.HttpCase):
 
         with MockRequest(self.env, website=self.env.ref('base.default_website')):
             result = Website().get_media_elements(models)
-            parsed_result = json.loads(result)
 
             expected_media = [
                 ("img", "/static/image1.jpg"),
@@ -230,7 +230,7 @@ class TestControllers(tests.HttpCase):
                 ("video", "//www.youtube.com/embed/abc"),
                 ("video", "//player.vimeo.com/video/123"),
             ]
-            actual_media = [(media["type"], media["src"]) for media in parsed_result]
+            actual_media = [(media["type"], media["src"]) for media in result]
 
             self.assertEqual(
                 expected_media,
@@ -238,10 +238,51 @@ class TestControllers(tests.HttpCase):
                 "XPath should filter out dynamic images, include only static images and videos",
             )
             self.assertEqual(
-                [media["description"] for media in parsed_result if media["type"] == "video"],
+                [media["description"] for media in result if media["type"] == "video"],
                 ["", "Vimeo"],
                 "Video descriptions should be read from data-video-description",
             )
+
+    def test_08_update_media_elements(self):
+        env = self.env(user=self.env.ref('base.user_admin'))
+        website = env.ref('base.default_website')
+        test_view = self.env["ir.ui.view"].create({
+            "name": "Media Update Test View",
+            "type": "qweb",
+            # Website-specific: writing to a generic view in a website context
+            # would COW it and the update would land on the copy instead.
+            "website_id": website.id,
+            "arch_db": """
+                <template>
+                    <div>
+                        <img t-att-src="dynamic_source" />
+                        <img src="/static/image1.jpg" alt="Old alt" />
+                        <img src="/static/image2.jpg" />
+                        <div class="media_iframe_video" data-oe-expression="//player.vimeo.com/video/123">
+                            <div class="media_iframe_video_size"></div>
+                        </div>
+                    </div>
+                </template>
+            """,
+        })
+        models = [{"model": "ir.ui.view", "id": test_view.id, "field": "arch"}]
+
+        with MockRequest(env, website=website):
+            img1, img2, video = Website().get_media_elements(models)
+            img1.update(alt="New alt", updated=True)
+            img2.update(decorative=True, updated=True)
+            video.update(description="New description", updated=True)
+            Website().update_media_elements([img1, img2, video])
+
+        # The updates must be written back on the media matching the ids
+        # returned by get_media_elements, and the arch must stay valid XML.
+        tree = etree.fromstring(test_view.arch_db)
+        img1, img2 = tree.findall('.//img[@src]')
+        self.assertEqual(img1.get("alt"), "New alt")
+        self.assertEqual(img2.get("alt"), "")
+        self.assertEqual(img2.get("role"), "presentation")
+        video = tree.find('.//div[@class="media_iframe_video"]')
+        self.assertEqual(video.get("data-video-description"), "New description")
 
     def test_website_force_domain_redirect(self):
         """

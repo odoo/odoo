@@ -1745,7 +1745,7 @@ class Website(Home):
                 if is_translated:
                     values['source_sha'] = source_sha
                 result.append(values)
-        return json.dumps(result)
+        return result
 
     @http.route(['/website/update_media_elements'], type='jsonrpc', auth="user", website=True)
     def update_media_elements(self, elements):
@@ -1787,7 +1787,7 @@ class Website(Home):
                 element.set('data-video-description', update['description'])
                 modified = True
             if modified:
-                new_html_content = html.tostring(tree, encoding='unicode', method='html')
+                new_html_content = html.tostring(tree, encoding='unicode', method='xml')
                 record.with_context(delay_translations=self._get_delay_translations()).write({field: new_html_content})
 
     @staticmethod
