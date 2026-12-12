@@ -5121,6 +5121,7 @@ class AccountMove(models.Model):
                 source, target = target, source
             return target[list(source).index(tax_rep)]
 
+        AccountTax = self.env['account.tax']
         company = self.company_id
         payment_term_line = self.line_ids.filtered(lambda x: x.display_type == 'payment_term')
         tax_lines = self.line_ids.filtered('tax_repartition_line_id')
@@ -5156,11 +5157,41 @@ class AccountMove(models.Model):
             }
             for line in invoice_lines
         ]
+        AccountTax._add_tax_details_in_base_lines(base_lines, self.company_id)
+        AccountTax._round_base_lines_tax_details(base_lines, self.company_id)
+        AccountTax._add_accounting_data_in_base_lines_tax_details(base_lines, self.company_id)
+
+        # Extract the taxes that are not discountable into separated base_lines.
+        def exclude_function(base_line, tax_data):
+            return not tax_data or not tax_data['tax']._can_be_discounted()
+
+        new_base_lines = AccountTax._dispatch_taxes_into_new_base_lines(base_lines, company, exclude_function)
+        base_lines = []
+        for base_line in new_base_lines:
+            base_lines.append(base_line)
+            for removed_taxes_base_line in base_line['removed_taxes_data_base_lines']:
+                removed_taxes_data = removed_taxes_base_line['_removed_tax_data']
+                to_subtract = 0.0
+                if removed_taxes_data['price_include']:
+                    to_subtract += removed_taxes_data['raw_tax_amount_currency']
+                to_subtract += sum(
+                    sub_tax_data['raw_tax_amount_currency']
+                    for sub_tax_data in removed_taxes_base_line['tax_details']['taxes_data']
+                    if sub_tax_data['tax'].price_include
+                )
+                base_line['price_unit'] -= to_subtract / (base_line['quantity'] or 1.0)
+            base_lines += base_line['removed_taxes_data_base_lines']
+
+        # Track the original amounts in both currencies before the discount
         for base_line in base_lines:
-            base_line['tax_ids'] = base_line['tax_ids'].filtered(lambda t: t.amount_type != 'fixed')
+            tax_details = base_line['tax_details']
+            base_line['_source_total_excluded_currency'] = tax_details['total_excluded_currency'] + tax_details['delta_total_excluded_currency']
+            base_line['_source_total_excluded'] = tax_details['total_excluded'] + tax_details['delta_total_excluded']
+
+        # Apply the early payment discount.
+        for base_line in base_lines:
             remaining_part_to_consider = (100 - discount_percentage) / 100.0
             base_line['price_unit'] *= remaining_part_to_consider
-        AccountTax = self.env['account.tax']
         AccountTax._add_tax_details_in_base_lines(base_lines, self.company_id)
         AccountTax._round_base_lines_tax_details(base_lines, self.company_id)
         AccountTax._add_accounting_data_in_base_lines_tax_details(base_lines, self.company_id)
@@ -5186,7 +5217,6 @@ class AccountMove(models.Model):
         resulting_delta_tax_details = {}
         for base_line in base_lines:
             tax_details = base_line['tax_details']
-            invoice_line = base_line['record']
 
             grouping_dict = {
                 'partner_id': base_line['partner_id'].id,
@@ -5206,9 +5236,9 @@ class AccountMove(models.Model):
             })
 
             amount_currency = self.currency_id\
-                .round(self.direction_sign * tax_details['total_excluded_currency'] - invoice_line.amount_currency)
+                .round(self.direction_sign * (tax_details['total_excluded_currency'] - base_line['_source_total_excluded_currency']))
             balance = self.company_currency_id\
-                .round(self.direction_sign * tax_details['total_excluded'] - invoice_line.balance)
+                .round(self.direction_sign * (tax_details['total_excluded'] - base_line['_source_total_excluded']))
 
             base_detail['balance'] += balance
             base_detail['amount_currency'] += amount_currency
