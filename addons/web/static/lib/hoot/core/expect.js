@@ -2239,8 +2239,16 @@ export class Matcher {
 
         return this._resolve(() => ({
             name: "toHaveValue",
+<<<<<<< a0aa70672022d8cb398d07a72e49b09c4a22d46b
             acceptedType: t.or([t.string(), T_NODE, t.array(T_NODE)]),
             mapElements: (el) => _getNodeValue(el, options?.raw),
+||||||| ffc13487ad418a7f88f4c5ec2aff2e91dbc1ae11
+            acceptedType: ["string", "node", "node[]"],
+            mapElements: (el) => _getNodeValue(el, options?.raw),
+=======
+            acceptedType: ["string", "node", "node[]"],
+            mapElements: (el) => _getNodeValue(el, options),
+>>>>>>> b4c4df89ebf3c6542993d4fd50d2d4d3ef5eef22
             predicate: (elValue, el) => {
                 if (_isCheckable(el)) {
                     throw new HootError(
