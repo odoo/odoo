@@ -1261,21 +1261,30 @@ class StockQuant(models.Model):
         this method is often called in batch and each unlink invalidate
         the cache. We defer the calls to unlink in this method.
         """
+        product_ids = self._viewed_product_ids()
+        if product_ids is None:
+            return super()._unlink_zero_quants()
+        if not product_ids:
+            return
         precision_digits = max(6, self.sudo().env.ref('uom.decimal_product_uom').digits * 2)
         # Use a select instead of ORM search for UoM robustness.
+        precision_digits = max(6, self.sudo().env.ref('uom.decimal_product_uom').digits * 2)
         query = """SELECT id FROM stock_quant WHERE (round(quantity::numeric, %s) = 0 OR quantity IS NULL)
                                                      AND round(reserved_quantity::numeric, %s) = 0
                                                      AND (round(inventory_quantity::numeric, %s) = 0 OR inventory_quantity IS NULL)
-                                                     AND user_id IS NULL;"""
-        params = (precision_digits, precision_digits, precision_digits)
+                                                     AND user_id IS NULL
+                                                     AND product_id IN %s;"""
+        params = (precision_digits, precision_digits, precision_digits, tuple(product_ids))
         self.env.cr.execute(query, params)
         quants = self.env['stock.quant'].browse([quant['id'] for quant in self.env.cr.dictfetchall()])
         quants.sudo().unlink()
 
     @api.model
     def _clean_reservations(self):
+        product_ids = self._viewed_product_ids()
+        product_scope = [('product_id', 'in', product_ids)] if product_ids is not None else []
         reserved_quants = self.env['stock.quant']._read_group(
-            [('reserved_quantity', '!=', 0)],
+            [('reserved_quantity', '!=', 0)] + product_scope,
             ['product_id', 'location_id', 'lot_id', 'package_id', 'owner_id'],
             ['reserved_quantity:sum', 'id:recordset'],
         )
@@ -1284,7 +1293,7 @@ class StockQuant(models.Model):
                 ('state', 'in', ['assigned', 'partially_available', 'waiting', 'confirmed']),
                 ('quantity_product_uom', '!=', 0),
                 ('product_id.is_storable', '=', True),
-            ],
+            ] + product_scope,
             ['product_id', 'location_id', 'lot_id', 'package_id', 'owner_id'],
             ['quantity_product_uom:sum'],
         )
@@ -1307,6 +1316,22 @@ class StockQuant(models.Model):
                 continue
             else:
                 self.env['stock.quant']._update_reserved_quantity(product, location, reserved_quantity, lot_id=lot, package_id=package, owner_id=owner)
+
+    @api.model
+    def _viewed_product_ids(self):
+        """product.product ids the quant view is scoped to (from context), or None.
+
+        _quant_tasks runs on an empty recordset, so scope comes from default_product_id
+        / product_tmpl_ids (set by action_open_quants), not self. None => global.
+        """
+        ctx = self.env.context
+        if ctx.get('default_product_id'):
+            return [ctx['default_product_id']]
+        if ctx.get('product_tmpl_ids'):
+            return self.env['product.product'].search(
+                [('product_tmpl_id', 'in', list(ctx['product_tmpl_ids']))]
+            ).ids
+        return None
 
     @api.model
     def _merge_quants(self):
@@ -1333,6 +1358,14 @@ class StockQuant(models.Model):
                                 AND product_id in %s
             """
             params = [tuple(self.location_id.ids), tuple(self.product_id.ids)]
+        elif product_ids := self._viewed_product_ids():
+            # Empty recordset (On Hand / Locations view): scope the dedup to the viewed
+            # product(s) instead of scanning the whole stock_quant table.
+            query += """
+                            WHERE
+                                product_id in %s
+            """
+            params = [tuple(product_ids)]
         query += """
                             GROUP BY product_id, company_id, location_id, lot_id, package_id, owner_id
                             HAVING count(id) > 1
