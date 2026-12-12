@@ -52,11 +52,10 @@ class TestControllers(tests.HttpCase):
         resp = json.loads(res.content)
         assert 'result' in resp
         suggested_links = resp['result']
-        last_modified_history = next(o for o in suggested_links['others'] if o["title"] == "Last modified pages")
-        last_modified_values = map(lambda o: o['value'], last_modified_history['values'])
+        last_modified_values = {o['value'] for o in suggested_links['last_modified_pages']}
 
-        matching_pages = set(map(lambda o: o['value'], suggested_links['matching_pages']))
-        self.assertEqual(set(last_modified_values), set(last_5_url_edited) - matching_pages)
+        matching_pages = {o['value'] for o in suggested_links['matching_pages']}
+        self.assertEqual(last_modified_values, set(last_5_url_edited) - matching_pages)
 
     def test_02_client_action_iframe_url(self):
         urls = [

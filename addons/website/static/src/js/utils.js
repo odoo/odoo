@@ -3,6 +3,36 @@ import { rpc } from "@web/core/network/rpc";
 import { patch } from "@web/core/utils/patch";
 import { UrlAutoComplete } from "@website/components/autocomplete_with_pages/url_autocomplete";
 
+const RECENTLY_USED_URL = "website.recently_used_url";
+
+/**
+ * Return the website-specific localStorage key for the recently used URL.
+ * Return null in the backend, where no website ID is available.
+ *
+ * @param {Node} [body]
+ * @returns {string|null}
+ */
+function getRecentlyUsedUrlKey(body) {
+    const websiteId = body?.ownerDocument.documentElement.dataset.websiteId;
+    return websiteId ? `${RECENTLY_USED_URL}.${websiteId}` : null;
+}
+
+/**
+ * Stores the URL that was just set on a link, a button or an image, so that it
+ * can be suggested first the next time a URL has to be chosen.
+ *
+ * @param {string} url
+ * @param {Node} [body]
+ */
+function setRecentlyUsedUrl(url, body) {
+    const key = getRecentlyUsedUrlKey(body);
+    // Only remember internal page URLs for a website, not anchors or external links.
+    if (!key || !url.startsWith("/")) {
+        return;
+    }
+    localStorage.setItem(key, url);
+}
+
 /**
  * Allows to load anchors from a page.
  *
@@ -88,7 +118,7 @@ export function mountAutocompleteComponent(app, ComponentClass, props) {
 function autocompleteWithPages(app, input, options = {}) {
     return mountAutocompleteComponent(app, UrlAutoComplete, {
         options,
-        loadAnchors,
+        loadOptionsSource,
         targetDropdown: input,
     });
 }
@@ -100,8 +130,16 @@ function autocompleteWithPages(app, input, options = {}) {
  * - If it starts with `#`, returns anchor suggestions found in the given DOM.
  * - If it starts with `http` or is empty, returns no suggestions to avoid
  *   unnecessary RPC calls.
- * - Otherwise, fetches suggested internal links from the backend and formats
- *   them into selectable autocomplete items, including optional categories.
+ * - Otherwise, fetches suggested internal links from the backend via a single
+ *   `/website/get_suggested_links` RPC and formats them as selectable items.
+ *
+ * The backend filters each group on the term. Items are returned in this
+ * order:
+ * 1. the recently used URL, when it contains the term,
+ * 2. matching pages from the five most recently modified website pages,
+ * 3. the pages matching the term,
+ * 4. the app urls.
+ * Each URL is returned once, with its most descriptive label.
  *
  * @param {string} term Current value of the URL input.
  * @param {HTMLElement} body Document body used to search for anchor targets.
@@ -114,7 +152,6 @@ async function loadOptionsSource(term, body, onSelect) {
         cssClass: "ui-autocomplete-item",
         label: item.label,
         onSelect: () => onSelect(item.value),
-        data: { icon: item.icon || false, isCategory: false },
     });
 
     if (term[0] === "#") {
@@ -129,19 +166,31 @@ async function loadOptionsSource(term, body, onSelect) {
         needle: term,
         limit: 15,
     });
-    const choices = res.matching_pages.map(makeItem);
-    for (const other of res.others) {
-        if (other.values.length) {
-            choices.push({
-                cssClass: "ui-autocomplete-category",
-                label: other.title,
-                data: { icon: false, isCategory: true },
-            });
-            choices.push(...other.values.map(makeItem));
+    // The controller already filters out app URLs that don't exist on this
+    // website, so we can use them directly.
+    const hasNamedLabel = (link) => link.label && link.label !== link.value;
+    const uniqueLinksMap = new Map();
+
+    for (const link of [...res.last_modified_pages, ...res.matching_pages, ...res.app_urls]) {
+        const existing = uniqueLinksMap.get(link.value);
+        if (!existing || (!hasNamedLabel(existing) && hasNamedLabel(link))) {
+            uniqueLinksMap.set(link.value, link);
         }
     }
+    const links = [...uniqueLinksMap.values()];
 
-    return choices;
+    // Only suggest the recently used URL if the server returned it, i.e. if it
+    // still exists (e.g. its page was not deleted since it was used) and
+    // matches the term.
+    const key = getRecentlyUsedUrlKey(body);
+    const recentlyUsedUrl = key ? localStorage.getItem(key) : null;
+    const recent = recentlyUsedUrl
+        ? links.find((link) => link.value === recentlyUsedUrl)
+        : null;
+    const ordered = recent
+        ? [recent, ...links.filter((link) => link !== recent)]
+        : links;
+    return ordered.map(makeItem);
 }
 
 export async function isImageFile(file) {
@@ -375,6 +424,7 @@ export default {
     loadAnchors: loadAnchors,
     autocompleteWithPages: autocompleteWithPages,
     loadOptionsSource: loadOptionsSource,
+    setRecentlyUsedUrl: setRecentlyUsedUrl,
     svgToPNG: svgToPNG,
     webpToPNG: webpToPNG,
     generateGMapLink: generateGMapLink,
