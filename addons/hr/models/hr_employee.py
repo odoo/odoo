@@ -590,8 +590,15 @@ class HrEmployee(models.Model):
         result = super()._create(data_list)
         for (employee, version_id, vals) in zip(result, versions, data_list):
             version = self.env['hr.version'].browse(version_id)
-            version.employee_id = employee.id
-            version.write({**vals.get('inherited', {})['hr.version'], 'employee_id': employee.id})
+            inherited_vals = vals.get('inherited', {}).get('hr.version', {})
+            if not vals['stored'].get('version_ids'):
+                version_vals = {**inherited_vals, 'employee_id': employee.id}
+                if version_vals.get('contract_date_start'):
+                    version_vals['date_version'] = version_vals['contract_date_start']
+                version.with_context(sync_contract_dates=True, hr_creating_employee=True).write(version_vals)
+            else:
+                version.employee_id = employee.id
+                version.write({**inherited_vals, 'employee_id': employee.id})
         return result
 
     def _has_field_access(self, field, operation):

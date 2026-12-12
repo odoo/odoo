@@ -1594,20 +1594,23 @@ class HrLeave(models.Model):
                                 name=employee.name, leave_type=work_entry_type.name))
                 continue
 
+            employees_with_excess = employees.filtered(
+                lambda e: leave_data[e] and leave_data[e][0][1]['virtual_excess_data']
+            )
             previous_leave_data = work_entry_type.with_context(
                 ignored_leave_ids=leaves.ids
-            ).get_allocation_data(employees, date_from)
+            ).get_allocation_data(employees_with_excess, date_from) if employees_with_excess else {}
             for employee in employees:
-                previous_emp_data = previous_leave_data[employee] and previous_leave_data[employee][0][1]['virtual_excess_data']
-                emp_data = leave_data[employee] and leave_data[employee][0][1]['virtual_excess_data']
                 if not leave_data[employee][0][1]['max_leaves']:
                     if self.env.context.get('multi_leave_request', False):
                         employees_without_allocation |= employee
                     else:
                         raise ValidationError(self.env._("You do not have any allocation for this time type.\n"
                                                          "Please request an allocation before submitting your time off request."))
-                if not previous_emp_data and not emp_data:
+                emp_data = leave_data[employee] and leave_data[employee][0][1]['virtual_excess_data']
+                if not emp_data:
                     continue
+                previous_emp_data = previous_leave_data[employee] and previous_leave_data[employee][0][1]['virtual_excess_data']
                 if previous_emp_data != emp_data and len(emp_data) >= len(previous_emp_data):
                     if self.env.context.get('multi_leave_request', False):
                         employees_without_allocation |= employee
@@ -1717,7 +1720,8 @@ class HrLeave(models.Model):
             holidays -= invalid_holidays
             # sudo: drop the time off just created, the creator (e.g. the time off manager of the
             # employee) is not always allowed to delete them
-            invalid_holidays.sudo().unlink()
+            if invalid_holidays:
+                invalid_holidays.sudo().unlink()
 
         for holiday in holidays:
             if not self.env.context.get('leave_fast_create'):
@@ -1756,9 +1760,11 @@ class HrLeave(models.Model):
         # but they can only write on it if they are leave_manager_id
         self.ensure_one()
         holiday_sudo = self.sudo()
-        holiday_sudo.add_follower(self.employee_id.id)
+        partner_ids = set()
+        if self.employee_id.user_id:
+            partner_ids.update(self.employee_id.user_id.partner_id.ids)
         if self.validation_type == 'manager':
-            holiday_sudo.message_subscribe(partner_ids=self.employee_id.leave_manager_id.partner_id.ids)
+            partner_ids.update(self.employee_id.leave_manager_id.partner_id.ids)
         if self.validation_type == "no_validation" or (
             self.env.user.has_group("hr_holidays.group_hr_holidays_user")
             and (
@@ -1768,11 +1774,20 @@ class HrLeave(models.Model):
         ):
             # Automatic validation should be done in sudo, because user might not have the rights to do it by himself
             # skip_time_rules: bulk trigger below, once resource.calendar.leaves exist for all auto-approved leaves
-            holiday_sudo.with_context(skip_time_rules=True).action_approve()
-            holiday_sudo.message_subscribe(partner_ids=self._get_responsible_for_approval().partner_id.ids)
+            # leave_skip_date_check: dates and validity were already checked during create() unless skipped or inactive state
+            approve_ctx = {'skip_time_rules': True}
+            if not self.env.context.get('skip_check_validity') and self.state not in ('refuse', 'cancel'):
+                approve_ctx['leave_skip_date_check'] = True
+            holiday_sudo.with_context(**approve_ctx).action_approve()
+            partner_ids.update(self._get_responsible_for_approval().partner_id.ids)
+            if partner_ids:
+                holiday_sudo.message_subscribe(partner_ids=list(partner_ids))
             holiday_sudo.message_post(body=self.env._("The time off has been automatically approved"), subtype_xmlid="mail.mt_comment")  # Message from OdooBot (sudo)
-        elif not self.env.context.get('import_file'):
-            holiday_sudo.activity_update()
+        else:
+            if partner_ids:
+                holiday_sudo.message_subscribe(partner_ids=list(partner_ids))
+            if not self.env.context.get('import_file'):
+                holiday_sudo.activity_update()
 
     def write(self, vals):
         """Write on time off requests, keeping their resource leave in sync.
@@ -2041,16 +2056,23 @@ class HrLeave(models.Model):
         :return: the created leaves
         :rtype: resource.calendar.leaves
         """
-        self.env['resource.calendar.leaves'].sudo().search([('holiday_id', 'in', self.ids)]).unlink()
+        if not self:
+            return self.env['resource.calendar.leaves']
+        if existing := self.env['resource.calendar.leaves'].sudo().search([('holiday_id', 'in', self.ids)]):
+            existing.unlink()
         vals_list = [
             leave._prepare_resource_leave_vals()
             for leave in self.filtered(lambda l: l.date_from and l.date_to and l.date_from != l.date_to)
         ]
+        if not vals_list:
+            return self.env['resource.calendar.leaves']
         return self.env['resource.calendar.leaves'].sudo().create(vals_list)
 
     def _remove_resource_leave(self):
         """Delete the ``resource.calendar.leaves`` of the requests (on refusal, cancellation, ...).
         """
+        if not self:
+            return
         self.env.flush_all()  # mimic old behaviour of unlink
         leaves = self.env['resource.calendar.leaves'].search([('holiday_id', 'in', self.ids)])
         if self.has_access('write'):
@@ -2203,10 +2225,12 @@ class HrLeave(models.Model):
         )
         if invalid_leaves:
             raise UserError(self.env._('You cannot approve this leave.'))
-        leave_to_approve.write({'state': 'validate1', 'first_approver_id': current_employee.id})
-        leave_to_validate._action_validate(check_state)
-        if not self.env.context.get('leave_fast_create'):
-            self.activity_update()
+        if leave_to_approve:
+            leave_to_approve.write({'state': 'validate1', 'first_approver_id': current_employee.id})
+        if leave_to_validate:
+            leave_to_validate._action_validate(check_state)
+        if leave_to_approve and not self.env.context.get('leave_fast_create'):
+            leave_to_approve.activity_update()
         return True
 
     def action_back_to_approval(self):
@@ -2357,12 +2381,17 @@ class HrLeave(models.Model):
             raise ValidationError(_('The following employees are not supposed to work during that period:\n %s') % ','.join(leaves.mapped('employee_id.name')))
 
         # skip_time_rules: resource.calendar.leaves doesn't exist yet so recompute after _validate_leave_request
-        self.with_context(skip_time_rules=True).write({'state': 'validate'})
-
         leaves_second_approver, leaves_first_approver = self.partitioned(lambda leave: leave.validation_type == 'both')
-
-        leaves_second_approver.write({'second_approver_id': current_employee.id})
-        leaves_first_approver.write({'first_approver_id': current_employee.id})
+        if leaves_second_approver:
+            leaves_second_approver.with_context(skip_time_rules=True).write({
+                'state': 'validate',
+                'second_approver_id': current_employee.id,
+            })
+        if leaves_first_approver:
+            leaves_first_approver.with_context(skip_time_rules=True).write({
+                'state': 'validate',
+                'first_approver_id': current_employee.id,
+            })
 
         self._validate_leave_request()
         if not self.env.context.get('leave_fast_create'):

@@ -384,40 +384,95 @@ class ResourceCalendar(models.Model):
             end = max(end, high.replace(tzinfo=UTC))
 
         domain = Domain(domain or Domain.TRUE)
-        if self:
-            attendances_per_day = self._get_attendances_by_date(start.date(), end.date(), domain | Domain('duration_based', '=', True))
-        else:
-            attendances_per_day = defaultdict(lambda: self.env['resource.calendar.attendance'])
-
-        # Generate once with utc as timezone
         base_result = []
-        for day, all_attendances in attendances_per_day.items():
-            # If all attendance lines are duration based, compute correct intervals
-            all_duration_based_attendances = all_attendances.filtered('duration_based')
-            attendances = all_attendances.filtered(domain)
-            if all(att.duration_based for att in attendances):
-                total_hours = sum(all_duration_based_attendances.mapped('duration_hours'))
-                hours_per_attendance = {}
-                current_hour_from = 12 - total_hours / 2
-                for att in all_duration_based_attendances:
-                    hours_per_attendance[att] = (current_hour_from, current_hour_from + att.duration_hours)
-                    current_hour_from += att.duration_hours
-                for att in attendances:
-                    hour_from, hour_to = hours_per_attendance[att]
-                    day_from = datetime.combine(day, float_to_time(hour_from))
-                    day_to = datetime.combine(day, float_to_time(hour_to))
-                    base_result.append((day_from, day_to, att))
-                continue
+        fixed_atts = self.attendance_ids if self and self.calendar_type == 'fixed' else None
+        if not self or self.calendar_type == 'undefined':
+            pass
+        elif fixed_atts is not None and not any(a.date or a.recurrency for a in fixed_atts):
+            is_true_domain = domain.is_true()
+            filtered_atts = fixed_atts if is_true_domain else fixed_atts.filtered_domain(domain)
+            if filtered_atts:
+                filtered_ids = None if is_true_domain else set(filtered_atts._ids)
+                all_by_dow = fixed_atts.grouped('dayofweek')
+                slots_by_weekday = []
+                for dow_idx in range(7):
+                    day_all = all_by_dow.get(str(dow_idx))
+                    if not day_all:
+                        slots_by_weekday.append(())
+                        continue
+                    day_atts = day_all if is_true_domain else day_all.filtered(lambda a: a.id in filtered_ids)
+                    if not day_atts:
+                        slots_by_weekday.append(())
+                        continue
+                    if all(att.duration_based for att in day_atts):
+                        day_duration_atts = day_all.filtered('duration_based')
+                        total_hours = sum(att.duration_hours for att in day_duration_atts)
+                        hours_per_attendance = {}
+                        current_hour_from = 12 - total_hours / 2
+                        for att in day_duration_atts:
+                            hours_per_attendance[att] = (current_hour_from, current_hour_from + att.duration_hours)
+                            current_hour_from += att.duration_hours
+                        slots_by_weekday.append(tuple(
+                            (float_to_time(hours_per_attendance[att][0]), float_to_time(hours_per_attendance[att][1]), att)
+                            for att in day_atts
+                        ))
+                    else:
+                        slots = []
+                        for att in day_atts:
+                            if att.duration_based:
+                                slots.append((
+                                    float_to_time(12 - att.duration_hours / 2),
+                                    float_to_time(12 + att.duration_hours / 2),
+                                    att,
+                                ))
+                            else:
+                                slots.append((
+                                    float_to_time(att.hour_from),
+                                    float_to_time(att.hour_to),
+                                    att,
+                                ))
+                        slots_by_weekday.append(tuple(slots))
 
-            for attendance in attendances:
-                if attendance.duration_based:
-                    day_from = datetime.combine(day, float_to_time(12 - attendance.duration_hours / 2))
-                    day_to = datetime.combine(day, float_to_time(12 + attendance.duration_hours / 2))
-                    base_result.append((day_from, day_to, attendance))
-                else:
-                    day_from = datetime.combine(day, float_to_time(attendance.hour_from))
-                    day_to = datetime.combine(day, float_to_time(attendance.hour_to))
-                    base_result.append((day_from, day_to, attendance))
+                cur_day = start.date()
+                end_day = end.date()
+                one_day = timedelta(days=1)
+                combine = datetime.combine
+                append = base_result.append
+                while cur_day <= end_day:
+                    for t_from, t_to, att in slots_by_weekday[cur_day.weekday()]:
+                        append((combine(cur_day, t_from), combine(cur_day, t_to), att))
+                    cur_day += one_day
+        else:
+            attendances_per_day = self._get_attendances_by_date(start.date(), end.date(), domain | Domain('duration_based', '=', True))
+
+            # Generate once with utc as timezone
+            for day, all_attendances in attendances_per_day.items():
+                # If all attendance lines are duration based, compute correct intervals
+                all_duration_based_attendances = all_attendances.filtered('duration_based')
+                attendances = all_attendances.filtered(domain)
+                if all(att.duration_based for att in attendances):
+                    total_hours = sum(all_duration_based_attendances.mapped('duration_hours'))
+                    hours_per_attendance = {}
+                    current_hour_from = 12 - total_hours / 2
+                    for att in all_duration_based_attendances:
+                        hours_per_attendance[att] = (current_hour_from, current_hour_from + att.duration_hours)
+                        current_hour_from += att.duration_hours
+                    for att in attendances:
+                        hour_from, hour_to = hours_per_attendance[att]
+                        day_from = datetime.combine(day, float_to_time(hour_from))
+                        day_to = datetime.combine(day, float_to_time(hour_to))
+                        base_result.append((day_from, day_to, att))
+                    continue
+
+                for attendance in attendances:
+                    if attendance.duration_based:
+                        day_from = datetime.combine(day, float_to_time(12 - attendance.duration_hours / 2))
+                        day_to = datetime.combine(day, float_to_time(12 + attendance.duration_hours / 2))
+                        base_result.append((day_from, day_to, attendance))
+                    else:
+                        day_from = datetime.combine(day, float_to_time(attendance.hour_from))
+                        day_to = datetime.combine(day, float_to_time(attendance.hour_to))
+                        base_result.append((day_from, day_to, attendance))
 
         # Copy the result localized once per necessary timezone
         # Strictly speaking comparing start_dt < time or start_dt.astimezone(tz) < time
@@ -1125,18 +1180,36 @@ class ResourceCalendar(models.Model):
         :rtype: dict
         """
         self.ensure_one()
-        result = defaultdict(lambda: self.env['resource.calendar.attendance'])
+        empty_att = self.env['resource.calendar.attendance']
+        result = defaultdict(lambda: empty_att)
+        if self.calendar_type == 'undefined':
+            return result
+
+        cur_date = date_from.date() if isinstance(date_from, datetime) else date_from
+        end_date = date_to.date() if isinstance(date_to, datetime) else date_to
+        one_day = timedelta(days=1)
+
+        if self.calendar_type == 'fixed':
+            all_atts = self.attendance_ids
+            if not any(a.date or a.recurrency for a in all_atts):
+                atts = all_atts if domain is None or Domain(domain).is_true() else all_atts.filtered_domain(domain)
+                by_dow = atts.grouped('dayofweek')
+                by_dow_tuple = tuple(by_dow.get(str(i), empty_att) for i in range(7))
+                while cur_date <= end_date:
+                    result[cur_date] = by_dow_tuple[cur_date.weekday()]
+                    cur_date += one_day
+                return result
 
         domain_fixed = Domain([('date', '=', False)])
         domain_variable_recurrency = Domain([
             ('recurrency', '=', True),
-            ('date', '<=', date_to),
-            ('recurrency_until', '>=', date_from),
+            ('date', '<=', end_date),
+            ('recurrency_until', '>=', cur_date),
         ])
         domain_variable_adhoc = Domain([
             ('recurrency', '=', False),
-            ('date', '>=', date_from),
-            ('date', '<=', date_to),
+            ('date', '>=', cur_date),
+            ('date', '<=', end_date),
         ])
         domain_to_fetch = Domain.AND([
             domain or Domain.TRUE,
@@ -1150,10 +1223,15 @@ class ResourceCalendar(models.Model):
         attendances = self.env["resource.calendar.attendance"].search_fetch(domain_to_fetch)
         recurrent_attendances = attendances.filtered("recurrency")
         ad_hoc_attendances = (attendances - recurrent_attendances).grouped(lambda a: a.date or a.dayofweek)
-        for day in rrule(DAILY, date_from, until=date_to):
-            result[day.date()] = ad_hoc_attendances.get(day.date(), self.env['resource.calendar.attendance'])
-            result[day.date()] += ad_hoc_attendances.get(str(day.weekday()), self.env['resource.calendar.attendance'])
-            result[day.date()] += recurrent_attendances._filter_by_date(day.date())
+        while cur_date <= end_date:
+            day_atts = ad_hoc_attendances.get(cur_date, empty_att)
+            if dow_atts := ad_hoc_attendances.get(str(cur_date.weekday())):
+                day_atts = day_atts + dow_atts if day_atts else dow_atts
+            if recurrent_attendances:
+                if rec_atts := recurrent_attendances._filter_by_date(cur_date):
+                    day_atts = day_atts + rec_atts if day_atts else rec_atts
+            result[cur_date] = day_atts
+            cur_date += one_day
         return result
 
     def get_attendances(self, date_from, date_to, fields_to_fetch, domain=None):

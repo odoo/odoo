@@ -351,43 +351,37 @@ class HrVersion(models.Model):
 
             # Other calendars: In case the employee has declared time off in another calendar
             # Example: Take a time off, then a credit time.
-            resources_list = [self.env['resource.resource'], resource]
-            leave_result = defaultdict(list)
-            work_result = defaultdict(list)
+            leave_result = []
+            work_result = []
+            if (tz, start_dt) in tz_dates:
+                start = tz_dates[tz, start_dt]
+            else:
+                start = start_dt.astimezone(tz)
+                tz_dates[tz, start_dt] = start
+            if (tz, end_dt) in tz_dates:
+                end = tz_dates[tz, end_dt]
+            else:
+                end = end_dt.astimezone(tz)
+                tz_dates[tz, end_dt] = end
             for leave in itertools.chain(all_leaves_by_resource[False], all_leaves_by_resource[resource.id]):
-                for resource in resources_list:
-                    # Global time off is not for this calendar, can happen with multiple calendars in self
-                    if resource and leave.calendar_id and leave.calendar_id != calendar and not leave.resource_id:
-                        continue
-                    tz = tz if tz else ZoneInfo((resource or version).tz)
-                    if (tz, start_dt) in tz_dates:
-                        start = tz_dates[tz, start_dt]
+                # Global time off is not for this calendar, can happen with multiple calendars in self
+                if resource and leave.calendar_id and leave.calendar_id != calendar and not leave.resource_id:
+                    continue
+                dt0 = leave.date_from.astimezone(tz)
+                dt1 = leave.date_to.astimezone(tz)
+                leave_start_dt = max(start, dt0)
+                leave_end_dt = min(end, dt1)
+                leave_interval = (leave_start_dt, leave_end_dt, leave)
+                leave_interval = version._get_valid_leave_intervals(expected_attendances, leave_interval)
+                if leave_interval:
+                    if leave.count_as == 'absence':
+                        leave_result += leave_interval
                     else:
-                        start = start_dt.astimezone(tz)
-                        tz_dates[tz, start_dt] = start
-                    if (tz, end_dt) in tz_dates:
-                        end = tz_dates[tz, end_dt]
-                    else:
-                        end = end_dt.astimezone(tz)
-                        tz_dates[tz, end_dt] = end
-                    dt0 = leave.date_from.astimezone(tz)
-                    dt1 = leave.date_to.astimezone(tz)
-                    leave_start_dt = max(start, dt0)
-                    leave_end_dt = min(end, dt1)
-                    leave_interval = (leave_start_dt, leave_end_dt, leave)
-                    leave_interval = version._get_valid_leave_intervals(expected_attendances, leave_interval)
-                    if leave_interval:
-                        if leave.count_as == 'absence':
-                            leave_result[resource.id] += leave_interval
-                        else:
-                            work_result[resource.id] += leave_interval
-            leaves_by_resource = {r.id: Intervals(leave_result[r.id], keep_distinct=True) for r in resources_list}
-            worked_leaves_by_resource = {r.id: Intervals(work_result[r.id], keep_distinct=True) for r in resources_list}
+                        work_result += leave_interval
 
-            leaves = leaves_by_resource[resource.id]
-            worked_leaves = worked_leaves_by_resource[resource.id]
+            leaves = Intervals(leave_result, keep_distinct=True)
+            worked_leaves = Intervals(work_result, keep_distinct=True)
 
-            real_attendances = expected_attendances - leaves - worked_leaves
             if version._is_fully_flexible():
                 real_leaves = leaves
             elif version._is_flexible():
@@ -423,7 +417,7 @@ class HrVersion(models.Model):
 
             # Preserve the original boundaries when working-time leaves overlap.
             # Intervals merges their payloads over the whole combined period.
-            worked_leaves = work_result[resource.id]
+            worked_leaves = work_result
             worked_leave_boundaries = sorted({
                 boundary
                 for start, stop, _records in worked_leaves
@@ -824,48 +818,71 @@ class HrVersion(models.Model):
 
         new_vals_list = []
         for vals in vals_list:
-            new_vals = vals.copy()
-            if not new_vals.get('date_start') or not new_vals.get('date_stop'):
+            date_start = vals.get('date_start')
+            date_stop = vals.get('date_stop')
+            if not date_start or not date_stop:
+                new_vals = vals.copy()
                 new_vals.pop('date_start', False)
                 new_vals.pop('date_stop', False)
                 if 'duration' not in new_vals or 'date' not in new_vals:
                     raise UserError(_('Missing date or duration on work entry'))
-                new_vals_list.append(new_vals)
+                new_vals_list.append((new_vals, None))
                 continue
 
-            date_start_utc = new_vals['date_start'] if new_vals['date_start'].tzinfo else new_vals['date_start'].replace(tzinfo=UTC)
-            date_stop_utc = new_vals['date_stop'] if new_vals['date_stop'].tzinfo else new_vals['date_stop'].replace(tzinfo=UTC)
+            if date_start.tzinfo is None:
+                date_start_utc = date_start.replace(tzinfo=UTC)
+            elif date_start.tzinfo is UTC:
+                date_start_utc = date_start
+            else:
+                date_start_utc = date_start.astimezone(UTC)
 
-            tz = _get_tz(new_vals['version_id'])
+            if date_stop.tzinfo is None:
+                date_stop_utc = date_stop.replace(tzinfo=UTC)
+            elif date_stop.tzinfo is UTC:
+                date_stop_utc = date_stop
+            else:
+                date_stop_utc = date_stop.astimezone(UTC)
+
+            tz = _get_tz(vals['version_id'])
             local_start = date_start_utc.astimezone(tz)
             local_stop = date_stop_utc.astimezone(tz)
+            local_start_date = local_start.date()
+
+            if (
+                local_start_date == local_stop.date()
+                and local_start < local_stop
+                and local_start.time() != time.max
+                and local_stop.time() != time.max
+            ):
+                new_vals = vals.copy()
+                new_vals['date_start'] = date_start_utc
+                new_vals['date_stop'] = date_stop_utc
+                new_vals_list.append((new_vals, local_start_date))
+                continue
 
             # Handle multi-local-day spans
-            current = local_start + timedelta(microseconds=1) if local_start.time() == datetime.max.time() else local_start
+            current = local_start + timedelta(microseconds=1) if local_start.time() == time.max else local_start
             while current < local_stop:
                 next_local_midnight = (datetime.combine(current.date() + timedelta(days=1), time.min) - timedelta(microseconds=1)).replace(tzinfo=tz)
                 segment_end = min(local_stop, next_local_midnight)
 
-                partial_vals = new_vals.copy()
+                partial_vals = vals.copy()
 
                 # Convert partial segment back to UTC for consistency
                 partial_vals['date_start'] = current.astimezone(UTC)
                 partial_vals['date_stop'] = segment_end.astimezone(UTC)
 
-                new_vals_list.append(partial_vals)
+                new_vals_list.append((partial_vals, None))
 
                 current = segment_end + timedelta(microseconds=1)
 
-        vals_list = new_vals_list
-
-        for vals in vals_list:
+        for vals, local_date in new_vals_list:
             if not vals.get('date_start') or not vals.get('date_stop'):
                 continue
             date_start = vals['date_start']
             date_stop = vals['date_stop']
-            tz = _get_tz(vals['version_id'])
             if not self._generate_work_entries_postprocess_adapt_to_calendar(vals):
-                vals['date'] = date_start.astimezone(tz).date()
+                vals['date'] = local_date if local_date is not None else date_start.astimezone(_get_tz(vals['version_id'])).date()
                 if 'duration' in vals:
                     continue
                 elif (date_start, date_stop) in cached_periods:
@@ -891,37 +908,35 @@ class HrVersion(models.Model):
             for period, data in self._get_work_days_data_by_period(calendar, employees_by_period).items():
                 mapped_version_data[period][calendar] = data
 
-        for vals in vals_list:
+        for vals, local_date in new_vals_list:
             if 'duration' not in vals:
                 date_start = vals['date_start']
                 date_stop = vals['date_stop']
                 version = vals['version_id']
                 calendar = version.resource_calendar_id
                 employee = version.employee_id
-                tz = _get_tz(version)
-                vals['date'] = date_start.astimezone(tz).date()
+                vals['date'] = local_date if local_date is not None else date_start.astimezone(_get_tz(version)).date()
                 vals['duration'] = mapped_version_data[date_start, date_stop][calendar][employee.id]['hours']
             vals.pop('date_start', False)
             vals.pop('date_stop', False)
             self._enrich_work_entry_val(vals)
 
         # Now merge similar work entries on the same day
+        source_fields = self._get_work_entry_source_fields()
         merged_vals = {}
-        for vals in vals_list:
+        for vals, _local_date in new_vals_list:
             if float_is_zero(vals['duration'], 3):
                 continue
             key = self._get_work_entry_merge_key(vals)
             if key in merged_vals:
-                merged_vals[key]['duration'] += vals.get('duration', 0.0)
-                source_fields = self._get_work_entry_source_fields()
+                target = merged_vals[key]
+                target['duration'] += vals.get('duration', 0.0)
                 for field in source_fields:
-                    if field in merged_vals[key] and field in vals:
-                        merged_vals[key][field] |= vals[field]
+                    if field in target and field in vals:
+                        target[field] |= vals[field]
                 # sum any float sub-totals tagged by _enrich_work_entry_val
                 if 'trimmed_duration' in vals:
-                    merged_vals[key]['trimmed_duration'] = (
-                        merged_vals[key].get('trimmed_duration', 0.0) + vals['trimmed_duration']
-                    )
+                    target['trimmed_duration'] = target.get('trimmed_duration', 0.0) + vals['trimmed_duration']
             else:
-                merged_vals[key] = vals.copy()
+                merged_vals[key] = vals
         return list(merged_vals.values())

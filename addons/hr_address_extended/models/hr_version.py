@@ -22,7 +22,13 @@ class HrVersion(models.Model):
 
     def _inverse_private_city_id(self):
         for record in self:
-            if record.private_city_id:
-                record.private_state_id = record.private_city_id.state_id
-                record.private_city = record.private_city_id.name
-                record.private_zip = record.private_city_id.zipcode
+            if city := record.private_city_id:
+                vals = {}
+                if record.private_state_id != city.state_id:
+                    vals['private_state_id'] = city.state_id
+                if record.private_city != city.name:
+                    vals['private_city'] = city.name
+                if record.private_zip != city.zipcode:
+                    vals['private_zip'] = city.zipcode
+                if vals:
+                    record.update(vals)
