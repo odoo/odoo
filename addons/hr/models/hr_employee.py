@@ -3781,17 +3781,20 @@ class HrEmployee(models.Model):
     def get_multi_version_changes(self, version_changes):
         """Return a human-readable preview of changes to apply on several versions (web client).
 
-        :param dict version_changes: ``{field_name: new_value}`` (ids for
-            relational fields)
+        :param dict version_changes: ``{field_name: new_value}`` (id for
+            many2one fields, commands or ids for x2many fields)
         :return: ``{'(Field label)': (old_value, new_value)}`` with values
             formatted as in tracking messages, old values read on ``self``
         :rtype: dict
         """
         version_changes_to_display = {}
+        version = self.version_id
         for field_name in version_changes:
             new_value = version_changes[field_name]
             field = self.env['hr.version']._fields[field_name]
-            if field.relational:
+            if field.type in ('one2many', 'many2many'):
+                new_value = field.convert_to_record(field.convert_to_cache(new_value, version), version)
+            elif field.relational:
                 new_value = self.env[field.comodel_name].search([('id', 'in', new_value)])
             tracking_values = self._create_mail_tracking_values(
                 self[field_name], new_value,
