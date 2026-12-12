@@ -90,3 +90,12 @@ class TestContractPublicAccess(TransactionCase):
             # Should not find Laura as the user is not her manager
             self.assertEqual(len(employees), 2)
             self.assertTrue('Laura' not in employees.mapped('name'))
+
+
+class TestContractDefaultRights(TransactionCase):
+
+    def test_new_user_has_no_contract_rights(self):
+        """ Contracts give access to the wages and to the Employees app: installing it must
+        not give these rights to every user """
+        user = self.env['res.users'].create({'name': 'Plain user', 'login': 'plain_user'})
+        self.assertFalse(user.has_group('hr_contract.group_hr_contract_manager'))
