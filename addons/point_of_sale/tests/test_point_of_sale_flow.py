@@ -162,6 +162,154 @@ class TestPointOfSaleFlow(CommonPosTest):
                 with self.assertRaises(ValidationError, msg="You cannot refund more than the original order."):
                     line.qty = -3
 
+<<<<<<< 8de444e76fdf07273663d463a5552efa66429d2f
+||||||| bc5f36f0400b1c42e3025e47b4ac626b4d94d952
+    def test_order_to_payment_currency(self):
+        """
+            In order to test the Point of Sale in module, I will do a full flow
+            from the sale to the payment and invoicing. I will use two products,
+            one with price including a 10% tax, the other one with 5% tax
+            excluded from the price.
+
+            The order will be in a different currency than the company currency.
+        """
+        self.env.cr.execute(
+            "UPDATE res_company SET currency_id = %s WHERE id = %s",
+            [self.env.ref('base.USD').id, self.env.company.id])
+
+        # Demo data are crappy, clean-up the rates
+        self.env['res.currency.rate'].search([]).unlink()
+        self.env['res.currency.rate'].create({
+            'name': '2010-01-01',
+            'rate': 2.0,
+            'currency_id': self.env.ref('base.EUR').id,
+        })
+
+        order, _ = self.create_backend_pos_order({
+            'order_data': {
+                'partner_id': self.partner_mobt.id,
+                'pricelist_id': self.partner_mobt.property_product_pricelist.id,
+            },
+            'line_data': [
+                {'product_id': self.ten_dollars_no_tax.product_variant_id.id},
+                {'product_id': self.twenty_dollars_no_tax.product_variant_id.id},
+            ],
+            'payment_data': [
+                {'payment_method_id': self.bank_payment_method.id, 'amount': 10},
+                {'payment_method_id': self.bank_payment_method.id},
+            ],
+            'pos_config': self.pos_config_eur,
+        })
+
+        self.assertEqual(order.amount_total, 30)
+        self.assertEqual(order.amount_paid, 30)
+        self.assertEqual(order.state, 'paid')
+        current_session = self.pos_config_eur.current_session_id
+        current_session.action_pos_session_validate()
+        self.assertTrue(current_session.move_id)
+        debit_lines = current_session.move_id.mapped('line_ids.debit')
+        credit_lines = current_session.move_id.mapped('line_ids.credit')
+        amount_currency_lines = current_session.move_id.mapped('line_ids.amount_currency')
+        for a, b in zip(sorted(debit_lines), [0.0, 15.0]):
+            self.assertAlmostEqual(a, b)
+        for a, b in zip(sorted(credit_lines), [0.0, 15.0]):
+            self.assertAlmostEqual(a, b)
+        for a, b in zip(sorted(amount_currency_lines), [-30, 30]):
+            self.assertAlmostEqual(a, b)
+
+=======
+    def test_backend_refund_edit_qty_keeps_refund_sign(self):
+        """ Editing the quantity of a backend refund line must keep the refund
+        amounts positive, like the lines created by refund(), so that the margin
+        of the refund stays negative."""
+        self.pos_config_usd.open_ui()
+        self.ten_dollars_with_10_incl.standard_price = 5
+        self.twenty_dollars_with_15_incl.standard_price = 10
+
+        order, _ = self.create_backend_pos_order({
+            'line_data': [
+                {'product_id': self.ten_dollars_with_10_incl.product_variant_id.id, 'qty': 6},
+                {'product_id': self.twenty_dollars_with_15_incl.product_variant_id.id, 'qty': 2},
+            ],
+            'payment_data': [
+                {'payment_method_id': self.cash_payment_method.id, 'amount': 100},
+            ]
+        })
+
+        refund_action = order.refund()
+        refund = self.env['pos.order'].browse(refund_action['res_id'])
+
+        with Form(refund) as refund_form:
+            with refund_form.lines.edit(0) as line:
+                line.qty = -1
+        refund = refund_form.save()
+
+        edited_line, untouched_line = refund.lines
+        self.assertAlmostEqual(edited_line.price_subtotal_incl, 10.0)
+        self.assertAlmostEqual(edited_line.price_subtotal, 9.09)
+        self.assertAlmostEqual(untouched_line.price_subtotal_incl, 40.0)
+        self.assertAlmostEqual(untouched_line.price_subtotal, 34.78)
+        self.assertAlmostEqual(refund.amount_total, -50.0)
+
+        refund._compute_total_cost_in_real_time()
+        self.assertAlmostEqual(edited_line.margin, -4.09)
+        self.assertAlmostEqual(untouched_line.margin, -14.78)
+        self.assertAlmostEqual(refund.margin, -18.87)
+
+    def test_order_to_payment_currency(self):
+        """
+            In order to test the Point of Sale in module, I will do a full flow
+            from the sale to the payment and invoicing. I will use two products,
+            one with price including a 10% tax, the other one with 5% tax
+            excluded from the price.
+
+            The order will be in a different currency than the company currency.
+        """
+        self.env.cr.execute(
+            "UPDATE res_company SET currency_id = %s WHERE id = %s",
+            [self.env.ref('base.USD').id, self.env.company.id])
+
+        # Demo data are crappy, clean-up the rates
+        self.env['res.currency.rate'].search([]).unlink()
+        self.env['res.currency.rate'].create({
+            'name': '2010-01-01',
+            'rate': 2.0,
+            'currency_id': self.env.ref('base.EUR').id,
+        })
+
+        order, _ = self.create_backend_pos_order({
+            'order_data': {
+                'partner_id': self.partner_mobt.id,
+                'pricelist_id': self.partner_mobt.property_product_pricelist.id,
+            },
+            'line_data': [
+                {'product_id': self.ten_dollars_no_tax.product_variant_id.id},
+                {'product_id': self.twenty_dollars_no_tax.product_variant_id.id},
+            ],
+            'payment_data': [
+                {'payment_method_id': self.bank_payment_method.id, 'amount': 10},
+                {'payment_method_id': self.bank_payment_method.id},
+            ],
+            'pos_config': self.pos_config_eur,
+        })
+
+        self.assertEqual(order.amount_total, 30)
+        self.assertEqual(order.amount_paid, 30)
+        self.assertEqual(order.state, 'paid')
+        current_session = self.pos_config_eur.current_session_id
+        current_session.action_pos_session_validate()
+        self.assertTrue(current_session.move_id)
+        debit_lines = current_session.move_id.mapped('line_ids.debit')
+        credit_lines = current_session.move_id.mapped('line_ids.credit')
+        amount_currency_lines = current_session.move_id.mapped('line_ids.amount_currency')
+        for a, b in zip(sorted(debit_lines), [0.0, 15.0]):
+            self.assertAlmostEqual(a, b)
+        for a, b in zip(sorted(credit_lines), [0.0, 15.0]):
+            self.assertAlmostEqual(a, b)
+        for a, b in zip(sorted(amount_currency_lines), [-30, 30]):
+            self.assertAlmostEqual(a, b)
+
+>>>>>>> 109ee565edd95de07515c601fe9c49dda9c74614
     def test_order_to_invoice_no_tax(self):
         order, _ = self.create_backend_pos_order({
             'order_data': {
