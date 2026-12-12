@@ -22,14 +22,6 @@ class TestL10nInHSNSummary(TestTaxCommon):
         cls.uom_dozen = cls.env.ref('uom.product_uom_dozen')
 
         cls.product_a.l10n_in_hsn_code = cls.test_hsn_code_1
-        cls.product_b.l10n_in_hsn_code = cls.test_hsn_code_2
-        cls.product_c = cls.env['product.product'].create({
-            'name': 'product_c',
-            'l10n_in_hsn_code': cls.test_hsn_code_1,
-            'uom_id': cls.env.ref('uom.product_uom_unit').id,
-            'lst_price': 1000.0,
-            'property_account_income_id': cls.company_data['default_account_revenue'].id,
-        })
 
         ChartTemplate = cls.env['account.chart.template']
         cls.gst_5 = ChartTemplate.ref('sgst_sale_5')
@@ -42,19 +34,19 @@ class TestL10nInHSNSummary(TestTaxCommon):
         cls.igst_18_rc = ChartTemplate.ref('igst_sale_18_rc')
 
     def _jsonify_tax(self, tax):
-        # EXTENDS 'account.
+        # EXTENDS 'account'.
         values = super()._jsonify_tax(tax)
         values['l10n_in_gst_tax_type'] = tax.l10n_in_gst_tax_type
         return values
 
     def _jsonify_document_line(self, document, index, line):
-        # EXTENDS 'account.
+        # EXTENDS 'account'.
         values = super()._jsonify_document_line(document, index, line)
         values['l10n_in_hsn_code'] = line['l10n_in_hsn_code']
         return values
 
     def convert_base_line_to_invoice_line(self, document, base_line):
-        # EXTENDS 'account.
+        # EXTENDS 'account'.
         values = super().convert_base_line_to_invoice_line(document, base_line)
         values['l10n_in_hsn_code'] = base_line['l10n_in_hsn_code']
         return values
@@ -68,7 +60,6 @@ class TestL10nInHSNSummary(TestTaxCommon):
             {k: len(v) if k == 'items' else v for k, v in results['hsn'].items()},
             {k: len(v) if k == 'items' else v for k, v in expected_values.items()},
         )
-        self.assertEqual(len(results['hsn']['items']), len(expected_values['items']))
         for item, expected_item in zip(results['hsn']['items'], expected_values['items']):
             self.assertDictEqual(item, expected_item)
 

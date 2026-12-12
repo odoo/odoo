@@ -282,7 +282,7 @@ class ResPartner(models.Model):
         })
         return partner_data
 
-    def action_update_state_as_per_gstin(self):
+    def action_l10n_in_update_state_as_per_gstin(self):
         self.ensure_one()
         if self.check_vat_in(self.vat):
             state_id = self.env['res.country.state'].search([('l10n_in_tin', '=', self.vat[:2])], limit=1)
