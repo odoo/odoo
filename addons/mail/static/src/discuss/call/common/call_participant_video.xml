@@ -6,6 +6,7 @@
                 t-att-class="{
                     'o-inset': this.props.inset,
                     'object-fit-cover': this.props.isCropped,
+                    'oi-flip-horizontal': this.isSelfViewMirrored(),
                 }"
                 t-att-type="this.props.type"
                 t-att-data-facing-mode="this.store.settings.cameraFacingMode"
