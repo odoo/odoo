@@ -229,6 +229,44 @@ export function onClickIntent(ref, onIntent, { ignoreSelector } = {}) {
 }
 
 /**
+ * Calls `onEnter` when a mouse starts moving on the element (after `delay`, if the mouse is
+ * still on it), and `onLeave` when the pointer leaves it. Reacts to a mouse move rather than
+ * to the enter events: a tap, or content moving under a still pointer, fire the enter events
+ * too, but no mouse `pointermove`. `onEnter` is called again only once the pointer left.
+ *
+ * @param {import("@odoo/owl").Signal<Element>} ref
+ * @param {Object} options
+ * @param {() => void} options.onEnter
+ * @param {() => void} [options.onLeave]
+ * @param {number} [options.delay=0] in ms
+ * @returns {{ cancel: () => void }} `cancel` drops a delayed `onEnter` that is not called yet
+ */
+export function useMouseHover(ref, { delay = 0, onEnter, onLeave }) {
+    let hasMouseMoved = false;
+    let timeout;
+    const cancel = () => clearTimeout(timeout);
+    useListener(ref, "pointermove", (ev) => {
+        if (ev.pointerType !== "mouse" || hasMouseMoved) {
+            return;
+        }
+        hasMouseMoved = true;
+        cancel();
+        if (delay) {
+            timeout = setTimeout(onEnter, delay);
+        } else {
+            onEnter();
+        }
+    });
+    useListener(ref, "pointerleave", () => {
+        hasMouseMoved = false;
+        cancel();
+        onLeave?.();
+    });
+    onWillUnmount(cancel);
+    return { cancel };
+}
+
+/**
  * Hook returning reactive scroll state for a given scrollable element.
  *
  * @param {import("@odoo/owl").Signal<Element>} ref - The ref of the scrollable element.

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mail.PollOptionVoteCount">
+        <Dropdown state="this.preview" position="'top-middle'" menuClass="'mt-1 p-0 min-w-0 overflow-hidden ' + this.store.discussDropdownMenuClass(this.ancestors)" manual="true" bottomSheet="false" focusToggleOnClosed="false">
+            <a href="#" class="o-mail-PollOption-votes me-2 smaller text-decoration-underline link-underline link-underline-opacity-0 link-underline-opacity-100-hover" t-ref="this.linkRef" t-on-click="() => this.props.onClick()" t-out="this.props.option.poll_id.voteCountText(this.props.option.number_of_votes)"/>
+            <t t-set-slot="content">
+                <div class="o-mail-PollOptionVoteCount-preview px-0 py-2 d-flex">
+                    <span class="o-mail-PollOptionVoteCount-previewText small mx-2" style="max-width: 200px" t-out="this.previewText()"/>
+                </div>
+            </t>
+        </Dropdown>
+    </t>
+</templates>
