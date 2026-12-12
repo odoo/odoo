@@ -31,6 +31,13 @@ class HrLeave extends models.Model {
                 <field name="name"/>
                 <field name="work_entry_type_id" filters="1" invisible="1" color="color"/>
                 <field name="state" invisible="1"/>
+                <banner data_method="get_time_off_banner_data">
+                    <t t-foreach="data.allocation_data" t-as="holiday" t-key="holiday[3]">
+                        <widget name="time_off_card"
+                                props="{name: holiday[0], data: holiday[1], requires_allocation: holiday[2], holidayStatusId: holiday[3], employeeId: data.employee_id}"/>
+                    </t>
+                    <div t-if="data.allocations_number" class="o_pending_allocations" do_action="data.pending_allocations_action">Pending</div>
+                </banner>
             </calendar>
         `,
     };
@@ -55,18 +62,19 @@ class HrWorkEntryType extends models.Model {
 defineHrHolidaysModels();
 defineModels([HrLeave, HrWorkEntryType]);
 
-onRpc("hr.employee", "get_time_off_dashboard_data", () => ({
-    allocation_data: {},
-    allocations_number: "",
+onRpc("hr.leave", "get_time_off_banner_data", () => ({
+    allocation_data: [],
+    allocations_number: 0,
 }));
 onRpc("hr.employee", "get_mandatory_days", () => ({}));
 onRpc("hr.employee", "get_special_days_data", () => ({ mandatoryDays: [], bankHolidays: [] }));
 onRpc("hr.leave", "get_unusual_days", () => ({}));
 onRpc("hr.leave", "has_access", () => true);
 
-test(`test employee is passed to get_time_off_dashboard_data`, async () => {
-    onRpc("hr.employee", "get_time_off_dashboard_data", ({ kwargs }) => {
+test(`test employee is passed to get_time_off_banner_data`, async () => {
+    onRpc("hr.leave", "get_time_off_banner_data", ({ kwargs }) => {
         expect.step(kwargs.context.employee_id);
+        return { allocation_data: [], allocations_number: 0 };
     });
 
     await mountWebClient();
@@ -78,7 +86,58 @@ test(`test employee is passed to get_time_off_dashboard_data`, async () => {
         context: { employee_id: [200] },
         domain: [["employee_id", "in", [200]]],
     });
-    expect.verifySteps([200]);
+    expect.verifySteps([[200]]);
+});
+
+test(`the banner displays the cards and the pending allocations`, async () => {
+    onRpc("hr.leave", "get_time_off_banner_data", () => ({
+        allocation_data: [
+            [
+                "Paid Time Off",
+                {
+                    accrual_bonus: 0,
+                    allows_negative: false,
+                    closest_allocation_duration: false,
+                    closest_allocation_expire: false,
+                    closest_allocation_remaining: 0,
+                    employee_company: 1,
+                    exceeding_duration: 0,
+                    holds_changes: false,
+                    leaves_approved: 0,
+                    leaves_requested: 0,
+                    max_allowed_negative: 0,
+                    unit_of_measure: "day",
+                    virtual_excess_data: {},
+                    max_leaves: 20,
+                    virtual_remaining_leaves: 12,
+                    virtual_leaves_taken: 8,
+                    color: 1,
+                },
+                true,
+                1,
+            ],
+        ],
+        allocations_number: 3,
+        employee_id: false,
+        pending_allocations_action: {
+            type: "ir.actions.act_window",
+            name: "Pending Allocations",
+            res_model: "hr.leave",
+            views: [[false, "calendar"]],
+        },
+    }));
+
+    await mountWebClient();
+    await getService("action").doAction({
+        id: 1,
+        res_model: "hr.leave",
+        type: "ir.actions.act_window",
+        views: [[false, "calendar"]],
+    });
+    expect(`.o_view_banner .o_timeoff_card`).toHaveCount(1);
+    expect(`.o_view_banner .o_timeoff_card .o_timeoff_duration`).toHaveText("12");
+    expect(`.o_view_banner .o_timeoff_card .o_timeoff_name`).toHaveText("Paid Time Off");
+    expect(`.o_pending_allocations`).toHaveCount(1);
 });
 
 test(`test basic rendering`, async () => {

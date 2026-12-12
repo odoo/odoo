@@ -2869,7 +2869,7 @@ class SaleOrder(models.Model):
     # === DASHBOARD METHODS ===#
 
     @api.model
-    def retrieve_sale_dashboard(self, period_days):
+    def retrieve_sale_dashboard(self, domain=None, period_days=7):
         """Retrieve statistics for the Sales dashboard for a given period (number of days).
 
         :param int period_days: The number of days used to filter orders.
@@ -2884,6 +2884,14 @@ class SaleOrder(models.Model):
             "to_confirm": 0,
             "to_invoice": 0,
             "currency_id": self.env.company.currency_id.id,
+            "cards": {
+                "to_confirm": {"label": self.env._("To Confirm"), "title": self.env._("Orders to Confirm")},
+                "to_fulfill": {"label": self.env._("To Deliver"), "title": self.env._("Orders to Deliver")},
+                "to_invoice": {"label": self.env._("To Invoice"), "title": self.env._("Orders to Invoice")},
+                "to_upsell": {"label": self.env._("To Upsell"), "title": self.env._("Orders to Upsell")},
+                "orders": {"label": self.env._("Sales Orders")},
+                "sales_amount": {"label": self.env._("Sales Revenue")},
+            },
         }
 
         confirmed_domain = Domain("state", "=", "sale")

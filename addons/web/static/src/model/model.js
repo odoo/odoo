@@ -2,7 +2,7 @@ import { RPCError } from "@web/core/network/rpc";
 import { user } from "@web/core/user";
 import { Race } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
-import { useEnv } from "@web/owl2/utils";
+import { useEnv, useSubEnv } from "@web/owl2/utils";
 import { useSetupAction } from "@web/search/action_hook";
 import { SEARCH_KEYS } from "@web/search/with_search/with_search";
 import { buildSampleORM } from "./sample_server";
@@ -11,6 +11,7 @@ import {
     EventBus,
     onWillStart,
     onWillUnmount,
+    proxy,
     signal,
     useOnChange,
     useProps,
@@ -50,6 +51,7 @@ export class Model {
         this.whenReady.promise.then(() => {
             this.isReady.set(true);
         });
+        this.hooks = { onRootLoaded: () => {}, ...params?.hooks };
         this.setup(params, services);
     }
 
@@ -135,6 +137,7 @@ export function useModel(ModelClass, params, options = {}) {
     const onUpdate = () => scope.render(true);
     model.bus.addEventListener("update", onUpdate);
     onWillUnmount(() => model.bus.removeEventListener("update", onUpdate));
+    useSubEnv({ model: proxy(model) });
 
     onWillStart(async () => {
         await options.beforeFirstLoad?.();
@@ -184,6 +187,7 @@ export function useModelWithSampleData(ModelClass, params, options = {}) {
     const onUpdate = () => scope.render(true);
     model.bus.addEventListener("update", onUpdate);
     onWillUnmount(() => model.bus.removeEventListener("update", onUpdate));
+    useSubEnv({ model: proxy(model) });
 
     const globalState = compProps.globalState || {};
     const localState = compProps.state || {};

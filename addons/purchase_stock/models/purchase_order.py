@@ -272,8 +272,8 @@ class PurchaseOrder(models.Model):
         return self._get_action_view_picking(self.picking_ids)
 
     @api.model
-    def retrieve_dashboard(self):
-        result = super().retrieve_dashboard()
+    def retrieve_dashboard(self, domain=None):
+        result = super().retrieve_dashboard(domain)
         three_months_ago = fields.Datetime.to_string(fields.Datetime.now() - relativedelta(months=3))
 
         purchases = self.env['purchase.order'].search_fetch(
@@ -295,6 +295,7 @@ class PurchaseOrder(models.Model):
         result['global']['otd'] = _("%(otd)s %%", otd=float_repr(otd_purchase_count / len(purchases) * 100 if purchases else 100, precision_digits=0))
         result['my']['otd'] = _("%(otd)s %%", otd=float_repr(my_otd_purchase_count / my_purchase_count * 100 if my_purchase_count else 100, precision_digits=0))
         result['days_to_purchase'] = self.env.company.days_to_purchase
+        result['multiuser'] = result['global'] != result['my']
         return result
 
     def _get_domain_is_late(self, operator, value):

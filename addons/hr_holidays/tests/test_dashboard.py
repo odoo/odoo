@@ -66,6 +66,24 @@ class TestDashboard(TestHrHolidaysCommon):
         self.assertEqual({d["title"] for d in dashboard_data["mandatoryDays"]}, {'Super Event (employee schedule)', 'Super Event (no schedule)'})
         self.assertEqual({d["title"] for d in dashboard_data["bankHolidays"]}, {'Public holiday (employee schedule)', 'Public holiday (no schedule)'})
 
+    def test_banner_data_of_the_calendar(self):
+        self.uid = self.user_hrmanager.id
+        employee = self.env.user.employee_id
+
+        data = self.env['hr.leave'].with_context(employee_id=[employee.id, employee.name]).get_time_off_banner_data()
+        self.assertEqual(data['employee_id'], employee.id)
+        self.assertIn('allocation_data', data)
+        action = data['pending_allocations_action']
+        self.assertEqual(action['res_model'], 'hr.leave.allocation')
+        self.assertEqual(action['context'], {'from_dashboard': True, 'employee_id': employee.id})
+
+        data = self.env['hr.leave'].with_context(active_model='hr.employee', active_id=employee.id).get_time_off_banner_data()
+        self.assertEqual(data['employee_id'], employee.id)
+
+        data = self.env['hr.leave'].get_time_off_banner_data()
+        self.assertFalse(data['employee_id'])
+        self.assertEqual(data['pending_allocations_action']['context'], {'from_dashboard': True})
+
 
 @tagged('post_install', '-at_install', 'time_off_dashboard', 'future_leaves')
 class TestDashboardFutureLeaves(TestFutureLeavesCommon):

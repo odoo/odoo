@@ -189,7 +189,6 @@ export class FormController extends Component {
                 beforeFirstLoad: this.beforeFirstLoad.bind(this),
             })
         );
-        useSubEnv({ model: this.model });
 
         let disposeEffect = () => {};
         onMounted(() => {

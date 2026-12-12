@@ -26,6 +26,8 @@ import { extractLayoutComponents } from "@web/search/layout";
 import { WithSearch, withSearchProps } from "@web/search/with_search/with_search";
 import { session } from "@web/session";
 import { useActionLinks } from "@web/views/view_hook";
+import { Banner } from "@web/views/banner/banner";
+import { extractBannerArchInfo } from "@web/views/banner/banner_arch_parser";
 import { extractHelpArchInfo, HelpArchParser } from "@web/views/help/help_arch_parser";
 import { computeViewClassName } from "./utils";
 import { ViewPlugin } from "./view_plugin";
@@ -377,6 +379,7 @@ export class View extends Component {
             (props.noContentHelpArch
                 ? new HelpArchParser().parse(parseXML(props.noContentHelpArch))
                 : null);
+        const bannerArchInfo = extractBannerArchInfo(archXmlDoc);
         for (const action of ACTIONS) {
             if (action in context && !context[action]) {
                 archXmlDoc.setAttribute(action, "0");
@@ -411,6 +414,8 @@ export class View extends Component {
             viewSubType: jsClass,
             noBreadcrumbs: props.noBreadcrumbs,
             noContentHelpArchInfo,
+            bannerArchInfo,
+            Banner,
             ...extractLayoutComponents(descr),
         });
         const info = {
@@ -433,7 +438,7 @@ export class View extends Component {
             className,
         };
         if (viewDescription.custom_view_id) {
-            // for dashboard
+            // for banner
             viewProps.info.customViewId = viewDescription.custom_view_id;
         }
         if (props.globalState) {

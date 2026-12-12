@@ -97,3 +97,19 @@ class TestPurchaseDashboard(AccountTestInvoicingCommon, MailCase):
         self.assertEqual(dashboard_result['global']['draft']['priority'], 1)
         self.assertEqual(dashboard_result['my']['draft']['all'], 1)
         self.assertEqual(dashboard_result['global']['late']['all'], 1)
+
+    def test_banner_views(self):
+        """ The RFQ views display the banner, the plain purchase orders kanban doesn't. """
+        PurchaseOrder = self.env['purchase.order']
+        banner_view = self.env.ref('purchase.purchase_order_banner')
+        for xmlid, has_banner in (
+            ('purchase.view_purchase_order_kanban', True),
+            ('purchase.purchase_order_kpis_tree', True),
+            ('purchase.purchase_order_view_kanban_without_dashboard', False),
+        ):
+            with self.subTest(view=xmlid):
+                view = self.env.ref(xmlid)
+                arch = PurchaseOrder.get_view(view.id)['arch']
+                self.assertEqual('<banner' in arch, has_banner)
+        self.assertEqual(banner_view.type, 'banner')
+        self.assertIn('multiuser', PurchaseOrder.with_user(self.user_a).retrieve_dashboard())

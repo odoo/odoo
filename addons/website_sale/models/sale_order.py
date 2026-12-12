@@ -1460,7 +1460,7 @@ class SaleOrder(models.Model):
         return super()._clear_alerts()
 
     @api.model
-    def retrieve_ecommerce_dashboard(self, period_days):
+    def retrieve_ecommerce_dashboard(self, domain=None, period_days=7):
         """Retrieve statistics for the eCommerce dashboard for a given period(number of days).
 
         :param int period_days: The selected days used to filter orders and visitors.
@@ -1475,6 +1475,14 @@ class SaleOrder(models.Model):
             "to_confirm": 0,
             "to_invoice": 0,
             "currency_id": self.env.company.currency_id.id,
+            "cards": {
+                "to_confirm": {"label": self.env._("To Confirm"), "title": self.env._("Orders to Confirm")},
+                "to_fulfill": {"label": self.env._("To Fulfill"), "title": self.env._("Orders to Fulfill")},
+                "to_invoice": {"label": self.env._("To Invoice"), "title": self.env._("Orders to Invoice")},
+                "visitors": {"label": self.env._("Visitors")},
+                "orders": {"label": self.env._("Orders")},
+                "sales": {"label": self.env._("Sales")},
+            },
         }
 
         ecommerce_orders_domain = Domain("website_id", "!=", False) & Domain("state", "=", "sale")

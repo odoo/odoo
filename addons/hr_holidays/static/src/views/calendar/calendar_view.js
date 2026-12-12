@@ -2,7 +2,7 @@ import { calendarView } from "@web/views/calendar/calendar_view";
 
 import { TimeOffCalendarController } from "./calendar_controller";
 import { TimeOffCalendarModel } from "./calendar_model";
-import { TimeOffCalendarRenderer, TimeOffDashboardCalendarRenderer } from "./calendar_renderer";
+import { TimeOffCalendarRenderer } from "./calendar_renderer";
 
 import { registry } from "@web/core/registry";
 import { user } from "@web/core/user";
@@ -35,10 +35,7 @@ export const timeOffCalendarHrLeaveView = {
     buttonTemplate: "hr_holidays.CalendarController.Buttons",
 };
 
-registry.category("views").add("time_off_calendar_dashboard", {
-    ...timeOffCalendarHrLeaveView,
-    Renderer: TimeOffDashboardCalendarRenderer,
-});
+registry.category("views").add("time_off_calendar_dashboard", timeOffCalendarHrLeaveView);
 
 registry.category("views").add("time_off_management_calendar", {
     ...timeOffCalendarHrLeaveView,

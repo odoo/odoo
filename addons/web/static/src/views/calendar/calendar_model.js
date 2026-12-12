@@ -82,6 +82,7 @@ export class CalendarModel extends Model {
         await this.keepLast.add(this.updateData(data));
         this.data = data;
         this.notify();
+        await this.hooks.onRootLoaded(this);
     }
 
     //--------------------------------------------------------------------------
