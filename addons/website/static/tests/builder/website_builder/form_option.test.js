@@ -1373,6 +1373,62 @@ describe("Many2one Field", () => {
     });
 });
 
+describe("Many2Many Field", () => {
+    beforeEach(async () => {
+        onRpc("get_authorized_fields", () => ({
+            recipient_ids: {
+                name: "recipient_ids",
+                relation: "res.partner",
+                string: "To",
+                type: "many2many",
+            },
+        }));
+        await setupWebsiteBuilder(
+            `
+            <section class="s_website_form">
+                <form action="/website/form/" data-model_name="res.partner">
+                    <div class="s_website_form_rows">
+                        <div data-name="Field" class="s_website_form_field" data-type="many2many_selection">
+                            <label class="s_website_form_label">
+                                <span class="s_website_form_label_content">To</span>
+                            </label>
+                            <div class="s_website_form_m2m_selection dropdown">
+                                <select multiple="multiple" class="s_website_form_input d-none" name="recipient_ids">
+                                    <option value="9" selected="selected">Partner One</option>
+                                    <option value="20" selected="selected">Partner Two</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </section>
+        `,
+            { loadIframeBuilderTemplates: true }
+        );
+        await contains(":iframe .s_website_form_label_content").click();
+    });
+
+    test("field type selector lists a 'Multiple Selection' and a 'Single Selection' group", async () => {
+        await contains("button[id='existing_field_select_type_opt']").click();
+        expect(".o_popover .o_select_menu_group:contains('Multiple Selection')").toHaveCount(1);
+        expect(".o_popover .o_select_menu_group:contains('Single Selection')").toHaveCount(1);
+        expect(".o_popover [data-action-value='many2many_selection']").toHaveCount(1);
+    });
+
+    test("deselecting all records allows empty, disallowing it selects the first record", async () => {
+        const selectedOptions = ":iframe .s_website_form_input option[selected]";
+        await contains(".o_we_table_wrapper input[type=checkbox]:checked").click();
+        await contains(".o_we_table_wrapper input[type=checkbox]:checked").click();
+        expect(selectedOptions).toHaveCount(0);
+        expect(":iframe .s_website_form_empty_option").toHaveCount(1);
+        expect("[data-label='Allow Empty'] input").toBeChecked();
+
+        await contains("[data-label='Allow Empty'] input").click();
+        expect(queryAllTexts(selectedOptions)).toEqual(["Partner One"]);
+        expect(":iframe .s_website_form_empty_option").toHaveCount(0);
+    });
+});
+
 test("other option attributes are preserved when switching between radio and select, removed for other field types", async () => {
     onRpc("get_authorized_fields", () => ({}));
     await setupWebsiteBuilder(formSelectXml, { loadIframeBuilderTemplates: true });
