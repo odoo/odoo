@@ -261,7 +261,7 @@ class AccountPaymentRegister(models.TransientModel):
         else:
             company = min(batch_result['lines'].company_id, key=lambda c: len(c.sudo().parent_ids))
             # Sending money to a bank account owned by a partner.
-            return batch_result['lines'].partner_id.bank_ids.filtered(lambda x: x.company_id.id in (False, company.id))._origin
+            return batch_result['lines'].partner_id.bank_ids.filtered(lambda x: not x.company_id or x.company_id in company.parent_ids)._origin
 
     @api.model
     def _get_line_batch_key(self, line):
