@@ -407,6 +407,10 @@ export class FontPlugin extends Plugin {
         if (!sel) {
             return fontSizeItems[0].name;
         }
+        if (this.config.showComputedFontSize) {
+            const el = closestElement(sel.startContainer);
+            return Math.round(parseFloat(getComputedStyle(el).fontSize));
+        }
         return Math.round(getFontSizeDisplayValue(sel, this.document));
     }
 
