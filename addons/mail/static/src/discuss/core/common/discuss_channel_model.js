@@ -638,6 +638,12 @@ export class DiscussChannel extends Record {
             );
     }
 
+    static async initialFetchChannelMembers(channelId) {
+        await this.store.fetchStoreData("/discuss/channel/members", {
+            channel_id: channelId,
+        });
+    }
+
     async fetchChannelMembers() {
         if (this.fetchMembersState === "pending") {
             return;

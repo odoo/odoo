@@ -49,6 +49,7 @@ import { useService } from "@web/core/utils/hooks";
 import { IndexedDB } from "@web/core/utils/indexed_db";
 import { pick } from "@web/core/utils/objects";
 import { patch } from "@web/core/utils/patch";
+import { redirect } from "@web/core/utils/urls";
 import { session } from "@web/session";
 import { WebClient } from "@web/webclient/webclient";
 export { SIZES } from "@web/core/ui/ui_utils";
@@ -390,6 +391,7 @@ let discussAsTabId = 0;
  *  authenticateAs?: any | { login: string; password: string; };
  *  env?: Partial<OdooEnv>;
  *  waitUntilSubscribe?: boolean;
+ *  patchInitialWindowLocation?: boolean | { path?: string; activeId?: number; };
  * }} [options]
  */
 export async function start(options) {
@@ -433,6 +435,10 @@ export async function start(options) {
             storeData: store.as_dict(),
         });
         registerDebugInfo("session.storeData", session.storeData);
+    }
+    if (options?.patchInitialWindowLocation) {
+        const { path = "/odoo/discuss", activeId } = options.patchInitialWindowLocation;
+        redirect(activeId ? `${path}?active_id=${activeId}` : path);
     }
     if (options?.asTab) {
         discussAsTabId++;

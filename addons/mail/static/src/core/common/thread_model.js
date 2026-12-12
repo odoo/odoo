@@ -104,6 +104,25 @@ export class Thread extends Record {
         // Transform "Thread,<model> AND <id>" to "<model>_<id>""
         return localId.split(",").slice(1).join("_").replace(" AND ", "_");
     }
+    static initialDataPromises(data) {
+        if (data.model !== "discuss.channel") {
+            return [this.getOrFetch(data)];
+        }
+        const channel = this.store["discuss.channel"].get(data.id);
+        if (channel) {
+            return [channel.fetchChannelMembers(), channel.thread.fetchInitialMessages()];
+        }
+        return [
+            this.store["discuss.channel"].initialFetchChannelMembers(data.id),
+            this.getOrFetch(data).then((thread) => thread?.fetchInitialMessages()),
+        ];
+    }
+
+    afterInitialDataFetched() {
+        if (this.channel) {
+            this.channel.fetchMembersState = "fetched";
+        }
+    }
     static async getOrFetch(data, fieldNames = []) {
         if (data.model === "discuss.channel") {
             const channel = await this.store["discuss.channel"].getOrFetch(data.id);

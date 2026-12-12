@@ -405,6 +405,40 @@ test("No load more when fetch below fetch limit of 60", async () => {
     await waitStoreFetch([]);
 });
 
+test("Opening discuss app with activeId fetches its members and messages once", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "general" });
+    pyEnv["mail.message"].create({
+        author_id: serverState.partnerId,
+        body: "Hello",
+        model: "discuss.channel",
+        res_id: channelId,
+    });
+    let countStoreFetch = 0;
+    listenStoreFetch(["/discuss/channel/messages", "/discuss/channel/members"], {
+        logParams: ["/discuss/channel/messages", "/discuss/channel/members"],
+    });
+    onRpcBefore("/mail/store", () => {
+        countStoreFetch++;
+    });
+    await start({
+        patchInitialWindowLocation: {
+            activeId: `discuss.channel_${channelId}`,
+        },
+    });
+    await openDiscuss(channelId);
+    await waitStoreFetch([
+        ["/discuss/channel/members", { channel_id: channelId }],
+        [
+            "/discuss/channel/messages",
+            { channel_id: channelId, fetch_params: { limit: 60, around: 0 } },
+        ],
+    ]);
+    await waitFor(".o-mail-Message-content:text('Hello')");
+    await waitStoreFetch([]);
+    expect(countStoreFetch).toBe(2);
+});
+
 test("show date separator above mesages of similar date", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "general" });
