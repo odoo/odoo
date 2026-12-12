@@ -40,4 +40,8 @@ declare module "models" {
         follow: () => Promise<void>;
         openRecordActionRequest: Readonly<object>;
     }
+    export interface ThreadOpenOptions {
+        /** Open the record of the thread in a new browser tab. */
+        newWindow?: boolean;
+    }
 }

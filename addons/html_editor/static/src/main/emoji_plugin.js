@@ -58,7 +58,7 @@ export class EmojiPlugin extends Plugin {
             className: "popover",
         });
         this.emojiListState = proxy({ list: [] });
-        this.addDomListener(this.document, "keydown", this.onKeyDown);
+        this.addDomListener(this.document, "keydown", this.onKeyDown, true);
     }
 
     destroy() {
@@ -137,6 +137,9 @@ export class EmojiPlugin extends Plugin {
      */
     onKeyDown(ev) {
         if (ev.key === "Escape") {
+            if (this.emojiListOverlay.isOpen) {
+                ev.stopImmediatePropagation();
+            }
             this.emojiListOverlay.close();
             this.shouldUpdateEmojiList = false;
         }
