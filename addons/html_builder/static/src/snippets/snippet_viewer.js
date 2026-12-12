@@ -1,8 +1,8 @@
 import { Component, markup, signal, useProps, t } from "@odoo/owl";
-import { useMatrixKeyNavigation } from "@html_builder/utils/keyboard_navigation";
 import { getActiveHotkey } from "@web/core/hotkeys/hotkey_utils";
 import { localization } from "@web/core/l10n/localization";
 import { _t } from "@web/core/l10n/translation";
+import { useGridNavigation } from "@web/core/navigation/grid_navigation";
 import { useService } from "@web/core/utils/hooks";
 import { InputConfirmationDialog } from "./input_confirmation_dialog";
 import { fuzzyLevenshteinLookup, fuzzyLookup } from "@web/core/utils/search";
@@ -26,10 +26,7 @@ export class SnippetViewer extends Component {
         this.dialog = useService("dialog");
         this.backendDirection = localization.direction;
 
-        this.handleMatrixKeyNavigation = useMatrixKeyNavigation(
-            () => [this.content()],
-            ".o_snippet_preview_wrap"
-        );
+        useGridNavigation({ target: this.content, cells: ".o_snippet_preview_wrap" });
     }
 
     /**
@@ -133,7 +130,6 @@ export class SnippetViewer extends Component {
         if (hotkey === "enter" || hotkey === "space") {
             this.onClick(snippet);
         }
-        this.handleMatrixKeyNavigation(ev);
     }
 
     getContent(elem) {

@@ -1,4 +1,3 @@
-import { useMatrixKeyNavigation } from "@html_builder/utils/keyboard_navigation";
 import { Switch } from "@html_editor/components/switch/switch";
 import {
     Component,
@@ -13,6 +12,7 @@ import {
 } from "@odoo/owl";
 import { isBrowserFirefox } from "@web/core/browser/feature_detection";
 import { _t } from "@web/core/l10n/translation";
+import { useGridNavigation } from "@web/core/navigation/grid_navigation";
 import { useTabsKeyboardNavigation } from "@web/core/navigation/navigation";
 import { rpc } from "@web/core/network/rpc";
 import { SIZES, utils as uiUtils } from "@web/core/ui/ui_utils";
@@ -81,7 +81,6 @@ class AddPageTemplatePreview extends Component {
         animationDelay: t.number(),
         firstRow: t.boolean().optional(),
         isCustom: t.boolean().optional(),
-        onPageKeydown: t.function(),
     });
     iframeRef = signal.ref();
     previewRef = signal.ref();
@@ -342,11 +341,11 @@ class AddPageTemplatePreviews extends Component {
 
     setup() {
         super.setup();
-        this.onPageKeydown = useMatrixKeyNavigation(
-            () => [this.container()],
-            ".o_page_template",
-            ".o_button_area"
-        );
+        useGridNavigation({
+            target: this.container,
+            cells: ".o_page_template",
+            focusTarget: ".o_button_area",
+        });
     }
 
     get columns() {
