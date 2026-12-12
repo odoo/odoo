@@ -1,5 +1,6 @@
-import { Component, onWillStart, onWillUpdateProps, proxy, t, useProps } from "@odoo/owl";
+import { Component, onWillStart, onWillUpdateProps, proxy, t, usePlugin, useProps } from "@odoo/owl";
 import { usePopover } from "@web/core/popover/popover_hook";
+import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { KeepLast } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
 import { hasTouch } from "@web/core/browser/feature_detection";
@@ -23,6 +24,7 @@ export class ModelFieldSelector extends Component {
         sort: t.function().optional(),
         followRelation: t.or([t.boolean(), t.function()]).optional(true),
     });
+    ui = usePlugin(UIPlugin);
 
     setup() {
         this.fieldService = useService("field");
