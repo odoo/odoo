@@ -116,14 +116,21 @@ class GoogleEvent(abc.Set):
                 e._events[e.id]['_odoo_id'] = odoo_id
 
     def _load_odoo_ids_from_db(self, env, model):
-        odoo_events = model.with_context(active_test=False)._from_google_ids(self.ids)
+        # Compatibility for data stored before the fix of split recurrences: their
+        # instances used to be stored with the range of the recurrence in their
+        # google id (ID_RANGE_TIMESTAMP instead of ID_TIMESTAMP).
+        # TODO master: remove with _update_recurrence_legacy_google_ids.
+        legacy_ids = {}
+        for e in self.filter(lambda e: e.recurringEventId):
+            legacy_id = e.full_recurring_event_id()
+            if legacy_id and legacy_id != e.id:
+                legacy_ids[e.id] = legacy_id
+        odoo_events = model.with_context(active_test=False)._from_google_ids(self.ids + tuple(legacy_ids.values()))
         mapping = {e.google_id: e.id for e in odoo_events}  # {google_id: odoo_id}
-        existing_google_ids = odoo_events.mapped('google_id')
-        for e in self:
-            odoo_id = mapping.get(e.id)
-            if odoo_id:
-                e._events[e.id]['_odoo_id'] = odoo_id
-        return self.filter(lambda e: e.id in existing_google_ids)
+        found = self.filter(lambda e: e.id in mapping or legacy_ids.get(e.id) in mapping)
+        for e in found:
+            e._events[e.id]['_odoo_id'] = mapping.get(e.id) or mapping[legacy_ids[e.id]]
+        return found
 
 
     def owner(self, env):
