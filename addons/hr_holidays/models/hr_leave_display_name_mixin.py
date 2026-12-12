@@ -39,7 +39,6 @@ class HrLeaveDisplayNameMixin(models.AbstractModel):
 
         custom_duration = self._get_leave_duration_display(leave.work_entry_type_request_unit, leave.number_of_hours, leave.number_of_days)
         display_date = self._get_leave_display_date(date_from_utc, date_to_utc, leave.number_of_days)
-        is_hr_user = self.env.user.has_group('hr_holidays.group_hr_holidays_user')
         ctx = self.env.context
 
         if ctx.get('short_name'):
@@ -53,7 +52,7 @@ class HrLeaveDisplayNameMixin(models.AbstractModel):
         if hide_employee:
             if ctx.get('scale') in ['month', 'quarter'] and leave.number_of_days <= 1:
                 return custom_duration
-            if is_hr_user:
+            if work_entry_type_display:
                 return self.env._(
                     "%(work_entry_type)s %(duration)s",
                     work_entry_type=work_entry_type_display,

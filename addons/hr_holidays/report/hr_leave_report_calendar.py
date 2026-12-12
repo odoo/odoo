@@ -42,6 +42,9 @@ class HrLeaveReportCalendar(models.Model):
     description = fields.Char("Description", readonly=True, groups='hr_holidays.group_hr_holidays_user')
     work_entry_type_id = fields.Many2one('hr.work.entry.type', readonly=True, string="Time Type",
         groups='hr_holidays.group_hr_holidays_user')
+    # the time type, to the users who may see it (see _can_see_work_entry_type)
+    visible_work_entry_type_id = fields.Many2one('hr.work.entry.type', string="Visible Time Type",
+        compute='_compute_visible_work_entry_type_id')
 
     is_hatched = fields.Boolean('Hatched', readonly=True)
     is_striked = fields.Boolean('Striked', readonly=True)
@@ -92,20 +95,39 @@ class HrLeaveReportCalendar(models.Model):
         );
         """)
 
+    def _can_see_work_entry_type(self):
+        """ Whether the current user may see the time type of this time off: time off
+        officers see it for everyone, other users for their own time off and for the time
+        off they approve. """
+        self.ensure_one()
+        user = self.env.user
+        employee = self.sudo().employee_id
+        return (
+            user.has_group('hr_holidays.group_hr_holidays_user')
+            or user in employee.user_id
+            or user in employee.leave_manager_id
+        )
+
+    @api.depends('employee_id.user_id', 'employee_id.leave_manager_id', 'leave_id.work_entry_type_id')
+    @api.depends_context('uid')
+    def _compute_visible_work_entry_type_id(self):
+        for record in self:
+            record.visible_work_entry_type_id = (
+                record._can_see_work_entry_type() and record.sudo().leave_id.work_entry_type_id
+            )
+
     @api.depends(
         'tz', 'leave_id.date_from', 'leave_id.date_to', 'employee_id',
+        'employee_id.user_id', 'employee_id.leave_manager_id',
         'leave_id.work_entry_type_id', 'leave_id.number_of_hours',
         'leave_id.work_entry_type_request_unit', 'leave_id.number_of_days',
     )
-    @api.depends_context('short_name', 'hide_employee_name', 'group_by', 'scale')
+    @api.depends_context('uid', 'short_name', 'hide_employee_name', 'group_by', 'scale')
     def _compute_display_name(self):
-        is_hr_user = self.env.user.has_group('hr_holidays.group_hr_holidays_user')
         for record in self:
             leave = record.sudo().leave_id
             work_entry_type_display = ''
-
-            # Only show work_entry_type if user has access rights
-            if is_hr_user:
+            if record._can_see_work_entry_type():
                 work_entry_type_display = (
                     leave.work_entry_type_id.display_code
                     or leave.work_entry_type_id.name
@@ -143,13 +165,15 @@ class HrLeaveReportCalendar(models.Model):
         return Domain('id', 'in', self.env['hr.leave'].sudo()._search(
             Domain(field_name, operator, value)))
 
-    @api.depends('employee_id.name', 'leave_id')
+    @api.depends('employee_id.name', 'employee_id.user_id', 'employee_id.leave_manager_id', 'leave_id')
+    @api.depends_context('uid')
     def _compute_name(self):
         for leave in self:
             leave.name = leave.employee_id.name
-            if self.env.user.has_group('hr_holidays.group_hr_holidays_user'):
+            if leave._can_see_work_entry_type():
                 # Include the time type name
-                leave.name += f" {leave.leave_id.work_entry_type_id.display_code or leave.leave_id.work_entry_type_id.name}"
+                work_entry_type = leave.sudo().leave_id.work_entry_type_id
+                leave.name += f" {work_entry_type.display_code or work_entry_type.name}"
             # Include the time off duration.
             leave.name += f": {leave.sudo().leave_id.duration_display}"
 
