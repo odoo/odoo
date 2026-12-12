@@ -201,16 +201,16 @@
         <!-- End Call custom tax totals templates -->
         <!-- Dates in Saudi Format -->
         <div t-field="o.invoice_date" position="attributes">
-            <attribute name="t-options">{'format': 'YYYY-MM-dd'}</attribute>
+            <attribute name="t-options">{'format': 'yyyy-MM-dd'}</attribute>
         </div>
         <div t-field="o.invoice_date_due" position="attributes">
-            <attribute name="t-options">{'format': 'YYYY-MM-dd'}</attribute>
+            <attribute name="t-options">{'format': 'yyyy-MM-dd'}</attribute>
         </div>
         <div t-field="o.delivery_date" position="attributes">
-            <attribute name="t-options">{'format': 'YYYY-MM-dd'}</attribute>
+            <attribute name="t-options">{'format': 'yyyy-MM-dd'}</attribute>
         </div>
         <t t-out="payment_vals['date']" position="attributes">
-            <attribute name="t-options">{'widget': 'date', 'format': 'YYYY-MM-dd'}</attribute>
+            <attribute name="t-options">{'widget': 'date', 'format': 'yyyy-MM-dd'}</attribute>
         </t>
         <!-- End Dates in Saudi Format -->
     </template>
