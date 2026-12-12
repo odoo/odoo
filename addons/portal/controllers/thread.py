@@ -100,16 +100,18 @@ class PortalWebClientController(WebclientController):
 
     @classmethod
     def _store_portal_thread_fields(cls, res: Store.FieldList, access_params):
-        portal_partner_by_thread = {
-            thread: get_portal_partner(
-                # need to use sudo because portal users might not have the right to read the portal partner
-                thread.sudo(),
-                access_params.get("hash"),
-                access_params.get("pid"),
-                access_params.get("token"),
-            )
-            for thread in res.records
-        }
+        portal_partner_by_thread = {}
+        if request.env.user._is_public():
+            portal_partner_by_thread = {
+                thread: get_portal_partner(
+                    # need to use sudo because public users might not have the right to read the portal partner
+                    thread.sudo(),
+                    access_params.get("hash"),
+                    access_params.get("pid"),
+                    access_params.get("token"),
+                )
+                for thread in res.records
+            }
 
         def can_react(thread):
             thread_mode = False
