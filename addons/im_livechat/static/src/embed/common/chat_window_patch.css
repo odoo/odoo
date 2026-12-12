@@ -10,6 +10,11 @@
         --btn-hover-color: var(--o-mail-livechat-btn-color);
         --btn-active-color: var(--o-mail-livechat-btn-color);
 
+        &.show {
+            color: var(--o-mail-livechat-btn-color);
+            background-color: transparent;
+        }
+
         &:not(:hover, &:focus-visible, &:active) {
             --o-mail-ActionList-Button-opacity: 1;
         }
