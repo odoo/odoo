@@ -212,7 +212,7 @@ class HrExpense(models.Model):
     can_pay = fields.Boolean(string='Can Pay', compute='_compute_can_pay')
 
     # Legacy sheet field, allow grouping of expenses to keep the grouping mechanic data and allow it to be re-used when re-implemented
-    former_sheet_id = fields.Integer(string='Former Report')
+    former_sheet_id = fields.Integer(string='Former Report', bigint=True)
 
     # --------------------------------------------
     # Constraints
