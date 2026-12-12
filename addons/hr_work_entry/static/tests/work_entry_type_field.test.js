@@ -18,10 +18,12 @@ class HrWorkEntryType extends models.Model {
     _name = "hr.work.entry.type";
     name = fields.Char();
     display_code = fields.Char();
+    code = fields.Char();
     color = fields.Integer();
     _records = [
-        { id: 10, name: "Attendance", display_code: "A", color: 2 },
-        { id: 20, name: "Time Off", display_code: "T", color: 5 },
+        { id: 10, name: "Attendance", display_code: "A", code: "002.00", color: 2 },
+        { id: 20, name: "Time Off", display_code: "T", code: "LEAVE", color: 5 },
+        { id: 30, name: "Other Attendance", display_code: "OA", code: "002.00", color: 3 },
     ];
 }
 
@@ -31,7 +33,11 @@ class HrWorkEntry extends models.Model {
     work_entry_type_id = fields.Many2one({ relation: "hr.work.entry.type" });
     display_code = fields.Char();
     color = fields.Integer();
-    _records = [{ id: 1, name: "Entry 1", work_entry_type_id: 10, display_code: "A", color: 2 }];
+    _records = [
+        { id: 1, name: "Entry 1", work_entry_type_id: 10, display_code: "A", color: 2 },
+        { id: 2, name: "Entry 2", work_entry_type_id: false },
+        { id: 3, name: "Entry 3", work_entry_type_id: false },
+    ];
 
     _onChanges = {
         work_entry_type_id(record) {
@@ -157,4 +163,74 @@ test("search more 'Create New' refetches display_code and color of the new recor
     expect.verifySteps(["web_save", "web_read"]);
     expect(AVATAR).toHaveText("N");
     expect(AVATAR).toHaveStyle({ "--o-calendar-color": "var(--o-colors-3)" }, { inline: true });
+});
+
+test.tags("desktop");
+test("empty field shows the name of the time type of the default_domain option", async () => {
+    await mountView({
+        type: "form",
+        resModel: "hr.work.entry",
+        resId: 2,
+        arch: `
+            <form>
+                <field name="work_entry_type_id" widget="many2one_work_entry_type"
+                       options="{'default_domain': [('code', '=', '002.00')]}"/>
+            </form>`,
+    });
+
+    expect(AVATAR).toHaveCount(0);
+    expect(".o_field_widget[name=work_entry_type_id] input").toHaveAttribute(
+        "placeholder",
+        "Attendance"
+    );
+
+    await clickFieldDropdown("work_entry_type_id");
+    await contains(
+        ".o_field_widget[name=work_entry_type_id] .dropdown-menu li:contains('Time Off')"
+    ).click();
+
+    expect(AVATAR).toHaveText("T");
+});
+
+test.tags("desktop");
+test("default_domain is combined with the domain of the field", async () => {
+    await mountView({
+        type: "form",
+        resModel: "hr.work.entry",
+        resId: 2,
+        arch: `
+            <form>
+                <field name="work_entry_type_id" widget="many2one_work_entry_type"
+                       domain="[('id', 'in', [20, 30])]"
+                       options="{'default_domain': [('code', '=', '002.00')]}"/>
+            </form>`,
+    });
+
+    expect(".o_field_widget[name=work_entry_type_id] input").toHaveAttribute(
+        "placeholder",
+        "Other Attendance"
+    );
+});
+
+test.tags("desktop");
+test("readonly empty lines show the name of the default time type, with a single request", async () => {
+    onRpc("hr.work.entry.type", "search_read", () => {
+        expect.step("search_read");
+    });
+
+    await mountView({
+        type: "list",
+        resModel: "hr.work.entry",
+        domain: [["id", "in", [2, 3]]],
+        arch: `
+            <list>
+                <field name="name"/>
+                <field name="work_entry_type_id" widget="many2one_work_entry_type"
+                       options="{'default_domain': [('code', '=', '002.00')]}"/>
+            </list>`,
+    });
+
+    expect(".o_field_widget[name=work_entry_type_id] .text-muted").toHaveCount(2);
+    expect(".o_field_widget[name=work_entry_type_id] .text-muted:first").toHaveText("Attendance");
+    expect.verifySteps(["search_read"]);
 });
