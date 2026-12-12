@@ -2,16 +2,24 @@
 
 from odoo import Command
 from odoo.exceptions import ValidationError
-from odoo.tests import HttpCase, TransactionCase, tagged
+from odoo.tests import Form, TransactionCase, tagged
 
 
 @tagged('-at_install', 'post_install')
-class TestEmployeeMultipleBanksUi(HttpCase):
+class TestEmployeeMultipleBanksUi(TransactionCase):
     def test_employee_profile_tour(self):
         employee = self.env['hr.employee'].create({
             'name': 'Johnny H.',
         })
-        self.start_tour("/odoo", 'hr_employee_multiple_bank_accounts_tour', login="admin", timeout=200)
+        Bank = self.env['res.partner.bank'].with_context(default_partner_id=employee.work_contact_id.id)
+        with Form(employee) as emp_form:
+            for acc_number in ('1', '2', '3'):
+                with Form(Bank) as bank_form:
+                    bank_form.account_number = acc_number
+                emp_form.bank_account_ids.add(bank_form.save())
+
+        self.assertEqual(len(employee.bank_account_ids), 3)
+        self.assertTrue(employee.has_multiple_bank_accounts)
         total = 0
         for ba in employee.bank_account_ids:
             ba_percentage = employee.salary_distribution[str(ba.id)]['amount']

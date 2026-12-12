@@ -7,7 +7,7 @@ from unittest.mock import patch
 from odoo.addons.hr.models.hr_version import HrVersion
 from odoo.addons.hr.tests.common import TestHrCommon
 from odoo.addons.mail.tests.common import mail_new_test_user
-from odoo.tests import Form, HttpCase, freeze_time, tagged
+from odoo.tests import Form, freeze_time, tagged
 from odoo.tests.common import TransactionCase
 from odoo.fields import Command
 from odoo.exceptions import AccessError, ValidationError
@@ -510,21 +510,21 @@ class TestEmployeeCompanyChange(TestEmployeeCompanyChangeCommon):
 
 
 @tagged('post_install', '-at_install')
-class TestEmployeeCompanyChangeUi(TestEmployeeCompanyChangeCommon, HttpCase):
+class TestEmployeeCompanyChangeUi(TestEmployeeCompanyChangeCommon):
 
-    def _start_company_change_tour(self, tour):
+    def _get_employee_for_admin(self):
         # admin: moving an employee may write payroll fields of the localizations (e.g. Belgian Dimona)
         admin = self.env.ref('base.user_admin')
         admin.company_ids = [(4, self.company_a.id), (4, self.company_b.id)]
-        self.start_tour(
-            f"/odoo/employees/{self.employee.id}",
-            tour,
-            login=admin.login,
-            cookies={'cids': f"{self.company_a.id}-{self.company_b.id}"},
+        return self.employee.with_user(admin).with_context(
+            allowed_company_ids=[self.company_a.id, self.company_b.id],
         )
 
     def test_change_company_tour(self):
-        self._start_company_change_tour('hr_employee_company_change_tour')
+        employee = self._get_employee_for_admin()
+        self.assertFalse(employee.action_change_company(self.company_b.id))
+        with Form(employee) as emp_form:
+            emp_form.company_id = self.company_b
         self.assertEqual(self.employee.company_id, self.company_b)
         self.assertEqual(len(self.employee.version_ids), 1)
 
@@ -533,8 +533,28 @@ class TestEmployeeCompanyChangeUi(TestEmployeeCompanyChangeCommon, HttpCase):
         def _get_company_change_date(version):
             return date(2026, 11, 1) if version.date_version < date(2026, 11, 1) else False
 
+        employee = self._get_employee_for_admin()
         with patch.object(HrVersion, '_get_company_change_date', _get_company_change_date):
-            self._start_company_change_tour('hr_employee_company_move_tour')
+            action = employee.action_change_company(self.company_b.id)
+            self.assertEqual(action['type'], 'ir.actions.act_window')
+            self.assertEqual(action['res_model'], 'hr.employee.company.change.wizard')
+            self.assertEqual(action['name'], 'Move employee to a new company')
+            self.assertEqual(action['target'], 'new')
+
+            # Opening and discarding the wizard leaves the employee's company unchanged
+            Wizard = self.env['hr.employee.company.change.wizard'].with_user(employee.env.user).with_context(
+                allowed_company_ids=[self.company_a.id, self.company_b.id],
+                **action['context'],
+            )
+            discarded_wizard = Form(Wizard)
+            self.assertEqual(discarded_wizard.date_version, date(2026, 11, 1))
+            self.assertEqual(self.employee.company_id, self.company_a)
+
+            # Confirming the wizard moves the employee from the effective date
+            wizard = Form(Wizard)
+            self.assertEqual(wizard.date_version, date(2026, 11, 1))
+            wizard.save().action_confirm()
+
         version_b = self.employee.version_ids.filtered(lambda v: v.company_id == self.company_b)
         self.assertEqual(version_b.date_version, date(2026, 11, 1))
         self.assertEqual(self.version_a.company_id, self.company_a)

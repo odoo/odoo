@@ -130,7 +130,21 @@ class TestExpensesAccessRights(TestExpenseCommon, HttpCase):
             'product_id': self.product_a.id,
             'price_unit': 1000.0,
         })
-        self.start_tour("/odoo", 'hr_expense_access_rights_test_tour', login="test-expense")
+        Expense = self.env['hr.expense'].with_user(user)
+        views = Expense.get_views([(False, 'list'), (False, 'form')])
+        self.assertIn('list', views['views'])
+        self.assertIn('form', views['views'])
+        dashboard = Expense.get_expense_dashboard([])
+        self.assertEqual(dashboard['draft']['amount'], expense.total_amount_currency)
+        records = Expense.web_search_read(
+            [('name', '=', 'First Expense for employee')],
+            {'name': {}, 'state': {}},
+        )['records']
+        self.assertEqual([r['id'] for r in records], [expense.id])
+
+        expense_form = Form(expense.with_user(user))
+        self.assertEqual(expense_form.name, 'First Expense for employee')
+        expense.with_user(user).action_submit()
         self.assertRecordValues(expense, [{'state': 'submitted'}])
 
     def test_expense_user_cant_approve_own_expense(self):

@@ -47,7 +47,45 @@ class TestHrOrgChart(TestHrCommon, HttpCase):
         self.employee_paul.parent_id = self.employee_georges
         self.employee_pierre.parent_id = self.employee_paul
 
-        self.start_tour(f"/odoo/employees/{self.employee_georges.id}", 'indirect_subordinates_tour', login="admin")
+        self.authenticate('admin', 'admin')
+        redirect_model = self.make_jsonrpc_request('/hr/get_redirect_model', {})
+        self.assertEqual(redirect_model, 'hr.employee')
+
+        org_chart = self.make_jsonrpc_request('/hr/get_org_chart', {
+            'employee_id': self.employee_georges.id,
+            'new_parent_id': False,
+            'new_job_id': False,
+            'context': {'max_level': None},
+        })
+        self.assertEqual(org_chart['self']['id'], self.employee_georges.id)
+        self.assertEqual(org_chart['self']['direct_sub_count'], 1)
+        self.assertEqual(org_chart['self']['indirect_sub_count'], 2)
+        self.assertEqual([c['id'] for c in org_chart['children']], [self.employee_paul.id])
+
+        indirect_ids = self.make_jsonrpc_request('/hr/get_subordinates', {
+            'employee_id': self.employee_georges.id,
+            'subordinates_type': 'indirect',
+            'context': {},
+        })
+        self.assertEqual(indirect_ids, [self.employee_pierre.id])
+
+        direct_ids = self.make_jsonrpc_request('/hr/get_subordinates', {
+            'employee_id': self.employee_georges.id,
+            'subordinates_type': 'direct',
+            'context': {},
+        })
+        self.assertEqual(direct_ids, [self.employee_paul.id])
+
+        total_ids = self.make_jsonrpc_request('/hr/get_subordinates', {
+            'employee_id': self.employee_georges.id,
+            'subordinates_type': 'total',
+            'context': {},
+        })
+        self.assertEqual(set(total_ids), {self.employee_paul.id, self.employee_pierre.id})
+
+        default_action = self.employee_georges.get_record_default_action()
+        self.assertEqual(default_action['res_model'], 'hr.employee')
+
         indirect_subordinates = len(self.employee_georges.subordinate_ids - self.employee_georges.child_ids)
         self.assertEqual(indirect_subordinates, 1,
             "Georges should have 1 indirect subordinates: Pierre."

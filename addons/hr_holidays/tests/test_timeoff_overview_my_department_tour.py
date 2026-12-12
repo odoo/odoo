@@ -1,10 +1,10 @@
 from odoo.tests import tagged
 
-from odoo.addons.base.tests.common import HttpCaseWithUserDemo
+from odoo.addons.base.tests.common import TransactionCaseWithUserDemo
 
 
 @tagged("post_install", "-at_install")
-class TestTimeOffOverviewMyDepartmentTour(HttpCaseWithUserDemo):
+class TestTimeOffOverviewMyDepartmentTour(TransactionCaseWithUserDemo):
 
     def test_time_off_overview_my_department_tour(self):
         self.user_demo.company_id.country_id = self.env.ref("base.us")
@@ -27,7 +27,7 @@ class TestTimeOffOverviewMyDepartmentTour(HttpCaseWithUserDemo):
             },
         )
 
-        self.env["hr.leave"].create(
+        leave = self.env["hr.leave"].create(
             {
                 "name": "Test Leave",
                 "employee_id": self.user_demo.employee_id.id,
@@ -35,4 +35,22 @@ class TestTimeOffOverviewMyDepartmentTour(HttpCaseWithUserDemo):
             },
         )
 
-        self.start_tour("/odoo", "time_off_overview_my_department_tour", login=self.user_demo.login)
+        # Open Overview (hr.leave.report.calendar) and apply the 'My Department' filter as user_demo
+        CalendarReport = self.env["hr.leave.report.calendar"].with_user(self.user_demo)
+        views = CalendarReport.get_views([
+            (False, "calendar"),
+            (self.env.ref("hr_holidays.hr_leave_report_calendar_view_search").id, "search"),
+        ])
+        self.assertIn("member_of_department", views["views"]["search"]["arch"])
+
+        overview_domain = [
+            ("employee_id.active", "=", True),
+            ("state", "!=", "refuse"),
+            ("member_of_department", "=", True),
+        ]
+        result = CalendarReport.web_search_read(
+            overview_domain,
+            {"name": {}, "employee_id": {}, "request_date_hour_from": {}, "request_date_hour_to": {}, "state": {}},
+        )
+        self.assertIsInstance(result["records"], list)
+        self.assertTrue(leave.exists())

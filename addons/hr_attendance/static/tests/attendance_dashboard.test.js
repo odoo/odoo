@@ -18,6 +18,7 @@ class HrAttendance extends models.Model {
         selection: [
             ["draft", "To Review"],
             ["validated", "Reviewed"],
+            ["refused", "Refused"],
         ],
     });
 
@@ -32,12 +33,15 @@ class HrAttendance extends models.Model {
             <search>
                 <filter name="state_draft" string="To Review" domain="[('state', '=', 'draft')]"/>
                 <filter name="state_validated" string="Reviewed" domain="[('state', '=', 'validated')]"/>
+                <filter name="state_refused" string="Refused" domain="[('state', '=', 'refused')]"/>
             </search>`,
         list: `
             <list js_class="attendance_list_view">
                 <field name="name"/>
                 <field name="state"/>
                 <button name="action_validate" type="object" string="Approve"/>
+                <button name="action_refuse" type="object" string="Refuse"/>
+                <button name="action_reset_to_draft" type="object" string="To Review"/>
             </list>`,
     };
 }
@@ -52,6 +56,14 @@ onRpc("hr.attendance", "get_attendance_dashboard_data", function ({ args }) {
 });
 onRpc("hr.attendance", "action_validate", function ({ args }) {
     this.env["hr.attendance"].write(args[0], { state: "validated" });
+    return true;
+});
+onRpc("hr.attendance", "action_refuse", function ({ args }) {
+    this.env["hr.attendance"].write(args[0], { state: "refused" });
+    return true;
+});
+onRpc("hr.attendance", "action_reset_to_draft", function ({ args }) {
+    this.env["hr.attendance"].write(args[0], { state: "draft" });
     return true;
 });
 
@@ -95,4 +107,36 @@ test("the counters are not shown on My Attendances", async () => {
     });
     expect(".o_attendance_kpi").toHaveCount(0);
     expect.verifySteps([]);
+});
+
+test("toggling a counter off, refusing, and resetting to draft updates counters", async () => {
+    await mountView({
+        type: "list",
+        resModel: "hr.attendance",
+        domain: [["employee", "=", "Marc"]],
+    });
+    expect(".o_attendance_kpi[name='to_review'] .o_attendance_kpi_value").toHaveText("2");
+    expect.verifySteps([`counters of [["employee","=","Marc"]]`]);
+
+    // Toggle counter on, then off
+    await contains(".o_attendance_kpi[name='to_review']").click();
+    expect(".o_attendance_kpi[name='to_review']").toHaveAttribute("aria-pressed", "true");
+    await contains(".o_attendance_kpi[name='to_review']").click();
+    expect(".o_attendance_kpi[name='to_review']").toHaveAttribute("aria-pressed", "false");
+    expect.verifySteps([
+        `counters of [["employee","=","Marc"]]`,
+        `counters of [["employee","=","Marc"]]`,
+    ]);
+
+    // Refuse first row -> counter drops from 2 to 1
+    await contains(".o_data_row:first-child button[name='action_refuse']").click();
+    expect(".o_data_row:first-child .o_data_cell[name='state']").toHaveText("Refused");
+    expect(".o_attendance_kpi[name='to_review'] .o_attendance_kpi_value").toHaveText("1");
+    expect.verifySteps([`counters of [["employee","=","Marc"]]`]);
+
+    // Reset refused row back to draft -> counter returns to 2
+    await contains(".o_data_row:first-child button[name='action_reset_to_draft']").click();
+    expect(".o_data_row:first-child .o_data_cell[name='state']").toHaveText("To Review");
+    expect(".o_attendance_kpi[name='to_review'] .o_attendance_kpi_value").toHaveText("2");
+    expect.verifySteps([`counters of [["employee","=","Marc"]]`]);
 });

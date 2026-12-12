@@ -1,20 +1,33 @@
 import { expect, test } from "@odoo/hoot";
 import { queryAllTexts, waitFor } from "@odoo/hoot-dom";
+import { animationFrame, mockDate, runAllTimers } from "@odoo/hoot-mock";
 import {
+    clickSave,
+    contains,
     defineActions,
+    defineModels,
+    fields,
     getService,
     makeMockServer,
+    models,
     mountView,
     mountWithCleanup,
     onRpc,
 } from "@web/../tests/web_test_helpers";
 import { defineHrModels } from "@hr/../tests/hr_test_helpers";
 import { HrEmployee } from "@hr/../tests/mock_server/mock_models/hr_employee";
+import { HrVersion } from "@hr/../tests/mock_server/mock_models/hr_version";
 import { WebClient } from "@web/webclient/webclient";
 import { patch } from "@web/core/utils/patch";
 import { registry } from "@web/core/registry";
 
+class HrEmployeeType extends models.Model {
+    _name = "hr.employee.type";
+    name = fields.Char();
+}
+
 defineHrModels();
+defineModels([HrEmployeeType]);
 
 async function assertVersionOrderOnCreate(initialDates, newDate, expectedOrder, message) {
     const { env } = await makeMockServer();
@@ -152,4 +165,113 @@ test("versions_timeline widget still fetches display_name when the form is opene
     expect(".o_dialog .o_form_view .o_control_panel").toHaveCount(0);
     expect.verifySteps(["display_name"]);
     expect(".o_dialog .o_arrow_button_current").toHaveText("Jan 01, 2025");
+});
+
+test("versions_timeline contract tooltips, ContractEndDialog and create_version", async () => {
+    mockDate("2024-01-01 10:00:00");
+    HrEmployee._fields.employee_type_id = fields.Many2one({
+        relation: "hr.employee.type",
+    });
+    HrVersion._fields.employee_type_id = fields.Many2one({
+        relation: "hr.employee.type",
+    });
+    const { env } = await makeMockServer();
+    const empTypeId = env["hr.employee.type"].create({ name: "Employee" });
+    const employeeId = env["hr.employee"].create({
+        name: "Bob M.",
+        employee_type_id: empTypeId,
+    });
+    const versionId = env["hr.version"].create({
+        date_version: "2024-01-01",
+        display_name: "Jan 01, 2024",
+        employee_id: employeeId,
+        employee_type_id: empTypeId,
+        contract_date_start: "2024-01-10",
+        contract_date_end: false,
+    });
+    env["hr.employee"].write([employeeId], {
+        version_id: versionId,
+        version_ids: [versionId],
+        contract_date_start: "2024-01-10",
+    });
+
+    onRpc("hr.employee", "web_save", ({ args }) => {
+        const vals = args[1];
+        const versionVals = {};
+        if ("contract_date_start" in vals) {
+            versionVals.contract_date_start = vals.contract_date_start;
+        }
+        if ("contract_date_end" in vals) {
+            versionVals.contract_date_end = vals.contract_date_end;
+        }
+        if (Object.keys(versionVals).length) {
+            env["hr.version"].write([versionId], versionVals);
+        }
+        if (vals.fixed_term) {
+            expect.step(`save_fixed_term:${vals.contract_date_end}`);
+        }
+    });
+
+    onRpc("hr.employee", "create_version", ({ args }) => {
+        const [empId, vals] = args;
+        expect(empId).toBe(employeeId);
+        expect.step("create_version");
+        const dateStr =
+            typeof vals.date_version === "string"
+                ? vals.date_version.slice(0, 10)
+                : "2024-01-12";
+        const newVersionId = env["hr.version"].create({
+            date_version: dateStr,
+            display_name: luxon.DateTime.fromISO(dateStr).toFormat("MMM dd, yyyy"),
+            employee_id: employeeId,
+            employee_type_id: empTypeId,
+            contract_date_start: false,
+            contract_date_end: false,
+        });
+        env["hr.employee"].write([employeeId], {
+            version_id: newVersionId,
+            version_ids: [versionId, newVersionId],
+        });
+        return newVersionId;
+    });
+
+    await mountView({
+        type: "form",
+        resModel: "hr.employee",
+        resId: employeeId,
+        arch: `
+            <form js_class="hr_employee_form">
+                <header>
+                    <field name="version_id" widget="versions_timeline"/>
+                </header>
+                <sheet>
+                    <field name="name"/>
+                    <field name="employee_type_id"/>
+                    <field name="contract_date_start"/>
+                    <field name="contract_date_end"/>
+                    <field name="fixed_term" invisible="1"/>
+                </sheet>
+            </form>`,
+    });
+
+    expect(".o_arrow_button_wrap button[data-tooltip^='Employee:']").toHaveCount(1);
+
+    // Set contract end date -> ContractEndDialog opens and 'Correct terms' saves with fixed_term
+    await contains(".o_field_widget[name='contract_date_end'] .o_input").click();
+    await waitFor(".o_datetime_picker");
+    await contains('.o_datetime_picker .o_date_item_cell:not(.o_out_of_range):contains("/^11$/")').click();
+    await waitFor(".modal button.btn-primary");
+    await contains(".modal button.btn-primary").click();
+    await runAllTimers();
+    await expect.waitForSteps(["save_fixed_term:2024-01-11"]);
+    await animationFrame();
+    expect(".modal").toHaveCount(0);
+
+    // Create new version via timeline datepicker -> new version without contract shows 'No contract' tooltip
+    await contains(".o_field_widget[name='version_id'] button[title='New Employee Record']").click();
+    await waitFor(".o_datetime_picker");
+    await contains('.o_datetime_picker .o_date_item_cell:not(.o_out_of_range):contains("/^12$/")').click();
+    await expect.waitForSteps(["create_version"]);
+    await waitFor(".o_arrow_button_wrap .o_arrow_button:contains('Jan 12, 2024')");
+    expect(".o_arrow_button_wrap button[data-tooltip='No contract']").toHaveCount(1);
 });

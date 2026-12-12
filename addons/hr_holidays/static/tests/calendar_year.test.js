@@ -6,6 +6,7 @@ import { clickDate, closeCwPopOver } from "@web/../tests/views/calendar/calendar
 import { defineHrHolidaysModels } from "@hr_holidays/../tests/hr_holidays_test_helpers";
 import { HrLeave } from "@hr_holidays/../tests/mock_server/mock_models/hr_leave";
 import { TimeOffCalendarModel } from "@hr_holidays/views/calendar/calendar_model";
+import { TimeOffCalendarCommonRenderer } from "@hr_holidays/views/calendar/common/calendar_common_renderer";
 
 describe.current.tags("desktop");
 defineHrHolidaysModels();
@@ -160,4 +161,117 @@ test("a time off in hours ends inside the day it names", async () => {
 
     await clickDate("2024-01-10");
     expect(".o_calendar_popover_holidays").toHaveCount(0);
+});
+
+test("month view renders day and half_day leaves as resizable all-day events, not hour leaves", async () => {
+    mockDate("2026-10-01 12:00:00", 0);
+    HrLeave._records = [
+        {
+            id: 1,
+            display_name: "Full day leave",
+            employee_id: 100,
+            state: "confirm",
+            date_from: "2026-10-05 00:00:00",
+            date_to: "2026-10-06 00:00:00",
+            work_entry_type_request_unit: "day",
+            can_reschedule: true,
+        },
+        {
+            id: 2,
+            display_name: "Half day leave",
+            employee_id: 100,
+            state: "confirm",
+            date_from: "2026-10-07 08:00:00",
+            date_to: "2026-10-07 12:00:00",
+            work_entry_type_request_unit: "half_day",
+            request_duration: "am",
+            can_reschedule: true,
+        },
+        {
+            id: 3,
+            display_name: "Hour leave",
+            employee_id: 100,
+            state: "confirm",
+            date_from: "2026-10-08 08:00:00",
+            date_to: "2026-10-08 10:00:00",
+            work_entry_type_request_unit: "hour",
+            can_reschedule: true,
+        },
+    ];
+    onRpc("get_mandatory_days", () => ({}));
+    onRpc("get_unusual_days", () => ({}));
+    onRpc("get_special_days_data", () => ({ bankHolidays: [], mandatoryDays: [] }));
+    onRpc("hr.employee", "get_time_off_dashboard_data", () => ({
+        allocation_data: {},
+        allocations_number: "",
+    }));
+    onRpc("has_group", () => false);
+
+    await mountView({
+        type: "calendar",
+        resModel: "hr.leave",
+        arch: `
+            <calendar js_class="time_off_calendar_dashboard"
+                      date_start="date_from"
+                      date_stop="date_to"
+                      event_open_popup="1"
+                      quick_create="0"
+                      hide_time="1"
+                      mode="month">
+                <field name="display_name" string=""/>
+                <field name="work_entry_type_id" filters="1" invisible="1" color="color"/>
+                <field name="state" invisible="1"/>
+            </calendar>`,
+    });
+
+    // Full-day and half-day leaves both get the all-day remap and end resize handle on month grid;
+    // hour leaves do not get a day-border resize handle on month grid
+    expect(".o_event[data-event-id='1'] .o_calendar_resizer_end").toHaveCount(1);
+    expect(".o_event[data-event-id='2'] .o_calendar_resizer_end").toHaveCount(1);
+    expect(".o_event[data-event-id='3'] .o_calendar_resizer_end").toHaveCount(0);
+
+    // Direct unit check on convertRecordToEvent for hour vs day/half_day on month grid
+    const renderer = Object.create(TimeOffCalendarCommonRenderer.prototype);
+    renderer.props = {
+        model: {
+            resModel: "hr.leave",
+            scale: "month",
+            canEdit: true,
+            isDateHidden: () => false,
+        },
+    };
+    const hourEv = renderer.convertRecordToEvent({
+        id: 3,
+        title: "Hour leave",
+        start: luxon.DateTime.fromISO("2026-10-08T08:00:00"),
+        end: luxon.DateTime.fromISO("2026-10-08T10:00:00"),
+        isAllDay: false,
+        rawRecord: { work_entry_type_request_unit: "hour", can_reschedule: true },
+    });
+    expect(hourEv.durationEditable).toBe(false);
+    expect(hourEv.startEditable).toBe(true);
+});
+
+test("makeContextDefaults sets 07:00-19:00 request_date_hour defaults on year click", async () => {
+    mockTimeZone("Etc/UTC");
+    const model = Object.create(TimeOffCalendarModel.prototype);
+    model.meta = {
+        fieldMapping: {
+            date_start: "request_date_hour_from",
+            date_stop: "request_date_hour_to",
+        },
+        fields: {
+            request_date_hour_from: { type: "datetime" },
+            request_date_hour_to: { type: "datetime" },
+        },
+        scale: "year",
+        context: { employee_id: [100] },
+    };
+    const ctx = model.makeContextDefaults({
+        request_date_hour_from: "2026-01-01",
+        request_date_hour_to: "2026-01-01",
+    });
+    expect(ctx.default_employee_id).toBe(100);
+    expect(ctx.default_request_date_hour_from).toBe("2026-01-01 07:00:00");
+    expect(ctx.default_request_date_hour_to).toBe("2026-01-01 19:00:00");
 });

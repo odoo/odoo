@@ -64,6 +64,10 @@ This module is compatible with the Invoicing, Sale, Project and Payroll app in o
             'hr_expense/static/src/js/tours/*.js',
             'hr_expense/static/src/js/web/*.js',
         ],
+        'web.assets_unit_tests': [
+            'hr_expense/static/tests/**/*',
+            ('remove', 'hr_expense/static/tests/tours/**/*'),
+        ],
         'web.assets_tests': [
             'hr_expense/static/tests/tours/*.js',
         ],

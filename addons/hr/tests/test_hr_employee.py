@@ -11,7 +11,7 @@ from odoo.fields import Domain
 from odoo.tests import Form, users, new_test_user, HttpCase, tagged, TransactionCase
 from odoo.addons.hr.tests.common import TestHrCommon
 from odoo.tools import mute_logger
-from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.exceptions import AccessError, RedirectWarning, UserError, ValidationError
 from psycopg2.errors import NotNullViolation
 
 # 1x1 px pictures, to tell an employee's own photo from its user's avatar.
@@ -1039,13 +1039,12 @@ class TestHrEmployee(TestHrCommon):
 
 
 @tagged('-at_install', 'post_install')
-class TestHrEmployeeLinks(HttpCase):
+class TestHrEmployeeLinks(TransactionCase):
     def test_shared_private_link_permissions(self):
         """
         Employees not part of group_hr_user are not supposed to be able to see
         private employees pages (e.g.: from a shared link).
-        The tour will check if the correct redirection warning appears when such
-        case happens.
+        Verify that get_views raises the expected RedirectWarning to the public employee list.
         """
         user_amy = new_test_user(
             self.env,
@@ -1056,12 +1055,20 @@ class TestHrEmployeeLinks(HttpCase):
         employee_sonic = self.env['hr.employee'].create({
             'name': 'Sonic the Hedgehog',
         })
-        with mute_logger('odoo.http'):  # ignore raised RedirectWarning
-            self.start_tour(
-                f"/odoo/employees/{employee_sonic.id}",
-                "check_public_employee_link_redirect",
-                login=user_amy.login,
-            )
+        with self.assertRaises(RedirectWarning) as cm:
+            self.env['hr.employee'].with_user(user_amy).get_views([(False, 'form')])
+
+        message, action_id, button_text = cm.exception.args[:3]
+        self.assertEqual(
+            ' '.join(message.split()),
+            'You are not allowed to access "Employee" (hr.employee) records. We can redirect you to the public employee list.',
+        )
+        self.assertEqual(action_id, self.env.ref('hr.hr_employee_public_action').id)
+        self.assertEqual(button_text, "Employees profile")
+        self.assertEqual(
+            self.env['hr.employee.public'].with_user(user_amy).browse(employee_sonic.id).name,
+            'Sonic the Hedgehog',
+        )
 
 
 @tagged('-at_install', 'post_install')

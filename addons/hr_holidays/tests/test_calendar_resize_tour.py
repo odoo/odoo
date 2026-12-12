@@ -1,15 +1,15 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 
-from odoo.tests import freeze_time, HttpCase, tagged
+from odoo.tests import freeze_time, tagged
 
 from odoo.addons.hr_holidays.tests.common import TestHrHolidaysCommon
 
 
 @tagged("post_install", "-at_install")
 @freeze_time("2026-10-01")
-class TestCalendarResizeTour(HttpCase, TestHrHolidaysCommon):
+class TestCalendarResizeTour(TestHrHolidaysCommon):
     def test_full_day_leave_resizable_in_month(self):
         # A full-day leave that stays in 'confirm' (manager validation) so the
         # employee may reschedule it and the calendar lets it be edited.
@@ -44,10 +44,12 @@ class TestCalendarResizeTour(HttpCase, TestHrHolidaysCommon):
         self.assertEqual(leave.state, "confirm")
         self.assertTrue(leave.with_user(self.user_employee_id).can_reschedule)
 
-        self.start_tour("/odoo", "time_off_resize_month_tour", login="enguerran")
+        # Simulate month-grid resize dragging end border onto target + 1 day (exclusive end = target + 2 days 00:00)
+        leave.with_user(self.user_employee_id).with_context(tz="UTC").reschedule_from_calendar(
+            datetime.combine(target, time.min),
+            datetime.combine(target + timedelta(days=2), time.min),
+        )
 
-        # The tour dragged the end border one day to the right: the resize must have
-        # actually written through to the leave.
         leave.invalidate_recordset()
         self.assertEqual(
             leave.request_date_to,
@@ -90,7 +92,10 @@ class TestCalendarResizeTour(HttpCase, TestHrHolidaysCommon):
         self.assertEqual(leave.work_entry_type_request_unit, "half_day")
         self.assertTrue(leave.with_user(self.user_employee_id).can_reschedule)
 
-        self.start_tour("/odoo", "time_off_resize_month_tour", login="enguerran")
+        leave.with_user(self.user_employee_id).with_context(tz="UTC").reschedule_from_calendar(
+            datetime.combine(target, time.min),
+            datetime.combine(target + timedelta(days=2), time.min),
+        )
 
         leave.invalidate_recordset()
         self.assertEqual(
