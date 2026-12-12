@@ -3472,12 +3472,12 @@ class HrEmployee(models.Model):
         """
         self.ensure_one()
         valid_versions = self.sudo()._get_versions_with_contract_overlap_with_period(date_from.date(), date_to.date())
-        employee_tz = ZoneInfo(self.tz) if self.tz else None
+        employee_tz = ZoneInfo(self._get_tz(date_from))
         if not valid_versions:
             calendar = self.resource_calendar_id
             return calendar.get_work_duration_data(
-                date_from,
-                date_to,
+                date_from.astimezone(employee_tz),
+                date_to.astimezone(employee_tz),
                 domain=[('company_id', 'in', [False, self.company_id.id]), ('count_as', '=', 'absence')])
         duration_data = {'days': 0, 'hours': 0}
         for version in valid_versions:
@@ -3486,8 +3486,8 @@ class HrEmployee(models.Model):
             calendar = version.resource_calendar_id
             version_duration_data = calendar\
                 .get_work_duration_data(
-                    max(date_from, version_start),
-                    min(date_to, version_end),
+                    max(date_from, version_start).astimezone(employee_tz),
+                    min(date_to, version_end).astimezone(employee_tz),
                     domain=[('company_id', 'in', [False, version.company_id.id]), ('count_as', '=', 'absence')])
             duration_data['days'] += version_duration_data['days']
             duration_data['hours'] += version_duration_data['hours']
