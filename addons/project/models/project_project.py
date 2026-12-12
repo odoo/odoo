@@ -1072,7 +1072,22 @@ class ProjectProject(models.Model):
         if self.is_template:
             action['context'].update({'template_project': True})
             action['views'] = [(view_id, view_type) for view_id, view_type in action['views'] if view_type not in ('pivot', 'graph')]
+            # focus the calendar on the first task it displays, using the action's domain and default search filter
+            [(first_deadline,)] = self.env['project.task']._read_group(
+                self._get_template_displayed_tasks_domain(),
+                aggregates=['date_deadline:min'],
+            )
+            if first_deadline:
+                action['context']['initial_date'] = first_deadline
         return action
+
+    def _get_template_displayed_tasks_domain(self):
+        self.ensure_one()
+        return [
+            ('project_id', '=', self.id),
+            ('has_template_ancestor', '=', False),
+            ('is_closed', '=', False),
+        ]
 
     def action_view_all_rating(self):
         """ return the action to see all the rating of the project and activate default filters"""
