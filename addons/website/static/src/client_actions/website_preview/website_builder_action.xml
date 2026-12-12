@@ -3,9 +3,11 @@
 
 <t t-name="website.WebsiteBuilderClientAction">
     <t t-set="show_404_page_message" t-value="this.state.is404 and !this.state.isEditing"/>
+    <t t-set="preview_banner" t-value="!this.state.isEditing and this.state.previewBanner"/>
     <div class="d-flex h-100 w-100" t-ref="this.containerRef">
         <div class="d-flex flex-column flex-grow-1 flex-basis-0 min-w-0">
             <CreatePageMessage t-if="show_404_page_message" createPage="() => this.onNewPage(true)"/>
+            <PreviewBanner t-elif="preview_banner" t-key="preview_banner" message="preview_banner"/>
             <div class="o_website_preview flex-grow-1" t-att-class="this.state.isEditing ? '' : 'border-top'" t-ref="this.websitePreviewRef">
                 <div class="o_iframe_container" t-ref="this.iframeContainerRef">
                     <iframe t-if="!this.testMode" t-att-src="this.iframeFallbackUrl"

@@ -6,7 +6,7 @@ import { isVisible } from "@web/core/utils/ui";
 
 import { FullscreenIndication } from "../components/fullscreen_indication/fullscreen_indication";
 import { WebsiteLoader } from "../components/website_loader/website_loader";
-import { EventBus, proxy } from "@odoo/owl";
+import { EventBus, markup, proxy } from "@odoo/owl";
 
 const websiteSystrayRegistry = registry.category("website_systray");
 
@@ -168,6 +168,7 @@ export const websiteService = {
                         viewXmlid,
                         defaultLangName,
                         langName,
+                        previewBanner,
                     } = dataset;
                     // We ignore multiple menus with the same `content_menu_id`
                     // in the DOM, since it's possible to have different
@@ -205,6 +206,8 @@ export const websiteService = {
                         lang: jsToPyLocale(document.documentElement.getAttribute("lang")),
                         defaultLangName: defaultLangName,
                         langName: langName,
+                        // markup: preview_banner is escaped (or Markup) in website.layout
+                        previewBanner: previewBanner ? markup(previewBanner) : false,
                         direction: document.documentElement.querySelector("#wrapwrap.o_rtl")
                             ? "rtl"
                             : "ltr",
@@ -240,6 +243,9 @@ export const websiteService = {
             },
             get is404() {
                 return currentMetadata.viewXmlid === "website.page_404";
+            },
+            get previewBanner() {
+                return currentMetadata.previewBanner;
             },
             get currentLocation() {
                 const path = decodeURIComponent(this.contentWindow.location.pathname);
