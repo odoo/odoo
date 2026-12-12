@@ -2,6 +2,12 @@
 <odoo>
 
 <template id="website_sale.snippets" inherit_id="website.snippets" name="e-commerce snippets">
+    <xpath
+        expr="//snippets[@id='snippet_groups']/t[@snippet-group='ecommerce']"
+        position="attributes"
+    >
+        <attribute name="string">eCommerce</attribute>
+    </xpath>
     <xpath expr="//t[@id='sale_products_hook']" position="replace">
         <t
             string="Products Carousel"
