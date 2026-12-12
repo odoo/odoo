@@ -1,0 +1,26 @@
+.o_location_selector_number {
+    width: 2rem;
+    height: 2rem;
+    background-color: color-mix(in srgb, var(--primary) 10%, transparent);
+    color: var(--primary-text-emphasis);
+}
+
+.o_location_selector_location {
+    &:has([name="location_name"]:focus-visible) {
+        box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
+    }
+
+    [name="location_name"]:focus-visible {
+        outline: none;
+
+        &::after {
+            box-shadow: none;
+        }
+    }
+}
+
+@media (hover: hover) {
+    .o_location_selector_location:not(:only-child):has(button[name="location_name"]):hover {
+        --border-color: var(--primary);
+    }
+}

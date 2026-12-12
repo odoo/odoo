@@ -4,26 +4,22 @@
     <t t-name="website.locationSelector.component">
         <!-- Mobile view -->
         <t t-if="this.state.isSmall">
-            <!-- Search bar -->
-            <t t-if="this.showSearchbar and this.showSidebar"
-                t-call="website.locationSelector.searchbar" />
-
-            <!-- "List view / Map view" navigation -->
-            <div class="nav nav-tabs" t-if="this.showSidebar">
+            <div
+                t-if="this.showSidebar and (this.showSearchbar or this.state.viewMode === 'map')"
+                name="location_selector_mobile_header"
+                class="border-bottom p-3"
+                t-ref="this.mobileHeaderRef"
+            >
                 <button
-                    class="o_location_selector_mobile_tab btn flex-grow-1 border-0 rounded-0 py-3 bg-transparent"
-                    t-att-class="{'border-bottom active': this.state.viewMode === 'list'}"
+                    t-if="this.state.viewMode === 'map'"
+                    type="button"
+                    class="btn btn-light"
                     t-on-click="() => this.state.viewMode = 'list'"
                 >
-                    List view
+                    <i class="oi me-1" data-icon="arrow_back" role="img" aria-hidden="true"/>Back to list
                 </button>
-                <button
-                    class="o_location_selector_mobile_tab btn flex-grow-1 border-0 rounded-0 py-3 bg-transparent"
-                    t-att-class="{'border-bottom border-primary fw-bold active': this.state.viewMode === 'map'}"
-                    t-on-click="() => this.state.viewMode = 'map'"
-                >
-                    Map view
-                </button>
+                <!-- Search bar -->
+                <t t-else="" t-call="website.locationSelector.searchbar"/>
             </div>
 
             <!-- Component -->
@@ -34,16 +30,16 @@
                     locations="this.locations"
                     selectedLocationId="this.state.selectedLocationId.toString()"
                     setSelectedLocation.bind="this.setSelectedLocation"
+                    readonly="this.isReadonly"
+                    showDetails="this.showDetailsTextArea"
                     showDetailsTextArea="this.showDetailsTextArea"
                     showDetailsTooltip="this.showDetailsTooltip"
                     showEmail="this.props.showEmail"
                     showImage="this.props.showImage"
-                    showIndexes="this.showIndexes"
                     showPhone="this.props.showPhone"
-                    showPinIndicator="this.showPinIndicator"
                     showWebsite="this.props.showWebsite"
-                    singleLineAddress="this.props.singleLineAddress"
                     validateSelection="this.validateSelection"
+                    viewOnMap.bind="this.viewOnMap"
                 />
             </div>
         </t>
@@ -56,13 +52,16 @@
             <section
                 t-if="this.showSidebar"
                 id="location_selector_list_view"
-                class="o_location_selector_view col-md-4 d-flex flex-grow-1 flex-column"
+                class="o_location_selector_view col-md-5 col-lg-4 d-flex flex-column"
             >
-
-                <!-- Search bar -->
-                <t t-if="this.showSearchbar" t-call="website.locationSelector.searchbar">
-                    <t t-set="wrapClass" t-value="'d-flex'" />
-                </t>
+                <div
+                    t-if="this.showSearchbar"
+                    name="location_selector_sidebar_header"
+                    class="d-flex flex-column gap-3 px-3 pt-3"
+                >
+                    <!-- Search bar -->
+                    <t t-call="website.locationSelector.searchbar"/>
+                </div>
 
                 <!-- List group -->
                 <LocationList
@@ -71,30 +70,35 @@
                     locations="this.locations"
                     selectedLocationId="this.state.selectedLocationId.toString()"
                     setSelectedLocation.bind="this.setSelectedLocation"
+                    hoveredLocationId="this.hoveredLocationId"
+                    readonly="this.isReadonly"
+                    showDetails="this.showDetailsTextArea"
+                    showEmail="this.props.showEmail"
                     showImage="this.props.showImage"
-                    showIndexes="this.showIndexes"
-                    showPinIndicator="this.showPinIndicator"
+                    showPhone="this.props.showPhone"
+                    showWebsite="this.props.showWebsite"
+                    validateSelection="this.validateSelection"
                     visibleLocations="this.state.visibleLocations"
                 />
             </section>
 
             <!-- Map view -->
-            <section class="o_location_selector_view col-md-8 d-flex flex-grow-1 border-start">
+            <section class="o_location_selector_view position-relative d-flex flex-grow-1">
                 <MapContainer
                     locations="this.locations"
                     mapZoom="this.mapZoom"
                     pressControlToZoom="this.pressControlToZoom"
                     selectedLocationId="this.state.selectedLocationId.toString()"
                     setSelectedLocation.bind="this.setSelectedLocation"
+                    setHoveredLocation.bind="this.setHoveredLocation"
+                    readonly="this.isReadonly"
                     setVisibleLocations="(l) => this.setVisibleLocations?.(l)"
                     showDetailsTextArea="this.showDetailsTextArea"
                     showDetailsTooltip="this.showDetailsTooltip"
                     showEmail="this.props.showEmail"
-                    showIndexes="this.showIndexes"
                     showLocationNameOnMarkerHover="this.showLocationNameOnMarkerHover"
                     showPhone="this.props.showPhone"
                     showWebsite="this.props.showWebsite"
-                    singleLineAddress="this.props.singleLineAddress"
                     validateSelection="this.validateSelection"
                 />
             </section>
@@ -103,10 +107,10 @@
     </t>
 
     <t t-name="website.locationSelector.searchbar">
-        <div role="search" class="input-group p-3 border-bottom" t-att-class="wrapClass">
+        <div role="search" name="location_selector_search" class="input-group">
             <input
                 id="o_location_selector_search"
-                class="search-query form-control oe_search_box border-0 text-bg-light"
+                class="search-query oe_search_box form-control border-0 bg-light"
                 t-model.proxy.lazy="this.state.searchQuery"
                 t-att-placeholder="this.props.mapSearchbarPlaceholder"
             />
