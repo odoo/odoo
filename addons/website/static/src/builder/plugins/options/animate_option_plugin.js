@@ -6,9 +6,16 @@ import { AnimateOption } from "./animate_option";
 import { _t } from "@web/core/l10n/translation";
 import { AnimateText } from "./animate_text";
 import { isHtmlContentSupported } from "@html_editor/core/selection_plugin";
-import { ancestors, closestElement, findFurthest } from "@html_editor/utils/dom_traversal";
+import {
+    ancestors,
+    closestElement,
+    descendants,
+    findFurthest,
+} from "@html_editor/utils/dom_traversal";
+import { isBlock } from "@html_editor/utils/blocks";
 import { ANIMATE } from "@html_builder/utils/option_sequence";
 import { childNodeIndex, DIRECTIONS, nodeSize } from "@html_editor/utils/position";
+import { isTextNode } from "@html_editor/utils/dom_info";
 import { BuilderAction } from "@html_builder/core/builder_action";
 import { EmphasizeAnimatedText } from "./emphasize_animated_text";
 import { handleImagesIfDataset } from "@html_builder/utils/image";
@@ -234,6 +241,7 @@ export class AnimateOptionPlugin extends Plugin {
      * (null if splits are prevented by an unsplittable node)
      */
     splitForAnimatedText({ anchorNode, focusNode, commonAncestorContainer }) {
+        const systemNodeSelectors = this.getResource("system_node_selectors").join(",");
         let commonAncestor = commonAncestorContainer;
         for (let [node, forward] of [
             [anchorNode, true],
@@ -255,7 +263,13 @@ export class AnimateOptionPlugin extends Plugin {
                 }
                 const updatingCommonAncestor = commonAncestor === node.parentNode;
                 const splitIndex = childNodeIndex(node);
-                if (forward ? splitIndex > 0 : splitIndex < node.parentNode.childNodes.length - 1) {
+                const siblingEls = [...node.parentNode.childNodes];
+                const hasContentToSplitOut = (
+                    forward ? siblingEls.slice(0, splitIndex) : siblingEls.slice(splitIndex + 1)
+                ).some(
+                    (sibling) => !(systemNodeSelectors && sibling.matches?.(systemNodeSelectors))
+                );
+                if (hasContentToSplitOut) {
                     // Split the node if needed, abort if unsplittable (unless it is animated text)
                     if (
                         this.dependencies.split.isUnsplittable(node.parentNode) &&
@@ -263,10 +277,19 @@ export class AnimateOptionPlugin extends Plugin {
                     ) {
                         return;
                     }
-                    node = this.dependencies.split.splitElement(
+                    const splitEls = this.dependencies.split.splitElement(
                         node.parentNode,
                         splitIndex + (forward ? 0 : 1)
-                    )[forward ? 1 : 0];
+                    );
+                    node = splitEls[forward ? 1 : 0];
+                    // Splitting an animated text leaves the space between its
+                    // two parts inside one of them: an animated text is
+                    // displayed as an inline block, so a space at its edges is
+                    // not rendered.
+                    const splitOutEl = splitEls[forward ? 0 : 1];
+                    if (splitOutEl.classList.contains("o_animated_text")) {
+                        this.keepEdgeSpaces(splitOutEl);
+                    }
                 } else {
                     node = node.parentNode;
                 }
@@ -280,6 +303,22 @@ export class AnimateOptionPlugin extends Plugin {
             commonAncestor = updatedCommonAncestor || commonAncestor;
         }
         return commonAncestor;
+    }
+    /**
+     * Makes the spaces at the edges of the given element non-breaking, as an
+     * inline block does not render its edge spaces otherwise.
+     *
+     * @param {HTMLElement} el
+     */
+    keepEdgeSpaces(el) {
+        const nodes = descendants(el).filter(isTextNode);
+        if (nodes[0]?.data.startsWith(" ")) {
+            nodes[0].data = "\u00A0" + nodes[0].data.slice(1);
+        }
+        const last = nodes.at(-1);
+        if (last?.data.endsWith(" ")) {
+            last.data = last.data.slice(0, -1) + "\u00A0";
+        }
     }
     /**
      * Create a span with the default animation, on the selection
@@ -306,7 +345,26 @@ export class AnimateOptionPlugin extends Plugin {
         If these splits would split an unsplittable node, we abort
         */
         const selection = this.dependencies.split.splitSelection();
-        const commonAncestor = this.splitForAnimatedText(selection);
+        const { anchorNode, focusNode, commonAncestorContainer } = selection;
+        const animatedTextAncestor = closestElement(commonAncestorContainer, ".o_animated_text");
+        const isSelectionBoundary = (el) =>
+            isBlock(el) ||
+            this.dependencies.split.isUnsplittable(el) ||
+            (el.classList.contains("o_text_highlight") &&
+                descendants(el)
+                    .filter(isTextNode)
+                    .some((node) => !selection.intersectsNode(node)));
+
+        const commonAncestor = this.splitForAnimatedText({
+            anchorNode,
+            focusNode,
+            // The animated text wraps the inline ancestors of the selection,
+            // at least up to the animated text containing it, which is split.
+            commonAncestorContainer: closestElement(
+                animatedTextAncestor || commonAncestorContainer,
+                isSelectionBoundary
+            ),
+        });
         if (!commonAncestor) {
             return {};
         }
@@ -332,6 +390,9 @@ export class AnimateOptionPlugin extends Plugin {
         }
         span.classList.add("o_animated_text", "o_animate_preview");
         span.classList.add("o_animate", "o_anim_fade_in"); // default animation
+        // The selection may start or end with a space, which an inline block
+        // such as an animated text does not render.
+        this.keepEdgeSpaces(span);
         this.dependencies.selection.setSelection(
             direction === DIRECTIONS.RIGHT
                 ? {

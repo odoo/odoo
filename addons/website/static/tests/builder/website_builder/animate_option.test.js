@@ -407,6 +407,21 @@ test("o_animate should be normalized with loading=eager", async () => {
     expect(":iframe .test-options-target img").toHaveProperty("loading", "eager");
 });
 
+/**
+ * Selects the text of the given text node between the given offsets, and
+ * animates it with the "Animate Text" button of the toolbar.
+ *
+ * @param {Text} textNode
+ * @param {number} anchorOffset
+ * @param {number} focusOffset
+ */
+async function animateText(textNode, anchorOffset, focusOffset) {
+    setSelection({ anchorNode: textNode, anchorOffset, focusNode: textNode, focusOffset });
+    await waitFor(".o-we-toolbar");
+    await expandToolbar();
+    await contains("button[title='Animate Text']").click();
+}
+
 describe("animate text in toolbar", () => {
     test("create a animated span with the selected text", async () => {
         const websiteBuilder = await setupWebsiteBuilder(`<p class="test">abcd</p>`);
@@ -651,5 +666,66 @@ describe("animate text in toolbar", () => {
         await expandToolbar();
 
         expect("button[title='Animate Text']").toHaveClass("active");
+    });
+
+    test("the highlight of an animated text is applied inside it, and kept when the animation is removed", async () => {
+        await setupWebsiteBuilder(`<p class="test">Your section title</p>`);
+        const paragraphEl = queryOne(":iframe .test");
+        await animateText(paragraphEl.firstChild, 0, paragraphEl.firstChild.length);
+
+        // Reselect the animated text to apply the highlight on it.
+        await thirdClick(paragraphEl);
+        await advanceTime(500);
+        await waitFor(".o-we-toolbar");
+        await expandToolbar();
+        await contains("button[title='Apply highlight']").click();
+        await contains(".o_popover .o_text_highlight_underline").click();
+
+        expect(paragraphEl.outerHTML).toBe(
+            `<p class="test"><span class="o_animated_text o_animate o_anim_fade_in o_animate_preview"><span class="o_text_highlight o_text_highlight_underline" style="--text-highlight-color: var(--o-color-1); --text-highlight-width: 2px;">Your section title</span></span></p>`
+        );
+
+        // Removing the animation keeps the highlight, as it is inside it.
+        await thirdClick(paragraphEl);
+        await advanceTime(500);
+        await waitFor(".o-we-toolbar");
+        await expandToolbar();
+        await contains("button[title='Animate Text']").click();
+        await contains("button[title=Reset]").click();
+        expect(paragraphEl.outerHTML).toBe(
+            `<p class="test"><span class="o_text_highlight o_text_highlight_underline" style="--text-highlight-color: var(--o-color-1); --text-highlight-width: 2px;">Your section title</span></p>`
+        );
+    });
+
+    test("animating a highlighted text wraps the highlight and its SVGs", async () => {
+        await setupWebsiteBuilder(
+            `<p class="test">Your <span class="o_text_highlight o_text_highlight_underline"><svg class="o_text_highlight_svg"></svg>section title</span></p>`
+        );
+        const textNode = queryOne(":iframe .o_text_highlight").childNodes[1];
+        await animateText(textNode, 0, textNode.length);
+        expect(queryOne(":iframe .test").outerHTML).toBe(
+            `<p class="test">Your <span class="o_animated_text o_animate o_anim_fade_in o_animate_preview"><span class="o_text_highlight o_text_highlight_underline"><svg class="o_text_highlight_svg"></svg>section title</span></span></p>`
+        );
+    });
+
+    test("animating a word of a highlighted text keeps the highlight in one piece", async () => {
+        await setupWebsiteBuilder(
+            `<p class="test"><span class="o_text_highlight o_text_highlight_underline"><svg class="o_text_highlight_svg"></svg>I have this word</span></p>`
+        );
+        await animateText(queryOne(":iframe .o_text_highlight").childNodes[1], 7, 11);
+        // Splitting the highlight would draw a separate highlight on each part.
+        expect(queryOne(":iframe .test").outerHTML).toBe(
+            `<p class="test"><span class="o_text_highlight o_text_highlight_underline"><svg class="o_text_highlight_svg"></svg>I have <span class="o_animated_text o_animate o_anim_fade_in o_animate_preview">this</span> word</span></p>`
+        );
+    });
+
+    test("animating a word of an animated text keeps the spaces around it", async () => {
+        await setupWebsiteBuilder(
+            `<p class="test"><span class="o_animated_text o_animate o_anim_slide_in"><span class="o_text_highlight o_text_highlight_underline"><svg class="o_text_highlight_svg"></svg><u>Your section title</u></span></span></p>`
+        );
+        await animateText(queryOne(":iframe .o_animated_text u").firstChild, 5, 12);
+        expect(queryOne(":iframe .test").outerHTML).toBe(
+            `<p class="test"><span class="o_animated_text o_animate o_anim_slide_in o_animate_preview"><span class="o_text_highlight o_text_highlight_underline"><svg class="o_text_highlight_svg"></svg><u>Your&nbsp;</u></span></span><span class="o_animated_text o_animate o_anim_fade_in o_animate_preview"><span class="o_text_highlight o_text_highlight_underline"><u>section</u></span></span><span class="o_animated_text o_animate o_anim_slide_in o_animate_preview"><span class="o_text_highlight o_text_highlight_underline"><u>&nbsp;title</u></span></span></p>`
+        );
     });
 });
