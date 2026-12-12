@@ -70,17 +70,15 @@
                 </div>
             </t>
             <t t-elif="this.props.type === 'selection'">
-                <select class="o_input" t-on-change="event => this.onValueChange(event.target.value)"
-                    t-att-id="this.props.id">
-                    <option t-att-value="false" />
-                    <t t-foreach="this.props.selection || []" t-as="option" t-key="option[0]">
-                        <option
-                            t-att-selected="option[0] === this.propertyValue"
-                            t-att-value="option[0]"
-                            t-out="option[1]"
-                        />
-                    </t>
-                </select>
+                <SelectMenu
+                    id="this.props.id"
+                    class="'border-0'"
+                    menuClass="'o_field_selection_menu'"
+                    autoSort="false"
+                    choices="this.selectionChoices"
+                    value="this.propertyValue or false"
+                    onSelect.bind="this.onSelectionChange"
+                />
             </t>
             <t t-elif="this.props.type === 'tags'">
                 <PropertyTags
