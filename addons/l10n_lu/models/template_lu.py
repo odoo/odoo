@@ -32,7 +32,9 @@ class AccountChartTemplate(models.AbstractModel):
                 'account_sale_tax_id': 'lu_2015_tax_VP-PA-17',
                 'account_purchase_tax_id': 'lu_2015_tax_AP-PA-17',
                 'expense_account_id': 'lu_2011_account_6061',
-                'income_account_id': 'lu_2020_account_703001',
+                'income_account_id': 'lu_2020_account_703',
+                'default_cash_difference_income_account_id': 'lu_2020_account_7488',
+                'default_cash_difference_expense_account_id': 'lu_2020_account_6488',
             },
         }
 
@@ -58,6 +60,14 @@ class AccountChartTemplate(models.AbstractModel):
                 ],
             },
         }
+
+    def _post_load_data(self, template_code, company, template_data):
+        super()._post_load_data(template_code, company, template_data)
+        # The parent sets the product category income/expense defaults
+        # directly from the company accounts, bypassing _set_category_defaults;
+        # reapply the LU overrides.
+        if template_code == 'lu':
+            company._set_category_defaults()
 
     def _get_bank_fees_reco_account(self, company):
         # Luxembourgish account for the bank fees reco model. We need to be as precise
