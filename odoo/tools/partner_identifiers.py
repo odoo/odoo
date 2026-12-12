@@ -9,7 +9,7 @@ from stdnum.ch import uid as ch_uid
 from stdnum.dk import cvr as dk_cvr
 from stdnum.ee import registrikood as ee_en
 from stdnum.fi import ytunnus as fi_en
-from stdnum.fr import nir as fr_cn, siret as fr_siret, siren as fr_siren
+from stdnum.fr import siret as fr_siret, siren as fr_siren
 from stdnum.gb import vat as gb_vat
 from stdnum.ie import pps as ie_ppsn
 from stdnum.jp import cn as jp_en
@@ -624,17 +624,6 @@ ADDITIONAL_IDENTIFIERS_METADATA = {
         'validation_function': fi_en.validate,
         'countries': ['FI', 'AX'],
     },
-    'FR_CN': {
-        'sequence': 200,
-        'scheme': '0240',
-        'label': _lt('France Register of legal persons'),
-        'help': _lt('French national identification number (NIR).'),
-        'placeholder': '295109912611193',
-        'display_optional': 'hide',
-        'validation_function': fr_cn.validate,
-        'category': 'CN',
-        'countries': FR_AND_OVERSEAS_TERRITORIES,
-    },
     'FR_CTC': {
         # EDI specific - French PDP/AP
         'sequence': 30,
@@ -750,6 +739,15 @@ ADDITIONAL_IDENTIFIERS_METADATA = {
         'label': _lt('Company ID'),
         'help': _lt('Luxembourg business registry number.'),
         'placeholder': 'B123456',
+        'category': 'EN',
+        'countries': ['LU'],
+    },
+    'LU_MAT': {
+        'sequence': 200,
+        'scheme': '0240',
+        'label': _lt('Luxembourg Register of legal persons'),
+        'help': _lt('Luxembourg TIN-like numbers for non-natural persons.'),
+        'placeholder': '12345678911',
         'category': 'EN',
         'countries': ['LU'],
     },
