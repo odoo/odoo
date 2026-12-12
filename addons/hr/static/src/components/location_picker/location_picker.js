@@ -223,7 +223,7 @@ export class LocationPicker extends Component {
         };
 
         try {
-            await this.orm.write("hr.work.location", [this.resId], payload);
+            await this.orm.write("hr.work.site", [this.resId], payload);
 
             this.notification.add(_t("Location saved successfully."), { type: "success" });
             this.actionService.doAction({ type: "ir.actions.act_window_close" });

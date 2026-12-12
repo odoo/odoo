@@ -46,6 +46,7 @@
         'views/hr_employee_departure_views.xml',
         'views/hr_department_views.xml',
         'views/hr_work_location_views.xml',
+        'views/hr_work_site_views.xml',
         'views/hr_resume_line_views.xml',
         'views/hr_skill_views.xml',
         'views/hr_employee_skill_views.xml',
