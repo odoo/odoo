@@ -555,7 +555,9 @@ class IrHttp(models.AbstractModel):
         # done server-side when the language is loaded, so we only need to load the user's lang.
         translations_per_module = {}
         for module in modules:
-            translations_per_module[module] = code_translations.get_web_translations(module, lang)
+            mod_translations = code_translations.get_web_translations(module, lang)
+            if mod_translations.get('messages'):
+                translations_per_module[module] = mod_translations
 
         return translations_per_module, lang_params
 

@@ -310,7 +310,7 @@ For more information, please visit: https://developer.mozilla.org/en-US/docs/Web
                         user_context.lang = lang;
                         menuURL += `&amp;lang=${lang}`;
                     }
-                    odoo.reloadMenus = () =&gt; fetch(menuURL, { cache: "no-store" }).then(res =&gt; res.json());
+                    odoo.reloadMenus = () =&gt; fetch(menuURL, { cache: "no-cache" }).then(res =&gt; res.json());
                     odoo.loadMenusPromise = odoo.reloadMenus();
                 }
             </script>
