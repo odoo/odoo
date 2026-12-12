@@ -435,18 +435,24 @@ class ProjectProject(models.Model):
 
         SaleOrderLine = self.env['sale.order.line']
         sale_order_line_domain = [
-            '&',
+            '&', '&',
                 ('display_type', '=', False),
                 ('order_id', 'any', ['|',
                     ('id', 'in', self.reinvoiced_sale_order_id.ids),
                     ('project_id', 'in', self.ids),
                 ]),
+                # Lines without their own project but with a task belong to the task's project
+                '|', '|',
+                    ('project_id', '!=', False),
+                    ('task_id', '=', False),
+                    ('task_id.project_id', 'in', self.ids),
         ]
         sale_order_line_query = SaleOrderLine._search(sale_order_line_domain, bypass_access=True)
         sol_table = sale_order_line_query.table
         so_table = sol_table._join('order_id')
+        task_table = sol_table._join('task_id')
         sale_order_line_sql = sale_order_line_query.select(
-            SQL("COALESCE(%s.project_id, %s.project_id) AS id", sol_table, so_table),
+            SQL("COALESCE(%s.project_id, %s.project_id, %s.project_id) AS id", sol_table, task_table, so_table),
             SQL("%s AS sale_line_id", sale_order_line_query.table.id),
         )
 
