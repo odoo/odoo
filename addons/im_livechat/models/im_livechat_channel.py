@@ -38,10 +38,16 @@ class Im_LivechatChannel(models.Model):
     button_text = fields.Char('Text of the Button', default=_default_button_text, translate=True)
     default_message = fields.Char('Welcome Message', default=_default_default_message,
         help="This is an automated 'welcome' message that your visitor will see when they initiate a new conversation.", translate=True)
-    header_background_color = fields.Char(default="#875A7B", help="Default background color of the channel header once open")
-    title_color = fields.Char(default="#FFFFFF", help="Default title color of the channel once open")
-    button_background_color = fields.Char(default="#875A7B", help="Default background color of the Livechat button")
-    button_text_color = fields.Char(default="#FFFFFF", help="Default text color of the Livechat button")
+    primary_color = fields.Char(
+        help="Main color of the live chat, used for elements such as the button and the window header.",
+    )
+    secondary_color = fields.Char(
+        help="Accent color of the live chat, used for elements such as the operator's messages.",
+    )
+    default_primary_color = fields.Char(compute="_compute_default_colors")
+    default_secondary_color = fields.Char(compute="_compute_default_colors")
+    # Other modules add their source, e.g. "website" in website_livechat.
+    default_colors_source = fields.Selection([("default", "Default")], compute="_compute_default_colors")
     max_sessions_mode = fields.Selection(
         [("unlimited", "Unlimited"), ("limited", "Limited")],
         default="unlimited",
@@ -96,6 +102,25 @@ class Im_LivechatChannel(models.Model):
     def _are_you_inside(self):
         for channel in self:
             channel.are_you_inside = self.env.user in channel.user_ids
+
+    def _compute_default_colors(self):
+        for channel in self:
+            default_colors = channel._get_default_colors()
+            channel.default_primary_color = default_colors["primary_color"]
+            channel.default_secondary_color = default_colors["secondary_color"]
+            channel.default_colors_source = default_colors["source"]
+
+    def _get_default_colors(self):
+        """Colors used when the channel has none, and where they come from."""
+        return {"primary_color": "#71639e", "secondary_color": "#4ea7f2", "source": "default"}
+
+    def _get_livechat_colors(self):
+        """Colors the live chat shows: the chosen ones if set, the default ones otherwise."""
+        default_colors = self._get_default_colors()
+        return {
+            "primary_color": self.primary_color or default_colors["primary_color"],
+            "secondary_color": self.secondary_color or default_colors["secondary_color"],
+        }
 
     @api.depends("channel_ids.livechat_end_dt")
     def _compute_ongoing_sessions_count(self):
@@ -608,10 +633,7 @@ class Im_LivechatChannel(models.Model):
         self.ensure_one()
 
         return {
-            'header_background_color': self.header_background_color,
-            'button_background_color': self.button_background_color,
-            'title_color': self.title_color,
-            'button_text_color': self.button_text_color,
+            **self._get_livechat_colors(),
             'button_text': self.button_text,
             'default_message': self.default_message,
             "channel_name": self.name,
