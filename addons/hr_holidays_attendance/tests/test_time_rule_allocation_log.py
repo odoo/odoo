@@ -2,6 +2,8 @@
 
 from datetime import datetime
 
+from freezegun import freeze_time
+
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
@@ -447,3 +449,324 @@ class TestTimeRuleAllocationLog(TransactionCase):
             ('allocation_id', '=', alloc.id),
         ])
         self.assertFalse(logs, "Log entry must be removed after reversal")
+
+    def test_day_cron_keeps_overtime_credit(self):
+        undertime_type = self.env['hr.work.entry.type'].create({
+            'name': 'Undertime', 'code': 'ULMKEEP',
+            'requires_allocation': False,
+        })
+        self._make_rule()
+        self._make_deficit_rule(undertime_type, leave_compensation_rate=0.0, allocation_type_id=False)
+
+        with freeze_time('2022-12-12 20:00:00'):
+            self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 19))
+        self.assertAlmostEqual(self._alloc().number_of_days, 3 / 8, places=5)
+
+        with freeze_time('2022-12-13 01:00:00'):
+            self.env['hr.attendance']._cron_process_day_undertime_rules()
+        self.assertAlmostEqual(self._alloc().number_of_days, 3 / 8, places=5)
+
+    def test_day_cron_deducts_undertime_once(self):
+        undertime_type = self.env['hr.work.entry.type'].create({
+            'name': 'Undertime', 'code': 'ULMONCE',
+            'requires_allocation': False,
+        })
+        self._make_rule()
+        self._make_deficit_rule(undertime_type)
+        alloc = self._make_deficit_allocation(days=2.0)
+
+        with freeze_time('2022-12-12 20:00:00'):
+            self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 14))
+        self.assertAlmostEqual(alloc.number_of_days, 2.0, places=5)
+
+        with freeze_time('2022-12-13 01:00:00'):
+            self.env['hr.attendance']._cron_process_day_undertime_rules()
+        self.assertAlmostEqual(alloc.number_of_days, 2.0 - 2 / 8, places=5)
+
+        with freeze_time('2022-12-13 02:00:00'):
+            self.env['hr.attendance']._cron_process_day_undertime_rules()
+        self.assertAlmostEqual(alloc.number_of_days, 2.0 - 2 / 8, places=5)
+
+    def test_week_cron_keeps_daily_overtime_credit(self):
+        self._make_rule()
+        self._make_rule(
+            name='Weekly Overtime',
+            working_hours_mode='week',
+            quantity_period='week',
+            calendar_source=False,
+            expected_hours=40,
+            leave_compensation_rate=0.0,
+            allocation_type_id=False,
+        )
+
+        with freeze_time('2022-12-12 20:00:00'):
+            self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 19))
+        self.assertAlmostEqual(self._alloc().number_of_days, 3 / 8, places=5)
+
+        with freeze_time('2022-12-19 01:00:00'):
+            self.env['hr.attendance']._cron_process_week_time_rules()
+        self.assertAlmostEqual(self._alloc().number_of_days, 3 / 8, places=5)
+
+    def test_past_week_attendance_keeps_daily_overtime_credit(self):
+        self._make_rule()
+        self._make_rule(
+            name='Weekly Overtime',
+            working_hours_mode='week',
+            quantity_period='week',
+            calendar_source=False,
+            expected_hours=40,
+            leave_compensation_rate=0.0,
+            allocation_type_id=False,
+        )
+
+        with freeze_time('2022-12-21 10:00:00'):
+            att = self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 19))
+        self.assertEqual(len(att.overtime_attendance_ids), 1)
+        self.assertAlmostEqual(self._alloc().number_of_days, 3 / 8, places=5)
+
+    def test_leave_day_cron_keeps_overtime_credit(self):
+        src_type, out_type, undertime_type = self.env['hr.work.entry.type'].create([{
+            'name': name, 'code': code,
+            'count_as': 'absence', 'requires_allocation': False, 'time_off_selectable': False,
+            'request_unit': 'hour',
+        } for name, code in [('On Call', 'ONCKEEP'), ('On Call Extra', 'ONCXKEEP'), ('On Call Short', 'ONCSKEEP')]])
+        self._make_rule(
+            working_hours_mode='day',
+            calendar_source=False,
+            expected_hours=4,
+            work_entry_type_id=out_type.id,
+            condition_work_entry_type_ids=[src_type.id],
+        )
+        self._make_rule(
+            threshold_operator='less_than',
+            working_hours_mode='day',
+            calendar_source=False,
+            expected_hours=1,
+            work_entry_type_id=undertime_type.id,
+            condition_work_entry_type_ids=[src_type.id],
+            leave_compensation_rate=0.0,
+            allocation_type_id=False,
+        )
+
+        with freeze_time('2022-12-12 20:00:00'):
+            leave = self.env['hr.leave'].with_context(
+                leave_fast_create=True, leave_skip_date_from_to_computation=True, leave_skip_state_check=True,
+            ).sudo().create({
+                'employee_id': self.emp.id,
+                'work_entry_type_id': src_type.id,
+                'date_from': datetime(2022, 12, 12, 8),
+                'date_to': datetime(2022, 12, 12, 14),
+                'request_date_from': datetime(2022, 12, 12).date(),
+                'request_date_to': datetime(2022, 12, 12).date(),
+                'state': 'validate',
+            })
+        self.assertTrue(leave.output_leave_ids)
+        credited_days = self._alloc().number_of_days
+        self.assertGreater(credited_days, 0)
+
+        with freeze_time('2022-12-13 01:00:00'):
+            self.env['hr.leave']._cron_process_day_undertime_rules()
+        self.assertAlmostEqual(self._alloc().number_of_days, credited_days, places=5)
+
+    def test_second_attendance_same_weekday_keeps_overtime_credit(self):
+        self._make_rule()
+        self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 19))
+        self.assertAlmostEqual(self._alloc().number_of_days, 3 / 8, places=5)
+
+        self._make_att(datetime(2022, 12, 12, 20), datetime(2022, 12, 12, 21))
+        self.assertAlmostEqual(self._alloc().number_of_days, 4 / 8, places=5)
+
+    def test_public_holiday_keeps_overtime_credit(self):
+        self._make_rule()
+        self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 19))
+        self.assertAlmostEqual(self._alloc().number_of_days, 3 / 8, places=5)
+
+        self.env['resource.calendar.leaves'].create({
+            'name': 'Public Holiday',
+            'calendar_id': False,
+            'company_id': self.env.company.id,
+            'resource_id': False,
+            'date_from': datetime(2022, 12, 12, 0),
+            'date_to': datetime(2022, 12, 12, 23, 59, 59),
+        })
+        self.assertAlmostEqual(self._alloc().number_of_days, 11 / 8, places=5)
+
+    def test_corrected_check_in_keeps_overtime_credit(self):
+        self._make_rule()
+        att = self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 19))
+        self.assertAlmostEqual(self._alloc().number_of_days, 3 / 8, places=5)
+
+        att.write({'check_in': datetime(2022, 12, 12, 7, 30)})
+        self.assertAlmostEqual(self._alloc().number_of_days, 3.5 / 8, places=5)
+
+    def test_second_attendance_recomputes_credit_of_rule_keeping_the_type(self):
+        self._make_rule(work_entry_type_id=self.att_type.id)
+        self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 19))
+        self.assertAlmostEqual(self._alloc().number_of_days, 3 / 8, places=5)
+
+        self._make_att(datetime(2022, 12, 12, 20), datetime(2022, 12, 12, 21))
+        self.assertAlmostEqual(self._alloc().number_of_days, 4 / 8, places=5)
+
+    def test_second_attendance_recomputes_in_place_credit_of_rule_keeping_the_type(self):
+        self._make_rule(work_entry_type_id=self.att_type.id)
+        # saturday: no schedule, the whole attendance is excess and reclassified in place
+        self._make_att(datetime(2022, 12, 10, 8), datetime(2022, 12, 10, 12))
+        self.assertAlmostEqual(self._alloc().number_of_days, 4 / 8, places=5)
+
+        self._make_att(datetime(2022, 12, 10, 13), datetime(2022, 12, 10, 15))
+        self.assertAlmostEqual(self._alloc().number_of_days, 6 / 8, places=5)
+
+    def test_rerun_credits_rule_seeing_overtime_once(self):
+        self._make_rule()
+        att = self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 19))
+        self._make_rule(
+            name='Overtime Bank',
+            work_entry_type_id=False,
+            calendar_source=False,
+            expected_hours=0,
+            condition_work_entry_type_ids=[self.overtime_type.id],
+        )
+
+        att.write({'break_duration': 0.0})
+        credited_days = self._alloc().number_of_days
+        att.write({'break_duration': 0.0})
+        self.assertAlmostEqual(self._alloc().number_of_days, credited_days, places=5)
+
+    def test_day_cron_keeps_in_place_overtime_credit_seen_by_undertime_rule(self):
+        undertime_type = self.env['hr.work.entry.type'].create({
+            'name': 'Undertime', 'code': 'ULMSEEN',
+            'requires_allocation': False,
+        })
+        self._make_rule()
+        self._make_deficit_rule(
+            undertime_type,
+            condition_work_entry_type_ids=[self.att_type.id, self.overtime_type.id],
+            leave_compensation_rate=0.0,
+            allocation_type_id=False,
+        )
+
+        with freeze_time('2022-12-10 20:00:00'):
+            self._make_att(datetime(2022, 12, 10, 8), datetime(2022, 12, 10, 12))
+        self.assertAlmostEqual(self._alloc().number_of_days, 4 / 8, places=5)
+
+        with freeze_time('2022-12-11 01:00:00'):
+            self.env['hr.attendance']._cron_process_day_undertime_rules()
+        self.assertAlmostEqual(self._alloc().number_of_days, 4 / 8, places=5)
+
+    def test_new_rule_reclassifying_in_place_overtime_keeps_its_credit(self):
+        extra_type = self.env['hr.work.entry.type'].create({
+            'name': 'Extra Overtime', 'code': 'OTXLOG',
+            'requires_allocation': False,
+        })
+        self._make_rule()
+        # saturday: no schedule, the whole attendance is excess and reclassified in place
+        att = self._make_att(datetime(2022, 12, 10, 8), datetime(2022, 12, 10, 12))
+        self.assertAlmostEqual(self._alloc().number_of_days, 4 / 8, places=5)
+
+        self._make_rule(
+            name='Extra Overtime',
+            calendar_source=False,
+            expected_hours=0,
+            work_entry_type_id=extra_type.id,
+            condition_work_entry_type_ids=[self.overtime_type.id],
+        )
+        att.write({'break_duration': 0.0})
+        self.assertEqual(att.work_entry_type_id, extra_type)
+        self.assertAlmostEqual(self._alloc().number_of_days, 8 / 8, places=5)
+
+    def test_unchanged_type_write_keeps_overtime_credit(self):
+        self._make_rule()
+        # saturday: no schedule, the whole attendance is excess and reclassified in place
+        att = self._make_att(datetime(2022, 12, 10, 8), datetime(2022, 12, 10, 12))
+        self.assertAlmostEqual(self._alloc().number_of_days, 4 / 8, places=5)
+
+        att.write({'work_entry_type_id': att.work_entry_type_id.id})
+        self.assertAlmostEqual(self._alloc().number_of_days, 4 / 8, places=5)
+
+    def test_retyped_overtime_attendance_loses_its_credit(self):
+        extra_type = self.env['hr.work.entry.type'].create({
+            'name': 'Extra Hours', 'code': 'EXTRALOG',
+            'requires_allocation': False,
+        })
+        self._make_rule()
+        att = self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 19))
+        self.assertAlmostEqual(self._alloc().number_of_days, 3 / 8, places=5)
+
+        att.overtime_attendance_ids.write({'work_entry_type_id': extra_type.id})
+        self.assertAlmostEqual(self._alloc().number_of_days, 0.0, places=5)
+
+    def test_retyped_overtime_time_off_loses_its_credit(self):
+        src_type, out_type, other_type = self.env['hr.work.entry.type'].create([{
+            'name': name, 'code': code,
+            'count_as': 'absence', 'requires_allocation': False, 'time_off_selectable': False,
+            'request_unit': 'hour',
+        } for name, code in [('On Call', 'ONCRET'), ('On Call Extra', 'ONCXRET'), ('On Call Other', 'ONCORET')]])
+        self._make_rule(
+            working_hours_mode='day',
+            calendar_source=False,
+            expected_hours=4,
+            work_entry_type_id=out_type.id,
+            condition_work_entry_type_ids=[src_type.id],
+        )
+        leave = self.env['hr.leave'].with_context(
+            leave_fast_create=True, leave_skip_date_from_to_computation=True, leave_skip_state_check=True,
+        ).sudo().create({
+            'employee_id': self.emp.id,
+            'work_entry_type_id': src_type.id,
+            'date_from': datetime(2022, 12, 12, 8),
+            'date_to': datetime(2022, 12, 12, 14),
+            'request_date_from': datetime(2022, 12, 12).date(),
+            'request_date_to': datetime(2022, 12, 12).date(),
+            'state': 'validate',
+        })
+        self.assertGreater(self._alloc().number_of_days, 0)
+
+        leave.output_leave_ids.sudo().write({'work_entry_type_id': other_type.id})
+        self.assertAlmostEqual(self._alloc().number_of_days, 0.0, places=5)
+
+    def _make_weekly_rule(self):
+        return self._make_rule(
+            name='Weekly Overtime',
+            working_hours_mode='week',
+            quantity_period='week',
+            calendar_source=False,
+            expected_hours=40,
+            leave_compensation_rate=0.0,
+            allocation_type_id=False,
+        )
+
+    def test_day_cron_keeps_time_bank_credit(self):
+        self._make_rule(work_entry_type_id=False)
+        self._make_rule(name='Undertime', threshold_operator='less_than', work_entry_type_id=False)
+
+        with freeze_time('2022-12-12 20:00:00'):
+            self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 19))
+        self.assertAlmostEqual(self._alloc().number_of_days, 3 / 8, places=5)
+
+        with freeze_time('2022-12-13 01:00:00'):
+            self.env['hr.attendance']._cron_process_day_undertime_rules()
+        self.assertAlmostEqual(self._alloc().number_of_days, 3 / 8, places=5)
+
+    def test_week_cron_keeps_daily_time_bank_credit(self):
+        self._make_rule(work_entry_type_id=False)
+        self._make_weekly_rule()
+
+        with freeze_time('2022-12-12 20:00:00'):
+            self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 19))
+        self.assertAlmostEqual(self._alloc().number_of_days, 3 / 8, places=5)
+
+        with freeze_time('2022-12-19 01:00:00'):
+            self.env['hr.attendance']._cron_process_week_time_rules()
+        self.assertAlmostEqual(self._alloc().number_of_days, 3 / 8, places=5)
+
+    def test_past_week_attendance_keeps_time_bank_credit_of_other_days(self):
+        self._make_rule(work_entry_type_id=False)
+        self._make_weekly_rule()
+
+        with freeze_time('2022-12-12 20:00:00'):
+            self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 19))
+        self.assertAlmostEqual(self._alloc().number_of_days, 3 / 8, places=5)
+
+        with freeze_time('2022-12-21 10:00:00'):
+            self._make_att(datetime(2022, 12, 13, 8), datetime(2022, 12, 13, 17))
+        self.assertAlmostEqual(self._alloc().number_of_days, 4 / 8, places=5)
