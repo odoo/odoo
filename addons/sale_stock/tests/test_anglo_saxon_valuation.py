@@ -1220,8 +1220,8 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         self.assertEqual(aml[3].credit, 0.0)
 
     def test_fifo_return_and_credit_note(self):
-        """When posting a credit note for a returned product, the COGS is re-evaluated
-        at the sale line's average cost, like any other COGS line.
+        """When posting a credit note for a returned product, the COGS is reversed
+        at the returned product's cost.
         """
         # Receive one @10, one @20 and one @60
         svl_values = [10, 20, 60]
@@ -1266,11 +1266,11 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
 
         amls = reverse_invoice.line_ids
         stock_out_aml = amls.filtered(lambda aml: aml.account_id == self.account_stock_valuation)
-        self.assertEqual(stock_out_aml.debit, 35, 'Should be to the average move value')
+        self.assertEqual(stock_out_aml.debit, 20, 'Should be to the returned move value')
         self.assertEqual(stock_out_aml.credit, 0)
         cogs_aml = amls.filtered(lambda aml: aml.account_id == self.account_expense)
         self.assertEqual(cogs_aml.debit, 0)
-        self.assertEqual(cogs_aml.credit, 35, 'Should be to the average move value')
+        self.assertEqual(cogs_aml.credit, 20, 'Should be to the returned move value')
 
         closing_move = self._close()
         self.assertRecordValues(closing_move.line_ids, [
@@ -1280,8 +1280,8 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
 
     def test_fifo_return_and_create_invoice(self):
         """
-        When creating an invoice for a returned product, the COGS is re-evaluated
-        at the sale line's average cost, like any other COGS line.
+        When creating an invoice for a returned product, the COGS is reversed
+        at the returned product's cost.
         """
         self.product_fifo_auto.invoice_policy = 'delivery'
 
@@ -1326,11 +1326,11 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
 
         amls = reverse_invoice.line_ids
         stock_out_aml = amls.filtered(lambda aml: aml.account_id == self.account_stock_valuation)
-        self.assertEqual(stock_out_aml.debit, 35, 'Should be to the average move value')
+        self.assertEqual(stock_out_aml.debit, 20, 'Should be to the returned move value')
         self.assertEqual(stock_out_aml.credit, 0)
         cogs_aml = amls.filtered(lambda aml: aml.account_id == self.account_expense)
         self.assertEqual(cogs_aml.debit, 0)
-        self.assertEqual(cogs_aml.credit, 35, 'Should be to the average move value')
+        self.assertEqual(cogs_aml.credit, 20, 'Should be to the returned move value')
 
         closing_move = self._close()
         self.assertRecordValues(closing_move.line_ids, [

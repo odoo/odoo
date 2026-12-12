@@ -705,6 +705,19 @@ class StockMove(models.Model):
     def _get_value_from_returns(self, quantity):
         if self.origin_returned_move_id and self.origin_returned_move_id.is_out:
             origin_move = self.origin_returned_move_id
+            product = self.product_id.with_company(self.company_id)
+            if product.lot_valuated and product.cost_method != 'standard':
+                run_valuation = product._run_fifo if product.cost_method == 'fifo' else product._run_avco
+                at_date = origin_move.date - timedelta(seconds=1)
+                value = sum(
+                    run_valuation(at_date=at_date, lot=ml.lot_id)[0][product.id] * ml.quantity_product_uom
+                    for ml in self._get_in_move_lines()
+                )
+                return {
+                    'value': value,
+                    'quantity': quantity,
+                    'description': _('Value based on the lots cost in original move %(reference)s', reference=origin_move.reference),
+                }
             origin_valued_qty = origin_move._get_valued_qty()
             return {
                 'value': 0 if self.uom_id.is_zero(origin_valued_qty) else abs(origin_move.value * quantity / origin_valued_qty),

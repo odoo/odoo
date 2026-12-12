@@ -313,11 +313,11 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
 
         amls = reverse_invoice.line_ids
         stock_out_aml = amls.filtered(lambda aml: aml.account_id == self.company_data['default_account_stock_valuation'])
-        self.assertEqual(stock_out_aml.debit, 35, 'Averaged component cost over the sale line moves')
+        self.assertEqual(stock_out_aml.debit, 20, 'Returned component cost')
         self.assertEqual(stock_out_aml.credit, 0)
         cogs_aml = amls.filtered(lambda aml: aml.account_id == self.company_data['default_account_expense'])
         self.assertEqual(cogs_aml.debit, 0)
-        self.assertEqual(cogs_aml.credit, 35, 'Averaged component cost over the sale line moves')
+        self.assertEqual(cogs_aml.credit, 20, 'Returned component cost')
 
         so_cogs_amls = (invoice + reverse_invoice).line_ids.filtered(
             lambda l: l.display_type == 'cogs' and l.account_id == self.company_data['default_account_expense'])
@@ -420,11 +420,11 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
 
         amls = reverse_invoice.line_ids
         stock_val_aml = amls.filtered(lambda aml: aml.account_id == self.company_data['default_account_stock_valuation'])
-        self.assertEqual(stock_val_aml.debit, 35, 'Averaged component cost over the sale line moves')
+        self.assertEqual(stock_val_aml.debit, 20, 'Returned component cost')
         self.assertEqual(stock_val_aml.credit, 0)
         cogs_aml = amls.filtered(lambda aml: aml.account_id == self.company_data['default_account_expense'])
         self.assertEqual(cogs_aml.debit, 0)
-        self.assertEqual(cogs_aml.credit, 35, 'Averaged component cost over the sale line moves')
+        self.assertEqual(cogs_aml.credit, 20, 'Returned component cost')
 
         so_cogs_amls = (invoice + reverse_invoice).line_ids.filtered(
             lambda l: l.display_type == 'cogs' and l.account_id == self.company_data['default_account_expense'])
