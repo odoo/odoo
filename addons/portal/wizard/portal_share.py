@@ -122,7 +122,7 @@ class PortalShare(models.TransientModel):
             )
 
     def action_send_mail(self):
-        signup_enabled = self.env['ir.config_parameter'].sudo().get_str('auth_signup.invitation_scope') or 'b2c' == 'b2c'
+        signup_enabled = self.env['ir.config_parameter'].sudo().get_str('auth_signup.invitation_scope') == 'b2c'
 
         if getattr(self.resource_ref, 'access_token', False) or not signup_enabled:
             partner_ids = self.partner_ids
