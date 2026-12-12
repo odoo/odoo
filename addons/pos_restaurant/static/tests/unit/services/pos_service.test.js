@@ -589,4 +589,18 @@ describe("restaurant pos_store.js", () => {
         const order = store.models["pos.order"].get(orderId);
         expect(order.session_id.id).toBe(currentSession.id);
     });
+
+    test("setTipOnOrder adds the tip to a course of a non-selected order", async () => {
+        const store = await setupPosEnv();
+        const [table1, table2] = store.models["restaurant.table"].getAll();
+        const order = await getFilledOrder(store, { table_id: table1 });
+        store.addCourse();
+        const course = order.getSelectedCourse();
+        await getFilledOrder(store, { table_id: table2 });
+        expect(store.getOrder().uuid).not.toBe(order.uuid);
+
+        const tipLine = await store.setTipOnOrder(order, 2);
+        expect(tipLine.order_id.uuid).toBe(order.uuid);
+        expect(tipLine.course_id?.uuid).toBe(course.uuid);
+    });
 });

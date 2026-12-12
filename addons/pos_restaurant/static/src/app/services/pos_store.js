@@ -577,6 +577,13 @@ patch(PosStore.prototype, {
         }
         return super.createOrderIfNeeded(...arguments);
     },
+    async setTipOnOrder(order, tip) {
+        const line = await super.setTipOnOrder(order, tip);
+        if (line && !line.course_id && order.hasCourses()) {
+            line.course_id = order.getSelectedCourse() ?? order.getLastCourse();
+        }
+        return line;
+    },
     async addLineToCurrentOrder(vals, opts = {}, configure = true) {
         let currentCourse;
         if (this.config.module_pos_restaurant) {
