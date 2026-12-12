@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="website.InstagramCarouselOption" t-inherit="website.DynamicSnippetCarouselOption">
+    <BuilderRow id="this.scroll_opt" position="after">
+        <BuilderRow label.translate="Account">
+            <BuilderMany2One action="'instagramAccount'" model="'website.instagram.account'"/>
+            <BuilderButton t-if="this.services.website.isDesigner" action="'connectInstagramAccount'" preview="false" title.translate="Connect an Instagram account">
+                <span class="oi oi-fw" data-icon="add" role="img" aria-hidden="true"/>
+            </BuilderButton>
+        </BuilderRow>
+        <BuilderRow label.translate="Image Format">
+            <BuilderButtonGroup>
+                <BuilderButton classAction="''" title="'1:1'">Square</BuilderButton>
+                <BuilderButton classAction="'o_instagram_portrait'" title="'4:5'">Portrait</BuilderButton>
+            </BuilderButtonGroup>
+        </BuilderRow>
+        <BuilderRow label.translate="Post Style">
+            <BuilderButtonGroup>
+                <BuilderButton id="'instagram_card_opt'" classAction="''">Card</BuilderButton>
+                <BuilderButton classAction="'o_instagram_tile'">Tile</BuilderButton>
+            </BuilderButtonGroup>
+        </BuilderRow>
+        <t t-if="this.isActiveItem('instagram_card_opt')">
+            <BuilderRow label.translate="Profile" level="1">
+                <BuilderCheckbox classAction="'o_instagram_show_profile'"/>
+            </BuilderRow>
+            <BuilderRow label.translate="Caption" level="1">
+                <BuilderCheckbox classAction="'o_instagram_show_caption'"/>
+            </BuilderRow>
+            <BuilderRow label.translate="Likes &amp; Comments" level="1">
+                <BuilderCheckbox classAction="'o_instagram_show_metrics'"/>
+            </BuilderRow>
+        </t>
+        <BuilderRow label.translate="Number of Posts">
+            <BuilderSelect dataAttributeAction="'numberOfRecords'" preview="false">
+                <t t-foreach="['4','5','6','7','8','9','10','11','12','13','14','15','16']" t-as="value" t-key="value">
+                    <BuilderSelectItem dataAttributeActionValue="value" t-out="value"/>
+                </t>
+            </BuilderSelect>
+        </BuilderRow>
+        <BuilderRow label.translate="Posts per Slide">
+            <BuilderSelect dataAttributeAction="'numberOfElements'" preview="false">
+                <t t-foreach="['2','3','4']" t-as="value" t-key="value">
+                    <BuilderSelectItem dataAttributeActionValue="value" t-out="value"/>
+                </t>
+            </BuilderSelect>
+        </BuilderRow>
+    </BuilderRow>
+</t>
+
+<t t-inherit="website.BuilderOptions" t-inherit-mode="extension">
+    <xpath expr="//t[@id='snippet_specific_options']" position="after">
+        <instagram_carousel_option selector=".s_dynamic_snippet_instagram"/>
+    </xpath>
+</t>
+
+</templates>
