@@ -481,6 +481,20 @@ class WebsiteSale(payment_portal.PaymentPortal):
         if on_sale_active or in_stock_active:
             product_count = len(search_product)
 
+        if (
+            not product_count
+            and search
+            and not_reload_request
+            and not page
+            and not category
+            and not attribute_value_dict
+            and not (filter_by_tags_enabled and tags)
+            and not (min_price or max_price)
+            and not (on_sale_active or in_stock_active)
+            and not self.env["ir.http"].is_a_bot()
+        ):
+            self.env["website.sale.search.no.result"].sudo()._log_search(website, search)
+
         ProductTag = self.env["product.tag"]
         if filter_by_tags_enabled:
             all_tags = ProductTag.search_fetch(

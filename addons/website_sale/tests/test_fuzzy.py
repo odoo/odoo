@@ -23,7 +23,7 @@ class TestFuzzy(ProductVariantsCommon):
         website = self.env.ref("base.default_website")
         product_tmpl = self.env['product.template']
         expected_fields = [
-            'name', 'variants_default_code', 'barcode',
+            'name', 'website_search_keywords', 'variants_default_code', 'barcode',
             'product_variant_ids.barcode',
             'description_ecommerce', 'attribute_line_ids.value_ids.name',
             'product_tag_ids.name', 'public_categ_ids.name', 'description_sale',
@@ -40,7 +40,7 @@ class TestFuzzy(ProductVariantsCommon):
             shop_domain = WebsiteSale()._get_shop_domain('unique_term', None, {})
 
         searched_products = product_tmpl
-        for field in ('name', 'description_sale', 'description_ecommerce'):
+        for field in ('name', 'website_search_keywords', 'description_sale', 'description_ecommerce'):
             product = product_tmpl.create({
                 'name': f'Product searched by {field}',
                 field: 'unique_term',
@@ -87,6 +87,40 @@ class TestFuzzy(ProductVariantsCommon):
         with MockRequest(self.env, website=website):
             hidden_tag_domain = WebsiteSale()._get_shop_domain('hidden_unique_term', None, {})
         self.assertFalse(product_by_hidden_tag.filtered_domain(hidden_tag_domain))
+
+    def test_search_keywords(self):
+        """Search keywords find the product on the website, are never displayed, and are not used
+        by the other product searches."""
+        website = self.env.ref("base.default_website")
+        product = self.env['product.template'].create({
+            'name': '鰻の蒲焼',
+            'website_search_keywords': 'うなぎ, ウナギ, unagi',
+            'is_published': True,
+        })
+        for display_description in (True, False):
+            options = {
+                'display_currency': website.currency_id,
+                'allowFuzzy': False,
+                'displayDescription': display_description,
+            }
+            for term in ('うなぎ', 'ウナギ', 'UNAGI'):
+                count, results, _ = website._search_with_fuzzy(
+                    'product_template', term, 0, 5, 'name asc', options
+                )
+                self.assertEqual(count, 1, f"{term!r} should find the product")
+                self.assertEqual(results[0]['results'], product)
+
+            search_detail = product._search_get_detail(website, 'name asc', options)
+            self.assertNotIn('website_search_keywords', search_detail['fetch_fields'])
+            self.assertNotIn(
+                'website_search_keywords',
+                [mapping['name'] for mapping in search_detail['mapping'].values()],
+            )
+
+        self.assertFalse(
+            self.env['product.template'].name_search('unagi'),
+            "Backend product search should not match search keywords",
+        )
 
     def test_variant_default_code(self):
         website = self.env.ref("base.default_website")
