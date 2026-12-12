@@ -919,12 +919,16 @@ class StockMove(models.Model):
         self.product_id._update_standard_price()
 
     def _action_reset_to_progress(self):
+        if not self:
+            return super()._action_reset_to_progress()
         date = min(self.mapped('date'))
         self._clear_journal_entries()
         super()._action_reset_to_progress()
         self._reset_valuation(date)
 
     def _action_reset_to_draft(self):
+        if not self:
+            return super()._action_reset_to_draft()
         date = min(self.mapped('date'))
         self._clear_journal_entries()
         super()._action_reset_to_draft()
