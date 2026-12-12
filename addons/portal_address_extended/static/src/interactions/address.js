@@ -38,8 +38,9 @@ patch(CustomerAddress.prototype, {
     async _onChangeCountry(init=false) {
         const data = await this.waitFor(super._onChangeCountry(...arguments));
 
+        const enforceCities = this._getSelectedCountryEnforceCities();
         let choices = [];
-        if (this._getSelectedCountryEnforceCities()) {
+        if (enforceCities) {
             const cityInput = this.addressForm.city;
             cityInput.value = '';
             this._hideInput('city');
@@ -49,6 +50,9 @@ patch(CustomerAddress.prototype, {
             this._hideInput('city_id');
             this._showInput('city');
         }
+
+        // dont reload cities at first loading (done in qweb, for the selected state)
+        if (init && enforceCities) return;
         this._changeOption(this.elementCities, choices);
     },
 

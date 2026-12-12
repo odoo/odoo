@@ -44,8 +44,7 @@ class CustomerPortalExtended(CustomerPortal):
 
         if country._enforce_city_choice():
             return {
-                'cities': request.env['res.city'].sudo().search_read(
-                    [('state_id', '=', state.id)],
+                'cities': country._get_cities(state_id=state.id).read(
                     country._get_cities_fields_to_fetch(),
                     load='',  # we only want the ids of relational fields
                 )
