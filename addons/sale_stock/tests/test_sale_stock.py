@@ -2648,6 +2648,10 @@ class TestSaleStock(TestSaleStockCommon, ValuationReconciliationTestCommon):
         lot.invalidate_recordset()
         self.assertEqual(lot.with_user(user).sale_order_count, 1)
         self.assertEqual(lot.with_user(user).sale_order_ids, sale_order_2)
+        stock_user = new_test_user(self.env, login='stock_user_no_sale', groups='stock.group_stock_user')
+        arch = lot.with_user(stock_user).get_views([(False, 'form')])['views']['form']['arch']
+        self.assertNotIn('sale_order_count', arch)
+        self.assertNotIn('sale_order_ids', arch)
 
     def test_validate_picking_creates_sale_line_for_so_with_no_sol(self):
         """Test that validating a picking creates a sale order line for a sale order with no lines"""
