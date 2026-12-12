@@ -134,6 +134,16 @@ class ResPartner(models.Model):
         if siret := customer_values.get('siret'):
             return {'criteria': [{'domain': ['|', ('siret', '=', siret), ('company_registry', '=', siret)]}]}
 
+    @api.model
+    def _import_retrieve_customer_from_eas_endpoint(self, customer_values):
+        # EXTENDS 'account_edi_ubl_cii'
+        # The address of the seller may be the one of its platform (XP Z12-014, annexe A, 1.4.2), not the actual legal entity.
+        siren = customer_values.get('siren')
+        endpoint = customer_values.get('peppol_endpoint') or ''
+        if siren and customer_values.get('peppol_eas') == '0225' and not endpoint.startswith(siren):
+            return {'criteria': [{'domain': ['|', ('siret', '=like', f'{siren}%'), ('company_registry', '=like', f'{siren}%')]}]}
+        return super()._import_retrieve_customer_from_eas_endpoint(customer_values)
+
     def _get_suggested_pdp_identifier(self):
         self.ensure_one()
         # We suggest the SIREN (even if the SIRET is filled in).
