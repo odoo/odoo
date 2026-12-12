@@ -1324,12 +1324,31 @@ class ProductTemplate(models.Model):
 
     def _get_google_analytics_data(self, product, combination_info):
         self.ensure_one()
+<<<<<<< 0b8fb9b67f5b3fc1a591afa79dbad662bab2eb05
         return {
             "item_id": product.default_code or product.id,
             "item_name": combination_info["display_name"],
             "item_category": self.categ_id.name,
             "currency": combination_info["currency"].name,
             "price": combination_info["list_price"],
+||||||| db9fdc4bc0917a4ad5f7187f5410e9a7ff6281f3
+        return {
+            'item_id': product.default_code or product.id,
+            'item_name': combination_info['display_name'],
+            'item_category': self.categ_id.name,
+            'currency': combination_info['currency'].name,
+            'price': combination_info['list_price'],
+=======
+        item = product._get_google_analytics_item() if product else {
+            'item_id': False,
+            'item_name': combination_info['display_name'],
+            'item_category': self.categ_id.name,
+        }
+        return {
+            **item,
+            'currency': combination_info['currency'].name,
+            'price': combination_info['list_price'],
+>>>>>>> 1b793603e793fad42ccca1bea5d36e349762f4b0
         }
 
     def _get_contextual_pricelist(self):

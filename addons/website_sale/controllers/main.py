@@ -2083,14 +2083,25 @@ class WebsiteSale(payment_portal.PaymentPortal):
     def order_lines_2_google_api(self, order_lines):
         """Transform a list of order lines into a dict for google analytics."""
         ret = []
-        for line in order_lines.filtered(lambda line: not line.is_delivery):
-            product = line.product_id
+        for line in order_lines.filtered(lambda line: line.product_id and not line.is_delivery):
             ret.append({
+<<<<<<< 0b8fb9b67f5b3fc1a591afa79dbad662bab2eb05
                 "item_id": product.default_code or product.id,
                 "item_name": product.name or "-",
                 "item_category": product.categ_id.name or "-",
                 "price": line.price_unit,
                 "quantity": line.product_uom_qty,
+||||||| db9fdc4bc0917a4ad5f7187f5410e9a7ff6281f3
+                'item_id': product.default_code or product.id,
+                'item_name': product.name or '-',
+                'item_category': product.categ_id.name or '-',
+                'price': line.price_unit,
+                'quantity': line.product_uom_qty,
+=======
+                **line.product_id._get_google_analytics_item(),
+                'price': line.price_unit,
+                'quantity': line.product_uom_qty,
+>>>>>>> 1b793603e793fad42ccca1bea5d36e349762f4b0
             })
         return ret
 
