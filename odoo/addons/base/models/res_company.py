@@ -516,7 +516,7 @@ class ResCompany(models.CachedModel):
 
         return main_company
 
-    @api.ormcache('frozenset(self.env.companies.ids)', 'self.id', 'self.env.uid')
+    @api.ormcache('frozenset(self.env.companies.ids)', 'self.id', 'self.env.uid', 'self.env.apikey_id')
     def __accessible_branches(self):
         # Get branches of this company that the current user can use
         self.ensure_one()

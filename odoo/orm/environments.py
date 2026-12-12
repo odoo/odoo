@@ -15,7 +15,7 @@ from datetime import UTC
 from weakref import ref as weakref
 from zoneinfo import ZoneInfo
 
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessDenied, AccessError, UserError
 from odoo.sql_db import Cursor
 from odoo.tools import clean_context, frozendict, reset_cached_properties, OrderedSet, SQL
 from odoo.tools.func import deprecated
@@ -144,7 +144,12 @@ class Environment(Mapping[str, "BaseModel"]):
         if context is None:
             context = clean_context(self.context) if su and not self.su else self.context
         su = (user is None and self.su) if su is None else su
-        return Environment(cr, uid, context, su)
+        env = Environment(cr, uid, context, su)
+        if env.transaction is not self.transaction and self.transaction.apikey:
+            # the API key also limits the work done in another transaction of
+            # the same request, e.g. with a new cursor
+            env.transaction.set_apikey(*self.transaction.apikey)
+        return env
 
     @typing.overload
     def ref(self, xml_id: str, raise_if_not_found: typing.Literal[True] = True) -> BaseModel:
@@ -198,9 +203,15 @@ class Environment(Mapping[str, "BaseModel"]):
         return self.transaction.protected
 
     @property
+    def apikey_id(self) -> int | None:
+        """Return the id of the API key that authenticated the current user, if
+        any.  The access rights of the user are limited by the key."""
+        return self.transaction.get_apikey(self.uid)
+
+    @property
     def _access_context(self) -> tuple:
         """Return the context values used by the access caches."""
-        return (self.uid, *self['ir.access']._get_access_context())
+        return (self.uid, self.apikey_id, *self['ir.access']._get_access_context())
 
     @functools.cached_property
     def _access_cache(self):
@@ -582,7 +593,7 @@ class Transaction:
         '_Transaction__file_open_tmp_paths', '_recent_envs',
         '_registry_caches__', '_registry_invalidated', '_registry_sequence',
         '_state_stack__', '_weak_envs', '_wrote__',
-        'access_read', 'default_env',
+        'access_read', 'apikey', 'default_env',
         'field_data', 'field_data_patches', 'field_dirty',
         'ormcaches__', 'protected', 'registry', 'tocompute',
     )
@@ -631,6 +642,10 @@ class Transaction:
         # permission cache for record access by user
         # {access_context: {model_name: {record_id: bool}}}
         self.access_read = defaultdict[tuple, defaultdict[str, dict["IdType", bool]]](lambda: defaultdict(dict))
+        # API key that authenticated the transaction, as a pair (uid, apikey_id):
+        # the access rights of user uid are limited by that key, which cannot
+        # change for the rest of the transaction
+        self.apikey: tuple[int, int] | None = None
         # temporary directories (managed in odoo.tools.file_open_temporary_directory)
         self.__file_open_tmp_paths = []  # type: ignore # noqa: PLE0237
 
@@ -831,6 +846,35 @@ class Transaction:
 
         for name in _CACHES_BY_KEY.get(cache_name, ()):
             self.ormcaches__[name] = CacheLayer(None)
+
+    def get_apikey(self, uid: int) -> int | None:
+        """ Return the id of the API key that authenticated user ``uid`` in the
+        transaction, if any.  Other users are not limited by that key.
+        """
+        if self.apikey and self.apikey[0] == uid:
+            return self.apikey[1]
+        return None
+
+    def set_apikey(self, uid: int, apikey_id: int | None) -> None:
+        """ Authenticate user ``uid`` with the API key ``apikey_id`` for the
+        rest of the transaction, which limits the access rights of the user, or
+        without key if ``apikey_id`` is ``None``.
+
+        The key of a transaction cannot change: once the transaction is
+        authenticated with a key, authenticating it again with the same key is
+        allowed, but authenticating it with another key, the key of another
+        user or without key raises an :class:`~odoo.exceptions.AccessDenied`.
+        """
+        apikey = (uid, apikey_id) if apikey_id else None
+        if apikey == self.apikey:
+            return
+        if self.apikey is not None:
+            raise AccessDenied("The API key of a transaction cannot change.")  # pylint: disable=missing-gettext
+        self.apikey = apikey
+        # the access rights of the environments change
+        for env in self.envs:
+            env.__dict__.pop('_access_cache', None)
+            env.__dict__.pop('_field_access_memo', None)
 
     def invalidate_access_cache(self, model_name: str = '') -> None:
         """ Clear the access cache for record rule checks. """

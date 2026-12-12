@@ -17,6 +17,8 @@
                                     </div>
                                     <field name="scope" class="ms-2 text-uppercase" widget="badge"/>
                                 </div>
+                                <field name="group_ids" widget="many2many_tags" invisible="not group_ids"/>
+                                <field name="access_ids" widget="many2many_tags" invisible="not access_ids" groups="base.group_no_one"/>
                                 <small class="d-block">Created on: <field name="create_date"/></small>
                                 <small class="d-block" invisible="expiration_date == False">Expires on: <field name="expiration_date"/></small>
                             </div>

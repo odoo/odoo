@@ -6,6 +6,7 @@ from unittest.mock import patch, Mock
 
 from odoo import Command, models
 from odoo.tests.common import new_test_user, TransactionCase, HttpCase
+from odoo.tools import reset_cached_properties
 from odoo.tools.mail import email_split_and_format
 
 
@@ -17,6 +18,18 @@ DISABLED_MAIL_CREATE_CONTEXT = {
     'mail_create_nosubscribe': True,
     'no_reset_password': True,
 }
+
+
+def reset_apikey(env):
+    """ Remove the API key that authenticated the transaction of ``env``.
+
+    The API key of a transaction cannot change, but the tests of a class share
+    their transaction: checking a key in a test must be undone by hand.
+    """
+    transaction = env.transaction
+    transaction.apikey = None
+    for transaction_env in transaction.envs:
+        reset_cached_properties(transaction_env)
 
 
 class BaseCommon(TransactionCase):
