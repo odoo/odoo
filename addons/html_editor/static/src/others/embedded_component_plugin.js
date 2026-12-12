@@ -54,8 +54,10 @@ export class EmbeddedComponentPlugin extends Plugin {
         normalize_processors: withSequence(0, this.normalize.bind(this)),
         before_sanitize_processors: this.preProcessSanitizedElem.bind(this),
         after_sanitize_processors: this.postProcessSanitizedElem.bind(this),
+        paste_odoo_editor_html_processors: this.removeUnsupportedComponents.bind(this),
         serializable_descendants_processors: this.processDescendantsToSerialize.bind(this),
         attributes_mutation_value_processors: this.processAttributesMutationValue.bind(this),
+        clipboard_content_processors: this.processClipboardContent.bind(this),
 
         /** Predicates */
         is_mutation_savable_predicates: this.isMutationSavable.bind(this),
@@ -83,6 +85,15 @@ export class EmbeddedComponentPlugin extends Plugin {
         });
         // First mount is done during on_will_reset_history_handlers which happens
         // when on_editor_started_handlers are called.
+    }
+
+    processClipboardContent(content) {
+        content.querySelectorAll("[data-embedded]").forEach((host) => {
+            const plugins = host.getAttribute("data-require-plugins")?.split(",") || [];
+            plugins.push(EmbeddedComponentPlugin.id);
+            host.setAttribute("data-require-plugins", plugins.join(","));
+        });
+        return content;
     }
 
     /**
@@ -368,6 +379,15 @@ export class EmbeddedComponentPlugin extends Plugin {
                 host.dataset.embeddedState = encodeURIComponent(host.dataset.embeddedState);
             }
         }
+        return elem;
+    }
+
+    removeUnsupportedComponents(elem) {
+        elem.querySelectorAll("[data-embedded]").forEach((host) => {
+            if (!this.getEmbedding(host)) {
+                host.remove();
+            }
+        });
         return elem;
     }
 
