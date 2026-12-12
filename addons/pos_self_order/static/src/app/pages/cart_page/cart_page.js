@@ -123,6 +123,11 @@ export class CartPage extends Component {
     }
 
     get lines() {
+        // Do not display service fee lines in the cart lines (see `serviceFeePrice`)
+        return this.cartLines.filter((line) => !line.isServiceFeeLine());
+    }
+
+    get cartLines() {
         const order = this.selfOrder.currentOrder;
         const payAfter = this.selfOrder.config.self_ordering_pay_after;
         let lines = [];
@@ -137,6 +142,12 @@ export class CartPage extends Component {
                 );
         }
         return lines;
+    }
+
+    get serviceFeePrice() {
+        return this.cartLines
+            .filter((line) => line.isServiceFeeLine())
+            .reduce((sum, line) => sum + this.getPrice(line), 0);
     }
 
     getLineDisplayQty(line) {
