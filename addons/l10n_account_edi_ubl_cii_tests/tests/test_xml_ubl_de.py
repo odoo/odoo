@@ -533,3 +533,20 @@ class TestUBLDE(TestUBLCommon):
         xml_content = base64.b64decode(attachment.with_context(bin_size=False).datas)
         xml_etree = self.get_xml_tree_from_string(xml_content)
         self.assertEqual(xml_etree.find('{*}BuyerReference').text, '13075957-K000-52')
+
+    def test_export_invoice_period(self):
+        """ The invoicing period goes from the earliest start date to the latest end date of the lines. """
+        self.ensure_installed('account_accountant')
+        invoice = self._generate_move(
+            self.partner_1,
+            self.partner_2,
+            send=False,
+            move_type='out_invoice',
+            invoice_line_ids=[
+                {'product_id': self.product_a.id, 'deferred_start_date': '2026-12-01', 'deferred_end_date': '2026-12-31'},
+                {'product_id': self.product_a.id, 'deferred_start_date': '2027-01-01', 'deferred_end_date': '2027-01-31'},
+            ],
+        )
+        xml_etree = self.get_xml_tree_from_string(self.env['account.edi.xml.ubl_de']._export_invoice(invoice)[0])
+        self.assertEqual(xml_etree.findtext('{*}InvoicePeriod/{*}StartDate'), '2026-12-01')
+        self.assertEqual(xml_etree.findtext('{*}InvoicePeriod/{*}EndDate'), '2027-01-31')
