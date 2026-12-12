@@ -334,6 +334,10 @@ export class LinkPlugin extends Plugin {
         double_click_overrides: this.doubleClickLinkOverrides.bind(this),
         triple_click_overrides: this.tripleClickButtonOverrides.bind(this),
 
+        /** Predicates */
+        ineligible_link_for_selection_indication_predicates: (link) =>
+            this.isCaretHeldInLink(link, this.dependencies.selection.getEditableSelection()),
+
         /** Processors */
         to_inline_code_processors: (node) => {
             this.removeEmptyLinks(node);
@@ -370,6 +374,7 @@ export class LinkPlugin extends Plugin {
             }
         });
         this.addDomListener(this.editable, "pointerdown", (ev) => {
+            this.pointerDownOutsideLink = null;
             const clickedEl = this.document.elementFromPoint(ev.clientX, ev.clientY);
             if (!clickedEl || !isContentEditable(clickedEl)) {
                 return;
@@ -405,15 +410,27 @@ export class LinkPlugin extends Plugin {
                         ? link.nextSibling
                         : link.previousSibling;
                 if (anchorFeff && isZwnbsp(anchorFeff)) {
-                    ev.preventDefault();
-                    this.dependencies.selection.setSelection({
-                        anchorNode: anchorFeff,
-                        anchorOffset: 1,
-                    });
-                    this.dependencies.selection.focusEditable();
+                    // Don't prevent the event, as it would also prevent the
+                    // native drag selection. Let the browser place the caret
+                    // (inside the link) and move it outside on pointerup if
+                    // nothing got selected.
+                    this.pointerDownOutsideLink = { link, anchorFeff };
                 }
             }
         });
+        const onPointerUpOutsideLink = () => {
+            const selection = this.dependencies.selection.getEditableSelection();
+            if (selection.isCollapsed && this.pointerDownOutsideLink?.anchorFeff?.isConnected) {
+                this.dependencies.selection.setSelection({
+                    anchorNode: this.pointerDownOutsideLink.anchorFeff,
+                    anchorOffset: 1,
+                });
+                this.dependencies.selection.focusEditable();
+            }
+            this.pointerDownOutsideLink = null;
+        };
+        this.addDomListener(this.document, "pointerup", onPointerUpOutsideLink);
+        this.addDomListener(this.document, "pointercancel", onPointerUpOutsideLink);
         this.addDomListener(this.editable, "auxclick", (ev) => {
             if (ev.button === 1) {
                 const link = closestElement(ev.target, "a");
@@ -900,6 +917,10 @@ export class LinkPlugin extends Plugin {
         }
     }
 
+    isCaretHeldInLink(link, editableSelection) {
+        return this.pointerDownOutsideLink?.link === link && editableSelection.isCollapsed;
+    }
+
     handleSelectionChange(selectionData) {
         const selection = selectionData.editableSelection;
         const anchorNode = this.document.getSelection()?.anchorNode;
@@ -939,7 +960,10 @@ export class LinkPlugin extends Plugin {
             const isLinkEditable = this.getResource("is_link_editable_predicates").some((p) =>
                 p(closestLinkElement)
             );
-            if (closestLinkElement) {
+            if (closestLinkElement && this.isCaretHeldInLink(closestLinkElement, selection)) {
+                this.linkInDocument = null;
+                this.closeLinkTools();
+            } else if (closestLinkElement) {
                 if (closestLinkElement !== this.linkInDocument || !this.currentOverlay.isOpen) {
                     this.openLinkTools(closestLinkElement);
                 }

@@ -5,7 +5,7 @@ import { descendants } from "@html_editor/utils/dom_traversal";
 import { tick } from "@odoo/hoot-mock";
 import { getContent, moveSelectionOutsideEditor, setSelection } from "../_helpers/selection";
 import { cleanLinkArtifacts } from "../_helpers/format";
-import { animationFrame, press } from "@odoo/hoot-dom";
+import { animationFrame, pointerDown, pointerUp, press } from "@odoo/hoot-dom";
 import { dispatchNormalize } from "../_helpers/dispatch";
 import { expectElementCount } from "../_helpers/ui_expectations";
 import { isBlock } from "@html_editor/utils/blocks";
@@ -486,6 +486,56 @@ describe("should position the cursor outside the link", () => {
         expect(getContent(el)).toBe(
             '<p>\ufeff<a class="btn btn-primary" href="/test">\ufeff[]test\ufeff</a>\ufeff</p>'
         );
+    });
+    describe("pressing at the end of block after a link", () => {
+        const setupPointerDownAfterLink = async () => {
+            const { el } = await setupEditor('<p><a href="#/">test</a></p>');
+            const a = el.querySelector("a");
+            const rect = a.getBoundingClientRect();
+            const position = { clientX: rect.right + 1, clientY: rect.top + rect.height / 2 };
+            patchWithCleanup(document, {
+                caretPositionFromPoint: () => ({ offsetNode: a.firstChild.nextSibling, offset: 4 }),
+            });
+            el.focus();
+            const events = await pointerDown(el, position);
+            // The native drag selection must not be prevented
+            expect(events.get("pointerdown").defaultPrevented).toBe(false);
+            // Simulate the browser placing the caret inside the link while the
+            // pointer is down, as it does during a drag selection.
+            setSelection({ anchorNode: a.firstChild.nextSibling, anchorOffset: 4 });
+            await animationFrame(); // selectionchange
+            return { el, a, position };
+        };
+
+        test("should not highlight the link while dragging before reaching it", async () => {
+            const { el, position } = await setupPointerDownAfterLink();
+            expect(getContent(el)).toBe('<p>\ufeff<a href="#/">\ufefftest[]\ufeff</a>\ufeff</p>');
+            await expectElementCount(".o-we-linkpopover", 0);
+
+            await pointerUp(el, position);
+            await animationFrame();
+            expect(getContent(el)).toBe('<p>\ufeff<a href="#/">\ufefftest\ufeff</a>\ufeff[]</p>');
+        });
+
+        test("should keep the selection when dragging over the link", async () => {
+            const { el, a, position } = await setupPointerDownAfterLink();
+            setSelection({
+                anchorNode: a.firstChild.nextSibling,
+                anchorOffset: 4,
+                focusNode: a.firstChild.nextSibling,
+                focusOffset: 1,
+            });
+            await animationFrame(); // selectionchange
+            expect(getContent(el)).toBe(
+                '<p>\ufeff<a href="#/" class="o_link_in_selection">\ufefft]est[\ufeff</a>\ufeff</p>'
+            );
+
+            await pointerUp(el, position);
+            await animationFrame();
+            expect(getContent(el)).toBe(
+                '<p>\ufeff<a href="#/" class="o_link_in_selection">\ufefft]est[\ufeff</a>\ufeff</p>'
+            );
+        });
     });
 });
 
