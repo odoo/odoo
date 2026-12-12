@@ -233,12 +233,14 @@ class TestWebsitePerformance(TestWebsitePerformanceCommon):
                 insert_tables_perf = {}
                 if not readonly_enabled:
                     select_tables_perf['ir_ui_view'] = 1 # Check if `view.track` to track visitor or not
+                    select_tables_perf['website_visitor'] = 1
+                    # Visitor updated less than a minute ago: fetched instead of upserted
                     insert_tables_perf = {
-                        'website_visitor': 1,
-                        # Visitor upsert
+                        'website_track': 1,
+                        # Track the page view
                     }
-                    expected_query_count += 2
-                    expected_query_count_no_cache += 1
+                    expected_query_count += 3
+                    expected_query_count_no_cache += 2
                 self.page.track = True
                 self._check_url_hot_query(self.page.url, expected_query_count, select_tables_perf, insert_tables_perf)
                 self.assertEqual(self._get_url_hot_query(self.page.url, cache=False), expected_query_count_no_cache)
@@ -267,12 +269,14 @@ class TestWebsitePerformance(TestWebsitePerformanceCommon):
                 insert_tables_perf = {}
                 if not readonly_enabled:
                     select_tables_perf['ir_ui_view'] = 1 # Check if `view.track` to track visitor or not
+                    select_tables_perf['website_visitor'] = 1
+                    # Visitor updated less than a minute ago: fetched instead of upserted
                     insert_tables_perf = {
-                        'website_visitor': 1,
-                        # Visitor upsert
+                        'website_track': 1,
+                        # Track the page view
                     }
-                    expected_query_count += 2
-                    expected_query_count_no_cache += 1
+                    expected_query_count += 3
+                    expected_query_count_no_cache += 2
                 self._check_url_hot_query('/', expected_query_count, select_tables_perf, insert_tables_perf)
                 self.assertEqual(self._get_url_hot_query('/', cache=False), expected_query_count_no_cache)
                 savepoint.rollback()
