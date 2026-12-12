@@ -1802,3 +1802,18 @@ class TestUpdateEvents(TestCommon):
         self.assertFalse(occurrence.follow_recurrence)
         self.assertFalse(occurrence.need_sync_m)
         self.assertNotIn('REC123_EVENT_3', [call.args[1] for call in mock_patch.call_args_list])
+
+    @patch_api
+    def test_update_attendee_exception_preserves_master_mailbox_id(self):
+        event = self.recurrent_events[2]
+        original_id = event.microsoft_id
+        original_master_id = event.microsoft_recurrence_master_id
+        exception = MicrosoftEvent([dict(
+            self.recurrent_event_from_outlook_attendee[3], type='exception',
+            id='ATTENDEE_EXCEPTION', seriesMasterId='ATTENDEE_MASTER',
+            subject='Updated by attendee', lastModifiedDateTime=_modified_date_in_the_future(event),
+        )])
+        self.env['calendar.event'].with_user(self.attendee_user)._sync_microsoft2odoo(exception)
+        self.assertEqual(event.name, 'Updated by attendee')
+        self.assertEqual(event.microsoft_id, original_id)
+        self.assertEqual(event.microsoft_recurrence_master_id, original_master_id)
