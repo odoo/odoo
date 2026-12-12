@@ -618,6 +618,19 @@ class TestPosOrderReceipt(TestPointOfSaleHttpCommon, CommonPosTest):
         self.assertEqual(receipts[0]['extra_data']['general_customer_note'], 'No onions please')
         self.assertEqual(receipts[0]['extra_data']['internal_note'], 'VIP table')
 
+    def test_change_receipt_of_a_line_sent_twice(self):
+        self.main_pos_config.with_user(self.pos_user).open_ui()
+        order = self._create_receipt_test_order('2026-08-27 11:16:53')
+        self.env['pos.prep.order'].update_last_order_change(order)
+        order.lines.qty = 3
+        self.env['pos.prep.order'].update_last_order_change(order)
+        categories = set(self.category.ids)
+
+        changes = order._generate_preparation_change_for_categories(categories)
+        self.assertFalse(changes['added_quantity'], "the 3 units were sent")
+        whole_order = order.with_context(reprint_preparation_receipt=True)._generate_preparation_change_for_categories(categories)
+        self.assertEqual([line['quantity'] for line in whole_order['added_quantity']], [3])
+
     def test_change_receipt_preset_time_dates_the_pickup_only_when_needed(self):
         """
         Mirror of the JS presetDateTime getter: a pickup on the order's own day prints its

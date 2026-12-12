@@ -76,6 +76,13 @@ export class PosTicketPrinterPlugin extends Plugin {
         return this.config.preparation_printer_ids || [];
     }
 
+    /**
+     * Preparation printers that print the changes of the order as soon as they are sent.
+     */
+    getOrderChangePrinters(_order) {
+        return this.preparationPrinters;
+    }
+
     get hasReceiptPrinters() {
         return this.receiptPrinters.length > 0;
     }
