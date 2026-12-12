@@ -393,6 +393,8 @@ export function yearSelected(selectedOptionIds) {
  * Their ids are part of the public arch API: they can be used in the
  * `default_period` attribute of a date filter or as a `search_default_...`
  * context value, just like the period option ids (`month`, `year-1`, ...).
+ * They can be shifted by a number of their periods: `this_week-1` is the
+ * previous week, `today+1` is tomorrow.
  */
 
 export const RELATIVE_FILTER_OPTIONS = {
