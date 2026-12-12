@@ -72,6 +72,16 @@ patch(Attachment.prototype, {
         this.cloudTextUrl = undefined;
     },
     /**
+     * Get the URL from which the browser downloads the text of the file.
+     *
+     * @param {Object} [_options]
+     * @param {boolean} [_options.head] only the first bytes are needed
+     * @returns {string}
+     */
+    _getCloudTextUrl(_options) {
+        return url(this.urlRoute, this.urlQueryParams);
+    },
+    /**
      * Get the file from the cloud storage in the browser, as a plain text blob URL.
      *
      * @param {Object} [options]
@@ -81,7 +91,7 @@ patch(Attachment.prototype, {
      */
     async _fetchCloudText({ head = false, signal } = {}) {
         try {
-            const response = await fetch(url(this.urlRoute, this.urlQueryParams), {
+            const response = await fetch(this._getCloudTextUrl({ head }), {
                 headers: head ? { Range: `bytes=0-${TEXT_THUMBNAIL_SIZE - 1}` } : {},
                 signal,
             });
