@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import json
 from datetime import datetime, timedelta
 from itertools import product
 from unittest.mock import patch
@@ -18,6 +19,7 @@ from odoo.tools import email_normalize, formataddr, mute_logger
 from odoo.addons.base.tests.test_ir_cron import CronMixinCase
 from odoo.addons.bus.tests.common import BusResult
 from odoo.addons.mail.tests.common import MailCommon, mail_new_test_user
+from odoo.addons.mail.tools.discuss import Store
 from odoo.addons.test_mail.data.test_mail_data import MAIL_TEMPLATE_PLAINTEXT
 from odoo.addons.test_mail.models.test_mail_models import MailTestSimple
 from odoo.addons.test_mail.tests.common import TestRecipients
@@ -1330,6 +1332,40 @@ class TestMessagePost(TestMessagePostCommon, CronMixinCase):
                 partner_ids=partner.ids,
                 subtype_xmlid="mail.mt_comment",
             )
+
+    def test_message_post_recipients_inbox_own_notification(self):
+        """Test each user notified in their inbox receives only their own notification, and the
+        message read alone still gives all of them."""
+        inbox_users = self.env["res.users"]
+        for login in ("alice_user_inbox", "emma_user_inbox", "julia_user_inbox"):
+            inbox_users += mail_new_test_user(self.env, login, notification_type="inbox")
+        with self.mock_bus():
+            message = self.test_record.with_user(self.user_employee).message_post(
+                body="Test",
+                message_type="comment",
+                partner_ids=inbox_users.partner_id.ids,
+                subtype_xmlid="mail.mt_comment",
+            )
+        payload_by_user = {
+            json.loads(notif.channel)[2]: json.loads(notif.message)["payload"]
+            for notif in self._new_bus_notifs
+            if json.loads(notif.message)["type"] == "mail.message/notification"
+        }
+        self.assertEqual(len(payload_by_user), 3)
+        for user in inbox_users:
+            with self.subTest(user=user.login):
+                notification = message.notification_ids.filtered(lambda n: n.res_partner_id == user.partner_id)
+                store_data = payload_by_user[user.id]["store_data"]
+                message_data = next(m for m in store_data["mail.message"] if m["id"] == message.id)
+                self.assertEqual(message_data["notification_ids"], [["ADD", notification.ids]])
+                self.assertEqual([n["id"] for n in store_data["mail.notification"]], notification.ids)
+                self.assertTrue(message_data["needaction"])
+                self.assertFalse(message_data["needaction_done"])
+        message.with_user(inbox_users[0]).set_message_done()
+        message_data = Store().add(message.with_user(inbox_users[0]), "_store_message_fields")._build_result()
+        self.assertEqual(sorted(message_data["mail.message"][0]["notification_ids"]), message.notification_ids.ids)
+        self.assertFalse(message_data["mail.message"][0]["needaction"])
+        self.assertTrue(message_data["mail.message"][0]["needaction_done"])
 
     @users('employee')
     def test_message_post_recipients_to_email_address(self):

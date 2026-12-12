@@ -1,11 +1,15 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import json
 from datetime import datetime, timedelta
+from unittest.mock import patch
 
-from odoo import fields
+from odoo import Command, fields
 from odoo.tests.common import new_test_user
 
 from odoo.addons.bus.tests.common import BusResult, pop_store_version
+from odoo.addons.mail.models.discuss.discuss_channel import DiscussChannel
+from odoo.addons.mail.models.res_partner import ResPartner
 from odoo.addons.mail.tests.common import MailCase, mail_new_test_user
 from odoo.addons.mail.tools.discuss import Store
 
@@ -283,7 +287,7 @@ class TestDiscussTools(MailCase):
 
         def _get_fields(res):
             res.attr("name")
-            res.attr("description", internal=True)
+            res.for_internal_users(["description"])
             res.many(
                 "channel_member_ids",
                 lambda res: (
@@ -291,18 +295,18 @@ class TestDiscussTools(MailCase):
                         "partner_id",
                         lambda res: (
                             res.attr("name"),
-                            res.extend(["email", "phone"], internal=True),
+                            res.for_internal_users(["email", "phone"]),
                         ),
                     ),
                     res.attr("seen_message_id"),
                 ),
             )
-            res.many("message_ids", ["author_id"], internal=True)
+            res.for_internal_users(lambda res: res.many("message_ids", ["author_id"]))
             res.one(
                 "discuss_category_id",
                 lambda res: (
                     res.attr("id"),
-                    res.from_method("_store_category_fields", internal=True),
+                    res.for_internal_users("_store_category_fields"),
                 ),
             )
 
@@ -365,6 +369,402 @@ class TestDiscussTools(MailCase):
             store = Store(bus_channel=portal_user)
             store.add(public_channel, _get_fields)
 
+    def test_363_clear_fields_for_internal_users(self):
+        """Test that clear() removes the fields for internal users, for the internal store of a
+        channel target as for a store that is for internal users."""
+        public_channel = self.env["discuss.channel"].create(
+            {"name": "Public Channel", "group_public_id": False},
+        )
+        bob_user = new_test_user(self.env, "bob_user", name="Bob", email="bob@secret.com")
+
+        def _get_fields(res):
+            res.attr("name")
+            res.for_internal_users(["email"])
+            res.clear()
+            res.attr("phone")
+
+        with self.assertBus(
+            [
+                BusResult(
+                    public_channel,
+                    "mail.record/insert",
+                    {"res.partner": [{"id": bob_user.partner_id.id, "phone": False}]},
+                ),
+            ],
+        ):
+            Store(bus_channel=public_channel).add(bob_user.partner_id, _get_fields)
+        with self.assertBus(
+            [
+                BusResult(
+                    bob_user,
+                    "mail.record/insert",
+                    {"res.partner": [{"id": bob_user.partner_id.id, "phone": False}]},
+                ),
+            ],
+        ):
+            Store(bus_channel=bob_user).add(bob_user.partner_id, _get_fields)
+
+    def test_365_target_blocks(self):
+        """Test that the target blocks of a field list are evaluated for the target of each store
+        the field list is added to."""
+        bob_user = new_test_user(self.env, "bob_user", name="Bob", email="bob@secret.com")
+        portal_user = new_test_user(self.env, login="portal_user", groups="base.group_portal")
+        field_list = Store._format_fields(
+            lambda res: (res.attr("name"), res.for_internal_users(["email"])),
+            bob_user.partner_id,
+        )
+        result = Store(bus_channel=bob_user).add(bob_user.partner_id, field_list)._build_result()
+        self.assertEqual(
+            pop_store_version(result),
+            {
+                "res.partner": [
+                    {"email": "bob@secret.com", "id": bob_user.partner_id.id, "name": "Bob"},
+                ],
+            },
+        )
+        result = Store(bus_channel=portal_user).add(bob_user.partner_id, field_list)._build_result()
+        self.assertEqual(
+            pop_store_version(result),
+            {"res.partner": [{"id": bob_user.partner_id.id, "name": "Bob"}]},
+        )
+
+    def test_367_for_group(self):
+        """Test that for_group() adds its fields only for a target user of the group."""
+        alice_user = mail_new_test_user(
+            self.env,
+            login="alice_user",
+            groups="base.group_user,base.group_system",
+            name="Alice",
+        )
+        emma_user = mail_new_test_user(
+            self.env,
+            login="emma_user",
+            groups="base.group_user",
+            name="Emma",
+        )
+        field_list = Store._format_fields(
+            lambda res: (res.attr("name"), res.for_group("base.group_system", ["login"])),
+            alice_user,
+        )
+        result = Store(bus_channel=alice_user).add(alice_user, field_list)._build_result()
+        self.assertEqual(
+            pop_store_version(result),
+            {"res.users": [{"id": alice_user.id, "login": "alice_user", "name": "Alice"}]},
+        )
+        result = Store(bus_channel=emma_user).add(alice_user, field_list)._build_result()
+        self.assertEqual(
+            pop_store_version(result),
+            {"res.users": [{"id": alice_user.id, "name": "Alice"}]},
+        )
+        channel = self.env["discuss.channel"].create({
+            "description": "Text 367",
+            "group_public_id": False,
+            "name": "Channel 367",
+        })
+        field_list = Store._format_fields(
+            lambda res: (
+                res.attr("default_display_mode"),
+                res.for_group("base.group_system", ["name"]),
+                res.for_internal_users(["description"]),
+            ),
+            channel,
+        )
+        with self.assertBus(
+            [
+                BusResult(
+                    channel,
+                    "mail.record/insert",
+                    {"discuss.channel": [{"default_display_mode": False, "id": channel.id}]},
+                ),
+                BusResult(
+                    (channel, "internal_users"),
+                    "mail.record/insert",
+                    {"discuss.channel": [{"description": "Text 367", "id": channel.id}]},
+                ),
+            ],
+        ):
+            Store(bus_channel=channel).add(channel, field_list)
+
+    def test_368_sync_target_blocks(self):
+        """Test that the target blocks of the fields to sync are evaluated for each store, the
+        fields for internal users going to the internal store of a channel."""
+        channel = self.env["discuss.channel"].create({
+            "group_public_id": False,
+            "name": "Channel 368",
+        })
+
+        def _sync_field_names(self, res):
+            res[None].from_method("_store_sync_368_fields")
+
+        def _store_sync_368_fields(self, res):
+            res.attr("default_display_mode")
+            res.for_internal_users(["description"])
+
+        with (
+            patch.object(DiscussChannel, "_sync_field_names", _sync_field_names),
+            patch.object(
+                DiscussChannel,
+                "_store_sync_368_fields",
+                _store_sync_368_fields,
+                create=True,
+            ),
+            self.assertBus(
+                [
+                    BusResult(
+                        channel,
+                        "mail.record/insert",
+                        {
+                            "discuss.channel": [
+                                {"default_display_mode": "video_full_screen", "id": channel.id},
+                            ],
+                        },
+                    ),
+                    BusResult(
+                        (channel, "internal_users"),
+                        "mail.record/insert",
+                        {"discuss.channel": [{"description": "Text 368", "id": channel.id}]},
+                    ),
+                ],
+            ),
+        ):
+            channel.write({"default_display_mode": "video_full_screen", "description": "Text 368"})
+
+    def test_376_target_group_of_user_from_restricted_env(self):
+        """Test that the group of a user target is checked whatever the env it is read in."""
+        portal_user = mail_new_test_user(self.env, "portal_user_376", groups="base.group_portal")
+        employee = mail_new_test_user(self.env, "user_employee_376")
+        portal_env = self.env(user=portal_user)
+        self.assertFalse(portal_user._is_internal())
+        self.env.transaction.invalidate_ormcache()
+        target = Store.Target(employee.with_env(portal_env))
+        self.assertTrue(target.is_for_group(portal_env, "base.group_user"))
+        self.assertTrue(employee._is_internal())
+
+    def test_369_bus_batch_stores_equal_independent_stores(self):
+        """Test that each store of a bus batch gets the result of a store built alone, when it
+        changes a relation value read for the whole batch."""
+        partner = self.env["res.partner"].create({"name": "Emma"})
+        users = [mail_new_test_user(self.env, f"user_369_{i}") for i in range(3)]
+        origin_store_avatar_card_fields = ResPartner._store_avatar_card_fields
+
+        def store_avatar_card_fields(partner, res):
+            origin_store_avatar_card_fields(partner, res)
+            res.many("test_ids", [], value=[], version=False)
+
+        self.patch(ResPartner, "_store_avatar_card_fields", store_avatar_card_fields)
+
+        def add_partner(store):
+            return store.add(partner, "_store_avatar_card_fields").add(
+                partner,
+                [Store.Many("test_ids", [], mode="ADD", value=[{"id": 1}], version=False)],
+            )
+
+        expected_by_user = {
+            user.id: json.loads(json.dumps(add_partner(Store(bus_channel=user))._build_result())) for user in users
+        }
+        with self.mock_bus():
+            for user in users:
+                add_partner(Store(bus_channel=user))
+        result_by_user = {
+            json.loads(notif.channel)[2]: json.loads(notif.message)["payload"] for notif in self._new_bus_notifs
+        }
+        self.assertEqual(result_by_user, expected_by_user)
+
+    def test_370_bus_batch_reuses_field_lists(self):
+        """Test that the stores of a bus batch reuse the field list built for the same records."""
+        group = self.env["res.groups"].create({"name": "Group 370"})
+        users = (
+            mail_new_test_user(self.env, "user_370_a")
+            | mail_new_test_user(self.env, "user_370_b")
+            | mail_new_test_user(self.env, "user_370_c")
+        )
+        users.group_ids = [Command.link(group.id)]
+        channel = self.env["discuss.channel"].create({"name": "Channel 370"})
+        with (
+            patch.object(
+                DiscussChannel,
+                "_store_channel_fields",
+                autospec=True,
+                side_effect=DiscussChannel._store_channel_fields,
+            ) as store_channel_fields,
+            self.assertBus(
+                lambda: [
+                    BusResult(channel, "mail.record/insert"),
+                    *(
+                        BusResult(member.partner_id.user_ids, "mail.record/insert")
+                        for member in channel.channel_member_ids.sorted("id")
+                        if member.partner_id in users.partner_id
+                    ),
+                ],
+            ),
+        ):
+            channel.group_ids = group
+        self.assertEqual(store_channel_fields.call_count, 2)
+
+    def test_371_bus_batch_reads_shared_values_once(self):
+        """Test that the stores of a bus batch read the values of the same records once they are
+        added to a second store."""
+        group = self.env["res.groups"].create({"name": "Group 371"})
+        users = (
+            mail_new_test_user(self.env, "user_371_a")
+            | mail_new_test_user(self.env, "user_371_b")
+            | mail_new_test_user(self.env, "user_371_c")
+            | mail_new_test_user(self.env, "user_371_d")
+        )
+        users.group_ids = [Command.link(group.id)]
+        channel = self.env["discuss.channel"].create({"name": "Channel 371"})
+        token_reads_in_bus_batch = []
+        origin_get_avatar_128_access_token = DiscussChannel._get_avatar_128_access_token
+
+        def get_avatar_128_access_token(channel):
+            if channel.env.cr.precommit.data.get("mail.store.field_lists") is not None:
+                token_reads_in_bus_batch.append(channel)
+            return origin_get_avatar_128_access_token(channel)
+
+        self.patch(DiscussChannel, "_get_avatar_128_access_token", get_avatar_128_access_token)
+        self._reset_bus()
+        with self.mock_bus():
+            channel.group_ids = group
+        channel_data_by_user = [
+            json.loads(notif.message)["payload"]["discuss.channel"]
+            for notif in self._new_bus_notifs
+            if json.loads(notif.channel)[1:] in (["res.users", user.id] for user in users)
+        ]
+        self.assertEqual(len(channel_data_by_user), 4)
+        self.assertEqual(channel_data_by_user[0][0]["name"], "Channel 371")
+        self.assertEqual(channel_data_by_user[1], channel_data_by_user[0])
+        self.assertEqual(channel_data_by_user[2], channel_data_by_user[0])
+        self.assertEqual(channel_data_by_user[3], channel_data_by_user[0])
+        self.assertEqual(len(token_reads_in_bus_batch), 3)
+
+    def test_372_bus_batch_target_blocks_per_target(self):
+        """Test that the stores of a bus batch evaluate the target blocks of shared records for
+        each target, internal and portal users mixed."""
+        partner = self.env["res.partner"].create({"email": "emma@example.com", "name": "Emma"})
+        internal_a = mail_new_test_user(self.env, "internal_372_a")
+        internal_b = mail_new_test_user(self.env, "internal_372_b")
+        internal_c = mail_new_test_user(self.env, "internal_372_c")
+        portal_a = mail_new_test_user(self.env, "portal_372_a", groups="base.group_portal")
+        portal_b = mail_new_test_user(self.env, "portal_372_b", groups="base.group_portal")
+        targets = [internal_a, internal_b, portal_a, internal_c, portal_b]
+        with self.mock_bus():
+            for user in targets:
+                Store(bus_channel=user).add(partner, "_store_avatar_card_fields")
+        partner_data_by_user = {
+            json.loads(notif.channel)[2]: json.loads(notif.message)["payload"]["res.partner"]
+            for notif in self._new_bus_notifs
+        }
+        for user in targets:
+            data = next(p for p in partner_data_by_user[user.id] if p["id"] == partner.id)
+            self.assertEqual(data["name"], "Emma")
+            if user.share:
+                self.assertNotIn("email_normalized", data)
+            else:
+                self.assertEqual(data.get("email_normalized"), "emma@example.com")
+
+    def test_373_bus_batch_mixed_targets_equal_independent_stores(self):
+        """Test that each store of a bus batch gets the notifications of a store built alone, with
+        the acting user and a channel with its internal store among the targets."""
+        alice_user = mail_new_test_user(self.env, "alice_user_373")
+        emma_user = mail_new_test_user(self.env, "emma_user_373")
+        portal_user = mail_new_test_user(self.env, "portal_user_373", groups="base.group_portal")
+        channel = self.env["discuss.channel"].create({"group_public_id": False, "name": "Channel 373"})
+        channel._add_members(users=alice_user | emma_user | portal_user)
+        channel = channel.with_user(alice_user)
+        targets = [emma_user, alice_user, channel, portal_user]
+
+        self.patch(self.registry["bus.bus"], "_bus_last_id", lambda bus: 0)
+
+        def add_channel(store):
+            store.add(channel, "_store_channel_fields").add(emma_user.partner_id, "_store_avatar_card_fields")
+
+        def notifs_by_channel():
+            return {notif.channel: json.loads(notif.message)["payload"] for notif in self._new_bus_notifs}
+
+        self._reset_bus()
+        expected = {}
+        for target in targets:
+            with self.mock_bus():
+                add_channel(Store(bus_channel=target))
+            expected.update(notifs_by_channel())
+        with self.mock_bus():
+            for target in targets:
+                add_channel(Store(bus_channel=target))
+        self.assertIn(
+            ["discuss.channel", channel.id, "internal_users"],
+            [json.loads(bus_channel)[1:] for bus_channel in expected],
+        )
+        self.assertEqual(notifs_by_channel(), expected)
+
+    def test_374_bus_batch_keeps_target_block_place(self):
+        """Test that each store of a bus batch gets the result of a store built alone, when a
+        target block is next to fields with the same key and the same related model."""
+        partner, first, second = self.env["res.partner"].create(
+            [{"name": "Emma"}, {"name": "First"}, {"name": "Second"}],
+        )
+        users = [mail_new_test_user(self.env, f"user_374_{i}") for i in range(4)]
+        origin_store_avatar_card_fields = ResPartner._store_avatar_card_fields
+
+        def store_avatar_card_fields(partner, res):
+            origin_store_avatar_card_fields(partner, res)
+            res.for_internal_users(
+                lambda res: (
+                    res.attr("test_key", "from block", version=False),
+                    res.many("test_block_ids", ["name"], value=lambda p: first, version=False),
+                ),
+            )
+            res.attr("test_key", "after block", version=False)
+            res.attr("test_key_2", "before block", version=False)
+            res.for_internal_users(lambda res: res.attr("test_key_2", "from block", version=False))
+            res.many("test_after_ids", ["name"], value=lambda p: second, version=False)
+            res.for_internal_users(lambda res: res.attr("name", "from block", version=False))
+            res.extend(["name"])
+            res.attr("email", "attr before", version=False)
+            res.for_internal_users(["email"])
+
+        self.patch(ResPartner, "_store_avatar_card_fields", store_avatar_card_fields)
+
+        def add_partner(store):
+            return store.add(partner, "_store_avatar_card_fields")
+
+        expected_by_user = {
+            user.id: json.loads(json.dumps(add_partner(Store(bus_channel=user))._build_result())) for user in users
+        }
+        with self.mock_bus():
+            for user in users:
+                add_partner(Store(bus_channel=user))
+        result_by_user = {
+            json.loads(notif.channel)[2]: json.loads(notif.message)["payload"] for notif in self._new_bus_notifs
+        }
+        self.assertEqual(result_by_user, expected_by_user)
+
+    def test_375_bus_batch_leading_target_block(self):
+        """Test that each store of a bus batch gets the result of a store built alone, when the
+        field list starts with a target block that is false for the target."""
+        partner = self.env["res.partner"].create({"name": "Emma"})
+        users = [mail_new_test_user(self.env, f"portal_user_375_{i}", groups="base.group_portal") for i in range(4)]
+
+        def store_avatar_card_fields(partner, res):
+            res.for_internal_users(["email"])
+            res.attr("test_key", "never", predicate=lambda p: False, version=False)
+
+        self.patch(ResPartner, "_store_avatar_card_fields", store_avatar_card_fields)
+
+        def add_partner(store):
+            return store.add(partner, "_store_avatar_card_fields")
+
+        expected_by_user = {
+            user.id: json.loads(json.dumps(add_partner(Store(bus_channel=user))._build_result())) for user in users
+        }
+        self.assertEqual([data["id"] for data in expected_by_user[users[0].id]["res.partner"]], [partner.id])
+        with self.mock_bus():
+            for user in users:
+                add_partner(Store(bus_channel=user))
+        result_by_user = {
+            json.loads(notif.channel)[2]: json.loads(notif.message)["payload"] for notif in self._new_bus_notifs
+        }
+        self.assertEqual(result_by_user, expected_by_user)
+
     def test_390_add_no_loop(self):
         """Test that store.add() does not loop indefinitely but it is still allowed to process
         consecutive calls."""
@@ -392,6 +792,31 @@ class TestDiscussTools(MailCase):
         self.assertEqual(data["res.partner"][0]["test"], user.partner_id.id)
         self.assertEqual(data["res.users"][0]["test"], user.id)
 
+    def test_392_add_callable_identity_captured_values(self):
+        partner = self.env["res.partner"].create({"name": "Test Partner 392"})
+        attachment = self.env["ir.attachment"].create({"name": "test_392.txt", "raw": b"392"})
+        messages = partner.message_post(body="a") + partner.message_post(body="b")
+        messages.attachment_ids = attachment
+        data = (
+            Store()
+            .add(
+                messages,
+                lambda res: res.many(
+                    "attachment_ids",
+                    [],
+                    dynamic_fields=lambda res, message: res.for_current_user(
+                        lambda res: res.attr("test", message.id, version=False),
+                    ),
+                ),
+            )
+            ._build_result()
+        )
+        self.assertEqual(data["ir.attachment"][0]["test"], messages[1].id)
+        self.assertNotEqual(
+            Store._deep_freeze(messages[0]._store_message_fields),
+            Store._deep_freeze(messages[1]._store_message_fields),
+        )
+
     def test_393_delayed_add(self):
         """Test that delayed store.add() postpones reading fields until _build_result()."""
         user_a = new_test_user(self.env, "test_user_390@example.com")
@@ -402,6 +827,38 @@ class TestDiscussTools(MailCase):
         data = store._build_result()
         self.assertEqual(data["res.users"][0]["im_status"], "online")
 
+    def test_394_callable_identity_captured_records_and_empty_cell(self):
+        partners = self.env["res.partner"].create([{"name": "A 394"}, {"name": "B 394"}])
+
+        def get_fields(records):
+            return lambda res: res.attr("test", records.ids)
+
+        def get_identity_before_assignment():
+            def fields(res):
+                res.attr("test", value)
+
+            identity = Store._deep_freeze(fields)
+            value = "assigned after the identity"
+            return identity
+
+        self.assertEqual(
+            Store._deep_freeze(get_fields(partners)),
+            Store._deep_freeze(get_fields(partners)),
+        )
+        self.assertNotEqual(
+            Store._deep_freeze(get_fields(partners)),
+            Store._deep_freeze(get_fields(partners.with_context(test_394=True))),
+        )
+        self.assertNotEqual(
+            Store._deep_freeze(get_fields(partners)),
+            Store._deep_freeze(get_fields(partners[::-1])),
+        )
+        self.assertNotEqual(
+            Store._deep_freeze({"records": partners}),
+            Store._deep_freeze({"records": partners[::-1]}),
+        )
+        self.assertTrue(get_identity_before_assignment())
+
     def test_395_delayed_add_ignores_deleted_record(self):
         """Test that delayed store.add() ignores deleted records."""
         user_a = new_test_user(self.env, "test_user_390@example.com")
@@ -410,6 +867,42 @@ class TestDiscussTools(MailCase):
         user_a.unlink()
         data = store._build_result()
         self.assertFalse(data)
+
+    def test_396_add_no_loop_fresh_captured_values(self):
+        def _store_partner_test_fields(res):
+            captured = {}
+            res.attr(
+                "test",
+                lambda p: p.id,
+                predicate=lambda p: captured is not None,
+                version=False,
+            )
+            res.one("main_user_id", _store_user_test_fields, version=False)
+
+        def _store_user_test_fields(res):
+            captured = []
+            res.attr(
+                "test",
+                lambda u: u.id,
+                predicate=lambda u: captured is not None,
+                version=False,
+            )
+            res.one("partner_id", _store_partner_test_fields)
+
+        class StoreTestFields:
+            def partner_fields(self, res):
+                res.one("main_user_id", StoreTestFields().user_fields, version=False)
+
+            def user_fields(self, res):
+                res.one("partner_id", StoreTestFields().partner_fields)
+
+        user = new_test_user(self.env, "test_user_396@example.com")
+        data = Store().add(user, _store_user_test_fields)._build_result()
+        self.assertEqual(data["res.partner"][0]["test"], user.partner_id.id)
+        self.assertEqual(data["res.users"][0]["test"], user.id)
+        data = Store().add(user, StoreTestFields().user_fields)._build_result()
+        self.assertEqual(data["res.partner"][0]["main_user_id"], user.id)
+        self.assertEqual(data["res.users"][0]["partner_id"], user.partner_id.id)
 
     def test_397_delayed_delete_keeps_deleted_record(self):
         """Test that delayed store.delete() keeps deleted records."""

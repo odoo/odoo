@@ -699,7 +699,7 @@ class TestBaseAPIPerformance(BaseMailPerformance):
     @warmup
     def test_message_assignation_inbox(self):
         record = self.env['mail.test.track'].create({'name': 'Test'})
-        with self.assertQueryCount(admin=24, employee=23):
+        with self.assertQueryCount(admin=23, employee=22):
             record.write({
                 'user_id': self.user_emp_inbox.id,
             })
@@ -787,7 +787,7 @@ class TestBaseAPIPerformance(BaseMailPerformance):
     def test_message_post_one_inbox_notification(self):
         record = self.env['mail.test.simple'].create({'name': 'Test'})
 
-        with self.assertQueryCount(admin=20, employee=20):
+        with self.assertQueryCount(admin=19, employee=19):
             record.message_post(
                 body=Markup('<p>Test Post Performances with an inbox ping</p>'),
                 partner_ids=self.user_emp_inbox.partner_id.ids,
@@ -1107,7 +1107,7 @@ class TestMailAPIPerformance(BaseMailPerformance):
                 'default_template_id': test_template.id,
             }).create({})
 
-        with self.assertQueryCount(admin=123, employee=123):
+        with self.assertQueryCount(admin=113, employee=113):
             messages_as_sudo = test_records.message_post_with_source(
                 'test_mail.mail_template_simple_test',
                 render_values={'partner': self.user_emp_inbox.partner_id},
@@ -1724,7 +1724,7 @@ class TestMessageToStorePerformance(BaseMailPerformance):
                                     "model": "mail.test.simple",
                                     "needaction": True,
                                     "needaction_done": False,
-                                    "notification_ids": [notif_1.id, notif_2.id],
+                                    "notification_ids": [["ADD", [notif_1.id]]],
                                     "partner_cc_ids": [],
                                     "partner_ids": [],
                                     "pinned_at": False,
@@ -1757,15 +1757,6 @@ class TestMessageToStorePerformance(BaseMailPerformance):
                                     "notification_type": "inbox",
                                     "res_partner_id": self.user_emp_inbox.partner_id.id,
                                 },
-                                {
-                                    "mail_email_address": False,
-                                    "failure_type": False,
-                                    "id": notif_2.id,
-                                    "mail_message_id": message.id,
-                                    "notification_status": "sent",
-                                    "notification_type": "inbox",
-                                    "res_partner_id": self.user_follower_emp_inbox.partner_id.id,
-                                },
                             ],
                             "mail.thread": self._filter_threads_fields(
                                 {
@@ -1792,11 +1783,6 @@ class TestMessageToStorePerformance(BaseMailPerformance):
                                     "email_normalized": self.user_emp_inbox.partner_id.email_normalized,
                                     "id": self.user_emp_inbox.partner_id.id,
                                     "name": "Ignasse Inbox",
-                                },
-                                {
-                                    "email_normalized": self.user_follower_emp_inbox.partner_id.email_normalized,
-                                    "id": self.user_follower_emp_inbox.partner_id.id,
-                                    "name": "Isabelle Follower Inbox",
                                 },
                             ),
                             "res.users": self._filter_users_fields(
@@ -1843,7 +1829,7 @@ class TestMessageToStorePerformance(BaseMailPerformance):
                                     "model": "mail.test.simple",
                                     "needaction": True,
                                     "needaction_done": False,
-                                    "notification_ids": [notif_1.id, notif_2.id],
+                                    "notification_ids": [["ADD", [notif_2.id]]],
                                     "partner_cc_ids": [],
                                     "partner_ids": [],
                                     "pinned_at": False,
@@ -1867,15 +1853,6 @@ class TestMessageToStorePerformance(BaseMailPerformance):
                                 },
                             ],
                             "mail.notification": [
-                                {
-                                    "mail_email_address": False,
-                                    "failure_type": False,
-                                    "id": notif_1.id,
-                                    "mail_message_id": message.id,
-                                    "notification_status": "sent",
-                                    "notification_type": "inbox",
-                                    "res_partner_id": self.user_emp_inbox.partner_id.id,
-                                },
                                 {
                                     "mail_email_address": False,
                                     "failure_type": False,
@@ -1908,11 +1885,6 @@ class TestMessageToStorePerformance(BaseMailPerformance):
                                     ),
                                 },
                                 {
-                                    "email_normalized": self.user_emp_inbox.partner_id.email_normalized,
-                                    "id": self.user_emp_inbox.partner_id.id,
-                                    "name": "Ignasse Inbox",
-                                },
-                                {
                                     "email_normalized": self.user_follower_emp_inbox.partner_id.email_normalized,
                                     "id": self.user_follower_emp_inbox.partner_id.id,
                                     "name": "Isabelle Follower Inbox",
@@ -1932,7 +1904,7 @@ class TestMessageToStorePerformance(BaseMailPerformance):
 
         self.env.invalidate_all()
         with self.assertBus(notifications):
-            with self.assertQueryCount(23):
+            with self.assertQueryCount(21):
                 record.message_post(
                     body=Markup("<p>Test Post Performances with multiple inbox ping!</p>"),
                     message_type="comment",
