@@ -907,8 +907,16 @@ class AccountEdiCommon(models.AbstractModel):
 
         return attachments
 
+<<<<<<< 390d3068f3c2da3a1751769e50cee8e94891be08
     def _import_partner(self, company_id, name, phone, email, vat, *, peppol_eas=False, peppol_endpoint=False, additional_identifiers=None, postal_address={}, **kwargs):
         """ Retrieve the partner, if no matching partner is found, create it (only if he has a vat and a name) """
+||||||| 87b6cdb3a69fe9f38adbf2dd5174e39df11591b2
+    def _import_partner(self, company_id, name, phone, email, vat, *, peppol_eas=False, peppol_endpoint=False, postal_address={}, **kwargs):
+        """ Retrieve the partner, if no matching partner is found, create it (only if he has a vat and a name) """
+=======
+    def _import_partner(self, company_id, name, phone, email, vat, *, peppol_eas=False, peppol_endpoint=False, postal_address={}, **kwargs):
+        """ Retrieve the partner, if no matching partner is found, create it if name is available """
+>>>>>>> b5a80b2314c8a5ff3f83de105ca213d414958ec3
         logs = []
         domain = False
         if peppol_eas and peppol_endpoint:
@@ -938,7 +946,7 @@ class AccountEdiCommon(models.AbstractModel):
             vat_mismatch = True
             partner = self.env['res.partner']
 
-        if not partner and name and vat:
+        if not partner and name:
             partner_vals = {'name': name, 'email': email, 'phone': phone, 'is_company': True}
             if peppol_eas and peppol_endpoint:
                 partner_vals.update({'peppol_eas': peppol_eas, 'peppol_endpoint': peppol_endpoint})
