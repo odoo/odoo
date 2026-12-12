@@ -249,12 +249,12 @@ class AccountMove(models.Model):
         Seller Vat Number (BT-31), Date (BT-2), Time (KSA-25), Invoice Number (BT-1)
         """
         if self._is_l10n_sa_eligibile_invoice():
-            return self.with_context(l10n_sa_file_format=False).env['account.edi.xml.ubl_21.zatca']._export_invoice_filename(self)
+            return self.with_context(l10n_sa_file_format=False).env['account.edi.xml.ubl_21.zatca']._get_edi_document_filename(self)
         return super()._get_report_base_filename()
 
     def _get_invoice_report_filename(self, extension='pdf', report=None):
         if self._is_l10n_sa_eligibile_invoice():
-            return self.with_context(l10n_sa_file_format=extension).env['account.edi.xml.ubl_21.zatca']._export_invoice_filename(self)
+            return self.with_context(l10n_sa_file_format=extension).env['account.edi.xml.ubl_21.zatca']._get_edi_document_filename(self)
         return super()._get_invoice_report_filename(extension, report)
 
     def _prepare_tax_lines_for_taxes_computation(self, tax_amls, round_from_tax_lines):

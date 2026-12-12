@@ -97,8 +97,8 @@ class AccountMoveSend(models.AbstractModel):
             if not self._is_applicable_to_move('mojeracun', invoice, **invoice_data):
                 raise UserError(self.env._("Failed to send invoice via MojEracun: check configuration."))
 
-            if invoice_data.get('ubl_cii_xml_attachment_values'):
-                xml_file = invoice_data['ubl_cii_xml_attachment_values']['raw']
+            if invoice_data.get('ubl_cii_xml_vals'):
+                xml_file = self._render_ubl_cii_xml(invoice_data)
             elif invoice.ubl_cii_xml_file and invoice.l10n_hr_mer_document_status not in {'20', '30', '40'}:
                 xml_file = invoice.ubl_cii_xml_file
             else:

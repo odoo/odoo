@@ -1,3 +1,5 @@
+from lxml import etree
+
 from odoo import Command, fields
 from .common import TestUblBis3Common, TestUblCiiBECommon
 from odoo.tests import tagged
@@ -84,7 +86,7 @@ class TestUblExportBis3SelfInvoiceBE(TestUblBis3Common, TestUblCiiBECommon):
         tax_21 = self.percent_tax(21.0, type_tax_use='purchase')
         product = self._create_product(standard_price=100.0, supplier_taxes_id=tax_21.ids)
 
-        invoice = self._create_invoice_one_line(
+        credit_note = self._create_invoice_one_line(
             move_type='in_refund',
             journal_id=self.self_billing_journal.id,
             product_id=product,
@@ -92,8 +94,25 @@ class TestUblExportBis3SelfInvoiceBE(TestUblBis3Common, TestUblCiiBECommon):
             post=True,
         )
 
-        self._generate_invoice_ubl_file(invoice)
-        self._assert_invoice_ubl_file(invoice, 'test_credit_note_selfbilling')
+        self._generate_invoice_ubl_file(credit_note)
+        self._assert_invoice_ubl_file(credit_note, 'test_credit_note_selfbilling')
+
+        # [BT-25] Once reconciled with a self-billed invoice, the self-billed credit note references it.
+        invoice = self._create_invoice_one_line(
+            move_type='in_invoice',
+            journal_id=self.self_billing_journal.id,
+            product_id=product,
+            partner_id=self.partner_be,
+            post=True,
+        )
+        (invoice + credit_note).line_ids.filtered(lambda line: line.display_type == 'payment_term').reconcile()
+
+        xml_tree = etree.fromstring(self.env['account.edi.xml.ubl_bis3']._export_invoice(credit_note)[0])
+        billing_reference_ids = [
+            node.text
+            for node in xml_tree.findall('./{*}BillingReference/{*}InvoiceDocumentReference/{*}ID')
+        ]
+        self.assertEqual(billing_reference_ids, [invoice.name])
 
     def test_credit_note_self_billing_payment_mandate_active(self):
         self.ensure_installed('account_sepa_direct_debit')

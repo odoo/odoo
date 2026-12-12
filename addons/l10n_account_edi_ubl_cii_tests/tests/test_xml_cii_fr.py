@@ -164,7 +164,7 @@ class TestCIIFR(TestUBLCommon):
             }],
         )
 
-        facturx_filename = self.env['account.edi.xml.cii']._export_invoice_filename(invoice)
+        facturx_filename = self.env['account.edi.xml.cii']._get_edi_document_filename(invoice)
         self.assertEqual(invoice.ubl_cii_xml_file.filename, facturx_filename)
 
     def test_export_import_invoice(self):
@@ -212,7 +212,7 @@ class TestCIIFR(TestUBLCommon):
             ''',
             expected_file_path='from_odoo/facturx_out_invoice.xml',
         )
-        facturx_filename = self.env['account.edi.xml.cii']._export_invoice_filename(invoice)
+        facturx_filename = self.env['account.edi.xml.cii']._get_edi_document_filename(invoice)
         self.assertEqual(attachment.filename, facturx_filename)
         self._assert_imported_invoice_from_etree(invoice, attachment)
 
@@ -258,7 +258,7 @@ class TestCIIFR(TestUBLCommon):
             ''',
             expected_file_path='from_odoo/facturx_out_refund.xml'
         )
-        facturx_filename = self.env['account.edi.xml.cii']._export_invoice_filename(refund)
+        facturx_filename = self.env['account.edi.xml.cii']._get_edi_document_filename(refund)
         self.assertEqual(attachment.filename, facturx_filename)
         self._assert_imported_invoice_from_etree(refund, attachment)
 
@@ -320,7 +320,7 @@ class TestCIIFR(TestUBLCommon):
             move_type='out_invoice',
             invoice_line_ids=[{'product_id': self.product_a.id}],
         )
-        facturx_filename = self.env['account.edi.xml.cii']._export_invoice_filename(invoice)
+        facturx_filename = self.env['account.edi.xml.cii']._get_edi_document_filename(invoice)
         self._test_encoding_in_attachment(invoice.ubl_cii_xml_file, facturx_filename)
 
     def test_export_with_fixed_taxes_case1(self):

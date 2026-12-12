@@ -21,30 +21,25 @@ class AccountEdiXmlUBL20(models.AbstractModel):
     # EXPORT
     # -------------------------------------------------------------------------
 
-    def _export_invoice_filename(self, invoice):
+    def _get_edi_document_filename(self, invoice):
         return f"{invoice.name.replace('/', '_')}_ubl_20.xml"
 
-    def _export_invoice(self, invoice):
-        """ Generates an UBL 2.0 xml for a given invoice. """
-        # 1. Validate the structure of the taxes
+    def _export_invoice_vals(self, invoice):
+        """ Compute the UBL 2.0 document of an invoice. """
+        # OVERRIDE account.edi.ubl
         self._validate_taxes(invoice.invoice_line_ids.tax_ids)
-
-        # 2. Instantiate the XML builder
         vals = {'invoice': invoice.with_context(lang=invoice.partner_id.lang)}
-        document_node = self._get_invoice_node(vals)
-
-        # 3. Run constraints
-        vals['document_node'] = document_node
-        nsmap = document_node['_nsmap'] = self._get_document_nsmap(vals)
+        document_node = vals['document_node'] = self._get_invoice_node(vals)
+        document_node['_nsmap'] = self._get_document_nsmap(vals)
         constraints = self._flatten_multilevel_constraints(self._export_invoice_constraints(invoice, vals))
-        errors = [constraint for constraint in constraints.values() if constraint]
-        template = self._get_document_template(vals)
+        vals['errors'] = {constraint for constraint in constraints.values() if constraint}
+        return vals
 
-        # 4. Render the XML
-        xml_content = dict_to_xml(document_node, nsmap=nsmap, template=template)
-
-        # 5. Format the XML
-        return etree.tostring(xml_content, xml_declaration=True, encoding='UTF-8'), set(errors)
+    def _render_invoice(self, vals):
+        # OVERRIDE account.edi.ubl
+        document_node = vals['document_node']
+        xml_content = dict_to_xml(document_node, nsmap=document_node['_nsmap'], template=self._get_document_template(vals))
+        return etree.tostring(xml_content, xml_declaration=True, encoding='UTF-8')
 
     # -------------------------------------------------------------------------
     # EXPORT: Helpers

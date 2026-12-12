@@ -61,8 +61,8 @@ class AccountMoveSend(models.AbstractModel):
         for invoice, invoice_data in invoices_data.items():
             if 'ro_edi' in invoice_data['extra_edis']:
 
-                if invoice_data.get('ubl_cii_xml_attachment_values'):
-                    xml_data = invoice_data['ubl_cii_xml_attachment_values']['raw']
+                if invoice_data.get('ubl_cii_xml_vals'):
+                    xml_data = self._render_ubl_cii_xml(invoice_data)
                 elif invoice.ubl_cii_xml_file:
                     xml_data = invoice.ubl_cii_xml_file
                 else:

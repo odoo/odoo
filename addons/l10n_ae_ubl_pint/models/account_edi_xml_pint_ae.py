@@ -26,7 +26,7 @@ class AccountEdiXmlPintAe(models.AbstractModel):
     _inherit = ["account.edi.ubl_pint"]
     _description = "UAE implementation of Peppol International (PINT) model for Billing"
 
-    def _export_invoice_filename(self, invoice):
+    def _get_edi_document_filename(self, invoice):
         # OVERRIDE account_edi_ubl_cii
         return f"{invoice.name.replace('/', '_')}_pint_ae.xml"
 
@@ -35,11 +35,8 @@ class AccountEdiXmlPintAe(models.AbstractModel):
     # -------------------------------------------------------------------------
 
     def _init_invoice_export_values(self, invoice):
-        """ The transaction type flags (BTAE-02), exported as cbc:ProfileExecutionID. Also the
-        currency as 'currency_id', which the tax and monetary totals nodes read.
-        """
+        """ The transaction type flags (BTAE-02), exported as cbc:ProfileExecutionID. """
         vals = super()._init_invoice_export_values(invoice)
-        vals['currency_id'] = vals['currency']
         vals['l10n_ae_transaction_type_code'] = vals['invoice'].l10n_ae_transaction_type_ids._get_flags_code()
         return vals
 
@@ -54,7 +51,7 @@ class AccountEdiXmlPintAe(models.AbstractModel):
 
     def _can_export_selfbilling(self):
         """ https://docs.peppol.eu/poac/ae/pint-ae/bis/#_self_billing_invoice """
-        # EXTENDS account.edi.common
+        # OVERRIDE account.edi.builder
         return True
 
     def _ubl_add_invoice_type_code_node(self, vals):
@@ -72,17 +69,23 @@ class AccountEdiXmlPintAe(models.AbstractModel):
         if vals['invoice'].l10n_ae_invoice_type == 'commercial':
             vals['document_node']['cbc:InvoiceTypeCode']['_text'] = 480
 
-    def _get_document_type_code_node(self, invoice, invoice_data):
-        """ Type code of the embedded PDF, the same as the document's own. """
+    def _l10n_ae_get_type_code(self, vals):
+        """ The type code of the document: 380/381, 480/81 if commercial, 389/261 if self-billed. """
+        is_commercial = vals['invoice'].l10n_ae_invoice_type == 'commercial'
+        return {
+            'invoice': 480 if is_commercial else 380,
+            'credit_note': 81 if is_commercial else 381,
+            'self_invoice': 389,
+            'self_credit_note': 261,
+        }.get(self._get_document_type(vals))
+
+    def _ubl_get_attachment_additional_document_reference_node(self, vals, attachment_values):
+        """ Type code of the embedded attachments, the same as the document's own. """
         # EXTENDS account.edi.ubl
-        is_commercial = invoice.l10n_ae_invoice_type == 'commercial'
-        code = {
-            'out_invoice': 480 if is_commercial else 380,
-            'out_refund': 81 if is_commercial else 381,
-            'in_invoice': 389,
-            'in_refund': 261,
-        }.get(invoice.move_type)
-        return {'_text': code} if code else None
+        node = super()._ubl_get_attachment_additional_document_reference_node(vals, attachment_values)
+        if type_code := self._l10n_ae_get_type_code(vals):
+            node['cbc:DocumentTypeCode'] = {'_text': type_code}
+        return node
 
     def _ubl_add_credit_note_type_code_node(self, vals):
         """ 81 for a commercial credit note, 261 for a self-billed one (ibr-cl-01 of self-billing).
@@ -213,27 +216,13 @@ class AccountEdiXmlPintAe(models.AbstractModel):
     def _ubl_add_billing_reference_nodes(self, vals):
         """ ibr-055-ae: credit notes reference the invoice they credit, except Volume Discount ones.
 
-        Base only finds it through reconciliation, fall back to the reversed invoice.
         A Volume Discount credit note must not have a reference, even when it reverses an invoice.
         https://docs.peppol.eu/poac/ae/pint-ae/trn-invoice/rule/ibr-055-ae/
         """
         # EXTENDS account.edi.ubl_pint
         super()._ubl_add_billing_reference_nodes(vals)
-        if not self._is_document(vals, 'credit_note', 'self_credit_note'):
-            return
-        credit_note = vals['invoice']
-        if credit_note.l10n_ae_credit_note_reason == 'VD':
+        if self._is_document(vals, 'credit_note', 'self_credit_note') and vals['invoice'].l10n_ae_credit_note_reason == 'VD':
             vals['document_node']['cac:BillingReference'] = []
-            return
-        nodes = vals['document_node']['cac:BillingReference']
-        if nodes:
-            return
-        if credit_note.reversed_entry_id and credit_note.reversed_entry_id.name and credit_note.reversed_entry_id.name != '/':
-            nodes.append({
-                'cac:InvoiceDocumentReference': {
-                    'cbc:ID': {'_text': credit_note.reversed_entry_id.name},
-                },
-            })
 
     def _ubl_get_tax_category_node(self, vals, tax_category):
         """ ibr-121-ae: no VAT rate on category 'E' in the breakdown.
@@ -574,12 +563,6 @@ class AccountEdiXmlPintAe(models.AbstractModel):
         item_node = vals['item_node']
         if not item_node['cbc:Description']:
             item_node['cbc:Description'] = item_node['cbc:Name']
-
-    def _ubl_add_line_allowance_charge_nodes(self, vals):
-        """ Add the discount of the line as its allowance: cac:InvoiceLine/cac:AllowanceCharge (IBG-27). """
-        # EXTENDS account.edi.ubl
-        super()._ubl_add_line_allowance_charge_nodes(vals)
-        self._ubl_add_line_allowance_charge_nodes_for_discount(vals)
 
     def _ubl_add_line_price_node(self, vals, in_foreign_currency=True):
         """ ibr-126-ae: Item price base quantity (IBT-149) and gross price (IBT-148) are mandatory.

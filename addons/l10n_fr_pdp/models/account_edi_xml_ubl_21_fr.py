@@ -36,7 +36,7 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
     # EXPORT
     # -------------------------------------------------------------------------
 
-    def _export_invoice_filename(self, invoice):
+    def _get_edi_document_filename(self, invoice):
         return f"{invoice.name.replace('/', '_')}_ubl_21_fr.xml"
 
     def _export_invoice_constraints(self, invoice, vals):

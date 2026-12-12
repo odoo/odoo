@@ -1,3 +1,4 @@
+import base64
 import logging
 import re
 from collections import defaultdict
@@ -38,7 +39,7 @@ UBL_NAMESPACES = {
 
 class AccountEdiUBL(models.AbstractModel):
     _name = "account.edi.ubl"
-    _inherit = 'account.edi.common'
+    _inherit = ['account.edi.common', 'account.edi.builder']
     _description = "Base helpers for UBL"
 
     def _find_value(self, xpath, tree, nsmap=False):
@@ -719,6 +720,12 @@ class AccountEdiUBL(models.AbstractModel):
 
     def _ubl_add_line_allowance_charge_nodes(self, vals):
         vals['line_node']['cac:AllowanceCharge'] = []
+
+        # The line extension amount is the gross amount plus/minus these allowances/charges, and the recycling
+        # contribution and excise taxes are left out of the tax categories: they all have to be reported here.
+        self._ubl_add_line_allowance_charge_nodes_for_discount(vals)
+        self._ubl_add_line_allowance_charge_nodes_for_recycling_contribution_taxes(vals)
+        self._ubl_add_line_allowance_charge_nodes_for_excise_taxes(vals)
 
     def _ubl_add_line_extension_amount_node(self, vals, in_foreign_currency=True):
         line_node = vals['line_node']
@@ -1970,33 +1977,47 @@ class AccountEdiUBL(models.AbstractModel):
     def _export_document_node_constraints(self, vals):
         return {}
 
-    def _add_invoice_config_vals(self, vals):
-        # Bridges account_move_send.py's _postprocess_invoice_ubl_xml, which builds its own
-        # minimal {'invoice': invoice} vals and expects this method (only ever defined on the
-        # sibling account.edi.xml.ubl_20 branch, and bridged onto the modern vals shape by
-        # account.edi.xml.ubl_bis3's own override) to populate it - reuse the same
-        # _init_invoice_export_values this hierarchy already uses for its own normal export, so
-        # _get_document_nsmap below (and _get_document_type_code_node) have what they need.
-        vals.update(self._init_invoice_export_values(vals['invoice']))
+    # -------------------------------------------------------------------------
+    # EXPORT: EMBEDDED ATTACHMENTS
+    # -------------------------------------------------------------------------
 
-    def _get_document_nsmap(self, vals):
-        # Needed by account_move_send.py's _postprocess_invoice_ubl_xml.
+    def _ubl_get_attachment_additional_document_reference_node(self, vals, attachment_values):
+        """ Generate the node 'cac:AdditionalDocumentReference' embedding an attachment.
+
+        :param vals:                Some custom data, with at least the 'invoice' and its document type.
+        :param attachment_values:   A dict with the 'filename', 'raw' and 'mimetype' of the attachment.
+        :return:                    A new 'cac:AdditionalDocumentReference' node.
+        """
         return {
-            None: {
-                'invoice': "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2",
-                'self_invoice': "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2",
-                'credit_note': "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2",
-                'self_credit_note': "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2",
-            }[self._get_document_type(vals)],
-            'cac': "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2",
-            'cbc': "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2",
-            'ext': "urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2",
+            'cbc:ID': {'_text': attachment_values['filename']},
+            'cbc:DocumentTypeCode': None,
+            'cac:Attachment': {
+                'cbc:EmbeddedDocumentBinaryObject': {
+                    '_text': base64.b64encode(attachment_values['raw']).decode(),
+                    'mimeCode': attachment_values['mimetype'],
+                    'filename': attachment_values['filename'],
+                },
+            },
         }
 
-    def _get_document_type_code_node(self, invoice, invoice_data):
-        """Returns the `DocumentTypeCode` node tag"""
-        # To be overriden by custom format if required
-        pass
+    def _embed_attachments(self, vals, attachments_values):
+        """ Add the attachments as 'cac:AdditionalDocumentReference' nodes, after the ones of the document. """
+        # OVERRIDE account.edi.builder
+        # The legacy account.edi.xml.ubl_20 export doesn't set the document type.
+        if not self._get_document_type(vals):
+            self._ubl_add_values_document_type(vals)
+
+        document_node = vals['document_node']
+        nodes = document_node.get('cac:AdditionalDocumentReference') or []
+        if isinstance(nodes, dict):
+            nodes = [nodes]
+        document_node['cac:AdditionalDocumentReference'] = [
+            *nodes,
+            *(
+                self._ubl_get_attachment_additional_document_reference_node(vals, attachment_values)
+                for attachment_values in attachments_values
+            ),
+        ]
 
     def _export_document(self, vals):
         vals['document_node'] = {
@@ -2126,32 +2147,61 @@ class AccountEdiUBL(models.AbstractModel):
         self._ubl_add_values_customer(vals, customer)
         self._ubl_add_values_delivery(vals, delivery)
 
+        # The amounts nodes also read the currencies under these keys.
+        vals['currency_id'] = vals['currency']
+        vals['company_currency'] = vals['company'].currency_id
+
         base_lines, vals['tax_lines'] = invoice._get_rounded_base_and_tax_lines()
         vals['base_lines'] = self._preprocess_base_lines(invoice, base_lines)
+        self._ubl_prepare_base_lines(vals)
         return vals
 
-    def _export_invoice(self, invoice):
-        """ Generates an UBL 2.1 xml for a given invoice, using the new dict_to_xml helpers. """
+    def _ubl_prepare_base_lines(self, vals):
+        """ Prepare vals['base_lines'] for the export: split the emptying taxes into their own base lines,
+        set up the sub-dictionaries collecting the UBL values along the process and round the tax details.
 
-        # 1. Validate the structure of the taxes
-        self._validate_taxes(invoice.invoice_line_ids.tax_ids)
+        :param vals: Some custom data.
+        """
+        AccountTax = self.env['account.tax']
+        company = vals['company']
 
-        # 2. Instantiate the XML builder
-        vals = self._init_invoice_export_values(invoice)
-        self._export_document(vals)
-
-        # 3. Run constraints
-        errors = [constraint for constraint in vals['constraints'].values() if constraint]
-
-        # 4. Render the XML
-        xml_content = dict_to_xml(
-            vals['document_node'],
-            nsmap=vals['document_node']['_nsmap'],
-            template=vals['document_node']['_template']
+        # Manage taxes for emptying.
+        vals['base_lines'] = self._ubl_turn_emptying_taxes_as_new_base_lines(
+            base_lines=vals['base_lines'],
+            company=company,
+            vals=vals,
         )
 
-        # 5. Format the XML
-        return etree.tostring(xml_content, xml_declaration=True, encoding='UTF-8'), set(errors)
+        # Sub-dictionaries to store UBL-related values along the whole process.
+        vals['_ubl_values'] = {}
+        for base_line in vals['base_lines']:
+            base_line['_ubl_values'] = {}
+
+        # Global rounding of tax_details using 6 digits.
+        AccountTax._round_raw_total_excluded(vals['base_lines'], company)
+        AccountTax._round_raw_total_excluded(vals['base_lines'], company, in_foreign_currency=False)
+        AccountTax._add_and_round_raw_gross_total_excluded_and_discount(vals['base_lines'], company)
+        AccountTax._add_and_round_raw_gross_total_excluded_and_discount(vals['base_lines'], company, in_foreign_currency=False)
+        AccountTax._round_raw_gross_total_excluded_and_discount(vals['base_lines'], company)
+        AccountTax._round_raw_gross_total_excluded_and_discount(vals['base_lines'], company, in_foreign_currency=False)
+
+    def _get_edi_document_filename(self, invoice):
+        return f"{invoice.name.replace('/', '_')}_ubl.xml"
+
+    def _export_invoice_vals(self, invoice):
+        """ Compute the UBL 2.1 document of an invoice, using the new dict_to_xml helpers. """
+        # OVERRIDE account.edi.builder
+        self._validate_taxes(invoice.invoice_line_ids.tax_ids)
+        vals = self._init_invoice_export_values(invoice)
+        self._export_document(vals)
+        vals['errors'] = {constraint for constraint in vals['constraints'].values() if constraint}
+        return vals
+
+    def _render_invoice(self, vals):
+        # OVERRIDE account.edi.builder
+        document_node = vals['document_node']
+        xml_content = dict_to_xml(document_node, nsmap=document_node['_nsmap'], template=document_node['_template'])
+        return etree.tostring(xml_content, xml_declaration=True, encoding='UTF-8')
 
     # -------------------------------------------------------------------------
     # IMPORT: INVOICE

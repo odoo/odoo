@@ -131,6 +131,8 @@ class TestUblImportBis3InvoiceBEDecodeInvoiceLine(TestUblImportBis3InvoiceBE):
                 'price_subtotal': -1500.0,
             },
         ])
+        # An Invoice with a negative TaxInclusiveAmount is imported as a credit note, with the opposite quantities.
+        self.assertRecordValues(invoice, [{'move_type': 'in_refund', 'amount_total': 1300.0}])
 
     def test_partial_import_invoice_line_zero_line_extension_amount(self):
         invoice = self._import_invoice_as_attachment_on(test_name='test_partial_import_invoice_line_zero_line_extension_amount')
@@ -190,3 +192,5 @@ class TestUblImportBis3InvoiceBEDecodeInvoiceLine(TestUblImportBis3InvoiceBE):
             'discount': 0.0,
             'price_subtotal': 449.32,
         }])
+        # An Invoice with a negative TaxInclusiveAmount is imported as a credit note.
+        self.assertRecordValues(invoice, [{'move_type': 'in_refund', 'amount_total': 449.32}])

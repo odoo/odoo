@@ -154,9 +154,9 @@ class AccountMoveSend(models.AbstractModel):
         if not edi_user:
             return None, None
 
-        if invoice_data.get('ubl_cii_xml_attachment_values'):
-            xml_file = BinaryBytes(invoice_data['ubl_cii_xml_attachment_values']['raw'])
-            filename = invoice_data['ubl_cii_xml_attachment_values']['name']
+        if invoice_data.get('ubl_cii_xml_vals'):
+            xml_file = BinaryBytes(self._render_ubl_cii_xml(invoice_data))
+            filename = invoice_data['ubl_cii_xml_builder']._get_edi_document_filename(invoice)
         elif invoice.ubl_cii_xml_file and not invoice.peppol_is_sent:
             xml_file = invoice.ubl_cii_xml_file
             filename = invoice.ubl_cii_xml_file.filename
@@ -168,11 +168,6 @@ class AccountMoveSend(models.AbstractModel):
                 builder._description
             )
             return None, None
-
-        if invoice.invoice_pdf_report_file and self._needs_ubl_postprocessing(invoice_data):
-            self._postprocess_invoice_ubl_xml(invoice, invoice_data)
-            xml_file = BinaryBytes(invoice_data['ubl_cii_xml_attachment_values']['raw'])
-            filename = invoice_data['ubl_cii_xml_attachment_values']['name']
 
         if xml_file.size > 64000000:
             invoice_data['error'] = self.env._(
@@ -331,11 +326,14 @@ class AccountMoveSend(models.AbstractModel):
                     if attachments_not_linked:
                         invoice._message_log(body=attachments_not_linked_message, attachment_ids=attachments_not_linked.mapped('id'))
 
-                    base_attachments = [
-                        (invoice_data[key]['name'], invoice_data[key]['raw'])
-                        for key in ['pdf_attachment_values', 'ubl_cii_xml_attachment_values']
-                        if invoice_data.get(key)
-                    ]
+                    base_attachments = []
+                    if pdf_values := invoice_data.get('pdf_attachment_values'):
+                        base_attachments.append((pdf_values['name'], pdf_values['raw']))
+                    if invoice_data.get('ubl_cii_xml_vals'):
+                        base_attachments.append((
+                            invoice_data['ubl_cii_xml_builder']._get_edi_document_filename(invoice),
+                            self._render_ubl_cii_xml(invoice_data),
+                        ))
 
                     attachments_embedded = [
                         (attachment.name, attachment.raw)

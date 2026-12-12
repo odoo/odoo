@@ -18,7 +18,7 @@ PAYMENT_MEAN_CODES = {
 
 class AccountEdiCii(models.AbstractModel):
     _name = "account.edi.cii"
-    _inherit = 'account.edi.common'
+    _inherit = ['account.edi.common', 'account.edi.builder']
     _description = "Base helpers for CII"
 
     # -------------------------------------------------------------------------

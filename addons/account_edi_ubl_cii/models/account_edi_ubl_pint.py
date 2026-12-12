@@ -128,15 +128,21 @@ class AccountEdiUBLPint(models.AbstractModel):
         super()._ubl_add_billing_reference_nodes(vals)
 
         if self._is_document(vals, 'credit_note', 'self_credit_note'):
+            # The invoice the credit note reverses, and the invoices it is reconciled with. The payment term
+            # line of a credit note is on the opposite side of the invoice one: a credit on the receivable for a
+            # credit note, a debit on the payable for a self-billed one.
             credit_note = vals['invoice']
-            payment_term_lines = credit_note.line_ids.filtered(lambda line: line.account_id.account_type == 'asset_receivable')
+            payment_term_lines = credit_note.line_ids.filtered(lambda line: line.display_type == 'payment_term')
+            reconciled_moves = (
+                payment_term_lines.matched_debit_ids.debit_move_id
+                | payment_term_lines.matched_credit_ids.credit_move_id
+            ).move_id
+            preceding_invoices = credit_note.reversed_entry_id | reconciled_moves.filtered(
+                lambda move: move.move_type in ('out_invoice', 'in_invoice')
+            )
             preceding_invoice_names = [
                 preceding_invoice_name
-                for preceding_invoice_name in (
-                    payment_term_lines
-                    .matched_credit_ids.credit_move_id.move_id
-                    .mapped('name')
-                )
+                for preceding_invoice_name in preceding_invoices.mapped('name')
                 if preceding_invoice_name and preceding_invoice_name != '/'
             ]
 
@@ -431,33 +437,6 @@ class AccountEdiUBLPint(models.AbstractModel):
                 + vals['_ubl_values']['tax_withholding_amount'],
                 min_dp=currency.decimal_places,
             )
-
-    def _init_invoice_export_values(self, invoice):
-        vals = super()._init_invoice_export_values(invoice)
-        AccountTax = self.env['account.tax']
-        company = vals['company']
-
-        # Manage taxes for emptying.
-        vals['base_lines'] = self._ubl_turn_emptying_taxes_as_new_base_lines(
-            base_lines=vals['base_lines'],
-            company=company,
-            vals=vals,
-        )
-
-        # Sub-dictionaries to store UBL-related values along the whole process.
-        vals['_ubl_values'] = {}
-        for base_line in vals['base_lines']:
-            base_line['_ubl_values'] = {}
-
-        # Global rounding of tax_details using 6 digits.
-        AccountTax._round_raw_total_excluded(vals['base_lines'], company)
-        AccountTax._round_raw_total_excluded(vals['base_lines'], company, in_foreign_currency=False)
-        AccountTax._add_and_round_raw_gross_total_excluded_and_discount(vals['base_lines'], company)
-        AccountTax._add_and_round_raw_gross_total_excluded_and_discount(vals['base_lines'], company, in_foreign_currency=False)
-        AccountTax._round_raw_gross_total_excluded_and_discount(vals['base_lines'], company)
-        AccountTax._round_raw_gross_total_excluded_and_discount(vals['base_lines'], company, in_foreign_currency=False)
-
-        return vals
 
     def _export_document_node_constraints(self, vals):
         """

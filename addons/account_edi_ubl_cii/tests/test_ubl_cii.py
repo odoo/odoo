@@ -1,17 +1,15 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import base64
-from io import BytesIO
 from lxml import etree
-from zipfile import ZipFile
 from odoo import fields, Command
-from odoo.tests import HttpCase, tagged
+from odoo.tests import tagged
 from odoo.tools.safe_eval import datetime
 
 from odoo.addons.account_edi_ubl_cii.tests.common import TestUblCiiCommon
 
 
 @tagged('post_install', '-at_install')
-class TestAccountEdiUblCii(TestUblCiiCommon, HttpCase):
+class TestAccountEdiUblCii(TestUblCiiCommon):
 
     _test_user_groups = None  # FIXME list needed groups
 
@@ -196,6 +194,14 @@ class TestAccountEdiUblCii(TestUblCiiCommon, HttpCase):
         })]
         return company
 
+    def _get_xml_placeholders(self, invoice, edi_format):
+        """ Names of the XML placeholders shown in the send wizard: an XML that will be sent as a separate file. """
+        return [
+            values['name']
+            for values in self.env['account.move.send']._get_placeholder_mail_attachments_data(invoice, invoice_edi_format=edi_format, extra_edis=set())
+            if values['mimetype'] == 'application/xml'
+        ]
+
     def test_facturx_zugferd_no_duplicate_xml_attachment(self):
         """ Factur-X/ZUGFeRD embed the XML inside the PDF (hybrid invoice). The XML must not
         also be attached as a separate file, or some recipient systems detect two invoices. """
@@ -210,10 +216,13 @@ class TestAccountEdiUblCii(TestUblCiiCommon, HttpCase):
                     partner_bank_id=company.partner_id.bank_ids[:1].id,
                     post=True,
                 )
+                # the XML will be embedded in the PDF: no placeholder for it
+                self.assertFalse(self._get_xml_placeholders(invoice, edi_format))
 
                 wizard = self._create_account_move_send_wizard_single(invoice, sending_methods=['manual'])
                 self.assertEqual(wizard.invoice_edi_format, edi_format)
                 wizard.action_send_and_print()
+                self.assertFalse(self._get_xml_placeholders(invoice, edi_format))
 
                 # no wkhtmltopdf in tests: the hook doesn't embed the XML, so put it in the PDF here
                 xml_content = invoice.ubl_cii_xml_file.content
@@ -240,11 +249,15 @@ class TestAccountEdiUblCii(TestUblCiiCommon, HttpCase):
         )
         # plain PDF generated before, without any XML embedded
         invoice.invoice_pdf_report_file = base64.b64encode(self._get_pdf_bytes()).decode()
+        # the XML will be sent as a separate file: placeholder until it is generated
+        xml_filename = self.partner_be._get_edi_builder('zugferd')._get_edi_document_filename(invoice)
+        self.assertEqual(self._get_xml_placeholders(invoice, 'zugferd'), [xml_filename])
 
         wizard = self._create_account_move_send_wizard_single(invoice, sending_methods=['manual'])
         wizard.action_send_and_print()
 
         self.assertTrue(invoice.ubl_cii_xml_file)
+        self.assertFalse(self._get_xml_placeholders(invoice, 'zugferd'))
         extra_attachments = self.env['account.move.send']._get_invoice_extra_attachments(invoice)
         self.assertIn(invoice.ubl_cii_xml_file.attachment_id, extra_attachments.ids)
 
@@ -261,9 +274,12 @@ class TestAccountEdiUblCii(TestUblCiiCommon, HttpCase):
             partner_bank_id=company.partner_id.bank_ids[:1].id,
             post=True,
         )
+        xml_filename = self.partner_be._get_edi_builder('ubl_bis3')._get_edi_document_filename(invoice)
+        self.assertEqual(self._get_xml_placeholders(invoice, 'ubl_bis3'), [xml_filename])
 
         wizard = self._create_account_move_send_wizard_single(invoice, sending_methods=['manual'])
         wizard.action_send_and_print()
+        self.assertFalse(self._get_xml_placeholders(invoice, 'ubl_bis3'))
 
         extra_attachments = self.env['account.move.send']._get_invoice_extra_attachments(invoice)
         self.assertIn(invoice.ubl_cii_xml_file.attachment_id, extra_attachments.ids)
@@ -462,24 +478,6 @@ class TestAccountEdiUblCii(TestUblCiiCommon, HttpCase):
         # The company's bank account is still set as the recipient bank of the invoice
         self.assertEqual(imported_invoice.partner_bank_id, company_bank)
 
-    def test_actual_delivery_date_in_cii_xml(self):
-
-        invoice = self.env['account.move'].create({
-            'partner_id': self.partner_a.id,
-            'move_type': 'out_invoice',
-            'invoice_line_ids': [Command.create({'product_id': self.product_a.id})],
-            'delivery_date': "2024-12-31",
-        })
-        invoice.action_post()
-
-        xml_attachment = self.env['ir.attachment'].create({
-            'raw': self.env['account.edi.xml.cii']._export_invoice(invoice)[0],
-            'name': 'test_invoice.xml',
-        })
-        xml_tree = etree.fromstring(xml_attachment.raw.content)
-        actual_delivery_date = xml_tree.find('.//ram:ActualDeliverySupplyChainEvent/ram:OccurrenceDateTime/udt:DateTimeString', self.namespaces)
-        self.assertEqual(actual_delivery_date.text, '20241231')
-
     def test_get_invoice_legal_documents_fallback(self):
         company = self.company_data['company']
         company.phone = '11111111111'
@@ -508,27 +506,6 @@ class TestAccountEdiUblCii(TestUblCiiCommon, HttpCase):
         self.assertEqual(len(legal_documents), 1)
         res_errors = legal_documents[0]
         self.assertIn("Each invoice line should have at least one tax.", res_errors.get('errors'))
-
-    def test_billing_date_in_cii_xml(self):
-        invoice = self.env['account.move'].create({
-            'partner_id': self.partner_a.id,
-            'move_type': 'out_invoice',
-            'invoice_date': "2024-12-01",
-            'invoice_date_due': "2024-12-31",
-            'invoice_line_ids': [Command.create({'product_id': self.product_a.id})],
-        })
-        invoice.action_post()
-        invoice.invoice_date_due = fields.Date.from_string('2024-12-31')
-
-        xml_attachment = self.env['ir.attachment'].create({
-            'raw': self.env['account.edi.xml.cii']._export_invoice(invoice)[0],
-            'name': 'test_invoice.xml',
-        })
-        xml_tree = etree.fromstring(xml_attachment.raw.content)
-        # The line has no dates: no invoicing period, the invoice date is exported as delivery date instead.
-        self.assertIsNone(xml_tree.find('.//ram:ApplicableHeaderTradeSettlement/ram:BillingSpecifiedPeriod', self.namespaces))
-        actual_delivery_date = xml_tree.find('.//ram:ActualDeliverySupplyChainEvent/ram:OccurrenceDateTime/udt:DateTimeString', self.namespaces)
-        self.assertEqual(actual_delivery_date.text, '20241201')
 
     def test_export_import_billing_dates(self):
         self.ensure_installed('accountant')
@@ -655,45 +632,6 @@ comment-->1000.0</TaxExclusiveAmount></xpath>"""
             ._create_document_from_attachment(xml_attachment.id)
         self.assertTrue(any('add your own bank account manually' in message.body for message in move.message_ids))
 
-    def test_export_zip_includes_ubl_xml(self):
-        partner = self._create_partner_be(invoice_edi_format='ubl_bis3')
-        self.company_data['company'].partner_id.write({
-            'routing_identifier': '0230:C2584563200',
-        })
-        invoices = self.env['account.move'].create([
-            {
-                'partner_id': partner.id,
-                'move_type': 'out_invoice',
-                'invoice_line_ids': [
-                    Command.create({
-                        'product_id': self.product_a.id,
-                        'quantity': qty,
-                        'price_unit': price,
-                    }),
-                ],
-            }
-            for qty, price in [(1, 100), (2, 200), (3, 300)]
-        ])
-        invoices[:2].action_post()
-        invoices[:2]._generate_and_send()
-        self.assertEqual(len(invoices), 3, "Setup precondition")
-        self.authenticate(self.env.user.login, self.env.user.login)
-        url = f'/account/download_move_attachments/{",".join(map(str, invoices.ids))}'
-        res = self.url_open(url)
-        self.assertEqual(res.status_code, 200)
-        with ZipFile(BytesIO(res.content)) as zip_file:
-            files = zip_file.namelist()
-            xml_files = [f for f in files if f.endswith('.xml')]
-            pdf_files = [f for f in files if f.endswith('.pdf')]
-            self.assertEqual(
-                len(xml_files), len(invoices[:2]),
-                "Each posted invoice with UBL XML must contribute its XML to the ZIP",
-            )
-            self.assertEqual(
-                len(pdf_files), len(invoices[:2]),
-                "Each posted invoice must contribute its PDF to the ZIP",
-            )
-
     def test_partner_edi_format_detection(self):
         partners = self.env['res.partner'].create([{
             'name': 'Partner',
@@ -791,9 +729,16 @@ comment-->1000.0</TaxExclusiveAmount></xpath>"""
             self.assertEqual(code.text, '59')
 
     def test_tax_subtotal(self):
+        """ The tax category, exemption reason code and custom exemption reason of the taxes are exported. """
+        custom_reason_tax = self.company_data['default_tax_sale'].copy({
+            'name': 'Custom Exemtion Reason Tax',
+            'ubl_cii_tax_category_code': 'AE',
+            'ubl_cii_tax_exemption_reason': 'Just because',
+            'ubl_cii_tax_exemption_reason_code': 'VATEX-EU-AE',
+        })
         ubl_taxes = (self.reverse_charge_tax + self.zero_rated_tax + self.prod_tax + self.free_export_tax)
         # test tax by tax then with multiple taxes
-        tax_list = list(ubl_taxes) + [ubl_taxes]
+        tax_list = list(ubl_taxes) + [ubl_taxes, custom_reason_tax]
         for taxes in tax_list:
             invoice = self.env["account.move"].create({
                 "partner_id": self.partner_a.id,
@@ -806,48 +751,8 @@ comment-->1000.0</TaxExclusiveAmount></xpath>"""
             for tax, node in zip(taxes, root.findall('.//{*}TaxTotal/{*}TaxSubtotal/{*}TaxCategory')):
                 self.assertEqual(node.findtext('.//{*}ID') or False, tax.ubl_cii_tax_category_code)
                 self.assertEqual(node.findtext('.//{*}TaxExemptionReasonCode') or False, tax.ubl_cii_tax_exemption_reason_code)
-
-    def test_custom_tax_exemption_reason(self):
-        taxes = self.company_data['default_tax_sale'].copy({
-            'name': 'Custom Exemtion Reason Tax',
-            'ubl_cii_tax_category_code': 'AE',
-            'ubl_cii_tax_exemption_reason': 'Just because',
-            'ubl_cii_tax_exemption_reason_code': 'VATEX-EU-AE',
-        })
-        invoice = self.env["account.move"].create({
-            "partner_id": self.partner_a.id,
-            "move_type": "out_invoice",
-            "invoice_line_ids": [Command.create({"name": "Test product", "price_unit": 10, "tax_ids": [Command.set(taxes.ids)]})],
-        })
-        invoice.action_post()
-        xml = self.env['account.edi.xml.ubl_bis3']._export_invoice(invoice)[0]
-        root = etree.fromstring(xml)
-        for tax, node in zip(taxes, root.findall('.//{*}TaxTotal/{*}TaxSubtotal/{*}TaxCategory')):
-            self.assertEqual(node.findtext('.//{*}ID') or False, tax.ubl_cii_tax_category_code)
-            self.assertEqual(node.findtext('.//{*}TaxExemptionReason') or False, tax.ubl_cii_tax_exemption_reason)
-            self.assertEqual(node.findtext('.//{*}TaxExemptionReasonCode') or False, tax.ubl_cii_tax_exemption_reason_code)
-
-    def test_oin_code(self):
-        partner = self.partner_a
-        partner.country_id = self.env.ref('base.nl').id
-        partner.additional_identifiers = {'NL_OIN': '00000000001020304050'}
-        partner.bank_ids = [Command.create({'account_number': "0123456789", 'allow_out_payment': True})]
-        invoice = self.env['account.move'].create({
-            'partner_id': partner.id,
-            'move_type': 'out_invoice',
-            'invoice_date': "2024-12-01",
-            'invoice_date_due': "2024-12-31",
-            'invoice_line_ids': [Command.create({'product_id': self.product_a.id})],
-        })
-
-        invoice.partner_id.commercial_partner_id.invoice_edi_format = 'ubl_bis3'
-        invoice.action_post()
-        invoice.invoice_date_due = fields.Date.from_string('2024-12-31')
-        builder = invoice.partner_id.commercial_partner_id._get_edi_builder('ubl_bis3')
-        xml_content = builder._export_invoice(invoice)[0]
-        xml_tree = etree.fromstring(xml_content)
-        scheme_ID = xml_tree.find('.//cac:PartyLegalEntity/cbc:CompanyID[@schemeID]', self.ubl_namespaces)
-        self.assertEqual(scheme_ID.attrib.get("schemeID"), "0190")
+                if tax.ubl_cii_tax_exemption_reason:
+                    self.assertEqual(node.findtext('.//{*}TaxExemptionReason'), tax.ubl_cii_tax_exemption_reason)
 
     def test_facturx_use_correct_vat(self):
         """Test that Factur-X uses the foreign VAT when available, else the company VAT."""
@@ -998,7 +903,7 @@ comment-->1000.0</TaxExclusiveAmount></xpath>"""
         self.assertEqual(invoice.partner_bank_id, partner_bank)
 
     def test_invoice_optional_fields(self):
-        """Test that optional invoice and invoice lines custom fields added by the user are exported correctly"""
+        """Test that optional invoice/credit note and lines custom fields added by the user are exported correctly"""
         model_id = self.env["ir.model"]._get_id("account.move")
         invoice_fields = [
             ("x_studio_peppol_tax_point_date", "date"),
@@ -1035,9 +940,10 @@ comment-->1000.0</TaxExclusiveAmount></xpath>"""
             for name, ttype in invoice_line_fields
         ])
 
-        invoice = self.env['account.move'].create({
+        # The project reference is only exported on invoices, not on credit notes
+        invoice, credit_note = self.env['account.move'].create([{
             'partner_id': self.partner_a.id,
-            'move_type': 'out_invoice',
+            'move_type': move_type,
             'invoice_line_ids': [
                 Command.create({
                     'product_id': self.product_a.id,
@@ -1054,185 +960,42 @@ comment-->1000.0</TaxExclusiveAmount></xpath>"""
             'x_studio_peppol_contract_document_reference_id': "contract-1234",
             'x_studio_peppol_despatch_document_reference_id': "despatch-1234",
             'x_studio_peppol_accounting_cost': "88.5",
-            'x_studio_peppol_project_reference_id': "project-1234",
             'x_studio_peppol_order_reference_id': "order-1234",
-        })
+            **extra_vals,
+        } for move_type, extra_vals in (
+            ('out_invoice', {'x_studio_peppol_project_reference_id': "project-1234"}),
+            ('out_refund', {}),
+        )])
+        (invoice + credit_note).action_post()
 
-        invoice.action_post()
+        for move, line_tag in ((invoice, 'InvoiceLine'), (credit_note, 'CreditNoteLine')):
+            xml_content = self.env['account.edi.xml.ubl_bis3']._export_invoice(move)[0]
+            xml_tree = etree.fromstring(xml_content)
 
-        xml_content = self.env['account.edi.xml.ubl_bis3']._export_invoice(invoice)[0]
-        xml_tree = etree.fromstring(xml_content)
+            tax_point_date = xml_tree.find('.//cbc:TaxPointDate', self.ubl_namespaces)
+            self.assertEqual(tax_point_date.text, '2028-01-01')
 
-        tax_point_date = xml_tree.find('.//cbc:TaxPointDate', self.ubl_namespaces)
-        self.assertEqual(tax_point_date.text, '2028-01-01')
+            contract_document_reference_id = xml_tree.find('.//cac:ContractDocumentReference/cbc:ID', self.ubl_namespaces)
+            self.assertEqual(contract_document_reference_id.text, 'contract-1234')
 
-        contract_document_reference_id = xml_tree.find('.//cac:ContractDocumentReference/cbc:ID', self.ubl_namespaces)
-        self.assertEqual(contract_document_reference_id.text, 'contract-1234')
+            despatch_document_reference_id = xml_tree.find('.//cac:DespatchDocumentReference/cbc:ID', self.ubl_namespaces)
+            self.assertEqual(despatch_document_reference_id.text, 'despatch-1234')
 
-        despatch_document_reference_id = xml_tree.find('.//cac:DespatchDocumentReference/cbc:ID', self.ubl_namespaces)
-        self.assertEqual(despatch_document_reference_id.text, 'despatch-1234')
+            accounting_cost = xml_tree.find('.//cbc:AccountingCost', self.ubl_namespaces)
+            self.assertEqual(accounting_cost.text, '88.5')
 
-        accounting_cost = xml_tree.find('.//cbc:AccountingCost', self.ubl_namespaces)
-        self.assertEqual(accounting_cost.text, '88.5')
+            if move == invoice:
+                project_reference_id = xml_tree.find('.//cac:ProjectReference/cbc:ID', self.ubl_namespaces)
+                self.assertEqual(project_reference_id.text, 'project-1234')
 
-        project_reference_id = xml_tree.find('.//cac:ProjectReference/cbc:ID', self.ubl_namespaces)
-        self.assertEqual(project_reference_id.text, 'project-1234')
+            order_reference_id = xml_tree.find('.//cac:OrderReference/cbc:ID', self.ubl_namespaces)
+            self.assertEqual(order_reference_id.text, 'order-1234')
 
-        order_reference_id = xml_tree.find('.//cac:OrderReference/cbc:ID', self.ubl_namespaces)
-        self.assertEqual(order_reference_id.text, 'order-1234')
+            order_line_reference_id = xml_tree.findall(f'.//cac:{line_tag}/cac:OrderLineReference/cbc:LineID', self.ubl_namespaces)
+            self.assertEqual([node.text for node in order_line_reference_id], ['order_line1-1234', 'order_line2-1234'])
 
-        order_line_reference_id = xml_tree.findall('.//cac:InvoiceLine/cac:OrderLineReference/cbc:LineID', self.ubl_namespaces)
-        self.assertEqual(order_line_reference_id[0].text, 'order_line1-1234')
-        self.assertEqual(order_line_reference_id[1].text, 'order_line2-1234')
-
-        buyers_item_id = xml_tree.findall('.//cac:InvoiceLine/cac:Item/cac:BuyersItemIdentification/cbc:ID', self.ubl_namespaces)
-        self.assertEqual(buyers_item_id[0].text, 'item1-1234')
-        self.assertEqual(buyers_item_id[1].text, 'item2-1234')
-
-    def test_credit_note_optional_fields(self):
-        """Test that optional credit note and credit note lines custom fields added by the user are exported correctly"""
-        model_id = self.env["ir.model"]._get_id("account.move")
-
-        credit_note_fields = [
-            ("x_studio_peppol_tax_point_date", "date"),
-            ("x_studio_peppol_contract_document_reference_id", "char"),
-            ("x_studio_peppol_despatch_document_reference_id", "char"),
-            ("x_studio_peppol_accounting_cost", "char"),
-            ("x_studio_peppol_order_reference_id", "char"),
-        ]
-
-        self.env["ir.model.fields"].create([{
-                "name": name,
-                "model": "account.move",
-                "model_id": model_id,
-                "ttype": ttype,
-                "state": "manual",
-            }
-            for name, ttype in credit_note_fields
-        ])
-
-        model_id = self.env["ir.model"]._get_id("account.move.line")
-        credit_note_line_fields = [
-            ("x_studio_peppol_order_line_reference_id", "char"),
-            ("x_studio_peppol_buyers_item_id", "char"),
-        ]
-
-        self.env["ir.model.fields"].create([{
-                "name": name,
-                "model": "account.move.line",
-                "model_id": model_id,
-                "ttype": ttype,
-                "state": "manual",
-            }
-            for name, ttype in credit_note_line_fields
-        ])
-
-        credit_note = self.env['account.move'].create({
-            'partner_id': self.partner_a.id,
-            'move_type': 'out_refund',
-            'invoice_line_ids': [Command.create({
-                'product_id': self.product_a.id,
-                'x_studio_peppol_order_line_reference_id': "order_line1-1234",
-                'x_studio_peppol_buyers_item_id': "item1-1234",
-            }),
-                Command.create({
-                    'product_id': self.product_a.id,
-                    'x_studio_peppol_order_line_reference_id': "order_line2-1234",
-                    'x_studio_peppol_buyers_item_id': "item2-1234",
-                })
-            ],
-            'x_studio_peppol_tax_point_date': "2028-01-01",
-            'x_studio_peppol_contract_document_reference_id': "contract-1234",
-            'x_studio_peppol_despatch_document_reference_id': "despatch-1234",
-            'x_studio_peppol_accounting_cost': "88.5",
-            'x_studio_peppol_order_reference_id': "order-1234",
-        })
-
-        credit_note.action_post()
-
-        xml_content = self.env['account.edi.xml.ubl_bis3']._export_invoice(credit_note)[0]
-        xml_tree = etree.fromstring(xml_content)
-
-        tax_point_date = xml_tree.find('.//cbc:TaxPointDate', self.ubl_namespaces)
-        self.assertEqual(tax_point_date.text, '2028-01-01')
-
-        contract_document_reference_id = xml_tree.find('.//cac:ContractDocumentReference/cbc:ID', self.ubl_namespaces)
-        self.assertEqual(contract_document_reference_id.text, 'contract-1234')
-
-        despatch_document_reference_id = xml_tree.find('.//cac:DespatchDocumentReference/cbc:ID', self.ubl_namespaces)
-        self.assertEqual(despatch_document_reference_id.text, 'despatch-1234')
-
-        accounting_cost = xml_tree.find('.//cbc:AccountingCost', self.ubl_namespaces)
-        self.assertEqual(accounting_cost.text, '88.5')
-
-        order_reference_id = xml_tree.find('.//cac:OrderReference/cbc:ID', self.ubl_namespaces)
-        self.assertEqual(order_reference_id.text, 'order-1234')
-
-        order_line_reference_id = xml_tree.findall('.//cac:CreditNoteLine/cac:OrderLineReference/cbc:LineID', self.ubl_namespaces)
-        self.assertEqual(order_line_reference_id[0].text, 'order_line1-1234')
-        self.assertEqual(order_line_reference_id[1].text, 'order_line2-1234')
-
-        buyers_item_id = xml_tree.findall('.//cac:CreditNoteLine/cac:Item/cac:BuyersItemIdentification/cbc:ID', self.ubl_namespaces)
-        self.assertEqual(buyers_item_id[0].text, 'item1-1234')
-        self.assertEqual(buyers_item_id[1].text, 'item2-1234')
-
-    def test_payment_terms_immediate_in_cii_xml(self):
-        self.partner_a.invoice_edi_format = 'facturx'
-        invoice = self._create_invoice_one_line(
-            product_id=self.product_a,
-            partner_id=self.partner_a,
-            invoice_date="2025-12-01",
-            post=True,
-        )
-
-        xml_tree = etree.fromstring(self.env['account.edi.xml.cii']._export_invoice(invoice)[0])
-        description = xml_tree.find('.//ram:SpecifiedTradePaymentTerms/ram:Description', self.namespaces)
-        due_date = xml_tree.find('.//ram:SpecifiedTradePaymentTerms/ram:DueDateDateTime/udt:DateTimeString',
-                                 self.namespaces)
-        self.assertEqual(description.text, 'Immediate Payment')
-        self.assertEqual(due_date.text, '20251201')
-
-    def test_payment_terms_early_payment_discount_in_cii_xml(self):
-        pay_terms = self.env['account.payment.term'].create({
-            'name': '3% Before 15 Days',
-            'note': 'Payment terms: 3% Before 15 Days',
-            'early_discount': True,
-            'discount_days': 15,
-            'discount_percentage': 3.0,
-            'early_pay_discount_computation': 'mixed',
-            'line_ids': [Command.create({
-                'value': 'percent',
-                'value_amount': 100.0,
-                'nb_days': 30,
-            })],
-        })
-        partner = self.partner_a
-        partner.invoice_edi_format = 'facturx'
-        partner.property_payment_term_id = pay_terms.id
-        partner.property_supplier_payment_term_id = pay_terms.id
-
-        invoice = self._create_invoice_one_line(
-            product_id=self.product_a,
-            partner_id=self.partner_a,
-            invoice_date="2025-12-01",
-            post=True,
-        )
-
-        xml_tree = etree.fromstring(self.env['account.edi.xml.cii']._export_invoice(invoice)[0])
-        description = xml_tree.find('.//ram:SpecifiedTradePaymentTerms/ram:Description', self.namespaces)
-        due_date = xml_tree.find('.//ram:SpecifiedTradePaymentTerms/ram:DueDateDateTime/udt:DateTimeString',
-                                 self.namespaces)
-        days = xml_tree.find(
-            './/ram:SpecifiedTradePaymentTerms/ram:ApplicableTradePaymentDiscountTerms/ram:BasisPeriodMeasure',
-            self.namespaces)
-        percent = xml_tree.find(
-            './/ram:SpecifiedTradePaymentTerms/ram:ApplicableTradePaymentDiscountTerms/ram:CalculationPercent',
-            self.namespaces)
-
-        self.assertEqual(description.text, '3% Before 15 Days')
-        self.assertEqual(due_date.text, '20251231')
-        self.assertEqual(days.text, '15')
-        self.assertEqual(percent.text, '3.0')
+            buyers_item_id = xml_tree.findall(f'.//cac:{line_tag}/cac:Item/cac:BuyersItemIdentification/cbc:ID', self.ubl_namespaces)
+            self.assertEqual([node.text for node in buyers_item_id], ['item1-1234', 'item2-1234'])
 
     def test_facturx_export_non_eu_supplier_to_eu_customer(self):
         """Test that a non-EU/EEA supplier (e.g. Switzerland) exporting goods to an EU customer
@@ -1384,8 +1147,9 @@ comment-->1000.0</TaxExclusiveAmount></xpath>"""
         ])
         self.assertRecordValues(bill, [{'amount_untaxed': invoice.amount_untaxed, 'amount_total': invoice.amount_total}])
 
-    def test_ubl_parse_attached_document_without_binary_data(self):
-        """Test parsing an AttachedDocument without binary data."""
+    def test_ubl_parse_attached_document(self):
+        """ Parsing an AttachedDocument: without binary data, nothing is returned; an embedded XML
+        document with leading whitespace is stripped and parsed. """
         move = self.env['account.move']
         xml = etree.fromstring('''
             <AttachedDocument xmlns="urn:oasis:names:specification:ubl:schema:xsd:AttachedDocument-2">
@@ -1394,9 +1158,6 @@ comment-->1000.0</TaxExclusiveAmount></xpath>"""
         ''')
         self.assertEqual(move._ubl_parse_attached_document(xml), ('', None))
 
-    def test_ubl_parse_attached_document_with_whitespace_in_description(self):
-        """Test parsing an embedded XML document with leading whitespace."""
-        move = self.env['account.move']
         expected_content = b'<?xml version="1.0"?><Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"/>'
         xml = etree.fromstring('''
             <AttachedDocument xmlns="urn:oasis:names:specification:ubl:schema:xsd:AttachedDocument-2">

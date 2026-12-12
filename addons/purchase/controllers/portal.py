@@ -206,7 +206,7 @@ class CustomerPortal(portal.CustomerPortal):
 
         xml_content = builder._export_order(order_sudo)
 
-        download_name = builder._export_invoice_filename(order_sudo)  # works even if it's a SO or PO
+        download_name = builder._get_edi_document_filename(order_sudo)  # works even if it's a SO or PO
 
         http_headers = [
             ('Content-Type', 'text/xml'),

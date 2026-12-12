@@ -37,13 +37,22 @@ class TestUblImportBis3InvoiceBERetrievePartner(TestUblImportBis3InvoiceBE):
         )
         self.assertRecordValues(invoice.partner_id, [{'id': partner.id}])
 
-    def test_import_partner_vat_in_other_country(self):
-        """ Test that the country is taken into account when matching partners by VAT. """
-        bill = self._import_invoice_as_attachment_on(test_name='test_import_partner_vat_in_other_country')
-        branch = bill.partner_id
+    @freeze_time('2020-01-01')
+    def test_import_partner_vat_in_two_countries(self):
+        """ Test that the country is taken into account when matching partners by VAT: the commercial partner
+        of the document's country is picked among the partners sharing its VAT.
+        """
+        self.env['res.partner'].create({
+            'parent_id': self.partner_be.id,
+            'name': 'My contact',
+            'company_id': self.partner_be.company_id.id,
+        })
 
-        self.assertNotEqual(branch, self.partner_be)
-        self.assertRecordValues(branch, [{
+        # No partner with that VAT in the Netherlands: a new one is created.
+        bill = self._import_invoice_as_attachment_on(test_name='test_import_partner_vat_in_other_country')
+        partner_nl = bill.partner_id
+        self.assertNotEqual(partner_nl, self.partner_be)
+        self.assertRecordValues(partner_nl, [{
             'name': "partner_be, Dutch branch",
             'vat': 'BE0477472701',
             'country_id': self.env.ref('base.nl').id,
@@ -51,16 +60,12 @@ class TestUblImportBis3InvoiceBERetrievePartner(TestUblImportBis3InvoiceBE):
             'is_company': True,
         }])
 
-    def test_import_partner_vat_in_two_countries(self):
-        """ Test that the partner of the document's country is picked among the partners sharing its VAT. """
-        partner_nl = self._create_partner_be(name="partner_be, Dutch branch", country_id=self.env.ref('base.nl').id)
-
         # The Dutch partner comes first in the search order
         invoice = self._import_invoice_as_attachment_on(
             test_name='test_import_partner_creation',
             journal=self.company_data['default_journal_sale'],
         )
-        self.assertEqual(invoice.partner_id, self.partner_be)
+        self.assertEqual(invoice.partner_id, self.partner_be, "We find the belgian partner, not his contact nor the Dutch one")
 
         # The Belgian partner comes first in the search order
         self.partner_be.supplier_rank = 1
@@ -218,21 +223,6 @@ class TestUblImportBis3InvoiceBERetrievePartner(TestUblImportBis3InvoiceBE):
             journal=self.company_data['default_journal_sale'],
         )
         self.assertRecordValues(invoice.partner_id, [{'id': partner.id}])
-
-    @freeze_time('2020-01-01')
-    def test_import_partner_retrieval_no_contact(self):
-        self.env['res.partner'].create({
-            'parent_id': self.partner_be.id,
-            'name': 'My contact',
-            'company_id': self.partner_be.company_id.id,
-        })
-
-        # Test the partner has been retrieved.
-        invoice = self._import_invoice_as_attachment_on(
-            test_name='test_import_partner_creation',
-            journal=self.company_data['default_journal_sale'],
-        )
-        self.assertEqual(self.partner_be, invoice.partner_id, "We find the belgian partner, not his contact")
 
     def test_import_bill_vat_in_party_identification(self):
         """ Some Peppol emitters add the supplier VAT only in

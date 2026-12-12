@@ -74,6 +74,40 @@ class TestUblImportBis3InvoiceBERetrieveTax(TestUblImportBis3InvoiceBE):
             ],
         )
 
+        # A tax included in price with the same rate exists: the tax excluded is still preferred.
+        self.percent_tax(21.0, price_include_override='tax_included')
+        invoice = self._import_invoice_as_attachment_on(
+            test_name='test_partial_import_tax_manual_tax_amounts',
+            journal=self.company_data['default_journal_sale'],
+        )
+        self.assertRecordValues(
+            invoice.invoice_line_ids,
+            [
+                {
+                    'quantity': 1.0,
+                    'price_unit': 500.0,
+                    'discount': 0.0,
+                    'tax_ids': tax_21.ids,
+                },
+                {
+                    'quantity': 5.0,
+                    'price_unit': 100.0,
+                    'discount': 0.0,
+                    'tax_ids': tax_21.ids,
+                },
+            ],
+        )
+        self.assertRecordValues(
+            invoice,
+            [
+                {
+                    'amount_untaxed': 1000.0,
+                    'amount_tax': 210.01,
+                    'amount_total': 1210.01,
+                },
+            ],
+        )
+
     def test_partial_import_tax_reverse_charge(self):
         # Fail to retrieve the tax: no reverse charge tax configured yet.
         invoice = self._import_invoice_as_attachment_on(
@@ -373,43 +407,6 @@ class TestUblImportBis3InvoiceBERetrieveTax(TestUblImportBis3InvoiceBE):
                     'quantity': 5.0,
                     'price_unit': 100.0,
                     'tax_ids': tax_21_1.ids,
-                },
-            ],
-        )
-
-    def test_partial_import_tax_included_invoice(self):
-        tax_21_excl = self.percent_tax(21.0)
-        self.percent_tax(21.0, price_include_override='tax_included')
-
-        invoice = self._import_invoice_as_attachment_on(
-            test_name='test_partial_import_tax_manual_tax_amounts',
-            journal=self.company_data['default_journal_sale'],
-        )
-
-        self.assertRecordValues(
-            invoice.invoice_line_ids,
-            [
-                {
-                    'quantity': 1.0,
-                    'price_unit': 500.0,
-                    'discount': 0.0,
-                    'tax_ids': tax_21_excl.ids,
-                },
-                {
-                    'quantity': 5.0,
-                    'price_unit': 100.0,
-                    'discount': 0.0,
-                    'tax_ids': tax_21_excl.ids,
-                },
-            ],
-        )
-        self.assertRecordValues(
-            invoice,
-            [
-                {
-                    'amount_untaxed': 1000.0,
-                    'amount_tax': 210.01,
-                    'amount_total': 1210.01,
                 },
             ],
         )

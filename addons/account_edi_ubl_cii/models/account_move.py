@@ -78,7 +78,7 @@ class AccountMove(models.Model):
                 ):
                     builder = self.env['res.partner']._get_edi_builder(edi_format)
                     xml_content, errors = builder._export_invoice(self)
-                    filename = builder._export_invoice_filename(self)
+                    filename = builder._get_edi_document_filename(self)
                     return [{
                         'filename': filename,
                         'filetype': 'xml',
@@ -323,10 +323,7 @@ class AccountMove(models.Model):
                 child_models.update(_get_child_models(child))
             return child_models
 
-        return [
-            *_get_child_models('account.edi.ubl'),
-            *_get_child_models('account.edi.cii'),
-        ]
+        return list(_get_child_models('account.edi.builder') - {'account.edi.builder'})
 
     def _get_edi_decoder(self, file_data, new=False):
         if file_data['import_file_type'] in self._get_ubl_cii_importable_models():

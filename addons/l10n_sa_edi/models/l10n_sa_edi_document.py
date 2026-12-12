@@ -326,7 +326,7 @@ class L10nSaEdiDocument(models.Model):
         return self._l10n_sa_submit_einvoice(signed_xml, PCSID_data), signed_xml.decode()
 
     def _l10n_sa_generate_attachment(self, content, is_rejected=False):
-        name = self.env['account.edi.xml.ubl_21.zatca']._export_invoice_filename(self.resource)
+        name = self.env['account.edi.xml.ubl_21.zatca']._get_edi_document_filename(self.resource)
         description = False
         if is_rejected:
             name = name[:-4] + '-rejected.xml'

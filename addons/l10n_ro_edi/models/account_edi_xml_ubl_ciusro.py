@@ -28,13 +28,16 @@ class AccountEdiXmlUbl_Ro(models.AbstractModel):
     _inherit = ["account.edi.xml.ubl_bis3"]
     _description = "CIUS RO"
 
-    def _export_invoice_filename(self, invoice):
+    def _get_edi_document_filename(self, invoice):
         return f"{invoice.name.replace('/', '_')}_cius_ro.xml"
 
-    def _get_document_type_code_node(self, invoice, invoice_data):
+    def _ubl_get_attachment_additional_document_reference_node(self, vals, attachment_values):
+        # EXTENDS account.edi.ubl
         # [UBL-SR-43] DocumentTypeCode should only show up on a CreditNote XML with the value '50'
-        if invoice.move_type == 'out_refund':
-            return {'_text': '50'}
+        node = super()._ubl_get_attachment_additional_document_reference_node(vals, attachment_values)
+        if self._is_document(vals, 'credit_note'):
+            node['cbc:DocumentTypeCode'] = {'_text': '50'}
+        return node
 
     # -------------------------------------------------------------------------
     # EXPORT: Templates
@@ -161,12 +164,13 @@ class AccountEdiXmlUbl_Ro(models.AbstractModel):
         super()._add_invoice_line_item_nodes(line_node, vals)
 
         product = vals['base_line']['product_id']
-        line_node['cac:Item']['cac:CommodityClassification'] = {
-            'cbc:ItemClassificationCode': {
-                '_text': product.cpv_code_id.code,
-                'listID': 'STI',
+        if cpv_code := product.cpv_code_id.code:
+            line_node['cac:Item']['cac:CommodityClassification'] = {
+                'cbc:ItemClassificationCode': {
+                    '_text': cpv_code,
+                    'listID': 'STI',
+                }
             }
-        }
 
     def _ubl_add_line_item_name_description_nodes(self, vals):
         # EXTENDS account.edi.ubl

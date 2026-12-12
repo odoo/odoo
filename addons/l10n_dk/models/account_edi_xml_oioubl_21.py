@@ -49,7 +49,7 @@ class AccountEdiXmlOIOUBL21(models.AbstractModel):
     # EXPORT
     # -------------------------------------------------------------------------
 
-    def _export_invoice_filename(self, invoice):
+    def _get_edi_document_filename(self, invoice):
         return f"{invoice.name.replace('/', '_')}_oioubl_21.xml"
 
     def _get_currency_decimal_places(self, currency_id):
@@ -102,14 +102,16 @@ class AccountEdiXmlOIOUBL21(models.AbstractModel):
             } if vals['document_type'] == 'credit_note' else None,
         })
 
-    def _get_document_type_code_node(self, invoice, invoice_data):
-        # EXTENDS 'account_edi_ubl_cii
+    def _ubl_get_attachment_additional_document_reference_node(self, vals, attachment_values):
+        # EXTENDS account.edi.ubl
         # http://www.datypic.com/sc/ubl20/e-cbc_DocumentTypeCode.html
-        return {
-            '_text': '380' if invoice.move_type == 'out_invoice' else '381',
+        node = super()._ubl_get_attachment_additional_document_reference_node(vals, attachment_values)
+        node['cbc:DocumentTypeCode'] = {
+            '_text': '380' if self._is_document(vals, 'invoice') else '381',
             'listAgencyID': '6',
             'listID': 'UN/ECE 1001',
         }
+        return node
 
     def _get_address_node(self, vals):
         # EXTENDS account.edi.xml.ubl_20

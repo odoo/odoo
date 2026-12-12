@@ -239,10 +239,9 @@ class AccountEdiUBLCenEn16931(models.AbstractModel):
 
         return constraints
 
-    def _init_invoice_export_values(self, invoice):
-        vals = super()._init_invoice_export_values(invoice)
-
+    def _ubl_prepare_base_lines(self, vals):
+        # EXTENDS account.edi.ubl
         # [BR-27]-The Item net price (BT-146) shall NOT be negative.
+        # Done first, so that the gross price unit computed from it is not negative either.
         self._ubl_turn_base_lines_price_unit_as_always_positive(vals)
-
-        return vals
+        super()._ubl_prepare_base_lines(vals)
