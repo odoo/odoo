@@ -4,6 +4,7 @@
 import math
 
 from odoo import http
+from odoo.addons.portal.controllers.portal import check_page_in_range
 from odoo.addons.website_event.controllers.community import EventCommunityController
 from odoo.http import request
 
@@ -36,6 +37,7 @@ class WebsiteEventTrackQuizCommunityController(EventCommunityController):
         values.update({'event': event, 'search': search_term, 'slots': event.event_slot_ids._filter_open_slots().grouped('date')})
 
         user_count = len(values['visitors'])
+        check_page_in_range(page, user_count, self._visitors_per_page)
         if user_count:
             page_count = math.ceil(user_count / self._visitors_per_page)
             url = '/event/%s/community/leaderboard/results' % (request.env['ir.http']._slug(event))

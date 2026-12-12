@@ -5,7 +5,7 @@ import babel.dates
 import werkzeug
 
 from odoo import http, fields, tools, models
-from odoo.addons.portal.controllers.portal import pager as portal_pager
+from odoo.addons.portal.controllers.portal import check_page_in_range, pager as portal_pager
 from odoo.exceptions import AccessError
 from odoo.fields import Domain
 from odoo.http import request, Response
@@ -115,6 +115,9 @@ class PortalMailGroup(http.Controller):
         if date_begin and date_end:
             domain &= Domain('create_date', '>', date_begin) & Domain('create_date', '<=', date_end)
 
+        message_count = GroupMessage.search_count(domain)
+        check_page_in_range(page, message_count, self._thread_per_page)
+
         # SUDO after the search to apply access rules but be able to read attachments
         messages_sudo = GroupMessage.search(
             domain, limit=self._thread_per_page,
@@ -122,7 +125,7 @@ class PortalMailGroup(http.Controller):
 
         pager = portal_pager(
             url=f'/groups/{request.env["ir.http"]._slug(group)}',
-            total=GroupMessage.search_count(domain),
+            total=message_count,
             page=page,
             step=self._thread_per_page,
             scope=5,

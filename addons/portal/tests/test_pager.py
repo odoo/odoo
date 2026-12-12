@@ -1,6 +1,6 @@
 from odoo.tests.common import TransactionCase
 
-from odoo.addons.portal.controllers.portal import pager
+from odoo.addons.portal.controllers.portal import page_out_of_range, pager
 
 
 class TestPager(TransactionCase):
@@ -52,3 +52,16 @@ class TestPager(TransactionCase):
                     expected_page_count,
                     f"Page count mismatch for case: {case}"
                 )
+
+    def test_page_out_of_range(self):
+        for page, total, expected in (
+            (1, 0, False),
+            (1, 30, False),
+            (2, 31, False),
+            (2, 0, True),
+            (2, 30, True),
+            (0, 30, True),
+            (-1, 30, True),
+        ):
+            with self.subTest(page=page, total=total):
+                self.assertEqual(page_out_of_range(page, total, step=30), expected)

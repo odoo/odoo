@@ -6,6 +6,7 @@ from collections import Counter
 from werkzeug.exceptions import NotFound
 
 from odoo import fields, http, _
+from odoo.addons.portal.controllers.portal import check_page_in_range
 from odoo.addons.website.controllers.main import QueryURL
 from odoo.fields import Domain
 from odoo.http import request
@@ -83,9 +84,12 @@ class WebsiteEventController(http.Controller):
         if searches.get('date', 'scheduled') == 'old':
             order = 'date_begin desc'
         order = 'is_published desc, ' + order + ', id desc'
+        if page < 1:
+            raise request.not_found()
         search = searches.get('search')
         event_count, details, fuzzy_search_term = website._search_with_fuzzy("events", search,
             limit=page * step, order=order, options=options)
+        check_page_in_range(page, event_count, step)
         event_details = details[0]
         events = event_details.get('results', Event)
         events = events[(page - 1) * step:page * step]

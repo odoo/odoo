@@ -22,6 +22,7 @@ from odoo.addons.payment import utils as payment_utils
 from odoo.addons.payment.controllers import portal as payment_portal
 from odoo.addons.sale.controllers import portal as sale_portal
 from odoo.addons.html_editor.tools import get_video_thumbnail
+from odoo.addons.portal.controllers.portal import check_page_in_range
 from odoo.addons.website.controllers.main import QueryURL
 from odoo.addons.website.models.ir_http import sitemap_qs2dom
 from odoo.addons.website_sale.const import SHOP_PATH
@@ -467,6 +468,9 @@ class WebsiteSale(payment_portal.PaymentPortal):
 
         # products for current pager
 
+        # page is 0 on the shop URLs without /page/
+        if page:
+            check_page_in_range(page, product_count, ppg)
         pager = website.pager(url=url, total=product_count, page=page, step=ppg, scope=5, url_args=post)
         offset = pager['offset']
         products = search_product[offset:offset + ppg]
