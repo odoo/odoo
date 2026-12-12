@@ -1241,6 +1241,11 @@ class PosOrder(models.Model):
         for order, payment_moves in payment_moves_from_closed_sessions.items():
             if order in orders_in_closing_entry:
                 order.with_company(order.company_id)._create_misc_reversal_move(payment_moves)
+                open_lines = order.reversed_move_ids.line_ids.filtered(lambda l: not l.reconciled and l.account_id.reconcile)
+                for account in open_lines.account_id:
+                    (open_lines.filtered(lambda l: l.account_id == account)
+                    | invoice.line_ids.filtered(lambda l: l.account_id == account and not l.reconciled)
+                    ).reconcile()
 
         if self.env.context.get('generate_pdf', True):
             invoice.with_context(skip_invoice_sync=True)._generate_and_send()
