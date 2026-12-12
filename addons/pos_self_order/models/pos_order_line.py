@@ -18,6 +18,11 @@ class PosOrderLine(models.Model):
         self._handle_combo_parent_uuid(vals)
         return super().write(vals)
 
+    @api.model
+    def _load_pos_self_data_fields(self, config):
+        # Courses are allocated and only used by the backend
+        return [field for field in super()._load_pos_self_data_fields(config) if field != 'course_id']
+
     def _handle_combo_parent_uuid(self, vals):
         if combo_parent_uuid := vals.get('combo_parent_uuid'):
             vals['combo_parent_id'] = self.search([

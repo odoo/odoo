@@ -88,6 +88,19 @@ describe("printOrderChanges", () => {
         expect(printedBy(store, "client")).toEqual(["Kitchen", "Bar", "Small", "Label"]);
     });
 
+    test("course allocation prints the 80mm tickets from the server in any language", async () => {
+        const { store, order } = await setupKiosk({ defaultUserLang: jsToPyLocale(user.lang) });
+        store.config.use_course_allocation = true;
+        onRpc(`${CHANGE_RECEIPT_ROUTE}/${order.id}`, () => ({
+            receipts: receiptsOf(store),
+        }));
+
+        await store.ticketPrinter.printOrderChanges({ order });
+
+        expect(printedBy(store, "server")).toEqual(["Kitchen", "Bar"]);
+        expect(printedBy(store, "client")).toEqual(["Small", "Label"]);
+    });
+
     test("other language prints the 80mm tickets from the server, others stay on the kiosk", async () => {
         const { store, order } = await setupKiosk();
         onRpc(`${CHANGE_RECEIPT_ROUTE}/${order.id}`, () => ({

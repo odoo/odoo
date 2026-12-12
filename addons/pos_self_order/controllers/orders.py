@@ -39,6 +39,7 @@ class PosSelfOrderController(http.Controller):
         safe_data = pos_config.env['pos.order']._check_pos_order(pos_config, order, device_type, table)
         results = pos_config.env['pos.order'].sudo().with_company(pos_config.company_id.id).sync_from_ui([safe_data])
         order_ids = pos_config.env['pos.order'].browse([order['id'] for order in results['pos.order']])
+        order_ids._allocate_self_order_courses()
         preset_id = order_ids.preset_id
 
         for order in order_ids:
