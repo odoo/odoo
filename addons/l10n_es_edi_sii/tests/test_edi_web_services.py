@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 from datetime import datetime
+from unittest.mock import patch
 
 from odoo.tests import tagged
+from odoo.tools import zeep
 from odoo import fields
 from .common import TestEsEdiCommon
 
@@ -67,3 +69,40 @@ class TestEdiWebServices(TestEsEdiCommon):
         self.assertTrue(generated_files)
         self.assertRecordValues(self.out_invoice, [{'edi_state': 'sent'}])
         self.assertRecordValues(self.in_invoice, [{'edi_state': 'sent'}])
+
+
+@tagged('post_install_l10n', 'post_install', '-at_install')
+class TestEdiAeatEndpoints(TestEsEdiCommon):
+
+    def _get_sii_binding(self, invoice):
+        """ Send the invoice with a mocked zeep client and return the bound port and its overridden options. """
+        with patch.object(zeep, 'Client') as client_mock:
+            serv = client_mock.return_value.bind.return_value
+            serv._binding_options = {}
+            self.edi_format._l10n_es_edi_call_web_service_sign(invoice, [])
+        return client_mock.return_value.bind.call_args.args[1], serv._binding_options
+
+    def test_sello_certificate_endpoints(self):
+        invoice = self.create_invoice()
+        self.env.company.l10n_es_sii_tax_agency = 'aeat'
+        self.assertEqual(
+            self._get_sii_binding(invoice),
+            ('SuministroFactEmitidas', {'address': 'https://prewww1.aeat.es/wlpl/SSII-FACT/ws/fe/SiiFactFEV1SOAP'}),
+            "A personal certificate should keep the standard endpoints",
+        )
+
+        with patch.object(self.registry['certificate.certificate'], '_l10n_es_edi_sii_is_sello_certificate', return_value=True):
+            self.assertEqual(
+                self._get_sii_binding(invoice),
+                ('SuministroFactEmitidasSello', {'address': 'https://prewww10.aeat.es/wlpl/SSII-FACT/ws/fe/SiiFactFEV1SOAP'}),
+            )
+
+            self.env.company.l10n_es_sii_test_env = False
+            self.assertEqual(self._get_sii_binding(invoice), ('SuministroFactEmitidasSello', {}))
+
+            self.env.company.l10n_es_sii_tax_agency = 'navarra'
+            self.assertEqual(
+                self._get_sii_binding(invoice),
+                ('SuministroFactEmitidas', {'address': 'https://siihacienda.navarra.es/SII_PRODUCCION.proxy/SiiMensajesXsdHandlet.ashx'}),
+                "Seal certificates only change the AEAT endpoints",
+            )
