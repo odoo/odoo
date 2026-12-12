@@ -4,11 +4,11 @@
         <t t-set="data" t-value="this.props.data"/>
         <t t-set="duration" t-value="this.props.requires_allocation ? data.virtual_remaining_leaves : data.virtual_leaves_taken"/>
         <t t-set="parsed_duration" t-value="this.formatDuration(duration)"/>
-        <div class="d-inline-flex flex-row align-items-baseline align-items-md-center justify-content-center rounded px-2 px-md-3 px-lg-4 py-2 py-md-3 gap-1 gap-md-2 cursor-pointer o_timeoff_card_inner"
-             t-attf-class="{{this.getColor()}} bg-gradient-{{this.isDarkTheme ? 'sm' : 'lg'}}"
+        <div class="d-inline-flex flex-row align-items-baseline align-items-md-center justify-content-center rounded cursor-pointer o_timeoff_card_inner"
+             t-attf-class="{{this.getColor()}} bg-gradient-{{this.isDarkTheme ? 'sm' : 'lg'}} {{this.props.vertical ? 'px-3 py-3 gap-2' : 'px-2 px-md-3 px-lg-4 py-2 py-md-3 gap-1 gap-md-2'}}"
             role="button"
             t-on-click.stop="(ev) => this.onClickInfo(ev)">
-            <span class="o_timeoff_duration">
+            <span class="o_timeoff_duration" t-att-class="{ 'o_timeoff_duration_long': this.props.vertical or parsed_duration.length > 5 }">
                 <span t-att-style="data.holds_changes ? 'color: #B6D369;' : ''">
                     <t t-out="parsed_duration"/>
                 </span>

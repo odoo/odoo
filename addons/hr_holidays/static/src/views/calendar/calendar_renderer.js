@@ -1,3 +1,4 @@
+import { useService } from "@web/core/utils/hooks";
 import { CalendarRenderer } from "@web/views/calendar/calendar_renderer";
 
 import { TimeOffCalendarCommonRenderer } from "./common/calendar_common_renderer";
@@ -15,17 +16,15 @@ export class TimeOffCalendarRenderer extends CalendarRenderer {
         year: TimeOffCalendarYearRenderer,
         TimeOffDashboard,
     };
-    get employeeId() {
-        return this.props.model.employeeId;
+
+    setup() {
+        super.setup();
+        this.uiService = useService("ui");
     }
 
     get showDashboard() {
-        return false;
-    }
-}
-
-export class TimeOffDashboardCalendarRenderer extends TimeOffCalendarRenderer {
-    get showDashboard() {
-        return true;
+        // On the time off dashboard, the time off cards are above the calendar on small screens,
+        // in the side panel otherwise
+        return Boolean(this.props.model.meta.showDashboard) && this.uiService.isSmall;
     }
 }
