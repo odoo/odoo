@@ -1168,6 +1168,15 @@ export class ListPlugin extends Plugin {
             // Remove empty text nodes without breaking the current selection.
             removeEmptyTextNodes(listItem, cursors);
 
+            if (mode === "backgroundColor") {
+                if (
+                    listItem.style.backgroundColor &&
+                    this.dependencies.selection.areNodeContentsFullySelected(listItem)
+                ) {
+                    removeStyle(listItem, "background-color");
+                }
+                continue;
+            }
             if (this.dependencies.selection.areNodeContentsFullySelected(listItem)) {
                 for (const node of [
                     listItem,
@@ -1183,9 +1192,6 @@ export class ListPlugin extends Plugin {
 
                     if (node.style.color) {
                         removeStyle(node, "color");
-                    }
-                    if (node.style.backgroundColor) {
-                        removeStyle(node, "background-color");
                     }
                 }
 
