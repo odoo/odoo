@@ -13,6 +13,8 @@ class SaleOrderLine(models.Model):
     remaining_hours = fields.Float('Time Remaining on SO', compute='_compute_remaining_hours', compute_sudo=True, store=True)
     has_displayed_warning_upsell = fields.Boolean('Has Displayed Warning Upsell', copy=False, export_string_translation=False)
     timesheet_ids = fields.One2many('account.analytic.line', 'so_line', domain=[('project_id', '!=', False)], string='Timesheets', export_string_translation=False)
+    project_ids = fields.One2many('project.project', 'sale_line_id', string='Projects', export_string_translation=False)
+    task_ids = fields.One2many('project.task', 'sale_line_id', string='Tasks', export_string_translation=False)
 
     @api.depends('remaining_hours_available', 'remaining_hours')
     @api.depends_context('with_remaining_hours', 'company', 'formatted_display_name')
@@ -59,6 +61,29 @@ class SaleOrderLine(models.Model):
                 qty_left = line.product_uom_qty - line.qty_delivered
                 remaining_hours = line.product_uom_id._compute_quantity(qty_left, uom_hour, round=False)
             line.remaining_hours = remaining_hours
+
+    @api.depends('product_uom_id', 'project_ids.allow_timesheets', 'task_ids.project_id.allow_timesheets', 'timesheet_ids')
+    def _compute_qty_delivered_method(self):
+        super()._compute_qty_delivered_method()
+        uom_hour = self.env.ref('uom.product_uom_hour')
+        prepaid_non_time_sols = self.env['sale.order.line']
+        for line in self:
+            if line.qty_delivered_method != 'timesheet':
+                continue
+            is_ordered_prepaid = line.product_id.service_policy == 'ordered_prepaid'
+            is_time_product = line.product_uom_id and line.product_uom_id._has_common_reference(uom_hour)
+            if is_ordered_prepaid and not is_time_product:
+                prepaid_non_time_sols += line
+        timesheet_linked_sols = self.search([
+            ('id', 'in', prepaid_non_time_sols._origin.ids),
+            '|', '|',
+                ('project_ids.allow_timesheets', '=', True),
+                ('task_ids.project_id.allow_timesheets', '=', True),
+                ('timesheet_ids', '!=', False),
+        ])
+        for line in prepaid_non_time_sols:
+            if line._origin not in timesheet_linked_sols:
+                line.qty_delivered_method = 'manual'
 
     @api.depends('analytic_line_ids.project_id', 'project_id.pricing_type')
     def _compute_qty_delivered(self):

@@ -1415,7 +1415,9 @@ class ProjectTask(models.Model):
             vals.update(additional_vals)
         elif additional_vals:
             super(ProjectTask, self.sudo()).write(additional_vals)
-        result = super().write(vals)
+        # Do not recompute the state when changing the parent (to avoid resetting the state)
+        with self.env.protecting([self._fields['state']], self if 'parent_id' in vals else self.browse()):
+            result = super().write(vals)
 
         if vals.get('company_id'):
             for task in self:
@@ -1455,10 +1457,6 @@ class ProjectTask(models.Model):
             ).state = '01_in_progress'
         elif 'stage_id' in vals and 'state' not in vals:
             self.filtered(lambda t: t.state != '04_waiting_normal' and t.state not in CLOSED_STATES).state = '01_in_progress'
-
-        # Do not recompute the state when changing the parent (to avoid resetting the state)
-        if 'parent_id' in vals:
-            self.env.remove_to_compute(self._fields['state'], self)
 
         self._task_message_auto_subscribe_notify({task: task.user_ids - old_user_ids[task] - self.env.user for task in self})
 
