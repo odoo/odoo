@@ -298,6 +298,46 @@ describe("popover should edit,copy,remove the link", () => {
             '<p>this is a <a href="http://test.com/"><s>linknew[]</s></a></p>'
         );
     });
+    test("editing the URL of an SVG-only link keeps the SVG", async () => {
+        const svg = '<svg aria-hidden="true"><path d="M2 2h12v12H2z"></path></svg>';
+        const { el } = await setupEditor(
+            `<p>a<a target="_blank" href="http://test.com/">[]${svg}</a>b</p>`
+        );
+        await waitFor(".o-we-linkpopover");
+        await click(".o_we_edit_link");
+
+        const url = ".o_we_href_input_link";
+        await waitFor(url);
+        expect(".o_we_label_link").not.toBeVisible();
+        await contains(url).edit("http://example.com/", { confirm: false });
+        await click(".o_we_apply_link");
+        expect(cleanLinkArtifacts(getContent(el))).toBe(
+            `<p>a<a target="_blank" href="http://example.com/">[]${svg}</a>b</p>`
+        );
+    });
+    for (const [format, labelHtml] of [
+        ["plain", "Pa[]rts"],
+        ["partly formatted", "<b>Pa</b>r[]ts"],
+    ]) {
+        test(`renaming a ${format} link label keeps its screen-reader hint`, async () => {
+            const hint = '<span class="visually-hidden"> opens in a new tab</span>';
+            const { el } = await setupEditor(
+                `<p><a href="http://test.com/" target="_blank">${labelHtml}${hint}</a></p>`
+            );
+            await waitFor(".o-we-linkpopover");
+            await click(".o_we_edit_link");
+
+            const label = ".o_we_label_link";
+            await waitFor(".o_we_apply_link");
+            expect(label).toBeVisible();
+            expect(label).toHaveValue("Parts");
+            await contains(label).edit("Browse parts", { confirm: false });
+            await click(".o_we_apply_link");
+            expect(cleanLinkArtifacts(getContent(el))).toBe(
+                `<p><a href="http://test.com/" target="_blank">Browse parts${hint}[]</a></p>`
+            );
+        });
+    }
     test("after edit the label of a link with several formats, its whole label should be replaced", async () => {
         const { el } = await setupEditor(
             '<p>this is a <a href="http://test.com/"><s>li</s>n[]k</a></p>'

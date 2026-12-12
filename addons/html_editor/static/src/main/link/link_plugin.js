@@ -5,7 +5,14 @@ import { findInSelection, callbacksForCursorUpdate } from "@html_editor/utils/se
 import { _t } from "@web/core/l10n/translation";
 import { LinkPopover } from "./link_popover";
 import { DIRECTIONS, leftPos, nodeSize, rightPos } from "@html_editor/utils/position";
-import { EMAIL_REGEX, URL_REGEX, cleanZWChars, deduceURLfromText } from "./utils";
+import {
+    EMAIL_REGEX,
+    LINK_MEDIA_SELECTOR,
+    URL_REGEX,
+    cleanZWChars,
+    deduceURLfromText,
+    getLinkLabel,
+} from "./utils";
 import {
     isElement,
     isStylable,
@@ -13,10 +20,8 @@ import {
     isProtected,
     isProtecting,
     isVisible,
-    isVisibleTextNode,
     isZwnbsp,
     isContentEditable,
-    ICON_SELECTOR,
 } from "@html_editor/utils/dom_info";
 import { KeepLast } from "@web/core/utils/concurrency";
 import { rpc } from "@web/core/network/rpc";
@@ -641,7 +646,7 @@ export class LinkPlugin extends Plugin {
         }
 
         const selectionTextContent = cleanZWChars(selection?.toString());
-        const isImage = !!findInSelection(selection, `img, ${ICON_SELECTOR}`);
+        const isImage = !!findInSelection(selection, LINK_MEDIA_SELECTOR);
 
         return {
             selection,
@@ -735,18 +740,28 @@ export class LinkPlugin extends Plugin {
             if (this.linkInDocument) {
                 this.applyAttributes(this.linkInDocument, attributes);
                 if (!isImage) {
-                    if (
-                        !this.linkInDocument.querySelector(`img, ${ICON_SELECTOR}`) &&
-                        cleanZWChars(this.linkInDocument.textContent) !== label
-                    ) {
-                        // A label in a single text keeps the formats wrapping
-                        // it, any other label replaces the link content.
-                        const textNodes = descendants(this.linkInDocument).filter(
-                            isVisibleTextNode
-                        );
-                        const labelNode =
-                            textNodes.length === 1 ? textNodes[0] : this.linkInDocument;
-                        labelNode.textContent = label;
+                    const { text, target, hasVisuallyHidden, labelNodes } = getLinkLabel(
+                        this.linkInDocument
+                    );
+                    if (target && text !== label && (!hasVisuallyHidden || label.trim())) {
+                        if (labelNodes?.length > 1) {
+                            for (const node of labelNodes.toReversed()) {
+                                let labelNode = node;
+                                while (
+                                    labelNode.parentElement !== this.linkInDocument &&
+                                    labelNode.parentElement.childNodes.length === 1
+                                ) {
+                                    labelNode = labelNode.parentElement;
+                                }
+                                if (node === target) {
+                                    labelNode.replaceWith(label);
+                                } else {
+                                    labelNode.remove();
+                                }
+                            }
+                        } else {
+                            target.textContent = label;
+                        }
                         context.cursorsToRestore = null;
                     }
                 }
@@ -873,7 +888,7 @@ export class LinkPlugin extends Plugin {
                 // Remove the current link (linkInDocument) if it has no content
                 if (
                     cleanZWChars(link.textContent) === "" &&
-                    !link.querySelector(`img, ${ICON_SELECTOR}`)
+                    !link.querySelector(LINK_MEDIA_SELECTOR)
                 ) {
                     const [anchorNode, anchorOffset] = rightPos(link);
                     // We force the cursor after the link before removing the link
@@ -961,7 +976,7 @@ export class LinkPlugin extends Plugin {
         } else if (!selection.isCollapsed) {
             // Open the link tool only if we have an image selected and the selection
             // is fully contained in the image parent link.
-            const imageNode = findInSelection(selection, `img, ${ICON_SELECTOR}`);
+            const imageNode = findInSelection(selection, LINK_MEDIA_SELECTOR);
             const parentElement = imageNode?.parentElement;
             const linkContainingImage = imageNode && closestElement(imageNode, "a");
             if (
