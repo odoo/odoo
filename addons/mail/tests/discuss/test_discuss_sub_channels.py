@@ -291,6 +291,7 @@ class TestDiscussSubChannels(BusCase, HttpCase):
                 self.assertIn(sub_channel_message.id, vals_by_message_id)
 
     def test_15_sub_channel_sent_to_parent_channel_on_create(self):
+<<<<<<< cbf3f4c20c7a613517b555d84a901b2419f960e4
         def notifications():
             return [
                 BusResult(
@@ -339,3 +340,69 @@ class TestDiscussSubChannels(BusCase, HttpCase):
 
         with self.assertBus(notifications):
             sub_channel = self.general._create_sub_channel(from_message_id=self.general_message.id)
+||||||| 303737dd7b9e8287c11d2d7a714a7704a2294c43
+        self.env["bus.bus"].sudo().search([]).unlink()
+        sub_channel = self.general._create_sub_channel(from_message_id=self.general_message.id)
+        self.env.cr.precommit.run()
+        notifications = [
+            (json.loads(notif.channel), json.loads(notif.message))
+            for notif in self.env["bus.bus"].sudo().search([])
+        ]
+        self.assertIn(
+            (
+                [self.env.cr.dbname, "discuss.channel", self.general.id],
+                {
+                    "type": "mail.record/insert",
+                    "payload": {
+                        "mail.message": [
+                            {
+                                "id": self.general_message.id,
+                                "linkedSubChannel": sub_channel.id,
+                            },
+                        ],
+                        "discuss.channel": [
+                            {
+                                "id": sub_channel.id,
+                                "last_interest_dt": fields.Datetime.to_string(
+                                    sub_channel.last_interest_dt,
+                                ),
+                                "name": sub_channel.name,
+                                "parent_channel_id": self.general.id,
+                            },
+                        ],
+                        "__store_version__": ANY,
+                    },
+                },
+            ),
+            notifications,
+        )
+=======
+        self.env["bus.bus"].sudo().search([]).unlink()
+        sub_channel = self.general._create_sub_channel(from_message_id=self.general_message.id)
+        self.env.cr.precommit.run()
+        notifications = [
+            (json.loads(notif.channel), json.loads(notif.message))
+            for notif in self.env["bus.bus"].sudo().search([])
+        ]
+        payload = next(
+            notif["payload"]
+            for channel, notif in notifications
+            if channel == [self.env.cr.dbname, "discuss.channel", self.general.id]
+            and notif["type"] == "mail.record/insert"
+            and "mail.message" in notif["payload"]
+        )
+        message_vals = payload["mail.message"][0]
+        self.assertEqual(message_vals["id"], self.general_message.id)
+        self.assertEqual(message_vals["author_id"], self.general_message.author_id.id)
+        self.assertEqual(message_vals["body"], ["markup", "<p>Hello there!</p>"])
+        self.assertEqual(message_vals["linkedSubChannel"], sub_channel.id)
+        self.assertIn(
+            {
+                "id": sub_channel.id,
+                "last_interest_dt": fields.Datetime.to_string(sub_channel.last_interest_dt),
+                "name": sub_channel.name,
+                "parent_channel_id": self.general.id,
+            },
+            payload["discuss.channel"],
+        )
+>>>>>>> 482e2160a34a99184392d5c3439130f744450ba6
