@@ -2,6 +2,7 @@ import base64
 import bisect
 import functools
 import hashlib
+import json
 import logging
 import os
 import psycopg2
@@ -22,7 +23,6 @@ from werkzeug.local import LocalStack
 from werkzeug.exceptions import BadRequest, HTTPException, ServiceUnavailable
 
 import odoo
-from .tools import orjson
 from odoo import api
 from .models.bus import dispatch
 from odoo.http import root, Request, Response, SessionExpiredException, get_default_session
@@ -524,7 +524,7 @@ class Websocket:
         if isinstance(frame.payload, str):
             frame.payload = frame.payload.encode('utf-8')
         elif not isinstance(frame.payload, (bytes, bytearray)):
-            frame.payload = orjson.dumps(frame.payload)
+            frame.payload = json.dumps(frame.payload).encode('utf-8')
 
         output = bytearray()
         first_byte = (
@@ -819,7 +819,7 @@ class WebsocketRequest:
 
     def serve_websocket_message(self, message):
         try:
-            jsonrequest = orjson.loads(message)
+            jsonrequest = json.loads(message)
             event_name = jsonrequest['event_name']  # mandatory
         except KeyError as exc:
             raise InvalidWebsocketRequest(
