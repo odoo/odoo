@@ -125,3 +125,39 @@ class TestL10nPeLatamDocTypes(AccountTestInvoicingCommon):
             'l10n_latam_document_type_id': self.document_type08,
             'l10n_latam_available_document_type_ids': [self.document_type08],
         }])
+
+    def test_l10n_pe_ubl_import_vendor_document_number(self):
+        xml = b"""<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+    xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
+    xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:UBLVersionID>2.1</cbc:UBLVersionID>
+  <cbc:ID>FFF3-00002903</cbc:ID>
+  <cbc:IssueDate>2024-02-13</cbc:IssueDate>
+  <cbc:InvoiceTypeCode>01</cbc:InvoiceTypeCode>
+  <cbc:DocumentCurrencyCode>PEN</cbc:DocumentCurrencyCode>
+  <cac:AccountingSupplierParty>
+    <cac:Party>
+      <cac:PartyName><cbc:Name>test partner PE RUC</cbc:Name></cac:PartyName>
+      <cac:PartyTaxScheme><cbc:CompanyID>20462509236</cbc:CompanyID></cac:PartyTaxScheme>
+    </cac:Party>
+  </cac:AccountingSupplierParty>
+  <cac:LegalMonetaryTotal>
+    <cbc:PayableAmount currencyID="PEN">100.00</cbc:PayableAmount>
+  </cac:LegalMonetaryTotal>
+  <cac:InvoiceLine>
+    <cbc:ID>1</cbc:ID>
+    <cbc:InvoicedQuantity>1.0</cbc:InvoicedQuantity>
+    <cbc:LineExtensionAmount currencyID="PEN">100.00</cbc:LineExtensionAmount>
+    <cac:Item><cbc:Name>test product PE</cbc:Name></cac:Item>
+    <cac:Price><cbc:PriceAmount currencyID="PEN">100.00</cbc:PriceAmount></cac:Price>
+  </cac:InvoiceLine>
+</Invoice>"""
+        attachment = self.env['ir.attachment'].create({'name': 'bill.xml', 'raw': xml})
+        bill = self.company_data['default_journal_purchase']._create_document_from_attachment(attachment.ids)
+        self.assertRecordValues(bill, [{
+            'partner_id': self.partner_pe_ruc.id,
+            'l10n_latam_document_type_id': self.document_type01,
+            'l10n_latam_document_number': 'FFF3-00002903',
+            'ref': False,
+        }])
