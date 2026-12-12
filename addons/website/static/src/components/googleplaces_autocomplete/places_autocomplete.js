@@ -5,7 +5,7 @@ export class PlacesAutoComplete extends Component {
     static template = "website.PlacesAutoComplete";
     static components = { AutoCompleteWithPages };
     props = useProps({
-        targetDropdown: t.instanceOf(HTMLElement),
+        dropdownTarget: t.instanceOf(HTMLElement),
         maps: t.customValidator(t.any(), (v) => v != null && typeof v === "object"),
         onPlaceSelected: t.function(),
         onError: t.function(),
@@ -70,7 +70,7 @@ export class PlacesAutoComplete extends Component {
                     },
                 },
             };
-            this.props.targetDropdown.value = place.formatted_address;
+            this.props.dropdownTarget.value = place.formatted_address;
             this.props.onPlaceSelected(place);
         } catch {
             this.props.onError();
