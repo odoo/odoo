@@ -617,6 +617,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
     def _pay(self, move, amount=None):
         payment = self.env['account.payment.register'].with_context(active_model='account.move', active_ids=move.ids).create({
             'payment_date': '2020-01-02',
+            'group_payment': True,
             **({'amount': amount} if amount else {}),
         })._create_payments()
         self.assertTrue(payment.is_reconciled)
@@ -627,8 +628,8 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
         statement_line = self.env['account.bank.statement.line'].create({
             'payment_ref': 'test',
             'journal_id': self.company_data['default_journal_bank'].id,
-            'partner_id': move.partner_id.id,
-            'amount': -move.direction_sign * (amount or payment.amount),
+            'partner_id': move[:1].partner_id.id,
+            'amount': -move[:1].direction_sign * (amount or payment.amount),
         })
 
         _st_liquidity_lines, st_suspense_lines, _st_other_lines = statement_line._seek_for_lines()
@@ -748,6 +749,30 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
                     }
                 }})
         self.assertFalse(move.pdp_lifecycle_residual)
+
+    def test_paid_lifecycle_group_payment(self):
+        """The paid amount of each invoice only counts the part of a group payment reconciled with it."""
+        invoices = self._create_french_invoice() + self._create_french_invoice()
+        invoices.action_post()
+        for invoice in invoices:
+            self.create_send_and_print(invoice, default=True).action_send_and_print()
+            self.env['account_edi_proxy_client.user']._cron_peppol_get_message_status()
+        invoices.pdp_ppf_move_state = 'sent'
+
+        self._pay(invoices)
+        self.assertRecordValues(invoices, [
+            {'payment_state': 'paid', 'pdp_lifecycle_residual': 1685.0},
+            {'payment_state': 'paid', 'pdp_lifecycle_residual': 1685.0},
+        ])
+
+        self.env['pdp.response.wizard'].create({
+            'status': 'PD',
+            'move_ids': invoices[0].ids,
+        }).button_send()
+        self.assertRecordValues(invoices, [
+            {'pdp_lifecycle_residual': 0.0},
+            {'pdp_lifecycle_residual': 1685.0},
+        ])
 
     def test_paid_lifecycle_fully_paid_credit_note(self):
         invoice = self._create_french_invoice()
