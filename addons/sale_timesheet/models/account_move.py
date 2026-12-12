@@ -41,6 +41,11 @@ class AccountMove(models.Model):
         for invoice in self:
             invoice.timesheet_count = mapped_data.get(invoice.id, 0)
 
+    def button_cancel(self):
+        # Cancelling makes the hours invoiceable again. Keep their delivered sale order item.
+        with self.env.protecting([self.timesheet_ids._fields['so_line']], self.timesheet_ids):
+            return super().button_cancel()
+
     def action_view_timesheet(self):
         self.ensure_one()
         return {
