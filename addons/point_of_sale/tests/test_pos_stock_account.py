@@ -278,3 +278,49 @@ class TestPoSStock(TestPoSCommon):
         wh_copy = wh.copy()
         self.assertTrue(wh_copy.pos_type_id)
         self.assertNotEqual(wh.pos_type_id, wh_copy.pos_type_id)
+
+    def test_09_uninvoiced_refund_of_invoiced_order(self):
+        """ The sale is documented by a posted customer invoice, so its refund must be documented by a
+        credit note reversing that invoice, even when the refund is saved without invoicing. """
+        self.open_new_session()
+        order = self._sync_ui_orders([
+            self.create_ui_order_data([(self.product1, 1)], customer=self.customer, is_invoiced=True),
+        ])
+        refund = self._sync_uninvoiced_refund(order, self.customer)
+        self._assert_refund_documented_by_credit_note(refund, order.account_move, "Order invoiced from the POS UI")
+
+        order = self._sync_ui_orders([self.create_ui_order_data([(self.product1, 1)], customer=self.customer)])
+        wizard = self.env['pos.make.invoice'].with_context(active_ids=order.ids)
+        wizard.create({'consolidated_billing': True}).action_create_invoices()
+        refund = self._sync_uninvoiced_refund(order, False)
+        self._assert_refund_documented_by_credit_note(refund, order.account_move, "Order invoiced with the wizard")
+        self.assertEqual(
+            refund.account_move.partner_id, self.customer,
+            "Order invoiced with the wizard: the credit note of a refund without customer must go to the "
+            "customer of the refunded order",
+        )
+
+    def _sync_ui_orders(self, orders_data):
+        """ Save orders through the same entry point as the POS UI and return them as a recordset. """
+        result = self.env['pos.order'].sync_from_ui(orders_data)
+        return self.env['pos.order'].browse([order['id'] for order in result['pos.order']])
+
+    def _sync_uninvoiced_refund(self, order, customer):
+        """ Refund one unit of `order` from the POS UI without ticking "Invoice". `sync_from_ui` also
+        returns the refunded order, so only the refund is kept. """
+        refund_data = self.create_ui_order_data(
+            [{'product': self.product1, 'quantity': -1, 'refunded_orderline_id': order.lines.id}],
+            pos_order_ui_args={'is_refund': True},
+            customer=customer,
+        )
+        return self._sync_ui_orders([refund_data]).filtered(lambda o: o.refunded_order_id == order)
+
+    def _assert_refund_documented_by_credit_note(self, refund, invoice, variant):
+        self.assertEqual(invoice.state, 'posted', f"{variant}: the refunded order should be invoiced")
+        self.assertEqual(len(refund), 1, f"{variant}: the refund should be saved")
+        self.assertEqual(
+            refund.account_move.move_type, 'out_refund', f"{variant}: the refund must be documented by a credit note",
+        )
+        self.assertEqual(
+            refund.account_move.reversed_entry_id, invoice, f"{variant}: the credit note must reverse the invoice",
+        )
