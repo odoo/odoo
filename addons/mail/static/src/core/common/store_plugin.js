@@ -2,6 +2,7 @@ import { BusPlugin } from "@bus/services/bus_plugin";
 import { MultiTabPlugin } from "@bus/multi_tab_plugin";
 import { ImStatusPlugin } from "@mail/core/common/im_status_plugin";
 import { partnerCompareRegistry } from "@mail/core/common/partner_compare";
+import { renderPartnerMention } from "@mail/core/common/plugin/partner_mention_plugin";
 import { SoundEffectsPlugin } from "@mail/core/common/sound_effects_plugin";
 import { Store as BaseStore, fields, makeStore } from "@mail/model/export";
 import { formatLocalDateTime, resolveTimeZoneName } from "@mail/utils/common/dates";
@@ -9,6 +10,7 @@ import {
     attClassObjectToString,
     generateEmojisOnHtml,
     getPartnerMentionName,
+    PARTNER_MENTION_SELECTOR,
 } from "@mail/utils/common/format";
 
 import { Plugin, proxy, usePlugin } from "@odoo/owl";
@@ -31,7 +33,7 @@ import { user } from "@web/core/user";
 import { Mutex } from "@web/core/utils/concurrency";
 import { renderToElement } from "@web/core/utils/render";
 import { debounce } from "@web/core/utils/timing";
-import { getOrigin } from "@web/core/utils/urls";
+import { getOrigin, imageUrl } from "@web/core/utils/urls";
 import { session } from "@web/session";
 import { isMarkup, createDocumentFragmentFromContent } from "@web/core/utils/html";
 import { useEnv } from "@web/owl2/utils";
@@ -459,7 +461,7 @@ export class Store extends BaseStore {
         await this.env.services["discuss.rtc"].startMeetingCall(channel, { fullscreen: true });
     }
 
-    handleClickOnLink(ev, thread) {
+    handleClickOnLink(ev, thread, message) {
         const link = ev.composedPath()[0].closest("a");
         if (!link) {
             return;
@@ -480,7 +482,7 @@ export class Store extends BaseStore {
             return true;
         } else if (link.classList.contains("o_mail_redirect") && id) {
             ev.preventDefault();
-            this.onClickPartnerMention(ev, id);
+            this.onClickPartnerMention(link, message);
             return true;
         } else if (link.classList.contains("o_message_redirect")) {
             const message = this["mail.message"].get(id);
@@ -619,6 +621,26 @@ export class Store extends BaseStore {
             const iconEl = renderToElement("mail.Message.mentionedChannelIcon", { icon });
             linkEl.replaceChildren(iconEl);
             linkEl.insertAdjacentText("beforeend", ` ${text}`);
+        }
+    }
+
+    /** @param {HTMLElement} rootEl */
+    renderPartnerMentions(rootEl) {
+        for (const mentionEl of rootEl.querySelectorAll(PARTNER_MENTION_SELECTOR)) {
+            const partnerId = Number(mentionEl.dataset.oeId);
+            if (mentionEl.dataset.oeModel !== "res.partner" || !partnerId) {
+                continue;
+            }
+            const partner = this["res.partner"].get(partnerId);
+            // only internal users can read the avatar of a partner without its token
+            const canReadAvatar =
+                this.self_user?.share === false || partner?.avatar_128_access_token;
+            renderPartnerMention(
+                mentionEl,
+                canReadAvatar
+                    ? partner?.avatarUrl ?? imageUrl("res.partner", partnerId, "avatar_128")
+                    : undefined
+            );
         }
     }
 
@@ -857,12 +879,9 @@ export class Store extends BaseStore {
         chat?.open({ focus: true });
     }
 
-    /**
-     * @param {MouseEvent} ev - Click event triggering the popover.
-     * @param {number} id - Partner Id of mentioned partner.
-     */
-    onClickPartnerMention(ev, id) {
-        this.openChat({ partnerId: id });
+    /** @param {HTMLAnchorElement} link - Clicked mention. */
+    onClickPartnerMention(link) {
+        this.openChat({ partnerId: Number(link.dataset.oeId) });
     }
 
     /**
