@@ -101,6 +101,7 @@ _ref_vat = frozendict({
     'lv': 'LV41234567891',
     'ma': '12345678',
     'mc': 'FR53000004605',
+    'mg': '4001234567',
     'mt': 'MT12345634',
     'mx': _lt('GODE561231GR8'),
     'nl': 'NL123456782B90',
@@ -2144,6 +2145,10 @@ class ResPartner(models.Model):
     def check_vat_ma(self, vat):
         return vat.isdigit() and len(vat) == 8
 
+    def check_vat_mg(self, vat):
+        # NIF (Numéro d'Identification Fiscale): 10 digits
+        return vat.isdigit() and len(vat) == 10
+
     # Mexican VAT verification, contributed by Vauxoo
     # and Panos Christeas <p_christ@hol.gr>
     _check_vat_mx_re = re.compile(r"(?P<primeras>[A-Za-z\xd1\xf1&]{3,4})"
@@ -2467,6 +2472,9 @@ class ResPartner(models.Model):
         stdnum_vat_format = stdnum.util.get_cc_module('is_', 'vsk').compact
         vat_number = stdnum_vat_format(vat_number)
         return f'{vat_prefix}{vat_number}'
+
+    def format_vat_mg(self, vat):
+        return re.sub(r'[\s.-]', '', vat or '')
 
     def format_vat_pk(self, vat):
         vat = (vat or '').replace('-', '').replace(' ', '')
