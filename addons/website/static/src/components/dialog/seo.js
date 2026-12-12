@@ -1,13 +1,14 @@
 import { useLayoutEffect } from "@web/owl2/utils";
 import { _t } from "@web/core/l10n/translation";
 import { deduceURLfromText } from "@html_editor/main/link/utils";
-import { pyToJsLocale, jsToPyLocale } from "@web/core/l10n/utils";
+import { pyToJsLocale, jsToPyLocale, formatList } from "@web/core/l10n/utils";
 import { htmlToTextContentInline } from "@mail/utils/common/format";
 import { rpc } from "@web/core/network/rpc";
 import { escapeRegExp } from "@web/core/utils/strings";
 import { useService, useAutofocus } from "@web/core/utils/hooks";
 import { isVisible } from "@web/core/utils/ui";
 import { CheckBox } from "@web/core/checkbox/checkbox";
+import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { MediaDialog } from "@html_editor/main/media/media_dialog/media_dialog";
 import { getMimetype } from "@html_editor/utils/image";
 import { PLATFORMS } from "@html_editor/main/media/media_dialog/video_selector";
@@ -32,9 +33,15 @@ import wUtils from "@website/js/utils";
 const WORD_SEPARATORS_REGEX =
     "([\\u2000-\\u206F\\u2E00-\\u2E7F'!\"#\\$%&\\(\\)\\*\\+,\\-\\.\\/:;<=>\\?¿¡@\\[\\]\\^_`\\{\\|\\}~\\s]+|^|$)";
 
+// The most keywords worth setting for SEO purposes.
+const MAX_KEYWORDS = 10;
+
 export const seoContext = proxy({
     description: "",
     keywords: [],
+    // The keywords generated so far, kept or removed: generating again must not
+    // bring back those the user removed.
+    generatedKeywords: [],
     title: "",
     seoName: "",
     metaImage: "",
@@ -189,8 +196,7 @@ const getSeo = async (self, onlyKeywords = false) => {
         const sortedKeywords = keywords
             .sort((a, b) => b[1] - a[1])
             .filter((entry) => entry[1] > 0)
-            .map((entry) => entry[0])
-            .slice(0, 7);
+            .map((entry) => entry[0]);
         return sortedKeywords;
     };
 
@@ -213,10 +219,16 @@ const getSeo = async (self, onlyKeywords = false) => {
         }
         return self.seoContext.title || self.seoContext.description || "";
     };
-
-    const keywords = extractKeywords();
-    if (keywords.length) {
-        self.seoContext.keywords = keywords;
+    const maxNewKeywords = MAX_KEYWORDS - self.seoContext.keywords.length;
+    if (maxNewKeywords > 0) {
+        const candidates = extractKeywords().filter(
+            (kw) =>
+                !self.seoContext.keywords.includes(kw) &&
+                !self.seoContext.generatedKeywords.includes(kw)
+        );
+        const newKeywords = candidates.slice(0, maxNewKeywords);
+        self.seoContext.keywords.push(...newKeywords);
+        self.seoContext.generatedKeywords.push(...newKeywords);
     }
     if (!onlyKeywords) {
         self.seoContext.title = htmlToTextContentInline(self.seoContext.defaultTitle);
@@ -525,7 +537,7 @@ class Keyword extends Component {
     }
 }
 
-class MetaKeywords extends Component {
+export class MetaKeywords extends Component {
     static template = "website.MetaKeywords";
     static components = {
         Keyword,
@@ -540,9 +552,8 @@ class MetaKeywords extends Component {
         this.state = proxy({
             language: "",
             keyword: "",
+            noNewKeywords: false,
         });
-
-        this.maxKeywords = 10;
 
         onWillStart(async () => {
             this.languages = await rpc("/website/get_languages");
@@ -550,8 +561,14 @@ class MetaKeywords extends Component {
         });
     }
 
-    provideKeywords() {
-        getSeo(this, true);
+    async provideKeywords() {
+        const keywordCount = this.seoContext.keywords.length;
+        await getSeo(this, true);
+        this.state.noNewKeywords = this.seoContext.keywords.length === keywordCount;
+    }
+
+    normalizeKeyword(keyword) {
+        return keyword.replaceAll(/,+\s*/g, " ").trim();
     }
 
     onKeyup(ev) {
@@ -567,13 +584,13 @@ class MetaKeywords extends Component {
         );
     }
 
-    get isFull() {
-        return this.seoContext.keywords.length >= this.maxKeywords;
+    hasTooManyKeywords() {
+        return this.seoContext.keywords.length >= MAX_KEYWORDS;
     }
 
     addKeyword(keyword) {
-        keyword = keyword.replaceAll(/,\s*/gi, " ").trim();
-        if (keyword && !this.isFull && !this.seoContext.keywords.includes(keyword)) {
+        keyword = this.normalizeKeyword(keyword);
+        if (keyword && !this.seoContext.keywords.includes(keyword)) {
             this.seoContext.keywords.push(keyword);
             this.state.keyword = "";
         }
@@ -581,6 +598,15 @@ class MetaKeywords extends Component {
 
     removeKeyword(keyword) {
         this.seoContext.keywords = this.seoContext.keywords.filter((kw) => kw !== keyword);
+    }
+
+    removeAllKeywords() {
+        this.seoContext.keywords = [];
+    }
+
+    hasKeyword() {
+        const keyword = this.normalizeKeyword(this.state.keyword);
+        return this.seoContext.keywords.includes(keyword);
     }
 }
 
@@ -596,7 +622,9 @@ class SEOPreview extends Component {
     setup() {
         this.website = useService("website");
         this.seoContext = proxy(seoContext);
-        this.favicon = `/web/image/website/${encodeURIComponent(this.website.currentWebsite.id)}/favicon`;
+        this.favicon = `/web/image/website/${encodeURIComponent(
+            this.website.currentWebsite.id
+        )}/favicon`;
     }
 
     get urlToBreadcrumbs() {
@@ -675,6 +703,9 @@ export class TitleDescription extends Component {
         seoNameHelp: t.string(),
         seoNameDefault: t.string().optional(),
         isIndexed: t.boolean(),
+        isPublished: t.boolean().optional(),
+        visibility: t.string().optional(),
+        openPageProperties: t.function(),
         defaultTitle: t.string(),
         previewDescription: t.string(),
         url: t.string(),
@@ -687,6 +718,9 @@ export class TitleDescription extends Component {
     setup() {
         this.seoContext = proxy(seoContext);
         this.website = useService("website");
+        this.canOpenPageProperties = useService("website_custom_menus")
+            .get("website.menu_page_properties")
+            .isDisplayed(this.env);
         useAutofocus({ ref: this.autofocusRef });
 
         this.state = proxy({
@@ -721,6 +755,22 @@ export class TitleDescription extends Component {
     //--------------------------------------------------------------------------
     // Getters
     //--------------------------------------------------------------------------
+
+    get visibilityWarning() {
+        const reasons = [];
+        if (this.props.isPublished === false) {
+            reasons.push(_t("unpublished"));
+        }
+        if (this.props.visibility && this.props.visibility !== "public") {
+            reasons.push(_t("restricted to some visitors"));
+        }
+        if (!this.props.isIndexed) {
+            reasons.push(_t("hidden from search engines"));
+        }
+        return reasons.length
+            ? _t("This page is %(reasons)s.", { reasons: formatList(reasons) })
+            : "";
+    }
 
     get seoNameUrl() {
         return this.previousSeoName || this.props.seoNameDefault;
@@ -1128,6 +1178,7 @@ export class OptimizeSEODialog extends Component {
         this.website = useService("website");
         this.dialogs = useService("dialog");
         this.orm = useService("orm");
+        this.websiteCustomMenus = useService("website_custom_menus");
 
         this.title = _t("Search Engine Optimization");
         this.saveButton = _t("Save");
@@ -1148,6 +1199,8 @@ export class OptimizeSEODialog extends Component {
             this.data = await rpc("/website/get_seo_data", {
                 res_id: this.object.id,
                 res_model: this.object.model,
+                main_object_id: mainObject.id,
+                main_object_model: mainObject.model,
             });
 
             if (this.data.multi_lang) {
@@ -1207,6 +1260,7 @@ export class OptimizeSEODialog extends Component {
             this.hasSocialDefaultImage = this.data.has_social_default_image;
 
             this.canEditKeywords = "website_meta_keywords" in this.data;
+            seoContext.generatedKeywords = [];
             if (this.canEditKeywords) {
                 seoContext.keywords = this.data.website_meta_keywords
                     .split(",")
@@ -1215,6 +1269,58 @@ export class OptimizeSEODialog extends Component {
             } else {
                 seoContext.keywords = [];
             }
+            this.initialSeoState = JSON.stringify(this.getEditableSeoState());
+        });
+    }
+
+    getEditableSeoState() {
+        return {
+            title: seoContext.title,
+            description: seoContext.description,
+            seoName: seoContext.seoName,
+            metaImage: seoContext.metaImage,
+            keywords: seoContext.keywords,
+        };
+    }
+
+    /**
+     * Whether saving would write anything: the page images, videos and broken
+     * links are only written when the user changed them.
+     */
+    isDirty() {
+        return (
+            JSON.stringify(this.getEditableSeoState()) !== this.initialSeoState ||
+            seoContext.altAttributes.some((img) => img.updated) ||
+            seoContext.videoDescriptionAttributes.some((video) => video.updated) ||
+            seoContext.brokenLinks.some(
+                (link) => link.oldLink !== link.newLink || link.remove === true
+            )
+        );
+    }
+
+    openPageProperties() {
+        const openPageProperties = () =>
+            this.websiteCustomMenus.open({ xmlid: "website.menu_page_properties" });
+        if (!this.isDirty()) {
+            this.props.close();
+            openPageProperties();
+            return;
+        }
+        this.dialogs.add(ConfirmationDialog, {
+            title: _t("Unsaved changes"),
+            body: _t("You made changes to your page's SEO settings, do you want to save them?"),
+            confirmLabel: _t("Save and go to Page Properties"),
+            cancelLabel: _t("Go back"),
+            confirm: async () => {
+                await this.save();
+                // Saving reloads the page, which closes every dialog: open the
+                // properties once the page is loaded.
+                const pageLoaded = Promise.withResolvers();
+                this.website.isNavigatingToAnotherPage = pageLoaded;
+                await pageLoaded.promise;
+                await openPageProperties();
+            },
+            cancel: () => {},
         });
     }
 

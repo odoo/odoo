@@ -199,17 +199,29 @@
         <div class="row g-2">
             <div class="col-md-6 d-flex flex-column align-items-start gap-1">
                 <div class="d-flex gap-1 w-100">
-                    <t t-set="placeholderRemove">Remove a keyword first</t>
+                    <t t-set="placeholderTooMany">Avoid too many keywords</t>
                     <t t-set="placeholderAdd">Add your keyword</t>
-                    <input aria-label="Keyword" t-model.proxy="this.state.keyword" type="text" class="form-control rounded" t-att-placeholder="this.isFull ? placeholderRemove : placeholderAdd" t-att-disabled="this.isFull" t-on-keyup="this.onKeyup"/>
-                    <button t-on-click="() => this.addKeyword(this.state.keyword)" t-att-disabled="this.isFull or !this.state.keyword.trim()" class="btn btn-primary rounded" type="button">Add</button>
+                    <input aria-label="Keyword" t-model.proxy="this.state.keyword" type="text" class="form-control rounded" t-att-class="{ 'is-invalid': this.hasKeyword() }" t-att-placeholder="this.hasTooManyKeywords() ? placeholderTooMany : placeholderAdd" t-on-input="() => this.state.noNewKeywords = false" t-on-keyup="this.onKeyup"/>
+                    <button t-on-click="() => this.addKeyword(this.state.keyword)" t-att-disabled="this.hasKeyword() or !this.state.keyword.trim()" class="btn btn-primary rounded" type="button">Add</button>
                 </div>
-                <button t-if="!this.seoContext.keywords.length" t-on-click="this.provideKeywords" class="btn btn-link btn-sm p-0" type="button">
-                    Generate keywords
-                </button>
+                <span t-if="this.state.noNewKeywords" class="small text-danger">
+                    <i class="oi me-1" data-icon="close" role="img" aria-hidden="true"/>
+                    No new keywords found in this page's content.
+                </span>
+                <span t-elif="this.hasKeyword()" class="small text-danger">
+                    <i class="oi me-1" data-icon="close" role="img" aria-hidden="true"/>
+                    The keyword <t t-out="this.normalizeKeyword(this.state.keyword)"/> already exists.
+                </span>
+                <div class="d-flex gap-3">
+                    <button t-if="!this.hasTooManyKeywords()" t-on-click="this.provideKeywords" class="btn btn-link btn-sm p-0" type="button">
+                        Generate keywords
+                    </button>
+                    <button t-if="this.seoContext.keywords.length" t-on-click="this.removeAllKeywords" class="btn btn-link btn-sm p-0 text-danger" type="button">
+                        Remove all keywords
+                    </button>
+                </div>
             </div>
         </div>
-        <div t-if="this.state.errorMessage" class="alert alert-warning" t-out="this.state.errorMessage"></div>
         <ul t-if="this.seoContext.keywords.length" class="row g-2 list-unstyled mb-0">
             <t t-foreach="this.seoContext.keywords" t-as="keyword" t-key="keyword">
                 <Keyword language="this.state.language" keyword="keyword" addKeyword="(keyword) => this.addKeyword(keyword)" removeKeyword="(keyword) => this.removeKeyword(keyword)"/>
@@ -251,6 +263,10 @@
 <t t-name="website.TitleDescription">
     <section>
         <div t-if="this.props.canEditSeo" class="o_seo_overview d-flex flex-wrap align-items-stretch gap-2 mb-4 border-bottom bg-100">
+            <div t-if="this.visibilityWarning" class="alert alert-warning w-100 mb-0 px-2 py-1" role="alert">
+                <span t-out="this.visibilityWarning"/>
+                <button t-if="this.canOpenPageProperties" type="button" class="btn btn-link alert-link text-decoration-underline px-1" t-on-click="() => this.props.openPageProperties()">Go to page properties</button>
+            </div>
             <div t-if="!this.seoContext.hasNoImageWarning" class="alert alert-danger d-flex align-items-center gap-2 mb-0 py-1 px-2 small">
                 <i class="oi oi-sm" data-icon="warning" role="img" aria-hidden="true"/>
                 <span>Images Descriptions</span>
@@ -370,6 +386,9 @@
             seoNameHelp="this.seoNameHelp"
             seoNameDefault="this.seoNameDefault"
             isIndexed="this.isIndexed"
+            isPublished="this.data.website_is_published"
+            visibility="this.data.visibility"
+            openPageProperties="() => this.openPageProperties()"
             defaultTitle="this.defaultTitle"
             previewDescription="this.previewDescription"
             url="this.url"/>
