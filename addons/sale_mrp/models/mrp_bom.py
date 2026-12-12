@@ -41,5 +41,5 @@ class MrpBom(models.Model):
         if lines:
             product_names = ', '.join(lines.product_id.mapped('display_name'))
             raise UserError(_('As long as there are some sale order lines that must be delivered/invoiced and are '
-                              'related to these bills of materials, you can not remove them.\n'
+                              'related to these bills of materials, you cannot remove them.\n'
                               'The error concerns these products: %s', product_names))

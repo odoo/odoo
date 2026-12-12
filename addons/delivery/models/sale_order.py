@@ -91,7 +91,7 @@ class SaleOrder(models.Model):
             ])
             raise UserError(
                 self.env._(
-                    "You can not update the shipping costs on an order where it was already"
+                    "You cannot update the shipping costs on an order where it was already"
                     " invoiced!\n\nThe following delivery lines (product, invoiced quantity and"
                     " price) have already been processed:\n\n%s",
                     delivery_lines_text,

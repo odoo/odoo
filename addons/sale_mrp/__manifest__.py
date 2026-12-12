@@ -5,7 +5,7 @@
     'name': 'Sales and MRP Management',
     'category': 'Sales/Sales',
     'description': """
-This module provides facility to the user to install mrp and sales modulesat a time.
+This module provides facility to the user to install mrp and sales modules at a time.
 ====================================================================================
 
 It is basically used when we want to keep track of production orders generated

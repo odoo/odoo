@@ -59,7 +59,7 @@
                     <p name="bottom_help_message" class="text-muted">
                         <t name="receipt_message" invisible="data.get('picking_type_code') != 'incoming'">
                             Reduce stockouts with alerts, barcode app, replenishment propositions,
-                            locations management traceability, quality control, etc.
+                            locations management, traceability, quality control, etc.
                         </t>
                         <t name="delivery_message" invisible="data.get('picking_type_code') != 'outgoing'"/>
                         <t name="transfer_message" invisible="data.get('picking_type_code') in ['incoming', 'outgoing']">
@@ -539,7 +539,7 @@
                     <filter name="internal" invisible="1" string="Internal" domain="[('picking_type_code', '=', 'internal')]"/>
                     <separator/>
                     <filter invisible="1" name="before" string="Before" domain="[('search_date_category', '=', 'before')]"/>
-                    <filter name="late" string="Late" help="Deadline exceed or/and by the scheduled"
+                    <filter name="late" string="Late"
                         domain="[('state', 'in', ('assigned', 'waiting', 'confirmed')), '|', '|', ('has_deadline_issue', '=', True), ('date_deadline', '&lt;', current_date), ('scheduled_date', '&lt;', current_date)]"/>
                     <filter name="yesterday" string="Yesterday" domain="[('search_date_category', '=', 'yesterday')]"/>
                     <filter name="today" string="Today" domain="[('search_date_category', '=', 'today')]"/>

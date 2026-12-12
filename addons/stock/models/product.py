@@ -771,8 +771,8 @@ class ProductProduct(models.Model):
             ['id:recordset'],
         ):
             if uom != product.product_tmpl_id.uom_id:
-                raise UserError(_('As other units of measure (ex : %(problem_uom)s) '
-                'than %(uom)s have already been used for this product, the change of unit of measure can not be done.'
+                raise UserError(_('Units of measure other than %(uom)s (e.g. %(problem_uom)s) have already been used '
+                'for this product, so its unit of measure cannot be changed. '
                 'If you want to change it, please archive the product and create a new one.',
                 problem_uom=uom.name, uom=product.product_tmpl_id.uom_id.name))
             moves.uom_id = to_uom_id
@@ -783,8 +783,8 @@ class ProductProduct(models.Model):
             ['id:recordset'],
         ):
             if uom != product.product_tmpl_id.uom_id:
-                raise UserError(_('As other units of measure (ex : %(problem_uom)s) '
-                'than %(uom)s have already been used for this product, the change of unit of measure can not be done.'
+                raise UserError(_('Units of measure other than %(uom)s (e.g. %(problem_uom)s) have already been used '
+                'for this product, so its unit of measure cannot be changed. '
                 'If you want to change it, please archive the product and create a new one.',
                 problem_uom=uom.name, uom=product.product_tmpl_id.uom_id.name))
             move_lines.uom_id = to_uom_id
@@ -821,7 +821,7 @@ class ProductTemplate(models.Model):
 
     responsible_id = fields.Many2one(
         'res.users', string='Responsible', default=lambda self: self._default_responsible_id(), company_dependent=True, check_company=True,
-        help="This user will be responsible of the next activities related to logistic operations for this product.")
+        help="This user will be responsible for the next activities related to logistic operations for this product.")
     property_stock_production = fields.Many2one(
         'stock.location', "Production",
         company_dependent=True, check_company=True, ui_domain="[('usage', '=', 'production'), '|', ('company_id', '=', False), ('company_id', '=', allowed_company_ids[0])]",

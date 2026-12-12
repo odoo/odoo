@@ -35,7 +35,7 @@ class ResConfigSettings(models.TransientModel):
     module_quality_control = fields.Boolean("Quality")
     module_quality_control_worksheet = fields.Boolean("Quality Worksheet")
     group_stock_multi_locations = fields.Boolean('Storage Locations', implied_group='stock.group_stock_multi_locations',
-        help="Store products in specific locations of your warehouse (e.g. bins, racks) and to track inventory accordingly.")
+        help="Store products in specific locations of your warehouse (e.g. bins, racks) and track inventory accordingly.")
     annual_inventory_month = fields.Selection(related='company_id.annual_inventory_month', readonly=False)
     annual_inventory_day = fields.Integer(related='company_id.annual_inventory_day', readonly=False)
     module_stock_dropshipping = fields.Boolean("Dropshipping")
