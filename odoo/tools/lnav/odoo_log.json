@@ -1,0 +1,81 @@
+{
+    "odoo_log": {
+        "title": "Odoo log format",
+        "description": "The log format for Odoo log files",
+        "url": "https://www.odoo.com",
+        "regex": {
+            "access": {
+                "pattern": "^(?<timestamp>\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2},\\d{3}) (?<pid>\\d+) (?<level>\\w+) (?<database>\\S+) (?<library>werkzeug): (?<ip_addr>\\S+) - - \\[(?<tid>[^\\]]+)\\] (?<body>\"[^\"]+\") (?<http_code>\\d{3}|-) (?:(?<response_length>\\d+)|-)(?: (?<sql_queries>\\d+|-) (?<sql_time>\\d+\\.\\d+|-) (?<python_time>\\d+\\.\\d+|-)(?: (?<cursor_mode>ro->rw|ro|rw|-))?)? *$"
+            },
+            "standard": {
+                "pattern": "^(?<timestamp>\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2},\\d{3}) (?<pid>\\d+) (?<level>\\w+) (?<database>\\S+) (?!werkzeug: \\S+ - - \\[[^\\]]+\\] \")(?<library>[^\\s:]+): (?<body>.*)$"
+            }
+        },
+        "level-field": "level",
+        "level": {
+            "error": "ERROR",
+            "info": "INFO",
+            "warning": "WARNING",
+            "trace": "TRACE",
+            "debug": "DEBUG",
+            "critical": "CRITICAL"
+        },
+        "value": {
+            "tid": {
+                "kind": "string",
+                "identifier": true
+            },
+            "pid": {
+                "kind": "string",
+                "identifier": true
+            },
+            "database": {
+                "kind": "string",
+                "identifier": true
+            },
+            "library": {
+                "kind": "string",
+                "identifier": false
+            },
+            "ip_addr": {
+                "kind": "string",
+                "collate": "ipaddress",
+                "identifier": true
+            },
+            "http_code": {
+                "kind": "string",
+                "identifier": false
+            },
+            "sql_queries": {
+                "kind": "integer",
+                "identifier": false
+            },
+            "sql_time": {
+                "kind": "float",
+                "identifier": false
+            },
+            "python_time": {
+                "kind": "float",
+                "identifier": false
+            },
+            "body": {
+                "kind": "string",
+                "identifier": false
+            },
+            "response_length": {
+                "kind": "integer"
+            },
+            "cursor_mode": {
+                "kind": "string"
+            }
+        },
+        "sample": [
+            {
+                "line": "2024-01-01 12:00:00,123 42 ERROR ? odoo.service.server: Could not start worker 123"
+            },
+            {
+                "line": "2024-01-01 12:00:01,123 42 INFO odoo-db werkzeug: 192.0.2.1 - - [01/Jan/2024 12:00:01] \"GET /web HTTP/1.1\" 200 - 17 0.125 0.375"
+            }
+        ]
+    }
+}
