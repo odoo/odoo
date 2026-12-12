@@ -38,10 +38,7 @@ export class ContrastPlugin extends Plugin {
         while (walker.nextNode()) {
             const element = walker.currentNode;
             const bg = this.getEffectiveBackground(element);
-            const color = this.blendWithBackground(
-                element.style.color || getComputedStyle(element).color,
-                bg
-            );
+            const color = this.blendWithBackground(getComputedStyle(element).color, bg);
             const hasColorClass = hasTextColorClass(element, "color");
 
             elementColorData.push({ element, color, bg, hasColorClass });
