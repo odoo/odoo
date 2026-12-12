@@ -273,6 +273,7 @@ export class ClosePosPopup extends Component {
                 },
                 {}
             );
+<<<<<<< d1bacda8be7d3eff121bff6d429fadc6f78366e6
             const response = await this.pos.data.call(
                 "pos.session",
                 "close_session_from_ui",
@@ -284,6 +285,27 @@ export class ClosePosPopup extends Component {
                 ],
                 { context }
             );
+||||||| c136c5a7bb737bf033146bc89a7639a723040ba9
+            const response = await this.pos.data.call(
+                "pos.session",
+                "close_session_from_ui",
+                [this.pos.session.id, amountByPaymentMethod],
+                { context }
+            );
+=======
+            let response;
+            this.ui.block();
+            try {
+                response = await this.pos.data.call(
+                    "pos.session",
+                    "close_session_from_ui",
+                    [this.pos.session.id, amountByPaymentMethod],
+                    { context }
+                );
+            } finally {
+                this.ui.unblock();
+            }
+>>>>>>> 19d8a9717d5931d96527b9a93503217328b1dc3d
             if (!response.status) {
                 return this.handleClosingError(response);
             }
