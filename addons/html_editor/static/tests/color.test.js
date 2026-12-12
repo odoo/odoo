@@ -4,6 +4,7 @@ import { unformat } from "./_helpers/format";
 import { setColor } from "./_helpers/user_actions";
 import { getContent } from "./_helpers/selection";
 import { animationFrame, press } from "@odoo/hoot-dom";
+import { execCommand } from "./_helpers/userCommands";
 
 const redToBlueGradient = "linear-gradient(rgb(255, 0, 0), rgb(0, 0, 255))";
 const greenToBlueGradient = "linear-gradient(rgb(0, 255, 0), rgb(0, 0, 255))";
@@ -1383,4 +1384,26 @@ test("should only target fully selected nodes when applying color", async () => 
         contentAfter:
             '<p><b>a<font style="color: red;">[b</font></b><font style="color: red;">c]</font>d</p>',
     });
+});
+
+test("should remove color of the node even if the font is not the direct parent of the text node", async () => {
+    const { el, editor } = await setupEditor(
+        '<p><a href="#" class="btn btn-primary">[<span style="font-weight: normal;">Test</span>]</a></p>'
+    );
+    setColor("rgb(255, 0, 0)", "color")(editor);
+    expect(getContent(el)).toBe(
+        '<p>\ufeff<a href="#" class="btn btn-primary">\ufeff[<font style="color: rgb(255, 0, 0);"><span style="font-weight: normal;">Test</span></font>]\ufeff</a>\ufeff</p>'
+    );
+    execCommand(editor, "removeFormat");
+    expect(getContent(el)).toBe(
+        '<p>\ufeff<a href="#" class="btn btn-primary">\ufeff[<span style="font-weight: normal;">Test</span>]\ufeff</a>\ufeff</p>'
+    );
+});
+
+test("should remove color of the node even if the color is applied on the list", async () => {
+    const { el, editor } = await setupEditor("<ol><li><h3>[Test]</h3></li></ol>");
+    setColor("rgb(255, 0, 0)", "color")(editor);
+    expect(getContent(el)).toBe('<ol><li style="color: rgb(255, 0, 0);"><h3>[Test]</h3></li></ol>');
+    execCommand(editor, "removeFormat");
+    expect(getContent(el)).toBe("<ol><li><h3>[Test]</h3></li></ol>");
 });

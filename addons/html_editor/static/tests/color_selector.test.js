@@ -59,6 +59,15 @@ test("can set background color", async () => {
     );
 });
 
+test("should not show the background color of a cell as the highlight of its text", async () => {
+    // The text can not reset it, it is shown once the whole cell is selected.
+    await setupEditor(
+        '<table class="table table-bordered o_table"><tbody><tr><td style="background-color: rgb(255, 0, 0);"><p>[ab]</p></td></tr></tbody></table>'
+    );
+    await expandToolbar();
+    expect("i.fa-paint-brush").toHaveStyle({ borderBottomColor: "rgba(0, 0, 0, 0)" });
+});
+
 test("should add opacity to custom background colors but not to theme colors", async () => {
     const { el } = await setupEditor("<p>[test]</p>");
 
