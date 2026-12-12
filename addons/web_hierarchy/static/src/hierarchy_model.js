@@ -1,6 +1,8 @@
-import { toRaw } from "@odoo/owl";
+import { toRaw, usePlugin } from "@odoo/owl";
 import { Domain } from "@web/core/domain";
 import { _t } from "@web/core/l10n/translation";
+import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
+import { ORM } from "@web/core/orm_plugin";
 import { KeepLast, Mutex } from "@web/core/utils/concurrency";
 import { Model } from "@web/model/model";
 import { getFieldsSpec } from "@web/model/relational_model/utils";
@@ -481,9 +483,9 @@ export class HierarchyForest {
 }
 
 export class HierarchyModel extends Model {
-    static services = ["notification"];
-
-    setup(params, { notification }) {
+    setup(params) {
+        this.orm = usePlugin(ORM);
+        this.notification = usePlugin(NotificationPlugin);
         this.keepLast = new KeepLast();
         this.mutex = new Mutex();
         this.resModel = params.resModel;
@@ -492,7 +494,6 @@ export class HierarchyModel extends Model {
         this.childFieldName = params.childFieldName;
         this.activeFields = params.activeFields;
         this.defaultOrderBy = params.defaultOrderBy;
-        this.notification = notification;
         this.config = {
             domain: [],
             ...params.config,

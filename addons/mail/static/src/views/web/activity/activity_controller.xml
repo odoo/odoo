@@ -9,7 +9,7 @@
                 <t t-set-slot="control-panel-actions">
                     <SearchBar/>
                 </t>
-                <t t-component="this.props.Renderer" t-props="this.rendererProps" />
+                <t t-component="this.view.constructor.Renderer" t-props="this.rendererProps" />
             </Layout>
         </div>
     </t>

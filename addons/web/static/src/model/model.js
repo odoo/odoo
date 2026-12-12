@@ -38,9 +38,9 @@ export class Model {
     /**
      * @param {OdooEnv} env
      * @param {SearchParams} params
-     * @param {Services} services
+     * @param {Services} [services]
      */
-    constructor(env, params, services) {
+    constructor(env, params, services = {}) {
         this.env = env;
         this.orm = services.orm;
         this.bus = new EventBus();

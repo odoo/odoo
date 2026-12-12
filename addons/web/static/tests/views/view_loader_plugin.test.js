@@ -7,7 +7,7 @@ import {
     onRpc,
 } from "@web/../tests/web_test_helpers";
 
-import { ViewPlugin } from "@web/views/view_plugin";
+import { ViewLoaderPlugin } from "@web/views/view_loader_plugin";
 
 describe.current.tags("headless");
 
@@ -30,7 +30,7 @@ test("stores calls in cache in success", async () => {
         expect.step("get_views");
     });
     await makeTestApp();
-    await getService(ViewPlugin).loadViews(
+    await getService(ViewLoaderPlugin).loadViews(
         {
             resModel: "take.five",
             views: [[99, "list"]],
@@ -38,7 +38,7 @@ test("stores calls in cache in success", async () => {
         },
         {}
     );
-    await getService(ViewPlugin).loadViews(
+    await getService(ViewLoaderPlugin).loadViews(
         {
             resModel: "take.five",
             views: [[99, "list"]],
@@ -57,7 +57,7 @@ test("stores calls in cache when failed", async () => {
     });
     await makeTestApp();
     await expect(
-        getService(ViewPlugin).loadViews(
+        getService(ViewLoaderPlugin).loadViews(
             {
                 resModel: "take.five",
                 views: [[99, "list"]],
@@ -66,7 +66,7 @@ test("stores calls in cache when failed", async () => {
         )
     ).rejects.toThrow(/my little error/);
     await expect(
-        getService(ViewPlugin).loadViews(
+        getService(ViewLoaderPlugin).loadViews(
             {
                 resModel: "take.five",
                 views: [[99, "list"]],
@@ -84,7 +84,7 @@ test("clear cache when updating ir.ui.view", async () => {
     });
     await makeTestApp();
     const loadView = () =>
-        getService(ViewPlugin).loadViews(
+        getService(ViewLoaderPlugin).loadViews(
             {
                 resModel: "take.five",
                 views: [[99, "list"]],
