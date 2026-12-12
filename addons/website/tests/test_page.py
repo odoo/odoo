@@ -347,6 +347,25 @@ class WithContext(HttpCase):
             'is_published': True,
         })
 
+    def test_static_page_breadcrumb_jsonld(self):
+        parent = self.page.copy({
+            'name': 'Parent', 'url': '/parent', 'parent_id': self.page.id, 'is_published': True,
+        })
+        child = self.page.copy({
+            'name': 'Child', 'url': '/child', 'parent_id': parent.id, 'is_published': True,
+        })
+        hidden = self.page.copy({'parent_id': parent.id, 'breadcrumb_visible': False})
+
+        self.assertEqual(child._get_breadcrumb_items(), [('Base', '/page_1'), ('Parent', '/parent'), ('Child', '/child')])
+        self.assertIn('"BreadcrumbList"', self.url_open(child.url).text)
+        self.assertEqual(hidden._get_breadcrumb_items(), [])
+
+        unpublished_parent = self.page.copy({'is_published': False})
+        restricted_parent = self.page.copy({'visibility': 'connected', 'is_published': True})
+        for unreachable_parent in (unpublished_parent, restricted_parent):
+            subpage = self.page.copy({'parent_id': unreachable_parent.id})
+            self.assertEqual(subpage._get_breadcrumb_items(), [])
+
     def test_unpublished_page(self):
         specific_page = self.page.copy({'website_id': self.env.ref('base.default_website').id})
         specific_page.write({'is_published': False, 'arch': self.page.arch.replace('I am a generic page', 'I am a specific page')})
