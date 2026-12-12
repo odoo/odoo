@@ -38,6 +38,16 @@ class MailPreviewRecordField extends ReferenceField {
         }
     }
 
+    /**
+     * The model is already in the reference value: use it instead of reading
+     * ir.model, which regular users are not allowed to read.
+     * TODO master: remove this override and the `model_field` option from the
+     * mail.template.preview form view instead.
+     */
+    async _fetchModelTechnicalName(props) {
+        return props.record.data[props.name]?.resModel || super._fetchModelTechnicalName(props);
+    }
+
     get currentResId() {
         return this.props.record.data[this.props.name]?.resId || false;
     }
