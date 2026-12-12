@@ -2,7 +2,9 @@
 
 from datetime import date, datetime
 from psycopg2.errors import CheckViolation
+from unittest.mock import patch
 
+from odoo import fields
 from odoo.tests import tagged
 from odoo.tests.common import freeze_time
 from odoo.exceptions import AccessError, ValidationError
@@ -338,6 +340,50 @@ class TestHrVersion(TestHrCommon):
         })
         for version in versions:
             self.assertEqual(version.contract_date_end, date(2040, 12, 31))
+
+    def test_dates_synchronisation_writes_only_changed_dates(self):
+        """
+        A write triggers the recomputation of the fields depending on the written field, even
+        if the value is the same: the synchronisation of the contract dates must only write the
+        dates that differ on the versions of the contract.
+        """
+        employee = self.env['hr.employee'].create({
+            'name': 'John Doe',
+            'date_version': '2020-01-01',
+            'contract_date_start': '2020-01-01',
+            'contract_date_end': '2021-12-31',
+        })
+        v1 = employee.version_id
+        v2 = employee.create_version({'date_version': '2021-01-01'})
+        versions = v1 | v2
+
+        Version = self.env.registry['hr.version']
+        original_write = Version.write
+        sync_writes = []
+
+        def write_and_record_sync(records, vals):
+            if records.env.context.get('sync_contract_dates'):
+                sync_writes.append(dict(vals))
+            return original_write(records, vals)
+
+        for vals, expected_sync_writes in (
+            ({'contract_date_end': '2022-12-31'}, [{'contract_date_end': date(2022, 12, 31)}]),
+            ({'contract_date_start': '2019-06-01'}, [{'contract_date_start': date(2019, 6, 1)}]),
+            # Same dates: nothing to synchronize
+            ({'contract_date_start': '2019-06-01', 'contract_date_end': '2022-12-31'}, []),
+            ({'contract_date_start': '2019-01-01', 'contract_date_end': '2023-12-31'}, [{
+                'contract_date_start': date(2019, 1, 1),
+                'contract_date_end': date(2023, 12, 31),
+            }]),
+        ):
+            with self.subTest(vals=vals):
+                sync_writes.clear()
+                with patch.object(Version, 'write', write_and_record_sync):
+                    v1.write(vals)
+                self.assertEqual(sync_writes, expected_sync_writes)
+                # The dates are still synchronized on all the versions of the contract
+                for fname, value in vals.items():
+                    self.assertEqual(versions.mapped(fname), [fields.Date.to_date(value)] * 2)
 
     def test_1_version_contract_synchronisation(self):
         """
