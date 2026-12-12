@@ -120,9 +120,21 @@ export class ResPartner extends Record {
             .join(" · ");
     }
 
+    outOfOfficeText() {
+        return this.main_user_id?.outOfOfficeText() ?? "";
+    }
+
     statusSubtitleParts() {
+        const parts = [];
+        const outOfOffice = this.outOfOfficeText();
+        if (outOfOffice) {
+            parts.push({ class: "text-warning fw-bold opacity-75", text: outOfOffice });
+        }
         const statusMessage = this.main_user_id?.status_message;
-        return statusMessage ? [{ class: "text-muted", text: statusMessage }] : [];
+        if (statusMessage) {
+            parts.push({ class: "text-muted", text: statusMessage });
+        }
+        return parts;
     }
 }
 
