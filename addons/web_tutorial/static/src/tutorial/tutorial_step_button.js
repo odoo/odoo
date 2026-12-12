@@ -3,9 +3,11 @@ import { TutorialStep } from "@web_tutorial/tutorial/tutorial_step";
 
 /**
  * The generic buttons of the web client, outside the actions menu: New of
- * the views of several records, and Edit of a kanban quick create
+ * the views of several records, Edit of a kanban quick create, and the ones
+ * saving or discarding a form (also of a dialog)
  */
 const GENERIC_BUTTONS = {
+    Discard: ".o_form_button_cancel",
     Edit: ".o_kanban_quick_create .o_kanban_edit",
     New: `.o_control_panel :is(${[
         ".o_list_button_add",
@@ -15,15 +17,19 @@ const GENERIC_BUTTONS = {
         ".o_grid_button_add",
         ".o-calendar-button-new",
     ].join(", ")})`,
+    Save: ".o_form_button_save",
+    "Save & New": ".o_form_button_save_new",
 };
 
 /**
  * A button of the view, done once clicked: the one calling the method of the
  * step (`type: "method"`), or a generic button of the web client
- * (`type: "generic_button"`): New, or Edit opening the form of a kanban quick
- * create
+ * (`type: "generic_button"`): New, Edit opening the form of a kanban quick
+ * create, or Save, Save & New and Discard of a form
  */
 export class TutorialStepButton extends TutorialStep {
+    static clicksButton = true;
+
     /**
      * @param {TutorialStepDefinition} definition
      * @param {boolean} done
