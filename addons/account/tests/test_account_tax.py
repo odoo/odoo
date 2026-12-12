@@ -202,6 +202,28 @@ class TestAccountTax(AccountTestInvoicingCommon):
             previews
         )
 
+    def test_repartition_lines_str_is_language_independent(self):
+        self.env['res.lang']._activate_lang('fr_FR')
+        self.set_up_and_use_tax()
+        tax = self.company_data['default_tax_sale']
+        tax.invalidate_recordset(['repartition_lines_str'])
+        value_en = tax.with_context(lang='en_US').repartition_lines_str
+        tax.invalidate_recordset(['repartition_lines_str'])
+        value_fr = tax.with_context(lang='fr_FR').repartition_lines_str
+        self.assertEqual(value_en, value_fr)
+
+    def test_repartition_log_survives_language_switch(self):
+        self.env['res.lang']._activate_lang('fr_FR')
+        self.set_up_and_use_tax()
+        tax = self.company_data['default_tax_sale']
+        tax.invalidate_recordset(['repartition_lines_str'])
+        old_value = tax.with_context(lang='fr_FR').repartition_lines_str
+        tax.invalidate_recordset(['repartition_lines_str'])
+        new_value = tax.with_context(lang='en_US').repartition_lines_str
+        before = len(tax.message_ids)
+        tax._message_log_repartition_lines(old_value, new_value)
+        self.assertEqual(len(tax.message_ids), before)
+
     def test_tax_is_used_when_in_transactions(self):
         ''' Ensures that a tax is set to used when it is part of some transactions '''
 
