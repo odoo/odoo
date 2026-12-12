@@ -41,7 +41,8 @@ from odoo.tools import config
 
 from .bus_dispatcher import dispatch
 from .session_helpers import new_env
-from .tools import orjson
+from .tools import metrics, orjson
+from .tools.metrics import Gauge
 from .tools.misc import acquire_cursor
 from .websocket_protocol import (
     CloseCode,
@@ -184,6 +185,17 @@ class CloseFrame(Frame):
 
 
 _websocket_instances = WeakSet()
+Gauge(
+    "odoo_bus_websockets_open",
+    "Number of websockets that are not closed.",
+    # Weakset iteration is not thread safe until 3.14 (where `data.copy()` is used).
+    # Dead refs are counted as closed.
+    lambda: sum(
+        1
+        for ws_ref in _websocket_instances.data.copy()  # type: ignore
+        if (ws := ws_ref()) is not None and ws.state is not ConnectionState.CLOSED
+    ),
+)
 
 
 # Bound websocket termination to prevent thundering herd on mass disconnect.
@@ -230,6 +242,8 @@ class Websocket:
         self.__selector.register(self.__cmd_queue, selectors.EVENT_READ)
         self.state = ConnectionState.OPEN
         _websocket_instances.add(self)
+        if metrics.ENABLED:
+            metrics.websockets_opened.inc()
         self._trigger_lifecycle_event(LifecycleEvent.OPEN)
 
     # ------------------------------------------------------
