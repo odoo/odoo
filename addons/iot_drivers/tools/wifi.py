@@ -5,6 +5,7 @@ NetworkManager and ``nmcli`` tool.
 import base64
 from io import BytesIO
 import logging
+import netifaces
 import qrcode
 import re
 import secrets
@@ -277,9 +278,11 @@ def is_access_point():
     :return: True if the device is in access point mode
     :rtype: bool
     """
-    return subprocess.run(
-        ['systemctl', 'is-active', 'hostapd'], stdout=subprocess.DEVNULL, check=False
-    ).returncode == 0
+    try:
+        addresses = netifaces.ifaddresses("wlan0").get(netifaces.AF_INET, [])
+    except ValueError:
+        return False
+    return any(address.get("addr") == "10.11.12.1" for address in addresses)
 
 
 def get_qr_data_for_wifi():
