@@ -1622,11 +1622,15 @@ class HrLeave(models.Model):
                                 name=employee.name, leave_type=work_entry_type.name))
                 continue
 
-            previous_leave_data = work_entry_type.with_context(
-                ignored_leave_ids=leaves.ids
-            ).get_allocation_data(employees, date_from)
+            employees_with_excess = employees.filtered(
+                lambda employee: leave_data[employee] and leave_data[employee][0][1]['virtual_excess_data'])
+            previous_leave_data = {}
+            if employees_with_excess:
+                previous_leave_data = work_entry_type.with_context(
+                    ignored_leave_ids=leaves.ids
+                ).get_allocation_data(employees_with_excess, date_from)
             for employee in employees:
-                previous_emp_data = previous_leave_data[employee] and previous_leave_data[employee][0][1]['virtual_excess_data']
+                previous_emp_data = previous_leave_data.get(employee) and previous_leave_data[employee][0][1]['virtual_excess_data']
                 emp_data = leave_data[employee] and leave_data[employee][0][1]['virtual_excess_data']
                 if not leave_data[employee][0][1]['max_leaves']:
                     if self.env.context.get('multi_leave_request', False):
