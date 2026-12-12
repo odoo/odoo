@@ -1569,8 +1569,8 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
                     expected_work_entry_type_remaining_leaves = expected_work_entry_type_allocated_duration
 
                 work_entry_type_data = work_entry_type.get_allocation_data(employee, target_date)
-                remaining_leaves = work_entry_type_data[employee][0][1]['remaining_leaves']
-                leaves_taken = work_entry_type_data[employee][0][1]['leaves_taken']
+                remaining_leaves = work_entry_type_data[employee][work_entry_type]['remaining_leaves']
+                leaves_taken = work_entry_type_data[employee][work_entry_type]['leaves_taken']
                 work_entry_duration = remaining_leaves + leaves_taken
                 self.assertAlmostEqual(work_entry_duration, expected_work_entry_type_allocated_duration,
                     msg=f'{error_msg_suffix} - Incorrect allocated duration', places=1)
@@ -1589,7 +1589,7 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             target_date, *assertion = assertion_data
             self.assertEqual(len(assertion), len(tested_keys), 'Each assertion must give one value per tested key')
 
-            work_entry_type_data = work_entry_type.get_allocation_data(employee, target_date)[employee][0][1]
+            work_entry_type_data = work_entry_type.get_allocation_data(employee, target_date)[employee][work_entry_type]
             error_diffs = {}
             for tested_key, expected_value in zip(tested_keys, assertion):
                 if float_compare(work_entry_type_data[tested_key], expected_value, precision_digits=2) != 0:
@@ -1626,8 +1626,8 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             else:
                 raise ArgumentsError(f'One assertion should be compose of 1 or 2 float values, got {assertion}')
             work_entry_type_data = work_entry_type.get_allocation_data(employee, target_date)
-            remaining_leaves = work_entry_type_data[employee][0][1]['remaining_leaves']
-            leaves_taken = work_entry_type_data[employee][0][1]['leaves_taken']
+            remaining_leaves = work_entry_type_data[employee][work_entry_type]['remaining_leaves']
+            leaves_taken = work_entry_type_data[employee][work_entry_type]['leaves_taken']
             self.assertAlmostEqual(remaining_leaves, expected_left_duration, msg=f'{error_msg_suffix} - Incorrect remaining leaves duration', delta=0.01)
             self.assertAlmostEqual(leaves_taken, expected_leaves_taken, msg=f'{error_msg_suffix} - Incorrect allocated duration', places=1)
 

@@ -994,7 +994,7 @@ class TestAllocations(TestHrHolidaysCommon):
         self.assertEqual(leave_data['hour_leaves_taken'], leave.number_of_hours)
 
         allocation_data = work_entry_type.get_allocation_data(self.employee_emp, date(2026, 6, 1))
-        self.assertEqual(allocation_data[self.employee_emp][0][1]['leaves_taken'], 2)
+        self.assertEqual(allocation_data[self.employee_emp][work_entry_type]['leaves_taken'], 2)
 
     def test_negative_secondary_balance_stays_on_its_allocation_day(self):
         self._test_negative_secondary_balance_stays_on_its_allocation('day')

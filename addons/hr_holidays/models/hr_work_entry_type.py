@@ -338,15 +338,13 @@ been taken for this time type. Changing it now would affect existing employee ba
         # This is a workaround to save the date value in context for next triggers
         # when context gets cleaned and 'default_' context keys gets removed
         target_date = self.env.context.get('leave_date_from') or self.env.context.get('default_date_from')
-        data_days = self.get_allocation_data(employee, target_date)[employee]
+        data_by_type = self.get_allocation_data(employee, target_date)[employee]
         for work_entry_type in self:
-            result = [item for item in data_days if item[3] == work_entry_type.id]
-            work_entry_type_tuple = result[0] if result else ('', {})
-            work_entry_type.max_leaves = work_entry_type_tuple[1].get('max_leaves', 0)
-            work_entry_type.leaves_taken = work_entry_type_tuple[1].get('leaves_taken', 0)
-            work_entry_type.virtual_remaining_leaves = work_entry_type_tuple[1].get('virtual_remaining_leaves', 0)
-            future_leaves = work_entry_type_tuple[1].get('future_accrual_leaves', 0)
-            work_entry_type.display_virtual_remaining_leaves = work_entry_type.virtual_remaining_leaves - future_leaves
+            data = data_by_type.get(work_entry_type, {})
+            work_entry_type.max_leaves = data.get('max_leaves', 0)
+            work_entry_type.leaves_taken = data.get('leaves_taken', 0)
+            work_entry_type.virtual_remaining_leaves = data.get('virtual_remaining_leaves', 0)
+            work_entry_type.display_virtual_remaining_leaves = work_entry_type.virtual_remaining_leaves - data.get('future_accrual_leaves', 0)
 
     def _compute_allocation_count(self):
         today = fields.Date.to_string(date.today())
@@ -523,7 +521,8 @@ been taken for this time type. Changing it now would affect existing employee ba
         :param target_date: date of the balances, today by default
         :param bool hidden_allocations: include the types hidden on the dashboard
         :param bool same_year_only: see :meth:`get_allocation_data`
-        :return: list of tuples, see :meth:`get_allocation_data`
+        :return: ``[(type name, data, requires_allocation, type id), ...]``, ``data`` being the
+            balance dict of :meth:`get_allocation_data`
         :rtype: list
         """
         employee = self.env["hr.employee"]._get_contextual_employee()
@@ -533,18 +532,16 @@ been taken for this time type. Changing it now would affect existing employee ba
         if not hidden_allocations:
             domain.append(('hide_on_dashboard', '=', False))
         work_entry_types = self.search(domain, order='id')
-        employee_work_entry_type_infos = work_entry_types.get_allocation_data(employee, target_date, same_year_only=same_year_only, subtract_future_leaves=self.env.context.get('from_dashboard', False))[
-            employee
+        from_dashboard = self.env.context.get('from_dashboard', False)
+        data_by_type = work_entry_types.get_allocation_data(
+            employee, target_date, same_year_only=same_year_only, subtract_future_leaves=from_dashboard,
+        )[employee]
+        return [
+            (work_entry_type.name, data, work_entry_type.requires_allocation, work_entry_type.id)
+            for work_entry_type, data in data_by_type.items()
+            # the dashboard leaves out the types without allocated time
+            if not from_dashboard or data['max_leaves']
         ]
-        # We only need to filter allocation_data for the dashboard
-        if not self.env.context.get("from_dashboard", False):
-            return employee_work_entry_type_infos
-        filtered_employee_work_entry_type_infos = [
-            work_entry_type_info
-            for work_entry_type_info in employee_work_entry_type_infos
-            if work_entry_type_info[1]["max_leaves"]
-        ]
-        return filtered_employee_work_entry_type_infos
 
     def _get_allocation_info(self, employees, target_date=None):
         """ :return: ``{employee: info}``, ``info`` being the balance dict of
@@ -552,8 +549,8 @@ been taken for this time type. Changing it now would affect existing employee ba
         """
         self.ensure_one()
         return {
-            employee: allocations[0][1]
-            for employee, allocations in self.get_allocation_data(employees, target_date).items()
+            employee: data_by_type[self]
+            for employee, data_by_type in self.get_allocation_data(employees, target_date).items()
         }
 
     def get_allocation_data(self, employees, target_date=None, same_year_only=False, subtract_future_leaves=False):
@@ -571,10 +568,9 @@ been taken for this time type. Changing it now would affect existing employee ba
             ``target_date`` and the requests starting that year
         :param bool subtract_future_leaves: whether to subtract future leaves linked to an
             accrual plan (used by dashboard)
-        :return: ``{employee: [(type name, data, requires_allocation, type id), ...]}``, where
-            ``data`` holds ``max_leaves``, ``leaves_taken`` and ``remaining_leaves`` (approved),
-            ``virtual_leaves_taken`` and ``virtual_remaining_leaves`` (also to approve),
-            ``leaves_requested``, ``leaves_approved``, ``accrual_diff``,
+        :return: ``{employee: {type: data}}`` with every type of ``self``, where ``data`` holds
+            ``max_leaves``, ``leaves_taken`` and ``remaining_leaves`` (approved),
+            ``virtual_leaves_taken`` and ``virtual_remaining_leaves`` (also to approve), ``leaves_requested``, ``leaves_approved``, ``accrual_diff``,
             ``closest_allocation_expire`` (formatted date), ``closest_allocation_remaining``,
             ``closest_allocation_duration``, ``holds_changes``, ``total_virtual_excess``,
             ``virtual_excess_data``, ``future_accrual_exceeding_duration`` and type information
@@ -582,7 +578,7 @@ been taken for this time type. Changing it now would affect existing employee ba
             ``max_allowed_negative``, ``color``, ...)
         :rtype: dict
         """
-        allocation_data = defaultdict(list)
+        allocation_data = defaultdict(dict)
         if target_date and isinstance(target_date, str):
             target_date = datetime.fromisoformat(target_date).date()
         elif target_date and isinstance(target_date, datetime):
@@ -597,68 +593,64 @@ been taken for this time type. Changing it now would affect existing employee ba
         today = fields.Date.context_today(self)
         for employee in employees:
             for work_entry_type in self:
-                lt_info = (
-                    work_entry_type.name,
-                    {
-                        'remaining_leaves': 0,
-                        'virtual_remaining_leaves': 0,
-                        'max_leaves': 0,
-                        'accrual_diff': 0,
-                        'leaves_taken': 0,
-                        'virtual_leaves_taken': 0,
-                        'leaves_requested': 0,
-                        'leaves_approved': 0,
-                        'closest_allocation_remaining': 0,
-                        'closest_allocation_expire': False,
-                        'holds_changes': False,
-                        'total_virtual_excess': 0,
-                        'virtual_excess_data': {},
-                        'future_accrual_exceeding_duration': extra_data[employee][work_entry_type]['future_accrual_exceeding_duration'],
-                        'request_unit': work_entry_type.request_unit,
-                        'unit_of_measure': work_entry_type.unit_of_measure,
-                        'allows_negative': work_entry_type.allows_negative,
-                        'max_allowed_negative': work_entry_type.max_allowed_negative,
-                        'employee_company': employee.company_id.id,
-                        'employee_country': employee.company_id.country_id.id,
-                        'color': work_entry_type.color,
-                        # future leaves linked to an accrual plan
-                        'future_accrual_leaves': sum(
-                            leave['number_of_hours' if work_entry_type.unit_of_measure == 'hour' else 'number_of_days']
-                            for leave in extra_data[employee][work_entry_type]['future_accrual_linked_leaves']
-                        ),
-                    },
-                    work_entry_type.requires_allocation,
-                    work_entry_type.id)
+                info = {
+                    'remaining_leaves': 0,
+                    'virtual_remaining_leaves': 0,
+                    'max_leaves': 0,
+                    'accrual_diff': 0,
+                    'leaves_taken': 0,
+                    'virtual_leaves_taken': 0,
+                    'leaves_requested': 0,
+                    'leaves_approved': 0,
+                    'closest_allocation_remaining': 0,
+                    'closest_allocation_expire': False,
+                    'holds_changes': False,
+                    'total_virtual_excess': 0,
+                    'virtual_excess_data': {},
+                    'future_accrual_exceeding_duration': extra_data[employee][work_entry_type]['future_accrual_exceeding_duration'],
+                    'request_unit': work_entry_type.request_unit,
+                    'unit_of_measure': work_entry_type.unit_of_measure,
+                    'allows_negative': work_entry_type.allows_negative,
+                    'max_allowed_negative': work_entry_type.max_allowed_negative,
+                    'employee_company': employee.company_id.id,
+                    'employee_country': employee.company_id.country_id.id,
+                    'color': work_entry_type.color,
+                    # future leaves linked to an accrual plan
+                    'future_accrual_leaves': sum(
+                        leave['number_of_hours' if work_entry_type.unit_of_measure == 'hour' else 'number_of_days']
+                        for leave in extra_data[employee][work_entry_type]['future_accrual_linked_leaves']
+                    ),
+                }
                 for excess_date, excess_days in extra_data[employee][work_entry_type]['excess_days'].items():
                     amount = excess_days['amount']
-                    lt_info[1]['virtual_excess_data'].update({
+                    info['virtual_excess_data'].update({
                         excess_date.strftime('%Y-%m-%d'): excess_days
                     })
-                    lt_info[1]['total_virtual_excess'] += amount
+                    info['total_virtual_excess'] += amount
                     if not work_entry_type.allows_negative:
                         continue
-                    lt_info[1]['virtual_leaves_taken'] += amount
-                    lt_info[1]['virtual_remaining_leaves'] -= amount
+                    info['virtual_leaves_taken'] += amount
+                    info['virtual_remaining_leaves'] -= amount
                     if excess_days['is_virtual']:
-                        lt_info[1]['leaves_requested'] += amount
+                        info['leaves_requested'] += amount
                     else:
-                        lt_info[1]['leaves_approved'] += amount
-                        lt_info[1]['leaves_taken'] += amount
-                        lt_info[1]['remaining_leaves'] -= amount
+                        info['leaves_approved'] += amount
+                        info['leaves_taken'] += amount
+                        info['remaining_leaves'] -= amount
                 if subtract_future_leaves:
                     # if requested by the dashboard it subtract the future leaves linked to an accrual plan
                     # the balance can become negative
                     amount_field = 'number_of_hours' if work_entry_type.unit_of_measure == 'hour' else 'number_of_days'
                     for leave in extra_data[employee][work_entry_type]['future_accrual_linked_leaves']:
                         amount = leave[amount_field]
-                        lt_info[1]['virtual_leaves_taken'] += amount
-                        lt_info[1]['virtual_remaining_leaves'] -= amount
+                        info['virtual_leaves_taken'] += amount
+                        info['virtual_remaining_leaves'] -= amount
                         if leave.state == 'validate':
-                            lt_info[1]['leaves_approved'] += amount
-                            lt_info[1]['leaves_taken'] += amount
-                            lt_info[1]['remaining_leaves'] -= amount
+                            info['leaves_approved'] += amount
+                            info['leaves_taken'] += amount
+                            info['remaining_leaves'] -= amount
                         else:
-                            lt_info[1]['leaves_requested'] += amount
+                            info['leaves_requested'] += amount
                 allocations_now = self.env['hr.leave.allocation']
                 allocations_date = self.env['hr.leave.allocation']
                 allocations_with_remaining_leaves = self.env['hr.leave.allocation']
@@ -680,14 +672,14 @@ been taken for this time type. Changing it now would affect existing employee ba
                             continue
                         if same_year_only and allocation.date_from.year != target_date.year:
                             continue
-                    lt_info[1]['remaining_leaves'] += data[f'{primary_unit}_remaining_leaves']
-                    lt_info[1]['virtual_remaining_leaves'] += data[f'{primary_unit}_virtual_remaining_leaves']
-                    lt_info[1]['max_leaves'] += data[f'{primary_unit}_max_leaves']
-                    lt_info[1]['accrual_diff'] += data[f'{primary_unit}_accrual_diff']
-                    lt_info[1]['leaves_taken'] += data[f'{primary_unit}_leaves_taken']
-                    lt_info[1]['virtual_leaves_taken'] += data[f'{primary_unit}_virtual_leaves_taken']
-                    lt_info[1]['leaves_requested'] += data[f'{primary_unit}_virtual_leaves_taken'] - data[f'{primary_unit}_leaves_taken']
-                    lt_info[1]['leaves_approved'] += data[f'{primary_unit}_leaves_taken']
+                    info['remaining_leaves'] += data[f'{primary_unit}_remaining_leaves']
+                    info['virtual_remaining_leaves'] += data[f'{primary_unit}_virtual_remaining_leaves']
+                    info['max_leaves'] += data[f'{primary_unit}_max_leaves']
+                    info['accrual_diff'] += data[f'{primary_unit}_accrual_diff']
+                    info['leaves_taken'] += data[f'{primary_unit}_leaves_taken']
+                    info['virtual_leaves_taken'] += data[f'{primary_unit}_virtual_leaves_taken']
+                    info['leaves_requested'] += data[f'{primary_unit}_virtual_leaves_taken'] - data[f'{primary_unit}_leaves_taken']
+                    info['leaves_approved'] += data[f'{primary_unit}_leaves_taken']
                     if data[f'{primary_unit}_virtual_remaining_leaves'] > 0:
                         allocations_with_remaining_leaves |= allocation
                 closest_expiration_date, closest_allocation_remaining = self._get_closest_expiring_leaves_date_and_count(
@@ -719,21 +711,21 @@ been taken for this time type. Changing it now would affect existing employee ba
                     closest_allocation_duration = False
                 # the allocations are assumed to be different from today's allocations if there is any
                 # accrual days granted or if there is any difference between allocations now and on the selected date
-                holds_changes = (lt_info[1]['accrual_diff'] > 0
+                holds_changes = (info['accrual_diff'] > 0
                     or bool(allocations_date - allocations_now)
                     or bool(allocations_now - allocations_date))\
                     and target_date != today
-                lt_info[1].update({
+                info.update({
                     'closest_allocation_remaining': closest_allocation_remaining,
                     'closest_allocation_expire': closest_allocation_expire,
                     'closest_allocation_duration': closest_allocation_duration,
                     'holds_changes': holds_changes,
                 })
                 # format all float fields
-                for key, value in lt_info[1].items():
+                for key, value in info.items():
                     if isinstance(value, float):
-                        lt_info[1][key] = round(value, 2)
-                allocation_data[employee].append(lt_info)
+                        info[key] = round(value, 2)
+                allocation_data[employee][work_entry_type] = info
         return allocation_data
 
     def _get_closest_expiring_leaves_date_and_count(self, allocations, remaining_leaves, target_date, primary_unit):
