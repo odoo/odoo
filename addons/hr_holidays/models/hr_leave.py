@@ -2900,16 +2900,32 @@ class HrLeave(models.Model):
                 half_day = HOURS_PER_DAY / 2
                 hour_from, hour_to = 12.0 - half_day, 12.0 + half_day
             elif working_time_in_hours and employee and request_date_from == request_date_to and not day_period:
-                # a day of work is counted on the clock, so by default it lasts its planned hours from its start
+                # a day of work is counted on the clock, so by default it lasts its planned hours from their start
                 calendar = employee.sudo()._get_version(request_date_from).resource_calendar_id
-                day_start = self._to_utc(request_date_from, 0, employee).replace(tzinfo=UTC)
-                day_end = self._to_utc(request_date_from + timedelta(days=1), 0, employee).replace(tzinfo=UTC)
+                tz = ZoneInfo(employee.tz) if employee.tz else self.env.tz
+                skips_absences = self._skips_scheduled_absences(work_entry_type)
                 # a flexible schedule plans no hours of its own: the day lasts its average day
-                planned_hours = calendar.calendar_type != 'undefined' \
-                    and calendar.get_work_hours_count(day_start, day_end, compute_leaves=False)
-                hour_to = min(hour_from + (planned_hours or calendar.hours_per_day or HOURS_PER_DAY), 24)
+                planned = calendar.calendar_type != 'undefined' and [
+                    interval for interval in calendar._attendance_intervals_batch(
+                        datetime.combine(request_date_from, time.min, tz),
+                        datetime.combine(request_date_from + timedelta(days=1), time.min, tz),
+                    )[False]
+                    if not skips_absences or all(attendance._is_work_period() for attendance in interval[2])
+                ]
+                if planned:
+                    hour_from = time_to_float(planned[0][0].time())
+                hour_to = min(hour_from + (sum_intervals(planned or []) or calendar.hours_per_day or HOURS_PER_DAY), 24)
 
         return (hour_from, hour_to)
+
+    @api.model
+    def _skips_scheduled_absences(self, work_entry_type):
+        """Tell whether a day of work of ``work_entry_type`` leaves out what the schedule plans as an
+        absence, like a time credit, lasting only the work periods of the day.
+
+        :rtype: bool
+        """
+        return True
 
     ####################################################
     # Cron methods
