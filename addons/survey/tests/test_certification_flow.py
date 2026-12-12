@@ -19,8 +19,9 @@ class TestCertificationFlow(common.TestSurveyCommon, MockEmail, HttpCase):
     def test_flow_certification(self):
         # Step: survey user creates the certification
         # --------------------------------------------------
+        self.env['res.lang']._activate_lang('en_US')
         with self.with_user('survey_user'):
-            certification = self.env['survey.survey'].create({
+            certification = self.env['survey.survey'].with_context(lang='en_US').create({
                 'title': 'User Certification for SO lines',
                 'access_mode': 'public',
                 'users_login_required': True,
@@ -134,7 +135,7 @@ class TestCertificationFlow(common.TestSurveyCommon, MockEmail, HttpCase):
         self.assertTrue(user_inputs.scoring_success)
 
         # assert statistics
-        statistics = user_inputs._prepare_statistics()[user_inputs]
+        statistics = user_inputs.with_context(lang='en_US')._prepare_statistics()[user_inputs]
         total_statistics = statistics['totals']
         self.assertEqual(
             sorted(
