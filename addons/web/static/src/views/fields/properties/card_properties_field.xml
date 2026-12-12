@@ -14,7 +14,7 @@
                         t-att-class="{'fw-bold' : propertyConfiguration.type !== 'boolean'}" t-out="propertyConfiguration.string"/>
                     <PropertyValue
                         id="this.generateUniqueDomID()"
-                        canChangeDefinition="this.state.canChangeDefinition"
+                        canChangeDefinition="!!this.canChangeDefinition()"
                         comodel="propertyConfiguration.comodel || ''"
                         context="this.props.context"
                         domain="propertyConfiguration.domain || '[]'"

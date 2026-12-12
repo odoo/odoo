@@ -10,7 +10,7 @@
             <div class="text-truncate">
                 <PropertyValue
                     id="this.generateUniqueDomID()"
-                    canChangeDefinition="this.state.canChangeDefinition"
+                    canChangeDefinition="!!this.canChangeDefinition()"
                     comodel="propertyConfiguration.comodel || ''"
                     context="this.props.context"
                     domain="propertyConfiguration.domain || '[]'"
