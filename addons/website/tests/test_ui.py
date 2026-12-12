@@ -972,6 +972,13 @@ class TestUi(HttpCaseWithWebsiteUser):
             "website.test_website_seo_content_checks",
             login="admin",
         )
+        self.assertEqual(page.url, "/optimize_seo_test_page-new")
+        self.assertTrue(self.env["website.rewrite"].search([
+            ("url_from", "=", "/optimize_seo_test_page"),
+            ("url_to", "=", "/optimize_seo_test_page-new"),
+            ("redirect_type", "=", "301"),
+        ]), "The old URL should be redirected to the new one")
+
 
     @mute_logger("odoo.http")
     def test_website_replace_remove_image(self):
