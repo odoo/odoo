@@ -172,3 +172,63 @@ describe("CSS selector to AST and specificity computation (parseSelector)", () =
         });
     });
 });
+
+describe("CSS nesting selector resolution (parseSelector with parentSelector)", () => {
+    const mapParsedSelector = (selector, parentSelector) =>
+        parseSelector(selector, parentSelector).map((complex) => complex.selector);
+
+    test("Root level nesting selector represents `:scope` with zero specificity", async () => {
+        let selectorList = parseSelector("&");
+        expect(selectorList.selector).toBe("&");
+        expect(selectorList.specificity).toMatchObject([0, 0, 0]);
+
+        // `&` is a distinct simple selector, even right after another one
+        selectorList = parseSelector(".foo&");
+        expect(selectorList.selector).toBe(".foo&");
+        expect(selectorList[0].simpleSelectorList.map((s) => s.selector)).toEqual([".foo", "&"]);
+        expect(selectorList.specificity).toMatchObject([0, 1, 0]);
+    });
+
+    test("Nesting selector is replaced by `:is(parent)`", async () => {
+        expect(mapParsedSelector("& .b", ".a")).toEqual([":is(.a) .b"]);
+        expect(mapParsedSelector("&:hover .icon, .x&", ".card")).toEqual([
+            ":is(.card):hover .icon",
+            ".x:is(.card)",
+        ]);
+        expect(mapParsedSelector("& &", ".a")).toEqual([":is(.a) :is(.a)"]);
+        // Nesting selector in a pseudo-class argument (no implicit `& ` then)
+        expect(mapParsedSelector(":not(&) .b, .c &", ".a .z")).toEqual([
+            ":not(:is(.a .z)) .b",
+            ".c :is(.a .z)",
+        ]);
+        expect(mapParsedSelector(":has(> &)", ".a")).toEqual([":has(> :is(.a))"]);
+    });
+
+    test("Relative selectors (without `&`) are prefixed by `:is(parent)`", async () => {
+        expect(mapParsedSelector(".b", ".a")).toEqual([":is(.a) .b"]);
+        expect(mapParsedSelector("> .b, + .c", ".a")).toEqual([":is(.a)>.b", ":is(.a)+.c"]);
+    });
+
+    test("Selectors starting with a combinator are relative, even with `&`", async () => {
+        // `+ &` is `& + &` (as serialized by browsers)
+        expect(mapParsedSelector("+ &", ".a")).toEqual([":is(.a)+:is(.a)"]);
+        expect(mapParsedSelector("& + &", ".a")).toEqual([":is(.a)+:is(.a)"]);
+        expect(mapParsedSelector("> & .b", ".a")).toEqual([":is(.a)>:is(.a) .b"]);
+        expect(parseSelector("+ &", ".card, #promo").specificity).toMatchObject([2, 0, 0]);
+    });
+
+    test("Escaped or quoted `&` are not nesting selectors", async () => {
+        expect(mapParsedSelector("\\& .b", ".a")).toEqual([":is(.a) \\& .b"]);
+        expect(mapParsedSelector(`[data-x="&,"] &`, ".a")).toEqual([`[data-x="&,"] :is(.a)`]);
+    });
+
+    test("Specificity of a nesting selector is the max of the parent list", async () => {
+        const selectorList = parseSelector(".title", ".card, #promo");
+        expect(selectorList.selector).toBe(":is(.card, #promo) .title");
+        expect(selectorList.specificity).toMatchObject([1, 1, 0]);
+
+        const nestedSelectorList = parseSelector("& > .item", selectorList.selector);
+        expect(nestedSelectorList.selector).toBe(":is(:is(.card, #promo) .title)>.item");
+        expect(nestedSelectorList.specificity).toMatchObject([1, 2, 0]);
+    });
+});

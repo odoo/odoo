@@ -17,7 +17,7 @@ const COMPUTED_PSEUDO_CLASSES = COMPUTED_ADD_PSEUDO_CLASSES.union(COMPUTED_REPLA
 const ZEROED_PSEUDO_CLASSES = new Set(["where"]);
 const LEGACY_PSEUDO_ELEMENTS = new Set(["before", "after", "first-line", "first-letter"]);
 
-const selectorListCache = new Map(); // selector string to selectorList instance
+const parentToSelectorListCache = new Map(); // parent selector to (selector string to selectorList instance)
 const selectorSpecificityCache = new Map(); // selector string to specificity
 const propertyListCache = new Map(); // cssText string to propertyList instance
 
@@ -309,11 +309,32 @@ function parseNthChildArgument(argument) {
  *   which are weighted according to the specificity algorithm.
  * @see https://www.w3.org/TR/selectors-4/
  *
+ * The nesting selector `&` is resolved against `parentSelector`, the resolved
+ * selector list of the parent style rule, following the CSS Nesting
+ * specification:
+ * - every `&` (including in pseudo-class arguments) is replaced by
+ *   `:is(<parentSelector>)`, which matches the same elements and has the same
+ *   specificity (the maximum of the parent complex selectors, whichever one
+ *   matched);
+ * - a complex selector without `&` is relative to the parent, it is prefixed
+ *   by `:is(<parentSelector>) ` (e.g. `.b` or `> .b` in `.a { .b {} }`).
+ * Therefore, with a parentSelector, the `selector` of the result is the
+ * resolved selector, which can be used outside of the nesting context.
+ * Without parentSelector (root level rule), `&` represents `:scope` with a
+ * zero specificity, and is kept as is.
+ * @see https://www.w3.org/TR/css-nesting-1/#nest-selector
+ *
  * @param {string|undefined} selector
+ * @param {string} [parentSelector] resolved selector list of the parent rule
  * @returns {SelectorList}
  */
-export function parseSelector(selector) {
+export function parseSelector(selector, parentSelector) {
     selector = selector?.trim();
+    parentSelector = parentSelector?.trim() || undefined;
+    if (!parentToSelectorListCache.has(parentSelector)) {
+        parentToSelectorListCache.set(parentSelector, new Map());
+    }
+    const selectorListCache = parentToSelectorListCache.get(parentSelector);
     if (selectorListCache.has(selector)) {
         return selectorListCache.get(selector);
     }
@@ -326,6 +347,7 @@ export function parseSelector(selector) {
     const firstComplex = new ComplexSelector(firstCompound);
     const selectorList = new SelectorList(firstComplex);
     const parens = [0, 0]; // parentheses [opening, closing]
+    const nestingArgument = parentSelector && `:is(${parentSelector})`;
 
     let currentComplex = selectorList.at(-1);
     let currentCompound = currentComplex.at(-1);
@@ -335,6 +357,38 @@ export function parseSelector(selector) {
     let currentSpace = false;
     let pendingSpace = false;
     let registerChar = true;
+    let hasNestingSelector = false;
+
+    const createNestingSelector = () => {
+        if (!parentSelector) {
+            // Root level `&` represents `:scope`, with a zero specificity.
+            return new SimpleSelector({ prefix: "&" });
+        }
+        const nestingSelector = new SimpleSelector({
+            prefix: ":",
+            content: "is",
+            argument: parentSelector,
+        });
+        // Specificity must be computed from the parent selector list.
+        nestingSelector.specificity = undefined;
+        return nestingSelector;
+    };
+
+    const resolveRelativeComplex = () => {
+        const startsWithCombinator = currentComplex[0] instanceof Combinator;
+        if (!parentSelector || (hasNestingSelector && !startsWithCombinator)) {
+            return;
+        }
+        // Handle implicit `&` for a nested selector.
+        if (startsWithCombinator) {
+            currentComplex.unshift(new CompoundSelector(createNestingSelector()));
+        } else {
+            currentComplex.unshift(
+                new CompoundSelector(createNestingSelector()),
+                new Combinator({ combinator: " " })
+            );
+        }
+    };
 
     const addCombinator = (combinator) => {
         if (currentCompound.length === 0) {
@@ -370,6 +424,8 @@ export function parseSelector(selector) {
             // Group separator (comma)
             case ",": {
                 if (!currentQuote && !currentPseudo) {
+                    resolveRelativeComplex();
+                    hasNestingSelector = false;
                     selectorList.push(new ComplexSelector(new CompoundSelector()));
                     currentComplex = selectorList.at(-1);
                     currentCompound = currentComplex.at(-1);
@@ -433,6 +489,23 @@ export function parseSelector(selector) {
             case "*": {
                 if (!currentQuote && !currentPseudo) {
                     addSimple(new SimpleSelector());
+                }
+                break;
+            }
+            // Nesting selector
+            case "&": {
+                if (currentQuote) {
+                    break;
+                } else if (!currentPseudo) {
+                    addSimple(createNestingSelector());
+                    hasNestingSelector = true;
+                    registerChar = false;
+                } else if (parentSelector) {
+                    // Resolve `&` value inside the pseudo-class argument
+                    // while the parent context is available.
+                    currentPseudo.argument += nestingArgument;
+                    hasNestingSelector = true;
+                    registerChar = false;
                 }
                 break;
             }
@@ -532,6 +605,7 @@ export function parseSelector(selector) {
         }
         pendingSpace = currentSpace;
     }
+    resolveRelativeComplex();
 
     selectorListCache.set(selector, selectorList);
     return selectorList;
