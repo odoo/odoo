@@ -186,6 +186,7 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
         self._assert_invoice_ubl_file(invoice, 'test_invoice_negative_price_unit')
 
     def test_invoice_partner_info(self):
+        self.ensure_installed("l10n_fr")
         self.partner_fr.write({
             'company_registry': '123456789',
             'phone': '+33 499 12 34 56',
@@ -261,8 +262,25 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
                     self.assertEqual(buyer.findtext('{*}DefinedTradeContact/{*}PersonName'), self.partner_fr.name)
 
     def test_invoice_partner_siret(self):
+<<<<<<< 640a3415401cd56a1bb0884dea07134d1ef79485
         self.partner_fr.additional_identifiers = {'FR_SIRET': '93062183400322'}
         self.company.partner_id.additional_identifiers = {'FR_SIRET': '65933441140047'}
+||||||| be4cfa82e7c4daac342b937c8f5ff2fae29af992
+        self.partner_fr.write({
+            'company_registry': '93062183400322',
+        })
+        self.company.write({
+            'company_registry': '65933441140047',
+        })
+=======
+        self.ensure_installed("l10n_fr")
+        self.partner_fr.write({
+            'company_registry': '93062183400322',
+        })
+        self.company.write({
+            'company_registry': '65933441140047',
+        })
+>>>>>>> 48b5720e336e1e29ec0041ee786ffff8c434bc6b
 
         invoice = self._create_invoice_one_line(
             product_id=self.product,
@@ -274,6 +292,30 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
 
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_partner_siret')
+
+    def test_invoice_partner_siret_chorus_pro(self):
+        self.ensure_installed("l10n_fr")
+        self.partner_fr.write({
+            'company_registry': '12345678900012',
+        })
+        self.partner_fr.write({
+            'peppol_eas': '0009',
+            'peppol_endpoint': '11000201100044',
+        })
+        self.company.write({
+            'company_registry': '98765432100012',
+        })
+
+        invoice = self._create_invoice_one_line(
+            product_id=self.product,
+            tax_ids=self.tax_20,
+            partner_id=self.partner_fr,
+            partner_bank_id=self.recipient_bank,
+            post=True,
+        )
+
+        self._generate_invoice_ubl_file(invoice)
+        self._assert_invoice_ubl_file(invoice, 'test_invoice_partner_siret_chorus_pro')
 
     def test_invoice_tax_included(self):
         tax_20_incl = self.percent_tax(20, price_include_override='tax_included')
