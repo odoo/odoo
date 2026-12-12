@@ -1,5 +1,7 @@
-import { afterEach, expect, test } from "@odoo/hoot";
+import { afterEach, expect, test, describe } from "@odoo/hoot";
 import IndexedDB from "@point_of_sale/app/models/utils/indexed_db";
+
+describe.current.tags("desktop");
 
 const openedDbNames = new Set();
 

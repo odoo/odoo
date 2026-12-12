@@ -1,5 +1,7 @@
 import { test, describe, expect } from "@odoo/hoot";
 import { convertRawToDate, convertDateToRaw } from "@point_of_sale/app/models/related_models/utils";
+
+describe.current.tags("desktop");
 const { DateTime } = luxon;
 
 describe("Date conversion utilities", () => {

@@ -1,8 +1,10 @@
-import { test, expect } from "@odoo/hoot";
+import { test, expect, describe } from "@odoo/hoot";
 import { mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 import { setupPosEnv } from "@point_of_sale/../tests/unit/utils";
 import { CategorySelector } from "@point_of_sale/app/components/category_selector/category_selector";
+
+describe.current.tags("desktop");
 
 definePosModels();
 

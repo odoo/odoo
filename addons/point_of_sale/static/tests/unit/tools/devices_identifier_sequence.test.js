@@ -1,9 +1,11 @@
-import { test, expect } from "@odoo/hoot";
+import { test, expect, describe } from "@odoo/hoot";
 import { patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { PosOrder } from "../data/pos_order.data";
 import { getFilledOrder, setupPosEnv } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
 import { clearLocalStorage } from "@point_of_sale/app/utils/devices_identifier_sequence";
+
+describe.current.tags("desktop");
 
 definePosModels();
 

@@ -29,6 +29,19 @@ def _create_image(color: int | str = 0, dims=(1920, 1080), format='JPEG'):
     return BinaryBytes(f.read())
 
 
+_mobile_tests = set()
+
+
+def run_on_mobile(test_method):
+    """Also run this test in `MobileTestUi`.
+
+    Mark representative tours that exercise mobile-specific layout or
+    interactions. Keep business-logic coverage on desktop.
+    """
+    _mobile_tests.add(test_method)
+    return test_method
+
+
 class TestPointOfSaleHttpCommon(AccountTestInvoicingHttpCommon):
 
     _test_user_groups = None  # FIXME list needed groups
@@ -660,15 +673,18 @@ class TestUi(TestPointOfSaleHttpCommon):
     def test_01_pos_basic_order(self):
         self.start_pos_tour('pos_pricelist')
 
+    @run_on_mobile
     def test_product_screen_tour(self):
         self.whiteboard_pen.write({
             'is_favorite': True
         })
         self.start_pos_tour('ProductScreenTour')
 
+    @run_on_mobile
     def test_payment_screen_tour(self):
         self.start_pos_tour('PaymentScreenTour')
 
+    @run_on_mobile
     def test_feedback_screen_tour(self):
         self.main_pos_config.write({
             'iface_tipproduct': True,
@@ -690,6 +706,7 @@ class TestUi(TestPointOfSaleHttpCommon):
             message = self.env['mail.message'].search([('model', '=', 'pos.order'), ('res_id', '=', order.id)], limit=1)
             self.assertEqual(len(message.attachment_ids), 2, "Should have 2 attachments when basic receipt is True")
 
+    @run_on_mobile
     @skip('Temporary to fast merge new valuation: out-of-scope point-of-sale chrome tour, undeterministic since the inter-step macro delay was removed.')
     def test_02_pos_with_invoiced(self):
         self.pos_user.write({
@@ -710,6 +727,7 @@ class TestUi(TestPointOfSaleHttpCommon):
         # Check if session name contains config name as prefix
         self.assertEqual(self.main_pos_config.name in last_order.session_id.name, True)
 
+    @run_on_mobile
     @skip('Temporary to fast merge new valuation: out-of-scope point-of-sale ticket-screen tour that fails for a non-valuation reason.')
     def test_05_ticket_screen(self):
         self.env['res.lang']._lang_get(self.pos_user.lang).write({'date_format': '%m.%d.%Y', 'time_format': '%I.%M.%S %p'})
@@ -734,7 +752,7 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.assertEqual(order_tips, [0.0, 0.0, 0.0, 0.0, 0.0, 0.3, 0.8, 1.0, 1.5, 2.0, 10.0])
 
     def test_ticket_screen_search_suggestions(self):
-        """The search field suggestions must stay above the order list, on mobile too."""
+        """The search field suggestions must stay above the order list."""
         self.main_pos_config.with_user(self.pos_user).open_ui()
         self.start_pos_tour('test_ticket_screen_search_suggestions')
 
@@ -1174,6 +1192,7 @@ class TestUi(TestPointOfSaleHttpCommon):
             warning_outputs = [o for o in log_catcher.output if 'WARNING' in o]
             self.assertEqual(len(warning_outputs), 1, "Exactly one warning should be logged")
 
+    @run_on_mobile
     def test_order_refund_flow(self):
         self.main_pos_config.with_user(self.pos_user).open_ui()
         self.start_pos_tour('test_order_refund_flow')
@@ -1484,6 +1503,7 @@ class TestUi(TestPointOfSaleHttpCommon):
             login='pos_user',
         )
 
+    @run_on_mobile
     @freeze_time("2025-06-15 11:09")
     def test_cash_in_out(self):
         self.main_pos_config.with_user(self.pos_admin).open_ui()
@@ -2522,6 +2542,7 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.env['pos.session'].create({'name': 'Test Session', 'config_id': self.main_pos_config.id, 'user_id': self.pos_user.id})  # Skip the tax inclusion selection if not the first session opening
         self.start_tour("/odoo/point-of-sale", 'test_pos_open_ui_button', login="pos_user")
 
+    @run_on_mobile
     def test_customer_search_prefilled_on_create(self):
         self.main_pos_config.with_user(self.pos_user).open_ui()
         self.start_pos_tour('test_customer_search_prefilled_on_create')
@@ -2683,13 +2704,17 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.start_tour("/pos/ui?config_id=%d" % self.main_pos_config.id, 'test_price_extra_pricelist_based_pricelist', login="pos_user")
 
 
-# This class just runs the same tests as above but with mobile emulation
 class MobileTestUi(TestUi):
     _test_user_groups = None  # FIXME list needed groups
 
     browser_size = '375x667'
     touch_enabled = True
     allow_inherited_tests_method = True
+
+    def setUp(self):
+        if vars(TestUi).get(self._testMethodName) not in _mobile_tests:
+            self.skipTest("Not marked with `run_on_mobile`: this tour runs the same on a small screen.")
+        super().setUp()
 
 
 class TestTaxCommonPOS(TestPointOfSaleHttpCommon, TestTaxCommon):

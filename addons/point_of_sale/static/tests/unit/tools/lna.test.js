@@ -1,5 +1,7 @@
-import { expect, test } from "@odoo/hoot";
+import { expect, test, describe } from "@odoo/hoot";
 import { getLNATargetAddressSpace, isPrivateIp } from "@point_of_sale/app/utils/init_lna";
+
+describe.current.tags("desktop");
 
 test("targetAddressSpace local", () => {
     expect(getLNATargetAddressSpace("http://192.168.1.1")).toBe("local");

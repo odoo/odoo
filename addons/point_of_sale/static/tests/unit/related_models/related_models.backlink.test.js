@@ -3,6 +3,8 @@ import { getRelatedModelsInstance } from "../data/get_model_definitions";
 import { makeMockServer } from "@web/../tests/web_test_helpers";
 import { definePosModels } from "../data/generate_model_definitions";
 
+describe.current.tags("desktop");
+
 definePosModels();
 
 describe("models with backlinks", () => {

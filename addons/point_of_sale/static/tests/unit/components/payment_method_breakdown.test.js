@@ -1,9 +1,11 @@
-import { test, expect, animationFrame } from "@odoo/hoot";
+import { test, expect, animationFrame, describe } from "@odoo/hoot";
 import { Component, xml } from "@odoo/owl";
 import { mountWithCleanup, contains } from "@web/../tests/web_test_helpers";
 import { setupPosEnv } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
 import { PaymentMethodBreakdown } from "@point_of_sale/app/components/payment_method_breakdown/payment_method_breakdown";
+
+describe.current.tags("desktop");
 
 definePosModels();
 

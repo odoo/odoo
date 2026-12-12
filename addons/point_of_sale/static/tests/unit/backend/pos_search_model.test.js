@@ -4,6 +4,8 @@ import { definePosModels } from "../data/generate_model_definitions";
 import { SearchBar } from "@web/search/search_bar/search_bar";
 import { PosSearchModel } from "@point_of_sale/backend/views/pos_search_model";
 
+describe.current.tags("desktop");
+
 definePosModels();
 
 describe("SearchModel", () => {

@@ -1,7 +1,9 @@
-import { test, expect, getFixture } from "@odoo/hoot";
+import { test, expect, getFixture, describe } from "@odoo/hoot";
 import { getFilledOrder, setupPosEnv } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
 import { patchWithCleanup } from "@web/../tests/web_test_helpers";
+
+describe.current.tags("desktop");
 
 definePosModels();
 

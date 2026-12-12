@@ -1,4 +1,4 @@
-import { test, expect } from "@odoo/hoot";
+import { test, expect, describe } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-dom";
 import { renderToElement } from "@web/core/utils/render";
 import { setupPosEnv, setupAndMountPosApp, createComboSetup } from "../utils";
@@ -10,6 +10,8 @@ import {
     expectOrderChangeTicket,
 } from "../receipt_utils";
 import * as Utils from "../ui_utils";
+
+describe.current.tags("desktop");
 
 definePosModels();
 

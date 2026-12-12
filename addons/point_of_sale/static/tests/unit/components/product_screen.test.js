@@ -1,4 +1,4 @@
-import { test, expect, mockTouch } from "@odoo/hoot";
+import { test, expect, mockTouch, describe } from "@odoo/hoot";
 import {
     manuallyDispatchProgrammaticEvent,
     pointerDown,
@@ -17,6 +17,8 @@ import { setupPosEnv } from "../utils";
 import { ProductScreen } from "@point_of_sale/app/screens/product_screen/product_screen";
 import { definePosModels } from "../data/generate_model_definitions";
 import { LONG_PRESS_DURATION, TOUCH_DELAY } from "@point_of_sale/utils";
+
+describe.current.tags("desktop");
 
 definePosModels();
 
