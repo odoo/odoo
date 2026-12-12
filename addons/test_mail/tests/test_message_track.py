@@ -6,6 +6,7 @@ from unittest.mock import patch
 from markupsafe import Markup
 
 from odoo import fields
+from odoo.exceptions import ValidationError
 from odoo.addons.mail.tests.common import MailCommon
 from odoo.exceptions import AccessError
 from odoo.addons.mail.tools.discuss import Store
@@ -1413,3 +1414,33 @@ class TestTrackingInternals(MailCommon):
                 for tracking, field_info, values in zip(trackings_all_sorted, fields_info, values_info)
             ]
         )
+
+    def test_track_invalid_manual_html(self):
+        """ Custom html fields cannot be tracked: tracking such a field crashes
+        when the value changes, hence enabling it is forbidden. """
+        IrModelFields = self.env['ir.model.fields']
+        field_values = {
+            'model_id': self.env['ir.model']._get_id('mail.test.track.all'),
+            'name': 'x_html_tracked',
+            'field_description': 'Custom Html',
+            'ttype': 'html',
+            'state': 'manual',
+        }
+        with self.assertRaises(ValidationError):
+            IrModelFields.create(dict(field_values, tracking=100))
+
+        html_field = IrModelFields.create(field_values)
+        with self.assertRaises(ValidationError):
+            html_field.write({'tracking': 100})
+
+        # tracking an html field (e.g. enabled through studio before) crashes
+        test_record = self.env['mail.test.track.all'].create({
+            'company_id': self.env.company.id,
+        })
+        self.flush_tracking()
+        self.addCleanup(self.env.registry.clear_cache)
+        with patch.object(test_record._fields['x_html_tracked'], 'tracking', 100, create=True):
+            self.env.registry.clear_cache()  # tracked fields are cached
+            with self.assertRaises(NotImplementedError):
+                test_record.write({'x_html_tracked': '<p>Html</p>'})
+                self.flush_tracking()
