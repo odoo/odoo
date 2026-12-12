@@ -1,16 +1,15 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import io
-import json
 from contextlib import contextmanager
 
 from PIL import Image
 
 from odoo.fields import Command
-from odoo.tools import BinaryBytes, json_default, lazy
+from odoo.tools import BinaryBytes, lazy
 
 from odoo.addons.delivery.tests.common import DeliveryCommon
-from odoo.addons.http_routing.tests.common import MockRequest as websiteMockRequest
+from odoo.addons.website.tests.common import mock_website_request
 from odoo.addons.website_sale.models.website import (
     CART_SESSION_CACHE_KEY,
     FISCAL_POSITION_SESSION_CACHE_KEY,
@@ -28,7 +27,7 @@ def MockRequest(  # noqa: N802
     website_sale_selected_pl_id=None,
     **kwargs,
 ):
-    with websiteMockRequest(*args, **kwargs) as request:
+    with mock_website_request(*args, **kwargs) as request:
         website = request.env.website
 
         if sale_order_id is not None:
@@ -156,9 +155,5 @@ class WebsiteSaleCommon(DeliveryCommon):
         request_env = self.env(user=user, context=dict(self.env, website_id=website.id))
         website = website.with_env(request_env)
 
-        def make_json_response(data, *_args, **_kwargs):
-            return json.dumps(data, ensure_ascii=False, default=json_default)
-
         with MockRequest(request_env, website=website, **kwargs) as request:
-            request.make_json_response = make_json_response
             yield request

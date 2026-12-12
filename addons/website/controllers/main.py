@@ -1484,10 +1484,10 @@ class Website(Home):
     # Edit
     # ------------------------------------------------------
 
-    @http.route(['/website/add', '/website/add/<path:path>'], type='http', auth="user", website=True, methods=['POST'])
-    def pagenew(self, path="", website_id=False, add_menu=False, template=False, redirect=False, **kwargs):
+    @http.route(['/website/add', '/website/add/<path:name>'], type='jsonrpc', auth="user", website=True, methods=['POST'])
+    def pagenew(self, name="", website_id=False, add_menu=False, template=False, **kwargs):
         # for supported mimetype, get correct default template
-        _, ext = os.path.splitext(path)
+        _, ext = os.path.splitext(name)
         ext_special_case = ext != '.html' and ext in EXTENSION_TO_WEB_MIMETYPES
 
         if not template and ext_special_case:
@@ -1504,7 +1504,7 @@ class Website(Home):
             website = self.env.website
 
         page = website.new_page(
-            path,
+            name=name,
             add_menu=add_menu,
             sections_arch=kwargs.get('sections_arch'),
             page_title=kwargs.get('page_title'),
@@ -1519,18 +1519,13 @@ class Website(Home):
         # When searching for a menu, we also match URLs with or without a
         # leading slash to prevent mismatches when records were created without
         # a leading slash.
-        menu = request.env['website.menu'].search([('url', 'in', ['/' + path, path]), ('page_id', '=', False)])
+        menu = request.env['website.menu'].search([('url', 'in', ['/' + name, name]), ('page_id', '=', False)])
         if menu:
             menu.page_id = page['page_id']
 
-        if redirect:
-            if ext_special_case:  # redirect non html pages to backend to edit
-                return request.redirect(f"/odoo/ir.ui.view/{page.get('view_id')}")
-            return request.redirect(request.env['website'].get_client_action_url(url, True))
-
         if ext_special_case:
-            return json.dumps({'view_id': page.get('view_id')})
-        return json.dumps({'url': url})
+            return {'view_id': page.get('view_id')}
+        return {'url': url}
 
     @http.route('/website/get_new_page_templates', type='jsonrpc', auth='user', website=True, replica=True)
     def get_new_page_templates(self, **kw):
@@ -1638,7 +1633,7 @@ class Website(Home):
         This method takes in a `keywords` string and an optional `lang`
         parameter that defines the language and geographical region for
         tailoring search suggestions. It sends a request to Google's
-        autocomplete service and returns the search suggestions in JSON format.
+        autocomplete service and returns the search suggestions.
 
         :param str keywords: the keyword string for which suggestions
             are needed.
@@ -1655,7 +1650,7 @@ class Website(Home):
             default language is set to English (`en`) and the territory to the
             United States (`US`).
 
-        :returns: JSON list of strings
+        :returns: list of strings
             A list of suggested keywords returned by Google's autocomplete
             service. If no suggestions are found or if there's an error (e.g.,
             connection issues), an empty list is returned.
@@ -1670,12 +1665,12 @@ class Website(Home):
             req.raise_for_status()
             response = req.content
         except (OSError, requests.RequestException):
-            return json.dumps([])
+            return []
         try:
             xmlroot = ET.fromstring(response)
         except ET.ParseError:
-            return json.dumps([])
-        return json.dumps([sugg[0].attrib['data'] for sugg in xmlroot if len(sugg) and sugg[0].attrib['data']])
+            return []
+        return [sugg[0].attrib['data'] for sugg in xmlroot if len(sugg) and sugg[0].attrib['data']]
 
     @http.route(['/website/get_media_elements'], type='jsonrpc', auth="user", website=True)
     def get_media_elements(self, models):
@@ -1745,7 +1740,7 @@ class Website(Home):
                 if is_translated:
                     values['source_sha'] = source_sha
                 result.append(values)
-        return json.dumps(result)
+        return result
 
     @http.route(['/website/update_media_elements'], type='jsonrpc', auth="user", website=True)
     def update_media_elements(self, elements):
@@ -1973,9 +1968,9 @@ class Website(Home):
 
     @http.route('/website/google_maps_api_key', type='jsonrpc', auth='public', website=True, replica=True)
     def google_maps_api_key(self):
-        return json.dumps({
+        return {
             'google_maps_api_key': self.env.website.google_maps_api_key or ''
-        })
+        }
 
     @http.route('/website/get_allowed_root_attrs', type='jsonrpc', auth="user", replica=True)
     def allowed_root_attrs(self):

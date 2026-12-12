@@ -1,5 +1,5 @@
 import { Component, onWillStart, useProps, proxy, t } from "@odoo/owl";
-import { get } from "@web/core/network/http_service";
+import { rpc } from "@web/core/network/rpc";
 import { SelectMenu } from "@web/core/select_menu/select_menu";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 
@@ -47,17 +47,15 @@ export class WebsiteForumTagsWrapper extends Component {
 
     async loadChoices(searchString = "") {
         const forumID = document.querySelector("#wrapwrap").dataset.forum_id;
-        const choices = await new Promise((resolve, reject) => {
-            get(`/forum/get_tags?query=${searchString}&limit=${50}&forum_id=${forumID}`).then(
-                (result) => {
-                    result.forEach((choiceEl) => {
-                        choiceEl.value = choiceEl.id;
-                        choiceEl.label = choiceEl.name;
-                    });
-                    resolve(result);
-                }
-            );
+        const tags = await rpc("/forum/get_tags", {
+            forum_id: forumID,
+            query: searchString,
+            limit: 50,
         });
-        this.state.choices = choices;
+        tags.forEach((tag) => {
+            tag.value = tag.id;
+            tag.label = tag.name;
+        });
+        this.state.choices = tags;
     }
 }

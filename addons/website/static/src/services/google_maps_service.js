@@ -71,7 +71,7 @@ registry.category("services").add("google_maps", {
                 if (refetch || !gMapsAPIKeyProm) {
                     gMapsAPIKeyProm = new Promise(async (resolve) => {
                         const data = await rpc("/website/google_maps_api_key");
-                        resolve(JSON.parse(data).google_maps_api_key || "");
+                        resolve(data.google_maps_api_key || "");
                     });
                 }
                 return gMapsAPIKeyProm;
