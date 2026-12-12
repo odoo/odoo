@@ -134,6 +134,23 @@ class MicrosoftCalendarService():
         return MicrosoftEvent(events)
 
     @requires_auth_token
+    def get_events_in_range(self, start, stop, token=None, timeout=TIMEOUT):
+        """
+        Events of the default calendar overlapping [start, stop[, recurrences expanded into occurrences.
+        See: https://learn.microsoft.com/en-us/graph/api/user-list-calendarview?view=graph-rest-1.0
+
+        :param datetime start: naive UTC datetime
+        :param datetime stop: naive UTC datetime
+        """
+        params = {
+            'startDateTime': start.isoformat() + 'Z',
+            'endDateTime': stop.isoformat() + 'Z',
+            '$select': 'id,iCalUId,showAs,isCancelled,responseStatus',
+        }
+        events, _dummy = self._get_events_from_paginated_url("/v1.0/me/calendarView", token=token, params=params, timeout=timeout)
+        return MicrosoftEvent(events)
+
+    @requires_auth_token
     def get_events(self, sync_token=None, token=None, timeout=TIMEOUT):
         """
         Retrieve all the events that have changed (added/updated/removed) from Microsoft Outlook.

@@ -151,6 +151,28 @@ class GoogleCalendarService:
         return items, data, status
 
     @requires_auth_token
+    def get_events_in_range(self, start, stop, token=None, timeout=TIMEOUT):
+        """ Events of the primary calendar overlapping [start, stop[, recurrences expanded into occurrences.
+
+        :param datetime start: naive UTC datetime
+        :param datetime stop: naive UTC datetime
+        :returns: GoogleEvent
+
+        https://developers.google.com/workspace/calendar/api/v3/reference/events/list
+        """
+        url = "/calendar/v3/calendars/primary/events"
+        headers = {'Content-type': 'application/json'}
+        params = {
+            'access_token': token,
+            'singleEvents': 'true',
+            'timeMin': start.isoformat() + 'Z',
+            'timeMax': stop.isoformat() + 'Z',
+            'fields': 'items(id,status,transparency,attendees(self,responseStatus)),nextPageToken',
+        }
+        events, _data, _status = self._fetch_paginated_items(url, params, headers, timeout)
+        return GoogleEvent(events)
+
+    @requires_auth_token
     def insert(self, values, calendar, token=None, timeout=TIMEOUT, need_video_call=True):
         send_updates = self.google_service.env.context.get('send_updates', True)
         url = ("/calendar/v3/calendars/%s/events?conferenceDataVersion=%d&sendUpdates=%s" %
