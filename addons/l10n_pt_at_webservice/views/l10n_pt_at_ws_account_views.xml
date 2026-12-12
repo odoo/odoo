@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="l10n_pt_at_ws_account_view_list" model="ir.ui.view">
+        <field name="name">l10n_pt.at.ws.account.list</field>
+        <field name="model">l10n_pt.at.ws.account</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="username"/>
+                <field name="environment" widget="badge"
+                       decoration-success="environment == 'prod'" decoration-info="environment == 'test'"/>
+                <field name="service_ids" widget="many2many_tags"/>
+                <field name="at_profiles" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="l10n_pt_at_ws_account_view_form" model="ir.ui.view">
+        <field name="name">l10n_pt.at.ws.account.form</field>
+        <field name="model">l10n_pt.at.ws.account</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_l10n_pt_at_ws_test_connection" type="object"
+                            string="Test connection" icon="fa-plug"
+                            help="Check the account with each of its webservices, by calls that change nothing at the AT."/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="username" placeholder="599999993/37"/>
+                            <field name="password" password="True"/>
+                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="environment" widget="radio"/>
+                            <field name="service_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="at_profiles" invisible="not service_ids"/>
+                        </group>
+                    </group>
+                    <div class="text-muted">
+                        The account is a sub-user of the Portal das Finanças (Serviços tributários › Outros serviços ›
+                        Gestão de utilizadores) with the profiles its webservices require. The test environment checks
+                        the same credentials as production: its registrations are not official.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="l10n_pt_at_ws_account_view_search" model="ir.ui.view">
+        <field name="name">l10n_pt.at.ws.account.search</field>
+        <field name="model">l10n_pt.at.ws.account</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="username"/>
+                <field name="service_ids"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="l10n_pt_at_ws_account_action" model="ir.actions.act_window">
+        <field name="name">AT Webservice Accounts</field>
+        <field name="res_model">l10n_pt.at.ws.account</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Connect a webservice of the Autoridade Tributária</p>
+            <p>
+                Without an account, the codes of a webservice are entered by hand, as obtained from the Portal
+                das Finanças.
+            </p>
+        </field>
+    </record>
+</odoo>
