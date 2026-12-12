@@ -1,5 +1,5 @@
 import { Component, onMounted, onWillUnmount, computed, proxy, signal } from "@odoo/owl";
-import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
+import { useSelfOrder } from "@pos_self_order/app/hooks/use_self_order";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 
@@ -7,10 +7,11 @@ import { OrderWidget } from "@pos_self_order/app/components/order_widget/order_w
 import { ProductCard } from "@pos_self_order/app/components/product_card/product_card";
 import { CategoryListPopup } from "@pos_self_order/app/components/category_list_popup/category_list_popup";
 import { CancelPopup } from "@pos_self_order/app/components/cancel_popup/cancel_popup";
-import { useCategoryScrollSpy } from "../../utils/category_scrollspy_hook";
-import { useDraggableScroll } from "../../utils/scroll_dnd_hook";
+import { useCategoryScrollSpy } from "@pos_self_order/app/hooks/use_category_scroll_spy";
+import { useDraggableScroll } from "@pos_self_order/app/hooks/use_draggable_scroll";
 import { scrollItemIntoViewX } from "../../utils/scroll";
-import { useScrollShadow, useHorizontalScrollShadow } from "../../utils/scroll_shadow_hook";
+import { useScrollShadow } from "@pos_self_order/app/hooks/use_scroll_shadow";
+import { useHorizontalScrollShadow } from "@pos_self_order/app/hooks/use_horizontal_scroll_shadow";
 
 let savedScrollTop = 0;
 

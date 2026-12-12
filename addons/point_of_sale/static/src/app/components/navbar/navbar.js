@@ -1,4 +1,4 @@
-import { usePos } from "@point_of_sale/app/hooks/pos_hook";
+import { usePos } from "@point_of_sale/app/hooks/use_pos";
 import { useService } from "@web/core/utils/hooks";
 
 import { OrderTrackerDropdown } from "@point_of_sale/app/components/order_tracker_dropdown/order_tracker_dropdown";
@@ -13,7 +13,7 @@ import { OrderTabs } from "@point_of_sale/app/components/order_tabs/order_tabs";
 import { _t } from "@web/core/l10n/translation";
 import { isPrivateIp } from "@point_of_sale/app/utils/init_lna";
 import { QrCodeCustomerDisplay } from "@point_of_sale/app/customer_display/customer_display_qr_code_popup";
-import { useAsyncLockedMethod } from "@point_of_sale/app/hooks/hooks";
+import { useAsyncLockedMethod } from "@point_of_sale/app/hooks/use_async_locked_method";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 export { BurgerMenuDialog };
 

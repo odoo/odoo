@@ -109,7 +109,7 @@
             "pos_self_order/static/src/overrides/utils/printer/generate_printer_data.js",
             "point_of_sale/static/src/app/utils/printer/*",
             'point_of_sale/static/src/app/utils/html-to-image.js',
-            'point_of_sale/static/src/app/utils/use_timed_press.js',
+            'point_of_sale/static/src/app/hooks/use_timed_press.js',
             'point_of_sale/static/src/app/components/popups/select_default_printer_popup/select_default_printer_popup.js',
             'point_of_sale/static/src/app/plugins/pos_number_buffer_plugin.js',
             'mail/static/src/core/common/sound_effects_plugin.js',  # Needed by pos_number_buffer_plugin
@@ -134,7 +134,8 @@
             "point_of_sale/static/src/app/utils/numbers.js",
             "point_of_sale/static/src/app/utils/pretty_console_log.js",
             "point_of_sale/static/src/app/utils/devices_identifier_sequence.js",
-            "point_of_sale/static/src/app/hooks/hooks.js",
+            "point_of_sale/static/src/app/hooks/use_tracked_async.js",
+            "point_of_sale/static/src/app/hooks/use_async_locked_method.js",
             "point_of_sale/static/src/app/utils/debug-formatter.js",
 
             ('include', 'point_of_sale.payment_terminals'),

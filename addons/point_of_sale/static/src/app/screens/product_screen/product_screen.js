@@ -1,10 +1,10 @@
 import { onWillRender } from "@web/owl2/utils";
 import { registry } from "@web/core/registry";
-import { useTrackedAsync } from "@point_of_sale/app/hooks/hooks";
-import { useLongPress } from "@point_of_sale/app/hooks/long_press_hook";
-import { useBarcodeReader } from "@point_of_sale/app/hooks/barcode_reader_hook";
+import { useTrackedAsync } from "@point_of_sale/app/hooks/use_tracked_async";
+import { useLongPress } from "@point_of_sale/app/hooks/use_long_press";
+import { useBarcodeReader } from "@point_of_sale/app/hooks/use_barcode_reader";
 import { _t } from "@web/core/l10n/translation";
-import { usePos } from "@point_of_sale/app/hooks/pos_hook";
+import { usePos } from "@point_of_sale/app/hooks/use_pos";
 import {
     Component,
     onMounted,
@@ -38,7 +38,7 @@ import {
 import { BarcodeVideoScanner } from "@web/core/barcode/barcode_video_scanner";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { OptionalProductPopup } from "@point_of_sale/app/components/popups/optional_products_popup/optional_products_popup";
-import { useRouterParamsChecker } from "@point_of_sale/app/hooks/pos_router_hook";
+import { useRouterParamsChecker } from "@point_of_sale/app/hooks/use_router_params_checker";
 import { debounce } from "@web/core/utils/timing";
 import { useSortable } from "@web/core/utils/sortable_owl";
 import { localization } from "@web/core/l10n/localization";

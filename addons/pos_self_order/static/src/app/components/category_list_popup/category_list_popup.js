@@ -1,5 +1,5 @@
 import { Component, useProps, signal, t, useListener } from "@odoo/owl";
-import { useScrollShadow } from "../../utils/scroll_shadow_hook";
+import { useScrollShadow } from "@pos_self_order/app/hooks/use_scroll_shadow";
 
 export class CategoryListPopup extends Component {
     static template = "pos_self_order.CategoryListPopup";

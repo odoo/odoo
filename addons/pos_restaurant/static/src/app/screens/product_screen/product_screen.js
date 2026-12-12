@@ -3,7 +3,7 @@ import { SWITCHSIGN, DECIMAL } from "@point_of_sale/app/components/numpad/numpad
 import { ProductScreen } from "@point_of_sale/app/screens/product_screen/product_screen";
 import { useBus } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
-import { useTrackedAsync } from "@point_of_sale/app/hooks/hooks";
+import { useTrackedAsync } from "@point_of_sale/app/hooks/use_tracked_async";
 
 patch(ProductScreen.prototype, {
     /**

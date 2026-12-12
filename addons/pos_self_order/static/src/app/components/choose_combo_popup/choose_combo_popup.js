@@ -1,6 +1,6 @@
 import { Component, signal, useProps, t } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
-import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
+import { useSelfOrder } from "@pos_self_order/app/hooks/use_self_order";
 
 export class ChooseComboPopup extends Component {
     static template = "pos_self_order.ChooseComboPopup";
