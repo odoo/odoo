@@ -29,6 +29,17 @@ const storeServicePatch = {
          * @type {string[]}
          */
         this.channel_types_with_seen_infos = [];
+        /** @type {string[]} */
+        this.pinned_channel_types = [];
+        this.pinnedChannelTypes = this.computed(
+            () =>
+                new Set([
+                    ...this.pinned_channel_types,
+                    ...[...this["discuss.channel"].records.values()]
+                        .filter((channel) => channel.isPinnedForSelf)
+                        .map((channel) => channel.channel_type),
+                ])
+        );
         /** ⚠️ {@link AwaitChatHubInit} */
         this.displayedChannels = fields.Many("discuss.channel", {
             inverse: "storeAsDisplayedChannels",

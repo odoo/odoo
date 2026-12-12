@@ -2097,6 +2097,12 @@ class DiscussChannel(models.Model):
         on the channel """
         return ["chat", "group"]
 
+    def _types_showing_tab_when_pinned(self):
+        """ Return the channel types whose messaging menu tab is shown only to
+        users with a pinned channel of that type or a role granting the tab
+        (see `pinned_channel_types` in the store). """
+        return []
+
     def _types_notified_on_rename(self):
         """ Return the channel types that post a channel rename notification message
         when renamed """

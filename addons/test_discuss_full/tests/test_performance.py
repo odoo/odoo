@@ -21,6 +21,8 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #       - search_count mail_canned_response
     #   [enterprise] search_fetch mail_activity_type (voip_config)
     #   [enterprise] search_count voip_call (_get_number_of_missed_calls)
+    #   1: read group discuss_channel (pinned_channel_types)
+    #   [enterprise] search_count whatsapp_account (is_whatsapp_notify_user)
     #   11: store add odoobot:
     #       - fetch res_partner (_read_format)
     #       - search res_users (_compute_im_status)
@@ -40,7 +42,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #       - search res_lang_res_users_settings_rel (livechat_lang_ids)
     #       - search im_livechat_expertise_res_users_settings_rel (livechat_expertise_ids)
     #       - search res_users_settings_volumes (volume_settings_ids)
-    _query_count_init_store = 18
+    _query_count_init_store = 19
     # Queries for _query_count_init_messaging (in order):
     #   2: _search_is_member (for current user, first occurence _search_is_member for chathub given channel ids)
     #       - fetch res_users
@@ -964,6 +966,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "mt_important_notification": self.env.ref("mail.mt_important_notification").id,
                 "mt_note": self.env.ref("mail.mt_note").id,
                 "odoobot": self.user_root.partner_id.id,
+                "pinned_channel_types": ["livechat"],
                 "self_user": self.users[0].id,
             },
         }

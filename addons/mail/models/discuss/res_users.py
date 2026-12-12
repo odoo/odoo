@@ -48,6 +48,22 @@ class ResUsers(models.Model):
             )
         ).unlink()
 
+    def _get_pinned_channel_types(self):
+        """Return the `_types_showing_tab_when_pinned` of the user's active pinned channels."""
+        self.ensure_one()
+        channel_types = self.env["discuss.channel"]._types_showing_tab_when_pinned()
+        if not channel_types or self._is_public():
+            return []
+        # sudo: discuss.channel - only the user's own channels, skip access rules for performance
+        groups = self.env["discuss.channel"].sudo()._read_group(
+            [
+                ("channel_type", "in", channel_types),
+                ("channel_member_ids", "any", [("partner_id", "=", self.partner_id.id), ("is_pinned", "=", True)]),
+            ],
+            ["channel_type"],
+        )
+        return [channel_type for (channel_type,) in groups]
+
     def _store_init_fields(self, res: Store.FieldList):
         super()._store_init_fields(res)
         res.one(
@@ -76,3 +92,4 @@ class ResUsers(models.Model):
             "channel_types_with_seen_infos",
             sorted(self.env["discuss.channel"]._types_allowing_seen_infos()),
         )
+        res.attr("pinned_channel_types", self._get_pinned_channel_types())
