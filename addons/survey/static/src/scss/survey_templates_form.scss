@@ -167,6 +167,27 @@ _::-webkit-full-page-media, _:future, :root .o_survey_wrap {
         width: var(--SurveyForm__choice-key-size);
         height: var(--SurveyForm__choice-key-size);
     }
+
+    .o_survey_upload_area {
+        min-height: 200px;
+        padding: $spacer * 2.5 $spacer * 1.25;
+        border: 2px dashed rgba($primary, .3);
+        border-radius: $border-radius-lg;
+        background-color: rgba($primary, .05);
+        text-align: center;
+        cursor: pointer;
+        transition: background-color .2s, border-color .2s;
+
+        &:hover, &.o_survey_upload_area_dragover {
+            border-color: $primary;
+            background-color: rgba($primary, .15);
+        }
+
+        // Children must not fire dragleave while a file is dragged over them
+        &.o_survey_upload_area_dragover * {
+            pointer-events: none;
+        }
+    }
 }
 
 /**********************************************************
