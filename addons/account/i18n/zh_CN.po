@@ -28,17 +28,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:37+0000\n"
-"PO-Revision-Date: 2026-08-31 16:00+0000\n"
+"POT-Creation-Date: 2026-12-11 17:36+0000\n"
+"PO-Revision-Date: 2026-12-09 07:54+0000\n"
 "Last-Translator: \"Chloe Wang (chwa)\" <chwa@odoo.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
-"projects/odoo-s19-4/account/zh_Hans/>\n"
+"projects/odoo-s20-1/account/zh_Hans/>\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_journal__type
@@ -316,6 +316,7 @@ msgid "'%(filename)s' (type=%(type)s)"
 msgstr "\"%(filename)s\"（类型为 %(type)s）"
 
 #. module: account
+#: model:ir.model.fields,field_description:account.field_account_financial_year_op__company_vat_disabled_available
 #: model:ir.model.fields,field_description:account.field_res_company__vat_disabled_available
 msgid "'Not Subject to VAT' Available"
 msgstr "可使用「无需缴纳增值税」"
@@ -682,6 +683,55 @@ msgid ""
 "</div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        亲爱的<t t-if=\"object.partner_id.parent_id\"><t t-"
+"if=\"object.partner_id.name\"><t t-out=\"object.partner_id.name\">Brandon "
+"Freeman</t>（<t t-out=\"object.partner_id.parent_id.name or ''\">Azure "
+"Interior</t>）：</t><t t-else=\"\"><t t-"
+"out=\"object.partner_id.parent_id.name or ''\">Azure Interior</t>：</t></"
+"t><t t-else=\"\"><t t-out=\"object.partner_id.name or ''\">Brandon Freeman</"
+"t>：</t>\n"
+"        <br><br>\n"
+"        以下是来自<t t-out=\"object.company_id.name or ''\">YourCompany</t>的"
+"<t t-if=\"object.name\">发票<span style=\"font-weight:bold;\" t-"
+"out=\"object.name or ''\">INV/2021/05/0005</span></t><t t-else=\"\">发票</"
+"t><t t-if=\"object.invoice_origin\">（参考号：<t t-"
+"out=\"object.invoice_origin or ''\">SUB003</t>）</t>，总金额为<span "
+"style=\"font-weight:bold;\" t-out=\"format_amount(object.amount_total, "
+"object.currency_id) or ''\">$ 143,750.00</span>。\n"
+"        <t t-if=\"object.payment_state == 'paid' or (object.payment_state == "
+"'in_payment' and "
+"object.currency_id.is_zero(object.amount_residual_after_payments))\">\n"
+"            此发票已付清。\n"
+"        </t>\n"
+"        <t t-else=\"\">\n"
+"            <t t-if=\"object.payment_state in ('partial', 'in_payment')\">\n"
+"                请尽快支付剩余款项<strong t-"
+"out=\"format_amount(object.amount_residual_after_payments, "
+"object.currency_id)\"></strong>。\n"
+"            </t>\n"
+"            <t t-else=\"\">\n"
+"                请尽快付款。\n"
+"            </t>\n"
+"            <t t-if=\"object.payment_reference\">\n"
+"                <br><br>\n"
+"                付款时请注明以下附言：<strong t-"
+"out=\"object.payment_reference or ''\">INV/2021/05/0005</strong><t t-"
+"if=\"object.partner_bank_id\">，收款账户为<strong t-"
+"out=\"object.partner_bank_id.account_number\"></strong></t>。\n"
+"            </t>\n"
+"        </t>\n"
+"        <br><br>\n"
+"        如有任何疑问，请随时与我们联系。\n"
+"        <t t-if=\"not is_html_empty(object.invoice_user_id.signature)\">\n"
+"            <br><br>\n"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
+"out=\"object.invoice_user_id.signature or ''\">Mitchell Admin</t></div>\n"
+"        </t>\n"
+"    </p>\n"
+"</div>\n"
+"            "
 
 #. module: account
 #: model:mail.template,body_html:account.email_template_edi_self_billing_invoice
@@ -741,6 +791,42 @@ msgid ""
 "</div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        亲爱的<t t-if=\"object.partner_id.parent_id\"><t t-"
+"if=\"object.partner_id.name\"><t t-out=\"object.partner_id.name\">Brandon "
+"Freeman</t>（<t t-out=\"object.partner_id.parent_id.name or ''\">Azure "
+"Interior</t>）</t><t t-else=\"\"><t t-out=\"object.partner_id.parent_id.name "
+"or ''\">Azure Interior</t></t></t><t t-else=\"\"><t t-"
+"out=\"object.partner_id.name or ''\">Brandon Freeman</t></t>：\n"
+"        <br><br>\n"
+"        以下是来自<t t-out=\"object.company_id.name or ''\">YourCompany</t>的"
+"<t t-if=\"object.name\">自开账单发票<span style=\"font-weight:bold;\" t-"
+"out=\"object.name or ''\">INV/2021/05/0005</span></t><t t-else=\"\">自开账单"
+"发票</t><t t-if=\"object.invoice_origin\">（参考号：<t t-"
+"out=\"object.invoice_origin or ''\">SUB003</t>）</t>，总金额为<span "
+"style=\"font-weight:bold;\" t-out=\"format_amount(object.amount_total, "
+"object.currency_id) or ''\">$ 143,750.00</span>。\n"
+"        <t t-if=\"object.payment_state == 'paid' or (object.payment_state == "
+"'in_payment' and "
+"object.currency_id.is_zero(object.amount_residual_after_payments))\">\n"
+"            此自开账单发票已付清。\n"
+"        </t>\n"
+"        <t t-elif=\"object.payment_state in ('partial', 'in_payment')\">\n"
+"            此自开账单发票已支付部分款项，剩余余额为<strong t-"
+"out=\"format_amount(object.amount_residual_after_payments, "
+"object.currency_id)\"></strong>。\n"
+"        </t>\n"
+"        <br><br>\n"
+"        如有任何疑问，请随时与我们联系。\n"
+"        <t t-if=\"not is_html_empty(object.invoice_user_id.signature)\">\n"
+"            <br><br>\n"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
+"out=\"object.invoice_user_id.signature or ''\">Mitchell Admin</t></div>\n"
+"        </t>\n"
+"    </p>\n"
+"</div>\n"
+"            "
 
 #. module: account
 #: model:mail.template,body_html:account.email_template_edi_credit_note
@@ -2104,6 +2190,252 @@ msgid ""
 "</div>\n"
 "            "
 msgstr ""
+"<t t-set=\"portal_url\" t-value=\"object.get_portal_url()\"></t>\n"
+"<t t-set=\"unsubscribe_url\" t-value=\"ctx.get('unsubscribe_url', False)\"></"
+"t>\n"
+"\n"
+"<div style=\"margin:0; padding:0; color:#2c2431;\">\n"
+"    <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" "
+"style=\"width:100%; background:#f7f4f8; padding:40px 0;\">\n"
+"        <tr>\n"
+"            <td align=\"center\">\n"
+"                <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" "
+"width=\"640\" style=\"width:100%; max-width:640px; background:#ffffff; "
+"border-radius:16px; overflow:hidden; box-shadow:0 20px 45px rgba(56, 37, 60, "
+"0.12);\">\n"
+"                    <tr>\n"
+"                        <td colspan=\"2\" style=\"background:linear-"
+"gradient(140deg,#714B67 0%,#8a6381 55%,#bfa8c2 100%); color:#ffffff; "
+"padding:38px;\">\n"
+"                            <table cellpadding=\"0\" cellspacing=\"0\" "
+"border=\"0\" style=\"width:100%;\">\n"
+"                                <tr>\n"
+"                                    <td style=\"font-size:13px; letter-"
+"spacing:0.3px; text-transform:uppercase; opacity:0.78;\">\n"
+"                                        <t t-"
+"if=\"object.is_sale_document(include_receipts=True)\">销项发票</t>\n"
+"                                        <t t-else=\"\">进项账单</t>\n"
+"                                    </td>\n"
+"                                    <td align=\"right\">\n"
+"                                        <img alt=\"Odoo\" src=\"/web/static/"
+"img/logo_inverse_white_206px.png\" style=\"height:30px; width:92px; object-"
+"fit:contain;\">\n"
+"                                    </td>\n"
+"                                </tr>\n"
+"                                <tr>\n"
+"                                    <td colspan=\"2\" style=\"padding-"
+"top:22px; font-size:26px; line-height:1.45; font-weight:600; color:#ffffff;"
+"\">\n"
+"                                        <t t-"
+"out=\"object.journal_id.display_name\"></t>中的新发票\n"
+"                                    </td>\n"
+"                                </tr>\n"
+"                                <tr>\n"
+"                                    <td colspan=\"2\" style=\"padding-"
+"top:18px; font-size:14px; opacity:0.85; line-height:1.6; color:#ffffff;\">\n"
+"                                        <t t-"
+"out=\"object.company_id.name\"></t>的<t t-"
+"out=\"object.journal_id.display_name\"></t>日记账中已创建新发票！\n"
+"                                    </td>\n"
+"                                </tr>\n"
+"                            </table>\n"
+"                        </td>\n"
+"                    </tr>\n"
+"                    <tr>\n"
+"                        <td colspan=\"2\" style=\"padding:34px 38px;\">\n"
+"                            <table cellpadding=\"0\" cellspacing=\"0\" "
+"border=\"0\" style=\"width:100%; border-collapse:separate; border-spacing:0 "
+"16px;\">\n"
+"                                <tr>\n"
+"                                    <td colspan=\"2\" style=\"padding:0;\">\n"
+"                                        <table cellpadding=\"0\" "
+"cellspacing=\"0\" border=\"0\" style=\"width:100%; background:#fbf7fc; "
+"border-radius:16px;\">\n"
+"                                            <tr>\n"
+"                                                <td style=\"padding:24px "
+"26px;\">\n"
+"                                                    <div style=\"font-"
+"size:12px; color:#8d7a92; text-transform:uppercase; letter-spacing:0.45px;\">"
+"单据</div>\n"
+"                                                    <div style=\"margin-"
+"top:8px; font-size:20px; font-weight:600; color:#2c2431; word-break:break-"
+"word;\">\n"
+"                                                        <t t-"
+"out=\"object._get_move_display_name()\"></t>\n"
+"                                                    </div>\n"
+"                                                    <t t-if=\"object.ref\">\n"
+"                                                        <div style=\"margin-"
+"top:6px; color:#7f6c84;\">参考：<t t-out=\"object.ref\"></t></div>\n"
+"                                                    </t>\n"
+"                                                </td>\n"
+"                                                <t t-if=\"not "
+"object.currency_id.is_zero(object.amount_total)\">\n"
+"                                                    <td style=\"padding:24px "
+"26px; border-left:1px solid #efe6f3;\" align=\"right\">\n"
+"                                                        <div style=\"font-"
+"size:12px; color:#8d7a92; text-transform:uppercase; letter-spacing:0.45px;\">"
+"总计</div>\n"
+"                                                        <div style=\"margin-"
+"top:8px; font-size:22px; font-weight:600; color:#2c2431;\">\n"
+"                                                            <t t-"
+"out=\"format_amount(object.amount_total, object.currency_id)\"></t>\n"
+"                                                        </div>\n"
+"                                                    </td>\n"
+"                                                </t>\n"
+"                                            </tr>\n"
+"                                        </table>\n"
+"                                    </td>\n"
+"                                </tr>\n"
+"                                <tr>\n"
+"                                    <td colspan=\"2\" style=\"padding:0;\">\n"
+"                                        <table cellpadding=\"0\" "
+"cellspacing=\"0\" border=\"0\" style=\"width:100%; margin-top:18px;\">\n"
+"                                            <tr>\n"
+"                                                <td style=\"padding:0;\">\n"
+"                                                    <div "
+"style=\"display:flex; flex-wrap:wrap; gap:12px; justify-content:flex-start;"
+"\">\n"
+"                                                        <t t-"
+"if=\"object.partner_id\">\n"
+"                                                            <div "
+"style=\"flex:0 1 180px; min-width:160px; background:#fff; border:1px solid "
+"#efe6f3; border-radius:12px; padding:12px 16px;\">\n"
+"                                                                <div "
+"style=\"font-size:12px; color:#8d7a92; text-transform:uppercase; letter-"
+"spacing:0.45px;\">合作伙伴</div>\n"
+"                                                                <div "
+"style=\"margin-top:6px; font-size:15px; font-weight:500; color:#2c2431; word-"
+"break:break-word;\">\n"
+"                                                                    <t t-"
+"out=\"object.partner_id.display_name\"></t>\n"
+"                                                                </div>\n"
+"                                                            </div>\n"
+"                                                        </t>\n"
+"                                                        <div style=\"flex:0 "
+"1 150px; min-width:140px; background:#fff; border:1px solid #efe6f3; border-"
+"radius:12px; padding:12px 16px;\">\n"
+"                                                            <div "
+"style=\"font-size:12px; color:#8d7a92; text-transform:uppercase; letter-"
+"spacing:0.45px;\">发票日期</div>\n"
+"                                                            <div "
+"style=\"margin-top:6px; font-size:15px; color:#2c2431;\">\n"
+"                                                                <t t-"
+"out=\"format_date(object.invoice_date or object.date)\"></t>\n"
+"                                                            </div>\n"
+"                                                        </div>\n"
+"                                                        <t t-"
+"if=\"object.invoice_date_due\">\n"
+"                                                            <div "
+"style=\"flex:0 1 150px; min-width:140px; background:#fff; border:1px solid "
+"#efe6f3; border-radius:12px; padding:12px 16px;\">\n"
+"                                                                <div "
+"style=\"font-size:12px; color:#8d7a92; text-transform:uppercase; letter-"
+"spacing:0.45px;\">到期日</div>\n"
+"                                                                <div "
+"style=\"margin-top:6px; font-size:15px; color:#2c2431;\">\n"
+"                                                                    <t t-"
+"out=\"format_date(object.invoice_date_due)\"></t>\n"
+"                                                                </div>\n"
+"                                                            </div>\n"
+"                                                        </t>\n"
+"                                                        <t t-"
+"if=\"object.payment_state == 'paid' or (object.payment_state == 'in_payment' "
+"and object.currency_id.is_zero(object.amount_residual_after_payments))\">\n"
+"                                                            <div "
+"style=\"flex:0 1 180px; min-width:160px; background:#fff; border:1px solid "
+"#efe6f3; border-radius:12px; padding:12px 16px;\">\n"
+"                                                                <div "
+"style=\"font-size:12px; color:#8d7a92; text-transform:uppercase; letter-"
+"spacing:0.45px;\">付款状态</div>\n"
+"                                                                <div "
+"style=\"margin-top:6px; font-size:15px; color:#2c2431; text-"
+"transform:capitalize;\">\n"
+"                                                                    此发票已"
+"付清\n"
+"                                                                </div>\n"
+"                                                            </div>\n"
+"                                                        </t>\n"
+"                                                        <t t-"
+"if=\"object.payment_state == 'partial' or (object.payment_state == "
+"'in_payment' and not "
+"object.currency_id.is_zero(object.amount_residual_after_payments))\">\n"
+"                                                            <div "
+"style=\"flex:0 1 180px; min-width:160px; background:#fff; border:1px solid "
+"#efe6f3; border-radius:12px; padding:12px 16px;\">\n"
+"                                                                <div "
+"style=\"font-size:12px; color:#8d7a92; text-transform:uppercase; letter-"
+"spacing:0.45px;\">付款状态</div>\n"
+"                                                                <div "
+"style=\"margin-top:6px; font-size:15px; color:#2c2431;\">\n"
+"                                                                    此发票已"
+"部分付款，剩余<t t-"
+"out=\"format_amount(object.amount_residual_after_payments, "
+"object.currency_id)\"></t>\n"
+"                                                                </div>\n"
+"                                                            </div>\n"
+"                                                        </t>\n"
+"                                                        <t t-"
+"if=\"object.currency_id != object.company_currency_id\">\n"
+"                                                            <div "
+"style=\"flex:0 1 150px; min-width:140px; background:#fff; border:1px solid "
+"#efe6f3; border-radius:12px; padding:12px 16px;\">\n"
+"                                                                <div "
+"style=\"font-size:12px; color:#8d7a92; text-transform:uppercase; letter-"
+"spacing:0.45px;\">币种</div>\n"
+"                                                                <div "
+"style=\"margin-top:6px; font-size:15px; color:#2c2431;\">\n"
+"                                                                    <t t-"
+"out=\"object.currency_id.display_name\"></t>\n"
+"                                                                </div>\n"
+"                                                            </div>\n"
+"                                                        </t>\n"
+"                                                    </div>\n"
+"                                                </td>\n"
+"                                            </tr>\n"
+"                                        </table>\n"
+"                                    </td>\n"
+"                                </tr>\n"
+"                            </table>\n"
+"\n"
+"                            <div style=\"margin:18px 0 0; padding:18px 22px; "
+"background:#f9f2f9; border-radius:12px; border:1px solid #eadff0; font-"
+"size:13px; color:#6f5c73; line-height:1.6;\">\n"
+"                                <strong style=\"color:#2c2431;\">随附文件：</"
+"strong>已随附原始单据供您查阅。\n"
+"                            </div>\n"
+"\n"
+"                            <div style=\"margin-top:32px; text-align:center;"
+"\" t-if=\"object.move_type != 'in_invoice'\">\n"
+"                                <a t-if=\"portal_url\" t-attf-"
+"href=\"{{ portal_url }}\" style=\"display:inline-block; margin:0 10px 14px; "
+"padding:13px 30px; min-width:210px; background:linear-"
+"gradient(135deg,#714B67 0%,#9b77a3 100%); color:#FFFFFF; text-"
+"decoration:none; border-radius:12px; font-weight:600; font-size:14px;\" "
+"target=\"_blank\">\n"
+"                                    在门户中查看\n"
+"                                </a>\n"
+"                            </div>\n"
+"\n"
+"                            <p style=\"margin:28px 0 0; font-size:12px; "
+"color:#8f8596; text-align:center;\">\n"
+"                                您收到此消息是因为您被列为<strong t-"
+"out=\"object.journal_id.display_name or '此日记账'\"></strong>的关注者。\n"
+"                                <span style=\"display:block; margin:18px "
+"auto; height:1px; max-width:420px; background:#ece3ed;\"></span>\n"
+"                                <t t-if=\"unsubscribe_url\">\n"
+"                                    不想再收到此类消息？<a t-attf-"
+"href=\"{{ unsubscribe_url }}\" style=\"color:#8f8596; text-"
+"decoration:underline;\" target=\"_blank\">在此退订</a>。\n"
+"                                </t>\n"
+"                            </p>\n"
+"                        </td>\n"
+"                    </tr>\n"
+"                </table>\n"
+"            </td>\n"
+"        </tr>\n"
+"    </table>\n"
+"</div>\n"
+"            "
 
 #. module: account
 #. odoo-python
@@ -6153,7 +6485,7 @@ msgstr "很好，看来没有任何金额需要缴清。"
 #. odoo-javascript
 #: code:addons/account/static/src/components/document_state/document_state_field.xml:0
 msgid "Copy to clipboard"
-msgstr ""
+msgstr "复制到剪贴板"
 
 #. module: account
 #. odoo-python
@@ -7293,7 +7625,7 @@ msgstr "借方分录"
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "Debit Note"
-msgstr ""
+msgstr "借项通知单"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_move_line__matched_debit_ids
@@ -7399,7 +7731,7 @@ msgstr "默认采购税"
 #: code:addons/account/models/account_tax.py:0
 #: code:addons/account/models/company.py:0
 msgid "Default Purchase Tax must be a tax with 'Purchases' type."
-msgstr ""
+msgstr "默认采购税必须是“采购”类型的税率。"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__account_sale_tax_id
@@ -7412,7 +7744,7 @@ msgstr "默认销售税"
 #: code:addons/account/models/account_tax.py:0
 #: code:addons/account/models/company.py:0
 msgid "Default Sale Tax must be a tax with 'Sales' type."
-msgstr ""
+msgstr "默认销售税必须是“销售”类型的税率。"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__company_price_include
@@ -7506,7 +7838,7 @@ msgstr "前往设置页面配置默认选项"
 #. module: account
 #: model:onboarding.onboarding.step,description:account.onboarding_onboarding_step_fiscal_year
 msgid "Define your fiscal years & tax returns period."
-msgstr ""
+msgstr "定义您的会计年度与纳税申报周期。"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_journal__bank_statements_source
@@ -7646,7 +7978,7 @@ msgstr "折旧费用 - 车辆"
 #. module: account
 #: model_terms:web_tutorial.step,message:account.account_tutorial_step_invoice_form_invoice_line_ids_label
 msgid "Describe the product or service you're invoicing."
-msgstr ""
+msgstr "描述您要开具发票的产品或服务。"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_account__description
@@ -7991,7 +8323,7 @@ msgstr "显示名称"
 #: model:ir.model.fields,field_description:account.field_res_company__display_payment_link
 #: model:ir.model.fields,field_description:account.field_res_config_settings__display_payment_link
 msgid "Display Payment Link"
-msgstr ""
+msgstr "显示付款链接"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_send_wizard__display_pdf_report_id
@@ -8188,7 +8520,7 @@ msgstr "草稿"
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "Draft %(doc_name)s"
-msgstr ""
+msgstr "草稿 %(doc_name)s"
 
 #. module: account
 #. odoo-python
@@ -8390,7 +8722,7 @@ msgstr "欧盟共同体内部远程销售"
 #. odoo-python
 #: code:addons/account/models/res_config_settings.py:0
 msgid "EU OSS tax mapping has been successfully activated and updated."
-msgstr ""
+msgstr "欧盟OSS税务映射已成功激活并更新。"
 
 #. module: account
 #: model:account.incoterms,name:account.incoterm_EXW
@@ -8488,7 +8820,7 @@ msgstr "如果遇到舍入问题，则编辑税额。"
 #: model:ir.model.fields,field_description:account.field_res_company__document_sequence_editable
 #: model:ir.model.fields,field_description:account.field_res_config_settings__document_sequence_editable
 msgid "Editable Document Sequence"
-msgstr ""
+msgstr "可编辑单据序列"
 
 #. module: account
 #: model:account.account,description:account.28_account_account_us_training
@@ -8526,7 +8858,7 @@ msgstr "电子邮件模板"
 msgid ""
 "Email addresses that should receive invoices copy/return reminders. Separate "
 "entries with ';'."
-msgstr ""
+msgstr "应接收发票副本/退回提醒的电子邮件地址。请用';'分隔多个条目。"
 
 #. module: account
 #. odoo-javascript
@@ -8792,7 +9124,7 @@ msgstr "错误！"
 #. odoo-python
 #: code:addons/account/models/account_move_send.py:0
 msgid "Errors occurred during the generation of the \"%s\" QR-code."
-msgstr ""
+msgstr "生成“%s”二维码时发生错误。"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_journal__invoice_reference_model__euro
@@ -8820,7 +9152,7 @@ msgstr "所有内容均已正确结转"
 #. module: account
 #: model_terms:web_tutorial.step,message:account.account_tutorial_step_invoice_form_action_post
 msgid "Everything looks right? Confirm the invoice."
-msgstr ""
+msgstr "一切无误？确认发票。"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment_term__example_amount
@@ -8894,7 +9226,7 @@ msgstr "汇率"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment_register__exchange_rate_currency_id
 msgid "Exchange Rate Currency"
-msgstr ""
+msgstr "汇率货币"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
@@ -9158,12 +9490,12 @@ msgstr "财务日记账"
 #. module: account
 #: model:account.account.tag,name:account.account_tag_fin_borrowings_lt
 msgid "Financing - Borrowings Long Term"
-msgstr ""
+msgstr "筹资 - 长期借款"
 
 #. module: account
 #: model:account.account.tag,name:account.account_tag_fin_borrowings_st
 msgid "Financing - Borrowings Short Term"
-msgstr ""
+msgstr "筹资 - 短期借款"
 
 #. module: account
 #: model:account.account.tag,name:account.account_tag_fin_dividends
@@ -14705,12 +15037,12 @@ msgstr "付款参考号"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.report_invoice_document
 msgid "Payment Reference:"
-msgstr ""
+msgstr "付款参考："
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_journal_form
 msgid "Payment References"
-msgstr ""
+msgstr "付款参考"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__payment_state
@@ -15541,7 +15873,7 @@ msgstr "财产税"
 msgid ""
 "Propose auto-validating bills for a vendor after the AI achieves three "
 "consecutive accurate results"
-msgstr ""
+msgstr "在AI连续三次获得准确结果后，建议自动验证供应商账单"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_mail_mail__account_audit_log_restricted
@@ -18923,7 +19255,7 @@ msgstr "用于银行对账的银行对账单"
 #. module: account
 #: model:ir.model.fields,help:account.field_account_move_line__statement_line_id
 msgid "The bank transaction that created this entry"
-msgstr ""
+msgstr "创建此分录的银行交易"
 
 #. module: account
 #. odoo-python
@@ -19727,7 +20059,7 @@ msgstr "税项组须与组内税项具有相同的country_id。"
 msgid ""
 "The taxable supply date is set prior to: %(lock_date_info)s; posting will be "
 "refused."
-msgstr ""
+msgstr "应税供应日期设为早于：%(lock_date_info)s；将拒绝过账。"
 
 #. module: account
 #. odoo-python
@@ -20145,7 +20477,7 @@ msgstr "此分录已配置在以下日期自动过账：%(date)s"
 msgid ""
 "This move is configured to be posted automatically at the accounting date: %"
 "(date)s."
-msgstr ""
+msgstr "此分录已配置为在以下会计日期自动过账：%(date)s。"
 
 #. module: account
 #. odoo-python
@@ -21512,7 +21844,7 @@ msgstr "执行自动存货估值时，这是处理库存移动时自动过账分
 #. module: account
 #: model_terms:web_tutorial.step,message:account.account_tutorial_step_invoice_form_invoice_payment_term_id
 msgid "When should your customer pay? Pick the payment terms."
-msgstr ""
+msgstr "您的客户应在何时付款？请选择付款条款。"
 
 #. module: account
 #. odoo-python
@@ -21533,7 +21865,7 @@ msgstr "该日记账是否显示在仪表板上"
 msgid ""
 "Who are you invoicing? Type a few letters to find the customer, or create a "
 "new one."
-msgstr ""
+msgstr "您要向谁开具发票？输入几个字母查找客户，或创建新客户。"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_setup_bank_manual_config__new_journal_name
@@ -22124,7 +22456,7 @@ msgstr "您无法合并账户。"
 msgid ""
 "You cannot modify the account number, partner or payment settings of an "
 "account that has been trusted."
-msgstr ""
+msgstr "您无法修改受信任账户的账号、合作伙伴或付款设置。"
 
 #. module: account
 #. odoo-python
@@ -22966,7 +23298,7 @@ msgstr "将使用哈希校验码确保数据完整性。"
 #. odoo-python
 #: code:addons/account/wizard/account_move_send_batch_wizard.py:0
 msgid "without email address"
-msgstr ""
+msgstr "无电子邮件地址"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.autopost_bills_wizard

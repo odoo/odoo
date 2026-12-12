@@ -20,17 +20,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:37+0000\n"
-"PO-Revision-Date: 2026-09-11 06:33+0000\n"
+"POT-Creation-Date: 2026-12-11 17:36+0000\n"
+"PO-Revision-Date: 2026-12-11 07:33+0000\n"
 "Last-Translator: \"Junko Augias (juau)\" <juau@odoo.com>\n"
-"Language-Team: Japanese <https://translate.odoo.com/projects/odoo-master/"
+"Language-Team: Japanese <https://translate.odoo.com/projects/odoo-s20-1/"
 "account/ja/>\n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_journal__type
@@ -313,6 +313,7 @@ msgid "'%(filename)s' (type=%(type)s)"
 msgstr "'%(filename)s' (タイプ=%(type)s)"
 
 #. module: account
+#: model:ir.model.fields,field_description:account.field_account_financial_year_op__company_vat_disabled_available
 #: model:ir.model.fields,field_description:account.field_res_company__vat_disabled_available
 msgid "'Not Subject to VAT' Available"
 msgstr "「VATの課税対象外」を利用可能"
@@ -685,6 +686,56 @@ msgid ""
 "</div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        <t t-if=\"object.partner_id.parent_id\"><t t-"
+"if=\"object.partner_id.name\"><t t-out=\"object.partner_id.name\">Brandon "
+"Freeman</t> (<t t-out=\"object.partner_id.parent_id.name or ''\">Azure "
+"Interior</t>)</t><t t-else=\"\"><t t-out=\"object.partner_id.parent_id.name "
+"or ''\">Azure Interior</t></t></t><t t-else=\"\"><t t-"
+"out=\"object.partner_id.name or ''\">Brandon Freeman</t></t> 様\n"
+"        <br><br>\n"
+"        いつもお世話になっております。<t t-if=\"object.name\">請求書 <span "
+"style=\"font-weight:bold;\" t-out=\"object.name or ''\">INV/2021/05/0005</"
+"span></t><t t-else=\"\">請求書</t><t t-if=\"object.invoice_origin\">(参照番"
+"号：<t t-out=\"object.invoice_origin or ''\">SUB003</t>)</t>をお送りいたしま"
+"す。合計金額は <span style=\"font-weight:bold;\" t-"
+"out=\"format_amount(object.amount_total, object.currency_id) or ''\">$ "
+"143,750.00</span>(発行元：<t t-out=\"object.company_id.name or "
+"''\">YourCompany</t>)です。\n"
+"        <t t-if=\"object.payment_state == 'paid' or (object.payment_state == "
+"'in_payment' and "
+"object.currency_id.is_zero(object.amount_residual_after_payments))\">\n"
+"            この請求書はすでにお支払い済みです。\n"
+"        </t>\n"
+"        <t t-else=\"\">\n"
+"            <t t-if=\"object.payment_state in ('partial', 'in_payment')\">\n"
+"                お早めに残額 <strong t-"
+"out=\"format_amount(object.amount_residual_after_payments, "
+"object.currency_id)\"></strong> のお支払いをお願いいたします。\n"
+"            </t>\n"
+"            <t t-else=\"\">\n"
+"                お早めにお支払いをお願いいたします。\n"
+"            </t>\n"
+"            <t t-if=\"object.payment_reference\">\n"
+"                <br><br>\n"
+"                お支払いの際は、以下の連絡事項をご記載ください：<strong t-"
+"out=\"object.payment_reference or ''\">INV/2021/05/0005</strong><t t-"
+"if=\"object.partner_bank_id\">（振込先口座：<strong t-"
+"out=\"object.partner_bank_id.account_number\"></strong>）</t>。\n"
+"            </t>\n"
+"        </t>\n"
+"        <br><br>\n"
+"        ご不明な点がございましたら、お気軽にお問い合わせください。よろしくお"
+"願いいたします。\n"
+"        <t t-if=\"not is_html_empty(object.invoice_user_id.signature)\">\n"
+"            <br><br>\n"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
+"out=\"object.invoice_user_id.signature or ''\">Mitchell Admin</t></div>\n"
+"        </t>\n"
+"    </p>\n"
+"</div>\n"
+"            "
 
 #. module: account
 #: model:mail.template,body_html:account.email_template_edi_self_billing_invoice
@@ -744,6 +795,60 @@ msgid ""
 "</div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        Dear\n"
+"        <t t-if=\"object.partner_id.parent_id\">\n"
+"            <t t-if=\"object.partner_id.name\">\n"
+"                <t t-out=\"object.partner_id.name\">Brandon Freeman</t> (<t "
+"t-out=\"object.partner_id.parent_id.name or ''\">Azure Interior</t>)様\n"
+"            </t>\n"
+"            <t t-else=\"\">\n"
+"                <t t-out=\"object.partner_id.parent_id.name or ''\">Azure "
+"Interior</t>様\n"
+"            </t>\n"
+"        </t>\n"
+"        <t t-else=\"\">\n"
+"            <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>様\n"
+"        </t>\n"
+"        <br><br>\n"
+"        いつもお世話になっております。\n"
+"        <t t-if=\"object.name\">\n"
+"            セルフビリング請求書<span style=\"font-weight:bold;\" t-"
+"out=\"object.name or ''\">INV/2021/05/0005</span>\n"
+"        </t>\n"
+"        <t t-else=\"\">\n"
+"            セルフビリング請求書\n"
+"        </t>\n"
+"        <t t-if=\"object.invoice_origin\">\n"
+"            (参照番号: <t t-out=\"object.invoice_origin or ''\">SUB003</t>)\n"
+"        </t>\n"
+"        金額 <span style=\"font-weight:bold;\" t-"
+"out=\"format_amount(object.amount_total, object.currency_id) or ''\">$ "
+"143,750.00</span>\n"
+"        発行元 <t t-out=\"object.company_id.name or ''\">YourCompany</t>をお"
+"送りいたします。\n"
+"        <t t-if=\"object.payment_state == 'paid' or (object.payment_state == "
+"'in_payment' and "
+"object.currency_id.is_zero(object.amount_residual_after_payments))\">\n"
+"            このセルフビリング請求書はすでにお支払い済みです。\n"
+"        </t>\n"
+"        <t t-elif=\"object.payment_state in ('partial', 'in_payment')\">\n"
+"            このセルフビリング請求書は一部お支払い済みで、残額は<strong t-"
+"out=\"format_amount(object.amount_residual_after_payments, "
+"object.currency_id)\"></strong>です。\n"
+"        </t>\n"
+"        <br><br>\n"
+"        ご不明な点がございましたら、お気軽にお問い合わせください。よろしくお"
+"願いいたします。\n"
+"        <t t-if=\"not is_html_empty(object.invoice_user_id.signature)\">\n"
+"            <br><br>\n"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
+"out=\"object.invoice_user_id.signature or ''\">Mitchell Admin</t></div>\n"
+"        </t>\n"
+"    </p>\n"
+"</div>\n"
+"            "
 
 #. module: account
 #: model:mail.template,body_html:account.email_template_edi_credit_note
@@ -2123,6 +2228,254 @@ msgid ""
 "</div>\n"
 "            "
 msgstr ""
+"<t t-set=\"portal_url\" t-value=\"object.get_portal_url()\"></t>\n"
+"<t t-set=\"unsubscribe_url\" t-value=\"ctx.get('unsubscribe_url', False)\"></"
+"t>\n"
+"\n"
+"<div style=\"margin:0; padding:0; color:#2c2431;\">\n"
+"    <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" "
+"style=\"width:100%; background:#f7f4f8; padding:40px 0;\">\n"
+"        <tr>\n"
+"            <td align=\"center\">\n"
+"                <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" "
+"width=\"640\" style=\"width:100%; max-width:640px; background:#ffffff; "
+"border-radius:16px; overflow:hidden; box-shadow:0 20px 45px rgba(56, 37, 60, "
+"0.12);\">\n"
+"                    <tr>\n"
+"                        <td colspan=\"2\" style=\"background:linear-"
+"gradient(140deg,#714B67 0%,#8a6381 55%,#bfa8c2 100%); color:#ffffff; "
+"padding:38px;\">\n"
+"                            <table cellpadding=\"0\" cellspacing=\"0\" "
+"border=\"0\" style=\"width:100%;\">\n"
+"                                <tr>\n"
+"                                    <td style=\"font-size:13px; letter-"
+"spacing:0.3px; text-transform:uppercase; opacity:0.78;\">\n"
+"                                        <t t-"
+"if=\"object.is_sale_document(include_receipts=True)\">顧客請求書</t>\n"
+"                                        <t t-else=\"\">仕入先請求書</t>\n"
+"                                    </td>\n"
+"                                    <td align=\"right\">\n"
+"                                        <img alt=\"Odoo\" src=\"/web/static/"
+"img/logo_inverse_white_206px.png\" style=\"height:30px; width:92px; object-"
+"fit:contain;\">\n"
+"                                    </td>\n"
+"                                </tr>\n"
+"                                <tr>\n"
+"                                    <td colspan=\"2\" style=\"padding-"
+"top:22px; font-size:26px; line-height:1.45; font-weight:600; color:#ffffff;"
+"\">\n"
+"                                        <t t-"
+"out=\"object.journal_id.display_name\"></t>の新規請求書\n"
+"                                    </td>\n"
+"                                </tr>\n"
+"                                <tr>\n"
+"                                    <td colspan=\"2\" style=\"padding-"
+"top:18px; font-size:14px; opacity:0.85; line-height:1.6; color:#ffffff;\">\n"
+"                                        新しい請求書が作成されました：<t t-"
+"out=\"object.journal_id.display_name\"></t> 仕訳帳<t t-"
+"out=\"object.company_id.name\"></t>!\n"
+"                                    </td>\n"
+"                                </tr>\n"
+"                            </table>\n"
+"                        </td>\n"
+"                    </tr>\n"
+"                    <tr>\n"
+"                        <td colspan=\"2\" style=\"padding:34px 38px;\">\n"
+"                            <table cellpadding=\"0\" cellspacing=\"0\" "
+"border=\"0\" style=\"width:100%; border-collapse:separate; border-spacing:0 "
+"16px;\">\n"
+"                                <tr>\n"
+"                                    <td colspan=\"2\" style=\"padding:0;\">\n"
+"                                        <table cellpadding=\"0\" "
+"cellspacing=\"0\" border=\"0\" style=\"width:100%; background:#fbf7fc; "
+"border-radius:16px;\">\n"
+"                                            <tr>\n"
+"                                                <td style=\"padding:24px "
+"26px;\">\n"
+"                                                    <div style=\"font-"
+"size:12px; color:#8d7a92; text-transform:uppercase; letter-spacing:0.45px;\">"
+"ドキュメント\n"
+"                                                    <div style=\"margin-"
+"top:8px; font-size:20px; font-weight:600; color:#2c2431; word-break:break-"
+"word;\">\n"
+"                                                        <t t-"
+"out=\"object._get_move_display_name()\"></t>\n"
+"                                                    </div>\n"
+"                                                    <t t-if=\"object.ref\">\n"
+"                                                        <div style=\"margin-"
+"top:6px; color:#7f6c84;\">参照番号: <t t-out=\"object.ref\"></t></div>\n"
+"                                                    </t>\n"
+"                                                </td>\n"
+"                                                <t t-if=\"not "
+"object.currency_id.is_zero(object.amount_total)\">\n"
+"                                                    <td style=\"padding:24px "
+"26px; border-left:1px solid #efe6f3;\" align=\"right\">\n"
+"                                                        <div style=\"font-"
+"size:12px; color:#8d7a92; text-transform:uppercase; letter-spacing:0.45px;\">"
+"合計</div>\n"
+"                                                        <div style=\"margin-"
+"top:8px; font-size:22px; font-weight:600; color:#2c2431;\">\n"
+"                                                            <t t-"
+"out=\"format_amount(object.amount_total, object.currency_id)\"></t>\n"
+"                                                        </div>\n"
+"                                                    </td>\n"
+"                                                </t>\n"
+"                                            </tr>\n"
+"                                        </table>\n"
+"                                    </td>\n"
+"                                </tr>\n"
+"                                <tr>\n"
+"                                    <td colspan=\"2\" style=\"padding:0;\">\n"
+"                                        <table cellpadding=\"0\" "
+"cellspacing=\"0\" border=\"0\" style=\"width:100%; margin-top:18px;\">\n"
+"                                            <tr>\n"
+"                                                <td style=\"padding:0;\">\n"
+"                                                    <div "
+"style=\"display:flex; flex-wrap:wrap; gap:12px; justify-content:flex-start;"
+"\">\n"
+"                                                        <t t-"
+"if=\"object.partner_id\">\n"
+"                                                            <div "
+"style=\"flex:0 1 180px; min-width:160px; background:#fff; border:1px solid "
+"#efe6f3; border-radius:12px; padding:12px 16px;\">\n"
+"                                                                <div "
+"style=\"font-size:12px; color:#8d7a92; text-transform:uppercase; letter-"
+"spacing:0.45px;\">取引先</div>\n"
+"                                                                <div "
+"style=\"margin-top:6px; font-size:15px; font-weight:500; color:#2c2431; word-"
+"break:break-word;\">\n"
+"                                                                    <t t-"
+"out=\"object.partner_id.display_name\"></t>\n"
+"                                                                </div>\n"
+"                                                            </div>\n"
+"                                                        </t>\n"
+"                                                        <div style=\"flex:0 "
+"1 150px; min-width:140px; background:#fff; border:1px solid #efe6f3; border-"
+"radius:12px; padding:12px 16px;\">\n"
+"                                                            <div "
+"style=\"font-size:12px; color:#8d7a92; text-transform:uppercase; letter-"
+"spacing:0.45px;\">請求書日付</div>\n"
+"                                                            <div "
+"style=\"margin-top:6px; font-size:15px; color:#2c2431;\">\n"
+"                                                                <t t-"
+"out=\"format_date(object.invoice_date or object.date)\"></t>\n"
+"                                                            </div>\n"
+"                                                        </div>\n"
+"                                                        <t t-"
+"if=\"object.invoice_date_due\">\n"
+"                                                            <div "
+"style=\"flex:0 1 150px; min-width:140px; background:#fff; border:1px solid "
+"#efe6f3; border-radius:12px; padding:12px 16px;\">\n"
+"                                                                <div "
+"style=\"font-size:12px; color:#8d7a92; text-transform:uppercase; letter-"
+"spacing:0.45px;\">支払期日</div>\n"
+"                                                                <div "
+"style=\"margin-top:6px; font-size:15px; color:#2c2431;\">\n"
+"                                                                    <t t-"
+"out=\"format_date(object.invoice_date_due)\"></t>\n"
+"                                                                </div>\n"
+"                                                            </div>\n"
+"                                                        </t>\n"
+"                                                        <t t-"
+"if=\"object.payment_state == 'paid' or (object.payment_state == 'in_payment' "
+"and object.currency_id.is_zero(object.amount_residual_after_payments))\">\n"
+"                                                            <div "
+"style=\"flex:0 1 180px; min-width:160px; background:#fff; border:1px solid "
+"#efe6f3; border-radius:12px; padding:12px 16px;\">\n"
+"                                                                <div "
+"style=\"font-size:12px; color:#8d7a92; text-transform:uppercase; letter-"
+"spacing:0.45px;\">支払ステータス</div>\n"
+"                                                                <div "
+"style=\"margin-top:6px; font-size:15px; color:#2c2431; text-"
+"transform:capitalize;\">\n"
+"                                                                    この請求"
+"書は支払済みです\n"
+"                                                                </div>\n"
+"                                                            </div>\n"
+"                                                        </t>\n"
+"                                                        <t t-"
+"if=\"object.payment_state == 'partial' or (object.payment_state == "
+"'in_payment' and not "
+"object.currency_id.is_zero(object.amount_residual_after_payments))\">\n"
+"                                                            <div "
+"style=\"flex:0 1 180px; min-width:160px; background:#fff; border:1px solid "
+"#efe6f3; border-radius:12px; padding:12px 16px;\">\n"
+"                                                                <div "
+"style=\"font-size:12px; color:#8d7a92; text-transform:uppercase; letter-"
+"spacing:0.45px;\">支払ステータス</div>\n"
+"                                                                <div "
+"style=\"margin-top:6px; font-size:15px; color:#2c2431;\">\n"
+"                                                                    一部支払"
+"済み(残額： <t t-out=\"format_amount(object.amount_residual_after_payments, "
+"object.currency_id)\"></t>)\n"
+"                                                                </div>\n"
+"                                                            </div>\n"
+"                                                        </t>\n"
+"                                                        <t t-"
+"if=\"object.currency_id != object.company_currency_id\">\n"
+"                                                            <div "
+"style=\"flex:0 1 150px; min-width:140px; background:#fff; border:1px solid "
+"#efe6f3; border-radius:12px; padding:12px 16px;\">\n"
+"                                                                <div "
+"style=\"font-size:12px; color:#8d7a92; text-transform:uppercase; letter-"
+"spacing:0.45px;\">通貨</div>\n"
+"                                                                <div "
+"style=\"margin-top:6px; font-size:15px; color:#2c2431;\">\n"
+"                                                                    <t t-"
+"out=\"object.currency_id.display_name\"></t>\n"
+"                                                                </div>\n"
+"                                                            </div>\n"
+"                                                        </t>\n"
+"                                                    </div>\n"
+"                                                </td>\n"
+"                                            </tr>\n"
+"                                        </table>\n"
+"                                    </td>\n"
+"                                </tr>\n"
+"                            </table>\n"
+"\n"
+"                            <div style=\"margin:18px 0 0; padding:18px 22px; "
+"background:#f9f2f9; border-radius:12px; border:1px solid #eadff0; font-"
+"size:13px; color:#6f5c73; line-height:1.6;\">\n"
+"                                <strong style=\"color:#2c2431;\">添付ファイ"
+"ル:</strong> 原本ドキュメントが添付されていますのでご確認ください。\n"
+"                            </div>\n"
+"\n"
+"                            <div style=\"margin-top:32px; text-align:center;"
+"\" t-if=\"object.move_type != 'in_invoice'\">\n"
+"                                <a t-if=\"portal_url\" t-attf-"
+"href=\"{{ portal_url }}\" style=\"display:inline-block; margin:0 10px 14px; "
+"padding:13px 30px; min-width:210px; background:linear-"
+"gradient(135deg,#714B67 0%,#9b77a3 100%); color:#FFFFFF; text-"
+"decoration:none; border-radius:12px; font-weight:600; font-size:14px;\" "
+"target=\"_blank\">\n"
+"                                    ポータルで表示\n"
+"                                </a>\n"
+"                            </div>\n"
+"\n"
+"                            <p style=\"margin:28px 0 0; font-size:12px; "
+"color:#8f8596; text-align:center;\">\n"
+"                                 このメッセージは、あなたが\n"
+"                                <strong t-"
+"out=\"object.journal_id.display_name or 'この仕訳帳'\"></strong>のフォロワー"
+"として登録されているため送信されています。\n"
+"                                <span style=\"display:block; margin:18px "
+"auto; height:1px; max-width:420px; background:#ece3ed;\"></span>\n"
+"                                <t t-if=\"unsubscribe_url\">\n"
+"                                    通知の受け取りを停止しますか? <a t-attf-"
+"href=\"{{ unsubscribe_url }}\" style=\"color:#8f8596; text-"
+"decoration:underline;\" target=\"_blank\">こちらから配信停止</a>してくださ"
+"い。\n"
+"                                </t>\n"
+"                            </p>\n"
+"                        </td>\n"
+"                    </tr>\n"
+"                </table>\n"
+"            </td>\n"
+"        </tr>\n"
+"    </table>\n"
+"</div>\n"
+"            "
 
 #. module: account
 #. odoo-python
@@ -2637,7 +2990,7 @@ msgstr "税コード"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.tax_repartition_line_form
 msgid "Account Tax Distribution Line"
-msgstr ""
+msgstr "会計税配分明細行"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_tax_group_form
@@ -3197,6 +3550,8 @@ msgid ""
 "Add a 'Total (tax incl.)' field that speeds up encoding and improves "
 "accuracy by automatically creating lines with the correct account and tax."
 msgstr ""
+"正しいアカウントと税の明細を自動作成することで、入力を高速化し精度を向上させ"
+"る「合計(税込)」フィールドを追加します。"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__res_company__terms_type__plain
@@ -3239,7 +3594,7 @@ msgstr "明細追加"
 #. module: account
 #: model_terms:web_tutorial.step,message:account.account_tutorial_step_invoice_form_invoice_line_ids
 msgid "Add a line for what you sell."
-msgstr ""
+msgstr "販売する商品の明細行を追加してください。"
 
 #. module: account
 #. odoo-javascript
@@ -3267,7 +3622,7 @@ msgstr "メモを追加"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "Add a payment link on PDF"
-msgstr ""
+msgstr "PDFに支払リンクを追加"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_cash_rounding__strategy__add_invoice_line
@@ -3737,7 +4092,7 @@ msgstr "最小値パラメタ"
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__amount_residual_after_payments
 #: model:ir.model.fields,field_description:account.field_account_move__amount_residual_after_payments
 msgid "Amount Residual After Payments"
-msgstr ""
+msgstr "支払後の残金額"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment__amount_signed
@@ -3818,6 +4173,12 @@ msgid ""
 "law\n"
 "                to disclose a certain amount of information."
 msgstr ""
+"勘定とは、貴社があらゆる種類の借方および貸方取引を\n"
+"                記録するための元帳の一部です。\n"
+"                企業は年次決算書を、貸借対照表と損益計算書\n"
+"                主に2つのパートで提示します。\n"
+"                企業の年次決算書には、一定量の情報を開示することが\n"
+"                法律によって義務付けられています。"
 
 #. module: account
 #. odoo-python
@@ -5283,7 +5644,7 @@ msgstr "取消済"
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "Cancelled %(doc_name)s"
-msgstr ""
+msgstr "キャンセル済%(doc_name)s"
 
 #. module: account
 #. odoo-python
@@ -5981,7 +6342,7 @@ msgstr "会社の会計上の国コード"
 #: model:ir.model.fields,field_description:account.field_account_setup_bank_manual_config__company_qr_code
 #: model:ir.model.fields,field_description:account.field_res_partner_bank__company_qr_code
 msgid "Company Qr Code"
-msgstr ""
+msgstr "会社QRコード"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__is_storno
@@ -6122,7 +6483,7 @@ msgstr "確認警告"
 #. module: account
 #: model:web_tutorial.tutorial,end_message:account.account_tutorial
 msgid "Congratulations, your first invoice is ready to be sent!"
-msgstr ""
+msgstr "最初の請求書を送信する準備が整いました!"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
@@ -6234,7 +6595,7 @@ msgstr "支払う金額はないようです。"
 #. odoo-javascript
 #: code:addons/account/static/src/components/document_state/document_state_field.xml:0
 msgid "Copy to clipboard"
-msgstr ""
+msgstr "クリップボードにコピー"
 
 #. module: account
 #. odoo-python
@@ -7381,7 +7742,7 @@ msgstr "借方移動"
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "Debit Note"
-msgstr ""
+msgstr "デビットノート"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_move_line__matched_debit_ids
@@ -7596,7 +7957,7 @@ msgstr "管理設定でデフォルトを定義する"
 #. module: account
 #: model:onboarding.onboarding.step,description:account.onboarding_onboarding_step_fiscal_year
 msgid "Define your fiscal years & tax returns period."
-msgstr ""
+msgstr "会計年度および税務申告期間を定義します。"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_journal__bank_statements_source
@@ -7736,7 +8097,7 @@ msgstr "減価償却費 - 車両"
 #. module: account
 #: model_terms:web_tutorial.step,message:account.account_tutorial_step_invoice_form_invoice_line_ids_label
 msgid "Describe the product or service you're invoicing."
-msgstr ""
+msgstr "請求するプロダクトまたはサービスを説明してください。"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_account__description
@@ -8084,7 +8445,7 @@ msgstr "表示名"
 #: model:ir.model.fields,field_description:account.field_res_company__display_payment_link
 #: model:ir.model.fields,field_description:account.field_res_config_settings__display_payment_link
 msgid "Display Payment Link"
-msgstr ""
+msgstr "支払リンクを表示"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_send_wizard__display_pdf_report_id
@@ -8159,7 +8520,7 @@ msgstr "分配分析勘定"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_tax__repartition_lines_str
 msgid "Distribution Lines"
-msgstr ""
+msgstr "配賦明細"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_tax__invoice_repartition_line_ids
@@ -8281,7 +8642,7 @@ msgstr "ドラフト"
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "Draft %(doc_name)s"
-msgstr ""
+msgstr "下書き %(doc_name)s"
 
 #. module: account
 #. odoo-python
@@ -8485,7 +8846,7 @@ msgstr "EU域内遠隔販売"
 #. odoo-python
 #: code:addons/account/models/res_config_settings.py:0
 msgid "EU OSS tax mapping has been successfully activated and updated."
-msgstr ""
+msgstr "EU OSS税マッピングが正常に有効化され、更新されました。"
 
 #. module: account
 #: model:account.incoterms,name:account.incoterm_EXW
@@ -8584,7 +8945,7 @@ msgstr "丸め問題が発生した場合は、税額を編集してください
 #: model:ir.model.fields,field_description:account.field_res_company__document_sequence_editable
 #: model:ir.model.fields,field_description:account.field_res_config_settings__document_sequence_editable
 msgid "Editable Document Sequence"
-msgstr ""
+msgstr "編集可能なドキュメント連番"
 
 #. module: account
 #: model:account.account,description:account.28_account_account_us_training
@@ -8894,7 +9255,7 @@ msgstr "エラー"
 #. odoo-python
 #: code:addons/account/models/account_move_send.py:0
 msgid "Errors occurred during the generation of the \"%s\" QR-code."
-msgstr ""
+msgstr "「%s」QRコードの生成中にエラーが発生しました。"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_journal__invoice_reference_model__euro
@@ -8922,7 +9283,7 @@ msgstr "すべてが正しく期末処理されています"
 #. module: account
 #: model_terms:web_tutorial.step,message:account.account_tutorial_step_invoice_form_action_post
 msgid "Everything looks right? Confirm the invoice."
-msgstr ""
+msgstr "すべて問題ありませんか?請求書を確定してください。"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment_term__example_amount
@@ -8996,7 +9357,7 @@ msgstr "為替レート"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment_register__exchange_rate_currency_id
 msgid "Exchange Rate Currency"
-msgstr ""
+msgstr "為替レート通貨"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
@@ -9692,7 +10053,7 @@ msgstr "顧客請求書から"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_filter
 msgid "From Non Trade Receivable accounts"
-msgstr "非売品の売掛金勘定から"
+msgstr "未収入金(非営業取引)勘定から"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_filter
@@ -9712,7 +10073,7 @@ msgstr "売掛金勘定から"
 #. module: account
 #: model_terms:web_tutorial.step,message:account.account_tutorial_step_invoice_form_action_invoice_sent
 msgid "From here, you can send the invoice to your customer by email."
-msgstr ""
+msgstr "ここから、顧客に請求書をメールで送信できます。"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_reconcile_model_line__amount_type__regex
@@ -10218,7 +10579,7 @@ msgstr "ホテル"
 #. module: account
 #: model_terms:web_tutorial.step,message:account.account_tutorial_step_invoice_form_invoice_line_ids_price_unit
 msgid "How much does it cost? Enter its price."
-msgstr ""
+msgstr "いくらかかりますか?価格を入力してください。"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
@@ -13172,14 +13533,14 @@ msgstr "月次"
 #: code:addons/account/static/src/components/account_payment_field/account_payment.xml:0
 #: code:addons/account/static/src/components/document_state/document_state_field.xml:0
 msgid "More information"
-msgstr ""
+msgstr "詳細情報"
 
 #. module: account
 #. odoo-javascript
 #: code:addons/account/static/src/components/product_catalog/search/section_row/section_row.xml:0
 #: code:addons/account/static/src/components/section_and_note_fields_backend/section_and_note_fields_backend.xml:0
 msgid "More options"
-msgstr ""
+msgstr "その他のオプション"
 
 #. module: account
 #. odoo-javascript
@@ -13635,17 +13996,17 @@ msgstr "非控除対象税"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_account__non_trade
 msgid "Non Trade"
-msgstr "取引外"
+msgstr "非営業取引"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_filter
 msgid "Non Trade Payable"
-msgstr "未払金"
+msgstr "未払金 (非営業取引)"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_filter
 msgid "Non Trade Receivable"
-msgstr "未収入金"
+msgstr "未収入金（非営業取引）"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_account__account_type__asset_non_current
@@ -14732,7 +15093,7 @@ msgstr "支払"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.report_invoice_document
 msgid "Pay online"
-msgstr ""
+msgstr "オンラインで支払う"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
@@ -14887,12 +15248,12 @@ msgstr "支払参照"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.report_invoice_document
 msgid "Payment Reference:"
-msgstr ""
+msgstr "支払参照番号："
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_journal_form
 msgid "Payment References"
-msgstr ""
+msgstr "支払参照番号"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__payment_state
@@ -15570,7 +15931,7 @@ msgstr "プロダクト"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_category_property_form
 msgid "Product Accounts"
-msgstr ""
+msgstr "プロダクト勘定科目"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
@@ -15731,7 +16092,7 @@ msgstr "固定資産税"
 msgid ""
 "Propose auto-validating bills for a vendor after the AI achieves three "
 "consecutive accurate results"
-msgstr ""
+msgstr "AIの読取が3回連続で正確だった場合、仕入先請求書の自動検証を提案する"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_mail_mail__account_audit_log_restricted
@@ -15920,7 +16281,7 @@ msgstr "再付番"
 #. module: account
 #: model_terms:web_tutorial.step,message:account.account_tutorial_step_invoice_list_new
 msgid "Ready to get paid? Create your first invoice."
-msgstr ""
+msgstr "請求の準備はできましたか?最初の顧客請求書を作成しましょう。"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_lock_exception__reason
@@ -16260,7 +16621,7 @@ msgstr "丸め方法を削除"
 #. odoo-javascript
 #: code:addons/account/static/src/components/mail_attachments/mail_attachments.xml:0
 msgid "Remove attachment"
-msgstr ""
+msgstr "添付ファイルを削除"
 
 #. module: account
 #. odoo-python
@@ -16620,7 +16981,7 @@ msgstr "取引明細書を確認"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "Review all modifications made by users with Bookkeeper access rights"
-msgstr ""
+msgstr "記帳担当者のアクセス権を持つユーザが行ったすべての変更を確認"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__set_to_review_documents
@@ -17264,7 +17625,7 @@ msgstr "顧客に請求書を送り、顧客が受取るものを確認します
 #. module: account
 #: model:web_tutorial.tutorial,title:account.account_tutorial
 msgid "Send your first invoice"
-msgstr ""
+msgstr "最初の顧客請求書を送信"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__sending_data
@@ -17777,7 +18138,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/controllers/portal.py:0
 msgid "Some required fields are empty."
-msgstr ""
+msgstr "空欄の必須項目があります。"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report_column__sortable
@@ -19382,7 +19743,7 @@ msgstr "配送先は会計ポジションの計算に使われます。"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "The document sequence can be edited on all documents."
-msgstr ""
+msgstr "ドキュメントの採番(シーケンス)は、すべてのドキュメントで編集できます。"
 
 #. module: account
 #: model:ir.model.constraint,message:account.constraint_account_move_check_document_tax_mode_set
@@ -19630,6 +19991,9 @@ msgid ""
 "Please verify the dates, namely the taxable supply one, or the following "
 "lock dates to proceed: %(lock_date_info)s."
 msgstr ""
+"すでに発行済みの税務申告書に影響を与えるため、この操作は拒否されました。続行"
+"するには、日付(具体的には課税取引日)または以下のロック日を確認してください：%"
+"(lock_date_info)s"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_bank_statement_line__foreign_currency_id
@@ -20014,6 +20378,8 @@ msgid ""
 "The taxable supply date is set prior to: %(lock_date_info)s; posting will be "
 "refused."
 msgstr ""
+"課税取引日が%(lock_date_info)sより前に設定されているため、記帳は拒否されま"
+"す。"
 
 #. module: account
 #. odoo-python
@@ -21857,7 +22223,7 @@ msgstr ""
 #. module: account
 #: model_terms:web_tutorial.step,message:account.account_tutorial_step_invoice_form_invoice_payment_term_id
 msgid "When should your customer pay? Pick the payment terms."
-msgstr ""
+msgstr "顧客の支払期日はいつですか？支払条件を選択してください。"
 
 #. module: account
 #. odoo-python
@@ -21880,6 +22246,7 @@ msgid ""
 "Who are you invoicing? Type a few letters to find the customer, or create a "
 "new one."
 msgstr ""
+"請求先の顧客は誰ですか?数文字入力して検索するか、新規作成してください。"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_setup_bank_manual_config__new_journal_name
@@ -22515,6 +22882,8 @@ msgid ""
 "You cannot modify the account number, partner or payment settings of an "
 "account that has been trusted."
 msgstr ""
+"信頼済みとして承認された銀行口座の口座番号、取引先、または支払設定は変更でき"
+"ません。"
 
 #. module: account
 #. odoo-python
@@ -23395,7 +23764,7 @@ msgstr "はハッシュでセキュアされます。"
 #. odoo-python
 #: code:addons/account/wizard/account_move_send_batch_wizard.py:0
 msgid "without email address"
-msgstr ""
+msgstr "メールアドレスなし"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.autopost_bills_wizard

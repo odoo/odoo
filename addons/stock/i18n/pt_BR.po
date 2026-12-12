@@ -18,18 +18,18 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:37+0000\n"
-"PO-Revision-Date: 2026-08-31 21:17+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"POT-Creation-Date: 2026-12-11 17:36+0000\n"
+"PO-Revision-Date: 2026-12-12 22:35+0000\n"
+"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
-"s19-4/stock/pt_BR/>\n"
+"s20-1/stock/pt_BR/>\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: stock
 #. odoo-python
@@ -230,14 +230,6 @@ msgid "%(name)s Sequence storage"
 msgstr "%(name)s Sequência de armazenamento"
 
 #. module: stock
-#. odoo-javascript
-#: code:addons/stock/static/src/views/location_form/stock_location_form_view.js:0
-msgid ""
-"%(name)s now has sublocations.\n"
-"Keep storing in %(name)s itself, or only in its sublocations?"
-msgstr ""
-
-#. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_location.py:0
 msgid ""
@@ -245,6 +237,9 @@ msgid ""
 "1. Empty/transfer the stock to its sublocations.\n"
 "2. Set %(name)s as \"Virtual\"."
 msgstr ""
+"%(name)s ainda tem estoque.\n"
+"1. Esvazie/transfira o estoque para seus sublocais.\n"
+"2. Defina %(name)s como \"Virtual\"."
 
 #. module: stock
 #. odoo-python
@@ -374,7 +369,7 @@ msgstr ""
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_package_view_form
 msgid "(computed:"
-msgstr ""
+msgstr "(calculado:"
 
 #. module: stock
 #. odoo-python
@@ -507,7 +502,7 @@ msgstr "1 semana"
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__lot_label_layout__print_format__4x12
 msgid "4 x 12 per page"
-msgstr ""
+msgstr "4 x 12 por página"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_view_help
@@ -515,6 +510,8 @@ msgid ""
 "<br/>\n"
 "                        Want to speed up operations?"
 msgstr ""
+"<br/>\n"
+"                        Quer acelerar as operações?"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_warn_insufficient_qty_form_view
@@ -857,7 +854,7 @@ msgstr "<span class=\"o_stat_text\">Capacidades de armazenamento</span>"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_warehouse
 msgid "<span class=\"o_stat_text\">Sublocations</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Sublocais</span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
@@ -1961,7 +1958,7 @@ msgstr "Disponível"
 #. odoo-javascript
 #: code:addons/stock/static/src/stock_forecasted/forecasted_details.js:0
 msgid "Available Inventory"
-msgstr ""
+msgstr "Inventário disponível"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_product_search_form_view
@@ -2045,7 +2042,7 @@ msgstr "Código de barras"
 #. module: stock
 #: model:ir.ui.menu,name:stock.menu_wms_barcode_nomenclature_all
 msgid "Barcode Formats"
-msgstr ""
+msgstr "Formatos de Código de Barras"
 
 #. module: stock
 #: model:ir.model,name:stock.model_barcode_rule
@@ -2206,12 +2203,6 @@ msgstr ""
 "O texto abaixo serve como sugestão e não é de responsabilidade da Odoo S.A."
 
 #. module: stock
-#. odoo-javascript
-#: code:addons/stock/static/src/views/location_form/stock_location_form_view.js:0
-msgid "Both"
-msgstr ""
-
-#. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package__quant_ids
 msgid "Bulk Content"
 msgstr "Conteúdo em massa"
@@ -2219,7 +2210,7 @@ msgstr "Conteúdo em massa"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__bulk_volume
 msgid "Bulk Volume"
-msgstr ""
+msgstr "Volume a granel"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__weight_bulk
@@ -2859,6 +2850,8 @@ msgid ""
 "Create new putaway rules to automatically dispatch specific products to "
 "their appropriate destination locations upon receipt."
 msgstr ""
+"Crie novas regras de armazenamento para encaminhar automaticamente produtos "
+"específicos para seus locais de destino apropriados no recebimento."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
@@ -3714,7 +3707,7 @@ msgstr "Rota de destino"
 #: model:ir.actions.act_window,name:stock.stock_quant_action
 #: model:ir.ui.menu,name:stock.menu_valuation
 msgid "Detailed Inventory"
-msgstr ""
+msgstr "Inventário detalhado"
 
 #. module: stock
 #: model:ir.actions.act_window,name:stock.action_picking_detailed_moves
@@ -3875,6 +3868,8 @@ msgid ""
 "Display instructions tailored to the customer or vendor on inventory "
 "operations."
 msgstr ""
+"Exibir instruções personalizadas para o cliente ou fornecedor nas operações "
+"de inventário."
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_package_type__package_use__disposable
@@ -4023,7 +4018,7 @@ msgstr "Habilitar transferências em lote, por onda e por cluster"
 #: model:ir.model.fields,field_description:stock.field_stock_orderpoint_snooze__snoozed_until
 #: model:ir.model.fields,field_description:stock.field_stock_picking_batch__end_date
 msgid "End Date"
-msgstr ""
+msgstr "Data de término"
 
 #. module: stock
 #: model_terms:digest.tip,tip_description:stock.digest_tip_stock_0
@@ -4322,7 +4317,7 @@ msgstr "Peso previsto"
 #. odoo-javascript
 #: code:addons/stock/static/src/allocation_report/product_line/product_line.xml:0
 msgid "Forecasted report"
-msgstr ""
+msgstr "Relatório de previsão"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_replenishment_info__product_max_qty
@@ -4761,6 +4756,8 @@ msgid ""
 "If set to Automatic, put pickings into batches as they are confirmed when "
 "possible."
 msgstr ""
+"Se definido como Automático, coloca as separações em lotes conforme forem "
+"confirmadas, quando possível."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_move_line__result_package_id
@@ -5289,7 +5286,7 @@ msgstr "Local do inventário"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_location_search
 msgid "Inventory Locations"
-msgstr ""
+msgstr "Locais de inventário"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_location__usage__inventory
@@ -5305,12 +5302,12 @@ msgstr "Locais de perda de inventário"
 #. module: stock
 #: model:ir.actions.act_window,name:stock.stock_move_action_outgoing
 msgid "Inventory Moves (deliveries)"
-msgstr ""
+msgstr "Movimentações de inventário (entregas)"
 
 #. module: stock
 #: model:ir.actions.act_window,name:stock.stock_move_action_incoming
 msgid "Inventory Moves (receipts)"
-msgstr ""
+msgstr "Movimentações de inventário (recebimentos)"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__inventory_name
@@ -5345,7 +5342,7 @@ msgstr "Rota de inventário"
 #. module: stock
 #: model:ir.actions.act_window,name:stock.action_stock_rules_report
 msgid "Inventory Rules Report"
-msgstr ""
+msgstr "Relatório de regras de inventário"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_quant_form_editable
@@ -5421,7 +5418,7 @@ msgstr "Está assinado"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__is_snoozed
 msgid "Is Snoozed"
-msgstr ""
+msgstr "Está adiado"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move_line__is_entire_pack
@@ -5961,7 +5958,7 @@ msgstr "Nome do local de destino"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_location_search
 msgid "Location Tree"
-msgstr ""
+msgstr "Árvore de locais"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_location__usage
@@ -6053,7 +6050,7 @@ msgstr "Números de lote"
 #: code:addons/stock/controllers/template.py:0
 #: model:ir.model.fields,field_description:stock.field_stock_quant__lot_name
 msgid "Lot or Serial Number"
-msgstr ""
+msgstr "Lote ou número de série"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__picking_label_type__label_type__lots
@@ -6169,7 +6166,7 @@ msgstr ""
 #. module: stock
 #: model:ir.actions.act_window,name:stock.action_product_replenish
 msgid "Low on inventory? Let's replenish."
-msgstr ""
+msgstr "Inventário baixo? Vamos reabastecer."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse__mto_pull_id
@@ -6448,7 +6445,7 @@ msgstr "Modo"
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/popover_widget.xml:0
 msgid "More information"
-msgstr ""
+msgstr "Mais informações"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_label_layout__move_ids
@@ -6798,7 +6795,7 @@ msgstr "Nenhuma regra de armazenamento encontrada. Vamos criar uma!"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_view_help
 msgid "No receipts yet! Create a new one."
-msgstr ""
+msgstr "Ainda não há recebimentos! Crie um novo."
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.action_orderpoint
@@ -6884,12 +6881,14 @@ msgid ""
 "Nothing to relocate: please check the selected quantities' locations and "
 "packages."
 msgstr ""
+"Nada para realocar: verifique os locais e as embalagens das quantidades "
+"selecionadas."
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/wizard/stock_quant_relocate.py:0
 msgid "Nothing to relocate: please check the selected quantities' locations."
-msgstr ""
+msgstr "Nada para realocar: verifique os locais das quantidades selecionadas."
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__res_company__annual_inventory_month__11
@@ -7951,7 +7950,7 @@ msgstr "Imprimir etiqueta como:"
 #. odoo-javascript
 #: code:addons/stock/static/src/allocation_report/out_line/out_line.xml:0
 msgid "Print labels"
-msgstr ""
+msgstr "Imprimir etiquetas"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_product_label_layout__print_packaging
@@ -8224,13 +8223,13 @@ msgstr "Produto com rastreamento"
 #. odoo-python
 #: code:addons/stock/controllers/template.py:0
 msgid "Product/Display Name"
-msgstr ""
+msgstr "Produto/Nome de exibição"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/controllers/template.py:0
 msgid "Product/ID"
-msgstr ""
+msgstr "Produto"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_product__property_stock_production
@@ -8681,7 +8680,7 @@ msgstr "Motivo da realocação"
 #: model:ir.model.fields,help:stock.field_stock_warehouse_orderpoint__snooze_info
 #: model:ir.model.fields,help:stock.field_stock_warehouse_orderpoint__snooze_reason
 msgid "Reason for snoozing this orderpoint."
-msgstr ""
+msgstr "Motivo para adiar este ponto de pedido."
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__code__incoming
@@ -8770,6 +8769,10 @@ msgid ""
 "                            locations management traceability, quality "
 "control, etc."
 msgstr ""
+"Reduza rupturas de estoque com alertas, aplicativo de código de barras, "
+"propostas de reabastecimento,\n"
+"                            rastreabilidade no gerenciamento de locais, "
+"controle de qualidade, etc."
 
 #. module: stock
 #. odoo-javascript
@@ -8849,13 +8852,13 @@ msgstr "Realocar seu estoque"
 #. odoo-python
 #: code:addons/stock/wizard/stock_quant_relocate.py:0
 msgid "Relocation Request"
-msgstr ""
+msgstr "Solicitações de alocação"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/wizard/stock_quant_relocate.py:0
 msgid "Relocation Request: %(message)s"
-msgstr ""
+msgstr "Solicitação de realocação: %(message)s"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_internal_search
@@ -9057,7 +9060,7 @@ msgstr "Relatórios"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_quant_relocate_view_form
 msgid "Request Relocation"
-msgstr ""
+msgstr "Solicitar realocação"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_quant_tree_inventory_editable
@@ -9195,7 +9198,7 @@ msgstr "Guia de devolução"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
 msgid "Return Type"
-msgstr ""
+msgstr "Tipo de devolução"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__return_id
@@ -9882,7 +9885,7 @@ msgstr "Envio"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
 msgid "Shipping Information"
-msgstr ""
+msgstr "Informações de envio"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__move_type
@@ -9895,7 +9898,7 @@ msgstr "Política de envio"
 #: model:ir.model.fields,field_description:stock.field_stock_package__shipping_volume
 #: model_terms:ir.ui.view,arch_db:stock.vpicktree
 msgid "Shipping Volume"
-msgstr ""
+msgstr "Volume de envio"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package__shipping_weight
@@ -10095,7 +10098,7 @@ msgstr "Adiar"
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__snooze_info
 #: model_terms:ir.ui.view,arch_db:stock.view_warehouse_orderpoint_tree_editable
 msgid "Snooze Info"
-msgstr ""
+msgstr "Informações de adiamento"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_orderpoint_snooze
@@ -10105,7 +10108,7 @@ msgstr "Adiar ponto de pedido"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__snooze_reason
 msgid "Snooze Reason"
-msgstr ""
+msgstr "Motivo do adiamento"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_orderpoint_snooze__predefined_date
@@ -10567,13 +10570,7 @@ msgstr "Sublocal"
 #: model_terms:ir.ui.view,arch_db:stock.view_location_search
 #: model_terms:ir.ui.view,arch_db:stock.view_warehouse
 msgid "Sublocations"
-msgstr ""
-
-#. module: stock
-#. odoo-javascript
-#: code:addons/stock/static/src/views/location_form/stock_location_form_view.js:0
-msgid "Sublocations only"
-msgstr ""
+msgstr "Sublocais"
 
 #. module: stock
 #. odoo-javascript
@@ -10684,12 +10681,12 @@ msgstr ""
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package__weight_uom_rounding
 msgid "Technical field indicating weight's number of decimal places"
-msgstr ""
+msgstr "Campo técnico que indica o número de casas decimais do peso"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package__weight_is_kg
 msgid "Technical field indicating whether weight uom is kg or not (i.e. lb)"
-msgstr ""
+msgstr "Campo técnico que indica se a UdM de peso é kg ou não (ou seja, lb)"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking__show_check_availability
@@ -11096,7 +11093,7 @@ msgstr "A regra de estoque que criou essa movimentação de estoque"
 #. odoo-python
 #: code:addons/stock/wizard/stock_quant_relocate.py:0
 msgid "The transfer request has been created"
-msgstr ""
+msgstr "A solicitação de transferência foi criada"
 
 #. module: stock
 #. odoo-python
@@ -11289,6 +11286,8 @@ msgid ""
 "This note is added to receipt orders (e.g., where to store the product in "
 "the warehouse)."
 msgstr ""
+"Esta nota é adicionada às ordens de recebimento (ex.: onde armazenar o "
+"produto no armazém)."
 
 #. module: stock
 #. odoo-python
@@ -11564,12 +11563,12 @@ msgstr "Total reservado"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.vpicktree
 msgid "Total Shipping Volume"
-msgstr ""
+msgstr "Volume total de envio"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.vpicktree
 msgid "Total Shipping Weight"
-msgstr ""
+msgstr "Peso total de envio"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking__shipping_volume
@@ -11577,6 +11576,8 @@ msgid ""
 "Total Volume of packages.Packages with no shipping volume specified will "
 "default to their inner pacakages' or products' total volume. "
 msgstr ""
+"Volume total dos pacotes. Pacotes sem volume de envio especificado usarão "
+"como padrão o volume total de seus pacotes internos ou produtos. "
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_category__total_route_ids
@@ -11586,18 +11587,18 @@ msgstr "Rotas totais"
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking__bulk_volume
 msgid "Total volume of products which are not in a package."
-msgstr ""
+msgstr "Volume total dos produtos que não estão em uma embalagem."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_package__shipping_volume
 #: model:ir.model.fields,help:stock.field_stock_package__volume
 msgid "Total volume of the package."
-msgstr ""
+msgstr "Volume total do pacote."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_package__weight
 msgid "Total weight of all the products contained in the package."
-msgstr ""
+msgstr "Peso total de todos os produtos contidos na embalagem."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking__shipping_weight
@@ -11623,7 +11624,7 @@ msgstr "Peso total da embalagem."
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking__weight
 msgid "Total weight of the products in the picking."
-msgstr ""
+msgstr "Peso total dos produtos na separação."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.product_template_form_view_stock
@@ -11966,7 +11967,7 @@ msgstr "Cancelar reserva"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_warehouse_orderpoint_tree_editable
 msgid "Unsnooze"
-msgstr ""
+msgstr "Cancelar adiamento"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__unwanted_replenish
@@ -12144,7 +12145,7 @@ msgstr "Visível para todos"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package__volume
 msgid "Volume"
-msgstr ""
+msgstr "Volume"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__shipping_volume
@@ -12154,13 +12155,13 @@ msgstr "Volume para envio"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
 msgid "Volume for shipping"
-msgstr ""
+msgstr "Volume para envio"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package__volume_uom_name
 #: model:ir.model.fields,field_description:stock.field_stock_picking__volume_uom_name
 msgid "Volume unit of measure label"
-msgstr ""
+msgstr "Rótulo da unidade de medida de volume"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking
@@ -12375,7 +12376,7 @@ msgstr "Peso para envio"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
 msgid "Weight for shipping"
-msgstr ""
+msgstr "Peso para envio"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_package_type__base_weight
@@ -12541,12 +12542,6 @@ msgstr ""
 "Ao validar a transferência, os produtos serão retirados deste proprietário."
 
 #. module: stock
-#. odoo-javascript
-#: code:addons/stock/static/src/views/location_form/stock_location_form_view.js:0
-msgid "Where to store products?"
-msgstr ""
-
-#. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__additional
 msgid "Whether the move was added after the picking's confirmation"
 msgstr "Se a movimentação foi adicionada após a confirmação da separação"
@@ -12554,7 +12549,7 @@ msgstr "Se a movimentação foi adicionada após a confirmação da separação"
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_warehouse_orderpoint__is_snoozed
 msgid "Whether this orderpoint is snoozed or not."
-msgstr ""
+msgstr "Indica se este ponto de pedido está adiado ou não."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package_type__width
@@ -12815,6 +12810,8 @@ msgstr ""
 msgid ""
 "You cannot create a lot number for untracked products. (%(product_name)s)"
 msgstr ""
+"Não é possível criar um número de lote para produtos não rastreados. (%"
+"(product_name)s)"
 
 #. module: stock
 #. odoo-python
@@ -12973,7 +12970,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock/wizard/stock_quant_relocate.py:0
 msgid "You need to create an internal operation type for your warehouse."
-msgstr ""
+msgstr "Você precisa criar um tipo de operação interna para o seu armazém."
 
 #. module: stock
 #. odoo-python
@@ -13290,7 +13287,7 @@ msgstr "ex. PS0032"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
 msgid "e.g. Receipts"
-msgstr ""
+msgstr "ex.: Recebimentos"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_move_line_operation_tree
@@ -13454,3 +13451,6 @@ msgid ""
 msgstr ""
 "Pedido de entrega de {{ object.company_id.name }} (Ref. {{ object.name or 'n/"
 "d' }})"
+
+#~ msgid "Both"
+#~ msgstr "Ambos"

@@ -9,16 +9,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 17:38+0000\n"
-"PO-Revision-Date: 2026-08-31 15:10+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"PO-Revision-Date: 2026-12-12 22:34+0000\n"
+"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
-"s19-4/loyalty/pt_BR/>\n"
+"s20-1/loyalty/pt_BR/>\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: loyalty
 #: model:ir.model.fields,help:loyalty.field_loyalty_program__trigger
@@ -376,6 +376,19 @@ msgid ""
 "                                <span class=\"o_stat_text\" "
 "invisible=\"program_type != 'ewallet'\">eWallets</span>"
 msgstr ""
+"<span class=\"o_stat_text\" invisible=\"program_type not in ('coupons', "
+"'next_order_coupons')\">Cupons</span>\n"
+"                                <span class=\"o_stat_text\" "
+"invisible=\"program_type != 'loyalty'\">Cartões de recompensa</span>\n"
+"                                <span class=\"o_stat_text\" "
+"invisible=\"program_type not in ('promotion', 'buy_x_get_y')\">Promoções</"
+"span>\n"
+"                                <span class=\"o_stat_text\" "
+"invisible=\"program_type != 'promo_code'\">Desconto</span>\n"
+"                                <span class=\"o_stat_text\" "
+"invisible=\"program_type != 'gift_card'\">Cartões-presente</span>\n"
+"                                <span class=\"o_stat_text\" "
+"invisible=\"program_type != 'ewallet'\">Carteiras digitais</span>"
 
 #. module: loyalty
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_report
@@ -639,7 +652,7 @@ msgstr "Ativo"
 #: model:ir.model.fields,field_description:loyalty.field_res_partner__loyalty_card_count
 #: model:ir.model.fields,field_description:loyalty.field_res_users__loyalty_card_count
 msgid "Active reward cards"
-msgstr ""
+msgstr "Cartões de recompensa ativos"
 
 #. module: loyalty
 #. odoo-javascript
@@ -753,7 +766,7 @@ msgstr "Saldo"
 #. odoo-python
 #: code:addons/loyalty/wizard/loyalty_card_update_balance.py:0
 msgid "Balance update"
-msgstr ""
+msgstr "Atualização de saldo"
 
 #. module: loyalty
 #: model_terms:ir.ui.view,arch_db:loyalty.gift_card_report
@@ -1073,7 +1086,7 @@ msgstr "Descontos e Fidelidade"
 #. module: loyalty
 #: model:ir.actions.act_window,name:loyalty.loyalty_program_discount_loyalty_action
 msgid "Discount & Rewards"
-msgstr ""
+msgstr "Descontos e recompensas"
 
 #. module: loyalty
 #: model:ir.model.fields,field_description:loyalty.field_loyalty_reward__discount_applicability
@@ -1460,7 +1473,7 @@ msgstr "Inativo"
 #. odoo-python
 #: code:addons/loyalty/wizard/loyalty_generate_wizard.py:0
 msgid "Initial balance"
-msgstr ""
+msgstr "Saldo inicial"
 
 #. module: loyalty
 #. odoo-python
@@ -1919,14 +1932,14 @@ msgstr "Recompensa"
 #. module: loyalty
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_program_view_help
 msgid "Reward Card"
-msgstr ""
+msgstr "Cartão de recompensa"
 
 #. module: loyalty
 #. odoo-python
 #: code:addons/loyalty/models/loyalty_program.py:0
 #: model_terms:ir.ui.view,arch_db:loyalty.res_partner_form
 msgid "Reward Cards"
-msgstr ""
+msgstr "Cartões de recompensa"
 
 #. module: loyalty
 #: model:ir.model.fields,field_description:loyalty.field_loyalty_rule__reward_point_mode
@@ -1982,47 +1995,47 @@ msgstr "Erro de entrega de SMS"
 #. module: loyalty
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_program_view_help
 msgid "Select Buy X Get Y template"
-msgstr ""
+msgstr "Selecionar modelo de Compre X, leve Y"
 
 #. module: loyalty
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_program_view_help
 msgid "Select Coupon template"
-msgstr ""
+msgstr "Selecionar modelo de cupom"
 
 #. module: loyalty
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_program_view_help
 msgid "Select Gift Card template"
-msgstr ""
+msgstr "Selecionar modelo de cartão-presente"
 
 #. module: loyalty
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_program_view_help
 msgid "Select Loyalty Card template"
-msgstr ""
+msgstr "Selecionar modelo de cartão de fidelidade"
 
 #. module: loyalty
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_program_view_help
 msgid "Select Next Order Coupon template"
-msgstr ""
+msgstr "Selecionar modelo de cupom para próximo pedido"
 
 #. module: loyalty
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_program_view_help
 msgid "Select Promo Code template"
-msgstr ""
+msgstr "Selecionar modelo de código promocional"
 
 #. module: loyalty
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_program_view_help
 msgid "Select Promotional Program template"
-msgstr ""
+msgstr "Selecionar modelo de programa promocional"
 
 #. module: loyalty
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_program_view_help
 msgid "Select Reward Card template"
-msgstr ""
+msgstr "Selecionar modelo de cartão de recompensa"
 
 #. module: loyalty
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_program_view_help
 msgid "Select eWallet template"
-msgstr ""
+msgstr "Selecionar modelo de carteira digital"
 
 #. module: loyalty
 #: model:ir.model.fields.selection,name:loyalty.selection__loyalty_generate_wizard__mode__selected

@@ -16,10 +16,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:37+0000\n"
-"PO-Revision-Date: 2026-09-09 13:58+0000\n"
-"Last-Translator: \"Cécile Collart (cco)\" <cco@odoo.com>\n"
-"Language-Team: French <https://translate.odoo.com/projects/odoo-master/"
+"POT-Creation-Date: 2026-12-11 17:36+0000\n"
+"PO-Revision-Date: 2026-12-09 17:42+0000\n"
+"Last-Translator: Weblate Translation Memory <noreply-mt-weblate-translation-"
+"memory@weblate.org>\n"
+"Language-Team: French <https://translate.odoo.com/projects/odoo-s20-1/"
 "hr_holidays/fr/>\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -27,7 +28,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr_holidays
 #. odoo-python
@@ -180,7 +181,7 @@ msgstr "%(duration)s"
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave_display_name_mixin.py:0
 msgid "%(duration)s %(work_entry_type)s"
-msgstr ""
+msgstr "%(duration)s %(work_entry_type)s"
 
 #. module: hr_holidays
 #. odoo-python
@@ -286,13 +287,13 @@ msgstr "%(success_count)s demande(s) de congés créée(s) avec succès."
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_work_entry_type.py:0
 msgid "%(time)g days left"
-msgstr ""
+msgstr "%(time)g jours restants"
 
 #. module: hr_holidays
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_work_entry_type.py:0
 msgid "%(time)g hours left"
-msgstr ""
+msgstr "%(time)g heures restantes"
 
 #. module: hr_holidays
 #. odoo-python
@@ -348,6 +349,12 @@ msgid ""
 "                                            <span class=\"text-muted text-"
 "nowrap\" invisible=\"work_entry_type_request_unit == 'hour'\">day(s)</span>"
 msgstr ""
+")\n"
+"                                            <span class=\"text-muted text-"
+"nowrap\" invisible=\"work_entry_type_request_unit != 'hour'\">heure(s)</"
+"span>\n"
+"                                            <span class=\"text-muted text-"
+"nowrap\" invisible=\"work_entry_type_request_unit == 'hour'\">jour(s)</span>"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -468,6 +475,8 @@ msgid ""
 "<i class=\"oi mx-2\" data-icon=\"east\" aria-label=\"to\" title=\"To\" "
 "invisible=\"accrual_plan_id or state not in ['confirm', 'refuse']\"/>"
 msgstr ""
+"<i class=\"oi mx-2\" data-icon=\"east\" aria-label=\"to\" title=\"To\" "
+"invisible=\"accrual_plan_id or state not in ['confirm', 'refuse']\"/>"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_allocation_generate_multi_wizard_view_form
@@ -669,6 +678,8 @@ msgid ""
 "<span class=\"text-danger\" invisible=\"not work_entry_type_support_document "
 "or supported_attachment_ids or state != 'confirm'\">Required</span>"
 msgstr ""
+"<span class=\"text-danger\" invisible=\"not work_entry_type_support_document "
+"or supported_attachment_ids or state != 'confirm'\">Requis</span>"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_work_entry_type_view_form
@@ -687,6 +698,10 @@ msgid ""
 "                                            <span class=\"text-muted text-"
 "nowrap\" invisible=\"work_entry_type_request_unit == 'hour'\">day(s)</span>"
 msgstr ""
+"<span class=\"text-muted text-nowrap\" "
+"invisible=\"work_entry_type_request_unit != 'hour'\">heure(s)</span>\n"
+"                                            <span class=\"text-muted text-"
+"nowrap\" invisible=\"work_entry_type_request_unit == 'hour'\">jour(s)</span>"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_form
@@ -751,7 +766,7 @@ msgstr "<span class=\"text-muted\">Montant</span>"
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_form
 msgid "<span class=\"text-nowrap\">remaining out of</span>"
-msgstr ""
+msgstr "<span class=\"text-nowrap\">restant sur</span>"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_level_view_form
@@ -866,6 +881,8 @@ msgid ""
 "A half day is a time off of its own, it cannot start or end a time off of "
 "several days."
 msgstr ""
+"Une demi-journée est un congé à part entière, elle ne peut pas commencer ou "
+"terminer un congé de plusieurs jours."
 
 #. module: hr_holidays
 #. odoo-python
@@ -1217,7 +1234,7 @@ msgstr "Allouer à"
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_employee_type_report__holiday_status__allocated
 msgid "Allocated"
-msgstr ""
+msgstr "Alloué"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_allocation__duration_display
@@ -1621,12 +1638,12 @@ msgstr "Peut approuver"
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_report_calendar__can_delete
 msgid "Can Delete"
-msgstr ""
+msgstr "Peut supprimer"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_report_calendar__can_expand
 msgid "Can Expand"
-msgstr ""
+msgstr "Peut développer"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_allocation__can_refuse
@@ -1636,7 +1653,7 @@ msgstr "Peut refuser"
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_allocation__can_submit
 msgid "Can Submit"
-msgstr ""
+msgstr "Peut soumettre"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_allocation__can_validate
@@ -1829,7 +1846,7 @@ msgstr "Société"
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_work_entry_type__company_has_country
 msgid "Company Has Country"
-msgstr ""
+msgstr "La société a un pays"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -2256,7 +2273,7 @@ msgstr "Afficher les congés dans le calendrier"
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_work_entry_type__display_virtual_remaining_leaves
 msgid "Displayed Virtual Remaining Time Off"
-msgstr ""
+msgstr "Congés restants virtuels affichés"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -2909,7 +2926,7 @@ msgstr "Statut incorrect pour une nouvelle allocation"
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_load_public_holiday_wizard__info_message
 msgid "Info Message"
-msgstr ""
+msgstr "Message d'information"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__message_is_follower
@@ -2920,7 +2937,7 @@ msgstr "Est un abonné"
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_allocation__is_manager
 msgid "Is Manager"
-msgstr ""
+msgstr "Est responsable"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_allocation__is_name_custom
@@ -3262,7 +3279,7 @@ msgstr "Mensuel"
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_accrual_level__monthly_option
 msgid "Monthly Option"
-msgstr ""
+msgstr "Option mensuelle"
 
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_accrual_level__accrual_validity_type__month
@@ -3665,7 +3682,7 @@ msgstr "Gestionnaire : Gérer toutes les demandes"
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_accrual_level__weekly_option__date
 msgid "On"
-msgstr ""
+msgstr "Le"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -3682,22 +3699,22 @@ msgstr "En congé"
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_accrual_level__monthly_option__date
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_accrual_level__yearly_option__date
 msgid "On the"
-msgstr ""
+msgstr "Le"
 
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_accrual_level__yearly_option__anniversary
 msgid "On the Allocation date's anniversary"
-msgstr ""
+msgstr "À l'anniversaire de la date d'allocation"
 
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_accrual_level__monthly_option__anniversary
 msgid "On the Allocation date's day of the month"
-msgstr ""
+msgstr "Le jour du mois de la date d'allocation"
 
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_accrual_level__weekly_option__anniversary
 msgid "On the Allocation date's day of the week"
-msgstr ""
+msgstr "Le jour de la semaine de la date d'allocation"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -3763,7 +3780,7 @@ msgstr "Seul un manager peut modifier un congé annulé."
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave_allocation.py:0
 msgid "Only a refused allocation can be submitted again."
-msgstr ""
+msgstr "Seule une allocation refusée peut être soumise à nouveau."
 
 #. module: hr_holidays
 #. odoo-python
@@ -3814,7 +3831,7 @@ msgstr "Vue d'ensemble"
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_search_hr_holidays_employee_type_report
 msgid "Partial Workers"
-msgstr ""
+msgstr "Travailleurs à temps partiel"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -3998,7 +4015,7 @@ msgstr "Heures restantes"
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_work_entry_type__remaining_leaves_label
 msgid "Remaining Leaves Label"
-msgstr ""
+msgstr "Libellé des congés restants"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_employee_public_form_view_inherit
@@ -4318,6 +4335,8 @@ msgid ""
 "Some public holidays for %(year)s are already present in the system and have "
 "been excluded from the list below for: %(companies)s."
 msgstr ""
+"Certains jours fériés pour %(year)s sont déjà présents dans le système et "
+"ont été exclus de la liste ci-dessous pour : %(companies)s."
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__source_leave_id
@@ -4389,7 +4408,7 @@ msgstr "Grève"
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_allocation_view_form
 msgid "Submit"
-msgstr ""
+msgstr "Envoyer"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -4793,7 +4812,7 @@ msgstr "Jeudi"
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_search_hr_holidays_employee_type_report
 msgid "Time Left"
-msgstr ""
+msgstr "Temps restant"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -5119,6 +5138,9 @@ msgid ""
 "gets Work, Out Of Contract and Public holiday: create the other time types "
 "it needs."
 msgstr ""
+"Les types de temps sont spécifiques à chaque pays. Un pays sans types de "
+"temps localisés ne dispose que des types Travail, Hors contrat et Jour "
+"férié : créez les autres types de temps dont il a besoin."
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_report_calendar__tz
@@ -5446,6 +5468,8 @@ msgid ""
 "Virtual Remaining Time Off - Future Time Off linked to an Accrual Plan. Only "
 "used for display"
 msgstr ""
+"Congés restants virtuels - Congés futurs liés à un plan d'acquisition. "
+"Utilisé uniquement pour l'affichage"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_plan_view_form
@@ -5500,7 +5524,7 @@ msgstr "Hebdomadaire"
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_accrual_level__weekly_option
 msgid "Weekly Option"
-msgstr ""
+msgstr "Option hebdomadaire"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_plan_view_form
@@ -5587,7 +5611,7 @@ msgstr "Heures de travail"
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_employee_type_report__working_schedule
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_search_hr_holidays_employee_type_report
 msgid "Working Schedule"
-msgstr ""
+msgstr "Horaire de travail"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_load_public_holiday_wizard__year
@@ -5607,7 +5631,7 @@ msgstr "Gain annuel"
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_accrual_level__yearly_option
 msgid "Yearly Option"
-msgstr ""
+msgstr "Option annuelle"
 
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_accrual_level__start_type__year
@@ -5700,30 +5724,17 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_time_rule_view_form_inherit_hr_holidays
 msgid ""
 "You can define a time type that will be created to count the amount of time "
-"in excess. It cannot be a time type requiring an allocation. The output unit "
-"may be finer than the condition unit (e.g. hour output on a day leave trims "
-"the source to sub-day)."
+"in excess. The output unit may be finer than the condition unit (e.g. hour "
+"output on a day leave trims the source to sub-day)."
 msgstr ""
-"Vous pouvez définir un type de temps qui sera créé pour comptabiliser le "
-"temps excédentaire. Il ne peut pas s'agir d'un type de temps nécessitant une "
-"allocation. L'unité de sortie peut être plus précise que l'unité de la "
-"condition (p. ex. une sortie en heures pour un congé en jours permet de "
-"fractionner le congé d'origine en portions de journée)."
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_time_rule_view_form_inherit_hr_holidays
 msgid ""
 "You can define a time type that will be created to count the amount of time "
-"missing to fulfill the condition. It cannot be a time type requiring an "
-"allocation. The output unit may be finer than the condition unit (e.g. hour "
-"output on a day leave trims the source to sub-day)."
+"missing to fulfill the condition. The output unit may be finer than the "
+"condition unit (e.g. hour output on a day leave trims the source to sub-day)."
 msgstr ""
-"Vous pouvez définir un type de temps qui sera créé pour comptabiliser le "
-"temps manquant pour satisfaire à la condition. Il ne peut pas s'agir d'un "
-"type de temps nécessitant une allocation. L'unité de sortie peut être plus "
-"précise que l'unité de la condition (p. ex. une sortie en heures pour un "
-"congé en jours permet de fractionner le congé d'origine en portions de "
-"journée)."
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_accrual_level__carryover_options
@@ -6127,7 +6138,7 @@ msgstr "Par ex. Événement d’entreprise"
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_generate_multi_wizard_view_form
 msgid "e.g. Compensatory time off, Company unavailability, ..."
-msgstr ""
+msgstr "par ex. congé compensatoire, indisponibilité de la société, ..."
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.resource_calendar_leaves_tree_inherit
@@ -6180,7 +6191,7 @@ msgstr "chaque mois le"
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.xml:0
 msgid "every month on the Allocation date's day of the month."
-msgstr ""
+msgstr "chaque mois le jour du mois de la date d'allocation."
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -6192,7 +6203,7 @@ msgstr "chaque semaine le"
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.xml:0
 msgid "every week on the Allocation date's day of the week."
-msgstr ""
+msgstr "chaque semaine le jour de la semaine de la date d'allocation."
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -6204,7 +6215,7 @@ msgstr "chaque année le"
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.xml:0
 msgid "every year on the Allocation date's anniversary."
-msgstr ""
+msgstr "chaque année à la date anniversaire de la date d'allocation."
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_level_view_form
@@ -6367,3 +6378,28 @@ msgstr "valider"
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.js:0
 msgid "year(s)"
 msgstr "an(s)"
+
+#~ msgid ""
+#~ "You can define a time type that will be created to count the amount of "
+#~ "time in excess. It cannot be a time type requiring an allocation. The "
+#~ "output unit may be finer than the condition unit (e.g. hour output on a "
+#~ "day leave trims the source to sub-day)."
+#~ msgstr ""
+#~ "Vous pouvez définir un type de temps qui sera créé pour comptabiliser le "
+#~ "temps excédentaire. Il ne peut pas s'agir d'un type de temps nécessitant "
+#~ "une allocation. L'unité de sortie peut être plus précise que l'unité de "
+#~ "la condition (p. ex. une sortie en heures pour un congé en jours permet "
+#~ "de fractionner le congé d'origine en portions de journée)."
+
+#~ msgid ""
+#~ "You can define a time type that will be created to count the amount of "
+#~ "time missing to fulfill the condition. It cannot be a time type requiring "
+#~ "an allocation. The output unit may be finer than the condition unit (e.g. "
+#~ "hour output on a day leave trims the source to sub-day)."
+#~ msgstr ""
+#~ "Vous pouvez définir un type de temps qui sera créé pour comptabiliser le "
+#~ "temps manquant pour satisfaire à la condition. Il ne peut pas s'agir d'un "
+#~ "type de temps nécessitant une allocation. L'unité de sortie peut être "
+#~ "plus précise que l'unité de la condition (p. ex. une sortie en heures "
+#~ "pour un congé en jours permet de fractionner le congé d'origine en "
+#~ "portions de journée)."

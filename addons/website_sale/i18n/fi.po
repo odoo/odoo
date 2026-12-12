@@ -31,17 +31,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:37+0000\n"
-"PO-Revision-Date: 2026-09-09 14:03+0000\n"
+"POT-Creation-Date: 2026-12-11 17:36+0000\n"
+"PO-Revision-Date: 2026-12-10 08:22+0000\n"
 "Last-Translator: Saara Hakanen <sahak@odoo.com>\n"
-"Language-Team: Finnish <https://translate.odoo.com/projects/odoo-master/"
+"Language-Team: Finnish <https://translate.odoo.com/projects/odoo-s20-1/"
 "website_sale/fi/>\n"
 "Language: fi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.products
@@ -3706,7 +3706,6 @@ msgstr "Näytä"
 #: model:ir.model.fields,field_description:website_sale.field_website_checkout_alert_mixin__display_name
 #: model:ir.model.fields,field_description:website_sale.field_website_checkout_step__display_name
 #: model:ir.model.fields,field_description:website_sale.field_website_menu__display_name
-#: model:ir.model.fields,field_description:website_sale.field_website_page__display_name
 #: model:ir.model.fields,field_description:website_sale.field_website_sale_extra_field__display_name
 #: model:ir.model.fields,field_description:website_sale.field_website_snippet_filter__display_name
 #: model:ir.model.fields,field_description:website_sale.field_website_track__display_name
@@ -4493,7 +4492,6 @@ msgstr "Hyväksyn"
 #: model:ir.model.fields,field_description:website_sale.field_website_checkout_alert_mixin__id
 #: model:ir.model.fields,field_description:website_sale.field_website_checkout_step__id
 #: model:ir.model.fields,field_description:website_sale.field_website_menu__id
-#: model:ir.model.fields,field_description:website_sale.field_website_page__id
 #: model:ir.model.fields,field_description:website_sale.field_website_sale_extra_field__id
 #: model:ir.model.fields,field_description:website_sale.field_website_snippet_filter__id
 #: model:ir.model.fields,field_description:website_sale.field_website_track__id
@@ -6059,11 +6057,6 @@ msgid "Packaging"
 msgstr "Paketointi"
 
 #. module: website_sale
-#: model:ir.model,name:website_sale.model_website_page
-msgid "Page"
-msgstr "Sivu"
-
-#. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 msgid "Page Width"
@@ -6922,8 +6915,6 @@ msgid "Remove image"
 msgstr "Poista kuva"
 
 #. module: website_sale
-#. odoo-javascript
-#: code:addons/website_sale/static/src/interactions/product_page.js:0
 #: model_terms:ir.ui.view,arch_db:website_sale.cart_lines_quantity
 #: model_terms:ir.ui.view,arch_db:website_sale.product_quantity
 msgid "Remove one"
@@ -8059,8 +8050,7 @@ msgstr ""
 #: model:ir.model.fields,help:website_sale.field_website_checkout_step__website_absolute_url
 msgid "The full absolute URL to access the document through the website."
 msgstr ""
-"Täydellinen absoluuttinen URL-osoite asiakirjan avaamiseen verkkosivun "
-"kautta."
+"Koko absoluuttinen URL-osoite asiakirjan avaamiseen verkkosivun kautta."
 
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_delivery_carrier__website_url
@@ -8070,7 +8060,7 @@ msgstr ""
 #: model:ir.model.fields,help:website_sale.field_website_checkout_step__website_url
 msgid "The full relative URL to access the document through the website."
 msgstr ""
-"Täydellinen relatiivinen URL-osoite asiakirjan avaamiseen verkkosivun kautta."
+"Koko suhteellinen URL-osoite asiakirjan avaamiseksi verkkosivun kautta."
 
 #. module: website_sale
 #. odoo-python
@@ -8117,12 +8107,6 @@ msgstr "Vähimmäismäärän on oltava suurempi tai yhtä suuri kuin 0."
 #: code:addons/website_sale/models/sale_order_line.py:0
 msgid "The minimum quantity to purchase for this product is %(min_qty)s."
 msgstr "Tämän tuotteen vähimmäisostomäärä on %(min_qty)s."
-
-#. module: website_sale
-#. odoo-python
-#: code:addons/website_sale/models/product_template.py:0
-msgid "The minimum quantity to purchase this product is %(min_qty)s."
-msgstr ""
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
@@ -9470,3 +9454,6 @@ msgstr "{{ object.name or 'Product' }} on taas varastossa"
 #: model_terms:ir.ui.view,arch_db:website_sale.product_title
 msgid "{{0}} review(s)"
 msgstr ""
+
+#~ msgid "Page"
+#~ msgstr "Sivu"

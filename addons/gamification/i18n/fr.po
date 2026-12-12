@@ -13,9 +13,9 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 17:39+0000\n"
-"PO-Revision-Date: 2026-08-31 16:35+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: French <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-10 08:22+0000\n"
+"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"Language-Team: French <https://translate.odoo.com/projects/odoo-s20-1/"
 "gamification/fr/>\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -23,7 +23,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: gamification
 #: model:ir.module.module,description:base.module_gamification
@@ -1172,6 +1172,10 @@ msgid ""
 "end date of a challenge (if no period is set) or when the challenge is "
 "manually closed."
 msgstr ""
+"Les badges sont attribués lorsqu'un défi est terminé. Cela se produit soit à "
+"la fin d'une période en cours (par ex. : fin du mois pour un défi mensuel), "
+"soit à la date de fin d'un défi (si aucune période n'est définie), soit "
+"lorsque le défi est clôturé manuellement."
 
 #. module: gamification
 #: model:ir.model.fields,field_description:gamification.field_gamification_goal_definition__batch_mode
@@ -1631,7 +1635,7 @@ msgstr "Niveau de votre badge forum"
 #. module: gamification
 #: model:ir.model.fields,field_description:gamification.field_gamification_challenge__period
 msgid "Frequency"
-msgstr ""
+msgstr "Fréquence"
 
 #. module: gamification
 #: model_terms:ir.ui.view,arch_db:gamification.goal_kanban_view
@@ -2870,6 +2874,8 @@ msgid ""
 "The day a new challenge will be automatically closed. If no frequency is "
 "set, will use this date as the goal end date."
 msgstr ""
+"Le jour où un nouveau défi sera automatiquement clôturé. Si aucune fréquence "
+"n'est définie, cette date sera utilisée comme date de fin de l'objectif."
 
 #. module: gamification
 #: model:ir.model.fields,help:gamification.field_gamification_challenge__start_date
@@ -2877,6 +2883,8 @@ msgid ""
 "The day a new challenge will be automatically started. If no frequency is "
 "set, will use this date as the goal start date."
 msgstr ""
+"Le jour où un nouveau défi sera automatiquement démarré. Si aucune fréquence "
+"n'est définie, cette date sera utilisée comme date de début de l'objectif."
 
 #. module: gamification
 #. odoo-python

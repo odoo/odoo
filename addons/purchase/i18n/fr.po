@@ -14,10 +14,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:37+0000\n"
-"PO-Revision-Date: 2026-09-09 14:11+0000\n"
-"Last-Translator: \"Cécile Collart (cco)\" <cco@odoo.com>\n"
-"Language-Team: French <https://translate.odoo.com/projects/odoo-master/"
+"POT-Creation-Date: 2026-12-11 17:36+0000\n"
+"PO-Revision-Date: 2026-12-09 17:43+0000\n"
+"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"Language-Team: French <https://translate.odoo.com/projects/odoo-s20-1/"
 "purchase/fr/>\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -25,7 +25,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: purchase
 #: model:ir.actions.report,print_report_name:purchase.action_report_purchase_order
@@ -1219,7 +1219,7 @@ msgstr "Fermer"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_tag__color
 msgid "Color"
-msgstr ""
+msgstr "Couleur"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_report__commercial_partner_id
@@ -1641,6 +1641,12 @@ msgid "Extra line with %s "
 msgstr "Ligne supplémentaire avec %s "
 
 #. module: purchase
+#. odoo-python
+#: code:addons/purchase/models/purchase_order.py:0
+msgid "Failed to send the email."
+msgstr ""
+
+#. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__fiscal_position_id
 #: model:ir.model.fields,field_description:purchase.field_purchase_report__fiscal_position_id
 msgid "Fiscal Position"
@@ -1777,7 +1783,7 @@ msgstr "ID"
 #. module: purchase
 #: model:purchase.order.tag,name:purchase.purchase_tag_2
 msgid "IT Equipment"
-msgstr ""
+msgstr "Matériel informatique"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__activity_exception_icon
@@ -2559,7 +2565,7 @@ msgstr ""
 #. module: purchase
 #: model:purchase.order.tag,name:purchase.purchase_tag_1
 msgid "Office Supplies"
-msgstr ""
+msgstr "Fournitures de bureau"
 
 #. module: purchase
 #: model:ir.model.fields.selection,name:purchase.selection__product_template__purchase_method__purchase
@@ -2798,7 +2804,7 @@ msgstr "Priorité"
 #. module: purchase
 #: model:ir.ui.menu,name:purchase.menu_purchase_procurement
 msgid "Procurement"
-msgstr ""
+msgstr "Approvisionnement"
 
 #. module: purchase
 #: model:ir.model,name:purchase.model_product_template
@@ -2884,7 +2890,7 @@ msgstr "Achats"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.view_category_property_form
 msgid "Purchase Accruals"
-msgstr ""
+msgstr "Régularisations d'achat"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_res_config_settings__module_purchase_requisition
@@ -3061,12 +3067,12 @@ msgstr "Nom du bon de commande"
 #: model:ir.model,name:purchase.model_purchase_order_tag
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_tag_form_view
 msgid "Purchase Order Tag"
-msgstr ""
+msgstr "Étiquette de bon de commande"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_tag_tree_view
 msgid "Purchase Order Tags"
-msgstr ""
+msgstr "Étiquettes de bon de commande"
 
 #. module: purchase
 #. odoo-python
@@ -3757,12 +3763,12 @@ msgstr "Liste de prix du fournisseur"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_tag_tree_view
 msgid "Tag Name"
-msgstr ""
+msgstr "Nom de l'étiquette"
 
 #. module: purchase
 #: model:ir.model.constraint,message:purchase.constraint_purchase_order_tag_name_uniq
 msgid "Tag name already exists!"
-msgstr ""
+msgstr "Ce nom d'étiquette existe déjà !"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__tag_ids
@@ -3771,7 +3777,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_view_tree
 #: model_terms:ir.ui.view,arch_db:purchase.view_purchase_order_filter
 msgid "Tags"
-msgstr ""
+msgstr "Étiquettes"
 
 #. module: purchase
 #: model:ir.model,name:purchase.model_account_tax
@@ -4104,6 +4110,8 @@ msgid ""
 "Try removing the top filter to broaden your search\n"
 "                        <br/>"
 msgstr ""
+"Essayez de supprimer le filtre supérieur pour élargir votre recherche\n"
+"                        <br/>"
 
 #. module: purchase
 #: model:ir.model.fields,help:purchase.field_purchase_order__activity_exception_decoration
@@ -4494,7 +4502,7 @@ msgstr "facturation"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_tag_form_view
 msgid "e.g. IT Equipment"
-msgstr ""
+msgstr "par ex. Matériel informatique"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.view_product_supplier_inherit

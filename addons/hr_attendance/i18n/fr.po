@@ -16,9 +16,10 @@ msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 17:37+0000\n"
-"PO-Revision-Date: 2026-09-09 14:04+0000\n"
-"Last-Translator: \"Cécile Collart (cco)\" <cco@odoo.com>\n"
-"Language-Team: French <https://translate.odoo.com/projects/odoo-master/"
+"PO-Revision-Date: 2026-12-09 17:42+0000\n"
+"Last-Translator: Weblate Translation Memory <noreply-mt-weblate-translation-"
+"memory@weblate.org>\n"
+"Language-Team: French <https://translate.odoo.com/projects/odoo-s20-1/"
 "hr_attendance/fr/>\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -26,7 +27,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr_attendance
 #: model:ir.module.module,description:base.module_hr_attendance
@@ -63,13 +64,13 @@ msgstr "%(hours)g h en %(month)s"
 #. odoo-python
 #: code:addons/hr_attendance/models/hr_attendance.py:0
 msgid "%(hours)sh"
-msgstr ""
+msgstr "%(hours)sh"
 
 #. module: hr_attendance
 #. odoo-python
 #: code:addons/hr_attendance/models/hr_attendance.py:0
 msgid "%(hours)sh %(minutes)sm"
-msgstr ""
+msgstr "%(hours)sh %(minutes)smin"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
@@ -97,6 +98,12 @@ msgid ""
 "                                            icon (e.g for work from home)</"
 "em>"
 msgstr ""
+"<em>Essayez l'icône\n"
+"                                            <i class=\"oi oi-filled text-"
+"danger\" data-icon=\"circle\" role=\"img\" aria-label=\"Attendance\" "
+"title=\"Attendance\"/>\n"
+"                                            en haut (par ex. pour le "
+"télétravail)</em>"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_help
@@ -107,6 +114,12 @@ msgid ""
 "title=\"Attendance\"/>\n"
 "                                        icon (e.g for work from home)</em>"
 msgstr ""
+"<em>Essayez l'icône\n"
+"                                        <i class=\"oi oi-filled text-"
+"danger\" data-icon=\"circle\" role=\"img\" aria-label=\"Attendance\" "
+"title=\"Attendance\"/>\n"
+"                                        en haut (p. ex. pour le télétravail)"
+"</em>"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.view_hr_attendance_kanban
@@ -115,11 +128,15 @@ msgid ""
 "title=\"Arrow\"/>\n"
 "                                    <span class=\"text-muted\">Now</span>"
 msgstr ""
+"<i class=\"oi\" data-icon=\"arrow_forward\" aria-label=\"Arrow icon\" "
+"title=\"Arrow\"/>\n"
+"                                    <span class=\"text-muted\">Maintenant</"
+"span>"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.view_hr_attendance_kanban
 msgid "<span class=\"badge rounded-pill text-bg-info\">At Work</span>"
-msgstr ""
+msgstr "<span class=\"badge rounded-pill text-bg-info\">Au travail</span>"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
@@ -134,7 +151,7 @@ msgstr "<span class=\"ms-2\">Heures</span>"
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
 msgid "<span class=\"ms-2\">Minutes</span>"
-msgstr ""
+msgstr "<span class=\"ms-2\">Minutes</span>"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_employee_public_view_form
@@ -175,7 +192,7 @@ msgstr "<span> secondes</span>"
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
 msgid "<span>minutes</span>"
-msgstr ""
+msgstr "<span>minutes</span>"
 
 #. module: hr_attendance
 #: model:ir.model.fields,help:hr_attendance.field_res_company__attendance_tolerance
@@ -184,6 +201,9 @@ msgid ""
 "A check-in or a check-out close enough to the planned time (the planning "
 "shift if any, else the working schedule) is recorded at the planned time."
 msgstr ""
+"Un pointage d'arrivée ou de départ suffisamment proche de l'heure prévue "
+"(selon le créneau planifié le cas échéant, sinon selon l'horaire de travail) "
+"est enregistré à l'heure prévue."
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -237,7 +257,7 @@ msgstr "Tous"
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_break_rule_view_form
 msgid "All companies"
-msgstr ""
+msgstr "Toutes les sociétés"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -264,7 +284,7 @@ msgstr "Employés archivés"
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_my_form_view
 msgid "Are you sure you want to delete this attendance?"
-msgstr ""
+msgstr "Êtes-vous sûr de vouloir supprimer cette présence ?"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
@@ -272,6 +292,8 @@ msgid ""
 "Ask the device for its precise position. The IP address, browser and "
 "approximate location are recorded either way."
 msgstr ""
+"Demander à l'appareil sa position précise. L'adresse IP, le navigateur et la "
+"localisation approximative sont enregistrés dans tous les cas."
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -315,12 +337,12 @@ msgstr "Approbateur présences"
 #. module: hr_attendance
 #: model:ir.model,name:hr_attendance.model_hr_attendance_break_rule
 msgid "Attendance Break Rule"
-msgstr ""
+msgstr "Règle de pause de présence"
 
 #. module: hr_attendance
 #: model:ir.model,name:hr_attendance.model_hr_attendance_break_rule_line
 msgid "Attendance Break Rule Line"
-msgstr ""
+msgstr "Ligne de règle de pause de présence"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -354,7 +376,7 @@ msgstr "URL présence kiosque"
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_break_rule_line__work_hours
 msgid "Attendance Longer Than"
-msgstr ""
+msgstr "Présence supérieure à"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_kiosk_mode
@@ -365,7 +387,7 @@ msgstr "Mode Présence"
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
 msgid "Attendance Rounding"
-msgstr ""
+msgstr "Arrondi des présences"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
@@ -388,7 +410,7 @@ msgstr "Validation des présences"
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_help
 msgid "Attendance icon"
-msgstr ""
+msgstr "Icône de présence"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -530,7 +552,7 @@ msgstr "Badge avec code-barres sur tablette"
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/public_kiosk/public_kiosk_app.xml:0
 msgid "Barcode"
-msgstr ""
+msgstr "Code-barres"
 
 #. module: hr_attendance
 #: model:ir.model.fields.selection,name:hr_attendance.selection__res_company__attendance_kiosk_mode__barcode
@@ -552,7 +574,7 @@ msgstr "Source du code-barres"
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_employee__work_entry_source
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_version__work_entry_source
 msgid "Based on"
-msgstr ""
+msgstr "Basé sur"
 
 #. module: hr_attendance
 #: model:ir.model.fields,help:hr_attendance.field_hr_attendance__in_location
@@ -585,7 +607,7 @@ msgstr "Gestion des pauses au départ"
 #: model:ir.actions.act_window,name:hr_attendance.hr_attendance_break_rule_action
 #: model:ir.ui.menu,name:hr_attendance.menu_hr_attendance_break_rule
 msgid "Break Rules"
-msgstr ""
+msgstr "Règles de pause"
 
 #. module: hr_attendance
 #. odoo-python
@@ -603,7 +625,7 @@ msgstr "Durée de la pause en minutes"
 #. odoo-python
 #: code:addons/hr_attendance/models/hr_attendance_break_rule.py:0
 msgid "Break rule '%(name)s': invalid employee domain %(domain)s"
-msgstr ""
+msgstr "Règle de pause « %(name)s » : domaine d'employés invalide %(domain)s"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -614,7 +636,7 @@ msgstr "Pause :"
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_break_rule__line_ids
 msgid "Breaks"
-msgstr ""
+msgstr "Pauses"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -634,7 +656,7 @@ msgstr "Navigateur"
 #. odoo-python
 #: code:addons/hr_attendance/models/hr_attendance.py:0
 msgid "Browser: %(browser)s"
-msgstr ""
+msgstr "Navigateur : %(browser)s"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -734,13 +756,13 @@ msgstr "Arrivée"
 #. odoo-python
 #: code:addons/hr_attendance/models/hr_attendance.py:0
 msgid "Check in (%(mode)s)"
-msgstr ""
+msgstr "Pointer l'arrivée (%(mode)s)"
 
 #. module: hr_attendance
 #. odoo-python
 #: code:addons/hr_attendance/models/hr_attendance.py:0
 msgid "Check in from %(location)s (%(mode)s)"
-msgstr ""
+msgstr "Arrivée depuis %(location)s (%(mode)s)"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_help
@@ -748,6 +770,8 @@ msgid ""
 "Check in from the top bar when you start and check out when you leave. Your "
 "worked hours will show up here."
 msgstr ""
+"Pointez votre arrivée depuis la barre supérieure lorsque vous commencez et "
+"votre départ lorsque vous partez. Vos heures travaillées s'afficheront ici."
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -759,13 +783,13 @@ msgstr "Départ"
 #. odoo-python
 #: code:addons/hr_attendance/models/hr_attendance.py:0
 msgid "Check out (%(mode)s)"
-msgstr ""
+msgstr "Pointer au départ (%(mode)s)"
 
 #. module: hr_attendance
 #. odoo-python
 #: code:addons/hr_attendance/models/hr_attendance.py:0
 msgid "Check out from %(location)s (%(mode)s)"
-msgstr ""
+msgstr "Pointer au départ depuis %(location)s (%(mode)s)"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__in_image
@@ -776,13 +800,13 @@ msgstr "Image d'arrivée"
 #: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_tolerance
 #: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__attendance_tolerance
 msgid "Check-In/Out Tolerance"
-msgstr ""
+msgstr "Tolérance d'arrivée/départ"
 
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/confirmation/confirmation.xml:0
 msgid "Check-in"
-msgstr ""
+msgstr "Pointage d'arrivée"
 
 #. module: hr_attendance
 #. odoo-python
@@ -800,7 +824,7 @@ msgstr "L'arrivée est enregistrée, mais la photo n'a pas pu être capturée"
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/confirmation/confirmation.xml:0
 msgid "Check-out"
-msgstr ""
+msgstr "Départ"
 
 #. module: hr_attendance
 #: model:ir.model.fields.selection,name:hr_attendance.selection__hr_employee__attendance_state__checked_in
@@ -887,7 +911,7 @@ msgstr "Créer"
 #. module: hr_attendance
 #: model_terms:ir.actions.act_window,help:hr_attendance.hr_attendance_break_rule_action
 msgid "Create a break rule"
-msgstr ""
+msgstr "Créer une règle de pause"
 
 #. module: hr_attendance
 #: model_terms:ir.actions.act_window,help:hr_attendance.hr_employee_attendance_action_kanban
@@ -985,13 +1009,13 @@ msgstr "Afficher l'heure"
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
 msgid "Early Arrivals"
-msgstr ""
+msgstr "Arrivées anticipées"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_tolerance_early_check_in
 #: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__attendance_tolerance_early_check_in
 msgid "Early Arrivals (Minutes)"
-msgstr ""
+msgstr "Arrivées anticipées (minutes)"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1000,18 +1024,18 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__is_early_check_out
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
 msgid "Early Clock Out"
-msgstr ""
+msgstr "Départ anticipé"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
 msgid "Early Departures"
-msgstr ""
+msgstr "Départs anticipés"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_tolerance_early_check_out
 #: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__attendance_tolerance_early_check_out
 msgid "Early Departures (Minutes)"
-msgstr ""
+msgstr "Départs anticipés (minutes)"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1109,12 +1133,12 @@ msgstr "Erreur : impossible de trouver l'employé correspondant."
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
 msgid "Exceeds Daily Limit"
-msgstr ""
+msgstr "Dépasse la limite quotidienne"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
 msgid "Exception Tolerance"
-msgstr ""
+msgstr "Tolérance d'exception"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
@@ -1123,11 +1147,15 @@ msgid ""
 "systray), late check-ins, early check-outs, overtime, undertime, missing "
 "check-outs and conflicts with time off."
 msgstr ""
+"Les exceptions sont les présences modifiées manuellement (et non depuis le "
+"kiosque ou la barre d'état), les arrivées tardives, les départs anticipés, "
+"les heures supplémentaires, les heures manquantes, les pointages de sortie "
+"manquants et les conflits avec les congés."
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__expected_hours
 msgid "Expected Hours"
-msgstr ""
+msgstr "Heures prévues"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1172,13 +1200,13 @@ msgstr "Pour"
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/attendance_tz_warning/attendance_tz_warning_field.js:0
 msgid "For %(employee)s, this is %(check_in)s (%(tz)s)."
-msgstr ""
+msgstr "Pour %(employee)s, il s'agit de %(check_in)s (%(tz)s)."
 
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/attendance_tz_warning/attendance_tz_warning_field.js:0
 msgid "For %(employee)s, this is %(check_in)s – %(check_out)s (%(tz)s)."
-msgstr ""
+msgstr "Pour %(employee)s, il s'agit de %(check_in)s – %(check_out)s (%(tz)s)."
 
 #. module: hr_attendance
 #: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance__day_of_date__4
@@ -1204,6 +1232,8 @@ msgstr "Générer une nouvelle URL"
 #: model_terms:ir.actions.act_window,help:hr_attendance.hr_attendance_break_rule_action
 msgid "Give the attendances a minimum break, by the hours of the attendance."
 msgstr ""
+"Attribuer une pause minimale aux présences en fonction des heures de "
+"présence."
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1244,7 +1274,7 @@ msgstr "A un message"
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/public_kiosk/public_kiosk_app.xml:0
 msgid "Hold it under the reader to check in"
-msgstr ""
+msgstr "Présentez-le au lecteur pour enregistrer votre arrivée"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.view_attendance_tree
@@ -1286,12 +1316,15 @@ msgid ""
 "by its attendances: each one expects the hours it worked, the last one of "
 "the day what remains."
 msgstr ""
+"Heures de l'horaire de travail du jour d'arrivée (congés déduits), réparties "
+"entre ses présences : chacune attend les heures travaillées, et la dernière "
+"de la journée ce qu'il reste."
 
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/confirmation/confirmation.xml:0
 msgid "Hours today"
-msgstr ""
+msgstr "Heures aujourd'hui"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
@@ -1326,7 +1359,7 @@ msgstr "Adresse IP"
 #. odoo-python
 #: code:addons/hr_attendance/models/hr_attendance.py:0
 msgid "IP address: %(ip_address)s"
-msgstr ""
+msgstr "Adresse IP : %(ip_address)s"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1464,13 +1497,13 @@ msgstr "Mis à jour le"
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
 msgid "Late Arrivals"
-msgstr ""
+msgstr "Arrivées tardives"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_tolerance_late_check_in
 #: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__attendance_tolerance_late_check_in
 msgid "Late Arrivals (Minutes)"
-msgstr ""
+msgstr "Arrivées tardives (minutes)"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1479,18 +1512,18 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__is_late_check_in
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
 msgid "Late Clock In"
-msgstr ""
+msgstr "Arrivée tardive"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
 msgid "Late Departures"
-msgstr ""
+msgstr "Départs tardifs"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_tolerance_late_check_out
 #: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__attendance_tolerance_late_check_out
 msgid "Late Departures (Minutes)"
-msgstr ""
+msgstr "Départs tardifs (minutes)"
 
 #. module: hr_attendance
 #: model:ir.model.fields,help:hr_attendance.field_hr_attendance__has_issue
@@ -1498,6 +1531,8 @@ msgid ""
 "Late check-in, early check-out, overtime, undertime or another issue, "
 "flagged on the gantt view."
 msgstr ""
+"Arrivée tardive, départ anticipé, heures supplémentaires, heures manquantes "
+"ou autre problème, signalé dans la vue Gantt."
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
@@ -1505,6 +1540,9 @@ msgid ""
 "Late check-ins, early check-outs, overtime and undertime within this margin "
 "are not exceptions. The recorded times are not changed."
 msgstr ""
+"Les arrivées tardives, départs anticipés, heures supplémentaires et heures "
+"manquantes compris dans cette marge ne constituent pas des exceptions. Les "
+"heures enregistrées ne sont pas modifiées."
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__in_latitude
@@ -1529,7 +1567,7 @@ msgstr "Charger les données démo"
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_form
 msgid "Location"
-msgstr ""
+msgstr "Emplacement"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.view_attendance_tree
@@ -1609,7 +1647,7 @@ msgstr "Mode"
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_break_rule_line__break_hours
 msgid "Minimum Break"
-msgstr ""
+msgstr "Pause minimale"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1682,7 +1720,7 @@ msgstr "Non"
 #: code:addons/hr_attendance/static/src/components/attendance_dashboard/attendance_dashboard.js:0
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
 msgid "No Check-Out"
-msgstr ""
+msgstr "Pas de départ"
 
 #. module: hr_attendance
 #: model_terms:ir.actions.act_window,help:hr_attendance.hr_attendance_action
@@ -1769,11 +1807,13 @@ msgstr "En ligne"
 msgid ""
 "Only the attendance managers of the employees can review their attendances."
 msgstr ""
+"Seuls les responsables des présences des employés peuvent vérifier leurs "
+"présences."
 
 #. module: hr_attendance
 #: model:ir.ui.menu,name:hr_attendance.menu_action_open_form
 msgid "Open Kiosk"
-msgstr ""
+msgstr "Ouvrir le kiosque"
 
 #. module: hr_attendance
 #: model:ir.actions.server,name:hr_attendance.open_kiosk_url
@@ -1784,7 +1824,7 @@ msgstr "Ouvrir l'URL du kiosque"
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/public_kiosk/public_kiosk_app.xml:0
 msgid "Or"
-msgstr ""
+msgstr "Ou"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance__out_browser
@@ -1862,7 +1902,7 @@ msgstr "Veuillez sélectionner un employé et saisir un numéro de badge."
 #: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__attendance_device_tracking
 #: model_terms:ir.ui.view,arch_db:hr_attendance.res_config_settings_view_form
 msgid "Precise Location Tracking"
-msgstr ""
+msgstr "Suivi précis de la localisation"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1874,13 +1914,13 @@ msgstr "Présent (non suivi)"
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/greetings/greetings.xml:0
 msgid "Previously Today"
-msgstr ""
+msgstr "Précédemment aujourd'hui"
 
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/greetings/greetings.xml:0
 msgid "Previously Today:"
-msgstr ""
+msgstr "Précédemment aujourd'hui :"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -1962,23 +2002,23 @@ msgstr "Analyse"
 #. module: hr_attendance
 #: model:ir.model,name:hr_attendance.model_resource_calendar_leaves
 msgid "Resource Time Off Detail"
-msgstr ""
+msgstr "Détails des congés de la ressource"
 
 #. module: hr_attendance
 #: model:ir.model.fields.selection,name:hr_attendance.selection__res_company__attendance_validation__manual_validation
 msgid "Review everything"
-msgstr ""
+msgstr "Tout vérifier"
 
 #. module: hr_attendance
 #: model:ir.model.fields.selection,name:hr_attendance.selection__res_company__attendance_validation__exception_validation
 msgid "Review exceptions only"
-msgstr ""
+msgstr "Vérifier uniquement les exceptions"
 
 #. module: hr_attendance
 #: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance__state__validated
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
 msgid "Reviewed"
-msgstr ""
+msgstr "Vérifié"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_break_rule_line__rule_id
@@ -2108,6 +2148,8 @@ msgid ""
 "Synchronize attendances or planning shifts into time off through automatic "
 "rules in order to compute payslips."
 msgstr ""
+"Synchroniser les présences ou les shifts du planning en congés via des "
+"règles automatiques afin de calculer les fiches de paie."
 
 #. module: hr_attendance
 #: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance__in_mode__systray
@@ -2145,11 +2187,13 @@ msgid ""
 "The minimum break must be positive and not longer than the attendance hours "
 "of its line."
 msgstr ""
+"La pause minimale doit être positive et ne pas dépasser les heures de "
+"présence de sa ligne."
 
 #. module: hr_attendance
 #: model:ir.model.fields,help:hr_attendance.field_hr_attendance_break_rule__employee_domain
 msgid "The rule applies to the attendances of the matching employees."
-msgstr ""
+msgstr "La règle s'applique aux présences des employés correspondants."
 
 #. module: hr_attendance
 #: model:ir.model.fields,help:hr_attendance.field_hr_attendance__attendance_manager_id
@@ -2255,7 +2299,7 @@ msgstr "Jeudi"
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
 #: model_terms:ir.ui.view,arch_db:hr_attendance.view_attendance_tree
 msgid "To Review"
-msgstr ""
+msgstr "À examiner"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -2274,7 +2318,7 @@ msgstr "Pointage aujourd’hui"
 #: code:addons/hr_attendance/static/src/components/confirmation/confirmation.xml:0
 #: code:addons/hr_attendance/static/src/components/greetings/greetings.xml:0
 msgid "Today:"
-msgstr ""
+msgstr "Aujourd'hui :"
 
 #. module: hr_attendance
 #: model:ir.model.fields.selection,name:hr_attendance.selection__res_company__auto_check_out_mode__tolerance
@@ -2291,7 +2335,7 @@ msgstr "Heures supplémentaires totales"
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/greetings/greetings.xml:0
 msgid "Total:"
-msgstr ""
+msgstr "Total :"
 
 #. module: hr_attendance
 #: model:ir.module.module,summary:base.module_hr_attendance
@@ -2339,7 +2383,7 @@ msgstr ""
 #: code:addons/hr_attendance/static/src/components/attendance_dashboard/attendance_dashboard.js:0
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_filter
 msgid "Undertime"
-msgstr ""
+msgstr "Heures manquantes"
 
 #. module: hr_attendance
 #. odoo-python
@@ -2382,7 +2426,7 @@ msgstr "Erreur de validation"
 #: model:ir.model.fields,field_description:hr_attendance.field_res_company__attendance_validation_tolerance
 #: model:ir.model.fields,field_description:hr_attendance.field_res_config_settings__attendance_validation_tolerance
 msgid "Validation Tolerance (Minutes)"
-msgstr ""
+msgstr "Tolérance de validation (minutes)"
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_view_form
@@ -2393,7 +2437,7 @@ msgstr "Voir dans Maps"
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/attendance_tz_warning/attendance_tz_warning_field.xml:0
 msgid "Warning"
-msgstr ""
+msgstr "Avertissement"
 
 #. module: hr_attendance
 #: model:ir.model.fields.selection,name:hr_attendance.selection__hr_attendance__day_of_date__2
@@ -2411,7 +2455,7 @@ msgstr "Bienvenue"
 #. odoo-python
 #: code:addons/hr_attendance/models/hr_attendance.py:0
 msgid "Welcome %(employee_name)s! Log your attendances here."
-msgstr ""
+msgstr "Bienvenue %(employee_name)s ! Enregistrez vos présences ici."
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -2433,6 +2477,10 @@ msgid ""
 "if any, else the working schedule. It changes the recorded times, unlike the "
 "exception tolerance."
 msgstr ""
+"Lors de l'enregistrement des heures depuis le kiosque ou le systray, une "
+"arrivée ou un départ compris dans ces marges est enregistré à l'heure prévue "
+": le créneau du planning le cas échéant, sinon l'horaire de travail. Cela "
+"modifie les heures enregistrées, contrairement à la tolérance d'exception."
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -2458,6 +2506,8 @@ msgid ""
 "Worked hours minus expected hours. Negative when the employee worked less "
 "than expected."
 msgstr ""
+"Heures travaillées moins heures prévues. Négatif lorsque l'employé a "
+"travaillé moins que prévu."
 
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_employee_public_view_form
@@ -2498,6 +2548,8 @@ msgid ""
 "You can only assign attendances to yourself or to the employees whose "
 "attendances you manage."
 msgstr ""
+"Vous ne pouvez attribuer des présences qu'à vous-même ou aux employés dont "
+"vous gérez les présences."
 
 #. module: hr_attendance
 #. odoo-python
@@ -2523,7 +2575,7 @@ msgstr "Vous n'avez pas le droit d'exécuter cette action."
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/attendance_tz_warning/attendance_tz_warning_field.xml:0
 msgid "You see the hours in"
-msgstr ""
+msgstr "Vous voyez les heures dans"
 
 #. module: hr_attendance
 #. odoo-javascript
@@ -2560,7 +2612,7 @@ msgstr "départ"
 #. module: hr_attendance
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_break_rule_view_form
 msgid "e.g. Legal breaks"
-msgstr ""
+msgstr "par ex. Pauses légales"
 
 #. module: hr_attendance
 #. odoo-javascript

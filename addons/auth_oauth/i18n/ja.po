@@ -12,16 +12,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 17:37+0000\n"
-"PO-Revision-Date: 2026-08-31 16:16+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Japanese <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-11 07:33+0000\n"
+"Last-Translator: \"Junko Augias (juau)\" <juau@odoo.com>\n"
+"Language-Team: Japanese <https://translate.odoo.com/projects/odoo-s20-1/"
 "auth_oauth/ja/>\n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: auth_oauth
 #: model:ir.module.module,description:base.module_auth_oauth
@@ -40,13 +40,13 @@ msgstr ""
 msgid ""
 "A Client Secret is required by the client authentication of provider %"
 "(name)s."
-msgstr ""
+msgstr "プロバイダー %(name)sのクライアント認証にはClient Secretが必要です。"
 
 #. module: auth_oauth
 #. odoo-python
 #: code:addons/auth_oauth/models/auth_oauth.py:0
 msgid "A Token URL is required to use the PKCE flow on provider %(name)s."
-msgstr ""
+msgstr "プロバイダー %(name)sでPKCEフローを使用するには、トークンURLが必要です。"
 
 #. module: auth_oauth
 #. odoo-python
@@ -57,7 +57,7 @@ msgstr "アクセスが拒否されました"
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__access_token_method
 msgid "Access Token Sent As"
-msgstr ""
+msgstr "アクセストークンの送信方法"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_res_config_settings__auth_oauth_google_enabled
@@ -77,12 +77,12 @@ msgstr "許可"
 #. module: auth_oauth
 #: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__flow__pkce
 msgid "Authorization Code (PKCE)"
-msgstr ""
+msgstr "認可コード (PKCE)"
 
 #. module: auth_oauth
 #: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__access_token_method__header
 msgid "Authorization Header"
-msgstr ""
+msgstr "Authorizationヘッダー"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__auth_endpoint
@@ -92,7 +92,7 @@ msgstr "認証URL"
 #. module: auth_oauth
 #: model_terms:ir.ui.view,arch_db:auth_oauth.view_oauth_provider_form
 msgid "Azure Entra"
-msgstr ""
+msgstr "Azure Entra"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__css_class
@@ -102,7 +102,7 @@ msgstr "CSS class"
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__client_auth_method
 msgid "Client Authentication"
-msgstr ""
+msgstr "クライアント認証"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__client_id
@@ -114,22 +114,22 @@ msgstr "Client ID"
 #. module: auth_oauth
 #: model_terms:ir.ui.view,arch_db:auth_oauth.view_oauth_provider_form
 msgid "Client Information"
-msgstr ""
+msgstr "クライアント情報"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__client_secret
 msgid "Client Secret"
-msgstr ""
+msgstr "Client Secret"
 
 #. module: auth_oauth
 #: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__client_auth_method__client_secret_basic
 msgid "Client Secret, Authorization Header"
-msgstr ""
+msgstr "Client Secret、Authorizationヘッダー"
 
 #. module: auth_oauth
 #: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__client_auth_method__client_secret_post
 msgid "Client Secret, POST Parameter"
-msgstr ""
+msgstr "Client Secret、POSTパラメータ"
 
 #. module: auth_oauth
 #: model:ir.model,name:auth_oauth.model_res_config_settings
@@ -159,7 +159,7 @@ msgstr "データエンドポイント"
 #. module: auth_oauth
 #: model_terms:ir.ui.view,arch_db:auth_oauth.view_oauth_provider_form
 msgid "Disabled"
-msgstr ""
+msgstr "無効"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__display_name
@@ -172,7 +172,7 @@ msgstr "表示名"
 #. module: auth_oauth
 #: model_terms:ir.ui.view,arch_db:auth_oauth.view_oauth_provider_form
 msgid "Endpoints"
-msgstr ""
+msgstr "エンドポイント"
 
 #. module: auth_oauth
 #: model_terms:ir.ui.view,arch_db:auth_oauth.res_config_settings_view_form
@@ -196,6 +196,14 @@ msgid ""
 "Client Secret, POST Parameter: the secret is a client_secret field of the "
 "request body."
 msgstr ""
+"Odooがトークンエンドポイントに対して認証を行う方法(プロバイダー側に"
+"クライアントが登録されている「token_endpoint_auth_method」)を指定します。\n"
+"なし: パブリッククライアント。コードベリファイアのみでリクエストを証明します"
+"。\n"
+"クライアントシークレット、認証ヘッダ: シークレットをHTTP Basic認証ヘッダの"
+"パスワード、クライアントIDをユーザとして使用します。\n"
+"クライアントシークレット、POSTパラメータ: シークレットをリクエストボディの "
+"client_secret フィールドに含めます。"
 
 #. module: auth_oauth
 #: model:ir.model.fields,help:auth_oauth.field_auth_oauth_provider__access_token_method
@@ -205,6 +213,11 @@ msgid ""
 "Authorization Header: as a Bearer credential, which is the form modern "
 "providers are expected to support."
 msgstr ""
+"アクセストークンをUserInfoおよびデータエンドポイントに送信する方法を指定しま"
+"す。\n"
+"クエリパラメータ: クエリ文字列の access_token フィールドに含めます。\n"
+"認証ヘッダ: Bearer 認証情報として送信します。これは最新のプロバイダでサポート"
+"が想定されている形式です。"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__id
@@ -217,7 +230,7 @@ msgstr "ID"
 #. module: auth_oauth
 #: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__flow__implicit
 msgid "Implicit"
-msgstr ""
+msgstr "インプリシット"
 
 #. module: auth_oauth
 #: model:ir.model.fields,help:auth_oauth.field_auth_oauth_provider__flow
@@ -226,11 +239,14 @@ msgid ""
 "Authorization Code (PKCE): the provider hands over a single use code, "
 "exchanged for an access token on the token endpoint."
 msgstr ""
+"インプリシット：プロバイダがアクセストークンを直接渡します。\n"
+"認可コード(PKCE)：プロバイダが1回限りのコードを渡し、そのコードは"
+"トークンエンドポイントでアクセストークンと交換されます。"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__issuer
 msgid "Issuer"
-msgstr ""
+msgstr "発行者"
 
 #. module: auth_oauth
 #: model:ir.model.fields,help:auth_oauth.field_auth_oauth_provider__issuer
@@ -242,6 +258,11 @@ msgid ""
 "\"iss\": a response carrying one is then only accepted if it comes from the "
 "origin of the Authorization URL."
 msgstr ""
+"プロバイダの発行者識別子(OpenIDディスカバリドキュメントの「issuer」値)です。"
+"設定すると、すべての認可レスポンスの「iss」パラメータでこの値が返される必要が"
+"あり(RFC 9207)、プロバイダ間のミックスアップ攻撃を防ぎます。プロバイダが「iss"
+"」を送信しない場合は空欄のままにしてください。その場合、「iss」を含む"
+"レスポンスは認可URLのオリジンから送信された場合のみ受け入れられます。"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__write_uid
@@ -261,7 +282,7 @@ msgstr "ログインダイアログのリンクテキスト"
 #. module: auth_oauth
 #: model_terms:ir.ui.view,arch_db:auth_oauth.view_oauth_provider_form
 msgid "Login Button Layout"
-msgstr ""
+msgstr "ログインボタンのレイアウト"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__body
@@ -277,7 +298,7 @@ msgstr "サブジェクト識別情報が欠落しています"
 #. module: auth_oauth
 #: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__client_auth_method__none
 msgid "None (public client)"
-msgstr ""
+msgstr "なし (パブリッククライアント)"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_res_users__oauth_access_token
@@ -292,7 +313,7 @@ msgstr "OAuthプロバイダー"
 #. module: auth_oauth
 #: model:ir.model.fields,help:auth_oauth.field_res_users__oauth_uid
 msgid "OAuth Provider user_id"
-msgstr ""
+msgstr "Oauthプロバイダuser_id"
 
 #. module: auth_oauth
 #: model:ir.ui.menu,name:auth_oauth.menu_oauth_providers
@@ -318,7 +339,7 @@ msgstr "OAuth2認証"
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__flow
 msgid "OAuth2 Flow"
-msgstr ""
+msgstr "OAuth2フロー"
 
 #. module: auth_oauth
 #: model:ir.model,name:auth_oauth.model_auth_oauth_provider
@@ -331,6 +352,8 @@ msgid ""
 "Provider endpoint trading the authorization code for an access token. "
 "Required by the PKCE flow."
 msgstr ""
+"認可コードをアクセストークンと交換するプロバイダのエンドポイントです。PKCE"
+"フローで必要です。"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__name
@@ -345,7 +368,7 @@ msgstr "プロバイダー"
 #. module: auth_oauth
 #: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__access_token_method__param
 msgid "Query Parameter"
-msgstr ""
+msgstr "クエリパラメータ"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__scope
@@ -368,6 +391,8 @@ msgid ""
 "Shared secret of a confidential client, sent to the token endpoint along "
 "with the code verifier."
 msgstr ""
+"機密クライアントの共有シークレットで、コードベリファイアとともに"
+"トークンエンドポイントに送信されます。"
 
 #. module: auth_oauth
 #: model:auth.oauth.provider,body:auth_oauth.provider_facebook
@@ -399,12 +424,12 @@ msgstr "システムパラメタ"
 #. odoo-python
 #: code:addons/auth_oauth/controllers/main.py:0
 msgid "This login method is not available."
-msgstr ""
+msgstr "このログイン方法は利用不可です。"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__token_endpoint
 msgid "Token URL"
-msgstr ""
+msgstr "トークンURL"
 
 #. module: auth_oauth
 #: model:ir.model,name:auth_oauth.model_res_users

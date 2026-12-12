@@ -15,9 +15,9 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 17:37+0000\n"
-"PO-Revision-Date: 2026-08-31 16:31+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: French <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-10 09:34+0000\n"
+"Last-Translator: \"Cécile Collart (cco)\" <cco@odoo.com>\n"
+"Language-Team: French <https://translate.odoo.com/projects/odoo-s20-1/"
 "hr_recruitment/fr/>\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -25,7 +25,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_talent_pool__no_of_talents
@@ -695,6 +695,12 @@ msgid ""
 "applications\"/>\n"
 "                        </span>"
 msgstr ""
+"<span class=\"position-absolute top-0 end-0 me-5 mt-2 text-warning\" "
+"invisible=\"not has_parallel_applications\">\n"
+"                            <i class=\"oi oi-lg\" data-icon=\"alt_route\" "
+"role=\"img\" title=\"Parallel applications\" aria-label=\"Parallel "
+"applications\"/>\n"
+"                        </span>"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_survey
@@ -1323,7 +1329,7 @@ msgstr "Cas par étape et estimations"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_skill_view_form
 msgid "Category"
-msgstr ""
+msgstr "Catégorie"
 
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_hr_applicant_category
@@ -1333,7 +1339,7 @@ msgstr "Catégorie de candidat"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__certificate_file
 msgid "Certificate"
-msgstr ""
+msgstr "Certificat"
 
 #. module: hr_recruitment
 #. odoo-javascript
@@ -1538,7 +1544,7 @@ msgstr "Devise"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__current_applicant_skill_ids
 msgid "Current Applicant Skill"
-msgstr ""
+msgstr "Compétence actuelle du candidat"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__no_of_employee
@@ -1646,12 +1652,12 @@ msgstr "Nom du diplôme"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__degree_score
 msgid "Degree Score"
-msgstr ""
+msgstr "Score de diplôme"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__is_degree_score_matching
 msgid "Degree Score Matching"
-msgstr ""
+msgstr "Correspondance du score de diplôme"
 
 #. module: hr_recruitment
 #: model:ir.actions.act_window,name:hr_recruitment.hr_recruitment_degree_action
@@ -1718,7 +1724,7 @@ msgstr "Digest"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.res_config_settings_view_form
 msgid "Digitization"
-msgstr ""
+msgstr "Numérisation"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.res_config_settings_view_form
@@ -1782,7 +1788,7 @@ msgstr "Nom d'affichage"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__display_warning_message
 msgid "Display Warning Message"
-msgstr ""
+msgstr "Afficher le message d’avertissement"
 
 #. module: hr_recruitment
 #: model:hr.recruitment.degree,name:hr_recruitment.degree_bac5
@@ -1980,7 +1986,7 @@ msgstr "Bonus prévu"
 #. module: hr_recruitment
 #: model:ir.model.constraint,message:hr_recruitment.constraint_hr_job_expected_experience_negative
 msgid "Expected experience cannot be negative."
-msgstr ""
+msgstr "L’expérience attendue ne peut pas être négative."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__expected_employees
@@ -1992,17 +1998,17 @@ msgstr "Nombre d'employés pour ce poste après de nouveaux recrutements."
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__experience
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__expected_experience
 msgid "Experience"
-msgstr ""
+msgstr "Expérience"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__experience_score
 msgid "Experience Score"
-msgstr ""
+msgstr "Score d’expérience"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__is_experience_score_matching
 msgid "Experience Score Matching"
-msgstr ""
+msgstr "Correspondance du score d’expérience"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__extended_interviewer_ids
@@ -2099,7 +2105,7 @@ msgstr "A un message"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__has_parallel_applications
 msgid "Has Parallel Applications"
-msgstr ""
+msgstr "A des candidatures parallèles"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__date_closed
@@ -2400,12 +2406,12 @@ msgstr "Campagne d'offres"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__job_expected_degree
 msgid "Job Degree"
-msgstr ""
+msgstr "Diplôme requis pour le poste"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__job_expected_experience
 msgid "Job Experience"
-msgstr ""
+msgstr "Expérience requise pour le poste"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__address_id
@@ -2438,7 +2444,7 @@ msgstr "Offre d'emploi créée"
 #: code:addons/hr_recruitment/static/src/components/match_scores_gauge/match_scores_gauge.js:0
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "Job Position Matching"
-msgstr ""
+msgstr "Adéquation au poste"
 
 #. module: hr_recruitment
 #: model:mail.message.subtype,name:hr_recruitment.mt_job_new
@@ -2612,7 +2618,7 @@ msgstr "Retournons au tableau de bord."
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__levels_count
 msgid "Levels Count"
-msgstr ""
+msgstr "Nombre de niveaux"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__linkedin_profile
@@ -2622,7 +2628,7 @@ msgstr "Profil Linkedin"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__linkedin_profile_name
 msgid "LinkedIn Profile Name"
-msgstr ""
+msgstr "Nom du profil LinkedIn"
 
 #. module: hr_recruitment
 #: model:ir.actions.server,name:hr_recruitment.action_load_demo_data
@@ -2756,34 +2762,34 @@ msgstr "Maîtrise"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_view_tree_inherit
 msgid "Matching"
-msgstr ""
+msgstr "Correspondance"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_survey
 msgid "Matching Criteria"
-msgstr ""
+msgstr "Critères de correspondance"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__matching_skill_ids
 msgid "Matching Factors"
-msgstr ""
+msgstr "Facteurs de correspondance"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__matching_score
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.crm_case_tree_view_job
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
 msgid "Matching Score"
-msgstr ""
+msgstr "Score de correspondance"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__applicant_matching_score
 msgid "Matching Score(%)"
-msgstr ""
+msgstr "Score de correspondance (%)"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__matching_applicant_skill_ids
 msgid "Matching Skills"
-msgstr ""
+msgstr "Compétences correspondantes"
 
 #. module: hr_recruitment
 #. odoo-javascript
@@ -2805,13 +2811,13 @@ msgstr "Icône Material Symbols, par ex. checklist"
 #. odoo-javascript
 #: code:addons/hr_recruitment/static/src/components/match_scores_gauge/match_scores_gauge.js:0
 msgid "Max Value"
-msgstr ""
+msgstr "Valeur maximale"
 
 #. module: hr_recruitment
 #. odoo-javascript
 #: code:addons/hr_recruitment/static/src/components/match_scores_gauge/match_scores_gauge.js:0
 msgid "Max Value Field"
-msgstr ""
+msgstr "Champ de valeur maximale"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__salary_max
@@ -2869,12 +2875,12 @@ msgstr "Salaire minimum"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__missing_skill_ids
 msgid "Missing Factors"
-msgstr ""
+msgstr "Facteurs manquants"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__missing_applicant_skill_ids
 msgid "Missing Skills"
-msgstr ""
+msgstr "Compétences manquantes"
 
 #. module: hr_recruitment
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__schedule_pay__monthly
@@ -3120,7 +3126,7 @@ msgstr ""
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant_skill__levels_count
 msgid "Number of levels linked to this skill type"
-msgstr ""
+msgstr "Nombre de niveaux liés à ce type de compétence"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__message_needaction_counter
@@ -3216,7 +3222,7 @@ msgstr "Autres avantages"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "Parallel applications"
-msgstr ""
+msgstr "Candidatures parallèles"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__alias_parent_model_id
@@ -3292,12 +3298,14 @@ msgstr "Traiter"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__level_progress
 msgid "Progress"
-msgstr ""
+msgstr "Progression"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant_skill__level_progress
 msgid "Progress from zero knowledge (0%) to fully mastered (100%)."
 msgstr ""
+"Progression de l’absence de connaissances (0 %) à la maîtrise complète (100 "
+"%)."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__applicant_properties
@@ -3329,7 +3337,7 @@ msgstr "Qualification"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "Qualifications"
-msgstr ""
+msgstr "Qualifications"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__rating_ids
@@ -3533,7 +3541,7 @@ msgstr "Employés associés"
 #. odoo-javascript
 #: code:addons/hr_recruitment/static/src/components/match_scores_gauge/match_scores_gauge.js:0
 msgid "Remaining"
-msgstr ""
+msgstr "Restant"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_survey
@@ -3614,7 +3622,7 @@ msgstr "Salaire espéré par le candidat"
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__salary_expected_extra
 msgid "Salary Expected by Applicant, extra benefits"
-msgstr ""
+msgstr "Salaire attendu par le candidat, avantages supplémentaires"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
@@ -3629,7 +3637,7 @@ msgstr "Salaire proposé par l'organisation"
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__salary_proposed_extra
 msgid "Salary Proposed by the Organisation, extra benefits"
-msgstr ""
+msgstr "Salaire proposé par l’organisation, avantages supplémentaires"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_survey
@@ -3641,6 +3649,8 @@ msgstr "Fourchette salariale"
 msgid ""
 "Sample job positions, applicants and interviews will be created. Continue?"
 msgstr ""
+"Des exemples de postes, de candidats et d’entretiens seront créés. Continuer "
+"?"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__phone_sanitized
@@ -3688,7 +3698,7 @@ msgstr "Score"
 #. odoo-javascript
 #: code:addons/hr_recruitment/static/src/components/match_scores_gauge/match_scores_gauge.js:0
 msgid "Score Fields"
-msgstr ""
+msgstr "Champs de score"
 
 #. module: hr_recruitment
 #: model:ir.model.constraint,message:hr_recruitment.constraint_hr_recruitment_degree_score_range
@@ -3815,27 +3825,27 @@ msgstr "Afficher pour tous les postes"
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__skill_ids
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__skill_id
 msgid "Skill"
-msgstr ""
+msgstr "Compétence"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__skill_level_id
 msgid "Skill Level"
-msgstr ""
+msgstr "Niveau de compétence"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__skill_type_id
 msgid "Skill Type"
-msgstr ""
+msgstr "Type de compétence"
 
 #. module: hr_recruitment
 #: model:ir.ui.menu,name:hr_recruitment.hr_recruitment_skill_type_menu
 msgid "Skill Types"
-msgstr ""
+msgstr "Types de compétences"
 
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_hr_applicant_skill
 msgid "Skill level for an applicant"
-msgstr ""
+msgstr "Niveau de compétence d’un candidat"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__applicant_skill_ids
@@ -3844,12 +3854,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
 msgid "Skills"
-msgstr ""
+msgstr "Compétences"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__skills_score
 msgid "Skills Score"
-msgstr ""
+msgstr "Score de compétences"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__source_id
@@ -4123,12 +4133,12 @@ msgstr ""
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_skill_view_form
 msgid "The end date must be after the start date."
-msgstr ""
+msgstr "La date de fin doit être postérieure à la date de début."
 
 #. module: hr_recruitment
 #: model:ir.model.constraint,message:hr_recruitment.constraint_hr_applicant_experience_positive
 msgid "The experience of an applicant cannot be negative."
-msgstr ""
+msgstr "L’expérience d’un candidat ne peut pas être négative."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__alias_model_id
@@ -4232,7 +4242,7 @@ msgstr "Titre"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_skill_view_form
 msgid "To"
-msgstr ""
+msgstr "Au"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
@@ -4364,17 +4374,17 @@ msgstr "Utilisateur"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_skill_view_form
 msgid "Valid from"
-msgstr ""
+msgstr "Valide à partir du"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__valid_from
 msgid "Validity Start"
-msgstr ""
+msgstr "Début de validité"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_skill__valid_to
 msgid "Validity Stop"
-msgstr ""
+msgstr "Fin de validité"
 
 #. module: hr_recruitment
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__priority__2
@@ -4442,17 +4452,17 @@ msgstr "Année"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "Years"
-msgstr ""
+msgstr "Années"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_survey
 msgid "Years minimum"
-msgstr ""
+msgstr "Nombre minimum d’années"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__experience
 msgid "Years of experience of the applicant"
-msgstr ""
+msgstr "Années d’expérience du candidat"
 
 #. module: hr_recruitment
 #. odoo-python
@@ -4607,6 +4617,8 @@ msgstr "id"
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant_skill__is_certification
 msgid "if checked the skill type become a certification type"
 msgstr ""
+"si cette case est cochée, le type de compétence devient un type de "
+"certification"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
@@ -4616,7 +4628,7 @@ msgstr "en<br/><span class=\"text-nowrap\">cours</span>"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_skill_view_form
 msgid "indefinite"
-msgstr ""
+msgstr "indéterminé"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban

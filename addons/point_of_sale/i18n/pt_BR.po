@@ -21,17 +21,17 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 17:37+0000\n"
-"PO-Revision-Date: 2026-08-31 13:53+0000\n"
-"Last-Translator: \"Maitê Dietze (madi)\" <madi@odoo.com>\n"
+"PO-Revision-Date: 2026-12-12 22:33+0000\n"
+"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
-"s19-4/point_of_sale/pt_BR/>\n"
+"s20-1/point_of_sale/pt_BR/>\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: point_of_sale
 #. odoo-python
@@ -40,6 +40,8 @@ msgid ""
 "\n"
 "Opening Notes: %s"
 msgstr ""
+"\n"
+"Observações de abertura: %s"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -609,7 +611,7 @@ msgstr "<strong>Fatura de origem:</strong>"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.ticket_validation_screen
 msgid "<strong>Total:</strong>"
-msgstr ""
+msgstr "<strong>Total</strong>"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
@@ -769,7 +771,7 @@ msgstr "Aceitar pagamentos com um terminal de pagamento Stripe"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Accept payments with a SumUp payment terminal"
-msgstr ""
+msgstr "Aceitar pagamentos com um terminal de pagamento SumUp"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -1195,7 +1197,7 @@ msgstr "Permitir"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Allow Bookings"
-msgstr ""
+msgstr "Permitir reservas"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -1733,7 +1735,7 @@ msgstr "Código de Barras \"%(barcode)s\" já atribuído a \"%(product_list)s\""
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Barcode Format"
-msgstr ""
+msgstr "Formato do Código de Barras"
 
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_barcode_rule
@@ -1827,6 +1829,10 @@ msgid ""
 "purchase amount, period). Rewards can be discounts (% or amount) or free "
 "products."
 msgstr ""
+"Impulsione suas vendas com vários tipos de programas: Cupons, Promoções, "
+"Vale-presente, Fidelidade. Condições específicas podem ser definidas "
+"(produtos, clientes, valor mínimo de compra, período). As recompensas podem "
+"ser descontos (% ou valor) ou produtos gratuitos."
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_payment__card_brand
@@ -2133,7 +2139,7 @@ msgstr "Correção de caixa de %(session)s"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
 msgid "Cash details"
-msgstr ""
+msgstr "Detalhes em dinheiro"
 
 #. module: point_of_sale
 #. odoo-python
@@ -2151,7 +2157,7 @@ msgstr "Entrada/saída de dinheiro"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.js:0
 msgid "Cash in/out"
-msgstr ""
+msgstr "Entrada/saída de caixa"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -2570,7 +2576,7 @@ msgstr "Nota de fechamento"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_session.py:0
 msgid "Closing notes: %s\n"
-msgstr ""
+msgstr "Observações de fechamento: %s\n"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -2699,7 +2705,7 @@ msgstr "Nome completo"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.ticket_validation_screen
 msgid "Complete your information:"
-msgstr ""
+msgstr "Complete suas informações:"
 
 #. module: point_of_sale
 #. odoo-python
@@ -2902,7 +2908,7 @@ msgstr "Taxa de conversão da moeda da empresa para a moeda do pedido."
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/loader/critical_pos_error/critical_pos_error.xml:0
 msgid "Copy to clipboard"
-msgstr ""
+msgstr "Copiar para a área de transferência"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__correction_move_ids
@@ -3217,7 +3223,7 @@ msgstr "Faturas de clientes"
 #: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__pos_welcome_message
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Customer Message"
-msgstr ""
+msgstr "Mensagem do cliente"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -3281,7 +3287,7 @@ msgstr "Clientes"
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__use_custom_receipt_info
 #: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__pos_use_custom_receipt_info
 msgid "Customize info"
-msgstr ""
+msgstr "Personalizar informações"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -3365,7 +3371,7 @@ msgstr "Precisão decimal"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/inputs/numeric_input/numeric_input.xml:0
 msgid "Decrease"
-msgstr ""
+msgstr "Diminuir"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -3513,7 +3519,7 @@ msgstr "Excluir todas bases de dados indexadas"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/ticket_screen/ticket_screen.xml:0
 msgid "Delete order"
-msgstr ""
+msgstr "Excluir pedido"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -3543,7 +3549,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__pos_module_pos_deposit
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Deposit Management"
-msgstr ""
+msgstr "Gerenciamento de depósitos 🍻"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -3840,7 +3846,7 @@ msgstr "Logs de download"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
 msgid "Download Sales Report"
-msgstr ""
+msgstr "Baixar relatório de vendas"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -4112,7 +4118,7 @@ msgstr "Validação rápida de pagamentos"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/product_info_popup/product_info_popup.xml:0
 msgid "Favorite"
-msgstr ""
+msgstr "Favorito"
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_config__use_custom_receipt_info
@@ -4268,7 +4274,7 @@ msgstr "Forçar concluído"
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_lines/payment_lines.xml:0
 #: code:addons/point_of_sale/static/src/app/screens/ticket_screen/order_details_dialog/order_details_dialog.xml:0
 msgid "Forced"
-msgstr ""
+msgstr "Forçado"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_account_payment__force_outstanding_account_id
@@ -4759,7 +4765,7 @@ msgstr "Para excluir uma venda, ela precisa ser nova ou ser cancelada."
 #: model:ir.model.fields,field_description:point_of_sale.field_product_combo__included_qty
 #: model_terms:ir.ui.view,arch_db:point_of_sale.product_combo_view_form
 msgid "Included"
-msgstr ""
+msgstr "Incluído"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -4771,7 +4777,7 @@ msgstr "Inclui uma dica sobre o “ %s ”"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/inputs/numeric_input/numeric_input.xml:0
 msgid "Increase"
-msgstr ""
+msgstr "Aumentar"
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_product_combo__is_upsell
@@ -4918,7 +4924,7 @@ msgstr "É um seguidor"
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_payment_form
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_pos_form
 msgid "Is Forced"
-msgstr ""
+msgstr "É forçado"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__is_globally_invoiced
@@ -4980,7 +4986,7 @@ msgstr "Esse pagamento é troco?"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_payment__is_forced
 msgid "Is this payment forced?"
-msgstr ""
+msgstr "Este pagamento é forçado?"
 
 #. module: point_of_sale
 #. odoo-python
@@ -5013,6 +5019,8 @@ msgid ""
 "It seems that no barcode format is set in your point of sale. You can add it "
 "in the settings of your shop."
 msgstr ""
+"Parece que nenhum formato de código de barras está definido no seu ponto de "
+"venda. Você pode adicioná-lo nas configurações da sua loja."
 
 #. module: point_of_sale
 #. odoo-python
@@ -5060,6 +5068,10 @@ msgid ""
 "of POS method '%(payment_method)s' cannot be recorded. Add a line with the "
 "'Manual Payment' method in the journal's 'Incoming Payments' tab."
 msgstr ""
+"O diário '%(journal_name)s' não possui nenhum método de recebimento, "
+"portanto os pagamentos do método de PDV '%(payment_method)s' não podem ser "
+"registrados. Adicione uma linha com o método 'Pagamento manual' na aba "
+"'Pagamentos recebidos' do diário."
 
 #. module: point_of_sale
 #. odoo-python
@@ -5069,6 +5081,10 @@ msgid ""
 "of POS method '%(payment_method)s' cannot be recorded. Add a line with the "
 "'Manual Payment' method in the journal's 'Outgoing Payments' tab."
 msgstr ""
+"O diário '%(journal_name)s' não tem método de pagamento de saída, portanto "
+"os pagamentos do método de PDV '%(payment_method)s' não podem ser "
+"registrados. Adicione uma linha com o método 'Pagamento manual' na aba "
+"'Pagamentos de saída' do diário."
 
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_account_move
@@ -5420,6 +5436,12 @@ msgid ""
 "your browser communicate with\n"
 "                    your devices without the need for importing certificates."
 msgstr ""
+"O Acesso à Rede Local (LNA) é um recurso do Chrome que permite que o seu "
+"navegador se comunique\n"
+"                    diretamente com a sua rede local. Isso significa que "
+"você pode fazer com que o navegador se comunique com\n"
+"                    os seus dispositivos sem a necessidade de importar "
+"certificados."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -5569,6 +5591,8 @@ msgstr "Gerenciar promoções que concederão descontos ou brindes aos clientes"
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Manage refundable deposits for products e.g. bottles and crates"
 msgstr ""
+"Gerenciar depósitos reembolsáveis para produtos, por exemplo, garrafas e "
+"engradados"
 
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_order_line__price_type__manual
@@ -5737,7 +5761,7 @@ msgstr "Mais"
 #: code:addons/point_of_sale/static/src/app/screens/product_screen/action_pad/action_pad.xml:0
 #: code:addons/point_of_sale/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 msgid "More options"
-msgstr ""
+msgstr "Mais opções"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -6201,7 +6225,7 @@ msgstr "Número de itens gratuitos incluídos no combo."
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/number_popup/number_popup.js:0
 msgid "Number of guests"
-msgstr ""
+msgstr "Número de convidados"
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_order_line__refunded_qty
@@ -6695,7 +6719,7 @@ msgstr "Abrir menu"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
 msgid "Open Orders"
-msgstr ""
+msgstr "Pedidos em aberto"
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_payment_method__open_session_ids
@@ -6797,7 +6821,7 @@ msgstr "Nota inicial"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_session.py:0
 msgid "Opening notes: %s\n"
-msgstr ""
+msgstr "Observações de abertura: %s\n"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -6943,7 +6967,7 @@ msgstr "Hora do pedido"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/ticket_screen/ticket_screen.xml:0
 msgid "Order details"
-msgstr ""
+msgstr "Detalhes do pedido: "
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_order__refunded_order_id
@@ -7022,7 +7046,7 @@ msgstr "Status dos pedidos"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
 msgid "Orders:"
-msgstr ""
+msgstr "Pedidos:"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -7262,7 +7286,7 @@ msgstr "Categoria principal"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_category__parent_path
 msgid "Parent Path"
-msgstr ""
+msgstr "Caminho pai"
 
 #. module: point_of_sale
 #. odoo-python
@@ -7308,7 +7332,7 @@ msgstr "Pagamento"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_order.py:0
 msgid "Payment %(payment_method)s of %(amount)s was forced"
-msgstr ""
+msgstr "O pagamento %(payment_method)s de %(amount)s foi forçado"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_payment__payment_method_authcode
@@ -7413,7 +7437,7 @@ msgstr "Alterações de pagamento:"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_lines/payment_lines.js:0
 msgid "Payment forced"
-msgstr ""
+msgstr "Pagamento forçado"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -8194,7 +8218,7 @@ msgstr "Imprimir"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/print_receipt/print_receipt.xml:0
 msgid "Print Receipt"
-msgstr ""
+msgstr "Imprimir recibo"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -8755,7 +8779,7 @@ msgstr "Recibo enviado com sucesso"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/print_receipt/print_receipt.js:0
 msgid "Receipt sent to %s."
-msgstr ""
+msgstr "Recibo enviado para %s."
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__website
@@ -8858,13 +8882,13 @@ msgstr "Registrar"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_session.py:0
 msgid "Register Closed\n"
-msgstr ""
+msgstr "Caixa fechado\n"
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_session.py:0
 msgid "Register Opened"
-msgstr ""
+msgstr "Caixa aberto"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__move_ids
@@ -8938,7 +8962,7 @@ msgstr "Relatórios"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/ticket_screen/ticket_screen.xml:0
 msgid "Reprint preparation tickets"
-msgstr ""
+msgstr "Reimprimir tíquetes de preparo"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.ticket_request_with_code
@@ -9201,7 +9225,7 @@ msgstr "Salvar"
 #: code:addons/point_of_sale/static/src/app/screens/product_screen/action_pad/action_pad.xml:0
 #: code:addons/point_of_sale/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 msgid "Save order"
-msgstr ""
+msgstr "Pedido de venda"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_config_view_form
@@ -9356,7 +9380,7 @@ msgstr "Selecione um pedido ou leia o código QR"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.js:0
 msgid "Select currency"
-msgstr ""
+msgstr "Selecionar moeda"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -9458,13 +9482,13 @@ msgstr "Enviar mensagem de recibo por SMS"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/send_receipt_popup/send_receipt_popup.js:0
 msgid "Send receipt"
-msgstr ""
+msgstr "Enviar recibo"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/send_receipt_popup/send_receipt_popup.js:0
 msgid "Sending failed. Please try again."
-msgstr ""
+msgstr "Falha no envio. Tente novamente."
 
 #. module: point_of_sale
 #: model:mail.template,description:point_of_sale.email_template_pos_receipt
@@ -9631,7 +9655,7 @@ msgstr "Definir a imagem de fundo da tela do cliente"
 #: model:ir.model.fields,help:point_of_sale.field_res_config_settings__pos_welcome_message
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Set the message that will be displayed on the PoS customer display"
-msgstr ""
+msgstr "Defina a mensagem que será exibida na tela do cliente do PDV"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -10045,7 +10069,7 @@ msgstr "Soma dos subtotais"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "SumUp"
-msgstr ""
+msgstr "SumUp"
 
 #. module: point_of_sale
 #: model:product.template,name:point_of_sale.summer_hat_product_template
@@ -10060,7 +10084,7 @@ msgstr "Chapéu de verão, ideal para praia e dias de sol."
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__module_pos_sumup
 msgid "Sumup Payment Terminal"
-msgstr ""
+msgstr "Terminal de pagamento Sumup"
 
 #. module: point_of_sale
 #: model:product.template,description_sale:point_of_sale.product_pecan_pie_product_template
@@ -10525,19 +10549,19 @@ msgstr ""
 #. odoo-python
 #: code:addons/point_of_sale/models/product_combo.py:0
 msgid "The included quantity must be smaller or equal to the maximum quantity."
-msgstr ""
+msgstr "A quantidade incluída deve ser menor ou igual à quantidade máxima."
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/models/product_combo.py:0
 msgid "The included quantity of a combo must be greater or equal to 1."
-msgstr ""
+msgstr "A quantidade incluída de um combo deve ser maior ou igual a 1."
 
 #. module: point_of_sale
 #. odoo-python
 #: code:addons/point_of_sale/models/product_combo.py:0
 msgid "The included quantity of an upsell combo must be equal to 0."
-msgstr ""
+msgstr "A quantidade incluída de um combo de upsell deve ser igual a 0."
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -10936,7 +10960,7 @@ msgstr ""
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "The transactions are processed by SumUp on the terminal."
-msgstr ""
+msgstr "As transações são processadas pela SumUp no terminal."
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_res_config_settings__module_pos_sumup
@@ -10944,6 +10968,8 @@ msgid ""
 "The transactions are processed by SumUp. Set your SumUp credentials on the "
 "related payment method."
 msgstr ""
+"As transações são processadas pela SumUp. Defina suas credenciais da SumUp "
+"no método de pagamento relacionado."
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_res_config_settings__module_pos_viva_com
@@ -11272,7 +11298,7 @@ msgstr "Código do ticket"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.ticket_request_with_code
 msgid "Ticket No."
-msgstr ""
+msgstr "Nº do ticket"
 
 #. module: point_of_sale
 #: model:product.template,description_sale:point_of_sale.product_tiger_white_loaf_product_template
@@ -11568,7 +11594,7 @@ msgstr "Transação cancelada"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
 msgid "Transactions"
-msgstr ""
+msgstr "Transações"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -12733,7 +12759,7 @@ msgstr "em"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/closing_popup/closing_popup.xml:0
 msgid "open orders for the next few days."
-msgstr ""
+msgstr "pedidos em aberto para os próximos dias."
 
 #. module: point_of_sale
 #. odoo-python

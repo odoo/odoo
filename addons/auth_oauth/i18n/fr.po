@@ -12,9 +12,10 @@ msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 17:37+0000\n"
-"PO-Revision-Date: 2026-08-31 16:16+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: French <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-09 17:41+0000\n"
+"Last-Translator: Weblate Translation Memory <noreply-mt-weblate-translation-"
+"memory@weblate.org>\n"
+"Language-Team: French <https://translate.odoo.com/projects/odoo-s20-1/"
 "auth_oauth/fr/>\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -22,7 +23,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: auth_oauth
 #: model:ir.module.module,description:base.module_auth_oauth
@@ -42,12 +43,16 @@ msgid ""
 "A Client Secret is required by the client authentication of provider %"
 "(name)s."
 msgstr ""
+"Un secret client est requis pour l'authentification client du fournisseur %"
+"(name)s."
 
 #. module: auth_oauth
 #. odoo-python
 #: code:addons/auth_oauth/models/auth_oauth.py:0
 msgid "A Token URL is required to use the PKCE flow on provider %(name)s."
 msgstr ""
+"Une URL de jeton est requise pour utiliser le flux PKCE sur le fournisseur %"
+"(name)s."
 
 #. module: auth_oauth
 #. odoo-python
@@ -58,7 +63,7 @@ msgstr "Accès refusé"
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__access_token_method
 msgid "Access Token Sent As"
-msgstr ""
+msgstr "Envoi du jeton d'accès"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_res_config_settings__auth_oauth_google_enabled
@@ -78,12 +83,12 @@ msgstr "Autorisé"
 #. module: auth_oauth
 #: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__flow__pkce
 msgid "Authorization Code (PKCE)"
-msgstr ""
+msgstr "Code d'autorisation (PKCE)"
 
 #. module: auth_oauth
 #: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__access_token_method__header
 msgid "Authorization Header"
-msgstr ""
+msgstr "En-tête d'autorisation"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__auth_endpoint
@@ -93,7 +98,7 @@ msgstr "URL d'autorisation"
 #. module: auth_oauth
 #: model_terms:ir.ui.view,arch_db:auth_oauth.view_oauth_provider_form
 msgid "Azure Entra"
-msgstr ""
+msgstr "Azure Entra"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__css_class
@@ -103,7 +108,7 @@ msgstr "Classe CSS"
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__client_auth_method
 msgid "Client Authentication"
-msgstr ""
+msgstr "Authentification client"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__client_id
@@ -115,22 +120,22 @@ msgstr "ID client"
 #. module: auth_oauth
 #: model_terms:ir.ui.view,arch_db:auth_oauth.view_oauth_provider_form
 msgid "Client Information"
-msgstr ""
+msgstr "Informations client"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__client_secret
 msgid "Client Secret"
-msgstr ""
+msgstr "Secret client"
 
 #. module: auth_oauth
 #: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__client_auth_method__client_secret_basic
 msgid "Client Secret, Authorization Header"
-msgstr ""
+msgstr "Secret client, en-tête d'autorisation"
 
 #. module: auth_oauth
 #: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__client_auth_method__client_secret_post
 msgid "Client Secret, POST Parameter"
-msgstr ""
+msgstr "Secret client, paramètre POST"
 
 #. module: auth_oauth
 #: model:ir.model,name:auth_oauth.model_res_config_settings
@@ -160,7 +165,7 @@ msgstr "Point de terminaison des données"
 #. module: auth_oauth
 #: model_terms:ir.ui.view,arch_db:auth_oauth.view_oauth_provider_form
 msgid "Disabled"
-msgstr ""
+msgstr "Désactivé"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__display_name
@@ -173,7 +178,7 @@ msgstr "Nom d'affichage"
 #. module: auth_oauth
 #: model_terms:ir.ui.view,arch_db:auth_oauth.view_oauth_provider_form
 msgid "Endpoints"
-msgstr ""
+msgstr "Points de terminaison"
 
 #. module: auth_oauth
 #: model_terms:ir.ui.view,arch_db:auth_oauth.res_config_settings_view_form
@@ -197,6 +202,15 @@ msgid ""
 "Client Secret, POST Parameter: the secret is a client_secret field of the "
 "request body."
 msgstr ""
+"Méthode d'authentification d'Odoo auprès du point de terminaison du jeton, "
+"correspondant à la valeur \"token_endpoint_auth_method\" enregistrée pour le "
+"client chez le fournisseur.\n"
+"Aucun : client public, le vérificateur de code seul prouve la requête.\n"
+"Secret client, en-tête d'autorisation : le secret sert de mot de passe dans "
+"un en-tête HTTP Basic Authorization, avec l'identifiant client comme "
+"utilisateur.\n"
+"Secret client, paramètre POST : le secret correspond à un champ "
+"client_secret dans le corps de la requête."
 
 #. module: auth_oauth
 #: model:ir.model.fields,help:auth_oauth.field_auth_oauth_provider__access_token_method
@@ -206,6 +220,12 @@ msgid ""
 "Authorization Header: as a Bearer credential, which is the form modern "
 "providers are expected to support."
 msgstr ""
+"Comment le jeton d'accès est transmis aux points de terminaison UserInfo et "
+"de données.\n"
+"Paramètre de requête : sous forme de champ access_token dans la chaîne de "
+"requête.\n"
+"En-tête d'autorisation : sous forme d'identifiant Bearer, format que les "
+"fournisseurs modernes sont censés prendre en charge."
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__id
@@ -218,7 +238,7 @@ msgstr "ID"
 #. module: auth_oauth
 #: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__flow__implicit
 msgid "Implicit"
-msgstr ""
+msgstr "Implicite"
 
 #. module: auth_oauth
 #: model:ir.model.fields,help:auth_oauth.field_auth_oauth_provider__flow
@@ -227,11 +247,14 @@ msgid ""
 "Authorization Code (PKCE): the provider hands over a single use code, "
 "exchanged for an access token on the token endpoint."
 msgstr ""
+"Implicite : le fournisseur transmet directement un jeton d'accès.\n"
+"Code d'autorisation (PKCE) : le fournisseur transmet un code à usage unique, "
+"échangé contre un jeton d'accès auprès du point de terminaison du jeton."
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__issuer
 msgid "Issuer"
-msgstr ""
+msgstr "Émetteur"
 
 #. module: auth_oauth
 #: model:ir.model.fields,help:auth_oauth.field_auth_oauth_provider__issuer
@@ -243,6 +266,13 @@ msgid ""
 "\"iss\": a response carrying one is then only accepted if it comes from the "
 "origin of the Authorization URL."
 msgstr ""
+"Identifiant d'émetteur du fournisseur, correspondant à la valeur \"issuer\" "
+"de son document de découverte OpenID. Lorsqu'il est défini, chaque réponse "
+"d'autorisation doit le renvoyer dans un paramètre \"iss\" (RFC 9207), ce qui "
+"protège contre les attaques par confusion entre fournisseurs. Laisser vide "
+"si le fournisseur n'envoie pas \"iss\" : une réponse contenant ce paramètre "
+"n'est alors acceptée que si elle provient de l'origine de l'URL "
+"d'autorisation."
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__write_uid
@@ -262,7 +292,7 @@ msgstr "Texte du lien dans l'invite de connexion"
 #. module: auth_oauth
 #: model_terms:ir.ui.view,arch_db:auth_oauth.view_oauth_provider_form
 msgid "Login Button Layout"
-msgstr ""
+msgstr "Disposition du bouton de connexion"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__body
@@ -278,7 +308,7 @@ msgstr "Identité manquante du sujet"
 #. module: auth_oauth
 #: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__client_auth_method__none
 msgid "None (public client)"
-msgstr ""
+msgstr "Aucun (client public)"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_res_users__oauth_access_token
@@ -293,7 +323,7 @@ msgstr "Fournisseur OAuth"
 #. module: auth_oauth
 #: model:ir.model.fields,help:auth_oauth.field_res_users__oauth_uid
 msgid "OAuth Provider user_id"
-msgstr ""
+msgstr "user_id du fournisseur OAuth"
 
 #. module: auth_oauth
 #: model:ir.ui.menu,name:auth_oauth.menu_oauth_providers
@@ -319,7 +349,7 @@ msgstr "Authentification OAuth2"
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__flow
 msgid "OAuth2 Flow"
-msgstr ""
+msgstr "Flux OAuth2"
 
 #. module: auth_oauth
 #: model:ir.model,name:auth_oauth.model_auth_oauth_provider
@@ -332,6 +362,8 @@ msgid ""
 "Provider endpoint trading the authorization code for an access token. "
 "Required by the PKCE flow."
 msgstr ""
+"Point de terminaison du fournisseur permettant d'échanger le code "
+"d'autorisation contre un jeton d'accès. Requis par le flux PKCE."
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__name
@@ -346,7 +378,7 @@ msgstr "Fournisseurs"
 #. module: auth_oauth
 #: model:ir.model.fields.selection,name:auth_oauth.selection__auth_oauth_provider__access_token_method__param
 msgid "Query Parameter"
-msgstr ""
+msgstr "Paramètre de requête"
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__scope
@@ -369,6 +401,8 @@ msgid ""
 "Shared secret of a confidential client, sent to the token endpoint along "
 "with the code verifier."
 msgstr ""
+"Secret partagé d'un client confidentiel, envoyé au point de terminaison du "
+"jeton avec le vérificateur de code."
 
 #. module: auth_oauth
 #: model:auth.oauth.provider,body:auth_oauth.provider_facebook
@@ -400,12 +434,12 @@ msgstr "Paramètres système"
 #. odoo-python
 #: code:addons/auth_oauth/controllers/main.py:0
 msgid "This login method is not available."
-msgstr ""
+msgstr "Cette méthode de connexion n'est pas disponible."
 
 #. module: auth_oauth
 #: model:ir.model.fields,field_description:auth_oauth.field_auth_oauth_provider__token_endpoint
 msgid "Token URL"
-msgstr ""
+msgstr "URL du jeton"
 
 #. module: auth_oauth
 #: model:ir.model,name:auth_oauth.model_res_users

@@ -9,16 +9,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.2a1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 17:37+0000\n"
-"PO-Revision-Date: 2026-09-09 13:52+0000\n"
+"PO-Revision-Date: 2026-12-10 16:41+0000\n"
 "Last-Translator: \"Cécile Collart (cco)\" <cco@odoo.com>\n"
-"Language-Team: French <https://translate.odoo.com/projects/odoo-master/"
+"Language-Team: French <https://translate.odoo.com/projects/odoo-s20-1/"
 "pos_mollie/fr/>\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: pos_mollie
 #. odoo-python
@@ -32,6 +32,13 @@ msgid ""
 "Serial Number: %(serialNumber)s\n"
 "Supported currency: %(currency)s"
 msgstr ""
+"%(description)s\n"
+"Statut : %(status)s\n"
+"Mode : %(mode)s\n"
+"Marque : %(brand)s\n"
+"Modèle : %(model)s\n"
+"Numéro de série : %(serialNumber)s\n"
+"Devise prise en charge : %(currency)s"
 
 #. module: pos_mollie
 #: model:ir.model.fields,field_description:pos_mollie.field_pos_payment_method__display_name
@@ -44,6 +51,8 @@ msgid ""
 "Don't forget to set the API key on the Mollie payment provider before using "
 "this payment method."
 msgstr ""
+"N’oubliez pas de configurer la clé API du fournisseur de paiement Mollie "
+"avant d’utiliser ce mode de paiement."
 
 #. module: pos_mollie
 #. odoo-javascript
@@ -71,7 +80,7 @@ msgstr "Intégrez votre Point de Vente à un terminal de paiement Mollie"
 #. odoo-python
 #: code:addons/pos_mollie/models/pos_payment_method.py:0
 msgid "Invalid Mollie payment ID."
-msgstr ""
+msgstr "Identifiant de paiement Mollie non valide."
 
 #. module: pos_mollie
 #: model_terms:ir.ui.view,arch_db:pos_mollie.pos_payment_method_view_form_inherit_pos_mollie
@@ -112,6 +121,8 @@ msgstr "Point de Vente - Mollie"
 #: code:addons/pos_mollie/models/pos_payment_method.py:0
 msgid "Please set Mollie credentials for the terminal id and api key %s."
 msgstr ""
+"Veuillez configurer les identifiants Mollie pour l’identifiant du terminal "
+"et la clé API %s."
 
 #. module: pos_mollie
 #. odoo-python
@@ -131,7 +142,7 @@ msgstr "Mode de paiement du point de vente"
 #. module: pos_mollie
 #: model_terms:ir.ui.view,arch_db:pos_mollie.pos_payment_method_view_form_inherit_pos_mollie
 msgid "Test"
-msgstr ""
+msgstr "Test"
 
 #. module: pos_mollie
 #. odoo-javascript
@@ -149,7 +160,7 @@ msgstr "Le paiement a expiré."
 #. odoo-python
 #: code:addons/pos_mollie/models/pos_payment_method.py:0
 msgid "This Mollie payment does not belong to this Point of Sale."
-msgstr ""
+msgstr "Ce paiement Mollie n’appartient pas à ce Point de Vente."
 
 #. module: pos_mollie
 #. odoo-python
@@ -158,6 +169,8 @@ msgid ""
 "This payment method is not available in an open session of this Point of "
 "Sale."
 msgstr ""
+"Ce mode de paiement n’est pas disponible dans une session ouverte de ce "
+"Point de Vente."
 
 #. module: pos_mollie
 #. odoo-javascript

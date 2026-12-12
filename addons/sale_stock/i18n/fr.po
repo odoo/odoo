@@ -14,10 +14,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:38+0000\n"
-"PO-Revision-Date: 2026-09-09 14:03+0000\n"
+"POT-Creation-Date: 2026-12-11 17:38+0000\n"
+"PO-Revision-Date: 2026-12-10 16:41+0000\n"
 "Last-Translator: \"Cécile Collart (cco)\" <cco@odoo.com>\n"
-"Language-Team: French <https://translate.odoo.com/projects/odoo-master/"
+"Language-Team: French <https://translate.odoo.com/projects/odoo-s20-1/"
 "sale_stock/fr/>\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -25,7 +25,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: sale_stock
 #: model:ir.module.module,description:base.module_sale_stock
@@ -152,7 +152,7 @@ msgstr "<span class=\"ms-2\">jours après la livraison</span>"
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.view_picking_form
 msgid "<span class=\"o_stat_text\">Sales Order</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Commande client</span>"
 
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.stock_production_lot_view_form
@@ -265,11 +265,16 @@ msgid ""
 "            Green: Fully Delivered\n"
 "            Red: Cancelled"
 msgstr ""
+"Bleu : Non livré/commencé\n"
+"            Orange : Partiellement livré\n"
+"            Vert : Entièrement livré\n"
+"            Rouge : Annulé"
 
 #. module: sale_stock
 #: model:ir.model.fields.selection,name:sale_stock.selection__sale_order__delivery_status__cancel
+#: model_terms:ir.ui.view,arch_db:sale_stock.portal_my_orders
 msgid "Cancelled"
-msgstr ""
+msgstr "Annulé"
 
 #. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_stock_replenishment_info__sale_delay
@@ -340,7 +345,7 @@ msgstr "Bons de livraison"
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_sale_order__delivery_status
 msgid "Delivery Status"
-msgstr ""
+msgstr "Statut de livraison"
 
 #. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_sale_order__expected_date
@@ -592,6 +597,9 @@ msgid ""
 "for delivery that many days earlier than the promised date, to cope with "
 "unexpected delays in the supply chain."
 msgstr ""
+"Marge d'erreur pour les dates promises aux clients. La livraison des "
+"produits sera planifiée autant de jours avant la date promise afin de faire "
+"face aux retards imprévus dans la chaîne d'approvisionnement."
 
 #. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_res_company__security_lead
@@ -602,6 +610,10 @@ msgid ""
 "for procurement and delivery that many days earlier than the promised date, "
 "to cope with unexpected delays in the supply chain."
 msgstr ""
+"Marge d'erreur pour les dates promises aux clients. L'approvisionnement et "
+"la livraison des produits seront planifiés autant de jours avant la date "
+"promise afin de faire face aux retards imprévus dans la chaîne "
+"d'approvisionnement."
 
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_sale_order_line__qty_delivered_method
@@ -633,7 +645,7 @@ msgstr "Aucun produit n’est disponible au retour."
 #. module: sale_stock
 #: model_terms:ir.actions.act_window,help:sale_stock.action_stock_picking_return_report
 msgid "No returns yet"
-msgstr ""
+msgstr "Aucun retour pour le moment"
 
 #. module: sale_stock
 #. odoo-javascript
@@ -727,6 +739,10 @@ msgid ""
 "                    replenishment propositions, shipping connectors, barcode "
 "scanner, etc."
 msgstr ""
+"Réduisez les reliquats grâce aux réservations, à la gestion des "
+"emplacements, aux propositions\n"
+"                    de réapprovisionnement intelligentes, aux connecteurs "
+"d'expédition, au lecteur de codes-barres, etc."
 
 #. module: sale_stock
 #: model:ir.model,name:sale_stock.model_stock_reference
@@ -800,6 +816,7 @@ msgstr "Motif de retour : %s"
 #: model_terms:ir.actions.act_window,help:sale_stock.action_stock_picking_return_report
 msgid "Returned deliveries will show up here, grouped by return reason."
 msgstr ""
+"Les livraisons retournées s'afficheront ici, regroupées par motif de retour."
 
 #. module: sale_stock
 #: model:ir.actions.act_window,name:sale_stock.action_stock_picking_return_report

@@ -8,18 +8,18 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 17.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:39+0000\n"
-"PO-Revision-Date: 2026-08-31 14:44+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"POT-Creation-Date: 2026-12-11 17:39+0000\n"
+"PO-Revision-Date: 2026-12-12 22:35+0000\n"
+"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
-"s19-4/portal/pt_BR/>\n"
+"s20-1/portal/pt_BR/>\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: portal
 #: model:ir.module.module,description:base.module_portal
@@ -34,6 +34,18 @@ msgid ""
 "of this module is to allow the display of a customer portal without having\n"
 "a dependency towards website editing and customization capabilities."
 msgstr ""
+"\n"
+"Este módulo adiciona o código-base necessário para um portal do cliente "
+"totalmente integrado.\n"
+"Ele contém a classe controladora base e os modelos base. Complementos de "
+"negócios\n"
+"adicionarão seus modelos e controladores específicos para estender o portal\n"
+"do cliente.\n"
+"\n"
+"Este módulo contém a maior parte do código proveniente do website_portal do "
+"Odoo v10. O objetivo\n"
+"deste módulo é permitir a exibição de um portal do cliente sem depender\n"
+"dos recursos de edição e personalização de site."
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -43,8 +55,8 @@ msgstr "” para validar sua ação."
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "\"Authorization\": f\"bearer {mcp_key}\","
-msgstr "\"Authorization\": f\"bearer {mcp_key}\","
+msgid "\"Authorization\": f\"bearer {api_key}\","
+msgstr "\"Authorization\": f\"bearer {api_key}\","
 
 #. module: portal
 #. odoo-javascript
@@ -489,7 +501,7 @@ msgstr "Copiado para a área de transferência"
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "Copy to clipboard"
-msgstr ""
+msgstr "Copiar para a área de transferência"
 
 #. module: portal
 #. odoo-javascript
@@ -652,7 +664,7 @@ msgstr "Nome exibido"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Documentation"
-msgstr ""
+msgstr "Documentação"
 
 #. module: portal
 #. odoo-javascript
@@ -669,7 +681,7 @@ msgstr "Vence hoje"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.profile_picture_card
 msgid "Edit"
-msgstr ""
+msgstr "Editar"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_card
@@ -1169,7 +1181,7 @@ msgstr "Mostrar no Portal"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Show password"
-msgstr ""
+msgstr "Mostrar senha"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.user_sign_in
@@ -1519,6 +1531,12 @@ msgstr "Código postal"
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
+msgid "api_key = os.environ[\"ODOO_API_KEY\"]"
+msgstr "api_key = os.environ[\"ODOO_API_KEY\"]"
+
+#. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "e.g. \"Odoo MCP\""
 msgstr "ex: \"Odoo MCP\""
 
@@ -1546,12 +1564,6 @@ msgid "logged in"
 msgstr "conectado"
 
 #. module: portal
-#. odoo-javascript
-#: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "mcp_key = os.environ[\"ODOO_MCP_KEY\"]"
-msgstr "mcp_key = os.environ[\"ODOO_MCP_KEY\"]"
-
-#. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_record_sidebar
 msgid "odoo"
 msgstr "odoo"
@@ -1577,3 +1589,9 @@ msgstr "url = \""
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "your account details"
 msgstr "detalhes de sua conta"
+
+#~ msgid "\"Authorization\": f\"bearer {mcp_key}\","
+#~ msgstr "\"Authorization\": f\"bearer {mcp_key}\","
+
+#~ msgid "mcp_key = os.environ[\"ODOO_MCP_KEY\"]"
+#~ msgstr "mcp_key = os.environ[\"ODOO_MCP_KEY\"]"
