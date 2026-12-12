@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:35+0000\n"
+"POT-Creation-Date: 2026-12-11 17:37+0000\n"
 "PO-Revision-Date: 2026-11-19 05:57+0000\n"
 "Last-Translator: \"Chloe Wang (chwa)\" <chwa@odoo.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -375,8 +375,8 @@ msgstr "Contact details were updated."
 #. module: account_peppol
 #. odoo-python
 #: code:addons/account_peppol/wizard/peppol_registration.py:0
-msgid "Contact email and phone number are required."
-msgstr "Contact email and phone number are required."
+msgid "Contact email is required."
+msgstr ""
 
 #. module: account_peppol
 #. odoo-python
@@ -1005,9 +1005,10 @@ msgid "Peppol warnings"
 msgstr "Peppol 警告"
 
 #. module: account_peppol
-#: model_terms:ir.ui.view,arch_db:account_peppol.peppol_registration_form
-msgid "Phone"
-msgstr "Phone"
+#. odoo-python
+#: code:addons/account_peppol/models/res_config_settings.py:0
+msgid "Please ask your administrator to activate this module."
+msgstr ""
 
 #. module: account_peppol
 #. odoo-python
@@ -1243,12 +1244,6 @@ msgstr ""
 "项中修改此项。"
 
 #. module: account_peppol
-#. odoo-python
-#: code:addons/account_peppol/models/res_company.py:0
-msgid "The database you are trying to connect to is not suitable for Peppol."
-msgstr "您尝试连接的数据库不适用于 Peppol。"
-
-#. module: account_peppol
 #. odoo-javascript
 #: code:addons/account_peppol/static/src/components/peppol_info/peppol_info.xml:0
 msgid "The e-invoicing network"
@@ -1292,6 +1287,12 @@ msgid ""
 "The invoice has been sent to the Peppol Access Point. The following "
 "attachments were sent with the XML:"
 msgstr "发票已发送至 Peppol 接入点。随 XML 文件一并发送的附件如下："
+
+#. module: account_peppol
+#. odoo-python
+#: code:addons/account_peppol/models/res_config_settings.py:0
+msgid "The module was not found. Please update the app list first."
+msgstr ""
 
 #. module: account_peppol
 #. odoo-python
@@ -1540,6 +1541,23 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_peppol/wizard/peppol_registration.py:0
 msgid ""
+"You are about to register with the main company. Use another %s to register "
+"with your company."
+msgstr ""
+
+#. module: account_peppol
+#. odoo-python
+#: code:addons/account_peppol/wizard/peppol_registration.py:0
+msgid ""
+"You are about to register with your Slovak VAT (IČ DPH). Make sure you "
+"register with your Slovak DIČ (Tax identification number) first to be "
+"compliant with the new regulation."
+msgstr ""
+
+#. module: account_peppol
+#. odoo-python
+#: code:addons/account_peppol/wizard/peppol_registration.py:0
+msgid ""
 "You are about to register with your VAT number. Make sure you register with "
 "your Company Registry (BCE/KBO) first to be compliant with the new "
 "regulation."
@@ -1673,6 +1691,14 @@ msgstr "贵公司已在另一个接入点注册用于接收发票。我们将只
 
 #. module: account_peppol
 #. odoo-python
+#: code:addons/account_peppol/models/res_config_settings.py:0
+msgid ""
+"Your company is located in Slovakia. To send and receive invoices via "
+"Peppol, you first need to install the Slovak - E-Invoicing (Peppol) module."
+msgstr ""
+
+#. module: account_peppol
+#. odoo-python
 #: code:addons/account_peppol/models/res_company.py:0
 msgid "Your identifier does not have a valid format."
 msgstr ""
@@ -1772,6 +1798,16 @@ msgstr "发送发票，但这个"
 #: model_terms:ir.ui.view,arch_db:account_peppol.mail_notification_layout_with_responsible_signature_and_peppol
 msgid "uses"
 msgstr "使用"
+
+#~ msgid "Contact email and phone number are required."
+#~ msgstr "Contact email and phone number are required."
+
+#~ msgid "Phone"
+#~ msgstr "Phone"
+
+#~ msgid ""
+#~ "The database you are trying to connect to is not suitable for Peppol."
+#~ msgstr "您尝试连接的数据库不适用于 Peppol。"
 
 #~ msgid " (Customer not on Peppol)"
 #~ msgstr " （客户不在 Peppol 上）"

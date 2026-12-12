@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 18:22+0000\n"
-"PO-Revision-Date: 2026-11-12 13:38+0000\n"
+"PO-Revision-Date: 2026-12-08 10:33+0000\n"
 "Last-Translator: \"Marta (wacm)\" <wacm@odoo.com>\n"
 "Language-Team: Polish <https://translate.odoo.com/projects/odoo-18/"
 "l10n_pl_edi/pl/>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 "
 "|| n%100>=20) ? 1 : 2;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: l10n_pl_edi
 #. odoo-python
@@ -27,6 +27,8 @@ msgid ""
 "%(attachment_name)s (detached by %(user)s on %(date)s)%"
 "(attachment_extension)s"
 msgstr ""
+"%(attachment_name)s (rozłączone przez %(user)s dnia %(date)s)%"
+"(attachment_extension)s"
 
 #. module: l10n_pl_edi
 #. odoo-python
@@ -137,7 +139,7 @@ msgstr "Podczas wysyłania faktur do KSeF wystąpił błąd"
 #. odoo-python
 #: code:addons/l10n_pl_edi/models/account_move_send.py:0
 msgid "Errors occurred while creating the e-invoice file:"
-msgstr ""
+msgstr "Wystąpił błąd podczas tworzenia pliku e-faktury:"
 
 #. module: l10n_pl_edi
 #: model_terms:ir.ui.view,arch_db:l10n_pl_edi.fa3_xml_template
@@ -419,6 +421,8 @@ msgstr ""
 #: code:addons/l10n_pl_edi/models/account_move.py:0
 msgid "KSeF Status: Rejected (Code: 550). Processing was canceled by KSeF."
 msgstr ""
+"Status KSeF: Odrzucony (Kod: 550). Przetwarzanie zostało anulowane przez "
+"KSeF."
 
 #. module: l10n_pl_edi
 #. odoo-python
@@ -619,6 +623,8 @@ msgstr "Plik XML KSeF został załączony."
 msgid ""
 "The KSeF XML was imported, but its PDF visualization could not be generated."
 msgstr ""
+"KSeF XML został zaimportowany, ale nie można było wygenerować jego "
+"wizualizacji PDF."
 
 #. module: l10n_pl_edi
 #. odoo-python
@@ -627,6 +633,8 @@ msgid ""
 "The KSeF invoice was accepted, but its PDF visualization could not be "
 "generated."
 msgstr ""
+"Faktura KSEF została zaakceptowana, ale nie można było wygenerować jej "
+"wizualizacji PDF."
 
 #. module: l10n_pl_edi
 #: model:ir.model.constraint,message:l10n_pl_edi.constraint_account_move_unique_l10n_pl_edi_number_company_id_move_type
@@ -645,7 +653,7 @@ msgstr "Usługa KSeF zwróciła pustą treść UPO."
 #. odoo-python
 #: code:addons/l10n_pl_edi/models/account_move.py:0
 msgid "The fetched KSeF XML has been attached."
-msgstr ""
+msgstr "Dołączono pobrany XML KSeF."
 
 #. module: l10n_pl_edi
 #. odoo-python
@@ -677,6 +685,10 @@ msgid ""
 "These lines have no tax mapped to a KSeF tax rate: %(lines)s\n"
 "If no VAT applies, use the 0%% or the exempt tax.\n"
 msgstr ""
+"W tych wierszach nie ma podatku przypisanego do stawki podatku KSeF: %(lines)"
+"s\n"
+"Jeśli nie obowiązuje podatek VAT, należy zastosować stawkę 0%% lub "
+"zwolnienia od podatku.\n"
 
 #. module: l10n_pl_edi
 #. odoo-python
