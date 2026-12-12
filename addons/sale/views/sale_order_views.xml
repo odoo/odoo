@@ -786,6 +786,35 @@
                                         invisible="display_type not in ('line_section', 'line_subsection')"
                                         class="fw-normal text-muted"
                                     />
+                                    <field
+                                        name="qty_delivered"
+                                        string="Delivered"
+                                        widget="labeled_float_field"
+                                        invisible="display_type or parent.state != 'sale'"
+                                        decoration-info="(not display_type and invoice_status == 'to invoice')"
+                                        decoration-bf="(not display_type and invoice_status == 'to invoice')"
+                                        decoration-danger="qty_overage and qty_delivered &gt; qty_invoiced"
+                                        readonly="qty_delivered_method != 'manual' or is_downpayment"
+                                        optional="show"
+                                    />
+                                    <field
+                                        name="qty_delivered_percent"
+                                        widget="labeled_percentage_field"
+                                        invisible="display_type or parent.state != 'sale'"
+                                        decoration-info="(not display_type and invoice_status == 'to invoice')"
+                                        decoration-bf="(not display_type and invoice_status == 'to invoice')"
+                                        readonly="qty_delivered_method != 'manual' or is_downpayment or product_uom_qty == 0"
+                                        optional="hide"
+                                    />
+                                    <field
+                                        name="qty_invoiced"
+                                        string="Invoiced"
+                                        widget="labeled_float_field"
+                                        invisible="display_type or parent.state != 'sale'"
+                                        decoration-info="(not display_type and invoice_status == 'to invoice')"
+                                        decoration-bf="(not display_type and invoice_status == 'to invoice')"
+                                        optional="show"
+                                    />
                                 </column>
                                 <widget name="simple_qty_at_date_widget" width="20px"/>
                                 <column name="sol_uom" width="60px" groups="uom.group_uom">
@@ -806,34 +835,6 @@
                                         class="fw-normal text-muted"
                                     />
                                 </column>
-                                <column column_invisible="parent.state != 'sale'">
-                                    <field
-                                        name="qty_delivered"
-                                        string="Delivered"
-                                        invisible="display_type"
-                                        decoration-info="(not display_type and invoice_status == 'to invoice')"
-                                        decoration-bf="(not display_type and invoice_status == 'to invoice')"
-                                        decoration-danger="qty_overage and qty_delivered &gt; qty_invoiced"
-                                        readonly="qty_delivered_method != 'manual' or is_downpayment"
-                                        optional="show"
-                                    />
-                                    <field
-                                        name="qty_delivered_percent"
-                                        widget="labeled_percentage_field"
-                                        invisible="display_type"
-                                        decoration-info="(not display_type and invoice_status == 'to invoice')"
-                                        decoration-bf="(not display_type and invoice_status == 'to invoice')"
-                                        readonly="qty_delivered_method != 'manual' or is_downpayment or product_uom_qty == 0"
-                                        optional="hide"
-                                    />
-                                </column>
-                                <field
-                                    name="qty_invoiced"
-                                    string="Invoiced"
-                                    decoration-info="(not display_type and invoice_status == 'to invoice')"
-                                    decoration-bf="(not display_type and invoice_status == 'to invoice')"
-                                    column_invisible="parent.state != 'sale'"
-                                    optional="show"/>
                                 <field
                                     name="customer_lead"
                                     optional="hide"
