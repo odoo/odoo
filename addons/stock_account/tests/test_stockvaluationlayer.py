@@ -989,3 +989,10 @@ class TestAngloSaxonAccounting(TestStockValuationCommon):
         self.assertEqual(return_line_ids[0].debit, 0)
         self.assertEqual(return_line_ids[1].credit, 0)
         self.assertEqual(return_line_ids[1].debit, -100)
+        
+    def test_negative_last_in_other_uom(self):
+        uom_dozen = self.env.ref('uom.product_uom_dozen')
+        in_move = self._make_in_move(self.product, 1, unit_cost=10, uom_id=uom_dozen.id)
+        self.assertEqual(in_move.remaining_value, 120)
+        out_move = self._make_out_move(self.product, 20)
+        self.assertEqual(out_move.value, 200)
