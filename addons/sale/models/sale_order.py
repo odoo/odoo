@@ -2232,7 +2232,7 @@ class SaleOrder(models.Model):
         if final and (moves_to_switch := moves.sudo().filtered(lambda m: m.amount_total < 0)):
             with self.env.protecting([moves._fields["team_id"]], moves_to_switch):
                 moves_to_switch.action_switch_move_type()
-                self.invoice_ids._set_reversed_entry(moves_to_switch)
+                moves_to_switch._link_credit_notes_to_invoice()
 
         moves._link_analytic_lines_to_invoice()
 
