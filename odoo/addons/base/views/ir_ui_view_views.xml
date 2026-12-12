@@ -125,10 +125,17 @@
                             <field name="reset_mode" widget="radio"/>
                         </group>
                     </group>
+                    <div class="alert alert-warning my-2" role="alert" invisible="not file_arch_fallback">
+                        <field name="file_arch_fallback"/>
+                    </div>
                     <field name="arch_diff" invisible="not arch_diff"/>
                     <div class="alert alert-warning my-2" role="alert" invisible="arch_diff">
                         <span invisible="reset_mode != 'soft'">This view has no previous version.</span>
-                        <span invisible="reset_mode != 'hard'">This view is not coming from a file.</span>
+                        <span invisible="reset_mode != 'hard' or file_arch_error">This view is not coming from a file.</span>
+                        <span invisible="not file_arch_error">
+                            The source file of this view, or the view definition in that file, cannot be found:
+                            <field name="file_arch_error" class="d-inline"/>
+                        </span>
                         <span invisible="reset_mode != 'other_view'">You need two views to compare.</span>
                     </div>
                     <footer>

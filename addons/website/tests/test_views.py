@@ -11,6 +11,7 @@ from lxml.html import builder as h
 from odoo.exceptions import MissingError
 from odoo.modules.module import _DEFAULT_MANIFEST, Manifest
 from odoo.tests import common, HttpCase, tagged
+from odoo.addons.base.models import ir_ui_view
 
 
 def attrs(**kwargs):
@@ -1812,3 +1813,245 @@ class TestThemeViews(common.TransactionCase):
         test_theme_module.with_context(load_all_views=True)._theme_load(website_1)
         self.assertEqual(specific_main_view_children.arch, new_arch, "View arch shouldn't have been overrided on theme update as it was modified by user.")
         self.assertEqual(specific_main_view_children.name, 'Test Child View modified', "View should receive modification on theme update.")
+
+
+@tagged('-at_install', 'post_install')
+class TestResetSpecificViewArch(common.TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.website = cls.env.ref('website.default_website')
+        cls.generic_view = cls.env.ref('website.lang_flag')
+        cls.generic_arch_fs = 'website/views/website_templates.xml'
+
+    def _create_cow_view(self):
+        # writing triggers COW
+        self.generic_view.with_context(website_id=self.website.id).write({
+            'arch': '<t t-name="website.lang_flag"><span>Customized</span></t>',
+        })
+        specific_view = self.env['ir.ui.view'].search([
+            ('key', '=', 'website.lang_flag'),
+            ('website_id', '=', self.website.id),
+        ])
+        return specific_view
+
+    def _hard_reset_wizard(self, view):
+        return self.env['reset.view.arch.wizard'].create({
+            'view_id': view.id,
+            'reset_mode': 'hard',
+        })
+
+    def _create_view(self, key, arch_fs, website=False, xml_ids=None, **vals):
+        view = self.env['ir.ui.view'].create({
+            'name': 'Test Reset Fallback',
+            'type': 'qweb',
+            'key': key,
+            'arch': f'<t t-name="{key}"><span/></t>',
+            'arch_fs': arch_fs,
+            'website_id': website and website.id,
+            **vals,
+        })
+        for xml_id in xml_ids or []:
+            module, name = xml_id.split('.')
+            self.env['ir.model.data'].create({
+                'module': module,
+                'name': name,
+                'model': 'ir.ui.view',
+                'res_id': view.id,
+            })
+        view.invalidate_recordset(['xml_id'])
+        return view
+
+    def test_generic_view_has_no_fallback(self):
+        key = 'website.test_reset_generic'
+        generic_view = self._create_view(
+            key,
+            'website/views/correct.xml',
+            xml_ids=['website.correct']
+        )
+        self._create_view(
+            key,
+            'website/views/wrong.xml',
+            xml_ids=[key]
+        )
+        # Test that "wrong.xml" is not used as fallback
+        self.assertEqual(generic_view._get_file_arch_sources(), [
+            ('website/views/correct.xml', 'website.correct'),
+        ])
+
+    def test_generic_fallback_selection(self):
+        specific_arch_fs = 'website/views/old_website_templates.xml'
+        other_arch_fs = 'website/views/other_website_templates.xml'
+        cases = [
+            # (name, fallback candidates (arch, XML ID), expected fallback)
+            ('no external ID', [
+                (self.generic_arch_fs, []),
+            ], None),
+            ('only an export external ID', [
+                (self.generic_arch_fs, ['__export__.{name}_export']),
+            ], None),
+            ('one external ID that is not the key', [
+                (self.generic_arch_fs, ['website.{name}_other']),
+            ], (self.generic_arch_fs, 'website.{name}_other')),
+            ('two external IDs, no one is the key', [
+                (self.generic_arch_fs, ['website.{name}_a', 'website.{name}_b']),
+            ], None),
+            ('two generic views with one external ID each', [
+                (self.generic_arch_fs, ['website.{name}_a']),
+                (other_arch_fs, ['website.{name}_b']),
+            ], None),
+            ('one generic view with one external ID, one with two', [
+                (self.generic_arch_fs, ['website.{name}_a']),
+                (other_arch_fs, ['website.{name}_b', 'website.{name}_c']),
+            ], None),
+            ('one external ID is the key', [
+                (self.generic_arch_fs, ['website.{name}_a']),
+                (other_arch_fs, ['{key}', 'website.{name}_b']),
+            ], (other_arch_fs, '{key}')),
+            ('a duplicate without external ID is not a candidate', [
+                (self.generic_arch_fs, ['website.{name}_a']),
+                (other_arch_fs, []),
+            ], (self.generic_arch_fs, 'website.{name}_a')),
+            ('modules dont match', [
+                ('test_other_module/views/templates.xml', ['{key}']),
+            ], None),
+        ]
+        for index, (case_name, generic_specs, expected) in enumerate(cases):
+            with self.subTest(case=case_name):
+                # use a new key for each case: the views of the other cases
+                # must not be candidates
+                key = f'website.test_reset_fallback_{index}'
+
+                def fmt(value, key=key):
+                    return value.format(key=key, name=key.split('.')[1])
+
+                for arch_fs, xml_ids in generic_specs:
+                    self._create_view(key, arch_fs, xml_ids=[fmt(x) for x in xml_ids])
+                specific_view = self._create_view(key, specific_arch_fs, website=self.website)
+
+                sources = specific_view._get_file_arch_sources()
+                # the own source of the view is always first
+                self.assertEqual(sources[0][0], specific_arch_fs)
+                expected_fallback = [(expected[0], fmt(expected[1]))] if expected else []
+                self.assertEqual(sources[1:], expected_fallback)
+
+    def test_generic_fallback_inactive_generic_view(self):
+        """ An inactive generic view is a candidate for the fallback. """
+        key = 'website.test_reset_fallback_inactive'
+        self._create_view(key, self.generic_arch_fs, xml_ids=[key], active=False)
+        specific_view = self._create_view(key, 'website/views/old_website_templates.xml', website=self.website)
+        self.assertEqual(specific_view._get_file_arch_sources(), [
+            ('website/views/old_website_templates.xml', key),
+            (self.generic_arch_fs, key),
+        ])
+
+    def test_generic_fallback_specific_view_with_export_id(self):
+        """ An export external ID does not make the specific view a module
+        view: it is still a COW copy, thus it gets the fallback.
+        """
+        key = 'website.test_reset_fallback_export'
+        export_xml_id = '__export__.test_reset_fallback_export'
+        self._create_view(key, self.generic_arch_fs, xml_ids=[key])
+        specific_view = self._create_view(
+            key, 'website/views/old_website_templates.xml', website=self.website,
+            xml_ids=[export_xml_id],
+        )
+        self.assertEqual(specific_view._get_file_arch_sources(), [
+            ('website/views/old_website_templates.xml', export_xml_id),
+            (self.generic_arch_fs, key),
+        ])
+
+    def test_hard_reset_works_on_cow_view_with_outdated_arch_fs(self):
+        """ Tests that the hard reset works on a COW view with an outdated arch_fs
+        (can happen with upgrades). Reset should fall back on generic view."""
+        specific_view = self._create_cow_view()
+        specific_view.arch_fs = 'website/views/old_website_templates.xml'
+
+        self.assertEqual(specific_view._get_file_arch_sources(), [
+            ('website/views/old_website_templates.xml', 'website.lang_flag'),
+            (self.generic_arch_fs, 'website.lang_flag'),
+        ])
+        with self.assertNoLogs('odoo.addons.base.models.ir_ui_view', 'WARNING'):
+            wizard = self._hard_reset_wizard(specific_view)
+            self.assertTrue(wizard.has_diff)
+            self.assertFalse(wizard.file_arch_error)
+            # warning that the reset uses another file
+            self.assertIn('website/views/old_website_templates.xml', wizard.file_arch_fallback)
+            self.assertIn(self.generic_arch_fs, wizard.file_arch_fallback)
+            wizard.reset_view_button()
+
+        # The cowed contains "Customized", the generic contains "o_lang_flag"
+        self.assertNotIn('Customized', specific_view.arch_db)
+        self.assertIn('o_lang_flag', specific_view.arch_db)
+        self.assertEqual(specific_view.website_id, self.website)
+
+    def test_hard_reset_cow_view_uses_own_source_first(self):
+        """ Test that the generic view fallback is not used if the website
+        specific view file is available. """
+        get_view_arch_from_file = ir_ui_view.get_view_arch_from_file
+
+        specific_view = self._create_cow_view()
+        # we need a different path so we can detect if the wrong view is read
+        generic_arch_fs = 'website/views/other_website_templates.xml'
+        self.generic_view.arch_fs = generic_arch_fs
+
+        def read_file(path, xml_id):
+            self.assertFalse(path.endswith(generic_arch_fs))
+            return get_view_arch_from_file(path, xml_id)
+
+        with patch.object(ir_ui_view, 'get_view_arch_from_file', side_effect=read_file):
+            _arch, path, _xml_id = specific_view._read_file_arch_source()
+            self.assertEqual(path, specific_view.arch_fs)
+
+    def test_hard_reset_no_generic_source_for_non_cow_views(self):
+        """ Some website-specific views can get their arch on purpose from
+        their own file. Do not use the source of the generic view for these
+        views:
+        - a view with an external ID of a module,
+        - a view of a theme,
+        - a view whose file is not in the module of the file of the generic
+          view (e.g. a view declared by a module that lost its external ID
+          when the COW of its parent view copied it).
+        """
+        theme_view = self.env['theme.ir.ui.view'].create({
+            'name': 'Test Theme Language Flag',
+            'key': 'website.lang_flag',
+            'arch': '<t t-name="website.lang_flag"><span>Theme</span></t>',
+        })
+        cases = [
+            ('module external ID', 'website/views/missing_file.xml', {}),
+            ('theme view', 'website/views/missing_file.xml', {'theme_template_id': theme_view.id}),
+            ('file of another module', 'test_other_module/views/missing_file.xml', {}),
+        ]
+        for name, arch_fs, extra_vals in cases:
+            with self.subTest(case=name):
+                view = self.env['ir.ui.view'].create({
+                    'name': 'Test Specific Language Flag',
+                    'type': 'qweb',
+                    'key': 'website.lang_flag',
+                    'arch': '<t t-name="website.lang_flag"><span>Specific</span></t>',
+                    'arch_fs': arch_fs,
+                    'website_id': self.website.id,
+                    **extra_vals,
+                })
+                xml_id = 'website.lang_flag'
+                if name == 'module external ID':
+                    self.env['ir.model.data'].create({
+                        'module': 'website',
+                        'name': 'test_reset_specific_lang_flag',
+                        'model': 'ir.ui.view',
+                        'res_id': view.id,
+                    })
+                    view.invalidate_recordset(['xml_id'])
+                    xml_id = 'website.test_reset_specific_lang_flag'
+
+                self.assertEqual(view._get_file_arch_sources(), [(arch_fs, xml_id)])
+                with self.assertLogs('odoo.addons.base.models.ir_ui_view', 'WARNING'):
+                    wizard = self._hard_reset_wizard(view)
+                    self.assertFalse(wizard.has_diff)
+                    self.assertEqual(wizard.file_arch_error, arch_fs)
+                arch_db = view.arch_db
+                with self.assertLogs('odoo.addons.base.models.ir_ui_view', 'WARNING'):
+                    view.reset_arch('hard')
+                self.assertEqual(view.arch_db, arch_db)

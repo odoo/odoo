@@ -6254,3 +6254,66 @@ class TestPropertiesFieldViewValidation(ViewCase):
             '<form><field name="x_dummy_properties"/></form>',
             model=model_name,
         )
+
+
+class TestResetViewArch(common.TransactionCase):
+
+    def _get_hard_reset_wizard(self, view):
+        return self.env['reset.view.arch.wizard'].create({
+            'view_id': view.id,
+            'reset_mode': 'hard',
+        })
+
+    def test_hard_reset(self):
+        cases = [
+            # key, arch_fs, expected warning (None when the file arch is found)
+            # case 1: file exists and view is found
+            ('base.contact_name', 'base/views/ir_qweb_widget_templates.xml', None),
+            # case 2: file does not exist
+            ('base.test_reset_view_arch', 'base/views/missing_file.xml', "cannot be found"),
+            # case 3: file exists, but does not define the view
+            ('base.test_reset_view_arch', 'base/views/ir_qweb_widget_templates.xml', "no definition for 'base.test_reset_view_arch'"),
+        ]
+        for key, arch_fs, warning_message in cases:
+            with self.subTest(key=key, arch_fs=arch_fs):
+                view = self.env['ir.ui.view'].create({
+                    'name': 'test_reset_view_arch',
+                    'type': 'qweb',
+                    'key': key,
+                    'arch': f'<t t-name="{key}"><div>Customized</div></t>',
+                    'arch_fs': arch_fs,
+                    'arch_updated': True,
+                })
+
+                if not warning_message:
+                    self.assertTrue(view._get_file_arch())
+                    wizard = self._get_hard_reset_wizard(view)
+                    self.assertTrue(wizard.has_diff)
+                    self.assertTrue(wizard.arch_diff)
+                    self.assertFalse(wizard.file_arch_error)
+                    self.assertFalse(wizard.file_arch_fallback)
+
+                    wizard.reset_view_button()
+                    self.assertNotIn('Customized', view.arch_db)
+                    # just a check that the arch really holds content from the file
+                    self.assertIn('itemprop="name"', view.arch_db)
+                    self.assertFalse(view.arch_prev)
+                    self.assertFalse(view.arch_updated)
+                    continue
+
+                with self.assertLogs('odoo.addons.base.models.ir_ui_view', 'WARNING') as logs:
+                    self.assertFalse(view._get_file_arch())
+                self.assertIn(warning_message, logs.output[0])
+
+                with self.assertLogs('odoo.addons.base.models.ir_ui_view', 'WARNING'):
+                    wizard = self._get_hard_reset_wizard(view)
+                    self.assertFalse(wizard.has_diff)
+                    self.assertFalse(wizard.arch_diff)
+                    self.assertEqual(wizard.file_arch_error, arch_fs)
+
+                # test that reset does not change the view if the source is not found
+                with self.assertLogs('odoo.addons.base.models.ir_ui_view', 'WARNING'):
+                    wizard.reset_view_button()
+                view.invalidate_recordset()
+                self.assertIn('Customized', view.arch_db)
+                self.assertTrue(view.arch_updated)
