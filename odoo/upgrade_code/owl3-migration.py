@@ -1148,6 +1148,7 @@ SERVICES_MAPPING = {
     "orm": ['ORM', '@web/core/orm_plugin'],
     "overlay": ['OverlayPlugin', '@web/core/overlay/overlay_plugin'],
     "partner_autocomplete.companyAutocomplete": ['CompanyAutocompletePlugin', '@partner_autocomplete/js/company_autocomplete_plugin'],
+    "peppol_auth_service": ['PeppolAuthPlugin', '@account_peppol/components/peppol_auth/peppol_auth_plugin'],
     "popover": ['PopoverPlugin', '@web/core/popover/popover_plugin'],
     "presence": ['PresencePlugin', '@bus/services/presence_plugin'],
     "reloadCompany": ['ReloadCompanyPlugin', '@web/webclient/reload_company_plugin'],
