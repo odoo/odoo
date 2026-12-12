@@ -442,20 +442,6 @@ class MailMail(models.Model):
                 'email_to_raw': self.email_to or '',
                 'partner_id': False,
             })
-        # add all cc once, either to the first "To", either as a single entry (do not mix
-        # with partner-specific sending)
-        if self.email_cc:
-            if email_list:
-                email_list[0]['email_cc'] = tools.mail.email_split_and_format_normalize(self.email_cc)
-                email_list[0]['email_to_normalized'] += tools.mail.email_normalize_all(self.email_cc)
-            else:
-                email_list.append({
-                    'email_cc':  tools.mail.email_split_and_format_normalize(self.email_cc),
-                    'email_to': [],
-                    'email_to_normalized': tools.mail.email_normalize_all(self.email_cc),
-                    'email_to_raw': False,
-                    'partner_id': False,
-                })
         # specific behavior to customize the send email for notified partners
         for partner in self.recipient_ids:
             # check partner email content
@@ -473,6 +459,22 @@ class MailMail(models.Model):
                 'email_to_raw': partner.email or '',
                 'partner_id': partner,
             })
+        # Add Cc once on the first To (email_to or partner). Build partners first so
+        # recipient_ids + email_cc does not emit a Cc-only SMTP with empty To.
+        if self.email_cc:
+            email_cc = tools.mail.email_split_and_format_normalize(self.email_cc)
+            email_cc_normalized = tools.mail.email_normalize_all(self.email_cc)
+            if email_list:
+                email_list[0]['email_cc'] = email_cc
+                email_list[0]['email_to_normalized'] += email_cc_normalized
+            else:
+                email_list.append({
+                    'email_cc': email_cc,
+                    'email_to': [],
+                    'email_to_normalized': email_cc_normalized,
+                    'email_to_raw': False,
+                    'partner_id': False,
+                })
 
         attachments = self.attachment_ids
         # Prepare attachments:

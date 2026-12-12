@@ -896,10 +896,10 @@ class TestMailMailServer(MailCommon):
             ], [
                 [(['uppercase.customer.to@example.gov.uni'], [])],
                 [(['"Formatted Customer" <uppercase.customer.to@example.gov.uni>'], ['"UpCc" <uppercase.customer.cc@example.gov.uni>'])],
-                # partner-based recipients are not mixed with emails-only, even if only CC
+                # Cc is kept on the first partner To (no Cc-only SMTP with empty To)
                 [
-                    (['"Uppercase Partner" <uppercase.partner.youpie@example.gov.uni>'], []),
-                    ([], ['"UpCc" <uppercase.customer.cc@example.gov.uni>']),
+                    (['"Uppercase Partner" <uppercase.partner.youpie@example.gov.uni>'],
+                     ['"UpCc" <uppercase.customer.cc@example.gov.uni>']),
                 ],
             ]
         ):
