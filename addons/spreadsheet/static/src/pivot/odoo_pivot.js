@@ -709,7 +709,7 @@ pivotRegistry.add("ODOO", {
     ],
     isMeasureCandidate: (field) =>
         ((MEASURES_TYPES.includes(field.type) && field.aggregator) ||
-            ["many2one", "reference"].includes(field.type)) &&
+            ["many2one", "reference", "date", "datetime"].includes(field.type)) &&
         field.name !== "id" &&
         !field.name.includes(".") && // relational field path are not supported as measures (e.g. 'company_id.partner_id')
         (field.store || field.aggregator),
