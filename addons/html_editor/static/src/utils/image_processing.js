@@ -37,6 +37,7 @@ const modifierFields = [
     "originalId",
     "originalSrc",
     "resizeWidth",
+    "formatMimetype",
     "aspectRatio",
     "mimetypeBeforeConversion",
 ];
