@@ -4,7 +4,7 @@
         <xpath expr="//span[@t-att-title='this.email']" position="replace">
             <t t-set="lastMessagePreview" t-value="this.lastMessagePreview()"/>
             <span t-if="lastMessagePreview" class="o-livechat-DiscussCommand-lastMessage text-truncate text-muted smaller opacity-75" t-out="lastMessagePreview"/>
-            <t t-else="">$0</t>
+            <t t-else=""><replace-target/></t>
         </xpath>
     </t>
 </templates>
