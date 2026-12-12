@@ -6,6 +6,8 @@ from odoo.addons.mail.controllers.webclient import WebclientController
 from odoo.addons.mail.tools.discuss import Store
 from odoo.addons.mail.tools.store_handler import store_handler
 
+RECENT_CHANNELS_LIMIT = 5
+
 
 class WebClient(WebclientController):
     @route("/web/tests/livechat", type="http", auth="user")
@@ -35,6 +37,38 @@ class WebClient(WebclientController):
     @store_handler("/im_livechat/fetch_self_expertise")
     def store_im_livechat_fetch_self_expertise(self, store: Store):
         store.add(request.env.user, lambda res: res.many("livechat_expertise_ids", ["name"]))
+
+    @store_handler("/im_livechat/recent_channels")
+    def store_im_livechat_recent_channels(self, store: Store, channel_id):
+        if not channel_id:
+            return
+        source_channel = self.env["discuss.channel"].search(
+            [("id", "=", channel_id), ("channel_type", "=", "livechat")],
+        )
+        if not source_channel:
+            return
+        channel_fields = ["description", "last_interest_dt", "livechat_end_dt"]
+        recent_channels = self.env["discuss.channel"].search_fetch(
+            source_channel._get_recent_channels_domain(),
+            channel_fields,
+            limit=RECENT_CHANNELS_LIMIT + 1,
+            order="livechat_end_dt DESC NULLS FIRST, last_interest_dt DESC, id DESC",
+        )
+        store.add(
+            source_channel,
+            lambda res: (
+                res.many(
+                    "recent_channel_ids",
+                    channel_fields,
+                    value=recent_channels[:RECENT_CHANNELS_LIMIT],
+                ),
+                res.attr(
+                    "has_more_recent_channels",
+                    len(recent_channels) > RECENT_CHANNELS_LIMIT,
+                    version=False,
+                ),
+            ),
+        )
 
     @store_handler("init_livechat", audience="everyone", readonly=False)
     def store_init_livechat(self, store: Store, livechat_channel_id=None):

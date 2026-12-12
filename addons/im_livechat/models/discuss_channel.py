@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import ast
 import json
 from datetime import timedelta
 from zoneinfo import ZoneInfo
@@ -776,6 +777,38 @@ class DiscussChannel(models.Model):
             "_store_chatbot_message_fields",
             value=lambda channel: messages_by_channel.get(channel, self.env["chatbot.message"]),
         )
+
+    def _get_same_visitor_domain(self):
+        self.ensure_one()
+        return Domain(
+            "livechat_channel_member_history_ids",
+            "any",
+            Domain("livechat_member_type", "=", "visitor")
+            & (
+                Domain("partner_id", "in", self.livechat_customer_history_ids.partner_id.ids)
+                | Domain("guest_id", "in", self.livechat_customer_history_ids.guest_id.ids)
+            ),
+        )
+
+    def _get_recent_channels_domain(self):
+        self.ensure_one()
+        return (
+            Domain("id", "!=", self.id)
+            & Domain("channel_type", "=", "livechat")
+            & Domain("last_interest_dt", ">=", "now -7d")
+            & self._get_same_visitor_domain()
+        )
+
+    def action_recent_channels(self):
+        self.ensure_one()
+        action = self.env["ir.actions.act_window"]._for_xml_id("im_livechat.discuss_channel_action")
+        action["context"] = {
+            **ast.literal_eval(action["context"].strip()),
+            "search_default_filter_session_date": None,
+        }
+        action["domain"] = self._get_recent_channels_domain()
+        action["name"] = self.env._("Recent conversations")
+        return action
 
     def _apply_livechat_feedback(self, rate, reason=None):
         """Post customer feedback and apply its rating to the live chat session.
