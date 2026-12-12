@@ -29,6 +29,74 @@ from odoo.addons.website_sale.models.website import (
 _lt = LazyTranslate(__name__)
 
 
+<<<<<<< a8c4dcba06716211bf47e095cb3e01b4f669964b
+||||||| 0856b595c1d80de5ada1b03aa6d20a0be5b8e0ff
+def handle_product_params_error(_exc, product, category=None, **_kwargs):
+    """Handle access and missing errors related to product or category on the eCommerce.
+
+    This function is intended to prevent access-related exceptions when a user attempts to view a
+    product or category page. It checks if the provided product and category records still exist and
+    are accessible, and then attempts to redirect to a valid fallback route if possible. If no valid
+    route is found, it returns a 404 response code (instead of a 403).
+
+    :param odoo.exceptions.AccessError | odoo.exceptions.MissingError exc: The exception thrown
+            by _check_access `base.models.ir_http._pre_dispatch`.
+    :param product.template product: The product the user is trying to access.
+    :param product.public.category category: The category the user is trying to access, if any.
+    :param dict kwargs: Optional data. This parameter is not used here.
+    :return: A redirect response to a valid shop or product page, or a 404 error code if no valid
+             fallback is found.
+    :rtype: int | Response
+    """
+    product = product.exists()
+    if category:
+        category = category.exists()
+
+    if category and not (product and product.has_access("read")):
+        return request.redirect(WebsiteSale._get_shop_path(category))
+
+    if not category and product and product.has_access("read"):
+        return request.redirect(product._get_product_url())
+
+    return NotFound.code  # 404
+
+
+=======
+def handle_product_params_error(_exc, product, category=None, **_kwargs):
+    """Handle access and missing errors related to product or category on the eCommerce.
+
+    This function is intended to prevent access-related exceptions when a user attempts to view a
+    product or category page. It checks if the provided product and category records still exist and
+    are accessible, and then attempts to redirect to a valid fallback route if possible. If no valid
+    route is found, it returns a 404 response code (instead of a 403).
+
+    :param odoo.exceptions.AccessError | odoo.exceptions.MissingError exc: The exception thrown
+            by _check_access `base.models.ir_http._pre_dispatch`.
+    :param product.template product: The product the user is trying to access.
+    :param product.public.category category: The category the user is trying to access, if any.
+    :param dict kwargs: Optional data. This parameter is not used here.
+    :return: A redirect response to a valid shop or product page, or a 404 error code if no valid
+             fallback is found.
+    :rtype: int | Response
+    """
+    product = product.exists()
+    if category:
+        category = category.exists()
+
+    if category and not (product and product.has_access("read")):
+        return request.redirect(
+            request.env["ir.http"]._url_localized(WebsiteSale._get_shop_path(category))
+        )
+
+    if not category and product and product.has_access("read"):
+        return request.redirect(
+            request.env["ir.http"]._url_localized(product._get_product_url())
+        )
+
+    return NotFound.code  # 404
+
+
+>>>>>>> efa28bc820eb52ad46a718f045bc762627f7326d
 class TableCompute:
     def __init__(self):
         self.table = {}
@@ -2126,8 +2194,30 @@ class WebsiteSale(payment_portal.PaymentPortal):
             return category
         return ProductCategory
 
+<<<<<<< a8c4dcba06716211bf47e095cb3e01b4f669964b
     def _get_attribute_value_params(self, query_params):
         """Extract the attribute value query params from a dict of more general query params.
+||||||| 0856b595c1d80de5ada1b03aa6d20a0be5b8e0ff
+    @staticmethod
+    def _get_shop_path(category=None, page=0):
+        path = SHOP_PATH
+        if category:
+            slug = request.env["ir.http"]._slug
+            path += f"/category/{slug(category)}"
+        if page:
+            path += f"/page/{page}"
+        return path
+=======
+    @staticmethod
+    def _get_shop_path(category=None, page=0):
+        path = SHOP_PATH
+        if category:
+            slug = request.env["ir.http"]._slug
+            path += f"/category/{slug(category)}"
+        if page:
+            path += f"/page/{page}"
+        return request.env["ir.http"]._url_for(path)
+>>>>>>> efa28bc820eb52ad46a718f045bc762627f7326d
 
         Attribute value query params are expected to have the following format:
         `attribute-name-1=attribute-value-name-2,attribute-value-name-3`
