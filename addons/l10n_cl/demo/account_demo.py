@@ -434,7 +434,13 @@ class AccountChartTemplate(models.AbstractModel):
             ('partner_id', '!=', False),
             ('partner_id.l10n_cl_sii_taxpayer_type', '!=', False),
             ('move_type', '!=', 'entry')
-        ])
+        ]).filtered(lambda m: not (
+            # Demo moves of other modules may invoice a foreign customer without an
+            # export document type: they cannot be posted in Chile, keep them in draft
+            m.is_sale_document()
+            and m.partner_id.l10n_cl_sii_taxpayer_type == '4'
+            and m.l10n_latam_document_type_id.code not in ('110', '111', '112')
+        ))
 
         for move in moves:
             move.action_post()
