@@ -61,3 +61,24 @@ class Test_OrmUnlinkNull(models.Model):
     def _compute_cascade_count(self):
         for rec in self:
             rec.cascade_count = len(rec.cascade_ids)
+
+
+class Test_OrmUnlinkComputed(models.Model):
+    _name = 'test_orm.unlink.computed'
+    _description = 'Test Unlink Computed One2many'
+
+    line_ids = fields.One2many(
+        'test_orm.unlink.computed.line', 'computed_id',
+        compute='_compute_line_ids',
+    )
+
+    def _compute_line_ids(self):
+        for rec in self:
+            rec.line_ids = [fields.Command.clear(), fields.Command.create({})]
+
+
+class Test_OrmUnlinkComputedLine(models.Model):
+    _name = 'test_orm.unlink.computed.line'
+    _description = 'Test Unlink Computed One2many Line'
+
+    computed_id = fields.Many2one('test_orm.unlink.computed', ondelete='cascade')

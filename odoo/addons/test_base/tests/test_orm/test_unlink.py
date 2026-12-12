@@ -177,3 +177,13 @@ class TestUnlink(TransactionCase):
         # 1 query to update test_orm.unlink.null.has_container
         with self.assertQueryCount(10):
             containers.unlink()
+
+    @mute_logger("odoo.models.unlink")
+    def test_unlink_non_stored_one2many(self):
+        record = self.env['test_orm.unlink.computed'].create({})
+        line = self.env['test_orm.unlink.computed.line'].create({'computed_id': record.id})
+
+        record.unlink()
+
+        self.assertFalse(record.exists())
+        self.assertFalse(line.exists())

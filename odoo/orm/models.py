@@ -3892,7 +3892,7 @@ class BaseModel(metaclass=MetaModel):
         # use an inverse field to avoid a search query when possible
         if not self.env.registry.uninstalling_modules:
             for invf in self.env.registry.field_inverses[field]:
-                if invf.type in ('one2many', 'many2many') and invf.domain:
+                if not invf.store or (invf.type in ('one2many', 'many2many') and invf.domain):
                     continue
                 return self.with_env(env)[invf.name]
         return env[field.model_name].search(Domain(field.name, 'in', self.ids), order='id')
