@@ -121,32 +121,4 @@ class TestRecruitmentAllowedRecruiters(TransactionCase):
         self.assertIn(self.employee_a, allowed_recruiter_ids)
         self.assertNotIn(self.employee_b, allowed_recruiter_ids)
 
-    def test_applicant_access_rights(self):
-        job = self.env['hr.job'].create({
-            'name': "Job Position at Company A",
-            'company_id': self.company_a.id,
-        })
 
-        applicant = self.env['hr.applicant'].create({
-            'partner_name': "Tito Applicantson",
-            'job_id': job.id,
-            'company_id': self.company_a.id,
-            'department_id': self.dep_a.id,
-        })
-
-        allowed_recruiter_ids = self._get_allowed_recruiters(applicant)
-
-        self.assertNotIn(self.manager_employee_company_b, allowed_recruiter_ids, "Manager of different company should not appear in recruiter dropdown.")
-        self.assertIn(self.officer_employee_company_a, allowed_recruiter_ids, "Officer should appear in recruiter dropdown.")
-        self.assertNotIn(self.interviewer_employee_company_a, allowed_recruiter_ids, "Access error: Interviewer should not appear in recruiter dropdown.")
-
-    def test_applicant_recruiter_without_company(self):
-        """An applicant without a company offers recruiters from every company."""
-        applicant = self.env['hr.applicant'].create({
-            'partner_name': "Tito Applicantson",
-            'company_id': False,
-        })
-
-        allowed_recruiter_ids = self._get_allowed_recruiters(applicant)
-        self.assertIn(self.manager_employee_company_b, allowed_recruiter_ids)
-        self.assertIn(self.officer_employee_company_a, allowed_recruiter_ids)

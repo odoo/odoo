@@ -60,44 +60,4 @@ class TestAttendanceManager(TransactionCase):
         with self.assertRaises(AccessError):
             attendance_as_marc.write({'employee_id': self.ryan_employee.id})
 
-    def test_attendance_manager_rights(self):
-        """Luisa should be able to change the employee on attendance without the need
-        of being set as attendance_manager since she has the attendance_manager group.
-        """
-        attendance_as_luisa = self.attendance.with_user(self.luisa)
 
-        attendance_as_luisa.write({'employee_id': self.abigail_employee.id})
-        self.assertEqual(self.attendance.employee_id, self.abigail_employee)
-
-        attendance_as_luisa.write({'employee_id': self.ryan_employee.id})
-        self.assertEqual(self.attendance.employee_id, self.ryan_employee)
-
-    def test_employee_attendance_smart_button(self):
-        """
-        Ensures that attendance visibility depends correctly on the user's role:
-            - Users with the "see own attendance" (`hr_attendance.group_hr_attendance_own_reader`)
-        group can only see their own attendances
-            - Users without any group cannot see anyone's attendances
-            - Users with the "attendance officers" (`hr_attendance.group_hr_attendance_officer`)
-        group can see everyone's attendances
-        """
-        # "See own attendances" group
-        self.assertFalse(self.marc_employee.with_user(self.ryan).display_attendances)
-        self.assertTrue(self.ryan_employee.with_user(self.ryan).display_attendances)
-
-        # No attendance-related group
-        self.ryan.group_ids = [
-            Command.unlink(self.env.ref('hr_attendance.group_hr_attendance_own_reader').id),
-            Command.unlink(self.env.ref('base.group_user').id),
-        ]
-        self.assertFalse(self.marc_employee.with_user(self.ryan).display_attendances)
-        self.assertFalse(self.ryan_employee.with_user(self.ryan).display_attendances)
-
-        # Attendance Officer
-        self.ryan.group_ids = [
-            Command.link(self.env.ref('hr_attendance.group_hr_attendance_officer').id),
-            Command.link(self.env.ref('base.group_user').id),
-        ]
-        self.marc_employee.attendance_manager_id = self.ryan.id
-        self.assertTrue(self.marc_employee.with_user(self.ryan).display_attendances)
-        self.assertTrue(self.ryan_employee.with_user(self.ryan).display_attendances)

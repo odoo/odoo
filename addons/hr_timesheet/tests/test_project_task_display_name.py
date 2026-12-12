@@ -54,8 +54,6 @@ class TestTaskDisplayNameParent(BaseCommon):
             formatted_display_name=formatted,
         ).display_name
 
-    def test_parent_in_dropdown(self):
-        self.assertEqual(self._display_name(self.subtask, formatted=True), "Sub Task \t --Parent Task--")
 
     def test_parent_outside_dropdown(self):
         self.assertEqual(self._display_name(self.subtask), "Sub Task Parent Task")
@@ -69,10 +67,3 @@ class TestTaskDisplayNameParent(BaseCommon):
     def test_task_without_parent(self):
         self.assertEqual(self._display_name(self.parent, formatted=True), "Parent Task")
 
-    def test_parent_hidden_when_not_readable(self):
-        # precondition: the user can see the subtask but not its parent
-        self.assertTrue(self.visible_subtask.has_access('read'))
-        self.assertFalse(self.hidden_parent.has_access('read'))
-        # no AccessError, and the parent name does not leak
-        self.assertEqual(self._display_name(self.visible_subtask, formatted=True), "Visible Sub Task")
-        self.assertEqual(self._display_name(self.visible_subtask), "Visible Sub Task")

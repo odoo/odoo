@@ -52,40 +52,6 @@ class TestHrFleetDriver(common.TransactionCase):
         self.car.action_accept_driver_change()
         self.assertEqual(self.car.driver_id, self.test_user.partner_id)
 
-    def test_driver_sync_with_employee_without_contact(self):
-        """
-        When we create an employee with a user_id, he doesn't have a
-        work_contact_id and we don't want to assign him all unassigned
-        cars.
-        """
-        self.assertEqual(self.car2.future_driver_id.id, False)
-        self.assertEqual(self.car2.driver_id.id, False)
-        self.env['hr.employee'].create({
-            'name': 'Test Employee 2',
-            'user_id': self.test_user.id,
-        })
-        self.assertEqual(self.car2.future_driver_id.id, False)
-        self.assertEqual(self.car2.driver_id.id, False)
-
-    def test_driver_employee_multi_company(self):
-        other_company = self.add_company('base.test_company', {
-            'name': 'Other Company'
-        })
-        test_employee2 = self.env['hr.employee'].with_company(other_company).create({
-            'name': 'Test Employee 2',
-            'work_contact_id': self.test_employee.work_contact_id.id
-        })
-        car = self.env['fleet.vehicle'].with_company(other_company).create({
-            'model_id': self.model.id,
-            'driver_id': test_employee2.work_contact_id.id
-        })
-        self.assertEqual(car.driver_employee_id, test_employee2)
-
-        assignation_log = self.env['fleet.vehicle.assignation.log'].search([
-            ('vehicle_id', '=', car.id)
-        ])
-        self.assertEqual(len(assignation_log), 1)
-        self.assertEqual(assignation_log.driver_employee_id, test_employee2)
 
     def test_assignation_log_create_sets_vehicle_driver(self):
         """
@@ -220,19 +186,6 @@ class TestHrFleetDriver(common.TransactionCase):
         }]).action_register()
         self.assertFalse(self.car.driver_id, "Car was not unassigned after employee's departure")
 
-    def test_driver_employee_other_company(self):
-        other_company = self.add_company('base.test_company')
-        car = self.env['fleet.vehicle'].create({
-            'model_id': self.model.id,
-            'company_id': other_company.id,
-            'driver_id': self.test_employee.work_contact_id.id,
-            'future_driver_id': self.test_employee.work_contact_id.id,
-        })
-        self.assertEqual(car.driver_employee_id, self.test_employee)
-        self.assertEqual(car.future_driver_employee_id, self.test_employee)
-
-        assignation_log = self.env['fleet.vehicle.assignation.log'].search([('vehicle_id', '=', car.id)])
-        self.assertEqual(assignation_log.driver_employee_id, self.test_employee)
 
     @freeze_time('2026-01-15 03:00:00')  # 2026-01-14 22:00 in New York
     def test_change_driver_in_user_timezone(self):

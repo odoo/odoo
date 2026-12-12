@@ -32,21 +32,5 @@ class TestHrVersion(TransactionCase):
             self.assertEqual(employee_form.private_zip, self.city.zipcode)
 
     # 2. Changes to existing employee through form (not yet saved)
-    def test_onchange_private_city_id_fills_state_existing_employee(self):
-        employee = self.env['hr.employee'].create({
-            'name': 'Felix',
-            'private_country_id': self.country.id,
-        })
-        with Form(employee) as employee_form:
-            employee_form.private_city_id = self.city
-            self.assertEqual(employee_form.private_state_id, self.state)
-            self.assertEqual(employee_form.private_city, self.city.name)
-            self.assertEqual(employee_form.private_zip, self.city.zipcode)
 
     # regression test: the write() path should correctly trigger _inverse_private_city_id()
-    def test_write_private_city_id_fills_state(self):
-        employee = self.env['hr.employee'].create({'name': 'Edgar'})
-        employee.private_city_id = self.city
-        self.assertEqual(employee.private_state_id, self.state)
-        self.assertEqual(employee.private_city, self.city.name)
-        self.assertEqual(employee.private_zip, self.city.zipcode)

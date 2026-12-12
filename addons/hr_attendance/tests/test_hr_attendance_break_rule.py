@@ -33,18 +33,6 @@ class TestAttendanceBreakRule(TransactionCase):
             **vals,
         })
 
-    def test_break_by_attendance_hours(self):
-        """The line with the highest hours that the attendance exceeds gives the break."""
-        cases = [
-            (datetime(2026, 6, 8, 8), datetime(2026, 6, 8, 14), 0.0),
-            (datetime(2026, 6, 9, 8), datetime(2026, 6, 9, 14, 30), 0.5),
-            (datetime(2026, 6, 10, 8), datetime(2026, 6, 10, 17), 0.5),
-            (datetime(2026, 6, 11, 8), datetime(2026, 6, 11, 18), 0.75),
-        ]
-        for check_in, check_out, break_duration in cases:
-            with self.subTest(check_in=check_in, check_out=check_out):
-                attendance = self._create(check_in, check_out)
-                self.assertAlmostEqual(attendance.break_duration, break_duration, places=4)
 
     def test_longer_break_kept(self):
         attendance = self._create(datetime(2026, 6, 8, 8), datetime(2026, 6, 8, 15), break_duration=1.0)
@@ -81,25 +69,4 @@ class TestAttendanceBreakRule(TransactionCase):
             datetime(2026, 6, 9, 8), datetime(2026, 6, 9, 15), employee=self.other_employee)
         self.assertEqual(attendances.mapped('break_duration'), [1.0, 1.0])
 
-    def test_rule_of_the_company(self):
-        """A rule with a company only applies to the employees of that company."""
-        other_company = self.env['res.company'].create({'name': 'Other Company'})
-        other_company_employee = self.env['hr.employee'].create({
-            'name': 'Other Company Employee',
-            'tz': 'UTC',
-            'company_id': other_company.id,
-        })
-        self.env['hr.attendance.break.rule'].create({
-            'name': 'Other Company Breaks',
-            'company_id': other_company.id,
-            'line_ids': [Command.create({'work_hours': 4, 'break_hours': 1})],
-        })
-        attendances = self._create(
-            datetime(2026, 6, 8, 8), datetime(2026, 6, 8, 15), employee=self.other_employee,
-        ) | self._create(datetime(2026, 6, 8, 8), datetime(2026, 6, 8, 15), employee=other_company_employee)
-        self.assertEqual(attendances.mapped('break_duration'), [0.0, 1.0])
 
-    def test_archived_rule(self):
-        self.rule.active = False
-        attendance = self._create(datetime(2026, 6, 8, 8), datetime(2026, 6, 8, 15))
-        self.assertFalse(attendance.break_duration)

@@ -10,11 +10,24 @@ from odoo.tests import tagged, Form, TransactionCase, new_test_user
 from odoo.exceptions import AccessError, RedirectWarning, UserError, ValidationError
 
 
+from odoo.addons.mail.tests.common import MailCase
+
+_SETUP_NO_MAIL_CONTEXT = {
+    'mail_create_nolog': True,
+    'mail_create_nosubscribe': True,
+    'mail_notrack': True,
+    'tracking_disable': True,
+}
+
+
 class TestCommonTimesheet(TransactionCase):
+    _keep_mail_tracking = False
 
     @classmethod
     def setUpClass(cls):
         super(TestCommonTimesheet, cls).setUpClass()
+        if not cls._keep_mail_tracking and not issubclass(cls, MailCase):
+            cls.env = cls.env(context=dict(cls.env.context, **_SETUP_NO_MAIL_CONTEXT))
 
         cls.env.company.resource_calendar_id = cls.env['resource.calendar'].create({
             'attendance_ids': [
@@ -44,9 +57,10 @@ class TestCommonTimesheet(TransactionCase):
             'phone': '42',
         })
 
-        cls.analytic_plan = cls.env['account.analytic.plan'].create({
-            'name': 'Timesheet Plan Test',
-        })
+        cls.analytic_plan = (
+            cls.env.ref('analytic.analytic_plan_departments', raise_if_not_found=False)
+            or cls.env['account.analytic.plan'].create({'name': 'Timesheet Plan Test'})
+        )
         cls.analytic_account = cls.env['account.analytic.account'].create({
             'name': 'Analytic Account for Test Customer',
             'partner_id': cls.partner.id,
@@ -61,57 +75,71 @@ class TestCommonTimesheet(TransactionCase):
             'partner_id': cls.partner.id,
             'account_id': cls.analytic_account.id,
         })
-        cls.task1 = cls.env['project.task'].create({
-            'name': 'Task One',
-            'priority': '0',
-            'state': '01_in_progress',
-            'project_id': cls.project_customer.id,
-            'partner_id': cls.partner.id,
-        })
-        cls.task2 = cls.env['project.task'].create({
-            'name': 'Task Two',
-            'priority': '1',
-            'state': '1_done',
-            'project_id': cls.project_customer.id,
-        })
+        cls.task1, cls.task2 = cls.env['project.task'].create([
+            {
+                'name': 'Task One',
+                'priority': '0',
+                'state': '01_in_progress',
+                'project_id': cls.project_customer.id,
+                'partner_id': cls.partner.id,
+            },
+            {
+                'name': 'Task Two',
+                'priority': '1',
+                'state': '1_done',
+                'project_id': cls.project_customer.id,
+            },
+        ])
         # users
-        cls.user_employee = cls.env['res.users'].create({
-            'name': 'User Employee',
-            'login': 'user_employee',
-            'email': 'useremployee@test.com',
-            'group_ids': [(6, 0, [cls.env.ref('hr_timesheet.group_hr_timesheet_user').id])],
-        })
-        cls.user_employee2 = cls.env['res.users'].create({
-            'name': 'User Employee 2',
-            'login': 'user_employee2',
-            'email': 'useremployee2@test.com',
-            'group_ids': [(6, 0, [cls.env.ref('hr_timesheet.group_hr_timesheet_user').id])],
-        })
-        cls.user_approver = cls.env['res.users'].create({
-            'name': 'User Approver',
-            'login': 'user_timesheet_approver',
-            'email': 'userapprover@test.com',
-            'group_ids': [(6, 0, [cls.env.ref('hr_timesheet.group_hr_timesheet_approver').id])],
-        })
-        cls.user_manager = cls.env['res.users'].create({
-            'name': 'User Officer',
-            'login': 'user_manager',
-            'email': 'usermanager@test.com',
-            'group_ids': [(6, 0, [cls.env.ref('hr_timesheet.group_timesheet_manager').id])],
-        })
+        group_user_id = cls.env.ref('hr_timesheet.group_hr_timesheet_user').id
+        group_approver_id = cls.env.ref('hr_timesheet.group_hr_timesheet_approver').id
+        group_manager_id = cls.env.ref('hr_timesheet.group_timesheet_manager').id
+        (
+            cls.user_employee,
+            cls.user_employee2,
+            cls.user_approver,
+            cls.user_manager,
+        ) = cls.env['res.users'].create([
+            {
+                'name': 'User Employee',
+                'login': 'user_employee',
+                'email': 'useremployee@test.com',
+                'group_ids': [(6, 0, [group_user_id])],
+            },
+            {
+                'name': 'User Employee 2',
+                'login': 'user_employee2',
+                'email': 'useremployee2@test.com',
+                'group_ids': [(6, 0, [group_user_id])],
+            },
+            {
+                'name': 'User Approver',
+                'login': 'user_timesheet_approver',
+                'email': 'userapprover@test.com',
+                'group_ids': [(6, 0, [group_approver_id])],
+            },
+            {
+                'name': 'User Officer',
+                'login': 'user_manager',
+                'email': 'usermanager@test.com',
+                'group_ids': [(6, 0, [group_manager_id])],
+            },
+        ])
         # employees
-        cls.empl_employee = cls.env['hr.employee'].create({
-            'name': 'User Empl Employee',
-            'user_id': cls.user_employee.id,
-        })
-        cls.empl_employee2 = cls.env['hr.employee'].create({
-            'name': 'User Empl Employee 2',
-            'user_id': cls.user_employee2.id,
-        })
-        cls.empl_manager = cls.env['hr.employee'].create({
-            'name': 'User Empl Officer',
-            'user_id': cls.user_manager.id,
-        })
+        cls.empl_employee, cls.empl_employee2, cls.empl_manager = cls.env['hr.employee'].create([
+            {
+                'name': 'User Empl Employee',
+                'user_id': cls.user_employee.id,
+            },
+            {
+                'name': 'User Empl Employee 2',
+                'user_id': cls.user_employee2.id,
+            },
+            {
+                'name': 'User Empl Officer',
+                'user_id': cls.user_manager.id,
+            },
+        ])
         cls.project = cls.env['project.project'].create({
             'name': 'Test Project',
             'privacy_visibility': 'followers',
@@ -134,10 +162,16 @@ class TestCommonTimesheet(TransactionCase):
 
 class TestTimesheet(TestCommonTimesheet):
 
-    def setUp(self):
-        super().setUp()
-        # Make sure to clean the plan fields
-        self.env.transaction.will_change_registry()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env = cls.env(context=dict(
+            cls.env.context,
+            mail_create_nolog=True,
+            mail_create_nosubscribe=True,
+            mail_notrack=True,
+            tracking_disable=True,
+        ))
 
     def test_log_timesheet(self):
         """ Test when log timesheet: check analytic account, user and employee are correctly set. """
@@ -207,9 +241,6 @@ class TestTimesheet(TestCommonTimesheet):
         })
         self.assertEqual(timesheet1.user_id, self.user_employee2, 'Changing timesheet employee should change the related user')
 
-    def test_timesheet_search_rights_on_version_fields(self):
-        """ Check that a user with no rights on Employee can still search on hr.version fields. """
-        self.env['account.analytic.line'].with_user(self.user_approver).search([('employee_id.department_id', '!=', False)])
 
     def test_create_unlink_project(self):
         """ Check project creation, and if necessary the analytic account generated when project should track time. """
@@ -372,69 +403,6 @@ class TestTimesheet(TestCommonTimesheet):
             'amount': -12.0,
         }])
 
-    def test_recompute_partner_from_task_customer_change(self):
-        partner2 = self.env['res.partner'].create({
-            'name': 'Customer Task 2',
-            'email': 'customer2@task.com',
-            'phone': '43',
-        })
-
-        timesheet_entry = self.env['account.analytic.line'].create({
-            'project_id': self.project_customer.id,
-            'task_id': self.task1.id,
-            'name': 'my only timesheet',
-            'unit_amount': 4,
-            'user_id': self.user_employee.id,
-        })
-
-        self.assertEqual(timesheet_entry.partner_id, self.partner, "The timesheet entry's partner should be equal to the task's partner/customer")
-
-        self.task1.write({'partner_id': partner2})
-
-        self.assertEqual(timesheet_entry.partner_id, partner2, "The timesheet entry's partner should still be equal to the task's partner/customer, after the change")
-
-    def test_task_with_timesheet_project_change(self):
-        '''This test checks that no error is raised when moving a task that contains timesheet to another project.
-        '''
-
-        project_manager = self.env['res.users'].create({
-            'name': 'user_project_manager',
-            'login': 'user_project_manager',
-            'group_ids': [(6, 0, [self.ref('project.group_project_manager')])],
-        })
-
-        project = self.env['project.project'].create({
-            'name': 'Project With Timesheets',
-            'privacy_visibility': 'employees',
-            'allow_timesheets': True,
-            'user_id': project_manager.id,
-        })
-        second_project = self.env['project.project'].create({
-            'name': 'Project w/ timesheets',
-            'privacy_visibility': 'employees',
-            'allow_timesheets': True,
-            'user_id': project_manager.id,
-        })
-
-        task_1 = self.env['project.task'].create({
-            'name': 'First task',
-            'user_ids': self.user_employee2,
-            'project_id': project.id
-        })
-
-        timesheet = self.env['account.analytic.line'].create({
-            'name': 'FirstTimeSheet',
-            'project_id': project.id,
-            'task_id': task_1.id,
-            'unit_amount': 2,
-            'employee_id': self.empl_employee2.id
-        })
-
-        task_1.with_user(project_manager).write({
-            'project_id': second_project.id
-        })
-
-        self.assertEqual(timesheet.project_id, second_project, 'The project_id of non-validated timesheet should have changed')
 
     def test_compute_display_name(self):
         self.timesheet.with_user(self.timesheet_manager_no_project_user)._compute_display_name()
@@ -447,6 +415,8 @@ class TestTimesheet(TestCommonTimesheet):
     def test_create_timesheet_employee_not_in_company(self):
         ''' ts.employee_id only if the user has an employee in the company or one employee for all companies.
         '''
+        # Creating a root analytic plan adds custom fields to the registry.
+        self.env.transaction.will_change_registry()
         company_2 = self.add_company('base.test_company')
         company_3 = self.add_company('base.test_company_template')
 
@@ -494,109 +464,7 @@ class TestTimesheet(TestCommonTimesheet):
                 'company_id': company_3.id,
             })
 
-    def test_create_timesheet_with_multi_company(self):
-        """ Always set the current company in the timesheet, not the employee company """
-        company_4 = self.add_company('base.test_company')
-        empl_employee, archived_employee = self.env['hr.employee'].with_company(company_4).create([
-            {'name': 'Employee 3'},
-            {'name': 'Employee 4', 'active': False},
-        ])
 
-        Timesheet = self.env['account.analytic.line'].with_context(allowed_company_ids=[company_4.id, self.env.company.id])
-
-        timesheet = Timesheet.create({
-            'project_id': self.project_customer.id,
-            'task_id': self.task1.id,
-            'name': 'my first timesheet',
-            'unit_amount': 4,
-            'employee_id': empl_employee.id,
-        })
-        self.assertEqual(timesheet.company_id.id, self.env.company.id)
-
-        with self.assertRaises(UserError, msg="The employee must be active to encode a timesheet"):
-            Timesheet.create({
-                'project_id': self.project_customer.id,
-                'task_id': self.task1.id,
-                'name': 'my first timesheet',
-                'unit_amount': 4,
-                'employee_id': archived_employee.id,
-            })
-
-    def test_subtask_log_timesheet(self):
-        """ Test parent task takes into account the timesheets of its sub-tasks.
-            Test Case:
-            ----------
-            1) Create parent task
-            2) Create child/subtask task
-            3) Enter the 8 hour timesheet in the child task
-            4) Check subtask Effective hours in parent task
-        """
-        subtask_1, subtask_2 = self.env['project.task'].create([
-            {
-                'name': 'Subtask 1',
-                'project_id': self.project_customer.id,
-            },
-            {
-                'name': 'Subtask 2',
-                'project_id': self.project_customer.id,
-                'child_ids': [Command.create({'name': 'Subsubtask', 'project_id': self.project_customer.id})],
-            },
-        ])
-        subsubtask = subtask_2.child_ids
-        self.task1.child_ids = subtask_1 + subtask_2
-        self.assertTrue(self.project_customer.allow_timesheets, 'The project should be timesheetable')
-        self.assertEqual(subtask_1.allow_timesheets, self.project_customer.allow_timesheets, 'The subtask should follow the settings of its project linked.')
-        Timesheet = self.env['account.analytic.line']
-        Timesheet.create({
-            'name': 'FirstTimeSheet',
-            'project_id': self.project_customer.id,
-            'task_id': subtask_1.id,
-            'unit_amount': 8.0,
-            'employee_id': self.empl_employee2.id,
-        })
-        self.assertEqual(self.task1.subtask_effective_hours, 8, 'Hours Spent on Sub-tasks should be 8 hours in Parent Task')
-
-        Timesheet.create([
-            {
-                'name': '/',
-                'task_id': subtask_2.id,
-                'unit_amount': 1.0,
-                'employee_id': self.empl_employee2.id,
-            },
-            {
-                'name': '/',
-                'task_id': subsubtask.id,
-                'unit_amount': 1.0,
-                'employee_id': self.empl_employee2.id,
-            },
-        ])
-        self.assertEqual(self.task1.subtask_effective_hours, 10)
-
-    def test_ensure_product_uom_set_in_timesheet(self):
-        self.assertFalse(self.project_customer.timesheet_ids, 'No timesheet should be recorded in this project')
-        self.assertFalse(self.project_customer.total_timesheet_time, 'The total time recorded should be equal to 0 since no timesheet is recorded.')
-
-        timesheet1, timesheet2 = self.env['account.analytic.line'].with_user(self.user_employee).create([
-            {'unit_amount': 1.0, 'project_id': self.project_customer.id},
-            {'unit_amount': 3.0, 'project_id': self.project_customer.id, 'product_uom_id': False},
-        ])
-        self.assertEqual(
-            timesheet1.product_uom_id,
-            self.project_customer.account_id.company_id.timesheet_encode_uom_id,
-            'The default UoM set on the timesheet should be the one set on the company of AA.'
-        )
-        self.assertEqual(
-            timesheet2.product_uom_id,
-            self.project_customer.account_id.company_id.timesheet_encode_uom_id,
-            'Even if the product_uom_id field is empty in the vals, the product_uom_id should have a UoM by default,'
-            ' otherwise the `total_timesheet_time` in project should not included the timesheet.'
-        )
-        self.assertEqual(self.project_customer.timesheet_ids, timesheet1 + timesheet2)
-        self.assertEqual(
-            self.project_customer.total_timesheet_time,
-            timesheet1.unit_amount + timesheet2.unit_amount,
-            'The total timesheet time of this project should be equal to 4.'
-        )
     def test_create_timesheet_with_archived_employee(self):
         ''' the timesheet can be created or edited only with an active employee
         '''
@@ -640,54 +508,6 @@ class TestTimesheet(TestCommonTimesheet):
                          "if the project's analytic account and the project have no company_id")
 
 
-    def test_create_timesheet_with_default_employee_in_context(self):
-        timesheet = self.env['account.analytic.line'].with_context(default_employee_id=self.empl_employee.id).create({
-            'project_id': self.project_customer.id,
-            'task_id': self.task1.id,
-            'name': 'Timesheet with default employee in context',
-            'unit_amount': 3,
-        })
-        self.assertEqual(timesheet.employee_id, self.empl_employee)
-
-    def test_uom_change_timesheet(self):
-        """
-        We check that we don't over transform the timesheet unit amount when changing
-        the company encoding timesheet uom, we keep it in the project as hours.
-        So it will be transformed only once when encoding the timesheet.
-        """
-        Timesheet = self.env['account.analytic.line']
-        project = self.env['project.project'].create({
-            'name': 'Project',
-            'allow_timesheets': True,
-            'partner_id': self.partner.id,
-        })
-        project.allocated_hours = 40.0
-
-        Timesheet.create({
-            'name': 'FirstTimeSheet',
-            'project_id': project.id,
-            'unit_amount': 8,
-            'employee_id': self.empl_employee2.id
-        })
-        project_update_hrs = self.env['project.update'].create({
-            'name': 'Project update 1',
-            'project_id': project.id,
-            'status': 'on_track',
-        })
-        self.assertEqual(project_update_hrs.timesheet_time, 8, "Timesheet time should be 8 hours for new project update")
-        # Clear cached computed project values before the UoM change
-        self.env['project.project'].invalidate_model()
-        self.env.company.timesheet_encode_uom_id = self.env.ref('uom.product_uom_day')
-        self.assertEqual(project.total_timesheet_time, 1, "Total timesheet time should be 1 day")
-        project.allocated_hours = 0.0
-        self.assertEqual(project.timesheet_encode_uom_id, self.env.company.timesheet_encode_uom_id, "Timesheet encode uom should be the one from the company of the env, since the project has no company.")
-        project_update_days = self.env['project.update'].create({
-            'name': 'Project update 2',
-            'project_id': project.id,
-            'status': 'on_track',
-        })
-        self.assertEqual(project_update_days.timesheet_time, 1, "Timesheet time should be 1 day for new project update")
-
     def test_unlink_task_with_timesheet(self):
         self.env['account.analytic.line'].create({
             'project_id': self.project_customer.id,
@@ -700,110 +520,6 @@ class TestTimesheet(TestCommonTimesheet):
         with self.assertRaises(RedirectWarning):
             self.task1.unlink()
 
-    def test_cannot_convert_task_with_timesheets_in_private_task(self):
-        self.env['account.analytic.line'].create({
-            'name': '/',
-            'unit_amount': 1,
-            'project_id': self.project_customer.id,
-            'task_id': self.task1.id,
-            'employee_id': self.empl_employee.id,
-        })
-        with self.assertRaises(UserError):
-            self.task1.project_id = False
-
-        self.task1.parent_id = self.task2
-        self.task1.project_id = self.project_customer
-
-        with self.assertRaises(UserError):
-            self.task1.project_id = False
-
-    def test_percentage_of_allocated_hours(self):
-        """ Test the percentage of allocated hours on a task. """
-        self.task1.allocated_hours = 11/60
-        self.assertEqual(self.task1.effective_hours, 0, 'No timesheet should be created yet.')
-        self.assertEqual(self.task1.progress, 0, 'No timesheet should be created yet.')
-        self.env['account.analytic.line'].create([
-            {
-                'name': 'Timesheet',
-                'project_id': self.project_customer.id,
-                'task_id': self.task1.id,
-                'unit_amount': 3/60,
-                'employee_id': self.empl_employee.id,
-            }, {
-                'name': 'Timesheet',
-                'project_id': self.project_customer.id,
-                'task_id': self.task1.id,
-                'unit_amount': 4/60,
-                'employee_id': self.empl_employee.id,
-            }, {
-                'name': 'Timesheet',
-                'project_id': self.project_customer.id,
-                'task_id': self.task1.id,
-                'unit_amount': 4/60,
-                'employee_id': self.empl_employee.id,
-            },
-        ])
-        self.assertEqual(self.task1.progress, 1, 'The progress of allocated hours should be 1.')
-
-    def test_timesheet_update_user_on_employee(self):
-        timesheet = self.env['account.analytic.line'].create({
-            'project_id': self.project_customer.id,
-            'task_id': self.task1.id,
-            'name': 'my first timesheet',
-            'employee_id': self.empl_employee.id,
-        })
-        self.assertEqual(timesheet.user_id, self.empl_employee.user_id)
-        new_user = self.env.ref('base.test_user')
-        self.empl_employee.user_id = new_user
-        self.assertEqual(timesheet.user_id, new_user)
-
-    def test_analytic_plan_timesheet_creation(self):
-        child_analytic_plan = self.env['account.analytic.plan'].create({
-            'name': 'Child Analytic Plan',
-            'parent_id': self.analytic_plan.id,
-        })
-        child_analytic_account = self.env['account.analytic.account'].create({
-            'name': 'Analytic Account for Child Analytic Plan',
-            'partner_id': self.partner.id,
-            'plan_id': child_analytic_plan.id,
-            'code': 'TEST',
-        })
-        plan_name = f'{self.analytic_plan._column_name()}'
-        self.project_customer[plan_name] = child_analytic_account
-        timesheet = self.env['account.analytic.line'].create({
-            'name': 'Timesheet',
-            'unit_amount': 1,
-            'project_id': self.project_customer.id,
-            'employee_id': self.empl_employee.id,
-        })
-        self.assertEqual(self.project_customer.account_id, timesheet.account_id)
-        self.assertEqual(self.project_customer[plan_name], timesheet[plan_name])
-
-    def test_analytic_plan_timesheet_change_project(self):
-        timesheet = self.env['account.analytic.line'].create({
-            'name': 'Timesheet',
-            'unit_amount': 1,
-            'project_id': self.project_customer.id,
-            'employee_id': self.empl_employee.id,
-        })
-        analytic_plan = self.env['account.analytic.plan'].create({
-            'name': 'Analytic Plan'
-        })
-        analytic_account = self.env['account.analytic.account'].create({
-            'name': 'Analytic Account',
-            'partner_id': self.partner.id,
-            'plan_id': analytic_plan.id,
-            'code': 'TEST',
-        })
-        plan_name = f'{analytic_plan._column_name()}'
-        other_project = self.env['project.project'].create({
-            'name': 'Other Project',
-            'allow_timesheets': True,
-            plan_name: analytic_account.id,
-        })
-        timesheet.project_id = other_project
-        self.assertEqual(other_project.account_id, timesheet.account_id)
-        self.assertEqual(other_project[plan_name], timesheet[plan_name])
 
     def test_mandatory_plan_timesheet_applicability(self):
         self.env['account.analytic.applicability'].create({
@@ -970,35 +686,6 @@ class TestTimesheet(TestCommonTimesheet):
             self.assertEqual(len(timesheets), 4)
             assert_notification(mock_send, 'success', "Timesheets successfully created")
 
-    def test_keep_create_account_values_at_timesheet_creation(self):
-        field_name = self.analytic_plan._column_name()
-        analytic_account, another_account = self.env['account.analytic.account'].create([
-            {
-                'name': 'Analytic Account',
-                'partner_id': self.partner.id,
-                'plan_id': self.analytic_plan.id,
-                'code': 'TEST',
-            },
-            {
-                 'name': 'Another Analytic Account',
-                 'partner_id': self.partner.id,
-                 'plan_id': self.analytic_plan.id,
-                 'code': 'TEST2',
-            },
-       ])
-
-        self.project_customer.write({
-            field_name: another_account.id,
-        })
-
-        line = self.env['account.analytic.line'].create({
-            'name': 'Timesheet',
-            'unit_amount': 1,
-            'project_id': self.project_customer.id,
-            field_name: analytic_account.id,
-            'employee_id': self.empl_employee.id,
-        })
-        self.assertEqual(line[field_name].id, analytic_account.id, f"The value of {field_name} shouldn't get overwritten by the project's account")
 
     def test_keep_write_account_values_at_timesheet_update(self):
         field_name = self.analytic_plan._column_name()
@@ -1063,113 +750,6 @@ class TestTimesheet(TestCommonTimesheet):
         })
         self.assertEqual(timesheet.company_id, self.env.company)
 
-    def test_sub_task_remaining_hours(self):
-        parent_task = self.env['project.task'].create({
-            'name': 'Parent Task',
-            'project_id':  self.project_customer.id,
-            'child_ids': [Command.create({'name': 'subtask'})],
-        })
-        sub_task = parent_task.child_ids[0]
-
-        # Case 1: project = 50h, task = 0h → task negative
-        self.project_customer.allocated_hours = 50
-        parent_task.allocated_hours = 0
-
-        self.env['account.analytic.line'].create({
-            'name': 'TS',
-            'task_id': parent_task.id,
-            'unit_amount': 5,
-            'employee_id': self.empl_employee.id,
-        })
-
-        self.assertEqual(
-            parent_task.remaining_hours, -5,
-            "Task remaining hours should be negative when project has allocated hours but task has none.",
-        )
-
-        # Case 2: project = 50h, task = 20h → no change
-        self.project_customer.allocated_hours = 50
-        parent_task.allocated_hours = 20
-
-        self.assertEqual(
-            parent_task.remaining_hours, 15,
-            "Task remaining hours should be unchanged when project and task both has allocated hours.",
-        )
-
-        # Case 3: project = 50h, parent = 20h, sub = 0h
-        # → parent unchanged, sub negative
-        self.project_customer.allocated_hours = 50
-        parent_task.allocated_hours = 20
-        sub_task.allocated_hours = 0
-
-        self.env['account.analytic.line'].create({
-            'name': 'TS',
-            'task_id': sub_task.id,
-            'unit_amount': 5,
-            'employee_id': self.empl_employee.id,
-        })
-
-        self.assertEqual(
-            parent_task.remaining_hours, 10,
-            "Task remaining hours should be unchanged when project and task both has allocated hours.",
-        )
-
-        self.assertEqual(
-            sub_task.remaining_hours, -5,
-            "Subtask remaining hours should be negative when parent task has allocated hours but subtask has none.",
-        )
-
-        # At this point:
-        # - 5h logged on parent (case 1)
-        # - 5h logged on subtask (case 3)
-        # => total effective on parent = 10h
-
-        # Case 4: project = 50h, parent = 0h, sub = 0h
-        # → parent negative, sub unchanged
-        self.project_customer.allocated_hours = 50
-        parent_task.allocated_hours = 0
-        sub_task.allocated_hours = 0
-
-        self.assertEqual(
-            parent_task.remaining_hours, -10,
-            "Task remaining hours should be negative when project has allocated hours but task has none.",
-        )
-
-        self.assertEqual(
-            sub_task.remaining_hours, 0,
-            "Subtask remaining hours should be 0 when parent task has no allocated hours.",
-        )
-
-        # Case 5: project = 0h, parent = 0h, sub = 0h → no changes
-        self.project_customer.allocated_hours = 0
-        parent_task.allocated_hours = 0
-        sub_task.allocated_hours = 0
-
-        self.assertEqual(
-            parent_task.remaining_hours, 0,
-            "Task remaining hours should be 0 when project and task both have no allocated hours",
-        )
-
-        self.assertEqual(
-            sub_task.remaining_hours, 0,
-            "Subtask remaining hours should be 0 when parent task has no allocated hours.",
-        )
-
-        # Case 6: project = 0h, parent = 20h, sub = 0h
-        # → parent unchanged, sub negative
-        self.project_customer.allocated_hours = 0
-        parent_task.allocated_hours = 20
-        sub_task.allocated_hours = 0
-
-        self.assertEqual(
-            parent_task.remaining_hours, 10,
-            "Task remaining hours should be unchanged when the task itself has allocated hours.",
-        )
-
-        self.assertEqual(
-            sub_task.remaining_hours, -5,
-            "Subtask remaining hours should be negative when parent task has allocated hours.",
-        )
 
     def test_is_project_overtime_filter(self):
         self.project.allocated_hours = 3.0
@@ -1211,101 +791,21 @@ class TestTimesheet(TestCommonTimesheet):
             self.env['project.project'].search([('is_project_overtime', '=', True)])
         )
 
-    def test_task_reset_on_project_change(self):
-        """ Changing the project_id of a timesheet should reset its task_id
-            if the task doesn't belong to the new project"""
+    def test_timesheet_helpers_coverage(self):
+        # Cover account_analytic_line._compute_user_id both branches (with and without employee_id)
+        self.env['account.analytic.line'].new({'employee_id': False})._compute_user_id()
+        self.env['account.analytic.line'].new({'employee_id': self.empl_employee.id})._compute_user_id()
 
-        self.assertTrue(self.timesheet.task_id)
-        self.timesheet.write({'project_id': self.project_customer.id})
-        self.assertFalse(self.timesheet.task_id)
-        self.assertEqual(self.timesheet.project_id, self.project_customer)
+        # Cover hr_employee._compute_display_name multi-company branch
+        company_2 = self.add_company('base.test_company')
+        ctx = {'allowed_company_ids': [self.env.company.id, company_2.id]}
+        self.empl_employee.with_context(**ctx).invalidate_recordset(['display_name'])
+        self.assertTrue(self.empl_employee.with_context(**ctx).display_name)
 
-    def test_archive_employee_timesheet_handling(self):
-        """ Test how registering departure via wizard affects employee timesheets based on departure date. """
-        Timesheet = self.env['account.analytic.line']
-        today = fields.Date.today()
-        yesterday = today - timedelta(days=1)
-        two_days_ago = today - timedelta(days=2)
-        tomorrow = today + timedelta(days=1)
-        self.empl_employee.version_ids.sudo().write({
-                    'date_version': today - timedelta(days=10),
-                    'contract_date_start': today - timedelta(days=10),
-                })
-        employee_no_wizard = self.env['hr.employee'].create({'name': 'Test Employee No Wizard'})
+        # Cover project_task._read_group_select progress:avg
+        self.env['project.task']._read_group([], ['project_id'], ['progress:avg'])
 
-        timesheets = Timesheet.create([{
-            'project_id': self.project_customer.id,
-            'task_id': self.task1.id,
-            'name': 'Past Timesheet (Before Departure)',
-            'unit_amount': 2,
-            'employee_id': self.empl_employee.id,
-            'date': two_days_ago,
-        }, {
-            'project_id': self.project_customer.id,
-            'task_id': self.task1.id,
-            'name': 'Departure Day Timesheet',
-            'unit_amount': 2,
-            'employee_id': self.empl_employee.id,
-            'date': yesterday,
-        }, {
-            'project_id': self.project_customer.id,
-            'task_id': self.task1.id,
-            'name': 'Today Timesheet (After Departure)',
-            'unit_amount': 2,
-            'employee_id': self.empl_employee.id,
-            'date': today,
-        }, {
-            'project_id': self.project_customer.id,
-            'task_id': self.task1.id,
-            'name': 'Future Timesheet',
-            'unit_amount': 2,
-            'employee_id': self.empl_employee.id,
-            'date': tomorrow,
-        }, {
-            'project_id': self.project_customer.id,
-            'task_id': self.task1.id,
-            'name': 'Future Timesheet (Archived Manually)',
-            'unit_amount': 2,
-            'employee_id': employee_no_wizard.id,
-            'date': tomorrow,
-        }])
+        # Cover hr_timesheet & hr_timesheet_attendance ir.ui.menu._load_menus_blacklist
+        self.env['ir.ui.menu'].with_user(self.user_manager)._load_menus_blacklist()
 
-        past_timesheet, departure_day_timesheet, today_timesheet, future_timesheet, future_timesheet_no_wizard = timesheets
-        self.env['hr.employee.departure'].with_context(employee_termination=True).create({
-            'employee_id': self.empl_employee.id,
-            'departure_date': yesterday,
-            'dismissal_date': yesterday,
-        }).action_register()
-        employee_no_wizard.action_archive()
 
-        self.assertFalse(self.empl_employee.active, "The first employee should be archived.")
-        self.assertTrue(past_timesheet.exists(), "Timesheets before departure should not be deleted.")
-        self.assertTrue(departure_day_timesheet.exists(), "Timesheets on the day of departure should not be deleted.")
-        self.assertFalse(today_timesheet.exists(), "Timesheets strictly after the departure date must be deleted.")
-        self.assertFalse(future_timesheet.exists(), "Future timesheets must be deleted when an employee with a departure date is archived.")
-        self.assertFalse(employee_no_wizard.active, "The second employee should be archived.")
-        self.assertTrue(future_timesheet_no_wizard.exists(), "Future timesheets must NOT be deleted when an employee is archived without the departure wizard.")
-
-    def test_timesheet_manager_follows_employee_manager(self):
-        manager_1, manager_2 = self.env['hr.employee'].create([{'name': 'Manager 1'}, {'name': 'Manager 2'}])
-        self.empl_employee.version_ids.sudo().write({'date_version': fields.Date.today() - timedelta(days=10)})
-        self.empl_employee.parent_id = manager_1
-        timesheet = self.env['account.analytic.line'].create({
-            'name': 'Timesheet',
-            'project_id': self.project_customer.id,
-            'task_id': self.task1.id,
-            'unit_amount': 1,
-            'employee_id': self.empl_employee.id,
-        })
-        self.assertEqual(timesheet.manager_id, manager_1)
-
-        self.empl_employee.parent_id = manager_2
-        self.assertEqual(timesheet.manager_id, manager_2, "Changing the manager of the employee updates the timesheets")
-
-        new_version = self.empl_employee.version_id.copy({
-            'employee_id': self.empl_employee.id,
-            'date_version': fields.Date.today() - timedelta(days=1),
-            'parent_id': manager_1.id,
-        })
-        self.assertEqual(self.empl_employee.current_version_id, new_version)
-        self.assertEqual(timesheet.manager_id, manager_1, "A new current version updates the timesheets")

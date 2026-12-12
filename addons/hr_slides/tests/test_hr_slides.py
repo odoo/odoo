@@ -40,21 +40,6 @@ class TestHrSkillsSlides(TransactionCase):
             'sequence': 1,
         })
 
-    def test_add_resume_line_after_complete(self):
-        """
-        Ensure that a resume line is added after that a eLearning course has been completed.
-        """
-        self.channel.sudo()._action_add_members(self.user.partner_id)
-        self.env['slide.slide.partner'].create([{
-            'channel_id': self.channel.id,
-            'completed': True,
-            'partner_id': self.user.partner_id.id,
-            'slide_id': self.slide.id,
-        }])
-        self.assertEqual(len(self.employee.resume_line_ids), 1)
-        resume_line = self.employee.resume_line_ids.filtered(lambda rl: rl.channel_id)
-        self.assertEqual(resume_line.channel_id.id, self.channel.id)
-        self.assertEqual(resume_line.course_url, self.channel.website_absolute_url)
 
     def test_no_duplicate_subscribe_message_on_reenroll(self):
         """

@@ -1,9 +1,9 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from datetime import date
+from datetime import date, timedelta
 from freezegun import freeze_time
 
-from odoo.tests import Form, TransactionCase
+from odoo.tests import Form, TransactionCase, users
 from odoo.tests.common import tagged
 from odoo.addons.hr.tests.test_utils import get_admin_employee
 
@@ -82,3 +82,126 @@ class TestHrHolidaysTour(TransactionCase):
 
         new_leave = HRLeave.search([('employee_id', '=', admin_employee.id)]) - leaves_before
         self.assertRecordValues(new_leave, [{'state': 'validate'}])
+
+    def test_time_off_allocation_warning_tour(self):
+        self.env.company.country_id = self.env.ref('base.us')
+        self.admin_employee = get_admin_employee(self.env)
+        today = date.today()
+        past_date_from = today - timedelta(days=3)
+        past_date_to = today - timedelta(days=2)
+        future_date_to = today + timedelta(days=2)
+
+        Allocation = self.env['hr.leave.allocation']
+        views = Allocation.get_views([(False, 'kanban'), (False, 'form')])
+        self.assertIn(
+            'The allocated days cannot be used, because the allocation is set to finish in the past.',
+            views['views']['form']['arch'],
+        )
+
+        leave_type = self.env['hr.work.entry.type'].search([
+            ('requires_allocation', '=', True),
+        ], limit=1)
+        self.assertTrue(leave_type)
+
+        with Form(Allocation) as alloc_form:
+            alloc_form.employee_id = self.admin_employee
+            alloc_form.work_entry_type_id = leave_type
+            alloc_form.date_from = past_date_from
+            alloc_form.date_to = past_date_to
+            self.assertLess(alloc_form.date_to, today)
+
+            # Update end date to the future before saving
+            alloc_form.date_to = future_date_to
+            self.assertGreaterEqual(alloc_form.date_to, today)
+
+        allocation = alloc_form.save()
+        self.assertEqual(allocation.date_from, past_date_from)
+        self.assertEqual(allocation.date_to, future_date_to)
+
+    @users('admin')
+    def test_time_off_card_tour(self):
+        self.env.company.country_id = self.env.ref('base.us').id
+        work_entry_type = self.env['hr.work.entry.type'].create({
+            'name': 'Time Off with no validation for approval',
+            'code': 'Time Off with no validation for approval',
+            'count_as': 'absence',
+            'requires_allocation': True,
+            'allocation_validation_type': 'no_validation',
+            'request_unit': 'day',
+            'unit_of_measure': 'day',
+        })
+        admin_employee = get_admin_employee(self.env)
+        allocation = self.env['hr.leave.allocation'].create({
+            'employee_id': admin_employee.id,
+            'work_entry_type_id': work_entry_type.id,
+            'type_request_unit': 'half_day',
+        })
+
+        # Dashboard data includes the allocation card for this work entry type
+        dashboard = self.env['hr.employee'].with_context(from_dashboard=True).get_time_off_dashboard_data()
+        alloc_entries = [
+            (name, data, req_alloc, wet_id)
+            for name, data, req_alloc, wet_id in dashboard['allocation_data']
+            if wet_id == work_entry_type.id
+        ]
+        self.assertEqual(len(alloc_entries), 1)
+        _name, card_data, requires_allocation, _wet_id = alloc_entries[0]
+        self.assertTrue(requires_allocation)
+        self.assertEqual(card_data['max_leaves'], 1.0)
+        self.assertEqual(card_data['leaves_approved'], 0)
+        self.assertEqual(card_data['leaves_requested'], 0)
+
+        # Popover "Allocated" link opens hr.leave.allocation list view with matching domain
+        today_str = date.today().isoformat()
+        alloc_domain = [
+            ('work_entry_type_id', '=', work_entry_type.id),
+            ('employee_company_id', '=', card_data['employee_company']),
+            '|',
+            ('date_to', '=', False),
+            ('date_to', '>=', today_str),
+            ('employee_id', '=', admin_employee.id),
+        ]
+        self.assertIn('list', self.env['hr.leave.allocation'].get_views([(False, 'list'), (False, 'form')])['views'])
+        alloc_records = self.env['hr.leave.allocation'].web_search_read(alloc_domain, {'name': {}, 'state': {}})['records']
+        self.assertEqual([r['id'] for r in alloc_records], [allocation.id])
+
+        # Popover "Approved" and "Pending" links open hr.leave list view without error
+        self.assertIn('list', self.env['hr.leave'].get_views([(False, 'list'), (False, 'form')])['views'])
+        for states in (['validate'], ['confirm', 'validate1']):
+            leave_domain = [
+                ('state', 'in', states),
+                ('work_entry_type_id', '=', work_entry_type.id),
+                ('employee_id', '=', admin_employee.id),
+            ]
+            leave_res = self.env['hr.leave'].web_search_read(leave_domain, {'name': {}, 'state': {}})
+            self.assertEqual(leave_res['records'], [])
+
+    @users('admin')
+    def test_time_off_graph_view_tour(self):
+        action = self.env.ref('hr_holidays.action_hr_leave_report')
+        self.assertEqual(action.res_model, 'hr.leave.report')
+
+        Report = self.env['hr.leave.report']
+        views = Report.get_views([
+            (False, 'graph'),
+            (False, 'list'),
+            (False, 'pivot'),
+            (self.env.ref('hr_holidays.view_hr_holidays_filter_report').id, 'search'),
+        ])
+        self.assertIn('graph', views['views'])
+        self.assertIn('hr_holidays_graph', views['views']['graph']['arch'])
+
+        # Execute the report grouped reads used by the default pie/bar graph views
+        domain = [('state', 'in', ('confirm', 'validate1', 'validate'))]
+        groups_by_type = Report.web_read_group(
+            domain,
+            groupby=['work_entry_type_id'],
+            aggregates=['number_of_days:sum', 'number_of_hours:sum'],
+        )
+        self.assertIn('groups', groups_by_type)
+        groups_bar = Report.web_read_group(
+            domain,
+            groupby=['employee_id', 'leave_type'],
+            aggregates=['number_of_days:sum'],
+        )
+        self.assertIn('groups', groups_bar)

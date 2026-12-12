@@ -5,8 +5,15 @@ from functools import wraps
 
 from odoo import Command
 
-from odoo.addons.mail.tests.common import mail_new_test_user
+from odoo.addons.mail.tests.common import MailCase, mail_new_test_user
 from odoo.addons.product.tests.common import ProductCommon
+
+_SETUP_NO_MAIL_CONTEXT = {
+    'mail_create_nolog': True,
+    'mail_create_nosubscribe': True,
+    'mail_notrack': True,
+    'tracking_disable': True,
+}
 
 
 def account_less_only(func):
@@ -27,6 +34,15 @@ class TestExpenseCommon(ProductCommon):
     """
 
     _test_user_groups = None  # FIXME list needed groups
+    _test_independent_company_xmlid = 'base.test_company'
+    _keep_mail_tracking = False
+
+    @classmethod
+    def default_env_context(cls):
+        ctx = super().default_env_context()
+        if not cls._keep_mail_tracking and not issubclass(cls, MailCase):
+            ctx = {**ctx, **_SETUP_NO_MAIL_CONTEXT}
+        return ctx
 
     @classmethod
     def setup_independent_company(cls, name='company_1_data', **create_values):
@@ -50,36 +66,48 @@ class TestExpenseCommon(ProductCommon):
             ('2016-12-31', 2.0),
         ])
 
+        group_user = cls.env.ref('base.group_user')
         group_expense_manager = cls.env.ref('hr_expense.group_hr_expense_manager')
+        company_ids_cmd = [Command.set(cls.env.companies.ids)]
 
-        cls.expense_user_employee = mail_new_test_user(
-            cls.env,
-            name='expense_user_employee',
-            login='expense_user_employee',
-            email='expense_user_employee@example.com',
-            notification_type='email',
-            groups='base.group_user',
-            company_ids=[Command.set(cls.env.companies.ids)],
-        )
-        cls.expense_user_manager = mail_new_test_user(
-            cls.env,
-            name='Expense manager',
-            login='expense_manager_1',
-            email='expense_manager_1@example.com',
-            notification_type='email',
-            groups='base.group_user,hr_expense.group_hr_expense_manager',
-            company_ids=[Command.set(cls.env.companies.ids)],
-        )
-
-        cls.expense_user_manager_2 = mail_new_test_user(
-            cls.env,
-            name='Expense manager',
-            login='expense_manager_2',
-            email='expense_manager_2@example.com',
-            notification_type='email',
-            groups='base.group_user,hr_expense.group_hr_expense_manager',
-            company_ids=[Command.set(cls.env.companies.ids)],
-        )
+        (
+            cls.expense_user_employee,
+            cls.expense_user_manager,
+            cls.expense_user_manager_2,
+        ) = cls.env['res.users'].sudo().with_context(
+            mail_create_nolog=True,
+            mail_create_nosubscribe=True,
+            mail_notrack=True,
+            no_reset_password=True,
+        ).create([
+            {
+                'name': 'expense_user_employee',
+                'login': 'expense_user_employee',
+                'password': 'expense_user_employee',
+                'email': 'expense_user_employee@example.com',
+                'notification_type': 'email',
+                'group_ids': [Command.set([group_user.id])],
+                'company_ids': company_ids_cmd,
+            },
+            {
+                'name': 'Expense manager',
+                'login': 'expense_manager_1',
+                'password': 'expense_manager_1',
+                'email': 'expense_manager_1@example.com',
+                'notification_type': 'email',
+                'group_ids': [Command.set([group_user.id, group_expense_manager.id])],
+                'company_ids': company_ids_cmd,
+            },
+            {
+                'name': 'Expense manager',
+                'login': 'expense_manager_2',
+                'password': 'expense_manager_2',
+                'email': 'expense_manager_2@example.com',
+                'notification_type': 'email',
+                'group_ids': [Command.set([group_user.id, group_expense_manager.id])],
+                'company_ids': company_ids_cmd,
+            },
+        ])
 
         cls.expense_employee = cls.env['hr.employee'].sudo().create({
             'name': 'expense_employee',
@@ -93,16 +121,19 @@ class TestExpenseCommon(ProductCommon):
         # Allow the current user to access the expenses.
         cls.env.user.group_ids |= group_expense_manager
 
-        # Create analytic account
-        cls.analytic_plan = cls.env['account.analytic.plan'].create({'name': 'Expense Plan Test'})
-        cls.analytic_account_1 = cls.env['account.analytic.account'].create({
-            'name': 'analytic_account_1',
-            'plan_id': cls.analytic_plan.id,
-        })
-        cls.analytic_account_2 = cls.env['account.analytic.account'].create({
-            'name': 'analytic_account_2',
-            'plan_id': cls.analytic_plan.id,
-        })
+        # Reuse the pre-existing project analytic plan to avoid creating a new root plan
+        # (which adds custom ir.model.fields columns and reloads the registry per class).
+        cls.analytic_plan, _ = cls.env['account.analytic.plan']._get_all_plans()
+        cls.analytic_account_1, cls.analytic_account_2 = cls.env['account.analytic.account'].create([
+            {
+                'name': 'analytic_account_1',
+                'plan_id': cls.analytic_plan.id,
+            },
+            {
+                'name': 'analytic_account_2',
+                'plan_id': cls.analytic_plan.id,
+            },
+        ])
 
         cls.product_a, cls.product_b, cls.product_c = cls.env['product.product'].create([{
             'name': 'product_a',

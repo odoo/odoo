@@ -7,14 +7,24 @@ from odoo.tests import common, Form
 from odoo.tests.common import TransactionCase
 from odoo.fields import Datetime
 from odoo.addons.hr.tests.test_utils import get_admin_employee
-from odoo.addons.mail.tests.common import mail_new_test_user
+from odoo.addons.mail.tests.common import MailCase, mail_new_test_user
+
+_SETUP_NO_MAIL_CONTEXT = {
+    'mail_create_nolog': True,
+    'mail_create_nosubscribe': True,
+    'mail_notrack': True,
+    'tracking_disable': True,
+}
 
 
 class TestHrHolidaysCommon(common.TransactionCase):
+    _keep_mail_tracking = False
 
     @classmethod
     def setUpClass(cls):
         super(TestHrHolidaysCommon, cls).setUpClass()
+        if not cls._keep_mail_tracking and not issubclass(cls, MailCase):
+            cls.env = cls.env(context=dict(cls.env.context, **_SETUP_NO_MAIL_CONTEXT))
         cls.env.user.tz = 'Europe/Brussels'
         cls.env.user.company_id.tz = "Europe/Brussels"
         cls.env.company.country_id = cls.env.ref('base.us')
@@ -22,35 +32,29 @@ class TestHrHolidaysCommon(common.TransactionCase):
         cls.company = cls.add_class_company('base.test_company', {'name': 'Test company', 'country_id': cls.env.ref('base.us').id})
         cls.external_company = cls.add_class_company('base.test_company_template', {'name': 'External Test company', 'country_id': cls.env.ref('base.us').id})
 
-        cls.company.resource_calendar_id = cls.env['resource.calendar'].create({
-            'attendance_ids': [
-                (0, 0,
-                    {
-                        'dayofweek': weekday,
-                        'hour_from': hour,
-                        'hour_to': hour + 4,
-                    })
+        def _std_attendance():
+            return [
+                (0, 0, {
+                    'dayofweek': weekday,
+                    'hour_from': hour,
+                    'hour_to': hour + 4,
+                })
                 for weekday in ['0', '1', '2', '3', '4']
                 for hour in [8, 13]
-            ],
-            'company_id': cls.company.id,
-            'name': 'Standard 40h/week',
-        })
+            ]
 
-        cls.external_company.resource_calendar_id = cls.env['resource.calendar'].create({
-            'attendance_ids': [
-                (0, 0,
-                    {
-                        'dayofweek': weekday,
-                        'hour_from': hour,
-                        'hour_to': hour + 4,
-                    })
-                for weekday in ['0', '1', '2', '3', '4']
-                for hour in [8, 13]
-            ],
-            'company_id': cls.external_company.id,
-            'name': 'Standard 40h/week',
-        })
+        cls.company.resource_calendar_id, cls.external_company.resource_calendar_id = cls.env['resource.calendar'].create([
+            {
+                'attendance_ids': _std_attendance(),
+                'company_id': cls.company.id,
+                'name': 'Standard 40h/week',
+            },
+            {
+                'attendance_ids': _std_attendance(),
+                'company_id': cls.external_company.id,
+                'name': 'Standard 40h/week',
+            },
+        ])
 
         cls.env.user.company_id = cls.company
 
@@ -72,59 +76,104 @@ class TestHrHolidaysCommon(common.TransactionCase):
 
         cls.admin_employee = get_admin_employee(cls.env)
 
-        # Test users to use through the various tests
-        cls.user_hruser = mail_new_test_user(cls.env, login='armande', groups='base.group_user,hr_holidays.group_hr_holidays_user')
+        # Test users to use through the various tests (batched create for speed)
+        group_user = cls.env.ref('base.group_user').id
+        group_hr_user = cls.env.ref('hr_holidays.group_hr_holidays_user').id
+        group_hr_manager = cls.env.ref('hr_holidays.group_hr_holidays_manager').id
+        group_responsible = cls.env.ref('hr_holidays.group_hr_holidays_responsible').id
+        group_employee = cls.env.ref('hr_holidays.group_hr_holidays_employee').id
+        (
+            cls.user_hruser,
+            cls.user_hrmanager,
+            cls.user_responsible,
+            cls.user_employee,
+            cls.external_user_employee,
+        ) = cls.env['res.users'].sudo().with_context(
+            mail_create_nolog=True,
+            mail_create_nosubscribe=True,
+            mail_notrack=True,
+            no_reset_password=True,
+        ).create([
+            {
+                'name': 'armande (base.group_user,hr_holidays.group_hr_holidays_user)',
+                'login': 'armande',
+                'password': 'armandex',
+                'email': 'a.a@example.com',
+                'group_ids': [Command.set([group_user, group_hr_user])],
+            },
+            {
+                'name': 'bastien (base.group_user,hr_holidays.group_hr_holidays_manager)',
+                'login': 'bastien',
+                'password': 'bastienx',
+                'email': 'b.b@example.com',
+                'tz': 'Europe/Brussels',
+                'group_ids': [Command.set([group_user, group_hr_manager])],
+            },
+            {
+                'name': 'Titus (base.group_user,hr_holidays.group_hr_holidays_responsible)',
+                'login': 'Titus',
+                'password': 'Titusxxx',
+                'email': 'T.T@example.com',
+                'group_ids': [Command.set([group_user, group_responsible])],
+            },
+            {
+                'name': 'enguerran (hr_holidays.group_hr_holidays_employee)',
+                'login': 'enguerran',
+                'password': 'enguerran',
+                'email': 'e.e@example.com',
+                'group_ids': [Command.set([group_employee])],
+            },
+            {
+                'name': 'external (base.group_user)',
+                'login': 'external',
+                'password': 'external',
+                'email': 'e.e@example.com',
+                'group_ids': [Command.set([group_user])],
+            },
+        ])
         cls.user_hruser_id = cls.user_hruser.id
-
-        cls.user_hrmanager = mail_new_test_user(cls.env, login='bastien', groups='base.group_user,hr_holidays.group_hr_holidays_manager')
         cls.user_hrmanager_id = cls.user_hrmanager.id
-        cls.user_hrmanager.tz = 'Europe/Brussels'
-
-        cls.user_responsible = mail_new_test_user(cls.env, login='Titus', groups='base.group_user,hr_holidays.group_hr_holidays_responsible')
         cls.user_responsible_id = cls.user_responsible.id
-        cls.user_employee = mail_new_test_user(cls.env, login='enguerran', password='enguerran', groups='hr_holidays.group_hr_holidays_employee')
         cls.user_employee_id = cls.user_employee.id
-        cls.external_user_employee = mail_new_test_user(cls.env, login='external', password='external', groups='base.group_user')
         cls.external_user_employee_id = cls.external_user_employee.id
         # Hr Data
-        Department = cls.env['hr.department']
+        cls.hr_dept, cls.rd_dept = cls.env['hr.department'].create([
+            {'name': 'Human Resources'},
+            {'name': 'Research and devlopment'},
+        ])
 
-        cls.hr_dept = Department.create({
-            'name': 'Human Resources',
-        })
-        cls.rd_dept = Department.create({
-            'name': 'Research and devlopment',
-        })
-
-        cls.employee_responsible = cls.env['hr.employee'].create({
-            'name': 'David Employee',
-            'user_id': cls.user_responsible_id,
-            'department_id': cls.rd_dept.id,
-        })
-
-        cls.employee_emp = cls.env['hr.employee'].create({
-            'name': 'David Employee',
-            'user_id': cls.user_employee_id,
-            'leave_manager_id': cls.user_responsible_id,
-            'department_id': cls.rd_dept.id,
-            'company_id': cls.company.id,
-        })
+        (
+            cls.employee_responsible,
+            cls.employee_emp,
+            cls.employee_external,
+            cls.employee_hruser,
+        ) = cls.env['hr.employee'].create([
+            {
+                'name': 'David Employee',
+                'user_id': cls.user_responsible_id,
+                'department_id': cls.rd_dept.id,
+            },
+            {
+                'name': 'David Employee',
+                'user_id': cls.user_employee_id,
+                'leave_manager_id': cls.user_responsible_id,
+                'department_id': cls.rd_dept.id,
+                'company_id': cls.company.id,
+            },
+            {
+                'name': 'external Employee',
+                'user_id': cls.external_user_employee_id,
+                'company_id': cls.external_company.id,
+            },
+            {
+                'name': 'Armande HrUser',
+                'user_id': cls.user_hruser_id,
+                'department_id': cls.rd_dept.id,
+            },
+        ])
         cls.employee_emp_id = cls.employee_emp.id
-
-        cls.employee_external = cls.env['hr.employee'].create({
-            'name': 'external Employee',
-            'user_id': cls.external_user_employee_id,
-            'company_id': cls.external_company.id,
-        })
         cls.external_employee_id = cls.employee_external.id
-
-        cls.employee_hruser = cls.env['hr.employee'].create({
-            'name': 'Armande HrUser',
-            'user_id': cls.user_hruser_id,
-            'department_id': cls.rd_dept.id,
-        })
         cls.employee_hruser_id = cls.employee_hruser.id
-
         cls.employee_hrmanager = cls.env['hr.employee'].create({
             'name': 'Bastien HrManager',
             'user_id': cls.user_hrmanager_id,
@@ -215,25 +264,46 @@ class TestHrHolidaysCommon(common.TransactionCase):
 
 
 class TestHolidayContract(TransactionCase):
+    _keep_mail_tracking = False
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        if not cls._keep_mail_tracking and not issubclass(cls, MailCase):
+            cls.env = cls.env(context=dict(cls.env.context, **_SETUP_NO_MAIL_CONTEXT))
         cls.env.company.country_id = cls.env.ref('base.us')
 
-        cls.env.company.resource_calendar_id = cls.env['resource.calendar'].create({
-            'attendance_ids': [
-                (0, 0,
-                    {
-                        'dayofweek': weekday,
-                        'hour_from': hour,
-                        'hour_to': hour + 4,
-                    })
-                for weekday in ['0', '1', '2', '3', '4']
-                for hour in [8, 13]
-            ],
-            'name': 'Standard 40h/week',
-        })
+        cls.env.company.resource_calendar_id, cls.calendar_35h, cls.calendar_40h = cls.env['resource.calendar'].create([
+            {
+                'attendance_ids': [
+                    (0, 0,
+                        {
+                            'dayofweek': weekday,
+                            'hour_from': hour,
+                            'hour_to': hour + 4,
+                        })
+                    for weekday in ['0', '1', '2', '3', '4']
+                    for hour in [8, 13]
+                ],
+                'name': 'Standard 40h/week',
+            },
+            {
+                'name': '35h calendar',
+                'attendance_ids': [
+                    (0, 0, {'dayofweek': '0', 'hour_from': 8, 'hour_to': 12}),
+                    (0, 0, {'dayofweek': '0', 'hour_from': 13, 'hour_to': 16}),
+                    (0, 0, {'dayofweek': '1', 'hour_from': 8, 'hour_to': 12}),
+                    (0, 0, {'dayofweek': '1', 'hour_from': 13, 'hour_to': 16}),
+                    (0, 0, {'dayofweek': '2', 'hour_from': 8, 'hour_to': 12}),
+                    (0, 0, {'dayofweek': '2', 'hour_from': 13, 'hour_to': 16}),
+                    (0, 0, {'dayofweek': '3', 'hour_from': 8, 'hour_to': 12}),
+                    (0, 0, {'dayofweek': '3', 'hour_from': 13, 'hour_to': 16}),
+                    (0, 0, {'dayofweek': '4', 'hour_from': 8, 'hour_to': 12}),
+                    (0, 0, {'dayofweek': '4', 'hour_from': 13, 'hour_to': 16}),
+                ],
+            },
+            {'name': 'Default calendar'},
+        ])
 
         cls.work_entry_type = cls.env['hr.work.entry.type'].create({
             'name': 'Legal Leaves',
@@ -257,23 +327,6 @@ class TestHolidayContract(TransactionCase):
             'country_id': cls.env.ref('base.be').id,
             'department_id': cls.dep_rd.id,
         })
-
-        cls.calendar_35h = cls.env['resource.calendar'].create({
-            'name': '35h calendar',
-            'attendance_ids': [
-                (0, 0, {'dayofweek': '0', 'hour_from': 8, 'hour_to': 12}),
-                (0, 0, {'dayofweek': '0', 'hour_from': 13, 'hour_to': 16}),
-                (0, 0, {'dayofweek': '1', 'hour_from': 8, 'hour_to': 12}),
-                (0, 0, {'dayofweek': '1', 'hour_from': 13, 'hour_to': 16}),
-                (0, 0, {'dayofweek': '2', 'hour_from': 8, 'hour_to': 12}),
-                (0, 0, {'dayofweek': '2', 'hour_from': 13, 'hour_to': 16}),
-                (0, 0, {'dayofweek': '3', 'hour_from': 8, 'hour_to': 12}),
-                (0, 0, {'dayofweek': '3', 'hour_from': 13, 'hour_to': 16}),
-                (0, 0, {'dayofweek': '4', 'hour_from': 8, 'hour_to': 12}),
-                (0, 0, {'dayofweek': '4', 'hour_from': 13, 'hour_to': 16})
-            ]
-        })
-        cls.calendar_40h = cls.env['resource.calendar'].create({'name': 'Default calendar'})
 
         # This contract ends at the 15th of the month
         cls.jules_emp.version_id.write({  # Fixed term contract
@@ -319,29 +372,35 @@ class TestFutureLeavesCommon(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.company = cls.env['res.company'].create({'name': 'Accrual Company'})
-        cls.env = cls.env(context=dict(cls.env.context, tracking_disable=True, allowed_company_ids=cls.company.ids))
+        cls.company = cls.add_class_company('base.test_company', {'name': 'Accrual Company'})
+        cls.env = cls.env(context=dict(cls.env.context, **_SETUP_NO_MAIL_CONTEXT, allowed_company_ids=cls.company.ids))
         cls.employee = cls.env['hr.employee'].create({'name': 'Accrual Employee'})
-        cls.work_entry_type = cls._create_work_entry_type('Accrued Time Off', 'ACCR', allows_negative=False)
-        cls.accrual_plan = cls._create_accrual_plan(cls.work_entry_type)
-        # accrual with negative balance
-        cls.negative_work_entry_type = cls._create_work_entry_type(
-            'Accrued Time Off (negative allowed)', 'ACNEG', allows_negative=True, max_allowed_negative=1)
-        cls.negative_accrual_plan = cls._create_accrual_plan(cls.negative_work_entry_type)
-        # accrual in hours, 16 hours per month (2 days of 8 hours)
-        cls.hour_work_entry_type = cls._create_work_entry_type(
-            'Accrued Hours', 'ACHR', allows_negative=False, unit_of_measure='hour')
-        cls.hour_accrual_plan = cls._create_accrual_plan(
-            cls.hour_work_entry_type, added_value=16, added_value_type='hour')
-        # accrual that allows the requests to be made with custom hours instead of full days
-        cls.custom_hours_work_entry_type = cls._create_work_entry_type(
-            'Accrued Custom Hours', 'ACCH', allows_negative=False, unit_of_measure='hour', request_unit='hour')
-        cls.custom_hours_accrual_plan = cls._create_accrual_plan(
-            cls.custom_hours_work_entry_type, added_value=16, added_value_type='hour')
+        (
+            cls.work_entry_type,
+            cls.negative_work_entry_type,
+            cls.hour_work_entry_type,
+            cls.custom_hours_work_entry_type,
+        ) = cls.env['hr.work.entry.type'].create([
+            cls._work_entry_type_vals('Accrued Time Off', 'ACCR', allows_negative=False),
+            cls._work_entry_type_vals('Accrued Time Off (negative allowed)', 'ACNEG', allows_negative=True, max_allowed_negative=1),
+            cls._work_entry_type_vals('Accrued Hours', 'ACHR', allows_negative=False, unit_of_measure='hour'),
+            cls._work_entry_type_vals('Accrued Custom Hours', 'ACCH', allows_negative=False, unit_of_measure='hour', request_unit='hour'),
+        ])
+        (
+            cls.accrual_plan,
+            cls.negative_accrual_plan,
+            cls.hour_accrual_plan,
+            cls.custom_hours_accrual_plan,
+        ) = cls.env['hr.leave.accrual.plan'].create([
+            cls._accrual_plan_vals(cls.work_entry_type),
+            cls._accrual_plan_vals(cls.negative_work_entry_type),
+            cls._accrual_plan_vals(cls.hour_work_entry_type, added_value=16, added_value_type='hour'),
+            cls._accrual_plan_vals(cls.custom_hours_work_entry_type, added_value=16, added_value_type='hour'),
+        ])
 
     @classmethod
-    def _create_accrual_plan(cls, work_entry_type, added_value=2, added_value_type='day'):
-        return cls.env['hr.leave.accrual.plan'].create({
+    def _accrual_plan_vals(cls, work_entry_type, added_value=2, added_value_type='day'):
+        return {
             'name': 'Monthly accrual',
             'work_entry_type_id': work_entry_type.id,
             'accrued_gain_time': 'start',
@@ -355,13 +414,19 @@ class TestFutureLeavesCommon(TransactionCase):
                 'frequency': 'monthly',
                 'first_day': '1',
             })],
-        })
+        }
 
     @classmethod
-    def _create_work_entry_type(
+    def _create_accrual_plan(cls, work_entry_type, added_value=2, added_value_type='day'):
+        return cls.env['hr.leave.accrual.plan'].create(
+            cls._accrual_plan_vals(work_entry_type, added_value=added_value, added_value_type=added_value_type)
+        )
+
+    @classmethod
+    def _work_entry_type_vals(
             cls, name, code, allows_negative, max_allowed_negative=0, unit_of_measure='day', request_unit='day'):
         # no validation, so that allocations and leaves are directly validated
-        return cls.env['hr.work.entry.type'].create({
+        return {
             'name': name,
             'code': code,
             'requires_allocation': True,
@@ -372,7 +437,14 @@ class TestFutureLeavesCommon(TransactionCase):
             'unit_of_measure': unit_of_measure,
             'allows_negative': allows_negative,
             'max_allowed_negative': max_allowed_negative,
-        })
+        }
+
+    @classmethod
+    def _create_work_entry_type(
+            cls, name, code, allows_negative, max_allowed_negative=0, unit_of_measure='day', request_unit='day'):
+        return cls.env['hr.work.entry.type'].create(
+            cls._work_entry_type_vals(name, code, allows_negative, max_allowed_negative, unit_of_measure, request_unit)
+        )
 
     def _create_allocation(self, work_entry_type=None, accrual_plan=None):
         allocation = self.env['hr.leave.allocation'].create({

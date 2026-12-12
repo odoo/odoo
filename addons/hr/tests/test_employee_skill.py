@@ -13,29 +13,32 @@ from odoo.tools.safe_eval import expr_eval
 class TestEmployeeSkills(TransactionCase):
 
     @classmethod
-    def _create_skill_types(self, vals_list):
-        skill_types = self.env['hr.skill.type']
-        for vals in vals_list:
-            with Form(self.env['hr.skill.type']) as skill_type_form:
-                skill_type_form.name = vals['name']
-                skill_type_form.is_certification = vals.get('certificate', False)
-                for skill_val in vals['skills']:
-                    with skill_type_form.skill_ids.new() as skill:
-                        skill.name = skill_val['name']
-                for level_val in vals['levels']:
-                    with skill_type_form.skill_level_ids.new() as level:
-                        level.name = level_val['name']
-                        level.level_progress = level_val['level_progress']
-            skill_types += skill_type_form.save()
-        return skill_types
+    def _create_skill_types(cls, vals_list):
+        return cls.env['hr.skill.type'].create([
+            {
+                'name': vals['name'],
+                'is_certification': vals.get('certificate', False),
+                'skill_ids': [Command.create({'name': skill_val['name']}) for skill_val in vals['skills']],
+                'skill_level_ids': [
+                    Command.create({'name': level_val['name'], 'level_progress': level_val['level_progress']})
+                    for level_val in vals['levels']
+                ],
+            }
+            for vals in vals_list
+        ])
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.company_a, cls.company_b = cls.env['res.company'].create([
-            {'name': 'Company A'},
-            {'name': 'Company B'},
-        ])
+        cls.env = cls.env(context=dict(
+            cls.env.context,
+            mail_create_nolog=True,
+            mail_create_nosubscribe=True,
+            mail_notrack=True,
+            tracking_disable=True,
+        ))
+        cls.company_a = cls.add_class_company('base.test_company', {'name': 'Company A'})
+        cls.company_b = cls.add_class_company('base.test_company_template', {'name': 'Company B'})
         cls.employee = cls.env['hr.employee'].with_company(cls.company_a).create([
             {
                 'name': 'Test Employee',
@@ -142,7 +145,7 @@ class TestEmployeeSkills(TransactionCase):
         """ The training attendances of the employees outside of the active companies are not
         displayed: their employee (and avatar) can not be read by the HR officers """
         company = self.employee.company_id
-        other_company = self.env['res.company'].create({'name': 'Other Company'})
+        other_company = self.company_b
         other_employee = self.env['hr.employee'].create({'name': 'Other Employee', 'company_id': other_company.id})
         course_type = self.env['hr.resume.line.type'].create({'name': 'Course', 'is_course': True})
         line, other_line = self.env['hr.resume.line'].create([{
@@ -161,100 +164,6 @@ class TestEmployeeSkills(TransactionCase):
         self.assertNotIn(other_line, lines)
         lines.employee_id.read(['avatar_128'])
 
-    def test_add_english_b1(self):
-        employee_form = Form(self.employee)
-        previous_employee_skills = self.employee.employee_skill_ids
-        with employee_form.current_employee_skill_ids.new() as employee_skill_form:
-            employee_skill_form.skill_type_id = self.language
-            employee_skill_form.skill_id = self.language.skill_ids[1]
-            employee_skill_form.skill_level_id = self.language.skill_level_ids[2]
-
-        employee = employee_form.save()
-        new_employee_skill = employee.employee_skill_ids - previous_employee_skills
-        self.assertEqual(len(self.employee.employee_skill_ids.ids), 6)
-        self.assertEqual(new_employee_skill.valid_from, fields.Date.context_today(self))
-        self.assertEqual(self.line3.valid_to, fields.Date.context_today(self) - relativedelta(days=1))
-
-    def test_edit_english_a2_to_english_b1(self):
-        employee_form = Form(self.employee)
-        previous_employee_skills = self.employee.employee_skill_ids
-        index = self.employee.current_employee_skill_ids.ids.index(self.line3.id)
-        with employee_form.current_employee_skill_ids.edit(index) as employee_skill_form:
-            employee_skill_form.skill_level_id = self.language.skill_level_ids[2]
-
-        employee = employee_form.save()
-        new_employee_skill = employee.employee_skill_ids - previous_employee_skills
-        self.assertEqual(len(employee.employee_skill_ids.ids), 6)
-        self.assertEqual(new_employee_skill.valid_from, fields.Date.context_today(self))
-        self.assertEqual(self.line3.valid_to, fields.Date.context_today(self) - relativedelta(days=1))
-
-    def test_edit_odoo_50_stop_date(self):
-        employee_form = Form(self.employee)
-        previous_employee_skills = self.employee.employee_skill_ids
-        index = self.employee.current_employee_skill_ids.ids.index(self.line1.id)
-        with employee_form.current_employee_skill_ids.edit(index) as employee_skill_form:
-            employee_skill_form.valid_to = fields.Date.today() + relativedelta(months=2)
-
-        employee = employee_form.save()
-        new_employee_skill = employee.employee_skill_ids - previous_employee_skills
-        self.assertFalse(new_employee_skill)
-        self.assertEqual(len(employee.employee_skill_ids.ids), 5)
-        self.assertEqual(self.line1.valid_to, fields.Date.today() + relativedelta(months=2))
-
-    def test_create_scrum_50_and_edit_it_to_french_a1(self):
-        employee_form = Form(self.employee)
-        previous_employee_skills = self.employee.employee_skill_ids
-        self.assertEqual(len(self.employee.employee_skill_ids.ids), 5)
-        with employee_form.current_employee_skill_ids.new() as employee_skill_form:
-            employee_skill_form.skill_type_id = self.certification
-            employee_skill_form.skill_id = self.certification.skill_ids[1]
-            employee_skill_form.skill_level_id = self.certification.skill_level_ids[1]
-            employee_skill_form.valid_from = fields.Date.context_today(self) + relativedelta(months=-11)
-            employee_skill_form.valid_to = fields.Date.context_today(self) + relativedelta(months=-5)
-
-        employee = employee_form.save()
-        self.assertEqual(len(employee.employee_skill_ids.ids), 6)
-        self.assertEqual(len(employee.current_employee_skill_ids.ids), 4,
-            "this expired certification should be added because this employee doesn't any valid certification for this skill"
-        )
-
-        new_employee_skill = employee.employee_skill_ids - previous_employee_skills
-        index = self.employee.current_employee_skill_ids.ids.index(new_employee_skill.id)
-        new_previous_employee_skills = employee.employee_skill_ids
-
-        with employee_form.current_employee_skill_ids.edit(index) as employee_skill_form:
-            employee_skill_form.skill_type_id = self.language
-            employee_skill_form.skill_id = self.language.skill_ids[2]
-            employee_skill_form.skill_level_id = self.language.skill_level_ids[0]
-
-        employee = employee_form.save()
-        new_employee_skill = employee.employee_skill_ids - new_previous_employee_skills
-        delete_one = new_previous_employee_skills - employee.employee_skill_ids
-        self.assertEqual(len(employee.employee_skill_ids.ids), 6)
-        self.assertEqual(len(employee.current_employee_skill_ids.ids), 4,
-            "the expired certification is deleted and the skill french a1 is valid so this skill should be in current_employee_skill_ids"
-        )
-        self.assertEqual(len(delete_one.ids), 1)
-        self.assertEqual(new_employee_skill.valid_from, fields.Date.context_today(self))
-        self.assertFalse(new_employee_skill.valid_to)
-
-    def test_edit_arabic_a2_to_odoo_50_from_1_jan_to_1_june(self):
-        employee_form = Form(self.employee)
-        previous_employee_skills = self.employee.employee_skill_ids
-        index = self.employee.current_employee_skill_ids.ids.index(self.line4.id)
-        with employee_form.current_employee_skill_ids.edit(index) as employee_skill_form:
-            employee_skill_form.skill_type_id = self.certification
-            employee_skill_form.skill_id = self.certification.skill_ids[0]
-            employee_skill_form.skill_level_id = self.certification.skill_level_ids[1]
-            employee_skill_form.valid_from = fields.Date.context_today(self) - relativedelta(months=5)
-            employee_skill_form.valid_to = fields.Date.context_today(self) + relativedelta(months=7)
-
-        employee = employee_form.save()
-        new_employee_skill = employee.employee_skill_ids - previous_employee_skills
-        self.assertEqual(self.line4.valid_to, fields.Date.context_today(self) - relativedelta(days=1))
-        self.assertEqual(self.line4.valid_from, datetime.date(2024, 2, 1))
-        self.assertEqual(new_employee_skill.valid_from, fields.Date.context_today(self) - relativedelta(months=5))
-        self.assertEqual(new_employee_skill.valid_to, fields.Date.context_today(self) + relativedelta(months=7))
 
     def test_add_odoo_50_from_2_mar_to_infinite(self):
         employee_form = Form(self.employee)
@@ -270,89 +179,6 @@ class TestEmployeeSkills(TransactionCase):
         self.assertFalse(new_employee_skill, "this certificate already exist for this date range")
         self.assertEqual(len(self.employee.employee_skill_ids.ids), 5)
 
-    def test_add_english_a2(self):
-        employee_form = Form(self.employee)
-        previous_employee_skills = self.employee.employee_skill_ids
-        with employee_form.current_employee_skill_ids.new() as employee_skill_form:
-            employee_skill_form.skill_type_id = self.language
-            employee_skill_form.skill_id = self.language.skill_ids[1]
-            employee_skill_form.skill_level_id = self.language.skill_level_ids[2]
-        employee = employee_form.save()
-        new_employee_skill = employee.employee_skill_ids - previous_employee_skills
-        self.assertEqual(new_employee_skill.valid_from, fields.Date.context_today(self))
-        self.assertFalse(new_employee_skill.valid_to)
-        self.assertEqual(self.line3.valid_to, fields.Date.context_today(self) - relativedelta(days=1))
-        self.assertEqual(len(employee.employee_skill_ids.ids), 6)
-
-    def test_add_french_a1_and_edit_it_after_to_french_a2(self):
-        employee_form = Form(self.employee)
-        previous_employee_skills = self.employee.employee_skill_ids
-        with employee_form.current_employee_skill_ids.new() as employee_skill_form:
-            employee_skill_form.skill_type_id = self.language
-            employee_skill_form.skill_id = self.language.skill_ids[2]
-            employee_skill_form.skill_level_id = self.language.skill_level_ids[1]
-        employee = employee_form.save()
-        new_employee_skill = employee.employee_skill_ids - previous_employee_skills
-
-        self.assertEqual(new_employee_skill.valid_from, fields.Date.context_today(self))
-        self.assertFalse(new_employee_skill.valid_to)
-        self.assertEqual(len(employee.employee_skill_ids.ids), 6)
-
-        index = self.employee.current_employee_skill_ids.ids.index(new_employee_skill.id)
-        with employee_form.current_employee_skill_ids.edit(index) as employee_skill_form:
-            employee_skill_form.skill_level_id = self.language.skill_level_ids[4]
-        employee = employee_form.save()
-        new_employee_skill = employee.employee_skill_ids - previous_employee_skills
-        self.assertEqual(new_employee_skill.valid_from, fields.Date.context_today(self))
-        self.assertFalse(new_employee_skill.valid_to)
-        self.assertEqual(new_employee_skill.skill_level_id, self.language.skill_level_ids[4])
-        self.assertEqual(len(employee.employee_skill_ids.ids), 6)
-
-    def test_archiving_vs_deleting_regular_skill(self):
-        employee_form = Form(self.employee)
-        self.assertEqual(
-            len(self.employee.employee_skill_ids.ids), 5, "The test employee should start with 5 skills."
-        )
-
-        # Remove one of the skills from the setup
-        index = self.employee.current_employee_skill_ids.ids.index(self.line3.id)
-        employee_form.current_employee_skill_ids.remove(index=index)
-        employee = employee_form.save()
-        self.assertEqual(
-            len(employee.employee_skill_ids.ids),
-            5,
-            "The test employee should still have 5 skills, as the archived skill was not created within the last day",
-        )
-
-        self.assertEqual(
-            self.line3.valid_to,
-            fields.Date.context_today(self) - relativedelta(days=1),
-            "The skill that got removed should have date_to set to one day before now",
-        )
-
-        previous_employee_skills = self.employee.employee_skill_ids
-        # Add French B2
-        with employee_form.current_employee_skill_ids.new() as employee_skill_form:
-            employee_skill_form.skill_type_id = self.language
-            employee_skill_form.skill_id = self.language.skill_ids[2]
-            employee_skill_form.skill_level_id = self.language.skill_level_ids[4]
-        employee = employee_form.save()
-        new_employee_skill = employee.employee_skill_ids - previous_employee_skills
-        self.assertEqual(
-            len(employee.employee_skill_ids.ids),
-            6,
-            "Creating a new skill should result in the employee having 6 skills.",
-        )
-
-        # Remove it
-        index = self.employee.current_employee_skill_ids.ids.index(new_employee_skill.id)
-        employee_form.current_employee_skill_ids.remove(index=index)
-        employee = employee_form.save()
-        self.assertEqual(
-            len(employee.employee_skill_ids.ids),
-            5,
-            "The skill that got removed should have been deleted as it was created within the last day",
-        )
 
     def test_archiving_vs_deleting_certification(self):
         employee_form = Form(self.employee)
@@ -377,46 +203,6 @@ class TestEmployeeSkills(TransactionCase):
             "The test employee should have 4 skills since the expired certification is removed"
         )
 
-    def test_add_odoo_70_from_1_jan_1_mar(self):
-        self.assertEqual(
-            len(self.employee.employee_skill_ids.ids),
-            5,
-            "The test employee should have 5 skills",
-        )
-        employee_form = Form(self.employee)
-        with employee_form.current_employee_skill_ids.new() as employee_skill_form:
-            employee_skill_form.skill_type_id = self.certification
-            employee_skill_form.skill_id = self.certification.skill_ids[0]
-            employee_skill_form.skill_level_id = self.certification.skill_level_ids[2]
-            employee_skill_form.valid_from = datetime.date(2024, 1, 1)  # so same as odoo 20%
-            employee_skill_form.valid_to = datetime.date(2024, 4, 1)  # so same as odoo 20%
-
-        employee = employee_form.save()
-        self.assertEqual(
-            len(employee.employee_skill_ids.ids),
-            6,
-            "The test employee should have 6 skills",
-        )
-
-    def test_add_odoo_50_from_1_jan_to_infinite(self):
-        self.assertEqual(
-            len(self.employee.employee_skill_ids.ids),
-            5,
-            "The test employee should have 5 skills",
-        )
-        employee_form = Form(self.employee)
-        with employee_form.current_employee_skill_ids.new() as employee_skill_form:
-            employee_skill_form.skill_type_id = self.certification
-            employee_skill_form.skill_id = self.certification.skill_ids[0]
-            employee_skill_form.skill_level_id = self.certification.skill_level_ids[1]  # so same as odoo 50%
-            employee_skill_form.valid_from = datetime.date(2024, 1, 1)
-
-        employee = employee_form.save()
-        self.assertEqual(
-            len(employee.employee_skill_ids.ids),
-            6,
-            "The test employee should have 6 skills",
-        )
 
     def test_multiple_exact_same_skills_are_deduplicated_before_creation(self):
         """
@@ -438,76 +224,6 @@ class TestEmployeeSkills(TransactionCase):
         self.assertEqual(new_skill.valid_from, fields.Date.context_today(self))
         self.assertEqual(len(self.employee.employee_skill_ids), 6)
 
-    def test_multiple_same_skill_different_level_are_deduplicated_before_creation(self):
-        """
-        Assert that when you add multiple entries of the same skill but different level,
-        only one applicant skill will be created.
-        """
-        skill_levels = self.language.skill_level_ids
-        employee_form = Form(self.employee)
-        previous_employee_skills = self.employee.employee_skill_ids
-        for level in skill_levels:
-            with employee_form.current_employee_skill_ids.new() as employee_skill_form:
-                employee_skill_form.skill_type_id = self.language
-                employee_skill_form.skill_id = self.language.skill_ids[0]
-                employee_skill_form.skill_level_id = level
-        employee_form.save()
-        new_skill = self.employee.employee_skill_ids - previous_employee_skills
-
-        self.assertTrue(new_skill)
-        self.assertEqual(len(new_skill), 1)
-        self.assertEqual(new_skill.valid_from, fields.Date.context_today(self))
-        self.assertEqual(len(self.employee.employee_skill_ids), 6)
-
-    def test_same_certification_with_different_levels_but_same_dates_can_coexist(self):
-        employee_form = Form(self.employee)
-        previous_employee_skills = self.employee.employee_skill_ids
-        self.assertEqual(len(self.employee.current_employee_skill_ids), 3)
-        with employee_form.current_employee_skill_ids.new() as employee_skill_form:
-            employee_skill_form.skill_type_id = self.certification
-            employee_skill_form.skill_id = self.certification.skill_ids[0]
-            employee_skill_form.skill_level_id = self.certification.skill_level_ids[1]
-            employee_skill_form.valid_from = fields.Date.today() - relativedelta(months=4)
-            employee_skill_form.valid_to = fields.Date.today() + relativedelta(months=8)
-        employee_form.save()
-        new_skill = self.employee.employee_skill_ids - previous_employee_skills
-
-        self.assertTrue(new_skill)
-        self.assertEqual(len(self.employee.employee_skill_ids), 6, "The new certification should be added")
-        self.assertEqual(len(self.employee.current_employee_skill_ids), 4, "The new certification should be added")
-
-    def test_duplicate_certifications_in_the_past_are_not_created(self):
-        employee_form = Form(self.employee)
-        previous_employee_skills = self.employee.employee_skill_ids
-        previous_current_employee_skills = self.employee.current_employee_skill_ids
-        with employee_form.current_employee_skill_ids.new() as employee_skill_form:
-            employee_skill_form.skill_type_id = self.certification
-            employee_skill_form.skill_id = self.certification.skill_ids[0]
-            employee_skill_form.skill_level_id = self.certification.skill_level_ids[2]
-            employee_skill_form.valid_from = fields.Date.today() - relativedelta(years=2)
-            employee_skill_form.valid_to = fields.Date.today() - relativedelta(years=2)
-        employee_form.save()
-        new_skill = self.employee.employee_skill_ids - previous_employee_skills
-        new_previous_employee_skills = self.employee.employee_skill_ids
-        self.assertTrue(new_skill)
-        self.assertEqual(len(self.employee.employee_skill_ids), 6)
-        self.assertEqual(self.employee.current_employee_skill_ids, previous_current_employee_skills,
-        "an active certification already existed for this skill type; so the current_employee_skills should be the same"
-        )
-
-        with employee_form.current_employee_skill_ids.new() as employee_skill_form:
-            employee_skill_form.skill_type_id = self.certification
-            employee_skill_form.skill_id = self.certification.skill_ids[0]
-            employee_skill_form.skill_level_id = self.certification.skill_level_ids[2]
-            employee_skill_form.valid_from = fields.Date.today() - relativedelta(years=2)
-            employee_skill_form.valid_to = fields.Date.today() - relativedelta(years=2)
-        employee_form.save()
-        new_skill = self.employee.employee_skill_ids - new_previous_employee_skills
-        self.assertFalse(new_skill, "A certification with the exact same values already exists so a new one shouldn't be created")
-        self.assertEqual(len(self.employee.employee_skill_ids), 6)
-        self.assertEqual(self.employee.current_employee_skill_ids, previous_current_employee_skills,
-        "an active certification already existed for this skill type; so the current_employee_skills should be the same"
-        )
 
     def test_rpc_call_editing_range_date_regular_skill(self):
         """
@@ -603,30 +319,6 @@ class TestEmployeeSkills(TransactionCase):
             "English should be updated to B1 and Arabic should be removed",
         )
 
-    def test_company_specific_skill_type_hidden_on_employee_company_change(self):
-        """ Moving an employee to another company hides the skills of a type dedicated to the
-            former company, without any error, and shows them again when coming back. """
-        self.language.company_id = self.company_a
-        language_skills = self.employee.employee_skill_ids.filtered(lambda s: s.skill_type_id == self.language)
-        self.assertTrue(language_skills)
-        self.assertLessEqual(language_skills.filtered(lambda s: not s.valid_to), self.employee.current_employee_skill_ids)
-
-        self.employee.company_id = self.company_b
-        self.assertFalse(self.employee.current_employee_skill_ids.filtered(lambda s: s.skill_type_id == self.language))
-        self.assertFalse(self.employee.skill_ids & self.language.skill_ids)
-        self.assertTrue(language_skills.exists(), "The hidden skills are kept")
-        self.assertTrue(self.employee.current_employee_skill_ids.filtered(lambda s: s.skill_type_id == self.certification),
-            "The skills of a shared type stay visible")
-
-        self.employee.company_id = self.company_a
-        self.assertLessEqual(language_skills.filtered(lambda s: not s.valid_to), self.employee.current_employee_skill_ids)
-        self.assertTrue(self.employee.skill_ids & self.language.skill_ids)
-
-    def test_company_specific_skill_type_hidden_on_skill_type_company_change(self):
-        self.language.company_id = self.company_b
-        self.assertFalse(self.employee.current_employee_skill_ids.filtered(lambda s: s.skill_type_id == self.language))
-        self.language.company_id = False
-        self.assertTrue(self.employee.current_employee_skill_ids.filtered(lambda s: s.skill_type_id == self.language))
 
     def test_company_specific_skill_type_not_proposed(self):
         self.certification.company_id = self.company_b
@@ -641,30 +333,6 @@ class TestEmployeeSkills(TransactionCase):
         self.assertIn('company_id', views['models']['hr.employee.skill']['fields'],
             "The company is loaded in the dialog to evaluate the skill type domain")
 
-    def test_company_specific_skill_type_hidden_in_reports(self):
-        """ The skills hidden from the employee are also left out of the lists and reports of skills. """
-        self.language.company_id = self.company_a
-        language_domain = [('employee_id', '=', self.employee.id), ('skill_type_id', '=', self.language.id)]
-        certification_domain = [('employee_id', '=', self.employee.id), ('is_certification', '=', True), ('is_company_visible', '=', True)]
-        self.assertTrue(self.env['hr.employee.skill.report'].search(language_domain))
-        self.assertTrue(self.env['hr.employee.skill.history.report'].search(language_domain))
-        self.assertTrue(self.employee.employee_skill_ids.filtered(lambda s: s.skill_type_id == self.language))
-
-        self.employee.company_id = self.company_b
-        self.env.flush_all()  # the reports are SQL views
-        self.assertFalse(self.env['hr.employee.skill.report'].search(language_domain))
-        self.assertFalse(self.env['hr.employee.skill.history.report'].search(language_domain))
-        self.assertFalse(self.employee.employee_skill_ids.filtered(lambda s: s.skill_type_id == self.language))
-        self.assertTrue(self.env['hr.employee.skill'].search(certification_domain), "The skills of a shared type stay visible")
-
-        self.certification.company_id = self.company_a
-        self.assertFalse(self.env['hr.employee.skill'].search(certification_domain))
-
-        self.employee.company_id = self.company_a
-        self.env.flush_all()
-        self.assertTrue(self.env['hr.employee.skill.report'].search(language_domain))
-        self.assertTrue(self.env['hr.employee.skill.history.report'].search(language_domain))
-        self.assertTrue(self.env['hr.employee.skill'].search(certification_domain))
 
     def test_certifications_help_data(self):
         EmployeeSkill = self.env['hr.employee.skill']

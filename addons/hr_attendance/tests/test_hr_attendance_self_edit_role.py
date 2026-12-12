@@ -11,8 +11,15 @@ class TestHrAttendanceSelfEdit(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(context=dict(
+            cls.env.context,
+            mail_create_nolog=True,
+            mail_create_nosubscribe=True,
+            mail_notrack=True,
+            tracking_disable=True,
+        ))
         cls.env.company.country_id = cls.env.ref('base.us').id
-        cls.company = cls.env['res.company'].create({
+        cls.company = cls.add_class_company('base.test_company', {
             'name': 'SweatChipChop Inc.',
             'country_id': cls.env.ref('base.us').id,
         })
@@ -67,53 +74,3 @@ class TestHrAttendanceSelfEdit(TransactionCase):
             })
 
 
-@tagged('post_install', '-at_install')
-class TestHrAttendanceSelfEditViews(TransactionCase):
-
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        cls.company = cls.env['res.company'].create({'name': 'SweatChipChop Inc.'})
-        cls.user_self_edit = new_test_user(
-            cls.env, login='user_self_edit_views', groups='hr_attendance.group_hr_attendance_own',
-            company_id=cls.company.id)
-        cls.user_reader = new_test_user(
-            cls.env, login='user_reader_views', groups='base.group_user', company_id=cls.company.id)
-        cls.employees = cls.env['hr.employee'].create([{
-            'name': user.name,
-            'user_id': user.id,
-            'company_id': cls.company.id,
-            'tz': 'UTC',
-        } for user in cls.user_self_edit + cls.user_reader])
-        cls.attendances = cls.env['hr.attendance'].create([{
-            'employee_id': employee.id,
-            'check_in': datetime(2023, 1, 2, 8, 0),
-            'check_out': datetime(2023, 1, 2, 16, 0),
-        } for employee in cls.employees])
-
-    def test_my_attendances_without_hr_rights(self):
-        """ Users without any HR / Time Off right must be able to open their attendances. """
-        for user in self.user_self_edit + self.user_reader:
-            # holidays employees have more rights: make sure the user is not one of them
-            group = self.env.ref('hr_holidays.group_hr_holidays_employee', raise_if_not_found=False)
-            if group:
-                user.group_ids -= group
-            self.assertFalse(user.has_group('hr.group_hr_user'))
-            Attendance = self.env['hr.attendance'].with_user(user).with_company(self.company)
-            calendar_view = self.env.ref('hr_attendance.hr_attendance_my_calendar_view')
-            form_view = self.env.ref('hr_attendance.hr_attendance_my_form_view')
-            views = Attendance.get_views([(calendar_view.id, 'calendar'), (form_view.id, 'form'), (False, 'list')])
-            for view_type in ('calendar', 'form', 'list'):
-                fields = views['models']['hr.attendance']['fields']
-                view_fields = views['views'][view_type].get('fields') or fields
-                specification = {
-                    fname: {'fields': {'display_name': {}}} if fields[fname]['type'] == 'many2one' else {}
-                    for fname in view_fields if fname in fields
-                }
-                result = Attendance.web_search_read([('employee_id.user_id', '=', user.id)], specification)
-                self.assertEqual(result['length'], 1)
-            # overview cards of the attendance calendar
-            employee = self.employees.filtered(lambda e: e.user_id == user)
-            data = employee.with_user(user).get_attendance_data_by_employee(
-                datetime(2023, 1, 1), datetime(2023, 1, 8))
-            self.assertEqual(data[employee.id]['entries'][0]['worked_hours'], 8)

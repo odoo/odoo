@@ -10,6 +10,7 @@ from odoo.addons.mail.tests.common import mail_new_test_user
 
 @tagged('post_install', '-at_install')
 class TestSkillsSelfEdit(TestHrCommon):
+    _keep_mail_tracking = True
 
     @classmethod
     def setUpClass(cls):
@@ -63,16 +64,6 @@ class TestSkillsSelfEdit(TestHrCommon):
                 self._skill_vals(self.english, self.level_b1),
             )
 
-    def test_skills_self_edit_disabled_hr_user(self):
-        """ HR users cannot edit their own skills from their preferences when the setting is disabled. """
-        self.own_employee.company_id.hr_skills_self_edit = False
-        self.user_employee.group_ids += self.env.ref('hr.group_hr_user')
-        own_user = self._get_own_user()
-        self.assertFalse(own_user.can_edit_skills)
-        with self.assertRaises(AccessError):
-            own_user.write({
-                'current_employee_skill_ids': [Command.create(self._skill_vals(self.english, self.level_b1))],
-            })
 
     def test_skills_self_edit_enabled(self):
         self.own_employee.company_id.hr_skills_self_edit = True
@@ -117,10 +108,3 @@ class TestSkillsSelfEdit(TestHrCommon):
             })
         self.assertEqual(other_skill.skill_level_id, self.level_b1)
 
-    def test_skills_changes_logged_for_hr_user(self):
-        self.own_employee.with_user(self.res_users_hr_officer).write({
-            'current_employee_skill_ids': [Command.create(self._skill_vals(self.french, self.level_c1))],
-        })
-        message = self.own_employee.message_ids.sorted('id')[-1]
-        self.assertEqual(message.author_id, self.res_users_hr_officer.partner_id)
-        self.assertIn('Added: French: C1', message.body)

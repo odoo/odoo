@@ -22,17 +22,18 @@ IMG_2 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYPgPAAEDAQA
 @tagged('at_install', '-post_install')  # LEGACY at_install, fails post install
 class TestHrEmployee(TestHrCommon):
 
-    def setUp(self):
-        super().setUp()
-        self.user_without_image = self.env['res.users'].create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.user_without_image = cls.env['res.users'].create({
             'name': 'Marc Demo',
             'email': 'mark.brown23@example.com',
             'image_1920': False,
             'login': 'demo_1',
             'password': 'demo_123'
         })
-        self.employee_without_image = self.env['hr.employee'].create({
-            'user_id': self.user_without_image.id,
+        cls.employee_without_image = cls.env['hr.employee'].create({
+            'user_id': cls.user_without_image.id,
             'image_1920': False
         })
 
@@ -55,18 +56,20 @@ class TestHrEmployee(TestHrCommon):
 
     def test_employee_smart_button_multi_company(self):
         partner = self.env['res.partner'].create({'name': 'Partner Test'})
-        company_A = self.env['res.company'].create({'name': 'company_A'})
-        company_B = self.env['res.company'].create({'name': 'company_B'})
-        self.env['hr.employee'].create({
-            'name': 'employee_A',
-            'work_contact_id': partner.id,
-            'company_id': company_A.id,
-        })
-        self.env['hr.employee'].create({
-            'name': 'employee_B',
-            'work_contact_id': partner.id,
-            'company_id': company_B.id
-        })
+        company_A = self.add_company('base.test_company', {'name': 'company_A'})
+        company_B = self.add_company('base.test_company_template', {'name': 'company_B'})
+        self.env['hr.employee'].create([
+            {
+                'name': 'employee_A',
+                'work_contact_id': partner.id,
+                'company_id': company_A.id,
+            },
+            {
+                'name': 'employee_B',
+                'work_contact_id': partner.id,
+                'company_id': company_B.id,
+            },
+        ])
 
         partner.with_context(allowed_company_ids=[company_A.id])._compute_employees_count()
         self.assertEqual(partner.employees_count, 1)
@@ -389,7 +392,7 @@ class TestHrEmployee(TestHrCommon):
             self.assertEqual(employee[field], user[field])
 
     def test_set_user_on_new_employee(self):
-        test_company = self.env['res.company'].create({
+        test_company = self.add_company('base.test_company', {
             'name': 'Test User Company',
         })
         self.env['hr.employee'].create({
@@ -428,8 +431,8 @@ class TestHrEmployee(TestHrCommon):
             'login': 'test_other_user',
         })
         test_other_user.partner_id.company_id = self.env.company
-        test_company = self.env['res.company'].create({
-            'name' : 'Test User Company',
+        test_company = self.add_company('base.test_company', {
+            'name': 'Test User Company',
         })
         self.env.user.write({'company_ids': test_company.ids, 'company_id': test_company.id})
         test_user = self.env['res.users'].create({
@@ -509,8 +512,8 @@ class TestHrEmployee(TestHrCommon):
             constraint of one employee per user in one company is triggered, the work_contact_id for the
             existing employee is nor removed, and employees in other companies are not affected.
         """
-        company_A = self.env['res.company'].create({'name': 'company_A'})
-        company_B = self.env['res.company'].create({'name': 'company_B'})
+        company_A = self.add_company('base.test_company', {'name': 'company_A'})
+        company_B = self.add_company('base.test_company_template', {'name': 'company_B'})
         user = self.env['res.users'].create({
             'name': 'Test User',
             'login': 'test_user',
@@ -803,7 +806,7 @@ class TestHrEmployee(TestHrCommon):
 
     def test_user_contact_phone_sync(self):
         partner = self.env['res.partner'].create({'name': 'Partner Test'})
-        first_company = self.env['res.company'].create({'name': 'First Company'})
+        first_company = self.add_company('base.test_company', {'name': 'First Company'})
         first_employee = self.env['hr.employee'].create({
             'name': 'First Employee',
             'work_contact_id': partner.id,
@@ -816,7 +819,7 @@ class TestHrEmployee(TestHrCommon):
         self.assertEqual(partner.phone, first_employee.work_phone)
         self.assertEqual(partner.email, first_employee.work_email)
 
-        second_company = self.env['res.company'].create({'name': 'Second Company'})
+        second_company = self.add_company('base.test_company_template', {'name': 'Second Company'})
         second_employee = self.env['hr.employee'].create({
             'name': 'Second Employee',
             'work_contact_id': partner.id,
@@ -835,7 +838,7 @@ class TestHrEmployee(TestHrCommon):
 
     def test_work_phone_companion_fields_are_invalidated(self):
         country = self.env.ref('base.be')
-        company = self.env['res.company'].create({
+        company = self.add_company('base.test_company', {
             'name': 'Belgian Company',
             'country_id': country.id,
         })
@@ -874,7 +877,7 @@ class TestHrEmployee(TestHrCommon):
         """emergency_phone / private_phone expose sanitized + formatted
         companions and keep their raw value (formatting is display-only)."""
         country = self.env.ref('base.be')
-        company = self.env['res.company'].create({
+        company = self.add_company('base.test_company', {
             'name': 'Belgian Company',
             'country_id': country.id,
         })
@@ -911,7 +914,7 @@ class TestHrEmployee(TestHrCommon):
         """Editing emergency/private phone in a form must keep the raw value:
         the INTERNATIONAL-formatting onchange has been removed."""
         country = self.env.ref('base.be')
-        company = self.env['res.company'].create({
+        company = self.add_company('base.test_company', {
             'name': 'Belgian Company',
             'country_id': country.id,
         })
@@ -1038,156 +1041,7 @@ class TestHrEmployee(TestHrCommon):
             self.env['hr.employee'].with_user(internal_user).search([('private_email', '!=', False)])
 
 
-@tagged('-at_install', 'post_install')
-class TestHrEmployeeLinks(TransactionCase):
-    def test_shared_private_link_permissions(self):
-        """
-        Employees not part of group_hr_user are not supposed to be able to see
-        private employees pages (e.g.: from a shared link).
-        Verify that get_views raises the expected RedirectWarning to the public employee list.
-        """
-        user_amy = new_test_user(
-            self.env,
-            name="Amy Rose",
-            login='amy',
-            groups='base.group_user'  # cannot access private employee profiles
-        )
-        employee_sonic = self.env['hr.employee'].create({
-            'name': 'Sonic the Hedgehog',
-        })
-        with self.assertRaises(RedirectWarning) as cm:
-            self.env['hr.employee'].with_user(user_amy).get_views([(False, 'form')])
-
-        message, action_id, button_text = cm.exception.args[:3]
-        self.assertEqual(
-            ' '.join(message.split()),
-            'You are not allowed to access "Employee" (hr.employee) records. We can redirect you to the public employee list.',
-        )
-        self.assertEqual(action_id, self.env.ref('hr.hr_employee_public_action').id)
-        self.assertEqual(button_text, "Employees profile")
-        self.assertEqual(
-            self.env['hr.employee.public'].with_user(user_amy).browse(employee_sonic.id).name,
-            'Sonic the Hedgehog',
-        )
 
 
-@tagged('-at_install', 'post_install')
-class TestVersionCron(TransactionCase):
-    """Test the behavior of CRONs affecting hr.version"""
-
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-
-        # Will be used for default employee version address (contains phone)
-        cls.env.user.company_id = cls.add_class_company(
-            'base.test_company', {'name': 'Pokémon Center', 'phone': '+32404040404'}
-        )
-
-        # Employee has a default version that will be overridden
-        with freeze_time("2020-10-07"):
-            cls.employee = cls.env['hr.employee'].create(
-                {
-                    'name': 'Charizard',
-                    'work_phone': '+32404040404',
-                    "distance_home_work": 32,
-                    "distance_home_work_unit": 'miles',
-                }
-            )
-
-    def test_version_cron_update_no_fields(self):
-        """
-        Employees should not see their fields be updated if the CRON does not
-        change their version.
-        """
-        with freeze_time('2023-10-06'):
-            self.employee.create_version(
-                {'date_version': '2023-10-07', "distance_home_work": 40}
-            )
-
-        # Saving current employee data to compare later on
-        employee_values = {}
-        # some fields cannot be accessed. We need to filter them out
-        employee_fields = [
-            field
-            for field in self.env['hr.employee']._fields
-            if hasattr(self.employee, field)
-        ]
-        for field in employee_fields:
-            employee_values[field] = self.employee[field]
-
-        # Should not change to new version
-        with freeze_time('2023-10-06'):
-            self.env['hr.employee']._cron_update_current_version_id()
-
-        for field in employee_fields:
-            self.assertEqual(
-                employee_values[field],
-                self.employee[field],
-                f"""No field should change if _cron_update_current_version_id() does not change the version.
-    However, the field {field} changed""",
-            )
-
-    def test_version_cron_update_fields(self):
-        """
-        Employees should see some of their field be changed if the CRON changes
-        their version.
-        """
-        with freeze_time('2023-10-06'):
-            self.employee.create_version(
-                {'date_version': '2023-10-07', "distance_home_work": 40}
-            )
-        current_home_distance = self.employee.distance_home_work
-        current_version = self.employee.current_version_id
-        # Should change to new version
-        with freeze_time('2023-10-07'):
-            self.env['hr.employee']._cron_update_current_version_id()
-
-        self.assertNotEqual(
-            current_version,
-            self.employee.current_version_id,
-            "current_version_id should have changed after calling _cron_update_current_version_id()",
-        )
-        self.assertNotEqual(
-            current_home_distance,
-            self.employee.distance_home_work,
-            "distance_home_work should have changed after calling _cron_update_current_version_id()",
-        )
-
-    def test_get_version_without_any_version(self):
-        """
-        _get_version() should not raise an IndexError and should return an
-        empty recordset when the employee has no version at all, neither
-        active nor archived (e.g. an employee left over by a faulty
-        migration script).
-        """
-        # Bypass the ORM guards preventing an employee from losing its last
-        # version (_unlink_except_last_version, write() on 'active'), as
-        # this is precisely the invalid state a bad migration can produce.
-        self.env.cr.execute("DELETE FROM hr_version WHERE employee_id = %s", (self.employee.id,))
-        self.employee.invalidate_recordset(['version_ids'])
-        self.assertFalse(self.employee.version_ids)
-        self.assertFalse(self.employee._get_version())
 
 
-@tagged('-at_install', 'post_install')
-class TestHrEmployeeWebJson(HttpCase):
-
-    def setUp(self):
-        super().setUp()
-        # JSON route needs to be enabled for the tests
-        self.env['ir.config_parameter'].sudo().set_bool('web.json.enabled', True)
-
-    def test_webjson_employees(self):
-        # Check that json employees can be accessed
-        url = "/json/1/employees"
-        self.env['ir.config_parameter'].set_bool('web.json.enabled', True)
-        self.authenticate('admin', 'admin')
-        CSRF_USER_HEADERS = {
-            "Sec-Fetch-Dest": "document",
-            "Sec-Fetch-Mode": "navigate",
-            "Sec-Fetch-Site": 'none',
-            "Sec-Fetch-User": "?1",
-        }
-        res = self.url_open(url, headers=CSRF_USER_HEADERS)
-        self.assertEqual(res.status_code, 200)

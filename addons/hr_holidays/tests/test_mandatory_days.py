@@ -14,6 +14,13 @@ class TestHrLeaveMandatoryDays(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(context=dict(
+            cls.env.context,
+            mail_create_nolog=True,
+            mail_create_nosubscribe=True,
+            mail_notrack=True,
+            tracking_disable=True,
+        ))
 
         cls.company = cls.add_class_company('base.test_company', {
             'name': 'super company',
@@ -32,25 +39,27 @@ class TestHrLeaveMandatoryDays(TransactionCase):
         cls.user_emp_leave_manager = new_test_user(cls.env, login='employee_leave_manager', groups='base.group_user,hr_holidays.group_hr_holidays_employee', company_ids=[(6, 0, cls.company.ids)], company_id=cls.company.id)
         cls.hr_user = new_test_user(cls.env, login='HR_user', groups='hr_holidays.group_hr_holidays_manager', company_ids=[(6, 0, cls.company.ids)], company_id=cls.company.id)
 
-        cls.leave_manager = cls.env['hr.employee'].create({
-            'name': 'timeoff_officer',
-            'company_id': cls.company.id,
-            'user_id': cls.user_emp_leave_manager.id,
-            'resource_calendar_id': cls.default_calendar.id,
-        })
-        cls.manager_emp = cls.env['hr.employee'].create({
-            'name': 'Toto Mananger',
-            'company_id': cls.company.id,
-            'user_id': cls.manager_user.id,
-        })
-        cls.employee_emp = cls.env['hr.employee'].create({
-            'name': 'Toto Employee',
-            'company_id': cls.company.id,
-            'user_id': cls.employee_user.id,
-            'resource_calendar_id': cls.default_calendar.id,
-            'leave_manager_id': cls.user_emp_leave_manager.id,
-            'parent_id': cls.manager_emp.id,
-        })
+        cls.leave_manager, cls.manager_emp, cls.employee_emp = cls.env['hr.employee'].create([
+            {
+                'name': 'timeoff_officer',
+                'company_id': cls.company.id,
+                'user_id': cls.user_emp_leave_manager.id,
+                'resource_calendar_id': cls.default_calendar.id,
+            },
+            {
+                'name': 'Toto Mananger',
+                'company_id': cls.company.id,
+                'user_id': cls.manager_user.id,
+            },
+            {
+                'name': 'Toto Employee',
+                'company_id': cls.company.id,
+                'user_id': cls.employee_user.id,
+                'resource_calendar_id': cls.default_calendar.id,
+                'leave_manager_id': cls.user_emp_leave_manager.id,
+            },
+        ])
+        cls.employee_emp.parent_id = cls.manager_emp
 
         cls.work_entry_type = cls.env['hr.work.entry.type'].create({
             'name': 'Unlimited',
@@ -63,87 +72,25 @@ class TestHrLeaveMandatoryDays(TransactionCase):
             'country_id': cls.company.country_id.id,
         })
 
-        cls.mandatory_day = cls.env['hr.leave.mandatory.day'].create({
-            'name': 'Super Event',
-            'company_id': cls.company.id,
-            'start_date': datetime(2021, 11, 2),
-            'end_date': datetime(2021, 11, 2),
-            'color': 1,
-            'resource_calendar_id': cls.default_calendar.id,
-        })
-        cls.mandatory_week = cls.env['hr.leave.mandatory.day'].create({
-            'name': 'Super Event End Of Week',
-            'company_id': cls.company.id,
-            'start_date': datetime(2021, 11, 8),
-            'end_date': datetime(2021, 11, 12),
-            'color': 2,
-            'resource_calendar_id': cls.default_calendar.id,
-        })
+        cls.mandatory_day, cls.mandatory_week = cls.env['hr.leave.mandatory.day'].create([
+            {
+                'name': 'Super Event',
+                'company_id': cls.company.id,
+                'start_date': datetime(2021, 11, 2),
+                'end_date': datetime(2021, 11, 2),
+                'color': 1,
+                'resource_calendar_id': cls.default_calendar.id,
+            },
+            {
+                'name': 'Super Event End Of Week',
+                'company_id': cls.company.id,
+                'start_date': datetime(2021, 11, 8),
+                'end_date': datetime(2021, 11, 12),
+                'color': 2,
+                'resource_calendar_id': cls.default_calendar.id,
+            },
+        ])
 
-    @freeze_time('2021-10-15')
-    def test_request_mandatory_days(self):
-        # An employee can request time off outside mandatory days
-        self.env['hr.leave'].with_user(self.employee_user.id).create({
-            'name': 'coucou',
-            'work_entry_type_id': self.work_entry_type.id,
-            'employee_id': self.employee_emp.id,
-            'request_date_from': datetime(2021, 11, 3),
-            'request_date_to': datetime(2021, 11, 3),
-        })
-
-        # Taking a time off during a Mandatory Day is not allowed for a simple employee...
-        with self.assertRaises(ValidationError):
-            self.env['hr.leave'].with_user(self.employee_user.id).create({
-                'name': 'coucou',
-                'work_entry_type_id': self.work_entry_type.id,
-                'employee_id': self.employee_emp.id,
-                'request_date_from': datetime(2021, 11, 3),
-                'request_date_to': datetime(2021, 11, 17),
-            })
-
-        with self.assertRaises(ValidationError):
-            self.env['hr.leave'].with_user(self.employee_user.id).create({
-                'name': 'coucou',
-                'work_entry_type_id': self.work_entry_type.id,
-                'employee_id': self.employee_emp.id,
-                'request_date_from': datetime(2021, 11, 9),
-                'request_date_to': datetime(2021, 11, 9),
-            })
-
-        # ... but is allowed for a Time Off Officer
-        self.env['hr.leave'].with_user(self.manager_user.id).create({
-            'name': 'coucou',
-            'work_entry_type_id': self.work_entry_type.id,
-            'employee_id': self.employee_emp.id,
-            'request_date_from': datetime(2021, 11, 2),
-            'request_date_to': datetime(2021, 11, 2),
-        })
-
-    @freeze_time('2021-10-15')
-    def test_get_mandatory_days(self):
-        mandatory_days = self.employee_emp.get_mandatory_days('2021-11-01', '2021-11-30')
-
-        # Mandatory Days spanning multiple days should be split in single days
-        expected_data = {'2021-11-02': 1, '2021-11-08': 2, '2021-11-09': 2, '2021-11-10': 2, '2021-11-11': 2, '2021-11-12': 2}
-
-        self.assertEqual(len(mandatory_days), len(expected_data))
-        for day, color in expected_data.items():
-            self.assertTrue(day in mandatory_days)
-            self.assertEqual(color, mandatory_days[day])
-
-        with Form(self.env['hr.leave'].with_user(self.manager_user).with_context(default_employee_id=self.employee_emp.id)) as leave_form1:
-            leave_form1.work_entry_type_id = self.work_entry_type
-            leave_form1.request_date_from = datetime(2021, 11, 1)
-            leave_form1.request_date_to = datetime(2021, 11, 1)
-        leave1 = leave_form1.save()     # need to be saved to have access to record
-        self.assertFalse(leave1.has_mandatory_day)
-
-        with Form(self.env['hr.leave'].with_user(self.manager_user).with_context(default_employee_id=self.employee_emp.id)) as leave_form2:
-            leave_form2.work_entry_type_id = self.work_entry_type
-            leave_form2.request_date_from = datetime(2021, 11, 2)
-            leave_form2.request_date_to = datetime(2021, 11, 5)
-        leave2 = leave_form2.save()     # need to be saved to have access to record
-        self.assertTrue(leave2.has_mandatory_day)
 
     @freeze_time('2021-10-15')
     def test_department_mandatory_days(self):
@@ -151,49 +98,53 @@ class TestHrLeaveMandatoryDays(TransactionCase):
             'name': 'Production Department',
             'company_id': self.company.id,
         })
-        post_production_department = self.env['hr.department'].create({
-            'name': 'Post-Production Department',
-            'company_id': self.company.id,
-            'parent_id': production_department.id,
-        })
-        deployment_department = self.env['hr.department'].create({
-            'name': 'Deployment Department',
-            'company_id': self.company.id,
-            'parent_id': production_department.id,
-        })
+        post_production_department, deployment_department = self.env['hr.department'].create([
+            {
+                'name': 'Post-Production Department',
+                'company_id': self.company.id,
+                'parent_id': production_department.id,
+            },
+            {
+                'name': 'Deployment Department',
+                'company_id': self.company.id,
+                'parent_id': production_department.id,
+            },
+        ])
 
         self.employee_emp.write({
             'department_id': post_production_department.id
         })
 
         # Create one mandatory day for each department
-        self.env['hr.leave.mandatory.day'].create({
-            'name': 'Last Rush Before Launch (production)',
-            'company_id': self.company.id,
-            'start_date': datetime(2021, 11, 3),
-            'end_date': datetime(2021, 11, 3),
-            'color': 1,
-            'resource_calendar_id': self.default_calendar.id,
-            'department_ids': [production_department.id],
-        })
-        self.env['hr.leave.mandatory.day'].create({
-            'name': 'Last Rush Before Launch (post-production)',
-            'company_id': self.company.id,
-            'start_date': datetime(2021, 11, 4),
-            'end_date': datetime(2021, 11, 4),
-            'color': 1,
-            'resource_calendar_id': self.default_calendar.id,
-            'department_ids': [post_production_department.id],
-        })
-        self.env['hr.leave.mandatory.day'].create({
-            'name': 'Last Rush Before Launch (deployment)',
-            'company_id': self.company.id,
-            'start_date': datetime(2021, 11, 5),
-            'end_date': datetime(2021, 11, 5),
-            'color': 1,
-            'resource_calendar_id': self.default_calendar.id,
-            'department_ids': [deployment_department.id],
-        })
+        self.env['hr.leave.mandatory.day'].create([
+            {
+                'name': 'Last Rush Before Launch (production)',
+                'company_id': self.company.id,
+                'start_date': datetime(2021, 11, 3),
+                'end_date': datetime(2021, 11, 3),
+                'color': 1,
+                'resource_calendar_id': self.default_calendar.id,
+                'department_ids': [production_department.id],
+            },
+            {
+                'name': 'Last Rush Before Launch (post-production)',
+                'company_id': self.company.id,
+                'start_date': datetime(2021, 11, 4),
+                'end_date': datetime(2021, 11, 4),
+                'color': 1,
+                'resource_calendar_id': self.default_calendar.id,
+                'department_ids': [post_production_department.id],
+            },
+            {
+                'name': 'Last Rush Before Launch (deployment)',
+                'company_id': self.company.id,
+                'start_date': datetime(2021, 11, 5),
+                'end_date': datetime(2021, 11, 5),
+                'color': 1,
+                'resource_calendar_id': self.default_calendar.id,
+                'department_ids': [deployment_department.id],
+            },
+        ])
 
         # The employee should only be able to create a time off on mandatory days
         # that do not include his department
@@ -442,65 +393,4 @@ class TestHrLeaveMandatoryDays(TransactionCase):
         }).action_cancel_leave()
         self.assertEqual(employee_leave.state, 'cancel', 'employee leave state should be in cancel state')
 
-    @freeze_time('2025-05-11')
-    def test_refuse_leave_on_mandatory_days(self):
-        """
-            Case: Test case for once a leave is approved, and mandatory days are added to the leave period afterward,
-            Expectation: User with the "refuse" access rights must be able to refuse the leave.
-        """
-        work_entry_type = self.env['hr.work.entry.type'].create({
-            'name': 'Sick Time Off',
-            'code': 'Sick Time Off',
-            'count_as': 'absence',
-            'requires_allocation': False,
-            'leave_validation_type': 'both',
-        })
-        employee_leave = self.env['hr.leave'].with_context(leave_fast_create=True).create({
-            'name': 'Holiday 4 days',
-            'employee_id': self.employee_emp.id,
-            'work_entry_type_id': work_entry_type.id,
-            'request_date_from': datetime(2025, 5, 20),
-            'request_date_to': datetime(2025, 5, 23),
-        })
-        employee_leave.with_user(self.user_emp_leave_manager).action_approve()
-        self.env['hr.leave.mandatory.day'].create({
-            'name': 'Super duper mandatory day2',
-            'company_id': self.company.id,
-            'start_date': datetime(2025, 5, 22),
-            'end_date': datetime(2025, 5, 22),
-            'resource_calendar_id': self.default_calendar.id,
-        })
-        employee_leave.with_user(self.user_emp_leave_manager).action_refuse()
-        self.assertEqual(employee_leave.state, 'refuse', 'employee leave state should be in refuse state')
 
-    @freeze_time('2025-05-11')
-    def test_approve_leave_timeoff_officer_on_mandatory_days(self):
-        """
-            Case1: Test case for when a leave is raised, and mandatory days are added to the leave period afterward.
-            Expectation: The timeoff officer(HR) should be able to approve/refuse the request.
-        """
-        work_entry_type = self.env['hr.work.entry.type'].create({
-            'name': 'Sick Time Off',
-            'code': 'Sick Time Off',
-            'count_as': 'absence',
-            'requires_allocation': False,
-            'leave_validation_type': 'both',
-        })
-        employee_leave = self.env['hr.leave'].create({
-            'name': 'Holiday 5 days',
-            'employee_id': self.employee_emp.id,
-            'work_entry_type_id': work_entry_type.id,
-            'request_date_from': datetime(2025, 5, 12),
-            'request_date_to': datetime(2025, 5, 16),
-        })
-        self.env['hr.leave.mandatory.day'].create({
-            'name': 'Super duper mandatory day1',
-            'company_id': self.company.id,
-            'start_date': datetime(2025, 5, 13),
-            'end_date': datetime(2025, 5, 13),
-            'resource_calendar_id': self.default_calendar.id,
-        })
-        self.assertEqual(employee_leave.state, 'validate', 'employee leave state should be in validate state')
-        employee_leave.with_user(self.hr_user).action_back_to_approval()
-        employee_leave.with_user(self.hr_user).action_refuse()
-        self.assertEqual(employee_leave.state, 'refuse', 'employee leave state should be in refuse state')

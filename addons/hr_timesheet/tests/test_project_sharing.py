@@ -111,3 +111,9 @@ class TestProjectSharingHrTimesheet(HttpCase):
         done_stage = self.project_portal.type_ids.filtered(lambda s: s.name == 'Done')
         task_portal.with_user(self.user_portal).write({'stage_id': done_stage.id})
         self.assertEqual(task_portal.stage_id, done_stage)
+
+        # Cover hr_timesheet/models/ir_http.py (session_info + get_timesheet_uoms)
+        self.authenticate('admin', 'admin')
+        self.env['res.users.settings']._find_or_create_for_user(self.env.ref('base.user_admin'))
+        session_info = self.make_jsonrpc_request('/web/session/get_session_info', {})
+        self.assertIn('uom_ids', session_info)

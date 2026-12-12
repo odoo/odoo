@@ -3,11 +3,16 @@
 from datetime import date
 
 from odoo import Command
+from odoo.addons.hr.tests.common import _SETUP_NO_MAIL_CONTEXT
 from odoo.tests import Form, TransactionCase, freeze_time, new_test_user, tagged
 
 
 @tagged('-at_install', 'post_install')
 class TestEmployeeUi(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, **_SETUP_NO_MAIL_CONTEXT, no_reset_password=True))
     def test_employee_profile_tour(self):
         user = new_test_user(self.env, login='davidelora', groups='base.group_user')
         johnny_user = new_test_user(self.env, login="johnny", name="Johnny H.")
@@ -66,15 +71,12 @@ class TestEmployeeUi(TransactionCase):
         bob_as_alice = bob_employee.with_user(user)
         self.assertFalse(bob_as_alice.contract_date_start)
 
-        # Set contract start date and save via Form
+        # Set contract start & end dates via Form
         with Form(bob_as_alice) as emp_form:
             emp_form.contract_date_start = date(2024, 1, 10)
-        self.assertEqual(bob_employee.version_id.contract_date_start, date(2024, 1, 10))
-
-        # Set contract end date (and confirm "Correct terms" -> fixed_term=True)
-        with Form(bob_as_alice) as emp_form:
             emp_form.contract_date_end = date(2024, 1, 11)
         bob_as_alice.write({'fixed_term': True})
+        self.assertEqual(bob_employee.version_id.contract_date_start, date(2024, 1, 10))
         self.assertEqual(bob_employee.version_id.contract_date_end, date(2024, 1, 11))
         self.assertTrue(bob_employee.version_id.fixed_term)
 
@@ -125,64 +127,49 @@ class TestEmployeeUi(TransactionCase):
                 skill.name = 'Fortunate Son'
             with skill_type.skill_ids.new() as skill:
                 skill.name = 'Oh Mary'
-            for x in range(10):
+            for x in range(3):
                 with skill_type.skill_level_ids.new() as level:
                     level.name = f"level {x}"
                     level.level_progress = x * 10
                     level.default_level = x % 2
         best_music = skill_type.save()
 
-        with Form(self.env['hr.skill.type']) as skill_type:
-            skill_type.name = 'Music Certification'
-            skill_type.is_certification = True
-            with skill_type.skill_ids.new() as skill:
-                skill.name = 'Piano'
-            with skill_type.skill_ids.new() as skill:
-                skill.name = 'Guitar'
-            with skill_type.skill_level_ids.new() as level:
-                level.name = "Certified"
-                level.level_progress = 100
-                level.default_level = True
-        music_cert = skill_type.save()
+        music_cert = self.env['hr.skill.type'].create({
+            'name': 'Music Certification',
+            'is_certification': True,
+            'skill_ids': [Command.create({'name': 'Piano'}), Command.create({'name': 'Guitar'})],
+            'skill_level_ids': [Command.create({'name': 'Certified', 'level_progress': 100, 'default_level': True})],
+        })
 
-        # Create employee Jony McHallyFace
+        # Create employee Jony McHallyFace with Resume experience line via Form
         with Form(self.env['hr.employee']) as emp_form:
             emp_form.name = 'Jony McHallyFace'
-        employee = emp_form.save()
-
-        # Add a Resume experience line and then edit its type to Other Experience
-        with Form(employee) as emp_form:
             with emp_form.resume_line_ids.new() as resume_line:
                 resume_line.name = 'Mamie Rock'
                 resume_line.date_start = date(2017, 12, 5)
                 resume_line.description = '<p>Sang some songs and played some music</p>'
+        employee = emp_form.save()
         self.assertEqual(employee.resume_line_ids.mapped('name'), ['Mamie Rock'])
 
         other_experience = self.env.ref('hr.resume_type_experience')
-        with Form(employee) as emp_form:
-            with emp_form.resume_line_ids.edit(0) as resume_line:
-                resume_line.line_type_id = other_experience
-        self.assertEqual(employee.resume_line_ids.line_type_id, other_experience)
-
-        # Add regular skill (Fortunate Son, level 2) and certification (Piano, Certified)
         fortunate_son = best_music.skill_ids.filtered(lambda s: s.name == 'Fortunate Son')
         level_2 = best_music.skill_level_ids.filtered(lambda l: l.name == 'level 2')
         piano = music_cert.skill_ids.filtered(lambda s: s.name == 'Piano')
 
         with Form(employee) as emp_form:
+            with emp_form.resume_line_ids.edit(0) as resume_line:
+                resume_line.line_type_id = other_experience
             with emp_form.current_employee_skill_ids.new() as emp_skill:
                 emp_skill.skill_type_id = best_music
                 emp_skill.skill_id = fortunate_son
                 emp_skill.skill_level_id = level_2
-        self.assertIn(fortunate_son, employee.current_employee_skill_ids.skill_id)
-
-        with Form(employee) as emp_form:
             with emp_form.current_employee_skill_ids.new() as emp_skill:
                 emp_skill.skill_type_id = music_cert
                 emp_skill.skill_id = piano
                 emp_skill.valid_from = date(2025, 2, 3)
                 emp_skill.valid_to = date(2025, 3, 4)
 
+        self.assertEqual(employee.resume_line_ids.line_type_id, other_experience)
         self.assertEqual(employee.current_employee_skill_ids.skill_id, fortunate_son | piano)
         piano_skill = employee.current_employee_skill_ids.filtered(lambda s: s.skill_id == piano)
         self.assertEqual(piano_skill.skill_level_id.name, 'Certified')
