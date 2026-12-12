@@ -4147,6 +4147,38 @@ class TestStockValuation(TestStockValuationCommon):
 
         self.assertEqual(out_move_with_comp.value, - 100)
 
+    def test_multi_company_avco_cost_updated_in_move_company(self):
+        """ Validating a receipt of a company while another company is the
+        active one must update the cost in the company of the receipt. """
+        lot_product = self.env['product.product'].create({
+            **self.product_common_vals,
+            'name': 'Avco Lot Product',
+            'categ_id': self.category_avco.id,
+            'tracking': 'lot',
+            'lot_valuated': True,
+        })
+        lot = self.env['stock.lot'].create({'product_id': lot_product.id, 'name': 'LOT-1'})
+        moves = self.env['stock.move'].create([{
+            'product_id': product.id,
+            'location_id': self.supplier_location.id,
+            'location_dest_id': self.stock_location.id,
+            'product_uom_qty': quantity,
+            'price_unit': unit_cost,
+            'value_manual': quantity * unit_cost,
+        } for product, quantity, unit_cost in [(self.product_avco, 10, 200), (lot_product, 5, 100)]])
+        self.assertEqual(moves.company_id, self.company)
+
+        # Validate the receipt with the other company as the active company
+        moves = moves.with_context(allowed_company_ids=[self.other_company.id, self.company.id])
+        moves._action_confirm()
+        moves.filtered(lambda m: m.product_id == lot_product).move_line_ids.lot_id = lot
+        moves.picked = True
+        moves._action_done()
+
+        self.assertEqual(self.product_avco.with_company(self.company).standard_price, 200)
+        self.assertEqual(lot_product.with_company(self.company).standard_price, 100)
+        self.assertEqual(lot.with_company(self.company).standard_price, 100)
+
     def test_standard_price_in_qty_history_report_after_recount(self):
         """Ensure the quantity history report reflects the product's standard price
         when inventory is recounted at a date preceding the product's creation."""
