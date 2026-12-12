@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import werkzeug
 
-from odoo import fields, models, api, _
+from odoo import Command, fields, models, api, _
 from odoo.exceptions import ValidationError, UserError, AccessError
 
 
@@ -28,12 +28,13 @@ class PosPaymentMethod(models.Model):
         for payment_method in self:
             if not payment_method.stripe_serial_number:
                 continue
-            existing_payment_method = self.search([('id', '!=', payment_method.id),
-                                                   ('stripe_serial_number', '=', payment_method.stripe_serial_number)],
-                                                  limit=1)
+            existing_payment_method = payment_method._stripe_payment_methods_using([payment_method.stripe_serial_number])[:1]
             if existing_payment_method:
                 raise ValidationError(_('Terminal %(terminal)s is already used on payment method %(payment_method)s.',
                      terminal=payment_method.stripe_serial_number, payment_method=existing_payment_method.display_name))
+
+    def _stripe_payment_methods_using(self, serial_numbers):
+        return self.search([('id', 'not in', self.ids), ('stripe_serial_number', 'in', serial_numbers)])
 
     def _get_stripe_payment_provider(self):
         company = self[:1].company_id or self.env.company
@@ -131,20 +132,63 @@ class PosPaymentMethod(models.Model):
         # Both business_profile and mcc can be null, see https://docs.stripe.com/api/accounts/object
         return (account.get('business_profile') or {}).get('mcc') or False
 
-    def action_stripe_test_creds(self):
-        self.ensure_one()
-        self._stripe_check_access()
-        is_simulated = self.stripe_serial_number == 'SIMULATOR'
-        params = {'limit': 1} if is_simulated else {'limit': 1, 'serial_number': self.stripe_serial_number}
+    def _stripe_get_readers(self, params):
         try:
-            readers = self.sudo()._get_stripe_payment_provider()._send_api_request('GET', 'terminal/readers', params=params)
+            return self.sudo()._get_stripe_payment_provider()._send_api_request('GET', 'terminal/readers', params=params)['data']
         except ValidationError as error:
             raise UserError(_("Stripe connection failed: %s", error.args[0])) from error
 
+    def action_stripe_detect_reader(self):
+        self.check_access('write')
+        self.ensure_one()
+        registered = self._stripe_get_readers({'limit': 100})
+        used_serials = set(self._stripe_payment_methods_using([reader['serial_number'] for reader in registered]).mapped('stripe_serial_number'))
+        readers = [reader for reader in registered if reader['serial_number'] not in used_serials]
+        if not readers:
+            raise UserError(_("No available terminal found. Please register one on your Stripe account."))
+        if len(readers) > 1:
+            return self._stripe_open_reader_wizard(readers)
+        self.stripe_serial_number = readers[0]['serial_number']
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'type': 'success',
+                'message': _("Terminal %(name)s detected.", name=readers[0]['label'] or readers[0]['serial_number']),
+                'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'},
+            },
+        }
+
+    def _stripe_open_reader_wizard(self, readers):
+        wizard = self.env['pos.stripe.reader.wizard'].create({
+            'payment_method_id': self.id,
+            'line_ids': [
+                Command.create({'serial_number': reader['serial_number'], 'name': reader['label']})
+                for reader in readers
+            ],
+        })
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _("Select a Stripe Terminal"),
+            'res_model': 'pos.stripe.reader.wizard',
+            'res_id': wizard.id,
+            'view_mode': 'form',
+            'target': 'new',
+        }
+
+    def action_stripe_test_creds(self):
+        self.ensure_one()
+        self._stripe_check_access()
+        if not self.stripe_serial_number:
+            raise UserError(_("Please connect a Stripe terminal first."))
+        is_simulated = self.stripe_serial_number == 'SIMULATOR'
+        params = {'limit': 1} if is_simulated else {'limit': 1, 'serial_number': self.stripe_serial_number}
+        readers = self._stripe_get_readers(params)
+
         if is_simulated:
             message, notification_type = _("Connected to Stripe (simulated terminal)."), 'success'
-        elif readers.get('data'):
-            status = readers['data'][0].get('status')
+        elif readers:
+            status = readers[0].get('status')
             message = _("Connected to Stripe. Terminal status: %s.", status)
             notification_type = 'success' if status == 'online' else 'warning'
         else:

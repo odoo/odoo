@@ -384,6 +384,15 @@ export class PaymentStripe extends PaymentInterface {
             this._showError(_t("You cannot refund a non-Stripe payment via Stripe"));
             return false;
         }
+        if (!this.payment_method_id.stripe_serial_number) {
+            this._showError(
+                _t(
+                    "No Stripe terminal is set on payment method %s. Please connect one.",
+                    this.payment_method_id.name
+                )
+            );
+            return false;
+        }
 
         line.setPaymentStatus("waiting");
         try {
