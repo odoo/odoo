@@ -665,9 +665,10 @@ export class SelfOrder extends Reactive {
         const partnerInfo = name && phone && street && city && country_id && validState && zip;
         const selectedPartner = typeof id === "number" && !isNaN(id);
         const validPartnerInfos = partnerInfo || selectedPartner;
+        const slotDateTime = DateTime.fromSQL(slot);
 
         return (
-            (!preset.needsSlot || DateTime.fromSQL(slot).isValid) &&
+            (!preset.needsSlot || (slotDateTime.isValid && slotDateTime > DateTime.now())) &&
             (!preset.needsName || name) &&
             (!preset.needsEmail || selectedPartner || isValidEmail(email)) &&
             (!preset.needsPartner || validPartnerInfos) &&
