@@ -98,6 +98,11 @@ class PosConfig(models.Model):
     )
     has_paper = fields.Boolean("Has paper", default=True)
     self_ordering_primary_color = fields.Char(string="Color", default=lambda self: self.env.company.email_secondary_color)
+    self_ordering_category_layout = fields.Selection(
+        [("top", "Top bar"), ("side", "Side panel")],
+        string="Category layout",
+        default="top",
+    )
 
     @api.model
     def _load_pos_self_data_fields(self, pos_config_id):
@@ -113,7 +118,7 @@ class PosConfig(models.Model):
             'status', 'self_ordering_image_background_ids', 'preparation_printer_ids',
             'receipt_printer_ids', 'use_order_printer', 'pos_snooze_ids', 'self_ordering_primary_color',
             'logo', 'receipt_address', 'phone', 'email', 'website', 'tip_product_id', 'module_pos_discount',
-            'iface_group_by_categ',
+            'iface_group_by_categ', 'self_ordering_category_layout',
         ]
 
     @api.model_create_multi
