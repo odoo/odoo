@@ -3302,6 +3302,7 @@ class MrpProduction(models.Model):
             max_producible_qty = report_values['summary']['max_producible_qty']
             return {**result_base,
                 "forecasted": virtual_available,
+                "alternative_products": self._get_forecast_alternatives(warehouse, virtual_available),
                 "product_uom": self.product_id.uom_id.display_name,
                 "max_producible": max_producible_qty,
                 "production_uom": self.uom_id.display_name,
@@ -3311,6 +3312,7 @@ class MrpProduction(models.Model):
             producible_qty = report_values['summary']['producible_qty']
             return {**result_base,
                 "ready_to_produce": producible_qty,
+                "alternative_products": self._get_forecast_alternatives(warehouse, producible_qty),
                 "quantity": self.product_qty,
                 "production_uom": self.uom_id.display_name,
             }
@@ -3318,9 +3320,16 @@ class MrpProduction(models.Model):
             virtual_available = self.product_id.with_context(warehouse_id=warehouse.id).virtual_available
             return {**result_base,
                 "forecasted": virtual_available,
+                "alternative_products": self._get_forecast_alternatives(warehouse, virtual_available),
                 "product_uom": self.product_id.uom_id.display_name,
             }
         return {}
+
+    def _get_forecast_alternatives(self, warehouse, qty):
+        """ Alternatives of the product, with their forecast, when `qty` doesn't cover the production """
+        if qty >= self.product_qty:
+            return []
+        return self.product_id.with_context(warehouse_id=warehouse.id).get_alternatives_forecast(self.product_qty)
 
     def _track_execute(self, track_init_values, trackings, track_records=None):
         """
