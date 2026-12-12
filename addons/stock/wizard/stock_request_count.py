@@ -25,9 +25,10 @@ class StockRequestCount(models.TransientModel):
 
     def action_request_count(self):
         for count_request in self:
-            quants_to_count = count_request._get_quants_to_count()
-            values = count_request._get_values_to_write()
-            quants_to_count.with_context(inventory_mode=True).write(values)
+            values = {'inventory_date': count_request.inventory_date}
+            if count_request.user_id:
+                values['user_id'] = count_request.user_id.id
+            count_request._get_quants_to_count().with_context(inventory_mode=True).write(values)
 
     def _get_quants_to_count(self):
         self.ensure_one()
@@ -44,11 +45,3 @@ class StockRequestCount(models.TransientModel):
             sibling_quants = self.env['stock.quant'].search(domain)
             quants_to_count |= sibling_quants
         return quants_to_count
-
-    def _get_values_to_write(self):
-        values = {
-            'inventory_date': self.inventory_date,
-        }
-        if self.user_id:
-            values['user_id'] = self.user_id.id,
-        return values

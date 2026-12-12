@@ -673,11 +673,16 @@ class StockQuant(models.Model):
             'context': ctx,
         }
 
+    def action_stock_reset_count(self):
+        """ Clear the counted quantity and reschedule the quants to their location's next
+        inventory date. """
+        reset_vals = self._get_reset_count_vals()
+        date_by_location = {location: location._get_next_inventory_date() for location in self.location_id}
+        for inventory_date, quants in self.grouped(lambda q: date_by_location[q.location_id]).items():
+            quants.write({**reset_vals, 'inventory_date': inventory_date})
+
     def action_clear_inventory_quantity(self):
-        self.inventory_quantity = 0
-        self.inventory_diff_quantity = 0
-        self.inventory_quantity_set = False
-        self.user_id = False
+        self.write(self._get_clear_inventory_quantity_vals())
 
     def action_set_inventory_quantity_zero(self):
         self.inventory_quantity = 0
@@ -1163,10 +1168,7 @@ class StockQuant(models.Model):
             moves.date = date
         moves._trigger_assign()
         self.location_id.sudo().write({'last_inventory_date': fields.Date.context_today(self)})
-        date_by_location = {loc: loc._get_next_inventory_date() for loc in self.mapped('location_id')}
-        for quant in self:
-            quant.inventory_date = date_by_location[quant.location_id]
-        self.action_clear_inventory_quantity()
+        self.action_stock_reset_count()
 
     @api.model
     def _update_available_quantity(self, product_id, location_id, quantity=False, reserved_quantity=False, lot_id=None, package_id=None, owner_id=None, in_date=None):
@@ -1711,3 +1713,14 @@ class StockQuant(models.Model):
 
     def _should_bypass_product(self, product=False, location=False, reserved_quantity=0, lot_id=False, package_id=False, owner_id=False):
         return False
+
+    def _get_clear_inventory_quantity_vals(self):
+        return {
+            'inventory_quantity': 0,
+            'inventory_diff_quantity': 0,
+            'inventory_quantity_set': False,
+            'user_id': False,
+        }
+
+    def _get_reset_count_vals(self):
+        return self._get_clear_inventory_quantity_vals()
