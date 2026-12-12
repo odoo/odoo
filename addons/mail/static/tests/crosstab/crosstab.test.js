@@ -75,9 +75,7 @@ test("Thread description update", async () => {
     );
 });
 
-test.skip("Channel subscription is renewed when channel is added from invite", async () => {
-    const now = luxon.DateTime.now();
-    mockDate(`${now.year}-${now.month}-${now.day} ${now.hour}:${now.minute}:${now.second}`);
+test("Channel subscription is renewed when channel is added from invite", async () => {
     const pyEnv = await startServer();
     const [, channelId] = pyEnv["discuss.channel"].create([
         { name: "R&D" },
@@ -85,10 +83,8 @@ test.skip("Channel subscription is renewed when channel is added from invite", a
     ]);
     // Patch the date to consider those channels as already known by the server
     // when the client starts.
-    const later = now.plus({ seconds: 10 });
-    mockDate(
-        `${later.year}-${later.month}-${later.day} ${later.hour}:${later.minute}:${later.second}`
-    );
+    const later = luxon.DateTime.now().plus({ seconds: 10 });
+    mockDate(later.toUTC().toFormat("yyyy-MM-dd HH:mm:ss"));
     await start();
     mockService("bus_service", {
         forceUpdateChannels() {
@@ -101,7 +97,7 @@ test.skip("Channel subscription is renewed when channel is added from invite", a
         partner_ids: [serverState.partnerId],
     });
     await contains(".o-mail-DiscussSidebarChannel", { count: 2 });
-    await expect.waitForSteps(["update-channels"]); // FIXME: sometimes 1 or 2 update-channels
+    await expect.waitForSteps(["update-channels", "update-channels"]);
 });
 
 test("Adding attachments", async () => {
