@@ -10,5 +10,4 @@ class ResPartner(models.Model):
 
     def _store_avatar_card_fields(self, res: Store.FieldList):
         super()._store_avatar_card_fields(res)
-        if res.is_for_internal_users():
-            res.extend(["phone_formatted", "phone_sanitized"])
+        res.for_internal_users(["phone_formatted", "phone_sanitized"])
