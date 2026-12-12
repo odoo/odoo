@@ -248,7 +248,7 @@ class PurchaseOrderLine(models.Model):
         move_dests = move_dests.filtered(lambda m: m.state != 'cancel' and not m._is_purchase_return())
 
         qty_to_push = self.product_qty - qty
-        move_dests_initial_demand = self._get_move_dests_initial_demand(move_dests)
+        move_dests_initial_demand = self._get_move_dests_initial_demand(move_dests) if move_dests else 0
         if not move_dests:
             qty_to_attach = 0
         else:
