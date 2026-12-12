@@ -129,7 +129,7 @@
     <div class="d-flex align-items-center mb-3">
         <div class="d-flex align-items-center">
             <img t-if="uid" t-attf-class="o_wforum_avatar me-2 rounded-circle" t-att-src="website.image_url(user, 'avatar_128', '24x24')" alt="Avatar"/>
-            <h4 class="my-0">Your Answer</h4>
+            <h2 class="h4 my-0">Your Answer</h2>
         </div>
         <button class="o_wforum_expand_toggle btn oi ms-auto" data-icon="expand_content" aria-label="Expand the reply box" data-bs-toggle="collapse"/>
     </div>
@@ -611,7 +611,7 @@
 
 <template id="forum_sign_up_cta" name="Sign-Up Call to Action">
     <div class="o_wforum_sign_up_cta alert alert-info mt-4">
-       <h6 class="alert-heading">Enjoying the discussion? Don't just read, join in!</h6>
+       <p class="alert-heading h6">Enjoying the discussion? Don't just read, join in!</p>
        <p>Create an account today to enjoy exclusive features and engage with our awesome community!</p>
        <a class="btn btn-primary me-2" t-att-href="'/web/login?redirect=forum/%s/%s' % (slug(forum), slug(question))">Sign up</a>
     </div>

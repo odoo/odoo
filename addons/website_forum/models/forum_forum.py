@@ -29,7 +29,7 @@ class ForumForum(models.Model):
     @api.model
     def _get_default_welcome_message(self):
         return Markup("""
-                <h2 class="display-3-fs" style="text-align: center;clear-both;font-weight: bold;">%(message_intro)s</h2>
+                <p class="h2 display-3-fs" style="text-align: center;clear-both;font-weight: bold;">%(message_intro)s</p>
                 <div class="text-white">
                     <p class="lead" style="text-align: center;">%(message_post)s</p>
                     <p style="text-align: center;">

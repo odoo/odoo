@@ -185,13 +185,13 @@
   <template id="purchase_order_portal_content" name="Purchase Order Portal Content">
       <!-- Intro -->
       <div id="introduction" class="mt-5 mt-lg-0 pb-2 pt-0">
-        <h2 class="my-0">
+        <h1 class="h2 my-0">
           <t t-if="order.state in ['draft', 'sent']">Request for Quotation</t>
           <t t-else="1">
             Purchase Order
           </t>
           <em t-out="order.name"/>
-        </h2>
+        </h1>
       </div>
 
       <div>
@@ -252,7 +252,7 @@
           </div>
 
           <section id="details" style="page-break-inside: auto;" class="mt32">
-              <h3 id="details">Pricing</h3>
+              <h2 id="details" class="h3">Pricing</h2>
 
               <div class="table-responsive">
                 <table t-att-data-order-id="order.id" t-att-data-token="order.access_token" class="table" id="purchase_order_table">
@@ -354,13 +354,13 @@
           </section>
 
           <section id="terms" class="mt-5" t-if="order.note">
-              <h3 class="">Terms &amp; Conditions</h3>
+              <h2 class="h3">Terms &amp; Conditions</h2>
               <hr class="mt-0 mb-1"/>
               <em t-field="order.note"/>
           </section>
 
           <section class="mt-5" t-if="order.payment_term_id">
-              <h3 class="">Payment terms</h3>
+              <h2 class="h3">Payment terms</h2>
               <hr class="mt-0 mb-1"/>
               <span t-field="order.payment_term_id"/>
           </section>

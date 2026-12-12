@@ -80,7 +80,7 @@
             <div class="o_wevent_sponsor pt-3 d-flex flex-row justify-content-between position-relative">
                 <div class="d-flex flex-column">
                     <div class="d-flex align-items-center">
-                        <span t-field="sponsor.name" class="h4 mb-0"/>
+                        <h1 t-field="sponsor.name" class="h4 mb-0"/>
                         <span t-if="sponsor.sponsor_type_id.display_ribbon_style and sponsor.sponsor_type_id.display_ribbon_style != 'no_ribbon'"
                               t-field="sponsor.sponsor_type_id" t-attf-class="o_ribbon ribbon_#{sponsor.sponsor_type_id.display_ribbon_style} badge ms-3 fw-bold"/>
                     </div>
