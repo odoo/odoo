@@ -1943,7 +1943,7 @@ class AccountEdiCommon(models.AbstractModel):
                 tax_to_taxes[tax] = taxes
             taxes_to_tax_amount_currency[taxes] = global_tax_values['tax_amount_currency']
 
-        # If we are too far away from the total retrieved in the xml, don't fix anything: the error is elsewhere.
+        # We can't fix the taxes if we failed to map some of them.
         collected_values['are_taxes_complete'] = is_complete
         if not is_complete:
             return
