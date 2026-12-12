@@ -28,6 +28,16 @@ export class ActionableErrors extends Component {
             errorData.action['views'] = errorData.action.view_mode.split(',').map(mode => [false, mode]);
             delete errorData.action['view_mode'];
         }
+        if (errorData.action?.id && typeof errorData.action.help === "string") {
+            // The action reached us through a Json field, so its help is plain
+            // text. Don't trust that value as HTML: use the help of the action
+            // record itself, which the web client loads as HTML, provided both
+            // are the same.
+            const { help } = await this.actionService.loadAction(errorData.action.id);
+            if (help && help.toString() === errorData.action.help) {
+                errorData.action.help = help;
+            }
+        }
         if (errorData.action_call) {
             const [model, method, args] = errorData.action_call;
             await this.orm.call(model, method, [args]);
