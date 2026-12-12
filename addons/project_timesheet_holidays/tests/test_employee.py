@@ -13,6 +13,7 @@ class TestEmployee(TransactionCase):
         super().setUpClass()
         cls.company = cls.env.ref('base.test_company')
         cls.company.country_id = cls.env.ref('base.us')
+        cls.company.tz = 'UTC'
         cls.global_leave = cls.env['resource.calendar.leaves'].create({
             'name': 'Test Global Leave',
             'date_from': '2020-01-01 00:00:00',
