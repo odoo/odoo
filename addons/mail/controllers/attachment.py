@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import base64
+import binascii
 import io
 import logging
 import zipfile
@@ -240,8 +241,11 @@ class AttachmentController(ThreadController):
         if attachment_sudo.mimetype != "application/pdf" and not attachment_sudo.mimetype.startswith('video/'):
             raise UserError(request.env._("Only PDF and videos files can have thumbnail."))
         if thumbnail:
-            thumbnail = BinaryBytes(base64.b64decode(thumbnail))
-        else:
+            try:
+                thumbnail = BinaryBytes(base64.b64decode(thumbnail, validate=True))
+            except binascii.Error:
+                thumbnail = None
+        if not thumbnail:
             with file_open("web/static/img/mimetypes/unknown.svg", "rb") as f:
                 thumbnail = BinaryBytes(f.read())
         attachment_sudo.thumbnail = thumbnail
