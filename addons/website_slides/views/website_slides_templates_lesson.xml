@@ -286,7 +286,7 @@
             <a t-att-href="'/slides/%s/tag/%s' % (slug(slide.channel_id), slug(tag))" class="badge text-bg-info" t-out="tag.name"/>
         </t>
     </div>
-    <div class="oe_structure oe_empty" id="oe_structure_website_slides_lesson_top_1" data-editor-message.translate="Drag blocks here to add them on all lessons"/>
+    <div class="oe_structure oe_empty" id="oe_structure_website_slides_lesson_top_1" data-editor-message.translate="Drag blocks here to add them to all courses"/>
     <div t-if="slide.slide_category == 'infographic'" class="o_wslides_lesson_content_type" t-field='slide.image_1920' t-options="{'widget': 'image', 'style': 'width: 100%;'}"/>
     <div t-else="" class="o_wslides_lesson_content_type">
         <div t-if="slide.slide_category == 'document'" class="ratio ratio-4x3 embed-responsive-item mb8" style="height: 600px;">
@@ -300,7 +300,7 @@
                 Click on the "Edit" button in the top corner of the screen to edit your slide content.
             </div>
             <div class="bg-white p-3">
-                <div t-field="slide.html_content" placeholder="Add your content here..."/>
+                <div t-field="slide.html_content" placeholder="Add your content here..." data-editor-message.translate="Drag blocks here to add course content"/>
             </div>
         </div>
     </div>
@@ -325,7 +325,7 @@
         </ul>
         <div class="tab-content mt-3">
             <div role="tabpanel" t-att-class="not comments and 'tab-pane fade in show active' or 'tab-pane fade'" id="about">
-                <div t-field="slide.description"/>
+                <div t-field="slide.description" data-editor-message.translate="Drag blocks here to add information about this course content"/>
                 <div t-if="slide.channel_id.allow_comment" class="d-flex">
                     <span class="text-muted fw-bold me-3">Rating</span>
                     <div class="text-muted border-start ps-3">

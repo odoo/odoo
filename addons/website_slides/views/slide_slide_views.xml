@@ -96,6 +96,12 @@
                                         <div class="text-muted" colspan="2" invisible="slide_category != 'quiz'">
                                             You can add questions to this quiz in the 'Quiz' tab.
                                         </div>
+                                        <button name="action_edit_slide" type="object" class="btn btn-primary" invisible="slide_category != 'article' or html_content">
+                                            Create an article
+                                        </button>
+                                        <button name="action_edit_slide" type="object" class="btn btn-primary" invisible="slide_category != 'article' or not html_content">
+                                            Edit article
+                                        </button>
                                         <label for="source_type" string="" invisible="slide_category not in ['infographic', 'document']"/>
                                         <field name="source_type" widget="radio" nolabel="1" invisible="slide_category not in ['infographic', 'document']" />
                                         <field name="video_url" invisible="slide_category != 'video'" readonly="slide_category != 'video'" required="slide_category == 'video'"
