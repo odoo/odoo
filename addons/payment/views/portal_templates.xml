@@ -228,7 +228,7 @@
             - page_title: The title of the breadcrumb item.
         -->
         <div class="row">
-            <div class="col-md-6">
+            <nav class="col-md-6" aria-label="breadcrumb">
                 <ol class="breadcrumb px-0 mt16">
                     <li id="o_payment_portal_home" class="breadcrumb-item">
                         <a href="/my/home">
@@ -238,9 +238,9 @@
                                aria-label="Home"/>
                         </a>
                     </li>
-                    <li class="breadcrumb-item active"><t t-out="page_title"/></li>
+                    <li class="breadcrumb-item active" aria-current="page"><t t-out="page_title"/></li>
                 </ol>
-            </div>
+            </nav>
         </div>
     </template>
 
