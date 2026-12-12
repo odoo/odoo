@@ -16,6 +16,7 @@ from odoo.exceptions import UserError
 from odoo.tools import float_compare, float_is_zero, float_repr, format_date, mute_logger, OrderedSet
 
 from odoo.addons.l10n_pl_edi.tools.ksef_api_service import KsefApiService
+from odoo.addons.l10n_pl_edi.tools.ksef_uom import SMALLER_UOM, get_uom_xmlid
 
 _logger = logging.getLogger(__name__)
 
@@ -598,6 +599,84 @@ class AccountMove(models.Model):
         return super()._get_fields_to_detach() + ['l10n_pl_edi_attachment_file', 'l10n_pl_edi_upo_file']
 
     @api.model
+    def _l10n_pl_edi_resolve_import_line_uom_and_amounts(self, line, currency):
+        """ Map P_8A to a UoM and pick the quantity/unit price so that the line net amount
+        computed by Odoo matches the one of the XML (P_11, or P_11A for gross priced lines).
+
+        Candidates, by order of preference: the XML values, the same line in the next smaller
+        units, then quantity 1 in Units with the XML net amount as the price.
+
+        :param dict line: line data parsed from the XML (Decimal numbers)
+        :param currency: the currency of the bill
+        :return: dict of `account.move.line` values: name, product_uom_id, quantity, price_unit
+        """
+        precision = self.env['decimal.precision']
+        qty_digits = precision.precision_get('Product Unit')
+        price_digits = precision.precision_get('Product Price')
+        discount_digits = precision.precision_get('Discount')
+
+        def fits(value, digits):
+            return value == value.quantize(Decimal(1).scaleb(-digits))
+
+        def amount_matches(quantity, price_unit, discount):
+            expected = line['expected_amount']
+            if expected is None:
+                return True
+            amount = currency.round(float(quantity) * float(price_unit) * (1 - float(discount) / 100))
+            if line['is_gross']:
+                amount = currency.round(amount * (1 + line['tax_amount'] / 100))
+            return float_compare(amount, float(expected), precision_rounding=currency.rounding) == 0
+
+        base_uom_xmlid, base_is_exact_match = get_uom_xmlid(line['uom_name'])
+        base_uom = self.env.ref(base_uom_xmlid, raise_if_not_found=False)
+        if not base_uom:
+            base_uom, base_is_exact_match = self.env.ref('uom.product_uom_unit'), False
+
+        for discount in line['discounts']:
+            uom_xmlid, uom, is_exact_match = base_uom_xmlid, base_uom, base_is_exact_match
+            quantity, price_unit = line['quantity'], line['price_unit']
+            while True:
+                if (
+                    fits(quantity, qty_digits)
+                    and fits(price_unit, price_digits)
+                    and fits(discount, discount_digits)
+                    and amount_matches(quantity, price_unit, discount)
+                ):
+                    name = line['name']
+                    if not is_exact_match and line['uom_name']:
+                        name = f"{name}\n{line['uom_name']}"
+                    return {
+                        'name': name,
+                        'product_uom_id': uom.id,
+                        'quantity': float(quantity),
+                        'price_unit': float(price_unit),
+                        'discount': float(discount),
+                    }
+                smaller = SMALLER_UOM.get(uom_xmlid)
+                smaller_uom = smaller and self.env.ref(smaller[0], raise_if_not_found=False)
+                if not smaller_uom or not is_exact_match:
+                    break
+                uom_xmlid, uom = smaller[0], smaller_uom
+                quantity, price_unit = quantity * smaller[1], price_unit / smaller[1]
+
+        # No candidate fits: keep the amounts, drop the quantity
+        if line['expected_amount'] is None:
+            net_amount = Decimal(0)
+        elif line['is_gross']:
+            net_amount = line['expected_amount'] / (100 + Decimal(str(line['tax_amount']))) * 100
+        else:
+            net_amount = line['expected_amount']
+        original = f"{line['quantity'].normalize():f} {line['uom_name']}".strip()
+        if line['unit_price_raw']:
+            original += f" × {line['unit_price_raw']} {currency.name}"
+        return {
+            'name': f"{line['name']}\n{original}",
+            'product_uom_id': self.env.ref('uom.product_uom_unit').id,
+            'quantity': 1.0,
+            'price_unit': float(currency.round(float(net_amount))),
+        }
+
+    @api.model
     def l10n_pl_edi_get_ksef_bill_vals_from_xml(self, xml_content):
 
         p12_to_tax_xml_id_map = {
@@ -672,25 +751,45 @@ class AccountMove(models.Model):
                 name = get_value(line_node, '{*}P_7') or '/'
                 tax_name = get_value(line_node, '{*}P_12') or ''
 
+                P_10 = Decimal(get_value(line_node, '{*}P_10') or 0)
+                quantity = Decimal(get_value(line_node, '{*}P_8B') or 0)
+                tax_amount = get_tax_amount_from_p12(tax_name)
+                is_gross = False
                 if P_9A := get_value(line_node, '{*}P_9A'):
-                    price_unit = float(P_9A)
+                    unit_price_raw = P_9A
+                    price_unit = Decimal(P_9A)
+                    reference_price = price_unit
                 elif P_9B := get_value(line_node, '{*}P_9B'):
-                    tax_amount = get_tax_amount_from_p12(tax_name)
                     if tax_amount is None:
                         raise UserError(self.env._("Tax corresponding to '%s' required to derive the net unit price from gross price during KSeF import could not be interpreted.", tax_name))
-                    price_unit = float(P_9B) * (1 - tax_amount / (100 + tax_amount))
+                    is_gross = True
+                    unit_price_raw = P_9B
+                    reference_price = Decimal(P_9B)
+                    price_unit = reference_price / (100 + Decimal(str(tax_amount))) * 100
                 else:
-                    price_unit = 0.0
+                    unit_price_raw = None
+                    price_unit = reference_price = Decimal(0)
 
-                if P_10 := get_value(line_node, '{*}P_10'):
-                    price_unit = float(Decimal(str(price_unit)) - Decimal(P_10))
+                # P_10 can be a discount per unit or on the whole line; both are candidates, as percentages
+                discounts = [Decimal(0)]
+                if P_10 and reference_price:
+                    discounts = [P_10 / reference_price * 100]
+                    if quantity:
+                        discounts.append(P_10 / (reference_price * quantity) * 100)
+
+                expected_amount = get_value(line_node, '{*}P_11A' if is_gross else '{*}P_11')
 
                 lines.append(
                     {
                         'name': name,
                         'uom_name': get_value(line_node, '{*}P_8A') or '',
-                        'quantity': float(get_value(line_node, '{*}P_8B') or 0.0),
+                        'quantity': quantity,
                         'price_unit': price_unit,
+                        'discounts': discounts,
+                        'unit_price_raw': unit_price_raw,
+                        'is_gross': is_gross,
+                        'tax_amount': tax_amount,
+                        'expected_amount': Decimal(expected_amount) if expected_amount else None,
                         'tax_name': tax_name,
                     }
                 )
@@ -758,9 +857,7 @@ class AccountMove(models.Model):
                 move_vals['invoice_line_ids'].append(
                     Command.create(
                         {
-                            'name': line['name'],
-                            'quantity': line['quantity'],
-                            'price_unit': line['price_unit'],
+                            **self._l10n_pl_edi_resolve_import_line_uom_and_amounts(line, currency),
                             'tax_ids': [Command.set(mapped_tax.ids)],
                         }
                     )
