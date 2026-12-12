@@ -573,7 +573,8 @@ class HrVersion(models.Model):
                 ):
                     users_to_update |= employee.user_id
             if users_to_update:
-                users_to_update.write({'tz': vals['tz']})
+                self.check_access('write')
+                users_to_update.sudo().write({'tz': vals['tz']})
 
         # Employee Versions Validation
         if 'employee_id' in vals:
