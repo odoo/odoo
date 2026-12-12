@@ -46,6 +46,12 @@ export class Message extends Record {
     get author() {
         return this.author_id || this.author_guest_id;
     }
+    get avatarUrl() {
+        if (this.message_type && this.message_type.includes("email") && !this.author) {
+            return url("/mail/static/src/img/email_icon.png");
+        }
+        return this.author?.avatarUrl ?? this.store.DEFAULT_AVATAR;
+    }
     body = fields.Html("");
     /** Shared by every compute reading the body: clone it before modifying it. */
     bodyEl = this.computed(() => (this.body ? createElementFromContent(this.body) : null));

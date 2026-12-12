@@ -35,8 +35,14 @@ import { _t } from "@web/core/l10n/translation";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { useService } from "@web/core/utils/hooks";
 import { createElementWithContent } from "@web/core/utils/html";
+<<<<<<< 4fa188b47142be486fa07131e05be6c25b220afa
 import { nbsp } from "@web/core/utils/strings";
 import { getOrigin } from "@web/core/utils/urls";
+||||||| 22aa8ef7cf6051d2a826e24b9510623b37e40547
+import { getOrigin, url } from "@web/core/utils/urls";
+=======
+import { getOrigin } from "@web/core/utils/urls";
+>>>>>>> aaffc5b7051b1b2ad6b9f2867107d9223110553d
 import { useMessageActions } from "./message_actions";
 import { discussComponentRegistry } from "./discuss_component_registry";
 import { NotificationMessage } from "./notification_message";
@@ -335,10 +341,37 @@ export class Message extends Component {
         };
     }
 
+<<<<<<< 4fa188b47142be486fa07131e05be6c25b220afa
     get deliveryFailureText() {
         return this.message.failureNotifications.length > 0
             ? _t("Click to see delivery errors")
             : "";
+||||||| 22aa8ef7cf6051d2a826e24b9510623b37e40547
+    get authorAvatarUrl() {
+        if (
+            this.message.message_type &&
+            this.message.message_type.includes("email") &&
+            !this.message.author_id &&
+            !this.message.author_guest_id
+        ) {
+            return url("/mail/static/src/img/email_icon.png");
+        }
+        if (this.message.author) {
+            return this.message.author.avatarUrl;
+        }
+        return this.store.DEFAULT_AVATAR;
+    }
+
+    get expandText() {
+        return _t("Expand");
+=======
+    get authorAvatarUrl() {
+        return this.message.avatarUrl;
+    }
+
+    get expandText() {
+        return _t("Expand");
+>>>>>>> aaffc5b7051b1b2ad6b9f2867107d9223110553d
     }
 
     get isEditing() {
