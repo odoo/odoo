@@ -21,6 +21,7 @@ class TestAnalyticDistribution(HttpCase, TestSaleProjectCommon):
         # from the mixin.
         # The registry is reset on class cleanup.
         cls.plan_b = cls.env['account.analytic.plan'].create({'name': 'Q'})
+        cls.plan_c = cls.env['account.analytic.plan'].create({'name': 'R'})
 
     def test_project_transmits_analytic_plans_to_sol_distribution(self):
         plan_a = self.analytic_plan
@@ -47,6 +48,323 @@ class TestAnalyticDistribution(HttpCase, TestSaleProjectCommon):
             sale_order_line.analytic_distribution,
             {f'{account_a.id},{account_b.id}': 100},
             "The sale order line's analytic distribution should have one line containing all the accounts of the project's plans"
+        )
+
+    def test_project_creation_propagates_sol_analytic_accounts(self):
+        """SOL->Project propagation: the project generated on order confirmation should get the account of the
+        non-project plan found in the SOL's analytic distribution.
+
+        Scenario:
+        - One account of plan_b in the SOL's analytic distribution
+        - Confirm the sale order
+        - The project's plan_b field should hold that account
+        - The SOL's analytic distribution should hold that account together with the project's account
+        """
+        account_b = self.env['account.analytic.account'].create({
+            'name': 'Account B', 'plan_id': self.plan_b.id,
+        })
+        sale_order = self.env['sale.order'].create({
+            'partner_id': self.partner.id,
+        })
+        sale_order_line = self.env['sale.order.line'].create({
+            'order_id': sale_order.id,
+            'product_id': self.product_delivery_manual4.id,
+            'analytic_distribution': {f'{account_b.id}': 100},
+        })
+        sale_order.action_confirm()
+        project = sale_order_line.project_id
+
+        self.assertTrue(project, "A project should be generated when confirming an order.")
+        self.assertEqual(
+            project[self.plan_b._column_name()], account_b,
+            "The generated project should get the account of plan_b found in the SOL's analytic distribution.",
+        )
+        self.assertEqual(
+            sale_order_line.analytic_distribution,
+            {f'{account_b.id},{project.account_id.id}': 100},
+            "The SOL's analytic distribution should hold its account together with the generated project's account.",
+        )
+
+    def test_project_creation_multiple_accounts_same_plan(self):
+        """SOL->Project propagation: when the analytic distribution of the SOL contains several accounts
+        of the same plan, the generated project should get the first one.
+
+        Scenario:
+        - Two accounts of plan_b, each in its own distribution key (50/50)
+        - Confirm the sale order
+        - The project's plan_b field should hold the account of the first key
+        """
+        account_b1, account_b2 = self.env['account.analytic.account'].create([{
+            'name': name, 'plan_id': self.plan_b.id,
+        } for name in ('Account B1', 'Account B2')])
+        sale_order = self.env['sale.order'].create({
+            'partner_id': self.partner.id,
+        })
+        sale_order_line = self.env['sale.order.line'].create({
+            'order_id': sale_order.id,
+            'product_id': self.product_delivery_manual4.id,
+            'analytic_distribution': {f'{account_b1.id}': 50, f'{account_b2.id}': 50},
+        })
+        sale_order.action_confirm()
+        project = sale_order_line.project_id
+
+        self.assertTrue(project, "A project should be generated when confirming an order.")
+        self.assertEqual(
+            project[self.plan_b._column_name()],
+            account_b1,
+            "When several accounts of the same plan are in the SOL's analytic distribution, "
+            "the generated project should get the first one.",
+        )
+
+    def test_project_creation_multiple_plans_on_same_distribution_key(self):
+        """SOL->Project propagation: when a single distribution key contains accounts of several plans,
+        the generated project should get one account per plan.
+
+        Scenario:
+        - One account of plan_b and one account of plan_c
+        - Both accounts in the same distribution key (100%)
+        - Confirm the sale order
+        - The project's plan_b and plan_c fields should both be set
+        """
+        account_b, account_c = self.env['account.analytic.account'].create([
+            {'name': 'Account B', 'plan_id': self.plan_b.id},
+            {'name': 'Account C', 'plan_id': self.plan_c.id},
+        ])
+        sale_order = self.env['sale.order'].create({
+            'partner_id': self.partner.id,
+        })
+        sale_order_line = self.env['sale.order.line'].create({
+            'order_id': sale_order.id,
+            'product_id': self.product_delivery_manual4.id,
+            'analytic_distribution': {f'{account_b.id},{account_c.id}': 100},
+        })
+        sale_order.action_confirm()
+        project = sale_order_line.project_id
+
+        self.assertTrue(project, "A project should be generated when confirming an order.")
+        self.assertEqual(
+            project[self.plan_b._column_name()], account_b,
+            "The generated project should get the account of plan_b found in the distribution key.",
+        )
+        self.assertEqual(
+            project[self.plan_c._column_name()], account_c,
+            "The generated project should get the account of plan_c found in the distribution key.",
+        )
+
+    def test_project_creation_from_template_propagates_sol_analytic_accounts(self):
+        """SOL->Project propagation: the project generated from a project template should also get the
+        accounts of the non-project plans found in the SOL's analytic distribution.
+
+        Scenario:
+        - SOL with a product creating a project from a template
+        - One account of plan_b in the SOL's analytic distribution
+        - Confirm the sale order
+        - The project's plan_b field should hold that account
+        - The project should be created from the product's template
+        """
+        account_b = self.env['account.analytic.account'].create({
+            'name': 'Account B', 'plan_id': self.plan_b.id,
+        })
+        sale_order = self.env['sale.order'].create({
+            'partner_id': self.partner.id,
+        })
+        sale_order_line = self.env['sale.order.line'].create({
+            'order_id': sale_order.id,
+            'product_id': self.product_delivery_manual5.id,
+            'analytic_distribution': {f'{account_b.id}': 100},
+        })
+        sale_order.action_confirm()
+        project = sale_order_line.project_id
+
+        self.assertTrue(project, "A project should be generated when confirming an order.")
+        self.assertEqual(
+            project[self.plan_b._column_name()], account_b,
+            "The generated project should get the account of plan_b found in the distribution key.",
+        )
+        self.assertIn(
+            self.project_template_state.name, project.type_ids.mapped('name'),
+            "The project should be generated from the template set on the product.",
+        )
+
+    def test_project_creation_ignores_analytic_account_of_other_company(self):
+        """SOL->Project propagation: an account belonging to another company than the SOL's should not be
+        propagated to the generated project.
+
+        Scenario:
+        - A second company with an account of plan_b
+        - SOL of the main company using that account in its analytic distribution
+        - Confirm the sale order
+        - No error is raised and the project's plan_b field stays empty
+        """
+        company_b = self.add_company('base.test_company_template2', {'name': 'Company B'})
+        self.assertNotEqual(self.env.company, company_b)
+
+        account_b = self.env['account.analytic.account'].create({
+            'name': 'Account B', 'plan_id': self.plan_b.id, 'company_id': company_b.id,
+        })
+        sale_order = self.env['sale.order'].create({
+            'partner_id': self.partner.id,
+        })
+        sale_order_line = self.env['sale.order.line'].create({
+            'order_id': sale_order.id,
+            'product_id': self.product_delivery_manual4.id,
+            'analytic_distribution': {f'{account_b.id}': 100},
+        })
+        sale_order.action_confirm()
+        project = sale_order_line.project_id
+
+        self.assertTrue(project, "A project should be generated when confirming an order.")
+        self.assertFalse(
+            project[self.plan_b._column_name()],
+            "The generated project should not get an account belonging to another company.",
+        )
+
+    def test_project_creation_uses_first_line_analytic_accounts(self):
+        """SOL->Project propagation: when several SOLs share the same generated project,
+        the project should get the analytic accounts of the first line.
+
+        Scenario:
+        - Two SOLs in the same order, each with a different account of plan_b
+        - Confirm the sale order
+        - Both SOLs should be linked to the same project
+        - The project's plan_b field should hold the account of the first SOL
+        """
+        account_b1, account_b2 = self.env['account.analytic.account'].create([{
+            'name': name, 'plan_id': self.plan_b.id,
+        } for name in ('Account B1', 'Account B2')])
+        sale_order = self.env['sale.order'].create({
+            'partner_id': self.partner.id,
+        })
+        sale_order_line_1, sale_order_line_2 = self.env['sale.order.line'].create([{
+            'order_id': sale_order.id,
+            'product_id': self.product_delivery_manual4.id,
+            'analytic_distribution': {f'{account.id}': 100},
+        } for account in (account_b1, account_b2)])
+        sale_order.action_confirm()
+        project = sale_order_line_1.project_id
+
+        self.assertTrue(project, "A project should be generated when confirming an order.")
+        self.assertEqual(
+            sale_order_line_2.project_id, project,
+            "Both SOLs should be linked to the same generated project.",
+        )
+        self.assertEqual(
+            project[self.plan_b._column_name()], account_b1,
+            "The generated project should get the account of plan_b found in the first SOL's analytic distribution.",
+        )
+
+    def test_project_creation_ignores_project_plan_accounts(self):
+        """SOL->Project propagation: accounts of the project plan are handled by the existing
+        logic and should not be propagated through the other plans' fields.
+
+        Scenario:
+        - Only an account of the project plan in the SOL's analytic distribution
+        - Confirm the sale order
+        - The project's plan_b field should stay empty
+        """
+        project_plan_account = self.env['account.analytic.account'].create({
+            'name': 'Project Plan Account', 'plan_id': self.analytic_plan.id,
+        })
+        sale_order = self.env['sale.order'].create({
+            'partner_id': self.partner.id,
+        })
+        sale_order_line = self.env['sale.order.line'].create({
+            'order_id': sale_order.id,
+            'product_id': self.product_delivery_manual4.id,
+            'analytic_distribution': {f'{project_plan_account.id}': 100},
+        })
+        sale_order.action_confirm()
+        project = sale_order_line.project_id
+
+        self.assertTrue(project, "A project should be generated when confirming an order.")
+        self.assertFalse(
+            project[self.plan_b._column_name()],
+            "The generated project should not get any account of plan_b from a project plan account.",
+        )
+
+    def test_project_creation_sol_distribution_takes_precedence_over_order_project(self):
+        """SOL->Project propagation: the SOL's analytic distribution should take precedence
+        over the analytic accounts of the project set on the order.
+
+        Scenario:
+        - The order has a project with an account of plan_b and an account of plan_c
+        - SOL with a different account of plan_b in its analytic distribution
+        - Confirm the sale order
+        - The project's plan_b field should hold the SOL's account
+        - The project's plan_c field should hold the order project's account
+        """
+        order_account_b, order_account_c, sol_account_b = self.env['account.analytic.account'].create([
+            {'name': 'Order Account B', 'plan_id': self.plan_b.id},
+            {'name': 'Order Account C', 'plan_id': self.plan_c.id},
+            {'name': 'SOL Account B', 'plan_id': self.plan_b.id},
+        ])
+        order_project = self.env['project.project'].create({
+            'name': 'Order Project',
+            self.plan_b._column_name(): order_account_b.id,
+            self.plan_c._column_name(): order_account_c.id,
+        })
+        sale_order = self.env['sale.order'].create({
+            'partner_id': self.partner.id,
+            'project_id': order_project.id,
+        })
+        sale_order_line = self.env['sale.order.line'].create({
+            'order_id': sale_order.id,
+            'product_id': self.product_delivery_manual4.id,
+            'analytic_distribution': {f'{sol_account_b.id}': 100},
+        })
+        sale_order.action_confirm()
+        project = sale_order_line.project_id
+
+        self.assertTrue(project, "A project should be generated when confirming an order.")
+        self.assertNotEqual(project, order_project, "A new project should be generated from the SOL.")
+        self.assertEqual(
+            project[self.plan_b._column_name()], sol_account_b,
+            "The SOL's account of plan_b should take precedence over the order project's one.",
+        )
+        self.assertEqual(
+            project[self.plan_c._column_name()], order_account_c,
+            "The order project's account of plan_c should be kept, as plan_c is not in the SOL's analytic distribution.",
+        )
+
+    def test_project_creation_from_template_sol_distribution_takes_precedence_over_order_project(self):
+        """SOL->Project propagation: the SOL's analytic distribution should also take precedence
+        over the order's project when the project is generated from a template.
+
+        Scenario:
+        - The order has a project with an account of plan_b
+        - SOL with a product creating a project from a template, and a different account
+          of plan_b in its analytic distribution
+        - Confirm the sale order
+        - The project's plan_b field should hold the SOL's account
+        """
+        order_account_b, sol_account_b = self.env['account.analytic.account'].create([
+            {'name': 'Order Account B', 'plan_id': self.plan_b.id},
+            {'name': 'SOL Account B', 'plan_id': self.plan_b.id},
+        ])
+        order_project = self.env['project.project'].create({
+            'name': 'Order Project',
+            self.plan_b._column_name(): order_account_b.id,
+        })
+        sale_order = self.env['sale.order'].create({
+            'partner_id': self.partner.id,
+            'project_id': order_project.id,
+        })
+        sale_order_line = self.env['sale.order.line'].create({
+            'order_id': sale_order.id,
+            'product_id': self.product_delivery_manual5.id,
+            'analytic_distribution': {f'{sol_account_b.id}': 100},
+        })
+        sale_order.action_confirm()
+        project = sale_order_line.project_id
+
+        self.assertTrue(project, "A project should be generated when confirming an order.")
+        self.assertEqual(
+            project[self.plan_b._column_name()], sol_account_b,
+            "The SOL's account of plan_b should take precedence over the order project's one.",
+        )
+        self.assertIn(
+            self.project_template_state.name, project.type_ids.mapped('name'),
+            "The project should be generated from the template set on the product.",
         )
 
     def test_sol_analytic_distribution_project_template_service(self):
