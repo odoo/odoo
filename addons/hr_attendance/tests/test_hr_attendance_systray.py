@@ -1,7 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+from datetime import datetime
 from unittest.mock import patch
 
-from odoo.tests.common import HttpCase, tagged
+from odoo.tests.common import HttpCase, freeze_time, tagged
 
 
 @tagged('post_install', '-at_install')
@@ -78,3 +79,63 @@ class TestHrAttendanceSystray(HttpCase):
                 self.assertRecordValues(attendance, [{'out_ip_address': '127.0.0.1', 'out_browser': 'chrome'}])
                 # the next check-in can fall in the same second as this one, which would stay the last attendance
                 attendance.unlink()
+
+    def _check_in_out_offline(self, action, action_date):
+        return self.env['hr.attendance'].with_user(self.user_with_employee).check_in_out_offline(action, action_date)
+
+    @freeze_time('2026-12-02 12:00:00')
+    def test_systray_offline_check_in_out_route(self):
+        """A check-in/out made offline is replayed by the browser through the ORM, as the
+        employee, and recorded at the time it was made."""
+        self.authenticate('user_with_employee', 'user_with_employee')
+        self.make_jsonrpc_request('/web/dataset/call_kw/hr.attendance/check_in_out_offline', {
+            'model': 'hr.attendance',
+            'method': 'check_in_out_offline',
+            'args': ['check_in', '2026-12-02 10:30:00'],
+            'kwargs': {'context': {'allowed_company_ids': self.company.ids}},
+        })
+        self.assertEqual(self.employee.attendance_state, 'checked_in')
+        self.assertRecordValues(self.employee.last_attendance_id, [{
+            'check_in': datetime(2026, 12, 2, 10, 30),
+            'in_mode': 'systray',
+        }])
+
+    @freeze_time('2026-12-02 12:00:00')
+    def test_systray_offline_check_in_out(self):
+        """The check-ins/outs made offline are recorded at their time, in order."""
+        self.assertTrue(self._check_in_out_offline('check_in', '2026-12-02 09:00:00'))
+        self.assertTrue(self._check_in_out_offline('check_out', '2026-12-02 10:00:00'))
+        self.assertTrue(self._check_in_out_offline('check_in', '2026-12-02 10:15:00'))
+        attendances = self.env['hr.attendance'].search([('employee_id', '=', self.employee.id)], order='check_in')
+        self.assertRecordValues(attendances, [
+            {'check_in': datetime(2026, 12, 2, 9), 'check_out': datetime(2026, 12, 2, 10), 'out_mode': 'systray'},
+            {'check_in': datetime(2026, 12, 2, 10, 15), 'check_out': False, 'out_mode': False},
+        ])
+
+    @freeze_time('2026-12-02 12:00:00')
+    def test_systray_offline_check_in_out_resolved_silently(self):
+        """The check-ins/outs that cannot be recorded any more are ignored, without error."""
+        # older than the delay allowed
+        self.assertFalse(self._check_in_out_offline('check_in', '2026-12-02 08:59:59'))
+        self.assertEqual(self.employee.attendance_state, 'checked_out')
+
+        self.assertTrue(self._check_in_out_offline('check_in', '2026-12-02 10:00:00'))
+        # replayed: already done
+        self.assertFalse(self._check_in_out_offline('check_in', '2026-12-02 10:00:00'))
+        # before the open attendance
+        self.assertFalse(self._check_in_out_offline('check_out', '2026-12-02 09:30:00'))
+        self.assertEqual(self.employee.attendance_state, 'checked_in')
+
+        self.assertTrue(self._check_in_out_offline('check_out', '2026-12-02 11:00:00'))
+        # before the last attendance, checked out meanwhile
+        self.assertFalse(self._check_in_out_offline('check_in', '2026-12-02 10:30:00'))
+        self.assertEqual(self.employee.attendance_state, 'checked_out')
+        self.assertEqual(len(self.env['hr.attendance'].search([('employee_id', '=', self.employee.id)])), 1)
+
+        # a device clock ahead: recorded now
+        self.assertTrue(self._check_in_out_offline('check_in', '2026-12-02 15:00:00'))
+        self.assertEqual(self.employee.last_attendance_id.check_in, datetime(2026, 12, 2, 12))
+
+    def test_systray_offline_check_in_out_without_employee(self):
+        self.assertFalse(self.env['hr.attendance'].with_user(self.user_without_employee).check_in_out_offline(
+            'check_in', '2026-12-02 10:00:00'))
