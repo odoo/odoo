@@ -67,9 +67,21 @@ class HrVersion(models.Model):
         return created_versions
 
     def write(self, vals):
+        # Hours of the hour-based allocations, read BEFORE the write: changing the working schedule
+        # or (un)archiving a version can change the hours per day used to convert them.
+        # Editing the schedule of an archived version must not touch the allocations.
+        hour_allocations_hours = {}
+        if not self.env.context.get('salary_simulation'):
+            if 'active' in vals:
+                hour_allocations_hours = self._get_hour_allocations_hours(self.employee_id)
+            elif 'resource_calendar_id' in vals:
+                hour_allocations_hours = self._get_hour_allocations_hours(self.filtered('active').employee_id)
+
         # we do not want to run this logic if these fields were not affected or if we are in a simulated contract
         if not any(field in vals for field in ['contract_date_start', 'contract_date_end', 'date_version', 'resource_calendar_id']) or self.env.context.get('salary_simulation'):
-            return super().write(vals)
+            res = super().write(vals)
+            self._update_hour_allocations(hour_allocations_hours)
+            return res
 
         all_new_leave_origin = []
         all_new_leave_vals = []
@@ -112,26 +124,7 @@ class HrVersion(models.Model):
                                     "them. Please review these leaves and/or allocations before changing the contract.\n\n"
                                     "This error has been triggered by:\n") + str(e))
 
-        if 'resource_calendar_id' in vals:
-            # Hour-based allocations store their duration in number_of_days, from
-            # which the accrued hours (number_of_hours_display) are derived using
-            # the employee's hours per day. When the working schedule changes
-            # number_of_days is left stale: the next accrual adds to it and
-            # number_of_hours_display is then recomputed at the new hours per day,
-            # revaluing the hours accrued under the old schedule and losing part of
-            # the balance. Recompute number_of_days now from the still-correct
-            # number_of_hours_display so the accrued hours are preserved. It is set
-            # explicitly rather than through the compute graph because
-            # number_of_days and number_of_hours_display depend on each other and
-            # the recomputation order is not guaranteed.
-            allocations = self.env['hr.leave.allocation'].search([
-                ('employee_id', 'in', self.employee_id.ids),
-            ])
-            hour_allocations = allocations.filtered(lambda a: a.type_request_unit == 'hour')
-            for allocation in hour_allocations:
-                hours_per_day = allocation.employee_id._get_hours_per_day(allocation.date_from)
-                if hours_per_day:
-                    allocation.number_of_days = allocation.number_of_hours_display / hours_per_day
+        self._update_hour_allocations(hour_allocations_hours)
         return res
 
     def _get_leaves(self, extra_domain=None, min_date=None):
@@ -236,3 +229,31 @@ class HrVersion(models.Model):
             else:
                 leave.action_back_to_approval()
         return leaves_state
+
+    def _update_hour_allocations(self, hour_allocations_hours):
+        # Hour-based allocations store their duration in number_of_days, from
+        # which the accrued hours (number_of_hours_display) are derived using
+        # the employee's hours per day at the allocation's start date. Changing the
+        # working schedule or (un)archiving a version can change these hours per day,
+        # which would revalue the hours already accrued. Recompute number_of_days from
+        # the hours read before the write so the accrued hours are preserved. It is set
+        # explicitly rather than through the compute graph because number_of_days and
+        # number_of_hours_display depend on each other and the recomputation order is
+        # not guaranteed.
+        if not hour_allocations_hours:
+            return
+        for allocation, hours in hour_allocations_hours.items():
+            hours_per_day = allocation.employee_id._get_hours_per_day(allocation.date_from)
+            if hours_per_day:
+                allocation.number_of_days = hours / hours_per_day
+
+    def _get_hour_allocations_hours(self, employees):
+        if not employees:
+            return {}
+        allocations = self.env['hr.leave.allocation'].search([
+            ('employee_id', 'in', employees.ids),
+        ])
+        return {
+            allocation: allocation.number_of_hours_display
+            for allocation in allocations.filtered(lambda a: a.type_request_unit == 'hour')
+        }

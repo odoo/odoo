@@ -1,6 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from datetime import datetime, date
+
+from odoo import Command
 from odoo.exceptions import ValidationError
 from odoo.tests import Form, freeze_time, tagged
 from odoo.addons.hr_holidays.tests.common import TestHolidayContract
@@ -537,3 +539,141 @@ class TestHolidaysMultiContract(TestHolidayContract):
         self.assertEqual(leave.state, 'cancel')
         self.assertEqual(leave.resource_calendar_id, self.calendar_40h)
         self.assertEqual(self.env['hr.leave'].search([('employee_id', '=', employee.id)]), leave)
+
+    def test_accrual_hours_with_unactive_version(self):
+        with freeze_time('2026-09-01'):
+            leave_type_hour = self.env['hr.leave.type'].create({
+                'name': 'Paid Time Off (hours)',
+                'time_type': 'leave',
+                'requires_allocation': True,
+                'allocation_validation_type': 'hr',
+                'request_unit': 'hour',
+            })
+
+            # Accrual test setup
+            accrual_plan = self.env['hr.leave.accrual.plan'].with_context(tracking_disable=True).create({
+                'name': '6 hours monthly',
+                'accrued_gain_time': 'start',
+                'can_be_carryover': True,
+                'carryover_date': 'year_start',
+                'level_ids': [Command.create({
+                    'milestone_date': 'creation',
+                    'added_value': 6,
+                    'added_value_type': 'hour',
+                    'frequency': 'monthly',
+                    'first_day': 1,
+                    'action_with_unused_accruals': 'all',
+                })],
+            })
+
+            # Version on Sept 1
+            employee = self.env['hr.employee'].create({'name': 'Accrual Test'})
+            sept_version = employee.version_id
+            sept_version.write({
+                'date_version': date(2026, 9, 1),
+                'contract_date_start': date(2026, 9, 1),
+                'resource_calendar_id': self.calendar_40h.id,
+            })
+
+            # Allocation of accrual test
+            allocation = self.env['hr.leave.allocation'].with_context(tracking_disable=True).create({
+                'name': 'Monthly Accrual',
+                'accrual_plan_id': accrual_plan.id,
+                'employee_id': employee.id,
+                'holiday_status_id': leave_type_hour.id,
+                'date_from': date(2026, 9, 1),
+                'number_of_days': 0,
+                'allocation_type': 'accrual',
+            })
+            allocation.action_approve()
+            self.assertEqual(allocation.state, 'validate')
+
+        with freeze_time('2026-11-16'):
+            # Version on Oct 1 and archiving the Sept 1
+            employee.create_version({
+                'date_version': date(2026, 10, 1),
+                'resource_calendar_id': self.calendar_40h.id,
+            })
+            sept_version.action_archive()
+
+            # Accruals of Sept 1, Oct 1 and Nov 1: 3 x 6 hours
+            allocation._process_accrual_plans()
+            self.assertAlmostEqual(allocation.number_of_hours_display, 18, places=2,
+                msg="The plan is not based on worked time: 6 hours per month whatever the schedule.")
+
+            # Regression check: changing the schedule of the archived version must not affect the allocation
+            days_before = allocation.number_of_days
+            hours_before = allocation.number_of_hours_display
+            employee.with_context(version_id=sept_version.id).resource_calendar_id = self.calendar_35h
+            self.assertAlmostEqual(allocation.number_of_days, days_before)
+            self.assertAlmostEqual(allocation.number_of_hours_display, hours_before)
+
+    def test_accrual_hours_preserved_when_archiving_version(self):
+        """ With an employee version covering the start of an hour-based accrual allocation,
+        then a new version with another working schedule starting later in the same month,
+        archiving the first version leaves the allocation start date without an active version.
+        This changes the hours per day used to convert the allocation: the hours already
+        accrued must be preserved, and each accrual period must still earn the full amount. """
+        with freeze_time('2026-10-01'):
+            leave_type_hour = self.env['hr.leave.type'].create({
+                'name': 'Paid Time Off (hours)',
+                'time_type': 'leave',
+                'requires_allocation': True,
+                'allocation_validation_type': 'hr',
+                'request_unit': 'hour',
+            })
+            accrual_plan = self.env['hr.leave.accrual.plan'].with_context(tracking_disable=True).create({
+                'name': '6 hours monthly',
+                'accrued_gain_time': 'start',
+                'can_be_carryover': True,
+                'carryover_date': 'year_start',
+                'level_ids': [(0, 0, {
+                    'milestone_date': 'creation',
+                    'added_value': 6,
+                    'added_value_type': 'hour',
+                    'frequency': 'monthly',
+                    'first_day': 1,
+                    'action_with_unused_accruals': 'all',
+                })],
+            })
+
+            # First version with a schedule different from 40h
+            employee = self.env['hr.employee'].create({'name': 'Accrual Test'})
+            first_version = employee.version_id
+            first_version.write({
+                'date_version': date(2026, 9, 1),
+                'contract_date_start': date(2026, 9, 1),
+                'resource_calendar_id': self.calendar_35h.id,
+            })
+
+            # Allocation created through the form, like in the UI (October is accrued at creation)
+            with Form(self.env['hr.leave.allocation']) as allocation_form:
+                allocation_form.allocation_type = 'accrual'
+                allocation_form.employee_id = employee
+                allocation_form.holiday_status_id = leave_type_hour
+                allocation_form.accrual_plan_id = accrual_plan
+                allocation_form.date_from = date(2026, 10, 1)
+            allocation = allocation_form.record
+            allocation.action_approve()
+            self.assertAlmostEqual(allocation.number_of_hours_display, 6, places=2)
+
+        with freeze_time('2026-10-06'):
+            # New 40h version on October 5th, then archive the first one
+            new_version = employee.create_version({'date_version': date(2026, 10, 5)})
+            employee.with_context(version_id=new_version.id).resource_calendar_id = self.calendar_40h
+            first_version.action_archive()
+
+            # October 1st is no longer covered by an active version: the hours per day used to
+            # convert the allocation changes (7 -> 8), the accrued hours must be preserved
+            hours_per_day = employee._get_hours_per_day(allocation.date_from)
+            self.assertEqual(hours_per_day, 8)
+            self.assertAlmostEqual(allocation.number_of_days * hours_per_day, 6, places=2,
+                msg="Archiving a version must not change the hours already accrued.")
+
+        balances = []
+        for accrual_date in ['2026-11-01', '2026-12-01']:
+            with freeze_time(accrual_date):
+                allocation._update_accrual()
+                balances.append(round(allocation.number_of_hours_display, 2))
+
+        self.assertEqual(balances, [12, 18], "Each month must earn exactly 6 hours.")
