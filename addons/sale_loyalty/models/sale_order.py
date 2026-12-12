@@ -29,10 +29,21 @@ class SaleOrder(models.Model):
     coupon_point_ids = fields.One2many(
         comodel_name="sale.order.coupon.points", inverse_name="order_id", copy=False
     )
+    disabled_auto_rewards = fields.Many2many(
+        comodel_name="loyalty.reward", relation="sale_order_disabled_auto_rewards_rel"
+    )
     reward_amount = fields.Float(compute="_compute_reward_total")
+    loyalty_update_needed = fields.Boolean(
+        compute="_compute_loyalty_update_needed",
+        inverse="_inverse_loyalty_update_needed",
+        # The update changes the total: run it after the inverses that rely on it, e.g. the one of
+        # the prepayment amount, to keep the prepayment percentage valid
+        write_sequence=30,
+    )
 
     # Display Fields
     gift_card_count = fields.Integer(compute="_compute_gift_card_count")
+    claimable_reward_count = fields.Integer(compute="_compute_claimable_reward_count")
 
     @api.depends("order_line")
     def _compute_reward_total(self):
@@ -91,6 +102,31 @@ class SaleOrder(models.Model):
             )
         for order in self:
             order.gift_card_count = gift_card_data.get(order, 0)
+
+    @api.depends("state", "order_line", "coupon_point_ids", "applied_coupon_ids")
+    def _compute_claimable_reward_count(self):
+        """Compute the number of rewards the user can still claim on the order."""
+        for order in self:
+            claimable_rewards = (
+                order._get_claimable_rewards() if order.state in {"draft", "sent"} else {}
+            )
+            order.claimable_reward_count = sum(
+                len(rewards) for rewards in claimable_rewards.values()
+            )
+
+    def _compute_loyalty_update_needed(self):
+        self.loyalty_update_needed = False
+
+    def _inverse_loyalty_update_needed(self):
+        self.filtered("loyalty_update_needed")._auto_update_loyalty()
+
+    @api.onchange("order_line", "partner_id")
+    def _onchange_loyalty_update_needed(self):
+        if self.state not in {"draft", "sent"}:
+            return
+        self.loyalty_update_needed = True
+        # No update runs before saving: reward lines missing here were removed by the user
+        self.disabled_auto_rewards |= self._origin.order_line.reward_id - self.order_line.reward_id
 
     def _add_loyalty_history_lines(self):
         self.ensure_one()
@@ -193,7 +229,18 @@ class SaleOrder(models.Model):
         reward_lines = new_orders.order_line.filtered("is_reward_line")
         if reward_lines:
             reward_lines.unlink()
+        # The reward lines were removed above: apply again the ones that are still valid
+        new_orders._auto_update_loyalty()
         return new_orders
+
+    def _auto_update_loyalty(self):
+        """Update the programs and rewards of the draft orders, and apply the ones that need no
+        user input.
+        """
+        orders = self.filtered(lambda so: so.state in {"draft", "sent"} and so.order_line)
+        for order in orders:
+            order._update_programs_and_rewards()
+            order._auto_apply_rewards()
 
     def action_confirm(self):
         """Override to validate and update coupon rewards.
@@ -288,15 +335,6 @@ class SaleOrder(models.Model):
     def action_open_reward_wizard(self):
         self.ensure_one()
         self._update_programs_and_rewards()
-        claimable_rewards = self._get_claimable_rewards()
-        if len(claimable_rewards) == 1:
-            coupon = next(iter(claimable_rewards))
-            rewards = claimable_rewards[coupon]
-            if len(rewards) == 1 and not rewards.multi_product:
-                self._apply_program_reward(claimable_rewards[coupon], coupon)
-                return True
-        elif not claimable_rewards:
-            return True
         return self.env["ir.actions.actions"]._for_xml_id(
             "sale_loyalty.sale_loyalty_reward_wizard_action"
         )
@@ -1003,6 +1041,7 @@ class SaleOrder(models.Model):
         for vals, line in zip(reward_vals, old_lines):
             if vals["product_id"] == line.product_id.id:
                 vals["name"] = line.name  # Preserve custom description
+            vals["sequence"] = line.sequence  # Preserve the position chosen by the user
             command_list.append(Command.update(line.id, vals))
         if len(reward_vals) > len(old_lines):
             command_list.extend(Command.create(vals) for vals in reward_vals[len(old_lines) :])
@@ -1184,6 +1223,53 @@ class SaleOrder(models.Model):
                     result[coupon] |= reward
         return result
 
+    def _is_auto_claimable_program(self, program):
+        """Whether the rewards of the given program can be claimed without user input."""
+        self.ensure_one()
+        return program.program_type in ("promotion", "buy_x_get_y")
+
+    def _auto_apply_rewards(self):
+        """Try to auto apply claimable rewards.
+
+        It must answer to the following rules:
+         - Must be from an auto claimable program, see `_is_auto_claimable_program`
+         - Must not be from a nominative program
+         - The reward must be the only reward of the program
+         - The reward may not be a multi product reward
+         - The reward must not have been removed from the order by the user
+         - The order must be a draft or sent one
+
+        Returns True if any reward was claimed else False.
+        """
+        self.ensure_one()
+        if self.state not in {"draft", "sent"}:
+            return False
+
+        claimed_reward_count = 0
+        claimable_rewards = self._get_claimable_rewards()
+        for coupon, rewards in claimable_rewards.items():
+            if (
+                not self._is_auto_claimable_program(coupon.program_id)
+                or len(coupon.program_id.reward_ids) != 1
+                or coupon.program_id.is_nominative
+                or (rewards.reward_type == "product" and rewards.multi_product)
+                or rewards in self.disabled_auto_rewards
+                or rewards in self.order_line.reward_id
+            ):
+                continue
+
+            try:
+                res = self._apply_program_reward(rewards, coupon)
+                if "error" not in res:
+                    claimed_reward_count += 1
+            except UserError:
+                # Auto-applying is best effort, it must not prevent the order from being saved:
+                # a reward that can't be applied (e.g. nothing to discount) is skipped. The user
+                # still gets the error when claiming it manually from the wizard.
+                pass
+
+        return bool(claimed_reward_count)
+
     def _allow_nominative_programs(self):
         """Whether this order may use nominative programs."""
         self.ensure_one()
@@ -1251,7 +1337,8 @@ class SaleOrder(models.Model):
         # Delay any unlink to the end of the function since they cause a full cache invalidation
         lines_to_unlink = self.env["sale.order.line"]
         coupons_to_unlink = self.env["loyalty.card"]
-        point_entries_to_unlink = self.env["sale.order.coupon.points"]
+        # Salespersons can't write the points entries and the coupons they are linked to
+        point_entries_to_unlink = self.env["sale.order.coupon.points"].sudo()
         # Remove any coupons that are expired
         if initial_coupons := self.applied_coupon_ids:
             check_date = self._get_confirmed_tx_create_date()
@@ -1260,8 +1347,8 @@ class SaleOrder(models.Model):
             )
             removed = initial_coupons - self.applied_coupon_ids
             lines_to_unlink |= self.order_line.filtered(lambda sol: sol.coupon_id in removed)
-        point_ids_per_program = defaultdict(lambda: self.env["sale.order.coupon.points"])
-        for pe in self.coupon_point_ids:
+        point_ids_per_program = defaultdict(self.env["sale.order.coupon.points"].sudo)
+        for pe in self.coupon_point_ids.sudo():
             # Update coupons that were created for Public User
             if pe.coupon_id.partner_id.is_public and not self.partner_id.is_public:
                 pe.coupon_id.partner_id = self.partner_id
@@ -1306,7 +1393,7 @@ class SaleOrder(models.Model):
                 all_point_changes = [p for p in status["points"] if p]
                 if not all_point_changes and program.is_nominative:
                     all_point_changes = [0]
-                for pe, points in zip(program_point_entries.sudo(), all_point_changes):
+                for pe, points in zip(program_point_entries, all_point_changes):
                     pe.points = points
                 if len(program_point_entries) < len(all_point_changes):
                     new_coupon_points = all_point_changes[len(program_point_entries) :]
@@ -1317,6 +1404,7 @@ class SaleOrder(models.Model):
                     new_coupons = (
                         self
                         .env["loyalty.card"]
+                        .sudo()
                         .with_context(loyalty_no_mail=True)
                         .create([
                             {
