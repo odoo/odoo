@@ -212,7 +212,7 @@ registry.category("web_tour.tours").add("discuss_channel_public_tour.js", {
             run: "click",
         },
         {
-            trigger: ".modal:contains(Delete Attachment) .btn:contains(Delete Attachment)",
+            trigger: ".modal:contains(Ready to say goodbye) .btn-danger:contains(Delete)",
             run: "click",
         },
         {

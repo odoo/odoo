@@ -2010,9 +2010,9 @@ test("allow attachment delete on authored message", async () => {
     await contains(".o-mail-AttachmentImage");
     await click("button[title='Remove']");
     await contains(
-        ".modal-dialog .modal-body p:text('Are you sure you want to delete \"BLAH\"? This action cannot be undone.')"
+        ".modal-dialog .modal-body p:text('Ready to say goodbye to \"BLAH\"? It will be gone forever!')"
     );
-    await click(".modal-footer .btn-primary");
+    await click(".modal-footer .btn-danger");
     await contains(".o-mail-AttachmentImage", { count: 0 });
 });
 
@@ -2332,7 +2332,7 @@ test("delete all attachments of a message with some text content should still ke
     await openDiscuss(channelId);
     await contains(".o-mail-Message");
     await click(".o-mail-AttachmentContainer button[title='Remove']");
-    await click(".modal button:text('Delete Attachment')");
+    await click(".modal button:text('Delete')");
     await contains(".o-mail-Message");
 });
 
