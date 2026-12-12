@@ -74,11 +74,13 @@ class PortalChatter(ThreadController):
         thread = self._get_thread_with_access(thread_model, thread_id, token=kw.get("token"))
         if not thread:
             raise NotFound()
-        if portal_partner := get_portal_partner(
-            thread,
-            _hash=None,
-            pid=None,
-            token=kw.get("token"),
+        if request.env.user._is_public() and (
+            portal_partner := get_portal_partner(
+                thread,
+                _hash=None,
+                pid=None,
+                token=kw.get("token"),
+            )
         ):
             request.update_context(
                 portal_data={
