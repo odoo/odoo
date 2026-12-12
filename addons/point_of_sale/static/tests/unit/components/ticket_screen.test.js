@@ -609,3 +609,26 @@ test("reprint all prints the whole order again", async () => {
     expect(printed[1].extra_data.reprint).toBe(true);
     expect(printed[1].changes.data).toHaveLength(order.lines.length);
 });
+
+test("onClickScanOrder selects the scanned order and searches its receipt number", async () => {
+    const store = await setupPosEnv();
+    const order = store.addNewOrder();
+    order.state = "paid";
+    const comp = await mountWithCleanup(TicketScreen, { props: {} });
+    comp.state.selectedPreset = store.models["pos.preset"].get(1);
+    let domain = null;
+    patchWithCleanup(store.data, {
+        async loadServerOrders(searchDomain) {
+            domain = searchDomain;
+            return [order];
+        },
+    });
+
+    await comp.onClickScanOrder(`https://example.com/pos/ticket?order_uuid=${order.uuid}`);
+
+    expect(domain).toEqual([["uuid", "=", order.uuid]]);
+    expect(comp.state.selectedPreset).toBe(null);
+    expect(comp.getSelectedOrder()).toBe(order);
+    await animationFrame();
+    expect(".pos-search-bar input").toHaveValue(order.pos_reference);
+});

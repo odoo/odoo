@@ -220,25 +220,34 @@ export class TicketScreen extends Component {
             ]
         );
     }
+    _clearOrderListFilters() {
+        this.state.selectedPreset = null;
+    }
+    _getScannedOrderDomain(params) {
+        const uuid = params.get("order_uuid");
+        return uuid && [["uuid", "=", uuid]];
+    }
+    async _findScannedOrder(params) {
+        const domain = this._getScannedOrderDomain(params);
+        const [order] = domain ? await this.pos.data.loadServerOrders(domain) : [];
+        return order;
+    }
     async onClickScanOrder(qrcode) {
-        if (qrcode) {
-            const uuid = new URL(qrcode).searchParams.get("order_uuid");
-            const orders = await this.pos.data.loadServerOrders([["uuid", "=", uuid]]);
-            const order = orders[0];
-            if (order) {
-                this.state.filter = "SYNCED";
-                this.setSelectedOrder(order);
-                this.pos.ui.toggleCameraScan();
-            } else {
-                this.notification.add(_t("Invalid QR Code! Please, Scan again!"), {
-                    type: "warning",
-                });
-            }
-        } else {
-            this.notification.add(_t("Please, Scan again!"), {
+        const order =
+            URL.canParse(qrcode) && (await this._findScannedOrder(new URL(qrcode).searchParams));
+        if (!order) {
+            return this.notification.add(_t("Invalid QR Code! Please, Scan again!"), {
                 type: "warning",
             });
         }
+        this._clearOrderListFilters();
+        this.state.filter =
+            order.state === "cancel" ? "CANCELLED" : order.finalized ? "SYNCED" : "ACTIVE_ORDERS";
+        this.state.search = { fieldName: "RECEIPT_NUMBER", searchTerm: order.pos_reference };
+        this.state.page = 1;
+        this.pos.screenState.ticketScreen.totalCount = this.getFilteredOrderList().length;
+        this.setSelectedOrder(order);
+        this.pos.ui.stopCameraScan();
     }
     async onSearch(search) {
         this.state.search = search;
