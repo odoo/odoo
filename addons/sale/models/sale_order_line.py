@@ -1511,6 +1511,8 @@ class SaleOrderLine(models.Model):
         "qty_delivered",
         "product_uom_qty",
         "price_unit",
+        "discount",
+        "tax_ids",
     )
     def _compute_untaxed_amount_to_invoice(self):
         """Total of remaining amount to invoice on the sale order line (taxes excl.) as

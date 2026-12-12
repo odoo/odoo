@@ -911,6 +911,23 @@ class TestSaleOrder(SaleCommon):
         self.assertEqual(so.order_line[0].price_unit, 1200)
         self.assertEqual(so.order_line[0].amount_to_invoice_at_date, 2400)
 
+    def test_untaxed_amount_to_invoice_follows_discount(self):
+        self.product.invoice_policy = 'order'
+        order = self.env['sale.order'].create({
+            'partner_id': self.partner.id,
+            'order_line': [Command.create({
+                'product_id': self.product.id,
+                'product_uom_qty': 1,
+                'price_unit': 100,
+                'tax_ids': False,
+            })],
+        })
+        order.action_confirm()
+        line = order.order_line
+        self.assertEqual(line.untaxed_amount_to_invoice, 100)
+        line.discount = 50
+        self.assertEqual(line.untaxed_amount_to_invoice, 50)
+
 
 @tagged("post_install", "-at_install")
 class TestSaleOrderInvoicing(AccountTestInvoicingCommon, SaleCommon):
