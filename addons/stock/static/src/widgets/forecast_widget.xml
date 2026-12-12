@@ -2,9 +2,19 @@
 <templates id="template" xml:space="preserve">
     <t t-name="stock.ForecastWidget">
         <span title="Forecasted Report"
+<<<<<<< 87e8e6fc83c70688fee60cba3a44bcd6b5ed0c1b
               t-on-click="this._openReport" t-att="this.resId ? {} : {'disabled': ''}"
               class="badge rounded-pill align-middle"
               t-att-class="this.decoration"
+||||||| 674850ed0b76297524d9978fa252e311adcd4eff
+              t-on-click="_openReport" t-att="resId ? {} : {'disabled': ''}"
+              class="badge rounded-pill align-middle"
+              t-att-class="decoration"
+=======
+            t-on-click="this._openReport"
+            class="badge rounded-pill align-middle"
+            t-att-class="this.decoration"
+>>>>>>> da9ae42f0be030384d34e4e5418fefa9ed277f07
         >
             <t t-if="!this.forecastExpectedDate and this.willBeFulfilled">
                 Available
