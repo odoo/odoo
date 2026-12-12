@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from unittest.mock import patch
+from uuid import uuid4
 
 from odoo import Command, fields
 from odoo.exceptions import UserError
@@ -2659,3 +2660,235 @@ class TestPosAccounting(AccountTestInvoicingCommon):
         self.assertEqual(cash_details['amount'], 21.2)
         session.close_session_from_ui({self.cash_pm.id: cash_details['amount']})
         self.assertEqual(session.bank_statement_id.line_ids.mapped('amount'), [10.6, 10.6])
+
+    def _create_combo_product(self, children):
+        combo = self.env['product.combo'].create({
+            'name': 'Combo',
+            'combo_item_ids': [Command.create({'product_id': product.id}) for product in children],
+        })
+        return self.env['product.product'].create({
+            'name': 'Combo Product',
+            'type': 'combo',
+            'list_price': 10,
+            'taxes_id': False,
+            'combo_ids': [Command.link(combo.id)],
+            'available_in_pos': True,
+        })
+
+    def _create_combo_order(self, children, payment_method=None, extra_data=None, qty=1):
+        """
+        Create an order with a combo whose price is carried by its children, as the
+        PoS sends it: the parent line is at 0 and `children` is a list of
+        (product, price_unit), the zero priced children being at 0.
+        """
+        combo_product = self._create_combo_product([product for product, _price in children])
+        parent_uuid = str(uuid4())
+        products = [[combo_product, {'uuid': parent_uuid, 'price_unit': 0, 'price_subtotal': 0, 'qty': qty}]]
+        mapping = {}
+        for product, price_unit in children:
+            child_uuid = str(uuid4())
+            products.append([product, {
+                'uuid': child_uuid,
+                'price_unit': price_unit,
+                'price_subtotal': price_unit * qty,
+                'qty': qty,
+            }])
+            mapping[child_uuid] = {'combo_parent_id': parent_uuid}
+
+        order = self.create_pos_order(
+            payment_method=payment_method or [],
+            products=products,
+            extra_data={
+                'relations_uuid_mapping': {'pos.order.line': mapping},
+                **(extra_data or {}),
+            },
+        )
+        parent_line = order.lines.filtered(lambda line: line.product_id == combo_product)
+        self.assertEqual(len(parent_line.combo_line_ids), len(children))
+        return order, parent_line
+
+    def _get_session_move_lines(self, session, display_type):
+        return session.move_ids.line_ids.filtered(
+            lambda line: line.display_type == display_type,
+        )
+
+    def test_combo_zero_priced_child_order_amounts(self):
+        self.open_pos_session()
+        order, parent_line = self._create_combo_order(
+            [(self.product_6, 10), (self.product_12, 0)],
+            payment_method=[[self.cash_pm, {'amount': 10.6}]],
+        )
+        zero_line = order.lines.filtered(lambda line: line.product_id == self.product_12)
+
+        self.assertEqual(order.state, 'paid')
+        self.assertEqual(order.amount_total, 10.6)
+        self.assertEqual(order.amount_tax, 0.6)
+        self.assertEqual(parent_line.price_subtotal_incl, 0)
+        self.assertEqual(zero_line.price_subtotal, 0)
+        self.assertEqual(zero_line.price_subtotal_incl, 0)
+
+    def test_combo_zero_priced_child_session_closing(self):
+        session = self.open_pos_session()
+        self._create_combo_order(
+            [(self.product_6, 10), (self.product_12, 0)],
+            payment_method=[[self.cash_pm, {'amount': 10.6}]],
+        )
+        self.close_session()
+
+        move = session.move_ids
+        tax_lines = self._get_session_move_lines(session, 'tax')
+        self.assertEqual(move.state, 'posted')
+        self.assertAlmostEqual(move.amount_total, 10.6)
+        self.assertAlmostEqual(move.amount_tax, 0.6)
+        self.assertEqual(sum(tax_lines.mapped('amount_currency')), -0.6)
+        self.assertFalse(tax_lines.filtered(lambda line: line.tax_line_id == self.tax_12 and line.amount_currency))
+        self.assertEqual(session.bank_statement_id.line_ids.amount, 10.6)
+
+    def test_combo_zero_priced_children_session_closing_balanced(self):
+        session = self.open_pos_session()
+        self._create_combo_order(
+            [(self.product_6, 0), (self.product_12, 10), (self.product_21, 0)],
+            payment_method=[[self.bank_pm, {'amount': 11.2}]],
+        )
+        self.close_session()
+
+        move = session.move_ids
+        self.assertEqual(move.state, 'posted')
+        self.assertAlmostEqual(move.amount_total, 11.2)
+        self.assertAlmostEqual(move.amount_tax, 1.2)
+        self.assertAlmostEqual(sum(move.line_ids.mapped('balance')), 0)
+        self.assertFalse(move.line_ids.filtered(lambda line: line.tax_line_id in (self.tax_6 | self.tax_21) and line.balance))
+
+    def test_combo_all_children_zero_priced_but_first(self):
+        """ All children are zero priced: the first one carries the whole combo price. """
+        session = self.open_pos_session()
+        order, _parent_line = self._create_combo_order(
+            [(self.product_21, 10), (self.product_6, 0), (self.product_12, 0)],
+            payment_method=[[self.cash_pm, {'amount': 12.1}]],
+        )
+        self.assertEqual(order.amount_total, 12.1)
+        self.assertEqual(order.amount_tax, 2.1)
+
+        self.close_session()
+        move = session.move_ids
+        self.assertAlmostEqual(move.amount_total, 12.1)
+        self.assertAlmostEqual(move.amount_tax, 2.1)
+
+    def test_combo_balance_line_rounding_session_closing(self):
+        """ 10 split over 3 children, the rounding balance on the last non zero one. """
+        session = self.open_pos_session()
+        product_21_b = self.product_21.copy({'name': 'Product 21% B'})
+        product_21_c = self.product_21.copy({'name': 'Product 21% C'})
+        order, _parent_line = self._create_combo_order(
+            [(self.product_21, 3.33), (product_21_b, 3.33), (product_21_c, 3.34), (self.product_6, 0)],
+            payment_method=[[self.cash_pm, {'amount': 12.1}]],
+        )
+        self.assertEqual(order.amount_total, 12.1)
+        self.assertEqual(order.amount_tax, 2.1)
+
+        self.close_session()
+        move = session.move_ids
+        product_lines = self._get_session_move_lines(session, 'product')
+        self.assertAlmostEqual(move.amount_total, 12.1)
+        self.assertAlmostEqual(move.amount_tax, 2.1)
+        self.assertAlmostEqual(-sum(product_lines.mapped('balance')), 10)
+
+    def test_combo_zero_priced_child_closing_entry_by_product(self):
+        self.pos_config.use_closing_entry_by_product = True
+        session = self.open_pos_session()
+        self._create_combo_order(
+            [(self.product_6, 10), (self.product_12, 0)],
+            payment_method=[[self.cash_pm, {'amount': 10.6}]],
+        )
+        self.close_session()
+
+        product_lines = self._get_session_move_lines(session, 'product')
+        priced_line = product_lines.filtered(lambda line: line.product_id == self.product_6)
+        zero_line = product_lines.filtered(lambda line: line.product_id == self.product_12)
+        self.assertEqual(priced_line.balance, -10)
+        self.assertFalse(zero_line.balance)
+        self.assertFalse(product_lines.filtered(lambda line: line.product_id.type == 'combo'))
+        self.assertAlmostEqual(session.move_ids.amount_total, 10.6)
+
+    def test_combo_zero_priced_child_invoice(self):
+        self.open_pos_session()
+        order, _parent_line = self._create_combo_order(
+            [(self.product_6, 10), (self.product_12, 0)],
+            payment_method=[[self.bank_pm, {'amount': 10.6}]],
+            extra_data={'partner_id': self.partner_1.id, 'to_invoice': True},
+        )
+        invoice = order.account_move
+        product_lines = invoice.invoice_line_ids.filtered(lambda line: line.display_type == 'product')
+        zero_line = product_lines.filtered(lambda line: line.product_id == self.product_12)
+
+        self.assertEqual(invoice.state, 'posted')
+        self.assertEqual(invoice.amount_total, 10.6)
+        self.assertEqual(invoice.amount_tax, 0.6)
+        self.assertEqual(invoice.payment_state, 'paid')
+        self.assertEqual(len(invoice.invoice_line_ids.filtered(lambda line: line.display_type == 'line_section')), 1)
+        self.assertEqual(product_lines.product_id, self.product_6 | self.product_12)
+        self.assertEqual(zero_line.price_unit, 0)
+        self.assertEqual(zero_line.price_total, 0)
+
+        self.close_session()
+        self.assertEqual(order.state, 'done')
+
+    def test_combo_zero_priced_child_qty_invoice(self):
+        self.open_pos_session()
+        order, _parent_line = self._create_combo_order(
+            [(self.product_12, 10), (self.product_6, 0)],
+            payment_method=[[self.cash_pm, {'amount': 22.4}]],
+            extra_data={'partner_id': self.partner_1.id, 'to_invoice': True},
+            qty=2,
+        )
+        self.assertEqual(order.amount_total, 22.4)
+        self.assertEqual(order.amount_tax, 2.4)
+        self.assertEqual(order.account_move.amount_total, 22.4)
+        self.assertEqual(order.account_move.amount_tax, 2.4)
+
+        self.assertFalse(order.account_move.amount_residual)
+
+        self.close_session()
+        self.assertEqual(order.state, 'done')
+
+    def test_combo_zero_priced_child_refund(self):
+        session = self.open_pos_session()
+        order, parent_line = self._create_combo_order(
+            [(self.product_6, 10), (self.product_12, 0)],
+            payment_method=[[self.cash_pm, {'amount': 10.6}]],
+        )
+
+        refund = self.env['pos.order'].browse(order.refund()['res_id'])
+        refund_parent_line = refund.lines.filtered(lambda line: line.refunded_orderline_id == parent_line)
+        refund_zero_line = refund.lines.filtered(lambda line: line.product_id == self.product_12)
+        self.assertEqual(refund.amount_total, -10.6)
+        self.assertEqual(refund.amount_tax, -0.6)
+        self.assertEqual(refund_parent_line.combo_line_ids, refund.lines - refund_parent_line)
+        self.assertEqual(refund_zero_line.price_subtotal_incl, 0)
+
+        self.env['pos.make.payment'].with_context(active_ids=refund.ids, active_id=refund.id).create({
+            'amount': refund.amount_total,
+            'payment_method_id': self.cash_pm.id,
+        }).check()
+        self.assertEqual(refund.state, 'paid')
+
+        session.close_session_from_ui({self.cash_pm.id: 0})
+        self.assertEqual(session.state, 'closed')
+        self.assertEqual(refund.state, 'done')
+        self.assertEqual(sum(session.move_ids.line_ids.mapped('balance')), 0)
+
+    def test_combo_zero_priced_children_only_zero_total(self):
+        """ A combo at 0 with all children at 0 closes without any amount nor tax. """
+        session = self.open_pos_session()
+        order, _parent_line = self._create_combo_order(
+            [(self.product_6, 0), (self.product_12, 0)],
+            payment_method=[[self.bank_pm, {'amount': 0}]],
+        )
+        self.assertEqual(order.state, 'paid')
+        self.assertEqual(order.amount_total, 0)
+
+        session.close_session_from_ui({self.cash_pm.id: 0})
+        self.assertEqual(session.state, 'closed')
+        self.assertEqual(order.state, 'done')
+        self.assertFalse(session.move_ids.line_ids.filtered('balance'))
+        self.assertFalse(self._get_session_move_lines(session, 'tax'))
