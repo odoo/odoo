@@ -15,6 +15,7 @@ patch(PosStore.prototype, {
             gcc_cashier: order?.getCashierName() || this.get_cashier()?.name,
             show_title: Boolean(order),
             useGCCReport,
+            show_title: Boolean(order),
         };
     },
 });
