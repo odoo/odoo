@@ -16,7 +16,7 @@ class AccountMove(models.Model):
     def _compute_peppol_move_state(self):
         super()._compute_peppol_move_state()
         for move in self:
-            valid_statuses = move.peppol_response_ids.filtered(lambda r: r.peppol_state == 'done').mapped('response_code')
+            valid_statuses = move._get_peppol_move_state_responses().filtered(lambda r: r.peppol_state == 'done').mapped('response_code')
             if not valid_statuses:
                 continue
             if 'RE' in valid_statuses:
@@ -75,3 +75,6 @@ class AccountMove(models.Model):
             'res_model': 'account.peppol.response',
             'domain': [('id', 'in', self.peppol_response_ids.ids)],
         }
+
+    def _get_peppol_move_state_responses(self):
+        return self.peppol_response_ids
