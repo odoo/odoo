@@ -1,25 +1,18 @@
-import { Component, onWillStart, proxy, t, usePlugin, useProps } from "@odoo/owl";
-import { Dropdown } from "@web/core/dropdown/dropdown";
-import { DropdownItem } from "@web/core/dropdown/dropdown_item";
+import { Component, t, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
-import { OfflinePlugin } from "@web/core/offline/offline_plugin";
-import { user } from "@web/core/user";
 import { useOwnedDialogs, useService } from "@web/core/utils/hooks";
 import { SelectCreateDialog } from "@web/views/view_dialogs/select_create_dialog";
-import { ProjectTemplateButtons, templateButtonsNavigationOptions } from "./project_template_buttons";
+import { NewFromTemplateDropdown } from "@web/views/view_components/new_from_template_dropdown";
 
 export class ProjectTaskTemplateDropdown extends Component {
     static template = "project.TemplateDropdown";
     static components = {
-        Dropdown,
-        DropdownItem,
-        ProjectTemplateButtons,
+        NewFromTemplateDropdown,
     };
 
     props = useProps({
-        archInfo: t.object().optional(),
-        hotkey: t.string().optional("c"),
-        newButtonClasses: t.string(),
+        newButtonClasses: t.string().optional(),
+        availableOffline: t.boolean().optional(false),
         onCreate: t.function(),
         // Can be a number, false (in to-do) or undefined
         projectId: t.or([t.number(), t.boolean()]).optional(false),
@@ -30,74 +23,15 @@ export class ProjectTaskTemplateDropdown extends Component {
     setup() {
         this.action = useService("action");
         this.orm = useService("orm");
-        this.offlinePlugin = usePlugin(OfflinePlugin);
         this.addDialog = useOwnedDialogs();
-        this.navigationOptions = templateButtonsNavigationOptions;
         this.displayTasksLimit = 10;
-        this.state = proxy({ taskTemplates: [] });
-        this.isProjectManager = false;
-        onWillStart(this.onWillStart);
     }
 
-    get displayViewMoreButton() {
-        return this.state.taskTemplates.length > this.displayTasksLimit;
-    }
-
-    get displayedtaskTemplates() {
-        return this.state.taskTemplates.slice(0, this.displayTasksLimit);
-    }
-
-    get taskTemplateButtonClasses() {
-        let classes = 'btn btn-link o-task-template d-flex align-items-center';
-        if (this.isProjectManager) {
-            classes += ' pe-0';
+    loadTaskTemplates(cachedOrm) {
+        if (!this.props.projectId) {
+            return [];
         }
-        return classes;
-    }
-
-    async onWillStart() {
-        if (this.props.projectId) {
-            await Promise.all([
-                    user.hasGroup("project.group_project_manager").then((res) => (this.isProjectManager = res)),
-                    this._fetchTasktemplates(),
-                ]);
-        }
-    }
-
-    get isNewButtonAvailableOffline() {
-        const { actionId, viewType } = this.env.config;
-        if (viewType === "list") {
-            return (
-                !this.props.archInfo.editable &&
-                this.offlinePlugin.isAvailableOffline(actionId, "form", false)
-            );
-        } else if (viewType === "kanban") {
-            if (this.props.archInfo.activeActions.quickCreate) {
-                return this.offlinePlugin.isAvailableOffline(
-                    actionId,
-                    "kanban_quick_create",
-                    false
-                );
-            }
-            return this.offlinePlugin.isAvailableOffline(actionId, "form", false);
-        } else if (viewType === "form") {
-            return this.offlinePlugin.isAvailableOffline(actionId, "form", false);
-        }
-        return false;
-    }
-
-    async _fetchTasktemplates() {
-        this.state.taskTemplates = await this.orm
-            .cache({
-                type: "disk",
-                update: "always",
-                callback: (result, hasChanged) => {
-                    if (hasChanged) {
-                        this.state.taskTemplates = result;
-                    }
-                },
-            })
-            .call("project.project", "get_template_tasks", [this.props.projectId]);
+        return cachedOrm.call("project.project", "get_template_tasks", [this.props.projectId]);
     }
 
     async createTaskFromTemplate(templateId) {

@@ -1,24 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates>
     <t t-name="project.ProjectTemplateDropdown">
-        <button t-if="!this.state.projectTemplates.length" type="button" t-att-class="this.props.newButtonClasses" t-att-disabled="this.props.isDisabled" t-att-data-hotkey="this.props.hotkey" t-on-click.stop="this.props.onCreate" data-bounce-button="">New</button>
-        <Dropdown t-else="" navigationOptions="this.navigationOptions">
-            <button t-attf-class="{{ this.props.newButtonClasses }} o-dropdown-caret" t-att-disabled="this.props.isDisabled" t-att-data-hotkey="this.props.hotkey" data-bounce-button="">
-                New
-            </button>
-            <t t-set-slot="content">
-                <DropdownItem tag="'button'" class="'o-project-template btn btn-link'" onSelected="this.props.onCreate">
-                    New Project
-                </DropdownItem>
-                <div role="separator" class="dropdown-divider my-1"/>
-                <t t-foreach="this.state.projectTemplates" t-as="template" t-key="template.id">
-                    <DropdownItem tag="'span'" class="'btn btn-link o-project-template d-flex align-items-center pe-0'"
-                        onSelected="() => this.createProjectFromTemplate(template)">
-                        <span class="text-truncate" t-out="template.name"/>
-                        <ProjectTemplateButtons resModel="'project.project'" resId="template.id"/>
-                    </DropdownItem>
-                </t>
-            </t>
-        </Dropdown>
+        <NewFromTemplateDropdown
+            newButtonClasses="this.props.newButtonClasses"
+            isDisabled="this.props.isDisabled"
+            availableOffline="this.props.availableOffline"
+            newItemLabel.translate="New Project"
+            onCreate="this.props.onCreate"
+            resModel="'project.project'"
+            domain="this.projectTemplatesDomain"
+            onSelectTemplate="(template) => this.createProjectFromTemplate(template)"
+        />
     </t>
 </templates>
