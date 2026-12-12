@@ -56,7 +56,7 @@ class WebsiteSeoMetadata(models.AbstractModel):
             'og:type': 'website',
             'og:title': title,
             'og:site_name': website.name,
-            'og:url': url_join(website.domain or request.httprequest.url_root, self.env['ir.http']._url_for(request.httprequest.path)),
+            'og:url': website._get_canonical_url() if website else url_join(request.httprequest.url_root, self.env['ir.http']._url_for(request.httprequest.path)),
             'og:image': website.image_url(website, img_field),
         }
         default_twitter = {
