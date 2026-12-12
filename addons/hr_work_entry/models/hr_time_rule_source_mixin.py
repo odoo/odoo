@@ -72,10 +72,12 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
         raise NotImplementedError
 
     def _on_sources_collected(self, sources):
-        """Hook called with the sources of a batch before the rules are evaluated on them.
+        """Hook called, after the rules are evaluated, with the sources they evaluate again.
 
-        ``hr_holidays`` reverses the allocation credits previously logged on these sources, so the
-        evaluation starts from a clean state.
+        These are the sources with an excess or a deficit, the records no rule has cut, and the
+        deficit outputs, computed again from the sources. The outputs cut by an excess rule keep
+        their result. ``hr_holidays`` reverses the allocation credits of these sources, which the
+        result gives again.
 
         :param sources: records of this model
         """
@@ -244,8 +246,8 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
     def _collect_time_rule_outputs(self, rules, ranges_by_employee):
         """Evaluate ``rules`` on the sources of each employee's date range; nothing is written.
 
-        Employees sharing the same range are evaluated in one ``_evaluate_rules`` call, after
-        :meth:`_on_sources_collected`.
+        Employees sharing the same range are evaluated in one ``_evaluate_rules`` call, followed
+        by :meth:`_on_sources_collected` on the sources they evaluate again.
 
         :param rules: ``hr.time.rule`` records
         :param dict ranges_by_employee: ``{employee: (date_from, date_to)}``, dates in the
@@ -279,8 +281,13 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
             if not sources:
                 continue
 
-            self._on_sources_collected(sources)
             excess, deficit, active_iv = rules._evaluate_rules(sources, start_dt, datetime.combine(date_to, time.min))
+            result_source_ids = {src.id for by_src in (*excess.values(), *deficit.values()) for src in by_src}
+            self._on_sources_collected(sources.filtered(
+                lambda s: s.id in result_source_ids
+                or (not s.time_rule_id and not s[self._time_rule_output_field])
+                or s.time_rule_id.threshold_operator == 'less_than',
+            ))
 
             for emp, by_src in excess.items():
                 for src, items in by_src.items():
