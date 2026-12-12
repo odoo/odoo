@@ -2,6 +2,7 @@
 from datetime import timedelta
 from lxml import html
 from itertools import product
+from unittest.mock import patch
 from uuid import uuid4
 
 from odoo.addons.mail.tests.common import MailCommon
@@ -285,9 +286,10 @@ class TestDiscussChannelInvite(HttpCase, MailCommon):
         pending_member.sudo().invitation_sent_dt = first_sent_dt
         self.authenticate("bob", "bob")
         with self.mock_mail_gateway():
-            self.make_jsonrpc_request(
+            sent = self.make_jsonrpc_request(
                 "/discuss/channel/member/resend_invitation", {"member_id": pending_member.id}
             )
+            self.assertTrue(sent)
             self.assertMailMail(
                 self.env["res.partner"],
                 status=None,
@@ -296,6 +298,16 @@ class TestDiscussChannelInvite(HttpCase, MailCommon):
             )
         pending_member.invalidate_recordset(["invitation_sent_dt"])
         self.assertGreater(pending_member.invitation_sent_dt, first_sent_dt)
+        with self.mock_mail_gateway(), patch.object(self.env.registry["bus.bus"], "_sendone") as mock_send:
+            self.connect_mocked.side_effect = ConnectionRefusedError
+            sent = self.make_jsonrpc_request(
+                "/discuss/channel/member/resend_invitation", {"member_id": pending_member.id}
+            )
+        self.assertFalse(sent)
+        mock_send.assert_any_call(bob, "simple_notification", {
+            "type": "danger",
+            "message": "Could not contact the mail server, please check your outgoing email server configuration.",
+        })
         # Members who already joined have no invitation left to resend.
         with self.assertRaises(JsonRpcException), self.mock_mail_gateway():
             self.make_jsonrpc_request(
@@ -409,3 +421,38 @@ class TestDiscussChannelInvite(HttpCase, MailCommon):
             self.assertNotEqual(channel.uuid, old_uuid)
         with self.assertRaisesRegex(AccessError, "Only channel owners or administrators"):
             channel.with_user(member).action_reset_invitation_uuid()
+
+    def test_14_add_members_skips_failed_email_invitations(self):
+        bob = new_test_user(self.env, "bob", groups="base.group_user", email="bob@test.com")
+        joel = new_test_user(self.env, "joel", groups="base.group_portal", email="joel@test.com")
+        joel_internal = new_test_user(self.env, "joel_internal", groups="base.group_user", email="joel@test.com")
+        zoe = new_test_user(self.env, "zoe", groups="base.group_portal", email="zoe@test.com")
+        group_chat = self.env["discuss.channel"].with_user(bob)._create_group(users_to=bob)
+        self.authenticate("bob", "bob")
+        with (
+            self.mock_mail_gateway(),
+            self.mock_send_email_delivery_exception(["joel@test.com", "unknown@test.com"]),
+            mute_logger("odoo.addons.mail.models.mail_mail"),
+            patch.object(self.env.registry["bus.bus"], "_sendone") as mock_send,
+        ):
+            self.make_jsonrpc_request(
+                "/mail/store",
+                {"fetch_params": [[
+                    "/discuss/channel/add_members",
+                    {
+                        "channel_id": group_chat.id,
+                        "emails": ["unknown@test.com"],
+                        "partner_ids": (joel + joel_internal + zoe).partner_id.ids,
+                    },
+                ]]},
+            )
+        mock_send.assert_any_call(bob, "simple_notification", {
+            "type": "danger",
+            "message": "There was an error when trying to deliver your Email, please check your configuration.",
+        })
+        group_chat.invalidate_recordset(["channel_member_ids"])
+        self.assertEqual(group_chat.channel_member_ids.partner_id, (bob + joel_internal + zoe).partner_id)
+        self.assertFalse(group_chat.channel_member_ids.guest_id)
+        result = self.env["res.partner"].search_for_channel_invite("unknown@test.com", channel_id=group_chat.id)
+        self.assertEqual(result["selectable_email"], "unknown@test.com")
+        self.assertFalse(result["email_already_sent"])
