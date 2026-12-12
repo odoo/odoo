@@ -54,6 +54,7 @@ class ProductProduct(models.Model):
         self.env['ir.cron']._commit_progress(remaining=len(products.stock_notification_partner_ids))
 
         website = self.env['website'].get_current_website()
+<<<<<<< 5911645bb5e390968371839c89534c36f375266c
         for product_id in products.ids:
             product = self.env['product.product'].browse(product_id)
             product_taxes = product.sudo().taxes_id._filter_taxes_by_company(self.env.company)
@@ -70,6 +71,21 @@ class ProductProduct(models.Model):
                 prefetch_fields=False,
             ).stock_notification_partner_ids.ids:
                 partner = self.env['res.partner'].browse(partner_id)
+||||||| 9d47843071e8bae050fd78c82e2a34c4ed1a2781
+        for product in self.search([('stock_notification_partner_ids', '!=', False)]):
+            if product._is_sold_out():
+                continue
+            for partner in product.stock_notification_partner_ids:
+=======
+        products = self.search([('stock_notification_partner_ids', '!=', False)]).filtered(
+            lambda product: not product._is_sold_out()
+        )
+        self.env['ir.cron']._commit_progress(
+            remaining=sum(len(product.stock_notification_partner_ids) for product in products)
+        )
+        for product in products:
+            for partner in product.stock_notification_partner_ids:
+>>>>>>> 092ff6c7e64e8fdf5540f13d74fa8bf2c1d4d812
                 self_ctxt = self.with_context(lang=partner.lang).with_user(website.salesperson_id)
                 product_ctxt = product.with_context(lang=partner.lang)
                 body_html = self_ctxt.env['mail.render.mixin']._render_template(
@@ -101,7 +117,14 @@ class ProductProduct(models.Model):
                 mail.send(raise_exception=False)
 
                 product.stock_notification_partner_ids -= partner
+<<<<<<< 5911645bb5e390968371839c89534c36f375266c
                 self.env['ir.cron']._commit_progress(1)
+||||||| 9d47843071e8bae050fd78c82e2a34c4ed1a2781
+=======
+                # Commit each email with its unsubscription: an interrupted run
+                # (e.g. cron time limit) must not send it again.
+                self.env['ir.cron']._commit_progress(1)
+>>>>>>> 092ff6c7e64e8fdf5540f13d74fa8bf2c1d4d812
 
     def _to_markup_data(self, website):
         """ Override of `website_sale` to include the product availability in the offer. """
