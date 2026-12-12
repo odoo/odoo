@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-18 17:40+0000\n"
-"PO-Revision-Date: 2026-09-18 17:40+0000\n"
+"POT-Creation-Date: 2026-12-11 17:39+0000\n"
+"PO-Revision-Date: 2026-12-11 17:39+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -37,7 +37,7 @@ msgstr ""
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "\"Authorization\": f\"bearer {mcp_key}\","
+msgid "\"Authorization\": f\"bearer {api_key}\","
 msgstr ""
 
 #. module: portal
@@ -1422,6 +1422,12 @@ msgstr ""
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
+msgid "api_key = os.environ[\"ODOO_API_KEY\"]"
+msgstr ""
+
+#. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "e.g. \"Odoo MCP\""
 msgstr ""
 
@@ -1446,12 +1452,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_chatter.xml:0
 msgid "logged in"
-msgstr ""
-
-#. module: portal
-#. odoo-javascript
-#: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "mcp_key = os.environ[\"ODOO_MCP_KEY\"]"
 msgstr ""
 
 #. module: portal
