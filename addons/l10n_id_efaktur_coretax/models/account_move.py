@@ -170,22 +170,60 @@ class AccountMove(models.Model):
         store=True,
     )
 
-    @api.depends('partner_id')
+    @api.depends('partner_id', 'fiscal_position_id', 'invoice_line_ids.tax_ids', 'l10n_id_coretax_efaktur_available')
     def _compute_kode_transaksi(self):
         for move in self:
-            move.l10n_id_kode_transaksi = move.commercial_partner_id.l10n_id_kode_transaksi
+            if not move.l10n_id_coretax_efaktur_available:
+                move.l10n_id_kode_transaksi = False
+                continue
 
-    @api.depends('partner_id', 'line_ids.tax_ids')
+            if move.l10n_id_kode_transaksi:
+                continue
+
+            partner = move.commercial_partner_id
+            if code := partner.l10n_id_kode_transaksi:
+                move.l10n_id_kode_transaksi = code
+                continue
+
+            tax_group = move.invoice_line_ids.tax_ids[:1].tax_group_id
+            ChartTemplate = self.env['account.chart.template'].with_company(move.company_id)
+
+            if tax_group == ChartTemplate.ref('l10n_id_tax_group_0', raise_if_not_found=False):
+                code = '07'
+            elif tax_group == ChartTemplate.ref('l10n_id_tax_group_exempt', raise_if_not_found=False):
+                code = '08'
+            elif (
+                move.fiscal_position_id == ChartTemplate.ref('l10n_id_pemungut_ppn', raise_if_not_found=False)
+                or tax_group == ChartTemplate.ref('l10n_id_tax_group_vat_collector', raise_if_not_found=False)
+            ):
+                code = '02'
+            elif partner.country_id.code != 'ID' and partner.l10n_id_buyer_document_type == 'Passport':
+                code = '06'
+            elif tax_group in (
+                ChartTemplate.ref('l10n_id_tax_group_luxury_goods', raise_if_not_found=False),
+                ChartTemplate.ref('l10n_id_tax_group_stlg', raise_if_not_found=False),
+            ):
+                code = '01'
+            elif tax_group == ChartTemplate.ref('l10n_id_tax_group_non_luxury_goods', raise_if_not_found=False):
+                code = '04'
+            else:
+                code = '04'
+
+            move.l10n_id_kode_transaksi = code
+
+    @api.depends('country_code', 'invoice_line_ids.tax_ids')
     def _compute_l10n_id_coretax_efaktur_available(self):
         """ Similar use case as l10n_id_need_kode_transaksi from l10n_id_efaktur
 
         helps to check whether or not some fields need to be visible or not
         """
         for move in self:
+            export_group = self.env['account.chart.template'].with_company(move.company_id).ref('l10n_id_tax_group_export', raise_if_not_found=False)
             move.l10n_id_coretax_efaktur_available = (
                 move.country_code == 'ID'
                 and move.move_type == 'out_invoice'
-                and move.line_ids.tax_ids
+                and move.invoice_line_ids.tax_ids
+                and not (export_group and export_group in move.invoice_line_ids.tax_ids.tax_group_id)
             )
 
     # Interactions that is triggered when choosing kode 07 or 08
@@ -320,6 +358,9 @@ class AccountMove(models.Model):
                 err_messages.append(_("Entry %s is not an invoice", record.name))
             if not record.line_ids.tax_ids:
                 err_messages.append(_("Invoice %s does not contain any taxes", record.name))
+            export_group = self.env['account.chart.template'].with_company(record.company_id).ref('l10n_id_tax_group_export', raise_if_not_found=False)
+            if export_group and export_group in record.invoice_line_ids.tax_ids.tax_group_id:
+                err_messages.append(self.env._("Invoice %s is an export Invoice, but e-Faktur is not available for export transactions.", record.name))
             if record.l10n_id_kode_transaksi == "07":
                 if not (record.l10n_id_coretax_add_info_07 and record.l10n_id_coretax_facility_info_07):
                     err_messages.append(_("Invoice %s doesn't contain the Additional info and Facility Stamp yet (Kode 07)", record.name))
@@ -402,7 +443,7 @@ class AccountMove(models.Model):
             "BuyerDocument": l10n_id_buyer_document_type_mapping_to_xml.get(partner.l10n_id_buyer_document_type, partner.l10n_id_buyer_document_type),
             "BuyerTin": partner.vat if partner.l10n_id_buyer_document_type == "TIN" else "0000000000000000",
             "BuyerCountry": COUNTRY_CODE_MAP.get(partner.country_id.code),
-            "BuyerDocumentNumber": partner.l10n_id_buyer_document_number or "",
+            "BuyerDocumentNumber": partner.l10n_id_buyer_document_number if partner.l10n_id_buyer_document_type != 'TIN' else "",
             "BuyerName": self.partner_id.name,
             "BuyerAdress": self.partner_id._display_address(separator=' '),
             "BuyerEmail": partner.email or "",
