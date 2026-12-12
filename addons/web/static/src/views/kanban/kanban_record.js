@@ -45,6 +45,7 @@ export const kanbanRecordProps = {
     canOpenRecords: t.any().optional(),
     canResequence: t.any().optional(),
     cardColorField: t.any().optional(),
+    className: t.string().optional(),
     colors: t.any().optional(COLORS),
     Compiler: t.any().optional(),
     deleteRecord: t.function().optional(() => () => {}),
@@ -121,22 +122,9 @@ export class KanbanRecord extends CardRenderer {
     getCardClasses() {
         const classes = super.getCardClasses().split(" ");
 
-        classes.push("o_kanban_record", "o_sample_data_disabled");
-
-        const {
-            canOpenRecords,
-            canResequence,
-            cardColorField,
-            forceGlobalClick,
-            openAction,
-            record,
-            progressBarState,
-        } = this.props;
+        const { canResequence, cardColorField, record, progressBarState } = this.props;
         if (canResequence) {
             classes.push("o_draggable");
-        }
-        if (forceGlobalClick || openAction || canOpenRecords) {
-            classes.push("cursor-pointer");
         }
         if (progressBarState) {
             const { fieldName, colors } = progressBarState.progressAttributes;
@@ -149,12 +137,6 @@ export class KanbanRecord extends CardRenderer {
         if (cardColorField) {
             const value = record.data[cardColorField];
             classes.push(`o_kanban_record_colored ${this.constructor.HIGHLIGHT_COLOR_PREFIX}${getColorIndex(value)}`);
-        }
-        if (!this.props.groupByField) {
-            classes.push("flex-grow-1 flex-md-shrink-1 flex-shrink-0");
-        }
-        if (this.props.selectionAvailable) {
-            classes.push("o_record_selection_available");
         }
         if (this.props.record.selected) {
             classes.push("o_record_selected");

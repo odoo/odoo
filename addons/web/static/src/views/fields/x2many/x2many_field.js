@@ -202,6 +202,7 @@ export class X2ManyField extends Component {
             archInfo,
             list: this.list,
             openRecord: this.openRecord.bind(this),
+            canOpenRecords: true,
             readonly: this.props.readonly || !this.activeActions.write,
         };
 

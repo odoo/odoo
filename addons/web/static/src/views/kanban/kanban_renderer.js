@@ -17,6 +17,7 @@ import { evaluateExpr } from "@web/core/py_js/py";
 import { registry } from "@web/core/registry";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { useSortable } from "@web/core/utils/sortable_owl";
+import { onWillRender } from "@web/owl2/utils";
 import { MOVABLE_RECORD_TYPES } from "@web/model/relational_model/dynamic_group_list";
 import { getMultiDragRecordIds, startMultiDrag, stopMultiDrag } from "@web/views/multi_drag";
 import { isNull } from "@web/views/utils";
@@ -52,6 +53,7 @@ export const kanbanRendererProps = {
     list: t.any(),
     deleteRecord: t.any(),
     openRecord: t.any(),
+    canOpenRecords: t.boolean().optional(),
     readonly: t.any().optional(),
     forceGlobalClick: t.any().optional(),
     noContentHelp: t.any().optional(),
@@ -101,6 +103,25 @@ export class KanbanRenderer extends Component {
             validateColumnQuickCreateExamples(this.exampleData);
         }
         this.lastCheckedRecord = null;
+        onWillRender(() => {
+            const { archInfo, forceGlobalClick, list } = this.props;
+            const classes = ["o_kanban_record", "o_sample_data_disabled"];
+            if (!list.groupByField) {
+                classes.push("flex-grow-1 flex-md-shrink-1 flex-shrink-0");
+            }
+            if (this.state.selectionAvailable) {
+                classes.push("o_record_selection_available");
+            }
+            if (
+                forceGlobalClick ||
+                archInfo.openAction ||
+                this.canOpenRecords ||
+                this.getSelection().length
+            ) {
+                classes.push("cursor-pointer");
+            }
+            this.cardClassName = classes.join(" ");
+        });
 
         // Sortable
         let dataRecordId;
@@ -302,6 +323,10 @@ export class KanbanRenderer extends Component {
     // ------------------------------------------------------------------------
     // Getters
     // ------------------------------------------------------------------------
+
+    get canOpenRecords() {
+        return this.props.archInfo.canOpenRecords && !!this.props.canOpenRecords;
+    }
 
     get canUseSortable() {
         return !this.uiService.isSmall;
