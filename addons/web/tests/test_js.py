@@ -11,6 +11,7 @@ from werkzeug.urls import url_quote_plus
 
 RE_FORBIDDEN_STATEMENTS = re.compile(r'test.*\.(only|debug)\(')
 RE_ONLY = re.compile(r'QUnit\.(only|debug)\(')
+RE_ASSET_ADDON = re.compile(r'^/(\w+)/')
 
 
 def unit_test_error_checker(message):
@@ -252,3 +253,40 @@ class MobileWebSuite(QunitCommon, HOOTCommon):
     def test_unit_mobile(self):
         # Unit tests suite (mobile)
         self.browser_js(f'/web/tests?headless&loglevel=2&preset=mobile&tag=-headless&timeout=15000{self.hoot_filters}', "", "", login='admin', timeout=2100, success_signal="[HOOT] Test suite succeeded", error_checker=unit_test_error_checker)
+
+
+@odoo.tests.tagged('post_install_l10n', '-standard')
+class L10nHOOTCommon(HOOTCommon):
+    """ Run the HOOT tests of the localization modules in the l10n builds, the
+    only builds where they are installed.
+    """
+
+    def get_hoot_filters(self):
+        filters = super().get_hoot_filters()
+        if any(sign == '+' for sign, _ in _get_filters(self._test_params)):
+            # specific tests are selected
+            return filters
+        assets = self.env['ir.qweb']._get_asset_content('web.assets_unit_tests')[0]
+        addons = {
+            RE_ASSET_ADDON.match(asset['url'])[1]
+            for asset in assets
+            if asset['filename'].endswith('.test.js')
+        }
+        l10n_addons = sorted(addon for addon in addons if 'l10n' in addon)
+        if not l10n_addons:
+            self.skipTest("No HOOT tests in the installed localization modules")
+        return ''.join(f"&id={self._generate_hash(f'@{addon}')}" for addon in l10n_addons) + filters
+
+
+class L10nWebSuite(L10nHOOTCommon, WebSuite):
+
+    @odoo.tests.no_retry
+    def test_unit_desktop(self):
+        super().test_unit_desktop()
+
+
+class L10nMobileWebSuite(L10nHOOTCommon, MobileWebSuite):
+
+    @odoo.tests.no_retry
+    def test_unit_mobile(self):
+        super().test_unit_mobile()
