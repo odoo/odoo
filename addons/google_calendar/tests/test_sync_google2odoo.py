@@ -831,6 +831,7 @@ class TestSyncGoogle2Odoo(TestSyncGoogle, MockEmail):
             'start': datetime(2021, 2, 15, 8, 0, 0),
             'stop': datetime(2021, 2, 15, 10, 0, 0),
             'need_sync': False,
+            'follow_recurrence': True,
         })
         recurrence = self.env['calendar.recurrence'].create({
             'google_id': google_id,
@@ -2671,3 +2672,55 @@ class TestSyncGoogle2Odoo(TestSyncGoogle, MockEmail):
         self.assertEqual(event.user_id, self.organizer_user)
         self.assertEqual(len(event.attendee_ids), 3)
         self.assertNotSentEmail()
+
+    @patch_api
+    def test_recurrence_update_keeps_exceptions_when_first_occurrence_moved(self):
+        recurrence_id = '4c0de517evkk3ra294lmut57vm'
+        master = {
+            'id': recurrence_id,
+            'summary': 'weekly',
+            'recurrence': ['RRULE:FREQ=WEEKLY;COUNT=3;BYDAY=MO'],
+            'start': {'dateTime': '2020-01-06T10:00:00+00:00'},
+            'end': {'dateTime': '2020-01-06T11:00:00+00:00'},
+            'reminders': {'useDefault': True},
+            'updated': self.now,
+            'guestsCanModify': True,
+        }
+        first_moved = {
+            'id': '%s_20200106T100000Z' % recurrence_id,
+            'recurringEventId': recurrence_id,
+            'summary': 'weekly',
+            'originalStartTime': {'dateTime': '2020-01-06T10:00:00+00:00'},
+            'start': {'dateTime': '2020-01-06T14:00:00+00:00'},
+            'end': {'dateTime': '2020-01-06T15:00:00+00:00'},
+            'reminders': {'useDefault': True},
+            'updated': self.now,
+            'guestsCanModify': True,
+        }
+        third_moved = {
+            'id': '%s_20200120T100000Z' % recurrence_id,
+            'recurringEventId': recurrence_id,
+            'summary': 'weekly',
+            'originalStartTime': {'dateTime': '2020-01-20T10:00:00+00:00'},
+            'start': {'dateTime': '2020-01-20T16:00:00+00:00'},
+            'end': {'dateTime': '2020-01-20T17:00:00+00:00'},
+            'reminders': {'useDefault': True},
+            'updated': self.now,
+            'guestsCanModify': True,
+        }
+        self.sync(GoogleEvent([master, first_moved, third_moved]))
+        recurrence = self.env['calendar.recurrence'].search([('google_id', '=', recurrence_id)])
+        events = recurrence.calendar_event_ids.sorted('start')
+        self.assertEqual(events.mapped('start'), [
+            datetime(2020, 1, 6, 14), datetime(2020, 1, 13, 10), datetime(2020, 1, 20, 16),
+        ])
+        event_ids_before = events.ids
+
+        # Only the title of the series changes in Google: an incremental sync
+        # sends the master alone, not the unchanged exceptions.
+        self.sync(GoogleEvent([dict(master, summary='weekly renamed', updated=self.now)]))
+        events = recurrence.calendar_event_ids.sorted('start')
+        self.assertEqual(events.mapped('start'), [
+            datetime(2020, 1, 6, 14), datetime(2020, 1, 13, 10), datetime(2020, 1, 20, 16),
+        ])
+        self.assertEqual(events.ids, event_ids_before, "occurrences must not be recreated")
