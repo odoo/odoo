@@ -949,24 +949,6 @@ class HrVersion(models.Model):
             ('divorced', self.env._('Divorced')),
         ]
 
-    @api.model
-    def _get_current_versions_domain(self):
-        """Return a domain matching the employee versions whose contract covers today.
-
-        All versions of a running contract match (not only the version in
-        effect today); contract templates (no employee) are excluded.
-
-        :rtype: list
-        """
-        today = fields.Date.context_today(self)
-        return [
-            ("contract_date_start", "<=", today),
-            "|",
-                ("contract_date_end", "=", False),
-                ("contract_date_end", ">=", today),
-            ('employee_id', '!=', False),
-        ]
-
     def _inverse_resource_calendar_id(self):
         """Copy the calendar of current versions onto their employee's ``resource.resource``.
 

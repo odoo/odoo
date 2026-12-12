@@ -4,7 +4,7 @@ import ast
 
 from markupsafe import Markup
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import AccessError
 from odoo.fields import Command, Domain
 from odoo.tools.misc import clean_context
@@ -136,13 +136,6 @@ class ResUsers(models.Model):
     private_phone = fields.Char(**related_employee_field('private_phone'), user_writeable=True)
     private_email = fields.Char(**related_employee_field('private_email'), user_writeable=True)
     km_home_work = fields.Integer(**related_employee_field('km_home_work'), user_writeable=True)
-    # res.users already have a field bank_account_id and country_id from the res.partner inheritance: don't redefine them
-    # This field no longer appears to be in use. To avoid breaking anything it must only be removed after the freeze of v19.
-    employee_bank_account_ids = fields.Many2many(
-        'res.partner.bank',
-        **related_employee_field('bank_account_ids', field_name='employee_bank_account_ids', string="Employee's Bank Accounts"),
-        user_writeable=True,
-    )
     emergency_contact = fields.Char(**related_employee_field('emergency_contact'), user_writeable=True)
     emergency_phone = fields.Char(**related_employee_field('emergency_phone'), user_writeable=True)
     visa_expire = fields.Date(**related_employee_field('visa_expire'), user_writeable=True)
@@ -151,7 +144,6 @@ class ResUsers(models.Model):
     pin = fields.Char(**related_employee_field('pin'), user_writeable=True)
     employee_count = fields.Integer(compute='_compute_employee_count')
     employee_resource_calendar_id = fields.Many2one(related='employee_id.resource_calendar_id', string="Employee's Working Hours", readonly=True)
-    bank_account_ids = fields.Many2many('res.partner.bank', **related_employee_field('bank_account_ids'))
     birthday = fields.Date(**related_employee_field('birthday'), user_writeable=True)
     birthday_public_display = fields.Boolean(**related_employee_field('birthday_public_display'), user_writeable=True)
 
@@ -163,7 +155,6 @@ class ResUsers(models.Model):
     create_employee_id = fields.Many2one('hr.employee', store=False, copy=False, string="Technical field, bind user to this employee on create")
 
     is_system = fields.Boolean(compute="_compute_is_system")
-    is_hr_user = fields.Boolean(compute='_compute_is_hr_user')
 
     monday_location_id = fields.Many2one('hr.work.location', **related_employee_field('monday_location_id', string='Mondays'), user_writeable=True)
     tuesday_location_id = fields.Many2one('hr.work.location', **related_employee_field('tuesday_location_id', string='Tuesdays'), user_writeable=True)
@@ -176,11 +167,6 @@ class ResUsers(models.Model):
     @api.depends_context('uid')
     def _compute_is_system(self):
         self.is_system = self.env.user._is_system()
-
-    @api.depends_context('uid')
-    def _compute_is_hr_user(self):
-        is_hr_user = self.env.user.has_group('hr.group_hr_user')
-        self.is_hr_user = is_hr_user
 
     @api.depends('employee_id.current_employee_skill_ids')
     @api.depends_context('uid')
@@ -253,7 +239,7 @@ class ResUsers(models.Model):
         """
         if employee.version_id.hr_responsible_id:
             return (
-                _("You are receiving this message because you are the HR Responsible of this employee."),
+                self.env._("You are receiving this message because you are the HR Responsible of this employee."),
                 employee.version_id.hr_responsible_id.partner_id.ids,
             )
         return ('', [])
@@ -292,8 +278,8 @@ class ResUsers(models.Model):
                 if partner_ids:
                     employee.message_notify(
                         body=Markup("<p>%s</p><p>%s</p><ul>%s</ul><p><em>%s</em></p>") % (
-                            _('Personal information update.'),
-                            _("The following fields were modified by %s", employee.name),
+                            self.env._('Personal information update.'),
+                            self.env._("The following fields were modified by %s", employee.name),
                             field_names,
                             reason_message,
                         ),
@@ -326,7 +312,7 @@ class ResUsers(models.Model):
         `hr.employee` can only edit their own skills, through the record rules on `hr.employee.skill`. """
         self.ensure_one()
         if not self.can_edit_skills:
-            raise AccessError(_("You are not allowed to edit the skills of this employee."))
+            raise AccessError(self.env._("You are not allowed to edit the skills of this employee."))
         employee = self.employee_id
         if employee.has_access('write'):
             employee.write({'current_employee_skill_ids': commands})
@@ -408,7 +394,7 @@ class ResUsers(models.Model):
         """
         self.ensure_one()
         if self.env.company not in self.company_ids:
-            raise AccessError(_("You are not allowed to create an employee because the user does not have access rights for %s", self.env.company.name))
+            raise AccessError(self.env._("You are not allowed to create an employee because the user does not have access rights for %s", self.env.company.name))
         return self.env['hr.employee'].create(dict(
             name=self.name,
             company_id=self.env.company.id,
@@ -421,14 +407,14 @@ class ResUsers(models.Model):
         model = 'hr.employee' if self.env.user.has_group('hr.group_hr_user') else 'hr.employee.public'
         if len(employees) > 1:
             return {
-                'name': _('Related Employees'),
+                'name': self.env._('Related Employees'),
                 'type': 'ir.actions.act_window',
                 'res_model': model,
                 'view_mode': 'kanban,list,form',
                 'domain': [('id', 'in', employees.ids)],
             }
         return {
-            'name': _('Employee'),
+            'name': self.env._('Employee'),
             'type': 'ir.actions.act_window',
             'res_model': model,
             'res_id': employees.id,
@@ -437,7 +423,7 @@ class ResUsers(models.Model):
 
     def action_related_contact(self):
         return {
-            'name': _("Related Contact"),
+            'name': self.env._("Related Contact"),
             'res_id': self.partner_id.id,
             'type': 'ir.actions.act_window',
             'res_model': 'res.partner',

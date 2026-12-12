@@ -48,10 +48,6 @@ class HrEmployeeDeparture(models.Model):
     action_date = fields.Date(string="Archive Employee On", help="Date at which the employee (and their user, if they have no"
         " other active employee) is archived, by default the day after the departure. If it is today or earlier, the"
         " departure is applied on confirmation; otherwise it is scheduled for that date.")
-    is_user_employee = fields.Boolean(
-        compute='_compute_is_user_employee',
-        export_string_translation=False,
-    )
     apply_immediately = fields.Boolean(compute="_compute_apply_immediately")
     apply_date = fields.Date(readonly=True)
     last_contract_date_end = fields.Date()
@@ -66,11 +62,6 @@ class HrEmployeeDeparture(models.Model):
         # meant to be overriden in case of notice period
         for departure in self:
             departure.departure_date = departure.dismissal_date
-
-    @api.depends('employee_id.user_id')
-    def _compute_is_user_employee(self):
-        for departure in self:
-            departure.is_user_employee = bool(departure.employee_id.user_id)
 
     @api.depends('departure_date', 'action_date')
     def _compute_apply_immediately(self):
