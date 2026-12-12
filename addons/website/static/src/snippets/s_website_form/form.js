@@ -21,7 +21,7 @@ import {
     serializeDate,
     serializeDateTime,
 } from "@web/core/l10n/dates";
-import { getParsedDataFor } from "@website/js/utils";
+import { escapeFormValue, getParsedDataFor } from "@website/js/utils";
 import { generateHTMLId } from "@web/core/utils/strings";
 
 const { DateTime } = luxon;
@@ -394,6 +394,12 @@ export class Form extends Interaction {
             }
             const inputElement = this.el.querySelector(`[name="${CSS.escape(key)}"]`);
             if (inputElement && inputElement.type !== "file") {
+                // The options of the custom "Multiple Checkboxes" fields are
+                // submitted together, separated by commas, while they can
+                // contain commas too.
+                if (inputElement.closest(".s_website_form_custom[data-type='one2many']")) {
+                    value = escapeFormValue(value);
+                }
                 formFields.push({ name: key, value: value });
             }
         });

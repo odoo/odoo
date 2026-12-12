@@ -302,6 +302,17 @@ export function getParsedDataFor(formId, parentEl) {
 }
 
 /**
+ * Escapes "\" and "," in website form values submitted as comma-separated
+ * values, allowing the server to split them back correctly.
+ *
+ * @param {string} value
+ * @returns {string}
+ */
+export function escapeFormValue(value) {
+    return value.replaceAll("\\", "\\/").replaceAll(",", "\\,");
+}
+
+/**
  * Deep clones children or parses a string into elements, with or without
  * <script> elements.
  *

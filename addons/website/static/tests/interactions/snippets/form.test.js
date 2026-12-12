@@ -653,6 +653,42 @@ test("does't contains conditional visibility(multiple checkbox)", async () => {
     expect(fieldB).not.toBeVisible();
 });
 
+test("escapes the options of custom multiple checkboxes on submit", async () => {
+    await startInteractions(/* html */ `
+        <section class="s_website_form">
+            <form action="/website/form/" data-model_name="mail.mail">
+                <div data-name="Field" class="s_website_form_field s_website_form_custom" data-type="one2many">
+                    <input type="checkbox" class="s_website_form_input" name="Options" value="a, b"/>
+                    <input type="checkbox" class="s_website_form_input" name="Options" value="c\\d"/>
+                </div>
+                <div data-name="Field" class="s_website_form_field s_website_form_custom" data-type="char">
+                    <input type="text" class="s_website_form_input" name="Text" value="e, f"/>
+                </div>
+                <div class="s_website_form_submit">
+                    <span id="s_website_form_result"></span>
+                    <a href="#" role="button" class="btn btn-primary s_website_form_send">Submit</a>
+                </div>
+            </form>
+        </section>
+    `);
+    onRpc("/website/form/mail.mail", async (request) => {
+        const formData = await request.formData();
+        expect.step([formData.get("Options"), formData.get("Text")]);
+        return {};
+    });
+    // A single checked option is escaped too.
+    await click("input[value='a, b']");
+    await click("a.s_website_form_send");
+    await animationFrame();
+    await click("input[value='c\\\\d']");
+    await click("a.s_website_form_send");
+    await animationFrame();
+    expect.verifySteps([
+        ["a\\, b", "e, f"],
+        ["a\\, b,c\\/d", "e, f"],
+    ]);
+});
+
 function formWithVisibilityRulesOnText(condition) {
     return `
         <section class="s_website_form">
