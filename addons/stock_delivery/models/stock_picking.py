@@ -186,10 +186,13 @@ class StockPicking(models.Model):
         self.carrier_id.get_return_label(self)
 
     def _get_matching_delivery_lines(self):
+        # Delivery lines don't reference their delivery method: the estimated delivery line belongs
+        # to the delivery method of the order.
+        if self.carrier_id != self.sale_id.carrier_id:
+            return self.env['sale.order.line']
         return self.sale_id.order_line.filtered(
             lambda l: l.is_delivery
             and l.currency_id.is_zero(l.price_unit)
-            and l.product_id == self.carrier_id.product_id
         )
 
     def _prepare_sale_delivery_line_vals(self):

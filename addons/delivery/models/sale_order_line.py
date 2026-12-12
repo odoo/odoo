@@ -34,12 +34,18 @@ class SaleOrderLine(models.Model):
         self.ensure_one()
         return self.is_delivery
 
+    def _prepare_invoice_line(self, **optional_values):
+        res = super()._prepare_invoice_line(**optional_values)
+        delivery_account = self.is_delivery and self.company_id.delivery_account_id
+        if delivery_account and "account_id" not in optional_values:
+            res["account_id"] = self.order_id.fiscal_position_id.map_account(delivery_account).id
+        return res
+
     def _get_accrual_domain(self, date=False):
-        """ Reused by account.accrued.orders.wizard and stock_account's
-        Stock Valuation report. """
+        """Reused by account.accrued.orders.wizard and stock_account's
+        Stock Valuation report."""
         domain = super()._get_accrual_domain(date)
-        domain = Domain.AND([domain, [('is_delivery', '=', False)]])
-        return domain
+        return Domain.AND([domain, [("is_delivery", "=", False)]])
 
     def _get_invalid_delivery_weight_lines(self):
         """Retrieve lines containing physical products with no weight defined."""
@@ -68,3 +74,27 @@ class SaleOrderLine(models.Model):
         delivery_lines = self.filtered("is_delivery")
         super(SaleOrderLine, self - delivery_lines)._compute_pricelist_item_id()
         delivery_lines.pricelist_item_id = False
+
+    def _compute_tax_ids(self):
+        """Override of `sale` to apply the taxes of the delivery method on delivery lines."""
+        delivery_lines = self.filtered(
+            lambda line: line.is_delivery and not line.product_id and line.order_id.carrier_id
+        )
+        super(SaleOrderLine, self - delivery_lines)._compute_tax_ids()
+        for line in delivery_lines:
+            line.tax_ids = line.order_id._get_delivery_line_taxes(line.order_id.carrier_id)
+
+    def _compute_invoice_policy(self):
+        """Override of `sale` to invoice delivery lines on ordered quantities, as nothing ever sets
+        their delivered quantity."""
+        delivery_lines = self.filtered("is_delivery")
+        super(SaleOrderLine, self - delivery_lines)._compute_invoice_policy()
+        delivery_lines.invoice_policy = "order"
+
+    def _search_invoice_policy(self, operator, value):
+        if operator != "in":
+            return NotImplemented
+        domain = Domain("is_delivery", "=", False) & super()._search_invoice_policy(operator, value)
+        if "order" in value:
+            domain |= Domain("is_delivery", "=", True)
+        return domain
