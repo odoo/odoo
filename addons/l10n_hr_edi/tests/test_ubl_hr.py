@@ -290,10 +290,14 @@ class TestL10nHrEdiXml(TestL10nHrEdiCommon, AccountTestInvoicingCommon):
 
     def test_export_invoice_with_no_oib(self):
         """
-        Test that OIB is substituted correctly from VAT when it is not explicitly set on partner.
+        Test that OIB is substituted correctly from VAT when it is not explicitly set on partner,
+        even if a company registry is set.
         """
         self.setup_partner_as_hr(self.env.company.partner_id)
-        self.env.company.partner_id.l10n_hr_personal_oib = False
+        self.env.company.partner_id.write({
+            'l10n_hr_personal_oib': False,
+            'company_registry': '080123456',
+        })
         self.setup_partner_as_hr_alt(self.partner_a)
         tax = self.env['account.chart.template'].ref('VAT_S_IN_ROC_25')
 
