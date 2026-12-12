@@ -1048,35 +1048,12 @@ class AccountMove(models.Model):
         self.ensure_one()
         partner = self.commercial_partner_id
         return (
-            not self._l10n_it_edi_is_simplified_checks()
-            and partner._l10n_it_edi_export_check([
-                'partner_address_missing',
-                'partner_simplified',
-            ]).keys() == {'l10n_it_edi_partner_address_missing'}
+            not self.l10n_it_edi_is_self_invoice
+            and (self.company_id.l10n_it_tax_system == 'RF19' or self.amount_total <= 400)
+            and self._l10n_it_edi_has_incomplete_address(partner)
+            and partner._l10n_it_edi_is_italian()
+            and not partner._l10n_it_edi_is_public_administration()
         )
-
-    def _l10n_it_edi_is_simplified_checks(self):
-        """ Warnings can be ignored by setting `l10n_it_document_type in ('TD07', 'TD08', 'TD09')'`
-            in the optional `l10n_it_edi_ndd` module
-        """
-        errors = {}
-        build_error = self._l10n_it_edi_build_move_error
-
-        if wrong_amount_moves := self.filtered(lambda move:
-            move.company_id.l10n_it_tax_system != 'RF19' and move.amount_total > 400
-        ):
-            errors['l10n_it_edi_move_simplified_amount'] = build_error(self.env._(
-                "Simplified Invoices (TD07, TD08, TD09) can only be issued for a total amount of up to 400€."
-                " Please issue an ordinary invoice instead."),
-                records=wrong_amount_moves,
-            )
-        if reverse_charge_moves := self.filtered(lambda move: move.l10n_it_edi_is_self_invoice):
-            errors['l10n_it_edi_move_simplified_self_invoice'] = build_error(self.env._(
-                "Simplified Invoices (TD07, TD08, TD09) cannot be used for self-invoices."
-                " Please issue an ordinary invoice instead."),
-                records=reverse_charge_moves,
-            )
-        return errors
 
     def _l10n_it_edi_is_professional_fees(self):
         """
@@ -2147,98 +2124,192 @@ class AccountMove(models.Model):
     def _l10n_it_edi_export_data_check(self):
         """ This function checks the Settings, Company, Partners, Moves involved in the
             sending activity and returns an errors dictionary ready for the
-            actionable_errors widget to display. """
+            actionable_errors widget to display.
+            The checks are grouped, so the user sees one banner per group of related checks. """
+        checkers = self._l10n_it_edi_export_data_checkers()
+        return self._l10n_it_edi_process_checkers(checkers)
 
-        companies = self.mapped("company_id")
-        companies_partners = companies.mapped("partner_id")
+    def _l10n_it_edi_export_data_checkers(self):
+        """ Each checker gives the records to check, the banner to show and its checks.
+            A check is a `(code, function)` key returning True on invalid records,
+            and the detail added to the banner when some records fail it. """
+        many = len(self) > 1
+        today = fields.Date.context_today(self)
+        companies = self.company_id
+
+        # Partners: ordinary invoices need a full address, simplified ones only a country
         moves_simplified, moves_full = self.partitioned(lambda m: m._l10n_it_edi_is_simplified())
+        companies_partners = companies.partner_id
+        full_partners = moves_full.commercial_partner_id - companies_partners
+        simplified_partners = moves_simplified.commercial_partner_id - companies_partners - full_partners
+        representatives = companies.l10n_it_tax_representative_partner_id - companies_partners - simplified_partners - full_partners
+        list_view = self.env.ref('l10n_it_edi.res_partner_tree_l10n_it', raise_if_not_found=False)
+        partner_views = [(list_view.id if list_view else False, 'list'), (False, 'form')] if many else [(False, 'form')]
 
-        full = moves_full.mapped("commercial_partner_id").filtered(lambda p: p not in companies_partners)
-        simplified = moves_simplified.mapped("commercial_partner_id").filtered(lambda p: p not in companies_partners | full)
-        representatives = companies.mapped("l10n_it_tax_representative_partner_id").filtered(lambda p: p not in companies_partners | simplified | full)
+        def check_vat_and_codice(record):
+            return not record.vat and not record.l10n_it_codice_fiscale
 
-        return {
-            **companies._l10n_it_edi_export_check(),
-            **full._l10n_it_edi_export_check(['partner_address_missing']),
-            **simplified._l10n_it_edi_export_check(['partner_country_missing', 'partner_simplified']),
-            **(simplified | full)._l10n_it_edi_export_check(['partner_vat_codice_fiscale_missing']),
-            **representatives._l10n_it_edi_export_check(['partner_vat_missing']),
-            **self._l10n_it_edi_base_export_check(),
-            **self._l10n_it_edi_export_taxes_check(),
+        def is_public_administration(move):
+            return move.commercial_partner_id._l10n_it_edi_is_public_administration()
+
+        def check_pa_origin_document(move):
+            """ Public Administration invoices need the Origin Document Type """
+            return (
+                is_public_administration(move)
+                and not move.l10n_it_origin_document_type
+            )
+
+        def check_cig_cup_origin_document(move):
+            """ CIG/CUP set for a partner with a 7 characters PA index needs the Origin Document Type """
+            return (
+                len(move.commercial_partner_id.l10n_it_pa_index or '') == 7
+                and (move.l10n_it_cig or move.l10n_it_cup)
+                and not move.l10n_it_origin_document_type
+            )
+
+        # Invoices exported with a simplified document type (TD07, TD08, TD09), computed once
+        simplified_document_moves = self.filtered(lambda m: m._l10n_it_edi_is_simplified_document_type(m._l10n_it_edi_get_document_type()))
+
+        def is_simplified(move):
+            return move in simplified_document_moves
+
+        def check_simplified_partner(move):
+            partner = move.commercial_partner_id
+            return not partner._l10n_it_edi_is_italian() or partner._l10n_it_edi_is_public_administration()
+
+        def check_line_tax(kind, max_len, min_len=0):
+            def check(move):
+                return any(
+                    not (min_len <= len(line.tax_ids._l10n_it_filter_kind(kind)) <= max_len)
+                    for line in move.invoice_line_ids
+                    if line.display_type == 'product'
+                )
+            return check
+
+        # Banners about the invoices themselves; their button opens them when there are several
+        invoices = {
+            'records': self,
+            'action': many and {'name': self.env._("Invoices to check")},
+            'action_text': self.env._("View Invoice(s)"),
         }
 
-    def _l10n_it_edi_build_move_error(self, message, records=None, level='warning'):
-        return {
-            'message': message,
-            'level': level,
-            **({
-                'action_text': _("View invoices"),
-                'action': (records or self)._get_records_action(name=_("Invoices to check")),
-            } if len(self) > 1 else {}),
-        }
-
-    def _l10n_it_edi_base_export_check(self):
-        errors = {}
-
-        build_error = self._l10n_it_edi_build_move_error
-
-        if pdf_moves := self.filtered(lambda move: move.invoice_pdf_report_file and not move.l10n_it_edi_attachment_file):
-            message = _("Please delete the PDF attachment before sending to the SDI. Odoo will regenerate the PDF, making sure everything is consistent with the XML.")
-            errors['l10n_it_edi_pdf_already_generated'] = build_error(message=message, records=pdf_moves)
-
-        if moves := self.filtered(lambda move: move.l10n_it_edi_is_self_invoice and move._l10n_it_edi_services_or_goods() == 'both'):
-            errors['l10n_it_edi_move_rc_mixed_product_types'] = build_error(
-                message=_("Cannot apply Reverse Charge to bills which contains both services and goods."),
-                records=moves)
-
-        if pa_moves := self.filtered(lambda move: move.commercial_partner_id._l10n_it_edi_is_public_administration()):
-            if moves := pa_moves.filtered(lambda move: not move.l10n_it_origin_document_type):
-                message = _("Partner(s) belongs to the Public Administration, please fill out Origin Document Type field in the Electronic Invoicing tab.")
-                errors['move_missing_origin_document'] = build_error(message=message, records=moves)
-            today = fields.Date.context_today(self)
-            if moves := pa_moves.filtered(lambda move: move.l10n_it_origin_document_date and move.l10n_it_origin_document_date > today):
-                message = _("The Origin Document Date cannot be in the future.")
-                errors['l10n_it_edi_move_future_origin_document_date'] = build_error(message=message, records=moves)
-        if pa_moves := self.filtered(lambda move: len(move.commercial_partner_id.l10n_it_pa_index or '') == 7):
-            if moves := pa_moves.filtered(lambda move: not move.l10n_it_origin_document_type and (move.l10n_it_cig or move.l10n_it_cup)):
-                message = _("CIG/CUP fields of partner(s) are present, please fill out Origin Document Type field in the Electronic Invoicing tab.")
-                errors['move_missing_origin_document_field'] = build_error(message=message, records=moves)
-        if simplified_moves := self.filtered(lambda move: move._l10n_it_edi_is_simplified_document_type(move._l10n_it_edi_get_document_type())):
-            errors.update(simplified_moves._l10n_it_edi_is_simplified_checks())
-            errors.update(simplified_moves.commercial_partner_id._l10n_it_edi_export_check(['partner_simplified']))
-        return errors
-
-    def _l10n_it_edi_export_taxes_check(self):
-        errors = {}
-        for kind_code, kind_desc, min_len, max_len in (
-            ('vat', _('VAT'), 1, 1),
-            ('withholding_no_enasarco', _('Withholding'), 0, 1),
-            ('pension_fund', _('Pension Fund'), 0, 2),
-        ):
-            errors.update(self._l10n_it_edi_check_lines_for_tax_kind(kind_code, kind_desc, min_len, max_len))
-        return errors
-
-    def _l10n_it_edi_check_lines_for_tax_kind(self, kind_code, kind_desc, min_len=1, max_len=1):
-        assert min_len in (0, 1)
-
-        if self.invoice_line_ids.filtered(lambda line:
-            line.display_type == 'product'
-            and not (min_len <= len(line.tax_ids._l10n_it_filter_kind(kind_code)) <= max_len)
-        ):
-            return {
-                f'l10n_it_edi_move_{kind_code}_tax_per_line': {
-                    'message': _(
-                        "Invoices must have %(number)s one %(kind)s tax set per line.",
-                        number=_("exactly") if min_len == 1 else _("at most"),
-                        kind=kind_desc,
-                    ),
-                    **({
-                        'action_text': _("View invoice(s)"),
-                        'action': self._get_records_action(name=_("Check taxes on invoice lines")),
-                    } if len(self) > 1 else {}),
+        return [
+            {
+                'key': 'l10n_it_edi_company_config_missing',
+                'records': companies,
+                'action': {'name': self.env._("Check Company Data")},
+                'action_text': self.env._("View Company/ies"),
+                'message': self.env._("Your company is missing %(list)s."),
+                'checks': {
+                    ('vat_codice', check_vat_and_codice):
+                        self.env._("a VAT number or Fiscal Code"),
+                    ('incomplete_address', lambda r: self._l10n_it_edi_has_incomplete_address(r.partner_id)):
+                        self.env._("a complete address (Street, City, Zipcode, Country)"),
+                    ('tax_system', lambda r: not r.l10n_it_tax_system):
+                        self.env._("a tax system"),
                 },
+            },
+            {
+                'key': 'l10n_it_edi_partner_config_missing',
+                'records': full_partners | simplified_partners | representatives,
+                'action': {'name': self.env._("Check Partner(s)"), 'views': partner_views},
+                'action_text': self.env._("View Partner(s)"),
+                'message': self.env._("Partner(s) are missing %(list)s."),
+                'checks': {
+                    ('vat_codice', lambda r: r in (full_partners | simplified_partners) and check_vat_and_codice(r)):
+                        self.env._("a VAT number or Fiscal Code"),
+                    ('incomplete_address', lambda r: r in full_partners and self._l10n_it_edi_has_incomplete_address(r)):
+                        self.env._("a complete address (Street, City, Zipcode, Country)"),
+                    ('country', lambda r: r in simplified_partners and not r.country_id):
+                        self.env._("a Country (for simplified invoices)"),
+                    ('representative_vat', lambda r: r in representatives and not r.vat):
+                        self.env._("a VAT number"),
+                },
+            },
+            {
+                **invoices,
+                'key': 'l10n_it_edi_move',
+                'message': self.env._("Some Invoices are invalid: %(list)s"),
+                'checks': {
+                    ('pdf_already_generated', lambda r: r.invoice_pdf_report_file and not r.l10n_it_edi_attachment_file):
+                        self.env._("Delete the attached PDF, so Odoo can regenerate it consistent with the XML"),
+                    ('products_and_services_mixed', lambda r: r.l10n_it_edi_is_self_invoice and r._l10n_it_edi_services_or_goods() == 'both'):
+                        self.env._("Reverse Charge cannot apply to bills with both services and goods"),
+                    ('origin_document_date', lambda r: is_public_administration(r) and r.l10n_it_origin_document_date and r.l10n_it_origin_document_date > today):
+                        self.env._("Origin Document Date in the future"),
+                    ('simplified_amount', lambda r: is_simplified(r) and r.company_id.l10n_it_tax_system != 'RF19' and r.amount_total > 400):
+                        self.env._("Simplified invoices (TD07, TD08, TD09) are only for totals up to 400€, please issue an ordinary invoice"),
+                    ('simplified_self_invoice', lambda r: is_simplified(r) and r.l10n_it_edi_is_self_invoice):
+                        self.env._("Simplified invoices (TD07, TD08, TD09) cannot be self-invoices, please issue an ordinary invoice"),
+                    ('simplified_partner', lambda r: is_simplified(r) and check_simplified_partner(r)):
+                        self.env._("Simplified invoices (TD07, TD08, TD09) are only for domestic partners outside the Public Administration, please issue an ordinary invoice"),
+                },
+            },
+            {
+                **invoices,
+                'key': 'l10n_it_edi_move_missing_origin_document_type',
+                'message': self.env._("Set the following missing information: %(list)s on the Electronic Invoicing tab."),
+                'checks': {
+                    ('pa_origin_document', check_pa_origin_document):
+                        self.env._("Origin Document Type field"),
+                    ('cig_cup_origin_document', check_cig_cup_origin_document):
+                        self.env._("Origin Document Type field"),
+                },
+            },
+            {
+                **invoices,
+                'key': 'l10n_it_edi_move_invalid_tax_per_line',
+                'message': self.env._("Invoices must have: %(list)s."),
+                'checks': {
+                    ('vat', check_line_tax('vat', max_len=1, min_len=1)):
+                        self.env._("exactly one VAT tax set per line"),
+                    ('withholding', check_line_tax('withholding_no_enasarco', max_len=1)):
+                        self.env._("at most one Withholding tax set per line"),
+                    ('pension_fund', check_line_tax('pension_fund', max_len=2)):
+                        self.env._("at most two Pension Fund taxes set per line"),
+                },
+            },
+        ]
+
+    def _l10n_it_edi_process_checkers(self, checkers):
+        """ Runs the checkers and builds one alert per checker for the actionable_errors widget.
+            The failed checks' details fill the `%(list)s` of the checker's message, and the
+            action opens the failing records. In tests, `codes` lists the failed checks. """
+        alerts = {}
+        for checker in checkers:
+            records = checker['records']
+            failing_records = records.browse()
+            details = []
+            codes = []
+            for (code, check), detail in checker['checks'].items():
+                if invalid_records := records.filtered(check):
+                    failing_records |= invalid_records
+                    if detail not in details:  # two checks can ask for the same field
+                        details.append(detail)
+                    codes.append(code)
+            if not details:
+                continue
+            alert = {
+                'message': checker['message'] % {'list': ', '.join(details)},
+                'level': checker.get('level', 'warning'),
             }
-        return {}
+            if checker.get('action'):
+                alert['action_text'] = checker['action_text']
+                alert['action'] = failing_records._get_records_action(**checker['action'])
+            if modules.module.current_test:
+                alert['codes'] = codes
+            alerts[checker['key']] = alert
+        return alerts
+
+    @api.model
+    def _l10n_it_edi_has_incomplete_address(self, partner):
+        """ Street (or Street 2), Zipcode, City and Country are all needed for an ordinary invoice """
+        return (
+            (not partner.street and not partner.street2)
+            or not partner.zip
+            or not partner.city
+            or not partner.country_id
+        )
 
     def _l10n_it_edi_get_formatters(self):
         def format_alphanumeric(text, maxlen=None):
