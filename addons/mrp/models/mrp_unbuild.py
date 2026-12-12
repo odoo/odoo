@@ -295,7 +295,8 @@ class MrpUnbuild(models.Model):
         return self.env['stock.move'].create({
             'date': self.create_date,
             'product_id': move.product_id.id,
-            'product_uom_qty': move.quantity * factor,
+            # the scrapped part of a component is lost, rebuild without it
+            'product_uom_qty': (move.quantity - move.expected_scrap_qty) * factor,
             'uom_id': move.uom_id.id,
             'procure_method': 'make_to_stock',
             'location_dest_id': location_dest_id.id,
