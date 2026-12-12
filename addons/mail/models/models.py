@@ -161,7 +161,10 @@ class Base(models.AbstractModel):
         :return: list of valid field names that can be used to retrieve
           a partner (customer) on the record;
         """
-        partner_fnames = [fname for fname in ('partner_id', 'partner_ids') if fname in self]
+        partner_fnames = [
+            fname for fname in ('partner_id', 'partner_ids')
+            if fname in self and self._fields[fname].comodel_name == 'res.partner'
+        ]
         if not partner_fnames and introspect_fields:
             partner_fnames = [
                 fname for fname, fvalue in self._fields.items()
