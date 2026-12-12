@@ -73,7 +73,7 @@ class TestExpiringLeaves(HttpCase, TestHrHolidaysCommon):
             })],
         })
 
-    @users('enguerran')
+    @users('enguerran.holidays')
     def test_no_carried_over_leaves(self):
         """
         The accrual plan:
@@ -143,7 +143,7 @@ class TestExpiringLeaves(HttpCase, TestHrHolidaysCommon):
                          number_of_accrued_days - leave.number_of_days,
                          "All the remaining days of the allocation will expire")
 
-    @users('enguerran')
+    @users('enguerran.holidays')
     def test_carried_over_leaves_with_maximum(self):
         """
         The accrual plan:
@@ -217,7 +217,7 @@ class TestExpiringLeaves(HttpCase, TestHrHolidaysCommon):
                          number_of_accrued_days - leave.number_of_days - carryover_limit,
                          "All the remaining days of the allocation will expire")
 
-    @users('enguerran')
+    @users('enguerran.holidays')
     def test_allocation_with_max_carryover_and_expiring_allocation(self):
         """
         The accrual plan:
@@ -332,7 +332,7 @@ class TestExpiringLeaves(HttpCase, TestHrHolidaysCommon):
                         (number_of_accrued_days - leave.number_of_days - carryover_limit) + number_of_accrued_days,
                         "All the remaining days of the allocation will expire")
 
-    @users('enguerran')
+    @users('enguerran.holidays')
     def test_expiring_allocation_without_carried_over_leaves(self):
         """
         The accrual plan:
@@ -401,7 +401,7 @@ class TestExpiringLeaves(HttpCase, TestHrHolidaysCommon):
                          number_of_accrued_days,
                          "All the remaining days of the allocation will expire")
 
-    @users('enguerran')
+    @users('enguerran.holidays')
     def test_expiration_date(self):
         """
         The accrual plan:
@@ -464,7 +464,7 @@ class TestExpiringLeaves(HttpCase, TestHrHolidaysCommon):
             # Assert the number of expiring leaves
             self.assertEqual(allocation_data[logged_in_emp][0][1]['closest_allocation_remaining'], 5)
 
-    @users('enguerran')
+    @users('enguerran.holidays')
     def test_expiration_date_2(self):
         """
         - Define an accrual plan:
@@ -536,7 +536,7 @@ class TestExpiringLeaves(HttpCase, TestHrHolidaysCommon):
                     (target_date + relativedelta(month=10)).strftime('%m/%d/%Y'),
                     "The expiration date should be the expiration date of the second allocation because no days will expire on carryover date")
 
-    @users('enguerran')
+    @users('enguerran.holidays')
     def test_no_carried_over_leaves_for_flexible_resource(self):
         """
         Identical test to test_no_carried_over_leaves but with a flexible resource calendar. The test aims to verify that
@@ -619,7 +619,7 @@ class TestExpiringLeaves(HttpCase, TestHrHolidaysCommon):
                          number_of_accrued_days - leave.number_of_days,
                          "All the remaining days of the allocation will expire")
 
-    @users('enguerran')
+    @users('enguerran.holidays')
     def test_no_carried_over_leaves_for_fully_flexible_resource(self):
         """
         /!\\ Fully Flexible Resource should not take leaves. However the test aims to verify that the expiration date
@@ -706,7 +706,7 @@ class TestExpiringLeaves(HttpCase, TestHrHolidaysCommon):
         self.assertEqual(round(allocation_data[logged_in_emp][0][1]['closest_allocation_duration']), working_days_equivalent_needed,
                             "The closest allocation duration should be the number of working days equivalent (24 hours/day) remaining before the allocation expires")
 
-    @users('enguerran')
+    @users('enguerran.holidays')
     def test_carried_over_days_expiration_date(self):
         """
         This test case aims to assert that carried_over_days_expiration_date is taken into account when the
@@ -785,7 +785,7 @@ class TestExpiringLeaves(HttpCase, TestHrHolidaysCommon):
             # Assert the number of expiring leaves
             self.assertEqual(allocation_data[logged_in_emp][0][1]['closest_allocation_remaining'], 3)
 
-    @users('enguerran')
+    @users('enguerran.holidays')
     def test_carried_over_days_expiration_date_2(self):
         """
         This tess case aims to assert that the number of expiring leaves on carried_over_days_expiration_date is

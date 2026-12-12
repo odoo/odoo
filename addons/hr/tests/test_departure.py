@@ -9,7 +9,7 @@ from odoo import Command
 from odoo.exceptions import ValidationError
 
 from odoo.addons.hr.tests.common import TestHrCommon
-from odoo.addons.mail.tests.common import MailCase
+from odoo.addons.mail.tests.common import ENABLED_MAIL_CONTEXT, MailCase
 from odoo.tests import Form
 
 
@@ -19,12 +19,14 @@ class TestDeparture(MailCase, TestHrCommon):
     @freeze_time('2025-01-01')
     def setUpClass(cls):
         super().setUpClass()
+        # these tests check the chatter of the employees
+        cls.env = cls.env(context=dict(cls.env.context, **ENABLED_MAIL_CONTEXT))
         cls.emp_boss = cls.env['hr.employee'].create({
             'name': "Nice boss",
             'contract_date_start': date.today(),
         })
 
-        cls.emp_A, cls.emp_B, cls.emp_C, cls.emp_D = cls.env['hr.employee'].create([
+        cls.emp_A, cls.emp_D = cls.env['hr.employee'].create([
             {
                 'name': f'Employee {code}',
                 'parent_id': cls.emp_boss.id,
@@ -32,7 +34,7 @@ class TestDeparture(MailCase, TestHrCommon):
                 'work_email': f'employee_{code}@example.com',
                 'contract_date_start': date(2025, 2, 1),
                 'contract_date_end': False,
-            } for code in ['A', 'B', 'C', 'D']
+            } for code in ['A', 'D']
         ])
 
         cls.user_A = cls.env['res.users'].create({
