@@ -14,6 +14,7 @@ from odoo.addons.crm.tests.common import TestCrmCommon
 from odoo.addons.mail.controllers.thread import ThreadController
 from odoo.addons.mail.tests.common import mail_new_test_user
 from odoo.addons.http_routing.tests.common import MockRequest
+from odoo.addons.website.tests.common import HttpCaseMobileFilters
 from odoo.addons.website_crm_partner_assign.controllers.main import (
     WebsiteAccount,
     WebsiteCrmPartnerAssign,
@@ -95,6 +96,40 @@ class TestPartnerAssign(TransactionCase):
             lead_forwarded.action_forward()
         except:
             pass
+
+    def test_partners_industry_filter(self):
+        """ Resellers are filtered and counted by the industries of their references. """
+        Partner = self.env['res.partner']
+        slug = self.env['ir.http']._slug
+        # "Filter Industries" is a website option, disabled by default
+        self.env.ref('website_crm_partner_assign.industries_setting').active = True
+        grade = self.env['res.partner.grade'].create({'name': "Filter Gold", 'website_published': True})
+        retail, bank = self.env['res.partner.industry'].create([{'name': "Retail"}, {'name': "Bank"}])
+        reseller_retail, reseller_bank, reseller_both = Partner.create([{
+            'name': name,
+            'vat': f"FILTER{index}",  # resellers are companies
+            'website_published': True,
+            'grade_id': grade.id,
+            # the own industry of a reseller is not the one of its references
+            'industry_id': bank.id if name == "Retail Reseller" else False,
+        } for index, name in enumerate(("Retail Reseller", "Bank Reseller", "Generalist Reseller"))])
+        Partner.create([
+            {'name': "Shop", 'industry_id': retail.id, 'assigned_partner_id': reseller_retail.id},
+            {'name': "Bank", 'industry_id': bank.id, 'assigned_partner_id': reseller_bank.id},
+            {'name': "Mall", 'industry_id': retail.id, 'assigned_partner_id': reseller_both.id},
+            {'name': "Mall Bank", 'industry_id': bank.id, 'assigned_partner_id': reseller_both.id},
+        ])
+
+        with MockRequest(self.env, website=self.env.ref('base.default_website')):
+            values = WebsiteCrmPartnerAssign()._get_partners_values(
+                grade=grade, country_all='True', industry=slug(retail))
+            # the other filters keep the selected industry
+            grade_url = values['keep_partners_url'](grade=grade.id)
+
+        self.assertEqual(values['partners'], reseller_both + reseller_retail)
+        self.assertEqual(values['industry_counts'], {retail: 2, bank: 2})
+        self.assertEqual(values['all_industries_count'], 3)
+        self.assertIn(f'industry={slug(retail)}', grade_url)
 
 
 @tagged('lead_portal')
@@ -480,3 +515,20 @@ class TestPublish(HttpCase):
         self.assertNotIn(self.group_partner_manager.id, self.user_test.group_ids.ids, "User should not be a group_partner_manager")
         self.assertNotIn(self.group_restricted_editor.id, self.user_test.group_ids.ids, "User should not be a group_restricted_editor")
         self.start_tour(self.env['website'].get_client_action_url('/partners'), 'test_cannot_publish_partner', login="testtest")
+
+
+@tagged('post_install', '-at_install')
+class TestPartnersMobileFilters(HttpCaseMobileFilters):
+
+    def test_mobile_filters(self):
+        grades = self.env['res.partner.grade'].create([
+            {'name': "Mobile Filter Option", 'website_published': True},
+            {'name': "Mobile Filter Second", 'website_published': True},
+        ])
+        self.env['res.partner'].create([{
+            'name': name,
+            'vat': f"MOBILE{grade.id}",  # resellers are companies
+            'website_published': True,
+            'grade_id': grade.id,
+        } for name, grade in zip(("Mobile Filter Match", "Mobile Filter Other"), grades)])
+        self._check_mobile_filter('/partners')

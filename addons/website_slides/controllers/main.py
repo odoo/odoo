@@ -465,6 +465,17 @@ class WebsiteSlides(WebsiteProfile):
         else:
             search_tags = request.env['slide.channel.tag']
 
+        domain_search = request.env['slide.channel']._search_build_domain(
+            [], fuzzy_search_term or search, details[0]['search_fields'], details[0].get('search_extra'))
+
+        search_tags, available_tags_by_group = request.env['slide.channel']._search_get_available_tags(
+            domains=[*details[0]['base_domain'], domain_search],
+            tag_domains=details[0]['tag_domains'],
+            categories=tag_groups,
+            search_tags=search_tags,
+            pinned_category_id=post.pop('pinned_section_id', ''),
+        )
+
         render_values = self._slide_render_context_base()
         render_values.update(self._prepare_user_values(**post))
         render_values.update(self._slides_channel_user_values(
@@ -483,12 +494,16 @@ class WebsiteSlides(WebsiteProfile):
             'slide_query_url': QueryURL('/slides', ['tag']),
             'pager': self.env.website.pager(
                 url=request.httprequest.path.partition('/page/')[0],
-                url_args=request.httprequest.args.to_dict(),
+                url_args={
+                    key: value for key, value in request.httprequest.args.items()
+                    if key != 'pinned_section_id'
+                },
                 total=search_count,
                 page=page,
                 step=page_size,
                 scope=3) if page else False,
             'structured_data': channels._render_jsonld(),
+            'available_tags_by_group': available_tags_by_group,
         })
 
         return render_values

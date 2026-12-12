@@ -3058,6 +3058,13 @@ input[value*="data-oe-translation-source-sha"] {
     }
 }
 
+/* Keep the filters panel and its backdrop fixed so they overlay the page
+   instead of taking up space. */
+.o_website_filters_offcanvas.offcanvas,
+.o_website_filters_offcanvas ~ .offcanvas-backdrop {
+    position: fixed;
+}
+
 /* Notification */
 .o_notification_manager .o_notification {
     --Notification__background-color: var(--body-bg);
