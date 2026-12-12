@@ -4,8 +4,11 @@
         <field name="name">Products</field>
         <field name="res_model">product.product</field>
         <field name="context">{'location': active_id, 'search_default_real_stock_available': 1, 'search_default_virtual_stock_available': 1,
-                    'search_default_virtual_stock_negative': 1, 'search_default_real_stock_negative': 1, 'create': False}</field>
+                    'search_default_virtual_stock_negative': 1, 'search_default_real_stock_negative': 1}</field>
         <field name="search_view_id" ref="stock.stock_product_search_form_view"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('product.product_product_view_list_no_create')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('product.product_product_view_form_no_create')})]"/>
     </record>
 
     <record id="view_location_form" model="ir.ui.view">
