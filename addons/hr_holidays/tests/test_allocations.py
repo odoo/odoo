@@ -680,6 +680,46 @@ class TestAllocations(TestHrHolidaysCommon):
 
         self.assertEqual(employee.allocation_display, '0')
 
+    def test_logs_allocation_and_leave(self):
+        """ Assert the logs computation works properly for regular allocation """
+        with freeze_time('2025-05-15'):
+            allocation = self.env['hr.leave.allocation'].create({
+                'name': '5 days Allocation',
+                'work_entry_type_id': self.work_entry_type_paid.id,
+                'number_of_days': 5,
+                'employee_id': self.employee.id,
+                'date_from': '2026-01-01',
+                'date_to': '2026-05-01',
+            })
+            self.env['hr.leave'].create([{
+                'name': 'Leave Request',
+                'work_entry_type_id': self.work_entry_type_paid.id,
+                'request_date_from': date_from,
+                'request_date_to': date_to,
+                'employee_id': self.employee.id,
+            } for date_from, date_to in (('2026-03-02', '2026-03-03'), ('2026-05-01', '2026-05-01'))])
+            # The allocation hasn't started yet, no logs expected
+            logs = allocation._process_accrual_plans(date(2025, 12, 1), return_logs=True)[1]
+            self.assertEqual(logs[allocation], {})
+
+        expected_logs = {
+            date(2026, 1, 1): {'allocated_duration': 5, 'leaves_taken': 0},
+            date(2026, 3, 2): {'allocated_duration': 5, 'leaves_taken': 2},
+            # The leave on the last day of the allocation is logged, the allocation expires the next day
+            date(2026, 5, 1): {'allocated_duration': 5, 'leaves_taken': 3},
+            date(2026, 5, 2): {'allocated_duration': 0, 'leaves_taken': 0},
+        }
+        with freeze_time('2026-01-15'):
+            result = allocation._process_accrual_plans(date(2026, 12, 1))
+            data, logs = allocation._process_accrual_plans(date(2026, 12, 1), return_logs=True)
+            self.assertEqual(data, result)
+            self.assertEqual(logs[allocation], expected_logs)
+
+        with freeze_time('2026-06-01'):
+            self.env['hr.leave.allocation']._get_to_update_accrual_allocations()._update_accrual()
+            logs = allocation._process_accrual_plans(date(2026, 12, 1), return_logs=True)[1]
+            self.assertEqual(logs[allocation], expected_logs)
+
     @freeze_time('2024-03-25')
     def test_refuse_validated_allocation_with_leaves(self):
         """
