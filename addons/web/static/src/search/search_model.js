@@ -348,7 +348,7 @@ export class SearchModel extends EventBus {
             this.display = this._getDisplay(config.display);
             this._reconciliateFavorites();
             if (!this.searchPanelInfo.loaded) {
-                return this._reloadSections();
+                return this._restoreSections();
             }
             return;
         }
@@ -749,6 +749,24 @@ export class SearchModel extends EventBus {
     exportState() {
         const state = { query: [], searchItems: {} };
         execute(mapToArray, this, state);
+        state.searchPanelInfo = { ...state.searchPanelInfo, loaded: false };
+        for (const [, section] of state.sections) {
+            if (section.type === "category") {
+                section.values = section.values.filter(([id]) => id === false);
+                section.rootIds = [false];
+            } else {
+                const isChecked = ([, value]) => value.checked;
+                section.values = section.values.filter(isChecked);
+                if (section.groups) {
+                    section.groups = section.groups.filter(
+                        ([, group]) => group.state || group.values.some(isChecked)
+                    );
+                    for (const [, group] of section.groups) {
+                        group.values = group.values.filter(isChecked);
+                    }
+                }
+            }
+        }
         return state;
     }
 
@@ -1004,6 +1022,62 @@ export class SearchModel extends EventBus {
         const category = this.sections.get(sectionId);
         category.activeValueId = valueId;
         this._notify();
+    }
+
+    /**
+     * Loads the next children of a value of a category (the roots if no
+     * value is given), when they haven't all been fetched yet.
+     * @param {number} sectionId
+     * @param {number|false} [valueId=false]
+     */
+    async loadCategoryChildren(sectionId, valueId = false) {
+        const category = this.sections.get(sectionId);
+        const parent = valueId === false ? null : category.values.get(valueId);
+        const loadedIds = parent
+            ? parent.childrenIds
+            : category.rootIds.filter((id) => id !== false);
+        const result = await this.orm.call(
+            this.resModel,
+            "search_panel_select_range",
+            [category.fieldName],
+            {
+                ...this._getCategoryRangeKwargs(
+                    category,
+                    this._getFilterDomain(),
+                    this.searchDomain
+                ),
+                depth: 3,
+                offset: loadedIds.length,
+                parent_id: valueId,
+            }
+        );
+        this._addCategoryChildren(sectionId, result);
+        if (parent) {
+            parent.__child_count = result.child_count;
+        } else {
+            category.childCount = result.child_count;
+        }
+    }
+
+    /**
+     * Adds the values fetched by `loadCategoryChildren` to the tree.
+     * @param {number} sectionId
+     * @param {Object} result
+     */
+    _addCategoryChildren(sectionId, result) {
+        const category = this.sections.get(sectionId);
+        for (const value of result.values) {
+            if (category.values.has(value.id)) {
+                continue;
+            }
+            const parentId = value[result.parent_field] || false;
+            category.values.set(value.id, Object.assign({}, value, { childrenIds: [], parentId }));
+            if (parentId) {
+                category.values.get(parentId).childrenIds.push(value.id);
+            } else {
+                category.rootIds.push(value.id);
+            }
+        }
     }
 
     /**
@@ -1613,6 +1687,9 @@ export class SearchModel extends EventBus {
         if (category.hierarchize) {
             category.parentField = parentField;
         }
+        if (result.child_count !== undefined) {
+            category.childCount = result.child_count;
+        }
         for (const value of values) {
             category.values.set(
                 value.id,
@@ -1887,7 +1964,7 @@ export class SearchModel extends EventBus {
      * @param {Category[]} categories
      * @returns {Promise} resolved when all categories have been fetched
      */
-    async _fetchCategories(categories) {
+    async _fetchCategories(categories, update = "always") {
         const filterDomain = this._getFilterDomain();
         const searchDomain = this.searchDomain;
         const categoriesLoadId = ++this.categoriesLoadId;
@@ -1896,7 +1973,7 @@ export class SearchModel extends EventBus {
                 const result = await this.orm
                     .cache({
                         type: "disk",
-                        update: "always",
+                        update,
                         callback: (result, hasChanged) => {
                             if (!hasChanged || categoriesLoadId !== this.categoriesLoadId) {
                                 return;
@@ -1907,18 +1984,34 @@ export class SearchModel extends EventBus {
                         },
                     })
                     .call(this.resModel, "search_panel_select_range", [category.fieldName], {
-                        category_domain: this._getCategoryDomain(category.id),
-                        context: this.globalContext,
-                        enable_counters: category.enableCounters,
-                        expand: category.expand,
-                        filter_domain: filterDomain,
-                        hierarchize: category.hierarchize,
-                        limit: category.limit,
-                        search_domain: searchDomain,
+                        ...this._getCategoryRangeKwargs(category, filterDomain, searchDomain),
+                        depth: Math.max(3, category.depth + 1),
+                        ensure_ids: category.activeValueId ? [category.activeValueId] : [],
+                        expanded_ids: [...category.values.values()]
+                            .filter((value) => value.childrenIds?.length)
+                            .map((value) => value.id),
                     });
+                const activeValueId = category.activeValueId || false;
                 this._createCategoryTree(category.id, result);
+                if ((category.activeValueId || false) !== activeValueId) {
+                    this._reset();
+                    this.trigger("update");
+                }
             })
         );
+    }
+
+    _getCategoryRangeKwargs(category, filterDomain, searchDomain) {
+        return {
+            category_domain: this._getCategoryDomain(category.id),
+            context: this.globalContext,
+            enable_counters: category.enableCounters,
+            expand: category.expand,
+            filter_domain: filterDomain,
+            hierarchize: category.hierarchize,
+            limit: category.limit,
+            search_domain: searchDomain,
+        };
     }
 
     /**
@@ -1927,7 +2020,7 @@ export class SearchModel extends EventBus {
      * @param {Filter[]} filters
      * @returns {Promise} resolved when all filters have been fetched
      */
-    async _fetchFilters(filters) {
+    async _fetchFilters(filters, update = "always") {
         const evalContext = {};
         for (const category of this.categories) {
             evalContext[category.fieldName] = category.activeValueId;
@@ -1940,7 +2033,7 @@ export class SearchModel extends EventBus {
                 const result = await this.orm
                     .cache({
                         type: "disk",
-                        update: "always",
+                        update,
                         callback: (result, hasChanged) => {
                             if (!hasChanged || filtersLoadId !== this.filtersLoadId) {
                                 return;
@@ -1973,9 +2066,9 @@ export class SearchModel extends EventBus {
      * @param {Filter[]} filtersToLoad
      * @returns {Promise} resolved when all categories have been fetched
      */
-    async _fetchSections(categoriesToLoad, filtersToLoad) {
-        await this._fetchCategories(categoriesToLoad);
-        await this._fetchFilters(filtersToLoad);
+    async _fetchSections(categoriesToLoad, filtersToLoad, update) {
+        await this._fetchCategories(categoriesToLoad, update);
+        await this._fetchFilters(filtersToLoad, update);
         this.searchPanelInfo.loaded = true;
     }
 
@@ -2946,6 +3039,22 @@ export class SearchModel extends EventBus {
             this.searchPanelInfo.shouldReload = !this.display.searchPanel;
         }
 
+        this.blockNotification = false;
+    }
+
+    /**
+     * Loads the values of all sections of an imported state, which only holds
+     * the selection. The values are expected to be in the rpc cache, written
+     * by the load that produced the state.
+     */
+    async _restoreSections() {
+        if (!this.display.searchPanel) {
+            return this._reloadSections();
+        }
+        this.blockNotification = true;
+        this.searchDomain = this._getDomain({ withSearchPanel: false });
+        this.sectionsPromise = this._fetchSections(this.categories, this.filters, "once");
+        await this.sectionsPromise;
         this.blockNotification = false;
     }
 
