@@ -2,11 +2,13 @@
 
 import logging
 import json
+from werkzeug.exceptions import Unauthorized
 
 from odoo import http, _
 from odoo.fields import Domain
 from odoo.http import request
 from odoo.http.session import touch
+from odoo.http.stream import content_disposition
 from odoo.tools import format_amount, file_open
 from odoo.addons.account.controllers.portal import PortalAccount
 from odoo.exceptions import UserError
@@ -16,6 +18,26 @@ _logger = logging.getLogger(__name__)
 
 
 class PosController(PortalAccount):
+
+    @http.route('/pos/receipt/<order_id>', type='http', auth='user')
+    def pos_receipt_download(self, order_id=None, download=False):
+        pos_order = request.env['pos.order'].browse(int(order_id))
+        if not pos_order.exists():
+            return request.not_found()
+
+        if not pos_order.has_access('read'):
+            return Unauthorized()
+
+        # Portal users can read their orders, but not all the data needed to render a receipt.
+        order = pos_order.sudo().with_company(pos_order.company_id)
+        image = order.order_receipt_generate_image()
+        filename = f'{pos_order.pos_reference}.png'
+        return request.make_response(image, [
+            ('Content-Type', 'image/png'),
+            ('Content-Length', len(image)),
+            ('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"),
+            ('Content-Disposition', content_disposition(filename, disposition_type='attachment' if download else 'inline')),
+        ])
 
     @http.route('/pos/service-worker.js', type='http', auth='user')
     def pos_web_service_worker(self):
@@ -186,14 +208,6 @@ class PosController(PortalAccount):
                     res_prefixed[key] = val
             return res, res_prefixed
 
-        def _validate_connected_user_data(partner):
-            missing_fields, error_message = set(), []
-            for field in partner._get_mandatory_billing_address_fields(partner.country_id):
-                if not partner[field]:
-                    missing_fields.add(field)
-                    error_message.append(_('The %s must be filled in your details.', request.env['ir.model.fields']._get('res.partner', field).field_description))
-            return missing_fields, error_message
-
         # If the route is called directly, return a 404
         if not access_token:
             raise request.not_found()
@@ -227,7 +241,7 @@ class PosController(PortalAccount):
         form_values = {'extra_field_values': {}}
         has_order_partner = bool(pos_order.partner_id)
         partner = (user_is_connected and (pos_order.partner_id or request.env.user.partner_id)) or pos_order.partner_id
-        if kwargs and request.httprequest.method == 'POST':
+        if request.httprequest.method == 'POST':
             form_values.update(kwargs)
             # Extract the additional fields values from the kwargs now as they can't be there when validating the 'regular' partner form.
             partner_values, prefixed_partner_values = _parse_additional_values(additional_partner_fields, 'partner_', kwargs)
@@ -239,6 +253,13 @@ class PosController(PortalAccount):
             if not partner or (user_is_connected and self._user_can_edit_partner(partner, request.env.user.partner_id)):
                 authorized_partner_fields = request.env['res.partner']._get_frontend_writable_fields()
                 address_values = {k: v for k, v in kwargs.items() if k in authorized_partner_fields} | partner_values
+                if user_is_connected and not has_order_partner:
+                    # The signed-in confirmation form only submits localization fields.
+                    required_fields = partner._get_mandatory_billing_address_fields(partner.country_id)
+                    address_values = {
+                        name: partner._fields[name].convert_to_write(partner[name], partner)
+                        for name in required_fields
+                    } | address_values
                 partner, feedback_dict = self._create_or_update_address(partner, **address_values)
                 form_values.update(feedback_dict)
             missing_fields, error_messages = self._validate_extra_form_details(
@@ -246,32 +267,18 @@ class PosController(PortalAccount):
                 additional_partner_fields + additional_invoice_fields
             )
             form_values.update({
-                'invalid_field': form_values.get('invalid_fields', []) + list(missing_fields),
+                'invalid_fields': form_values.get('invalid_fields', []) + list(missing_fields),
                 'error_message': form_values.get('messages', []) + error_messages
             })
             if not form_values.get('invalid_fields'):
                 return self._get_invoice(partner, invoice_values, pos_order, additional_invoice_fields, kwargs)
             raise UserError(_(
                 "Message: %(messages)s\nPlease update the %(invalid_fields)s",
-                messages=form_values.get('messages'),
+                messages=form_values.get('error_message'),
                 invalid_fields=form_values.get('invalid_fields'),
             ))
 
-        elif user_is_connected:
-            partner_to_check = pos_order.partner_id or request.env.user.partner_id
-            missing_fields, error_messages = set(), []
-            if self._user_can_edit_partner(partner_to_check, request.env.user.partner_id):
-                missing_fields, error_messages = _validate_connected_user_data(partner_to_check)
-            if not missing_fields:
-                return self._get_invoice(partner, {}, pos_order, additional_invoice_fields, kwargs)
-            else:
-                form_values.update({
-                    'invalid_field': form_values.get('invalid_fields', []) + list(missing_fields),
-                    'error_message': form_values.get('messages', []) + error_messages
-                })
-        elif pos_order.partner_id:
-            return self._get_invoice(pos_order.partner_id, {}, pos_order, additional_invoice_fields, kwargs)
-
+        # Will always display the "Need an invoice?" Page
         # Prefill the customer extra values if there is any and an user is connected
         if partner:
             if additional_partner_fields:
@@ -287,7 +294,7 @@ class PosController(PortalAccount):
         return request.render("point_of_sale.ticket_validation_screen", {
             **self._prepare_address_form_values(partner, pos_order=pos_order, **kwargs),
             'partner': partner,
-            'has_order_partner': has_order_partner,
+            'has_order_partner': bool(partner),
             'address_url': f'/my/account?redirect=/pos/ticket/validate?access_token={access_token}',
             'user_is_connected': user_is_connected,
             'format_amount': format_amount,
