@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="event.EventTemplateFormView.Buttons" t-inherit="web.FormView.Buttons" t-inherit-mode="primary">
+        <button class="btn btn-outline-primary o_form_button_create" position="replace">
+            <EventTemplateDropdown
+                t-if="this.canCreate"
+                newButtonClasses="'btn btn-outline-primary o_form_button_create'"
+                record="this.model.root"
+            />
+        </button>
+    </t>
+</templates>
