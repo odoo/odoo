@@ -256,12 +256,23 @@ class HrEmployee(models.Model):
 
     @api.depends('attendance_ids')
     def _compute_last_attendance_id(self):
-        current_datetime = fields.Datetime.now()
+        Attendance = self.env['hr.attendance']
+        last_check_in_by_employee = dict(Attendance._read_group(
+            [('employee_id', 'in', self.ids), ('check_in', '<=', fields.Datetime.now())],
+            ['employee_id'],
+            ['check_in:max'],
+        ))
+        last_attendance_by_employee = {}
+        if last_check_in_by_employee:
+            last_attendances = Attendance.search([
+                ('employee_id', 'in', self.ids),
+                ('check_in', 'in', list(last_check_in_by_employee.values())),
+            ])
+            for attendance in last_attendances:
+                if attendance.check_in == last_check_in_by_employee.get(attendance.employee_id):
+                    last_attendance_by_employee.setdefault(attendance.employee_id, attendance)
         for employee in self:
-            employee.last_attendance_id = self.env['hr.attendance'].search([
-                ('employee_id', 'in', employee.ids),
-                ('check_in', '<=', current_datetime),
-            ], order="check_in desc", limit=1)
+            employee.last_attendance_id = last_attendance_by_employee.get(employee, Attendance)
 
     @api.depends('last_attendance_id.check_in', 'last_attendance_id.check_out', 'last_attendance_id')
     def _compute_attendance_state(self):
