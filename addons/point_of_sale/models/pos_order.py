@@ -259,17 +259,25 @@ class PosOrder(models.Model):
         :return: A list of Command.create to fill 'invoice_line_ids' when calling account.move.create.
         """
         invoice_lines = []
+        has_percentage_rule = {}
         for order in self:
             line_values_list = order.with_context(invoicing=True)._prepare_tax_base_line_values()
+            is_percentage = False
+            if line_values_list and (pricelist := order.pricelist_id):
+                if pricelist not in has_percentage_rule:
+                    has_percentage_rule[pricelist] = bool(self.env['product.pricelist.item'].search_count(
+                        Domain.AND([
+                            pricelist._domain_item_ids(),
+                            [('pricelist_id', '=', pricelist.id), ('compute_price', '=', 'percentage')],
+                        ]),
+                        limit=1,
+                    ))
+                is_percentage = has_percentage_rule[pricelist]
             for line_values in line_values_list:
                 line = line_values['record']
                 invoice_lines_values = order._get_invoice_lines_values(line_values, line, move_type)
                 invoice_lines.append((0, None, invoice_lines_values))
 
-                is_percentage = order.pricelist_id and any(
-                    order.pricelist_id.item_ids.filtered(
-                        lambda rule: rule.compute_price == "percentage")
-                )
                 if is_percentage and float_compare(line.price_unit, line.product_id.lst_price, precision_rounding=order.currency_id.rounding) < 0:
                     invoice_lines.append((0, None, {
                         'name': _('Price discount from %(original_price)s to %(discounted_price)s',
