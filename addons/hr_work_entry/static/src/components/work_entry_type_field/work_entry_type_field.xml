@@ -41,6 +41,7 @@
             <span class="o_work_entry_type_badge position-relative small rounded-3 d-flex flex-shrink-0 justify-content-center align-self-start o_calendar_color"
                   t-attf-style="--o-calendar-color: var(--o-colors-#{data?.color || 0}); background-color: var(--o-calendar-event-bg-subtle); min-width: 5ch; max-width: 10ch; height:23px; padding: 2px;">
                 <span class="o_work_entry_type_code text-truncate" t-out="data?.display_code || ' '"/>
+                <span t-if="data?.count_as === 'extra_time'" class="oi oi-sm flex-shrink-0 align-self-center" data-icon="add" title="Extra Time"/>
             </span>
             <t t-if="label">
                 <span class="text-wrap" t-out="label"/>
