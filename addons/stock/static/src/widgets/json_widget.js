@@ -1,38 +1,37 @@
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
-import { Component, useProps, usePlugin } from "@odoo/owl";
+import { Component, t, useProps, usePlugin } from "@odoo/owl";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import { ORM } from "@web/core/orm_plugin";
-
-export class JsonPopOver extends Component {
-    static template = "";
-
-    props = useProps(standardFieldProps);
-
-    get jsonValue() {
-        return JSON.parse(this.props.record.data[this.props.name]);
-    }
-}
-
-export const jsonPopOver = {
-    component: JsonPopOver,
-    displayName: _t("Json Popup"),
-    supportedTypes: ["char"],
-};
 
 // --------------------------------------------------------------------------
 // Lead Days
 // --------------------------------------------------------------------------
 
-export class PopOverLeadDays extends JsonPopOver {
-    static template = "stock.leadDays";
+export class LeadDaysWidget extends Component {
+    static template = "stock.leadDaysWidget";
+
+    props = useProps({
+        name: t.string().optional(),
+        record: t.object().optional(),
+        leadDaysDescription: t.array().optional(),
+        leadDaysHeader: t.object().optional(),
+    });
+
+    setup() {
+        const leadDays = this.props.record && JSON.parse(this.props.record.data[this.props.name]);
+        this.leadDaysHeader = this.props.leadDaysHeader || leadDays?.lead_days_header;
+        this.leadDaysDescription =
+            this.props.leadDaysDescription || leadDays?.lead_days_description;
+    }
 }
 
-export const popOverLeadDays = {
-    ...jsonPopOver,
-    component: PopOverLeadDays,
+export const leadDaysWidget = {
+    component: LeadDaysWidget,
+    displayName: _t("Lead Days Widget"),
+    supportedTypes: ["char"],
 };
-registry.category("fields").add("lead_days_widget", popOverLeadDays);
+registry.category("fields").add("lead_days_widget", leadDaysWidget);
 
 // --------------------------------------------------------------------------
 // Update Button
