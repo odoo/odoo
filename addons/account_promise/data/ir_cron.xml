@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="ir_cron_promise_check" model="ir.cron">
+        <field name="name">Invoice Payment Promise Check</field>
+        <field name="model_id" ref="account_promise.model_account_payment_promise"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_check_promise_status()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+
+</odoo>
