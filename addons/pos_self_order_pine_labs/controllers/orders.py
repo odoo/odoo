@@ -55,7 +55,7 @@ class PosSelfOrderPineLabsController(PosSelfOrderController):
                 'payment_ref_no': transaction_number,
                 'pine_labs_plutus_transaction_ref': pine_labs_status_response.get('plutusTransactionReferenceID'),
             })
-            order.action_pos_order_paid()
+            order._process_saved_order(False)
             order._send_payment_result('Success')
         return pine_labs_status_response
 
