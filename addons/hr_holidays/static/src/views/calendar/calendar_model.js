@@ -45,10 +45,12 @@ export class TimeOffCalendarModel extends CalendarModel {
     normalizeRecord(rawRecord) {
         const result = super.normalizeRecord(...arguments);
         if (rawRecord.employee_id) {
-            const employee = rawRecord.employee_id[1];
-            // If the employee's name isn't already included at the start of the title
-            if (!result.title.startsWith(employee)) {
-                result.title = [employee, result.title].join(" ");
+            const [id, name] = rawRecord.employee_id;
+            if (this.showEmployee) {
+                result.employee = { id, name };
+            } else if (!result.title.startsWith(name)) {
+                // If the employee's name isn't already included at the start of the title
+                result.title = [name, result.title].join(" ");
             }
         }
         if (rawRecord.work_entry_type_request_unit === "half_day") {
@@ -190,6 +192,14 @@ export class TimeOffCalendarModel extends CalendarModel {
         return this.data.mandatoryDays;
     }
 
+    /**
+     * Whether each record shows its employee on a line of its own (picture and name)
+     * rather than in its title.
+     */
+    get showEmployee() {
+        return false;
+    }
+
     get employeeId() {
         return (
             (this.meta.context.employee_id && this.meta.context.employee_id[0]) ||
@@ -207,6 +217,7 @@ export class TimeOffCalendarModel extends CalendarModel {
         const fieldNamesToAdd =
             resModel === "hr.leave"
                 ? [
+                      ...(this.showEmployee ? ["employee_id"] : []),
                       "work_entry_type_request_unit",
                       "request_duration",
                       "state",
@@ -224,5 +235,11 @@ export class TimeOffCalendarModel extends CalendarModel {
 
     computeDomain(data) {
         return [...super.computeDomain(data), ["state", "!=", "cancel"]];
+    }
+}
+
+export class TimeOffManagementCalendarModel extends TimeOffCalendarModel {
+    get showEmployee() {
+        return true;
     }
 }
