@@ -184,16 +184,14 @@ export class CarouselSlider extends Interaction {
      * @param {Event} ev The Bootstrap Carousel slid event.
      */
     onSlidCarousel(ev) {
-        if (this.el.querySelector(".carousel-indicators button")) {
-            // For indicators, aria-selected with role=tab is a better default
-            // than Bootstrap's aria-current.
-            this.el
-                .querySelector(".carousel-indicators button[aria-selected='true']")
-                .setAttribute("aria-selected", "false");
-            const activeIndicatorEl = this.el.querySelector(".carousel-indicators button.active");
-            // Somehow `activeIndicatorEl` is sometimes null in edit mode.
-            activeIndicatorEl?.setAttribute("aria-selected", "true");
-            activeIndicatorEl?.removeAttribute("aria-current");
+        // For indicators, aria-selected with role=tab is a better default than
+        // Bootstrap's aria-current.
+        for (const indicatorEl of this.el.querySelectorAll(".carousel-indicators button")) {
+            const isActive = indicatorEl.classList.contains("active");
+            indicatorEl.setAttribute("aria-selected", isActive ? "true" : "false");
+            if (isActive) {
+                indicatorEl.removeAttribute("aria-current");
+            }
         }
 
         if (this.options.scrollMode === "single") {
