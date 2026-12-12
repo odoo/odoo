@@ -9,6 +9,9 @@ patch(GeneratePrinterData.prototype, {
         const data = super.generateReceiptData(...arguments);
 
         if (this.order.isInCompany) {
+            data.extra_data.l10n_in_invoice_number = this.order.is_singly_invoiced
+                ? this.order.account_move.name
+                : this.order.l10nInB2cInvoiceNumber;
             data.conditions.code_in = this.order.isInCompany;
             data.extra_data.l10n_in_hsn_summary = this.order._prepareL10nInHsnSummary();
         }

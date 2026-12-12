@@ -40,4 +40,11 @@ patch(PosOrder.prototype, {
         }
         return hsnSummary;
     },
+    get l10nInB2cInvoiceNumber() {
+        if (this.sequence_number <= 0) {
+            return false;
+        }
+        const prefix = this.isRefund || this.amount_total < 0 ? "R" : "";
+        return `${prefix}${this.config_id.id}/${this.sequence_number}`;
+    },
 });
