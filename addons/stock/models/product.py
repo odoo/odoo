@@ -686,7 +686,11 @@ class ProductProduct(models.Model):
 
     def action_product_forecast_report(self):
         self.ensure_one()
-        if not self.env.user._get_default_warehouse_id():
+        warehouse = self.env.user._get_default_warehouse_id()
+        if not warehouse:
+            # If more than one company is selected, we also display their warehouse so check these as well.
+            warehouse = self.env['stock.warehouse'].search([('company_id', 'in', self.env.context.get('allowed_company_ids', []))], limit=1)
+        if not warehouse:
             self.env['stock.warehouse']._warehouse_redirect_warning()
         action = self.env["ir.actions.actions"]._for_xml_id("stock.stock_forecasted_product_product_action")
         return action
@@ -1273,7 +1277,11 @@ class ProductTemplate(models.Model):
 
     def action_product_tmpl_forecast_report(self):
         self.ensure_one()
-        if not self.env.user._get_default_warehouse_id():
+        warehouse = self.env.user._get_default_warehouse_id()
+        if not warehouse:
+            # If more than one company is selected, we also display their warehouse so check these as well.
+            warehouse = self.env['stock.warehouse'].search([('company_id', 'in', self.env.context.get('allowed_company_ids', []))], limit=1)
+        if not warehouse:
             self.env['stock.warehouse']._warehouse_redirect_warning()
         action = self.env["ir.actions.actions"]._for_xml_id('stock.stock_forecasted_product_template_action')
         return action
