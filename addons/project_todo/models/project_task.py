@@ -3,6 +3,8 @@
 
 from odoo import api, models
 from odoo.tools import html2plaintext
+from odoo.tools.html_to_md.constants import LINE_STRUCTURE
+from odoo.tools.mail import NO_INLINE_MARKS
 
 
 class ProjectTask(models.Model):
@@ -12,10 +14,11 @@ class ProjectTask(models.Model):
     def create(self, vals_list):
         for vals in vals_list:
             if not vals.get('name') and not vals.get('project_id') and not vals.get('parent_id'):
-                if vals.get('description'):
+                if description := vals.get('description'):
                     # Generating name from first line of the description
-                    text = html2plaintext(vals['description'])
-                    name = text.strip().replace('*', '').partition("\n")[0]
+                    text = html2plaintext(description, include_references=False, inline_marks=NO_INLINE_MARKS)
+                    first_line = text.strip().partition("\n")[0]
+                    name = first_line[LINE_STRUCTURE.match(first_line).end():]  # remove extra markup like bullets
                     vals['name'] = (name[:97] + '...') if len(name) > 100 else name
                 else:
                     vals['name'] = self.env._('Untitled to-do')

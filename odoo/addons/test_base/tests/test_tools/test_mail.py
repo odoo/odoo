@@ -1077,18 +1077,39 @@ class TestMailTools(BaseCase):
 <p>Paragraph <em>with</em> <b>bold</b></p>
 <table><tr><td>table element 1</td></tr><tr><td>table element 2</td></tr></table>
 <p><special-chars>0 &lt; 10 &amp;  &nbsp; 10 &gt; 0</special-chars></p>"""),
-                         """**Title**
-**Sub title**
+                         """# Title
 
-*Sub sub title*
-Sub sub sub title
-Paragraph /with/ *bold*
+## Sub title
+
+### Sub sub title
+
+#### Sub sub sub title
+
+Paragraph *with* **bold**
 
 table element 1
 table element 2
+
 0 < 10 & \N{NO-BREAK SPACE} 10 > 0""")
         self.assertEqual(html2plaintext('<p><img src="/web/image/428-c064ab1b/test-image.jpg?access_token=f72b5ec5-a363-45fb-b9ad-81fc794d6d7b" class="img img-fluid o_we_custom_image"><br></p>'),
-                         """test-image [1]
+                         """![test-image][1]
 
 
-[1] /web/image/428-c064ab1b/test-image.jpg?access_token=f72b5ec5-a363-45fb-b9ad-81fc794d6d7b""")
+[1]: /web/image/428-c064ab1b/test-image.jpg?access_token=f72b5ec5-a363-45fb-b9ad-81fc794d6d7b""")
+        # Line breaks are plain newlines, without Markdown's trailing spaces
+        self.assertEqual(html2plaintext('<p>Line 1<br>Line 2</p>'), 'Line 1\nLine 2')
+        # Without references, links are their text, and images are dropped
+        self.assertEqual(
+            html2plaintext('<p>a <a href="u">l</a> <img src="i.png" alt="i"></p>', include_references=False), 'a l',
+        )
+        self.assertEqual(html2plaintext('<div><p id="x">in <b>x</b></p><p>out</p></div>', body_id='x'), 'in **x**')
+        self.assertEqual(
+            html2plaintext('<?xml version="1.0" encoding="UTF-8"?><div id="x">in</div>', body_id='x'),
+            'in',
+        )
+        self.assertEqual(html2plaintext(b'<p>caf\xc3\xa9</p>'), 'café')
+        # Marks of inline tags can be overridden, the others keep Markdown's
+        self.assertEqual(
+            html2plaintext('<p><b>Hi</b> <i>there</i> <s>old</s></p>', inline_marks={'b': ('*', '*'), 'i': ('_', '_')}),
+            '*Hi* _there_ ~~old~~',
+        )
