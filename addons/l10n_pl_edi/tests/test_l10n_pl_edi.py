@@ -732,7 +732,37 @@ class TestL10nPlEdi(TestL10nPlEdiCommon):
         self.assertEqual(invoice.l10n_pl_edi_session_id, invoice.company_id.l10n_pl_edi_session_id)
         self.assertEqual(invoice.l10n_pl_edi_ref, '999999')
         self.assertEqual(invoice.l10n_pl_edi_number, '7492091229-20260210-0700A043714A-5E')
+        self.assertEqual(invoice.payment_reference, '7492091229-20260210-0700A043714A-5E')
         self.assertEqual(invoice.l10n_pl_edi_attachment_id.name, 'FA3-INV_2026_00001.xml')
+
+    def test_payment_reference_ksef_number_only_for_polish_partners(self):
+        invoice_pl = self.standard_invoice
+        invoice_foreign = invoice_pl.copy({'partner_id': self.partner_a.id})
+        self.partner_a.country_id = self.env.ref('base.be')
+        (invoice_pl + invoice_foreign).action_post()
+        foreign_reference = invoice_foreign.payment_reference
+
+        invoice_pl.l10n_pl_edi_number = 'KSEF-PL-001'
+        invoice_foreign.l10n_pl_edi_number = 'KSEF-BE-001'
+
+        self.assertEqual(invoice_pl.payment_reference, 'KSEF-PL-001')
+        self.assertEqual(invoice_pl.line_ids.filtered(lambda l: l.display_type == 'payment_term').name, '12345 - KSEF-PL-001')
+        self.assertEqual(invoice_foreign.payment_reference, foreign_reference)
+
+    def test_payment_reference_ksef_number_falls_back_on_contact_country(self):
+        company_without_country = self.env['res.partner'].create({'name': 'No Country Company', 'is_company': True})
+        invoice_address_pl = self.env['res.partner'].create({
+            'name': 'Invoice Address PL',
+            'type': 'invoice',
+            'parent_id': company_without_country.id,
+            'country_id': self.country_pl.id,
+        })
+        invoice = self.standard_invoice.copy({'partner_id': invoice_address_pl.id})
+        invoice.action_post()
+
+        invoice.l10n_pl_edi_number = 'KSEF-PL-001'
+
+        self.assertEqual(invoice.payment_reference, 'KSEF-PL-001')
 
     def test_l10n_pl_edi_send_api_error(self):
         invoice = self.standard_invoice
@@ -798,6 +828,7 @@ class TestL10nPlEdi(TestL10nPlEdiCommon):
         created_move = self.env['account.move'].search([('l10n_pl_edi_number', '=', '7492091229-20260210-0700A043714A-5E')])
         self.assertTrue(created_move)
         self.assertEqual(created_move.partner_id.vat, 'PL7492091229')
+        self.assertEqual(created_move.payment_reference, '7492091229-20260210-0700A043714A-5E')
         self.assertEqual(len(created_move), 1)
         self.assertRecordValues(
             created_move, [

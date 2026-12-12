@@ -588,6 +588,23 @@ class AccountMove(models.Model):
         ), False))
         return res
 
+    # partner_id and not its country, so editing a partner doesn't touch its existing moves
+    @api.depends('l10n_pl_edi_number', 'partner_id')
+    def _compute_payment_reference(self):
+        """
+            From 2027, payments between Polish parties must reference the KSeF number of the
+            invoice instead of the number given by its issuer.
+        """
+        # EXTENDS 'account'
+        super()._compute_payment_reference()
+        ksef_moves = self.filtered(lambda move: (
+            move.l10n_pl_edi_number
+            and move.country_code == 'PL'
+            and (move.commercial_partner_id.country_code or move.partner_id.country_code) == 'PL'
+        ))
+        for move in ksef_moves:
+            move.payment_reference = move.l10n_pl_edi_number
+
     @api.depends('l10n_pl_edi_status')
     def _compute_show_reset_to_draft_button(self):
         """
