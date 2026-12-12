@@ -8,6 +8,10 @@ class WebsitePage(models.Model):
     _inherit = 'website.page'
 
     @api.model
+    def _get_cache_key(self, request):
+        return (*super()._get_cache_key(request), request.fiscal_position.id, request.pricelist.id)
+
+    @api.model
     def _allow_cache_insertion(self, layout):
         return ' data-order-id=' not in layout and super()._allow_cache_insertion(layout)
 
