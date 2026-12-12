@@ -329,7 +329,7 @@ test("[Old Tour] GiftCardProgramPriceNoTaxTour", async () => {
 
     await Utils.enterCode("043123456");
     await waitFor('.modal:not(.o_inactive_modal):has(.modal-title:contains("Unpaid gift card"))');
-    await Utils.confirmDialog();
+    await Utils.confirmDialog("Ok");
 
     await Utils.clickOrderline("Gift Card");
     expect(
