@@ -8,16 +8,16 @@
         <field name="arch" type="xml">
             <xpath expr="//header" position="inside">
                 <button name="action_l10n_es_print_deca" type="object" string="Generate DeCA"
-                    invisible="country_code != 'ES' or picking_type_code != 'outgoing' or state in ('draft', 'cancel')"/>
+                    invisible="country_code != 'ES' or picking_type_code not in ('outgoing', 'incoming') or state in ('draft', 'cancel')"/>
             </xpath>
             <xpath expr="//notebook" position="inside">
-                <page string="DeCA" name="deca_versions" invisible="country_code != 'ES' or picking_type_code != 'outgoing' or not l10n_es_deca_attachment_ids">
+                <page string="DeCA" name="deca_versions" invisible="country_code != 'ES' or picking_type_code not in ('outgoing', 'incoming') or not l10n_es_deca_attachment_ids">
                     <field name="l10n_es_deca_attachment_ids" readonly="1">
                         <list>
                             <field name="name"/>
                             <field name="raw" string="Download" widget="binary" filename="name"/>
                             <field name="create_date"/>
-                            <button name="action_l10n_es_open_deca_pickings" type="object" icon="fa-truck" title="Show deliveries" invisible="l10n_es_deca_picking_count &lt; 2"/>
+                            <button name="action_l10n_es_open_deca_pickings" type="object" icon="fa-truck" title="Show transfers" invisible="l10n_es_deca_picking_count &lt; 2"/>
                         </list>
                     </field>
                 </page>
@@ -31,6 +31,25 @@
         <field name="binding_model_id" ref="stock.model_stock_picking"/>
         <field name="state">code</field>
         <field name="code">action = records.action_l10n_es_print_deca()</field>
+    </record>
+
+    <record id="view_picking_internal_search_inherit_l10n_es" model="ir.ui.view">
+        <field name="name">stock.picking.search.inherit.l10n_es_stock</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_internal_search"/>
+        <field name="arch" type="xml">
+            <filter name="late" position="after">
+                <separator/>
+                <filter name="deca_transfers"
+                        string="Waiting to generate DeCA"
+                        domain="[('picking_type_code', 'in', ('incoming', 'outgoing')),
+                                ('state', 'not in', ('draft', 'cancel')),
+                                ('l10n_es_deca_attachment_ids', '=', False)]"/>
+                <filter name="deca_generated"
+                        string="DeCA Generated"
+                        domain="[('l10n_es_deca_attachment_ids', '!=', False)]"/>
+            </filter>
+        </field>
     </record>
 
 </odoo>

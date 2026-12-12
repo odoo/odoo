@@ -20,14 +20,14 @@ class StockPicking(models.Model):
     )
 
     def action_l10n_es_print_deca(self):
-        pickings = self.filtered(lambda p: p.picking_type_code == 'outgoing')
+        pickings = self.filtered(lambda p: p.picking_type_code in ('outgoing', 'incoming'))
         if not pickings:
-            raise UserError(self.env._("The DeCA can only be printed for deliveries."))
+            raise UserError(self.env._("The DeCA can only be printed for deliveries and receipts."))
 
         draft_pickings = pickings.filtered(lambda p: p.state in ('draft', 'cancel'))
         if draft_pickings:
             raise UserError(self.env._(
-                "The DeCA cannot be printed for draft or cancelled deliveries: %(picking_names)s",
+                "The DeCA cannot be printed for draft or cancelled transfers: %(picking_names)s",
                 picking_names=', '.join(draft_pickings.mapped('name')),
             ))
 
