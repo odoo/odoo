@@ -44,7 +44,12 @@ export class DomainField extends Component {
         this.state = useState({
             isValid: null,
             recordCount: null,
+<<<<<<< b2d91ae393ddf57ebb0acc9e6062cf581a35c983
             hasLimitedCount: null,
+||||||| eb47a82787123bacc4cf31d5157aeb442abb46f9
+=======
+            accessErrorMessage: "",
+>>>>>>> b4152fc08bb8e90a52e3d8cebe14cad5b24a4ff7
             folded: this.props.isFoldable,
             facets: [],
         });
@@ -210,7 +215,29 @@ export class DomainField extends Component {
                 // we don't want to support invalid models
                 throw new Error(`Invalid model: ${resModel}`);
             }
+<<<<<<< b2d91ae393ddf57ebb0acc9e6062cf581a35c983
             this.updateState({ isValid: false, recordCount: 0, hasLimitedCount: false });
+||||||| eb47a82787123bacc4cf31d5157aeb442abb46f9
+            this.updateState({ isValid: false, recordCount: 0 });
+=======
+            if (error.data?.name === "odoo.exceptions.AccessError") {
+                // The user's rights on the model or on a field of the domain
+                // forbid counting the records, but the domain can still be
+                // valid: show why the count is missing.
+                const isValid = await this.quickValidityCheck(props);
+                if (isValid) {
+                    this.updateState({
+                        isValid,
+                        recordCount: null,
+                        accessErrorMessage: error.data.message,
+                    });
+                } else {
+                    this.updateState({ isValid, recordCount: 0 });
+                }
+                return;
+            }
+            this.updateState({ isValid: false, recordCount: 0 });
+>>>>>>> b4152fc08bb8e90a52e3d8cebe14cad5b24a4ff7
             return;
         }
         if (limit && recordCount >= limit) {
@@ -287,7 +314,12 @@ export class DomainField extends Component {
         Object.assign(this.state, {
             isValid: "isValid" in params ? params.isValid : null,
             recordCount: "recordCount" in params ? params.recordCount : null,
+<<<<<<< b2d91ae393ddf57ebb0acc9e6062cf581a35c983
             hasLimitedCount: "hasLimitedCount" in params ? params.hasLimitedCount : null,
+||||||| eb47a82787123bacc4cf31d5157aeb442abb46f9
+=======
+            accessErrorMessage: params.accessErrorMessage || "",
+>>>>>>> b4152fc08bb8e90a52e3d8cebe14cad5b24a4ff7
         });
     }
 }
