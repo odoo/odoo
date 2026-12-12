@@ -778,6 +778,44 @@ describe("pos.order - loyalty", () => {
         expect(freeQty(rewardA)).toBe(2);
         expect(freeQty(rewardB)).toBe(2);
     });
+
+    test("gift card applies on an order with small total amount", async () => {
+        const store = await setupPosEnv();
+        const models = store.models;
+        const order = store.addNewOrder();
+        await addProductLineToOrder(store, order, { productId: 1, price_unit: 0.4, tax_ids: [] });
+
+        const reward = models["loyalty.reward"].get(5);
+        const discountProduct = models["product.product"].get(200);
+        const giftCard = models["loyalty.card"].get(3);
+        discountProduct.taxes_id = [];
+        reward.discount_line_product_id = discountProduct;
+
+        order._applyReward(reward, giftCard.id);
+        expect(order._get_reward_lines()[0].prices.total_included).toBe(-0.4);
+    });
+
+    test("gift card claimable with balance below required points", async () => {
+        const store = await setupPosEnv();
+        const models = store.models;
+        const order = store.addNewOrder();
+        await addProductLineToOrder(store, order, { productId: 1, price_unit: 10, tax_ids: [] });
+        const reward = models["loyalty.reward"].get(5);
+        reward.required_points = 1;
+        reward.discount_mode = "per_point";
+        reward.discount = 1;
+        const discountProduct = models["product.product"].get(200);
+        const giftCard = models["loyalty.card"].get(3);
+        giftCard.points = 0.5;
+        discountProduct.taxes_id = [];
+        reward.discount_line_product_id = discountProduct;
+        order._code_activated_coupon_ids = [giftCard];
+
+        const claimableRewards = order.getClaimableRewards();
+        expect(claimableRewards.some((claimable) => claimable.reward.id === reward.id)).toBe(true);
+        expect(order._applyReward(reward, giftCard.id)).toBe(true);
+        expect(order._get_reward_lines()[0].prices.total_included).toBe(-0.5);
+    });
 });
 
 describe("pos.order - rebuilt client state", () => {

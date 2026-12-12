@@ -98,8 +98,11 @@ class PosConfig(models.Model):
         elif program.date_from and program.date_from > today_date:
             error_message = _("This coupon is not yet valid (%s).", code)
         elif (
-            not program.reward_ids or
-            not any(r.required_points <= coupon.points for r in program.reward_ids)
+            not program.reward_ids or (
+                coupon.points <= 0
+                if program.program_type in ('gift_card', 'ewallet')
+                else not any(r.required_points <= coupon.points for r in program.reward_ids)
+            )
         ):
             error_message = _("No reward can be claimed with this coupon.")
         elif program.pricelist_ids and pricelist_id not in program.pricelist_ids.ids:
