@@ -1,4 +1,5 @@
 import { registry } from "@web/core/registry";
+import slidesTourTools from "@website_slides/../tests/tours/slides_tour_tools";
 
 /**
  * This tour test that a log note isn't considered
@@ -23,23 +24,11 @@ registry.category("web_tour.tours").add("course_reviews", {
         },
         {
             // If it fails here, it means the log note is considered as a review
-            trigger: "span:contains(Add Review)",
+            content: "Add your review",
+            trigger: ".o_rating_popup_composer_btn",
             run: "click",
         },
-        {
-            trigger: ".modal.modal_shown.show div.o_portal_chatter_composer_body textarea",
-            run: "edit Great course!",
-        },
-        {
-            trigger: ".modal.modal_shown.show button.o_portal_chatter_composer_btn",
-            run: "click",
-        },
-        {
-            trigger: "body:not(:has(.modal.show))",
-        },
-        {
-            trigger: ".o_wslides_course_header_nav_review",
-        },
+        ...slidesTourTools.writeReview({ text: "Great course!", submit: "Post review" }),
         {
             trigger: "a[id=review-tab]:contains('Reviews (1)')",
             run: "click",
@@ -49,18 +38,15 @@ registry.category("web_tour.tours").add("course_reviews", {
         },
         {
             // If it fails here, it means the system is allowing you to add another review.
-            trigger: "span:contains(Edit Review)",
-            run: "click",
+            content: "The review buttons are hidden: the review is edited from the chatter",
+            trigger: ".o_rating_popup_composer:has(.o_wslides_review_btn.d-none)",
         },
+        ...slidesTourTools.openMessageAction("Great course!", "edit"),
         {
+            content: "The popup is pre-filled with the review",
             trigger: "div.o_portal_chatter_composer_body textarea:value(Great course!)",
-            run: "edit Mid course!",
         },
-        {
-            trigger:
-                ".modal.modal_shown.show button.o_portal_chatter_composer_btn:contains(update review)",
-            run: "click",
-        },
+        ...slidesTourTools.writeReview({ text: "Mid course!", submit: "Update review" }),
         {
             trigger: "a[id=review-tab]",
             run: "click",
