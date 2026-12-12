@@ -2158,8 +2158,22 @@ class AccountEdiUBL(models.AbstractModel):
         self._ubl_add_values_customer(vals, customer)
         self._ubl_add_values_delivery(vals, delivery)
 
+<<<<<<< 41bdfcb97a1ed14d6475b6c171b7acf308a41771
         base_lines, vals['tax_lines'] = invoice._get_rounded_base_and_tax_lines()
         vals['base_lines'] = self._preprocess_base_lines(invoice, base_lines)
+||||||| ad70c6a4d468c4cb506cf479942e1ee2498a88ac
+        vals['base_lines'], vals['tax_lines'] = invoice._get_rounded_base_and_tax_lines()
+
+        # Collapse the base_lines of sections/subsections flagged with 'collapse_composition'.
+        self._ubl_invoice_collapse_base_lines_composition(vals)
+
+=======
+        vals['base_lines'], vals['tax_lines'] = invoice._get_rounded_base_and_tax_lines()
+
+        # Collapse the base_lines of sections/subsections flagged with 'collapse_composition'.
+        self._invoice_collapse_base_lines_composition(vals)
+
+>>>>>>> 11d98334dea8ca41108883823c80c826712b97c1
         return vals
 
     def _export_invoice(self, invoice):
