@@ -191,6 +191,7 @@ const STANDARD_PROPS = [
     "hideCustomGroupBy",
     "hideDateSearchItems",
     "searchMenuTypes",
+    "defaultGroupBy",
 
     ...CALLBACK_RECORDER_NAMES,
 
@@ -459,9 +460,12 @@ export class View extends Component {
 
         const searchMenuTypes =
             props.searchMenuTypes || descr.searchMenuTypes || this.constructor.searchMenuTypes;
-        const defaultGroupBy = archXmlDoc.hasAttribute("default_group_by")
-            ? archXmlDoc.getAttribute("default_group_by").split(",")
-            : null;
+        const defaultGroupBy =
+            props.defaultGroupBy !== undefined
+                ? props.defaultGroupBy
+                : archXmlDoc.hasAttribute("default_group_by")
+                ? archXmlDoc.getAttribute("default_group_by").split(",")
+                : null;
         viewProps.searchMenuTypes = searchMenuTypes;
         const canOrderByCount = descr.canOrderByCount || this.constructor.canOrderByCount;
 
@@ -507,6 +511,8 @@ export class View extends Component {
 
         if (defaultGroupBy && defaultGroupBy.length) {
             wsProps.defaultGroupBy = defaultGroupBy;
+        } else {
+            delete wsProps.defaultGroupBy;
         }
 
         this.withSearchProps.set(wsProps);

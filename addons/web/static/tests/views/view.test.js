@@ -1025,6 +1025,47 @@ test("rendering with given prop", async function () {
     await mountWithCleanup(View, { props });
 });
 
+test("prop 'defaultGroupBy' takes precedence over arch default_group_by", async function () {
+    expect.assertions(2);
+    class ToyController extends Component {
+        props = useProps();
+        static template = xml`<div/>`;
+        setup() {
+            expect(this.props.groupBy).toEqual(["birthday"]);
+            expect(this.props.defaultGroupBy).toBe(undefined);
+        }
+    }
+    viewRegistry.add("toy", { type: "toy", Controller: ToyController }, { force: true });
+    const props = {
+        resModel: "animal",
+        type: "toy",
+        arch: `<toy default_group_by="type"/>`,
+        fields: {},
+        defaultGroupBy: ["birthday"],
+    };
+    await mountWithCleanup(View, { props });
+});
+
+test("empty prop 'defaultGroupBy' disables arch default_group_by", async function () {
+    expect.assertions(1);
+    class ToyController extends Component {
+        props = useProps();
+        static template = xml`<div/>`;
+        setup() {
+            expect(this.props.groupBy).toEqual([]);
+        }
+    }
+    viewRegistry.add("toy", { type: "toy", Controller: ToyController }, { force: true });
+    const props = {
+        resModel: "animal",
+        type: "toy",
+        arch: `<toy default_group_by="type"/>`,
+        fields: {},
+        defaultGroupBy: [],
+    };
+    await mountWithCleanup(View, { props });
+});
+
 test("search query props are passed as props to concrete view (specific search arch)", async function () {
     expect.assertions(4);
     class ToyController extends Component {
