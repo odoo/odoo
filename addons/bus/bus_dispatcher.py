@@ -210,12 +210,16 @@ class ChannelTopic:
         if not notifications:
             return
         payload = orjson.dumps(notifications)
-        for websocket in websockets:
+        for count, websocket in enumerate(websockets, 1):
             try:  # noqa: SIM105
                 websocket.send(payload, Opcode.TEXT)
             except InvalidStateException:
                 # Closed in the meantime: the state was changed to `CLOSING/CLOSED`.
                 pass
+            if not count % 1000:
+                # Sending does not yield: let the websockets send their frames before
+                # the next ones, so a big channel does not block the event loop.
+                time.sleep(0)
 
     def dispatch_notifications(self, notifications: list):
         """Dispatch notifications to subscribers and update the notification history.
