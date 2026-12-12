@@ -1,9 +1,7 @@
-import { onWillDestroy } from "@odoo/owl";
-import { useService } from "@web/core/utils/hooks";
+import { onWillDestroy, usePlugin } from "@odoo/owl";
+import { BarcodeReaderPlugin } from "@point_of_sale/app/plugins/barcode_reader_plugin";
 
 export function useBarcodeReader(callbackMap, exclusive = false) {
-    const barcodeReader = useService("barcode_reader");
-    if (barcodeReader) {
-        onWillDestroy(barcodeReader.register(callbackMap, exclusive));
-    }
+    const barcodeReader = usePlugin(BarcodeReaderPlugin);
+    onWillDestroy(barcodeReader.register(callbackMap, exclusive));
 }
