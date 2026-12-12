@@ -636,21 +636,6 @@ class GamificationChallenge(models.Model):
                     )
         return challenge.write({'last_report_date': fields.Date.today()})
 
-    ##### Challenges #####
-    def accept_challenge(self):
-        user = self.env.user
-        sudoed = self.sudo()
-        sudoed.message_post(body=_("%s has joined the challenge", user.name))
-        sudoed.write({'invited_user_ids': [(3, user.id)], 'user_ids': [(4, user.id)]})
-        return sudoed._generate_goals_from_challenge()
-
-    def discard_challenge(self):
-        """The user discard the suggested challenge"""
-        user = self.env.user
-        sudoed = self.sudo()
-        sudoed.message_post(body=_("%s has refused the challenge", user.name))
-        return sudoed.write({'invited_user_ids': (3, user.id)})
-
     def _check_challenge_reward(self, force=False):
         """Actions for the end of a challenge
 
