@@ -7,7 +7,180 @@ import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import * as CashierSelectionPopup from "@pos_hr/../tests/tours/utils/cashier_selection_popup_util";
 import * as BackendUtils from "@point_of_sale/../tests/pos/tours/utils/backend_utils";
 import { registry } from "@web/core/registry";
+<<<<<<< 2626e6bd8526cbe0f53c0c2faa73848dd71bf211
 import { negate } from "@point_of_sale/../tests/generic_helpers/utils";
+||||||| 496662d07197621ff647c3907e944ac88f4c670f
+import { negate, scan_barcode } from "@point_of_sale/../tests/generic_helpers/utils";
+
+registry.category("web_tour.tours").add("PosHrTour", {
+    steps: () =>
+        [
+            Chrome.clickBtn("Open Register"),
+            PosHr.loginScreenIsShown(),
+            PosHr.clickLoginButton(),
+            CashierSelectionPopup.has("Pos Employee1"),
+            CashierSelectionPopup.has("Pos Employee2"),
+            CashierSelectionPopup.has("Mitchell Admin"),
+            CashierSelectionPopup.has("Pos Employee1", { run: "click" }),
+            NumberPopup.enterValue("25", false),
+            NumberPopup.isShown("••"),
+            {
+                trigger: "body",
+                run: () => {
+                    window.dispatchEvent(new KeyboardEvent("keyup", { key: "8" }));
+                },
+            },
+            NumberPopup.isShown("•••"),
+            NumberPopup.enterValue("1", false),
+            NumberPopup.isShown("••••"),
+            Dialog.confirm(),
+            // after trying to close the number popup, the error popup should be shown
+            // successfully confirming the dialog would imply that the error popup is actually shown
+            PosHr.clickLoginButton(),
+            CashierSelectionPopup.has("Pos Employee1", { run: "click" }),
+
+            NumberPopup.enterValue("25", false),
+            NumberPopup.isShown("••"),
+            NumberPopup.enterValue("80", false),
+            NumberPopup.isShown("••••"),
+            Dialog.confirm(),
+            Dialog.confirm("Open Register"),
+            ProductScreen.isShown(),
+            PosHr.clickCashierName(),
+            CashierSelectionPopup.has("Mitchell Admin", { run: "click" }),
+            Chrome.existMenuOption("Create Product"),
+            PosHr.clickCashierName(),
+            CashierSelectionPopup.has("Pos Employee2", { run: "click" }),
+            NumberPopup.enterValue("12", false),
+            NumberPopup.isShown("••"),
+            NumberPopup.enterValue("34", false),
+            NumberPopup.isShown("••••"),
+            Dialog.confirm(),
+            ProductScreen.isShown(),
+            Chrome.notExistMenuOption("Create Product"),
+
+            // Create orders and check if the ticket list has the right employee for each order
+            // order for employee 2
+            ProductScreen.addOrderline("Desk Pad", "1"),
+            ProductScreen.totalAmountIs("1.98"),
+            Chrome.clickOrders(),
+            TicketScreen.nthRowContains(1, "Pos Employee2", false),
+
+            // order for employee 1
+            PosHr.clickLockButton(),
+            Chrome.clickBtn("Unlock Register"),
+            PosHr.login("Pos Employee1", "2580"),
+            Chrome.createFloatingOrder(),
+            ProductScreen.addOrderline("Desk Pad", "1"),
+            ProductScreen.totalAmountIs("1.98"),
+            Chrome.clickOrders(),
+            TicketScreen.nthRowContains(1, "Pos Employee2", false),
+            TicketScreen.nthRowContains(2, "Pos Employee1", false),
+
+            // Cash in/out should be accessible for all users.
+            Chrome.doCashMove("50", "Test cash out"),
+            Dialog.discard(),
+
+            // order for admin
+            PosHr.clickCashierName(),
+            CashierSelectionPopup.has("Mitchell Admin", { run: "click" }),
+            Chrome.createFloatingOrder(),
+            ProductScreen.addOrderline("Desk Pad", "1", "8"),
+            ProductScreen.totalAmountIs("8.0"),
+            Chrome.clickOrders(),
+            TicketScreen.nthRowContains(3, "Mitchell Admin", false),
+
+            // Close register should be accessible by the admin user.
+            Chrome.clickMenuOption("Close Register"),
+            Dialog.is("Closing Register"),
+        ].flat(),
+});
+=======
+import { negate, scan_barcode } from "@point_of_sale/../tests/generic_helpers/utils";
+
+registry.category("web_tour.tours").add("PosHrTour", {
+    steps: () =>
+        [
+            Chrome.clickBtn("Open Register"),
+            PosHr.loginScreenIsShown(),
+            PosHr.clickLoginButton(),
+            CashierSelectionPopup.has("Pos Employee1"),
+            CashierSelectionPopup.has("Pos Employee2"),
+            CashierSelectionPopup.has("Mitchell Admin"),
+            CashierSelectionPopup.has("Pos Employee1", { run: "click" }),
+            NumberPopup.enterValue("25", false),
+            NumberPopup.isShown("••"),
+            {
+                trigger: "body",
+                run: () => {
+                    window.dispatchEvent(new KeyboardEvent("keyup", { key: "8" }));
+                },
+            },
+            NumberPopup.isShown("•••"),
+            NumberPopup.enterValue("1", false),
+            NumberPopup.isShown("••••"),
+            Dialog.confirm(),
+            // after trying to close the number popup, the error popup should be shown
+            // successfully confirming the dialog would imply that the error popup is actually shown
+            PosHr.clickLoginButton(),
+            CashierSelectionPopup.has("Pos Employee1", { run: "click" }),
+
+            NumberPopup.enterValue("25", false),
+            NumberPopup.isShown("••"),
+            NumberPopup.enterValue("80", false),
+            NumberPopup.isShown("••••"),
+            Dialog.confirm(),
+            Dialog.confirm("Open Register"),
+            ProductScreen.isShown(),
+            PosHr.clickCashierName(),
+            CashierSelectionPopup.has("Mitchell Admin", { run: "click" }),
+            Chrome.existMenuOption("Create Product"),
+            PosHr.clickCashierName(),
+            CashierSelectionPopup.has("Pos Employee2", { run: "click" }),
+            NumberPopup.enterValue("12", false),
+            NumberPopup.isShown("••"),
+            NumberPopup.enterValue("34", false),
+            NumberPopup.isShown("••••"),
+            Dialog.confirm(),
+            ProductScreen.isShown(),
+            Chrome.notExistMenuOption("Create Product"),
+
+            // Create orders and check if the ticket list has the right employee for each order
+            // order for employee 2
+            ProductScreen.addOrderline("Desk Pad", "1"),
+            ProductScreen.totalAmountIs("1.98"),
+            Chrome.clickOrders(),
+            TicketScreen.nthRowContains(1, "Pos Employee2", false),
+
+            // order for employee 1
+            PosHr.clickLockButton(),
+            Chrome.clickBtn("Unlock Register"),
+            PosHr.login("Pos Employee1", "2580"),
+            Chrome.createFloatingOrder(),
+            ProductScreen.addOrderline("Desk Pad", "1"),
+            ProductScreen.totalAmountIs("1.98"),
+            Chrome.clickOrders(),
+            TicketScreen.nthRowContains(1, "Pos Employee2", false),
+            TicketScreen.nthRowContains(2, "Pos Employee1", false),
+
+            // Cash in/out should be accessible for all users.
+            Chrome.doCashMove("50", "Test cash out"),
+
+            // order for admin
+            PosHr.clickCashierName(),
+            CashierSelectionPopup.has("Mitchell Admin", { run: "click" }),
+            Chrome.createFloatingOrder(),
+            ProductScreen.addOrderline("Desk Pad", "1", "8"),
+            ProductScreen.totalAmountIs("8.0"),
+            Chrome.clickOrders(),
+            TicketScreen.nthRowContains(3, "Mitchell Admin", false),
+
+            // Close register should be accessible by the admin user.
+            Chrome.clickMenuOption("Close Register"),
+            Dialog.is("Closing Register"),
+        ].flat(),
+});
+>>>>>>> 95d02c0683018a3c2285aa2ab0acd12dc607c51a
 
 registry.category("web_tour.tours").add("test_enable_employee_login_on_new_session", {
     steps: () =>
