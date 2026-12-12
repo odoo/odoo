@@ -24,7 +24,6 @@ class TestJPAccountReport(AccountTestInvoicingCommon):
             'street': '丸の内1-1-1',
             'country_id': cls.env.ref('base.jp').id,
         })
-        cls.company_data['company'].external_report_layout_id = cls.env.ref('l10n_jp.external_layout_jp_standard')
 
     def test_layout_heads_the_invoice_with_its_date(self):
         invoice = self._create_invoice_one_line(
@@ -112,10 +111,7 @@ class TestJPAccountReport(AccountTestInvoicingCommon):
         self.assertEqual(invoice._get_name_invoice_report(), 'account.report_invoice_document')
 
     def test_the_japanese_chart_brings_the_japanese_layout(self):
-        company = self.env['res.company'].create({'name': 'JP Company 2', 'country_id': self.env.ref('base.jp').id})
-        self.env['account.chart.template'].try_loading('jp', company=company, install_demo=False)
-
-        self.assertEqual(company.external_report_layout_id, self.env.ref('l10n_jp.external_layout_jp_standard'))
+        self.assertEqual(self.company_data['company'].external_report_layout_id, self.env.ref('l10n_jp.external_layout_jp_standard'))
 
     def test_a_contact_comes_under_its_company(self):
         company = self.env['res.partner'].create({'name': 'JP Trading KK', 'lang': 'ja_JP'})
