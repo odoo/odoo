@@ -97,6 +97,13 @@ class PeppolRegistration(models.TransientModel):
     # -------------------------------------------------------------------------
     # ONCHANGE METHODS
     # -------------------------------------------------------------------------
+    @api.onchange('peppol_eas')
+    def _onchange_peppol_eas(self):
+        """ Adapt the endpoint to the selected EAS, like on the partner form. """
+        for wizard in self:
+            if endpoint := wizard.company_id.partner_id._get_peppol_endpoint_for_eas(wizard.peppol_eas):
+                wizard.peppol_endpoint = endpoint
+
     @api.onchange('peppol_endpoint')
     def _onchange_peppol_endpoint(self):
         for wizard in self:
@@ -262,7 +269,8 @@ class PeppolRegistration(models.TransientModel):
 
     def _inverse_peppol_eas(self):
         for wizard in self:
-            wizard.company_id.peppol_eas = wizard.peppol_eas
+            # Write both at once, so the endpoint is validated against the new EAS
+            wizard.company_id.partner_id.write({'peppol_eas': wizard.peppol_eas, 'peppol_endpoint': wizard.peppol_endpoint})
 
     # -------------------------------------------------------------------------
     # BUSINESS ACTIONS

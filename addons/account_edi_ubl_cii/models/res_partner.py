@@ -252,12 +252,21 @@ class ResPartner(models.Model):
         """ If the EAS changes and a valid endpoint is available, set it. Otherwise, keep the existing value."""
         for partner in self:
             partner.peppol_endpoint = partner.peppol_endpoint
-            country_code = partner._deduce_country_code()
-            if country_code in EAS_MAPPING:
-                field = EAS_MAPPING[country_code].get(partner.peppol_eas)
-                value = partner._get_peppol_endpoint_value(country_code, field)
-                if field and value and not partner._build_error_peppol_endpoint(partner.peppol_eas, value):
-                    partner.peppol_endpoint = value
+            if endpoint := partner._get_peppol_endpoint_for_eas(partner.peppol_eas):
+                partner.peppol_endpoint = endpoint
+
+    def _get_peppol_endpoint_for_eas(self, eas):
+        """ Return the endpoint deduced from the partner's data for the given EAS, if it is valid. """
+        self.ensure_one()
+        country_code = self._deduce_country_code()
+        field = EAS_MAPPING.get(country_code, {}).get(eas)
+        endpoint = field and self._get_peppol_endpoint_value(country_code, field)
+        # The Danish VAT number is 'DK' followed by the CVR number used by 0184
+        if endpoint and eas == '0184':
+            endpoint = endpoint.upper().removeprefix('DK')
+        if endpoint and not self._build_error_peppol_endpoint(eas, endpoint):
+            return endpoint
+        return None
 
     @api.depends(lambda self: self._peppol_eas_endpoint_depends())
     def _compute_peppol_eas(self):
@@ -278,12 +287,10 @@ class ResPartner(models.Model):
                     } or eas_to_field
                     new_eas = next(iter(candidates))
                     # Iterate on the possible EAS until a valid one is found
-                    for eas, field in candidates.items():
-                        if field and field in partner._fields:
-                            value = partner._get_peppol_endpoint_value(country_code, field)
-                            if value and not partner._build_error_peppol_endpoint(eas, value):
-                                new_eas = eas
-                                break
+                    for eas in candidates:
+                        if partner._get_peppol_endpoint_for_eas(eas):
+                            new_eas = eas
+                            break
                     partner.peppol_eas = new_eas
 
     @api.depends_context('company')
