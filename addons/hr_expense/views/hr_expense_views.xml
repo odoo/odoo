@@ -270,6 +270,7 @@
             <field name="arch" type="xml">
                 <kanban class="o_kanban_mobile" sample="1" js_class="hr_expense_kanban" quick_create="false" help_id="%(hr_expense.hr_expense_view_help)d">
                     <field name="currency_id"/>
+                    <field name="can_pay"/>
                     <progressbar field="activity_state" colors='{"planned": "success", "today": "warning", "overdue": "danger"}'/>
                     <templates>
                         <t t-name="card">
