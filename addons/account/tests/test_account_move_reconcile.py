@@ -6203,6 +6203,51 @@ class TestAccountMoveReconcile(AccountTestInvoicingCommon):
         ])
         self.assertEqual(grouped_payment.reconciled_invoice_ids, invoice_b)
 
+    def test_group_payment_without_move_foreign_currency_state(self):
+        """ A grouped payment without journal entry for invoices in a foreign currency is paid once its invoices are
+        matched with the bank transaction, and back in process when they are unmatched, whether the payment is in the
+        currency of the invoices or in the company currency. """
+        # No outstanding account, so no journal entry on the payment
+        self.company_data['default_journal_bank'].inbound_payment_method_line_ids.payment_account_id = False
+        company_currency = self.company_data['currency']
+        for payment_currency, payment_amount in ((self.other_currency, 500.0), (company_currency, 250.0)):
+            with self.subTest(payment_currency=payment_currency.name), \
+                    patch.object(self.env.registry['account.move'], '_get_invoice_in_payment_state', lambda _: 'in_payment'):
+                invoices = self.env['account.move'].union(*(
+                    self._create_invoice_one_line(price_unit=price_unit, currency_id=self.other_currency.id, date='2017-01-01', post=True)
+                    for price_unit in (200, 300)
+                ))
+                payment = self.create_move_payment(invoices, payment_amount, group_payment=True, currency_id=payment_currency.id)
+                self.assertRecordValues(payment, [{'move_id': False, 'currency_id': payment_currency.id, 'state': 'in_process'}])
+
+                bank_entry = self.env['account.move'].create({
+                    'move_type': 'entry',
+                    'date': '2017-01-01',
+                    'journal_id': self.company_data['default_journal_bank'].id,
+                    'line_ids': [
+                        Command.create({
+                            'account_id': self.company_data['default_journal_bank'].default_account_id.id,
+                            'currency_id': payment_currency.id,
+                            'amount_currency': payment_amount,
+                            'balance': 250.0,
+                        }),
+                        Command.create({
+                            'account_id': self.receivable_account.id,
+                            'partner_id': self.partner_a.id,
+                            'currency_id': payment_currency.id,
+                            'amount_currency': -payment_amount,
+                            'balance': -250.0,
+                        }),
+                    ],
+                })
+                bank_entry.action_post()
+                (invoices + bank_entry).line_ids.filtered(lambda line: line.account_id == self.receivable_account).reconcile()
+                self.assertRecordValues(invoices, [{'payment_state': 'paid'}] * 2)
+                self.assertEqual(payment.state, 'paid')
+
+                bank_entry.line_ids.remove_move_reconcile()
+                self.assertEqual(payment.state, 'in_process')
+
     def test_matched_payment_ids_unreconcile_one_installment(self):
         """ The Many2many link between an invoice and a payment (`matched_payment_ids` on the invoice, `invoice_ids` on
         the payment) is kept as long as they are still reconciled through another partial. """
