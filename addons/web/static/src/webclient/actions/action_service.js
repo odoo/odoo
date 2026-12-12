@@ -697,6 +697,11 @@ export function makeActionManager(env, router = _router) {
         }
         const openFormView = (resId, { activeIds, readonly, force, newWindow } = {}) => {
             if (target !== "new") {
+                if (controllerStack.at(-1).virtual) {
+                    // A loadState is in progress: the stack only holds virtual controllers,
+                    // not the displayed view.
+                    return;
+                }
                 if (_getView("form")) {
                     return switchView(
                         "form",
@@ -1669,6 +1674,11 @@ export function makeActionManager(env, router = _router) {
             return;
         }
         const controller = controllerStack[controllerStack.length - 1];
+        if (controller.virtual) {
+            // A loadState is in progress: the stack only holds virtual controllers,
+            // not the displayed view.
+            return;
+        }
         const view = _getView(viewType);
         if (!view) {
             throw new ViewNotFoundError(
@@ -1728,6 +1738,11 @@ export function makeActionManager(env, router = _router) {
             index = controllerStack.findIndex((controller) => controller.jsId === jsId);
         }
         if (index < 0) {
+            if (controllerStack.at(-1)?.virtual) {
+                // A loadState is in progress: the controller belongs to the displayed
+                // stack, which has already been replaced by virtual controllers.
+                return;
+            }
             const msg = jsId ? "Invalid controller to restore" : "No controller to restore";
             throw new ControllerNotFoundError(msg);
         }
