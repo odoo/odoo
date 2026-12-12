@@ -347,6 +347,22 @@ class MailControllerUpdateCommon(MailControllerCommon):
                     ):
                         self._update_content(message.id, self.alter_message_body, route_kw)
 
+    def _execute_subtests_delete_message(self, message, subtests):
+        """ Delete the message of another author through the update route, only
+        administrators can, and their name is kept in the message. """
+        for data_user, allowed, *args in subtests:
+            route_kw = args[0] if args else {}
+            user, guest = self._authenticate_pseudo_user(data_user)
+            with self.subTest(user=user.name, guest=guest.name, route_kw=route_kw):
+                if allowed:
+                    self._update_content(message.id, "", route_kw)
+                    message.invalidate_recordset()
+                    self.assertTrue(message._filter_empty())
+                    self.assertIn(f'data-o-deleted-by="{user.name}"', message.body)
+                else:
+                    with self.assertRaises(JsonRpcException, msg="delete message should raise NotFound"):
+                        self._update_content(message.id, "", route_kw)
+
     def _update_content(self, message_id, body, route_kw):
         self.make_jsonrpc_request(
             route="/mail/message/update_content",

@@ -6,7 +6,8 @@ from odoo.tests import tagged
 class TestDiscussMessageUpdateController(MailControllerUpdateCommon):
 
     def test_message_update_guest_as_owner(self):
-        """Test only admin user and message author can update the message content in a channel."""
+        """Test only the message author can update the message content in a channel,
+        administrators can only delete it."""
         channel = self.env["discuss.channel"].create(
             {"group_public_id": None, "name": "public channel"}
         )
@@ -22,15 +23,25 @@ class TestDiscussMessageUpdateController(MailControllerUpdateCommon):
             message,
             (
                 (self.guest, True),
-                (self.user_admin, True),
+                (self.user_admin, False),
                 (self.user_employee, False),
                 (self.user_portal, False),
                 (self.user_public, False),
             ),
         )
+        self._execute_subtests_delete_message(
+            message,
+            (
+                (self.user_employee, False),
+                (self.user_portal, False),
+                (self.user_public, False),
+                (self.user_admin, True),
+            ),
+        )
 
     def test_message_update_public_channel(self):
-        """Test only admin user can update the message content of other authors in a channel."""
+        """Test nobody can update the message content of other authors in a channel,
+        administrators can only delete it."""
         channel = self.env["discuss.channel"].create(
             {"group_public_id": None, "name": "public channel"}
         )
@@ -42,9 +53,17 @@ class TestDiscussMessageUpdateController(MailControllerUpdateCommon):
             message,
             (
                 (self.guest, False),
-                (self.user_admin, True),
+                (self.user_admin, False),
                 (self.user_employee, False),
                 (self.user_portal, False),
                 (self.user_public, False),
+            ),
+        )
+        self._execute_subtests_delete_message(
+            message,
+            (
+                (self.guest, False),
+                (self.user_employee, False),
+                (self.user_admin, True),
             ),
         )

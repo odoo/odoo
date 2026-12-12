@@ -54,6 +54,8 @@ class TestTranslationController(HttpCase):
         cls.env["ir.config_parameter"].set_str("mail.google_translate_api_key", cls.api_key)
         cls.message = cls.env["mail.message"].create(
             {
+                # admin is the author: test_update_message edits the message as admin
+                "author_id": cls.env.ref("base.user_admin").partner_id.id,
                 "body": SAMPLE["text"],
                 "model": "res.partner",
                 "res_id": cls.env.ref("base.user_admin").partner_id.id,

@@ -717,14 +717,15 @@ class TestMailMessageAccess(MessageAccessCommon):
 
     # ------------------------------------------------------------
     # UNLINK
-    # - Criterion: document-based (write or create), using '_mail_get_operation_for_mail_message_operation'
+    # - Criterion: author of a comment, with document-based access (write or create), using
+    #   '_mail_get_operation_for_mail_message_operation'
     # ------------------------------------------------------------
 
     def test_access_unlink(self):
         """ Unlink access check for internal users """
         for msg, msg_vals, should_crash, reason in [
             # document based
-            (self.record_portal.message_ids[0], {}, False, 'W Access on record'),
+            (self.record_portal.message_ids[0], {}, True, 'W Access on record but not author'),
             (self.record_internal_ro.message_ids[0], {}, True, 'R Access on record'),
             # notified
             (self.record_admin.message_ids[0], {
@@ -746,7 +747,7 @@ class TestMailMessageAccess(MessageAccessCommon):
         """ Unlink access check for portal users. """
         for msg, msg_vals, should_crash, reason in [
             # document based
-            (self.record_portal.message_ids[0], {}, False, 'W Access on record but unlink limited'),
+            (self.record_portal.message_ids[0], {}, True, 'W Access on record but not author'),
             (self.record_portal_ro.message_ids[0], {}, True, 'R Access on record'),
             # notified
             (self.record_admin.message_ids[0], {
@@ -766,17 +767,14 @@ class TestMailMessageAccess(MessageAccessCommon):
 
     # ------------------------------------------------------------
     # WRITE
-    # - Criterions
-    #   - author
-    #   - recipients / notified
-    #   - document-based (write or create), using '_mail_get_operation_for_mail_message_operation'
+    # - Criterion: author of a comment
     # ------------------------------------------------------------
 
     def test_access_write(self):
         """ Test updating message content as internal user """
         for msg, msg_vals, should_crash, reason in [
             # document based
-            (self.record_internal.message_ids[0], {}, False, 'W Access on record'),
+            (self.record_internal.message_ids[0], {}, True, 'W Access on record but not author'),
             (self.record_internal_ro.message_ids[0], {}, True, 'No W Access on record'),
             (self.record_admin.message_ids[0], {}, True, 'No access on record'),
             # author
@@ -786,17 +784,17 @@ class TestMailMessageAccess(MessageAccessCommon):
             # Recipients To
             (self.record_admin.message_ids[0], {
                 'partner_ids': [(4, self.user_employee.partner_id.id)],
-            }, False, 'Recipients To > no access on record'),
+            }, True, 'Recipients To > no access on record'),
             # Recipients Cc
             (self.record_admin.message_ids[0], {
                 'partner_cc_ids': [(4, self.user_employee.partner_id.id)],
-            }, False, 'Recipients Cc > no access on record'),
+            }, True, 'Recipients Cc > no access on record'),
             # notified
             (self.record_admin.message_ids[0], {
                 'notification_ids': [(0, 0, {
                     'res_partner_id': self.user_employee.partner_id.id,
                 })],
-            }, False, 'Notified > no access on record'),
+            }, True, 'Notified > no access on record'),
         ]:
             original_vals = {
                 'author_id': msg.author_id.id,
@@ -818,19 +816,16 @@ class TestMailMessageAccess(MessageAccessCommon):
     def test_access_write_envelope(self):
         """ Test updating message envelope require some privileges """
         message = self.record_internal.with_user(self.user_employee).message_ids[0]
-        message.write({'body': 'Update Me'})
-        with self.assertRaises(AccessError):
-            message.write({'model': 'res.partner'})
-        # To change in 18+
-        message.write({'partner_ids': [(4, self.user_portal_2.partner_id.id)]})
-        with self.assertRaises(AccessError):
-            message.write({'res_id': self.record_public.id})
-        with self.assertRaises(AccessError):
-            message.message_type = 'notification'
-        # To change in 18+
-        message.write({'notification_ids': [
-            (0, 0, {'res_partner_id': self.user_portal_2.partner_id.id})
-        ]})
+        for vals in (
+            {'body': 'Update Me'},
+            {'model': 'res.partner'},
+            {'partner_ids': [(4, self.user_portal_2.partner_id.id)]},
+            {'res_id': self.record_public.id},
+            {'message_type': 'notification'},
+            {'notification_ids': [(0, 0, {'res_partner_id': self.user_portal_2.partner_id.id})]},
+        ):
+            with self.subTest(vals=vals), self.assertRaises(AccessError):
+                message.write(vals)
 
         user_notification = self.env['mail.thread'].with_user(self.user_employee).message_notify(
             body='Test',
@@ -850,7 +845,8 @@ class TestMailMessageAccess(MessageAccessCommon):
         with self.assertRaises(AccessError):
             test_record.with_user(self.user_portal_2).fetch(['name'])
         message = test_record.message_ids[0].with_user(self.user_portal)
-        message.write({'body': 'Updated'})
+        with self.assertRaises(AccessError):
+            message.write({'body': 'Updated'})
         with self.assertRaises(AccessError):
             message.with_user(self.user_portal_2).fetch(['subject'])
 

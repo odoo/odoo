@@ -13,8 +13,8 @@ class TestPortalMessageUpdateController(MailControllerUpdateCommon):
         )
 
     def test_message_update_portal(self):
-        """Test only admin and author can modify content of a message, works if
-        author is a portal user. """
+        """Test only the author can modify content of a message, works if author
+        is a portal user; administrators can only delete it. """
         record = self.env["mail.test.portal.no.partner"].create({"name": "Test"})
         token, bad_token, sign, bad_sign, _ = self._get_sign_token_params(record)
         message = record.message_post(
@@ -41,10 +41,18 @@ class TestPortalMessageUpdateController(MailControllerUpdateCommon):
                 (self.user_employee, False),
                 (self.user_employee, False, token),
                 (self.user_employee, False, sign),
+                (self.user_admin, False),
+                (self.user_admin, False, bad_token),
+                (self.user_admin, False, bad_sign),
+                (self.user_admin, False, token),
+                (self.user_admin, False, sign),
+            ),
+        )
+        self._execute_subtests_delete_message(
+            message,
+            (
+                (self.user_employee, False),
+                (self.user_public, False, token),
                 (self.user_admin, True),
-                (self.user_admin, True, bad_token),
-                (self.user_admin, True, bad_sign),
-                (self.user_admin, True, token),
-                (self.user_admin, True, sign),
             ),
         )
