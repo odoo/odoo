@@ -14,6 +14,7 @@ Allows customers to check in-store stock, pay on site, and pick up their orders 
         "data/payment_method_data.xml",  # Depends on `payment_provider_on_site`
         "data/product_product_data.xml",
         "data/delivery_carrier_data.xml",  # Depends on `product_pick_up_in_store`.
+        "views/choose_delivery_carrier_views.xml",
         "views/delivery_carrier_views.xml",
         "views/delivery_form_templates.xml",
         "views/payment_provider_views.xml",
@@ -35,11 +36,9 @@ Allows customers to check in-store stock, pay on site, and pick up their orders 
             ("remove", "website_sale_collect/static/src/js/location_selector/store_locator.js"),
             "website_sale_collect/static/src/js/pickup_location_many2one/**/*",
         ],
-        "web.assets_tests": [
-            "website_sale_collect/static/tests/tours/**/*",
-        ],
+        "web.assets_tests": ["website_sale_collect/static/tests/tours/**/*"],
         "website.website_builder_assets": [
-            "website_sale_collect/static/src/js/location_selector/store_locator.js",
+            "website_sale_collect/static/src/js/location_selector/store_locator.js"
         ],
     },
     "post_init_hook": "post_init_hook",
