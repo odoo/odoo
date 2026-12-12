@@ -356,7 +356,7 @@ class TestActivitySchedule(ActivityScheduleCase):
                 self.assertEqual(form.plan_id.template_ids.mapped('responsible_id'), self.user_admin,
                                  "All activities should be assigned to the admin user.")
 
-                with RecordCapturer(self.env['mail.message']) as capture_messages:
+                with RecordCapturer(self.env['mail.message'].sudo()) as capture_messages:
                     form.save().action_schedule_plan()
                 notifications = capture_messages.records.filtered(
                     lambda m: m.partner_ids == self.partner_admin

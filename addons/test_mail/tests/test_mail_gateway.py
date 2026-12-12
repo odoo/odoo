@@ -2722,7 +2722,7 @@ class TestMailGatewayReplies(MailGatewayCommon):
                     # for some reason, provider rewrites message_id, then customer replies
                     outgoing['message_id'] = f'<ILikeToRewriteMessageIDFor{record.id}-{record._name}@zboing>'
                     extra = f'In-Reply-To:{outgoing["message_id"]}\nReferences:{outgoing["message_id"]} {outgoing["references"]}\n'
-                    with RecordCapturer(self.env['mail.message']) as capture_messages:
+                    with RecordCapturer(self.env['mail.message'].sudo()) as capture_messages:
                         gateway_record = self.format_and_process(
                             MAIL_TEMPLATE, outgoing['email_to'][0], outgoing['reply_to'],
                             extra=extra,
