@@ -525,7 +525,7 @@ class MailingMailing(models.Model):
                 at = fields.Datetime.from_string(values['ab_testing_schedule_datetime'])
                 ab_testing_cron._trigger(at=at)
         mailings = super().create(vals_list)
-        mailings._create_ab_testing_utm_campaigns()
+        mailings.filtered(lambda mailing: not mailing.campaign_id)._create_ab_testing_utm_campaigns()
         mailings._fix_attachment_ownership()
 
         for values, mailing in zip(vals_list, mailings):
@@ -541,13 +541,14 @@ class MailingMailing(models.Model):
             values['body_arch'] = self._convert_inline_images_to_urls(values['body_arch'])
         if values.get('body_html'):
             values['body_html'] = self._convert_inline_images_to_urls(values['body_html'])
+        mailings_to_enable_ab_testing = self.filtered(lambda m: not m.ab_testing_enabled) if values.get('ab_testing_enabled') else self.browse()
         # If ab_testing is already enabled on a mailing and the campaign is removed, we raise a ValidationError
         if values.get('campaign_id') is False and any(mailing.ab_testing_enabled for mailing in self) and 'ab_testing_enabled' not in values:
             raise ValidationError(_("A campaign should be set when A/B test is enabled"))
 
         result = super().write(values)
-        if values.get('ab_testing_enabled'):
-            self._create_ab_testing_utm_campaigns()
+        if mailings_to_enable_ab_testing:
+            mailings_to_enable_ab_testing._create_ab_testing_utm_campaigns()
         self._fix_attachment_ownership()
 
         if any(self.mapped('ab_testing_schedule_datetime')):
@@ -558,10 +559,12 @@ class MailingMailing(models.Model):
         return result
 
     def _create_ab_testing_utm_campaigns(self):
-        """ Creates the A/B test campaigns for the mailings that do not have campaign set already """
+        """ Creates a dedicated campaign for A/B mailing: A/B testing (siblings,
+        dedup, winner) is scoped to the campaign, so it cannot share one with other
+        mailings. """
         campaign_vals = [
             mailing._get_default_ab_testing_campaign_values()
-            for mailing in self.filtered(lambda mailing: mailing.ab_testing_enabled and not mailing.campaign_id)
+            for mailing in self.filtered('ab_testing_enabled')
         ]
         return self.env['utm.campaign'].create(campaign_vals)
 
