@@ -57,6 +57,7 @@ class TestUpdateEvents(TestCommon):
 
         # arrange
         self.organizer_user.microsoft_synchronization_stopped = True
+        self.attendee_user.microsoft_synchronization_stopped = True
         self.simple_event.need_sync_m = False
 
         # act
@@ -67,6 +68,26 @@ class TestUpdateEvents(TestCommon):
         # assert
         mock_patch.assert_not_called()
         self.assertEqual(self.simple_event.need_sync_m, False)
+
+    @patch.object(MicrosoftCalendarService, 'patch')
+    def test_forbid_update_from_odoo_when_only_an_attendee_syncs(self, mock_patch):
+        # Only the organizer's account can update the Outlook event: the change would be lost in Outlook,
+        # then overwritten in Odoo by the next sync of the attendee.
+        self.organizer_user.microsoft_synchronization_stopped = True
+
+        with self.assertRaises(UserError):
+            self.simple_event.write({
+                'start': self.start_date + timedelta(hours=1),
+                'stop': self.end_date + timedelta(hours=1),
+            })
+        with self.assertRaises(UserError):
+            self.simple_event.write({'alarm_ids': [Command.clear()]})
+        with self.assertRaises(UserError):
+            self.simple_event.action_archive()
+        with self.assertRaises(UserError):
+            self.simple_event.unlink()
+        self.call_post_commit_hooks()
+        mock_patch.assert_not_called()
 
     @patch.object(MicrosoftCalendarService, 'patch')
     def test_update_simple_event_from_odoo(self, mock_patch):

@@ -13,7 +13,8 @@ from odoo.addons.google_calendar.tests.test_sync_common import TestSyncGoogle, p
 from odoo.addons.mail.tests.common import MailCommon
 from odoo.tests.common import users, warmup
 from odoo.tests import tagged
-from odoo import tools
+from odoo import Command, tools
+from odoo.exceptions import UserError
 
 from .test_token_access import TestTokenAccess
 
@@ -28,6 +29,35 @@ class TestSyncOdoo2Google(TestSyncGoogle):
         cls.google_service = GoogleCalendarService(cls.env['google.service'])
         # Make sure this test will work for the next 30 years
         cls.env['ir.config_parameter'].set_param('google_calendar.sync.range_days', 10000)
+
+    @patch_api
+    def test_forbid_update_from_odoo_when_only_an_attendee_syncs(self):
+        # Only the organizer's account can update the Google event: the change would be refused by Google,
+        # then overwritten in Odoo by the next sync of the attendee.
+        self.attendee_user.res_users_settings_id.sudo().google_calendar_token = 'attendee-token'
+        event = self.env['calendar.event'].create({
+            'name': 'Event',
+            'start': datetime(2020, 1, 15, 8, 0),
+            'stop': datetime(2020, 1, 15, 9, 0),
+            'user_id': self.organizer_user.id,
+            'partner_ids': [Command.link(self.organizer_user.partner_id.id), Command.link(self.attendee_user.partner_id.id)],
+            'google_id': 'organizerEventId',
+            'guests_readonly': False,
+            'need_sync': False,
+        })
+
+        with self.assertRaises(UserError):
+            event.write({
+                'start': datetime(2020, 1, 15, 9, 0),
+                'stop': datetime(2020, 1, 15, 10, 0),
+            })
+        with self.assertRaises(UserError):
+            event.write({'alarm_ids': [Command.clear()]})
+        with self.assertRaises(UserError):
+            event.action_archive()
+        with self.assertRaises(UserError):
+            event.unlink()
+        self.assertGoogleAPINotCalled()
 
     @patch_api
     def test_event_creation(self):
