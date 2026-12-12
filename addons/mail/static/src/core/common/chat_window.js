@@ -51,12 +51,12 @@ export class ChatWindow extends Component {
 
     setup() {
         super.setup(...arguments);
-        this.ancestors = useAncestors({ inChatWindow: true });
         this.store = useService("mail.store");
         this.props = useProps({
             chatWindow: t.instanceOf(this.store.ChatWindow),
             right: t.number().optional(),
         });
+        this.ancestors = useAncestors({ inChatWindow: this.props.chatWindow });
         providePlugins([RenameThreadPlugin]);
         providePlugins([MessageHighlightPlugin], { thread: () => this.channel?.thread });
         this.editingName = usePlugin(RenameThreadPlugin).editingName;
@@ -118,6 +118,7 @@ export class ChatWindow extends Component {
             "w-100 h-100 o-mobile": this.ui.isSmall(),
             "mb-2": !this.ui.isSmall(),
             "o-highlighted": this.props.chatWindow.highlighted,
+            "o-abovePageLayers": this.props.chatWindow.staysAbovePageLayers,
         };
     }
 
@@ -146,7 +147,10 @@ export class ChatWindow extends Component {
         const offsetFrom = textDirection === "rtl" ? "left" : "right";
         const visibleOffset = this.ui.isSmall() ? 0 : this.props.right;
         const oppositeFrom = offsetFrom === "right" ? "left" : "right";
-        return `${offsetFrom}: ${visibleOffset}px; ${oppositeFrom}: auto;`;
+        const zIndex = this.props.chatWindow.stacking.zIndex();
+        return `${offsetFrom}: ${visibleOffset}px; ${oppositeFrom}: auto;${
+            zIndex ? ` z-index: ${zIndex};` : ""
+        }`;
     }
 
     onKeydown(ev) {

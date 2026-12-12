@@ -1,6 +1,10 @@
 .o-mail-ChatHub-bubbles {
     width: var(--o-mail-ChatHub-bubblesWidth);
     z-index: calc(var(--o-mail-NavigableList-zIndex) - 1);
+
+    &.o-abovePageLayers {
+        z-index: calc(var(--o-bs-zindex-modal) - 3);
+    }
 }
 
 .o-mail-ChatHub:not(.o-dragged) .o-mail-ChatHub-bubbles {

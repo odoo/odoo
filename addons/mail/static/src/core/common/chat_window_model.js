@@ -35,8 +35,38 @@ export class ChatWindow extends Record {
         },
     });
 
+    /**
+     * Place of the chat window among the overlays, see {@link raise}.
+     *
+     * @type {import("@web/core/overlay/overlay_plugin").OverlayLayer}
+     */
+    stacking;
+
+    setup() {
+        super.setup(...arguments);
+        this.onChange(
+            () => [],
+            () => {
+                const stacking = this.store.overlay.addLayer({ rootId: this.store.env.rootId });
+                this.stacking = stacking;
+                return () => stacking.remove();
+            },
+            { immediate: true }
+        );
+    }
+
     get isOpen() {
         return Boolean(this.hubAsOpened);
+    }
+
+    /** Whether the chat window stays above the file viewer opened from it. */
+    get staysAboveOwnFileViewer() {
+        return false;
+    }
+
+    /** Whether the chat window shows above the layers of the page, such as fullscreen editors. */
+    get staysAbovePageLayers() {
+        return false;
     }
 
     canShow = this.computed(() => this.computeCanShow());
@@ -130,6 +160,9 @@ export class ChatWindow extends Record {
 
     async fold() {
         await this.store.chatHub.initPromise;
+        if (this.stacking.zIndex()) {
+            this.store.chatHub.bubblesStacking.raise();
+        }
         this.store.chatHub.opened.delete(this);
         this.store.chatHub.folded.delete(this);
         this.store.chatHub.folded.unshift(this);
@@ -163,6 +196,7 @@ export class ChatWindow extends Record {
             this.store.chatHub.save();
         }
         if (focus) {
+            this.raise();
             this.focus({ jumpToNewMessage });
         }
         if (highlight) {
@@ -171,6 +205,15 @@ export class ChatWindow extends Record {
     }
 
     _onClose(options) {}
+
+    /**
+     * Shows the chat window above the overlays currently open, such as the dialog or file viewer
+     * it is opened from. Overlays opened afterwards show above it, and it returns below the
+     * overlays once those it was raised above are closed.
+     */
+    raise() {
+        this.stacking.raise();
+    }
 }
 
 ChatWindow.register();
