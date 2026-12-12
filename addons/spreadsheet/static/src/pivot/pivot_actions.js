@@ -89,6 +89,9 @@ export function SET_FILTER_MATCHING_CONDITION(position, getters) {
 export function SET_FILTER_MATCHING(position, env) {
     const pivotId = env.model.getters.getPivotIdFromPosition(position);
     const domain = env.model.getters.getPivotCellFromPosition(position).domain;
+    if (!domain) {
+        return false;
+    }
     const filters = env.model.getters.getFiltersMatchingPivotArgs(pivotId, domain);
     env.model.dispatch("SET_MANY_GLOBAL_FILTER_VALUE", { filters });
 }
