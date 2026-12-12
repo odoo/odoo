@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-27 18:36+0000\n"
-"PO-Revision-Date: 2026-12-04 18:44+0000\n"
+"PO-Revision-Date: 2026-12-10 19:32+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-s19-2/"
 "sale_project/es/>\n"
@@ -47,7 +47,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sale_project/models/project_project.py:0
 msgid "%(name)s's Actual Margins"
-msgstr ""
+msgstr "Márgenes reales de %(name)s"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
@@ -57,6 +57,10 @@ msgid ""
 "                    <i class=\"fa fa-fw o_button_icon fa-dollar text-"
 "danger\" invisible=\"actual_margin &gt;= 0\" title=\"Off Track\"/>"
 msgstr ""
+"<i class=\"fa fa-fw o_button_icon fa-dollar text-success\" "
+"invisible=\"actual_margin &lt; 0\" title=\"A tiempo\"/>\n"
+"                    <i class=\"fa fa-fw o_button_icon fa-dollar text-"
+"danger\" invisible=\"actual_margin &gt;= 0\" title=\"Con retrasos\"/>"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
@@ -67,10 +71,10 @@ msgid ""
 "the cancellation of the sales order.\" invisible=\"sale_order_state != "
 "'cancel'\"/>"
 msgstr ""
-"<span class=\"fa fa-exclamation-triangle text-warning\" title=\"The sales "
-"order associated with this project has been cancelled. We recommend either "
-"updating the sales order item or cancelling this project in alignment with "
-"the cancellation of the sales order.\" invisible=\"sale_order_state != "
+"<span class=\"fa fa-exclamation-triangle text-warning\" title=\"El pedido de "
+"venta asociado a este proyecto se ha cancelado. Te recomendamos actualizar "
+"el artículo del pedido de venta o cancelar el proyecto para que coincida con "
+"la cancelación del pedido venta.\" invisible=\"sale_order_state != "
 "'cancel'\"/>"
 
 #. module: sale_project
@@ -82,10 +86,10 @@ msgid ""
 "cancellation of the sales order.\" invisible=\"sale_order_state != "
 "'cancel'\"/>"
 msgstr ""
-"<span class=\"fa fa-exclamation-triangle text-warning\" title=\"The sales "
-"order associated with this task has been cancelled. We recommend either "
-"updating the sales order item or cancelling this task in alignment with the "
-"cancellation of the sales order.\" invisible=\"sale_order_state != "
+"<span class=\"fa fa-exclamation-triangle text-warning\" title=\"El pedido de "
+"venta asociado a este proyecto se ha cancelado. Te recomendamos actualizar "
+"el artículo del pedido de venta o cancelar el proyecto para que coincida con "
+"la cancelación del pedido venta.\" invisible=\"sale_order_state != "
 "'cancel'\"/>"
 
 #. module: sale_project
@@ -131,12 +135,12 @@ msgstr "<span class=\"o_stat_text\"> Tareas</span>"
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
 msgid "<span class=\"o_stat_text\">Actual Margin</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Margen real</span>"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
 msgid "<span class=\"o_stat_text\">Customer View</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Vista del cliente</span>"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.project_milestone_view_form
@@ -159,7 +163,7 @@ msgid ""
 "The following product need a project in which to put its task: %"
 "(product_name)s"
 msgstr ""
-"Debe definir un proyecto en el presupuesto %(order)s o en el formulario de "
+"Debes definir un proyecto en el presupuesto %(order)s o en el formulario de "
 "los productos que crean una tarea al realizar un pedido.\n"
 "El siguiente producto necesita un proyecto para poder asignar la tarea: %"
 "(product_name)s"
@@ -171,9 +175,9 @@ msgid ""
 "analytic distribution of this project will also serve as a reference for "
 "newly created sales order items."
 msgstr ""
-"Se creará una tarea para el proyecto al confirmar el pedido de venta. La "
-"distribución analítica de este proyecto también servirá como referencia para "
-"los nuevos artículos del pedido de venta."
+"Se creará una tarea vinculada al proyecto al confirmar el pedido de venta. "
+"La distribución analítica de este proyecto también servirá como referencia "
+"para los nuevos artículos del pedido de venta."
 
 #. module: sale_project
 #: model:ir.model.fields,help:sale_project.field_sale_order_line__qty_delivered_method
@@ -201,12 +205,12 @@ msgstr ""
 #: model:ir.actions.act_window,name:sale_project.action_analytic_reporting_inherit_sale_project
 #: model:ir.ui.menu,name:sale_project.analytic_margins_menu_project
 msgid "Actual Margins"
-msgstr ""
+msgstr "Márgenes reales"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_account_analytic_line
 msgid "Analytic Line"
-msgstr ""
+msgstr "Línea analítica"
 
 #. module: sale_project
 #. odoo-python
@@ -218,7 +222,7 @@ msgstr "Basado en cantidad entregada (manual)"
 #. odoo-python
 #: code:addons/sale_project/models/product_template.py:0
 msgid "Based on Milestones"
-msgstr "Basado en hitos"
+msgstr "En función de los hitos"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_project__allow_billable
@@ -230,7 +234,7 @@ msgstr "Facturable"
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_account_analytic_line__billable_type
 msgid "Billable Type"
-msgstr ""
+msgstr "Tipo de facturación"
 
 #. module: sale_project
 #. odoo-python
@@ -247,7 +251,7 @@ msgstr "Confirmar y cerrar"
 #. odoo-javascript
 #: code:addons/sale_project/static/src/views/project_form/sale_project_project_form_controller.js:0
 msgid "Confirmation Required"
-msgstr ""
+msgstr "Se necesita confirmación"
 
 #. module: sale_project
 #. odoo-python
@@ -294,16 +298,17 @@ msgid ""
 "Create a project for the order with a task for each sales order line to "
 "track the time spent."
 msgstr ""
-"Cree un proyecto para el pedido con una tarea para cada línea del pedido de "
-"venta con el fin de llevar un seguimiento del tiempo dedicado."
+"Crea un proyecto vinculado al pedido con una tarea para cada línea del "
+"pedido de venta con el fin de llevar un seguimiento del tiempo invertido en "
+"él."
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/product_template.py:0
 msgid "Create a task in an existing project to track the time spent."
 msgstr ""
-"Cree una tarea en un proyecto existente con el fin de llevar un seguimiento "
-"del tiempo dedicado."
+"Crea una tarea en un proyecto existente para llevar un seguimiento del "
+"tiempo invertido."
 
 #. module: sale_project
 #. odoo-python
@@ -316,8 +321,8 @@ msgstr "Crear una factura de proveedor"
 #: code:addons/sale_project/models/product_template.py:0
 msgid "Create an empty project for the order to track the time spent."
 msgstr ""
-"Cree un proyecto vacío para el pedido con el fin de llevar un seguimiento "
-"del tiempo dedicado."
+"Crea un proyecto vacío vinculado al pedido para llevar un seguimiento del "
+"tiempo invertido."
 
 #. module: sale_project
 #. odoo-python
@@ -326,8 +331,8 @@ msgid ""
 "Create invoices, register payments and keep track of the discussions with "
 "your customers."
 msgstr ""
-"Cree facturas, registre pagos y mantenga el rastro de todas las "
-"conversaciones con sus clientes."
+"Crea facturas, registra pagos y realiza un seguimiento de las conversaciones "
+"con tus clientes."
 
 #. module: sale_project
 #. odoo-python
@@ -336,8 +341,8 @@ msgid ""
 "Create invoices, register payments and keep track of the discussions with "
 "your vendors."
 msgstr ""
-"Cree facturas, registre pagos y lleve el seguimiento de las conversaciones "
-"con sus proveedores."
+"Crea facturas, registra pagos y realiza un seguimiento de las conversaciones "
+"con tus proveedores."
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_product_product__service_tracking
@@ -352,8 +357,8 @@ msgid ""
 "Create projects or tasks later, and link them to order to track the time "
 "spent."
 msgstr ""
-"Cree proyectos o tareas después y vincúlelos al pedido para llevar un "
-"seguimiento del tiempo dedicado."
+"Crea proyectos o tareas más tarde y vincúlalos al pedido para llevar un "
+"seguimiento del tiempo invertido."
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_project__partner_id
@@ -410,7 +415,7 @@ msgstr "Proyecto vacío"
 #. module: sale_project
 #: model:product.template,name:sale_project.product_product_flooring_product_template
 msgid "Flooring Services"
-msgstr "Servicios de suelo"
+msgstr "Servicios de colocación de suelos"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_account_analytic_line__id
@@ -435,19 +440,19 @@ msgstr "ID"
 #. odoo-python
 #: code:addons/sale_project/models/sale_order_line.py:0
 msgid "In Progress"
-msgstr "En proceso"
+msgstr "En curso"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/product_template.py:0
 msgid "Invoice your milestones when they are reached."
-msgstr "Facture sus hitos cuando los alcance."
+msgstr "Factura tus hitos cuando los alcances."
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.project_project_view_form_simplified_inherit
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
 msgid "Invoice your time and material to customers"
-msgstr "Facture su tiempo y material a los clientes"
+msgstr "Factúrale al cliente tu tiempo y material"
 
 #. module: sale_project
 #. odoo-python
@@ -476,6 +481,9 @@ msgid ""
 "create tasks in it or use it as a template. Are you sure you want to "
 "continue?"
 msgstr ""
+"Si marcas este proyecto como no facturable, se desvinculará de cualquier "
+"producto que cree tareas en él o lo utilice como plantilla. ¿Seguro que "
+"quieres continuar?"
 
 #. module: sale_project
 #: model:ir.model.fields,help:sale_project.field_product_product__service_type
@@ -488,10 +496,10 @@ msgid ""
 "Create a task and track hours: Create a task on the sales order validation "
 "and track the work hours."
 msgstr ""
-"Establezca manualmente las cantidades en el pedido: la factura se basa en la "
+"Establece manualmente las cantidades en el pedido: la factura se basa en la "
 "cantidad entregada manualmente, sin crear una cuenta analítica.\n"
 "Partes de horas en el contrato: la factura se basa en las horas registradas "
-"en los partes de horas relacionados.\n"
+"en los partes de horas asociados.\n"
 "Crear una tarea y rastrear las horas: crea una tarea en la validación del "
 "pedido de venta y realiza un seguimiento de las horas trabajadas."
 
@@ -512,7 +520,7 @@ msgstr "Hitos"
 #. odoo-python
 #: code:addons/sale_project/models/sale_order_line.py:0
 msgid "New Sales Order Item"
-msgstr "Nuevo elemento de pedido de venta"
+msgstr "Nuevo elemento del pedido de venta"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.sale_project_view_form_simplified_template
@@ -539,12 +547,12 @@ msgstr "Conjunto de muebles de oficina (tarea)"
 #. module: sale_project
 #: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__billable_type__12_other_costs
 msgid "Other Costs"
-msgstr ""
+msgstr "Otros costes"
 
 #. module: sale_project
 #: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__billable_type__11_other_revenues
 msgid "Other Revenues"
-msgstr ""
+msgstr "Otros ingresos"
 
 #. module: sale_project
 #: model:product.template,name:sale_project.product_product_painting_product_template
@@ -574,13 +582,13 @@ msgstr "Servicios de fontanería"
 #. odoo-python
 #: code:addons/sale_project/models/project_task.py:0
 msgid "Portal Sale Order"
-msgstr "Pedido de venta en el portal"
+msgstr "Pedido de venta del portal"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/product_template.py:0
 msgid "Prepaid/Fixed Price"
-msgstr "Prepago/Precio fijo"
+msgstr "Precio fijo o de prepago"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_product_template
@@ -599,9 +607,9 @@ msgid ""
 "generate analytic costs, will be re-invoiced in this sales order if they are "
 "set up for it."
 msgstr ""
-"Los productos añadidos a las preparaciones de stock (con el tipo de "
-"operación configurado para generar costes analíticos) serán refacturados en "
-"este pedido de venta si están configurados para ello."
+"Los productos añadidos a albaranes cuyo tipo de operación esté configurado "
+"para generar costes analíticos se refacturarán en este pedido de venta si "
+"están configurados para ello."
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_project_project
@@ -626,7 +634,7 @@ msgstr "Cuenta del proyecto"
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_project_milestone
 msgid "Project Milestone"
-msgstr "Hito de proyecto"
+msgstr "Hito del proyecto"
 
 #. module: sale_project
 #: model:ir.model.fields.selection,name:sale_project.selection__product_template__service_type__milestones
@@ -669,22 +677,22 @@ msgstr "Línea de plantilla de presupuesto"
 #. module: sale_project
 #: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__billable_type__01_revenues_fixed
 msgid "Revenues (Fixed Price)"
-msgstr ""
+msgstr "Ingresos (precio fijo)"
 
 #. module: sale_project
 #: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__billable_type__07_revenues_manual
 msgid "Revenues (Manual)"
-msgstr ""
+msgstr "Ingresos (manual)"
 
 #. module: sale_project
 #: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__billable_type__05_revenues_milestones
 msgid "Revenues (Milestones)"
-msgstr ""
+msgstr "Ingresos (hitos)"
 
 #. module: sale_project
 #: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__billable_type__03_timesheet_revenues
 msgid "Revenues (Time & Material)"
-msgstr ""
+msgstr "Ingresos (tiempo y material)"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_template_create_wizard__role_to_users_ids
@@ -749,13 +757,14 @@ msgid ""
 "also change or remove the sales order item of each timesheet entry "
 "individually."
 msgstr ""
-"Línea del pedido de venta en el que añadirá el tiempo dedicado para ser "
-"facturado al cliente.\n"
+"Línea del pedido de venta a la que se añadirá el tiempo dedicado a esta "
+"tarea para facturarlo a tu cliente.\n"
 "Por defecto, se seleccionará la línea del pedido de venta establecida en el "
-"proyecto. Si no hay una establecida, se utilizará la última línea del pedido "
-"de venta prepagada que tenga tiempo restante.\n"
-"Elimine el dato para hacer que esta tarea sea no facturable. También puede "
-"cambiar o eliminar individualmente el dato de cada parte de horas."
+"proyecto. Si no hay ninguna establecida, se utilizará la última línea del "
+"pedido de venta prepagada que tenga tiempo restante.\n"
+"Elimina la línea del pedido de venta para que esta tarea no sea facturable. "
+"También puedes cambiar o eliminar individualmente la línea del pedido de "
+"venta de cada parte de horas."
 
 #. module: sale_project
 #. odoo-python
@@ -768,7 +777,7 @@ msgstr "Elementos del pedido de venta"
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_sale_order_line
 msgid "Sales Order Line"
-msgstr "Línea de pedido de venta"
+msgstr "Línea del pedido de venta"
 
 #. module: sale_project
 #: model:ir.embedded.actions,name:sale_project.project_embedded_action_sales_orders
@@ -789,7 +798,8 @@ msgstr ""
 "partes de horas de este proyecto, excepto si el empleado establecido en los "
 "partes de horas está explícitamente vinculado a otro elemento del pedido de "
 "venta del proyecto.\n"
-"Se puede modificar en cada tarea y parte de horas si es necesario."
+"Se puede modificar en cada tarea y parte de horas de forma individual si es "
+"necesario."
 
 #. module: sale_project
 #: model:ir.model.fields,help:sale_project.field_project_task__sale_order_id
@@ -817,7 +827,7 @@ msgstr "Buscar en el elemento del pedido de venta"
 #: model_terms:ir.ui.view,arch_db:sale_project.project_project_view_form_simplified_inherit
 #: model_terms:ir.ui.view,arch_db:sale_project.project_project_view_form_simplified_template
 msgid "Select who to bill..."
-msgstr "Seleccione a quien facturar..."
+msgstr "Selecciona a quién facturar..."
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_product_product__service_policy
@@ -828,7 +838,7 @@ msgstr "Política de facturación de servicios"
 #. module: sale_project
 #: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__billable_type__10_service_revenues
 msgid "Service Revenues"
-msgstr ""
+msgstr "Ingresos por servicios"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_task__sale_order_state
@@ -850,7 +860,7 @@ msgstr "Tarea creada (%(name)s): %(link)s"
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_project_task_recurrence
 msgid "Task Recurrence"
-msgstr "Recurrencia de tareas"
+msgstr "Recurrencia de la tarea"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_project_task_type
@@ -871,7 +881,7 @@ msgstr "Tareas"
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_report_project_task_user
 msgid "Tasks Analysis"
-msgstr "Análisis de tareas"
+msgstr "Análisis de las tareas"
 
 #. module: sale_project
 #. odoo-python
@@ -886,7 +896,7 @@ msgid ""
 "The product %s should not have a global project since it will generate a "
 "project."
 msgstr ""
-"El producto %s no debe tener un proyecto global ya que generará un proyecto."
+"El producto %s no debe tener un proyecto global, ya que generará un proyecto."
 
 #. module: sale_project
 #. odoo-python
@@ -896,7 +906,7 @@ msgid ""
 "will not generate project."
 msgstr ""
 "El producto %s no debe tener un proyecto ni una plantilla de proyecto, ya "
-"que no generará proyecto."
+"que no generará ningún proyecto."
 
 #. module: sale_project
 #. odoo-python
@@ -921,27 +931,27 @@ msgstr ""
 #. module: sale_project
 #: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__billable_type__02_billable_fixed
 msgid "Timesheet (Fixed price)"
-msgstr ""
+msgstr "Partes de horas (precio fijo)"
 
 #. module: sale_project
 #: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__billable_type__09_non_billable
 msgid "Timesheets (Non-Billable)"
-msgstr ""
+msgstr "Partes de horas (no facturable)"
 
 #. module: sale_project
 #: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__billable_type__08_billable_manual
 msgid "Timesheets (Manual) "
-msgstr ""
+msgstr "Partes de horas (manual)"
 
 #. module: sale_project
 #: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__billable_type__06_billable_milestones
 msgid "Timesheets (Milestones)"
-msgstr ""
+msgstr "Partes de horas (hitos)"
 
 #. module: sale_project
 #: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__billable_type__04_billable_time
 msgid "Timesheets (Time & Materials)"
-msgstr ""
+msgstr "Partes de horas (tiempo y materiales)"
 
 #. module: sale_project
 #. odoo-python
@@ -1018,8 +1028,8 @@ msgid ""
 "You cannot link the order item %(order_id)s - %(product_id)s to this task "
 "because it is a re-invoiced expense."
 msgstr ""
-"No puede vincular el elemento del pedido %(order_id)s - %(product_id)s a "
-"esta tarea porque es un gasto refacturado."
+"No puedes vincular el elemento del pedido %(order_id)s - %(product_id)s a "
+"esta tarea porque es un gasto refacturable."
 
 #. module: sale_project
 #. odoo-python

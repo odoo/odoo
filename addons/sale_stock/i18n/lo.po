@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo 9.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-02-04 18:36+0000\n"
+"POT-Creation-Date: 2026-12-11 17:37+0000\n"
 "PO-Revision-Date: 2026-06-13 13:27+0000\n"
 "Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
 "Language-Team: Lao <https://translate.odoo.com/projects/odoo-s19-2/"
@@ -103,10 +103,10 @@ msgid ""
 msgstr ""
 "ອີງຕາມການກຳນົດຄ່າຜະລິດຕະພັນ, ຈຳນວນທີ່ສົ່ງມອບສາມາດຖືກຄິດໄລ່ໂດຍອັດຕະໂນມັດໂດຍກົນໄກ:\n"
 "  - ດ້ວຍຕົນເອງ (Manual): ຈຳນວນຖືກກຳນົດດ້ວຍຕົນເອງໃນລາຍການ\n"
-"  - ການວິເຄາະຈາກຄ່າໃຊ້ຈ່າຍ (Analytic From expenses): ຈຳນວນແມ່ນຜົນລວມຈາກຄ່າໃຊ້ຈ່າຍທີ່ໄດ້ລົງ"
-"ບັນຊີ\n"
-"  - ໃບບັນທຶກເວລາ (Timesheet): ຈຳນວນແມ່ນຜົນລວມຂອງຊົ່ວໂມງທີ່ບັນທຶກໃນວຽກທີ່ເຊື່ອມໂຍງກັບລາຍການຂາ"
-"ຍນີ້\n"
+"  - ການວິເຄາະຈາກຄ່າໃຊ້ຈ່າຍ (Analytic From expenses): "
+"ຈຳນວນແມ່ນຜົນລວມຈາກຄ່າໃຊ້ຈ່າຍທີ່ໄດ້ລົງບັນຊີ\n"
+"  - ໃບບັນທຶກເວລາ (Timesheet): "
+"ຈຳນວນແມ່ນຜົນລວມຂອງຊົ່ວໂມງທີ່ບັນທຶກໃນວຽກທີ່ເຊື່ອມໂຍງກັບລາຍການຂາຍນີ້\n"
 "  - ການເຄື່ອນໄຫວສາງ (Stock Moves): ຈຳນວນມາຈາກການຮັບ/ສົ່ງສິນຄ້າທີ່ຢືນຢັນແລ້ວ\n"
 
 #. module: sale_stock
@@ -153,6 +153,11 @@ msgstr "ຫວ່າງ"
 #, fuzzy
 msgid "Available in stock"
 msgstr "ມີຢູ່ໃນສາງ"
+
+#. module: sale_stock
+#: model_terms:ir.ui.view,arch_db:sale_stock.portal_my_orders
+msgid "Cancelled"
+msgstr ""
 
 #. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_stock_rules_report__so_route_ids
@@ -222,9 +227,9 @@ msgid ""
 "shipping, the shipping policy of the order will be taken into account to "
 "either use the minimum or maximum lead time of the order lines."
 msgstr ""
-"ວັນທີຈັດສົ່ງທີ່ທ່ານສາມາດສັນຍາກັບລູກຄ້າ, ຄິດໄລ່ຈາກໄລຍະເວລາລໍຖ້າຕ່ຳສຸດຂອງລາຍການສັ່ງຊື້ໃນກໍລະນີຂອງສິນຄ້າບໍລິ"
-"ການ. ໃນກໍລະນີຂອງການຈັດສົ່ງ, ນະໂຍບາຍການຈັດສົ່ງຂອງໃບສັ່ງຊື້ຈະຖືກນຳມາພິຈາລະນາເພື່ອໃຊ້ໄລຍະເວລາລໍຖ້າຕ່"
-"ຳສຸດ ຫຼື ສູງສຸດຂອງລາຍການສັ່ງຊື້."
+"ວັນທີຈັດສົ່ງທີ່ທ່ານສາມາດສັນຍາກັບລູກຄ້າ, "
+"ຄິດໄລ່ຈາກໄລຍະເວລາລໍຖ້າຕ່ຳສຸດຂອງລາຍການສັ່ງຊື້ໃນກໍລະນີຂອງສິນຄ້າບໍລິການ. ໃນກໍລະນີຂອງການຈັດສົ່ງ, "
+"ນະໂຍບາຍການຈັດສົ່ງຂອງໃບສັ່ງຊື້ຈະຖືກນຳມາພິຈາລະນາເພື່ອໃຊ້ໄລຍະເວລາລໍຖ້າຕ່ຳສຸດ ຫຼື ສູງສຸດຂອງລາຍການສັ່ງຊື້."
 
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_account_accrued_orders_wizard__display_name
@@ -238,7 +243,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sale_stock.field_sale_order__display_name
 #: model:ir.model.fields,field_description:sale_stock.field_sale_order_line__display_name
 #: model:ir.model.fields,field_description:sale_stock.field_sale_report__display_name
-#: model:ir.model.fields,field_description:sale_stock.field_stock_account_stock_valuation_report__display_name
 #: model:ir.model.fields,field_description:sale_stock.field_stock_forecasted_product_product__display_name
 #: model:ir.model.fields,field_description:sale_stock.field_stock_lot__display_name
 #: model:ir.model.fields,field_description:sale_stock.field_stock_move__display_name
@@ -348,7 +352,6 @@ msgstr "ມີການເບີກສິນຄ້າຊ້າ"
 #: model:ir.model.fields,field_description:sale_stock.field_sale_order__id
 #: model:ir.model.fields,field_description:sale_stock.field_sale_order_line__id
 #: model:ir.model.fields,field_description:sale_stock.field_sale_report__id
-#: model:ir.model.fields,field_description:sale_stock.field_stock_account_stock_valuation_report__id
 #: model:ir.model.fields,field_description:sale_stock.field_stock_forecasted_product_product__id
 #: model:ir.model.fields,field_description:sale_stock.field_stock_lot__id
 #: model:ir.model.fields,field_description:sale_stock.field_stock_move__id
@@ -447,8 +450,8 @@ msgid ""
 "for delivery that many days earlier than the actual promised date, to cope "
 "with unexpected delays in the supply chain."
 msgstr ""
-"ໄລຍະເວລາປ້ອງກັນຄວາມຜິດພາດສຳລັບວັນທີທີ່ສັນຍາກັບລູກຄ້າ. ສິນຄ້າຈະຖືກກຳນົດສົ່ງກ່ອນວັນທີສັນຍາຕົວຈິງເພື່ອຮັບມືກັ"
-"ບຄວາມຊັກຊ້າທີ່ບໍ່ຄາດຄິດ."
+"ໄລຍະເວລາປ້ອງກັນຄວາມຜິດພາດສຳລັບວັນທີທີ່ສັນຍາກັບລູກຄ້າ. "
+"ສິນຄ້າຈະຖືກກຳນົດສົ່ງກ່ອນວັນທີສັນຍາຕົວຈິງເພື່ອຮັບມືກັບຄວາມຊັກຊ້າທີ່ບໍ່ຄາດຄິດ."
 
 #. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_res_company__security_lead
@@ -460,8 +463,8 @@ msgid ""
 "for procurement and delivery that many days earlier than the actual promised "
 "date, to cope with unexpected delays in the supply chain."
 msgstr ""
-"ໄລຍະເວລາປ້ອງກັນຄວາມຜິດພາດສຳລັບວັນທີທີ່ສັນຍາກັບລູກຄ້າ. ສິນຄ້າຈະຖືກວາງແຜນຈັດຊື້ ແລະ ສົ່ງມອບກ່ອນວັນທີສັນ"
-"ຍາຕົວຈິງ."
+"ໄລຍະເວລາປ້ອງກັນຄວາມຜິດພາດສຳລັບວັນທີທີ່ສັນຍາກັບລູກຄ້າ. ສິນຄ້າຈະຖືກວາງແຜນຈັດຊື້ ແລະ "
+"ສົ່ງມອບກ່ອນວັນທີສັນຍາຕົວຈິງ."
 
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_sale_order_line__qty_delivered_method
@@ -751,12 +754,6 @@ msgid "Stock Rules report"
 msgstr "ລາຍງານກົດເກນສາງ"
 
 #. module: sale_stock
-#: model:ir.model,name:sale_stock.model_stock_account_stock_valuation_report
-#, fuzzy
-msgid "Stock Valuation"
-msgstr "ການຕີມູນຄ່າສາງ"
-
-#. module: sale_stock
 #: model:ir.model,name:sale_stock.model_report_stock_report_stock_rule
 #, fuzzy
 msgid "Stock rule report"
@@ -905,3 +902,7 @@ msgstr "ປະມວນຜົນແທນທີ່"
 #, fuzzy
 msgid "will be late."
 msgstr "ຈະຊ້າກວ່າກຳນົດ."
+
+#, fuzzy
+#~ msgid "Stock Valuation"
+#~ msgstr "ການຕີມູນຄ່າສາງ"
