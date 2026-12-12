@@ -973,7 +973,14 @@ $-o-carousel-indicators-dots-size: .75rem;
 $-o-carousel-controllers-size: var(--CarouselControllers-size, #{map-get($spacers, 5)});
 
 %o_horizontal_controllers {
+    // Allow clicks on empty space to reach the clickable slide underneath.
     pointer-events: none;
+
+    // Keep controls interactive, target the indicators wrapper rather than
+    // individual buttons so overflowing indicators remain scrollable.
+    .carousel-indicators, .carousel-control-prev, .carousel-control-next {
+        pointer-events: auto;
+    }
 
     @include media-breakpoint-up(md) {
         .carousel-indicators {
@@ -985,12 +992,6 @@ $-o-carousel-controllers-size: var(--CarouselControllers-size, #{map-get($spacer
             position: relative;
             width: auto;
         }
-    }
-
-    // Allow clicks to pass through the carousel control's wrapper, while
-    // keeping the control buttons/indicators clickable.
-    .carousel-indicators > *, .carousel-control-prev, .carousel-control-next {
-        pointer-events: auto;
     }
 
     .o_arrows_wrapper {
@@ -1173,10 +1174,10 @@ $-o-carousel-controllers-size: var(--CarouselControllers-size, #{map-get($spacer
         }
 
         &:not(.s_carousel_arrows_hidden) .carousel-indicators {
-            $-margin-x: calc(#{map-get($spacers, 3)} * 2 + #{$-o-carousel-controllers-size});
+            --o-carousel-indicators-margin-x: calc(#{map-get($spacers, 3)} * 2 + #{$-o-carousel-controllers-size});
 
             min-height: $-o-carousel-controllers-size;
-            margin: 0 $-margin-x map-get($spacers, 3);
+            margin: 0 var(--o-carousel-indicators-margin-x) map-get($spacers, 3);
         }
     }
 
@@ -1186,20 +1187,20 @@ $-o-carousel-controllers-size: var(--CarouselControllers-size, #{map-get($spacer
         position: absolute;
     }
 
+    // Only take the needed width so the rest of the slide stays clickable.
+    &:not(.s_carousel_controllers_indicators_outside) {
+        > .carousel-indicators {
+            inset-inline: var(--o-carousel-indicators-margin-x, #{$carousel-control-width});
+            max-width: fit-content;
+            margin-inline: auto;
+        }
+    }
+
     .carousel-control-prev, .carousel-control-next {
         &:focus-visible {
             .carousel-control-prev-icon, .carousel-control-next-icon {
                 box-shadow: inset 0 0 0 2px white, inset 0 0 0 4px black;
             }
-        }
-    }
-
-    // Allow clicks to pass through the carousel control's wrapper, while
-    // keeping the control indicators clickable.
-    .carousel-indicators {
-        pointer-events: none;
-        > * {
-            pointer-events: auto;
         }
     }
 
