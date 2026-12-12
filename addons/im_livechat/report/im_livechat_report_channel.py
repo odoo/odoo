@@ -220,7 +220,9 @@ class Im_LivechatReportChannel(models.Model):
         LEFT JOIN LATERAL
             (
                 SELECT COUNT(DISTINCT M.id) AS message_count,
-                       MIN(CASE WHEN H.livechat_member_type = 'agent' THEN M.create_date END) AS first_agent_message_dt,
+                       -- not an answer: posted in the transaction that added the agent
+                       MIN(CASE WHEN H.livechat_member_type = 'agent' AND M.create_date > H.create_date
+                                THEN M.create_date END) AS first_agent_message_dt,
                        MAX(CASE WHEN H.livechat_member_type = 'bot' THEN M.create_date END) AS last_bot_message_dt
                   FROM mail_message M
              LEFT JOIN im_livechat_channel_member_history H on H.channel_id = C.id AND (M.author_id = H.partner_id OR M.author_guest_id = H.guest_id)

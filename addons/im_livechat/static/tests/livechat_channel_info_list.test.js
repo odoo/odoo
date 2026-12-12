@@ -129,7 +129,7 @@ test("shows country and language in channel info list", async () => {
     );
 });
 
-test("editing livechat note is synced between tabs", async () => {
+test("editing livechat note and visitor language is synced between tabs", async () => {
     const pyEnv = await startServer();
     pyEnv["res.users"].write([serverState.userId], {
         group_ids: [serverState.groupLivechatId],
@@ -143,6 +143,10 @@ test("editing livechat note is synced between tabs", async () => {
     const guestId = pyEnv["mail.guest"].create({
         name: "Visitor #20",
     });
+    const [englishId] = pyEnv["res.lang"].create([
+        { active: true, code: "en_US", name: "English (US)" },
+        { active: false, code: "fr_FR", name: "French" },
+    ]);
     const channelId = pyEnv["discuss.channel"].create({
         channel_member_ids: [
             Command.create({ partner_id: serverState.partnerId, livechat_member_type: "agent" }),
@@ -150,6 +154,7 @@ test("editing livechat note is synced between tabs", async () => {
         ],
         country_id: countryId,
         channel_type: "livechat",
+        livechat_lang_id: englishId,
         livechat_note: "<p>Initial note</p>",
     });
     const tab1 = await start({ asTab: true });
@@ -169,6 +174,12 @@ test("editing livechat note is synced between tabs", async () => {
     await contains(`${tab2.selector} ${actionPanel("Information")} textarea`, {
         value: "Updated note",
     }); // Note should be synced with bus
+    const langInput = `${actionPanel("Information")} .o-livechat-ChannelInfoList-lang input`;
+    await waitFor(`${tab1.selector} ${langInput}:value(English (US))`);
+    await waitFor(`${tab2.selector} ${langInput}:value(English (US))`);
+    await click(`${tab1.selector} ${langInput}`);
+    await click(".o_select_menu_item:text('French')");
+    await waitFor(`${tab2.selector} ${langInput}:value(French)`);
 });
 
 test("shows live chat status in discuss sidebar", async () => {

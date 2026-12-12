@@ -100,8 +100,7 @@ const messagingMenuPatch = {
                                       text: _t("Channel"),
                                       icon: "add",
                                       title: _t("New channel"),
-                                      onClick: () =>
-                                          this.store.action.doAction("mail.discuss_channel_action"),
+                                      onClick: () => this.openChannels(),
                                   },
                               ]
                             : [],
@@ -173,6 +172,14 @@ const messagingMenuPatch = {
                             : [],
                 };
             },
+        });
+    },
+    async openChannels() {
+        const action = await this.store.action.loadAction("mail.discuss_channel_action");
+        this.store.action.doAction({
+            ...action,
+            context: { ...action.context, dialog_size: "extra-large" },
+            target: "new",
         });
     },
     /** @override */
