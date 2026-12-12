@@ -16,7 +16,8 @@
 
 <template id="contact">
     <address t-ignore="true" class="o_portal_address mb-0">
-        <div t-if="not (('name' in fields) or (address and 'address' in fields) or (city and 'city' in fields) or (mobile and 'mobile' in fields) or (website and 'website' in fields) or (email and 'email' in fields))" class="css_non_editable_mode_hidden">
+        <t t-set="shown_values" t-value="{'address': address, 'city': city, 'country_id': country_id, 'phone': phone, 'website': website, 'email': email, 'vat': vat}"/>
+        <div t-if="options.get('inherit_branding') and 'name' not in fields and not any(shown_values.get(field) for field in fields)" class="css_non_editable_mode_hidden">
             --<span class="text-muted" t-out="name"/>--
         </div>
         <t t-call="base.contact_name"/>
@@ -45,11 +46,8 @@
             <div class="d-flex align-items-center gap-1" t-if="phone and 'phone' in fields">
                 <i t-if="not options.get('no_marker') or options.get('phone_icons')" class="oi oi-filled oi-fw" data-icon="phone" role="img" aria-label="Phone" title="Phone"/> <span class="o_force_ltr" itemprop="telephone" t-out="phone"/>
             </div>
-            <div class="d-flex align-items-center gap-1" t-if="mobile and 'mobile' in fields">
-                <i t-if="not options.get('no_marker') or options.get('phone_icons')" class="oi oi-fw" data-icon="smartphone" role="img" aria-label="Mobile" title="Mobile"/> <span class="o_force_ltr" itemprop="telephone" t-out="mobile"/>
-            </div>
             <!-- Prevent issue with iOS Safari parsing of schema data without telephone itemprops -->
-            <div t-if="not (phone and 'phone' in fields) and not (mobile and 'mobile' in fields)" itemprop="telephone"/>
+            <div t-if="not (phone and 'phone' in fields)" itemprop="telephone"/>
             <div class="d-flex align-items-baseline gap-1" t-if="website and 'website' in fields">
                 <i t-if="not options.get('no_marker')" class="oi oi-fw" data-icon="public" role="img" aria-label="Website" title="Website"/>
                 <a class="text-break w-100" t-att-href="website and '%s%s' % ('http://' if '://' not in website else '',website)"><span itemprop="website" t-out="website"/></a>
