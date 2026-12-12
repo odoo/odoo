@@ -7,6 +7,7 @@ from ast import literal_eval
 from collections import defaultdict
 from markupsafe import escape
 from psycopg2 import Error
+from psycopg2.errors import SerializationFailure
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
@@ -15,6 +16,10 @@ from odoo.models import TableSQL
 from odoo.tools import SQL
 
 _logger = logging.getLogger(__name__)
+
+# Savepoints a transaction may use to lock quants, well below PostgreSQL's
+# PGPROC_MAX_CACHED_SUBXIDS (64) to avoid subtransaction overflow.
+MAX_LOCK_SAVEPOINTS = 32
 
 
 class StockQuant(models.Model):
@@ -365,7 +370,11 @@ class StockQuant(models.Model):
                     vals['inventory_quantity_set'] = vals.get('inventory_quantity_set', False)
                 quants_to_create.append(vals)
         if quants_to_create:
-            for quant in super().create(quants_to_create):
+            created_quants = super().create(quants_to_create)
+            # quants created by this transaction are invisible to the others: no need to lock them
+            if lock_state := self.env.cr.prerollback.data.get('stock.quant.lock'):
+                lock_state['locked'].update(created_quants.ids)
+            for quant in created_quants:
                 _add_to_cache(quant)
                 quants |= quant
                 if self._is_inventory_mode() and quant.company_id:
@@ -978,6 +987,8 @@ class StockQuant(models.Model):
         self = self.sudo()
 
         quants = self._gather(product_id, location_id, lot_id=lot_id, package_id=package_id, owner_id=owner_id, strict=strict, qty=quantity)
+        if not quants and product_id.uom_id.compare(quantity, 0) >= 0:
+            return []
 
         # avoid quants with negative qty to not lower available_qty
         available_quantity = quants._get_available_quantity(product_id, location_id, lot_id, package_id, owner_id, strict)
@@ -1047,12 +1058,12 @@ class StockQuant(models.Model):
                 break
         return reserved_quants
 
-    def _get_quants_by_products_locations(self, product_ids, location_ids, extra_domain=False):
+    def _get_quants_by_products_locations(self, product_ids, location_ids, extra_domain=False, strict=False):
         res = defaultdict(lambda: self.env['stock.quant'])
         if product_ids and location_ids:
             domain = Domain([
                 ('product_id', 'in', product_ids.ids),
-                ('location_id', 'child_of', location_ids.ids)
+                ('location_id', 'in' if strict else 'child_of', location_ids.ids),
             ])
             if extra_domain:
                 domain &= Domain(extra_domain)
@@ -1209,11 +1220,8 @@ class StockQuant(models.Model):
         else:
             in_date = fields.Datetime.now()
 
-        quant = None
-        if quants:
-            # quants are already ordered in _gather
-            # lock the first available
-            quant = quants.try_lock_for_update(allow_referencing=True, limit=1)
+        # quants are already ordered in _gather: update the first one that can be locked
+        quant = quants._lock_quants(limit=1)
 
         if quant:
             vals = {'in_date': in_date}
@@ -1237,6 +1245,59 @@ class StockQuant(models.Model):
                 vals['reserved_quantity'] = reserved_quantity
             self.create(vals)
         return self._get_available_quantity(product_id, location_id, lot_id=lot_id, package_id=package_id, owner_id=owner_id, strict=True, allow_negative=True), in_date
+
+    def _lock_quants(self, limit=None):
+        """ Lock `self` (or the first lockable quant if `limit=1`) and track
+        locked/unlockable ids for the transaction to avoid redundant locks.
+        """
+        state = self.env.cr.prerollback.data.setdefault('stock.quant.lock', {
+            'locked': set(),
+            'unlockable': set(),
+            'savepoints': 0,
+            'contended': False,
+        })
+        quants = self.filtered(lambda q: q.id not in state['unlockable'])
+        if limit:
+            if quants[:1].id in state['locked']:
+                return quants[:1]
+            locked = quants._try_lock_skipping_conflicts(state, limit)
+            skipped = quants[:quants.ids.index(locked.id)] if locked else quants
+        else:
+            if state['savepoints'] >= MAX_LOCK_SAVEPOINTS:
+                return self.browse()
+            to_lock = quants.filtered(lambda q: q.id not in state['locked'])
+            serial = to_lock.filtered(lambda q: q.product_id.tracking == 'serial')
+            locked = serial._try_lock_skipping_conflicts(state) | (to_lock - serial)._try_lock_skipping_conflicts(state)
+            skipped = to_lock - locked
+        state['locked'].update(locked.ids)
+        state['unlockable'].update(skipped.ids)
+        return locked
+
+    def _try_lock_skipping_conflicts(self, state, limit=None):
+        """ Lock `self` in a savepoint so a SerializationFailure skips the quants
+        instead of aborting the transaction (delta quants are created instead).
+        Serial-tracked quants keep a plain lock to prevent duplicate serial quants.
+        """
+        if not self:
+            return self
+        if self[0].product_id.tracking == 'serial':
+            return self.try_lock_for_update(allow_referencing=True, limit=limit)
+        if state['contended']:
+            return self.browse()
+        if state['savepoints'] >= MAX_LOCK_SAVEPOINTS:
+            return self.try_lock_for_update(allow_referencing=True, limit=limit)
+        state['savepoints'] += 1
+        query = self._as_query(ordered=limit is not None)
+        query.limit = limit
+        try:
+            # flush=False: the query only reads; log_exceptions=False: conflicts are expected
+            with self.env.cr.savepoint(flush=False):
+                self.env.cr.execute(SQL("%s FOR NO KEY UPDATE SKIP LOCKED", query.select()), log_exceptions=False)
+                locked_ids = {id_ for [id_] in self.env.cr.fetchall()}
+        except SerializationFailure:
+            state['contended'] = True
+            return self.browse()
+        return self.filtered(lambda q: q.id in locked_ids)
 
     @api.model
     def _update_reserved_quantity(self, product_id, location_id, quantity, lot_id=None, package_id=None, owner_id=None, strict=True):

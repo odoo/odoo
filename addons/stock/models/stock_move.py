@@ -1287,6 +1287,13 @@ Please change the quantity done or the rounding precision in your settings.""",
 
         StockRule = self.env['stock.rule']
         StockMove = self.env['stock.move']
+        # sudo: read-only check across companies, the loop below enforces access rules
+        dest_locations = self.move_line_ids.location_dest_id | self.location_dest_id
+        if not dest_locations or not StockRule.sudo().search_count([
+            ('action', 'in', ('push', 'pull_push')),
+            ('location_src_id', 'parent_of', dest_locations.ids),
+        ], limit=1):
+            return StockMove
 
         for move in self:
             warehouse_id = move.warehouse_id or move.picking_id.picking_type_id.warehouse_id
@@ -2166,6 +2173,19 @@ Please change the quantity done or the rounding precision in your settings.""",
                 lambda m: not m.picked and m.state in ['confirmed', 'waiting', 'partially_available']
             )
 
+        moves_to_reserve = moves_to_assign.filtered(
+            lambda m: not m._should_bypass_reservation() and not m.move_orig_ids and m.procure_method != 'make_to_order',
+        )
+        product_ids_in_stock = moves_to_reserve.product_id.ids
+        if len(moves_to_reserve) > 1:
+            # sudo: stock.quant._gather already runs as sudo
+            product_ids_in_stock = {product.id for [product] in self.env['stock.quant'].sudo()._read_group(
+                Domain('product_id', 'in', product_ids_in_stock)
+                & Domain('location_id', 'child_of', moves_to_reserve.location_id.ids)
+                & (Domain('quantity', '>', 0) | Domain('reserved_quantity', '<', 0)),
+                ['product_id'],
+            )}
+
         for move in moves_to_assign:
             move = move.with_company(move.company_id)
             if not force_qty:
@@ -2225,6 +2245,8 @@ Please change the quantity done or the rounding precision in your settings.""",
                     need = missing_reserved_quantity
                     if move.product_id.uom_id.is_zero(need):
                         assigned_moves_ids.add(move.id)
+                        continue
+                    if move.product_id.id not in product_ids_in_stock:
                         continue
                     # Reserve new quants and create move lines accordingly.
                     taken_quantity = move._update_reserved_quantity(need, move.location_id, strict=False)
@@ -2746,16 +2768,23 @@ Please change the quantity done or the rounding precision in your settings.""",
         if not self or self.env['ir.config_parameter'].sudo().get_bool('stock.no_auto_scheduler'):
             return
 
+        orderpoints_by_product_company = self.env['stock.warehouse.orderpoint'].search([
+            ('product_id', 'in', self.product_id.ids),
+            ('trigger', '=', 'auto'),
+            ('company_id', 'in', self.company_id.ids),
+            ('location_id', 'parent_of', self.location_id.ids),
+        ]).grouped(lambda op: (op.product_id, op.company_id))
+        if not orderpoints_by_product_company:
+            return
+
         orderpoints_by_company = defaultdict(lambda: self.env['stock.warehouse.orderpoint'])
         orderpoints_context_by_company = defaultdict(dict)
         for move in self:
-            orderpoint = self.env['stock.warehouse.orderpoint'].search([
-                ('product_id', '=', move.product_id.id),
-                ('trigger', '=', 'auto'),
-                ('location_id', 'parent_of', move.location_id.id),
-                ('company_id', '=', move.company_id.id),
-                '!', ('location_id', 'parent_of', move.location_dest_id.id),
-            ], limit=1)
+            orderpoint = next((
+                op for op in orderpoints_by_product_company.get((move.product_id, move.company_id), ())
+                if move.location_id._child_of(op.location_id)
+                and not move.location_dest_id._child_of(op.location_id)
+            ), None)
             if orderpoint:
                 orderpoints_by_company[orderpoint.company_id] |= orderpoint
             if orderpoint and move.product_qty > orderpoint.product_min_qty and move.reference_ids:
