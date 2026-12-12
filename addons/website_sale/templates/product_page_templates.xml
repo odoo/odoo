@@ -1575,7 +1575,7 @@
         <span
             t-attf-class="o_ribbons #{ribbon._get_css_classes()} z-1"
             t-attf-style="#{text_color and ('color: %s; ' % text_color)}#{bg_color and 'background-color:' + bg_color}"
-            t-out="ribbon.name or ''"
+            t-out="ribbon._get_display_name()"
             t-att-data-ribbon-id="ribbon.id"
             t-att-data-template-ribbon-id="product.sudo().website_ribbon_id.id"
         />
