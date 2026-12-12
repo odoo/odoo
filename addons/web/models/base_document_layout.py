@@ -32,8 +32,12 @@ class BaseDocumentLayout(models.TransientModel):
 
     @api.model
     def _default_company_details(self):
+        """ Company name followed by its address (without name). """
         company = self.env.company
         address_format, company_data = company.partner_id._prepare_display_address()
+        if not company.partner_id.parent_id:
+            address_format = '%(company_name)s\n' + address_format
+            company_data['company_name'] = company.name
         address_format = self._clean_address_format(address_format, company_data)
         return nl2br_enclose(address_format, 'div') % company_data
 
