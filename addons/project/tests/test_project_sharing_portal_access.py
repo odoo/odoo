@@ -247,6 +247,155 @@ class TestProjectSharingPortalAccess(TestProjectSharingCommon):
             with self.subTest(user=user.login):
                 self.assertEqual(self.task_portal.with_user(user).display_follow_button, expected)
 
+    def test_project_shared_with_contact_hidden_from_sibling_contact(self):
+        parent_company = self.env['res.partner'].create({
+            'name': 'Parent company',
+            'is_company': True,
+        })
+        partner_a = self.env['res.partner'].create({
+            'name': 'Partner A',
+            'parent_id': parent_company.id,
+        })
+        partner_b = self.env['res.partner'].create({
+            'name': 'Partner B',
+            'parent_id': parent_company.id,
+        })
+
+        user_a = mail_new_test_user(
+            self.env, login='portal_a', name='Portal A',
+            groups='base.group_portal', partner_id=partner_a.id,
+        )
+        user_b = mail_new_test_user(
+            self.env, login='portal_b', name='Portal B',
+            groups='base.group_portal', partner_id=partner_b.id,
+        )
+
+        self.project_cows._add_collaborators(partner_a)
+
+        domain = [('id', '=', self.project_cows.id)]
+        Project = self.env['project.project']
+        self.assertEqual(Project.with_user(user_b).search_count(domain), 0)
+        self.assertEqual(Project.with_user(user_a).search_count(domain), 1)
+
+        with self.assertRaises(AccessError):
+            self.project_cows.with_user(user_b).check_access('read')
+
+    def test_project_shared_with_company_visible_to_children(self):
+        parent_company = self.env['res.partner'].create({
+            'name': 'Parent company',
+            'is_company': True,
+        })
+        partner_a = self.env['res.partner'].create({
+            'name': 'Partner A',
+            'parent_id': parent_company.id,
+        })
+        partner_b = self.env['res.partner'].create({
+            'name': 'Partner B',
+            'parent_id': parent_company.id,
+        })
+
+        user_a = mail_new_test_user(
+            self.env, login='portal_a', name='Portal A',
+            groups='base.group_portal', partner_id=partner_a.id,
+        )
+        user_b = mail_new_test_user(
+            self.env, login='portal_b', name='Portal B',
+            groups='base.group_portal', partner_id=partner_b.id,
+        )
+
+        Project = self.env['project.project']
+        domain_project = [('id', '=', self.project_cows.id)]
+        self.assertEqual(Project.with_user(user_a).search_count(domain_project), 0)
+
+        self.project_cows._add_collaborators(parent_company)
+
+        self.assertEqual(Project.with_user(user_a).search_count(domain_project), 1)
+        self.assertEqual(Project.with_user(user_b).search_count(domain_project), 1)
+
+        Task = self.env['project.task']
+        task = Task.create({
+            'name': 'Task should be visible',
+            'priority': '0',
+            'state': '01_in_progress',
+            'project_id': self.project_cows.id,
+        })
+        domain_task = [('id', '=', task.id)]
+
+        self.assertEqual(Task.with_user(user_a).search_count(domain_task), 1)
+        self.assertEqual(Task.with_user(user_b).search_count(domain_task), 1)
+
+    def test_followed_task_not_visible_to_sibling(self):
+        parent_company = self.env['res.partner'].create({
+            'name': 'Parent company',
+            'is_company': True,
+        })
+        partner_a = self.env['res.partner'].create({
+            'name': 'Partner A',
+            'parent_id': parent_company.id,
+        })
+        partner_b = self.env['res.partner'].create({
+            'name': 'Partner B',
+            'parent_id': parent_company.id,
+        })
+        user_a = mail_new_test_user(
+            self.env, login='portal_a', name='Portal A',
+            groups='base.group_portal', partner_id=partner_a.id,
+        )
+        user_b = mail_new_test_user(
+            self.env, login='portal_b', name='Portal B',
+            groups='base.group_portal', partner_id=partner_b.id,
+        )
+
+        Task = self.env['project.task']
+        task = Task.create({
+            'name': 'Task should be visible',
+            'priority': '0',
+            'state': '01_in_progress',
+            'project_id': self.project_cows.id,
+        })
+        domain_task = [('id', '=', task.id)]
+        self.assertEqual(Task.with_user(user_a).search_count(domain_task), 0)
+
+        task.message_subscribe([partner_a.id])
+        self.assertEqual(Task.with_user(user_a).search_count(domain_task), 1)
+        self.assertEqual(Task.with_user(user_b).search_count(domain_task), 0)
+
+    def test_task_shared_with_company_visible_to_children(self):
+        parent_company = self.env['res.partner'].create({
+            'name': 'Parent company',
+            'is_company': True,
+        })
+        partner_a = self.env['res.partner'].create({
+            'name': 'Partner A',
+            'parent_id': parent_company.id,
+        })
+        partner_b = self.env['res.partner'].create({
+            'name': 'Partner B',
+            'parent_id': parent_company.id,
+        })
+        user_a = mail_new_test_user(
+            self.env, login='portal_a', name='Portal A',
+            groups='base.group_portal', partner_id=partner_a.id,
+        )
+        user_b = mail_new_test_user(
+            self.env, login='portal_b', name='Portal B',
+            groups='base.group_portal', partner_id=partner_b.id,
+        )
+
+        Task = self.env['project.task']
+        task = Task.create({
+            'name': 'Task should be visible',
+            'priority': '0',
+            'state': '01_in_progress',
+            'project_id': self.project_cows.id,
+        })
+        domain_task = [('id', '=', task.id)]
+        self.assertEqual(Task.with_user(user_a).search_count(domain_task), 0)
+
+        task.message_subscribe([parent_company.id])
+        self.assertEqual(Task.with_user(user_a).search_count(domain_task), 1)
+        self.assertEqual(Task.with_user(user_b).search_count(domain_task), 1)
+
 
 @tagged('post_install', '-at_install')
 class TestProjectSharingSessionInfo(HttpCase, TestProjectSharingCommon):
