@@ -18,7 +18,8 @@ export class DomainCompanyField extends DomainField {
         if (company?.id) {
             ruleDomain = [["company_id", "=", company.id]];
         } else if (country?.id) {
-            ruleDomain = [["company_id.country_id", "=", country.id]];
+            // res.company.country_id is not stored, so it cannot be searched: use the one of its partner
+            ruleDomain = [["company_id.partner_id.country_id", "=", country.id]];
         } else {
             return domain;
         }
