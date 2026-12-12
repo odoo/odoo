@@ -389,10 +389,10 @@ class MailMessage(models.Model):
 
     def _compute_needaction(self):
         """ Need action on a mail.message = notified on my channel """
-        my_messages = self.env['mail.notification'].sudo().search([
+        my_messages = self.env['mail.notification'].sudo().search_fetch([
             ('mail_message_id', 'in', self.ids),
             ('res_partner_id', '=', self.env.user.partner_id.id),
-            ('read_date', '=', False)]).mapped('mail_message_id')
+            ('read_date', '=', False)], ['mail_message_id']).mapped('mail_message_id')
         for message in self:
             message.needaction = message in my_messages
 
@@ -411,9 +411,9 @@ class MailMessage(models.Model):
         return [('notification_ids', 'in', notification_ids)]
 
     def _compute_has_error(self):
-        error_from_notification = self.env['mail.notification'].sudo().search([
+        error_from_notification = self.env['mail.notification'].sudo().search_fetch([
             ('mail_message_id', 'in', self.ids),
-            ('notification_status', 'in', ('bounce', 'exception'))]).mapped('mail_message_id')
+            ('notification_status', 'in', ('bounce', 'exception'))], ['mail_message_id']).mapped('mail_message_id')
         for message in self:
             message.has_error = message in error_from_notification
 
@@ -1102,14 +1102,20 @@ class MailMessage(models.Model):
             message_domain |= Domain("id", "in", self._message_fetch_poll_messages(domain, search_term).ids)
             domain &= message_domain
         if around is not None:
-            messages_before = self.search(domain & Domain('id', '<=', around), limit=limit // 2, order="id DESC")
-            messages_after = self.search(domain & Domain('id', '>', around), limit=limit // 2, order='id ASC')
+            messages_before = self.search_fetch(
+                domain & Domain('id', '<=', around), limit=limit // 2, order="id DESC"
+            )
+            messages_after = self.search_fetch(
+                domain & Domain('id', '>', around), limit=limit // 2, order='id ASC'
+            )
             return {**res, "messages": (messages_after + messages_before).sorted('id', reverse=True)}
         if before:
             domain &= Domain('id', '<', before)
         if after is not None:
             domain &= Domain('id', '>', after)
-        res["messages"] = self.search(domain, limit=limit, order="id ASC" if after is not None else "id DESC")
+        res["messages"] = self.search_fetch(
+            domain, limit=limit, order="id ASC" if after is not None else "id DESC"
+        )
         if after is not None:
             res["messages"] = res["messages"].sorted('id', reverse=True)
         return res
@@ -1346,7 +1352,11 @@ class MailMessage(models.Model):
 
         scheduled_dt_by_msg = defaultdict(bool)
         if self:
-            schedulers = self.env["mail.message.schedule"].sudo().search([("mail_message_id", "in", self.ids)])
+            schedulers = (
+                self.env["mail.message.schedule"]
+                .sudo()
+                .search_fetch([("mail_message_id", "in", self.ids)])
+            )
             for scheduler in schedulers:
                 scheduled_dt_by_msg[scheduler.mail_message_id.id] = scheduler.scheduled_datetime
         record_by_message = self._record_by_message()
@@ -1362,7 +1372,7 @@ class MailMessage(models.Model):
                 )
                 domain &= Domain("partner_id", "=", target_user.partner_id.id)
                 # sudo: mail.followers - reading followers of current partner
-                followers = self.env["mail.followers"].sudo().search(domain)
+                followers = self.env["mail.followers"].sudo().search_fetch(domain)
             else:
                 followers = followers.get(self.env)
             for follower in followers:

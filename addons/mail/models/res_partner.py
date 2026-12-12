@@ -161,7 +161,7 @@ class ResPartner(models.Model):
                 domains.append([('email_normalized', 'in', list(emails_normalized))])
             if names:
                 domains.append([('email', 'in', list(names))])
-            partners += self.search(Domain.OR(domains), order='id ASC')
+            partners += self.search_fetch(Domain.OR(domains), order='id ASC')
             if filter_found:
                 partners = partners.filtered(filter_found)
 
@@ -279,7 +279,7 @@ class ResPartner(models.Model):
             ),
         )
         try:
-            roles = self.env["res.role"].search([("name", "ilike", search)], limit=8)
+            roles = self.env["res.role"].search_fetch([("name", "ilike", search)], limit=8)
             # Counts the role members: no write_date reflects it.
             store.add(
                 roles,

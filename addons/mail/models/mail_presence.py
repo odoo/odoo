@@ -124,7 +124,7 @@ class MailPresence(models.Model):
     def _gc_bus_presence(self):
         # Written offline instead of deleted, so the im_status version doesn't go backwards.
         # last_poll is kept: it is the last time the persona was seen (offline_since, RTC invites).
-        self.search(
+        self.search_fetch(
             [
                 ("status", "!=", "offline"),
                 ("last_poll", "<", fields.Datetime.now() - timedelta(seconds=PRESENCE_OUTDATED_TIMER)),

@@ -590,7 +590,7 @@ class DiscussChannel(models.Model):
     @api.autovacuum
     def _gc_bot_only_ongoing_sessions(self):
         """Garbage collect bot-only livechat sessions with no activity for over 1 day."""
-        stale_sessions = self.search([
+        stale_sessions = self.search_fetch([
             ("channel_type", "=", "livechat"),
             ("livechat_end_dt", "=", False),
             ("last_interest_dt", "<=", fields.Datetime.now() - timedelta(days=1)),
@@ -922,7 +922,7 @@ class DiscussChannel(models.Model):
                 question_msg = (
                     self.env["chatbot.message"]
                     .sudo()
-                    .search(
+                    .search_fetch(
                         [
                             ("discuss_channel_id", "=", self.id),
                             ("script_step_id", "=", self.chatbot_current_step_id.id),

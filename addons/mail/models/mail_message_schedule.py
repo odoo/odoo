@@ -43,7 +43,7 @@ class MailMessageSchedule(models.Model):
 
     @api.model
     def _send_notifications_cron(self):
-        messages_scheduled = self.env['mail.message.schedule'].search(
+        messages_scheduled = self.env['mail.message.schedule'].search_fetch(
             [('scheduled_datetime', '<=', datetime.utcnow())]
         )
         if messages_scheduled:
@@ -99,7 +99,7 @@ class MailMessageSchedule(models.Model):
         :returns: False if no schedule has been found, True otherwise
         :rtype: bool
         """
-        messages_scheduled = self.search(
+        messages_scheduled = self.search_fetch(
             [('mail_message_id', 'in', messages.ids)]
         )
         if not messages_scheduled:

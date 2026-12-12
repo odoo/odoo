@@ -324,7 +324,7 @@ class Im_LivechatChannel(models.Model):
 
     def action_view_chatbot_scripts(self):
         action = self.env['ir.actions.act_window']._for_xml_id('im_livechat.chatbot_script_action')
-        chatbot_script_ids = self.env['im_livechat.channel.rule'].search(
+        chatbot_script_ids = self.env['im_livechat.channel.rule'].search_fetch(
             [('channel_id', 'in', self.ids)]).mapped('chatbot_script_id')
         if len(chatbot_script_ids) == 1:
             action['res_id'] = chatbot_script_ids.id
@@ -419,7 +419,7 @@ class Im_LivechatChannel(models.Model):
                 self.env["chatbot.script"]
                 .sudo()
                 .with_context(lang=self.env["chatbot.script"]._get_chatbot_language())
-                .search([("id", "=", chatbot_script_id)])
+                .search_fetch([("id", "=", chatbot_script_id)])
             )
             operator_partner = chatbot_script.operator_partner_id
             operator_model = 'chatbot.script'
@@ -720,12 +720,12 @@ class Im_LivechatChannelRule(models.Model):
         # first, search the country specific rules (the first match is returned)
         if country_id: # don't include the country in the research if geoIP is not installed
             domain = [('country_ids', 'in', [country_id]), ('channel_id', '=', channel_id)]
-            rule = _match(self.search(domain))
+            rule = _match(self.search_fetch(domain))
             if rule:
                 return rule
         # second, fallback on the rules without country
         domain = [('country_ids', '=', False), ('channel_id', '=', channel_id)]
-        return _match(self.search(domain))
+        return _match(self.search_fetch(domain))
 
     def _is_bot_configured(self):
         return bool(self.chatbot_script_id)
