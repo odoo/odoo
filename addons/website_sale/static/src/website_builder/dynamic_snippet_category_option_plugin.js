@@ -1,9 +1,7 @@
 import { Plugin } from '@html_editor/plugin';
 import { BuilderAction } from '@html_builder/core/builder_action';
+import { ClassAction, SetClassRangeAction } from '@html_builder/core/core_builder_action_plugin';
 import { registry } from '@web/core/registry';
-import {
-    setDatasetIfUndefined
-} from '@website/builder/plugins/options/dynamic_snippet_option_plugin';
 
 const TEMPLATE_OPTIONS = {
     'clickable': 'website_sale.dynamic_filter_template_product_public_category_clickable_items',
@@ -18,22 +16,16 @@ export class DynamicSnippetCategoryOptionPlugin extends Plugin {
 
     modelNameFilter = modelNameFilter;
     resources = {
-        builder_actions: { ToggleClickableAction },
+        builder_actions: {
+            SetCategoryLayoutClassAction,
+            SetCategoryLayoutRangeAction,
+            ToggleButtonAction,
+        },
         on_snippet_dropped_handlers: this.onSnippetDropped.bind(this),
     };
 
     async onSnippetDropped({ snippetEl }) {
         if (snippetEl.matches("section.s_dynamic_snippet_category")) {
-            for (const [optionName, value] of [
-                ['showParent', true],
-                ['columns', 4],
-                ['rounded', 2],
-                ['gap', 3],
-                ['size', 'medium'],
-                ['alignment', 'center'],
-            ]) {
-                setDatasetIfUndefined(snippetEl, optionName, value);
-            }
             await this.dependencies.dynamicSnippetOption.setOptionsDefaultValues(
                 snippetEl,
                 this.modelNameFilter,
@@ -43,13 +35,39 @@ export class DynamicSnippetCategoryOptionPlugin extends Plugin {
     }
 }
 
-export class ToggleClickableAction extends BuilderAction {
-    static id = 'toggleClickable';
+export class SetCategoryLayoutClassAction extends ClassAction {
+    static id = 'setCategoryLayoutClass';
+    apply({ editingElement, params: { properties } }) {
+        for (const [property, value] of Object.entries(properties)) {
+            editingElement.style.setProperty(property, value);
+        }
+        super.apply(...arguments);
+    }
+}
+
+export class SetCategoryLayoutRangeAction extends SetClassRangeAction {
+    static id = 'setCategoryLayoutRange';
+    apply({ editingElement, params: { property, values }, value: index }) {
+        editingElement.style.setProperty(property, values[index]);
+        super.apply(...arguments);
+    }
+}
+
+export class ToggleButtonAction extends BuilderAction {
+    static id = 'toggleButton';
+    static dependencies = ['dynamicSnippetOption'];
+    isApplied({ editingElement }) {
+        return editingElement.dataset.templateKey === TEMPLATE_OPTIONS.default;
+    }
     apply({ editingElement }) {
-        const nodeData = editingElement.dataset;
-        nodeData.templateKey = nodeData.templateKey === TEMPLATE_OPTIONS['default']
-            ? TEMPLATE_OPTIONS['clickable']
-            : TEMPLATE_OPTIONS['default'];
+        const { getTemplateByKey, updateTemplate } = this.dependencies.dynamicSnippetOption;
+        updateTemplate(editingElement, getTemplateByKey(TEMPLATE_OPTIONS.default));
+        editingElement.classList.remove('s_dynamic_category_clickable_items');
+    }
+    clean({ editingElement }) {
+        const { getTemplateByKey, updateTemplate } = this.dependencies.dynamicSnippetOption;
+        updateTemplate(editingElement, getTemplateByKey(TEMPLATE_OPTIONS.clickable));
+        editingElement.classList.add('s_dynamic_category_clickable_items');
     }
 }
 

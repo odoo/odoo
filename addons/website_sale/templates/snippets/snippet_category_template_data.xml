@@ -3,13 +3,13 @@
 
     <template id="website_sale.dynamic_filter_template_product_public_category_default">
         <t t-foreach="records" t-as="category">
-            <t t-set="is_parent" t-value="category['id'] == parentCategoryId"/>
+            <t t-set="is_parent" t-value="category['id'] == parentId"/>
             <div
                 t-if="not is_parent or includeParent"
                 name="category_item"
                 class="s_dynamic_category_item position-relative bg-black overflow-hidden oe_unremovable oe_unmovable"
                 t-att-data-category-id="category['id']"
-                t-attf-style="grid-row: span {{ 4 if is_parent else size }}; grid-column: span calc(min({{ 2 if is_parent and colSpanTwo else 1 }}, var(--DynamicCategory-max-column-span, infinity)))"
+                t-att-data-is-parent="is_parent or None"
                 role="article"
             >
                 <div class="overflow-hidden">
@@ -24,7 +24,7 @@
                 </div>
                 <div
                     name="category_overlay"
-                    t-attf-class="p-3 position-relative w-100 h-100 d-flex flex-column justify-content-between {{alignmentClass}}"
+                    class="p-3 position-relative w-100 h-100 d-flex flex-column justify-content-between"
                     style="background: var(--category-overlay-color, rgba(0, 0, 0, 0.25))"
                 >
                     <h3 class="h4" t-out="category['name']"/>
@@ -49,7 +49,7 @@
             <attribute name="class" add="opacity-trigger-hover" separator=" "/>
         </div>
         <div name="category_overlay" position="attributes">
-            <attribute name="t-attf-class" add="z-0" separator=" "/>
+            <attribute name="class" add="z-0" separator=" "/>
         </div>
         <h3 class="h4" position="before">
             <span
@@ -69,11 +69,6 @@
                 add="stretched-link h-0 p-0 opacity-0 o_not_editable o_not-animable"
                 separator=" "
             />
-        </a>
-        <a name="category_button" position="after">
-            <p class="s_dynamic_category_arrow position-absolute end-0 bottom-0 mb-3 me-3">
-                <i class="oi oi-lg" data-icon="east" role="img" aria-hidden="true"/>
-            </p>
         </a>
     </template>
 
