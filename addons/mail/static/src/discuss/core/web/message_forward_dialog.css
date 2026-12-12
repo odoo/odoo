@@ -1,0 +1,13 @@
+.o-mail-MessageForwardDialog-list {
+    max-height: 22rem;
+}
+
+.o-mail-MessageForwardDialog-target {
+    &:hover:not([aria-disabled], .o-selected) {
+        background-color: var(--gray-100);
+    }
+
+    &.o-selected {
+        background-color: color-mix(in srgb, var(--o-view-background-color) 85%, var(--o-action));
+    }
+}

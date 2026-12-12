@@ -1627,7 +1627,10 @@ class DiscussChannel(models.Model):
         return MailThread._get_message_create_ignore_field_names(self, *args, **kwargs)
 
     def _get_message_create_valid_field_names(self, *args, **kwargs):
-        return MailThread._get_message_create_valid_field_names(self, *args, **kwargs)
+        return MailThread._get_message_create_valid_field_names(self, *args, **kwargs) | {
+            "forwarded_from_id",
+            "is_forwarded",
+        }
 
     def _message_compute_author(self, *args, **kwargs):
         return MailThread._message_compute_author(self, *args, **kwargs)
