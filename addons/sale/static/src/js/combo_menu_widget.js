@@ -2,6 +2,7 @@ import { Component, onWillStart, useProps } from "@odoo/owl";
 import { openComboConfigurator } from "@sale/js/combo_configurator_utils";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
+import { ConnectionLostError } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { standardWidgetProps } from "@web/views/widgets/standard_widget_props";
@@ -16,11 +17,14 @@ export class ComboMenuWidget extends Component {
         this.dialog = useService("dialog");
 
         onWillStart(async () => {
-            this.comboProducts = await this.orm.searchRead(
-                "product.product",
-                [["type", "=", "combo"]],
-                ["id", "display_name"],
-            );
+            this.comboProducts = await this.orm
+                .searchRead("product.product", [["type", "=", "combo"]], ["id", "display_name"])
+                .catch((error) => {
+                    if (error instanceof ConnectionLostError) {
+                        return [];
+                    }
+                    throw error;
+                });
         });
     }
 
