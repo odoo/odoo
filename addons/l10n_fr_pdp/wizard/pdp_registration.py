@@ -23,7 +23,7 @@ class PdpRegistration(models.TransientModel):
     contact_email = fields.Char(
         related='company_id.account_peppol_contact_email',
         readonly=False,
-        required=True,
+        ui_required=True,
     )
     pdp_identifier = fields.Char(
         compute="_compute_pdp_identifier",

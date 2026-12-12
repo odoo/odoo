@@ -13,7 +13,7 @@ class ChooseDeliveryCarrier(models.TransientModel):
 
     order_id = fields.Many2one(comodel_name="sale.order", ondelete="cascade", required=True)
     partner_id = fields.Many2one(
-        comodel_name="res.partner", related="order_id.partner_id", required=True
+        comodel_name="res.partner", related="order_id.partner_id", ui_required=True
     )
     carrier_id = fields.Many2one(
         string="Delivery Method",
