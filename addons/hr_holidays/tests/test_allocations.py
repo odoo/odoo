@@ -548,6 +548,8 @@ class TestAllocations(TestHrHolidaysCommon):
 
         self.assertEqual(leave.max_leaves, 22)
         self.assertEqual(leave.virtual_remaining_leaves, 14)
+        allocations = self.env['hr.leave.allocation'].search([('work_entry_type_id', '=', work_entry_type.id)])
+        self.assertEqual({(a.total_virtual_remaining_leaves, a.total_max_leaves) for a in allocations}, {(14, 22)})
 
     def test_allocation_request_with_date_from(self):
         allocation = self.env['hr.leave.allocation'].with_user(self.user_hrmanager)

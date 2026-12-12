@@ -155,6 +155,8 @@ class HrLeaveAllocation(models.Model):
     max_leaves = fields.Float(compute='_compute_leaves')
     leaves_taken = fields.Float(compute='_compute_leaves', string='Time off Taken')
     virtual_remaining_leaves = fields.Float(compute='_compute_leaves', string='Available Time Off')
+    total_max_leaves = fields.Float(compute='_compute_leaves')
+    total_virtual_remaining_leaves = fields.Float(compute='_compute_leaves')
 
     # ============================== Accrual type allocation fields ==============================
     accrual_plan_id = fields.Many2one('hr.leave.accrual.plan', index='btree_not_null', tracking=True)
@@ -284,6 +286,10 @@ class HrLeaveAllocation(models.Model):
         date_from = fields.Date.context_today(self)
         employee_days_per_allocation = self.employee_id._get_consumed_leaves(self.work_entry_type_id, date_from)[0]
         self._set_leaves_from_consumption_data(employee_days_per_allocation)
+        for allocation in self:
+            allocation.total_virtual_remaining_leaves, allocation.total_max_leaves = self._get_total_balance(
+                employee_days_per_allocation[allocation.employee_id][allocation.work_entry_type_id],
+                allocation.work_entry_type_id, date_from)
 
     def _set_leaves_from_consumption_data(self, employee_days_per_allocation):
         """Set ``max_leaves``, ``leaves_taken`` and ``virtual_remaining_leaves``.
@@ -1554,3 +1560,22 @@ class HrLeaveAllocation(models.Model):
             self.check_access('read')
             return super(HrLeaveAllocation, self.sudo()).message_subscribe(partner_ids=partner_ids, subtype_ids=subtype_ids)
         return super().message_subscribe(partner_ids=partner_ids, subtype_ids=subtype_ids)
+
+    ####################################################
+    # Helpers
+    ####################################################
+
+    @api.model
+    def _get_total_balance(self, data_per_allocation, work_entry_type, target_date):
+        """Return ``(virtual_remaining_leaves, max_leaves)`` of the allocations valid on ``target_date``.
+
+        :param dict data_per_allocation: ``consumed[employee][work_entry_type]`` of :meth:`~odoo.addons.hr_holidays.models.hr_employee.HrEmployee._get_consumed_leaves`.
+        """
+        primary_unit = 'hour' if work_entry_type.unit_of_measure == 'hour' else 'day'
+        virtual_remaining_leaves = 0
+        max_leaves = 0
+        for allocation, allocation_dict in data_per_allocation.items():
+            if allocation and (not allocation.date_to or allocation.date_to >= target_date) and (allocation.date_from <= target_date):
+                max_leaves += allocation_dict[f'{primary_unit}_max_leaves']
+                virtual_remaining_leaves += allocation_dict[f'{primary_unit}_virtual_remaining_leaves']
+        return virtual_remaining_leaves, max_leaves
