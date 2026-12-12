@@ -267,3 +267,11 @@ class ResPartner(models.Model):
             self.state_id = state_id
         if self.ref_company_ids:
             self.ref_company_ids._update_l10n_in_fiscal_position()
+
+    def _l10n_in_get_tds_deduction(self, tds_feature_enabled):
+        ''' Return the TDS deduction type of the partner's PAN entity. TDS is withheld at the higher rate when no PAN is
+        furnished, so 'higher' is returned when the partner has no PAN entity, or when partner is not specified.
+        '''
+        if tds_feature_enabled:
+            return self.commercial_partner_id.l10n_in_pan_entity_id.tds_deduction or 'higher'
+        return False
