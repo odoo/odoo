@@ -2,7 +2,7 @@ from lxml import etree
 
 from odoo import _, models, Command
 from odoo.tools import html2plaintext
-from odoo.tools.float_utils import float_is_zero, float_round
+from odoo.tools.float_utils import float_is_zero
 from odoo.addons.account.tools import dict_to_xml
 from odoo.addons.account_edi_ubl_cii.models.account_edi_common import EAS_MAPPING, FloatFmt
 from odoo.addons.account_edi_ubl_cii.tools import Invoice, CreditNote, DebitNote
@@ -1073,14 +1073,13 @@ class AccountEdiXmlUBL20(models.AbstractModel):
 
     def _add_document_line_price_nodes(self, line_node, vals):
         currency_suffix = vals['currency_suffix']
-        product_price_dp = self.env['decimal.precision'].precision_get('Product Price')
+        min_price_unit_dp = self.env['decimal.precision'].precision_get('Product Price')
+        price_unit_dp = len(str(vals['base_line']['price_unit']).split('.')[-1])
+        max_dp = max(min_price_unit_dp, price_unit_dp)
 
         line_node['cac:Price'] = {
             'cbc:PriceAmount': {
-                '_text': float_round(
-                    vals[f'gross_price_unit{currency_suffix}'],
-                    precision_digits=product_price_dp,
-                ),
+                '_text': FloatFmt(vals[f'gross_price_unit{currency_suffix}'], min_dp=1, max_dp=max_dp),
                 'currencyID': vals['currency_name'],
             },
         }
