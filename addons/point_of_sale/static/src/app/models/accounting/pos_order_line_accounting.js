@@ -126,15 +126,40 @@ export class PosOrderlineAccounting extends Base {
     }
 
     get taxGroupLabels() {
-        let taxes_id = this.tax_ids;
-        if (this.order_id?.fiscal_position_id) {
-            taxes_id = this.order_id.fiscal_position_id.getTaxesAfterFiscalPosition(this.tax_ids);
-        }
         return [
             ...new Set(
-                taxes_id?.map((tax) => tax.tax_group_id.pos_receipt_label).filter((label) => label)
+                this.tax_ids
+                    ?.map((tax) => tax.tax_group_id.pos_receipt_label)
+                    .filter((label) => label)
             ),
         ].join(" ");
+    }
+
+    /**
+     * The line holds the taxes after fiscal position, they are not mapped on the fly.
+     * Called when the fiscal position of the order changes to remap them from the
+     * taxes before fiscal position (see `getTaxesBeforeFiscalPosition`).
+     * @param {Object|false} fiscalPosition the new fiscal position of the order
+     */
+    remapTaxesOnFiscalPositionChange(fiscalPosition) {
+        if (
+            !this.product_id ||
+            // A refund keeps the taxes of the refunded line.
+            this.refunded_orderline_id ||
+            // Discount and service fee lines are rebuilt from the taxes of the other lines.
+            this.product_id.id === this.config.discount_product_id?.id ||
+            this.isServiceFeeLine()
+        ) {
+            return;
+        }
+        this.tax_ids = this.order_id.mapTaxes(this.getTaxesBeforeFiscalPosition(), fiscalPosition);
+    }
+
+    /**
+     * @returns {Object[]} the taxes the line gets without fiscal position
+     */
+    getTaxesBeforeFiscalPosition() {
+        return this.product_id.taxes_id;
     }
 
     delete(record, opts = {}) {
@@ -201,7 +226,6 @@ export class PosOrderlineAccounting extends Base {
      * Prepare extra values for the base line used in taxes computation.
      */
     prepareBaseLineForTaxesComputationExtraValues(customValues = {}) {
-        const order = this.order_id;
         const currency = this.config.currency_id;
         const extraValues = { currency_id: currency };
         const product = this.getProduct();
@@ -219,10 +243,6 @@ export class PosOrderlineAccounting extends Base {
             is_refund: this.isRefund(),
             ...customValues,
         };
-        if (order?.fiscal_position_id && product !== this.config.discount_product_id) {
-            // Recompute taxes based on product and fiscal position.
-            values.tax_ids = order.fiscal_position_id.getTaxesAfterFiscalPosition(values.tax_ids);
-        }
         return values;
     }
 

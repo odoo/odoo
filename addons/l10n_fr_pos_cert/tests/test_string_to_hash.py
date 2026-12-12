@@ -1,7 +1,7 @@
 from odoo.addons.point_of_sale.tests.common import TestPoSCommon
 from odoo.tests import tagged
 from ..models.pos import ORDER_FIELDS_BEFORE_17_4, ORDER_FIELDS_FROM_17_4, LINE_FIELDS
-from json import dumps
+from json import dumps, loads
 
 
 @tagged('post_install_l10n', 'post_install', '-at_install')
@@ -114,3 +114,23 @@ class TestStringToHash(TestPoSCommon):
         ])
         self.basic_config.current_session_id.close_session_from_ui()
         self.assertEqual(order.l10n_fr_string_to_hash, self._compute_string_to_hash_original(order))
+
+    def test_string_to_hash_legacy_line_taxes(self):
+        """ Orders hashed when `tax_ids` held the taxes before fiscal position keep
+        their string to hash, from the taxes kept in `l10n_fr_legacy_tax_ids`. """
+        self.basic_config.open_ui()
+        order = self._create_and_pay_pos_order([
+            {'qty': 1, 'price_unit': 100, 'product': self.product_a, 'tax_ids': self.tax_sale_b},
+        ], [])
+        line = order.lines
+        line.l10n_fr_legacy_tax_ids = self.tax_sale_a
+        order.l10n_fr_legacy_line_taxes = True
+
+        values = loads(self._compute_string_to_hash_original(order))
+        values[f'line_{line.id}_tax_ids'] = str(self.tax_sale_a.ids)
+        values[f'line_{line.id}_tax_ids_after_fiscal_position'] = str(self.tax_sale_b.ids)
+        order.invalidate_recordset(['l10n_fr_string_to_hash'])
+        self.assertEqual(
+            order.l10n_fr_string_to_hash,
+            dumps(values, sort_keys=True, ensure_ascii=True, indent=None, separators=(',', ':')),
+        )

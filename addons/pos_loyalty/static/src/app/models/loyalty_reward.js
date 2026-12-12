@@ -19,11 +19,6 @@ export class LoyaltyReward extends Base {
      * @returns {object[]} the reward line value objects
      */
     getRewardLines(order, points, opts) {
-        const mapTaxes = (taxes) =>
-            order.fiscal_position_id
-                ? order.fiscal_position_id.getTaxesAfterFiscalPosition(taxes)
-                : taxes;
-
         const linkTaxes = (taxes) => taxes.map((tax) => ["link", tax]);
 
         if (this.reward_type === "product") {
@@ -60,7 +55,7 @@ export class LoyaltyReward extends Base {
                     qty: qty,
                     price_unit: 0,
                     price_type: "manual",
-                    tax_ids: linkTaxes(mapTaxes(product.taxes_id)),
+                    tax_ids: linkTaxes(order.mapTaxes(product.taxes_id)),
                     attribute_value_ids:
                         sameProductLine?.attribute_value_ids.map((attr) => ["link", attr]) || [],
                     is_reward_line: true,
@@ -118,7 +113,7 @@ export class LoyaltyReward extends Base {
             const discountablePrice = discountableOf(pricedLine);
 
             const netRatio = pricedLine.priceIncl ? discountablePrice / pricedLine.priceIncl : 1;
-            const taxes = mapTaxes(pricedLine.tax_ids).filter((tax) => tax.amount_type !== "fixed");
+            const taxes = pricedLine.tax_ids.filter((tax) => tax.amount_type !== "fixed");
             const key = taxes
                 .map((tax) => tax.id)
                 .sort()

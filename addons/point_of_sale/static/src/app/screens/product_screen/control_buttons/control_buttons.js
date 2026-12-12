@@ -75,13 +75,11 @@ export class ControlButtons extends Component {
         }
 
         if (selectedFiscalPosition === "none") {
-            this.currentOrder.fiscal_position_id = false;
+            this.currentOrder.setFiscalPosition(false);
             return;
         }
 
-        this.currentOrder.fiscal_position_id = selectedFiscalPosition
-            ? selectedFiscalPosition
-            : false;
+        this.currentOrder.setFiscalPosition(selectedFiscalPosition);
     }
     /**
      * Create the list to be passed to the SelectionPopup on the `click` function.

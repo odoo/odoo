@@ -444,7 +444,7 @@ class PosOrder(models.Model):
         product = line.product_id.with_context(line.product_id._get_product_price_context(selected_attributes))
         price = price or pricelist._get_product_price(product, 1.0, currency=self.currency_id)
         line.price_unit = price
-        line.tax_ids = line.product_id.taxes_id._filter_taxes_by_company(self.company_id)
+        line.tax_ids = self.fiscal_position_id.map_tax(line.product_id.taxes_id._filter_taxes_by_company(self.company_id))
         self._compute_line_subtotals(line)
 
     def _compute_line_subtotals(self, line):
@@ -455,7 +455,7 @@ class PosOrder(models.Model):
         is called after the price_unit is set.
         """
         product = line.product_id.with_context(line.product_id._get_product_price_context(line.attribute_value_ids))
-        taxes = line.tax_ids_after_fiscal_position.compute_all(
+        taxes = line.tax_ids.compute_all(
             line.price_unit,
             self.currency_id,
             line.qty,

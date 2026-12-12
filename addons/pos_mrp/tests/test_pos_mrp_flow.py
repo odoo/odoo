@@ -489,6 +489,7 @@ class TestPosMrp(CommonPosMrpTest):
                     'qty': 1.0,
                     'price_subtotal': 10.0,
                     'price_subtotal_incl': 10.0,
+                    'tax_ids': [],
                 }),
                 Command.create({
                     'product_id': component.product_variant_id.id,
@@ -499,6 +500,7 @@ class TestPosMrp(CommonPosMrpTest):
                     'pack_lot_ids': [Command.create({
                         'lot_name': 'lot',
                     })],
+                    'tax_ids': [],
                 }),
             ],
             'amount_total': 20.0,
@@ -565,6 +567,7 @@ class TestPosMrp(CommonPosMrpTest):
                     'pack_lot_ids': [Command.create({
                         'lot_name': 'lot_a_1',
                     })],
+                    'tax_ids': [],
                 }),
             ],
             'amount_total': 5.0,
@@ -589,6 +592,7 @@ class TestPosMrp(CommonPosMrpTest):
                     'qty': 1.0,
                     'price_subtotal': 10.0,
                     'price_subtotal_incl': 10.0,
+                    'tax_ids': [],
                 }),
             ],
             'amount_total': 10.0,
@@ -616,6 +620,7 @@ class TestPosMrp(CommonPosMrpTest):
                     'pack_lot_ids': [Command.create({
                         'lot_name': 'lot_a_2',
                     })],
+                    'tax_ids': [],
                 }),
                 Command.create({
                     'product_id': kit_product.product_variant_id.id,
@@ -623,6 +628,7 @@ class TestPosMrp(CommonPosMrpTest):
                     'qty': 1.0,
                     'price_subtotal': 10.0,
                     'price_subtotal_incl': 10.0,
+                    'tax_ids': [],
                 }),
             ],
             'amount_total': 20.0,
@@ -689,6 +695,7 @@ class TestPosMrp(CommonPosMrpTest):
                     'qty': 1.0,
                     'price_subtotal': 20.0,
                     'price_subtotal_incl': 20.0,
+                    'tax_ids': [],
                 }),
                 Command.create({
                     'product_id': component.id,
@@ -697,6 +704,7 @@ class TestPosMrp(CommonPosMrpTest):
                     'price_subtotal': 5.0,
                     'price_subtotal_incl': 5.0,
                     'pack_lot_ids': [Command.create({'lot_name': 'lot-001'})],
+                    'tax_ids': [],
                 }),
             ],
             'amount_total': 25.0,
@@ -757,6 +765,7 @@ class TestPosMrp(CommonPosMrpTest):
                     'qty': 1.0,
                     'price_subtotal': 20.0,
                     'price_subtotal_incl': 20.0,
+                    'tax_ids': [],
                 }),
                 Command.create({
                     'product_id': component.id,
@@ -765,6 +774,7 @@ class TestPosMrp(CommonPosMrpTest):
                     'price_subtotal': 5.0,
                     'price_subtotal_incl': 5.0,
                     'pack_lot_ids': [Command.create({'lot_name': 'lot-001'})],
+                    'tax_ids': [],
                 }),
             ],
             'amount_total': 25.0,

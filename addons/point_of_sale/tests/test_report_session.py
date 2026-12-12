@@ -414,7 +414,7 @@ class TestReportSession(TestPoSCommon):
             'fiscal_position_ids': [Command.link(fiscal_position.id)],
             'original_tax_ids': [Command.link(self.tax1.id)],
         })
-        self.product1 = self.create_product('Vanela Gathiya', self.categ_basic, 100, self.tax1.id)
+        self.product1 = self.create_product('Vanela Gathiya', self.categ_basic, 100, tax_ids = self.tax1.ids)
         self.config.open_ui()
         session_id = self.config.current_session_id
         order_info = {
@@ -428,7 +428,6 @@ class TestReportSession(TestPoSCommon):
                 'price_unit': 100,
                 'discount': 10,
                 'qty': 1,
-                'tax_ids': [[6, False, [self.tax1.id]]],
                 'price_subtotal': 90,
                 'price_subtotal_incl': 108,
             })],
@@ -439,7 +438,7 @@ class TestReportSession(TestPoSCommon):
             'to_invoice': False,
         }
         order = self.env['pos.order'].create(order_info)
-        self.assertEqual(order.lines[0].tax_ids_after_fiscal_position.id, self.tax2.id)
+        self.assertEqual(order.lines[0].tax_ids.id, self.tax2.id)
         self.make_payment(order, self.bank_pm1, 108.0)
         session_id.close_session_from_ui()
         report = self.env['report.point_of_sale.report_saledetails'].get_sale_details()

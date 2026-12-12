@@ -207,8 +207,7 @@ export class PosOrder extends PosOrderAccounting {
 
     setPreset(preset) {
         this.setPricelist(preset.pricelist_id || this.config.pricelist_id);
-        this.fiscal_position_id =
-            preset.fiscal_position_id || this.config.default_fiscal_position_id;
+        this.setFiscalPosition(preset.fiscal_position_id || this.config.default_fiscal_position_id);
         this.preset_id = preset;
         if (preset.is_return) {
             this.lines.forEach((l) => l.setQuantity(-Math.abs(l.getQuantity()), true));
@@ -637,7 +636,7 @@ export class PosOrder extends PosOrderAccounting {
         }
 
         if (!this.config.use_presets || !this.preset_id?.fiscal_position_id) {
-            this.fiscal_position_id = newPartnerFiscalPosition;
+            this.setFiscalPosition(newPartnerFiscalPosition);
         }
 
         if (!this.config.use_presets || !this.preset_id?.pricelist_id) {

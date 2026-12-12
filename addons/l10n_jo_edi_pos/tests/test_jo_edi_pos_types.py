@@ -23,6 +23,7 @@ class TestJoEdiPosTypes(JoEdiPosCommon):
                     'price_unit': 3,
                     'qty': 44,
                     'discount': 1,
+                    'tax_ids': [],
                 },
             ],
         }
@@ -48,6 +49,7 @@ class TestJoEdiPosTypes(JoEdiPosCommon):
                     'price_unit': 18.85,
                     'qty': 10,
                     'discount': 20,
+                    'tax_ids': [],
                 },
             ],
         }

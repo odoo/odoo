@@ -315,7 +315,6 @@ class CommonPosTest(AccountTestInvoicingCommon):
                 Command.create({
                     'price_unit': product_by_id[line_data['product_id']].lst_price,
                     'price_subtotal': product_by_id[line_data['product_id']].lst_price,
-                    'tax_ids': [(6, 0, product_by_id[line_data['product_id']].taxes_id.ids)],
                     'price_subtotal_incl': 0,
                     **line_data,
                 }) for line_data in data.get('line_data', [])

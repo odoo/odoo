@@ -471,7 +471,7 @@ const setupPresetFiscalPositions = (store) => {
 
 const getPaidOrder = async (store, { preset, fiscalPosition }) => {
     const order = store.addNewOrder({ preset_id: preset });
-    order.fiscal_position_id = fiscalPosition;
+    order.setFiscalPosition(fiscalPosition);
     await store.addLineToOrder(
         { product_tmpl_id: store.models["product.template"].get(5), qty: 2 },
         order

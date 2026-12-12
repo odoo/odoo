@@ -77,6 +77,7 @@ class TestUi(TestPointOfSaleHttpCommon):
                 'qty': 1,
                 'price_subtotal': 10,
                 'price_subtotal_incl': 10,
+                'tax_ids': [],
             })],
             'amount_paid': 10.0,
             'amount_total': 10.0,
