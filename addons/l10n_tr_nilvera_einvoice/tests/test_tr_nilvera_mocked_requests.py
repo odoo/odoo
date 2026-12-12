@@ -21,6 +21,7 @@ UNAUTHORIZED_ALIAS = 'unauthorized_alias'
 UUID_INVALID_STATUS = 'uuid_with_invalid_status_code'
 UUID_INVALID_INVOICE = 'uuid_invalid_invoice'
 UUID_VALID_INVOICE = 'uuid_valid_invoice'
+UUID_SALE_NOT_IMPORTABLE = 'uuid_sale_not_importable'
 
 
 def mock_requests_request(method, url, *args, **kwargs):
@@ -103,6 +104,26 @@ def mock_requests_request(method, url, *args, **kwargs):
         # Outbound PDF retrieval: e-invoice sales use "sale", e-archive uses "invoices".
         with file_open('l10n_tr_nilvera_einvoice/tests/test_files/fetching/invoice.pdf', 'rb') as pdf:
             response = b64encode(pdf.read()).decode()
+
+    elif method == 'GET' and '/einvoice/Sale' in url:
+        if '/xml' in url:
+            # Document that Odoo fails to import.
+            response = b'<Invoice/>'
+        elif '/pdf' in url:
+            pdf_path = 'l10n_tr_nilvera_einvoice/tests/test_files/fetching/invoice.pdf'
+            with file_open(pdf_path, 'rb') as pdf:
+                response = b64encode(pdf.read()).decode()
+        else:
+            data = {
+                'TotalPages': 1,
+                'Content': [
+                    {
+                        'UUID': UUID_SALE_NOT_IMPORTABLE,
+                        'CreatedDate': '2025-03-05',
+                    },
+                ],
+            }
+            response.get.side_effect = data.get
 
     elif method == 'GET' and '/einvoice/Purchase' in url:
         if '/xml' in url:
@@ -360,3 +381,47 @@ class TestTRNilveraMockedRequests(TestUBLTRCommon):
                 alerts = self.env['account.move.send.wizard'].with_context(active_model='account.move', active_ids=invoice.ids).create({}).alerts
                 self.assertEqual((alerts.get('tr_companies_missing_required_codes') or {}).get('level'), expected_codes_level)
                 self.assertEqual((alerts.get('tr_companies_not_verified') or {}).get('level'), expected_verify_level)
+
+    @freeze_time('2025-03-05')
+    @patch_nilvera_request
+    def test_cron_get_sale_pdf_skips_unprocessable_invoices(self, mocked_request):
+        """ Invoices fetched from Nilvera that Odoo fails to import become empty invoices
+        without partner. The sale PDF cron must skip them, and still fetch the PDF of the invoices
+        sent from Odoo.
+        """
+        # invoices received from Nilvera that Odoo fails to import: an empty invoice is created.
+        with patch.object(self.env.cr, 'commit', autospec=True):
+            self.env['account.move']._l10n_tr_nilvera_get_documents('einvoice', 'Sale', 'sale')
+        empty_invoice = self.env['account.move'].search([
+            ('l10n_tr_nilvera_uuid', '=', UUID_SALE_NOT_IMPORTABLE),
+        ])
+        self.assertRecordValues(empty_invoice, [{
+            'move_type': 'out_invoice',
+            'partner_id': False,
+            'l10n_tr_nilvera_send_status': 'succeed',
+        }])
+        empty_invoice.l10n_tr_nilvera_pdf_id.unlink()
+
+        # Invoice sent from Odoo, then accepted by Nilvera.
+        xml, einvoice = self._generate_invoice_xml(self.einvoice_partner, include_invoice=True)
+        wrapped_xml = BytesIO(xml)
+        wrapped_xml.name = 'invoice.xml'
+        einvoice._l10n_tr_nilvera_submit_einvoice(
+            wrapped_xml,
+            einvoice._get_partner_l10n_tr_nilvera_customer_alias_name(),
+        )
+        einvoice._l10n_tr_nilvera_get_submitted_document_status()
+        self.assertEqual(einvoice.l10n_tr_nilvera_send_status, 'succeed')
+
+        mocked_request.reset_mock()
+        self.env['account.move']._cron_nilvera_get_sale_pdf()
+
+        # Only the PDF of the invoice sent from Odoo is fetched, the failed invoice is skipped.
+        mocked_request.assert_called_once_with(
+            'GET',
+            f'/einvoice/sale/{einvoice.l10n_tr_nilvera_uuid}/pdf',
+        )
+        self.assertTrue(einvoice.l10n_tr_nilvera_pdf_id.raw.startswith(b'%PDF-'))
+        self.assertEqual(einvoice.message_main_attachment_id, einvoice.l10n_tr_nilvera_pdf_id)
+        # The empty invoice is skipped.
+        self.assertFalse(empty_invoice.l10n_tr_nilvera_pdf_id)
