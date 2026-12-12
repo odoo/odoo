@@ -3090,11 +3090,11 @@ export class Model extends Array {
 
         // Mapping of model records used in the current read call.
         /** @type {Record<string, Record<number, ModelRecord>>} */
-        const modelMap = {
-            [this._name]: {},
-        };
+        const modelMap = {};
+        /** @type {Record<number, ModelRecord>} */
+        const recordById = {};
         for (const record of this) {
-            modelMap[this._name][record.id] = record;
+            recordById[record.id] = record;
         }
         for (const fieldName of fieldNames) {
             const field = this._fields[fieldName];
@@ -3103,16 +3103,7 @@ export class Model extends Array {
             } else {
                 continue; // the field doesn't exist on the model, so skip it
             }
-            if (field.type === "many2one_reference") {
-                for (const record of this) {
-                    const coModel = getRelation(field, record);
-                    if (!coModel) {
-                        continue;
-                    }
-                    modelMap[coModel._name] ||= {};
-                    modelMap[coModel._name][record[fieldName]] = record[fieldName];
-                }
-            } else if (isM2OField(field.type)) {
+            if (field.type === "many2one") {
                 const coModel = getRelation(field);
                 if (coModel && !modelMap[coModel._name]) {
                     modelMap[coModel._name] = {};
@@ -3123,14 +3114,13 @@ export class Model extends Array {
             }
         }
 
-        // Fill records from model map
         for (const id of ids) {
             if (!id) {
                 throw new MockServerError(
                     `Cannot read: falsy ID value would result in an access error on the actual server`
                 );
             }
-            const record = modelMap[this._name][id];
+            const record = recordById[id];
             if (!record) {
                 continue;
             }
@@ -3139,11 +3129,14 @@ export class Model extends Array {
                 if (["float", "integer", "monetary"].includes(field.type)) {
                     // read should return 0 for unset numeric fields
                     result[field.name] = record[field.name] || 0;
-                } else if (isM2OField(field)) {
+                } else if (field.type === "many2one_reference") {
+                    const coModel = getRelation(field, record);
+                    result[field.name] = (coModel && record[field.name]) || false;
+                } else if (field.type === "many2one") {
                     const coModel = getRelation(field, record);
                     const relRecord = coModel && modelMap[coModel._name][record[field.name]];
                     if (relRecord) {
-                        if (field.type === "many2one_reference" || load !== "_classic_read") {
+                        if (load !== "_classic_read") {
                             result[field.name] = record[field.name];
                         } else {
                             result[field.name] = [record[field.name], relRecord.display_name];
