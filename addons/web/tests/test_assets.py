@@ -219,3 +219,15 @@ class TestWebAssetsCursors(HttpCase):
             with patch('odoo.addons.base.models.ir_binary.IrBinary._get_stream_from', autospec=True, side_effect=get_stream_from):
                 response = self.url_open(f'/web/assets/{self.bundle_version}/{self.bundle_name}.min.css', allow_redirects=False)
                 self.assertEqual(response.status_code, 200)
+
+
+@odoo.tests.tagged('post_install', '-at_install')
+class TestWebAssetsSession(HttpCase):
+
+    def test_assets_do_not_set_session_cookie(self):
+        """A visitor without cookie must get the bundle without a session cookie,
+        otherwise a CDN in front of Odoo cannot cache it."""
+        version = self.env['ir.qweb']._get_asset_bundle('web.assets_frontend').get_version('css')
+        response = self.url_open(f'/web/assets/{version}/web.assets_frontend.min.css')
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn('session_id', response.cookies)
