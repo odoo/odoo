@@ -13,6 +13,7 @@ export class ResPartner extends webModels.ResPartner {
     _inherit = ["mail.thread"];
 
     description = fields.Char({ string: "Description" });
+    hasReadAccess = fields.Boolean({ default: true });
     hasWriteAccess = fields.Boolean({ default: true });
     message_main_attachment_id = fields.Many2one({
         relation: "ir.attachment",

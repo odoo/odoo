@@ -2,6 +2,7 @@ import {
     click,
     contains,
     defineMailModels,
+    inputFiles,
     insertText,
     onRpcBefore,
     openDiscuss,
@@ -171,6 +172,87 @@ test('"reply to" composer should send message if message replied to is not a not
     await click(".o-mail-Composer button[title='Send']:enabled");
     await contains(".o-mail-Composer button[title='Send']", { count: 0 });
     await waitForSteps(["/mail/message/post"]);
+});
+
+test('"reply to" composer uploads attachments with the message replied to', async () => {
+    const pyEnv = await startServer();
+    const [partnerId_1, partnerId_2] = pyEnv["res.partner"].create([{}, {}]);
+    const [messageId_1, messageId_2] = pyEnv["mail.message"].create([
+        { body: "First", model: "res.partner", needaction: true, res_id: partnerId_1 },
+        { body: "Second", model: "res.partner", needaction: true, res_id: partnerId_2 },
+    ]);
+    pyEnv["mail.notification"].create(
+        [messageId_1, messageId_2].map((messageId) => ({
+            mail_message_id: messageId,
+            notification_status: "sent",
+            notification_type: "inbox",
+            res_partner_id: serverState.partnerId,
+        }))
+    );
+    onRpc("/mail/attachment/upload", async (request) => {
+        const body = await request.formData();
+        asyncStep(`upload on ${body.get("thread_id")} with parent_id ${body.get("parent_id")}`);
+    });
+    await start();
+    await openDiscuss("mail.box_inbox");
+    await click(".o-mail-Message:has(:text('First')) [title='Expand']");
+    await click(".o-dropdown-item:text('Reply')");
+    await contains(".o-mail-Message.o-selected:has(:text('First'))");
+    await click(".o-mail-Message:has(:text('Second')) [title='Expand']");
+    await click(".o-dropdown-item:text('Reply')");
+    await contains(".o-mail-Message.o-selected:has(:text('Second'))");
+    await inputFiles(".o-mail-Composer .o_input_file", [
+        new File(["hello, world"], "text.txt", { type: "text/plain" }),
+    ]);
+    await contains(".o-mail-AttachmentContainer:not(.o-isUploading)[title='text.txt']");
+    await waitForSteps([`upload on ${partnerId_2} with parent_id ${messageId_2}`]);
+});
+
+test('"reply to" composer has no full composer on a record the user cannot post on', async () => {
+    const pyEnv = await startServer();
+    const partnerIds = pyEnv["res.partner"].create([
+        {},
+        { hasWriteAccess: false },
+        { hasReadAccess: false, hasWriteAccess: false },
+    ]);
+    const messageIds = pyEnv["mail.message"].create(
+        ["Writable", "Read-only", "Unreadable"].map((body, index) => ({
+            body,
+            model: "res.partner",
+            needaction: true,
+            res_id: partnerIds[index],
+        }))
+    );
+    pyEnv["mail.notification"].create(
+        messageIds.map((messageId) => ({
+            mail_message_id: messageId,
+            notification_status: "sent",
+            notification_type: "inbox",
+            res_partner_id: serverState.partnerId,
+        }))
+    );
+    onRpcBefore("/mail/data", ({ fetch_params }) => {
+        for (const [name, params] of fetch_params.filter(Array.isArray)) {
+            if (name === "mail.thread") {
+                asyncStep(`${params.request_list} of ${params.thread_id}`);
+            }
+        }
+    });
+    await start();
+    await openDiscuss("mail.box_inbox");
+    for (const [body, partnerId, count] of [
+        ["Writable", partnerIds[0], 1],
+        ["Read-only", partnerIds[1], 0],
+        ["Unreadable", partnerIds[2], 0],
+    ]) {
+        await click(`.o-mail-Message:has(:text('${body}')) [title='Expand']`);
+        await click(".o-dropdown-item:text('Reply')");
+        await waitForSteps([`hasReadAccess of ${partnerId}`]);
+        await animationFrame();
+        await click(".o-mail-Composer button[title='More Actions']");
+        await contains(".dropdown-item:text('Attach Files')");
+        await contains(".dropdown-item:text('Open Full Composer')", { count });
+    }
 });
 
 test("show subject of message in Inbox", async () => {
