@@ -1327,6 +1327,31 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
 
         self.assertEqual(po.order_line.qty_received, 1)
 
+    def test_kit_qty_received_in_purchase_uom(self):
+        """ The received quantity of a kit bought in another unit than the one
+        of its BoM must be expressed in the unit of the purchase order line. """
+        partner = self.env['res.partner'].create({'name': 'Testing Partner'})
+        po = self.env['purchase.order'].create({
+            'partner_id': partner.id,
+            'order_line': [Command.create({
+                'product_id': self.kit_1.id,
+                'product_qty': 2,
+                'product_uom': self.uom_dozen.id,
+            })],
+        })
+        po.button_confirm()
+        picking = po.picking_ids
+        # 2 dozens of kits: 48 Comp A, 24 Comp B and 72 Comp C, receive one dozen of kits
+        for move in picking.move_ids:
+            move.quantity = move.product_uom_qty / 2
+        picking.move_ids.picked = True
+        Form.from_action(self.env, picking.button_validate()).save().process()
+
+        self.assertEqual(po.order_line.qty_received, 1)
+
+        picking.backorder_ids.button_validate()
+        self.assertEqual(po.order_line.qty_received, 2)
+
     def test_purchase_kit_bill_before_reception_component_cost_exactly_aligns_with_kit_product_cost(self):
         """ When a kit product is invoiced prior to delivery, we want to make sure to reconcile all
         the AMLs from its explosion together, else we risk re-reconciliation attempts (which will
