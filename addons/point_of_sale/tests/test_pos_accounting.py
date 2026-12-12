@@ -2529,6 +2529,25 @@ class TestPosAccounting(AccountTestInvoicingCommon):
         term_lines = move.line_ids.filtered(lambda line: line.display_type == 'payment_term')
         self.assertEqual(term_lines.account_id, self.main_company.receivable_account_id)
 
+    def test_identify_customer_splits_payments_per_customer(self):
+        (self.bank_pm | self.cash_pm).split_transactions = True
+        session = self.open_pos_session()
+        for partner in (self.partner_1, self.partner_1, self.partner_2):
+            self.create_pos_order(
+                payment_method=[[self.bank_pm, {'amount': 10.6}], [self.cash_pm, {'amount': 10.6}]],
+                products=[[self.product_6, {'qty': 2}]],
+                extra_data={'partner_id': partner.id},
+            )
+
+        self.close_session()
+        expected = [
+            {'partner_id': self.partner_2.id, 'amount': 10.6, 'is_reconciled': True},
+            {'partner_id': self.partner_1.id, 'amount': 21.2, 'is_reconciled': True},
+        ]
+        bank_payments = self.env['account.payment'].search([('pos_session_id', '=', session.id)])
+        self.assertRecordValues(bank_payments.sorted('amount'), expected)
+        self.assertRecordValues(session.bank_statement_id.line_ids.sorted('amount'), expected)
+
     def test_bank_payment_method_without_outstanding_account(self):
         outstanding_receipts = self.env['account.chart.template'].ref('account_journal_payment_debit_account_id')
         # Created without outstanding account, as from an import or by a user without accounting rights
