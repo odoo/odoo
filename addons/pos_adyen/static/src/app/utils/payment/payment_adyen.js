@@ -408,8 +408,12 @@ export class PaymentAdyen extends PaymentInterface {
 
         const tip_amount = payment_result?.AmountsResp?.TipAmount ?? 0;
         if (config.adyen_ask_customer_for_tip && tip_amount > 0) {
-            this.pos.setTip(tip_amount);
-            line.setAmount(payment_result.AmountsResp.AuthorizedAmount);
+            this.pos.setTip(tip_amount, "fixed", false, line.pos_order_id);
+        }
+
+        const authorizedAmount = payment_result?.AmountsResp?.AuthorizedAmount;
+        if (line.amount > 0 && authorizedAmount !== undefined) {
+            line.setAmount(authorizedAmount);
         }
 
         line.transaction_id = payment_response.POIData.POITransactionID.TransactionID;
