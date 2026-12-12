@@ -302,7 +302,7 @@ stepUtils.autoExpandMoreButtons(),
     run: "click",
 }, {
     isActive: ["mobile"],
-    trigger: ".o_selected_row .o_required_modifier[name=product_id] input",
+    trigger: ".o_field_widget[name=bom_line_ids] .o_data_row:nth-child(2).o_selected_row .o_required_modifier[name=product_id] input",
     content: "Click here to open kanban search mobile.",
     run: "click",
 },
@@ -893,7 +893,7 @@ stepUtils.autoExpandMoreButtons(),
 {
     isActive: ["mobile"],
     content: "Replenish the component to generate a purchase order",
-    trigger: ".o_replenish_buttons",
+    trigger: ".o_data_row:contains('the_flow.component2') .o_replenish_buttons[name=action_replenish]",
     run: "click",
 },
 //Go to purchase:
