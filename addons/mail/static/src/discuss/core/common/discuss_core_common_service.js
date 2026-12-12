@@ -12,7 +12,6 @@ export class DiscussCoreCommon {
     constructor(env, services) {
         this.busService = services.bus_service;
         this.env = env;
-        this.presence = services.presence;
         this.store = services["mail.store"];
     }
 
@@ -38,7 +37,7 @@ export class DiscussCoreCommon {
             }
         });
         this.store.onChange(
-            () => [this.presence.isOdooFocused()],
+            () => [this.store.presence.isOdooFocused()],
             (isOdooFocused) => {
                 if (isOdooFocused) {
                     return;
@@ -142,7 +141,7 @@ export class DiscussCoreCommon {
 }
 
 export const discussCoreCommon = {
-    dependencies: ["bus_service", "mail.out_of_focus", "mail.store", "presence"],
+    dependencies: ["bus_service", "mail.out_of_focus", "mail.store"],
     /**
      * @param {import("@web/env").OdooEnv} env
      * @param {import("services").ServiceFactories} services

@@ -1,5 +1,6 @@
 import { BusPlugin } from "@bus/services/bus_plugin";
 import { MultiTabPlugin } from "@bus/multi_tab_plugin";
+import { PresencePlugin } from "@bus/services/presence_plugin";
 import { ImStatusPlugin } from "@mail/core/common/im_status_plugin";
 import { partnerCompareRegistry } from "@mail/core/common/partner_compare";
 import { SoundEffectsPlugin } from "@mail/core/common/sound_effects_plugin";
@@ -215,6 +216,8 @@ export class Store extends BaseStore {
     soundEffects;
     /** @type {ImStatusPlugin} */
     imStatus;
+    /** @type {PresencePlugin} */
+    presence;
 
     /** @param {Readonly<Record<string, any>>} [ancestors] @see useAncestors */
     discussDropdownMenuClass(ancestors) {
@@ -968,6 +971,7 @@ export class StorePlugin extends Plugin {
     orm = usePlugin(ORM);
     soundEffects = usePlugin(SoundEffectsPlugin);
     imStatus = usePlugin(ImStatusPlugin);
+    presence = usePlugin(PresencePlugin);
 
     setup() {
         /** @type {import("models").Store} */
@@ -980,6 +984,7 @@ export class StorePlugin extends Plugin {
         this.store.orm = this.orm;
         this.store.soundEffects = this.soundEffects;
         this.store.imStatus = this.imStatus;
+        this.store.presence = this.presence;
         this.store.insert(session.storeData);
         /**
          * Add a default for `self` because in livechat there could be no user and no guest yet
