@@ -27,3 +27,11 @@ def force_guest_env(guest_token, raise_if_not_found=True):
         request.update_context(guest=guest)
     elif raise_if_not_found:
         raise NotFound()
+
+
+def get_own_livechat_channel_domain(channel_id):
+    return [
+        ("id", "=", channel_id),
+        ("channel_type", "=", "livechat"),
+        ("is_member", "=", True),
+    ]
