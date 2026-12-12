@@ -11,6 +11,7 @@
                 <field name="department_id"/>
                 <field name="work_entry_type_id"/>
                 <field name="accrual_plan_id"/>
+                <field name="accrual_rule_id" groups="hr_holidays.group_hr_holidays_user"/>
                 <field name="activity_user_id" string="Activities of"/>
                 <field name="activity_type_id" string="Activity type"/>
                 <filter domain="[
@@ -115,7 +116,11 @@
                     You are not assigned to any employee in the current company. Therefore, you can't request time off allocations for yourself.
                 </div>
                 <sheet>
-                    <div class="oe_button_box" name="button_box"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_accrual_rule" type="object" class="oe_stat_button"
+                            icon="rule" string="Accrual Rule" invisible="not accrual_rule_id"
+                            groups="hr_holidays.group_hr_holidays_user"/>
+                    </div>
                     <div id="title" class="oe_title">
                         <h2><field name="name" class="w-100"
                             placeholder="e.g. Time type (From validity start to validity end / no limit)"
@@ -160,7 +165,8 @@
                                 placeholder="Regular allocation"
                                 readonly="not is_officer or state == 'validate'"
                                 domain="[('work_entry_type_id', '=', work_entry_type_id)] if work_entry_type_id else [('work_entry_type_id', '!=', False)]"
-                                invisible="hide_accrual_plan_id"/>
+                                invisible="hide_accrual_plan_id or accrual_rule_id"/>
+                            <field name="accrual_rule_id" invisible="1"/>
                             <field name="number_of_days" invisible="1"/> <!-- reference duration set by the allocation onchanges, must be in the view to be saved -->
                             <div class="o_td_label">
                                 <label for="number_of_days_display" string="Allocation"

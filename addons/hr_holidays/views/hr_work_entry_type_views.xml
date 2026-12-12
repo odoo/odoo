@@ -75,9 +75,35 @@
                             <field name="include_public_holidays_in_duration"/>
                             <field name="hide_on_dashboard"/>
                             <field name="support_document"/>
-                            <field name="elligible_for_accrual_rate" readonly="count_as != 'absence'"/>
+                            <field name="counts_as_worked_for_accrual" readonly="count_as != 'absence'"/>
                             <field name="allow_request_on_top" invisible="count_as == 'absence'"/>
                             <field name="create_calendar_meeting" invisible="count_as == 'absence'"/>
+                        </group>
+                        <group name="accrual_rules" id="accrual_rules" string="Accrual Rules" invisible="not requires_allocation">
+                            <label for="accrual_cap"/>
+                            <div class="gap-2 d-flex align-items-center text-nowrap">
+                                <field name="accrual_cap" nolabel="1"/>
+                                <div invisible="not accrual_cap" class="gap-2 d-flex">
+                                    <span>up to</span>
+                                    <field name="accrual_max_balance" class="w-25" required="accrual_cap"/>
+                                    <span invisible="unit_of_measure == 'hour'">days</span>
+                                    <span invisible="unit_of_measure != 'hour'">hours</span>
+                                </div>
+                            </div>
+                            <label for="accrual_carryover"/>
+                            <div class="gap-2 d-flex align-items-center text-nowrap">
+                                <field name="accrual_carryover" nolabel="1" class="w-auto"/>
+                                <div invisible="accrual_carryover != 'limited'" class="gap-2 d-flex">
+                                    <field name="accrual_max_carryover" class="w-25" required="accrual_carryover == 'limited'"/>
+                                    <span invisible="unit_of_measure == 'hour'">days</span>
+                                    <span invisible="unit_of_measure != 'hour'">hours</span>
+                                </div>
+                            </div>
+                            <label for="accrual_carryover_validity_count" invisible="accrual_carryover == 'none'"/>
+                            <div class="gap-2 d-flex align-items-center text-nowrap" invisible="accrual_carryover == 'none'">
+                                <field name="accrual_carryover_validity_count" class="w-25" nolabel="1"/>
+                                <field name="accrual_carryover_validity_type" nolabel="1" class="w-auto"/>
+                            </div>
                         </group>
                     </group>
                 </page>

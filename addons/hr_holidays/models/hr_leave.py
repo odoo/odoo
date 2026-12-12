@@ -2043,7 +2043,7 @@ class HrLeave(models.Model):
         """Return the values of the ``resource.calendar.leaves`` of a validated request.
 
         Hook to add values. The leave copies the type (``work_entry_type_id``, ``count_as``,
-        ``elligible_for_accrual_rate``), the dates and the calendar of the request, and is linked
+        ``counts_as_worked_for_accrual``), the dates and the calendar of the request, and is linked
         to the employee's resource and to the request (``holiday_id``).
 
         :rtype: dict
@@ -2053,7 +2053,7 @@ class HrLeave(models.Model):
             'name': _("%s: Time Off", self.employee_id.name),
             'work_entry_type_id': self.work_entry_type_id.id,
             'count_as': self.work_entry_type_id.count_as,
-            'elligible_for_accrual_rate': self.work_entry_type_id.elligible_for_accrual_rate,
+            'counts_as_worked_for_accrual': self.work_entry_type_id.counts_as_worked_for_accrual,
             'resource_id': self.employee_id.resource_id.id,
             'calendar_id': self.resource_calendar_id.id,
             'holiday_id': self.id,

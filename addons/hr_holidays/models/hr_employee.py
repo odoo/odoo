@@ -47,6 +47,28 @@ class HrEmployee(models.Model):
     member_of_department = fields.Boolean('Member of Department', compute='_compute_member_of_department', search='_search_part_of_department')
     hr_responsible_id = fields.Many2one(ui_domain=lambda self: self.env['hr.version']._get_hr_responsible_domain())
     leave_ids = fields.One2many('hr.leave', 'employee_id', groups="hr.group_hr_user")
+    seniority = fields.Char(compute='_compute_seniority', groups='hr.group_hr_user')
+
+    @api.depends('first_contract_date')
+    @api.depends_context('lang')
+    def _compute_seniority(self):
+        today = fields.Date.today()
+        for employee in self:
+            if not employee.first_contract_date or employee.first_contract_date > today:
+                employee.seniority = False
+                continue
+            duration = relativedelta(today, employee.first_contract_date)
+            parts = []
+            if duration.years:
+                parts.append(self.env._('1 year') if duration.years == 1
+                             else self.env._('%(count)s years', count=duration.years))
+            if duration.months:
+                parts.append(self.env._('1 month') if duration.months == 1
+                             else self.env._('%(count)s months', count=duration.months))
+            if duration.days or not parts:
+                parts.append(self.env._('1 day') if duration.days == 1
+                             else self.env._('%(count)s days', count=duration.days))
+            employee.seniority = ', '.join(parts)
 
     def _compute_current_work_entry_type_id(self):
         self.current_work_entry_type_id = False
