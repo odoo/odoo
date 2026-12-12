@@ -1429,7 +1429,8 @@ class MailThread(models.AbstractModel):
                     update_vals['partner_ids'] = original_partner_ids
                 if original_partner_cc_ids:
                     update_vals['partner_cc_ids'] = original_partner_cc_ids
-                new_msg.write(update_vals)
+                # sudo: mail.message - setting incoming email recipients on the message just posted
+                new_msg.sudo().write(update_vals)
         return thread.with_env(self.env)
 
     @api.model
@@ -3054,6 +3055,17 @@ class MailThread(models.AbstractModel):
         :param pinned: whether the message should be pinned or unpinned.
         """
         self.ensure_one()
+        # pinned messages are part of the thread: (un)pinning requires the
+        # same access as posting on it
+        # sudo: mail.thread - can read thread to build _mail_get_operation_for_mail_message_operation
+        thread_su = self.sudo()
+        for domain, operation in thread_su._mail_get_operation_for_mail_message_operation("create"):
+            if thread_su.filtered_domain(domain):
+                break
+        else:
+            operation = False
+        if not operation or not self._get_thread_with_access(self.id, mode=operation):
+            raise AccessError(self.env._("You cannot pin messages on this thread."))
         message = self.env["mail.message"].search_fetch(
             [
                 ["id", "=", message_id],
@@ -5001,7 +5013,9 @@ class MailThread(models.AbstractModel):
         sent, ...).
 
         :param <mail.message> message: message to update, should be linked to self through
-          model and res_id;
+          model and res_id. Updates do not depend on write access on messages: callers
+          check access first (see 'mail.message._get_with_update_access') then give it
+          in sudo mode;
         :param str body: new body (None to skip its update);
         :param list attachment_ids: list of new attachments IDs, replacing old one (None
           to skip its update);
@@ -5283,6 +5297,27 @@ class MailThread(models.AbstractModel):
         ).has_access(mode):
             return thread
         return self.browse()
+
+    @api.model
+    def _filter_messages_with_update_access(self, messages, **kwargs):
+        """ Filter messages of this model whose content the current user or
+        guest can update, see '_message_update_content'. Default rule reserves
+        it to authors and administrators. Override to customize it per model.
+
+        Use 'mail.message._get_with_update_access' instead, as it also checks
+        read access on messages: this method only adds the update rule on top
+        of it. It may be called in sudo mode: user and guest should be taken
+        from environment and context, not from access rights.
+
+        :param <mail.message> messages: readable messages of this model;
+        :param kwargs: access parameters, see '_get_allowed_access_params';
+
+        :return: messages whose content can be updated
+        """
+        if self.env.user._is_admin():
+            return messages
+        # sudo: mail.message - checking authorship of readable messages
+        return messages.filtered(lambda message: message.sudo().is_current_user_or_guest_author)
 
     def _get_customer_portal_message_types(self):
         """Return a list of message types visible in a shared context.

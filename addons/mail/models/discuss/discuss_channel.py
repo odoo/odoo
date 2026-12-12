@@ -1726,6 +1726,12 @@ class DiscussChannel(models.Model):
     def _get_thread_with_access(self, *args, **kwargs):
         return MailThread._get_thread_with_access(self, *args, **kwargs)
 
+    # update: mail.message._get_with_update_access calls
+    # _filter_messages_with_update_access on the thread model, see
+    # ThreadController.mail_message_update_content.
+    def _filter_messages_with_update_access(self, *args, **kwargs):
+        return MailThread._filter_messages_with_update_access(self, *args, **kwargs)
+
     # Store: _store_thread_fields is looked up by name and silently skipped when
     # missing, so a channel without it loses the whole payload of
     # /mail/thread/data: pinned_messages (fetchPinnedMessages) and the

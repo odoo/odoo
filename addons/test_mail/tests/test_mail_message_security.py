@@ -724,12 +724,12 @@ class TestMailMessageAccess(MessageAccessCommon):
         """ Unlink access check for internal users """
         for msg, msg_vals, should_crash, reason in [
             # document based
-            (self.record_portal.message_ids[0], {}, False, 'W Access on record'),
+            (self.record_internal.message_ids[0], {}, False, 'W Access on record'),
             (self.record_internal_ro.message_ids[0], {}, True, 'R Access on record'),
             # notified
             (self.record_admin.message_ids[0], {
                 'notification_ids': [(0, 0, {
-                    'res_partner_id': self.user_portal.partner_id.id,
+                    'res_partner_id': self.user_employee.partner_id.id,
                 })],
             }, True, 'Even notified, cannot remove'),
         ]:
@@ -738,30 +738,32 @@ class TestMailMessageAccess(MessageAccessCommon):
                     msg.write(msg_vals)
                 if should_crash:
                     with self.assertRaises(AccessError):
-                        msg.with_user(self.user_portal).unlink()
+                        msg.with_user(self.user_employee).unlink()
                 else:
-                    msg.with_user(self.user_portal).unlink()
+                    msg.with_user(self.user_employee).unlink()
 
     def test_access_unlink_portal(self):
-        """ Unlink access check for portal users. """
-        for msg, msg_vals, should_crash, reason in [
+        """ Portal users cannot remove messages, whatever their access on the
+        document or the message. """
+        for msg, msg_vals, reason in [
             # document based
-            (self.record_portal.message_ids[0], {}, False, 'W Access on record but unlink limited'),
-            (self.record_portal_ro.message_ids[0], {}, True, 'R Access on record'),
+            (self.record_portal.message_ids[0], {}, 'W Access on record'),
+            (self.record_portal_ro.message_ids[0], {}, 'R Access on record'),
+            # author
+            (self.record_portal.message_ids[1], {
+                'author_id': self.user_portal.partner_id.id,
+            }, 'Author'),
             # notified
             (self.record_admin.message_ids[0], {
                 'notification_ids': [(0, 0, {
                     'res_partner_id': self.user_portal.partner_id.id,
                 })],
-            }, True, 'Even notified, cannot remove'),
+            }, 'Even notified, cannot remove'),
         ]:
             with self.subTest(msg=msg, reason=reason):
                 if msg_vals:
                     msg.write(msg_vals)
-                if should_crash:
-                    with self.assertRaises(AccessError):
-                        msg.with_user(self.user_portal).unlink()
-                else:
+                with self.assertRaises(AccessError):
                     msg.with_user(self.user_portal).unlink()
 
     # ------------------------------------------------------------
@@ -842,17 +844,123 @@ class TestMailMessageAccess(MessageAccessCommon):
             user_notification.message_type = 'comment'
 
     @mute_logger('odoo.addons.base.models.ir_access')
-    def test_access_write_portal_notification(self):
-        """ Test updating message notification content as portal user """
+    def test_access_write_portal(self):
+        """ Portal users cannot update messages directly, whatever their access
+        on the document or the message: updates go through dedicated tools
+        (see '_message_update_content'). """
         self.record_followers.message_subscribe(self.user_portal.partner_id.ids)
-        test_record = self.record_followers.with_user(self.user_portal)
-        test_record.fetch(['name'])
-        with self.assertRaises(AccessError):
-            test_record.with_user(self.user_portal_2).fetch(['name'])
-        message = test_record.message_ids[0].with_user(self.user_portal)
-        message.write({'body': 'Updated'})
-        with self.assertRaises(AccessError):
-            message.with_user(self.user_portal_2).fetch(['subject'])
+        for msg, msg_vals, reason in [
+            # document based
+            (self.record_portal.message_ids[0], {}, 'W Access on record'),
+            (self.record_followers.message_ids[0], {}, 'Follower'),
+            # author
+            (self.record_portal.message_ids[1], {
+                'author_id': self.user_portal.partner_id.id,
+            }, 'Author'),
+            # Recipients To
+            (self.record_admin.message_ids[0], {
+                'partner_ids': [(4, self.user_portal.partner_id.id)],
+            }, 'Recipients To'),
+            # notified
+            (self.record_admin.message_ids[1], {
+                'notification_ids': [(0, 0, {
+                    'res_partner_id': self.user_portal.partner_id.id,
+                })],
+            }, 'Notified'),
+        ]:
+            with self.subTest(msg=msg, reason=reason):
+                if msg_vals:
+                    msg.write(msg_vals)
+                msg_asportal = msg.with_user(self.user_portal)
+                msg_asportal.fetch(['body'])
+                with self.assertRaises(AccessError):
+                    msg_asportal.write({'body': 'Updated'})
+                with self.assertRaises(AccessError):
+                    msg_asportal.write({'is_internal': True})
+
+    # ------------------------------------------------------------
+    # UPDATE (content, see '_message_update_content')
+    # - Criterions
+    #   - read access
+    #   - author or admin, see '_filter_messages_with_update_access'
+    # ------------------------------------------------------------
+
+    def test_access_update(self):
+        """ Updating message content is reserved to authors and admins, whatever
+        their write access on the message or its document. """
+        for msg, user, msg_vals, can_update, reason in [
+            # internal
+            (self.record_internal.message_ids[0], self.user_employee, {}, False, 'W Access on record'),
+            (self.record_internal.message_ids[0], self.user_employee, {
+                'partner_ids': [(4, self.user_employee.partner_id.id)],
+            }, False, 'Recipient'),
+            (self.record_internal.message_ids[0], self.user_employee, {
+                'author_id': self.user_employee.partner_id.id,
+            }, True, 'Author'),
+            (self.record_admin.message_ids[0], self.user_employee, {
+                'author_id': self.user_employee.partner_id.id,
+            }, True, 'Author > no access on record'),
+            (self.record_internal.message_ids[0], self.user_admin, {}, True, 'Admin'),
+            # portal
+            (self.record_portal.message_ids[0], self.user_portal, {}, False, 'W Access on record'),
+            (self.record_portal.message_ids[0], self.user_portal, {
+                'partner_ids': [(4, self.user_portal.partner_id.id)],
+            }, False, 'Recipient'),
+            (self.record_portal.message_ids[0], self.user_portal, {
+                'author_id': self.user_portal.partner_id.id,
+            }, True, 'Author'),
+            (self.record_portal.message_ids[0], self.user_portal_2, {
+                'author_id': self.user_portal.partner_id.id,
+            }, False, 'Other author'),
+            (self.record_internal.message_ids[0], self.user_portal, {
+                'author_id': self.user_portal.partner_id.id,
+                'is_internal': True,
+            }, False, 'Author of non readable message'),
+        ]:
+            original_vals = {
+                'author_id': msg.author_id.id,
+                'is_internal': msg.is_internal,
+                'partner_ids': [(6, 0, msg.partner_ids.ids)],
+            }
+            with self.subTest(msg=msg, user=user.name, reason=reason):
+                if msg_vals:
+                    msg.write(msg_vals)
+                    self.env.invalidate_all()  # access fields are not recomputed on update
+                msg_asuser = msg.with_user(user)
+                self.assertEqual(msg_asuser._get_with_update_access(), msg_asuser if can_update else msg_asuser.browse())
+                # sudo-ed messages (e.g. in controllers) are filtered the same way
+                self.assertEqual(bool(msg_asuser.sudo()._get_with_update_access()), can_update)
+                if msg_vals:
+                    msg.write(original_vals)
+
+    # ------------------------------------------------------------
+    # PIN
+    # - Criterion: document-based, access to post on the document
+    # ------------------------------------------------------------
+
+    @mute_logger('odoo.addons.base.models.ir_access')
+    def test_access_pin(self):
+        """ (Un)pinning a message requires the access to post on its document,
+        reading the message is not sufficient. """
+        for record, user, can_pin, reason in [
+            (self.record_internal, self.user_employee, True, 'W Access on record'),
+            (self.record_internal_ro, self.user_employee, False, 'R Access on record'),
+            (self.record_portal, self.user_portal, True, 'W Access on record'),
+            (self.record_portal_ro, self.user_portal, False, 'R Access on record'),
+        ]:
+            message = record.message_ids[0]
+            record_asuser = record.with_user(user)
+            with self.subTest(record=record.name, user=user.name, reason=reason):
+                self.assertTrue(message.with_user(user).has_access('read'))
+                if can_pin:
+                    self.assertTrue(record_asuser.set_message_pin(message.id, True))
+                    self.assertTrue(message.pinned_at)
+                    self.assertTrue(record_asuser.set_message_pin(message.id, False))
+                    self.assertFalse(message.pinned_at)
+                else:
+                    with self.assertRaises(AccessError):
+                        record_asuser.set_message_pin(message.id, True)
+                    self.assertFalse(message.pinned_at)
 
     # ------------------------------------------------------------
     # SEARCH

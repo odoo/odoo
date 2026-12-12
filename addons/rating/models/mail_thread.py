@@ -138,8 +138,9 @@ class MailThread(models.AbstractModel):
             )
 
             if rating.message_id:
+                # sudo: mail.message - updating the rating message is part of applying the rating
                 self._message_update_content(
-                    rating.message_id,
+                    rating.message_id.sudo(),
                     body=rating_body,
                     scheduled_date=scheduled_datetime,
                     strict=False,

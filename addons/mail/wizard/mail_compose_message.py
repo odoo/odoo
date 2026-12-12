@@ -835,9 +835,12 @@ class MailComposeMessage(models.TransientModel):
     def action_update_message(self):
         self.ensure_one()
         message = self.env['mail.message'].browse(self.env.context['default_message_id'])
+        if not message._get_with_update_access():
+            raise UserError(_("Only the author of a message can edit it."))
         record = self.env[message.model].browse(message.res_id)
+        # sudo: mail.message - update access is checked above, composer attachments are readable
         record._message_update_content(
-            message,
+            message.sudo(),
             body=self._get_body_with_full_composer_marker() or None,
             attachment_ids=self.attachment_ids.ids,
             partner_ids=self.partner_ids.ids,

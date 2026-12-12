@@ -21,6 +21,22 @@ class ThreadController(StoreController):
     def _get_message_with_access(cls, message_id, mode="read", **kwargs):
         """ Simplified getter that filters access params only, making model methods
         using strong parameters. """
+        message_su, access_params = cls._get_message_sudo_and_access_params(message_id, kwargs)
+        if not message_su:
+            return message_su
+        return message_su._get_with_access(mode=mode, **access_params)
+
+    @classmethod
+    def _get_message_with_update_access(cls, message_id, **kwargs):
+        """ Getter for messages whose content can be updated, see
+        'mail.message._get_with_update_access'. """
+        message_su, access_params = cls._get_message_sudo_and_access_params(message_id, kwargs)
+        if not message_su:
+            return message_su
+        return message_su._get_with_update_access(**access_params)
+
+    @classmethod
+    def _get_message_sudo_and_access_params(cls, message_id, kwargs):
         message_su = (
             request.env["mail.message"]
             .sudo()
@@ -28,15 +44,8 @@ class ThreadController(StoreController):
             .search_fetch([("id", "=", message_id)])
             .with_context(active_test=True)
         )
-        if not message_su:
-            return message_su
-        return message_su._get_with_access(
-            mode=mode,
-            **{
-                key: value for key, value in kwargs.items()
-                if key in request.env[message_su.model or 'mail.thread']._get_allowed_access_params()
-            },
-        )
+        allowed_params = request.env[message_su.model or 'mail.thread']._get_allowed_access_params() if message_su else set()
+        return message_su, {key: value for key, value in kwargs.items() if key in allowed_params}
 
     @classmethod
     def _get_thread_with_access_for_post(cls, thread_model, thread_id, **kwargs):
@@ -309,10 +318,10 @@ class ThreadController(StoreController):
 
     @mail_route("/mail/message/update_content", methods=["POST"], type="jsonrpc", auth="public")
     def mail_message_update_content(self, message_id, update_data, **kwargs):
-        message = self._get_message_with_access(message_id, mode="write", **kwargs)
-        if not message or not self._can_edit_message(message, **kwargs):
+        message = self._get_message_with_update_access(message_id, **kwargs)
+        if not message:
             raise NotFound()
-        # sudo: mail.message - access is checked in _get_with_access and _can_edit_message
+        # sudo: mail.message - access is checked in _get_with_update_access
         message = message.sudo()
         thread = request.env[message.model].browse(message.res_id)
         thread._message_update_content(
@@ -320,13 +329,6 @@ class ThreadController(StoreController):
             **self._prepare_message_data(update_data, thread=thread, from_create=False, **kwargs),
         )
         return Store().add(message, "_store_message_fields")
-
-    # side check for access
-    # ------------------------------------------------------------
-
-    @classmethod
-    def _can_edit_message(cls, message, **kwargs):
-        return message.sudo().is_current_user_or_guest_author or request.env.user._is_admin()
 
     @mail_route("/mail/thread/unsubscribe", methods=["POST"], type="jsonrpc", auth="user")
     def mail_thread_unsubscribe(self, res_model, res_id, partner_ids):
