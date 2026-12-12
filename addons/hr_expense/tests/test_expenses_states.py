@@ -195,6 +195,30 @@ class TestExpensesStates(TestExpenseCommon, MailCase):
         self.expenses_all.action_submit()
         self.assertSequenceEqual(['approved', 'approved'], self.expenses_all.mapped('state'))
 
+    def test_expense_state_autovalidation_by_employee_without_expense_manager(self):
+        """ Skip 'submitted' state for auto-validation """
+        manager_employee = self.env['hr.employee'].sudo().create({
+            'name': 'Employee Manager',
+            'user_id': self.expense_user_manager_2.id,
+        })
+        self.expense_employee.sudo().write({
+            'expense_manager_id': False,
+            'parent_id': manager_employee.id,
+        })
+
+        expense = self.env['hr.expense'].with_user(self.expense_user_employee).create({
+            'name': 'Expense Autovalidation',
+            'employee_id': self.expense_employee.id,
+            'product_id': self.product_c.id,
+            'total_amount_currency': 100.0,
+        })
+        expense.action_submit()
+
+        self.assertRecordValues(expense, [{
+            'manager_id': self.expense_user_employee.id,
+            'state': 'approved',
+        }])
+
     def test_expense_next_activity(self):
         """ Test next activity is assigned to the right manager, no notification is sent, but validation email is sent"""
         self.expenses_employee.manager_id = self.expense_user_manager_2
