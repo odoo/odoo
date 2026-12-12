@@ -59,6 +59,19 @@ class HrVersion(models.Model):
         """
         return leave.work_entry_type_id
 
+    def _is_leave_worked_on_top(self, leave):
+        """Tell whether a working time ``resource.calendar.leaves`` is worked on top of the others.
+
+        Such a leave produces its own work entries, even on the hours of other working time
+        leaves: where they overlap, both types are kept instead of only one. It still replaces
+        the expected attendances it covers, like the other working time leaves. Default: never,
+        ``hr_payroll`` returns ``True`` for the extra hours.
+
+        :param leave: ``resource.calendar.leaves``
+        :rtype: bool
+        """
+        return False
+
     # Is used to add more values, for example planning_slot_id
     def _get_more_vals_attendance_interval(self, interval):
         """Hook to add extra keys to the work entry values generated from an attendance interval.
@@ -333,6 +346,7 @@ class HrVersion(models.Model):
             resources_list = [self.env['resource.resource'], resource]
             leave_result = defaultdict(list)
             work_result = defaultdict(list)
+            on_top_result = defaultdict(list)
             for leave in itertools.chain(all_leaves_by_resource[False], all_leaves_by_resource[resource.id]):
                 for resource in resources_list:
                     # Global time off is not for this calendar, can happen with multiple calendars in self
@@ -358,6 +372,8 @@ class HrVersion(models.Model):
                     if leave_interval:
                         if leave.count_as == 'absence':
                             leave_result[resource.id] += leave_interval
+                        elif version._is_leave_worked_on_top(leave):
+                            on_top_result[resource.id] += leave_interval
                         else:
                             work_result[resource.id] += leave_interval
             leaves_by_resource = {r.id: Intervals(leave_result[r.id], keep_distinct=True) for r in resources_list}
@@ -365,6 +381,7 @@ class HrVersion(models.Model):
 
             leaves = leaves_by_resource[resource.id]
             worked_leaves = worked_leaves_by_resource[resource.id]
+            on_top_leaves = on_top_result[resource.id]
 
             real_attendances = expected_attendances - leaves - worked_leaves
             if version._is_fully_flexible():
@@ -389,7 +406,7 @@ class HrVersion(models.Model):
                 real_leaves = version._get_real_leaves_static_attendance(leaves, static_attendances)
 
             real_worked_leaves = version._get_real_worked_leaves(worked_leaves, real_leaves)
-            real_attendances = version._get_real_attendances(expected_attendances, leaves, worked_leaves)
+            real_attendances = version._get_real_attendances(expected_attendances, leaves, worked_leaves | Intervals(on_top_leaves, keep_distinct=True))
 
             # A leave period can be linked to several resource.calendar.leave
             split_leaves = []
@@ -431,6 +448,20 @@ class HrVersion(models.Model):
                     ('version_id', version),
                     ('company_id', version.company_id),
                 ] + version._get_more_vals_leave_interval(interval, worked_leaves))]
+
+            # Each leave worked on top keeps its own type and source, whatever it overlaps.
+            for on_top_leave in on_top_leaves:
+                own_leave = [on_top_leave]
+                for interval in version._get_real_worked_leaves(Intervals(own_leave, keep_distinct=True), real_leaves):
+                    version_vals += [dict([
+                        ('date_start', interval[0].astimezone(UTC).replace(tzinfo=None)),
+                        ('date_stop', interval[1].astimezone(UTC).replace(tzinfo=None)),
+                        ('work_entry_type_id', version._get_interval_leave_work_entry_type(
+                            interval, own_leave, bypassing_work_entry_type_codes)),
+                        ('employee_id', employee),
+                        ('version_id', version),
+                        ('company_id', version.company_id),
+                    ] + version._get_more_vals_leave_interval(interval, own_leave))]
 
             leaves_over_attendances = Intervals(leaves, keep_distinct=True) & real_leaves
             for interval in real_leaves:
