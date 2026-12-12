@@ -2,6 +2,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import logging
+import random
+import time
 from contextlib import contextmanager
 from functools import wraps
 import pytz
@@ -11,6 +13,7 @@ from datetime import timedelta
 from odoo import api, fields, models
 from odoo.modules.registry import Registry
 from odoo.osv import expression
+from odoo.service.model import MAX_TRIES_ON_CONCURRENCY_FAILURE, PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 from odoo.sql_db import BaseCursor
 
 from odoo.addons.microsoft_calendar.utils.microsoft_event import MicrosoftEvent
@@ -43,6 +46,8 @@ def after_commit(func):
                 env = api.Environment(cr, uid, context)
                 try:
                     func(self.with_env(env), *args, **kwargs)
+                except PG_CONCURRENCY_EXCEPTIONS_TO_RETRY:
+                    raise
                 except Exception as e:
                     _logger.warning("Could not sync record now: %s" % self)
                     _logger.exception(e)
@@ -430,7 +435,7 @@ class MicrosoftSync(models.AbstractModel):
             if token:
                 self._ensure_attendees_have_email()
                 res = microsoft_service.patch(event_id, values, token=token, timeout=timeout)
-                self.with_context(dont_notify=True).write({
+                self._write_microsoft_sync_result({
                     'need_sync_m': not res,
                 })
 
@@ -451,11 +456,28 @@ class MicrosoftSync(models.AbstractModel):
             if token:
                 self._ensure_attendees_have_email()
                 event_id, uid = microsoft_service.insert(values, token=token, timeout=timeout)
-                self.with_context(dont_notify=True).write({
+                self._write_microsoft_sync_result({
                     'microsoft_id': event_id,
                     'ms_universal_event_id': uid,
                     'need_sync_m': False,
                 })
+
+    def _write_microsoft_sync_result(self, vals):
+        """ Write and commit the result of a request already sent to Outlook.
+
+        The request can't be sent again, so a concurrency error only retries
+        this write, in a new transaction.
+        """
+        for tryno in range(1, MAX_TRIES_ON_CONCURRENCY_FAILURE + 1):
+            try:
+                self.exists().with_context(dont_notify=True).write(vals)
+                self.env.cr.commit()
+                return
+            except PG_CONCURRENCY_EXCEPTIONS_TO_RETRY:
+                self.env.cr.rollback()
+                if tryno == MAX_TRIES_ON_CONCURRENCY_FAILURE:
+                    raise
+                time.sleep(random.uniform(0.0, 2 ** tryno))
 
     def _microsoft_attendee_answer(self, answer, params, timeout=TIMEOUT):
         if not answer:
