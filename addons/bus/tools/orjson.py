@@ -1,16 +1,15 @@
-try:
-    import orjson
+# orjson support is dropped and will be removed later
+# this is kept for backwards-compatibility
 
-    def dumps(value):
-        return orjson.dumps(value)
+import json
 
-    def loads(value):
-        return orjson.loads(value)
-except ImportError:
-    import json
 
-    def dumps(value):
-        return json.dumps(value, separators=(",", ":")).encode()
+def dumps(value):
+    # Triggers a match with encode() method in odoo.tools._monkeypatches_urls,
+    # resulting in a false positive in the unrelated sql-injection pylint checker.
+    # pylint: disable=sql-injection
+    return json.dumps(value, separators=(",", ":")).encode()
 
-    def loads(value):
-        return json.loads(value)
+
+def loads(value):
+    return json.loads(value)
