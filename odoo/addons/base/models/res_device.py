@@ -48,8 +48,9 @@ class ResDeviceLog(models.Model):
                             help="""If True, the session file corresponding to this device
                                     no longer exists on the filesystem.""")
 
-    _composite_idx = models.Index('(session_identifier, ip_address, user_agent, id) WHERE revoked IS NOT TRUE')
-    _revoked_idx = models.Index('(revoked) WHERE revoked IS NOT TRUE')
+    _active_log_idx = models.Index('(revoked) WHERE revoked IS NOT TRUE')
+    _active_device_idx = models.Index('(user_id, session_identifier, ip_address, user_agent, id) WHERE revoked IS NOT TRUE')
+    _active_session_idx = models.Index('(user_id, session_identifier, id) WHERE revoked IS NOT TRUE')
 
     @api.model
     def _update_device(self, request):
@@ -178,6 +179,12 @@ class ResDevice(models.Model):
     _auto = False
     _order = 'last_activity desc'
 
+    _log_columns = (
+        'id', 'session_identifier', 'user_id', 'ip_address', 'user_agent',
+        'country', 'city', 'first_activity', 'last_activity', 'revoked',
+    )
+    _log_group_by = ('user_id', 'session_identifier', 'ip_address', 'user_agent')
+
     session_identifier = fields.Char('Session identifier', readonly=True)
     user_id = fields.Many2one('res.users', string='User', readonly=True)
     ip_address = fields.Char('IP Address', readonly=True)
@@ -221,41 +228,49 @@ class ResDevice(models.Model):
             device.browser_language = browser_language or _('Unknown')
             device.device_type = 'mobile' if device.platform in self.__mobile_platform else 'computer'
 
-    @property
-    def _query(self):
-        # Deduplicate logs to keep only the most recent one for each device.
-        # - `first_activity` is propagated, so it will be correct with the most
-        #   recent log.
-        # - `id` is not aggregated, this allows the ORM to use relational fields
-        #   with this model and use the index of `id`.
-        return SQL("""
-            SELECT
-                L1.id,
-                L1.session_identifier,
-                L1.user_id,
-                L1.ip_address,
-                L1.user_agent,
-                L1.country,
-                L1.city,
-                L1.first_activity,
-                L1.last_activity,
-                L1.revoked
-            FROM res_device_log L1
-            WHERE
-                L1.revoked IS NOT TRUE
+    @api.model
+    def _get_query(self, include_revoked=False):
+        # Keep only the most recent log for each group of `_log_group_by`.
+        # - `id` is not aggregated, so the ORM can use relational fields with
+        #   this model and the index on `id`.
+        # - Revoked logs are ignored unless `include_revoked` is set.
+        def col(alias, name):
+            return SQL.identifier(alias, name)
+
+        def active(alias):
+            return SQL("TRUE") if include_revoked else SQL("%s IS NOT TRUE", col(alias, 'revoked'))
+
+        return SQL(
+            """
+            SELECT %(columns)s
+            FROM res_device_log "l1"
+            WHERE %(l1_active)s
                 AND NOT ( EXISTS (
                     SELECT 1
                     FROM
-                        res_device_log L2
-                    WHERE
-                        L2.user_id = L1.user_id
-                        AND L2.session_identifier = L1.session_identifier
-                        AND L2.ip_address = L1.ip_address
-                        AND L2.user_agent = L1.user_agent
-                        AND L2.id > L1.id
-                        AND L2.revoked IS NOT TRUE
+                        res_device_log "l2"
+                    WHERE %(same_group)s
+                        AND "l2".id > "l1".id
+                        AND %(l2_active)s
                 ))
-        """)
+            """,
+            columns=SQL(', ').join(col('l1', c) for c in self._log_columns),
+            same_group=SQL(' AND ').join(
+                SQL("%s = %s", col('l2', c), col('l1', c)) for c in self._log_group_by
+            ),
+            l1_active=active('l1'),
+            l2_active=active('l2'),
+        )
+
+    @property
+    def _query(self):
+        return self._get_query()
+
+    @property
+    def _table_sql(self):
+        if self.env.context.get('res_device_include_revoked'):
+            return SQL("(%s)", self._get_query(include_revoked=True))
+        return super()._table_sql
 
     def init(self):
         tools.drop_view_if_exists(self.env.cr, self._table)
@@ -268,6 +283,12 @@ class ResSession(models.Model):
     _description = 'Session'
     _auto = False
     _order = 'last_activity desc'
+
+    # A session is represented by its most recent log. The other fields are
+    # computed from its devices (see `_compute_session_info`), because the
+    # most recent log is not always the current device.
+    _log_columns = ('id', 'session_identifier', 'user_id', 'last_activity', 'revoked')
+    _log_group_by = ('user_id', 'session_identifier')
 
     device_ids = fields.One2many('res.device', compute='_compute_session_info', readonly=True)
     ip_address = fields.Char('IP Address', compute='_compute_session_info', readonly=True)
@@ -286,6 +307,7 @@ class ResSession(models.Model):
         for session in self:
             session.is_current = session.session_identifier == session_identifier
 
+    @api.depends_context('res_device_include_revoked')
     def _compute_session_info(self):
         session_map = {}
         for session_identifier, device_line_ids in self.env['res.device']._read_group(
@@ -323,38 +345,6 @@ class ResSession(models.Model):
         if field_expr == 'is_current' and request and request.session:
             return SQL('session_identifier = %s DESC', request.session.sid[:STORED_SESSION_BYTES])
         return super()._order_field_to_sql(table, field_expr, direction, nulls)
-
-    @property
-    def _query(self):
-        # A `res.session` record is represented with the most recent device for
-        # a given `session_identifier`.
-        # - The max of `last_activity` will be always the `last_activity` of the
-        #   most recent device, but the min of `first_activity` must be retrieve
-        #   from all devices in the session.
-        # - `id` is not aggregated, we can use the `id` of the underlying table
-        #   as an index (`res.device` --> `res.device.log`).
-        # - The aggregated fields will be computed (this is because the most
-        #   recent log may not correspond to the current device, the latter to
-        #   be used for a good user experience).
-        return SQL("""
-            SELECT
-                D1.id,
-                D1.session_identifier,
-                D1.user_id,
-                D1.last_activity,
-                D1.revoked
-            FROM res_device D1
-            WHERE
-                NOT ( EXISTS (
-                    SELECT 1
-                    FROM
-                        res_device D2
-                    WHERE
-                        D2.user_id = D1.user_id
-                        AND D2.session_identifier = D1.session_identifier
-                        AND D2.id > D1.id
-                ))
-        """)
 
     @check_identity
     def revoke(self):
