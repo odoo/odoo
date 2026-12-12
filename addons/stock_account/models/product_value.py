@@ -88,9 +88,21 @@ class ProductValue(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+<<<<<<< a84a2d9daaf3868925109f26e160dea1ded8e71d
         now = fields.Datetime.now()
+||||||| bdf1f276a8c884af5a20ac72ba6b6e61b7b56b88
+        lot_ids = set()
+        product_ids = set()
+        move_ids = set()
+
+=======
+        product_ids = set()
+        move_ids = set()
+
+>>>>>>> 928d78a4f8e96caf84dd8aaec0a1b887d6cc4e37
         for vals in vals_list:
             if vals.get('move_id'):
+<<<<<<< a84a2d9daaf3868925109f26e160dea1ded8e71d
                 move = self.env['stock.move'].browse(vals['move_id'])
                 vals['product_id'] = move.product_id.id
                 vals['old_value'] = move.value
@@ -114,8 +126,27 @@ class ProductValue(models.Model):
                 moves, _first_move_remaining_qty = pv.product_id._get_fifo_stack(pv.lot_id, pv.date)
                 if moves:
                     move_ids.update(self.env['stock.move'].concat(moves).ids)
+||||||| bdf1f276a8c884af5a20ac72ba6b6e61b7b56b88
+                move_ids.add(vals['move_id'])
+            elif vals.get('lot_id'):
+                lot_ids.add(vals['lot_id'])
+            else:
+                product_ids.add(vals['product_id'])
+        if lot_ids:
+            move_ids.update(self.env['stock.move.line'].search([('lot_id', 'in', lot_ids)]).move_id.ids)
+        products = self.env['product.product'].browse(product_ids)
+        if products:
+            moves_by_product = products._get_remaining_moves()
+            for qty_by_move in moves_by_product.values():
+                move_ids.update(self.env['stock.move'].concat(qty_by_move.keys()).ids)
+=======
+                move_ids.add(vals['move_id'])
+            elif vals.get('lot_id') and vals.get('product_id'):
+                product_ids.add(vals['product_id'])
+>>>>>>> 928d78a4f8e96caf84dd8aaec0a1b887d6cc4e37
 
         if move_ids:
+<<<<<<< a84a2d9daaf3868925109f26e160dea1ded8e71d
             moves = self.env['stock.move'].browse(move_ids)
             moves._set_value(recompute_date=min(moves.mapped('date')))
         return product_values
@@ -129,3 +160,12 @@ class ProductValue(models.Model):
             'res_id': self.account_move_id.id,
             'view_mode': 'form',
         }
+||||||| bdf1f276a8c884af5a20ac72ba6b6e61b7b56b88
+            self.env['stock.move'].browse(move_ids)._set_value()
+        return res
+=======
+            self.env['stock.move'].browse(move_ids)._set_value()
+        if product_ids:
+            self.env['product.product'].browse(product_ids)._update_standard_price()
+        return res
+>>>>>>> 928d78a4f8e96caf84dd8aaec0a1b887d6cc4e37

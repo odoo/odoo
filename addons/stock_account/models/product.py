@@ -730,8 +730,19 @@ class ProductProduct(models.Model):
         return fifo_stack, remaining_qty_on_first_stack_move
 
     def _update_standard_price(self, extra_value=None, extra_quantity=None):
+<<<<<<< a84a2d9daaf3868925109f26e160dea1ded8e71d
         if extra_value is not None or extra_quantity is not None:
             super()._update_standard_price(extra_value=extra_value, extra_quantity=extra_quantity)
+||||||| bdf1f276a8c884af5a20ac72ba6b6e61b7b56b88
+        # TODO: Add extra value and extra quantity kwargs to avoid total recomputation
+=======
+        """ Update the standard price of product in self.
+        :params extra_value dict: Additional value by product in case of in move in order to simply recompute
+        standard price base old quantity * standard price + extra_value / total quantity available
+        :params extra_quantity dict: Added quantity to the quantity available used to recompute the previous
+        quantity for the computation defined in extra_value params.
+        """
+>>>>>>> 928d78a4f8e96caf84dd8aaec0a1b887d6cc4e37
         products_by_cost_method = defaultdict(set)
         self_ctx = self.with_context(disable_auto_revaluation=True, mail_notrack=True)
         for product in self_ctx:
@@ -743,6 +754,30 @@ class ProductProduct(models.Model):
             products = self_ctx.env['product.product'].browse(product_ids)
             if cost_method == 'standard':
                 continue
+
+            if extra_value is not None and extra_quantity is not None:
+                products_with_incremental_recompute = (
+                    self_ctx.env['product.product'].concat(extra_value.keys()) & products
+                ).with_context(
+                    allowed_company_ids=self.env.company.ids
+                )._with_valuation_context()
+                products_with_incremental_recompute.fetch(['qty_available'])
+                for product in products_with_incremental_recompute:
+                    added_value = extra_value.get(product)
+                    added_qty = extra_quantity.get(product)
+                    previous_qty = product.qty_available - added_qty
+                    if (
+                            product.uom_id.compare(previous_qty, 0) > 0
+                            and product.uom_id.compare(product.qty_available, 0) > 0
+                    ):
+                        new_avg_cost = (previous_qty * product.standard_price + added_value) / product.qty_available
+                    elif not product.uom_id.is_zero(added_qty):
+                        new_avg_cost = added_value / added_qty
+                    else:
+                        continue
+                    product.sudo().standard_price = new_avg_cost
+                products = products - products_with_incremental_recompute
+
             if cost_method == 'fifo':
                 for product in products:
                     qty_available = product._with_valuation_context().qty_available
@@ -751,9 +786,19 @@ class ProductProduct(models.Model):
                     elif last_in := product._get_last_in():
                         if last_in_price_unit := last_in._get_price_unit():
                             product.sudo().standard_price = last_in_price_unit
+<<<<<<< a84a2d9daaf3868925109f26e160dea1ded8e71d
                 continue
             if cost_method == 'average':
                 new_standard_price_by_product = self._run_avco(force_recompute=True)[0]
+||||||| bdf1f276a8c884af5a20ac72ba6b6e61b7b56b88
+                continue
+            if cost_method == 'average':
+                new_standard_price_by_product = self._run_average_batch(force_recompute=True)[0]
+=======
+
+            elif cost_method == 'average' and products:
+                new_standard_price_by_product = products._run_average_batch(force_recompute=True)[0]
+>>>>>>> 928d78a4f8e96caf84dd8aaec0a1b887d6cc4e37
                 for product in products:
                     if product.id in new_standard_price_by_product:
                         product.sudo().standard_price = new_standard_price_by_product[product.id]

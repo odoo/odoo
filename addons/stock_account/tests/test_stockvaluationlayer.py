@@ -1,9 +1,5 @@
 """ Implementation of "INVENTORY VALUATION TESTS" spreadsheet. """
 
-from datetime import timedelta
-from freezegun import freeze_time
-
-from odoo import fields
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.addons.stock_account.tests.common import TestStockValuationCommon
 from odoo.exceptions import ValidationError
@@ -405,13 +401,22 @@ class TestStockValuationAVCO(TestStockValuationCommon):
         self.assertEqual(self.product.total_value, 0)
         self.assertEqual(self.product.qty_available, 0)
 
-    @freeze_time("2026-03-10 10:00:00")
     def test_return_receipt_1(self):
+<<<<<<< a84a2d9daaf3868925109f26e160dea1ded8e71d
         """
         Receive a product twice, return one unit and deliver the other one.
         The total value should be 0 and the price should be (10+20)/2 = 15.
         Return the delivery and set the original quantity to 0.
         """
+||||||| bdf1f276a8c884af5a20ac72ba6b6e61b7b56b88
+        """
+        Receive a product twice, return one unit and deliver the other one.
+        The total value should be 0 and the price should be (10+20)/2 = 15.
+        Return the delivery and set the original quantity to 0.
+        The total value should be 15.
+        """
+=======
+>>>>>>> 928d78a4f8e96caf84dd8aaec0a1b887d6cc4e37
         move1 = self._make_in_move(self.product, 1, unit_cost=10, create_picking=True)
         self._make_in_move(self.product, 1, unit_cost=20)
         move2 = self._make_out_move(self.product, 1)
@@ -423,7 +428,14 @@ class TestStockValuationAVCO(TestStockValuationCommon):
 
         self._make_return(move2, 1)
         move2.quantity = 0
+<<<<<<< a84a2d9daaf3868925109f26e160dea1ded8e71d
         self.assertEqual(self.product.with_context(to_date=fields.Datetime.now() + timedelta(days=1)).total_value, 30.0)
+||||||| bdf1f276a8c884af5a20ac72ba6b6e61b7b56b88
+        self.assertEqual(self.product.with_context(to_date=fields.Datetime.now() + timedelta(days=1)).total_value, 15.0)
+=======
+        self.assertEqual(self.product.qty_available, 2)
+        self.assertEqual(self.product.total_value, 30.0)
+>>>>>>> 928d78a4f8e96caf84dd8aaec0a1b887d6cc4e37
 
     def test_return_delivery_1(self):
         self._make_in_move(self.product, 1, unit_cost=10)
