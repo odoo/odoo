@@ -54,6 +54,8 @@ export class PosDataPlugin extends Plugin {
         this.relations = [];
         this.channels = [];
         this.records = {};
+        // Records restored from IndexedDB: { [model]: { [recordId]: write_date in seconds } }
+        this.cachedServerIds = {};
         this.connectivity = {
             failedAttempts: 0,
             requestLostAt: 0,
@@ -548,6 +550,7 @@ export class PosDataPlugin extends Plugin {
                         params ? localData : null
                     );
                 }
+                this.cachedServerIds = recordsWriteDate;
 
                 // Include newly enabled models even when they are absent from the cache.
                 const testLocalData = {

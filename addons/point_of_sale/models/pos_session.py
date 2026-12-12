@@ -12,6 +12,31 @@ from odoo.tools import float_is_zero, format_datetime, plaintext2html
 _logger = logging.getLogger(__name__)
 
 
+class _LazyPosMetadata(dict):
+    """Dict that loads PoS model metadata on demand when accessed as a dependency.
+
+    ``data[model]`` and ``data.get(model)`` load the model; ``model in data`` does
+    not, it only tells whether the model is loaded already.
+    """
+
+    def __init__(self, loader, allowed_models):
+        super().__init__()
+        self._loader = loader
+        self._allowed_models = allowed_models
+
+    def _ensure(self, key):
+        if key not in self and key in self._allowed_models:
+            self._loader(key)
+
+    def __getitem__(self, key):
+        self._ensure(key)
+        return super().__getitem__(key)
+
+    def get(self, key, default=None):
+        self._ensure(key)
+        return super().get(key, default)
+
+
 class PosSession(models.Model):
     _name = 'pos.session'
     _order = 'id desc'
@@ -213,7 +238,8 @@ class PosSession(models.Model):
         }
         local_data = default_params | local_data
         models = self._load_pos_data_models(self.config_id)
-        metadata = self._load_metadata(models, local_data['search_params'])
+        target_models = set(local_data['models']) if local_data['only_records'] and local_data['models'] else None
+        metadata = self._load_metadata(models, local_data['search_params'], target_models=target_models)
         to_read = metadata
         if local_data['models']:
             to_read = {model: data for model, data in metadata.items() if model in local_data['models']}
@@ -237,13 +263,10 @@ class PosSession(models.Model):
             data[model].update(d)
         return data
 
-    def _load_metadata(self, models, search_params={}):
-        records = {}
-        self._load_pos_metadata(records, search_params.get('pos.session', {'limit': 1}))
-        self.env['pos.config']._load_pos_metadata(records, search_params.get('pos.config', {'limit': 1}))
-        for model in models:
-            if model in ['pos.session', 'pos.config']:
-                continue
+    def _load_metadata(self, models, search_params, target_models=None):
+        def _load_model(model):
+            if model in ('pos.session', 'pos.config') or model in records:
+                return
             try:
                 params = search_params.get(model, {})
                 context = {**self.env.context, **params.get('context', {})}
@@ -257,6 +280,14 @@ class PosSession(models.Model):
                     # The model ir.ui.view can rarely be accessed so it will raise a warning
                     # almost every single time. We load it only to load the templates.
                     _logger.info("Could not load model %s due to AccessError: %s", model, e)
+
+        records = _LazyPosMetadata(_load_model, set(models)) if target_models is not None else {}
+        self._load_pos_metadata(records, search_params.get('pos.session', {'limit': 1}))
+        self.env['pos.config']._load_pos_metadata(records, search_params.get('pos.config', {'limit': 1}))
+        for model in models:
+            if target_models is not None and model not in target_models:
+                continue
+            _load_model(model)
         return records
 
     @api.model
@@ -291,10 +322,9 @@ class PosSession(models.Model):
                 # Archived values are flagged by ptav_active, there is no active field
                 domain = Domain.AND([domain, [('ptav_active', '=', True)]])
             try:
-                existing_active_records = self.env[model].search_read(domain, ['id'])
+                existing_active_records = self.env[model].search(domain).ids
             except AccessError:
                 continue
-            existing_active_records = [r['id'] for r in existing_active_records]
 
             non_existent_and_inactive_ids[model] = list(set(ids) - set(existing_active_records))
 
@@ -561,24 +591,48 @@ class PosSession(models.Model):
             raise AccessError(_("You don't have the access rights to get the point of sale closing control data."))
         self.ensure_one()
         orders = self._get_order_for_session_closing()
-        payments = orders.payment_ids.filtered(lambda p: p.payment_method_id.type != "pay_later")
+        order_ids = orders.ids
         cash_pm = self.config_id._get_cash_payment_method()
-        cash_payments = payments.filtered_domain([
-            ('payment_method_id', '=', cash_pm.id),
-            ('pos_order_id.is_singly_invoiced', '=', False),
-            ('pos_order_id.is_globally_invoiced', '=', False),
-        ])
-        cash_payments_summary = sum(cash_payments.mapped('amount'))
         non_cash_payment_method_ids = self.payment_method_ids - cash_pm
-        non_cash_payments_grouped_by_method_id = {pm: orders.payment_ids.filtered(lambda p: p.payment_method_id == pm) for pm in non_cash_payment_method_ids}
+
+        orders_amount = 0.0
+        payment_totals = {}
+        if order_ids:
+            orders_amount = self.env['pos.order']._read_group(
+                [('id', 'in', order_ids)], [], ['amount_total:sum'],
+            )[0][0]
+            paid_in_cash = Domain('payment_method_id', '=', cash_pm.id)
+            not_invoiced = Domain('pos_order_id.account_move', '=', False)
+            payment_totals = {
+                payment_method.id: (count, amount)
+                for payment_method, count, amount in self.env['pos.payment']._read_group(
+                    Domain('pos_order_id', 'in', order_ids) & (~paid_in_cash | not_invoiced),
+                    ['payment_method_id'],
+                    ['__count', 'amount:sum'],
+                )
+            }
+        cash_payments_summary = payment_totals.get(cash_pm.id, (0, 0.0))[1]
+
         ending_cash_balance = self.bank_statement_id.balance_end or 0
         cash_in_out_list = self.get_cash_in_out_list()
         opening_amount = self.config_id._get_opening_balance()
 
+        non_cash_payment_methods = []
+        for pm in non_cash_payment_method_ids:
+            count, amount = payment_totals.get(pm.id, (0, 0.0))
+            if amount:
+                non_cash_payment_methods.append({
+                    'name': pm.name,
+                    'amount': self.currency_id.round(amount),
+                    'number': count,
+                    'id': pm.id,
+                    'editable': pm.type == 'bank',
+                })
+
         return {
             'orders_details': {
                 'quantity': len(orders),
-                'amount': sum(orders.mapped('amount_total')),
+                'amount': orders_amount,
             },
             'opening_notes': self.opening_notes or "",
             'default_cash_details': {
@@ -591,14 +645,7 @@ class PosSession(models.Model):
                 'editable': True,
                 'is_default_cash': True,
             } if cash_pm else {},
-            'non_cash_payment_methods': [{
-                'name': pm.name,
-                'amount': self.currency_id.round(amount),
-                'number': len(non_cash_payments_grouped_by_method_id[pm]),
-                'id': pm.id,
-                'editable': pm.type == 'bank',
-            } for pm in non_cash_payment_method_ids
-            if (amount := sum(non_cash_payments_grouped_by_method_id[pm].mapped('amount')))],
+            'non_cash_payment_methods': non_cash_payment_methods,
             'is_manager': self.env.user.has_group("point_of_sale.group_pos_manager"),
             'amount_authorized_diff': self.config_id.amount_authorized_diff if self.config_id.set_maximum_difference else None,
         }
@@ -811,7 +858,10 @@ class PosSession(models.Model):
         self.message_post(body=body, author_id=partner_id)
 
     def _get_closed_orders(self):
-        return self.order_ids.filtered(lambda o: o.state not in ['draft', 'cancel'])
+        return self.env['pos.order'].search([
+            ('session_id', 'in', self.ids),
+            ('state', 'not in', ['draft', 'cancel']),
+        ])
 
     def _get_order_for_session_closing(self):
         return self._get_closed_orders()

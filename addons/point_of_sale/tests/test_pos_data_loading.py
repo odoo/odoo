@@ -2,6 +2,8 @@
 
 import odoo
 from odoo import Command, fields
+from odoo.tests import new_test_user
+
 from odoo.addons.point_of_sale.tests.common import CommonPosTest
 
 
@@ -122,6 +124,13 @@ class TestPosDataLoading(CommonPosTest):
             if model_name != 'product.product':
                 self.assertEqual(model_data['records'], [],
                     f"[{model_name}] Should have empty records when not in requested models")
+
+    def test_load_product_from_pos_returns_only_the_searched_products(self):
+        self.create_backend_pos_order({'line_data': [{'product_id': self.twenty_dollars_no_tax.product_variant_id.id}]})
+        data = self.env['product.template'].load_product_from_pos(
+            self.pos_config_usd.id, [('id', '=', self.ten_dollars_no_tax.id)],
+        )
+        self.assertEqual([product['id'] for product in data['product.template']], self.ten_dollars_no_tax.ids)
 
     # -------------------------------------------------------------------------
     # Incremental sync — skipping up-to-date records
@@ -327,3 +336,61 @@ class TestPosDataLoading(CommonPosTest):
         if page1 and page2:
             self.assertNotEqual(page1[0]['id'], page2[0]['id'],
                 "Page 1 and page 2 should return different records")
+
+    def test_pos_order_load_fields_exclude_restricted_manual_and_mail_fields(self):
+        session = self._get_session()
+        manual_field = self.env['ir.model.fields'].create({
+            'name': 'x_test_manual_pos_order',
+            'field_description': 'Test Manual',
+            'model_id': self.env['ir.model']._get_id('pos.order'),
+            'ttype': 'char',
+        })
+        self.addCleanup(manual_field.unlink)
+        self.patch(self.env.registry['pos.order'].general_customer_note, 'groups', 'base.group_system')
+        cashier = new_test_user(
+            self.env,
+            login='pos_cashier_restricted_field_test',
+            groups='base.group_user,point_of_sale.group_pos_user',
+        )
+
+        fields = self.env['pos.order']._load_pos_data_fields(session.config_id)
+        cashier_fields = self.env['pos.order'].with_user(cashier)._load_pos_data_fields(session.config_id)
+
+        self.assertIn('partner_id', fields)
+        self.assertIn('general_customer_note', fields)
+        self.assertNotIn('general_customer_note', cashier_fields)
+        self.assertNotIn('x_test_manual_pos_order', fields)
+        self.assertNotIn('message_ids', fields)
+
+    def test_partner_invoice_emails_excludes_archived_under_active_test_false(self):
+        parent = self.env['res.partner'].create({
+            'name': 'Parent Co',
+            'email': 'main@example.com',
+        })
+        self.env['res.partner'].create([
+            {'name': 'Active Inv', 'parent_id': parent.id, 'type': 'invoice', 'email': 'inv1@example.com'},
+            {'name': 'Archived Inv', 'parent_id': parent.id, 'type': 'invoice', 'email': 'old@example.com', 'active': False},
+            {'name': 'Delivery', 'parent_id': parent.id, 'type': 'delivery', 'email': 'deliv@example.com'},
+        ])
+        parent_no_active_test = parent.with_context(active_test=False)
+        parent_no_active_test.invalidate_recordset(['invoice_emails'])
+        self.assertEqual(parent_no_active_test.invoice_emails, 'main@example.com, inv1@example.com')
+
+    def test_account_load_pos_data_domain_receivable_accounts(self):
+        custom_acc = self.env['account.account'].create({
+            'name': 'Custom Receivable',
+            'code': '129999',
+            'account_type': 'asset_receivable',
+            'reconcile': True,
+        })
+        p_default = self.env['res.partner'].create({'name': 'Default Acc Partner'})
+        p_custom = self.env['res.partner'].create({
+            'name': 'Custom Acc Partner',
+            'property_account_receivable_id': custom_acc.id,
+            'active': False,
+        })
+        domain = self.env['account.account']._load_pos_data_domain({'res.partner': p_default | p_custom})
+        self.assertEqual(
+            set(domain[0][2]),
+            {custom_acc.id, p_default.property_account_receivable_id.id},
+        )
