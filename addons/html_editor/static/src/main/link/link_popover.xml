@@ -7,7 +7,7 @@
     </t>
 
     <t t-name="html_editor.linkPopover">
-        <div class="o-we-linkpopover d-flex bg-light overflow-auto shadow" t-on-keydown="this.onKeydown" role="dialog" aria-modal="true" aria-label="Link Popover">
+        <div class="o_popover o-we-linkpopover o_sliding_panel_container d-flex bg-light overflow-auto shadow" t-on-keydown="this.onKeydown" role="dialog" aria-modal="true" aria-label="Link Popover">
             <div t-if="this.state.editing" class="container-fluid d-flex vertical-center p-2" t-ref="this.editingWrapper">
                 <div t-if="this.state.isImage" class="col p-2 o_link_popover_container">
                     <div class="input-group mb-1">
@@ -21,18 +21,27 @@
                 </div>
                 <div t-else="" class="d-flex">
                     <t t-if="this.state.showAdvancedOptions">
-                        <div class="o_advance_option_panel">
-                            <div class="o_advance_options_grid" style="width: 200px;">
-                                <button aria-label="Back" class="oi btn btn-secondary border-10" data-icon="keyboard_arrow_left" t-on-click="this.toggleAdvancedOptions"/>
+                        <div class="o_sliding_panel">
+                            <div class="d-flex align-items-center gap-1 mb-2">
+                                <button type="button" class="oi btn btn-secondary" data-icon="keyboard_arrow_left" title="Back" aria-label="Back" t-on-click="this.toggleAdvancedOptions"/>
+                                <span>Advanced Options</span>
+                            </div>
+                            <div t-if="Object.keys(this.state.advancedAttributeOptions).length" class="o_advance_options_grid o_sliding_panel_card ps-3 mb-2 pe-1">
                                 <t t-foreach="Object.values(this.state.advancedAttributeOptions)" t-as="opt" t-key="opt.label">
                                     <t t-if="!opt.requires or this.state.advancedAttributeOptions[opt.requires].isChecked">
-                                        <div class="o_seo_option_row d-flex justify-content-between align-items-center py-1 gap-2">
-                                            <span t-att-title="opt.description"><t t-out="opt.label"/></span>
+                                        <div class="d-flex justify-content-between align-items-center py-1 gap-2">
+                                            <span t-att-data-tooltip="opt.description">
+                                                <t t-out="opt.label"/>
+                                                <i t-if="opt.description" class="oi o_icon_sup" data-icon="question_mark" t-att-class="this.isRTL ? 'oi-flip-horizontal' : ''" role="img" aria-hidden="true"/>
+                                            </span>
                                             <CheckBox value="opt.isChecked" onChange="this.toggleAdvancedAttr.bind(this, opt.id)"/>
                                         </div>
                                     </t>
                                 </t>
                             </div>
+                            <t t-foreach="this.advancedComponentOptions" t-as="opt" t-key="opt.id">
+                                <t t-component="opt.Component" t-props="opt.getProps(this.state)"/>
+                            </t>
                         </div>
                     </t>
                 <t t-else="">
@@ -131,7 +140,7 @@
                                 <a t-if="this.props.canRemove and this.state.url" href="#" class="o_we_remove_link text-dark d-flex me-1" t-on-click.prevent="this.onClickRemove" title="Remove Link">
                                     <i class="oi" data-icon="link_off"></i>
                                 </a>
-                                <button t-if="Object.keys(this.state.advancedAttributeOptions).length"
+                                <button t-if="this.props.advancedAttributeOptions.length"
                                     class="btn btn-sm btn-secondary"
                                     title="Advanced mode"
                                     t-att-disabled="!this.state.url"

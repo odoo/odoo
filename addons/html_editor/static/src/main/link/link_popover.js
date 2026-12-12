@@ -1,3 +1,4 @@
+import { localization } from "@web/core/l10n/localization";
 import { useCrossDocumentListener } from "../../utils/hooks";
 import { session } from "@web/session";
 import { _t } from "@web/core/l10n/translation";
@@ -74,6 +75,7 @@ export class LinkPopover extends Component {
     buttonSizesData = BUTTON_SIZES;
     buttonShapesData = BUTTON_SHAPES;
     buttonTypesData = BUTTON_TYPES;
+    isRTL = localization.direction === "rtl";
     editingWrapper = signal.ref();
     urlRef = signal.ref();
     labelRef = signal.ref();
@@ -93,8 +95,14 @@ export class LinkPopover extends Component {
             linkElement.hash?.length && this.isAbsoluteURLInCurrentDomain(linkElement.href)
                 ? "_self"
                 : "_blank";
+        this.advancedComponentOptions = this.props.advancedAttributeOptions.filter(
+            (option) => option.Component
+        );
         const advancedAttributeOptions = this.props.advancedAttributeOptions.reduce(
             (result, option) => {
+                if (option.Component) {
+                    return result;
+                }
                 const attrValue = linkElement.getAttribute(option.attribute);
                 const isChecked = option.isMultiValueAttr
                     ? attrValue?.includes(option.value)
