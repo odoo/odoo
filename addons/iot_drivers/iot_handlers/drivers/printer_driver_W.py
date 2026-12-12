@@ -121,8 +121,8 @@ class PrinterDriver(PrinterDriverBase):
         """
         if self.device_subtype == "receipt_printer":
             commands = self.RECEIPT_PRINTER_COMMANDS[self.receipt_protocol]
-            self.print_raw(commands['center'] + (commands['title'] % b'IoT Box Test Receipt') + commands['cut'])
-        elif self.device_type == "label_printer":
+            self.print_raw(commands['center'] + (commands['title'] % b'IoT Box Test Receipt') + b'\n' + commands['cut'])
+        elif self.device_subtype == "label_printer":
             self.print_raw("^XA^CI28 ^FT35,40 ^A0N,30 ^FDIoT Box Test Label^FS^XZ".encode())  # noqa: UP012
         else:
             self.print_raw("IoT Box Test Page".encode())  # noqa: UP012
