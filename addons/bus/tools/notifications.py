@@ -6,7 +6,6 @@ from typing import TYPE_CHECKING, NamedTuple
 
 from odoo.tools import SQL, json_default
 
-from . import orjson
 from .misc import tuplify
 
 if TYPE_CHECKING:
@@ -113,8 +112,8 @@ def fetch_bus_notification_batches(
         rows = cr.fetchall()
         notifications_by_channel = defaultdict(list)
         for notif_id, channel, message, _next_id in rows:
-            notifications_by_channel[tuplify(orjson.loads(channel))].append(
-                {"id": notif_id, "message": orjson.loads(message)},
+            notifications_by_channel[tuplify(json.loads(channel))].append(
+                {"id": notif_id, "message": json.loads(message)},
             )
         has_more = bool(rows and rows[-1][3])
         yield NotificationBatch(notifications_by_channel, has_more)

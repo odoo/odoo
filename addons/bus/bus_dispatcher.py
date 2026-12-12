@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import contextlib
+import json
 import logging
 import math
 import os
@@ -26,7 +27,6 @@ from odoo.service.server import CommonServer
 from odoo.tools import config
 
 from .session_helpers import check_sessions
-from .tools import orjson
 from .tools.misc import acquire_cursor, tuplify
 from .tools.notifications import fetch_bus_notification_batches
 from .websocket_protocol import CloseCode, ConnectionState, InvalidStateException, Opcode
@@ -209,7 +209,7 @@ class ChannelTopic:
         ``websockets``."""
         if not notifications:
             return
-        payload = orjson.dumps(notifications)
+        payload = json.dumps(notifications, separators=(",", ":")).encode()
         for websocket in websockets:
             try:  # noqa: SIM105
                 websocket.send(payload, Opcode.TEXT)
@@ -337,7 +337,7 @@ class BusDispatcher(threading.Thread):
                 while conn.notifies:
                     payload = conn.notifies.pop().payload
                     try:
-                        for channel in orjson.loads(payload):
+                        for channel in json.loads(payload):
                             channel = tuplify(channel)
                             hash(channel)  # used as a key of _topic_by_channel
                             channels_by_dbname[channel[0]].append(channel)

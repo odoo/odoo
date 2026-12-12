@@ -2,6 +2,7 @@ import base64
 import contextvars
 import functools
 import hashlib
+import json
 import logging
 import os
 import queue
@@ -41,7 +42,6 @@ from odoo.tools import config
 
 from .bus_dispatcher import dispatch
 from .session_helpers import new_env
-from .tools import orjson
 from .tools.misc import acquire_cursor
 from .websocket_protocol import (
     CloseCode,
@@ -460,7 +460,7 @@ class Websocket:
             # Only encode what's not been encoded by the caller already, this way, the
             # dispatcher can encode the payload once, to avoid repeating the work across
             # all subscribed websockets.
-            frame.payload = orjson.dumps(frame.payload)
+            frame.payload = json.dumps(frame.payload, separators=(",", ":")).encode()
         else:
             frame.payload = bytes(frame.payload)
 
@@ -743,7 +743,7 @@ class WebsocketRequest:
 
     def serve_websocket_message(self, message):
         try:
-            jsonrequest = orjson.loads(message)
+            jsonrequest = json.loads(message)
             event_name = jsonrequest['event_name']  # mandatory
         except KeyError as exc:
             e = "Key {exc.args[0]!r} is missing from request"
