@@ -35,6 +35,7 @@
         <t t-set="id" t-value="section.id or section.name"/>
         <div class="mb-4">
             <div class="mb-2">
+<<<<<<< eb7f55a48c59f78f9f47473873345083b2561d65
                 <div
                     class="o_horizontal_separator mb-3 text-uppercase fw-bolder small"
                     t-out="section.name"
@@ -59,6 +60,47 @@
                         />
                     </t>
                 </div>
+||||||| 263c0f03d0d015971d3297ce07760a45e768698c
+                <h3 t-out="section.name"/>
+                <t t-foreach="section.files" t-as="doc" t-key="id+'-button-'+doc.id">
+                    <input
+                        type="checkbox"
+                        class="btn-check"
+                        t-att-id="id+'-'+doc.id"
+                        t-att-checked="doc.is_selected"
+                        t-on-click="() => {
+                            doc.is_selected = !doc.is_selected;
+                            save(id, doc.id, doc.is_selected);
+                        }"
+                        t-att-disabled="this.props.readonly"
+                    />
+                    <label
+                        class="btn btn-secondary m-1"
+                        t-att-for="id+'-'+doc.id"
+                        t-out="doc.name"
+                    />
+                </t>
+=======
+                <h3 t-out="section.name"/>
+                <t t-foreach="section.files" t-as="doc" t-key="id+'-button-'+doc.id">
+                    <input
+                        type="checkbox"
+                        class="btn-check"
+                        t-att-id="id+'-'+doc.id"
+                        t-att-checked="doc.is_selected"
+                        t-on-click="() => {
+                            doc.is_selected = !doc.is_selected;
+                            save(id, doc.id, doc.is_selected);
+                        }"
+                        t-att-disabled="this.isReadonly"
+                    />
+                    <label
+                        class="btn btn-secondary m-1"
+                        t-att-for="id+'-'+doc.id"
+                        t-out="doc.name"
+                    />
+                </t>
+>>>>>>> 53a4c72e08c1c66453cd48c70a11351f6d016c35
             </div>
             <t
                 t-foreach="section.files.filter(doc => doc.is_selected)"
@@ -79,7 +121,7 @@
                             name="formField.name"
                             value="formField.value"
                             onChange="(value) => { formField.value = value; this.updateJson(); }"
-                            readonly="!!this.props.readonly"
+                            readonly="this.isReadonly"
                         />
                     </t>
                 </div>
