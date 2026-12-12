@@ -7,7 +7,6 @@ import { _t } from "@web/core/l10n/translation";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { debounce } from "@bus/workers/bus_worker_utils";
 import { logPosMessage } from "@point_of_sale/app/utils/pretty_console_log";
-import { roundCurrency } from "@point_of_sale/app/models/utils/currency";
 import { PosOrderline } from "@point_of_sale/app/models/pos_order_line";
 
 export class ManageGiftCardPopup extends Component {
@@ -84,10 +83,9 @@ export class ManageGiftCardPopup extends Component {
 
             if (result["loyalty.card"].length > 0) {
                 const giftCard = result["loyalty.card"][0];
-                this.state.amountValue = roundCurrency(
-                    giftCard.points?.toString() || "0",
-                    this.pos.currency
-                ).toString();
+                this.state.amountValue = this.pos.currency
+                    .round(giftCard.points?.toString() || "0")
+                    .toString();
                 this.state.lockGiftCardFields = true;
 
                 if (giftCard.expiration_date) {

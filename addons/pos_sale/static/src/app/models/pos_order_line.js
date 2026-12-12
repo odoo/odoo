@@ -1,5 +1,5 @@
 import { PosOrderline } from "@point_of_sale/app/models/pos_order_line";
-import { formatCurrency } from "@point_of_sale/app/models/utils/currency";
+import { formatMonetary } from "@web/views/fields/formatters";
 import { patch } from "@web/core/utils/patch";
 import { parseFloat } from "@web/views/fields/parsers";
 import { accountTaxHelpers } from "@account/helpers/account_tax";
@@ -27,7 +27,7 @@ patch(PosOrderline.prototype, {
         return down_payment_details?.map?.((detail) => ({
             product_uom_qty: detail.product_uom_qty,
             product_name: detail.product_name,
-            total: formatCurrency(detail.total, this.currency),
+            total: formatMonetary(detail.total, { currencyId: this.currency.id }),
         }));
     },
     setUnitPrice(price) {
