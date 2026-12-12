@@ -4,7 +4,7 @@ from pprint import pformat
 
 from odoo import Command, models
 from odoo.exceptions import AccessError, LockError
-from odoo.fields import Domain
+from odoo.fields import Domain, Prefetch
 from odoo.tests.common import TransactionCase, tagged
 from odoo.tools import SQL, lazy, mute_logger
 from odoo.tools.version_tag_reset import assign_version_tag
@@ -508,7 +508,7 @@ class TestRecordset(TestOrmPartnerCommon, TransactionCase):
         }
 
         self.assertGreater(len(state_ids), 1)
-        self.assertEqual(state_ids, set(state._prefetch_ids))
+        self.assertEqual(state_ids, set(Prefetch.expand_ids(state)))
 
         # Reading ONE partner country should fetch ALL partners' countries
         partners[0].state_id.name
