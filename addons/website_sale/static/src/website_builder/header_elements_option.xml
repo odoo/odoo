@@ -13,6 +13,9 @@
                 }"
             />
         </xpath>
+        <xpath expr="//BuilderRow[@label.translate='Add Banner']" position="before">
+            <t t-call="website_sale.ShowEmptyOption"/>
+        </xpath>
     </t>
 
 </templates>

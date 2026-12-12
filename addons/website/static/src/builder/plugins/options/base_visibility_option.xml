@@ -11,11 +11,11 @@
     </BuilderRow>
 
     <t t-if="this.isActiveItem('overTheContent')">
-        <BuilderRow label.translate="Background" level="this.props.level" t-if="this.props.bgColor and this.hasPageOption(this.props.bgColor)">
-            <BuilderColorPicker action="'setPageWebsiteDirty'" styleAction="'background-color'" enabledTabs="['custom']"/>
+        <BuilderRow label="this.props.bgColorLabel" level="this.props.level" t-if="this.props.bgColor and this.hasPageOption(this.props.bgColor)">
+            <BuilderColorPicker action="'setPageWebsiteDirty'" actionParam="'background-color'" enabledTabs="['custom']"/>
         </BuilderRow>
-        <BuilderRow label.translate="Text Color" level="this.props.level" t-if="this.props.textColor and this.hasPageOption(this.props.textColor)">
-            <BuilderColorPicker action="'setPageWebsiteDirty'" styleAction="'color'" enabledTabs="['solid', 'custom']"/>
+        <BuilderRow label="this.props.textColorLabel" level="this.props.level" t-if="this.props.textColor and this.hasPageOption(this.props.textColor)">
+            <BuilderColorPicker action="'setPageWebsiteDirty'" actionParam="'color'" enabledTabs="['solid', 'custom']"/>
         </BuilderRow>
     </t>
 </t>

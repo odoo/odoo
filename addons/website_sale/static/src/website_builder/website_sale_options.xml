@@ -107,9 +107,10 @@
     </xpath>
 
     <xpath expr="//header_elements_option" position="after">
-        <show_empty_option
-            template="website_sale.ShowEmptyOption"
-            selector="#wrapwrap > header"
+        <header_element_option
+            selector="#wrapwrap > header .o_wsale_my_cart"
+            title="Cart"
+            props='{"variable": "header-cart"}'
             editableOnly="false"
             groups='["website.group_website_designer"]'/>
     </xpath>
