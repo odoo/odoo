@@ -141,6 +141,67 @@ test("table_of_content highlights reached header (mobile)", async () => {
     expect(checkVisibility(aEls, h2Els, wrapEl)).toEqual([true, true, false, true]);
 });
 
+test("table_of_content hidden on the current device starts and scrolls without error", async () => {
+    const { core } = await startInteractionsWithSnippet("s_table_of_content", {
+        processHTML: (html) => {
+            html.querySelector(".s_table_of_content").style.display = "none";
+            // Visible content below, so that the page can still be scrolled.
+            html.insertAdjacentHTML("beforeend", `<div style="height: 1000px;"></div>`);
+            wrapTableOfContent(html);
+        },
+    });
+    expect(core.interactions).toHaveLength(1);
+    await scroll(queryOne("#wrapwrap"), { top: 250 });
+    await animationFrame();
+    expect("a[href].active").toHaveCount(1);
+});
+
+test.tags("desktop");
+test("two table_of_content on a page each highlight their own headers", async () => {
+    const { core } = await startInteractionsWithSnippet(
+        ["s_table_of_content", "s_table_of_content"],
+        {
+            processHTML: (html) => {
+                // Each table of content links to its own headers.
+                const secondTocEl = html.querySelectorAll(".s_table_of_content")[1];
+                const renameHeading = (value) => value.replace("_heading_1_", "_heading_2_");
+                for (const linkEl of secondTocEl.querySelectorAll("a[href^='#table_of_content']")) {
+                    linkEl.setAttribute("href", renameHeading(linkEl.getAttribute("href")));
+                }
+                for (const headerEl of secondTocEl.querySelectorAll("[id^='table_of_content']")) {
+                    headerEl.id = renameHeading(headerEl.id);
+                }
+                // Content below, so that the last headers can be reached.
+                html.insertAdjacentHTML("beforeend", `<div style="height: 1000px;"></div>`);
+                wrapTableOfContent(html);
+            },
+        }
+    );
+    expect(core.interactions).toHaveLength(2);
+    const wrapEl = queryOne("#wrapwrap");
+    const scrollToHeader = async (h2El) => {
+        const top =
+            wrapEl.scrollTop +
+            h2El.getBoundingClientRect().top -
+            wrapEl.getBoundingClientRect().top;
+        await scroll(wrapEl, { top });
+        await animationFrame();
+    };
+    const [firstTocLinkEls, secondTocLinkEls] = queryAll(".s_table_of_content").map((tocEl) =>
+        queryAll("a[href]", { root: tocEl })
+    );
+    const h2Els = queryAll("h2[id]");
+
+    await scrollToHeader(h2Els[1]);
+    expect(firstTocLinkEls[1]).toHaveClass("active");
+    expect(secondTocLinkEls[0]).toHaveClass("active");
+    expect(secondTocLinkEls[1]).not.toHaveClass("active");
+
+    await scrollToHeader(h2Els[3]);
+    expect(secondTocLinkEls[0]).not.toHaveClass("active");
+    expect(secondTocLinkEls[1]).toHaveClass("active");
+});
+
 test.tags("desktop");
 test("table_of_content updates titles position with a o_header_standard", async () => {
     const { core } = await startInteractionsWithSnippet("s_table_of_content", {
