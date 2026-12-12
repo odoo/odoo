@@ -202,7 +202,7 @@ class TestEventNotifications(TransactionCase):
         messages = self.env["mail.message"].search([
             ("model", "=", event._name),
             ("res_id", "=", event.id),
-            ("message_type", "=", "user_notification")
+            ("message_type", "=", "auto_comment")
         ])
         self.assertEqual(len(messages), 2)
         mesage_user = messages.filtered(lambda x: self.partner in x.partner_ids)
