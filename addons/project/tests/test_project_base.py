@@ -475,6 +475,97 @@ class TestProjectBase(TestProjectCommon):
         projects._create_analytic_account()
         self.assertEqual(projects.mapped("name"), projects.account_id.mapped("name"), "The analytic accounts names should match with the projects.")
 
+    def test_create_analytic_account_with_analytic_accounting(self):
+        """ With the analytic accounting option enabled, creating a project
+        without analytic account creates one, with the project's name, company
+        and partner, in the project plan.
+        """
+        self.user_projectmanager.group_ids = [Command.link(self.env.ref('analytic.group_analytic_accounting').id)]
+        project = self.env['project.project'].with_user(self.user_projectmanager).create({
+            'name': 'A project with an analytic account',
+            'partner_id': self.partner_1.id,
+            'company_id': self.env.company.id,
+        })
+        project_plan, _other_plans = self.env['account.analytic.plan']._get_all_plans()
+        account = project.account_id
+        self.assertTrue(account, "An analytic account should be created with the project.")
+        self.assertEqual(account.name, project.name)
+        self.assertEqual(account.plan_id, project_plan)
+        self.assertEqual(account.company_id, self.env.company)
+        self.assertEqual(account.partner_id, self.partner_1)
+
+    def test_no_analytic_account_without_analytic_accounting(self):
+        """ With the analytic accounting option disabled, creating a project
+        does not create any analytic account.
+        """
+        analytic_accounting_group_id = self.env.ref('analytic.group_analytic_accounting').id
+        self.user_projectmanager.group_ids = [Command.unlink(analytic_accounting_group_id)]
+        self.env.ref('base.group_user').implied_ids = [Command.unlink(analytic_accounting_group_id)]
+        self.assertFalse(self.user_projectmanager.has_group('analytic.group_analytic_accounting'), "The Analytic Accounting option must be disabled.")
+        project = self.env['project.project'].with_user(self.user_projectmanager).create({
+            'name': 'A very sad project without an analytic account',
+        })
+        self.assertFalse(project.account_id, "No analytic account should be created without the analytic accounting option.")
+
+    def test_keep_provided_analytic_account(self):
+        """ With the analytic accounting option enabled, creating a project with
+        an analytic account keeps that account, and no other analytic account
+        is created.
+        """
+        self.user_projectmanager.group_ids = [Command.link(self.env.ref('analytic.group_analytic_accounting').id)]
+        project_plan, _other_plans = self.env['account.analytic.plan']._get_all_plans()
+        account = self.env['account.analytic.account'].create({'name': 'Provided account', 'plan_id': project_plan.id})
+        number_of_accounts_before_project_creation = self.env['account.analytic.account'].search_count([])
+        project = self.env['project.project'].with_user(self.user_projectmanager).create({
+            'name': 'An awesome project with an analytic account',
+            'account_id': account.id,
+        })
+        number_of_accounts_after_project_creation = self.env['account.analytic.account'].search_count([])
+        self.assertEqual(project.account_id, account, "The project should keep the provided analytic account.")
+        self.assertEqual(number_of_accounts_before_project_creation, number_of_accounts_after_project_creation, "No other analytic account should be created when an analytic account is provided.")
+
+    def test_no_analytic_account_for_template(self):
+        """ With the analytic accounting option enabled, creating a project
+        template does not create any analytic account.
+        """
+        self.user_projectmanager.group_ids = [Command.link(self.env.ref('analytic.group_analytic_accounting').id)]
+        project_template = self.env['project.project'].with_user(self.user_projectmanager).create({
+            'name': 'A shiny project template',
+            'is_template': True,
+        })
+        self.assertFalse(project_template.account_id, "No analytic account should be created when creating a project template even if the analytic accounting option is checked.")
+
+    def test_duplicate_project_creates_new_analytic_account(self):
+        """ With the analytic accounting option enabled, duplicating a project
+        having an analytic account gives the copy a new analytic account,
+        different from the original one.
+        """
+        self.user_projectmanager.group_ids = [Command.link(self.env.ref('analytic.group_analytic_accounting').id)]
+        original_project = self.env['project.project'].with_user(self.user_projectmanager).create({
+            'name': 'A cute project everyone wants to duplicate',
+        })
+        duplicated_project = original_project.copy()
+        self.assertTrue(duplicated_project.account_id, "The duplicated project should have an analytic account.")
+        self.assertNotEqual(original_project.account_id, duplicated_project.account_id, "The duplicated project should not share the analytic account of the original project.")
+
+    def test_no_analytic_account_when_account_in_other_plan(self):
+        """ With the analytic accounting option enabled, creating a project
+        linked to an analytic account of another plan than the project plan
+        does not create an analytic account in the project plan.
+        """
+        self.user_projectmanager.group_ids = [Command.link(self.env.ref('analytic.group_analytic_accounting').id)]
+        other_plan = self.env['account.analytic.plan'].create({'name': 'Other plan'})
+        other_account = self.env['account.analytic.account'].create({
+            'name': 'Account of another plan',
+            'plan_id': other_plan.id,
+        })
+        project = self.env['project.project'].with_user(self.user_projectmanager).create({
+            'name': 'A project linked to another plan',
+            other_plan._column_name(): other_account.id,
+        })
+        self.assertFalse(project.account_id, "No analytic account should be created in the project plan when an account of another plan is provided.")
+        self.assertEqual(project[other_plan._column_name()], other_account, "The project should keep the analytic account of the other plan.")
+
     def test_task_count(self):
         project1, project2 = self.env['project.project'].create([
             {'name': 'project1'},

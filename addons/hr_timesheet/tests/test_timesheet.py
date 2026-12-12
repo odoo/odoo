@@ -213,13 +213,18 @@ class TestTimesheet(TestCommonTimesheet):
 
     def test_create_unlink_project(self):
         """ Check project creation, and if necessary the analytic account generated when project should track time. """
+        # The analytic accounting option creates an analytic account even without timesheets.
+        analytic_accounting_group_id = self.env.ref('analytic.group_analytic_accounting').id
+        self.env.user.group_ids = [Command.unlink(analytic_accounting_group_id)]
+        self.env.ref('base.group_user').implied_ids = [Command.unlink(analytic_accounting_group_id)]
+        self.assertFalse(self.env.user.has_group('analytic.group_analytic_accounting'), "The Analytic Accounting option must be disabled.")
         # create project wihtout tracking time, nor provide AA
         non_tracked_project = self.env['project.project'].create({
             'name': 'Project without timesheet',
             'allow_timesheets': False,
             'partner_id': self.partner.id,
         })
-        self.assertFalse(non_tracked_project.account_id, "A non time-tracked project shouldn't generate an analytic account")
+        self.assertFalse(non_tracked_project.account_id, "A non time-tracked project shouldn't generate an analytic account if the Analytic Accounting option is disabled")
 
         # create a project tracking time
         tracked_project = self.env['project.project'].create({

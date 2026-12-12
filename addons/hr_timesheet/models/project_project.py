@@ -182,17 +182,6 @@ class ProjectProject(models.Model):
             }
         return self.env.ref('hr_timesheet.timesheet_report_project').report_action(self)
 
-    @api.model_create_multi
-    def create(self, vals_list):
-        """ Create an analytic account if project allow timesheet and don't provide one
-            Note: create it before calling super() to avoid raising the ValidationError from _check_allow_timesheet
-        """
-        if analytic_accounts_vals := self._get_processed_analytic_account_vals(vals_list):
-            analytic_accounts = self.env['account.analytic.account'].create(self._get_values_analytic_account_batch(analytic_accounts_vals))
-            for vals, analytic_account in zip(analytic_accounts_vals, analytic_accounts):
-                vals['account_id'] = analytic_account.id
-        return super().create(vals_list)
-
     def write(self, vals):
         # create the AA for project still allowing timesheet
         if vals.get('allow_timesheets') and not vals.get('account_id'):
@@ -249,21 +238,16 @@ class ProjectProject(models.Model):
             action['display_name'] = _("%(name)s's Timesheets", name=self.name)
         return action
 
-    def _get_processed_analytic_account_vals(self, vals_list):
+    @api.model
+    def _should_create_analytic_account(self, vals, defaults):
+        """ A project using timesheets also needs an analytic account, even when
+        the analytic accounting option is disabled.
         """
-        Filters the values list to return the values for analytic accounts creation.
-        Allows values modifications through overrides.
-        """
-        defaults = self.default_get(['allow_timesheets', 'account_id', 'is_template'])
-        analytic_accounts_vals = []
-        for vals in vals_list:
-            if (
-                vals.get('allow_timesheets', defaults.get('allow_timesheets'))
-                and not vals.get('account_id', defaults.get('account_id'))
-                and not vals.get('is_template', defaults.get('is_template'))
-            ):
-                analytic_accounts_vals.append(vals)
-        return analytic_accounts_vals
+        if super()._should_create_analytic_account(vals, defaults):
+            return True
+        if 'allow_timesheets' in vals:
+            return vals['allow_timesheets']
+        return self.default_get(['allow_timesheets']).get('allow_timesheets', False)
 
     # ----------------------------
     #  Project Updates
