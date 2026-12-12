@@ -139,13 +139,17 @@ class PosOrderLine(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
-        if vals.get('qty') is not None and vals.get('qty') < self.qty:
-            vals['is_edited'] = True
-            body = _("%(product_name)s: Ordered quantity: %(old_qty)s", product_name=self.full_product_name, old_qty=self.qty)
-            body += Markup(" &rarr; ") + str(vals.get('qty'))
-            for line in self:
-                line.order_id.message_post(body=line.order_id._prepare_pos_log(body))
-        return super().write(vals)
+        qty = vals.get('qty')
+        # A line split in several lines keeps its total quantity: not an edit.
+        if qty is None or self.env.context.get('pos_line_split'):
+            return super().write(vals)
+        reduced_lines = self.filtered(lambda line: qty < line.qty)
+        for line in reduced_lines:
+            body = self.env._("%(product_name)s: Ordered quantity: %(old_qty)s", product_name=line.full_product_name, old_qty=line.qty)
+            body += Markup(" &rarr; ") + str(qty)
+            line.order_id.message_post(body=line.order_id._prepare_pos_log(body))
+        super(PosOrderLine, reduced_lines).write({**vals, 'is_edited': True})
+        return super(PosOrderLine, self - reduced_lines).write(vals)
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_order_state(self):
