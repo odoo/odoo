@@ -18,6 +18,7 @@ from . import test_im_livechat_support_page
 from . import test_js
 from . import test_member_history
 from . import test_message
+from . import test_message_translation
 from . import test_upload_attachment
 from . import test_transcript
 from . import test_res_users

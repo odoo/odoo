@@ -8,6 +8,33 @@ from odoo.addons.mail.tools.store_handler import store_handler
 
 
 class WebClient(WebclientController):
+    def _process_request_loop(self, store: Store, fetch_params):
+        super()._process_request_loop(store, fetch_params)
+        self._store_livechat_translations(
+            store,
+            request.env.context["messages"].filtered(
+                lambda message: message.channel_id.channel_type == "livechat",
+            ),
+        )
+
+    def _store_livechat_translations(self, store: Store, messages):
+        """Add the stored translations of the given messages in the language of the current user
+        or guest."""
+        # sudo: ir.config_parameter - reading hard-coded config param to check the feature is enabled
+        if not messages or not request.env["ir.config_parameter"].sudo().get_bool(
+            "mail.use_google_translate_api",
+        ):
+            return
+        Translation = request.env["mail.message.translation"]
+        request_lang = Translation._get_request_lang(request.cookies.get("frontend_lang"))
+        if not request_lang:
+            return
+        store.add(
+            messages,
+            "_store_livechat_translation_fields",
+            fields_params={"request_lang": request_lang},
+        )
+
     @route("/web/tests/livechat", type="http", auth="user")
     def test_external_livechat(self, **kwargs):
         return request.render(
@@ -41,6 +68,11 @@ class WebClient(WebclientController):
 
     @classmethod
     def _store_init_livechat_fields(cls, res: Store.FieldList, params):
+        # sudo: ir.config_parameter - reading hard-coded config param to check the feature is enabled
+        res.attr(
+            "hasMessageTranslationFeature",
+            request.env["ir.config_parameter"].sudo().get_bool("mail.use_google_translate_api"),
+        )
         user = request.env.user
         if user and not user._is_public():
             res.one(

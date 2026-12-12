@@ -11,7 +11,7 @@ registerStoreHandler(
         const MailGuest = this.env["mail.guest"];
         /** @type {import("mock_models").ResUsers} */
         const ResUsers = this.env["res.users"];
-        store.add_global_values({ livechat_available: true });
+        store.add_global_values({ hasMessageTranslationFeature: true, livechat_available: true });
         if (this.env.user && !ResUsers._is_public(this.env.uid)) {
             store.add_global_values((res) =>
                 res.one(
