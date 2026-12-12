@@ -4831,6 +4831,30 @@ class BaseModel(metaclass=MetaModel):
             # that client change the record in a Form view)
             self._clean_properties()
 
+    def _load_records_is_unchanged(self, values):
+        """ Return whether writing ``values`` would change nothing: every value
+        is on a plain stored field and equal to the stored one.
+        """
+        self.ensure_one()
+        fields = [self._fields.get(fname) for fname in values]
+        if not all(
+            field is not None
+            and field.type in (
+                'boolean', 'char', 'date', 'datetime', 'float', 'html', 'integer',
+                'many2one', 'reference', 'selection', 'text',
+            )
+            and field.store
+            and not field.inverse
+            and not field.company_dependent
+            for field in fields
+        ):
+            return False
+        for field, value in zip(fields, values.values()):
+            self[field.name]  # fetch the stored value into the cache
+            if field._filter_not_equal(self, field.convert_to_cache(value, self)):
+                return False
+        return True
+
     def _load_records_create(self, vals_list):
         records = self.create(vals_list)
         if any(field.type == 'properties' for field in self._fields.values()):
@@ -4901,6 +4925,13 @@ class BaseModel(metaclass=MetaModel):
                 to_create.append(data)
 
         # update existing records
+        if update and self.env.su:
+            # skip the records for which the data file holds the stored values
+            records = self.browse([data['record'].id for data in to_update])
+            to_update = [
+                data for data, record in zip(to_update, records)
+                if not record._load_records_is_unchanged(data['values'])
+            ]
         for data in to_update:
             data['record']._load_records_write(data['values'])
 

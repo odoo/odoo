@@ -254,6 +254,30 @@ class TestXMLID(TransactionCase):
         self.env['ir.model.constraint']._reflect_constraints(['ir.model.data'])
         self.assertEqual(self.env.ref(xmlid), constraint)
 
+    def test_update_unchanged_values(self):
+        model = self.env['res.partner.category']
+        data = dict(xml_id='test_convert.category_unchanged', values={'name': 'Foo', 'color': 3})
+        category = model._load_records([data])
+
+        writes = []
+        origin_write = self.registry['res.partner.category'].write
+
+        def write(records, vals):
+            writes.append((records, vals))
+            return origin_write(records, vals)
+
+        self.patch(self.registry['res.partner.category'], 'write', write)
+
+        # the stored values are not written again
+        model._load_records([data], update=True)
+        self.assertFalse(writes)
+
+        # one changed value writes all the values of the record
+        data['values']['color'] = 4
+        model._load_records([data], update=True)
+        self.assertEqual(writes, [(category, {'name': 'Foo', 'color': 4})])
+        self.assertEqual(category.color, 4)
+
 
 @tagged('-at_install', 'post_install')
 class TestIrModelEdition(TransactionCase):
