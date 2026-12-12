@@ -1634,6 +1634,18 @@ class TestComposerResultsComment(TestMailComposer, CronMixinCase):
         })._action_send_mail()
         self.assertEqual(message.subject, 'Forced Subject')
 
+        # subject_placeholder with and without model
+        for model, expected in (
+            (ticket_record._name, ticket_record._message_compute_subject()),
+            (False, 'e.g. Welcome to MyCompany!'),
+        ):
+            composer_form = Form(self.env['mail.compose.message'].with_context({
+                'active_ids': [ticket_record.id],
+                'default_composition_mode': 'comment',
+                'default_model': model,
+            }))
+            self.assertEqual(composer_form.subject_placeholder, expected)
+
     @users('employee')
     @mute_logger('odoo.tests', 'odoo.addons.mail.models.mail_mail', 'odoo.models.unlink')
     def test_mail_composer_notifications_delete(self):
