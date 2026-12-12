@@ -1,3 +1,10 @@
+.o-mail-LinkPreviewList {
+    --o-mail-LinkPreview-width: 380px;
+    --o-mail-LinkPreviewCard-height: 80px;
+    --o-mail-LinkPreviewCard-squarishImageSize: 120px;
+    --o-mail-LinkPreviewImage-height: 210px;
+}
+
 .o-mail-LinkPreviewCard {
     max-width: var(--o-mail-LinkPreview-width);
 }
@@ -100,6 +107,8 @@
 
 @media (min-width: 576px) {
     .o-mail-LinkPreview-dialog {
+        --o-mail-LinkPreview-dialogWidth: 420px;
+
         max-width: var(--o-mail-LinkPreview-dialogWidth);
     }
 }

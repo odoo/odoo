@@ -344,7 +344,7 @@
         ],
         'website.assets_inside_builder_iframe': [
             ('include', 'html_builder.assets_inside_builder_iframe'),
-            'html_builder/static/src/scss/css_variables.scss',
+            'html_builder/static/src/scss/css_variables.css',
             'portal/static/src/scss/portal.edit.*',
             'google_recaptcha/static/src/xml/recaptcha.xml',
             'website/static/src/**/*.edit.*',
@@ -477,7 +477,6 @@
         ],
         'website.assets_theme_colors_preview': [
             ('include', 'web._assets_helpers'),
-            'html_builder/static/src/scss/css_variables.scss',
             'html_builder/static/src/core/operation.edit.css',
             'website/static/src/scss/theme_colors_preview.css',
         ],

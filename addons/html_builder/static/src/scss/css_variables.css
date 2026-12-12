@@ -1,0 +1,26 @@
+/*
+ * Custom properties of html_builder that several documents read: the web
+ * client, the builder and the edited page.
+ */
+:root {
+    /* Same color as $o-we-contrast-border-color, which the drop zone mixins read. */
+    --o-we-contrast-border-color: color-mix(in srgb, white 40%, var(--o-we-color-accent));
+    --o-we-handle-border-width: 2px;
+    --o-we-handles-accent-color: var(--o-we-color-accent);
+    --o-we-sidebar-bg: var(--o-we-bg-light);
+    --o-we-sidebar-content-field-border-width: var(--o-we-item-border-width);
+    --o-we-sidebar-content-field-clickable-bg: var(--o-we-bg-lightest);
+    --o-we-sidebar-content-field-clickable-color: var(--o-we-fg-light);
+    --o-we-sidebar-content-field-color: var(--o-we-fg-darker);
+    --o-we-sidebar-content-field-colorpicker-size: 20px;
+    --o-we-sidebar-content-field-dropdown-bg: var(--o-we-bg-darker);
+    --o-we-sidebar-content-field-dropdown-border-color: var(--o-we-bg-darkest);
+    --o-we-sidebar-content-field-dropdown-item-bg-hover: var(--o-we-bg-light);
+    --o-we-sidebar-content-field-dropdown-shadow: 0 2px 8px 0 rgba(0, 0, 0, .5);
+    --o-we-sidebar-content-field-input-bg: var(--o-we-bg-light);
+    --o-we-sidebar-content-field-progress-control-height: 10px;
+    --o-we-sidebar-font-size: 12px;
+    /* Same value as $o-we-sidebar-width. Its comment gives the reason. */
+    --o-we-sidebar-width: 288px;
+    --o-we-toolbar-color-accent: #018597;
+}

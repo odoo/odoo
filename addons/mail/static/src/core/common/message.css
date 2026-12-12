@@ -36,6 +36,8 @@
 }
 
 .o-mail-Message-sidebar {
+    --o-mail-Message-sidebarSmallWidth: 36px;
+
     flex-basis: var(--o-mail-Message-sidebarWidth);
     max-width: var(--o-mail-Message-sidebarWidth);
 
@@ -124,7 +126,7 @@
     border-color: var(--o-bubble-border-color) !important;
 
     &.o-muted {
-        background-color: var(--o-bubble-bg-muted) !important;
+        background-color: var(--o-view-background-color) !important;
     }
 }
 
