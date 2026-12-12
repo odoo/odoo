@@ -15,7 +15,7 @@ according to the enabled options.
         <!-- Check for active options -->
         <t t-set="opt_posts_loop_show_cover" t-value="is_view_active('website_blog.opt_posts_loop_show_cover')"/>
 
-        <div groups="website.group_website_designer" t-if="state_info and ((state_info['published'] > 0 and state_info['unpublished'] > 0) or state_info['scheduled'] > 0)">
+        <div groups="website.group_website_designer,website_blog.group_website_blog_manager" t-if="state_info and ((state_info['published'] > 0 and state_info['unpublished'] > 0) or state_info['scheduled'] > 0)">
             <div class="bg-200 py-2 mb-4 alert alert-dismissable">
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 <span class="me-1">Show:</span>

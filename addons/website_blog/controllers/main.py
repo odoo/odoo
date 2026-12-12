@@ -96,7 +96,7 @@ class WebsiteBlog(http.Controller):
         published_count = 0
         unpublished_count = 0
         scheduled_count = 0
-        if request.env.user.has_group('website.group_website_designer'):
+        if request.env.user.has_groups('website.group_website_designer,website_blog.group_website_blog_manager'):
             count_domain = domain & Domain("website_published", "=", True)
             scheduled_domain = domain & Domain("publish_on", "!=", False)
             published_count = BlogPost.search_count(count_domain)
