@@ -53,7 +53,7 @@ export class ModalRegistration extends Interaction {
     }
 
     _addTurnstile(form) {
-        if (!this._turnstile) {
+        if (!this._turnstile || !form) {
             return false;
         }
 
