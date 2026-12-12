@@ -807,10 +807,19 @@ class MrpBomLine(models.Model):
     bom_code = fields.Char(related='bom_id.code')
     bom_type = fields.Selection(related='bom_id.type')
     bom_product_tmpl_id = fields.Many2one(related='bom_id.product_tmpl_id')
+    expected_scrap_percentage = fields.Float(
+        string="Expected Scrap (%)", digits=(16, 2), default=0.0,
+        help="Percentage of this component expected to be lost as scrap during production."
+    )
+    gross_product_qty = fields.Float('Gross Quantity', digits='Product Unit', compute="_compute_gross_product_qty", store=True)
 
     _bom_qty_zero = models.Constraint(
         'CHECK (product_qty>=0)',
         'All product quantities must be greater or equal to 0.\nLines with 0 quantities can be used as optional lines. \nYou should install the mrp_byproduct module if you want to manage extra products on BoMs!',
+    )
+    _expected_scrap_percentage_range = models.Constraint(
+        'CHECK (expected_scrap_percentage >= 0 AND expected_scrap_percentage < 100)',
+        'The expected scrap percentage must be between 0 and 100 (excluded).',
     )
 
     @api.depends('product_id', 'bom_id')
@@ -829,6 +838,28 @@ class MrpBomLine(models.Model):
         for line in self:
             child_lines = line.child_bom_id.bom_line_ids.filtered(lambda child: not child._skip_bom_line(line.product_id))
             line.child_line_ids = child_lines.ids or False
+
+    @api.depends('product_qty', 'expected_scrap_percentage')
+    def _compute_gross_product_qty(self):
+        for line in self:
+            line.gross_product_qty = line._get_qty_with_expected_scrap(line.product_qty)
+
+    def _get_qty_with_expected_scrap(self, qty):
+        """
+        Return the gross quantity to consume so that `product_qty` is still
+        available once the expected scrap is lost:  `product_qty` / (1 - scrap%).
+        e.g. 10 units with 20% of expected scrap -> 12.5 units gross quantity.
+        """
+        self.ensure_one()
+        return self.uom_id.round(qty / (1 - (self.expected_scrap_percentage or 0) / 100))
+
+    def _get_expected_scrap_qty(self, gross_qty, uom=None):
+        """
+        Return the part of `gross_product_qty` expected to be scrapped,
+        e.g. 2.5 for a gross quantity of 12.5 with 20% of scrap.
+        """
+        self.ensure_one()
+        return (uom or self.uom_id).round(gross_qty * (self.expected_scrap_percentage or 0) / 100)
 
     @api.constrains('bom_product_template_attribute_value_ids')
     def _check_bom_product_template_attribute_value_ids(self):

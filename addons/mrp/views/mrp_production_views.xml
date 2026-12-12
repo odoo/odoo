@@ -557,6 +557,8 @@
                                         decoration-warning="(state not in ['done', 'cancel']) and (quantity - (should_consume_qty if parent.qty_producing else product_uom_qty) &lt; 0)"
                                         column_invisible="parent.state == 'draft'"
                                         force_save="1"/>
+                                    <field name="expected_scrap_qty" optional="show" force_save="1" column_invisible="not parent.has_expected_scrap"/>
+                                    <field name="no_scrap_qty" optional="show" column_invisible="not parent.has_expected_scrap"/>
                                     <field name="uom_id" readonly="state != 'draft' and id" options="{'no_open': True, 'no_create': True}" groups="uom.group_uom" widget="many2one_uom"/>
                                     <field name="picked" optional="hide"/>
                                     <field name="show_details_visible" column_invisible="True"/> <!-- drives invisible of lot_ids and of the two Details buttons -->
