@@ -90,10 +90,22 @@ describe("Popup options: empty page before edit", () => {
     test("closing a duplicated popup hides it", async () => {
         await insertCategorySnippet({ group: "content", snippet: "s_popup" });
         await contains(":iframe .s_popup .modal section").click();
+        const originalPopupEl = queryOne(":iframe .s_popup");
+        // Bootstrap ignores `hide()` while the show transition of a modal is
+        // running: the clone must be fully shown before it can be closed.
+        // Listen before cloning, the event can be triggered before a listener
+        // added once the clone is in the DOM.
+        originalPopupEl.ownerDocument.addEventListener("shown.bs.modal", function onShown(ev) {
+            if (!originalPopupEl.contains(ev.target)) {
+                this.removeEventListener("shown.bs.modal", onShown);
+                expect.step("clone shown");
+            }
+        });
         await contains("[data-container-title='Popup'] .oe_snippet_clone").click();
         await waitFor(":iframe .s_popup:nth-child(2)");
         expect(":iframe .s_popup").toHaveCount(2);
-        const [originalPopupEl, clonedPopupEl] = queryAll(":iframe .s_popup");
+        await expect.waitForSteps(["clone shown"]);
+        const clonedPopupEl = queryAll(":iframe .s_popup")[1];
         await expectToTriggerEvent(clonedPopupEl.querySelector(".modal"), "hidden.bs.modal", () =>
             contains(clonedPopupEl.querySelector(".js_close_popup")).click()
         );
