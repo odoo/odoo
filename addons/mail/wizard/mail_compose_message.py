@@ -1072,14 +1072,16 @@ class MailComposer(models.TransientModel):
                 template_values[res_id].pop('attachment_ids', None)
                 mail_values_all[res_id].update(template_values[res_id])
 
-        # Handle recipients. Without template, if no partner_ids is given, update
-        # recipients using default recipients to be sure to notify someone
-        if not self.template_id and not self.partner_ids and email_mode:
+        # Handle recipients. Without template (or on res.partner when template has no
+        # explicit recipients), if no partner_ids is given, update recipients using
+        # default recipients to be sure to notify someone
+        if email_mode and not self.partner_ids and (not self.template_id or self.model == 'res.partner'):
             default_recipients = RecordsModel.browse(res_ids)._message_get_default_recipients()
             for res_id in res_ids:
-                mail_values_all[res_id].update(
-                    default_recipients.get(res_id, {})
-                )
+                if not any(mail_values_all[res_id].get(f) for f in ('partner_ids', 'email_to', 'email_cc')):
+                    mail_values_all[res_id].update(
+                        default_recipients.get(res_id, {})
+                    )
         # TDE FIXME: seems to be missing an "else" here to add partner_ids in rendering mode
 
         # Handle reply-to. In update mode (force_new False), reply-to value is
