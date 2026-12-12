@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from datetime import UTC, date, datetime, time, timedelta
+from datetime import UTC, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from odoo import api, fields, models
@@ -29,11 +29,12 @@ _WORKING_TIME_LEAVE_CTX = {
 
 
 class HrAttendance(models.Model):
-    """Attendances are time rule sources, evaluated on create and write when they end before
-    today, else by the crons.
+    """Attendances are time rule sources, evaluated on create and write for the rules that can
+    already be decided (see ``hr.time.rule.source.mixin._trigger_time_rules_for_affected``),
+    else by the crons.
 
-    Only the validated attendances of attendance based employees with a working schedule
-    (not flexible) are sources. The attendances are never split: the rule outputs are written as
+    Only the validated attendances of employees with a working schedule (not flexible) are
+    sources. The attendances are never split: the rule outputs are written as
     validated time off linked to the attendance (``attendance_id``), see
     ``hr.time.rule._apply_attendance_output``.
     """
@@ -235,19 +236,21 @@ class HrAttendance(models.Model):
     def _trigger_time_rules_on_days(self, days):
         """Run the time rules on days of attendances, as superuser: on their working time
         leaves when the version of the employee that day is attendance based with a flexible
-        schedule, else on the attendances. The days ending today or later are left to the
-        crons.
+        schedule, on the attendances when it has a working schedule (not flexible). The rules
+        that cannot be decided yet are left to the crons, see
+        ``hr.time.rule.source.mixin._trigger_time_rules_for_affected``.
 
         :param days: ``(employee, first day, last day)`` tuples, see :meth:`_get_time_rule_days`
         """
-        today = date.today()
-        by_flexible = {True: [], False: []}
+        fixed, flexible = [], []
         for employee, first_day, last_day in days:
             version = employee.sudo()._get_version(first_day)
-            if last_day < today and version.work_entry_source == 'attendance':
-                by_flexible[version._is_flexible()].append((employee, first_day, last_day))
-        self.sudo()._trigger_time_rules_for_affected(by_flexible[False])
-        self.env['hr.leave'].sudo()._trigger_time_rules_for_affected(by_flexible[True])
+            if not version._is_flexible():
+                fixed.append((employee, first_day, last_day))
+            elif version.work_entry_source == 'attendance':
+                flexible.append((employee, first_day, last_day))
+        self.sudo()._trigger_time_rules_for_affected(fixed)
+        self.env['hr.leave'].sudo()._trigger_time_rules_for_affected(flexible)
 
     # ------------------------------------------------------------
     # Time rules
@@ -262,11 +265,10 @@ class HrAttendance(models.Model):
         return [('state', '=', 'validated')]
 
     def _get_source_records_for_time_rules(self, start_dt, end_dt, employees=None, check_end=False):
-        """Only keep the attendances of the days the version of the employee is attendance
-        based with a working schedule (not flexible)."""
+        """Only keep the attendances of the days the version of the employee has a working
+        schedule (not flexible)."""
         return super()._get_source_records_for_time_rules(start_dt, end_dt, employees, check_end).filtered(
-            lambda a: (version := a.employee_id._get_version(a.date)).work_entry_source == 'attendance'
-            and not version._is_flexible())
+            lambda a: not a.employee_id._get_version(a.date)._is_flexible())
 
     def _get_pipeline_intervals_local(self, schedule):
         """The time rules see the attendance from ``check_in`` to ``check_out`` minus the break, as the time off of
@@ -293,13 +295,6 @@ class HrAttendance(models.Model):
         """Nothing: create and write run the rules once the time off of the attendances is
         synchronized, see :meth:`_trigger_time_rules_on_days`."""
         return
-
-    def _trigger_time_rules_for_affected(self, affected):
-        """Only run the rules on create and write for the attendances ending before today: the
-        days still running are evaluated by :meth:`_cron_process_day_time_rules`."""
-        today = date.today()
-        return super()._trigger_time_rules_for_affected(
-            [a for a in affected if _to_local_date(a[0], a[2]) < today])
 
     def _process_time_rules_for(self, affected, rule_period=None, rule_operator=None, rule_week_start=None):
         """Keep the evaluated attendances and days in the context, see :meth:`_apply_record_output`."""
@@ -412,20 +407,11 @@ class HrAttendance(models.Model):
         vals_list = self._get_working_time_leave_vals(df, dt, rule.work_entry_type_id)
         return vals_list and {**vals_list[0], 'time_rule_id': rule.id}
 
+    # TODO master: remove, kept for the cron of the databases that are not updated
     @api.model
     def _cron_process_day_time_rules(self):
-        """Cron: evaluate the daily rules (both operators) on yesterday's attendances, and the
-        daily ``exceed`` rules on yesterday's working time leaves of attendances (``hr_holidays``
-        evaluates the ``less_than`` ones). On create and write, the rules only run for the days
-        before today.
+        """Cron: evaluate the daily ``less_than`` rules on yesterday's attendances, see
+        ``hr.time.rule.source.mixin._cron_process_day_undertime_rules``. The daily ``exceed``
+        rules already ran on create and write.
         """
-        yesterday = date.today() - timedelta(days=1)
-        start = datetime.combine(yesterday, time.min)
-        end = datetime.combine(yesterday, time.max)
-        sources = self._get_source_records_for_time_rules(start, end, check_end=True)
-        self._process_time_rules_for(
-            [(s.employee_id, s.check_in, s.check_out) for s in sources], rule_period='day')
-        Leave = self.env['hr.leave']
-        leaves = Leave._get_source_records_for_time_rules(start, end, check_end=True).filtered('attendance_id')
-        Leave._process_time_rules_for(
-            [(l.employee_id, l.date_from, l.date_to) for l in leaves], rule_period='day', rule_operator='exceed')
+        self._cron_process_day_undertime_rules()
