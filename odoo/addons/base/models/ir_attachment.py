@@ -203,6 +203,8 @@ class IrAttachment(models.Model):
             try:
                 try:
                     # Fast hardlink, works for io.FileIO when it's on the same filesystem
+                    if os.name == 'nt' and isinstance(bin_value, tempfile._TemporaryFileWrapper):
+                        raise OSError("Cannot hardlink temporary files on Windows")  # noqa: TRY301
                     if not (hasattr(bin_value, 'name') and isinstance(bin_value, (tempfile._TemporaryFileWrapper, io.IOBase))):
                         raise OSError("Cannot hardlink in _file_write")  # noqa: TRY301
                     os.link(bin_value.name, tmp_path)
@@ -1143,6 +1145,7 @@ class IrAttachment(models.Model):
                             uid=self.env.uid,
                         ),
                         suffix='.part',
+                        delete_on_close=False,
                     ),
                 )
                 src_path = file_upload.name
