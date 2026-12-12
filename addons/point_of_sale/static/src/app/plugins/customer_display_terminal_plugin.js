@@ -2,6 +2,7 @@ import { Plugin, signal, usePlugin } from "@odoo/owl";
 import { ORM } from "@web/core/orm_plugin";
 import { rpc } from "@web/core/network/rpc";
 import { formatCurrency } from "@web/core/currency";
+import { services } from "@web/core/services";
 import { getOnNotified, getColorScheme } from "@point_of_sale/utils";
 import { logPosMessage } from "@point_of_sale/app/utils/pretty_console_log";
 
@@ -195,3 +196,5 @@ export class CustomerDisplayTerminalPlugin extends Plugin {
         );
     }
 }
+
+services.add(CustomerDisplayTerminalPlugin);
