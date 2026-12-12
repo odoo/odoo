@@ -101,16 +101,16 @@ class L10nHuEdiConnection:
         self._parse_error_response(response_xml)
 
         encrypted_token = response_xml.findtext('api:encodedExchangeToken', namespaces=XML_NAMESPACES)
+        if not encrypted_token:
+            raise L10nHuEdiConnectionError(_('Missing token in response from NAV.'))
+
         token_validity_to = response_xml.findtext('api:tokenValidityTo', namespaces=XML_NAMESPACES)
         try:
             # Convert into a naive UTC datetime, since Odoo can't store timezone-aware datetimes
             token_validity_to = dateutil.parser.isoparse(token_validity_to).astimezone(timezone.utc).replace(tzinfo=None)
-        except ValueError:
+        except (TypeError, ValueError):
             _logger.warning('Could not parse token validity end timestamp!')
             token_validity_to = datetime.utcnow() + timedelta(minutes=5)
-
-        if not encrypted_token:
-            raise L10nHuEdiConnectionError(_('Missing token in response from NAV.'))
 
         try:
             token = decrypt_aes128(credentials['replacement_key'].encode(), b64decode(encrypted_token.encode())).decode()
@@ -421,8 +421,15 @@ class L10nHuEdiConnection:
     # === Helpers: Response parsing === #
 
     def _parse_error_response(self, response_xml):
-        error_code = response_xml.findtext('common:result/common:errorCode', namespaces=XML_NAMESPACES)
-        message = response_xml.findtext('common:result/common:message', namespaces=XML_NAMESPACES)
+        # GeneralErrorResponse nests errorCode/message under <result>, GeneralExceptionResponse doesn't.
+        error_code = (
+            response_xml.findtext('common:result/common:errorCode', namespaces=XML_NAMESPACES)
+            or response_xml.findtext('common:errorCode', namespaces=XML_NAMESPACES)
+        )
+        message = (
+            response_xml.findtext('common:result/common:message', namespaces=XML_NAMESPACES)
+            or response_xml.findtext('common:message', namespaces=XML_NAMESPACES)
+        )
         if error_code:
             errors = [f'{error_code}: {message}']
             for message_xml in response_xml.iterfind('api:technicalValidationMessages', namespaces=XML_NAMESPACES):
