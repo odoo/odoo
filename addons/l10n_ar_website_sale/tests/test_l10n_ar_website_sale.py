@@ -157,3 +157,31 @@ class TestL10nArWebsiteSale(TestArCommon):
                 'list_price': 1452.00,                # (1000+200) + 21%
                 'l10n_ar_price_tax_excluded': 1200.00,
             })
+
+    def test_shop_prices_with_variant_pricelist_rule(self):
+        """Both shop prices use the rule set on the variant the product page opens on."""
+        self._enable_pricelists()
+        self.env['product.template.attribute.line'].create({
+            'product_tmpl_id': self.product_1.id,
+            'attribute_id': self.color_attribute.id,
+            'value_ids': [Command.set([self.color_white.id, self.color_black.id])],
+        })
+        # The variant the product page opens on
+        default_variant = self.product_1._get_variant_for_combination(
+            self.product_1._get_first_possible_combination(),
+        )
+        self.pricelist.update({
+            'website_id': self.ar_website.id,
+            'item_ids': [Command.create({
+                'compute_price': 'fixed',
+                'fixed_price': 800.0,
+                'applied_on': '0_product_variant',
+                'product_id': default_variant.id,
+            })],
+        })
+        with MockRequest(self.env, website=self.ar_website, website_sale_current_pl=self.pricelist.id):
+            prices = self.product_1._get_sales_prices(self.ar_website)[self.product_1.id]
+        self.assertDictContains(prices, {
+            'price_reduce': 968.0,  # 800 + 21%
+            'l10n_ar_price_tax_excluded': 800.0,
+        })

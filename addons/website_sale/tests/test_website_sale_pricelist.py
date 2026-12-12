@@ -333,6 +333,40 @@ class TestWebsitePriceList(WebsiteSaleCommon):
             price = product_template._get_sales_prices(self.website)[product_template.id]['price_reduce']
             self.assertEqual(price, 18, msg)
 
+    def test_shop_prices_with_variant_pricelist_rule(self):
+        """The /shop grid and the search suggestions apply a pricelist rule set on the variant
+        the product page opens on.
+        """
+        pa = self.env['product.attribute'].create({'name': 'Attribute'})
+        pav1, pav2 = self.env['product.attribute.value'].create([
+            {'name': 'Value1', 'attribute_id': pa.id},
+            {'name': 'Value2', 'attribute_id': pa.id},
+        ])
+        template = self.env['product.template'].create({
+            'name': 'Two Variants',
+            'list_price': 100.0,
+            'taxes_id': [Command.clear()],
+            'website_published': True,
+            'attribute_line_ids': [Command.create({
+                'attribute_id': pa.id, 'value_ids': [Command.set([pav1.id, pav2.id])],
+            })],
+        })
+        self.pricelist.item_ids = [Command.create({
+            'applied_on': '0_product_variant',
+            'product_id': template._get_first_possible_variant_id(),
+            'compute_price': 'fixed',
+            'fixed_price': 80.0,
+        })]
+        mapping = {
+            'name': {'name': 'name', 'type': 'text', 'match': True},
+            'detail': {'name': 'price', 'type': 'html', 'display_currency': self.website.currency_id},
+        }
+        with MockRequest(self.env, website=self.website, website_sale_current_pl=self.pricelist.id):
+            shop_price = template._get_sales_prices(self.website)[template.id]['price_reduce']
+            [suggestion] = template._search_render_results(['id', 'name'], mapping, 'fa-shopping-cart', 5)
+        self.assertEqual(shop_price, 80.0)
+        self.assertIn('80.00', suggestion['price'])
+
     def test_pricelist_report_cost_based_restricted_to_internal_users(self):
         """ Portal users can read pricelists but not the product cost, so they must not be able
         to print a cost-based pricelist.
