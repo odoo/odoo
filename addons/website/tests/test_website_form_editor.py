@@ -1,7 +1,9 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from unittest.mock import patch
+
 from odoo.exceptions import AccessError, ValidationError
-from odoo.http import request
+from odoo.http import GeoIP, request
 from odoo.tests.common import TransactionCase, tagged
 
 from odoo.addons.base.tests.common import HttpCaseWithUserPortal
@@ -43,6 +45,17 @@ class TestWebsiteFormEditor(HttpCaseWithUserPortal):
             mail.email_to,
             self.env.company.email,
             'The email was not edited, the form should still have been sent to the company email')
+
+    def test_website_form_phone_geoip_prefix(self):
+        with patch.object(GeoIP, 'country_code', 'BE'):
+            self.start_tour('/contactus', 'website_form_phone_geoip_prefix')
+            mail = self.env['mail.mail'].search([], order='id desc', limit=1)
+            self.assertIn('john@doe.example.com', mail.body_html)
+            self.assertNotIn('+32', mail.body_html, "A phone left at the prefilled country code should not be sent")
+
+            contactus = self.env.ref('website.contactus')
+            contactus.arch_db = contactus.arch_db.replace('name="phone"', 'name="phone" required="1"')
+            self.start_tour('/contactus', 'website_form_required_phone_geoip_prefix')
 
     def test_website_form_conditional_required_checkboxes(self):
         self.start_tour('/', 'website_form_conditional_required_checkboxes', login="admin")
