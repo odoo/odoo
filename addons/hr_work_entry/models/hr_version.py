@@ -462,8 +462,6 @@ class HrVersion(models.Model):
         """Return the attendance intervals that produce worked time entries.
 
         Default: expected attendances minus absence and worked leaves.
-        ``hr_holidays_attendance`` also removes the days where the employee has real
-        ``hr.attendance`` records.
 
         :param Intervals attendances: expected attendances
         :param Intervals leaves: absence leaves
