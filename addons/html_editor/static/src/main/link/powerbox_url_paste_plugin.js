@@ -1,4 +1,5 @@
 import { Plugin } from "@html_editor/plugin";
+import { getActiveHotkey } from "@web/core/hotkeys/hotkey_service";
 
 /**
  * @typedef {import("@html_editor/core/user_command_plugin").UserCommand} UserCommand
@@ -14,11 +15,24 @@ export class MediaUrlPastePlugin extends Plugin {
         paste_url_overrides: this.openPowerboxOnUrlPaste.bind(this),
     };
 
+    setup() {
+        this.addDomListener(this.editable, "keydown", (ev) => {
+            this.isCtrlShiftV = getActiveHotkey(ev) === "control+shift+v";
+        });
+        this.addDomListener(this.editable, "keyup", () => {
+            delete this.isCtrlShiftV;
+        });
+    }
+
     /**
      * @param {string} text
      * @param {string} url
      */
     openPowerboxOnUrlPaste(text, url) {
+        if (this.isCtrlShiftV) {
+            // Paste the URL as link on Ctrl+Shift+V.
+            return;
+        }
         const commands = this.getResource("paste_media_url_command_providers")
             .map((provider) => provider(url))
             .filter(Boolean);
