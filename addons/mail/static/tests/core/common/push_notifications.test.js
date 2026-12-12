@@ -98,11 +98,21 @@ test("record push: message already read in inbox", async () => {
     ]);
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.NOTIFICATION);
-    await contains(".o-mail-MessagingMenuItem:has(:text('You: Unread message'))");
+    await contains(".o-mail-MessageInCard:has(:text('Unread message'))");
     await click("button:text('All')");
+<<<<<<< daffd481f8206298c60c9f7fa352e53b982f6dc8
     await contains(".o-mail-MessagingMenuItem:has(:text('You: Read message'))");
     patch(parent.document, { hasFocus: () => false });
     patch(window.navigator.serviceWorker, {
+||||||| 52348e18105bc9db7eb511fcdd4b4bf0aafc10e0
+    await contains(".o-mail-MessagingMenuItem:has(:text('You: Read message'))");
+    patchWithCleanup(parent.document, { hasFocus: () => false });
+    patchWithCleanup(browser.navigator.serviceWorker, {
+=======
+    await contains(".o-mail-MessageInCard:has(:text('Read message'))");
+    patchWithCleanup(parent.document, { hasFocus: () => false });
+    patchWithCleanup(browser.navigator.serviceWorker, {
+>>>>>>> 6c850d9780420dd2cac817f54db2d4713416b711
         controller: {
             postMessage(message) {
                 expect.step(message.payload.correlationId);

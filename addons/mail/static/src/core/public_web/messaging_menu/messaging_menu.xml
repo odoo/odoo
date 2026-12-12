@@ -14,6 +14,7 @@
         <t t-call="mail.MessagingMenu-navigation"/>
         <!-- Peeking, the list floats `m-1` inset; its padding and corners shrink as much. -->
         <div class="o-mail-MessagingMenu d-flex flex-column flex-grow-1 overflow-hidden min-h-0 min-w-0"
+<<<<<<< daffd481f8206298c60c9f7fa352e53b982f6dc8
             t-att-class="{
                 'border': this.ancestors.inDiscussApp or this.ui.isSmall(),
                 'rounded-4': this.ui.isSmall(),
@@ -22,6 +23,17 @@
                 'rounded-3 shadow-lg m-1': this.peek.isOpen(),
             }">
             <div class="o-mail-MessagingMenu-searchContainer d-flex flex-column o-gap-2_5" t-att-class="{ 'o-p-2_5': !this.peek.isOpen(), 'px-2 pt-2 o-pb-2_5': this.peek.isOpen() }">
+||||||| 52348e18105bc9db7eb511fcdd4b4bf0aafc10e0
+            t-att-class="this.env.inDiscussApp or this.ui.isSmall ? 'rounded-4 border': 'rounded-0 border-start'">
+            <div class="o-mail-MessagingMenu-searchContainer d-flex flex-column gap-2 px-2 o-py-2_5">
+=======
+            t-att-class="{
+                'rounded-4 border': this.env.inDiscussApp or this.ui.isSmall,
+                'rounded-0 border-start': !this.env.inDiscussApp and !this.ui.isSmall,
+                'o-cards': this.cards,
+            }">
+            <div class="o-mail-MessagingMenu-searchContainer d-flex flex-column gap-2 px-2 o-py-2_5">
+>>>>>>> 6c850d9780420dd2cac817f54db2d4713416b711
                 <div class="o-mail-MessagingMenu-searchRow d-flex align-items-stretch gap-1">
                     <t t-foreach="this.activeTab().actions" t-as="action" t-key="action.id">
                         <div t-if="action.subActions?.length" class="d-flex flex-shrink-0">
@@ -58,7 +70,13 @@
                     />
                 </div>
             </div>
+<<<<<<< daffd481f8206298c60c9f7fa352e53b982f6dc8
             <div t-ref="this.tabContentRef" class="o-mail-MessagingMenu-tabContent d-flex flex-column overflow-auto o-scrollbar-thin flex-grow-1 o-gap-0_5" t-att-class="{ 'px-2': !this.peek.isOpen(), 'px-1': this.peek.isOpen() }">
+||||||| 52348e18105bc9db7eb511fcdd4b4bf0aafc10e0
+            <div t-ref="this.tabContentRef" class="o-mail-MessagingMenu-tabContent d-flex flex-column overflow-auto o-scrollbar-thin flex-grow-1 o-px-1_5 o-gap-0_5">
+=======
+            <div t-ref="this.tabContentRef" class="o-mail-MessagingMenu-tabContent d-flex flex-column overflow-auto o-scrollbar-thin flex-grow-1 o-px-1_5" t-att-class="{ 'o-gap-0_5': !this.cards, 'gap-2': this.cards }">
+>>>>>>> 6c850d9780420dd2cac817f54db2d4713416b711
                 <NotificationItem
                     t-if="this.showPushPermissionRequest"
                     className="'bg-info o-my-0_5'"
@@ -76,12 +94,24 @@
                     </t>
                 </NotificationItem>
                 <t name="messagingMenuExtraItems"/>
-                <MessagingMenuItem
-                    t-foreach="this.messages()" t-as="message" t-key="message.localId"
-                    message="message"
-                    activeTab="this.activeTab"
-                    onClick="this.onClickMessage"
-                />
+                <t t-if="this.cards">
+                    <t t-foreach="this.messagesByDay()" t-as="day" t-key="day">
+                        <DateSection date="day" className="'pt-2'"/>
+                        <MessageInCard
+                            t-foreach="day_value" t-as="message" t-key="message.localId"
+                            message="message"
+                            onOpen="this.onClickMessage"
+                        />
+                    </t>
+                </t>
+                <t t-else="">
+                    <MessagingMenuItem
+                        t-foreach="this.messages()" t-as="message" t-key="message.localId"
+                        message="message"
+                        activeTab="this.activeTab"
+                        onClick="this.onClickMessage"
+                    />
+                </t>
                 <t t-if="this.isEmpty">
                     <MessagingMenuEmpty t-if="this.noSearchResultText" title="this.noSearchResultText"/>
                     <t t-elif="this.activeTab().getLoadStatus(this.state().selectedFilter, this.state().activePluginFilters) === 'loaded'">
