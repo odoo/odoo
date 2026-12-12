@@ -1706,7 +1706,7 @@ class PosOrder(models.Model):
 
         total_payments_by_session = {}
         for order in self - globally_invoiced:
-            payments = order._prepare_account_move_line_data_for_payments(
+            payments = order.with_company(order.company_id)._prepare_account_move_line_data_for_payments(
                 order.partner_id,
             )
 
@@ -1771,7 +1771,7 @@ class PosOrder(models.Model):
                 payment_line = pm._create_payment_line(
                     session,
                     metadata['amount'],
-                    self.partner_id.property_account_receivable_id,
+                    self.partner_id.with_company(session.company_id).property_account_receivable_id,
                     f"POS Order {name_str}",
                     self.partner_id,
                     metadata['foreign_currency_id'].id,
