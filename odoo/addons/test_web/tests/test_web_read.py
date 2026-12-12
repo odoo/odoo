@@ -125,7 +125,7 @@ class TestUnityRead(TransactionCase):
                 'display_name': 'introduction to OWL',
                 'author_id': {
                     'id': self.author.id,
-                    'display_name': 'ged',
+                    'display_name': 'Restricted record',
                 },
             },
         ])
