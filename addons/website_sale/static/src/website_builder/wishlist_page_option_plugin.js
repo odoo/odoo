@@ -19,16 +19,28 @@ export class WishlistPageOptionPlugin extends Plugin {
         product_design_list_to_save: {
             selector: ".o_wishlist_table",
             getData(el) {
-                const productOptClasses = Array.from(el.classList).filter((className) =>
-                    className.startsWith("o_wsale_products_opt_")
-                );
-                return {
+                const data = {
                     wishlist_grid_columns: parseInt(el.dataset.wishlistGridColumns) || 5,
                     wishlist_mobile_columns: parseInt(el.dataset.wishlistMobileColumns) || 2,
-                    wishlist_gap:
-                        el.style.getPropertyValue("--o-wsale-wishlist-grid-gap") || "16px",
-                    wishlist_opt_products_design_classes: productOptClasses.join(" "),
                 };
+
+                const gap = el.style.getPropertyValue("--o-wsale-wishlist-grid-gap").trim();
+                if (gap && gap !== el.dataset.initialGap) {
+                    data.wishlist_gap = gap;
+                }
+                const designClasses = Array.from(el.classList)
+                    .filter((className) => className.startsWith("o_wsale_products_opt_"))
+                    .sort()
+                    .join(" ");
+                const initialDesignClasses = el.dataset.initialDesignClasses
+                    .split(" ")
+                    .filter(Boolean)
+                    .sort()
+                    .join(" ");
+                if (designClasses && designClasses !== initialDesignClasses) {
+                    data.wishlist_opt_products_design_classes = designClasses;
+                }
+                return data;
             },
         },
     };
