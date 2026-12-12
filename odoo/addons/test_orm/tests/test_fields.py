@@ -3645,6 +3645,75 @@ class TestX2many(TransactionExpressionCase):
         for line in lines:
             self.assertEqual(len(line.tags), 3)
 
+    def test_create_without_read_access_to_m2m_comodel(self):
+        Host = self.env['test_orm.attachment.host']
+        # Add a Char field dynamically to the test model.
+        # This avoids modifying the Python definition of test_orm.attachment.host
+        # just to provide a regular field value in this test.
+        self.env["ir.model.fields"].create({
+            'name': 'x_name',
+            'model_id': self.env['ir.model']._get_id(Host._name),
+            'field_description': 'Test Name',
+            'ttype': 'char',
+            'state': 'manual',
+        })
+        user = new_test_user(
+            self.env,
+            login='test_user',
+            groups='base.group_user',
+        )
+        self.env['ir.model.access'].create({
+            'name': 'test_attachment_host_user (full access)',
+            'model_id': self.env['ir.model']._get_id(Host._name),
+            'group_id': self.env.ref('base.group_user').id,
+            'perm_read': True,
+            'perm_write': True,
+            'perm_create': True,
+            'perm_unlink': True,
+        })
+        # The user has no read access to the comodel of m2m_attachment_ids.
+        # The field is explicitly included in the create values, even though
+        # it is empty in this test.
+        #
+        # Other modules may add this field to create values, for example through
+        # inherited create() methods or defaults, with empty or non-empty relation
+        # commands. Processing the field during create() must not fail merely
+        # because the user cannot read the comodel.
+        host = Host.with_user(user).create({
+            "x_name": "Test host",
+            "m2m_attachment_ids": [],
+        })
+        # Check that the host was created and the regular field was stored correctly
+        self.assertEqual(host.x_name, "Test host")
+
+    def test_copy_many2many_bypass_search_access(self):
+        # Create records as administrator
+        host = self.env['test_orm.attachment.host'].create({})
+        attachment = self.env['test_orm.attachment'].create({
+            'res_model': host._name,
+            'res_id': host.id,
+        })
+        host.real_m2m_attachment_ids = [Command.link(attachment.id)]
+        # Give the user access to the host, but not to attachments
+        user = new_test_user(
+            self.env,
+            login='test_user',
+            groups='base.group_user',
+        )
+        self.env['ir.model.access'].create({
+            'name': 'test_attachment_host_user',
+            'model_id': self.env['ir.model']._get_id(host._name),
+            'group_id': self.env.ref('base.group_user').id,
+            'perm_read': True,
+            'perm_write': True,
+            'perm_create': True,
+            'perm_unlink': False,
+        })
+        host_user = host.with_user(user)
+        # Copy must work despite the lack of access to the comodel
+        copied_host = host_user.copy()
+        self.assertEqual(copied_host.sudo().real_m2m_attachment_ids, host.real_m2m_attachment_ids)
+
     def test_custom_m2m(self):
         model_id = self.env['ir.model']._get_id('res.partner')
         field = self.env['ir.model.fields'].create({
