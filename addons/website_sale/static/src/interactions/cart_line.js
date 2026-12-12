@@ -4,7 +4,7 @@ import { browser } from '@web/core/browser/browser';
 import { registry } from '@web/core/registry';
 import { rpc } from '@web/core/network/rpc';
 import { redirect } from '@web/core/utils/urls';
-import wSaleUtils from '@website_sale/js/website_sale_utils';
+import wSaleUtils from '@website_sale/website_sale_utils';
 
 export class CartLine extends Interaction {
     static selector = '.o_cart_product';

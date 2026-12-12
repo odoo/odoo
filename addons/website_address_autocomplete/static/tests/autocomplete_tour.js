@@ -4,7 +4,7 @@ import { registry } from "@web/core/registry";
 
 registry.category("web_tour.tours").add('autocomplete_tour', {
     steps: () => {
-        const tourUtils = odoo.loader.modules.get("@website_sale/js/tours/tour_utils");
+        const tourUtils = odoo.loader.modules.get("@website_sale/../tests/tours/tour_utils");
         return [
         ...tourUtils.addToCart({ productName: "A test product", expectUnloadPage: true }),
         tourUtils.goToCart(),

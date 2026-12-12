@@ -1,7 +1,7 @@
 import { registry } from "@web/core/registry";
 import { stepUtils } from "@web_tour/tour_utils";
-import configuratorTourUtils from "@sale/js/tours/product_configurator_tour_utils";
-import * as tourUtils from "@sale/js/tours/tour_utils";
+import configuratorTourUtils from "@sale/../tests/tours/product_configurator_tour_utils";
+import * as tourUtils from "@sale/../tests/tours/tour_utils";
 
 let optionVariantImage;
 

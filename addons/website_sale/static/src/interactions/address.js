@@ -1,6 +1,6 @@
 import { CustomerAddress } from '@portal/interactions/address';
 import { patch } from '@web/core/utils/patch';
-import { AlertBanner } from '@website_sale/js/components/alert_banner/alert_banner';
+import { AlertBanner } from '@website_sale/components/alert_banner/alert_banner';
 
 patch(CustomerAddress.prototype, {
     // /shop/address
