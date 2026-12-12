@@ -1816,15 +1816,16 @@ class TestPointOfSaleFlow(CommonPosTest):
         self.assertEqual(messages['SYNCHRONISATION'].get('deleted_record_ids'), {'pos.snooze': [snooze.id]})
 
     def test_close_session_snoozes_keeps_other_configs(self):
-        """ Closing a session only removes the session snoozes of its own config """
+        """ Closing a session only removes the session snoozes of its own config, indefinite ones are kept """
         self.pos_config_usd.open_ui()
         self.pos_config_eur.open_ui()
         snoozes = self.env['pos.snooze'].create([{
             'product_template_id': self.ten_dollars_no_tax.id,
             'pos_config_id': config.id,
             'start_time': fields.Datetime.now(),
-        } for config in (self.pos_config_usd, self.pos_config_eur)])
+            'is_indefinite': is_indefinite,
+        } for config, is_indefinite in ((self.pos_config_usd, False), (self.pos_config_usd, True), (self.pos_config_eur, False))])
 
         self.pos_config_usd.close_session_snoozes()
 
-        self.assertEqual(snoozes.exists().pos_config_id, self.pos_config_eur)
+        self.assertEqual(snoozes.exists(), snoozes[1:])
