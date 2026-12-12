@@ -152,7 +152,11 @@ async function autoHideMenu(el, options) {
         let maxWidth = 0;
 
         if (!maxWidth) {
-            maxWidth = computeFloatOuterWidthWithMargins(el, true, true, true);
+            // The menu's auto margins are free space for its items, its other
+            // margins (e.g. `me-4`) are not: count the auto ones only.
+            maxWidth = el.getBoundingClientRect().width
+                + computeFloatOuterWidthWithMargins(el, true, true, true)
+                - computeFloatOuterWidthWithMargins(el, true, true, false);
             var style = window.getComputedStyle(el);
             maxWidth -= (parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) + parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth));
             maxWidth -= unfoldableItems.reduce((sum, el) => sum + computeFloatOuterWidthWithMargins(el, true, true, false), 0);
