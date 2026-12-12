@@ -173,7 +173,18 @@ patch(PosStore.prototype, {
                 Object.assign(oldChanges[idx], pointsAdded[idx]);
             }
             if (pointsAdded.length < oldChanges.length || !order._programIsApplicable(program)) {
-                const removedIds = oldChanges.map((pe) => pe.coupon_id);
+                // Only remove the changes the program no longer gives, manual ones are matched first
+                const changeKey = (pe) => `${pe.points}-${pe.barcode || ""}`;
+                const remaining = {};
+                for (const pa of pointsAdded) {
+                    remaining[changeKey(pa)] = (remaining[changeKey(pa)] || 0) + 1;
+                }
+                const removedIds = [
+                    ...oldChanges.filter((pe) => pe.manual),
+                    ...oldChanges.filter((pe) => !pe.manual),
+                ]
+                    .filter((pe) => !(remaining[changeKey(pe)]-- > 0))
+                    .map((pe) => pe.coupon_id);
                 order.uiState.couponPointChanges = Object.fromEntries(
                     Object.entries(order.uiState.couponPointChanges).filter(
                         ([k, pe]) => !removedIds.includes(pe.coupon_id)
