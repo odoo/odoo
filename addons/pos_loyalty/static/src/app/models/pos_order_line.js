@@ -119,11 +119,14 @@ patch(PosOrderline.prototype, {
      * @returns {boolean}
      */
     isGlobalDiscountApplicable() {
+        return !this.isPaymentRewardLine && super.isGlobalDiscountApplicable();
+    },
+    get isPaymentRewardLine() {
         const programType = this.card_id?.program_id?.program_type;
-        if (this.is_reward_line && ["gift_card", "ewallet"].includes(programType)) {
-            return false;
-        }
-        return super.isGlobalDiscountApplicable();
+        return Boolean(this.is_reward_line && ["gift_card", "ewallet"].includes(programType));
+    },
+    canBeSplit() {
+        return !this.isPaymentRewardLine && super.canBeSplit();
     },
     /**
      * A trigger-product line sells a payment instrument (gift card / eWallet top-up), not
