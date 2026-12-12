@@ -1,11 +1,12 @@
 from odoo.exceptions import UserError, ValidationError
-from odoo.tests import tagged
+from odoo.tests import HttpCase, tagged
+from odoo.tests.common import new_test_user
 
 from . import common
 
 
 @tagged('post_install_l10n', 'post_install', '-at_install')
-class TestResPartner(common.TestArCommon):
+class TestResPartner(common.TestArCommon, HttpCase):
 
     def test_l10n_ar_is_company(self):
         """Check that `is_company` is computed correctly for AR and non-AR partners."""
@@ -199,3 +200,36 @@ class TestResPartner(common.TestArCommon):
         company = contact._create_parent_from_name("AR Company")
         self.assertEqual(company.l10n_ar_afip_responsibility_type_id, ri)
         self.assertEqual(contact.l10n_ar_afip_responsibility_type_id, ri)
+
+    def test_update_phone_with_unchanged_arca_responsibility(self):
+        partner = self.res_partner_gritti_mono
+        portal_user = new_test_user(
+            self.env, login='portal_mono', groups='base.group_portal',
+            partner_id=partner.id, company_id=self.company_ri.id,
+        )
+        self._create_invoice_ar(partner_id=partner, post=True)
+
+        responsibility = partner.l10n_ar_afip_responsibility_type_id
+        phone = '+54 341 555 1234'
+        self.authenticate(portal_user.login, portal_user.login)
+        response = self.url_open('/my/address/submit', data={
+            'csrf_token': self.csrf_token(),
+            'partner_id': partner.id,
+            'address_type': 'billing',
+            'name': partner.name,
+            'email': partner.email,
+            'street': partner.street,
+            'city': partner.city,
+            'zip': partner.zip,
+            'state_id': partner.state_id.id,
+            'country_id': partner.country_id.id,
+            'phone': phone,
+            'vat': partner.vat,
+            'l10n_ar_afip_responsibility_type_id': responsibility.id,
+        }).json()
+
+        self.assertEqual(response, {'redirectUrl': '/my/addresses'})
+        self.assertRecordValues(partner, [{
+            'phone': phone,
+            'l10n_ar_afip_responsibility_type_id': responsibility.id,
+        }])
