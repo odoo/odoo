@@ -419,3 +419,14 @@ class TestEdiTbaiXmls(TestEsEdiTbaiCommon):
             edi_document._generate_xml(self.out_invoice._l10n_es_tbai_get_values(cancel=False))
             xml_doc = edi_document._get_xml()
         self.assertEqual(xml_doc.findtext('.//DetalleNoSujeta/Importe'), '4164.52')
+
+    def test_certificate_issuer_without_ou(self):
+        """ FNMT "AC REPRESENTACIÓN G2" certificates have no OU in their issuer, but an organizationIdentifier. """
+        certificate = self.env['certificate.certificate'].create({
+            'name': 'Test certificate',
+            'content': self.file_read('l10n_es_edi_tbai/tests/certificates/fnmt_g2_issuer_without_ou.pem'),
+        })
+        self.assertEqual(
+            certificate._l10n_es_edi_tbai_get_issuer(),
+            'CN=AC REPRESENTACIÓN G2,2.5.4.97=VATES-A00000000,O=FNMT-RCM,C=ES',
+        )
