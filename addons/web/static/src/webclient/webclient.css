@@ -229,7 +229,8 @@ kbd {
 }
 
 .o_web_client.o_touch_device {
-  .btn:not(.btn-link-inline) {
+  /* Link buttons in HTML content keep the size chosen in the editor. */
+  .btn:not(.btn-link-inline, :where(.odoo-editor-editable, .o_readonly) a) {
       &, .btn-sm {
         &:where(:not(.dropdown-item)) {
           font-size: var(--o-bs-font-size-base);
