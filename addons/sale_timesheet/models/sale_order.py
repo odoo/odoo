@@ -13,8 +13,8 @@ class SaleOrder(models.Model):
 
     timesheet_count = fields.Float(string='Timesheet activities', compute='_compute_timesheet_count', groups="hr_timesheet.group_hr_timesheet_user", export_string_translation=False)
     timesheet_encode_uom_id = fields.Many2one('uom.uom', related='company_id.timesheet_encode_uom_id', export_string_translation=False)
-    timesheet_total_duration = fields.Integer("Timesheet Total Duration", compute='_compute_timesheet_total_duration',
-        help="Total recorded duration, expressed in the encoding UoM, and rounded to the unit", compute_sudo=True,
+    timesheet_total_duration = fields.Float("Timesheet Total Duration", compute='_compute_timesheet_total_duration',
+        help="Total recorded duration, expressed in the encoding UoM", compute_sudo=True,
         groups="hr_timesheet.group_hr_timesheet_user", export_string_translation=False)
     show_hours_recorded_button = fields.Boolean(compute="_compute_show_hours_recorded_button", groups="hr_timesheet.group_hr_timesheet_user", export_string_translation=False, compute_sudo=True)
 
@@ -42,10 +42,10 @@ class SaleOrder(models.Model):
         for sale_order in self:
             total_time = sale_order.company_id.project_time_mode_id._compute_quantity(
                 timesheet_unit_amount_dict[sale_order.id],
-                sale_order.timesheet_encode_uom_id,
+                self.env.ref('uom.product_uom_hour'),
                 rounding_method='HALF-UP',
             )
-            sale_order.timesheet_total_duration = round(total_time)
+            sale_order.timesheet_total_duration = total_time
 
     def _compute_field_value(self, field):
         if field.name != 'invoice_status' or self.env.context.get('mail_activity_automation_skip'):

@@ -20,9 +20,9 @@ class AccountMove(models.Model):
     )
     timesheet_count = fields.Integer("Number of timesheets", compute='_compute_timesheet_count', compute_sudo=True, export_string_translation=False)
     timesheet_encode_uom_id = fields.Many2one('uom.uom', related='company_id.timesheet_encode_uom_id', export_string_translation=False)
-    timesheet_total_duration = fields.Integer("Timesheet Total Duration",
+    timesheet_total_duration = fields.Float("Timesheet Total Duration",
         compute='_compute_timesheet_total_duration', compute_sudo=True,
-        help="Total recorded duration, expressed in the encoding UoM, and rounded to the unit")
+        help="Total recorded duration, expressed in the encoding UoM")
 
     @api.depends('timesheet_ids', 'company_id.timesheet_encode_uom_id')
     def _compute_timesheet_total_duration(self):
@@ -37,10 +37,10 @@ class AccountMove(models.Model):
         for invoice in self:
             total_time = invoice.company_id.project_time_mode_id._compute_quantity(
                 timesheet_unit_amount_dict[invoice.id],
-                invoice.timesheet_encode_uom_id,
+                self.env.ref('uom.product_uom_hour'),
                 rounding_method='HALF-UP',
             )
-            invoice.timesheet_total_duration = round(total_time)
+            invoice.timesheet_total_duration = total_time
 
     @api.depends('timesheet_ids')
     def _compute_timesheet_count(self):
