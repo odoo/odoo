@@ -12,7 +12,7 @@ declare module "plugins" {
     import { on_content_inserted_handlers, fragment_to_insert_processors, on_will_set_tag_handlers, DomPlugin, system_attributes, system_classes, system_style_properties, on_will_insert_handlers, can_insert_block_in_parent_predicates } from "@html_editor/core/dom_plugin";
     import { are_inlines_allowed_at_root_predicates } from "@html_editor/core/no_inline_root_plugin";
     import { DomReferenceMapPlugin, serializable_descendants_processors } from "@html_editor/core/dom_reference_map_plugin";
-    import { can_format_content_predicates, format_specs, redundant_format_selectors, is_format_class_predicates, before_format_handlers, formattable_node_providers, FormatPlugin, can_remove_format_predicates, is_node_in_same_block_segment_predicates, on_all_formats_removed_handlers, on_format_applied_handlers, on_format_requested_handlers, on_collapsed_formats_removed_handlers } from "@html_editor/core/format_plugin";
+    import { can_format_content_predicates, format_specs, redundant_format_selectors, is_format_class_predicates, is_format_splittable_predicates, before_format_handlers, format_target_providers, FormatPlugin, can_remove_format_predicates, is_node_in_same_block_segment_predicates, on_all_formats_removed_handlers, on_format_applied_handlers, on_format_requested_handlers, on_collapsed_formats_removed_handlers } from "@html_editor/core/format_plugin";
     import { HistoryPlugin, history_commit_data_properties, on_apply_history_commit_handlers, on_history_commit_restored_handlers, on_irreversible_history_commit_applied_handlers, on_revert_history_commit_handlers, on_committed_to_history_handlers, on_will_reset_history_handlers, on_history_commit_redone_handlers, on_history_commit_undone_handlers, on_savepoint_restored_handlers, on_will_rebase_history_handlers, on_history_rebased_handlers, on_remote_history_commit_applied_handlers, on_will_preview_handlers, on_pending_changes_unstashed_handlers, on_history_reset_handlers, on_will_invalidate_pending_changes_handlers, has_history_commit_changes_predicates, is_history_commit_reversible_predicates, pending_history_commit_data_processors, save_point_history_commit_data_processors, snapshot_history_commit_data_processors } from "@html_editor/core/history_plugin";
     import { on_beforeinput_handlers, on_input_handlers } from "@html_editor/core/input_plugin";
     import { on_will_break_line_handlers, insert_line_break_element_overrides, LineBreakPlugin } from "@html_editor/core/line_break_plugin";
@@ -30,7 +30,7 @@ declare module "plugins" {
     import { fragment_to_insert_within_pre_processors } from "@html_editor/main/code_block_plugin";
     import { EmojiPlugin } from "@html_editor/main/emoji_plugin";
     import { feff_providers, FeffPlugin, is_feff_legit_predicates, selectors_for_feff_providers } from "@html_editor/main/feff_plugin";
-    import { apply_background_color_processors, apply_color_style_overrides, apply_color_overrides, color_combination_providers, ColorPlugin, background_color_processors, on_color_requested_handlers, before_color_element_processors } from "@html_editor/main/font/color_plugin";
+    import { apply_color_style_overrides, color_combination_providers, ColorPlugin, background_color_processors, before_color_element_processors } from "@html_editor/main/font/color_plugin";
     import { ColorUIPlugin, selected_background_color_providers } from "@html_editor/main/font/color_ui_plugin";
     import { font_type_items } from "@html_editor/main/font/font_type_plugin";
     import { hint_targets_providers, HintPlugin } from "@html_editor/main/hint_plugin";
@@ -146,7 +146,6 @@ declare module "plugins" {
         on_apply_history_commit_handlers: on_apply_history_commit_handlers;
         on_beforeinput_handlers: on_beforeinput_handlers;
         on_collapsed_formats_removed_handlers: on_collapsed_formats_removed_handlers;
-        on_color_requested_handlers: on_color_requested_handlers;
         on_committed_to_history_handlers: on_committed_to_history_handlers;
         on_component_mounted_handlers: on_component_mounted_handlers;
         on_content_inserted_handlers: on_content_inserted_handlers;
@@ -201,7 +200,6 @@ declare module "plugins" {
 
         // Overrides
         apply_color_style_overrides: apply_color_style_overrides;
-        apply_color_overrides: apply_color_overrides;
         delete_backward_line_overrides: delete_backward_line_overrides;
         delete_backward_overrides: delete_backward_overrides;
         delete_backward_word_overrides: delete_backward_word_overrides;
@@ -230,6 +228,7 @@ declare module "plugins" {
         is_char_tangible_for_keyboard_navigation_predicates: is_char_tangible_for_keyboard_navigation_predicates;
         is_classlist_mutation_savable_predicates: is_classlist_mutation_savable_predicates;
         is_format_class_predicates: is_format_class_predicates;
+        is_format_splittable_predicates: is_format_splittable_predicates;
         is_history_commit_reversible_predicates: is_history_commit_reversible_predicates;
         is_link_allowed_on_selection_predicates: is_link_allowed_on_selection_predicates;
         is_link_eligible_for_visual_indication_predicates: is_link_eligible_for_visual_indication_predicates;
@@ -243,7 +242,6 @@ declare module "plugins" {
         are_inlines_allowed_at_root_predicates: are_inlines_allowed_at_root_predicates;
 
         // Processors
-        apply_background_color_processors: apply_background_color_processors;
         attributes_mutation_value_processors: attributes_mutation_value_processors;
         background_color_processors: background_color_processors;
         before_color_element_processors: before_color_element_processors;
@@ -270,7 +268,7 @@ declare module "plugins" {
         content_editable_providers: content_editable_providers;
         content_not_editable_providers: content_not_editable_providers;
         feff_providers: feff_providers;
-        formattable_node_providers: formattable_node_providers;
+        format_target_providers: format_target_providers;
         hint_targets_providers: hint_targets_providers;
         image_name_providers: image_name_providers;
         paste_media_url_command_providers: paste_media_url_command_providers;
