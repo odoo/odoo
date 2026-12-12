@@ -54,3 +54,17 @@ test("showComboSelectionPage", async () => {
     combo.qty_max = 3;
     expect(product.showComboSelectionPage()).toMatchObject(defaultReturnValue);
 });
+
+test("selfImageUrl", async () => {
+    const store = await setupSelfPosEnv();
+    const template = store.models["product.template"].get(5);
+    const variant = template.product_variant_ids[0];
+
+    template.image_128 = "product-image";
+    expect(variant.selfImageUrl).toBe(
+        `/web/image/product.product/${variant.id}/image_512?unique=${variant.write_date}`
+    );
+
+    template.image_128 = false;
+    expect(variant.selfImageUrl).toBe("/pos_self_order/static/img/restaurant_placeholder.png");
+});
