@@ -162,10 +162,10 @@ class HrLeaveReportCalendar(models.Model):
         current_user = self.env.user
         if current_user.has_group('hr_holidays.group_hr_holidays_user'):
             # If the user is a leave manager, approve the leave
-            self.leave_id.action_approve()
+            return self.leave_id.action_approve()
         elif self.leave_manager_id == current_user and self.sudo().work_entry_type_id.leave_validation_type in ('manager', 'both'):
             # If the user is the employee's time off approver, approve the leave
-            self.sudo().leave_id.sudo(False).action_approve()
+            return self.sudo().leave_id.sudo(False).action_approve()
         else:
             # If the user is not a leave manager, raise an error
             raise ValidationError(self.env._("You are not allowed to approve this leave request."))
@@ -174,10 +174,10 @@ class HrLeaveReportCalendar(models.Model):
         current_user = self.env.user
         if current_user.has_group('hr_holidays.group_hr_holidays_user'):
             # If the user is a leave manager, refuse the leave
-            self.leave_id.action_refuse()
+            return self.leave_id.action_refuse()
         elif self.leave_manager_id == current_user and self.sudo().work_entry_type_id.leave_validation_type in ('manager', 'both'):
             # If the user is the employee's time off approver, refuse the leave
-            self.sudo().leave_id.sudo(False).action_refuse()
+            return self.sudo().leave_id.sudo(False).action_refuse()
         else:
             # If the user is not a leave manager, raise an error
             raise ValidationError(self.env._("You are not allowed to refuse this leave request."))

@@ -2207,25 +2207,54 @@ class HrLeave(models.Model):
         validate it, otherwise to ``'validate1'`` (first approval of a type validated twice)
         when the user can approve it. Time off officers can validate in one step.
 
+        Requests already validated are ignored. So are the ones the user cannot process, with
+        a warning telling how many.
+
         :param bool check_state: ``False`` to skip the rights check: types validated twice go
             to ``'validate1'``, others are validated
-        :raise UserError: when the user can neither approve nor validate a request
+        :return: ``True``, or a warning notification when some requests could not be approved
         """
         current_employee = self.env.user.employee_id
         leave_to_approve = self.env['hr.leave']
         leave_to_validate = self.env['hr.leave']
+        skipped_count = 0
         for leave in self:
+            if leave.state == 'validate':
+                continue
             if check_state and leave.can_validate or not check_state and leave.validation_type != "both":
                 leave_to_validate += leave
             elif check_state and leave.can_approve or not check_state and leave.validation_type == 'both':
                 leave_to_approve += leave
-            else:
-                raise UserError(self.env._('You cannot approve this leave.'))
+            elif leave.state != 'validate1':
+                # 'validate1' is the state this user could have brought the request to
+                skipped_count += 1
         leave_to_approve.write({'state': 'validate1', 'first_approver_id': current_employee.id})
         leave_to_validate._action_validate(check_state)
         if not self.env.context.get('leave_fast_create'):
-            self.activity_update()
-        return True
+            (leave_to_approve | leave_to_validate).activity_update()
+        return self._get_skipped_requests_notification(
+            skipped_count,
+            self.env._("%(count)s request(s) could not be approved.", count=skipped_count),
+        )
+
+    def _get_skipped_requests_notification(self, skipped_count, message):
+        """Return a warning toast for the skipped requests, ``True`` when none were.
+
+        :param int skipped_count: number of requests that could not be processed
+        :param str message: translated message to show
+        :rtype: dict | bool
+        """
+        if not skipped_count:
+            return True
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'type': 'warning',
+                'message': message,
+                'sticky': False,
+            },
+        }
 
     def action_back_to_approval(self):
         """Reset to ``'confirm'`` the requests the user may reset; others are ignored."""
@@ -2412,27 +2441,33 @@ class HrLeave(models.Model):
     def action_refuse(self):
         """Refuse requests to approve or approved: the resource leaves and meetings are removed.
 
-        :raise UserError: when a request is not ``'confirm'``, ``'validate1'`` or ``'validate'``
+        Requests already refused are ignored. So are the ones the user cannot refuse, with a
+        warning telling how many.
+
+        :return: ``True``, or a warning notification when some requests could not be refused
         """
         current_employee = self.env.user.employee_id
-        if any(holiday.state not in ['confirm', 'validate', 'validate1'] for holiday in self):
-            raise UserError(_('Time off request must be confirmed or validated in order to refuse it.'))
+        to_refuse = self.filtered(lambda hol: hol.state in ('confirm', 'validate', 'validate1') and hol.can_refuse)
+        skipped_count = len(self.filtered(lambda hol: hol.state != 'refuse') - to_refuse)
 
-        self._notify_manager()
-        validated_holidays = self.filtered(lambda hol: hol.state == 'validate1')
+        to_refuse._notify_manager()
+        validated_holidays = to_refuse.filtered(lambda hol: hol.state == 'validate1')
         validated_holidays.with_context(skip_time_rules=True).write({'state': 'refuse', 'first_approver_id': current_employee.id})
-        (self - validated_holidays).with_context(skip_time_rules=True).write({'state': 'refuse', 'second_approver_id': current_employee.id})
+        (to_refuse - validated_holidays).with_context(skip_time_rules=True).write({'state': 'refuse', 'second_approver_id': current_employee.id})
         # Delete the meeting
-        self.mapped('meeting_id').write({'active': False})
+        to_refuse.mapped('meeting_id').write({'active': False})
         # Post a second message, more verbose than the tracking message
-        for holiday in self:
+        for holiday in to_refuse:
             if holiday.employee_id.user_id:
                 holiday.message_post(
                     body=_('Your %(work_entry_type)s planned on %(date)s has been refused', work_entry_type=holiday.work_entry_type_id.display_name, date=holiday.date_from),
                     partner_ids=holiday.employee_id.user_id.partner_id.ids)
 
-        self.activity_update()
-        return True
+        to_refuse.activity_update()
+        return self._get_skipped_requests_notification(
+            skipped_count,
+            self.env._("%(count)s request(s) could not be refused.", count=skipped_count),
+        )
 
     def _notify_manager(self):
         """Notify the time off approver of the employee when a request it approved is refused."""

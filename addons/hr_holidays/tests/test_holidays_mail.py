@@ -63,9 +63,8 @@ class TestHolidaysMail(TestHrHolidaysCommon, MailCase):
                 'request_date_to': date.today() + relativedelta(day=3),
                 'employee_id': self.admin_employee.id,
             }
-            leave = self.env['hr.leave'].create(leave_vals)
-            leave.action_approve()
             with self.mock_mail_gateway():
+                leave = self.env['hr.leave'].create(leave_vals)
                 leave.action_approve()
                 admin_emails = self._new_mails.filtered(lambda x: self.admin_employee in x.partner_ids.employee_ids)
                 self.assertEqual(len(admin_emails), 1, "Mitchell Admin should receive an email")
