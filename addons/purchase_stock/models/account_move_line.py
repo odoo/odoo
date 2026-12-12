@@ -9,6 +9,18 @@ from collections import defaultdict
 class AccountMoveLine(models.Model):
     _inherit = 'account.move.line'
 
+    def write(self, vals):
+        res = super().write(vals)
+        if vals.get('purchase_line_id'):
+            for line in self:
+                if line.parent_state != 'draft' or line.product_id.valuation != 'real_time':
+                    continue
+                accounts = line.product_id.product_tmpl_id.get_product_accounts(fiscal_pos=line.move_id.fiscal_position_id)
+                # Only lines still on the account computed before the purchase line was set
+                if line.account_id == accounts['stock_valuation']:
+                    line._compute_account_id()
+        return res
+
     def _get_price_unit_val_dif_and_relevant_qty(self):
         self.ensure_one()
 
