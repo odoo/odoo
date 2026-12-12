@@ -1024,9 +1024,15 @@ class HrLeaveAllocation(models.Model):
         return {'data': allocations_data, 'excess_leaves_duration': excess_leaves_duration}
 
     def _sort_by_priority(self):
-        """ Defines the order in which allocation will be used to take the leaves in priority """
+        """ Defines the order in which allocation will be used to take the leaves in priority:
+            expiring ones first (earliest end date first), then accruals, then the others,
+            the oldest first (FIFO) when tied """
         allocations_with_date_to, accrual_allocations, other_allocations = self.partitioned('date_to', 'accrual_plan_id')
-        return allocations_with_date_to.sorted(key='date_to') + accrual_allocations + other_allocations
+        return (
+            allocations_with_date_to.sorted(lambda a: (a.date_to, a.date_from, a.id))
+            + accrual_allocations.sorted(lambda a: (a.date_from, a.id))
+            + other_allocations.sorted(lambda a: (a.date_from, a.id))
+        )
 
     def _process_accrual_plans_iteration(self, allocations_data, date_to):
         """ This method is part of the cron's process.
