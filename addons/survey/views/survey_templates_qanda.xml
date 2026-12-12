@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Participant page -->
+    <template id="survey_qanda_page" name="Survey: Live Q&amp;A page">
+        <t t-call="survey.layout">
+            <div class="wrap o_survey_wrap d-flex flex-column justify-items-center align-items-center h-100 mx-3 mx-md-auto pb-5 pt-md-5">
+                <div class="container o_survey_qanda mb-5 mb-md-0 rounded p-0"
+                     t-att-data-survey-token="survey.access_token"
+                     t-att-data-answer-token="answer.access_token">
+                    <div class="row">
+                        <div class="col-12 col-lg-10 offset-lg-1 col-xl-8 offset-xl-2">
+                            <div class="bg-body rounded p-3 mb-3">
+                                <h1 class="h2 mb-0" t-out="survey.title"/>
+                                <div t-if="not is_html_empty(survey.description)" class="mt-2" t-field="survey.description"/>
+                            </div>
+
+                            <div t-attf-class="o_survey_qanda_closed alert alert-info {{'d-none' if survey.session_state == 'in_progress' else ''}}" role="status">
+                                This Q&amp;A is not open right now.
+                            </div>
+
+                            <form t-if="survey.session_state == 'in_progress'" class="o_survey_qanda_form card bg-body p-3 mb-4">
+                                <div class="o_survey_qanda_inputs d-flex flex-column gap-2 mb-2">
+                                    <textarea class="o_survey_qanda_input form-control" rows="2" maxlength="1000"
+                                              placeholder="Ask your question..." aria-label="Your question"/>
+                                </div>
+                                <input type="text" class="o_survey_qanda_author form-control mb-2" maxlength="64"
+                                       placeholder="Your name (optional)" aria-label="Your name"/>
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                    <button type="button" class="o_survey_qanda_add btn btn-link p-0">
+                                        <i class="oi" data-icon="add" role="img" aria-hidden="true"/> Add another question
+                                    </button>
+                                    <button type="submit" class="o_survey_qanda_send btn btn-primary">Send</button>
+                                </div>
+                                <div class="o_survey_qanda_feedback small mt-2 d-none" role="status"/>
+                            </form>
+
+                            <div class="o_survey_qanda_list d-flex flex-column gap-2">
+                                <t t-foreach="questions" t-as="question">
+                                    <t t-call="survey.survey_qanda_question_card"/>
+                                </t>
+                            </div>
+                            <t t-call="survey.survey_brand_message"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Keep in sync with the "survey.QandaQuestionCard" Owl template used for live updates -->
+    <template id="survey_qanda_question_card" name="Survey: Live Q&amp;A question card">
+        <t t-set="voted" t-value="question.id in voted_question_ids"/>
+        <div t-attf-class="o_survey_qanda_card card bg-body p-3 {{'border-success' if question.state == 'answered' else ''}}"
+             t-att-data-question-id="question.id"
+             t-att-data-vote-count="question.vote_count">
+            <div class="d-flex gap-3">
+                <button type="button"
+                        t-attf-class="o_survey_qanda_vote btn btn-sm d-flex flex-column align-items-center align-self-start {{'btn-primary' if voted else 'btn-outline-primary'}}"
+                        t-att-aria-pressed="'true' if voted else 'false'" aria-label="Upvote">
+                    <i class="oi" data-icon="keyboard_arrow_up" role="img" aria-hidden="true"/>
+                    <span class="o_survey_qanda_vote_count" t-out="question.vote_count"/>
+                </button>
+                <div class="flex-grow-1">
+                    <div class="o_survey_qanda_body text-break" t-out="question.body"/>
+                    <div class="d-flex gap-2 small text-muted">
+                        <span t-if="question.author_name" t-out="question.author_name"/>
+                    </div>
+                    <div t-if="question.answer" class="o_survey_qanda_answer alert alert-success text-break mt-2 mb-0" t-out="question.answer"/>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Presenter screen (stage / broadcast) -->
+    <template id="survey_qanda_present" name="Survey: Live Q&amp;A presenter">
+        <t t-call="survey.user_input_session">
+            <div class="o_survey_qanda_present position-absolute top-0 bottom-0 start-0 end-0 d-flex flex-column flex-lg-row gap-4 p-4 p-md-5 text-white"
+                 t-att-data-survey-token="survey.access_token"
+                 t-att-data-questions="json.dumps(questions)"
+                 t-att-data-displayed-question-id="survey.qanda_displayed_question_id.id">
+                <div class="o_survey_qanda_present_join d-flex flex-lg-column align-items-center align-items-lg-stretch gap-3 p-3 p-lg-4 rounded-3 bg-black-50">
+                    <div class="flex-grow-1 d-flex flex-column gap-2 gap-lg-3">
+                        <h1 class="mb-0" t-field="survey.title"/>
+                        <div>
+                            <p class="fs-4 mb-1">Ask your questions on</p>
+                            <p class="fs-3 fw-bold text-break mb-0" t-out="survey.session_link"/>
+                        </div>
+                        <p class="fs-4 mb-0">Code <span class="fw-bold" t-out="survey.session_code"/></p>
+                    </div>
+                    <div class="o_survey_qanda_present_qrcode ratio ratio-1x1 rounded-3 flex-shrink-0 mt-lg-auto">
+                        <!-- the value 725 makes the qrcode renders nicely for text from 18 to 53 characters. -->
+                        <img t-att-src="'/report/barcode/QR/%s?width=725&amp;height=725' % quote_plus(survey.session_link)" alt="QR code"/>
+                    </div>
+                </div>
+                <div class="o_survey_qanda_present_board flex-grow-1 overflow-auto"/>
+            </div>
+        </t>
+    </template>
+
+</odoo>
