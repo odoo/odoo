@@ -134,38 +134,45 @@ class HrWorkEntryType(models.Model):
     def _search_valid(self, operator, value):
         """Search ``has_valid_allocation``: types with a validated allocation for an employee.
 
-        The employee is the context's ``default_employee_id``, ``employee_id`` or the user's
-        employee; the period is ``default_date_from``/``default_date_to`` (with ``tz``) from the
-        context, or the current year.
+        See :meth:`_get_allocated_work_entry_types`.
         """
         if operator not in ('in', 'not in'):
             return NotImplemented
+        return [('id', operator, self._get_allocated_work_entry_types().ids)]
 
+    @api.model
+    def _get_allocated_work_entry_types(self, employee=None):
+        """Return the types an employee has a validated allocation for, whatever its balance.
+
+        The period is ``default_date_from``/``default_date_to`` (with ``tz``) from the context,
+        or the current year.
+
+        :param employee: hr.employee, by default the context's ``default_employee_id``,
+            ``employee_id`` or the user's employee
+        :rtype: hr.work.entry.type
+        """
         if {'default_date_from', 'default_date_to', 'tz'} <= set(self.env.context):
-            default_date_from_dt = fields.Datetime.to_datetime(self.env.context.get('default_date_from'))
-            default_date_to_dt = fields.Datetime.to_datetime(self.env.context.get('default_date_to'))
-
             # Cast: Datetime -> Date using user's tz
-            date_from = fields.Date.context_today(self, default_date_from_dt)
-            date_to = fields.Date.context_today(self, default_date_to_dt)
-
+            date_from = fields.Date.context_today(self, fields.Datetime.to_datetime(self.env.context['default_date_from']))
+            date_to = fields.Date.context_today(self, fields.Datetime.to_datetime(self.env.context['default_date_to']))
         else:
             current_year = fields.Date.context_today(self).year
             date_from = date(current_year, 1, 1)
             date_to = date(current_year, 12, 31)
 
-        employee_id = self.env.context.get('default_employee_id', self.env.context.get('employee_id')) or self.env.user.employee_id.id
+        employee_id = employee.id if employee else (
+            self.env.context.get('default_employee_id', self.env.context.get('employee_id'))
+            or self.env.user.employee_id.id
+        )
 
-        work_entry_types = self.env['hr.leave.allocation'].search([
+        return self.env['hr.leave.allocation'].search_fetch([
             ('employee_id', '=', employee_id),
             ('state', '=', 'validate'),
             ('date_from', '<=', date_to),
             '|',
             ('date_to', '>=', date_from),
             ('date_to', '=', False),
-        ]).work_entry_type_id
-
-        return [('id', operator, work_entry_types.ids)]
+        ], ['work_entry_type_id']).work_entry_type_id
 
     @api.constrains('allow_request_on_top')
     def _check_allow_request_on_top(self):
@@ -462,6 +469,10 @@ been taken for this time type. Changing it now would affect existing employee ba
     def _search(self, domain, offset=0, limit=None, order=None, **kwargs):
         """Sort the types with :meth:`_model_sorting_key` when an employee is in the context.
 
+        With ``work_entry_type_sort_by_allocation`` in the context (time type of a time off): the
+        types the employee has an allocation for first, whatever its balance, then by code, so
+        that a generic type (``002.00``) comes before its variants (``002.08``).
+
         Only when the default order is requested; the sort is done in Python before offset and
         limit are applied.
         """
@@ -469,7 +480,14 @@ been taken for this time type. Changing it now would affect existing employee ba
         if order == self._order and employee:
             # retrieve all leaves, sort them, then apply offset and limit
             leaves = self.browse(super()._search(domain, **kwargs))
-            leaves = leaves.sorted(key=self._model_sorting_key)
+            if self.env.context.get('work_entry_type_sort_by_allocation'):
+                allocated = self._get_allocated_work_entry_types(employee)
+                leaves = leaves.sorted(key=lambda work_entry_type: (
+                    not (work_entry_type.requires_allocation and work_entry_type in allocated),
+                    work_entry_type.code,
+                ))
+            else:
+                leaves = leaves.sorted(key=self._model_sorting_key)
             leaves = leaves[offset:(offset + limit) if limit else None]
             return leaves._as_query()
         return super()._search(domain, offset, limit, order, **kwargs)
