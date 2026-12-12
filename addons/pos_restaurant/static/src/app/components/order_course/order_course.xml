@@ -9,7 +9,11 @@
                   'cursor-pointer': !this.course.fired}"
                  t-on-click="(event) => this.clickCourse(event, this.course)">
                 <span class="fw-bolder" t-out="this.course.name"/>
-                <span t-if="this.course.fired" class="rounded text-bg-info fs-6 px-2 ms-auto">Fired</span>
+                <span class="ms-auto" t-if="this.duration()">
+                    <i class="oi" data-icon="timer"  t-attf-class="{{ this.isLive ? 'o_course_timer_blink' : 'opacity-50' }}"/>
+                    <span class="ms-1" t-out="this.duration()"/>
+                </span>
+                <span t-if="this.course.fired" class="rounded text-bg-info fs-6 px-2" t-attf-class="{{this.duration() ? 'ms-2' : 'ms-auto'}}">Fired</span>
             </div>
             <t t-foreach="this.comboSortedLines" t-as="line" t-key="line_index">
                 <t t-call-slot="default" line="line" />
