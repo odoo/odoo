@@ -26,3 +26,5 @@ from . import test_pos_accounting
 from . import test_pos_accounting_http
 from . import test_pos_accounting_currency
 from . import test_pos_printer
+from . import test_pos_report
+from . import test_pos_snapshot

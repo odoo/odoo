@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates>
+    <t t-name="point_of_sale.SaleDetailsExtension">
+        <t t-set="line_values" t-value="this.props.line.values"/>
+        <small t-if="line_values.combo_label"
+            class="text-muted ms-2"
+            t-out="line_values.combo_label"/>
+
+        <small t-if="line_values.discount"
+            class="text-muted ms-2">
+            Disc: <t t-out="this.report.formatValue(line_values.discount, 'float')"/>%
+        </small>
+
+        <small t-if="line_values.order_ref"
+            class="text-muted ms-2"
+            t-out="line_values.order_ref"/>
+    </t>
+</templates>
