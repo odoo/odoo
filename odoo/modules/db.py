@@ -200,28 +200,85 @@ class FunctionStatus(IntEnum):
     INDEXABLE = 2  # function is present and indexable (immutable)
 
 
-def has_unaccent(cr: Cursor) -> FunctionStatus:
-    """ Test whether the database has function 'unaccent' and return its status.
+def get_unaccent(cr: Cursor) -> tuple[FunctionStatus, str | None]:
+    """
+    Return the status of unaccent in the database, and the name of the
+    function to call in SQL expressions.
 
-    The unaccent is supposed to be provided by the PostgreSQL unaccent contrib
-    module but any similar function will be picked by OpenERP.
+    The unaccent function is usually provided by the PostgreSQL unaccent
+    contrib module, but any similar function will be picked by Odoo. Only
+    functions with one argument in the current schema are considered.
 
-    :rtype: FunctionStatus
+    :return: the status and the name of the function, or ``None``
     """
     cr.execute("""
-        SELECT p.provolatile
+        SELECT p.proname, p.provolatile
         FROM pg_proc p
-        WHERE p.proname = 'unaccent'
-              AND p.pronamespace = current_schema::regnamespace
-              AND p.pronargs = 1
+        WHERE p.proname IN ('unaccent', 'immutable_unaccent')
+            AND p.pronamespace = current_schema::regnamespace
+            AND p.pronargs = 1
     """)
-    result = cr.fetchone()
-    if not result:
-        return FunctionStatus.MISSING
-    # The `provolatile` of unaccent allows to know whether the unaccent function
-    # can be used to create index (it should be 'i' - means immutable), see
+    volatility = dict(cr.fetchall())
+    # The `provolatile` of a function tells whether it can be used to create
+    # an index (it should be 'i' - means immutable), see
     # https://www.postgresql.org/docs/current/catalog-pg-proc.html.
-    return FunctionStatus.INDEXABLE if result[0] == 'i' else FunctionStatus.PRESENT
+    if volatility.get('immutable_unaccent') == 'i':
+        return FunctionStatus.INDEXABLE, 'immutable_unaccent'
+    if volatility.get('unaccent') == 'i':
+        # Older databases already index expressions on this function.
+        return FunctionStatus.INDEXABLE, 'unaccent'
+    if 'unaccent' in volatility:
+        return FunctionStatus.PRESENT, 'unaccent'
+    return FunctionStatus.MISSING, None
+
+
+def has_unaccent(cr: Cursor) -> FunctionStatus:
+    """ Return the status of unaccent in the database, see :func:`get_unaccent`. """
+    return get_unaccent(cr)[0]
+
+
+def create_immutable_unaccent(cr: Cursor) -> bool:
+    """ Create the function ``immutable_unaccent(text)`` on top of
+    ``unaccent(text)``, when the latter exists but is not immutable.
+
+    The function provided by the extension cannot be made immutable by Odoo:
+    ``unaccent`` is a trusted extension, its objects are owned by the bootstrap
+    superuser, and ``ALTER FUNCTION`` requires ownership. The wrapper is owned
+    by the database owner instead. Its ``BEGIN ATOMIC`` body binds the
+    function when the wrapper is created, so it is not looked up through the
+    search_path at runtime (the C function itself looks up its default
+    dictionary in its own schema).
+
+    From PostgreSQL's point of view, declaring the wrapper immutable is
+    incorrect because unaccent depends on external data - see
+    https://www.postgresql.org/message-id/flat/201012021544.oB2FiTn1041521@wwwmaster.postgresql.org#201012021544.oB2FiTn1041521@wwwmaster.postgresql.org
+    But in the case of Odoo, we consider that those data don't change in the
+    lifetime of a database. If they do change, all indexes created with this
+    function become corrupted!
+
+    :return: whether unaccent is available afterwards
+    """
+    status = has_unaccent(cr)
+    if status != FunctionStatus.PRESENT:
+        return status == FunctionStatus.INDEXABLE
+
+    try:
+        with cr.savepoint(flush=False):
+            cr.execute(SQL("""
+                CREATE OR REPLACE FUNCTION immutable_unaccent(text) RETURNS text
+                LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE
+                BEGIN ATOMIC
+                    SELECT unaccent($1);
+                END
+            """), log_exceptions=False)
+    except psycopg2.Error as e:
+        _logger.warning(
+            "Unable to create the function immutable_unaccent(text), unaccent "
+            "will not be used in indexes: %s",
+            str(e).strip(),
+        )
+        return False
+    return True
 
 
 def has_trigram(cr: Cursor) -> bool:
@@ -368,13 +425,7 @@ def _create_empty_database(db_name: str) -> None:
                 and has_unaccent(cr) != FunctionStatus.INDEXABLE
                 and try_install_extension(cr, 'unaccent')
             ):
-                # From PostgreSQL's point of view, making 'unaccent' immutable is incorrect
-                # because it depends on external data - see
-                # https://www.postgresql.org/message-id/flat/201012021544.oB2FiTn1041521@wwwmaster.postgresql.org#201012021544.oB2FiTn1041521@wwwmaster.postgresql.org
-                # But in the case of Odoo, we consider that those data don't
-                # change in the lifetime of a database. If they do change, all
-                # indexes created with this function become corrupted!
-                cr.execute("ALTER FUNCTION unaccent(text) IMMUTABLE")
+                create_immutable_unaccent(cr)
     except psycopg2.Error as e:
         _logger.warning("Unable to create PostgreSQL extensions : %s", e)
     _check_faketime_mode(db_name)
