@@ -3014,40 +3014,6 @@ ul.o_checklist > li.o_checked::after {
     display: none !important;
 }
 
-/* On translation editor, inputs & textareas with translatable "placeholder" and
-   "value" will get HTML content as translation value for the attributes.
-   The goal here is to hide these values until the editor's code sets the right
-   ones on elements. The `o_text_content_invisible` class is mainly used on JS
-   to have the same behaviour for textareas, since it's not possible to target
-   them on CSS using the "value" attribute unlike inputs. */
-.o_text_content_invisible {
-    color: transparent !important;
-}
-[placeholder*="data-oe-translation-source-sha"] {
-    &::-webkit-input-placeholder{ /* WebKit */
-        color: transparent;
-        opacity: 0;
-    }
-    &::-moz-placeholder { /* Firefox */
-        color: transparent;
-        opacity: 0;
-    }
-}
-input[value*="data-oe-translation-source-sha"] {
-    @extend .o_text_content_invisible;
-}
-
-.o_translation_select {
-    max-height: 50vh;
-    overflow-y: auto;
-}
-
-.o_translation_select + select {
-    /* Hide translatable `<select/>`s since we use `.o_translation_select`
-       elements to handle translations. */
-    display: none !important;
-}
-
 /* Offcanvas menu for in page filters (e.g. product list) */
 .o_website_offcanvas .accordion-button {
     /* Since this nav is visible on mobile only, remove all visual

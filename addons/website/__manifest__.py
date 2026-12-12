@@ -328,7 +328,6 @@
             'website/static/src/js/content/inject_dom.js',
             'website/static/src/js/content/auto_hide_menu.js',
             'website/static/src/js/content/redirect.js',
-            'website/static/src/js/content/adapt_content.js',
             'website/static/src/js/content/generate_video_iframe.js',
             'website/static/src/js/content/age_verification_content_blur.js',
         ],
@@ -338,9 +337,12 @@
             ('remove', 'website/static/src/js/content/inject_dom.js'),
             ('remove', 'website/static/src/js/content/auto_hide_menu.js'),
             ('remove', 'website/static/src/js/content/redirect.js'),
-            ('remove', 'website/static/src/js/content/adapt_content.js'),
             ('remove', 'website/static/src/js/content/generate_video_iframe.js'),
             ('remove', 'website/static/src/js/content/age_verification_content_blur.js'),
+        ],
+        'website.assets_edit_translations': [
+            'website/static/src/scss/website.edit_translations.css',
+            'website/static/src/js/content/adapt_content.js',
         ],
         'website.assets_inside_builder_iframe': [
             ('include', 'html_builder.assets_inside_builder_iframe'),
@@ -434,6 +436,7 @@
             'website/static/tests/interactions/**/*',
             'website/static/tests/builder/**/*',
             ('include', 'website.website_builder_assets'),
+            ('include', 'website.website_builder_translation_assets'),
             'website/static/tests/mock_server/**/*',
             'website/static/tests/*',
             'website/static/tests/mobile/**/*',
@@ -524,7 +527,11 @@
             'website/static/src/services/google_maps_service.js',
             'website/static/src/components/googleplaces_autocomplete/*',
             ('remove', 'website/static/src/builder/**/*.edit.*'),
+            ('remove', 'website/static/src/builder/plugins/translation/**/*'),
             'website/static/src/js/send_mail_form.js',
+        ],
+        'website.website_builder_translation_assets': [
+            'website/static/src/builder/plugins/translation/**/*',
         ],
         'html_builder.iframe_add_dialog': [
             'website/static/src/snippets/**/*.preview.scss',
