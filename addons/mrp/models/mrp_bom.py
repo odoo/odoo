@@ -589,6 +589,11 @@ class MrpBom(models.Model):
         self._set_outdated_bom_in_productions()
         return res
 
+    def _catalog_create_new_line(self, child_field, *args, **kwargs):
+        line = super()._catalog_create_new_line(child_field, *args, **kwargs)
+        self._validate_fields([child_field])
+        return line
+
     @api.model
     def _skip_for_no_variant(self, product, bom_attribule_values, never_attribute_values=False):
         """ Controls if a Component/Operation/Byproduct line should be skipped based on the 'no_variant' attributes
