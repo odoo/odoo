@@ -11,7 +11,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-30 17:39+0000\n"
-"PO-Revision-Date: 2026-12-04 18:57+0000\n"
+"PO-Revision-Date: 2026-12-10 12:32+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-s19-3/"
 "spreadsheet/es/>\n"
@@ -56,19 +56,19 @@ msgstr "% del total general"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "% of parent column total"
-msgstr "% del total de la columna padre"
+msgstr "% del total de la columna principal"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "% of parent row total"
-msgstr "% del total de la fila padre"
+msgstr "% del total de la fila principal"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "% of parent total"
-msgstr "% del total padre"
+msgstr "% del total principal"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -86,7 +86,7 @@ msgstr "%(hour)s h"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "%(hour)s PM"
-msgstr ""
+msgstr "%(hour)s h"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -98,7 +98,7 @@ msgstr "%(hour_number)s h"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/list/plugins/list_ui_plugin.js:0
 msgid "%(list_name)s (List #%(list_id)s)"
-msgstr ""
+msgstr "%(list_name)s (Lista #%(list_id)s)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -131,6 +131,9 @@ msgid ""
 "%(replaceable_count)s match(es) replaced. %(irreplaceable_count)s match(es) "
 "cannot be replaced as they are part of a formula or inside a locked sheet"
 msgstr ""
+"Se han reemplazado %(replaceable_count)s coincidencias. No se pueden "
+"reemplazar %(irreplaceable_count)s coincidencias porque forman parte de una "
+"fórmula o están en una hoja bloqueada"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -148,7 +151,7 @@ msgstr "%(second_number)s''"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "%(zoom_percentage)s%"
-msgstr ""
+msgstr "%(zoom_percentage)s %"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -309,7 +312,7 @@ msgstr "+ grupo «Otros»"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "+ Add a new named range"
-msgstr ""
+msgstr "+ Añadir un rango con nombre nuevo"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -339,13 +342,13 @@ msgstr "- [opcional]"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "-45° rotation"
-msgstr ""
+msgstr "Rotación de -45°"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "-90° rotation"
-msgstr ""
+msgstr "Rotación de -90°"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -362,6 +365,8 @@ msgstr ""
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "0 = replace all matches. A negative number counts from the end."
 msgstr ""
+"0 = reemplazar todas las coincidencias. Un número negativo cuenta desde el "
+"final."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -391,13 +396,13 @@ msgstr "2 filas"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "45° rotation"
-msgstr ""
+msgstr "Rotación de 45°"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "90° rotation"
-msgstr ""
+msgstr "Rotación de 90°"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -491,12 +496,14 @@ msgstr "Se necesita un valor límite de rango mínimo"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "A named range name cannot resemble a cell reference."
 msgstr ""
+"El nombre de un rango con nombre no puede parecerse a una referencia de "
+"celda."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "A named range with this name already exists."
-msgstr ""
+msgstr "Ya existe un rango con nombre con este nombre."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -550,6 +557,8 @@ msgid ""
 "A potential value to return. May be a reference to a cell or an individual "
 "value."
 msgstr ""
+"Un valor potencial que devolver. Puede ser una referencia a una celda o un "
+"valor individual."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -644,6 +653,8 @@ msgid ""
 "A string, possible empty, or a reference to a valid string. If empty, the "
 "text will be simply concatenated."
 msgstr ""
+"Una cadena, posiblemente vacía, o una referencia a una cadena válida. Si "
+"está vacía, el texto simplemente se concatenará."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -673,19 +684,19 @@ msgstr "Estilo A1 (predeterminado)"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "A3 (297 x 420 mm)"
-msgstr ""
+msgstr "A3 (297 mm x 420 mm)"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "A4 (210 x 297 mm)"
-msgstr ""
+msgstr "A4 (210 mm x 297 mm)"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "A5 (148 x 210 mm)"
-msgstr ""
+msgstr "A5 (148 mm x 210 mm)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -767,7 +778,7 @@ msgstr "Filtros activos"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Actual size"
-msgstr ""
+msgstr "Tamaño real"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -849,19 +860,19 @@ msgstr "Añadir filtros"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Add missing columns"
-msgstr ""
+msgstr "Añadir columnas que faltan"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Add missing columns and rows"
-msgstr ""
+msgstr "Añadir filas y columnas que faltan"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Add missing rows"
-msgstr ""
+msgstr "Añadir filas que faltan"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -918,6 +929,8 @@ msgid ""
 "All ranges in [[FUNCTION_NAME]] must have the same number of columns (got "
 "%s)."
 msgstr ""
+"Todos los rangos de [[FUNCTION_NAME]] deben tener el mismo número de "
+"columnas (se obtuvo %s)."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1191,6 +1204,8 @@ msgid ""
 "Appends ranges horizontally and in sequence to return a larger array. All "
 "ranges must have the same number of rows."
 msgstr ""
+"Anexa rangos horizontalmente y en secuencia para devolver una matriz más "
+"grande. Todos los rangos deben tener el mismo número de filas."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1207,6 +1222,8 @@ msgid ""
 "Appends ranges vertically and in sequence to return a larger array. All "
 "ranges must have the same number of columns."
 msgstr ""
+"Anexa rangos verticalmente y en secuencia para devolver una matriz más "
+"grande. Todos los rangos deben tener el mismo número de columnas."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1348,7 +1365,7 @@ msgstr "Al menos una medida o dimensión es incorrecta."
 msgid "At least one of the provided values is an invalid formula"
 msgstr ""
 "Al menos uno de los valores proporcionados corresponde a una fórmula que no "
-"es válida."
+"es válida"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1421,7 +1438,7 @@ msgstr "Ejes"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Axis range"
-msgstr ""
+msgstr "Rango del eje"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1433,13 +1450,13 @@ msgstr "Título del eje"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "B4 (250 x 353 mm)"
-msgstr ""
+msgstr "B4 (250 mm x 353 mm)"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "B5 (176 x 250 mm)"
-msgstr ""
+msgstr "B5 (176 mm x 250 mm)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1465,7 +1482,7 @@ msgstr "Filas con bandas de color"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Banded rows:"
-msgstr ""
+msgstr "Filas con bandas:"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1543,7 +1560,7 @@ msgstr "Negro"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Blue"
-msgstr ""
+msgstr "Azul"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1773,13 +1790,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Calendar"
-msgstr ""
+msgstr "Calendario"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Calendar chart options"
-msgstr ""
+msgstr "Opciones de gráfica de calendario"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1835,6 +1852,8 @@ msgstr "No es posible abrir el enlace porque la hoja vinculada está oculta."
 msgid ""
 "Cannot perform this action on merged cells. Unmerge the cells and try again."
 msgstr ""
+"No se puede realizar esta acción en celdas combinadas. Separa las celdas y "
+"vuelve a intentarlo."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1912,7 +1931,7 @@ msgstr "Carrusel copiado al portapapeles"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Case to be checked against expression."
-msgstr ""
+msgstr "Caso que comprobar frente a la expresión."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2012,7 +2031,7 @@ msgstr "Gráfica"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/index.js:0
 msgid "Chart #%(odooChartId)s"
-msgstr ""
+msgstr "Gráfica #%(odooChartId)s"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2043,6 +2062,7 @@ msgstr "Casilla de verificación"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Checks whether a string matches the supplied regular expression."
 msgstr ""
+"Comprueba si una cadena coincide con la expresión regular proporcionada."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2064,7 +2084,7 @@ msgstr "Chip"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Choice is undefined."
-msgstr ""
+msgstr "La opción no está definida."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2131,7 +2151,7 @@ msgstr "Limpiar filas %s - %s"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Click to select the cell"
-msgstr "Haga clic para seleccionar la celda"
+msgstr "Haz clic para seleccionar la celda"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2155,13 +2175,13 @@ msgstr "Código"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Collapse"
-msgstr ""
+msgstr "Contraer"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Collapse all"
-msgstr ""
+msgstr "Contraer todo"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2301,6 +2321,8 @@ msgstr "Número de columna de una celda específica."
 msgid ""
 "Column or row containing true or false values corresponding to the range."
 msgstr ""
+"Columna o fila que contiene valores verdaderos o falsos correspondientes al "
+"rango."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2312,7 +2334,7 @@ msgstr "Columna a la derecha"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Column statistics"
-msgstr ""
+msgstr "Estadísticas de columna"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2459,7 +2481,7 @@ msgstr "Concatenación de dos valores."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Concise formatxA0(default)"
-msgstr ""
+msgstr "Formato concisoxA0(predeterminado)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2726,13 +2748,13 @@ msgstr "Criterios"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Criteria to check."
-msgstr ""
+msgstr "Criterios que comprobar."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Criterion to check."
-msgstr ""
+msgstr "Criterio que comprobar."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2848,7 +2870,7 @@ msgstr "Moneda personalizada"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Custom date and time"
-msgstr ""
+msgstr "Fecha y hora personalizadas"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2866,7 +2888,7 @@ msgstr "Fórmula personalizada %s"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Custom number format"
-msgstr ""
+msgstr "Formato de número personalizado"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2908,7 +2930,7 @@ msgstr "Serie de datos"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/data_sources/data_source_link.js:0
 msgid "Data Sources"
-msgstr ""
+msgstr "Fuentes de datos"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2957,7 +2979,7 @@ msgstr "Serie de datos"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/data_sources/data_source_link.js:0
 msgid "Data source deleted"
-msgstr ""
+msgstr "Fuente de datos eliminada"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2969,7 +2991,7 @@ msgstr "Validación de datos"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Data visualization"
-msgstr ""
+msgstr "Visualización de datos"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3103,7 +3125,7 @@ msgstr "Fecha de la tasa."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Date range"
-msgstr ""
+msgstr "Rango de fechas"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3272,7 +3294,7 @@ msgstr "Eliminar elemento"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Delete named range"
-msgstr ""
+msgstr "Eliminar rango con nombre"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3445,7 +3467,7 @@ msgstr "Mostrar solo las celdas que faltan"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Display options"
-msgstr ""
+msgstr "Opciones de visualización"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3457,25 +3479,25 @@ msgstr "Estilo de visualización"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Displayed as % difference from \"%s\" : %s"
-msgstr ""
+msgstr "Se muestra como % de diferencia respecto a «%s»: %s"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Displayed as % difference from next \"%s\""
-msgstr ""
+msgstr "Se muestra como % de diferencia respecto al siguiente «%s»"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Displayed as % difference from previous \"%s\""
-msgstr ""
+msgstr "Se muestra como % de diferencia respecto al anterior «%s»"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Displayed as % of \"%s\" : %s"
-msgstr ""
+msgstr "Se muestra como % de «%s»: %s"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3493,7 +3515,7 @@ msgstr "Aparece como % del total general"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Displayed as % of next \"%s\""
-msgstr ""
+msgstr "Se muestra como % del siguiente «%s»"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3505,19 +3527,19 @@ msgstr "Aparece como % del total de “%s” padre"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Displayed as % of parent column total"
-msgstr "Aparece como % del total de la columna padre"
+msgstr "Aparece como % del total de la columna principal"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Displayed as % of parent row total"
-msgstr ""
+msgstr "Aparece como % del total de la fila principal"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Displayed as % of previous \"%s\""
-msgstr ""
+msgstr "Se muestra como % del anterior «%s»"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3529,25 +3551,25 @@ msgstr "Aparece como % del total de la fila"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Displayed as % running total based on \"%s\""
-msgstr "Aparece como % del total acumulado basado en “%s”"
+msgstr "Aparece como % del total acumulado basado en «%s»"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Displayed as difference from \"%s\" : %s"
-msgstr ""
+msgstr "Se muestra como diferencia respecto a «%s»: %s"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Displayed as difference from next \"%s\""
-msgstr ""
+msgstr "Se muestra como diferencia respecto al siguiente «%s»"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Displayed as difference from previous \"%s\""
-msgstr ""
+msgstr "Se muestra como diferencia respecto al anterior «%s»"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3682,7 +3704,7 @@ msgstr "Distancia"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Distribution"
-msgstr ""
+msgstr "Distribución"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3738,7 +3760,7 @@ msgstr "Duplicar"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Duplicate chart"
-msgstr ""
+msgstr "Duplicar gráfica"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3787,7 +3809,7 @@ msgstr "Editar enlace"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Edit pivot style"
-msgstr ""
+msgstr "Editar estilo de tabla dinámica"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3835,7 +3857,7 @@ msgstr "Ingeniería"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Entire workbook"
-msgstr ""
+msgstr "Libro completo"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3934,6 +3956,8 @@ msgid ""
 "Excludes a specified number of rows or columns from the start or end of an "
 "array."
 msgstr ""
+"Excluye un número especificado de filas o columnas desde el principio o el "
+"final de una matriz."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3951,13 +3975,13 @@ msgstr "Salir de pantalla completa"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Expand"
-msgstr ""
+msgstr "Expandir"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Expand all"
-msgstr ""
+msgstr "Expandir todo"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3987,7 +4011,7 @@ msgstr "Expandir grupo de filas"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Expand/Collapse"
-msgstr ""
+msgstr "Expandir o contraer"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4010,6 +4034,8 @@ msgid ""
 "Expression or reference to a cell containing a logical value (TRUE/FALSE) or "
 "an expression that can be coerced to a logical value."
 msgstr ""
+"Expresión o referencia a una celda que contiene un valor lógico (TRUE/FALSE) "
+"o una expresión que puede convertirse en un valor lógico."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4074,7 +4100,7 @@ msgstr "Los campos de tipo \"%s\" no son compatibles"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Fields to group by"
-msgstr ""
+msgstr "Campos por los que agrupar"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4166,7 +4192,7 @@ msgstr "Primera columna"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/currency/formulas.js:0
 msgid "First currency code."
-msgstr "Código de la primer moneda."
+msgstr "Código de la primera moneda."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4224,13 +4250,13 @@ msgstr "Primer cuartil (percentil 25)"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Fit to height"
-msgstr ""
+msgstr "Ajustar al alto"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Fit to width"
-msgstr ""
+msgstr "Ajustar al ancho"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4273,7 +4299,7 @@ msgstr "Tamaño de la fuente"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "For tables based on array formulas only"
-msgstr "Solo para tablas basadas en fórmulas de arreglo"
+msgstr "Solo para tablas basadas en fórmulas matriciales"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4310,13 +4336,13 @@ msgstr "Formatear las celdas si..."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Format code"
-msgstr ""
+msgstr "Código de formato"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Format must be 0 or 1"
-msgstr ""
+msgstr "El formato debe ser 0 o 1"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4328,13 +4354,13 @@ msgstr "Reglas de formato"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Format type"
-msgstr ""
+msgstr "Tipo de formato"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Formatting"
-msgstr ""
+msgstr "Formato"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4364,7 +4390,7 @@ msgstr "Congelar"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Frequency"
-msgstr ""
+msgstr "Frecuencia"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4545,7 +4571,7 @@ msgstr "General"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "General statistics"
-msgstr ""
+msgstr "Estadísticas generales"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4569,7 +4595,7 @@ msgstr "Opciones de gráficos de mapa"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/list/list_functions.js:0
 msgid "Get a dynamic Odoo list function."
-msgstr ""
+msgstr "Obtiene una función de lista dinámica de Odoo."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4623,7 +4649,7 @@ msgstr "Obtiene información sobre una celda."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Gets the spilled range of an array formula."
-msgstr ""
+msgstr "Obtiene el rango expandido de una fórmula matricial."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4709,7 +4735,7 @@ msgstr "Mayor o igual a"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Green"
-msgstr ""
+msgstr "Verde"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5126,6 +5152,8 @@ msgid ""
 "Index for CHOOSE is invalid. Valid values are between 1 and %(choices)s "
 "inclusive."
 msgstr ""
+"El índice de ELEGIR no es válido. Los valores válidos están entre 1 y %"
+"(choices)s, ambos incluidos."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5531,7 +5559,7 @@ msgstr "Es mayor que"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Is in Top/Bottom ranking"
-msgstr ""
+msgstr "Está en la clasificación superior o inferior"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5573,13 +5601,13 @@ msgstr "Es una fecha válida"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Is value duplicate"
-msgstr ""
+msgstr "El valor está duplicado"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Is value unique"
-msgstr ""
+msgstr "El valor es único"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5640,12 +5668,12 @@ msgstr "Las etiquetas no son válidas"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Landscape"
-msgstr ""
+msgstr "Paisaje"
 
 #. module: spreadsheet
 #: model:ir.model,name:spreadsheet.model_res_lang
 msgid "Language"
-msgstr ""
+msgstr "Idioma"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5729,7 +5757,7 @@ msgstr "Eje izquierdo"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Legal (216 x 356 mm)"
-msgstr ""
+msgstr "Legal (216 mm x 356 mm)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5759,7 +5787,7 @@ msgstr "Menos que."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Letter (216 x 279 mm)"
-msgstr ""
+msgstr "Carta (216 mm x 279 mm)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5838,7 +5866,7 @@ msgstr "Locale"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Lock sheet"
-msgstr ""
+msgstr "Bloquear hoja"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5898,7 +5926,7 @@ msgstr "Búsqueda"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Lower bound value"
-msgstr ""
+msgstr "Valor del límite inferior"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5930,19 +5958,19 @@ msgstr "Magnetismo"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Major horizontal gridlines"
-msgstr ""
+msgstr "Líneas de cuadrícula horizontales principales"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Major vertical gridlines"
-msgstr ""
+msgstr "Líneas de cuadrícula verticales principales"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Manage named ranges"
-msgstr ""
+msgstr "Gestionar rangos con nombre"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5975,6 +6003,8 @@ msgid ""
 "Match(es) cannot be replaced as they are part of a formula or inside a "
 "locked sheet"
 msgstr ""
+"No se pueden reemplazar las coincidencias porque forman parte de una fórmula "
+"o están en una hoja bloqueada"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5998,13 +6028,13 @@ msgstr "Máximo"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Max columns:"
-msgstr ""
+msgstr "Máximo de columnas:"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Max rows:"
-msgstr ""
+msgstr "Máximo de filas:"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6078,7 +6108,7 @@ msgstr "Medidas"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Median"
-msgstr ""
+msgstr "Mediana"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6125,8 +6155,8 @@ msgid ""
 "Merged cells are preventing this operation. Unmerge those cells and try "
 "again."
 msgstr ""
-"Las celdas combinadas impiden esta operación. Separe esas celdas y vuelva a "
-"intentarlo."
+"Las celdas combinadas impiden realizar esta operación. Separa esas celdas y "
+"vuelve a intentarlo."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6231,13 +6261,13 @@ msgstr "Valor mínimo en un conjunto de datos numérico."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Minor horizontal gridlines"
-msgstr ""
+msgstr "Líneas de cuadrícula horizontales secundarias"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Minor vertical gridlines"
-msgstr ""
+msgstr "Líneas de cuadrícula verticales secundarias"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6267,7 +6297,7 @@ msgstr "Varios"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Missing closing brace"
-msgstr ""
+msgstr "Falta la llave de cierre"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6285,12 +6315,12 @@ msgstr "Falta el paréntesis de apertura"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Missing value color"
-msgstr ""
+msgstr "Color de valor faltante"
 
 #. module: spreadsheet
 #: model:ir.model,name:spreadsheet.model_ir_model
 msgid "Model"
-msgstr ""
+msgstr "Modelo"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6405,19 +6435,19 @@ msgstr "Nombre de la medida."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Named Ranges"
-msgstr ""
+msgstr "Rangos con nombre"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Named ranges"
-msgstr ""
+msgstr "Rangos con nombre"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Named_Range"
-msgstr ""
+msgstr "Rango_con_nombre"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6429,7 +6459,7 @@ msgstr "Valores negativos"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Negative:"
-msgstr ""
+msgstr "Negativo:"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6460,7 +6490,7 @@ msgstr "Nueva tabla dinámica"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Next"
-msgstr ""
+msgstr "Siguiente"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6508,13 +6538,13 @@ msgstr "Sin columnas"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "No content to print"
-msgstr ""
+msgstr "No hay contenido para imprimir"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "No legend available"
-msgstr ""
+msgstr "No hay leyenda disponible"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6538,7 +6568,7 @@ msgstr "No se han encontrado coincidencias."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "No numeric values to display."
-msgstr ""
+msgstr "No hay valores numéricos para mostrar."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6562,7 +6592,7 @@ msgstr "No hay resultados para los argumentos proporcionados de TOROW."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "No rotation"
-msgstr ""
+msgstr "Sin rotación"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6598,7 +6628,7 @@ msgstr "No se encontraron valores únicos"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "No values to display."
-msgstr ""
+msgstr "No hay valores para mostrar."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6704,19 +6734,19 @@ msgstr "Número de filas en un arreglo o rango específico."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Number or range to add together."
-msgstr ""
+msgstr "Número o rango que sumar."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Number or range to calculate for the product."
-msgstr ""
+msgstr "Número o rango para calcular el producto."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Number too large"
-msgstr ""
+msgstr "Número demasiado grande"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6911,8 +6941,8 @@ msgid ""
 "One or more of the provided criteria values are invalid. Please review and "
 "correct them."
 msgstr ""
-"Uno o más de los valores de criterio proporcionados no son válidos, "
-"revíselos y corríjalos."
+"Uno o más de los valores de criterio proporcionados no son válidos. "
+"Revísalos y corrígelos."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6931,6 +6961,8 @@ msgstr "Solo se puede dividir una selección de una sola columna"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Only single-cell references are allowed to get the spilled range."
 msgstr ""
+"Solo se permiten referencias de una sola celda para obtener el rango "
+"expandido."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6976,7 +7008,7 @@ msgstr "Ordenar por"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Orientation"
-msgstr ""
+msgstr "Orientación"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7000,7 +7032,7 @@ msgstr "Formato de pintura"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Paper"
-msgstr ""
+msgstr "Papel"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7088,19 +7120,19 @@ msgstr "Circular"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Pie Slice"
-msgstr ""
+msgstr "Segmento circular"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Pin the side panel"
-msgstr ""
+msgstr "Fijar el panel lateral"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Pivot"
-msgstr ""
+msgstr "Tabla dinámica"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7142,7 +7174,7 @@ msgstr "Tabla dinámica"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Pivot table style"
-msgstr ""
+msgstr "Estilo de tabla dinámica"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7171,25 +7203,25 @@ msgstr "Introduzca un número entre 0 y 10000."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Please select a range of cells containing values."
-msgstr "Seleccione un rango de celdas que contengan valores."
+msgstr "Selecciona un rango de celdas que contengan valores."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Please select at latest one column to analyze."
-msgstr "Seleccione al menos una columna para analizar."
+msgstr "Selecciona al menos una columna para analizar."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Please select only one range of cells"
-msgstr "Seleccione solo un rango de celdas"
+msgstr "Selecciona solo un rango de celdas"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/list/list_data_source.js:0
 msgid "Please specify the property field name"
-msgstr ""
+msgstr "Indica el nombre del campo de propiedad"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7243,7 +7275,7 @@ msgstr "Valores positivos"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Positive:"
-msgstr ""
+msgstr "Positivo:"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7304,19 +7336,19 @@ msgstr "Precio de un valor que paga intereses periódicos."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Print"
-msgstr ""
+msgstr "Imprimir"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Print Preview"
-msgstr ""
+msgstr "Vista previa de impresión"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Print content"
-msgstr ""
+msgstr "Imprimir contenido"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7377,7 +7409,7 @@ msgstr "T%(quarter_number)s"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Q%(value)s"
-msgstr ""
+msgstr "T%(value)s"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7468,25 +7500,25 @@ msgstr "Rango de valores"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Range or reference for which you want the subtotal."
-msgstr ""
+msgstr "Rango o referencia para el que deseas obtener el subtotal."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Range over which to evaluate criteria."
-msgstr ""
+msgstr "Rango sobre el que evaluar los criterios."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Range to check."
-msgstr ""
+msgstr "Rango que comprobar."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Range to evaluate criteria."
-msgstr ""
+msgstr "Rango para evaluar los criterios."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7650,6 +7682,7 @@ msgstr "Reemplazar todo"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Replace text in a string based on the supplied regular expression."
 msgstr ""
+"Reemplaza el texto de una cadena según la expresión regular proporcionada."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7679,7 +7712,7 @@ msgstr "Reestablecer tamaño"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Result couldn't be automatically expanded."
-msgstr ""
+msgstr "No se ha podido expandir el resultado automáticamente."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7709,13 +7742,13 @@ msgstr "Devuelve los elementos que aparecen exactamente una vez"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/pivot/pivot_functions.js:0
 msgid "Return the current value of a spreadsheet filter."
-msgstr "Devuelva el valor actual de un filtro de hoja de cálculo."
+msgstr "Devuelve el valor actual de un filtro de hoja de cálculo."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/pivot/pivot_functions.js:0
 msgid "Return the label of the current value of a spreadsheet filter."
-msgstr ""
+msgstr "Devuelve la etiqueta del valor actual de un filtro de hoja de cálculo."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7749,7 +7782,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Returns a formula as a string."
-msgstr ""
+msgstr "Devuelve una fórmula como cadena de texto."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7795,6 +7828,8 @@ msgid ""
 "Returns a specified number of contiguous rows or columns from the start or "
 "end of an array."
 msgstr ""
+"Devuelve un número especificado de filas o columnas contiguas desde el "
+"principio o el final de una matriz."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7832,7 +7867,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Returns an element from a list of choices based on index."
-msgstr ""
+msgstr "Devuelve un elemento de una lista de opciones según el índice."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7995,7 +8030,7 @@ msgstr "Eje derecho"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Rotation"
-msgstr ""
+msgstr "Rotación"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8070,7 +8105,7 @@ msgstr "Filas"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Rows to ignore"
-msgstr ""
+msgstr "Filas que ignorar"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8088,7 +8123,7 @@ msgstr "SUMA"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Sample:"
-msgstr ""
+msgstr "Muestra:"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8118,7 +8153,7 @@ msgstr "Guardar"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Scale"
-msgstr ""
+msgstr "Escala"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8149,7 +8184,7 @@ msgstr "Dispersión"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Scientific"
-msgstr ""
+msgstr "Científico"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8247,7 +8282,7 @@ msgstr "Ver registros"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Select a single column to view statistics."
-msgstr ""
+msgstr "Selecciona una sola columna para ver las estadísticas."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8259,7 +8294,7 @@ msgstr "Seleccionar todo"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Selected cells (%s)"
-msgstr ""
+msgstr "Celdas seleccionadas (%s)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8343,7 +8378,7 @@ msgstr "Hoja1"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Sheets"
-msgstr ""
+msgstr "Hojas"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8392,7 +8427,7 @@ msgstr "Mostrar una advertencia"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Show column titles:"
-msgstr ""
+msgstr "Mostrar títulos de columna:"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8416,7 +8451,7 @@ msgstr "Mostrar ayuda sobre fórmulas"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Show gridlines"
-msgstr ""
+msgstr "Mostrar líneas de cuadrícula"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8440,7 +8475,7 @@ msgstr "Mostrar medida como:"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Show measure titles:"
-msgstr ""
+msgstr "Mostrar títulos de medida:"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8458,7 +8493,7 @@ msgstr "Mostrar subtotales al final de la serie"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Show totals:"
-msgstr ""
+msgstr "Mostrar totales:"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8805,7 +8840,7 @@ msgstr "Estadístico"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Strict format"
-msgstr ""
+msgstr "Formato estricto"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8824,7 +8859,7 @@ msgstr "Tachado"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "String to append in sequence."
-msgstr ""
+msgstr "Cadena que anexar en secuencia."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8933,13 +8968,13 @@ msgstr "El domingo y el lunes son días del fin de semana"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Switch to next column"
-msgstr ""
+msgstr "Cambiar a la columna siguiente"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Switch to previous column"
-msgstr ""
+msgstr "Cambiar a la columna anterior"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8960,6 +8995,8 @@ msgid ""
 "TRUE or FALSE indicating whether to sort sort_column in ascending order. "
 "FALSE sorts in descending order."
 msgstr ""
+"VERDADERO o FALSO que indica si ordenar sort_column en orden ascendente. "
+"FALSO ordena en orden descendente."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8977,7 +9014,7 @@ msgstr "Tangente de un ángulo proporcionado en radianes."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Target must contain at least one zone"
-msgstr ""
+msgstr "El destino debe contener al menos una zona"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9099,13 +9136,13 @@ msgstr "El texto es un enlace válido"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Text item to join."
-msgstr ""
+msgstr "Elemento de texto que unir."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Text:"
-msgstr ""
+msgstr "Texto:"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9260,13 +9297,13 @@ msgstr "Las condiciones de argumentos deben tener las mismas dimensiones."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The array from which to drop rows or columns"
-msgstr ""
+msgstr "La matriz de la que eliminar filas o columnas"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The array from which to take rows or columns."
-msgstr ""
+msgstr "La matriz de la que tomar filas o columnas."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9388,7 +9425,7 @@ msgstr "El arreglo que contiene las filas a devolver."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The array to convert into text"
-msgstr ""
+msgstr "La matriz que convertir en texto"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9469,7 +9506,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The cell does not contain a formula."
-msgstr ""
+msgstr "La celda no contiene una fórmula."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9525,7 +9562,7 @@ msgstr "La definición de la gráfica no es válida por un motivo desconocido"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The column index of the column to be returned."
-msgstr ""
+msgstr "El índice de columna de la columna que devolver."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9583,6 +9620,8 @@ msgid ""
 "The condition to be evaluated. It can be a boolean, a number, an array, or a "
 "reference to any of those."
 msgstr ""
+"La condición que evaluar. Puede ser un valor booleano, un número, una matriz "
+"o una referencia a cualquiera de ellos."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10154,13 +10193,13 @@ msgstr "El first_period (%s) debe ser estrictamente positivo."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The format entered is not valid."
-msgstr ""
+msgstr "El formato introducido no es válido."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The format of the returned data."
-msgstr ""
+msgstr "El formato de los datos devueltos."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10236,7 +10275,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The function [[FUNCTION_NAME]] expects a reference to a cell or range."
-msgstr ""
+msgstr "La función [[FUNCTION_NAME]] espera una referencia a una celda o rango."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10280,7 +10319,7 @@ msgstr "La función que se debe usar en una suma para el subtotal."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The future cash flows."
-msgstr ""
+msgstr "Los flujos de efectivo futuros."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10341,6 +10380,8 @@ msgid ""
 "The index of the column in range or a range outside of range containing the "
 "value by which to sort."
 msgstr ""
+"El índice de columna dentro del rango, o un rango externo, que contiene el "
+"valor por el que ordenar."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10491,7 +10532,7 @@ msgstr "El extremo inferior del rango aleatorio."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The lower inflection point value must be a number"
-msgstr "El valor del punto de inflexión inferior debe ser un número."
+msgstr "El valor del punto de inflexión inferior debe ser un número"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10660,12 +10701,15 @@ msgid ""
 "The named range name is invalid. Valid names can contain letters, digits, "
 "underscores, and periods. The name cannot be only a number, TRUE, or FALSE."
 msgstr ""
+"El nombre del rango con nombre no es válido. Los nombres válidos pueden "
+"contener letras, dígitos, guiones bajos y puntos. El nombre no puede ser "
+"solo un número, TRUE ni FALSE."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The named range to update was not found."
-msgstr ""
+msgstr "No se ha encontrado el rango con nombre que actualizar."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10766,6 +10810,8 @@ msgid ""
 "The number of columns to exclude. A negative value drops from the end of the "
 "array."
 msgstr ""
+"El número de columnas que excluir. Un valor negativo elimina desde el final "
+"de la matriz."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10786,6 +10832,8 @@ msgid ""
 "The number of columns to take. A negative value takes from the end of the "
 "array."
 msgstr ""
+"El número de columnas que tomar. Un valor negativo toma desde el final de la "
+"matriz."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10896,7 +10944,7 @@ msgstr "El número de filas (%s) debe ser positivo."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The number of rows can not be zero."
-msgstr ""
+msgstr "El número de filas no puede ser cero."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10936,12 +10984,14 @@ msgid ""
 "The number of rows or column to exclude must be smaller than the number of "
 "elements in the array."
 msgstr ""
+"El número de filas o columnas que excluir debe ser menor que el número de "
+"elementos de la matriz."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/list/list_functions.js:0
 msgid "The number of rows parameter should be a positive number."
-msgstr ""
+msgstr "El parámetro del número de filas debe ser un número positivo."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10955,6 +11005,8 @@ msgstr "El número de filas a devolver."
 msgid ""
 "The number of rows to drop. A negative value drops from the end of the array."
 msgstr ""
+"El número de filas que omitir. Un valor negativo omite desde el final de la "
+"matriz."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10974,6 +11026,8 @@ msgstr "El número de filas a devolver"
 msgid ""
 "The number of rows to take. A negative value takes from the end of the array."
 msgstr ""
+"El número de filas que tomar. Un valor negativo toma desde el final de la "
+"matriz."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -11391,7 +11445,7 @@ msgstr "El rango no es válido"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The range is invalid."
-msgstr "El rango no es válido"
+msgstr "El rango no es válido."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -11487,7 +11541,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The range to be appended."
-msgstr ""
+msgstr "El rango que anexar."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -11547,7 +11601,7 @@ msgstr "El rango a limitar."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The range to flatten."
-msgstr ""
+msgstr "El rango que aplanar."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -11580,6 +11634,8 @@ msgid ""
 "The range whose entries will be multiplied with corresponding entries in the "
 "other range."
 msgstr ""
+"El rango cuyas entradas se multiplicarán por las entradas correspondientes "
+"del otro rango."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -11596,6 +11652,10 @@ msgid ""
 "If you meant to create a named range, named range cannot have the same name "
 "as a cell reference. Please choose another name."
 msgstr ""
+"El rango que has especificado está fuera de la hoja.\n"
+"\n"
+"Si querías crear un rango con nombre, este no puede tener el mismo nombre "
+"que una referencia de celda. Elige otro nombre."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -11649,13 +11709,13 @@ msgstr "El importe de reembolso por cada 100 valor nominal o par."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The reference is invalid."
-msgstr ""
+msgstr "La referencia no es válida."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The reference to get the spilled range from."
-msgstr ""
+msgstr "La referencia de la que obtener el rango expandido."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -11695,7 +11755,7 @@ msgstr "El return_mode (%s) debe ser 0, 1 o 2."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The row index of the row to be returned."
-msgstr ""
+msgstr "El índice de fila de la fila que devolver."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -11804,7 +11864,7 @@ msgstr "El segundo complemento."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The second argument is missing. Please provide a value"
-msgstr "Falta el segundo argumento. Introduzca un valor"
+msgstr "Falta el segundo argumento. Introduce un valor"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -11898,7 +11958,7 @@ msgstr "El nombre de la hoja no puede estar vacío."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The sheet on which the range is defined is hidden."
-msgstr ""
+msgstr "La hoja en la que está definido el rango está oculta."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12020,7 +12080,7 @@ msgstr "La cadena desde la que se devolverá la porción derecha."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The string in which you want to replace text."
-msgstr ""
+msgstr "La cadena en la que deseas reemplazar texto."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12080,7 +12140,7 @@ msgstr "La cadena a buscar dentro de text_to_search."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The string to test."
-msgstr ""
+msgstr "La cadena que comprobar."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12146,7 +12206,7 @@ msgstr "El texto a dividir."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The text to use as the replacement."
-msgstr ""
+msgstr "El texto que usar como reemplazo."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12265,7 +12325,7 @@ msgstr "Las unidades de la fracción, por ejemplo, 8 para 1/8 o 32 para 1/32."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The upper inflection point value must be a number"
-msgstr "El valor del punto de inflexión superior debe ser un número."
+msgstr "El valor del punto de inflexión superior debe ser un número"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12467,7 +12527,7 @@ msgstr "El valor debe ser un número"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The value must be a positive number"
-msgstr ""
+msgstr "El valor debe ser un número positivo"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12563,13 +12623,13 @@ msgstr "El valor debe ser mayor que %s"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The value must be in bottom %(value)s%(percentSymbol)s"
-msgstr ""
+msgstr "El valor debe estar en el %(value)s%(percentSymbol)s inferior"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The value must be in top %(value)s%(percentSymbol)s"
-msgstr ""
+msgstr "El valor debe estar en el %(value)s%(percentSymbol)s superior"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12599,7 +12659,7 @@ msgstr "El valor debe ser la fecha %s"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The value must be unique"
-msgstr ""
+msgstr "El valor debe ser único"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12629,7 +12689,7 @@ msgstr "El valor no debe ser igual a %s"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The value must not be unique"
-msgstr ""
+msgstr "El valor no debe ser único"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12677,7 +12737,7 @@ msgstr "El valor a verificar."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The value to be returned if its corresponding condition is TRUE."
-msgstr ""
+msgstr "El valor que se devolverá si su condición correspondiente es VERDADERA."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13047,6 +13107,8 @@ msgid ""
 "This operation would cause tables to overlap. Move or remove the conflicting "
 "table and try again."
 msgstr ""
+"Esta operación provocaría que las tablas se superpusieran. Mueve o elimina "
+"la tabla en conflicto y vuelve a intentarlo."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13070,7 +13132,7 @@ msgstr "El rango no es válido"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "This sheet is locked and cannot be modified. Please unlock it first."
-msgstr ""
+msgstr "Esta hoja está bloqueada y no se puede modificar. Desbloquéala primero."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13094,10 +13156,10 @@ msgid ""
 "inconsistencies. Irregularities may indicate potential errors in formula "
 "structures, references, or arguments. (Click to turn off)"
 msgstr ""
-"Esta herramienta analiza las fórmulas de la hoja de cálculo en búsqueda de "
-"patrones y señala las inconsistencias. Las irregularidades pueden indicar "
-"errores potenciales en la estructura de las fórmulas, referencias o "
-"argumentos (haga clic para desactivarla)."
+"Esta herramienta analiza las fórmulas de la hoja de cálculo en busca de "
+"patrones y señala las incoherencias. Las irregularidades pueden indicar "
+"posibles errores en la estructura de las fórmulas, las referencias o los "
+"argumentos (haz clic para desactivarla)."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13195,7 +13257,7 @@ msgstr "Total de filas"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Total rows"
-msgstr ""
+msgstr "Total de filas"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13431,7 +13493,7 @@ msgstr "Filas únicas en el rango de origen proporcionado."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Unique values"
-msgstr ""
+msgstr "Valores únicos"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13455,7 +13517,7 @@ msgstr "Función desconocida: \"%s\""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Unlock sheet"
-msgstr ""
+msgstr "Desbloquear hoja"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13467,7 +13529,7 @@ msgstr "Campo sin nombre"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Unpin the side panel"
-msgstr ""
+msgstr "Desfijar el panel lateral"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13509,7 +13571,7 @@ msgstr "Actualizar"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Upper bound value"
-msgstr ""
+msgstr "Valor del límite superior"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13539,7 +13601,7 @@ msgstr "Utilice la fila %(row_position)s como encabezados"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Use tabular form:"
-msgstr ""
+msgstr "Usar formato tabular:"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13631,7 +13693,7 @@ msgstr "El valor debe estar entre %s y %s"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Value is duplicate"
-msgstr ""
+msgstr "El valor está duplicado"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13655,13 +13717,13 @@ msgstr "El valor es mayor que %s"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Value is in bottom %(value)s%(percentSymbol)s"
-msgstr ""
+msgstr "El valor está en el %(value)s%(percentSymbol)s inferior"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Value is in top %(value)s%(percentSymbol)s"
-msgstr ""
+msgstr "El valor está en el %(value)s%(percentSymbol)s superior"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13691,7 +13753,7 @@ msgstr "El valor no es igual a %s"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Value is unique"
-msgstr ""
+msgstr "El valor es único"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13730,73 +13792,74 @@ msgstr "Valor o fórmula"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Value or range in which to count the number of blanks."
-msgstr ""
+msgstr "Valor o rango en el que contar el número de celdas en blanco."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Value or range to consider for uniqueness."
-msgstr ""
+msgstr "Valor o rango que tener en cuenta para la unicidad."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Value or range to consider when calculating the average value."
-msgstr ""
+msgstr "Valor o rango que tener en cuenta al calcular el valor promedio."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Value or range to consider when calculating the maximum value."
-msgstr ""
+msgstr "Valor o rango que tener en cuenta al calcular el valor máximo."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Value or range to consider when calculating the median value."
-msgstr ""
+msgstr "Valor o rango que tener en cuenta al calcular la mediana."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Value or range to consider when calculating the minimum value."
-msgstr ""
+msgstr "Valor o rango que tener en cuenta al calcular el valor mínimo."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Value or range to consider when counting."
-msgstr ""
+msgstr "Valor o rango que tener en cuenta al contar."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Value or range to include in the population."
-msgstr ""
+msgstr "Valor o rango que incluir en la población."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Value or range to include in the sample."
-msgstr ""
+msgstr "Valor o rango que incluir en la muestra."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Value to average."
-msgstr ""
+msgstr "Valor del que calcular el promedio."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Value to be appended using delimiter."
-msgstr ""
+msgstr "Valor que anexar mediante el delimitador."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Value to be returned if its corresponding case matches expression."
 msgstr ""
+"Valor que se devolverá si su caso correspondiente coincide con la expresión."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13924,7 +13987,7 @@ msgstr "Semana %(week)s %(year)s"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "W%(weekNumber)s"
-msgstr ""
+msgstr "S%(weekNumber)s"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -14016,7 +14079,7 @@ msgstr "Peso"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Weight for each corresponding value."
-msgstr ""
+msgstr "Peso de cada valor correspondiente."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -14198,7 +14261,7 @@ msgstr "Si se debe tratar el final del texto como un delimitador."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Which choice to return."
-msgstr ""
+msgstr "Qué opción devolver."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -14376,7 +14439,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Zero:"
-msgstr ""
+msgstr "Cero:"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -14528,13 +14591,13 @@ msgstr "p. ej. “A buscar”"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "e.g. 10"
-msgstr ""
+msgstr "p. ej., 10"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "e.g. 5"
-msgstr ""
+msgstr "p. ej., 5"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -14624,7 +14687,7 @@ msgstr "número de filas"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/list/list_functions.js:0
 msgid "number of rows to display"
-msgstr ""
+msgstr "número de filas que mostrar"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -14690,7 +14753,7 @@ msgstr "orden 6 (séxtica)"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "pages"
-msgstr ""
+msgstr "páginas"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -14711,6 +14774,9 @@ msgid ""
 "returns an array of text values from any specified range. It passes text "
 "values unchanged, and converts non-text values to text."
 msgstr ""
+"devuelve una matriz de valores de texto de cualquier rango especificado. "
+"Deja los valores de texto sin cambios y convierte los que no son de texto en "
+"texto."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -14743,6 +14809,8 @@ msgid ""
 "the default maximum number of rows (%s) has been reached. Please explicitely "
 "set the row_count parameter."
 msgstr ""
+"se ha alcanzado el número máximo predeterminado de filas (%s). Indica "
+"explícitamente el parámetro row_count."
 
 #. module: spreadsheet
 #. odoo-javascript
