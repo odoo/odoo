@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 
 from odoo import fields
 from odoo.addons.website_event.tests.common import OnlineEventCase
-from odoo.tests.common import HttpCase, users
+from odoo.tests.common import HttpCase, tagged, users
 
 
 class TestEventMenus(OnlineEventCase, HttpCase):
@@ -240,3 +240,43 @@ class TestEventMenus(OnlineEventCase, HttpCase):
                 IrUiView.search_count([("key", "=", "website_event.%s" % end_url_2)]),
                 1,
             )
+
+
+@tagged('-at_install', 'post_install')
+class TestEventMenusPageNotFound(OnlineEventCase, HttpCase):
+
+    def test_new_menu_without_page(self):
+        event = self.env['event.event'].create({
+            'name': 'TestEvent',
+            'date_begin': fields.Datetime.to_string(datetime.today() + timedelta(days=1)),
+            'date_end': fields.Datetime.to_string(datetime.today() + timedelta(days=15)),
+            'website_menu': True,
+            'is_published': True,
+        })
+        website = self.env['website'].get_current_website()
+
+        def add_menu(name):
+            self.env['website.menu'].save(website.id, {'data': [{
+                'id': 'new-1', 'name': name, 'url': '/agenda', 'parent_id': event.menu_id.id,
+            }]})
+            return event.menu_id.child_id.filtered(lambda m: m.name == name).url
+
+        url = add_menu('Agenda')
+        self.assertEqual(url, f"{event.website_url}/page/agenda")
+
+        self.authenticate('admin', 'admin')
+        check_link = '/website/check_existing_link'
+        self.assertFalse(self.make_jsonrpc_request(check_link, {'link': url}))
+        self.assertTrue(self.make_jsonrpc_request(check_link, {'link': event.introduction_menu_ids.menu_id.url}))
+        res = self.url_open(url)
+        self.assertEqual(res.status_code, 404)
+        self.assertIn('data-view-xmlid="website.page_404"', res.text)
+
+        website.new_page(url.lstrip('/'))
+        self.assertTrue(self.make_jsonrpc_request(check_link, {'link': url}))
+        self.assertEqual(self.url_open(url).status_code, 200)
+
+        event.name = 'Renamed'
+        other_url = add_menu('Other Agenda')
+        self.assertEqual(other_url, f"{event.website_url}/page/agenda-1")
+        self.assertFalse(self.make_jsonrpc_request(check_link, {'link': other_url}))
