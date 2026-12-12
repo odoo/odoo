@@ -1,0 +1,18 @@
+diff --git a/addons/web/static/lib/hoot/core/config.js b/addons/web/static/lib/hoot/core/config.js
+index 1c5b0b964db9e46690b47683fcd501f793c43938..a3cc4929a93b7a162ea585eee70660c57894c2ec 100644
+--- a/addons/web/static/lib/hoot/core/config.js
++++ b/addons/web/static/lib/hoot/core/config.js
+@@ -251,2 +251,13 @@ export const CONFIG_SCHEMA = {
+     },
++    /**
++     * Identifier of a pool of jobs shared by several test runners (i.e. browser
++     * windows of the same origin) running concurrently: each job of the pool is
++     * only run by the first runner claiming it.
++     * Note: only used in headless mode.
++     * @default "" jobs are not shared
++     */
++    shard: {
++        default: "",
++        parse: parseString(""),
++    },
+     /**

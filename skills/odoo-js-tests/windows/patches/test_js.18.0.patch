@@ -1,0 +1,66 @@
+diff --git a/addons/web/tests/test_js.py b/addons/web/tests/test_js.py
+index ceb2c3777fe22f64f049c1e4356c00302b98e9c0..b8f288ec579351a9d1bcd63b43e238a315fecbb2 100644
+--- a/addons/web/tests/test_js.py
++++ b/addons/web/tests/test_js.py
+@@ -5,2 +5,3 @@ import logging
+ import re
++import uuid
+ from contextlib import suppress
+@@ -13,2 +14,8 @@ RE_FORBIDDEN_STATEMENTS = re.compile(r'test.*\.(only|debug)\(')
+ RE_ONLY = re.compile(r'QUnit\.(only|debug)\(')
++# test parameters are split before each filter (`@...`/`-@...`) and option (`key=value`), as
++# filters may contain commas
++RE_PARAM_SEPARATOR = re.compile(r',(?=-?@|\w+=)')
++RE_PARAM_OPTION = re.compile(r'(\w+)=(.*)')
++# options given as `key=value` test parameters, with the function parsing their value
++PARAM_OPTIONS = {'windows': int}
+ 
+@@ -38,3 +45,3 @@ def _get_filters(test_params, hoot=True):
+         if hoot:
+-            parts = re.split(r',(?=-?@)', param)
++            parts = RE_PARAM_SEPARATOR.split(param)
+         else:
+@@ -43,3 +50,3 @@ def _get_filters(test_params, hoot=True):
+             part = part.strip()
+-            if not part:
++            if not part or RE_PARAM_OPTION.fullmatch(part):
+                 continue
+@@ -52,2 +59,24 @@ def _get_filters(test_params, hoot=True):
+ 
++
++def _get_options(test_params):
++    """ Returns the ``key=value`` options among the given test parameters, e.g.
++    ``windows=8`` in ``--test-tags /web:WebSuite[windows=8,@web]``. Later
++    options override earlier ones.
++
++    :raises ValueError: if an option is unknown, or given to an excluding tag
++    """
++    options = {}
++    for sign, param in test_params:
++        for part in RE_PARAM_SEPARATOR.split(param):
++            match = RE_PARAM_OPTION.fullmatch(part.strip())
++            if not match:
++                continue
++            key, value = match.groups()
++            if key not in PARAM_OPTIONS:
++                raise ValueError(f"Unknown test option {key!r} (known: {', '.join(PARAM_OPTIONS)})")
++            if sign == '-':
++                raise ValueError(f"Test option {key!r} cannot be given to an excluding tag")
++            options[key] = PARAM_OPTIONS[key](value)
++    return options
++
+ @odoo.tests.tagged('post_install', '-at_install')
+@@ -190,3 +219,5 @@ class WebSuite(QunitCommon, HOOTCommon):
+         # Unit tests suite (desktop)
+-        self.browser_js(f'/web/tests?headless&loglevel=2&preset=desktop&timeout=15000{self.hoot_filters}', "", "", login='admin', timeout=1800, success_signal="[HOOT] Test suite succeeded", error_checker=unit_test_error_checker)
++        windows = max(1, _get_options(self._test_params).get('windows', 1))
++        shard = f'&shard={uuid.uuid4().hex}' if windows > 1 else ''
++        self.browser_js(f'/web/tests?headless&loglevel=2&preset=desktop&timeout=15000{shard}{self.hoot_filters}', "", "", login='admin', timeout=1800, success_signal="[HOOT] Test suite succeeded", error_checker=unit_test_error_checker, windows=windows)
+ 
+@@ -254,3 +285,5 @@ class MobileWebSuite(QunitCommon, HOOTCommon):
+         # Unit tests suite (mobile)
+-        self.browser_js(f'/web/tests?headless&loglevel=2&preset=mobile&tag=-headless&timeout=15000{self.hoot_filters}', "", "", login='admin', timeout=1800, success_signal="[HOOT] Test suite succeeded", error_checker=unit_test_error_checker)
++        windows = max(1, _get_options(self._test_params).get('windows', 1))
++        shard = f'&shard={uuid.uuid4().hex}' if windows > 1 else ''
++        self.browser_js(f'/web/tests?headless&loglevel=2&preset=mobile&tag=-headless&timeout=15000{shard}{self.hoot_filters}', "", "", login='admin', timeout=1800, success_signal="[HOOT] Test suite succeeded", error_checker=unit_test_error_checker, windows=windows)
+ 
