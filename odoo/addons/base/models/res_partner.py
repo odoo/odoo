@@ -112,6 +112,7 @@ _ref_vat = frozendict({
     'ro': 'RO1234567897 or 8001011234567 or 9000123456789',
     'rs': 'RS101134702',
     'ru': '123456789047',
+    'rw': '123456789',
     'se': 'SE123456789701',
     'si': 'SI12345679',
     'sk': 'SK2022749619',
@@ -2240,6 +2241,10 @@ class ResPartner(models.Model):
     def check_vat_rs(self, vat):
         vat = vat.removeprefix('RS')
         return stdnum.util.get_cc_module('rs', 'vat').is_valid(vat)
+
+    # Rwanda TIN validation
+    def check_vat_rw(self, vat):
+        return vat.isdigit() and len(vat) == 9
 
     _check_vat_sa_re = re.compile(r"^3[0-9]{13}3$")
 
