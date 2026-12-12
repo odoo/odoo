@@ -18,7 +18,18 @@ export function insertChartInSpreadsheet(model, type = "bar", definition = {}) {
     definition = {
         ...defaultDefinition,
         ...definition,
-        dataSource: { ...defaultDefinition.dataSource, ...definition.dataSource },
+        dataSource: {
+            ...defaultDefinition.dataSource,
+            ...definition.dataSource,
+            metaData: {
+                ...defaultDefinition.dataSource.metaData,
+                ...definition.dataSource?.metaData,
+            },
+            searchParams: {
+                ...defaultDefinition.dataSource.searchParams,
+                ...definition.dataSource?.searchParams,
+            },
+        },
     };
     model.dispatch("CREATE_CHART", {
         sheetId: model.getters.getActiveSheetId(),
@@ -70,8 +81,10 @@ export function getChartDefinition(type) {
                 groupBy: [],
                 orderBy: [],
             },
+            cumulatedStart: false,
         },
         stacked: true,
+        cumulative: false,
         title: { text: "Partners" },
         background: "#FFFFFF",
         legendPosition: "top",

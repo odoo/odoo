@@ -14,12 +14,12 @@ import {
     providePlugins,
 } from "@odoo/owl";
 import { useSpreadsheetNotificationPlugin } from "@spreadsheet/hooks";
-import { mountWithCleanup } from "@web/../tests/web_test_helpers";
+import { mountWithCleanup, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { MainComponentsContainer } from "@web/core/main_components_container";
 import { render } from "@web/owl2/utils";
 import { createModelWithDataSource } from "@spreadsheet/../tests/helpers/model";
 
-const { useSpreadsheetProviders } = hooks;
+const { useSpreadsheetProviders, useSpreadsheetEnv } = hooks;
 
 class Parent extends Component {
     static template = xml`<Spreadsheet model="this.props.model"/>`;
@@ -98,6 +98,13 @@ export async function mountComponentWithStores(component, model, props = {}, par
  */
 export async function mountSpreadsheet(model, params = {}) {
     await loadBundle("web.chartjs_lib");
+    let env;
+    patchWithCleanup(Spreadsheet.prototype, {
+        setup() {
+            super.setup();
+            env = useSpreadsheetEnv();
+        },
+    });
     await mountWithCleanup(Parent, {
         props: {
             model,
@@ -107,7 +114,7 @@ export async function mountSpreadsheet(model, params = {}) {
         noMainContainer: false,
     });
     await animationFrame();
-    return getFixture();
+    return { fixture: getFixture(), env };
 }
 
 /**
@@ -118,11 +125,11 @@ export async function mountSpreadsheet(model, params = {}) {
  * @returns {Promise<{ fixture: HTMLElement, model: Model }>}
  */
 export async function createModelAndMountSpreadsheet(params = {}) {
-    const { model, env } = await createModelWithDataSource({
+    const { model } = await createModelWithDataSource({
         serverData: params.serverData,
         createMockApp: false,
     });
-    const fixture = await mountSpreadsheet(model);
+    const { fixture, env } = await mountSpreadsheet(model);
     return { fixture, env, model };
 }
 
