@@ -15,7 +15,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-02-13 18:36+0000\n"
+"POT-Creation-Date: 2026-12-11 17:37+0000\n"
 "PO-Revision-Date: 2026-08-02 18:59+0000\n"
 "Last-Translator: Tomáš Píšek <Tomas.Pisek@seznam.cz>\n"
 "Language-Team: Slovak <https://translate.odoo.com/projects/odoo-19/"
@@ -24,8 +24,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
-"Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && "
-"n >= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);\n"
+"Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n "
+">= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);\n"
 "X-Generator: Weblate 2026.6.1\n"
 
 #. module: sale_stock
@@ -169,11 +169,15 @@ msgstr "Dostupné na sklade"
 msgid ""
 "Blue: Not Delivered/Started\n"
 "            Orange: Partially Delivered\n"
-"            Green: Fully Delivered"
+"            Green: Fully Delivered\n"
+"            Red: Cancelled"
 msgstr ""
-"Modrá: Nedodané/nezačaté\n"
-"            Oranžová: Čiastočne dodané\n"
-"            Zelená: Plne dodané"
+
+#. module: sale_stock
+#: model:ir.model.fields.selection,name:sale_stock.selection__sale_order__delivery_status__cancel
+#: model_terms:ir.ui.view,arch_db:sale_stock.portal_my_orders
+msgid "Cancelled"
+msgstr ""
 
 #. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_stock_rules_report__so_route_ids
@@ -506,7 +510,8 @@ msgstr "Posunúť predpokladané termíny dodania o"
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.sale_stock_help_message_template
 msgid "No delivery yet! Automate them with sales orders."
-msgstr "Zatiaľ žiadne dodávky! Automatizujte ich pomocou predajných objednávok."
+msgstr ""
+"Zatiaľ žiadne dodávky! Automatizujte ich pomocou predajných objednávok."
 
 #. module: sale_stock
 #. odoo-javascript
@@ -889,13 +894,15 @@ msgstr "Kedy začať s expedíciou"
 #: code:addons/sale_stock/models/sale_order.py:0
 msgid ""
 "You must have a warehouse for line using a delivery in different company."
-msgstr "Pre riadky dodávky v rámci inej spoločnosti musíte mať nastavený sklad."
+msgstr ""
+"Pre riadky dodávky v rámci inej spoločnosti musíte mať nastavený sklad."
 
 #. module: sale_stock
 #. odoo-python
 #: code:addons/sale_stock/models/sale_order.py:0
 msgid "You must set a warehouse on your sale order to proceed."
-msgstr "Aby ste mohli pokračovať, musíte v predajnej objednávke nastaviť sklad."
+msgstr ""
+"Aby ste mohli pokračovať, musíte v predajnej objednávke nastaviť sklad."
 
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.exception_on_so
@@ -928,6 +935,15 @@ msgstr "spracované namiesto"
 #: code:addons/sale_stock/static/src/xml/delay_alert.xml:0
 msgid "will be late."
 msgstr "bude oneskorená."
+
+#~ msgid ""
+#~ "Blue: Not Delivered/Started\n"
+#~ "            Orange: Partially Delivered\n"
+#~ "            Green: Fully Delivered"
+#~ msgstr ""
+#~ "Modrá: Nedodané/nezačaté\n"
+#~ "            Oranžová: Čiastočne dodané\n"
+#~ "            Zelená: Plne dodané"
 
 #~ msgid "<strong>Customer Reference:</strong>"
 #~ msgstr "<strong>Referencia zákazníka:</strong>"

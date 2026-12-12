@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-02-13 18:36+0000\n"
+"POT-Creation-Date: 2026-12-11 17:37+0000\n"
 "PO-Revision-Date: 2026-08-03 00:56+0000\n"
 "Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
@@ -165,11 +165,15 @@ msgstr "Existencias disponibles"
 msgid ""
 "Blue: Not Delivered/Started\n"
 "            Orange: Partially Delivered\n"
-"            Green: Fully Delivered"
+"            Green: Fully Delivered\n"
+"            Red: Cancelled"
 msgstr ""
-"Azul: Sin entregar/Entrega en curso\n"
-"            Naranja: Entregado de forma parcial\n"
-"            Verde: Entregado"
+
+#. module: sale_stock
+#: model:ir.model.fields.selection,name:sale_stock.selection__sale_order__delivery_status__cancel
+#: model_terms:ir.ui.view,arch_db:sale_stock.portal_my_orders
+msgid "Cancelled"
+msgstr ""
 
 #. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_stock_rules_report__so_route_ids
@@ -932,6 +936,15 @@ msgstr "procesado en lugar de"
 #: code:addons/sale_stock/static/src/xml/delay_alert.xml:0
 msgid "will be late."
 msgstr "se retrasará."
+
+#~ msgid ""
+#~ "Blue: Not Delivered/Started\n"
+#~ "            Orange: Partially Delivered\n"
+#~ "            Green: Fully Delivered"
+#~ msgstr ""
+#~ "Azul: Sin entregar/Entrega en curso\n"
+#~ "            Naranja: Entregado de forma parcial\n"
+#~ "            Verde: Entregado"
 
 #~ msgid "Stock Valuation"
 #~ msgstr "Valoración de existencias"

@@ -19,7 +19,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:35+0000\n"
+"POT-Creation-Date: 2026-12-11 17:35+0000\n"
 "PO-Revision-Date: 2026-12-01 13:39+0000\n"
 "Last-Translator: Odoo Translations user 914 "
 "<dmsandal@users.noreply.translate.odoo.com>\n"
@@ -275,19 +275,19 @@ msgstr ""
 "                    <t t-set=\"lg\" t-value=\"object.partner_id.lang or "
 "user.lang\"/>\n"
 "                    <div>\n"
-"                        <t t-if=\"client_name\">Hei <t t-out=\"client_name\">"
-"Kundens navn</t>,</t>\n"
+"                        <t t-if=\"client_name\">Hei <t t-"
+"out=\"client_name\">Kundens navn</t>,</t>\n"
 "                        <t t-else=\"\">Hei,</t>\n"
 "                    </div>\n"
 "                    <br/>\n"
-"                    <div>Takk for at du handlet hos <t t-out=\"store_name\">"
-"butikknavn</t>!</div>\n"
-"                    <div>Vedlagt finner du kvitteringen for kjøpet fra <span>"
-"<t t-out=\"format_datetime(dt=object.date_order, tz=tz, dt_format=&quot;EEEE "
-"d MMMM&quot;,                          lang_code=lg) or ''\">dato</t> <t t-"
-"out=\"format_time(time=object.date_order, tz=tz, "
-"time_format='short',                          lang_code=lg)\">klokkeslett</t>"
-".</span>\n"
+"                    <div>Takk for at du handlet hos <t t-"
+"out=\"store_name\">butikknavn</t>!</div>\n"
+"                    <div>Vedlagt finner du kvitteringen for kjøpet fra "
+"<span><t t-out=\"format_datetime(dt=object.date_order, tz=tz, "
+"dt_format=&quot;EEEE d MMMM&quot;,                          lang_code=lg) or "
+"''\">dato</t> <t t-out=\"format_time(time=object.date_order, tz=tz, "
+"time_format='short',                          lang_code=lg)\">klokkeslett</"
+"t>.</span>\n"
 "                    </div>\n"
 "                    <br/>\n"
 "                    <div>Med vennlig hilsen,</div>\n"
@@ -318,8 +318,8 @@ msgid ""
 "(is_invoiced)sfor             %(pos_name)s amounting in %(amount)s from %"
 "(company_name)s. </p>"
 msgstr ""
-"<p>Kjære %(client_name)s,<br/>her er kvitteringen din %(is_invoiced)s for"
-"             %(pos_name)s på %(amount)s fra %(company_name)s. </p>"
+"<p>Kjære %(client_name)s,<br/>her er kvitteringen din %(is_invoiced)s "
+"for             %(pos_name)s på %(amount)s fra %(company_name)s. </p>"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_pos_form
@@ -1002,7 +1002,8 @@ msgstr "Betalt beløp"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_order.py:0
 msgid "Amount for %(old_pm)s changed from %(old_amount)s to %(new_amount)s"
-msgstr "Beløpet for %(old_pm)s ble endret fra %(old_amount)s til %(new_amount)s"
+msgstr ""
+"Beløpet for %(old_pm)s ble endret fra %(old_amount)s til %(new_amount)s"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -1136,6 +1137,18 @@ msgstr "Arkivert"
 #: code:addons/point_of_sale/static/src/app/utils/order_payment_validation.js:0
 msgid "Are you sure that the customer wants to  pay"
 msgstr "Er du sikker på at kunden vil betale"
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.js:0
+msgid "Are you sure you want to cancel the ongoing payment?"
+msgstr ""
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.js:0
+msgid "Are you sure you want to force the ongoing payment?"
+msgstr ""
 
 #. module: point_of_sale
 #: model:product.template,description_sale:point_of_sale.product_sourdough_loaf_product_template
@@ -1906,7 +1919,8 @@ msgstr "Uformell, smal T-skjorte i 100% cbomull. Finnes i ulike størrelser"
 #. module: point_of_sale
 #: model:product.template,description_sale:point_of_sale.casual_t_shirt_product_template
 msgid "Casual t-shirt 100% cotton. Various colors and sizes available."
-msgstr "Uformell T-skjorte i 100% cbomull. Finnes i ulike farger og størrelser."
+msgstr ""
+"Uformell T-skjorte i 100% cbomull. Finnes i ulike farger og størrelser."
 
 #. module: point_of_sale
 #: model_terms:ir.actions.act_window,help:point_of_sale.product_pos_category_action
@@ -2079,7 +2093,8 @@ msgstr "Velg kunde"
 #: model:ir.model.fields,help:point_of_sale.field_res_company__point_of_sale_ticket_portal_url_display_mode
 #: model:ir.model.fields,help:point_of_sale.field_res_config_settings__point_of_sale_ticket_portal_url_display_mode
 msgid "Choose how the URL to the portal will be print on the receipt."
-msgstr "Velg hvordan nettadressen til portalen skal skrives ut på kvitteringen."
+msgstr ""
+"Velg hvordan nettadressen til portalen skal skrives ut på kvitteringen."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -3205,6 +3220,7 @@ msgstr "Rab:"
 #: code:addons/point_of_sale/static/src/app/components/popups/sync_popup/sync_popup.xml:0
 #: code:addons/point_of_sale/static/src/app/components/popups/text_input_popup/text_input_popup.xml:0
 #: code:addons/point_of_sale/static/src/app/screens/partner_list/partner_list.xml:0
+#: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.js:0
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_config_view_form
 msgid "Discard"
 msgstr "Avbryt"
@@ -5087,7 +5103,8 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/utils/init_lna.js:0
 msgid "Local Network Access is not configured for this POS."
-msgstr "Tilgang til det lokale nettverket er ikke konfigurert for denne POS-en."
+msgstr ""
+"Tilgang til det lokale nettverket er ikke konfigurert for denne POS-en."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -5115,8 +5132,8 @@ msgid ""
 "settings."
 msgstr ""
 "Tillatelse til «Lokal nettverkstilgang» er ennå ikke gitt. Noen "
-"maskinvareenheter fungerer kanskje ikke som de skal. Vennligst aktiver «"
-"Lokal nettverkstilgang» i nettleserinnstillingene dine."
+"maskinvareenheter fungerer kanskje ikke som de skal. Vennligst aktiver "
+"«Lokal nettverkstilgang» i nettleserinnstillingene dine."
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_config_view_form
@@ -6788,8 +6805,8 @@ msgstr "Sørg for at du er koblet til internett før du prøver på nytt."
 msgid ""
 "Please enter your billing information <small class=\"text-muted\">or</small>"
 msgstr ""
-"Vennligst oppgi faktureringsopplysningene dine, <small class=\"text-muted\">"
-"eller</small>"
+"Vennligst oppgi faktureringsopplysningene dine, <small class=\"text-"
+"muted\">eller</small>"
 
 #. module: point_of_sale
 #. odoo-python
@@ -9649,7 +9666,8 @@ msgstr "Den valgte betalingsmetoden er ikke tillatt i kassaøkten."
 #: code:addons/point_of_sale/models/pos_config.py:0
 msgid ""
 "The payment methods for the point of sale %s must belong to its company."
-msgstr "Betalingsmåtene for salgsstedet %s må tilhøre selskapet som driver det."
+msgstr ""
+"Betalingsmåtene for salgsstedet %s må tilhøre selskapet som driver det."
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_config__iface_available_categ_ids
@@ -10173,8 +10191,8 @@ msgstr ""
 msgid ""
 "This order has already been paid. You cannot set it back to draft or edit it."
 msgstr ""
-"Denne bestillingen er allerede betalt. Du kan ikke endre statusen til «utkast"
-"» eller redigere den."
+"Denne bestillingen er allerede betalt. Du kan ikke endre statusen til "
+"«utkast» eller redigere den."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -10473,7 +10491,8 @@ msgstr "Spor endringer i bestillinger"
 msgid ""
 "Trainers in cotton canvas with a padded top edge, tongue and lacing at the "
 "front."
-msgstr "Joggesko i bomullskanvas med polstret overkant, tunge og snøring foran."
+msgstr ""
+"Joggesko i bomullskanvas med polstret overkant, tunge og snøring foran."
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__cash_real_transaction
@@ -10767,6 +10786,7 @@ msgstr "MVA:"
 
 #. module: point_of_sale
 #. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.js:0
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.xml:0
 msgid "Validate"
 msgstr "Valider"
@@ -10847,7 +10867,9 @@ msgid "Warehouse (PoS)"
 msgstr "Lager (PoS)"
 
 #. module: point_of_sale
+#. odoo-javascript
 #. odoo-python
+#: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.js:0
 #: code:addons/point_of_sale/wizard/pos_make_invoice.py:0
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_confirm_action_wizard
 msgid "Warning"
@@ -11226,8 +11248,8 @@ msgstr ""
 #: code:addons/point_of_sale/models/pos_session.py:0
 msgid "You don't have the access rights to delete a cash in/out."
 msgstr ""
-"Du har ikke tilgangsrettigheter til å slette en kontantinnbetaling eller -"
-"uttak."
+"Du har ikke tilgangsrettigheter til å slette en kontantinnbetaling eller "
+"-uttak."
 
 #. module: point_of_sale
 #. odoo-python

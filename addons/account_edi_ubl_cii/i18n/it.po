@@ -9,8 +9,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:48+0000\n"
-"PO-Revision-Date: 2026-11-30 10:33+0000\n"
+"POT-Creation-Date: 2026-12-11 17:35+0000\n"
+"PO-Revision-Date: 2026-12-07 10:44+0000\n"
 "Last-Translator: \"Marianna Ciofani (cima)\" <cima@odoo.com>\n"
 "Language-Team: Italian <https://translate.odoo.com/projects/odoo-19/"
 "account_edi_ubl_cii/it/>\n"
@@ -32,7 +32,7 @@ msgstr "%(invoice_name)s - Generata da Odoo"
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_xml_ubl_bis3.py:0
 msgid "%s should have a CVR number in the Company ID field."
-msgstr ""
+msgstr "%s dovrebbe avere un numero CVR nel campo ID azienda."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -385,6 +385,8 @@ msgid ""
 "Could not retrieve the tax for line '%(line)s': a new tax '%(tax_name)s' was "
 "created."
 msgstr ""
+"Impossibile recuperare l'imposta per la riga '%(line)s': è stata creata una "
+"nuova imposta '%(tax_name)s'."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -400,6 +402,8 @@ msgid ""
 "Could not retrieve the tax: %(amount)s %% for the document level allowance/"
 "charge."
 msgstr ""
+"Impossibile recuperare l'imposta: %(amount)s %% per lo sconto/addebito a "
+"livello di documento."
 
 #. module: account_edi_ubl_cii
 #: model:ir.model,website_form_label:account_edi_ubl_cii.model_res_partner
@@ -968,7 +972,7 @@ msgstr "IVA Lituania"
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0240
 msgid "Luxembourg Register of legal persons"
-msgstr ""
+msgstr "Registro delle persone giuridiche del Lussemburgo"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9938
@@ -1173,11 +1177,6 @@ msgid "SIA Object Identifiers"
 msgstr "SIA Object Identifiers"
 
 #. module: account_edi_ubl_cii
-#: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0245
-msgid "SK Tax identification number (DIČ)"
-msgstr "Numero di identificazione fiscale SK (DIČ)"
-
-#. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9951
 msgid "San Marino VAT"
 msgstr "IVA San Marino"
@@ -1222,6 +1221,11 @@ msgstr "Singapore (Fatturazione BIS 3.0 SG)"
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0195
 msgid "Singapore UEN"
 msgstr "UEN Singapore"
+
+#. module: account_edi_ubl_cii
+#: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0245
+msgid "Slovakia DIČ (Tax identification number)"
+msgstr ""
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9950
@@ -2438,6 +2442,9 @@ msgstr "fx"
 #: model_terms:ir.ui.view,arch_db:account_edi_ubl_cii.account_invoice_pdfa_3_facturx_metadata
 msgid "urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#"
 msgstr "urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#"
+
+#~ msgid "SK Tax identification number (DIČ)"
+#~ msgstr "Numero di identificazione fiscale SK (DIČ)"
 
 #~ msgid ""
 #~ "Could not retrieve the tax: %(tax_percentage)s %% for line '%(line)s'."
