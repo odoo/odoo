@@ -118,6 +118,50 @@ class Website(models.CachedModel):
     def website_domain(self):
         return Domain('website_id', 'in', [False, *self.ids])
 
+    def _get_disableable_modules_domain(self):
+        return [
+            ('state', '=', 'installed'),
+            ('name', 'not in', [
+                'website',       # /, sitemap, robots, favicon, cookie policy
+                'web',           # /web/login, /web/login_successful
+                'http_routing',  # /web/session/logout
+                'auth_signup',   # /web/signup, /web/reset_password
+            ]),
+        ]
+
+    def _get_disableable_module_for_url(self, url):
+        """Return the installed, disable-eligible module that defines the website
+        route serving ``url`` (empty recordset if none). Resolved from the route
+        the URL matches.
+        """
+        Module = self.env['ir.module.module']
+        addon = self.env['ir.http']._get_route_module_name(url)
+        if not addon:
+            return Module
+        return Module.sudo().search(
+            [
+                ('name', '=', addon),
+                *self._get_disableable_modules_domain(),
+            ],
+            limit=1,
+        )
+
+    def get_module_toggle_info(self, path):
+        """Systray helper (RPC): the disable-eligible module serving ``path`` and
+        whether it is currently enabled on ``self``. Returns False when the route
+        has no such module (so the systray toggle is hidden). Reading the result
+        requires the ``disabled_module_ids`` group (website designer).
+        """
+        self.ensure_one()
+        module = self._get_disableable_module_for_url(path)
+        if not module:
+            return False
+        return {
+            'id': module.id,
+            'name': module.shortdesc,
+            'enabled': module not in self.disabled_module_ids,
+        }
+
     def _active_languages(self):
         return self.env['res.lang'].search([]).ids
 
@@ -205,6 +249,7 @@ class Website(models.CachedModel):
 
     favicon = fields.Binary(string="Website Favicon", help="This field holds the image used to display a favicon on the website.", default=_default_favicon)
     theme_id = fields.Many2one('ir.module.module', help='Installed theme')
+    disabled_module_ids = fields.Many2many('ir.module.module', groups='website.group_website_designer')
 
     specific_user_account = fields.Boolean('Specific User Account', help='If True, new accounts will be associated to the current website')
     auth_signup_uninvited = fields.Selection([
@@ -375,6 +420,9 @@ class Website(models.CachedModel):
             if any(self._ids):
                 self.env.transaction.invalidate_ormcache()
 
+        if 'disabled_module_ids' in values:
+            self.env.transaction.invalidate_ormcache('routing')
+
         # invalidate cache for `company.website_id` to be recomputed
         if 'sequence' in values or 'company_id' in values:
             (original_company | self.company_id)._compute_website_id()
@@ -383,6 +431,14 @@ class Website(models.CachedModel):
             self._ensure_default_website_consistency()
 
         return result
+
+    @api.ormcache('self.id', cache='routing')
+    def _get_disabled_modules(self):
+        """Frozenset of module names disabled on this website. Cached in the
+        'routing' group: cleared on module install/uninstall and on
+        `website.disabled_module_ids` writes.
+        """
+        return frozenset(self.sudo().disabled_module_ids.mapped('name'))
 
     def _ensure_logo_media_attachment(self):
         """ Clone the bound logo as a media-library attachment so it shows up
@@ -1947,7 +2003,18 @@ class Website(models.CachedModel):
                 return f.__func__
             return f
 
+        IrHttp = self.env['ir.http']
+        disabled_modules = self._get_disabled_modules()
+
         for rule in router.iter_rules():
+            if (
+                disabled_modules
+                and rule.endpoint.routing.get('website')
+                and IrHttp._get_route_module(rule) in disabled_modules
+            ):
+                # feature disabled on this website: keep it out of the sitemap
+                continue
+
             sitemap_func = rule.endpoint.routing.get('sitemap')
             if sitemap_func is False:
                 continue

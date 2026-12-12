@@ -259,6 +259,8 @@ class WebsiteMenu(models.Model):
             raise UserError(_("You cannot delete this website menu as this serves as the default parent menu for new websites (e.g., /shop, /event, ...)."))
 
     def _compute_visible(self):
+        IrHttp = self.env['ir.http']
+        current_website = self.env.website
         for menu in self:
             visible = True
             if menu.page_id and not menu.env.user._is_internal():
@@ -273,6 +275,18 @@ class WebsiteMenu(models.Model):
                 if (not controller_page_sudo.is_published
                     or (controller_page_sudo.view_id._get_cached_visibility() != "password"
                         and not controller_page_sudo.view_id._handle_visibility(do_raise=False))):
+                    visible = False
+
+            # Hide menus whose route belongs to a module disabled on this
+            # website. Designers keep them (and bypass the route 404 in
+            # ir_http) so they can still reach the page to re-enable it.
+            if (
+                visible and request and menu.url
+                and not menu.env.user.has_group('website.group_website_designer')
+            ):
+                website = menu.website_id or current_website
+                disabled_modules = website._get_disabled_modules()
+                if disabled_modules and IrHttp._get_route_module_name(menu.url) in disabled_modules:
                     visible = False
 
             menu.is_visible = visible
