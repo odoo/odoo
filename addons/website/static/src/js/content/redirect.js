@@ -1,16 +1,10 @@
-import { session } from "@web/session";
-
 /**
- * This script, served with frontend pages, displays buttons in the top left
- * corner to provide the authenticated user an access to his odoo backend.
+ * This script, served with frontend pages for internal users, displays buttons
+ * in the top left corner to provide them an access to their odoo backend.
  * In the case of the page being viewed in the website_preview client action,
- * it will forward some events to its parent.
+ * it hides the link to the backend from the user dropdown.
  */
 document.addEventListener("DOMContentLoaded", () => {
-    if (session.is_website_user) {
-        return;
-    }
-
     if (!window.frameElement) {
         const frontendToBackendNavEl = document.querySelector(".o_frontend_to_backend_nav");
         if (frontendToBackendNavEl) {
@@ -49,12 +43,5 @@ document.addEventListener("DOMContentLoaded", () => {
             backendUserDropdownLinkEl.classList.add("d-none");
             backendUserDropdownLinkEl.classList.remove("d-flex");
         }
-        // Multiple reasons to do this:
-        // - It seems like DOMContentLoaded doesn't always trigger when
-        //   listened from the parent window
-        // - Having an event that's fire only when the page is from Odoo avoids
-        //   weird behaviours. (e.g. if we want to clear out the iframe, it might
-        //   fire an DOMContentLoaded on a non odoo page)
-        window.frameElement.dispatchEvent(new CustomEvent("OdooFrameContentLoaded"));
     }
 });
