@@ -89,7 +89,7 @@ class Binary(http.Controller):
         return stream.get_response(**send_file_kwargs)
 
     @http.route([
-        '/web/assets/<string:unique>/<string:filename>'], type='http', auth="public", readonly=True)
+        '/web/assets/<string:unique>/<string:filename>'], type='http', auth="public", readonly=True, save_session=False)
     def content_assets(self, filename=None, unique=ANY_UNIQUE, nocache=False, assets_params=None):
         env = request.env  # readonly
         assets_params = assets_params or {}
