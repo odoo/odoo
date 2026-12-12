@@ -56,6 +56,14 @@ class TestBuyGiftCard(TestSaleCouponCommon):
         self.assertEqual(gift_card.currency_id, self.env.company.currency_id)
         self.assertEqual(gift_card.points, 50.0)
 
+    def test_buying_gift_card_after_confirmation(self):
+        """A gift card line added to a confirmed order issues its gift card on save."""
+        order = self.empty_order
+        order.write({"order_line": [Command.create({"product_id": self.product_A.id})]})
+        order.action_confirm()
+        order.write({"order_line": [Command.create({"product_id": self.product_gift_card.id})]})
+        self.assertEqual(order._get_reward_coupons().mapped("points"), [50.0])
+
     def test_gift_card_email_sender(self):
         """Ensure that sending gift card emails have a sender.
         Either the order's salesman if available, otherwise the order's company.
