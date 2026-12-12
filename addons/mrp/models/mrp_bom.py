@@ -38,6 +38,7 @@ class MrpBom(models.Model):
         check_company=True, index=True,
         ui_domain="['&', ('product_tmpl_id', '=', product_tmpl_id), ('type', '=', 'consu')]",
         help="If a product variant is defined the BOM is available only for this product.")
+    stock_section_display_ids = fields.One2many('stock.section.display', 'bom_id', 'Sections')  #FIXME : Quid copy ?
     bom_line_ids = fields.One2many('mrp.bom.line', 'bom_id', 'BoM Lines', copy=True)
     byproduct_ids = fields.One2many('mrp.bom.byproduct', 'bom_id', 'By-products', copy=True)
     product_qty = fields.Float(
@@ -759,6 +760,29 @@ class MrpBom(models.Model):
         )]
         return self.env['mrp.bom.line']._load_records(bom_lines, True)
 
+    def _action_add_section(self, template=None):
+        sequences = self.bom_line_ids.mapped('sequence') + self.stock_section_display_ids.mapped('sequence')
+        sequence = max(sequences, default=0) + 1
+        if not template:
+            self.stock_section_display_ids = [Command.create({
+                'sequence': sequence,
+            })]
+            return
+        self.write({
+            'stock_section_display_ids': [Command.create({
+                'name': template.name,
+                'sequence': sequence,
+                'section_qty': template.product_qty,
+                'template_id': template.id,
+            })],
+            'bom_line_ids': [Command.create({
+                'product_id': line.product_id.id,
+                'product_qty': line.product_qty,
+                'uom_id': line.uom_id.id,
+                'sequence': sequence + index,
+            }) for index, line in enumerate(template.line_ids.sorted(), start=1)],
+        })
+
 
 class MrpBomLine(models.Model):
     _name = 'mrp.bom.line'
@@ -766,7 +790,7 @@ class MrpBomLine(models.Model):
     _rec_name = "product_id"
     _description = 'Bill of Material Line'
     _check_company_auto = True
-    _inherit = ["product.catalog.line.mixin"]
+    _inherit = ["product.catalog.line.mixin", "stock.section.display.line.mixin"]
 
     def _default_uom_id(self):
         return self.env['uom.uom'].search([], limit=1, order='id').id
@@ -938,6 +962,19 @@ class MrpBomLine(models.Model):
         self.ensure_one()
         # propagate the operation of a kit line to its components, sub-kits included
         return self.operation_id or next((vals['operation'] for bom, vals in reversed(boms_done) if bom == self.bom_id), self.env['mrp.routing.workcenter'])
+
+    # SECTION
+    @api.depends('sequence', 'bom_id.stock_section_display_ids.sequence')
+    def _compute_stock_section_display_id(self):
+        super()._compute_stock_section_display_id()
+
+    def _get_document_sections(self):
+        return self.bom_id.stock_section_display_ids
+
+    def action_add_section(self):
+        bom = self.env['mrp.bom'].browse(self.env.context.get('parent_id'))
+        template = self.env['stock.section.template'].browse(self.env.context.get('section_template_id'))
+        bom._action_add_section(template)
 
 
 class MrpBomByproduct(models.Model):

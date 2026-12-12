@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="stock.SectionListRenderer.Rows" t-inherit="web.ListRenderer.Rows" t-inherit-mode="primary">
+        <xpath expr="//t[@t-foreach='list.records']" position="replace">
+            <t t-foreach="this.displayEntries" t-as="entry" t-key="entry.key">
+                <t t-if="entry.section" t-call="{{ this.constructor.sectionRowTemplate }}" section="entry.section" isFirstSection="entry.isFirstSection" isLastSection="entry.isLastSection"/>
+                <t t-else="" t-call="{{ this.constructor.recordRowTemplate }}" record="entry.record"/>
+            </t>
+        </xpath>
+    </t>
+
+    <t t-name="stock.SectionListRenderer.CreateRow" t-inherit="web.ListRenderer.CreateRow" t-inherit-mode="primary">
+        <xpath expr="//ViewButton" position="attributes">
+            <attribute name="t-if">control.type === 'button' and !this.isAddSectionControl(control) and !this.evalColumnInvisible(control.invisible)</attribute>
+        </xpath>
+        <xpath expr="//ViewButton" position="after">
+            <Dropdown t-if="this.isAddSectionControl(control) and !this.evalColumnInvisible(control.invisible)"
+                position="'bottom-start'"
+                menuClass="'o_stock_section_add_menu'"
+                beforeOpen="() => this.loadSectionTemplates()"
+            >
+                <button t-attf-class="btn {{ control.className }} {{ control_index !== 0 ? 'ml16' : '' }}"
+                    t-att-tabindex="this.props.list.editedRecord ? '-1' : '0'"
+                    t-out="control.string"
+                />
+                <t t-set-slot="content">
+                    <DropdownItem onSelected="() => this.addSection(control)">
+                        <i class="oi oi-fw me-1" data-icon="add"/><span>New Section</span>
+                    </DropdownItem>
+                    <t t-if="this.sectionTemplates().length"> <!-- Quid de directement exécuter this.addSection sans présenter le dropdown dans ce cas ? -->
+                        <div class="dropdown-divider"/>
+                        <h6 class="dropdown-header">Saved Sections</h6>
+                        <div class="o_stock_section_templates overflow-auto">
+                            <t t-foreach="this.sectionTemplates()" t-as="template" t-key="template.id">
+                                <DropdownItem class="'d-flex align-items-center'" onSelected="() => this.addSection(control, template.id)">
+                                    <i class="oi oi-fw me-1" data-icon="bookmark"/>
+                                    <span class="flex-grow-1 text-truncate" t-out="template.display_name"/>
+                                    <button t-if="this.sectionRights.deleteTemplate"
+                                        class="btn btn-link text-muted p-0 ms-3"
+                                        title="Delete" aria-label="Delete"
+                                        t-on-click.stop="() => this.deleteSectionTemplate(template.id)"
+                                    >
+                                        <i class="oi oi-fw" data-icon="delete"/>
+                                    </button>
+                                </DropdownItem>
+                            </t>
+                        </div>
+                    </t>
+                </t>
+            </Dropdown>
+        </xpath>
+    </t>
+
+    <t t-name="stock.SectionListRenderer.SectionRow">
+        <tr class="o_stock_section_row o_is_line_section" t-att-class="this.getSectionRowClass(section)" t-att-data-section-id="section.id">
+            <td t-if="this.hasSelectors" class="o_list_record_selector"/>
+            <t t-foreach="this.sectionCells" t-as="cell" t-key="cell.id">
+                <td t-if="cell.type === 'handle'" class="o_handle_cell">
+                    <div t-if="this.canMoveSections" class="o_field_widget o_field_handle">
+                        <span class="o_row_handle oi ui-sortable-handle" data-icon="drag_indicator"/>
+                    </div>
+                </td>
+                <td t-else="" t-att-colspan="cell.colspan" t-att-class="{ o_list_number: cell.type === 'qty' }">
+                    <div t-if="cell.type === 'name'" class="o_field_widget o_field_char o_stock_section_name" name="name">
+                        <CharField name="'name'" record="section" readonly="!this.canEditSections" placeholder="'Enter Section Title'"/>
+                    </div>
+                    <div t-elif="cell.type === 'qty'" class="o_field_widget o_field_float o_stock_section_qty" name="section_qty">
+                        <FloatField name="'section_qty'" record="this.getSectionQtyRecord(section)" readonly="!this.canEditSections"/>
+                    </div>
+                    <t t-if="cell.hasMenu" t-call="stock.SectionListRenderer.SectionMenu"/>
+                </td>
+            </t>
+            <td t-if="this.hasOpenFormViewColumn"/>
+            <td t-if="this.hasActionsColumn" class="o_stock_section_actions w-print-0 p-print-0 text-center">
+                <t t-call="stock.SectionListRenderer.SectionMenu"/>
+            </td>
+        </tr>
+    </t>
+
+    <t t-name="stock.SectionListRenderer.SectionMenu">
+        <Dropdown t-if="this.hasSectionMenu(isFirstSection, isLastSection)" position="'bottom-end'">
+            <button class="oi d-print-none btn" data-icon="more_vert" aria-label="Section actions" title="Section actions"/>
+            <t t-set-slot="content">
+                <t t-if="this.canMoveSections">
+                    <DropdownItem t-if="!isFirstSection" onSelected="() => this.moveSection(section, -1)">
+                        <i class="oi oi-fw me-1" data-icon="arrow_upward"/><span>Move Up</span>
+                    </DropdownItem>
+                    <DropdownItem t-if="!isLastSection" onSelected="() => this.moveSection(section, 1)">
+                        <i class="oi oi-fw me-1" data-icon="arrow_downward"/><span>Move Down</span>
+                    </DropdownItem>
+                </t>
+                <DropdownItem t-if="this.canDeleteSections" class="'text-danger'" onSelected="() => this.deleteSection(section)">
+                    <i class="oi oi-fw oi-filled me-1" data-icon="delete"/><span>Remove Section</span>
+                </DropdownItem>
+                <t t-if="this.canSaveSections">
+                    <div t-if="this.canMoveSections or this.canDeleteSections" class="dropdown-divider"/>
+                    <DropdownItem onSelected="() => section.data.template_id ? this.deleteSectionTemplate(section.data.template_id) : this.saveSection(section)">
+                        <i class="oi oi-fw me-1" t-att-class="{'oi-filled': section.data.template_id}" data-icon="bookmark"/><span>Save Section</span>
+                    </DropdownItem>
+                </t>
+            </t>
+        </Dropdown>
+    </t>
+
+</templates>

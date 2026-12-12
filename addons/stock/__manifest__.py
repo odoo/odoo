@@ -92,6 +92,7 @@
         'views/stock_package_views.xml',
         'views/stock_forecasted.xml',
         'views/stock_reference_views.xml',
+        'views/stock_section_template_views.xml',
         'views/uom_uom_views.xml',
         'views/digest_digest_views.xml',
         'security/ir.access.csv',

@@ -3068,6 +3068,194 @@ class TestBoM(TestMrpCommon):
         ])
         self.assertEqual(bom_product_1.subassembly_count, 1)
 
+    def test_bom_add_section_at_the_end(self):
+        """ "Add a Section" (a control of the components list, called on its saved lines)
+        adds a new section after the existing sections and components, even if there is no
+        component yet. """
+        bom = self.env['mrp.bom'].create({'product_tmpl_id': self.product_4.product_tmpl_id.id})
+        add_section = self.env['mrp.bom.line'].with_context(parent_id=bom.id).action_add_section
+
+        add_section()
+        bom.stock_section_display_ids.sequence = 5
+        add_section()
+        self.assertRecordValues(bom.stock_section_display_ids, [
+            {'name': 'New Section', 'sequence': 5},
+            {'name': 'New Section', 'sequence': 6},
+        ])
+
+        bom.bom_line_ids = [Command.create({'product_id': self.product_2.id, 'sequence': 10})]
+        add_section()
+        self.assertEqual(bom.stock_section_display_ids[-1].sequence, 11)
+        self.assertEqual(bom.bom_line_ids.stock_section_display_id, bom.stock_section_display_ids[1])
+
+    def test_bom_line_section_from_sequence(self):
+        """ Sections and components share the same sequences: a component belongs to the
+        last section whose sequence is lower or equal to its own. """
+        bom = self.env['mrp.bom'].create({
+            'product_tmpl_id': self.product_4.product_tmpl_id.id,
+            'bom_line_ids': [
+                Command.create({'product_id': self.product_2.id, 'sequence': 1}),
+                Command.create({'product_id': self.product_3.id, 'sequence': 2}),
+                Command.create({'product_id': self.product_1.id, 'sequence': 4}),
+            ],
+            'stock_section_display_ids': [
+                Command.create({'name': 'S1', 'sequence': 2}),
+                Command.create({'name': 'S2', 'sequence': 3}),
+            ],
+        })
+        line_1, line_2, line_3 = bom.bom_line_ids
+        s1, s2 = bom.stock_section_display_ids
+        self.assertFalse(line_1.stock_section_display_id)
+        self.assertEqual(line_2.stock_section_display_id, s1, "at equal sequence, the section comes first")
+        self.assertEqual(line_3.stock_section_display_id, s2)
+
+        # a component moved below another section
+        line_2.sequence = 5
+        self.assertEqual(line_2.stock_section_display_id, s2)
+        # a section moved: it takes the components below it
+        s1.sequence = 0
+        self.assertEqual(line_1.stock_section_display_id, s1)
+        # a section removed: its components go to the section above them
+        s2.unlink()
+        self.assertEqual((line_2 + line_3).stock_section_display_id, s1)
+
+    def test_production_sections_from_bom(self):
+        """ A manufacturing order gets the sections of its bill of materials, with the
+        components in the same sections; they are replaced when the bill of materials changes. """
+        bom = self.env['mrp.bom'].create({
+            'product_tmpl_id': self.product_4.product_tmpl_id.id,
+            'bom_line_ids': [
+                Command.create({'product_id': self.product_1.id, 'sequence': 1}),
+                Command.create({'product_id': self.product_2.id, 'sequence': 3}),
+                Command.create({'product_id': self.product_3.id, 'sequence': 5}),
+            ],
+            'stock_section_display_ids': [
+                Command.create({'name': 'Frame', 'sequence': 2, 'section_qty': 2}),
+                Command.create({'name': 'Wheels', 'sequence': 4}),
+            ],
+        })
+        production = self.env['mrp.production'].create({'product_id': self.product_4.id, 'bom_id': bom.id})
+        self.assertRecordValues(production.stock_section_display_ids, [
+            {'name': 'Frame', 'sequence': 2, 'section_qty': 2},
+            {'name': 'Wheels', 'sequence': 4, 'section_qty': 1},
+        ])
+        self.assertFalse(production.stock_section_display_ids & bom.stock_section_display_ids)
+        frame, wheels = production.stock_section_display_ids
+        moves = production.move_raw_ids.sorted('sequence')
+        self.assertEqual(moves.stock_section_display_id.mapped('name'), ['Frame', 'Wheels'])
+        self.assertFalse(moves[0].stock_section_display_id)
+        self.assertEqual(moves[1].stock_section_display_id, frame)
+        self.assertEqual(moves[2].stock_section_display_id, wheels)
+
+        production.bom_id = self.env['mrp.bom'].create({'product_tmpl_id': self.product_4.product_tmpl_id.id})
+        self.assertFalse(production.stock_section_display_ids)
+        self.assertFalse(frame.exists())
+
+    def test_bom_section_save_as_template(self):
+        """ Saving a section creates a template with its components, as they are in the
+        bill of materials, and links the section to it. """
+        bom = self.env['mrp.bom'].create({
+            'product_tmpl_id': self.product_4.product_tmpl_id.id,
+            'bom_line_ids': [
+                Command.create({'product_id': self.product_1.id, 'sequence': 1, 'product_qty': 5}),
+                Command.create({'product_id': self.product_3.id, 'sequence': 4, 'product_qty': 3}),
+                Command.create({'product_id': self.product_2.id, 'sequence': 3, 'product_qty': 2, 'uom_id': self.uom_dozen.id}),
+                Command.create({'product_id': self.product_1.id, 'sequence': 6, 'product_qty': 1}),
+            ],
+            'stock_section_display_ids': [
+                Command.create({'name': 'Frame', 'sequence': 2, 'section_qty': 2.5}),
+                Command.create({'name': 'Wheels', 'sequence': 5}),
+            ],
+        })
+        frame = bom.stock_section_display_ids[0]
+
+        template = self.env['stock.section.template'].browse(frame.action_save_as_template())
+        self.assertEqual(frame.template_id, template)
+        self.assertRecordValues(template, [{
+            'name': 'Frame',
+            'product_qty': 2.5,
+            'company_id': bom.company_id.id,
+        }])
+        self.assertRecordValues(template.line_ids, [
+            {'product_id': self.product_2.id, 'product_qty': 2, 'uom_id': self.uom_dozen.id, 'sequence': 3},
+            {'product_id': self.product_3.id, 'product_qty': 3, 'uom_id': self.product_3.uom_id.id, 'sequence': 4},
+        ])
+
+    def test_section_template_qty_scales_components(self):
+        """ Changing the quantity of a saved section scales its components, in the form
+        (without compounding the successive changes) as in a write, where the quantities
+        written on the components prevail. """
+        template = self.env['stock.section.template'].create({
+            'name': 'Frame',
+            'product_qty': 2,
+            'line_ids': [
+                Command.create({'product_id': self.product_1.id, 'product_qty': 4}),
+                Command.create({'product_id': self.product_2.id, 'product_qty': 1}),
+            ],
+        })
+        line_1, line_2 = template.line_ids
+
+        with Form(template) as template_form:
+            template_form.product_qty = 4
+            self.assertEqual(template_form.line_ids.edit(0).product_qty, 8)
+            template_form.product_qty = 1
+            with template_form.line_ids.edit(1) as line_form:
+                self.assertEqual(line_form.product_qty, 0.5)
+        self.assertRecordValues(template.line_ids, [{'product_qty': 2}, {'product_qty': 0.5}])
+
+        template.product_qty = 3
+        self.assertRecordValues(template.line_ids, [{'product_qty': 6}, {'product_qty': 1.5}])
+
+        template.write({'product_qty': 6, 'line_ids': [Command.update(line_2.id, {'product_qty': 7})]})
+        self.assertRecordValues(line_1 | line_2, [{'product_qty': 12}, {'product_qty': 7}])
+
+        # Without a quantity, there is no ratio to apply: the components keep their quantities,
+        # expressed for the last quantity of the section.
+        template.product_qty = 0
+        self.assertRecordValues(line_1 | line_2, [{'product_qty': 12}, {'product_qty': 7}])
+        template.product_qty = 3
+        self.assertRecordValues(line_1 | line_2, [{'product_qty': 6}, {'product_qty': 3.5}])
+
+    def test_add_section_from_template(self):
+        """ "Add a Section" with a saved section adds it after the existing sections and
+        components, with the quantity of the template, and its components below it. """
+        template = self.env['stock.section.template'].create({
+            'name': 'Frame',
+            'product_qty': 2,
+            'line_ids': [
+                Command.create({'product_id': self.product_1.id, 'product_qty': 4, 'sequence': 2}),
+                Command.create({'product_id': self.product_2.id, 'product_qty': 1, 'sequence': 1, 'uom_id': self.uom_dozen.id}),
+            ],
+        })
+        bom = self.env['mrp.bom'].create({
+            'product_tmpl_id': self.product_4.product_tmpl_id.id,
+            'bom_line_ids': [Command.create({'product_id': self.product_3.id, 'sequence': 4})],
+        })
+        self.env['mrp.bom.line'].with_context(parent_id=bom.id, section_template_id=template.id).action_add_section()
+        section = bom.stock_section_display_ids
+        self.assertRecordValues(section, [{'name': 'Frame', 'sequence': 5, 'section_qty': 2, 'template_id': template.id}])
+        self.assertRecordValues(bom.bom_line_ids, [
+            {'product_id': self.product_3.id, 'product_qty': 1, 'uom_id': self.product_3.uom_id.id, 'sequence': 4, 'stock_section_display_id': False},
+            {'product_id': self.product_2.id, 'product_qty': 1, 'uom_id': self.uom_dozen.id, 'sequence': 6, 'stock_section_display_id': section.id},
+            {'product_id': self.product_1.id, 'product_qty': 4, 'uom_id': self.product_1.uom_id.id, 'sequence': 7, 'stock_section_display_id': section.id},
+        ])
+
+        # in a confirmed manufacturing order, the components are confirmed, without being merged
+        # with the same components of another section
+        production = self.env['mrp.production'].create({'product_id': self.product_4.id, 'bom_id': bom.id})
+        self.assertEqual(len(production.stock_section_display_ids), 1)
+        production.action_confirm()
+        self.env['stock.move'].with_context(parent_id=production.id, section_template_id=template.id).action_add_section()
+        section = production.stock_section_display_ids[-1]
+        self.assertRecordValues(section, [{'name': 'Frame', 'sequence': 8, 'section_qty': 2, 'template_id': template.id}])
+        self.assertEqual(len(production.move_raw_ids), 5)
+        new_moves = production.move_raw_ids.filtered(lambda m: m.sequence > 7).sorted('sequence')
+        self.assertRecordValues(new_moves, [
+            {'product_id': self.product_2.id, 'product_uom_qty': 1, 'uom_id': self.uom_dozen.id, 'sequence': 9, 'stock_section_display_id': section.id},
+            {'product_id': self.product_1.id, 'product_uom_qty': 4, 'uom_id': self.product_1.uom_id.id, 'sequence': 10, 'stock_section_display_id': section.id},
+        ])
+        self.assertNotIn('draft', new_moves.mapped('state'))
+
 
 class TestTourBoM(HttpCase):
     @classmethod

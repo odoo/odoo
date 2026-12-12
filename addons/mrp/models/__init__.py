@@ -23,5 +23,6 @@ from . import stock_package
 from . import stock_package_history
 from . import stock_quant
 from . import stock_replenish_mixin
+from . import stock_section_display
 
 from . import res_groups
