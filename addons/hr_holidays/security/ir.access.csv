@@ -8,18 +8,18 @@ hr_leave_rule_employee_update,Time Off base.group_user create/write,hr.leave,hr_
                     ('state', 'not in', ['validate', 'validate1']),
                 '&',
                     ('validation_type', 'in', ['manager', 'both', 'no_validation']),
-                    ('employee_id.leave_manager_id', '=', user.id),
+                    '|', ('employee_id.leave_manager_id', '=', user.id), '&', ('employee_id.leave_manager_id.approval_backups', 'in', [user.id]), ('employee_id.user_id', '!=', user.id),
         ]"
 hr_leave_rule_employee_unlink,Time Off base.group_user unlink,hr.leave,hr_holidays.group_hr_holidays_employee,d,"[('employee_id.user_id', '=', user.id), ('state', 'in', ['confirm', 'validate1'])]"
 hr_leave_rule_responsible_read,Time Off Responsible read,hr.leave,hr_holidays.group_hr_holidays_responsible,r,"[
-                ('employee_id.leave_manager_id', '=', user.id),
+                '|', ('employee_id.leave_manager_id', '=', user.id), '&', ('employee_id.leave_manager_id.approval_backups', 'in', [user.id]), ('employee_id.user_id', '!=', user.id),
         ]"
 hr_leave_rule_responsible_update,Time Off Responsible create/write,hr.leave,hr_holidays.group_hr_holidays_responsible,cu,"[
             '|',
                 '&',
                     ('employee_id.user_id', '=', user.id),
                     ('state', '!=', 'validate'),
-                ('employee_id.leave_manager_id', '=', user.id),
+                '|', ('employee_id.leave_manager_id', '=', user.id), '&', ('employee_id.leave_manager_id.approval_backups', 'in', [user.id]), ('employee_id.user_id', '!=', user.id),
         ]"
 hr_leave_rule_multicompany,Time Off: multi company global rule,hr.leave,,crud,"[('company_id', 'in', company_ids)]"
 hr_leave_allocation_rule_manager,Allocations: administrator: no limit,hr.leave.allocation,hr_holidays.group_hr_holidays_manager,crud,
@@ -35,7 +35,7 @@ hr_leave_allocation_rule_officer_update,Allocations: holiday user: create/write,
         ]"
 hr_leave_allocation_rule_employee,Allocations: employee: read own,hr.leave.allocation,hr_holidays.group_hr_holidays_employee,r,"[
             '|',
-                ('employee_id.leave_manager_id', '=', user.id),
+                '|', ('employee_id.leave_manager_id', '=', user.id), '&', ('employee_id.leave_manager_id.approval_backups', 'in', [user.id]), ('employee_id.user_id', '!=', user.id),
                 ('employee_id.user_id', '=', user.id),
         ]"
 hr_leave_allocation_rule_employee_update,Allocations: base.group_user create/write,hr.leave.allocation,hr_holidays.group_hr_holidays_employee,cu,"[
@@ -45,14 +45,14 @@ hr_leave_allocation_rule_employee_update,Allocations: base.group_user create/wri
                     ('state', 'in', ['confirm', 'refuse']),
                 '&',
                     ('validation_type', 'in', ['manager', 'both', 'no_validation']),
-                    ('employee_id.leave_manager_id', '=', user.id),
+                    '|', ('employee_id.leave_manager_id', '=', user.id), '&', ('employee_id.leave_manager_id.approval_backups', 'in', [user.id]), ('employee_id.user_id', '!=', user.id),
         ]"
 hr_leave_allocation_rule_responsible_update,Allocations: Responsible: create/write,hr.leave.allocation,hr_holidays.group_hr_holidays_responsible,cu,"[
             '|',
                 '&',
                     ('employee_id.user_id', '=', user.id),
                     ('state', '!=', 'validate'),
-                ('employee_id.leave_manager_id', '=', user.id),
+                '|', ('employee_id.leave_manager_id', '=', user.id), '&', ('employee_id.leave_manager_id.approval_backups', 'in', [user.id]), ('employee_id.user_id', '!=', user.id),
         ]"
 hr_leav_allocation_rule_employee_unlink,Allocations base.group_user unlink,hr.leave.allocation,hr_holidays.group_hr_holidays_employee,d,"[('employee_id.user_id', '=', user.id), ('state', '=', 'confirm')]"
 hr_leave_allocation_rule_multicompany,Time Off: multi company global rule,hr.leave.allocation,,crud,"[
