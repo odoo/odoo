@@ -30,6 +30,15 @@ class AccountPaymentWithholdingLine(models.Model):
         """ Adds a dependency to the payment amount to ensure recomputation when necessary. """
         super()._compute_original_amounts()
 
+    def _compute_base_amount(self):
+        # Keep the base already recorded on a saved payment.
+        saved_lines = self.filtered('base_amount')
+        for line in saved_lines:
+            line.base_amount = line.payment_id.amount
+        new_lines = self - saved_lines
+        if new_lines:
+            super(AccountPaymentWithholdingLine, new_lines)._compute_base_amount()
+
     @api.depends('payment_id.payment_type')
     def _compute_type_tax_use(self):
         for line in self:
