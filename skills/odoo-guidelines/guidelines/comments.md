@@ -16,7 +16,7 @@ and `...`.
   is searched for with what a reviewer can type.
 - A translatable literal is keyed on its exact source string, so two variants
   of the same sentence that differ only in the dash are two terms to translate
-  (see [Translate only static literals](python.md#translate-only-static-literals)).
+  (see [Translate only static literals](translations.md#translate-only-static-literals)).
 
 ## Exceptions
 
