@@ -1,4 +1,4 @@
-import { Component, onWillUpdateProps, proxy, signal, t, useProps } from "@odoo/owl";
+import { Component, onWillUpdateProps, proxy, signal, t, useEffect, useProps } from "@odoo/owl";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
@@ -29,6 +29,7 @@ export const timePickerProps = {
     showSeconds: t.boolean().optional(false),
     minutesRounding: t.number().optional(5),
     placeholder: t.string().optional(),
+    inputRef: t.signal().optional(),
 };
 
 export class TimePicker extends Component {
@@ -56,6 +57,13 @@ export class TimePicker extends Component {
         this.isNavigating = false;
         this.navigationOptions = this.getNavigationOptions();
         this.onPropsUpdated(this.props);
+
+        useEffect(() => {
+            const el = this.inputRef();
+            if (this.props.inputRef) {
+                this.props.inputRef.set(el);
+            }
+        });
 
         onWillUpdateProps((nextProps) => this.onPropsUpdated(nextProps));
     }
