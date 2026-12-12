@@ -45,6 +45,7 @@ export class ContractEndDialog extends Component {
             "hr.employee",
             "action_new_departure",
             [[this.props.record.resId]],
+            { context: this.props.record.context },
         );
         action.views = [[false, "form"]];
         action.context = {
