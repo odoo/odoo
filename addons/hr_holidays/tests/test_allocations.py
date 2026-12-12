@@ -1193,7 +1193,7 @@ class TestAllocations(TestHrHolidaysCommon):
         """
         employee = self._create_precision_employee([(8, 12), (13, 16)])
         employee.resource_calendar_id.attendance_ids = [(0, 0, {'dayofweek': '5', 'hour_from': 8, 'hour_to': 11})]
-        self.assertEqual(employee.resource_calendar_id.hours_per_day, 6.33333)
+        self.assertEqual(employee.resource_calendar_id.hours_per_day, 6.333333333333333)
 
         work_entry_type = self.env['hr.work.entry.type'].create({
             'name': 'Hourly time off with allocation',
