@@ -21,8 +21,14 @@ class HrVersion(models.Model):
                 record.private_city_id = False
 
     def _inverse_private_city_id(self):
+        # Each assignment is a write of the version: only assign what differs from the city
         for record in self:
-            if record.private_city_id:
-                record.private_state_id = record.private_city_id.state_id
-                record.private_city = record.private_city_id.name
-                record.private_zip = record.private_city_id.zipcode
+            city = record.private_city_id
+            if not city:
+                continue
+            if record.private_state_id != city.state_id:
+                record.private_state_id = city.state_id
+            if record.private_city != city.name:
+                record.private_city = city.name
+            if record.private_zip != city.zipcode:
+                record.private_zip = city.zipcode
