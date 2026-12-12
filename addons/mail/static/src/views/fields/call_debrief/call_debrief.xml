@@ -60,7 +60,7 @@
                         totalDuration="this.callDurationSeconds"
                         onTogglePlay="() => this.togglePlay()"
                         onSeek="(delta) => this.seekRelative(delta)"
-                        onSetPlaybackRate="(ev) => this.setPlaybackRate(ev)"
+                        onSetPlaybackRate="(rate) => this.setPlaybackRate(rate)"
                         onSetVolume="(ev) => this.setVolume(ev)"
                         onToggleMute="() => this.toggleMute()"
                         mediaUrl="this.state.currentSegment?.mediaUrl"

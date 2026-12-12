@@ -2,7 +2,7 @@
 
 import { expect, describe, test } from "@odoo/hoot";
 import { animationFrame, mockDate } from "@odoo/hoot-mock";
-import { click, freezeTime, queryOne } from "@odoo/hoot-dom";
+import { click, freezeTime, hover, queryOne } from "@odoo/hoot-dom";
 import { contains, startServer, start, openFormView, mailModels } from "@mail/../tests/mail_test_helpers";
 import { defineModels, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { CallDebrief } from "@mail/views/fields/call_debrief/call_debrief";
@@ -268,4 +268,42 @@ test("CallDebrief: generates silence gaps in timeline", async () => {
 
     expect(segments[3].style.width).toBe("25%");
     await contains(".o-CallDebriefTimeline-segment:eq(3).o-CallDebriefTimeline-silence-segment");
+});
+
+test("CallDebrief: playback speed dropdown on top", async () => {
+    _setupCallDebriefPatch();
+    const pyEnv = await startServer();
+    const audioId = _createRecording(pyEnv, { start: 0, type: "audio" });
+    const discussCallHistoryId = pyEnv["discuss.call.history"].create({
+        start_date: "2023-01-01 10:00:00",
+        end_date: "2023-01-01 10:01:00",
+        artifact_ids: [audioId],
+    });
+    await start();
+    await _openDebriefView(pyEnv, discussCallHistoryId);
+    const toggle = ".o-CallDebrief-control[data-control-feedback='playback-speed']";
+    await contains(toggle, { text: "1x" });
+    // Leave room above the controls so the menu doesn't flip below.
+    queryOne(".o-CallDebrief").style.marginTop = "200px";
+    await hover(toggle);
+    await contains(".o-tooltip", { text: "Playback speed" });
+
+    const toggleElement = queryOne(toggle);
+    const toggleRect = toggleElement.getBoundingClientRect();
+
+    const tooltip = queryOne(".o-tooltip:contains('Playback speed')");
+    const tooltipRect = tooltip.getBoundingClientRect();
+    expect(toggleRect.bottom).toBeLessThan(tooltipRect.top);
+
+    await click(toggle);
+    await contains(".dropdown-menu .dropdown-item.active", { text: "1x" });
+
+    const dropdown = queryOne(".dropdown-menu");
+    const dropdownRect = dropdown.getBoundingClientRect();
+    expect(dropdownRect.bottom).toBeLessThan(toggleRect.top);
+
+    await click(".dropdown-menu .dropdown-item:contains('2x')");
+    await contains(".dropdown-menu", { count: 0 });
+    await contains(toggle, { text: "2x" });
+    expect(queryOne(".o-CallDebrief audio").playbackRate).toBe(2);
 });
