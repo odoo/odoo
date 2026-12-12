@@ -2,6 +2,7 @@
 import re
 
 from collections import OrderedDict
+from datetime import timezone
 
 from odoo import models
 from odoo.http import request
@@ -131,3 +132,80 @@ class IrQweb(models.AbstractModel):
         except AccessError:
             return False
         return True
+
+    def _get_visibility_datetime_range(self, el):
+        """ Return the visibility range of ``el`` as a tuple
+        ``(visible_from, visible_until)`` of POSIX timestamps.
+        Empty or not valid limit is None. """
+        def parse(value):
+            try:
+                return int(value)
+            except (TypeError, ValueError):
+                return None
+        return parse(el.get('data-visibility-from')), parse(el.get('data-visibility-until'))
+
+    def _check_datetime_visibility(self, visible_from, visible_until):
+        """ Return True if the current time is in the visibility range or when
+        ``rendering_bundle`` or ``rendering_new_page_template`` is in context.
+        The range includes ``visible_from`` and does not include
+        ``visible_until``. A limit that is None does not apply. The limits are
+        POSIX timestamps in seconds. The current time is extracted from
+        cr.now() such that multiple checks in the same rendering process get
+        the same time. """
+        if self.env.context.get('rendering_bundle') or self.env.context.get('rendering_new_page_template'):
+            # The view is a (custom) snippet not yet added to a page, or a page
+            # template. Never drop out of range elements in this case.
+            return True
+        now = self.env.cr.now().replace(tzinfo=timezone.utc).timestamp()
+        return (visible_from is None or visible_from <= now) and (visible_until is None or now < visible_until)
+
+    def _prepare_environment(self, values):
+        irQweb = super()._prepare_environment(values)
+        values['check_datetime_visibility'] = self._check_datetime_visibility
+        return irQweb
+
+    def _compile_node(self, el, compile_context, level):
+        """ Add a `t-if` that calls `check_datetime_visibility` to
+        conditionally-visible nodes that have `data-visibility-from` and/or
+        `data-visibility-until`. Thus, the node is not in the HTML document
+        when the current time is out of range, and the visitor cannot see it in
+        the page source. The check occurs at render time, because the compiled
+        view can be cached.
+
+        Do not add the `t-if` when branding is active (edit mode or translation
+        mode), because the user must be able to edit or translate the node.
+
+        Note that the `t-if` will be ignored by `check_datetime_visibility` at
+        render time if the context contains `rendering_bundle` or
+        `rendering_new_page_template`. The check is not made here to avoid
+        having to add these two keys to the cache.
+
+        Elements outside their visibility datetime range are always hidden
+        outside edit / translation mode, see `hideOutOfDatetimeRangeElements`.
+
+        The `data-visibility` attributes must be static.
+        Trying to compile `t-att-...` or `t-attf-...` will produce an error.
+        Dictionary forms (`t-att="{...}"`) can't be detected. In this case the
+        node will silently leak into the page's HTML independently on branding
+        and `hideOutOfDatetimeRangeElements` will hide it. """
+        dynamic_atts = {
+            f'{directive}-data-visibility{suffix}'
+            for directive in ('t-att', 't-attf')
+            for suffix in ('-from', '-until')
+        }
+        if dynamic_atts & set(el.attrib.keys()):
+            raise SyntaxError("A node cannot have a dynamic visibility or visibility datetime range")
+        is_conditional = el.attrib.get("data-visibility") == "conditional"
+        has_datetime_range = "data-visibility-from" in el.attrib or "data-visibility-until" in el.attrib
+        if is_conditional and has_datetime_range:
+            # Check independently of branding, so the template does not fail only for the visitors.
+            if {'t-if', 't-elif', 't-else'} & set(el.attrib.keys()):
+                raise SyntaxError("A node with a visibility datetime range cannot have t-if, t-elif or t-else directives")
+            skip_datetime_check = (
+                compile_context.get("inherit_branding") or
+                compile_context.get("edit_translations")
+            )
+            if not skip_datetime_check:
+                visible_from, visible_until = self._get_visibility_datetime_range(el)
+                el.set('t-if', f"check_datetime_visibility({visible_from!r}, {visible_until!r})")
+        return super()._compile_node(el, compile_context, level)
