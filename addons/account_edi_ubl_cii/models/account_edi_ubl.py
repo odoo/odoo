@@ -2367,6 +2367,33 @@ class AccountEdiUBL(models.AbstractModel):
         if delivery_date_str:
             collected_values['to_write']['delivery_date'] = fields.Date.from_string(delivery_date_str)
 
+    def _import_ubl_invoice_add_original_invoice(self, collected_values):
+        invoice = collected_values['invoice']
+        tree = collected_values['tree']
+        to_write = collected_values['to_write']
+        logs = collected_values['logs']
+
+        if invoice.move_type != 'in_refund':
+            return
+        original_number = tree.findtext('./{*}BillingReference/{*}InvoiceDocumentReference/{*}ID')
+        if not original_number:
+            return
+        bills = self.env['account.move']
+        if partner := self.env['res.partner'].browse(to_write.get('partner_id')):
+            bills = bills.search([
+                *bills._check_company_domain(collected_values['company']),
+                ('commercial_partner_id', '=', partner.commercial_partner_id.id),
+                ('move_type', '=', 'in_invoice'),
+                ('ref', '=', original_number),
+                ('state', '=', 'posted'),
+            ], limit=2)
+        if len(bills) == 1:
+            to_write['reversed_entry_id'] = bills.id
+        elif bills:
+            logs.append(self.env._("The original invoice %s could not be linked: several vendor bills have this reference.", original_number))
+        else:
+            logs.append(self.env._("The original invoice %s could not be linked: no vendor bill with this reference was found.", original_number))
+
     def _import_ubl_invoice_add_incoterm_values(self, collected_values):
         incoterm_values = collected_values['incoterm_values'] = {}
         codes = incoterm_values['codes'] = set()
@@ -3178,6 +3205,7 @@ class AccountEdiUBL(models.AbstractModel):
         self._import_ubl_invoice_add_narration(collected_values)
         self._import_ubl_invoice_add_payment_reference(collected_values)
         self._import_ubl_invoice_add_delivery(collected_values)
+        self._import_ubl_invoice_add_original_invoice(collected_values)
 
         # optional fields
         self._import_ubl_invoice_optional_fields(collected_values)

@@ -1,5 +1,5 @@
 from unittest.mock import patch
-from odoo import fields
+from odoo import Command, fields
 
 from freezegun import freeze_time
 from lxml import etree
@@ -279,3 +279,49 @@ class TestUblImportBis3InvoiceBE(TestUblBis3Common, TestUblCiiBECommon):
             all(bill.invoice_line_ids.mapped('name')),
             "All invoice lines should have a name",
         )
+
+    def test_import_credit_note_billing_reference(self):
+        credit_note = self._import_invoice_as_attachment_on(test_name='test_import_credit_note_billing_reference')
+        self.assertRecordValues(credit_note, [{
+            'move_type': 'in_refund',
+            'reversed_entry_id': False,
+            'delivery_date': fields.Date.from_string('2027-01-10'),
+        }])
+        self.assertIn(
+            'The original invoice INV/2027/00001 could not be linked: no vendor bill with this reference was found.',
+            str(credit_note.message_ids.mapped('body')),
+        )
+
+        bill = self._create_invoice(
+            move_type='in_invoice',
+            partner_id=self.partner_be.id,
+            ref='INV/2027/00001',
+            invoice_line_ids=[Command.create({'name': 'Product', 'price_unit': 100.0})],
+            post=True,
+        )
+        credit_note = self._import_invoice_as_attachment_on(test_name='test_import_credit_note_billing_reference')
+        self.assertEqual(credit_note.reversed_entry_id, bill)
+
+        bill.copy({'ref': 'INV/2027/00001', 'invoice_date': bill.invoice_date}).action_post()
+        credit_note = self._import_invoice_as_attachment_on(test_name='test_import_credit_note_billing_reference')
+        self.assertFalse(credit_note.reversed_entry_id)
+        self.assertIn(
+            'The original invoice INV/2027/00001 could not be linked: several vendor bills have this reference.',
+            str(credit_note.message_ids.mapped('body')),
+        )
+
+    def test_import_credit_note_without_delivery_date(self):
+        _filename, file_content = self._import_file_content('test_import_credit_note_billing_reference', 'xml')
+        xml_tree = self.with_applied_xpath(
+            self.get_xml_tree_from_string(file_content),
+            """
+            <xpath expr="//*[local-name()='Delivery']" position="replace"/>
+            """,
+        )
+        attachment = self.env['ir.attachment'].create({
+            'name': 'test_import_credit_note_without_delivery_date.xml',
+            'raw': etree.tostring(xml_tree),
+            'mimetype': 'application/xml',
+        })
+        credit_note = self._import_invoice_as_attachment_on(attachment=attachment)
+        self.assertFalse(credit_note.delivery_date)
