@@ -10,8 +10,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:43+0000\n"
-"PO-Revision-Date: 2026-11-26 00:33+0000\n"
+"POT-Creation-Date: 2026-12-11 17:36+0000\n"
+"PO-Revision-Date: 2026-12-10 21:33+0000\n"
 "Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
 "odoo-s19-4/mail/es_419/>\n"
@@ -2228,6 +2228,12 @@ msgstr "Enlaces de los archivos adjuntos"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/common/attachment_model.js:0
+msgid "Attachment not found"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/common/attachment_panel.xml:0
 #: code:addons/mail/static/src/discuss/core/common/thread_actions.js:0
 #: model:ir.model.fields,field_description:mail.field_mail_activity__attachment_ids
@@ -4197,7 +4203,7 @@ msgstr "Días"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_tracking_duration_mixin__rotting_days
 msgid "Days Rotting"
-msgstr "Días de deterioro"
+msgstr "Días en inactividad"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_search
@@ -11490,7 +11496,7 @@ msgstr "Buscar roles"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_tracking_duration_mixin__is_rotting
 msgid "Rotting"
-msgstr "Deterioro"
+msgstr "En inactividad"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_discuss_channel__rtc_session_ids
@@ -15261,6 +15267,12 @@ msgstr ""
 #: code:addons/mail/models/res_users.py:0
 msgid "You are not allowed to create a personal mail server."
 msgstr "No tienes permisos para crear un servidor de correo personal."
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/controllers/attachment.py:0
+msgid "You are not allowed to delete this attachment."
+msgstr ""
 
 #. module: mail
 #. odoo-python

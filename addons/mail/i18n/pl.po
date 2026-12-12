@@ -44,8 +44,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:43+0000\n"
-"PO-Revision-Date: 2026-12-03 14:14+0000\n"
+"POT-Creation-Date: 2026-12-11 17:36+0000\n"
+"PO-Revision-Date: 2026-12-08 12:33+0000\n"
 "Last-Translator: \"Marta (wacm)\" <wacm@odoo.com>\n"
 "Language-Team: Polish <https://translate.odoo.com/projects/odoo-s19-4/mail/"
 "pl/>\n"
@@ -1316,12 +1316,12 @@ msgstr "Aktywna domena"
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_pivot
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
 msgid "Activities"
-msgstr "Czynności"
+msgstr "Aktywności"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_plan_view_form
 msgid "Activities To Create"
-msgstr "Działania do stworzenia"
+msgstr "Aktywności do utworzenia"
 
 #. module: mail
 #: model:ir.model.constraint,message:mail.constraint_mail_activity_check_res_id_is_set_if_model
@@ -2238,6 +2238,12 @@ msgstr "Ładowanie licznika załączników"
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__attachment_links
 msgid "Attachment links"
 msgstr "Linki załączników"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/attachment_model.js:0
+msgid "Attachment not found"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -15183,6 +15189,12 @@ msgstr "Nie możesz zmieniać rekordu docelowego zaplanowanej wiadomości."
 #: code:addons/mail/models/res_users.py:0
 msgid "You are not allowed to create a personal mail server."
 msgstr "Nie masz uprawnień do tworzenia osobistego serwera e-mail."
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/controllers/attachment.py:0
+msgid "You are not allowed to delete this attachment."
+msgstr ""
 
 #. module: mail
 #. odoo-python

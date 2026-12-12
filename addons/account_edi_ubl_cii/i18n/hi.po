@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:44+0000\n"
-"PO-Revision-Date: 2026-11-24 06:56+0000\n"
+"POT-Creation-Date: 2026-12-11 17:36+0000\n"
+"PO-Revision-Date: 2026-12-07 08:19+0000\n"
 "Last-Translator: \"Ujjawal Pathak (pauj)\" <pauj@odoo.com>\n"
 "Language-Team: Hindi <https://translate.odoo.com/projects/odoo-s19-4/"
 "account_edi_ubl_cii/hi/>\n"
@@ -316,6 +316,8 @@ msgid ""
 "Could not retrieve a partner corresponding to '%s' with the same endpoint. A "
 "new partner was created."
 msgstr ""
+"समान एंडपॉइंट के साथ '%s' के अनुरूप कोई पार्टनर प्राप्त नहीं किया जा सका. एक नया "
+"पार्टनर बनाया गया।"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -352,6 +354,8 @@ msgid ""
 "Could not retrieve the tax for line '%(line)s': a new tax '%(tax_name)s' was "
 "created."
 msgstr ""
+"लाइन '%(line)s' के लिए टैक्स प्राप्त नहीं किया जा सका: एक नया टैक्स '%(tax_name)s' "
+"बनाया गया।"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -365,7 +369,7 @@ msgstr "टैक्स नहीं मिल सका: लाइन '%(line)s
 msgid ""
 "Could not retrieve the tax: %(amount)s %% for the document level allowance/"
 "charge."
-msgstr ""
+msgstr "दस्तावेज़ लेवल के भत्ते/शुल्क के लिए टैक्स प्राप्त नहीं किया जा सका: %(amount)s %%।"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model,website_form_label:account_edi_ubl_cii.model_res_partner
@@ -1160,11 +1164,6 @@ msgid "SIA Object Identifiers"
 msgstr "SIA ऑब्जेक्ट आइडेटिंफ़ायर"
 
 #. module: account_edi_ubl_cii
-#: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__routing_scheme__0245
-msgid "SK Tax identification number (DIČ)"
-msgstr "SK टैक्स आइडेंटिफ़िकेशन नंबर (DIČ)"
-
-#. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__routing_scheme__9951
 msgid "San Marino VAT"
 msgstr "सैन मैरिनो वैट"
@@ -1217,6 +1216,11 @@ msgstr "सिंगापुर (BIS Billing 3.0 SG)"
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__routing_scheme__0195
 msgid "Singapore UEN"
 msgstr "सिंगापुर वैट"
+
+#. module: account_edi_ubl_cii
+#: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__routing_scheme__0245
+msgid "Slovakia DIČ (Tax identification number)"
+msgstr ""
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__routing_scheme__9950
@@ -2391,6 +2395,9 @@ msgstr "fx"
 #: model_terms:ir.ui.view,arch_db:account_edi_ubl_cii.account_invoice_pdfa_3_facturx_metadata
 msgid "urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#"
 msgstr "urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#"
+
+#~ msgid "SK Tax identification number (DIČ)"
+#~ msgstr "SK टैक्स आइडेंटिफ़िकेशन नंबर (DIČ)"
 
 #~ msgid ""
 #~ "Could not retrieve the tax: %(tax_percentage)s %% for line '%(line)s'."
