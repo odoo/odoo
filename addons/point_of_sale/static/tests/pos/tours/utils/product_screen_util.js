@@ -153,7 +153,11 @@ export function clickDisplayedProduct(
 export function clickInfoProduct(name, extraSteps = []) {
     return [
         ...clickDisplayedProduct(name),
-        ...inLeftSide([...clickControlButton("Info"), ...extraSteps]),
+        ...inLeftSide([
+            ...ensureSelectedOrderlineHas(name),
+            ...clickControlButton("Info"),
+            ...extraSteps,
+        ]),
     ];
 }
 export function clickOrderline(productName, quantity = "1") {
@@ -528,16 +532,33 @@ export function isShown() {
         },
     ];
 }
+/**
+ * Check that the given line is the selected one, with the cart open.
+ * - Desktop: the last added line stays selected, so it is only checked.
+ * - Mobile: opening the cart deselects the lines (the numpad is hidden), so the line
+ *   is tapped first if it is not selected yet (a line added while the cart is open,
+ *   e.g. by a barcode scan, is already selected and tapping it would deselect it).
+ */
+export function ensureSelectedOrderlineHas(productName, quantity, price, attributeLine = "") {
+    const lineOptions = { productName, quantity, price, attributeLine };
+    return [
+        ...Order.hasLine(lineOptions).map((step) => ({
+            ...step,
+            isActive: ["mobile"],
+            async run({ anchor, click }) {
+                if (!anchor.classList.contains("selected")) {
+                    await click();
+                }
+            },
+        })),
+        ...Order.hasLine({ ...lineOptions, withClass: ".selected" }),
+    ];
+}
+/**
+ * Open the cart and check the selected line (see `ensureSelectedOrderlineHas`).
+ */
 export function selectedOrderlineHas(productName, quantity, price, attributeLine = "") {
-    return inLeftSide(
-        Order.hasLine({
-            withClass: ".selected",
-            productName,
-            quantity,
-            price,
-            attributeLine,
-        })
-    );
+    return inLeftSide(ensureSelectedOrderlineHas(productName, quantity, price, attributeLine));
 }
 export function selectedOrderlineHasDirect(productName, quantity, price) {
     return Order.hasLine({
@@ -657,7 +678,7 @@ export function addOrderline(productName, quantity = 1, unitPrice, expectedTotal
             .toString()
             .split("")
             .flatMap((key) => Numpad.click(mapKey(key)));
-    res.push(...selectedOrderlineHasDirect(productName, "1"));
+    res.push(...ensureSelectedOrderlineHas(productName, "1"));
     if (unitPrice) {
         res.push(
             ...[
