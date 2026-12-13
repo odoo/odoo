@@ -27,7 +27,7 @@ from odoo.tests.common import (
     _registry_test_lock,
 )
 
-from odoo.addons.bus.bus_dispatcher import BusDispatcher
+from odoo.addons.bus.bus_dispatcher import BusDispatcher, DispatchState, dispatch
 from odoo.addons.bus.models.bus import channel_with_db, json_dump
 from odoo.addons.bus.websocket import CloseCode, WebsocketConnectionHandler
 
@@ -326,6 +326,7 @@ class WebsocketCase(HttpCase, BusCase):
             if ws.connected:
                 ws.close(CloseCode.CLEAN)
         self.wait_remaining_websocket_connections()
+        self.wait_remaining_dispatches()
 
     def assertCanOpenTestCursor(self):
         # As the lock is always unlocked during WebsocketCases we have a whitelist of
@@ -411,6 +412,7 @@ class WebsocketCase(HttpCase, BusCase):
             websocket.send(json.dumps(sub))
             if wait_for_dispatch:
                 self.wait_for_event(dispatch_bus_notification_done)
+                self.wait_remaining_dispatches()
 
     def trigger_notification_dispatching(self):
         self.env.cr.precommit.run()  # Trigger the creation of bus.bus records
@@ -431,6 +433,25 @@ class WebsocketCase(HttpCase, BusCase):
         with _released_registry_lock():
             for event in self._websocket_events:
                 event.wait(5)
+
+    def wait_remaining_dispatches(self):
+        """Wait for the dispatch workers to be done with the topics of this database."""
+        dbname = self.env.cr.dbname
+        with _released_registry_lock():
+            for _ in range(6000):
+                with dispatch._lock_for_db(dbname):
+                    busy_topics = [
+                        topic
+                        for topic in dispatch._topic_by_channel.values()
+                        if topic._dbname == dbname and topic._state is not DispatchState.IDLE
+                    ]
+                if not busy_topics:
+                    return
+                time.sleep(0.01)
+        self.fail(
+            "Dispatch workers still busy after 60 seconds: "
+            + ", ".join(f"{topic._channel} ({topic._state.name})" for topic in busy_topics)
+        )
 
     def assert_close_with_code(self, websocket, expected_code, expected_reason=None):
         """
