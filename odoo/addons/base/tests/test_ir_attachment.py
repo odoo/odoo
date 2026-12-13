@@ -14,7 +14,7 @@ from PIL import Image
 from odoo.api import SUPERUSER_ID
 from odoo.exceptions import AccessError, ValidationError
 from odoo.fields import Domain
-from odoo.tests import new_test_user, tagged
+from odoo.tests import Form, TransactionCase, new_test_user, tagged
 from odoo.tools import BinaryBytes, file_open, file_path, mute_logger
 from odoo.tools.image import image_apply_opt
 
@@ -663,3 +663,38 @@ class TestPermissions(TransactionCaseWithUserDemo):
                 'res_model': 'ir.attachment',
                 'res_id': document.id
             })
+
+
+class TestIrAttachmentForm(TransactionCase):
+
+    def test_attachment_form_upload_raw(self):
+        """Uploading a file into `raw` in `base.view_attachment_form` (which also
+        updates `name`) must preserve the uploaded content on save and download.
+        """
+        content = b'hello attachment raw'
+        with Form(self.env['ir.attachment'], view='base.view_attachment_form') as form:
+            form.raw = base64.b64encode(content).decode()
+            form.name = 'hello.txt'
+        attachment = form.record
+
+        self.assertEqual(attachment.file_size, len(content))
+        self.assertEqual(attachment.raw.content, content)
+        self.assertEqual(attachment.raw.filename, 'hello.txt')
+
+        updated_content = b'updated attachment raw'
+        with Form(attachment, view='base.view_attachment_form') as form:
+            form.raw = base64.b64encode(updated_content).decode()
+            form.name = 'updated.txt'
+
+        self.assertEqual(attachment.file_size, len(updated_content))
+        self.assertEqual(attachment.raw.content, updated_content)
+
+        attachment.write({'name': 'renamed.txt'})
+        self.assertEqual(attachment.raw.filename, 'renamed.txt')
+
+        stream = self.env['ir.binary']._get_stream_from(
+            attachment, 'raw', filename_field='name',
+        )
+        self.assertEqual(stream.size, len(updated_content))
+        self.assertEqual(stream.download_name, 'renamed.txt')
+        self.assertEqual(stream.read(), updated_content)
