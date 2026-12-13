@@ -215,7 +215,8 @@ class AccountAnalyticLine(models.Model):
         of the `qty_delivered` field on the linked so lines .
         """
         for line in self.filtered(lambda line: line.so_line):
-            if not line.so_line._is_analytic_reinvoice_line():
+            # Users who can delete the analytic line can't necessarily read its sale order line
+            if not line.so_line.sudo()._is_analytic_reinvoice_line():
                 continue
             if (
                 line.product_id.reinvoice_policy == "cost"
