@@ -36,6 +36,8 @@ test("shows an error instead of crashing when the kiosk info cannot be loaded", 
 test.tags("desktop");
 test("attendance tab in the navbar opens the attendance screen", async () => {
     const store = await setupPosEnv();
+    store.setCashier(store.models["hr.employee"].get(2));
+    store.navigate(store.defaultPage.page, store.defaultPage.params);
     await mountPosApp(store);
 
     await contains(".attendance-button").click();
