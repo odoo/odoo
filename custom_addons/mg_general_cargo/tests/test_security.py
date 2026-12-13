@@ -13,6 +13,44 @@ from .common import CargoFixture
 
 @tagged('post_install', '-at_install')
 class TestGeneralCargoSecurity(CargoFixture, TransactionCase):
+    def _fixed_source_fixture(self, vessels):
+        """Consume a real independently activated contract and native sale."""
+        for model in ('mg.vessel.agreement', 'mg.charter.fixture'):
+            self.env['mg.approval.policy'].create({
+                'name': 'SP06 explicit capture source authority', 'company_id': self.company.id,
+                'model_id': self.env['ir.model']._get_id(model), 'minimum_amount': 0,
+                'approver_ids': [Command.set(self.approver.ids)], 'quorum': 1})
+        category = self.env['mg.reference.type'].create({
+            'name': 'SP06 capture cost', 'code': 'SP06-CAPTURE', 'kind': 'cost',
+            'company_id': self.company.id})
+        agreement = self._as(self.env['mg.vessel.agreement'], self.manager).create({
+            'name': 'SP06 capture source agreement', 'reference': 'SP06-CAPTURE-AG',
+            'company_id': self.company.id, 'partner_id': self.customer.id,
+            'currency_id': self.company.currency_id.id, 'amount': 100,
+            'agreement_type': 'managed', 'vessel_ids': [Command.set(vessels.ids)],
+            'effective_from': fields.Date.today() - timedelta(days=365),
+            'effective_until': fields.Date.today() + timedelta(days=365)})
+        for vessel in vessels:
+            self._as(self.env['mg.vessel.agreement.party'], self.manager).create({
+                'agreement_id': agreement.id, 'company_id': self.company.id,
+                'vessel_id': vessel.id, 'role': 'legal_owner', 'partner_id': self.customer.id})
+            self._as(self.env['mg.vessel.responsibility'], self.manager).create({
+                'agreement_id': agreement.id, 'company_id': self.company.id,
+                'vessel_id': vessel.id, 'cost_category_id': category.id,
+                'responsible_partner_id': self.customer.id, 'cost_bearer_id': self.customer.id,
+                'payer_id': self.customer.id, 'revenue_beneficiary_id': self.customer.id})
+        agreement.action_submit()
+        self._as(agreement, self.approver).action_approve()
+        agreement.action_activate()
+        fixture = self._fixture(vessels)
+        fixture.write({'agreement_id': agreement.id})
+        fixture.action_submit()
+        self._as(fixture, self.approver).action_approve()
+        self._as(fixture, self.manager).action_fix()
+        self.assertEqual(fixture.state, 'fixed')
+        self.assertEqual(fixture.sale_order_id.state, 'sale')
+        return fixture
+
     def _private_file(self, record, content=b'SP06 private customer cargo evidence'):
         return self._as(self.env['ir.attachment']).create({
             'name': 'SP06 private cargo observation.txt', 'res_model': record._name,
@@ -123,6 +161,95 @@ class TestGeneralCargoSecurity(CargoFixture, TransactionCase):
                 self._as(record, self.scoped).read(['id'])
         self.scoped.write({'mg_allowed_vessel_ids': [Command.set((self.vessel | self.vessel_b).ids)]})
         self.assertTrue(self._as(shipment, self.scoped).read(['id']))
+
+    def test_readiness_keeps_captured_commercial_scope_after_source_clear_and_archive(self):
+        fixture = self._fixture(self.vessel | self.vessel_b)
+        shipment = self._cargo_shipment(fixture_id=fixture.id, freight_terms='Private A+B terms')
+        voyage = self._cargo_voyage(shipment=shipment)
+        self.scoped.write({'mg_allowed_vessel_ids': [Command.set((self.vessel | self.vessel_b).ids)]})
+        action = self._as(voyage, self.scoped).action_inspect_readiness()
+        readiness = self.env['mg.voyage.readiness'].browse(action['res_id'])
+        captured_hash = readiness.snapshot_hash
+        self.assertEqual(set(readiness.mg_cargo_scope_vessel_ids.ids), {self.vessel.id, self.vessel_b.id})
+        # Seed a private test artifact on this immutable history source. Normal
+        # operators cannot upload to readonly evidence records themselves.
+        attachment = self.env['ir.attachment'].create({
+            'name': 'SP06 readiness private history.txt', 'res_model': readiness._name,
+            'res_id': readiness.id, 'company_id': self.company.id,
+            'datas': base64.b64encode(b'Private captured A+B readiness')})
+        self.assertTrue(self._as(readiness, self.scoped).read(['snapshot']))
+        self.assertTrue(self._as(attachment, self.scoped).raw)
+        shipment.write({'fixture_id': False, 'freight_terms': 'Current A terms'})
+        self.scoped.write({'mg_allowed_vessel_ids': [Command.set(self.vessel.ids)]})
+        self.assertTrue(self._as(voyage, self.scoped).read(['id']))
+        for record in (readiness, attachment):
+            with self.assertRaises(AccessError):
+                self._as(record, self.scoped).read(['id'])
+            self.assertFalse(self._as(record.browse(), self.scoped).search([('id', '=', record.id)]))
+        self.vessel_b.write({'active': False})
+        with self.assertRaises(AccessError):
+            self._as(readiness, self.scoped).read(['snapshot'])
+        self.scoped.write({'mg_allowed_vessel_ids': [Command.set((self.vessel | self.vessel_b).ids)]})
+        self.assertTrue(self._as(readiness, self.scoped).read(['snapshot']))
+        self.assertEqual(readiness.snapshot_hash, captured_hash)
+        with self.assertRaises(AccessError):
+            readiness.with_user(self.manager).write({'mg_cargo_scope_vessel_ids': [Command.clear()]})
+
+    def test_request_and_decisions_keep_captured_scope_after_replan_and_source_clear(self):
+        fixture = self._fixed_source_fixture(self.vessel | self.vessel_b)
+        shipment = self._cargo_shipment(fixture_id=fixture.id, freight_terms='Private approved A+B terms')
+        voyage = self._approve(self._cargo_voyage(shipment=shipment))
+        request = voyage.approval_request_id
+        source_hash = request.snapshot_hash
+        self.assertEqual(set(request.mg_cargo_scope_vessel_ids.ids), {self.vessel.id, self.vessel_b.id})
+        self.scoped.write({'mg_allowed_vessel_ids': [Command.set((self.vessel | self.vessel_b).ids)]})
+        self.assertTrue(self._as(request, self.scoped).read(['snapshot']))
+        self.assertTrue(self._as(request.decision_ids, self.scoped).read(['id']))
+        voyage.action_replan()
+        shipment.write({'fixture_id': False, 'freight_terms': 'Current A-only terms'})
+        self.scoped.write({'mg_allowed_vessel_ids': [Command.set(self.vessel.ids)]})
+        self.assertTrue(self._as(voyage, self.scoped).read(['id']))
+        for record in (request, request.decision_ids):
+            with self.assertRaises(AccessError):
+                self._as(record, self.scoped).read(['id'])
+            self.assertFalse(self._as(record.browse(), self.scoped).search([('id', 'in', record.ids)]))
+        self.assertEqual(request.snapshot_hash, source_hash)
+        with self.assertRaises(AccessError):
+            request.write({'mg_cargo_scope_vessel_ids': [Command.clear()]})
+        # Current-source editing/resubmission remains possible without granting
+        # access to the detached historical commercial terms.
+        current = self._as(voyage, self.scoped)
+        current.write({'amount': current.amount + 1})
+        current.action_plan()
+        current.action_submit()
+        self.assertNotEqual(current.approval_request_id, request)
+        self.assertEqual(current.approval_request_id.mg_cargo_scope_vessel_ids, self.vessel)
+        with self.assertRaises(AccessError):
+            self._as(request, self.scoped).read(['snapshot'])
+
+    def test_provided_cargo_fixture_requires_live_fixed_authority_for_voyage_commitment(self):
+        fixture = self._fixture()
+        shipment = self._cargo_shipment(fixture_id=fixture.id)
+        voyage = self._cargo_voyage(shipment=shipment)
+        voyage.action_plan()
+        with self.assertRaisesRegex(UserError, 'Fix provided cargo'), self.cr.savepoint():
+            voyage.action_submit()
+        self._as(fixture, self.manager).action_cancel()
+        with self.assertRaisesRegex(UserError, 'Fix provided cargo'), self.cr.savepoint():
+            voyage.action_submit()
+        # Explicitly uncontracted/internal cargo remains possible. No fixture
+        # is invented and no default financial policy is seeded by the addon.
+        shipment.write({'fixture_id': False})
+        self._approve(voyage)
+        self.assertTrue(voyage.approval_valid)
+
+    def test_archiving_fixed_cargo_approval_policy_revokes_its_operational_authority(self):
+        fixture = self._fixed_source_fixture(self.vessel)
+        voyage = self._cargo_voyage(shipment=self._cargo_shipment(fixture_id=fixture.id))
+        self._as(fixture.approval_policy_id, self.manager).write({'active': False})
+        voyage.action_plan()
+        with self.assertRaises(UserError), self.cr.savepoint():
+            voyage.action_submit()
 
     def test_hidden_destination_cannot_receive_visible_packages_or_observations(self):
         visible = self._cargo_voyage(user=self.scoped)

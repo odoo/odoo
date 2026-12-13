@@ -13,7 +13,7 @@ Accepted. No item is Accepted without named owner UAT evidence.
 | MG-SP03 | Complete Vessel360 operational/technical/commercial links and ownership responsibility matrix | Verified for current common-code slice — 119 clean/upgrade and149 mixed methods, prior-source preservation, amendment concurrency and8 bilingual/responsive native forms passed; future-domain360 links and Enterprise/owner acceptance remain separate |
 | MG-SP04 | Chartering, versioned estimates, sensitivity, original/forecast/actual separation | Verified for stated common-code slice — clean225/upgrade225, mixed255, real source preservation/race/UI/CI; broader freight/hire schedules and financial amendments remain In Progress |
 | MG-SP05 | Voyage control, report/event clocks, readiness, forecasts and documented exceptions | Verified local operational slice —281 clean/281 upgrade/311 mixed methods, preservation/races/36 bilingual forms; remote CI tracked in26; broader financial/technical integration remains separate |
-| MG-SP06 | Cargo packages, stowage/tally/damage and technical capacity allocation | Not Implemented beyond existing shipment/cargo links and master limits |
+| MG-SP06 | Cargo packages, stowage/tally/damage and technical capacity allocation | In Progress — retained customer cargo/hold allocation and immutable tally source implemented; native critical/security/UI/concurrency verification pending |
 | MG-SP07 | Port agency PDA/FDA and authorized immutable maritime documents | Not Implemented |
 | MG-SP08 | Auditable contract-specific laytime and claims lifecycle | Not Implemented |
 | MG-SP09 | Tanks/ROB/stock-linked fuel operations and performance | Not Implemented |

@@ -179,7 +179,7 @@ def main():
                 raise RuntimeError('Seed must use genuine SP05 models before SP06 cargo facts.')
             token = uuid.uuid4().hex[:10]; company = admin['res.company'].create({'name': 'SP06 PRIOR SP05 TEST ' + token})
             ctx = dict(admin.context, allowed_company_ids=company.ids); admin = api.Environment(cr, SUPERUSER_ID, ctx)
-            groups = admin.ref('mg_chartering.group_chartering_manager') | admin.ref('sales_team.group_sale_salesman_all_leads')
+            groups = (admin.ref('mg_chartering.group_chartering_manager') | admin.ref('sales_team.group_sale_salesman_all_leads') | admin.ref('mg_vessel_management.group_agreement_manager'))
             users = admin['res.users'].create([{'name': 'SP06 prior ' + role + ' ' + token, 'login': 'sp06_prior_' + role + '_' + token,
                 'company_id': company.id, 'company_ids': [Command.set(company.ids)], 'group_ids': [Command.set(groups.ids)]} for role in ('maker', 'approver')])
             maker, approver = users; env = api.Environment(cr, maker.id, ctx)
@@ -193,7 +193,7 @@ def main():
                 'origin_id': ports[0].id, 'destination_id': ports[1].id, 'reference': 'SP06-OLD-' + token})
             line = env['mg.shipment.line'].create({'shipment_id': shipment.id, 'name': 'Genuine prior cargo line', 'quantity': 10,
                 'uom_id': admin.ref('uom.product_uom_unit').id, 'gross_weight': 10000, 'volume': 20})
-            for model in ('mg.voyage', 'mg.charter.fixture', 'mg.voyage.estimate'):
+            for model in ('mg.voyage', 'mg.charter.fixture', 'mg.voyage.estimate', 'mg.vessel.agreement'):
                 admin['mg.approval.policy'].create({'name': 'SP06 explicit prior ' + model + ' ' + token, 'company_id': company.id,
                     'model_id': admin['ir.model']._get_id(model), 'minimum_amount': 0, 'quorum': 1, 'approver_ids': [Command.set(approver.ids)]})
             now = fields.Datetime.now(); start = now - timedelta(days=1); end = now + timedelta(days=2)
@@ -218,11 +218,25 @@ def main():
             product = admin['product.product'].create({'name': 'SP06 prior freight service ' + token, 'type': 'service', 'invoice_policy': 'order', 'taxes_id': [Command.clear()]})
             quote = env['sale.order'].create({'company_id': company.id, 'partner_id': partner.id,
                 'order_line': [Command.create({'product_id': product.id, 'product_uom_qty': 10, 'price_unit': 50, 'tax_ids': [Command.clear()]})]})
-            fixture = env['mg.charter.fixture'].create({'company_id': company.id, 'sale_order_id': quote.id,
+            agreement_category = admin['mg.reference.type'].create({'name': 'Prior agreement cost ' + token,
+                'code': 'SP06-OLD-AG-' + token, 'kind': 'cost', 'company_id': company.id})
+            agreement = env['mg.vessel.agreement'].create({'name': 'Prior activated agreement ' + token,
+                'reference': 'SP06-AG-' + token, 'company_id': company.id, 'partner_id': partner.id,
+                'currency_id': company.currency_id.id, 'amount': 100, 'agreement_type': 'managed',
+                'vessel_ids': [Command.set(vessel.ids)], 'effective_from': fields.Date.today() - timedelta(days=365),
+                'effective_until': fields.Date.today() + timedelta(days=365)})
+            env['mg.vessel.agreement.party'].create({'agreement_id': agreement.id, 'company_id': company.id,
+                'vessel_id': vessel.id, 'role': 'legal_owner', 'partner_id': partner.id})
+            env['mg.vessel.responsibility'].create({'agreement_id': agreement.id, 'company_id': company.id,
+                'vessel_id': vessel.id, 'cost_category_id': agreement_category.id, 'responsible_partner_id': partner.id,
+                'cost_bearer_id': partner.id, 'payer_id': partner.id, 'revenue_beneficiary_id': partner.id})
+            agreement.action_submit(); agreement.with_user(approver).action_approve(); agreement.action_activate()
+            fixture = env['mg.charter.fixture'].create({'company_id': company.id, 'sale_order_id': quote.id, 'agreement_id': agreement.id,
                 'vessel_ids': [Command.set(vessel.ids)], 'laycan_from': fields.Date.today(), 'laycan_to': fields.Date.today() + timedelta(days=1), 'cargo_tonnes': 10})
             fixture.action_submit(); fixture.with_user(approver).action_approve(); fixture.action_fix()
             category = admin['mg.reference.type'].create({'name': 'SP06 prior voyage cost ' + token, 'code': 'SP06-OLD-COST-' + token, 'kind': 'cost', 'company_id': company.id})
             policy = env['mg.voyage.tce.policy'].create({'name': 'SP06 prior total-days method ' + token, 'company_id': company.id,
+                'effective_from': fields.Date.today() - timedelta(days=1),
                 'definition': 'Synthetic prior-release total-days method', 'denominator': 'total_days', 'include_bunker': True,
                 'cost_category_ids': [Command.set(category.ids)]})
             estimate = env['mg.voyage.estimate'].create({'company_id': company.id, 'currency_id': company.currency_id.id, 'fixture_id': fixture.id,

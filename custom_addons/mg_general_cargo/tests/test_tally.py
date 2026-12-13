@@ -21,6 +21,14 @@ class TestCargoTally(CargoFixture, TransactionCase):
         action = record.action_create_correction(reason)
         return record.browse(action['res_id'])
 
+    def _port_call(self, voyage, sequence=10, start_hours=12, end_hours=6):
+        return self._as(self.env['mg.voyage.port.call']).create({
+            'voyage_id': voyage.id, 'company_id': voyage.company_id.id,
+            'port_id': voyage.destination_id.id, 'sequence': sequence,
+            'planned_start': voyage.planned_end - timedelta(hours=start_hours),
+            'planned_end': voyage.planned_end - timedelta(hours=end_hours),
+            'terminal_name': 'Synthetic cargo observation terminal'})
+
     def test_file_load_and_discharge_retain_separate_effective_observations(self):
         voyage, cargo = self._executing_cargo()
         original_authority = voyage.approval_snapshot_hash
@@ -39,6 +47,51 @@ class TestCargoTally(CargoFixture, TransactionCase):
         self.assertEqual(load.snapshot['allocation_snapshot']['hold_id'], self.hold.id)
         self.assertEqual(voyage.approval_snapshot_hash, original_authority)
         self.assertTrue(voyage.approval_valid)
+
+    def test_optional_port_provenance_retains_known_facts_and_rejects_another_voyage(self):
+        voyage = self._cargo_voyage()
+        port_call = self._port_call(voyage)
+        other = self._cargo_voyage(vessel_id=self.vessel_b.id)
+        other_call = self._port_call(other)
+        self._start(voyage)
+        cargo = self._as(voyage.cargo_ids)
+        tally = self._tally(cargo, port_call_id=port_call.id)
+        survey = self._survey(cargo, port_call_id=port_call.id,
+                              surveyor_id=self.customer.id)
+        for record in (tally, survey):
+            with self.subTest(model=record._name):
+                with self.assertRaises(ValidationError), self.cr.savepoint():
+                    record.write({'port_call_id': other_call.id})
+                record.action_file()
+                self.assertEqual(record.port_call_id, port_call)
+                self.assertEqual(record.snapshot['port_call_id'], port_call.id)
+                self.assertEqual(record.snapshot['port_call_snapshot']['port_id'], self.destination.id)
+                self.assertEqual(record.snapshot['port_call_snapshot']['state'], 'planned')
+                self.assertFalse(record.snapshot['port_call_snapshot']['actual_arrival'])
+        self.assertEqual(survey.snapshot['surveyor_id'], self.customer.id)
+        for create in (self._tally, self._survey):
+            with self.assertRaises(ValidationError), self.cr.savepoint():
+                create(cargo, port_call_id=other_call.id)
+
+    def test_tally_and_survey_corrections_keep_their_original_port_provenance(self):
+        voyage = self._cargo_voyage()
+        first_call = self._port_call(voyage)
+        second_call = self._port_call(voyage, sequence=20, start_hours=6, end_hours=0)
+        self._start(voyage)
+        cargo = self._as(voyage.cargo_ids)
+        for source in (self._tally(cargo, port_call_id=first_call.id),
+                       self._survey(cargo, port_call_id=first_call.id)):
+            source.action_file()
+            correction = self._correction(source)
+            with self.subTest(model=source._name):
+                self.assertEqual(correction.port_call_id, first_call)
+                with self.assertRaises(ValidationError), self.cr.savepoint():
+                    correction.write({'port_call_id': second_call.id})
+                with self.assertRaises(ValidationError), self.cr.savepoint():
+                    correction.write({'port_call_id': False})
+                correction.action_file()
+                self.assertEqual(correction.snapshot['port_call_id'], first_call.id)
+                self.assertEqual(source.snapshot['port_call_id'], first_call.id)
 
     def test_whole_filing_batch_cannot_evade_planned_weight_or_package_limits(self):
         _, cargo = self._executing_cargo()
@@ -66,7 +119,8 @@ class TestCargoTally(CargoFixture, TransactionCase):
         load.action_file()
         with self.assertRaises(ValidationError), self.cr.savepoint():
             discharge.action_file()
-        discharge.write({'weight_tonnes': 25, 'package_count': 5})
+        discharge.write({'weight_tonnes': 25, 'package_count': 5,
+                         'occurred_at': load.occurred_at})
         discharge.action_file()
         self.assertEqual(cargo.onboard_weight_tonnes, 0)
         self.assertEqual(cargo.onboard_package_count, 0)
@@ -193,6 +247,7 @@ class TestCargoTally(CargoFixture, TransactionCase):
         self._start(voyage)
         tally.action_file()
         draft = self._survey(cargo)
+        self._tally(cargo, event_type='discharging').action_file()
         voyage.action_complete()
         voyage.action_financial_review()
         for action in (lambda: draft.write({'description': 'Late rewrite'}),

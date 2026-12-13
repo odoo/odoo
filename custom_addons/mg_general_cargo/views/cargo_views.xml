@@ -59,7 +59,7 @@
                             <field name="company_id" groups="base.group_multi_company" readonly="id"/>
                         </group>
                         <group string="Commercial and Customs References">
-                            <field name="reference"/>
+                            <field name="reference" readonly="maritime_planning_locked"/>
                             <field name="fixture_id" readonly="maritime_planning_locked" options="{'no_create': True}"/>
                             <field name="freight_basis" readonly="maritime_planning_locked"/>
                             <field name="freight_terms" readonly="maritime_planning_locked"/>
@@ -310,4 +310,3 @@
         <field name="act_window_id" ref="action_general_cargo"/>
     </record>
 </odoo>
-

@@ -48,7 +48,7 @@ def main():
     root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--database', default='mg_mms_sp06_ui_test')
-    parser.add_argument('--base-url', default='http://127.0.0.1:18126')
+    parser.add_argument('--base-url', default='http://127.0.0.1:18130')
     parser.add_argument('--cleanup', action='store_true')
     args = parser.parse_args()
     if not args.database.startswith('mg_') or 'test' not in args.database:
@@ -73,6 +73,10 @@ def main():
             data = json.loads(private.read_text())
             if data['database'] != args.database:
                 raise RuntimeError('Fixture database mismatch.')
+            company_domain = [('company_id', '=', data['company'])]
+            after_counts = {model: env[model].search_count(company_domain)
+                for model in data['initial_side_effect_counts']}
+            no_native_effects = after_counts == data['initial_side_effect_counts']
             env['res.users'].browse([a['id'] for a in data['accounts']]).write({'active': False})
             env['mg.approval.policy'].browse(data['policies']).write({'active': False})
             env['mg.vessel'].browse(data['vessel']).write({'active': False})
@@ -82,7 +86,27 @@ def main():
             env['ir.actions.act_window'].browse(data.get('temporary_actions', [])).unlink()
             cursor.commit()
             private.unlink()
+            result_path = root / '.runtime/sp06-ui/results.json'
+            if result_path.exists():
+                result = json.loads(result_path.read_text())
+                result['cleanup'] = {
+                    'synthetic_users_archived': True,
+                    'synthetic_policy_archived': True,
+                    'synthetic_company_vessel_shipment_product_archived': True,
+                    'temporary_ui_actions_removed': True,
+                    'private_credentials_removed': True,
+                    'operational_evidence_retained': True,
+                    'native_side_effect_counts_before': data['initial_side_effect_counts'],
+                    'native_side_effect_counts_after': after_counts,
+                    'native_stock_and_financial_counts_unchanged': no_native_effects,
+                }
+                if not no_native_effects:
+                    result['passed'] = False
+                    result['cleanup']['error'] = 'Native stock/financial record counts changed during the cargo rehearsal.'
+                result_path.write_text(json.dumps(result, indent=2) + '\n')
             print('SP06 synthetic users/policy/company/vessel/shipment archived; private credentials removed.')
+            if not no_native_effects:
+                raise RuntimeError('The general-cargo workflow changed native stock/financial record counts.')
             return
         if private.exists():
             raise RuntimeError('A UI fixture already exists; clean up before reseeding.')
@@ -137,7 +161,8 @@ def main():
             for role in ('customer', 'shipper', 'consignee')])
         product = env['product.product'].create({'name': 'UI general cargo commodity ' + token,
             'company_id': company.id})
-        package_type = env['stock.package.type'].create({'name': 'UI cargo package type ' + token})
+        package_type = env['stock.package.type'].create({'name': 'UI cargo package type ' + token,
+            'company_id': company.id})
         policy = env['mg.approval.policy'].create({'name': 'UI explicit voyage authority ' + token,
             'company_id': company.id, 'model_id': env['ir.model']._get_id('mg.voyage'),
             'minimum_amount': 0, 'approver_ids': [Command.set([approver])], 'quorum': 1})
@@ -207,7 +232,10 @@ def main():
             'tally_action': env.ref('mg_general_cargo.action_cargo_tallies').id,
             'survey_action': env.ref('mg_general_cargo.action_cargo_surveys').id,
             'voyage_action': env.ref('mg_voyage_control.action_voyage_control').id,
-            'leg_action': temporary_action.id}
+            'leg_action': temporary_action.id,
+            'initial_side_effect_counts': {model: env[model].search_count([
+                ('company_id', '=', company.id)]) for model in (
+                    'account.move', 'account.payment', 'stock.move', 'stock.picking', 'stock.quant')}}
         if source_fingerprint(root) != (custom_modules, source_hash):
             raise AssertionError('Addon sources changed while preparing the browser fixture.')
         private.parent.mkdir(exist_ok=True)

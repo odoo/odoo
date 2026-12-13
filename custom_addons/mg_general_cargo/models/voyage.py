@@ -1,6 +1,6 @@
 """Additive cargo approval terms, readiness and completion boundaries."""
 from odoo import models, _
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tools.float_utils import float_compare
 
 
@@ -18,6 +18,48 @@ def _values(record, names):
 
 class Voyage(models.Model):
     _inherit = 'mg.voyage'
+
+    def _mg_cargo_capture_vessel_ids(self):
+        """Retain the complete source-asset scope at a typed capture instant.
+
+        Source terms never use elevation. The narrow elevated traversal below
+        reads relationship IDs only, so hidden/archived allocations cannot be
+        omitted from integrity checks. Every resulting vessel is then checked
+        as the original actor and must belong to this legal entity.
+        """
+        self.ensure_one()
+        self.check_access('write')
+        self.lock_for_update()
+        shipments = self.cargo_ids.shipment_id.with_context(active_test=False).sorted('id')
+        if shipments:
+            shipments.check_access('read')
+            # Allocation membership changes touch this same row. A stale
+            # repeatable-read capture must retry rather than record old scope.
+            shipments._lock_operations()
+            shipments._touch_operation_revision()
+        metadata_allocations = self.env['mg.voyage.cargo'].sudo().with_context(
+            prefetch_fields=False, active_test=False).search([('shipment_id', 'in', shipments.ids)])
+        metadata_voyages = (metadata_allocations.voyage_id
+                            | self.sudo().with_context(prefetch_fields=False, active_test=False))
+        ids = set(metadata_voyages.vessel_id.ids)
+        ids.update(metadata_voyages.fixture_id.vessel_ids.ids)
+        ids.update(metadata_voyages.estimate_id.fixture_id.vessel_ids.ids)
+        ids.update(shipments.sudo().with_context(
+            prefetch_fields=False, active_test=False).fixture_id.vessel_ids.ids)
+        vessels = self.env['mg.vessel'].with_context(active_test=False).browse(sorted(ids))
+        vessels.check_access('read')
+        if any(vessel.company_id != self.company_id for vessel in vessels):
+            raise ValidationError(_('Captured cargo scope must belong to the voyage legal entity.'))
+        return vessels.ids
+
+    def _check_commercial_authority(self):
+        result = super()._check_commercial_authority()
+        for fixture in self.cargo_ids.shipment_id.fixture_id:
+            fixture.check_access('read')
+            if fixture.state != 'fixed':
+                raise UserError(_('Fix provided cargo commercial fixtures before committing voyage operations.'))
+            fixture._require_approved()
+        return result
 
     def _approval_child_fields(self, field_name):
         result = super()._approval_child_fields(field_name)
@@ -89,11 +131,12 @@ class Voyage(models.Model):
     def action_complete(self):
         self._mg_touch_operations()
         for voyage in self:
-            for cargo in voyage.cargo_ids.filtered(lambda row: row.shipment_id.maritime_cargo):
-                if (not cargo.has_filed_tally
-                        or float_compare(cargo.onboard_weight_tonnes, 0, precision_digits=6) > 0
-                        or cargo.onboard_package_count > 0):
-                    raise UserError(_('Record loading and discharge for managed cargo before completing the voyage.'))
+            for cargo in voyage.cargo_ids:
+                known = cargo.has_filed_tally
+                if ((cargo.shipment_id.maritime_cargo and not known)
+                        or (known and (float_compare(cargo.onboard_weight_tonnes, 0, precision_digits=6) > 0
+                                      or cargo.onboard_package_count > 0))):
+                    raise UserError(_('Record loading and discharge for managed or observed cargo before completing the voyage.'))
         # Operational completion does not mark a shipment delivered, invoice
         # its customer, recognize a claim or close native Accounting.
         return super().action_complete()

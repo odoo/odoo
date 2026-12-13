@@ -195,7 +195,8 @@ def main():
         'CHANGELOG.md', 'LICENSE', 'requirements.txt', 'docs/INDEX.md',
         'docs/00_ENVIRONMENT_ASSESSMENT.md', 'docs/sp06_design.md',
         '.github/workflows/mg-mms.yml', '.github/workflows/mg-mms-sp02.yml',
-        '.github/workflows/mg-mms-sp03.yml', '.github/workflows/mg-mms-sp04.yml', '.github/workflows/mg-mms-sp05.yml')
+        '.github/workflows/mg-mms-sp03.yml', '.github/workflows/mg-mms-sp04.yml', '.github/workflows/mg-mms-sp05.yml',
+        '.github/workflows/mg-mms-sp06.yml')
     for name in required:
         path = ROOT / name
         if not packageable(path):

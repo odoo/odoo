@@ -120,7 +120,7 @@ class TestGeneralCargoPlanning(CargoFixture, TransactionCase):
         self.assertEqual(shipment.total_weight, 100000)
 
     def test_hold_capacity_applies_across_distinct_source_shipments(self):
-        self.hold.write({'maximum_weight_t': 150, 'volume_m3': 200})
+        self._as(self.hold, self.manager).write({'maximum_weight_t': 150, 'volume_m3': 200})
         voyage = self._cargo_voyage()
         other_shipment = self._cargo_shipment()
         with self.assertRaises(ValidationError), self.cr.savepoint():
@@ -141,9 +141,9 @@ class TestGeneralCargoPlanning(CargoFixture, TransactionCase):
         with self.assertRaises(ValidationError), self.cr.savepoint():
             line.write({'package_count': 19})
         with self.assertRaises(ValidationError), self.cr.savepoint():
-            self.hold.write({'maximum_weight_t': 99})
+            self._as(self.hold, self.manager).write({'maximum_weight_t': 99})
         with self.assertRaises(ValidationError), self.cr.savepoint():
-            self.hold.write({'volume_m3': 119})
+            self._as(self.hold, self.manager).write({'volume_m3': 119})
         self.assertEqual(self.hold.maximum_weight_t, 1000)
         self.assertEqual(self.hold.volume_m3, 2000)
 
@@ -162,7 +162,7 @@ class TestGeneralCargoPlanning(CargoFixture, TransactionCase):
         with self.assertRaises(UserError), self.cr.savepoint():
             hatch.write({'length_m': 10})
         with self.assertRaises(UserError), self.cr.savepoint():
-            self.hold.write({'maximum_weight_t': 900})
+            self._as(self.hold, self.manager).write({'maximum_weight_t': 900})
 
     def test_managed_readiness_requires_explicit_source_hold_and_known_limits(self):
         shipment = self._cargo_shipment(stowage_plan_reference=False)
@@ -172,9 +172,9 @@ class TestGeneralCargoPlanning(CargoFixture, TransactionCase):
         self.assertTrue(cargo._mg_cargo_readiness_errors())
         cargo.write({'shipment_line_id': shipment.line_ids.id, 'hold_id': self.hold.id,
             'stowage_reference': 'SP06 authorized plan reference'})
-        self.hold.write({'maximum_weight_t': 0, 'volume_m3': 0})
+        self._as(self.hold, self.manager).write({'maximum_weight_t': 0, 'volume_m3': 0})
         self.assertTrue(any('weight' in text for text in cargo._mg_cargo_readiness_errors()))
-        self.hold.write({'maximum_weight_t': 1000, 'volume_m3': 2000})
+        self._as(self.hold, self.manager).write({'maximum_weight_t': 1000, 'volume_m3': 2000})
         self.assertEqual(cargo._mg_cargo_readiness_errors(), [])
         self._ready(voyage)
 
@@ -271,3 +271,85 @@ class TestGeneralCargoPlanning(CargoFixture, TransactionCase):
         voyage = self._voyage(with_cargo=False, fixture_id=second_fixture.id)
         with self.assertRaises(ValidationError), self.cr.savepoint():
             self._allocation(voyage, shipment=shipment)
+
+    def test_rebinding_touches_both_sources_and_enforces_destination_bounds(self):
+        source = self._cargo_shipment()
+        destination = self._cargo_shipment()
+        cargo = self._cargo_voyage(shipment=source).cargo_ids
+        before_source = source.operation_revision
+        before_destination = destination.operation_revision
+        cargo.write({'shipment_id': destination.id,
+                     'shipment_line_id': destination.line_ids.id})
+        self.assertGreater(source.operation_revision, before_source)
+        self.assertGreater(destination.operation_revision, before_destination)
+        self.assertEqual(cargo.shipment_id, destination)
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            destination.line_ids.write({'gross_weight': 99000})
+        source.line_ids.write({'gross_weight': 99000})
+        self.assertEqual(destination.line_ids.gross_weight, 100000)
+
+    def test_unmanaged_source_cannot_bypass_detailed_cargo_readiness(self):
+        shipment = self._cargo_shipment(maritime_cargo=False)
+        voyage = self._voyage(with_cargo=False)
+        hatch = self.env['mg.vessel.hatch'].create({'vessel_id': self.vessel.id,
+            'hold_id': self.hold.id, 'name': 'Classification test hatch',
+            'code': 'CLASS-HATCH', 'source_reference': 'Synthetic technical reference'})
+        for detail in ({'shipment_line_id': shipment.line_ids.id},
+                       {'hold_id': self.hold.id}, {'hatch_id': hatch.id},
+                       {'planned_package_count': 1}, {'stowage_reference': 'Explicit plan'}):
+            with self.subTest(detail=detail):
+                values = {'shipment_line_id': False, 'hold_id': False,
+                          'hatch_id': False, 'planned_package_count': 0,
+                          'stowage_reference': False}
+                values.update(detail)
+                with self.assertRaises(ValidationError), self.cr.savepoint():
+                    self._allocation(voyage, shipment=shipment, **values)
+        legacy = self._allocation(voyage, shipment=shipment, shipment_line_id=False,
+            hold_id=False, planned_package_count=0, stowage_reference=False)
+        self.assertFalse(shipment.maritime_cargo)
+        self.assertEqual(legacy._mg_cargo_readiness_errors(), [])
+
+    def test_zero_planned_packages_does_not_mean_unlimited_customer_packages(self):
+        shipment = self._cargo_shipment()
+        shipment.line_ids.write({'package_count': 0})
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            self._package(shipment)
+        shipment.line_ids.write({'package_count': 1})
+        self._package(shipment)
+
+    def test_package_counts_reject_lossy_rpc_values_before_integer_coercion(self):
+        shipment = self._cargo_shipment()
+        line = shipment.line_ids
+        package = self._package(shipment)
+        cargo = self._cargo_voyage(shipment=shipment).cargo_ids
+        for value in (1.5, True, float('nan'), float('inf'), '1.5'):
+            for record, field in ((line, 'package_count'), (package, 'piece_count'),
+                                  (cargo, 'planned_package_count')):
+                with self.subTest(field=field, value=value):
+                    with self.assertRaises(ValidationError), self.cr.savepoint():
+                        record.write({field: value})
+            with self.assertRaises(ValidationError), self.cr.savepoint():
+                self._package(shipment, reference='LOSSY-PACKAGE', piece_count=value)
+            with self.assertRaises(ValidationError), self.cr.savepoint():
+                self._allocation(cargo.voyage_id, shipment=shipment,
+                    weight_tonnes=1, volume_m3=0, planned_package_count=value)
+            with self.assertRaises(ValidationError), self.cr.savepoint():
+                self._as(self.env['mg.shipment.line']).create({
+                    'shipment_id': shipment.id, 'name': 'Lossy count input',
+                    'quantity': 1, 'uom_id': line.uom_id.id, 'package_count': value})
+
+    def test_package_counts_accept_csv_integers_and_empty_planned_zero(self):
+        shipment = self._cargo_shipment()
+        line = shipment.line_ids
+        line.write({'package_count': ' 20 '})
+        package = self._package(shipment, piece_count='1')
+        self.assertEqual(package.piece_count, 1)
+        cargo = self._cargo_voyage(shipment=shipment).cargo_ids
+        cargo.write({'planned_package_count': '20'})
+        self.assertEqual(cargo.planned_package_count, 20)
+        cargo.write({'planned_package_count': None})
+        self.assertEqual(cargo.planned_package_count, 0)
+        for value in (False, '', None):
+            with self.subTest(value=value):
+                cargo.write({'planned_package_count': value})
+                self.assertEqual(cargo.planned_package_count, 0)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise cargo capacity, loading and correction races on physical PG backends.
+"""Exercise cargo planning, rebinding and observation races on physical backends.
 
 Synthetic parent records are committed before opening racing transactions. Each
 operation calls the public ORM action as its original actor. A loser must fail
@@ -28,7 +28,7 @@ def main():
     args.report.parent.mkdir(parents=True, exist_ok=True)
     result = {'passed': False, 'database': args.database, 'status': 'starting',
         'started_at_utc': datetime.now(timezone.utc).isoformat(),
-        'scope': 'Distinct physical PostgreSQL backends enforcing planned hold capacity, filed loading totals and one correction lineage',
+        'scope': 'Distinct physical PostgreSQL backends enforcing planned hold capacity, stale destination edits after source rebinding, filed loading totals and one correction lineage',
         'edition': 'Actual Community19 common code; Enterprise/Odoo.sh and production/UAT acceptance remain separate.'}
     args.report.write_text(json.dumps(result, indent=2) + '\n')
     modules = closure(ROOT / 'custom_addons')
@@ -40,6 +40,7 @@ def main():
     from odoo.exceptions import LockError, UserError, ValidationError
     from odoo.modules.registry import Registry
     from odoo.tools import config
+    from psycopg2.errors import SerializationFailure
     config.parse_config(['--addons-path', f'{ROOT / "addons"},{ROOT / "custom_addons"}',
         '--data-dir', str(ROOT / '.runtime/odoo'), '--no-http',
         '--db_host', os.environ.get('MG_DB_HOST', '127.0.0.1'), '--db_port', os.environ.get('MG_DB_PORT', '55432'),
@@ -94,13 +95,40 @@ def main():
                 'shipment_line_id': line.id, 'hold_id': hold.id, 'description': 'SP06 capacity candidate ' + k,
                 'weight_tonnes': 1, 'volume_m3': 2, 'planned_package_count': 1,
                 'stowage_reference': 'Synthetic capacity test allocation ' + k} for k in ('first', 'second')])
+            rebind_shipments = env['mg.shipment'].create([{
+                'company_id': company.id, 'partner_id': partner.id,
+                'origin_id': ports[0].id, 'destination_id': ports[1].id,
+                'maritime_cargo': True,
+                'stowage_plan_reference': 'Synthetic source-rebinding fixture ' + k,
+            } for k in ('old', 'destination')])
+            rebind_lines = env['mg.shipment.line'].create([{
+                'shipment_id': item.id, 'name': 'SP06 source-rebinding cargo',
+                'quantity': 10, 'uom_id': admin.ref('uom.product_uom_unit').id,
+                'gross_weight': 10000, 'volume': 20, 'package_count': 10,
+            } for item in rebind_shipments])
+            # Keep this source-only planning race separate from the voyage
+            # later approved and executed by the observation tests.
+            rebind_voyage = env['mg.voyage'].create({
+                'company_id': company.id, 'vessel_id': vessel.id, 'voyage_type': 'laden',
+                'origin_id': ports[0].id, 'destination_id': ports[1].id,
+                'planned_start': end + timedelta(days=1),
+                'planned_end': end + timedelta(days=3),
+                'amount': 0, 'currency_id': company.currency_id.id})
+            rebind_cargo = env['mg.voyage.cargo'].create({
+                'voyage_id': rebind_voyage.id, 'shipment_id': rebind_shipments[0].id,
+                'shipment_line_id': rebind_lines[0].id, 'hold_id': hold.id,
+                'description': 'SP06 stale destination-edit candidate',
+                'weight_tonnes': 6, 'volume_m3': 12, 'planned_package_count': 6,
+                'stowage_reference': 'Synthetic source-rebinding plan'})
             policy = admin['mg.approval.policy'].create({'name': 'SP06 explicit synthetic voyage authority ' + token,
                 'company_id': company.id, 'model_id': admin['ir.model']._get_id('mg.voyage'),
                 'minimum_amount': 0, 'approver_ids': [Command.set(approver.ids)], 'quorum': 1})
             no_financial_or_stock(admin, company.id)
             ids = {'company': company.id, 'users': users.ids, 'maker': maker.id, 'approver': approver.id,
                 'vessel': vessel.id, 'hold': hold.id, 'shipment': shipment.id, 'line': line.id,
-                'voyage': voyage.id, 'cargos': cargos.ids, 'policy': policy.id}
+                'voyage': voyage.id, 'cargos': cargos.ids, 'policy': policy.id,
+                'rebind_shipments': rebind_shipments.ids, 'rebind_lines': rebind_lines.ids,
+                'rebind_voyage': rebind_voyage.id, 'rebind_cargo': rebind_cargo.id}
             cr.commit(); return ids
     def capacity_race(f):
         with registry.cursor() as first, registry.cursor() as second:
@@ -123,6 +151,61 @@ def main():
             if rows.mapped('weight_tonnes') != [6, 1]: raise AssertionError('Rejected capacity update changed accepted source values.')
         return {'backend_pids': backends, 'concurrent_parent_lock_enforced': True,
             'fresh_overcapacity_retry_rejected': True, 'accepted_6_plus_1_tonnes_preserved_with_10_tonne_hold': True}
+
+    def destination_rebind_race(f):
+        with registry.cursor() as first, registry.cursor() as second:
+            a = env_for(first, f['company'], f['maker'])
+            b = env_for(second, f['company'], f['maker'])
+            backends = pids(first, second)
+            destination = b['mg.shipment'].browse(f['rebind_shipments'][1])
+            line = b['mg.shipment.line'].browse(f['rebind_lines'][1])
+            # Establish the second connection's genuine REPEATABLE READ
+            # snapshot while the destination still has no allocation.
+            if line.gross_weight != 10000 or b['mg.voyage.cargo'].search_count([
+                    ('shipment_id', '=', destination.id)]):
+                raise AssertionError('The stale edit must begin before destination allocation.')
+            previous_revision = destination.operation_revision
+            a['mg.voyage.cargo'].browse(f['rebind_cargo']).write({
+                'shipment_id': destination.id, 'shipment_line_id': line.id})
+            first.commit()
+            try:
+                with second.savepoint():
+                    line.write({'gross_weight': 5000})
+            except (SerializationFailure, LockError) as exc:
+                stale_error = type(exc).__name__
+            else:
+                raise AssertionError(
+                    'A stale destination edit overlooked a committed six-tonne source rebind.')
+            second.rollback()
+        with registry.cursor() as retry:
+            env = env_for(retry, f['company'], f['maker'])
+            destination = env['mg.shipment'].browse(f['rebind_shipments'][1])
+            if destination.operation_revision <= previous_revision:
+                raise AssertionError('Rebinding did not advance its destination source revision.')
+            try:
+                with retry.savepoint():
+                    env['mg.shipment.line'].browse(f['rebind_lines'][1]).write({'gross_weight': 5000})
+            except ValidationError:
+                pass
+            else:
+                raise AssertionError('Fresh destination edit accepted five tonnes beneath a six-tonne allocation.')
+            retry.rollback()
+        with registry.cursor() as check:
+            env = env_for(check, f['company'], f['maker'])
+            cargo = env['mg.voyage.cargo'].browse(f['rebind_cargo'])
+            line = env['mg.shipment.line'].browse(f['rebind_lines'][1])
+            if (cargo.shipment_id.id != f['rebind_shipments'][1]
+                    or cargo.shipment_line_id != line or cargo.weight_tonnes != 6
+                    or line.gross_weight != 10000):
+                raise AssertionError('A rejected stale/fresh edit changed accepted source-rebinding facts.')
+            if cargo.voyage_id.state != 'draft':
+                raise AssertionError('Source-rebinding proof unexpectedly committed an operational voyage.')
+            no_financial_or_stock(env_for(check, f['company']), f['company'])
+        return {'backend_pids': backends, 'stale_snapshot_established_before_rebind': True,
+            'stale_destination_edit_error': stale_error,
+            'stale_destination_edit_rejected': True, 'destination_revision_advanced': True,
+            'fresh_source_shrink_below_allocation_rejected': True,
+            'accepted_destination_and_six_tonne_allocation_preserved': True}
     def prepare_loading(f):
         with registry.cursor() as cr:
             env = env_for(cr, f['company'], f['maker']); voyage = env['mg.voyage'].browse(f['voyage'])
@@ -202,14 +285,16 @@ def main():
         with registry.cursor() as cr:
             env = env_for(cr, f['company']); no_financial_or_stock(env, f['company'])
             env['mg.approval.policy'].browse(f['policy']).write({'active': False})
-            env['mg.shipment'].browse(f['shipment']).write({'active': False})
+            env['mg.shipment'].browse([f['shipment']] + f.get('rebind_shipments', [])).write({'active': False})
             env['mg.vessel'].browse(f['vessel']).write({'active': False})
             env['res.users'].browse(f['users']).write({'active': False}); env['res.company'].browse(f['company']).write({'active': False}); cr.commit()
         return {'synthetic_company_users_vessel_shipment_policy_archived': True,
             'operational_cargo_voyage_and_approval_evidence_retained': True, 'no_company_stock_or_financial_transactions_created': True}
     try:
         fixture = prepare(); result['fixture_company_id'] = fixture['company']; result['voyage_id'] = fixture['voyage']
-        result['allocation_capacity'] = capacity_race(fixture); prepare_loading(fixture)
+        result['allocation_capacity'] = capacity_race(fixture)
+        result['source_rebinding'] = destination_rebind_race(fixture)
+        prepare_loading(fixture)
         result['loading'] = loading_race(fixture); result['correction'] = correction_race(fixture); result.update(passed=True, status='completed')
     except Exception as exc:
         result.update(passed=False, status='failed', error=type(exc).__name__ + ': ' + str(exc))

@@ -50,6 +50,9 @@ class TestVoyageControlSecurity(VoyageFixture, TransactionCase):
     def test_hidden_commercial_voyage_still_reserves_the_visible_vessel(self):
         hidden = self._voyage(fixture_id=self._fixture(self.vessel | self.vessel_b).id)
         hidden.action_plan()
+        # A separate source isolates the reservation check from whole-shipment
+        # confidentiality when the general-cargo extension is installed.
+        self.shipment = self.shipment.copy()
         visible = self._voyage(user=self.scoped)
         with self.assertRaises(UserError) as error, self.cr.savepoint():
             visible.action_plan()
@@ -62,6 +65,7 @@ class TestVoyageControlSecurity(VoyageFixture, TransactionCase):
 
     def test_destination_links_cannot_rebind_a_visible_operation_to_hidden_sources(self):
         hidden = self._voyage(vessel_id=self.vessel_b.id)
+        self.shipment = self.shipment.copy()
         visible = self._voyage(user=self.scoped)
         call = self._port_call(visible)
         shared = self._fixture(self.vessel | self.vessel_b)

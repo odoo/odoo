@@ -29,6 +29,9 @@ class CargoObservation(models.AbstractModel):
 
     cargo_id = fields.Many2one('mg.voyage.cargo', required=True, ondelete='restrict',
                               check_company=True, index=True)
+    port_call_id = fields.Many2one('mg.voyage.port.call', check_company=True,
+                                  ondelete='restrict', index=True,
+                                  help='Optional actual-operation provenance; no port call is inferred.')
     voyage_id = fields.Many2one(related='cargo_id.voyage_id', store=True, readonly=True, index=True)
     company_id = fields.Many2one(related='cargo_id.company_id', store=True, readonly=True, index=True)
     vessel_id = fields.Many2one(related='voyage_id.vessel_id', store=True, readonly=True, index=True)
@@ -37,7 +40,9 @@ class CargoObservation(models.AbstractModel):
     name = fields.Char(required=True, readonly=True, copy=False)
     occurred_at = fields.Datetime(required=True, default=fields.Datetime.now, index=True)
     received_at = fields.Datetime(required=True, readonly=True, copy=False)
-    recorded_at = fields.Datetime(related='create_date', readonly=True)
+    # Abstract models have no native access-log columns. The concrete models
+    # bind this field to their genuine ORM creation clock below.
+    recorded_at = fields.Datetime(readonly=True, copy=False)
     state = fields.Selection([('draft', 'Draft'), ('filed', 'Filed')], required=True,
                              default='draft', readonly=True, copy=False, index=True)
     revision_number = fields.Integer(default=1, required=True, readonly=True, copy=False)
@@ -50,7 +55,7 @@ class CargoObservation(models.AbstractModel):
 
     @api.model
     def _mg_business_fields(self):
-        return {'occurred_at'}
+        return {'occurred_at', 'port_call_id'}
 
     @api.model
     def _mg_kind_field(self):
@@ -78,11 +83,33 @@ class CargoObservation(models.AbstractModel):
         payload = dict(defaults or {})
         payload.update(values)
         payload['occurred_at'] = self._mg_event_time(payload.get('occurred_at'))
+        port_call_id = payload.get('port_call_id') or False
+        if port_call_id:
+            if type(port_call_id) is not int or port_call_id <= 0:
+                raise ValidationError(_('Select a valid cargo observation port call.'))
+            port_call = self.env['mg.voyage.port.call'].browse(port_call_id).exists()
+            if not port_call:
+                raise ValidationError(_('Select an existing cargo observation port call.'))
+            port_call.check_access('read')
+        payload['port_call_id'] = port_call_id
         return payload
 
     def _mg_business_payload(self):
         self.ensure_one()
-        return self._mg_normalise({name: self[name] for name in self._mg_business_fields()})
+        # Public payloads use fixed IDs, and an existing record's relational
+        # fields must use the same normalization before snapshots/corrections.
+        values = {name: (self[name].id or False
+                        if self._fields[name].type == 'many2one' else self[name])
+                  for name in self._mg_business_fields()}
+        return self._mg_normalise(values)
+
+    @api.model
+    def _mg_check_port_source(self, cargo, payload):
+        if payload['port_call_id']:
+            port_call = self.env['mg.voyage.port.call'].browse(payload['port_call_id'])
+            port_call.check_access('read')
+            if port_call.voyage_id != cargo.voyage_id or port_call.company_id != cargo.company_id:
+                raise ValidationError(_('The cargo observation port call must belong to its voyage and company.'))
 
     @api.model
     def _mg_source(self, cargo_id):
@@ -113,6 +140,7 @@ class CargoObservation(models.AbstractModel):
             raise UserError(_('Cargo observations are locked after voyage handover, closure or cancellation.'))
         now = fields.Datetime.now()
         self._mg_check_event_clock(payload, now)
+        self._mg_check_port_source(cargo, payload)
         revision = previous.revision_number + 1 if previous else 1
         label = '%s / %s / %s' % (cargo.description, payload[self._mg_kind_field()], revision)
         values = dict(payload, cargo_id=cargo.id, name=label, received_at=now,
@@ -158,10 +186,12 @@ class CargoObservation(models.AbstractModel):
                 {key: value for key, value in vals.items() if key in record._mg_business_fields()},
                 record._mg_business_payload())
             record._mg_check_event_clock(payload, record.received_at)
+            record._mg_check_port_source(record.cargo_id, payload)
             previous = record.previous_id
             if previous and (payload[record._mg_kind_field()] != previous[record._mg_kind_field()]
-                    or payload['occurred_at'] != fields.Datetime.to_string(previous.occurred_at)):
-                raise ValidationError(_('A correction must retain its cargo event type and actual event time.'))
+                    or payload['occurred_at'] != fields.Datetime.to_string(previous.occurred_at)
+                    or payload['port_call_id'] != (previous.port_call_id.id or False)):
+                raise ValidationError(_('A correction must retain its cargo event type, actual event time and port call.'))
             updates = {name: payload[name] for name in vals if name != 'attachment_ids'}
             if 'attachment_ids' in vals:
                 updates['attachment_ids'] = vals['attachment_ids']
@@ -218,6 +248,17 @@ class CargoObservation(models.AbstractModel):
             'configured_hold_volume_m3': hold.volume_m3 if hold else False,
             'hold_source_reference': hold.source_reference if hold else False,
         }
+        port_call = self.port_call_id
+        if port_call:
+            payload['port_call_snapshot'] = {
+                'id': port_call.id, 'port_id': port_call.port_id.id,
+                'sequence': port_call.sequence, 'terminal_name': port_call.terminal_name,
+                'state': port_call.state,
+                'planned_start': fields.Datetime.to_string(port_call.planned_start),
+                'planned_end': fields.Datetime.to_string(port_call.planned_end),
+                'actual_arrival': fields.Datetime.to_string(port_call.actual_arrival),
+                'actual_departure': fields.Datetime.to_string(port_call.actual_departure),
+            }
         # Relations are rendered as fixed IDs, never serialized recordsets.
         for key, value in list(payload.items()):
             if isinstance(value, models.BaseModel):
@@ -234,7 +275,9 @@ class CargoObservation(models.AbstractModel):
         if any(record.voyage_id.state not in OPEN_STATES for record in self):
             raise UserError(_('File cargo observations on an executing, suspended or operationally completed voyage.'))
         for record in self:
-            record._mg_check_event_clock(record._mg_business_payload(), record.received_at)
+            payload = record._mg_business_payload()
+            record._mg_check_event_clock(payload, record.received_at)
+            record._mg_check_port_source(record.cargo_id, payload)
             previous = record.previous_id
             if previous and previous.state != 'filed':
                 raise UserError(_('A correction requires its original filed observation.'))
@@ -283,10 +326,12 @@ class CargoObservation(models.AbstractModel):
             'views': [(False, 'form')], 'target': 'new',
             'context': {'default_' + field_name: self.id}}
 
-    @api.constrains('cargo_id', 'occurred_at', 'received_at', 'revision_number', 'previous_id')
+    @api.constrains('cargo_id', 'port_call_id', 'occurred_at', 'received_at', 'revision_number', 'previous_id')
     def _mg_check_lineage(self):
         for record in self:
-            record._mg_check_event_clock(record._mg_business_payload(), record.received_at)
+            payload = record._mg_business_payload()
+            record._mg_check_event_clock(payload, record.received_at)
+            record._mg_check_port_source(record.cargo_id, payload)
             previous = record.previous_id
             if previous:
                 if (previous.state != 'filed' or previous.cargo_id != record.cargo_id
@@ -294,6 +339,7 @@ class CargoObservation(models.AbstractModel):
                         or record.revision_number != previous.revision_number + 1
                         or record.occurred_at != previous.occurred_at
                         or record[record._mg_kind_field()] != previous[record._mg_kind_field()]
+                        or record.port_call_id != previous.port_call_id
                         or not record.correction_reason):
                     raise ValidationError(_('A cargo correction must retain its filed source, event, company and revision lineage.'))
             elif record.revision_number != 1:
@@ -304,6 +350,9 @@ class CargoTally(models.Model):
     _name = 'mg.cargo.tally'
     _description = 'Versioned Cargo Loading and Discharging Tally'
     _inherit = 'mg.cargo.observation.mixin'
+    _log_access = True
+
+    recorded_at = fields.Datetime(related='create_date', readonly=True)
 
     event_type = fields.Selection([('loading', 'Loading'), ('discharging', 'Discharging')],
                                   required=True, index=True)
@@ -353,6 +402,9 @@ class CargoSurvey(models.Model):
     _name = 'mg.cargo.survey'
     _description = 'Versioned Cargo Condition and Securing Observation'
     _inherit = 'mg.cargo.observation.mixin'
+    _log_access = True
+
+    recorded_at = fields.Datetime(related='create_date', readonly=True)
 
     survey_type = fields.Selection([('condition', 'Cargo Condition'), ('damage', 'Cargo Damage'),
         ('shortage', 'Cargo Shortage'), ('securing', 'Cargo Securing')], required=True, index=True)
@@ -381,10 +433,7 @@ class CargoSurvey(models.Model):
         return 'survey_type'
 
     def _mg_business_payload(self):
-        self.ensure_one()
-        payload = {name: self[name] for name in self._mg_business_fields()}
-        payload['surveyor_id'] = self.surveyor_id.id or False
-        return self._mg_normalise(payload)
+        return super()._mg_business_payload()
 
     @api.model
     def _mg_normalise(self, values, defaults=None):
@@ -496,6 +545,24 @@ class CargoTallyTotals(models.Model):
                 raise ValidationError(_('Recorded loaded packages cannot exceed the planned cargo allocation.'))
             if discharging_weight > loading_weight + 1e-9 or discharging_packages > loading_packages:
                 raise ValidationError(_('Recorded discharged cargo cannot exceed the effective loaded cargo.'))
+            # Arrival/filing order is not actual event order. Validate the
+            # effective physical history after applying the entire correction
+            # batch, so later loading cannot mask an earlier negative balance.
+            # Events sharing the same known clock are one group: no ordering
+            # within that instant is inferred from registration IDs.
+            by_clock = {}
+            for fact in own:
+                delta = by_clock.setdefault(fact.occurred_at, [0.0, 0])
+                sign = 1 if fact.event_type == 'loading' else -1
+                delta[0] += sign * fact.weight_tonnes
+                delta[1] += sign * fact.package_count
+            weight, packages = 0.0, 0
+            for clock in sorted(by_clock):
+                delta = by_clock[clock]
+                weight += delta[0]
+                packages += delta[1]
+                if weight < -1e-9 or packages < 0:
+                    raise ValidationError(_('Actual cargo discharge cannot precede its effective loading history.'))
         # Hold limits apply to actual recorded onboard observations across all
         # allocations in that voyage/hold, including the complete candidate batch.
         for voyage in self.mapped('voyage_id'):

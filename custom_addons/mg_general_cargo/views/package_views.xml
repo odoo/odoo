@@ -14,7 +14,7 @@
                     </div>
                     <group>
                         <group string="Cargo Identity">
-                            <field name="shipment_id" readonly="id"/>
+                            <field name="shipment_id" readonly="id or maritime_planning_locked"/>
                             <field name="company_id" readonly="1"/>
                             <field name="product_id" readonly="maritime_planning_locked"/>
                             <field name="quantity" readonly="maritime_planning_locked"/>
@@ -136,7 +136,7 @@
                     </div>
                     <group>
                         <group string="Cargo Binding">
-                            <field name="shipment_line_id" readonly="id or maritime_planning_locked"/>
+                            <field name="shipment_line_id" readonly="(id or maritime_planning_locked) or maritime_planning_locked"/>
                             <field name="shipment_id" readonly="1"/>
                             <field name="company_id" readonly="1"/>
                             <field name="piece_count" readonly="maritime_planning_locked"/>
@@ -201,4 +201,3 @@
         <field name="search_view_id" ref="cargo_package_search"/>
     </record>
 </odoo>
-

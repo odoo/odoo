@@ -127,3 +127,15 @@ The existing `mg_logistics_integration` manifest depends only on
 without importing land transport. It remains outside the current maritime suite
 and its simulated adapter is not evidence of provider connectivity or offline
 synchronization.
+
+## Native compatibility corrections under verification
+
+Observation recorded_at is the native concrete model create_date; abstract
+mixins do not manufacture an inherited creation clock. Survey payloads normalize
+relational IDs through the shared serializer before immutable JSON capture.
+Whole-shipment scope intentionally hides a source shared with a restricted
+voyage, so reservation-only regression fixtures use independent shipments.
+System-mode integrity locking preserves existing native authority and acquires
+the same shared row revision without requiring a human operational group.
+The native Arabic export produced331 distinct translated sources; browser
+import/rendering still requires actual bilingual workflow verification.

@@ -5,6 +5,7 @@ inventory or a parallel financial balance. Explicitly enabled maritime shipments
 use the extra schema; upgrading an existing shipment does not classify it.
 """
 from math import isfinite
+import re
 
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -38,6 +39,37 @@ def _target(model, identifier, label):
         raise ValidationError(_('Select an existing %s.') % label)
     record.check_access('read')
     return record
+
+
+def _count(value):
+    """Validate pieces before Integer fields can silently truncate RPC input."""
+    if value is True:
+        raise ValidationError(_('Cargo package counts must be whole numbers.'))
+    if value is None or value is False or value == '':
+        return 0
+    if type(value) is str:
+        text = value.strip()
+        if not text:
+            return 0
+        if not re.fullmatch(r'[+-]?[0-9]+', text):
+            raise ValidationError(_('Cargo package counts must be whole numbers.'))
+        result = int(text)
+    elif type(value) is int:
+        result = value
+    elif type(value) is float and isfinite(value) and value.is_integer():
+        result = int(value)
+    else:
+        raise ValidationError(_('Cargo package counts must be whole numbers.'))
+    if not -(2 ** 31) <= result < 2 ** 31:
+        raise ValidationError(_('Cargo package count exceeds the supported integer range.'))
+    return result
+
+
+def _normalise_count_input(model, values, field, creating=False):
+    if field in values:
+        values[field] = _count(values[field])
+    elif creating and 'default_' + field in model.env.context:
+        values[field] = _count(model.env.context['default_' + field])
 
 
 class Shipment(models.Model):
@@ -185,13 +217,15 @@ class ShipmentLine(models.Model):
             packages = self.env['mg.cargo.package'].search([('shipment_line_id', '=', line.id)])
             if (sum(packages.mapped('gross_weight_kg')) > line.gross_weight + 1e-6
                     or (line.volume > 0 and sum(packages.mapped('volume_m3')) > line.volume + 1e-6)
-                    or (line.package_count > 0 and sum(packages.mapped('piece_count')) > line.package_count)):
+                    or (line.shipment_id.maritime_cargo
+                        and sum(packages.mapped('piece_count')) > line.package_count)):
                 raise ValidationError(_('Recorded packages exceed the source cargo line quantities.'))
 
     @api.model_create_multi
     def create(self, vals_list):
         shipments = self.env['mg.shipment']
         for values in vals_list:
+            _normalise_count_input(self, values, 'package_count', creating=True)
             identifier = values.get('shipment_id', self.env.context.get('default_shipment_id'))
             shipments |= _target(self.env['mg.shipment'], identifier, _('shipment'))
             package_type = values.get('package_type_id', self.env.context.get('default_package_type_id'))
@@ -201,6 +235,7 @@ class ShipmentLine(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
+        _normalise_count_input(self, vals, 'package_count')
         self.shipment_id._mg_prepare_cargo_edit()
         if vals.get('package_type_id'):
             _target(self.env['stock.package.type'], vals['package_type_id'], _('package type'))
@@ -256,6 +291,7 @@ class CargoPackage(models.Model):
     def create(self, vals_list):
         shipments = self.env['mg.shipment']
         for values in vals_list:
+            _normalise_count_input(self, values, 'piece_count', creating=True)
             line = _target(self.env['mg.shipment.line'],
                 values.get('shipment_line_id', self.env.context.get('default_shipment_line_id')), _('cargo line'))
             if values.get('shipment_id', line.shipment_id.id) != line.shipment_id.id:
@@ -268,6 +304,7 @@ class CargoPackage(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
+        _normalise_count_input(self, vals, 'piece_count')
         if {'shipment_line_id', 'shipment_id', 'company_id'} & vals.keys():
             raise AccessError(_('Package source bindings are permanent; create another package.'))
         self.shipment_id._mg_prepare_cargo_edit()
@@ -291,12 +328,23 @@ class VoyageCargo(models.Model):
 
     @api.model
     def _mg_lock_cargo_targets(self, voyages, shipments):
+        if not voyages and not shipments:
+            return
         voyages = voyages.sorted('id')
         shipments = shipments.sorted('id')
         voyages.check_access('write')
         shipments.check_access('write')
         voyages._mg_touch_operations()
-        shipments._lock_operations()
+        if shipments.env.su:
+            # Internal ORM/bootstrap callers already passed native write
+            # authorization above. Acquire the same integrity lock without
+            # requiring an operational role on the system user; ordinary
+            # users retain the original role gate.
+            shipments.flush_recordset()
+            shipments.lock_for_update()
+            shipments.invalidate_recordset(['state', 'operation_revision'])
+        else:
+            shipments._lock_operations()
         shipments._touch_operation_revision()
         voyages.vessel_id.sorted('id')._lock_reservations()
 
@@ -313,6 +361,7 @@ class VoyageCargo(models.Model):
         shipments = self.env['mg.shipment']
         defaults = self.default_get(['voyage_id', 'shipment_id', 'shipment_line_id', 'hold_id', 'hatch_id'])
         for values in vals_list:
+            _normalise_count_input(self, values, 'planned_package_count', creating=True)
             if ALLOCATION_FACTS & values.keys():
                 raise AccessError(_('Cargo observation history and actual totals are generated by typed server actions.'))
             voyage = _target(self.env['mg.voyage'], values.get('voyage_id', defaults.get('voyage_id')), _('voyage'))
@@ -337,7 +386,14 @@ class VoyageCargo(models.Model):
     def write(self, vals):
         if ALLOCATION_FACTS & vals.keys():
             raise AccessError(_('Cargo observation history and actual totals are generated by typed server actions.'))
-        self._mg_lock_cargo_sources()
+        _normalise_count_input(self, vals, 'planned_package_count')
+        self.check_access('write')
+        shipments = self.shipment_id
+        if vals.get('shipment_id'):
+            shipments |= _target(self.env['mg.shipment'], vals['shipment_id'], _('shipment'))
+        # A rebind must update both parent rows. Merely locking the destination
+        # lets an older REPEATABLE READ edit miss the newly committed allocation.
+        self._mg_lock_cargo_targets(self.voyage_id, shipments)
         plan_fields = {'shipment_id', 'shipment_line_id', 'hold_id', 'hatch_id',
             'description', 'weight_tonnes', 'volume_m3', 'planned_package_count', 'stowage_reference'}
         if plan_fields & vals.keys():
@@ -345,8 +401,6 @@ class VoyageCargo(models.Model):
                 if self.env[model].sudo().with_context(active_test=False).search_count([
                         ('cargo_id', 'in', self.ids)], limit=1):
                     raise UserError(_('Cargo with observations keeps its allocation plan; remove unfiled drafts before replanning.'))
-        if vals.get('shipment_id'):
-            _target(self.env['mg.shipment'], vals['shipment_id'], _('shipment'))._lock_operations()
         for field, model in [('shipment_line_id', 'mg.shipment.line'), ('hold_id', 'mg.vessel.hold'), ('hatch_id', 'mg.vessel.hatch')]:
             if vals.get(field):
                 _target(self.env[model], vals[field], _('cargo allocation source'))
@@ -366,6 +420,10 @@ class VoyageCargo(models.Model):
         for cargo in self:
             shipment, voyage = cargo.shipment_id, cargo.voyage_id
             shipment.check_access('read')
+            if (not shipment.maritime_cargo and any((cargo.shipment_line_id,
+                    cargo.hold_id, cargo.hatch_id, cargo.planned_package_count,
+                    cargo.stowage_reference))):
+                raise ValidationError(_('Detailed cargo allocations require an explicitly enabled maritime shipment.'))
             if cargo.planned_package_count < 0:
                 raise ValidationError(_('Planned package counts cannot be negative.'))
             if cargo.shipment_line_id:
@@ -406,7 +464,8 @@ class VoyageCargo(models.Model):
         for cargo in self.filtered(lambda rec: rec.shipment_id.maritime_cargo):
             if not cargo.shipment_line_id or not cargo.hold_id:
                 errors.append(_('Managed maritime cargo requires a source line and a cargo hold.'))
-            if not (cargo.stowage_reference or cargo.shipment_id.stowage_plan_reference):
+            if not ((cargo.stowage_reference or '').strip()
+                    or (cargo.shipment_id.stowage_plan_reference or '').strip()):
                 errors.append(_('Record the authorized technical stowage plan reference.'))
             if cargo.hold_id and cargo.hold_id.maximum_weight_t <= 0:
                 errors.append(_('Configure the technical hold weight limit before readiness.'))

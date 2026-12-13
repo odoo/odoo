@@ -1,5 +1,5 @@
 """Whole-cargo source scope and original-actor evidence authorization."""
-from odoo import api, models, _
+from odoo import Command, api, fields, models, _
 from odoo.exceptions import AccessError, ValidationError
 from odoo.fields import Domain
 
@@ -17,10 +17,18 @@ FILE_FIELDS = frozenset({'name', 'datas', 'raw', 'db_datas', 'store_fname',
 class Users(models.Model):
     _inherit = 'res.users'
 
+    mg_allowed_vessel_ids = fields.Many2many(context={'active_test': False})
+
     def _mg_cargo_restricted(self):
         self.ensure_one()
         return (self.has_group('mg_maritime_security.group_vessel_restricted')
                 and not self.has_group('mg_maritime_security.group_fleet_wide'))
+
+    def _mg_cargo_captured_scope_domain(self):
+        """Historical scope cannot narrow when a mutable source is detached."""
+        return ~Domain('mg_cargo_scope_vessel_ids', 'any!',
+                       Domain('active', 'in', [True, False])
+                       & Domain('id', 'not in', self.mg_allowed_vessel_ids.ids))
 
     def _mg_cargo_shipment_domain(self):
         if not self._mg_cargo_restricted():
@@ -53,14 +61,20 @@ class Users(models.Model):
             return Domain('report_id', 'any!', Domain('voyage_id', 'any!', voyage))
         if scope in ('history', 'planning'):
             result = (Domain('vessel_id', 'in', self.mg_allowed_vessel_ids.ids)
-                      & Domain('voyage_id', 'any!', voyage))
+                      & Domain('voyage_id', 'any!', voyage)
+                      & self._mg_cargo_captured_scope_domain())
             if scope == 'planning':
                 result &= Domain('source_estimate_id', 'any!', self._mg_charter_scope_domain('estimate'))
             return result
         # SP05 request/decision factories restore the real user and retain an
         # immutable ORM SQL subselect. That query consumes the expanded global
         # voyage rule above, including all legacy request source IDs.
-        return super()._mg_voyage_scope_domain(scope, company_ids)
+        result = super()._mg_voyage_scope_domain(scope, company_ids)
+        if scope == 'request':
+            return result & self._mg_cargo_captured_scope_domain()
+        if scope == 'decision':
+            return result & Domain('request_id', 'any!', self._mg_cargo_captured_scope_domain())
+        return result
 
     def _mg_cargo_scope_domain(self, scope):
         if not self._mg_cargo_restricted():
@@ -82,6 +96,60 @@ class Users(models.Model):
         if scope == 'survey_correction':
             return Domain('survey_id', 'any!', observation)
         raise ValueError('Unknown cargo scope')
+
+
+class CargoApprovalRequest(models.Model):
+    _inherit = 'mg.approval.request'
+
+    mg_cargo_scope_vessel_ids = fields.Many2many('mg.vessel',
+        readonly=True, copy=False, check_company=True, ondelete='restrict',
+        string='Captured Cargo Vessel Scope')
+
+    @api.model
+    def _capture(self, source, values):
+        # The typed source workflow supplies scope, not RPC context defaults.
+        # Empty pre-SP06 rows are left unknown; no historical scope is inferred.
+        ids = source._mg_cargo_capture_vessel_ids() if source._name == 'mg.voyage' else []
+        return super()._capture(source, dict(values,
+            mg_cargo_scope_vessel_ids=[Command.set(ids)]))
+
+    def _invalidate(self):
+        # A replanned source may become visible on A while its old captured
+        # A+B history correctly remains hidden. Invalidating that source must
+        # not require reading the old commercial snapshot. Elevation reads
+        # fixed relationship/status metadata only, validates the current
+        # original-actor source, and can write only the literal invalidation.
+        metadata = self.sudo().with_context(prefetch_fields=False)
+        captured = metadata.filtered(lambda request:
+            request.source_model == 'mg.voyage' and request.mg_cargo_scope_vessel_ids)
+        ordinary = self - self.browse(captured.ids)
+        if ordinary:
+            super(CargoApprovalRequest, ordinary)._invalidate()
+        for request in captured:
+            source = self.env['mg.voyage'].browse(request.source_id).exists()
+            if not source:
+                raise AccessError(_('Invalidate approval only through its current authorized voyage.'))
+            source.check_access('write')
+            if (not self.env.su and not self.env.user.has_group('mg_logistics_core.group_logistics_user')
+                    or source.company_id.id != request.company_id.id
+                    or source.approval_request_id.id != request.id):
+                raise AccessError(_('Invalidate approval only through its current authorized voyage.'))
+            if request.status in ('pending', 'approved'):
+                request._set_status('invalidated')
+
+
+class CargoVoyageEvidence(models.AbstractModel):
+    _inherit = 'mg.voyage.evidence.mixin'
+
+    mg_cargo_scope_vessel_ids = fields.Many2many('mg.vessel',
+        readonly=True, copy=False, check_company=True, ondelete='restrict',
+        string='Captured Cargo Vessel Scope')
+
+    @api.model
+    def _base_values(self, voyage, payload, label):
+        values = super()._base_values(voyage, payload, label)
+        values['mg_cargo_scope_vessel_ids'] = [Command.set(voyage._mg_cargo_capture_vessel_ids())]
+        return values
 
 
 class Attachment(models.Model):
@@ -162,7 +230,7 @@ class Attachment(models.Model):
                 if vals.get('type', attachment.type) != 'binary' or vals.get('url', attachment.url):
                     raise ValidationError(_('Upload stored binary cargo evidence.'))
                 if 'company_id' in vals and vals['company_id'] != target.company_id.id:
-                    raise ValidationError(_('Cargo evidence company must match its source.'))
+                    raise AccessError(_('Cargo evidence company must match its source.'))
                 sources[(target._name, target.id)] = target
             self._mg_check_cargo_file_changes(sources)
         return super().write(vals)

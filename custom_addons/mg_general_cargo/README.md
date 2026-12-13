@@ -25,7 +25,7 @@ permissions or replace the server's source, company or vessel checks.
 
 ## Loading, discharge and survey evidence
 
-Tally and survey forms record a stated event time, server receipt, filing actor,
+Tally and survey forms optionally bind a same-voyage port call and record a stated event time, server receipt, filing actor,
 revision lineage and stored binary evidence. Filing makes the facts and bound
 files permanent. A reasoned correction creates a new linked draft and keeps the
 old report and its files with the old revision.

@@ -6,7 +6,7 @@
             <form string="Cargo Survey and Securing Record" class="o_mg_cargo_control">
                 <header>
                     <button name="action_file" type="object" string="File Survey Record" class="oe_highlight" invisible="state != 'draft' or voyage_state not in ['in_progress','suspended','completed']" confirm="File this survey record? Its observations and bound evidence will become immutable."/>
-                    <button name="action_correction" type="object" string="Prepare Correction" icon="fa-code-fork" invisible="state != 'filed' or voyage_state in ['financial_review','closed']"/>
+                    <button name="action_correction" type="object" string="Prepare Correction" icon="fa-code-fork" invisible="state != 'filed' or voyage_state in ['financial_review','closed','cancelled']"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,filed"/>
                     <field name="voyage_state" invisible="1"/>
                 </header>
@@ -25,6 +25,7 @@
                         <group string="Operational Source">
                             <field name="cargo_id" readonly="id" options="{'no_create': True}"/>
                             <field name="voyage_id" readonly="1"/>
+                            <field name="port_call_id" readonly="state != 'draft' or previous_id" domain="[('voyage_id','=',voyage_id)]" options="{'no_create': True}"/>
                             <field name="vessel_id" readonly="1"/>
                             <field name="shipment_id" readonly="1"/>
                             <field name="company_id" readonly="1"/>
@@ -45,7 +46,7 @@
                         </page>
                         <page string="Evidence Files">
                             <div class="o_mg_cargo_note">Save the draft before attaching stored evidence. Filing keeps the observations and files permanent; use a linked correction to revise the findings.</div>
-                            <field name="attachment_ids" invisible="not id" readonly="state != 'draft' or voyage_state in ['financial_review','closed']" nolabel="1" context="{'default_res_model':'mg.cargo.survey', 'default_res_id':id, 'default_company_id':company_id, 'default_type':'binary'}">
+                            <field name="attachment_ids" invisible="not id" readonly="state != 'draft' or voyage_state in ['financial_review','closed','cancelled']" nolabel="1" context="{'default_res_model':'mg.cargo.survey', 'default_res_id':id, 'default_company_id':company_id, 'default_type':'binary'}">
                                 <list>
                                     <field name="name"/>
                                     <field name="datas" widget="binary" filename="name" string="Evidence File"/>
@@ -92,6 +93,7 @@
             <list decoration-success="state == 'filed'">
                 <field name="name"/>
                 <field name="voyage_id"/>
+                <field name="port_call_id" optional="hide"/>
                 <field name="cargo_id"/>
                 <field name="survey_type"/>
                 <field name="reference"/>
@@ -112,6 +114,7 @@
                 <field name="name"/>
                 <field name="reference"/>
                 <field name="cargo_id"/>
+                <field name="port_call_id"/>
                 <field name="voyage_id"/>
                 <field name="vessel_id"/>
                 <field name="shipment_id"/>
@@ -154,4 +157,3 @@
         </field>
     </record>
 </odoo>
-
