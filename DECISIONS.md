@@ -227,3 +227,11 @@ files. A PDF supplies no negotiable eBL or digital-signature claim.
 The native renderer is a pinned, checksum-verified public wkhtmltopdf package in
 the disposable development runtime. No binary, vendor patch or system install
 is committed. Enterprise/Odoo.sh verify their provided runtime separately.
+
+
+## ADR27: SP07 frozen source and delivery gates
+
+Application6b673901 retains the18-addon native closure. Clean/upgrade393/393,
+compatibility424/424, four physical races, actual SP06 preservation, bilingual
+native PDF workflows and seven GitHub workflows passed on identical bytes.
+See [verification](docs/sp07_verification.md). No Enterprise/Odoo.sh, owner UAT or production release is implied.

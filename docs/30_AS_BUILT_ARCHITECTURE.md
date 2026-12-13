@@ -191,3 +191,11 @@ discharge creation and operational completion. Four physical PostgreSQL races
 passed against the same final16-addon hash. Full installation/upgrade,
 mixed-profile and preservation results remain in document26; those gates are
 not inferred from the browser evidence.
+
+
+## MG-SP07 source-bound verification
+
+Application6b673901 retains the18-addon native closure. Clean/upgrade393/393,
+compatibility424/424, four physical races, actual SP06 preservation, bilingual
+native PDF workflows and seven GitHub workflows passed on identical bytes.
+See [verification](sp07_verification.md). No Enterprise/Odoo.sh, owner UAT or production release is implied.

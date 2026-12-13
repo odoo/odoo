@@ -1,3 +1,13 @@
+## 2026-12-13 · MG-SP07 verified common-code slice
+
+- Added source-bound agency appointment/PDA/FDA approvals and independent review
+  of existing native supplier bills and registered payments.
+- Added dated document authority, independent issue, immutable native QWeb PDFs,
+  revisions/cancellation and retained shipment document projections.
+- Verified393/393 maritime and424/424 mixed clean/upgrade methods, four physical
+  races, actual released-SP06 preservation and bilingual desktop/mobile workflows.
+- Enterprise/Odoo.sh, owner UAT, legal eBL and full treasury settlement remain pending.
+
 # MG-MMS change log
 
 ## MG-MMS 19 · MG-SP03 · 2026-12-03

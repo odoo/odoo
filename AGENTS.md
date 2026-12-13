@@ -100,16 +100,17 @@ The user requested repairing PR6 against19.0 before continuing SP06. The target 
 - Source quantities are kg on shipment lines, tonnes on voyage allocations; conversions are explicit. Native stock.package.type supplies package classifications only, not customer stock ownership.
 - PR6 is merged into19.0 and its applicable CI passed; MG-SP06 continues from that merged baseline.
 
-## Active slice: MG-SP07
+## Delivered SP07 and next slice
 
-Inspect existing mg.voyage.port.call, mg.location, mg.shipment.document and native
-Purchase/Accounting/attachments before creating port or document models. Reuse
-retained identities. PDA/FDA, controlled document issue and settlement must gain
-source/approval/company/vessel guards and real native tests. Do not infer bank
-execution from registered payments or legal eBL from a PDF. Optional Enterprise
-Documents/Sign hooks remain blocked until licensed source is inspected. SP07 is In Progress on feature/mg-mms19-sp07-port-agency-documents. The suite
-now includes mg_port_agency and mg_maritime_documents (18 maritime addons).
-Local targeted ORM/PDF checks are recorded in docs/sp07_design.md; complete
-clean/upgrade, physical races, source preservation and bilingual browser gates
-remain mandatory before Verified. Continue from this source; do not recreate
-these models or revive experimental SP05 schemas.
+SP07 common code is Verified on application6b673901;18-addon fingerprint4b4c78c1.
+See docs/sp07_verification.md for exact hashes,393/424 clean/upgrade methods,
+four physical races, actual SP06 preservation and bilingual native PDF workflows.
+PR10 awaits owner review; no production merge is authorized by this status.
+Keep source-bound evidence current. Preserve native accounting as authoritative;
+registered payment is not bank execution and private PDF is not legal eBL.
+
+Next MG-SP08 is developed separately on feature/mg-mms19-sp08-laytime-claims.
+Reuse immutable filed port events and real fixed fixtures. Explicit contractual
+calendars/rates/notice/exceptions are mandatory; no seeded financial or legal
+policy. Calculations alone never create or recognize claims in Accounting.
+Do not classify SP08 as Verified before actual native security/workflow tests.

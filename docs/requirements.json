@@ -9,7 +9,8 @@
     "MG-SP03",
     "MG-SP04",
     "MG-SP05",
-    "MG-SP06"
+    "MG-SP06",
+    "MG-SP07"
   ],
   "status_semantics": {
     "Not Implemented": "No delivered capability for this requirement",
@@ -1179,9 +1180,11 @@
         "TestAgency.test_port_service_fact_uses_retained_event_without_financial_approval",
         "TestAgency.test_nor_fact_and_service_time_order"
       ],
-      "status": "In Progress",
+      "status": "Verified",
       "evidence": [
-        "docs/sp07_design.md"
+        "docs/sp07_design.md",
+        "docs/sp07_verification.md",
+        "docs/evidence/sp07-maritime-validation.json"
       ]
     },
     {
@@ -1201,7 +1204,9 @@
       ],
       "status": "In Progress",
       "evidence": [
-        "docs/sp07_design.md"
+        "docs/sp07_design.md",
+        "docs/sp07_verification.md",
+        "docs/evidence/sp07-maritime-validation.json"
       ]
     },
     {
@@ -1259,7 +1264,9 @@
       ],
       "status": "In Progress",
       "evidence": [
-        "docs/sp07_design.md"
+        "docs/sp07_design.md",
+        "docs/sp07_verification.md",
+        "docs/evidence/sp07-maritime-validation.json"
       ]
     },
     {
@@ -1278,7 +1285,9 @@
       ],
       "status": "In Progress",
       "evidence": [
-        "docs/sp07_design.md"
+        "docs/sp07_design.md",
+        "docs/sp07_verification.md",
+        "docs/evidence/sp07-maritime-validation.json"
       ]
     },
     {
@@ -2202,6 +2211,70 @@
       "status": "Verified",
       "evidence": [
         "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-15-005",
+      "section": 15,
+      "title": "Approved PDA/FDA and native whole-bill review subset",
+      "phase": "MG-SP07",
+      "module": "mg_port_agency",
+      "model": "mg.port.pda / mg.port.fda / native account.move and account.payment",
+      "business_rule": "Independent source-bound PDA/FDA approval and frozen gross-variance terms; only existing native whole bills/payments may be associated once.",
+      "acceptance": "Native accounting review and close preserve approved claims and posted facts; no parallel ledger or bank execution claim.",
+      "test_ids": [
+        "TestAgency.test_native_bill_review_and_case_closure",
+        "TestAgency.test_registered_advance_retains_native_facts_without_bank_claim",
+        "TestAgency.test_whole_native_bill_cannot_be_counted_in_two_claims",
+        "TestAgency.test_independent_finance_cannot_review_hidden_native_bill"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/sp07_design.md",
+        "docs/sp07_verification.md",
+        "docs/evidence/sp07-maritime-validation.json"
+      ]
+    },
+    {
+      "id": "MG-REQ-17-003",
+      "section": 17,
+      "title": "Independent controlled PDF issuance and version lineage",
+      "phase": "MG-SP07",
+      "module": "mg_maritime_documents",
+      "model": "mg.maritime.document / mg.maritime.document.type",
+      "business_rule": "Dated configured authority independently issues approved content into canonical immutable private PDF bytes.",
+      "acceptance": "Unauthorized or duplicate issue fails; revision/cancellation preserves original bytes and shipment projection; authenticated issuer is not a digital signature.",
+      "test_ids": [
+        "TestControlledDocuments.test_independent_successor_replaces_old_version",
+        "TestControlledDocuments.test_cancellation_preserves_original_artifact",
+        "TestControlledDocuments.test_maker_and_unconfigured_issuer_denied"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/sp07_design.md",
+        "docs/sp07_verification.md",
+        "docs/evidence/sp07-maritime-validation.json"
+      ]
+    },
+    {
+      "id": "MG-REQ-17-004",
+      "section": 17,
+      "title": "Actual bilingual QWeb artifact and source-private download",
+      "phase": "MG-SP07",
+      "module": "mg_maritime_documents",
+      "model": "native QWeb / ir.attachment / mg.shipment.document projection",
+      "business_rule": "Native EN/AR QWeb creates one immutable approved-content artifact, retained by the existing shipment document model.",
+      "acceptance": "Real desktop/mobile issuance downloads identical stored bytes; direct rerender and counterfeit upload fail. Jurisdiction-specific typed templates remain outside this subset.",
+      "test_ids": [
+        "TestControlledDocuments.test_native_pdf_and_single_shipment_artifact",
+        "TestControlledDocuments.test_direct_native_report_cannot_rerender_issued_document",
+        "TestControlledDocuments.test_arabic_pdf_keeps_approved_unicode_and_language"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/sp07_design.md",
+        "docs/sp07_verification.md",
+        "docs/evidence/sp07-maritime-validation.json"
       ]
     }
   ]
