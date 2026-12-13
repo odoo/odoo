@@ -15,8 +15,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-12-02 12:09+0000\n"
+"POT-Creation-Date: 2026-12-11 17:36+0000\n"
+"PO-Revision-Date: 2026-12-07 16:34+0000\n"
 "Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
 "Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/"
 "hr_holidays/da/>\n"
@@ -41,9 +41,11 @@ msgid ""
 "                </p>\n"
 "            "
 msgstr ""
-"<p class=\"o_view_nocontent_empty_folder\"> Endnu ingen saldo! </p> <p> "
-"Hvorfor ikke starte med at <a type=\"action\" class=\"text-link\" "
-"name=\"%d\">tildele fravær</a>? </p>"
+"\n"
+"                <p class=\"o_view_nocontent_empty_folder\"> Endnu ingen "
+"saldo! </p> <p> Hvorfor ikke starte med at <a type=\"action\" class=\"text-"
+"link\" name=\"%d\">tildele fravær</a>? </p>\n"
+"            "
 
 #. module: hr_holidays
 #: model:ir.module.module,description:base.module_hr_holidays
@@ -180,7 +182,7 @@ msgstr "%(employee_name)s fra %(date_from)s til %(date_to)s - %(state)s"
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid "%(employee_name)s requested a time-off \n"
-msgstr "%(employee_name)s har anmodet om fravær "
+msgstr "%(employee_name)s har anmodet om fravær \n"
 
 #. module: hr_holidays
 #. odoo-python
@@ -382,13 +384,15 @@ msgid ""
 "                </div>\n"
 "            "
 msgstr ""
-"<div> Kære <b><t t-out=\"object.env.context.get('manager')\"></t></b>, <br>"
-"<br> <p>Jeg anmoder om fravær og vil sætte pris på, hvis du vil godkende "
+"<div> Kære <b><t t-out=\"object.env.context.get('manager')\"></t></b>, "
+"<br><br> <p>Jeg anmoder om fravær og vil sætte pris på, hvis du vil godkende "
 "det, når du har mulighed for det!</p> <ul> <li>Tidstype: <t t-"
 "out=\"object.work_entry_type_id.name\"></t></li> <li><t t-"
-"out=\"object.request_date_from\"></t> → <t t-out=\"object.request_date_to\">"
-"</t> (<t t-out=\"object.duration_display\"></t>)</li> <li t-"
-"if=\"object.name\">Årsag: <t t-out=\"object.name\"></t></li> </ul> </div>"
+"out=\"object.request_date_from\"></t> → <t t-"
+"out=\"object.request_date_to\"></t> (<t t-out=\"object.duration_display\"></"
+"t>)</li> <li t-if=\"object.name\">Årsag: <t t-out=\"object.name\"></t></li> "
+"</ul> </div>\n"
+"            "
 
 #. module: hr_holidays
 #: model:mail.template,body_html:hr_holidays.mail_template_allocation_confirmed
@@ -425,7 +429,8 @@ msgstr ""
 "<li t-if=\"object.accrual_plan_id\">Optjeningsplan: <t t-"
 "out=\"object.accrual_plan_id.name or ''\"></t></li> </ul> <br> Har du "
 "spørgsmål, kan du kontakte HR-ansvarlig.<br><br> Med venlig hilsen<br> <t t-"
-"out=\"object.env.user.name or ''\"></t> </div>"
+"out=\"object.env.user.name or ''\"></t> </div>\n"
+"            "
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_allocation_view_form
@@ -532,8 +537,8 @@ msgstr ""
 msgid ""
 "<i class=\"oi\" data-icon=\"arrow_forward\" aria-label=\"to\" title=\"To\"/>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"arrow_forward\" aria-label=\"til\" "
-"title=\"Til\"/>"
+"<i class=\"oi\" data-icon=\"arrow_forward\" aria-label=\"til\" title=\"Til\"/"
+">"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_kanban
@@ -553,8 +558,8 @@ msgid ""
 "class=\"ml8\" invisible=\"type_request_unit != 'hour'\">Hours</span>"
 msgstr ""
 "<span class=\"ml8\" invisible=\"type_request_unit == 'hour'\">Dage</span> "
-"<span id=\"hour_display_field\" class=\"ml8\" invisible=\"type_request_unit "
-"!= 'hour'\">Timer</span>"
+"<span id=\"hour_display_field\" class=\"ml8\" invisible=\"type_request_unit !"
+"= 'hour'\">Timer</span>"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_allocation_generate_multi_wizard_view_form
@@ -589,14 +594,14 @@ msgid ""
 "tooltip=\"You can take time from the employee, with the rate of your choice "
 "(100% means 1:1).\">?</sup></span>"
 msgstr ""
-"<span class=\"o_form_label\" invisible=\"threshold_operator == 'less_than'\">"
-"Tildel <sup class=\"d-print-none text-info p-1 ms-1\" data-tooltip=\"Du kan "
-"give medarbejderen tid med den sats, du vælger (100 % betyder 1:1), så "
-"vedkommende kan holde fri som kompensation.\">?</sup></span> <span "
-"class=\"o_form_label\" invisible=\"threshold_operator != 'less_than'\">Træk "
-"<sup class=\"d-print-none text-info p-1 ms-1\" data-tooltip=\"Du kan trække "
-"tid fra medarbejderen med den sats, du vælger (100 % betyder 1:1).\">?</sup>"
-"</span>"
+"<span class=\"o_form_label\" invisible=\"threshold_operator == "
+"'less_than'\">Tildel <sup class=\"d-print-none text-info p-1 ms-1\" data-"
+"tooltip=\"Du kan give medarbejderen tid med den sats, du vælger (100 % "
+"betyder 1:1), så vedkommende kan holde fri som kompensation.\">?</sup></"
+"span> <span class=\"o_form_label\" invisible=\"threshold_operator != "
+"'less_than'\">Træk <sup class=\"d-print-none text-info p-1 ms-1\" data-"
+"tooltip=\"Du kan trække tid fra medarbejderen med den sats, du vælger (100 % "
+"betyder 1:1).\">?</sup></span>"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_employee_public_form_view_inherit
@@ -821,8 +826,8 @@ msgid ""
 "    %(versions)s"
 msgstr ""
 "Et fravær kan ikke strække sig over flere versioner med forskellige "
-"arbejdsplaner. Opret ét fravær for hver versionsperiode. Fravær: %(time_off)"
-"s Versioner: %(versions)s"
+"arbejdsplaner. Opret ét fravær for hver versionsperiode. Fravær: %"
+"(time_off)s Versioner: %(versions)s"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_form
@@ -2648,9 +2653,9 @@ msgid ""
 "{{ object.work_entry_type_id.name }} from {{ object.request_date_from }} to "
 "{{ object.request_date_to }}"
 msgstr ""
-"Jeg anmoder om {{ object.duration_display }} {{ "
-"object.work_entry_type_id.name }} fra {{ object.request_date_from }} til {{ "
-"object.request_date_to }}"
+"Jeg anmoder om {{ object.duration_display }} "
+"{{ object.work_entry_type_id.name }} fra {{ object.request_date_from }} til "
+"{{ object.request_date_to }}"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_calendar_event__id
@@ -4556,7 +4561,7 @@ msgstr ""
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_work_entry_type__has_valid_allocation
 msgid "This indicates if it is still possible to use this type of leave"
-msgstr "Dette angiver, om denne fraværstype fortsat kan anvendes."
+msgstr "Dette angiver, om denne fraværstype fortsat kan anvendes"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_level_view_form
@@ -4652,8 +4657,8 @@ msgid ""
 "Time Off Allocation Confirmed: {{ object.work_entry_type_id.name }} "
 "({{ object.duration_display }})"
 msgstr ""
-"Fraværstildeling bekræftet: {{ object.work_entry_type_id.name }} ({{ "
-"object.duration_display }})"
+"Fraværstildeling bekræftet: {{ object.work_entry_type_id.name }} "
+"({{ object.duration_display }})"
 
 #. module: hr_holidays
 #: model:ir.actions.act_window,name:hr_holidays.hr_leave_report_action
@@ -5485,27 +5490,17 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_time_rule_view_form_inherit_hr_holidays
 msgid ""
 "You can define a time type that will be created to count the amount of time "
-"in excess. It cannot be a time type requiring an allocation. The output unit "
-"may be finer than the condition unit (e.g. hour output on a day leave trims "
-"the source to sub-day)."
+"in excess. The output unit may be finer than the condition unit (e.g. hour "
+"output on a day leave trims the source to sub-day)."
 msgstr ""
-"Du kan angive en tidstype, der oprettes for at tælle den overskydende tid. "
-"Den kan ikke være en tidstype, der kræver tildeling. Resultatets enhed kan "
-"være finere end betingelsens enhed (f.eks. afkorter et resultat i timer på "
-"fravær i dage kilden til under en dag)."
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_time_rule_view_form_inherit_hr_holidays
 msgid ""
 "You can define a time type that will be created to count the amount of time "
-"missing to fulfill the condition. It cannot be a time type requiring an "
-"allocation. The output unit may be finer than the condition unit (e.g. hour "
-"output on a day leave trims the source to sub-day)."
+"missing to fulfill the condition. The output unit may be finer than the "
+"condition unit (e.g. hour output on a day leave trims the source to sub-day)."
 msgstr ""
-"Du kan angive en tidstype, der oprettes for at tælle den tid, der mangler "
-"for at opfylde betingelsen. Den kan ikke være en tidstype, der kræver "
-"tildeling. Resultatets enhed kan være finere end betingelsens enhed (f.eks. "
-"afkorter et resultat i timer på fravær i dage kilden til under en dag)."
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_accrual_level__carryover_options
@@ -5923,12 +5918,14 @@ msgstr "f.eks. anciennitetsordning, PTO, RTT osv."
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_allocation_view_form_manager
 msgid "e.g. Time Type (From validity start to validity end / no limit)"
-msgstr "f.eks. Tidstype (fra gyldighedsstart til gyldighedsslut / ingen grænse)"
+msgstr ""
+"f.eks. Tidstype (fra gyldighedsstart til gyldighedsslut / ingen grænse)"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_allocation_view_form
 msgid "e.g. Time type (From validity start to validity end / no limit)"
-msgstr "f.eks. Tidstype (fra gyldighedsstart til gyldighedsslut / ingen grænse)"
+msgstr ""
+"f.eks. Tidstype (fra gyldighedsstart til gyldighedsslut / ingen grænse)"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_form
@@ -6130,6 +6127,29 @@ msgstr "validér"
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.js:0
 msgid "year(s)"
 msgstr "år"
+
+#~ msgid ""
+#~ "You can define a time type that will be created to count the amount of "
+#~ "time in excess. It cannot be a time type requiring an allocation. The "
+#~ "output unit may be finer than the condition unit (e.g. hour output on a "
+#~ "day leave trims the source to sub-day)."
+#~ msgstr ""
+#~ "Du kan angive en tidstype, der oprettes for at tælle den overskydende "
+#~ "tid. Den kan ikke være en tidstype, der kræver tildeling. Resultatets "
+#~ "enhed kan være finere end betingelsens enhed (f.eks. afkorter et resultat "
+#~ "i timer på fravær i dage kilden til under en dag)."
+
+#~ msgid ""
+#~ "You can define a time type that will be created to count the amount of "
+#~ "time missing to fulfill the condition. It cannot be a time type requiring "
+#~ "an allocation. The output unit may be finer than the condition unit (e.g. "
+#~ "hour output on a day leave trims the source to sub-day)."
+#~ msgstr ""
+#~ "Du kan angive en tidstype, der oprettes for at tælle den tid, der mangler "
+#~ "for at opfylde betingelsen. Den kan ikke være en tidstype, der kræver "
+#~ "tildeling. Resultatets enhed kan være finere end betingelsens enhed "
+#~ "(f.eks. afkorter et resultat i timer på fravær i dage kilden til under en "
+#~ "dag)."
 
 #~ msgid "Accrual will stop until next carry-over date if accrued time's reach"
 #~ msgstr ""

@@ -16,16 +16,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:41+0000\n"
-"PO-Revision-Date: 2026-08-31 19:37+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-12 15:22+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/"
 "base_automation/fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: base_automation
 #: model:ir.module.module,description:base.module_base_automation
@@ -42,11 +42,21 @@ msgid ""
 "might\n"
 "trigger an automatic reminder email.\n"
 msgstr ""
+"\n"
+"پیاده‌سازی قواعد خودکارسازی برای هر شیء.\n"
+"================================================================\n"
+"\n"
+"از قواعد خودکارسازی برای اجرای خودکار اقدامات در صفحه‌های مختلف استفاده "
+"کنید.\n"
+"\n"
+"**مثال:** سرنخی که توسط یک کاربر مشخص ایجاد می‌شود می‌تواند به‌طور خودکار به یک "
+"تیم فروش\n"
+"مشخص اختصاص یابد، یا فرصتی که پس از ۱۴ روز همچنان در وضعیت معلق است\n"
+"می‌تواند یک ایمیل یادآوری خودکار ارسال کند.\n"
 
 #. module: base_automation
 #. odoo-javascript
 #: code:addons/base_automation/static/src/base_automation_error_dialog.xml:0
-#, fuzzy
 msgid ""
 "\"\n"
 "                (ID:"
@@ -111,8 +121,8 @@ msgid ""
 "<code>time</code>, <code>datetime</code>, <code>dateutil</code>, "
 "<code>timezone</code>: useful Python libraries"
 msgstr ""
-"<code>time</code>، <code>datetime</code>، <code>dateutil</code>، "
-"<code>timezone</code>: کتابخانه‌های کاربردی پایتون"
+"<code>time</code>، <code>datetime</code>، <code>dateutil</code>، <code>"
+"timezone</code>: کتابخانه‌های کاربردی پایتون"
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_kanban
@@ -146,7 +156,7 @@ msgstr ""
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_server_action_form
 msgid "<span class=\"o_stat_text\">Automation</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">خودکارسازی</span>"
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
@@ -185,9 +195,8 @@ msgstr "دکوراسیون استثنایی فعالیت"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__activity_plans_ids
-#, fuzzy
 msgid "Activity Plans"
-msgstr "برنامه های فعالیت"
+msgstr "برنامه‌های فعالیت"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__activity_state
@@ -313,7 +322,7 @@ msgstr "دیرکرد"
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__trg_date_range_mode
 msgid "Delay mode"
-msgstr ""
+msgstr "حالت تأخیر"
 
 #. module: base_automation
 #. odoo-python
@@ -321,11 +330,13 @@ msgstr ""
 msgid ""
 "Delay must be positive. Set 'Delay mode' to 'Before' to negate the delay."
 msgstr ""
+"تأخیر باید مثبت باشد. برای منفی کردن تأخیر، «حالت تأخیر» را روی «پیش از» "
+"تنظیم کنید."
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__trg_date_range_type
 msgid "Delay unit"
-msgstr ""
+msgstr "واحد تأخیر"
 
 #. module: base_automation
 #. odoo-javascript
@@ -398,7 +409,7 @@ msgstr "پیروان (شرکاء)"
 #. odoo-python
 #: code:addons/base_automation/models/base_automation.py:0
 msgid "Following child actions have warnings: %(children)s"
-msgstr ""
+msgstr "اقدامات زیرمجموعه زیر هشدار دارند: %(children)s"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__model_is_mail_thread
@@ -457,6 +468,8 @@ msgid ""
 "If present, this condition must be satisfied before the update of the "
 "record. Not checked on record creation."
 msgstr ""
+"در صورت وجود، این شرط باید قبل از به‌روزرسانی رکورد برآورده شود. در هنگام "
+"ایجاد رکورد بررسی نمی‌شود."
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
@@ -464,6 +477,8 @@ msgid ""
 "If renewed, update the secret URL in the third-party app that calls this "
 "webhook."
 msgstr ""
+"در صورت تمدید، URL محرمانه را در برنامه شخص ثالثی که این وب‌هوک را فراخوانی "
+"می‌کند، به‌روزرسانی کنید."
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_search
@@ -518,7 +533,7 @@ msgstr ""
 #. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "آیکون Material Symbols، برای مثال checklist"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__message_has_error
@@ -634,12 +649,12 @@ msgstr "روی بایگانی‌شده"
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_create
 msgid "On create"
-msgstr ""
+msgstr "هنگام ایجاد"
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_create_or_write
 msgid "On create and edit"
-msgstr ""
+msgstr "هنگام ایجاد و ویرایش"
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_unlink
@@ -674,7 +689,7 @@ msgstr "روی وب‌هوک"
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__previous_domain
 msgid "Previous Domain"
-msgstr ""
+msgstr "دامنه قبلی"
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_priority_set
@@ -694,7 +709,7 @@ msgstr "گیرنده رکورد"
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
 msgid "Renew"
-msgstr ""
+msgstr "تمدید"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__activity_user_id
@@ -716,12 +731,12 @@ msgstr "اقدام برنامه ریزی شده"
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
 msgid "Scheduled action"
-msgstr ""
+msgstr "اقدام زمان‌بندی‌شده"
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
 msgid "Secret URL"
-msgstr ""
+msgstr "URL محرمانه"
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
@@ -757,6 +772,9 @@ msgid ""
 "inactivity or remind yourself to follow-up on tasks when a specific tag is "
 "added.<br>With Automation Rules, you can automate any workflow."
 msgstr ""
+"وقتی وضعیت یک شیء تغییر می‌کند ایمیل ارسال کنید، رکوردها را پس از یک ماه عدم "
+"فعالیت بایگانی کنید یا هنگام افزودن یک برچسب خاص، پیگیری وظایف را به خودتان "
+"یادآوری کنید.<br>با قوانین خودکارسازی می‌توانید هر گردش کاری را خودکار کنید."
 
 #. module: base_automation
 #: model:ir.model,name:base_automation.model_ir_actions_server
@@ -766,7 +784,7 @@ msgstr "کنش کارپذیر"
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
 msgid "Set an explicit name"
-msgstr ""
+msgstr "یک نام صریح تنظیم کنید"
 
 #. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__trg_selection_field_id
@@ -853,19 +871,18 @@ msgstr ""
 #. module: base_automation
 #. odoo-javascript
 #: code:addons/base_automation/static/src/base_automation_error_dialog.xml:0
-#, fuzzy
 msgid ""
 "The error occurred during the execution of the automation rule\n"
 "                \""
 msgstr ""
-"خطا در حین اجرای قانون اتوماسیون اتفاق افتاد\n"
+"خطا هنگام اجرای قانون خودکارسازی رخ داد\n"
 "                \""
 
 #. module: base_automation
 #. odoo-python
 #: code:addons/base_automation/models/base_automation.py:0
 msgid "The scheduled action for Automation Rules seems to have vanished."
-msgstr ""
+msgstr "به نظر می‌رسد اقدام زمان‌بندی‌شده قوانین خودکارسازی حذف شده است."
 
 #. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__record_getter
@@ -885,7 +902,7 @@ msgstr "شرایط زمانی"
 #: model:digest.tip,name:base_automation.digest_tip_base_automation_0
 #: model_terms:digest.tip,tip_description:base_automation.digest_tip_base_automation_0
 msgid "Tip: Automate everything with Automation Rules"
-msgstr ""
+msgstr "نکته: با قوانین خودکارسازی همه چیز را خودکار کنید"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__trigger
@@ -941,7 +958,7 @@ msgstr "استفاده از گاهشمار"
 #. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__url
 msgid "Use this URL in the third-party app to call this webhook."
-msgstr ""
+msgstr "برای فراخوانی این وب‌هوک در برنامه شخص ثالث از این URL استفاده کنید."
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_user_set
@@ -983,6 +1000,8 @@ msgid ""
 "When calculating a day-based timed condition, it is possible to use a "
 "calendar to compute the date based on working days."
 msgstr ""
+"هنگام محاسبه یک شرط زمانی مبتنی بر روز، می‌توان از یک تقویم برای محاسبه تاریخ "
+"بر اساس روزهای کاری استفاده کرد."
 
 #. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__trg_date_id
@@ -1016,7 +1035,7 @@ msgstr "با قوانین اتوماسیون، می‌توانید هر <em>فر
 #. odoo-javascript
 #: code:addons/base_automation/static/src/base_automation_error_dialog.xml:0
 msgid "You can ask an administrator to disable or fix this automation."
-msgstr ""
+msgstr "می‌توانید از مدیر سیستم بخواهید این خودکارسازی را غیرفعال یا اصلاح کند."
 
 #. module: base_automation
 #. odoo-python
@@ -1043,4 +1062,4 @@ msgstr "هیچ اقدامی تعریف نشده است..."
 #. odoo-python
 #: code:addons/base_automation/models/base_automation.py:0
 msgid "path"
-msgstr ""
+msgstr "مسیر"

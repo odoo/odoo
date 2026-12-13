@@ -18,16 +18,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 17:37+0000\n"
-"PO-Revision-Date: 2026-08-31 20:29+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-12 16:33+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/"
 "stock_account/fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: stock_account
 #: model:ir.module.module,description:base.module_stock_account
@@ -47,6 +47,20 @@ msgid ""
 "------------------------------------------------------\n"
 "* Stock Inventory Value at given date (support dates in the past)\n"
 msgstr ""
+"\n"
+"ماژول حسابداری انبار (WMS)\n"
+"==============================\n"
+"این ماژول ماژول‌های «انبار» و «حسابداری» را به هم پیوند می‌دهد و به شما امکان "
+"می‌دهد برای ارزش‌گذاری جابه‌جایی‌های موجودی، اسناد حسابداری ایجاد کنید\n"
+"\n"
+"ویژگی‌های کلیدی\n"
+"--------------------\n"
+"* ارزش‌گذاری موجودی (دوره‌ای یا خودکار)\n"
+"* صدور فاکتور از روی انتقال\n"
+"\n"
+"داشبورد / گزارش‌های مدیریت انبار شامل:\n"
+"------------------------------------------------------\n"
+"* ارزش موجودی انبار در تاریخ معین (پشتیبانی از تاریخ‌های گذشته)\n"
 
 #. module: stock_account
 #. odoo-python
@@ -61,6 +75,8 @@ msgid ""
 "%(lot)s cost update from %(old_value)s to %(new_value)s for %(quantity)s by %"
 "(user)s"
 msgstr ""
+"به‌روزرسانی بهای %(lot)s از %(old_value)s به %(new_value)s برای %(quantity)s "
+"توسط %(user)s"
 
 #. module: stock_account
 #. odoo-python
@@ -69,17 +85,19 @@ msgid ""
 "%(move)s cost update from %(old_value)s to %(new_value)s for %(quantity)s by "
 "%(user)s"
 msgstr ""
+"به‌روزرسانی بهای %(move)s از %(old_value)s به %(new_value)s برای %(quantity)s "
+"توسط %(user)s"
 
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "%(quantity)s %(uom)s at product's cost"
-msgstr ""
+msgstr "%(quantity)s %(uom)s به بهای محصول"
 
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.view_move_form
 msgid "<span class=\"o_stat_text\">Product Value</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">ارزش محصول</span>"
 
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.stock_account_report_invoice_document
@@ -103,26 +121,30 @@ msgid ""
 "A lot/serial number is required for product '%s' as it has lot valuation "
 "enabled."
 msgstr ""
+"برای محصول «%s» ارزش‌گذاری بر اساس سری ساخت فعال است؛ بنابراین سری ساخت/شماره "
+"سریال الزامی است."
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__avco_value
 msgid "AVCO Value"
-msgstr ""
+msgstr "ارزش AVCO"
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "گروه‌های دسترسی"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__account_move_id
 msgid "Account Move"
-msgstr ""
+msgstr "سند حسابداری"
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_stock_move__cogs_aml_ids
 msgid "Account move lines using this move in order to compute their COGS"
 msgstr ""
+"آیتم‌های دفتر روزنامه‌ای که از این انتقال برای محاسبه بهای تمام‌شده کالای "
+"فروش‌رفته (COGS) استفاده می‌کنند"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_inventory_adjustment_name__accounting_date
@@ -144,7 +166,7 @@ msgstr "اضافه کردن هزینه اضافی (حمل و نقل، گمرک،
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__quantity
 msgid "Added Quantity"
-msgstr ""
+msgstr "مقدار افزوده‌شده"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__added_value
@@ -156,29 +178,29 @@ msgstr "ارزش افزوده"
 #: model:ir.actions.server,name:stock_account.stock_move_action_adjust_valuation
 #: model_terms:ir.ui.view,arch_db:stock_account.product_value_form_view
 msgid "Adjust Valuation"
-msgstr ""
+msgstr "تعدیل ارزش‌گذاری"
 
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "Adjust Valuation: %(product)s"
-msgstr ""
+msgstr "تعدیل ارزش‌گذاری: %(product)s"
 
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "Adjusted on %(date)s by %(user)s"
-msgstr ""
+msgstr "تعدیل شده در %(date)s توسط %(user)s"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__adjustment
 msgid "Adjustment"
-msgstr ""
+msgstr "تعدیل"
 
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.product_value_search_view
 msgid "Adjustments"
-msgstr ""
+msgstr "تعدیل‌ها"
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_res_config_settings__module_stock_landed_costs
@@ -203,7 +225,7 @@ msgstr "سطر حساب تحلیلی"
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_account_analytic_plan
 msgid "Analytic Plan"
-msgstr ""
+msgstr "طرح تحلیلی"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_product__avg_cost
@@ -229,24 +251,24 @@ msgstr "بیکن"
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__cogs_aml_ids
 msgid "COGS lines"
-msgstr ""
+msgstr "سطرهای بهای تمام‌شده کالای فروش‌رفته"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_account_move_line__cogs_move_ids
 msgid "COGS stock moves"
-msgstr ""
+msgstr "انتقال‌های موجودی بهای تمام‌شده کالای فروش‌رفته"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_account_bank_statement_line__closing_datetime
 #: model:ir.model.fields,field_description:stock_account.field_account_move__closing_datetime
 msgid "Closing Date"
-msgstr ""
+msgstr "تاریخ بسته شدن"
 
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/res_company.py:0
 msgid "Closing: Location Reclassification - [%(account)s]"
-msgstr ""
+msgstr "بستن: طبقه‌بندی مجدد مکان - [%(account)s]"
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_res_company
@@ -264,7 +286,7 @@ msgstr "ارز شرکت"
 #: model:ir.model.fields,field_description:stock_account.field_product_value__computed_value_description
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__value_computed_justification
 msgid "Computed Value Description"
-msgstr ""
+msgstr "شرح ارزش محاسبه‌شده"
 
 #. module: stock_account
 #. odoo-python
@@ -273,6 +295,8 @@ msgid ""
 "Computed value: %(value)s\n"
 "%(description)s"
 msgstr ""
+"ارزش محاسبه‌شده: %(value)s\n"
+"%(description)s"
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_res_config_settings
@@ -290,7 +314,7 @@ msgstr "هزینه"
 #: model:ir.model.fields,field_description:stock_account.field_res_company__cost_method
 #: model:ir.model.fields,field_description:stock_account.field_stock_quant__cost_method
 msgid "Cost Method"
-msgstr ""
+msgstr "روش هزینه‌یابی"
 
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.view_location_form_inherit
@@ -303,6 +327,8 @@ msgstr "هزینه تولید"
 msgid ""
 "Cost update from %(old_value)s to %(new_value)s for %(quantity)s by %(user)s"
 msgstr ""
+"به‌روزرسانی بها از %(old_value)s به %(new_value)s برای %(quantity)s توسط %"
+"(user)s"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_category__property_cost_method
@@ -340,12 +366,12 @@ msgstr "ارزش کنونی"
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__current_value_description
 msgid "Current Value Description"
-msgstr ""
+msgstr "شرح ارزش فعلی"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__current_value_details
 msgid "Current Value Details"
-msgstr ""
+msgstr "جزئیات ارزش فعلی"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__date
@@ -408,7 +434,7 @@ msgstr "نمایش شماره سریال و سری ساخت روی فاکتور�
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.product_value_list_view
 msgid "Done By"
-msgstr ""
+msgstr "انجام‌شده توسط"
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_stock_location__valuation_account_id
@@ -416,6 +442,8 @@ msgid ""
 "Expense account used to re-qualify products removed from stock and sent to "
 "this location"
 msgstr ""
+"حساب هزینه‌ای که برای طبقه‌بندی مجدد محصولاتی که از موجودی خارج و به این مکان "
+"ارسال می‌شوند استفاده می‌شود"
 
 #. module: stock_account
 #: model:ir.model.fields.selection,name:stock_account.selection__product_category__property_cost_method__fifo
@@ -429,7 +457,7 @@ msgstr "اولین ورودی اولین خروجی (FIFO)"
 #. odoo-python
 #: code:addons/stock_account/models/product_value.py:0
 msgid "For %(quantity)s %(uom)s (%(price_unit)s per %(uom)s)"
-msgstr ""
+msgstr "برای %(quantity)s %(uom)s (%(price_unit)s به ازای هر %(uom)s)"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_account_analytic_account__id
@@ -463,6 +491,7 @@ msgid ""
 "If checked, the product will be valued using the Anglo-Saxon accounting "
 "method."
 msgstr ""
+"با فعال بودن این گزینه، محصول با روش حسابداری آنگلوساکسون ارزش‌گذاری خواهد شد."
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_product_product__lot_valuated
@@ -470,6 +499,8 @@ msgstr ""
 #: model:ir.model.fields,help:stock_account.field_stock_lot__lot_valuated
 msgid "If checked, the valuation will be specific by Lot/Serial number."
 msgstr ""
+"در صورت فعال بودن این گزینه، ارزش‌گذاری به تفکیک سری ساخت/شماره سریال انجام "
+"می‌شود."
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_stock_move__order_partner_id
@@ -477,12 +508,14 @@ msgid ""
 "If the move originates from a document from another company, contains that "
 "company's partner, otherwise the move's partner."
 msgstr ""
+"اگر انتقال از سندی متعلق به شرکت دیگری ایجاد شده باشد، همکارِ آن شرکت را نگه "
+"می‌دارد؛ در غیر این صورت، همکارِ خود انتقال را."
 
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_location.py:0
 msgid "Invalid search operator or value"
-msgstr ""
+msgstr "عملگر یا مقدار جستجو نامعتبر است"
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_inventory_adjustment_name
@@ -492,7 +525,7 @@ msgstr "مرجع / دلیل تعدیل موجودی"
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_location
 msgid "Inventory Location"
-msgstr ""
+msgstr "مکان موجودی"
 
 #. module: stock_account
 #. odoo-javascript
@@ -506,41 +539,43 @@ msgstr "از دست دادن موجودی"
 #: model:ir.model.fields,help:stock_account.field_account_move_line__cogs_move_ids
 msgid "Inventory moves used to compute COGS values."
 msgstr ""
+"انتقال‌های موجودی که برای محاسبه مقادیر بهای تمام‌شده کالای فروش‌رفته (COGS) "
+"استفاده می‌شوند."
 
 #. module: stock_account
 #: model:ir.module.module,summary:base.module_stock_account
 msgid "Inventory, Logistic, Valuation, Accounting"
-msgstr ""
+msgstr "انبار، لجستیک، ارزش‌گذاری، حسابداری"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__invoice_line_ids
 msgid "Invoice Line"
-msgstr ""
+msgstr "سطر فاکتور"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__is_dropship
 msgid "Is Dropship"
-msgstr ""
+msgstr "دراپ‌شیپ است"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__is_in
 msgid "Is Incoming (valued)"
-msgstr ""
+msgstr "ورودی (ارزش‌گذاری شده) است"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__is_out
 msgid "Is Outgoing (valued)"
-msgstr ""
+msgstr "خروجی (ارزش‌گذاری شده) است"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__is_valued
 msgid "Is Valued"
-msgstr ""
+msgstr "ارزش‌گذاری شده است"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_location__is_valued
 msgid "Is valued inside the company"
-msgstr ""
+msgstr "داخل شرکت ارزش‌گذاری شده است"
 
 #. module: stock_account
 #. odoo-python
@@ -557,7 +592,7 @@ msgstr "آیتم روزنامه"
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__justification
 msgid "Justification"
-msgstr ""
+msgstr "توجیه"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_res_config_settings__module_stock_landed_costs
@@ -597,7 +632,7 @@ msgstr "شماره‌های سریال و لات بر روی فاکتور ظاه
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__value_manual
 msgid "Manual Value"
-msgstr ""
+msgstr "ارزش دستی"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__move_id
@@ -607,29 +642,30 @@ msgstr "جابجایی"
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__new_cost
 msgid "New Unit Cost"
-msgstr ""
+msgstr "بهای واحد جدید"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__new_value
 #: model_terms:ir.ui.view,arch_db:stock_account.product_value_form_view
 msgid "New Value"
-msgstr ""
+msgstr "ارزش جدید"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__old_cost
 msgid "Old Unit Cost"
-msgstr ""
+msgstr "بهای واحد قبلی"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__old_value
 msgid "Old Value"
-msgstr ""
+msgstr "ارزش قبلی"
 
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "Only is set (= True) is supported in search for remaining_qty."
 msgstr ""
+"برای جستجوی remaining_qty فقط حالت «تنظیم شده» (= True) پشتیبانی می‌شود."
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_stock_move__origin_company_id
@@ -637,22 +673,23 @@ msgid ""
 "Only set if the move is generated from a document belonging to another "
 "company"
 msgstr ""
+"فقط زمانی تنظیم می‌شود که انتقال از سندی متعلق به شرکت دیگری ایجاد شده باشد"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__order_partner_id
 msgid "Order Partner"
-msgstr ""
+msgstr "همکار سفارش"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__origin_company_id
 msgid "Origin Company"
-msgstr ""
+msgstr "شرکت مبدأ"
 
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "Others"
-msgstr ""
+msgstr "سایر"
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_picking_type
@@ -703,7 +740,7 @@ msgstr "مقدار محصول به روز شد"
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__product_value_ids
 #: model:ir.model.fields.selection,name:stock_account.selection__stock_avco_report__res_model_name__product_value
 msgid "Product Value"
-msgstr ""
+msgstr "ارزش محصول"
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_product_product
@@ -717,26 +754,28 @@ msgid ""
 "Product should be passed as an argument in order to get the unit price for "
 "moves in a kit."
 msgstr ""
+"برای دریافت قیمت واحد انتقال‌ها در یک کیت، محصول باید به‌عنوان آرگومان ارسال "
+"شود."
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_res_company__account_production_wip_account_id
 msgid "Production WIP Account"
-msgstr ""
+msgstr "حساب WIP تولید"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_res_company__account_production_wip_overhead_account_id
 msgid "Production WIP Overhead Account"
-msgstr ""
+msgstr "حساب سربار WIP تولید"
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_quant
 msgid "Quant"
-msgstr ""
+msgstr "کوانت"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__quantity
 msgid "Quantity"
-msgstr ""
+msgstr "مقدار"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__reference
@@ -746,12 +785,12 @@ msgstr "مرجع‌"
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.view_move_search
 msgid "Remaining"
-msgstr ""
+msgstr "باقی‌مانده"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__remaining_qty
 msgid "Remaining Quantity"
-msgstr ""
+msgstr "مقدار باقی‌مانده"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__remaining_value
@@ -761,12 +800,12 @@ msgstr "مقدار باقی مانده"
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__res_model_name
 msgid "Resource Model Name"
-msgstr ""
+msgstr "نام مدل منبع"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_inventory_adjustment_name__should_show_accounting_date
 msgid "Should Show Accounting Date"
-msgstr ""
+msgstr "نمایش تاریخ حسابداری"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__standard_price
@@ -783,11 +822,16 @@ msgid ""
 "cost.\n"
 "        "
 msgstr ""
+"بهای استاندارد: محصولات بر اساس بهای استانداردی که روی محصول تعریف شده "
+"ارزش‌گذاری می‌شوند.\n"
+"        بهای میانگین (AVCO): محصولات بر اساس میانگین موزون بهای تمام‌شده "
+"ارزش‌گذاری می‌شوند.\n"
+"        "
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_avco_report
 msgid "Stock AVCO Justifier"
-msgstr ""
+msgstr "توجیه‌کننده AVCO موجودی"
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_move
@@ -819,6 +863,8 @@ msgid ""
 "Technical field holding the tracking method. False on a storable product "
 "means it's tracked by quantity only."
 msgstr ""
+"فیلد فنی که روش رهگیری را نگه می‌دارد. مقدار False برای یک محصول انبارشدنی "
+"یعنی فقط بر اساس مقدار رهگیری می‌شود."
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_product_product__company_currency_id
@@ -843,7 +889,7 @@ msgstr ""
 #: model:ir.model.fields,help:stock_account.field_product_value__current_value
 #: model:ir.model.fields,help:stock_account.field_stock_move__value
 msgid "The current value of the move. It's zero if the move is not valued."
-msgstr ""
+msgstr "ارزش فعلی انتقال. اگر انتقال ارزش‌گذاری نشده باشد، صفر است."
 
 #. module: stock_account
 #. odoo-javascript
@@ -852,11 +898,13 @@ msgid ""
 "This operation might lead in a loss of data. Valuation will be identical for "
 "all lots/SN. Do you want to proceed ? "
 msgstr ""
+"این عملیات ممکن است منجر به از دست رفتن داده‌ها شود. ارزش‌گذاری برای همه "
+"سری‌های ساخت/شماره‌های سریال یکسان خواهد بود. آیا می‌خواهید ادامه دهید؟ "
 
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.stock_move_view_list
 msgid "Total"
-msgstr ""
+msgstr "جمع کل"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__total_quantity
@@ -866,7 +914,7 @@ msgstr "تعداد کل"
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.stock_move_view_list_valuation
 msgid "Total Remaining Qty"
-msgstr ""
+msgstr "مجموع مقدار باقی‌مانده"
 
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.stock_move_view_list_valuation
@@ -885,7 +933,7 @@ msgstr "ارزش کل"
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__product_tracking
 msgid "Tracking Method"
-msgstr ""
+msgstr "روش رهگیری"
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_picking
@@ -909,7 +957,7 @@ msgstr "هزینه واحد"
 #. module: stock_account
 #: model:ir.actions.act_window,name:stock_account.stock_avco_report_action
 msgid "Unit Cost History"
-msgstr ""
+msgstr "تاریخچه بهای واحد"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__to_refund
@@ -919,7 +967,7 @@ msgstr "بروز رسانی مقادیر در SO/PO"
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_category__anglo_saxon_accounting
 msgid "Use Anglo-Saxon Accounting"
-msgstr ""
+msgstr "استفاده از حسابداری آنگلوساکسون"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__user_id
@@ -937,7 +985,7 @@ msgstr "ارزش گذاری"
 #: model:ir.actions.act_window,name:stock_account.product_value_list_action
 #: model:ir.ui.menu,name:stock_account.valuation_adjustments_menu
 msgid "Valuation Adjustments"
-msgstr ""
+msgstr "تعدیل‌های ارزش‌گذاری"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_product__company_currency_id
@@ -950,13 +998,13 @@ msgstr "<p dir=\"rtl\">ارزش‌گذاری ارز</p>"
 #: model:ir.model.fields,field_description:stock_account.field_product_template__lot_valuated
 #: model:ir.model.fields,field_description:stock_account.field_stock_lot__lot_valuated
 msgid "Valuation by Lot/Serial"
-msgstr ""
+msgstr "ارزش‌گذاری بر اساس سری ساخت/شماره سریال"
 
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "Valuation correction following a cost change on: %s"
-msgstr ""
+msgstr "اصلاح ارزش‌گذاری در پی تغییر بها در: %s"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__value
@@ -970,25 +1018,25 @@ msgstr "مقدار"
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__value_justification
 msgid "Value Description"
-msgstr ""
+msgstr "شرح ارزش"
 
 #. module: stock_account
 #. odoo-javascript
 #: code:addons/stock_account/static/src/stock_account_forecasted/forecasted_header.xml:0
 msgid "Value On Hand:"
-msgstr ""
+msgstr "ارزش موجودی:"
 
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "Value based on original move %(reference)s"
-msgstr ""
+msgstr "ارزش بر اساس انتقال اصلی %(reference)s"
 
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "Value from previous move %(references)s"
-msgstr ""
+msgstr "ارزش از انتقال قبلی %(references)s"
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_stock_lot__standard_price
@@ -998,22 +1046,26 @@ msgid ""
 "inventory adjustment).\n"
 "        Used to compute margins on sale orders."
 msgstr ""
+"ارزش سری ساخت (به‌طور خودکار با روش AVCO محاسبه می‌شود).\n"
+"        برای ارزش‌گذاری محصول زمانی که بهای خرید مشخص نیست استفاده می‌شود (مثلاً "
+"در تعدیل موجودی).\n"
+"        برای محاسبه حاشیه سود در سفارش‌های فروش استفاده می‌شود."
 
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.product_value_list_view
 msgid "View Account Move"
-msgstr ""
+msgstr "مشاهده سند حسابداری"
 
 #. module: stock_account
 #: model:ir.module.module,shortdesc:base.module_stock_account
 msgid "WMS Accounting"
-msgstr ""
+msgstr "حسابداری انبار"
 
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "You can only adjust valuation for one move at a time."
-msgstr ""
+msgstr "هر بار فقط می‌توانید ارزش‌گذاری یک انتقال را تعدیل کنید."
 
 #. module: stock_account
 #. odoo-python
@@ -1023,11 +1075,14 @@ msgid ""
 "quantities without a lot/serial number:\n"
 "%s"
 msgstr ""
+"امکان فعال‌سازی ارزش‌گذاری سری ساخت وجود ندارد، زیرا محصولات زیر بدون سری ساخت/"
+"شماره سریال، موجودی در دسترس دارند:\n"
+"%s"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__account_move_id
 msgid "stock_move_id"
-msgstr ""
+msgstr "stock_move_id"
 
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.stock_account_report_invoice_document

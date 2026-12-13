@@ -13,16 +13,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 17:37+0000\n"
-"PO-Revision-Date: 2026-08-31 15:20+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-12 15:22+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/"
 "pos_discount/fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: pos_discount
 #: model:ir.module.module,description:base.module_pos_discount
@@ -33,16 +33,21 @@ msgid ""
 "discount to a customer.\n"
 "\n"
 msgstr ""
+"\n"
+"\n"
+"این ماژول به صندوقدار امکان می‌دهد به‌سرعت به مشتری\n"
+"تخفیف درصدی بدهد.\n"
+"\n"
 
 #. module: pos_discount
 #: model_terms:ir.ui.view,arch_db:pos_discount.pos_session_sales_details
 msgid "<strong>Amount of global discounts</strong>:"
-msgstr ""
+msgstr "<strong>مبلغ تخفیف‌های کلی</strong>:"
 
 #. module: pos_discount
 #: model_terms:ir.ui.view,arch_db:pos_discount.pos_session_sales_details
 msgid "<strong>Number of global discounts</strong>:"
-msgstr ""
+msgstr "<strong>تعداد تخفیف‌های کلی</strong>:"
 
 #. module: pos_discount
 #. odoo-python
@@ -51,11 +56,13 @@ msgid ""
 "A discount product is needed to use the Global Discount feature. Go to Point "
 "of Sale > Configuration > Settings to set it."
 msgstr ""
+"برای استفاده از قابلیت تخفیف کلی، به یک محصول تخفیف نیاز است. برای تنظیم آن "
+"به پایانه فروش > پیکربندی > تنظیمات بروید."
 
 #. module: pos_discount
 #: model:ir.model.fields,help:pos_discount.field_pos_config__iface_discount
 msgid "Allow the cashier to give discounts on the whole order."
-msgstr ""
+msgstr "به صندوقدار اجازه دهید روی کل سفارش تخفیف بدهد."
 
 #. module: pos_discount
 #: model:ir.model,name:pos_discount.model_res_config_settings
@@ -81,7 +88,7 @@ msgstr "تخفیف محصول"
 #: model:ir.model.fields,field_description:pos_discount.field_res_config_settings__pos_discount_pc
 #: model_terms:ir.ui.view,arch_db:pos_discount.res_config_settings_view_form
 msgid "Discount Value"
-msgstr ""
+msgstr "مقدار تخفیف"
 
 #. module: pos_discount
 #: model:ir.model.fields,field_description:pos_discount.field_account_move_line__display_name
@@ -90,7 +97,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pos_discount.field_report_point_of_sale_report_saledetails__display_name
 #: model:ir.model.fields,field_description:pos_discount.field_res_config_settings__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "نام نمایشی"
 
 #. module: pos_discount
 #: model:ir.model.fields,field_description:pos_discount.field_account_move_line__id
@@ -99,12 +106,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:pos_discount.field_report_point_of_sale_report_saledetails__id
 #: model:ir.model.fields,field_description:pos_discount.field_res_config_settings__id
 msgid "ID"
-msgstr ""
+msgstr "شناسه"
 
 #. module: pos_discount
 #: model:ir.model,name:pos_discount.model_account_move_line
 msgid "Journal Item"
-msgstr ""
+msgstr "آیتم دفتر روزنامه"
 
 #. module: pos_discount
 #. odoo-javascript
@@ -116,7 +123,7 @@ msgstr "محصول تخفیفی پیدا نشد"
 #. odoo-javascript
 #: code:addons/pos_discount/static/src/app/services/pos_store.js:0
 msgid "Oh snap !"
-msgstr ""
+msgstr "ای وای!"
 
 #. module: pos_discount
 #: model:ir.model.fields,field_description:pos_discount.field_pos_config__iface_discount
@@ -131,33 +138,33 @@ msgstr "پیکربندی پایانه فروش"
 #. module: pos_discount
 #: model:ir.model,name:pos_discount.model_report_point_of_sale_report_saledetails
 msgid "Point of Sale Details"
-msgstr ""
+msgstr "جزئیات پایانه فروش"
 
 #. module: pos_discount
 #: model:ir.module.module,shortdesc:base.module_pos_discount
 msgid "Point of Sale Discounts"
-msgstr ""
+msgstr "تخفیف‌های پایانه فروش"
 
 #. module: pos_discount
 #: model:ir.model.fields,field_description:pos_discount.field_res_config_settings__pos_discount_product_id
 msgid "Pos Discount Product"
-msgstr ""
+msgstr "محصول تخفیف پایانه فروش"
 
 #. module: pos_discount
 #: model:ir.model,name:pos_discount.model_product_template
 msgid "Product"
-msgstr ""
+msgstr "محصول"
 
 #. module: pos_discount
 #: model:ir.module.module,summary:base.module_pos_discount
 msgid "Simple Discounts in the Point of Sale "
-msgstr ""
+msgstr "تخفیف‌های ساده در پایانه فروش "
 
 #. module: pos_discount
 #: model:ir.model.fields,help:pos_discount.field_pos_config__discount_pc
 #: model:ir.model.fields,help:pos_discount.field_res_config_settings__pos_discount_pc
 msgid "The default discount value when clicking on the Discount button"
-msgstr ""
+msgstr "مقدار پیش‌فرض تخفیف هنگام کلیک روی دکمه تخفیف"
 
 #. module: pos_discount
 #. odoo-javascript
@@ -166,17 +173,19 @@ msgid ""
 "The discount product seems misconfigured. Make sure it is flagged as 'Can be "
 "Sold' and 'Available in Point of Sale'."
 msgstr ""
+"به نظر می‌رسد محصول تخفیف به‌درستی پیکربندی نشده است. مطمئن شوید که گزینه‌های «"
+"قابل فروش» و «در دسترس در پایانه فروش» برای آن فعال باشند."
 
 #. module: pos_discount
 #: model:ir.model.fields,help:pos_discount.field_pos_config__discount_product_id
 msgid "The product used to apply the discount on the ticket."
-msgstr ""
+msgstr "محصولی که برای اعمال تخفیف روی رسید استفاده می‌شود."
 
 #. module: pos_discount
 #. odoo-javascript
 #: code:addons/pos_discount/static/src/app/services/pos_store.js:0
 msgid "You cannot edit a discount line."
-msgstr ""
+msgstr "نمی‌توانید سطر تخفیف را ویرایش کنید."
 
 #~ msgid "Discount %"
 #~ msgstr "تخفیف %"

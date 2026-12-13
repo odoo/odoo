@@ -7,70 +7,71 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~19.4\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:42+0000\n"
-"PO-Revision-Date: 2026-08-31 16:01+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
-"populate/fa/>\n"
+"PO-Revision-Date: 2026-12-12 15:26+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/populate/"
+"fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/session.py:0
 msgid "%(count)s parallel job(s) failed"
-msgstr ""
+msgstr "%(count)s کار موازی ناموفق بود"
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "%(operation)s blocks cannot define 'arg'."
-msgstr ""
+msgstr "بلوک‌های %(operation)s نمی‌توانند 'arg' تعریف کنند."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/relation.py:0
 msgid "'%(comodel_name)s' isn't a valid model name."
-msgstr ""
+msgstr "'%(comodel_name)s' نام مدل معتبری نیست."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/relation.py:0
 msgid "'%(groupby)s' isn't a valid field for model '%(comodel_name)s'."
-msgstr ""
+msgstr "'%(groupby)s' فیلد معتبری برای مدل '%(comodel_name)s' نیست."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "'%(import_ref)s' refers to '%(model)s', not a populate blueprint."
 msgstr ""
+"'%(import_ref)s' به '%(model)s' اشاره می‌کند، نه به یک الگوی تولید داده."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/relation.py:0
 msgid "'comodel_name' needs to be provided for generated values."
-msgstr ""
+msgstr "برای مقادیر تولیدشده باید 'comodel_name' ارائه شود."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "<import> may only contain inheritance specifications."
-msgstr ""
+msgstr "<import> فقط می‌تواند شامل مشخصات وراثت باشد."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "<import> requires a fully qualified XML ID in 'ref'."
-msgstr ""
+msgstr "<import> در 'ref' به یک شناسه XML کامل نیاز دارد."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/session.py:0
 msgid "A created session should have jobs associated from a blueprint."
-msgstr ""
+msgstr "نشستی که ایجاد می‌شود باید کارهای مرتبط از یک الگو داشته باشد."
 
 #. module: populate
 #: model:ir.model.constraint,message:populate.constraint_populate_job_unique_ref_per_session
@@ -78,6 +79,8 @@ msgid ""
 "A job with this reference already exists in this session. References must be "
 "unique for create operations within a session."
 msgstr ""
+"کاری با این مرجع از قبل در این نشست وجود دارد. مرجع‌ها برای عملیات ایجاد در "
+"یک نشست باید یکتا باشند."
 
 #. module: populate
 #: model:ir.model.constraint,message:populate.constraint_populate_job_record_count_invariant
@@ -86,30 +89,34 @@ msgid ""
 "function jobs are allowed to have no record_count, whose cardinality is "
 "unknown at creation time."
 msgstr ""
+"record_count یک کار باید عدد صحیح مثبت و غیرصفر باشد. فقط کارهای نوشتن و "
+"تابع می‌توانند record_count نداشته باشند، چون تعداد رکوردهایشان هنگام ایجاد "
+"مشخص نیست."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/session.py:0
 msgid "Adapt the generator parameter to generate values within the constraint"
 msgstr ""
+"پارامتر مولد را طوری تنظیم کنید که مقادیری در محدوده این محدودیت تولید کند"
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "An import namespace cannot be empty."
-msgstr ""
+msgstr "فضای نام import نمی‌تواند خالی باشد."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__batched
 msgid "Batched"
-msgstr ""
+msgstr "دسته‌ای"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__blueprint_id
 #: model:ir.model.fields,field_description:populate.field_populate_model_data__blueprint_id
 #: model:ir.model.fields,field_description:populate.field_populate_session__blueprint_id
 msgid "Blueprint"
-msgstr ""
+msgstr "الگو"
 
 #. module: populate
 #. odoo-python
@@ -119,11 +126,14 @@ msgid ""
 "Definition that failed:\n"
 "%(definition)s"
 msgstr ""
+"الگوی '%(blueprint)s': %(reason)s\n"
+"تعریفی که با خطا مواجه شد:\n"
+"%(definition)s"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_blueprint__name
 msgid "Blueprint Name"
-msgstr ""
+msgstr "نام الگو"
 
 #. module: populate
 #: model:ir.model.fields,help:populate.field_populate_blueprint__inherit_id
@@ -131,17 +141,19 @@ msgid ""
 "Blueprint to inherit from. Use XPath expressions in definition_xml to modify "
 "the parent."
 msgstr ""
+"الگویی که از آن ارث‌بری می‌شود. برای تغییر الگوی والد از عبارت‌های XPath در "
+"definition_xml استفاده کنید."
 
 #. module: populate
 #: model:ir.model.fields,help:populate.field_populate_job__parallel
 msgid "Can the job be executed in parallel?"
-msgstr ""
+msgstr "آیا کار می‌تواند به‌صورت موازی اجرا شود؟"
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/session.py:0
 msgid "Cannot grab the advisory lock on the session %s."
-msgstr ""
+msgstr "قفل مشورتی (advisory lock) روی نشست %s گرفته نشد."
 
 #. module: populate
 #. odoo-python
@@ -150,12 +162,14 @@ msgid ""
 "Cannot have both a distribution and weighted values. Please provide either "
 "'distribution' or 'values' with weights, but not both."
 msgstr ""
+"نمی‌توان هم توزیع و هم مقادیر وزن‌دار داشت. لطفاً یا 'distribution' یا 'values' "
+"همراه با وزن‌ها را ارائه کنید، نه هر دو را."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/generator.py:0
 msgid "Cannot have repeated entries in `values`."
-msgstr ""
+msgstr "`values` نمی‌تواند مقدار تکراری داشته باشد."
 
 #. module: populate
 #. odoo-python
@@ -164,12 +178,14 @@ msgid ""
 "Cannot infer valid targets for a generated value. The 'valid_targets' "
 "parameter must be explicitly provided."
 msgstr ""
+"هدف‌های معتبر برای مقدار تولیدشده قابل استنتاج نیست. پارامتر 'valid_targets' "
+"باید به‌صراحت ارائه شود."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/session.py:0
 msgid "Cannot run a parallel session during tests."
-msgstr ""
+msgstr "اجرای نشست موازی در حین آزمون‌ها امکان‌پذیر نیست."
 
 #. module: populate
 #. odoo-python
@@ -178,6 +194,8 @@ msgid ""
 "Cannot specify a null fraction for a required field. Field '%(field_name)s' "
 "is required and cannot have null values."
 msgstr ""
+"برای فیلد الزامی نمی‌توان نسبت مقادیر تهی تعیین کرد. فیلد '%(field_name)s' "
+"الزامی است و نمی‌تواند مقدار تهی داشته باشد."
 
 #. module: populate
 #. odoo-python
@@ -186,11 +204,13 @@ msgid ""
 "Cannot specify a null fraction when using weighted values. The 'null_ratio' "
 "parameter is incompatible with custom weights."
 msgstr ""
+"هنگام استفاده از مقادیر وزن‌دار نمی‌توان نسبت مقادیر تهی تعیین کرد. پارامتر "
+"'null_ratio' با وزن‌های سفارشی سازگار نیست."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__child_ids
 msgid "Child"
-msgstr ""
+msgstr "فرزند"
 
 #. module: populate
 #. odoo-python
@@ -199,11 +219,13 @@ msgid ""
 "Consider using a generator (or combination of) that produces more varied "
 "values"
 msgstr ""
+"استفاده از یک مولد (یا ترکیبی از مولدها) را در نظر بگیرید که مقادیر متنوع‌تری "
+"تولید کند"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__context
 msgid "Context"
-msgstr ""
+msgstr "زمینه"
 
 #. module: populate
 #. odoo-python
@@ -212,69 +234,71 @@ msgid ""
 "Could not generate a value because required dependencies are missing: %"
 "(missing_deps)s. Expected dependencies: %(expected_deps)s."
 msgstr ""
+"تولید مقدار ممکن نشد، چون وابستگی‌های الزامی وجود ندارند: %(missing_deps)s. "
+"وابستگی‌های مورد انتظار: %(expected_deps)s."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/generator.py:0
 msgid "Couldn't find a unique value for target %(target)s."
-msgstr ""
+msgstr "مقدار یکتایی برای هدف %(target)s پیدا نشد."
 
 #. module: populate
 #: model:ir.model.fields.selection,name:populate.selection__populate_job__operation__create
 msgid "Create"
-msgstr ""
+msgstr "ایجاد"
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Create blocks cannot define 'batched'."
-msgstr ""
+msgstr "بلوک‌های ایجاد نمی‌توانند 'batched' تعریف کنند."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Create blocks use 'id', not 'ref'."
-msgstr ""
+msgstr "بلوک‌های ایجاد از 'id' استفاده می‌کنند، نه 'ref'."
 
 #. module: populate
 #: model:ir.model.constraint,message:populate.constraint_populate_job_create_job_without_domain
 msgid "Create jobs cannot define a domain."
-msgstr ""
+msgstr "کارهای ایجاد نمی‌توانند دامنه تعریف کنند."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Create reference '%(ref)s' is declared more than once."
-msgstr ""
+msgstr "مرجع ایجاد '%(ref)s' بیش از یک بار تعریف شده است."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_blueprint__create_uid
 #: model:ir.model.fields,field_description:populate.field_populate_job__create_uid
 #: model:ir.model.fields,field_description:populate.field_populate_session__create_uid
 msgid "Created by"
-msgstr ""
+msgstr "ایجاد شده توسط"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_blueprint__create_date
 #: model:ir.model.fields,field_description:populate.field_populate_job__create_date
 #: model:ir.model.fields,field_description:populate.field_populate_session__create_date
 msgid "Created on"
-msgstr ""
+msgstr "ایجادشده در"
 
 #. module: populate
 #: model:ir.model,name:populate.model_populate_blueprint
 msgid "Data Population Blueprint"
-msgstr ""
+msgstr "الگوی تولید داده"
 
 #. module: populate
 #: model:ir.model,name:populate.model_populate_job
 msgid "Data Population Job"
-msgstr ""
+msgstr "کار تولید داده"
 
 #. module: populate
 #: model:ir.model,name:populate.model_populate_session
 msgid "Data Population Session"
-msgstr ""
+msgstr "نشست تولید داده"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_blueprint__display_name
@@ -282,22 +306,24 @@ msgstr ""
 #: model:ir.model.fields,field_description:populate.field_populate_model_data__display_name
 #: model:ir.model.fields,field_description:populate.field_populate_session__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "نام نمایشی"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__domain
 msgid "Domain"
-msgstr ""
+msgstr "دامنه"
 
 #. module: populate
 #: model:ir.model.fields,help:populate.field_populate_job__domain
 msgid "Domain selecting target records for jobs that update existing records."
 msgstr ""
+"دامنه‌ای که رکوردهای هدف را برای کارهای به‌روزرسانی رکوردهای موجود انتخاب "
+"می‌کند."
 
 #. module: populate
 #: model:ir.model.constraint,message:populate.constraint_populate_blueprint_has_definition
 msgid "Either XML or JSON definition must be provided"
-msgstr ""
+msgstr "باید تعریف XML یا JSON ارائه شود"
 
 #. module: populate
 #. odoo-python
@@ -305,7 +331,7 @@ msgstr ""
 msgid ""
 "Error applying blueprint inheritance from '%(parent)s' to '%(child)s': %"
 "(error)s"
-msgstr ""
+msgstr "خطا در اعمال وراثت الگو از '%(parent)s' به '%(child)s': %(error)s"
 
 #. module: populate
 #. odoo-python
@@ -314,6 +340,8 @@ msgid ""
 "Field path '%(path)s' from '%(ref)s' resulted in model '%(got)s', but "
 "expected '%(expected)s'"
 msgstr ""
+"مسیر فیلد '%(path)s' از '%(ref)s' به مدل '%(got)s' رسید، اما '%(expected)s' "
+"مورد انتظار بود"
 
 #. module: populate
 #: model:ir.model.fields,help:populate.field_populate_job__batched
@@ -321,34 +349,36 @@ msgid ""
 "For write/function jobs: generate one value set and perform one call per "
 "executable job."
 msgstr ""
+"برای کارهای نوشتن/تابع: یک مجموعه مقدار تولید و برای هر کار اجرایی یک "
+"فراخوانی انجام می‌شود."
 
 #. module: populate
 #: model:ir.model.fields.selection,name:populate.selection__populate_job__operation__function
 msgid "Function"
-msgstr ""
+msgstr "تابع"
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Function blocks require 'name'."
-msgstr ""
+msgstr "بلوک‌های تابع به 'name' نیاز دارند."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Function blocks use 'arg', not 'field'."
-msgstr ""
+msgstr "بلوک‌های تابع از 'arg' استفاده می‌کنند، نه 'field'."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Function blocks use 'ref', not 'id'."
-msgstr ""
+msgstr "بلوک‌های تابع از 'ref' استفاده می‌کنند، نه 'id'."
 
 #. module: populate
 #: model:ir.module.module,summary:base.module_populate
 msgid "Generate synthetic data for an Odoo database"
-msgstr ""
+msgstr "تولید داده مصنوعی برای پایگاه داده اودو"
 
 #. module: populate
 #: model:ir.module.module,description:base.module_populate
@@ -356,12 +386,14 @@ msgid ""
 "Generate synthetic data for an Odoo database, following a predefined "
 "blueprint. Used for performance testing."
 msgstr ""
+"تولید داده مصنوعی برای پایگاه داده اودو بر اساس یک الگوی از پیش تعریف‌شده. "
+"برای آزمون کارایی استفاده می‌شود."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/job.py:0
 msgid "Generator: '%s'"
-msgstr ""
+msgstr "مولد: '%s'"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_blueprint__id
@@ -369,7 +401,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:populate.field_populate_model_data__id
 #: model:ir.model.fields,field_description:populate.field_populate_session__id
 msgid "ID"
-msgstr ""
+msgstr "شناسه"
 
 #. module: populate
 #. odoo-python
@@ -378,40 +410,43 @@ msgid ""
 "If `props` are provided, neither `count` or `allowed_types` or "
 "`possible_values` can be set."
 msgstr ""
+"اگر `props` ارائه شود، هیچ‌یک از `count`، `allowed_types` یا "
+"`possible_values` را نمی‌توان تنظیم کرد."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/binary.py:0
 msgid "Image dimensions must be positive integers, got %(width)sx%(height)s."
 msgstr ""
+"ابعاد تصویر باید عدد صحیح مثبت باشد، مقدار دریافتی %(width)sx%(height)s است."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Imported blueprint '%(import_ref)s' must use XML."
-msgstr ""
+msgstr "الگوی واردشده '%(import_ref)s' باید از XML استفاده کند."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Imported blueprint '%(import_ref)s' was not found."
-msgstr ""
+msgstr "الگوی واردشده '%(import_ref)s' پیدا نشد."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_blueprint__inherit_id
 msgid "Inherited Blueprint"
-msgstr ""
+msgstr "الگوی والد"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__instructions
 msgid "Instructions"
-msgstr ""
+msgstr "دستورالعمل‌ها"
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Invalid import namespace '%(namespace)s'."
-msgstr ""
+msgstr "فضای نام import نامعتبر: '%(namespace)s'."
 
 #. module: populate
 #. odoo-python
@@ -420,6 +455,8 @@ msgid ""
 "Invalid parameters: %(invalid_params)s. Only these parameters are allowed "
 "(besides method's arguments): %(allowed_params)s"
 msgstr ""
+"پارامترهای نامعتبر: %(invalid_params)s. فقط این پارامترها مجاز هستند (علاوه "
+"بر آرگومان‌های متد): %(allowed_params)s"
 
 #. module: populate
 #. odoo-python
@@ -428,6 +465,8 @@ msgid ""
 "Invalid target dependencies: %(invalid_targets)s. These targets do not exist "
 "in the operation block."
 msgstr ""
+"وابستگی‌های هدف نامعتبر: %(invalid_targets)s. این هدف‌ها در بلوک عملیات وجود "
+"ندارند."
 
 #. module: populate
 #. odoo-python
@@ -436,6 +475,7 @@ msgid ""
 "Invalid values %(invalid)s for selection field. Allowed values are: %"
 "(possible)s."
 msgstr ""
+"مقادیر نامعتبر %(invalid)s برای فیلد انتخابی. مقادیر مجاز: %(possible)s."
 
 #. module: populate
 #. odoo-python
@@ -444,75 +484,77 @@ msgid ""
 "Invalid values %(invalid_values)s for %(target_type)s target. Allowed values "
 "are: %(possible_values)s."
 msgstr ""
+"مقادیر نامعتبر %(invalid_values)s برای هدف %(target_type)s. مقادیر مجاز: %"
+"(possible_values)s."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__is_done
 msgid "Is Done"
-msgstr ""
+msgstr "انجام شده است"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_blueprint__definition
 msgid "JSON Definition"
-msgstr ""
+msgstr "تعریف JSON"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_model_data__job_id
 #: model:ir.model.fields,field_description:populate.field_populate_session__job_ids
 msgid "Job"
-msgstr ""
+msgstr "کار"
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/job.py:0
 msgid "Job hierarchy cannot be recursive."
-msgstr ""
+msgstr "سلسله‌مراتب کارها نمی‌تواند بازگشتی باشد."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/job.py:0
 msgid "Jobs in the same hierarchy should share the same session."
-msgstr ""
+msgstr "کارهای یک سلسله‌مراتب باید در یک نشست باشند."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_blueprint__write_uid
 #: model:ir.model.fields,field_description:populate.field_populate_job__write_uid
 #: model:ir.model.fields,field_description:populate.field_populate_session__write_uid
 msgid "Last Updated by"
-msgstr ""
+msgstr "آخرین تغییر توسط"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_blueprint__write_date
 #: model:ir.model.fields,field_description:populate.field_populate_job__write_date
 #: model:ir.model.fields,field_description:populate.field_populate_session__write_date
 msgid "Last Updated on"
-msgstr ""
+msgstr "آخرین به‌روزرسانی در"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__method_name
 msgid "Method Name"
-msgstr ""
+msgstr "نام متد"
 
 #. module: populate
 #: model:ir.model.fields,help:populate.field_populate_job__method_name
 msgid "Method called by function jobs."
-msgstr ""
+msgstr "متدی که کارهای تابع فراخوانی می‌کنند."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Missing 'model'."
-msgstr ""
+msgstr "'model' وجود ندارد."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Missing 'operation'."
-msgstr ""
+msgstr "'operation' وجود ندارد."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_model_data__res_model
 msgid "Model"
-msgstr ""
+msgstr "مدل"
 
 #. module: populate
 #. odoo-python
@@ -521,17 +563,19 @@ msgid ""
 "Model '%(model_name)s' is not in the allowed models for reference field '%"
 "(field_name)s': %(model_names)s."
 msgstr ""
+"مدل '%(model_name)s' جزو مدل‌های مجاز فیلد مرجع '%(field_name)s' نیست: %"
+"(model_names)s."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__model_name
 msgid "Model Name"
-msgstr ""
+msgstr "نام مدل"
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Names used for multiple generated targets: %(names)s."
-msgstr ""
+msgstr "نام‌هایی که برای چند هدف تولیدشده استفاده شده‌اند: %(names)s."
 
 #. module: populate
 #. odoo-python
@@ -540,6 +584,8 @@ msgid ""
 "No generator specified for target '%(target)s' of type '%(type)s', and no "
 "default generator is registered for that target type."
 msgstr ""
+"برای هدف '%(target)s' از نوع '%(type)s' مولدی تعیین نشده و هیچ مولد پیش‌فرضی "
+"هم برای این نوع هدف ثبت نشده است."
 
 #. module: populate
 #. odoo-python
@@ -547,80 +593,81 @@ msgstr ""
 msgid ""
 "Null fraction must be strictly between 0 and 1, got %(null_ratio)s instead."
 msgstr ""
+"نسبت مقادیر تهی باید اکیداً بین ۰ و ۱ باشد، اما %(null_ratio)s دریافت شد."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_session__worker_count
 msgid "Number of parallel workers that will run jobs at the same time"
-msgstr ""
+msgstr "تعداد کارگرهای موازی که هم‌زمان کارها را اجرا می‌کنند"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__operation
 msgid "Operation"
-msgstr ""
+msgstr "عملیات"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__parallel
 msgid "Parallel"
-msgstr ""
+msgstr "موازی"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__parent_id
 msgid "Parent"
-msgstr ""
+msgstr "والد"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__parent_path
 msgid "Parent Path"
-msgstr ""
+msgstr "مسیر والد"
 
 #. module: populate
 #: model:ir.module.module,shortdesc:base.module_populate
 msgid "Populate"
-msgstr ""
+msgstr "تولید داده"
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Positional arg names must be contiguous indexes from '0'."
-msgstr ""
+msgstr "نام آرگومان‌های موقعیتی باید اندیس‌های پیوسته از '0' باشند."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_blueprint__definition_json
 msgid "Raw JSON Definition"
-msgstr ""
+msgstr "تعریف JSON خام"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_blueprint__definition_xml
 msgid "Raw XML Definition"
-msgstr ""
+msgstr "تعریف XML خام"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_model_data__res_id
 msgid "Record"
-msgstr ""
+msgstr "رکورد"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__record_count
 msgid "Record Count"
-msgstr ""
+msgstr "تعداد رکورد"
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Recursive blueprint composition detected for '%(blueprint)s'."
-msgstr ""
+msgstr "ترکیب بازگشتی الگو برای '%(blueprint)s' شناسایی شد."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__ref
 #: model:ir.model.fields,field_description:populate.field_populate_model_data__ref
 msgid "Ref"
-msgstr ""
+msgstr "مرجع"
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/job.py:0
 msgid "Ref: '%s'"
-msgstr ""
+msgstr "مرجع: '%s'"
 
 #. module: populate
 #: model:ir.model.fields,help:populate.field_populate_job__ref
@@ -633,46 +680,51 @@ msgid ""
 "said reference.\n"
 "    "
 msgstr ""
+"به دسته رکوردهایی که کار از آن‌ها استفاده می‌کند اشاره دارد.\n"
+"    اگر عملیات کار 'create' باشد -> رکوردها را برای ارجاع علامت‌گذاری می‌کند.\n"
+"    اگر عملیات کار 'write' یا 'function' باشد -> به رکوردهای دارای این مرجع "
+"اشاره می‌کند.\n"
+"    "
 
 #. module: populate
 #: model:ir.model,name:populate.model_populate_model_data
 msgid "Reference to Populated Records."
-msgstr ""
+msgstr "مرجع رکوردهای تولیدشده."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_session__scaling_factor
 msgid "Scaling Factor"
-msgstr ""
+msgstr "ضریب مقیاس"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__seed
 #: model:ir.model.fields,field_description:populate.field_populate_session__seed
 msgid "Seed"
-msgstr ""
+msgstr "بذر تصادفی"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__session_id
 #: model:ir.model.fields,field_description:populate.field_populate_model_data__session_id
 msgid "Session"
-msgstr ""
+msgstr "نشست"
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/session.py:0
 msgid "Session %(session_id)s is already running."
-msgstr ""
+msgstr "نشست %(session_id)s در حال اجراست."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/binary.py:0
 msgid "Size must be a positive integer, got %(size)s."
-msgstr ""
+msgstr "اندازه باید عدد صحیح مثبت باشد، مقدار دریافتی %(size)s است."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Some blueprint definition(s) are invalid."
-msgstr ""
+msgstr "برخی از تعریف‌های الگو نامعتبر هستند."
 
 #. module: populate
 #. odoo-python
@@ -681,6 +733,8 @@ msgid ""
 "Step cannot be zero for the counter generator. Use `eval` with a static "
 "value instead."
 msgstr ""
+"گام مولد شمارنده نمی‌تواند صفر باشد. به‌جای آن از `eval` با یک مقدار ثابت "
+"استفاده کنید."
 
 #. module: populate
 #. odoo-python
@@ -689,12 +743,13 @@ msgid ""
 "Subjobs cannot have subjobs themselves. Only one level of hierarchy is "
 "allowed."
 msgstr ""
+"زیرکارها نمی‌توانند خودشان زیرکار داشته باشند. فقط یک سطح سلسله‌مراتب مجاز است."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/job.py:0
 msgid "Target: '%s'"
-msgstr ""
+msgstr "هدف: '%s'"
 
 #. module: populate
 #. odoo-python
@@ -703,6 +758,7 @@ msgid ""
 "The blueprint '%(parent)s' does not have an XML definition, but '%(child)s' "
 "inherits from it."
 msgstr ""
+"الگوی '%(parent)s' تعریف XML ندارد، اما '%(child)s' از آن ارث‌بری می‌کند."
 
 #. module: populate
 #. odoo-python
@@ -711,12 +767,14 @@ msgid ""
 "The eval generator takes an expression directly instead of a lambda. Use 'x "
 "+ y' instead of 'lambda x, y: x + y'."
 msgstr ""
+"مولد eval به‌جای lambda مستقیماً یک عبارت می‌گیرد. به‌جای 'lambda x, y: x + y' "
+"از 'x + y' استفاده کنید."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/session.py:0
 msgid "The field is implicitly required, consider adding `null_ratio=0`"
-msgstr ""
+msgstr "این فیلد به‌طور ضمنی الزامی است، افزودن `null_ratio=0` را در نظر بگیرید"
 
 #. module: populate
 #. odoo-python
@@ -724,86 +782,86 @@ msgstr ""
 msgid ""
 "The multiprocessing feature of the populate module has been disabled at the "
 "platform level."
-msgstr ""
+msgstr "قابلیت چندپردازشی ماژول populate در سطح پلتفرم غیرفعال شده است."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/session.py:0
 msgid "The session %(session_id)s is already done. Create a new session."
-msgstr ""
+msgstr "نشست %(session_id)s قبلاً به پایان رسیده است. یک نشست جدید ایجاد کنید."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/misc.py:0
 msgid "This Eval returns the same value, so it cannot be unique."
-msgstr ""
+msgstr "این Eval همیشه یک مقدار برمی‌گرداند، بنابراین نمی‌تواند یکتا باشد."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/relation.py:0
 msgid "Unique cannot be used with the '%s' generator."
-msgstr ""
+msgstr "گزینه Unique با مولد '%s' قابل استفاده نیست."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/scalar.py:0
 msgid "Unique cannot be used with the boolean generator."
-msgstr ""
+msgstr "گزینه Unique با مولد بولی قابل استفاده نیست."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/choice.py:0
 msgid "Unique cannot be used with the selection generator."
-msgstr ""
+msgstr "گزینه Unique با مولد انتخابی قابل استفاده نیست."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Unknown <import> attribute(s): %(attributes)s."
-msgstr ""
+msgstr "ویژگی(های) ناشناخته <import>: %(attributes)s."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Unknown field(s) on '%(model)s': %(fields)s."
-msgstr ""
+msgstr "فیلد(های) ناشناخته در '%(model)s': %(fields)s."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Unknown model '%(model)s'."
-msgstr ""
+msgstr "مدل ناشناخته '%(model)s'."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Unknown operation '%(operation)s'."
-msgstr ""
+msgstr "عملیات ناشناخته '%(operation)s'."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 #: code:addons/populate/models/job.py:0
 msgid "Unknown or non-callable method '%(method)s' on '%(model)s'."
-msgstr ""
+msgstr "متد '%(method)s' در '%(model)s' ناشناخته است یا قابل فراخوانی نیست."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/choice.py:0
 msgid "Values cannot be empty for the %s generator."
-msgstr ""
+msgstr "مقادیر مولد %s نمی‌تواند خالی باشد."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/misc.py:0
 msgid "Values cannot be empty for the cycle generator."
-msgstr ""
+msgstr "مقادیر مولد چرخه‌ای (cycle) نمی‌تواند خالی باشد."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/misc.py:0
 msgid "Weights cannot be provided for the cycle generator."
-msgstr ""
+msgstr "برای مولد چرخه‌ای (cycle) نمی‌توان وزن تعیین کرد."
 
 #. module: populate
 #. odoo-python
@@ -811,6 +869,8 @@ msgstr ""
 msgid ""
 "When step is negative, end (%(end)s) must be less than start (%(start)s)."
 msgstr ""
+"وقتی گام منفی است، مقدار پایان (%(end)s) باید کمتر از مقدار شروع (%(start)s) "
+"باشد."
 
 #. module: populate
 #. odoo-python
@@ -818,23 +878,25 @@ msgstr ""
 msgid ""
 "When step is positive, end (%(end)s) must be greater than start (%(start)s)."
 msgstr ""
+"وقتی گام مثبت است، مقدار پایان (%(end)s) باید بیشتر از مقدار شروع (%(start)"
+"s) باشد."
 
 #. module: populate
 #: model:ir.model.fields.selection,name:populate.selection__populate_job__operation__write
 msgid "Write"
-msgstr ""
+msgstr "نوشتن"
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "Write blocks use 'ref', not 'id'."
-msgstr ""
+msgstr "بلوک‌های نوشتن از 'ref' استفاده می‌کنند، نه 'id'."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "You cannot create recursive inherited blueprints."
-msgstr ""
+msgstr "نمی‌توانید الگوهای ارث‌بری بازگشتی ایجاد کنید."
 
 #. module: populate
 #. odoo-python
@@ -843,6 +905,8 @@ msgid ""
 "`possible_values` must be provided for prop_type '%(prop_type)s' in "
 "generator %(generator_name)s of field %(field_name)s"
 msgstr ""
+"برای نوع ویژگی '%(prop_type)s' در مولد %(generator_name)s فیلد %(field_name)"
+"s باید `possible_values` ارائه شود"
 
 #. module: populate
 #. odoo-python
@@ -851,6 +915,8 @@ msgid ""
 "`possible_values` must be provided when `allowed_types` includes 'selection' "
 "or 'tags'. "
 msgstr ""
+"وقتی `allowed_types` شامل 'selection' یا 'tags' باشد، باید `possible_values` "
+"ارائه شود. "
 
 #. module: populate
 #. odoo-python
@@ -859,9 +925,11 @@ msgid ""
 "`prop_type` expected to be in fields.Properties.ALLOWED_TYPES '%(allowed)s'. "
 "Got %(actual)s instead."
 msgstr ""
+"انتظار می‌رفت `prop_type` یکی از مقادیر fields.Properties.ALLOWED_TYPES '%"
+"(allowed)s' باشد. اما %(actual)s دریافت شد."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/session.py:0
 msgid "in Job %s"
-msgstr ""
+msgstr "در کار %s"

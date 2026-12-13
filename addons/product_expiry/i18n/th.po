@@ -15,16 +15,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-18 17:39+0000\n"
-"PO-Revision-Date: 2026-08-31 17:37+0000\n"
+"PO-Revision-Date: 2026-12-07 02:32+0000\n"
 "Last-Translator: Nusara Boonma <nuboo@odoo.com>\n"
-"Language-Team: Thai <https://translate.odoo.com/projects/odoo-s19-4/"
+"Language-Team: Thai <https://translate.odoo.com/projects/odoo-20/"
 "product_expiry/th/>\n"
 "Language: th\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: product_expiry
 #. odoo-python
@@ -66,8 +66,8 @@ msgid ""
 "invisible=\"not product_expiry_alert\">Expired</span>"
 msgstr ""
 "<span class=\"badge rounded-pill float-end text-bg-warning\" invisible=\"not "
-"(alert_date &lt;= time.strftime('%Y-%m-%d %H:%M:%S') &lt; expiration_date)"
-"\">กำลังหมดอายุ</span>\n"
+"(alert_date &lt;= time.strftime('%Y-%m-%d %H:%M:%S') &lt; expiration_date)\">"
+"กำลังหมดอายุ</span>\n"
 "            <span class=\"badge rounded-pill float-end text-bg-danger\" "
 "invisible=\"not product_expiry_alert\">หมดอายุ</span>"
 
@@ -136,10 +136,10 @@ msgid ""
 msgstr ""
 "ปริมาณคงเหลือที่พร้อมใช้งาน\n"
 "(คำนวณจาก: จำนวนสินค้าคงคลัง - จำนวนที่จองไว้ - จำนวนที่ต้องนำออก)\n"
-"ในกรณีที่มีเพียงสถานที่จัดเก็บสินค้าเดียว "
-"ระบบจะนับรวมสินค้าที่เก็บอยู่ในสถานที่นั้นหรือในสถานที่ย่อยทั้งหมดด้วย \n"
-"หากอยู่ในบริบทที่มีคลังสินค้าเพียงแห่งเดียว "
-"จะนับรวมสินค้าที่เก็บอยู่ในสถานที่จัดเก็บสินค้าของคลังนั้นและสถานที่ย่อยทั้งหมดด้วยเช่นกัน \n"
+"ในกรณีที่มีเพียงสถานที่จัดเก็บสินค้าเดียว ระบบจะนับรวมสินค้าที่เก็บอยู่ในสถานที่นั้นหรือในสถานที่ย่อยทั้งหม"
+"ดด้วย \n"
+"หากอยู่ในบริบทที่มีคลังสินค้าเพียงแห่งเดียว จะนับรวมสินค้าที่เก็บอยู่ในสถานที่จัดเก็บสินค้าของคลังนั้นและส"
+"ถานที่ย่อยทั้งหมดด้วยเช่นกัน \n"
 "แต่ถ้าอยู่ในบริบทอื่น ๆ ระบบจะนับรวมเฉพาะสินค้าที่เก็บอยู่ในสถานที่จัดเก็บสินค้าทั้งหมดที่มีประเภทเป็น "
 "'ภายใน' เท่านั้น"
 
@@ -207,7 +207,8 @@ msgstr "สร้างเมื่อ"
 msgid ""
 "Date to determine the expired lots and serial numbers using the filter "
 "\"Expiration Alerts\"."
-msgstr "วันที่เพื่อระบุล็อตที่หมดอายุและหมายเลขซีเรียลโดยใช้ตัวกรอง \"การแจ้งเตือนการหมดอายุ\""
+msgstr ""
+"วันที่เพื่อระบุล็อตที่หมดอายุและหมายเลขซีเรียลโดยใช้ตัวกรอง \"การแจ้งเตือนการหมดอายุ\""
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.view_move_form_expiry
@@ -325,8 +326,8 @@ msgid ""
 msgstr ""
 "จำนวนที่คาดการณ์ (คำนวณเป็นจำนวนในมือ - ขาออก + ขาเข้า - ปริมาณที่ต้องการเอาออก)\n"
 "ในบริบทที่มีสถานที่เก็บสินค้าแห่งเดียว ซึ่งรวมถึงสินค้าที่จัดเก็บไว้ในสถานที่นี้ หรือสถานที่ย่อยอื่นๆ\n"
-"ในบริบทของคลังสินค้าเดียวเดียว ซึ่งรวมถึงสินค้าที่จัดเก็บไว้ในสถานที่เก็บสินค้าของคลังสินค้านี้ "
-"หรือสถานที่ย่อยอื่น ๆ \n"
+"ในบริบทของคลังสินค้าเดียวเดียว ซึ่งรวมถึงสินค้าที่จัดเก็บไว้ในสถานที่เก็บสินค้าของคลังสินค้านี้ หรือสถาน"
+"ที่ย่อยอื่น ๆ \n"
 "มิเช่นนั้น จะรวมถึงสินค้าที่จัดเก็บไว้ในสถานที่เก็บสินค้าที่มีประเภท 'ภายใน'"
 
 #. module: product_expiry
@@ -391,8 +392,8 @@ msgid ""
 "stock after production) after which the goods may become dangerous and must "
 "not be consumed. It will be computed on the lot/serial number."
 msgstr ""
-"จำนวนวันหลังจากได้รับสินค้า (จากผู้ขายหรือในสต็อกหลังการผลิต) "
-"ซึ่งหลังจากนั้นสินค้าอาจเกิดอันตรายและห้ามบริโภค โดยจะคำนวณตามล็อต/หมายเลขซีเรียล"
+"จำนวนวันหลังจากได้รับสินค้า (จากผู้ขายหรือในสต็อกหลังการผลิต) ซึ่งหลังจากนั้นสินค้าอาจเกิดอันตรายแ"
+"ละห้ามบริโภค โดยจะคำนวณตามล็อต/หมายเลขซีเรียล"
 
 #. module: product_expiry
 #: model:ir.model.fields,help:product_expiry.field_product_product__alert_time
@@ -402,8 +403,8 @@ msgid ""
 "raised on the lot/serial number. It will be computed on the lot/serial "
 "number."
 msgstr ""
-"จำนวนวันก่อนวันหมดอายุซึ่งหลังจากนั้นควรแจ้งเตือนล็อต/หมายเลขซีเรียล โดยจะคำนวณตามล็อต/"
-"หมายเลขซีเรียล"
+"จำนวนวันก่อนวันหมดอายุซึ่งหลังจากนั้นควรแจ้งเตือนล็อต/หมายเลขซีเรียล โดยจะคำนวณตามล็อต/หมายเ"
+"ลขซีเรียล"
 
 #. module: product_expiry
 #: model:ir.model.fields,help:product_expiry.field_product_product__removal_time
@@ -413,8 +414,8 @@ msgid ""
 "removed from the stock and not be counted in the Fresh On Hand Stock "
 "anymore.It will be computed on the lot/serial number."
 msgstr ""
-"จำนวนวันก่อนวันหมดอายุที่สินค้าควรถูกนำออกจากสต็อก และไม่ถูกนับเป็นสินค้าคงเหลือที่สดใหม่อีกต่อไป "
-"ระบบจะคำนวณข้อมูลนี้จากล็อตหรือหมายเลขซีเรียล"
+"จำนวนวันก่อนวันหมดอายุที่สินค้าควรถูกนำออกจากสต็อก และไม่ถูกนับเป็นสินค้าคงเหลือที่สดใหม่อีกต่อไป ร"
+"ะบบจะคำนวณข้อมูลนี้จากล็อตหรือหมายเลขซีเรียล"
 
 #. module: product_expiry
 #: model:ir.model.fields,help:product_expiry.field_product_product__use_time
@@ -424,8 +425,8 @@ msgid ""
 "deteriorating, without being dangerous yet. It will be computed on the lot/"
 "serial number."
 msgstr ""
-"จำนวนวันก่อนวันหมดอายุ หลังจากนั้นสินค้าเริ่มเสื่อมสภาพโดยยังไม่เป็นอันตราย โดยจะคำนวณตามล็อต/"
-"หมายเลขซีเรียล"
+"จำนวนวันก่อนวันหมดอายุ หลังจากนั้นสินค้าเริ่มเสื่อมสภาพโดยยังไม่เป็นอันตราย โดยจะคำนวณตามล็อต/ห"
+"มายเลขซีเรียล"
 
 #. module: product_expiry
 #: model:ir.model.fields,help:product_expiry.field_stock_quant__available_quantity
@@ -433,8 +434,8 @@ msgid ""
 "On hand quantity which hasn't been reserved on a transfer and is still "
 "fresh, in the default unit of measure of the product"
 msgstr ""
-"ปริมาณสินค้าคงเหลือที่ยังไม่ได้ถูกจองสำหรับการโอน และยังคงอยู่ในสภาพใหม่ "
-"โดยแสดงเป็นหน่วยวัดหลักของสินค้า"
+"ปริมาณสินค้าคงเหลือที่ยังไม่ได้ถูกจองสำหรับการโอน และยังคงอยู่ในสภาพใหม่ โดยแสดงเป็นหน่วยวัดหลัก"
+"ของสินค้า"
 
 #. module: product_expiry
 #: model:ir.model.fields,field_description:product_expiry.field_expiry_picking_confirmation__picking_ids
@@ -536,7 +537,8 @@ msgstr "ถึงวันที่แจ้งเตือนสำหรับ
 msgid ""
 "This is the date on which the goods with this Serial Number may become "
 "dangerous and must not be consumed."
-msgstr "นี่คือวันที่สินค้าที่มีหมายเลขซีเรียลนี้อาจเป็นอันตรายและจะต้องไม่ได้รับการบริโภค"
+msgstr ""
+"นี่คือวันที่สินค้าที่มีหมายเลขซีเรียลนี้อาจเป็นอันตรายและจะต้องไม่ได้รับการบริโภค"
 
 #. module: product_expiry
 #: model:ir.model.fields,help:product_expiry.field_stock_lot__removal_date
@@ -546,16 +548,16 @@ msgid ""
 "removed from the stock and not be counted in the Fresh On Hand Stock "
 "anymore. This date will be used in FEFO removal strategy."
 msgstr ""
-"นี่คือวันที่สินค้าที่มีหมายเลขซีเรียลนี้ควรถูกนำออกจากสต็อก "
-"และไม่นำมานับรวมในสินค้าคงเหลือที่ยังสดใหม่อีกต่อไป วันที่นี้จะถูกใช้ในกลยุทธ์การเบิกสินค้าตาม FEFO "
-"(First Expired, First Out)"
+"นี่คือวันที่สินค้าที่มีหมายเลขซีเรียลนี้ควรถูกนำออกจากสต็อก และไม่นำมานับรวมในสินค้าคงเหลือที่ยังสดใหม่"
+"อีกต่อไป วันที่นี้จะถูกใช้ในกลยุทธ์การเบิกสินค้าตาม FEFO (First Expired, First Out)"
 
 #. module: product_expiry
 #: model:ir.model.fields,help:product_expiry.field_stock_lot__use_date
 msgid ""
 "This is the date on which the goods with this Serial Number start "
 "deteriorating, without being dangerous yet."
-msgstr "นี่คือวันที่สินค้าที่มีหมายเลขซีเรียลเริ่มเสื่อมสภาพโดยยังไม่เป็นอันตราย"
+msgstr ""
+"นี่คือวันที่สินค้าที่มีหมายเลขซีเรียลเริ่มเสื่อมสภาพโดยยังไม่เป็นอันตราย"
 
 #. module: product_expiry
 #. odoo-javascript
@@ -628,8 +630,8 @@ msgid ""
 "expired or should at least be removed from stock.\n"
 "Do you confirm you want to proceed?"
 msgstr ""
-"คุณกำลังจะจัดส่งสินค้า %(product_name)s, %(lot_name)s ซึ่งหมดอายุแล้ว "
-"หรือควรถูกนำออกจากสต็อก \n"
+"คุณกำลังจะจัดส่งสินค้า %(product_name)s, %(lot_name)s ซึ่งหมดอายุแล้ว หรือควรถูกนำออกจากส"
+"ต็อก \n"
 "คุณยืนยันที่จะดำเนินการต่อหรือไม่?"
 
 #. module: product_expiry

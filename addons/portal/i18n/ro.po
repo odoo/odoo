@@ -19,8 +19,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-18 17:40+0000\n"
-"PO-Revision-Date: 2026-12-05 18:33+0000\n"
+"POT-Creation-Date: 2026-12-11 17:39+0000\n"
+"PO-Revision-Date: 2026-12-08 09:29+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/portal/"
 "ro/>\n"
@@ -48,15 +48,15 @@ msgstr ""
 "\n"
 "Acest modul adaugă codul de bază necesar pentru un portal de clienți complet "
 "integrat.\n"
-"Conține clasa de bază a controlerului și șabloanele de bază. Modulele de "
-"business\n"
-"vor adăuga propriile șabloane și controlere pentru a extinde portalul "
-"clienților.\n"
+"Conține clasa de bază a controlerului și șabloanele de bază. Modulele "
+"suplimentare\n"
+"vor adăuga propriile șabloane și controlere pentru a extinde\n"
+"portalul clienților.\n"
 "\n"
-"Acest modul conține cea mai mare parte a codului provenit din website_portal "
-"din Odoo v10. Scopul\n"
+"Acest modul conține cea mai mare parte a codului provenit din modulul "
+"website_portal din Odoo v10. Scopul\n"
 "acestui modul este să permită afișarea unui portal de clienți fără\n"
-"o dependență de capabilitățile de editare și personalizare ale site-ului web."
+"a depinde de funcțiile de editare și personalizare ale site-ului web."
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -66,8 +66,8 @@ msgstr "pentru a vă valida acțiunea."
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "\"Authorization\": f\"bearer {mcp_key}\","
-msgstr "\"Authorization\": f\"bearer {mcp_key}\","
+msgid "\"Authorization\": f\"bearer {api_key}\","
+msgstr ""
 
 #. module: portal
 #. odoo-javascript
@@ -1138,12 +1138,12 @@ msgid ""
 "                        If necessary, you can fix any contact's email "
 "address directly in the list."
 msgstr ""
-"Selectați contactele care ar trebui să aparțină portalului din lista de mai "
+"Selectați contactele care ar trebui să aibă acces la portal din lista de mai "
 "jos.\n"
-"                        Adresa de email a fiecărui contact selectat trebuie "
-"să fie valabilă și unică.\n"
-"                        Dacă este necesar, puteți repara adresa de email a "
-"oricărui contact direct în listă."
+"                        Adresa de e-mail a fiecărui contact selectat trebuie "
+"să fie validă și unică.\n"
+"                        Dacă este necesar, puteți corecta adresa de e-mail a "
+"oricărui contact direct din listă."
 
 #. module: portal
 #. odoo-javascript
@@ -1374,7 +1374,8 @@ msgstr ""
 #. module: portal
 #: model:ir.model.fields,help:portal.field_portal_wizard__welcome_message
 msgid "This text is included in the email sent to new users of the portal."
-msgstr "Textul este inclus în e-mailul trimis noilor utilizatori ai portalului."
+msgstr ""
+"Textul este inclus în e-mailul trimis noilor utilizatori ai portalului."
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__name
@@ -1526,6 +1527,12 @@ msgstr "Cod poștal"
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
+msgid "api_key = os.environ[\"ODOO_API_KEY\"]"
+msgstr ""
+
+#. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "e.g. \"Odoo MCP\""
 msgstr "de ex. „Odoo MCP”"
 
@@ -1553,12 +1560,6 @@ msgid "logged in"
 msgstr "conectat"
 
 #. module: portal
-#. odoo-javascript
-#: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "mcp_key = os.environ[\"ODOO_MCP_KEY\"]"
-msgstr "mcp_key = os.environ[\"ODOO_MCP_KEY\"]"
-
-#. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_record_sidebar
 msgid "odoo"
 msgstr "odoo"
@@ -1584,6 +1585,12 @@ msgstr "url = \""
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "your account details"
 msgstr "detaliile contului dvs."
+
+#~ msgid "\"Authorization\": f\"bearer {mcp_key}\","
+#~ msgstr "\"Authorization\": f\"bearer {mcp_key}\","
+
+#~ msgid "mcp_key = os.environ[\"ODOO_MCP_KEY\"]"
+#~ msgstr "mcp_key = os.environ[\"ODOO_MCP_KEY\"]"
 
 #~ msgid "Confirm"
 #~ msgstr "Confirmă"

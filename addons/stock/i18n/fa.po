@@ -28,23 +28,23 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:36+0000\n"
-"PO-Revision-Date: 2026-08-31 21:13+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/stock/"
+"POT-Creation-Date: 2026-12-11 17:36+0000\n"
+"PO-Revision-Date: 2026-12-12 16:33+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/stock/"
 "fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_location.py:0
 msgid "\t--Empty--"
-msgstr ""
+msgstr "\t--خالی--"
 
 #. module: stock
 #. odoo-python
@@ -81,6 +81,22 @@ msgid ""
 "    - Minute: %(min)s\n"
 "    - Second: %(sec)s\n"
 msgstr ""
+"\n"
+"اگر چند محصول دارای یک پیشوند باشند، توالی مشترکی خواهند داشت؛ در غیر این "
+"صورت، توالی مخصوص به همان محصول خواهد بود.\n"
+"\n"
+"* راهنما (برای پیشوند):\n"
+"- سال جاری با قرن: %(year)s\n"
+"- سال جاری بدون قرن: %(y)s\n"
+"- ماه: %(month)s\n"
+"- روز: %(day)s\n"
+"- روز سال: %(doy)s\n"
+"- هفته سال: %(woy)s\n"
+"- روز هفته (۰: دوشنبه): %(weekday)s\n"
+"- ساعت ۰۰ تا ۲۴: %(h24)s\n"
+"- ساعت ۰۰ تا ۱۲: %(h12)s\n"
+"- دقیقه: %(min)s\n"
+"- ثانیه: %(sec)s\n"
 
 #. module: stock
 #. odoo-python
@@ -101,6 +117,10 @@ msgid ""
 "precision defined on the system.\n"
 "Please change the quantity done or the rounding precision in your settings."
 msgstr ""
+"\n"
+"تعداد انجام شده برای محصول %(product)s با دقت گرد کردن تعریف شده در سیستم "
+"مطابقت ندارد.\n"
+"لطفاً تعداد انجام شده یا دقت گرد کردن را در تنظیمات خود تغییر دهید."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking__state
@@ -139,7 +159,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock/models/stock_lot.py:0
 msgid " - Product: %(product)s, Lot/Serial Number: %(lot)s"
-msgstr ""
+msgstr " - محصول: %(product)s، شماره سریال/سری ساخت: %(lot)s"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_location__cyclic_inventory_frequency
@@ -166,49 +186,49 @@ msgstr "%(name)s (کپی)(%(id)s)"
 #. odoo-python
 #: code:addons/stock/models/stock_warehouse.py:0
 msgid "%(name)s Sequence cross dock"
-msgstr ""
+msgstr "%(name)s توالی انبار عبوری"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_warehouse.py:0
 msgid "%(name)s Sequence in"
-msgstr ""
+msgstr "%(name)s توالی ورودی"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_warehouse.py:0
 msgid "%(name)s Sequence internal"
-msgstr ""
+msgstr "%(name)s توالی داخلی"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_warehouse.py:0
 msgid "%(name)s Sequence out"
-msgstr ""
+msgstr "%(name)s توالی خروجی"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_warehouse.py:0
 msgid "%(name)s Sequence packing"
-msgstr ""
+msgstr "%(name)s توالی بسته‌بندی"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_warehouse.py:0
 msgid "%(name)s Sequence picking"
-msgstr ""
+msgstr "%(name)s توالی برداشت"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_warehouse.py:0
 msgid "%(name)s Sequence quality control"
-msgstr ""
+msgstr "%(name)s توالی کنترل کیفی"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_warehouse.py:0
 msgid "%(name)s Sequence storage"
-msgstr ""
+msgstr "%(name)s توالی ذخیره‌سازی"
 
 #. module: stock
 #. odoo-python
@@ -217,24 +237,26 @@ msgid ""
 "%(operations)s have default source or destination locations within warehouse "
 "%(warehouse)s, therefore you cannot archive it."
 msgstr ""
+"%(operations)s در انبار %(warehouse)s دارای مکان‌های پیش‌فرض مبدأ یا مقصد است، "
+"بنابراین نمی‌توانید آن را بایگانی کنید."
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_picking_type.py:0
 msgid "%(picking_type)s : Detailed Moves"
-msgstr ""
+msgstr "%(picking_type)s : انتقال‌های تفصیلی"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
 msgid "%(product)s: Insufficient Quantity To Scrap"
-msgstr ""
+msgstr "%(product)s: مقدار برای اسقاط کافی نیست"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_picking_type.py:0
 msgid "%(warehouse)s Sequence %(code)s"
-msgstr ""
+msgstr "%(warehouse)s توالی %(code)s"
 
 #. module: stock
 #. odoo-python
@@ -274,13 +296,14 @@ msgstr "%s روز"
 #. odoo-python
 #: code:addons/stock/models/stock_picking_batch.py:0
 msgid "%s was removed from the batch, no quantity processed"
-msgstr ""
+msgstr "%s از دسته حذف شد و هیچ مقداری پردازش نشد"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_picking.py:0
 msgid "%s: Can't split: quantities done can't be above demand"
 msgstr ""
+"%s: امکان تقسیم وجود ندارد: مقدار انجام‌شده نمی‌تواند بیشتر از تقاضا باشد"
 
 #. module: stock
 #. odoo-python
@@ -289,6 +312,8 @@ msgid ""
 "%s: Nothing to split, all demand is done. For split you need at least one "
 "line not fully fulfilled"
 msgstr ""
+"%s: چیزی برای تقسیم وجود ندارد، کل تقاضا انجام شده است. برای امکان تقسیم، "
+"حداقل باید دارای یک سطر باشید که کاملاً انجام نشده باشد."
 
 #. module: stock
 #. odoo-python
@@ -297,11 +322,13 @@ msgid ""
 "%s: Nothing to split. Fill the quantities you want in a new transfer in the "
 "done quantities"
 msgstr ""
+"%s: چیزی برای تقسیم وجود ندارد. مقادیری را که می‌خواهید در انتقال جدید باشند، "
+"در مقادیر انجام‌شده وارد کنید."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.lot_barcode_4x12_label
 msgid "&amp;nbsp;"
-msgstr ""
+msgstr "&amp;nbsp;"
 
 #. module: stock
 #: model:ir.actions.report,print_report_name:stock.action_report_inventory
@@ -362,6 +389,11 @@ msgid ""
 "* Available: The product of the stock move is reserved.\n"
 "* Done: The product has been transferred and the transfer has been confirmed."
 msgstr ""
+"* جدید: انتقال انبار ایجاد شده اما تأیید نشده است.\n"
+"* در انتظار انتقال دیگر: یک انتقال انبار مرتبط باید قبل از این انجام شود.\n"
+"* در انتظار: انتقال انبار تأیید شده اما کالا قابل رزرو نیست.\n"
+"* موجود: کالای مربوط به انتقال انبار رزرو شده است.\n"
+"* انجام شده: کالا منتقل شده و انتقال تأیید شده است."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_location__usage
@@ -385,12 +417,25 @@ msgid ""
 "* Transit: Counterpart location that should be used for inter-company or "
 "inter-warehouses operations"
 msgstr ""
+"* فروشنده: مکان مجازی که نشان‌دهنده مکان مبدأ برای کالاهای دریافتی از "
+"فروشندگان شما است\n"
+"* مجازی: مکان مجازی که برای ایجاد ساختار سلسله‌مراتبی برای انبار شما با تجمیع "
+"مکان‌های زیرمجموعه آن استفاده می‌شود. نمی‌تواند مستقیماً حاوی کالا باشد\n"
+"* داخلی: مکان‌های فیزیکی داخل انبارهای شما،\n"
+"* مشتری: مکان مجازی که نشان‌دهنده مکان مقصد برای کالاهای ارسالی به مشتریان شما "
+"است\n"
+"* کسری انبار: مکان مجازی که به عنوان طرف مقابل برای عملیات انبارداری انجام "
+"شده جهت اصلاح سطح موجودی (انبارگردانی فیزیکی) عمل می‌کند\n"
+"* تولید: مکان مجازی طرف مقابل برای عملیات تولید. یعنی این مکان قطعات را مصرف "
+"و محصولات نهایی را تولید می‌کند\n"
+"* ترانزیت: مکان طرف مقابل که باید برای عملیات بین شرکتی یا بین انبارها "
+"استفاده شود"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_rule.py:0
 msgid "+ %d days"
-msgstr ""
+msgstr "+ %d روز"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_stock_rule
@@ -414,7 +459,7 @@ msgstr ""
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_replenishment_info
 msgid "/day"
-msgstr ""
+msgstr "/روز"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_orderpoint_snooze__predefined_date__day
@@ -451,6 +496,8 @@ msgid ""
 "<br/>\n"
 "                Want to speed up operations?"
 msgstr ""
+"<br/>\n"
+"                می‌خواهید به عملیات سرعت ببخشید؟"
 
 #. module: stock
 #. odoo-python
@@ -469,6 +516,8 @@ msgid ""
 "<br>If the products are not available in <b>%s</b>, a rule will be triggered "
 "to bring the missing quantity in this location."
 msgstr ""
+"<br>اگر محصولات در <b>%s</b> موجود نباشند، یک قانون برای انتقال مقدار کمبود "
+"در این مکان فعال می‌شود."
 
 #. module: stock
 #. odoo-python
@@ -477,6 +526,8 @@ msgid ""
 "<br>The products will be moved towards <b>%(destination)s</b>, <br/> as "
 "specified from <b>%(operation)s</b> destination."
 msgstr ""
+"<br>محصولات به سمت <b>%(destination)s</b> منتقل خواهند شد، <br/> همان‌طور که "
+"از مقصد <b>%(operation)s</b> مشخص شده است."
 
 #. module: stock
 #: model:mail.template,body_html:stock.mail_template_data_stock_picking_recall
@@ -503,6 +554,27 @@ msgid ""
 "            </div>\n"
 "        "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"                <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"                    <t t-out=\"object.partner_id.display_name or ''\">Marc "
+"Demo</t> گرامی،<br><br>\n"
+"                    بدین‌وسیله به اطلاع می‌رسانیم که اقلام زیر از محموله تحویلی "
+"شما\n"
+"                    <strong><t t-out=\"object.name\">WH/OUT/EXAMPLE</t></"
+"strong> مشمول فراخوان محصول هستند:<br><br>\n"
+"\n"
+"                    <strong>محصول(ها):</strong><br>\n"
+"                    <t t-out=\"ctx.get('recalled_products_dict', {}).get(str"
+"(object.id))\">[EXAMPLE] Drawer</t><br><br>\n"
+"                    <strong>سری ساخت / شماره(های) سریال:</strong><br>\n"
+"                    <t t-out=\"ctx.get('recalled_lots_dict', {}).get(str"
+"(object.id))\">0000000000029</t><br><br>\n"
+"\n"
+"                    بابت مشکل پیش‌آمده پوزش می‌طلبیم.<br><br>\n"
+"                    با احترام،\n"
+"                </p>\n"
+"            </div>\n"
+"        "
 
 #. module: stock
 #: model:mail.template,body_html:stock.mail_template_data_delivery_confirmation
@@ -554,6 +626,52 @@ msgid ""
 "</div>\n"
 "        "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        سلام <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>"
+"،<br><br>\n"
+"        <t t-if=\"hasattr(object, 'delivery_type') and object.delivery_type "
+"== 'in_store'\">\n"
+"            سفارش شما تحویل گرفته شد.\n"
+"        </t>\n"
+"        <t t-else=\"\">\n"
+"            خوشحالیم به اطلاع شما برسانیم که سفارشتان ارسال شد.\n"
+"        </t>\n"
+"        <t t-if=\"hasattr(object, 'carrier_tracking_ref') and "
+"object.carrier_tracking_ref\">\n"
+"            کد رهگیری مرسوله شما:\n"
+"            <strong>\n"
+"            <t t-if=\"object.carrier_tracking_url\">\n"
+"                <t t-set=\"multiple_carrier_tracking\" t-"
+"value=\"object.get_multiple_carrier_tracking()\"></t>\n"
+"                <t t-if=\"multiple_carrier_tracking\">\n"
+"                    <t t-foreach=\"multiple_carrier_tracking\" t-as=\"line\">"
+"\n"
+"                        <br><a t-att-href=\"line[1]\" target=\"_blank\" t-"
+"out=\"line[0] or ''\"></a>\n"
+"                    </t>\n"
+"                </t>\n"
+"                <t t-else=\"\">\n"
+"                    <a t-attf-href=\"{{ object.carrier_tracking_url }}\" "
+"target=\"_blank\" t-out=\"object.carrier_tracking_ref or ''\"></a>.\n"
+"                </t>\n"
+"            </t>\n"
+"            <t t-else=\"\">\n"
+"                <t t-out=\"object.carrier_tracking_ref or ''\"></t>.\n"
+"            </t>\n"
+"            </strong>\n"
+"        </t>\n"
+"        <br><br>\n"
+"        برای جزئیات بیشتر، برگه تحویل سفارش پیوست شده است.<br><br>\n"
+"        با سپاس،\n"
+"        <t t-if=\"user.signature\">\n"
+"            <br>\n"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
+"out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
+"        </t>\n"
+"    </p>\n"
+"</div>\n"
+"        "
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_batch_card
@@ -561,6 +679,8 @@ msgid ""
 "<i class=\"oi oi-filled text-primary me-2\" data-icon=\"calendar_today\" "
 "title=\"Calendar\"/>"
 msgstr ""
+"<i class=\"oi oi-filled text-primary me-2\" data-icon=\"calendar_today\" "
+"title=\"تقویم\"/>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking
@@ -569,31 +689,35 @@ msgid ""
 "                                All products could not be reserved. Click on "
 "the \"Reserve\" button to try to reserve products."
 msgstr ""
+"<i class=\"oi\" data-icon=\"warning\"/>\n"
+"                                امکان رزرو همه محصولات وجود نداشت. برای تلاش "
+"دوباره جهت رزرو محصولات، روی دکمه \"رزرو\" کلیک کنید."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_type_kanban
 msgid "<span class=\"col-6\">Back Orders</span>"
-msgstr ""
+msgstr "<span class=\"col-6\">سفارش‌های معوق</span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_type_kanban
 msgid "<span class=\"col-6\">Late</span>"
-msgstr ""
+msgstr "<span class=\"col-6\">تأخیردار</span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_type_kanban
 msgid "<span class=\"col-6\">Waiting</span>"
-msgstr ""
+msgstr "<span class=\"col-6\">در انتظار</span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_report_delivery_no_package_section_line
 msgid "<span class=\"ms-1\">Products with no package assigned</span>"
 msgstr ""
+"<span class=\"ms-1\">محصولاتی که بسته‌ای برای آنها در نظر گرفته نشده است</span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_package_barcode
 msgid "<span class=\"mt0 float-start\">No assigned package</span>"
-msgstr ""
+msgstr "<span class=\"mt0 float-start\">بسته‌ای تخصیص نیافته است</span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
@@ -601,6 +725,8 @@ msgid ""
 "<span class=\"o_form_label fw-bold\" invisible=\"batch_creation_type == "
 "'manual'\">Grouping by</span>"
 msgstr ""
+"<span class=\"o_form_label fw-bold\" invisible=\"batch_creation_type == "
+"'manual'\">گروه‌بندی بر اساس</span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
@@ -608,11 +734,13 @@ msgid ""
 "<span class=\"o_form_label fw-bold\" invisible=\"batch_creation_type == "
 "'manual'\">Maximum</span>"
 msgstr ""
+"<span class=\"o_form_label fw-bold\" invisible=\"batch_creation_type == "
+"'manual'\">حداکثر</span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
 msgid "<span class=\"o_form_label\">Scannable Package Contents</span>"
-msgstr ""
+msgstr "<span class=\"o_form_label\">محتوای بسته قابل اسکن</span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
@@ -633,7 +761,7 @@ msgstr "<span class=\"o_stat_text\">موقعیت</span>"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_warehouse
 msgid "<span class=\"o_stat_text\">Locations</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">مکان‌ها</span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.product_form_view_procurement_button
@@ -644,7 +772,7 @@ msgstr "<span class=\"o_stat_text\">شماره‌های لات/سریال</span>
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_partner_stock_warnings_form
 msgid "<span class=\"o_stat_text\">Lots/Serial Numbers</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">سری‌های ساخت/شماره‌های سریال</span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.product_form_view_procurement_button
@@ -684,7 +812,7 @@ msgstr "<span class=\"o_stat_text\">خروج:</span>"
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_batch_form
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
 msgid "<span class=\"o_stat_text\">Packages</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">بسته‌ها</span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.product_form_view_procurement_button
@@ -699,9 +827,8 @@ msgstr "<span class=\"o_stat_text\">مسیرها</span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_production_lot_form
-#, fuzzy
 msgid "<span class=\"o_stat_text\">Scraps</span>"
-msgstr "<span class=\"o_stat_text\">ضایعات</span>"
+msgstr "<span class=\"o_stat_text\">اسقاط‌ها</span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.product_template_form_view_procurement_button
@@ -722,6 +849,9 @@ msgid ""
 "                                            Forecasted\n"
 "                                        </span>"
 msgstr ""
+"<span class=\"o_stat_value text-muted\">\n"
+"                                            پیش‌بینی‌شده\n"
+"                                        </span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.product_view_kanban_catalog
@@ -729,16 +859,18 @@ msgid ""
 "<span class=\"text-muted small\"> Available</span>\n"
 "                            <span> / </span>"
 msgstr ""
+"<span class=\"text-muted small\"> موجود</span>\n"
+"                            <span> / </span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.product_view_kanban_catalog
 msgid "<span class=\"text-muted small\"> On Hand</span>"
-msgstr ""
+msgstr "<span class=\"text-muted small\"> موجودی فعلی</span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.product_template_kanban_stock_view
 msgid "<span class=\"text-muted\">On Hand</span>"
-msgstr ""
+msgstr "<span class=\"text-muted\">موجودی فعلی</span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_replenishment_info
@@ -746,6 +878,8 @@ msgid ""
 "<span class=\"text-muted\">When forecasted inventory reaches the minimum, "
 "replenish to reach maximum.</span>"
 msgstr ""
+"<span class=\"text-muted\">وقتی موجودی پیش‌بینی‌شده به حداقل برسد، تا رسیدن به "
+"حداکثر تجدید موجودی می‌شود.</span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
@@ -760,7 +894,7 @@ msgstr "<span><strong>آدرس مشتری:</strong></span>"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_return_slip
 msgid "<span>OBTRETU</span>"
-msgstr ""
+msgstr "<span>OBTRETU</span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
@@ -770,12 +904,12 @@ msgstr "<span>مقدارهای باقیمانده هنوز تحویل نشده �
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_type_kanban
 msgid "<span>View</span>"
-msgstr ""
+msgstr "<span>مشاهده</span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_location_form
 msgid "<span>days</span>"
-msgstr ""
+msgstr "<span>روز</span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_package_type_form
@@ -802,12 +936,12 @@ msgstr "<strong>بارکد</strong>"
 #: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
 #: model_terms:ir.ui.view,arch_db:stock.report_picking
 msgid "<strong>Contact</strong>"
-msgstr ""
+msgstr "<strong>مخاطب</strong>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
 msgid "<strong>Customer</strong>"
-msgstr ""
+msgstr "<strong>مشتری</strong>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
@@ -817,12 +951,12 @@ msgstr "<strong>تحویل شده</strong>"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking
 msgid "<strong>Delivery Address:</strong>"
-msgstr ""
+msgstr "<strong>آدرس تحویل:</strong>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
 msgid "<strong>Delivery Address</strong>"
-msgstr ""
+msgstr "<strong>آدرس تحویل</strong>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking
@@ -832,7 +966,7 @@ msgstr "<strong>آدرس تحویل</strong>"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking
 msgid "<strong>Done Date:</strong>"
-msgstr ""
+msgstr "<strong>تاریخ انجام:</strong>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_inventory_conflict_form_view
@@ -847,12 +981,12 @@ msgstr ""
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "<strong>FROM</strong>"
-msgstr ""
+msgstr "<strong>از</strong>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking
 msgid "<strong>From:</strong>"
-msgstr ""
+msgstr "<strong>از:</strong>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
@@ -863,12 +997,12 @@ msgstr "<strong>از</strong>"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking
 msgid "<strong>Instructions:</strong>"
-msgstr ""
+msgstr "<strong>دستورالعمل:</strong>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "<strong>Lot/Serial Number</strong>"
-msgstr ""
+msgstr "<strong>سری ساخت/شماره سریال</strong>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_warehouse_orderpoint_kanban
@@ -884,7 +1018,7 @@ msgstr "<strong>حداقل تعداد:</strong>"
 #: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
 #: model_terms:ir.ui.view,arch_db:stock.report_picking
 msgid "<strong>Operator:</strong>"
-msgstr ""
+msgstr "<strong>اپراتور:</strong>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking
@@ -894,7 +1028,7 @@ msgstr "<strong>سفارش:</strong>"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
 msgid "<strong>Order</strong>"
-msgstr ""
+msgstr "<strong>سفارش</strong>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
@@ -914,12 +1048,12 @@ msgstr "<strong>نوع بسته:</strong>"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "<strong>Package</strong>"
-msgstr ""
+msgstr "<strong>بسته</strong>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "<strong>Product Barcode</strong>"
-msgstr ""
+msgstr "<strong>بارکد محصول</strong>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
@@ -941,7 +1075,7 @@ msgstr "<strong>آدرس گیرنده</strong>"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "<strong>Responsible:</strong>"
-msgstr ""
+msgstr "<strong>مسئول:</strong>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
@@ -958,7 +1092,7 @@ msgstr "<strong>تاریخ برنامه ریزی شده:</strong>"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
 msgid "<strong>Shipping Date</strong>"
-msgstr ""
+msgstr "<strong>تاریخ ارسال</strong>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
@@ -973,7 +1107,7 @@ msgstr "<strong>وضعیت:</strong>"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "<strong>TO</strong>"
-msgstr ""
+msgstr "<strong>به</strong>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.message_head
@@ -988,12 +1122,12 @@ msgstr "<strong>به</strong>"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
 msgid "<strong>Warehouse Address</strong>"
-msgstr ""
+msgstr "<strong>آدرس انبار</strong>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking
 msgid "<strong>Warehouse:</strong>"
-msgstr ""
+msgstr "<strong>انبار:</strong>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_package_destination_form_view
@@ -1003,7 +1137,7 @@ msgstr "<strong>کجا می‌خواهید محصولات را ارسال کنی
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "<strong>→</strong>"
-msgstr ""
+msgstr "<strong>←</strong>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_warn_insufficient_qty_scrap_form_view
@@ -1021,6 +1155,8 @@ msgstr "یک بارکد فقط می‌تواند به یک نوع بسته اخ�
 msgid ""
 "A package can't have one of its contained packages as destination container."
 msgstr ""
+"یک بسته نمی‌تواند یکی از بسته‌های موجود در خود را به عنوان بسته مقصد داشته "
+"باشد."
 
 #. module: stock
 #. odoo-python
@@ -1032,6 +1168,11 @@ msgid ""
 "Concerned package(s):\n"
 "%(package_names)s"
 msgstr ""
+"یک بسته نمی‌تواند در یک انتقال چند بار جابه‌جا شود یا میان چند مکان تقسیم "
+"شود.\n"
+"\n"
+"بسته(های) مربوط:\n"
+"%(package_names)s"
 
 #. module: stock
 #: model:ir.model.constraint,message:stock.constraint_stock_warehouse_orderpoint_product_location_check
@@ -1050,6 +1191,9 @@ msgid ""
 "number of lines if the transfer is added to it.\n"
 "Leave this value as '0' if no line limit."
 msgstr ""
+"اگر افزودن یک انتقال باعث شود تعداد سطرهای دسته از این عدد بیشتر شود، آن "
+"انتقال به‌طور خودکار به دسته اضافه نمی‌شود.\n"
+"اگر محدودیتی برای تعداد سطرها ندارید، این مقدار را '0' بگذارید."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__batch_max_pickings
@@ -1058,6 +1202,9 @@ msgid ""
 "number of transfers.\n"
 "Leave this value as '0' if no transfer limit."
 msgstr ""
+"اگر افزودن یک انتقال باعث شود تعداد انتقال‌های دسته از این عدد بیشتر شود، آن "
+"انتقال به‌طور خودکار به دسته اضافه نمی‌شود.\n"
+"اگر محدودیتی برای تعداد انتقال‌ها ندارید، این مقدار را '0' بگذارید."
 
 #. module: stock
 #: model:res.groups,name:stock.group_warning_stock
@@ -1067,7 +1214,7 @@ msgstr "می توان یک اخطار برای شریک تنظیم کرد (مو�
 #. module: stock
 #: model:ir.model,name:stock.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "گروه‌های دسترسی"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_rule__action
@@ -1107,7 +1254,6 @@ msgstr "فعالیت ها"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_internal_search
-#, fuzzy
 msgid "Activities of"
 msgstr "فعالیت‌های"
 
@@ -1122,9 +1268,8 @@ msgstr "دکوراسیون استثنایی فعالیت"
 #: model:ir.model.fields,field_description:stock.field_stock_lot__activity_plans_ids
 #: model:ir.model.fields,field_description:stock.field_stock_picking__activity_plans_ids
 #: model:ir.model.fields,field_description:stock.field_stock_picking_batch__activity_plans_ids
-#, fuzzy
 msgid "Activity Plans"
-msgstr "برنامه های فعالیت"
+msgstr "برنامه‌های فعالیت"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_lot__activity_state
@@ -1155,7 +1300,7 @@ msgstr "نمایش فعالیت"
 #: code:addons/stock/models/stock_picking.py:0
 #: code:addons/stock/wizard/stock_add_to_wave.py:0
 msgid "Add Operations"
-msgstr ""
+msgstr "افزودن عملیات"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
@@ -1171,7 +1316,7 @@ msgstr "افزودن سری/شماره سریال"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_view_batch_tree_ref
 msgid "Add a move line"
-msgstr ""
+msgstr "افزودن سطر انتقال"
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.action_location_form
@@ -1191,7 +1336,7 @@ msgstr "افزودن یک دسته ذخیره سازی جدید"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_view_batch_tree_ref
 msgid "Add a transfer"
-msgstr ""
+msgstr "افزودن انتقال"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
@@ -1242,7 +1387,7 @@ msgstr "اضافه کردن خط: %s"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_to_batch_form
 msgid "Add pickings to"
-msgstr ""
+msgstr "افزودن برداشت‌ها به"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
@@ -1253,24 +1398,24 @@ msgstr "بررسی های کیفیت را به عملیات انتقال خود 
 #: model_terms:ir.ui.view,arch_db:stock.stock_add_to_wave_form
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_to_batch_form
 msgid "Add to"
-msgstr ""
+msgstr "افزودن به"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_add_to_wave_form
 #: model_terms:ir.ui.view,arch_db:stock.view_move_line_tree_detailed
 msgid "Add to Batch"
-msgstr ""
+msgstr "افزودن به دسته"
 
 #. module: stock
 #: model:ir.actions.act_window,name:stock.stock_add_to_wave_action_stock_picking
 #: model:ir.actions.act_window,name:stock.stock_picking_to_batch_action_stock_picking
 msgid "Add to batch"
-msgstr ""
+msgstr "افزودن به دسته"
 
 #. module: stock
 #: model:ir.actions.act_window,name:stock.action_add_move_lines
 msgid "Add: Move Lines"
-msgstr ""
+msgstr "افزودن: سطرهای انتقال"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
@@ -1326,7 +1471,7 @@ msgstr "بعد"
 #: model:ir.model.fields.selection,name:stock.selection__stock_replenishment_info__based_on__last_year_3
 #: model:ir.model.fields.selection,name:stock.selection__stock_warehouse_orderpoint__min_max_based_on__last_year_3
 msgid "After next month last year"
-msgstr ""
+msgstr "بعد از ماه آینده سال گذشته"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
@@ -1341,12 +1486,12 @@ msgstr "همه دسته‌بندی‌ها"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package__all_children_package_ids
 msgid "All Children Package"
-msgstr ""
+msgstr "همه بسته‌های زیرمجموعه"
 
 #. module: stock
 #: model:ir.actions.act_window,name:stock.ir_module_module_action_delivery_provider_modules
 msgid "All Delivery Providers"
-msgstr ""
+msgstr "همه ارائه‌دهندگان خدمات ارسال"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_putaway_list
@@ -1382,14 +1527,14 @@ msgstr "همه انتقالات برگشتی"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_batch_form
 msgid "Allocation"
-msgstr ""
+msgstr "تخصیص"
 
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/allocation_report/allocation_report.xml:0
 #: model:ir.actions.client,name:stock.allocation_report_action
 msgid "Allocation Report"
-msgstr ""
+msgstr "گزارش تخصیص"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
@@ -1397,6 +1542,8 @@ msgid ""
 "Allow Make to Order, or automate PO, when a product is sold and get direct "
 "links between documents."
 msgstr ""
+"هنگام فروش محصول، امکان ساخت به سفارش یا خودکارسازی سفارش خرید را فراهم کنید "
+"و پیوند مستقیم بین اسناد داشته باشید."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_storage_category__allow_new_product
@@ -1411,7 +1558,7 @@ msgstr "محصولات مختلط جایز باشد"
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__allocated_location_id
 msgid "Allow to define the location where allocated products should be sent."
-msgstr ""
+msgstr "امکان تعیین مکانی که محصولات تخصیص‌یافته باید به آن ارسال شوند."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__allowed_location_ids
@@ -1421,12 +1568,12 @@ msgstr "مکان مجاز"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_batch__allowed_picking_ids
 msgid "Allowed Picking"
-msgstr ""
+msgstr "برداشت مجاز"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__allowed_replenishment_uom_ids
 msgid "Allowed Replenishment Uom"
-msgstr ""
+msgstr "واحد اندازه‌گیری تجدید موجودی مجاز"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_replenish__allowed_route_ids
@@ -1439,7 +1586,7 @@ msgstr "مسیر مجاز"
 #: model:ir.model.fields,field_description:stock.field_stock_move__allowed_uom_ids
 #: model:ir.model.fields,field_description:stock.field_stock_move_line__allowed_uom_ids
 msgid "Allowed Uom"
-msgstr ""
+msgstr "واحد اندازه‌گیری مجاز"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__create_backorder__always
@@ -1449,7 +1596,7 @@ msgstr "همیشه"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
 msgid "Annual Inventory Date"
-msgstr ""
+msgstr "تاریخ انبارگردانی سالانه"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_company__annual_inventory_month
@@ -1480,12 +1627,12 @@ msgstr ""
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_putaway_list
 msgid "Any Category"
-msgstr ""
+msgstr "هر دسته‌بندی"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_inventory_request_count_form_view
 msgid "Anyone"
-msgstr ""
+msgstr "هر کسی"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_rule_form
@@ -1500,7 +1647,7 @@ msgstr "قابل اعمال بر"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_route__package_type_selectable
 msgid "Applicable on Package Type"
-msgstr ""
+msgstr "قابل اعمال بر روی نوع بسته"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_route__product_selectable
@@ -1569,6 +1716,8 @@ msgid ""
 "Are you sure you want to proceed this transfer with moves that have no "
 "demand?"
 msgstr ""
+"آیا مطمئن هستید که می‌خواهید این انتقال را با جابه‌جایی‌هایی که تقاضا ندارند "
+"ادامه دهید؟"
 
 #. module: stock
 #. odoo-python
@@ -1578,13 +1727,17 @@ msgid ""
 "been used for this product, the change of unit of measure can not be done.If "
 "you want to change it, please archive the product and create a new one."
 msgstr ""
+"از آنجایی که واحدهای اندازه‌گیری دیگری (مثلاً: %(problem_uom)s) غیر از %(uom)s "
+"قبلاً برای این محصول استفاده شده است، تغییر واحد اندازه‌گیری امکان‌پذیر نیست. "
+"اگر می‌خواهید آن را تغییر دهید، لطفاً محصول را بایگانی کرده و یک محصول جدید "
+"ایجاد کنید."
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__res_company__picking_policy__direct
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking__move_type__direct
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__move_type__direct
 msgid "As soon as possible, with back orders"
-msgstr ""
+msgstr "در اسرع وقت، همراه با سفارش‌های معوق"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__create_backorder__ask
@@ -1595,7 +1748,7 @@ msgstr "پرسش"
 #. odoo-javascript
 #: code:addons/stock/static/src/stock_forecasted/forecasted_details.xml:0
 msgid "Assign"
-msgstr ""
+msgstr "تخصیص"
 
 #. module: stock
 #. odoo-javascript
@@ -1617,12 +1770,12 @@ msgstr "محول کردن به"
 #. odoo-javascript
 #: code:addons/stock/static/src/allocation_report/allocation_report.xml:0
 msgid "Assigned"
-msgstr ""
+msgstr "تخصیص‌یافته"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package__child_package_dest_ids
 msgid "Assigned Contained Packages"
-msgstr ""
+msgstr "بسته‌های محتوی تخصیص داده شده"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_internal_search
@@ -1638,7 +1791,7 @@ msgstr "اختصاص یافته به"
 #. odoo-python
 #: code:addons/stock/models/stock_picking.py:0
 msgid "Assigned to %s Responsible"
-msgstr ""
+msgstr "مسئول از طریق %s تعیین شد"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__reservation_method__at_confirm
@@ -1716,7 +1869,7 @@ msgstr "چاپ خودکار برگه بازگشت"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__batch_auto_confirm
 msgid "Auto-confirm"
-msgstr ""
+msgstr "تأیید خودکار"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_warehouse_orderpoint_tree_editable
@@ -1732,7 +1885,7 @@ msgstr "خودکار"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__auto_batch
 msgid "Automatic Batches"
-msgstr ""
+msgstr "دسته‌های خودکار"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_rule__auto
@@ -1747,22 +1900,22 @@ msgstr "خودکار بدون مرحله اضافه شده"
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__batch_group_by_partner
 msgid "Automatically group batches by contacts."
-msgstr ""
+msgstr "گروه‌بندی خودکار دسته‌ها بر اساس مخاطبان."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__batch_group_by_destination
 msgid "Automatically group batches by destination country."
-msgstr ""
+msgstr "گروه‌بندی خودکار دسته‌ها بر اساس کشور مقصد."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__batch_group_by_dest_loc
 msgid "Automatically group batches by their destination location."
-msgstr ""
+msgstr "گروه‌بندی خودکار دسته‌ها بر اساس مکان مقصد."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__batch_group_by_src_loc
 msgid "Automatically group batches by their source location."
-msgstr ""
+msgstr "گروه‌بندی خودکار دسته‌ها بر اساس مکان مبدأ."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__auto_batch
@@ -1770,6 +1923,7 @@ msgstr ""
 msgid ""
 "Automatically put pickings into batches as they are confirmed when possible."
 msgstr ""
+"در صورت امکان، برداشت‌ها هنگام تأیید به‌طور خودکار در دسته‌ها قرار می‌گیرند."
 
 #. module: stock
 #. odoo-javascript
@@ -1808,6 +1962,14 @@ msgid ""
 "Otherwise, this includes goods stored in any Stock Location with 'internal' "
 "type."
 msgstr ""
+"مقدار در دسترس (محاسبه‌شده به‌صورت: مقدار موجود - مقدار رزروشده - مقدار قابل "
+"حذف)\n"
+"در زمینه‌ای با یک مکان انبار، شامل کالاهای ذخیره‌شده در این مکان یا هر یک از "
+"زیرمکان‌های آن است.\n"
+"در زمینه‌ای با یک انبار، شامل کالاهای ذخیره‌شده در مکان انبار این انبار یا هر "
+"یک از زیرمکان‌های آن است.\n"
+"در غیر این صورت، شامل کالاهای ذخیره‌شده در هر مکان انبار از نوع 'internal' "
+"(داخلی) است."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__backorder_id
@@ -1885,28 +2047,28 @@ msgstr "بر پایه"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_orderpoint_suggest_form
 msgid "Based on average daily demands from"
-msgstr ""
+msgstr "بر اساس میانگین تقاضای روزانه از"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
 msgid "Batch"
-msgstr ""
+msgstr "دسته"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__batch_creation_type
 msgid "Batch Creation"
-msgstr ""
+msgstr "ایجاد دسته"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "Batch Name"
-msgstr ""
+msgstr "نام دسته"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__batch_properties_definition
 msgid "Batch Properties"
-msgstr ""
+msgstr "ویژگی‌های دسته"
 
 #. module: stock
 #. odoo-python
@@ -1922,53 +2084,53 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_batch_filter
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_internal_search
 msgid "Batch Transfer"
-msgstr ""
+msgstr "انتقال دسته‌ای"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_add_to_wave
 #: model:ir.model,name:stock.model_stock_picking_to_batch
 msgid "Batch Transfer Line"
-msgstr ""
+msgstr "سطر انتقال دسته‌ای"
 
 #. module: stock
 #: model:ir.actions.act_window,name:stock.stock_picking_batch_action
 #: model:ir.ui.menu,name:stock.stock_picking_batch_menu
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
 msgid "Batch Transfers"
-msgstr ""
+msgstr "انتقال‌های دسته‌ای"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_batch_filter
 msgid "Batch Transfers not finished"
-msgstr ""
+msgstr "انتقال‌های دسته‌ای تمام‌نشده"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_move_line__batch_id
 #: model:ir.model.fields,help:stock.field_stock_picking__batch_id
 msgid "Batch associated to this transfer"
-msgstr ""
+msgstr "دسته مرتبط با این انتقال"
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.stock_picking_batch_action
 msgid "Batch transfers"
-msgstr ""
+msgstr "انتقال‌های دسته‌ای"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_picking_batch.py:0
 msgid "Batch transfers cannot be merged with wave transfers and vice versa."
-msgstr ""
+msgstr "انتقال‌های دسته‌ای را نمی‌توان با انتقال‌های موجی ادغام کرد و برعکس."
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_picking_batch.py:0
 msgid "Batch transfers have been merged into the following transfer"
-msgstr ""
+msgstr "انتقال‌های دسته‌ای در انتقال زیر ادغام شدند"
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.stock_picking_batch_action
 msgid "Batch transfers lines"
-msgstr ""
+msgstr "سطرهای انتقال‌های دسته‌ای"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_config_settings__group_stock_picking_batch
@@ -1979,18 +2141,18 @@ msgstr "انتقال دسته ای، موجی و خوشه ای"
 #. odoo-python
 #: code:addons/stock/models/stock_picking_batch.py:0
 msgid "Batch/Wave transfers with different operation types cannot be merged."
-msgstr ""
+msgstr "انتقال‌های دسته‌ای/موجی با انواع عملیات متفاوت را نمی‌توان ادغام کرد."
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_picking_batch.py:0
 msgid "Batch/Wave transfers with different states cannot be merged."
-msgstr ""
+msgstr "انتقال‌های دسته‌ای/موجی با وضعیت‌های متفاوت را نمی‌توان ادغام کرد."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_type_kanban
 msgid "Batches"
-msgstr ""
+msgstr "دسته‌ها"
 
 #. module: stock
 #. odoo-python
@@ -2026,6 +2188,7 @@ msgstr "وزن کل"
 #: model_terms:ir.actions.act_window,help:stock.ir_module_module_action_delivery_provider_modules
 msgid "Buy Odoo Enterprise now to get more providers."
 msgstr ""
+"برای دسترسی به ارائه‌دهندگان بیشتر، همین حالا Odoo Enterprise را خریداری کنید."
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__product_template__store_by__lot
@@ -2047,7 +2210,7 @@ msgstr "با اساس شماره سریال منحصر به فرد"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
 msgid "By default, next physical inventory will be scheduled at this date"
-msgstr ""
+msgstr "به‌طور پیش‌فرض، انبارگردانی فیزیکی بعدی در این تاریخ برنامه‌ریزی می‌شود"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_move__procure_method
@@ -2074,19 +2237,18 @@ msgstr ""
 #. module: stock
 #: model:ir.model,name:stock.model_report_stock_fleet_report_cmr_batch
 msgid "CMR Batch Report"
-msgstr ""
+msgstr "گزارش دسته‌ای CMR"
 
 #. module: stock
 #: model:ir.model,name:stock.model_report_stock_fleet_report_cmr
 msgid "CMR Report"
-msgstr ""
+msgstr "گزارش CMR"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_warehouse.py:0
-#, fuzzy
 msgid "COPY"
-msgstr "COPY"
+msgstr "کپی"
 
 #. module: stock
 #: model:product.template,name:stock.product_cable_management_box_product_template
@@ -2118,6 +2280,8 @@ msgid ""
 "Can't move a container having packages in another location (%"
 "(old_location)s) to a different location (%(new_location)s)."
 msgstr ""
+"نمی‌توان کانتینری را که بسته‌هایی در مکان دیگری (%(old_location)s) دارد، به "
+"مکان متفاوتی (%(new_location)s) منتقل کرد."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_batch_form
@@ -2141,7 +2305,7 @@ msgstr "لغو شد"
 #. odoo-python
 #: code:addons/stock/wizard/stock_add_to_wave.py:0
 msgid "Cannot create wave transfers"
-msgstr ""
+msgstr "امکان ایجاد انتقال‌های موجی وجود ندارد"
 
 #. module: stock
 #. odoo-python
@@ -2179,7 +2343,7 @@ msgstr "دسته بندی ها"
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__wave_category_ids
 msgid "Categories to consider when grouping waves."
-msgstr ""
+msgstr "دسته‌بندی‌هایی که هنگام گروه‌بندی موج‌ها در نظر گرفته می‌شوند."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.product_search_form_view_stock_report
@@ -2219,6 +2383,7 @@ msgid ""
 "Changing the Lot/Serial number for move lines with different products is not "
 "allowed."
 msgstr ""
+"تغییر سری ساخت/شماره سریال سطرهای انتقالی که محصولات متفاوتی دارند مجاز نیست."
 
 #. module: stock
 #. odoo-python
@@ -2252,12 +2417,15 @@ msgid ""
 "Character(s) used to separate data contained within an aggregate barcode "
 "(i.e. a barcode containing multiple barcode encodings)"
 msgstr ""
+"کاراکتر(های) استفاده شده برای جدا کردن داده‌های موجود در بارکد تجمعی (یعنی "
+"بارکدی که شامل چند کدگذاری بارکد است)."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__print_label
 msgid ""
 "Check this box if you want to generate shipping label in this operation."
 msgstr ""
+"اگر می‌خواهید برچسب ارسال در این عملیات ایجاد شود، این گزینه را فعال کنید."
 
 #. module: stock
 #. odoo-python
@@ -2314,7 +2482,7 @@ msgstr "نزدیک‌ترین موقعیت مکانی"
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.stock_picking_batch_action
 msgid "Cluster transfers"
-msgstr ""
+msgstr "انتقال‌های خوشه‌ای"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__color
@@ -2375,7 +2543,7 @@ msgstr "پیکربندی"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
 msgid "Configure Methods"
-msgstr ""
+msgstr "پیکربندی روش‌ها"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_res_company__horizon_days
@@ -2386,6 +2554,9 @@ msgid ""
 "delays, or trigger it just-in-time\n"
 "                                ('0 days') to avoid overstocking."
 msgstr ""
+"افق زمانی خود را طوری پیکربندی کنید که قوانین سفارش مجدد زودتر فعال شوند تا "
+"تجدید موجودی را زودتر آغاز کنید و از تأخیر جلوگیری شود، یا آن‌ها را درست "
+"به‌موقع ('0 روز') فعال کنید تا از انباشت بیش از حد موجودی جلوگیری شود."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
@@ -2394,6 +2565,9 @@ msgid ""
 "start on replenishment and avoid delays, or trigger it just-in-time ('0 "
 "days') to avoid overstocking."
 msgstr ""
+"افق زمانی خود را طوری پیکربندی کنید که قوانین سفارش مجدد زودتر فعال شوند تا "
+"تجدید موجودی را زودتر آغاز کنید و از تأخیر جلوگیری شود، یا آن‌ها را درست "
+"به‌موقع ('0 روز') فعال کنید تا از انباشت بیش از حد موجودی جلوگیری شود."
 
 #. module: stock
 #: model:res.company,pay_later_label:stock.res_company_1
@@ -2413,13 +2587,11 @@ msgstr "تایید کردن"
 
 #. module: stock
 #: model:res.company,free_order_label:stock.res_company_1
-#, fuzzy
 msgid "Confirm Order"
 msgstr "تایید سفارش"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
-#, fuzzy
 msgid "Confirmation Email"
 msgstr "ایمیل تایید"
 
@@ -2464,19 +2636,19 @@ msgstr "مخاطب"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package__child_package_ids
 msgid "Contained Packages"
-msgstr ""
+msgstr "بسته‌های محتوی"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package__contained_quant_ids
 msgid "Contained Quant"
-msgstr ""
+msgstr "کوانت‌های محتوی"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package__parent_package_id
 #: model_terms:ir.ui.view,arch_db:stock.stock_package_view_add_list
 #: model_terms:ir.ui.view,arch_db:stock.stock_package_view_list
 msgid "Container"
-msgstr ""
+msgstr "کانتینر"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_location__child_ids
@@ -2520,7 +2692,7 @@ msgstr "شمارش برداشت سفارش معوق"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__count_picking_batch
 msgid "Count Picking Batch"
-msgstr ""
+msgstr "شمارش دسته‌های برداشت"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__count_picking_draft
@@ -2565,7 +2737,7 @@ msgstr "مکان های همکار"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_inventory_adjustment_name__counting_date
 msgid "Counting Date"
-msgstr ""
+msgstr "تاریخ شمارش"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__partner_country_id
@@ -2614,6 +2786,8 @@ msgid ""
 "not\n"
 "                    process the remaining products."
 msgstr ""
+"اگر انتظار دارید محصولات باقی‌مانده را بعداً پردازش کنید، یک سفارش معوق ایجاد "
+"کنید. اگر محصولات باقی‌مانده را پردازش نخواهید کرد، سفارش معوق ایجاد نکنید."
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.stock_picking_type_action
@@ -2642,7 +2816,7 @@ msgstr ""
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
 msgid "Create products easily by scanning using"
-msgstr ""
+msgstr "ایجاد آسان محصولات با اسکن، با استفاده از"
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.action_product_stock_view
@@ -2774,12 +2948,12 @@ msgstr "تاریخ ایجاد"
 #. odoo-python
 #: code:addons/stock/models/stock_warehouse.py:0
 msgid "Cross Dock"
-msgstr ""
+msgstr "انبار عبوری"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse__xdock_type_id
 msgid "Cross Dock Type"
-msgstr ""
+msgstr "نوع انبار عبوری"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_product_product__qty_available
@@ -2807,7 +2981,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/stock/static/src/views/search/stock_report_search_panel.xml:0
 msgid "Current stock"
-msgstr ""
+msgstr "موجودی فعلی"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__mrp_finished_product_label_layout__move_quantity__custom
@@ -2821,19 +2995,19 @@ msgstr "سفارشی"
 #: model:ir.model.fields.selection,name:stock.selection__stock_replenishment_info__based_on__custom
 #: model:ir.model.fields.selection,name:stock.selection__stock_warehouse_orderpoint__min_max_based_on__custom
 msgid "Custom Demand"
-msgstr ""
+msgstr "تقاضای سفارشی"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_product__serial_prefix_format
 #: model:ir.model.fields,field_description:stock.field_product_template__serial_prefix_format
 #: model_terms:ir.ui.view,arch_db:stock.product_template_form_view_stock
 msgid "Custom Lot/Serial"
-msgstr ""
+msgstr "سری ساخت/شماره سریال سفارشی"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_lot_label_layout__custom_quantity
 msgid "Custom Quantity"
-msgstr ""
+msgstr "مقدار سفارشی"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_location__usage__customer
@@ -2872,12 +3046,12 @@ msgstr "شمارش دوره‌ای"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__daily_demand
 msgid "Daily Demand"
-msgstr ""
+msgstr "تقاضای روزانه"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_replenishment_info__danger_level
 msgid "Danger Level"
-msgstr ""
+msgstr "سطح خطر"
 
 #. module: stock
 #. odoo-javascript
@@ -2896,12 +3070,12 @@ msgstr "تاریخ"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__search_date_category
 msgid "Date Category"
-msgstr ""
+msgstr "دسته‌بندی تاریخ"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__wave_date_granularity
 msgid "Date Precision"
-msgstr ""
+msgstr "دقت تاریخ"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__date
@@ -2916,7 +3090,7 @@ msgstr "تاریخی که تامین مجدد باید انجام شود."
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_inventory_adjustment_name__counting_date
 msgid "Date at which the resulting moves will be dated."
-msgstr ""
+msgstr "تاریخی که انتقال‌های حاصله در آن ثبت خواهند شد."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking__date_done
@@ -2931,6 +3105,10 @@ msgid ""
 "future arrival is expected after the minimum quantity is reached (potential "
 "stockout). Check the Forecast Report."
 msgstr ""
+"تاریخی که باید پیش از آن سفارش دهید تا موجودی به زیر حداقل نرسد. اگر با وجود "
+"مشخص بودن مهلت، چیزی برای سفارش ندارید، ممکن است به این دلیل باشد که پس از "
+"رسیدن به حداقل مقدار، ورودی‌ای در آینده انتظار می‌رود (کمبود احتمالی موجودی). "
+"گزارش پیش‌بینی را بررسی کنید."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_location__next_inventory_date
@@ -2940,7 +3118,7 @@ msgstr "تاریخ برای موجودی برنامه ریزی شده بعدی �
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
 msgid "Date if same"
-msgstr ""
+msgstr "تاریخ، در صورت یکسان بودن"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__date_done
@@ -2960,7 +3138,7 @@ msgstr "تاریخ رزرو"
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__wave_date_granularity__day
 msgid "Day"
-msgstr ""
+msgstr "روز"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_company__annual_inventory_day
@@ -3004,6 +3182,14 @@ msgid ""
 "Orange if = Replenishment Time - Sales Availability Time\n"
 "Red if < Replenishment Time - Sales Availability Time"
 msgstr ""
+"تعداد روزهای تقاضا که سطح حداقل پوشش می‌دهد:\n"
+"برای جلوگیری از کمبود موجودی در طول زمان تجدید موجودی، باید ≥ زمان تجدید "
+"موجودی - زمان در دسترس بودن برای فروش باشد.\n"
+"چند روز اطمینان اضافه هم برای پوشش شرایط غیرعادی در نظر بگیرید.\n"
+"\n"
+"سبز اگر > زمان تجدید موجودی - زمان در دسترس بودن برای فروش\n"
+"نارنجی اگر = زمان تجدید موجودی - زمان در دسترس بودن برای فروش\n"
+"قرمز اگر < زمان تجدید موجودی - زمان در دسترس بودن برای فروش"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__reservation_days_before_priority
@@ -3047,12 +3233,12 @@ msgstr "پیش‌فرض نام"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_return_slip
 msgid "Default OBTRETU Barcode"
-msgstr ""
+msgstr "بارکد پیش‌فرض OBTRETU"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_company__default_stock_location_id
 msgid "Default Stock Location"
-msgstr ""
+msgstr "مکان پیش‌فرض انبار"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_warehouse__reception_steps
@@ -3131,6 +3317,19 @@ msgid ""
 "(the availability of this method depends on the \"Expiration Dates\" "
 "setting)."
 msgstr ""
+"متد پیش‌فرضی را که برای پیشنهاد مکان دقیق (قفسه) برای برداشتن محصولات، سری "
+"ساخت مربوطه و غیره برای این مکان استفاده می‌شود، تعریف می‌کند. این متد می‌تواند "
+"در سطح دسته‌بندی محصول اعمال شود و در صورت عدم تنظیم، از مکان‌های والد به "
+"عنوان جایگزین استفاده می‌شود.\n"
+"\n"
+"FIFO: محصولات/سری‌هایی که ابتدا انبار شده‌اند، ابتدا خارج می‌شوند.\n"
+"LIFO: محصولات/سری‌هایی که آخر انبار شده‌اند، ابتدا خارج می‌شوند.\n"
+"نزدیک‌ترین مکان: محصولات/سری‌هایی که نزدیک‌تر به مکان مقصد هستند، ابتدا خارج "
+"می‌شوند.\n"
+"کمترین بسته‌ها: محصولات/سری‌هایی که در بسته‌هایی با کمترین مقدار موجودی انبار "
+"شده‌اند، ابتدا خارج می‌شوند.\n"
+"FEFO: محصولات/سری‌هایی که نزدیک‌ترین تاریخ انقضا را دارند، ابتدا خارج می‌شوند "
+"(در دسترس بودن این متد به تنظیمات \"تاریخ انقضا\" بستگی دارد)."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__delay_alert_date
@@ -3156,11 +3355,18 @@ msgid ""
 "\n"
 "Try changing the “done” quantity to 0 instead."
 msgstr ""
+"حذف انتقال محصول پس از انجام انتقال؟\n"
+"\n"
+"این کار مانند بازگشت در زمان برای لغو تمام عملیات‌هایی است که پس از این "
+"جابجایی فعال شده‌اند. کسی نمی‌داند نتیجه نهایی چه خواهد بود، پس بیایید این کار "
+"را نکنیم.\n"
+"\n"
+"به جای آن، سعی کنید مقدار \"انجام شده\" را به ۰ تغییر دهید."
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_warehouse__delivery_steps__ship_only
 msgid "Deliver (1 step)"
-msgstr ""
+msgstr "تحویل (1 مرحله)"
 
 #. module: stock
 #. odoo-python
@@ -3225,7 +3431,7 @@ msgstr "روش های تحویل"
 #. odoo-python
 #: code:addons/stock/models/stock_picking_type.py:0
 msgid "Delivery Note"
-msgstr ""
+msgstr "یادداشت تحویل"
 
 #. module: stock
 #. odoo-python
@@ -3249,7 +3455,7 @@ msgstr "برگه تحویل"
 #. odoo-python
 #: code:addons/stock/models/stock_lot.py:0
 msgid "Delivery move lines of %s"
-msgstr ""
+msgstr "سطرهای انتقال تحویل %s"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_lot__delivery_count
@@ -3267,12 +3473,12 @@ msgstr "تقاضا"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__product_qty
 msgid "Demand in Product UoM"
-msgstr ""
+msgstr "تقاضا بر حسب واحد اندازه‌گیری محصول"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_replenishment_info__daily_demand
 msgid "Demand is"
-msgstr ""
+msgstr "تقاضا برابر است با"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_product_product__route_ids
@@ -3298,12 +3504,12 @@ msgstr "توصیف"
 #: model:ir.model.fields,field_description:stock.field_stock_move__description_picking
 #: model:ir.model.fields,field_description:stock.field_stock_move_line__description_picking
 msgid "Description Of Picking"
-msgstr ""
+msgstr "توضیح برداشت"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__description_picking_manual
 msgid "Description Picking Manual"
-msgstr ""
+msgstr "توضیح برداشت دستی"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.product_template_form_view_stock
@@ -3374,12 +3580,12 @@ msgstr "نشانی مقصد "
 #: model:ir.model.fields,field_description:stock.field_stock_package__package_dest_id
 #: model:ir.model.fields,field_description:stock.field_stock_package_history__parent_dest_id
 msgid "Destination Container"
-msgstr ""
+msgstr "کانتینر مقصد"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package_history__parent_dest_name
 msgid "Destination Container Name"
-msgstr ""
+msgstr "نام کانتینر مقصد"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__batch_group_by_destination
@@ -3428,7 +3634,7 @@ msgstr "بسته مقصد"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move_line__result_package_dest_name
 msgid "Destination Package Name"
-msgstr ""
+msgstr "نام بسته مقصد"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.message_body
@@ -3444,7 +3650,7 @@ msgstr "مکان مقصد"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_rule__location_dest_from_rule
 msgid "Destination location origin from rule"
-msgstr ""
+msgstr "مکان مقصد برگرفته از قانون"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__route_ids
@@ -3455,7 +3661,7 @@ msgstr "مسیر مقصد"
 #: model:ir.actions.act_window,name:stock.action_picking_detailed_moves
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_type_kanban
 msgid "Detailed Moves"
-msgstr ""
+msgstr "انتقال‌های تفصیلی"
 
 #. module: stock
 #. odoo-python
@@ -3485,7 +3691,6 @@ msgstr "تفاوت"
 
 #. module: stock
 #: model:ir.model,name:stock.model_digest_digest
-#, fuzzy
 msgid "Digest"
 msgstr "خلاصه"
 
@@ -3610,6 +3815,7 @@ msgstr "نمایش شماره سریال و سری ساخت در برگه های
 msgid ""
 "Display instructions tailored to the customer or vendor on stock operations."
 msgstr ""
+"دستورالعمل‌هایی را متناسب با مشتری یا فروشنده در عملیات انبار نمایش دهید."
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_package_type__package_use__disposable
@@ -3675,7 +3881,7 @@ msgstr ""
 #: model:ir.model.fields,help:stock.field_stock_move__procurement_values
 msgid ""
 "Dummy field to store procurement values to propagate them to later steps"
-msgstr ""
+msgstr "فیلد ساختگی برای ذخیره مقادیر تدارکات جهت انتقال آن‌ها به مراحل بعدی"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_quant__sn_duplicated
@@ -3686,7 +3892,7 @@ msgstr "شماره سریال تکراری"
 #. odoo-javascript
 #: code:addons/stock/static/src/stock_forecasted/forecasted_header.xml:0
 msgid "Earliest Possible Arrival"
-msgstr ""
+msgstr "زودترین زمان ممکن برای رسیدن"
 
 #. module: stock
 #. odoo-python
@@ -3713,7 +3919,7 @@ msgstr "تاریخ اجرا"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__effective_route_id
 msgid "Effective Route"
-msgstr ""
+msgstr "مسیر مؤثر"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_warehouse_orderpoint__effective_route_id
@@ -3721,6 +3927,8 @@ msgid ""
 "Either the route set directly or the one computed to be used by this "
 "replenishment"
 msgstr ""
+"مسیری که مستقیماً تنظیم شده یا مسیری که برای استفاده توسط این تجدید موجودی "
+"محاسبه شده است"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_company__stock_move_email_validation
@@ -3741,12 +3949,12 @@ msgstr "پس از انجام سفارش، ایمیل برای مشتری ارس�
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_location_search
 msgid "Empty Locations"
-msgstr ""
+msgstr "مکان‌های خالی"
 
 #. module: stock
 #: model:res.groups,name:stock.group_stock_picking_batch
 msgid "Enable Batch, Wave and Cluster Transfers"
-msgstr ""
+msgstr "فعال‌سازی انتقال‌های دسته‌ای، موجی و خوشه‌ای"
 
 #. module: stock
 #: model_terms:digest.tip,tip_description:stock.digest_tip_stock_0
@@ -3770,7 +3978,7 @@ msgstr "از قابلیت ردیابی یک محصول قابل نگهداری �
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
 msgid "Enter a Description..."
-msgstr ""
+msgstr "توضیحی وارد کنید..."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_orderpoint_suggest__based_on
@@ -3780,6 +3988,9 @@ msgid ""
 "Estimate the daily average future demand volume based on past period or "
 "choose Custom Demand to enter manually average daily demand."
 msgstr ""
+"میانگین روزانه حجم تقاضای آینده را بر اساس دوره گذشته برآورد کنید، یا «"
+"تقاضای سفارشی» را انتخاب کنید تا میانگین تقاضای روزانه را به‌صورت دستی وارد "
+"کنید."
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.action_location_form
@@ -3807,16 +4018,14 @@ msgstr "استثنا(ها):"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
-#, fuzzy
 msgid "Exchange"
-msgstr "ارز"
+msgstr "تعویض"
 
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/forecast_widget.xml:0
-#, fuzzy
 msgid "Exp"
-msgstr "اکسپ"
+msgstr "انقضا"
 
 #. module: stock
 #. odoo-python
@@ -3828,7 +4037,7 @@ msgstr "انقضا %s"
 #. odoo-javascript
 #: code:addons/stock/static/src/client_actions/stock_traceability_report_backend.xml:0
 msgid "Expand"
-msgstr ""
+msgstr "باز کردن"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking__products_availability_state__expected
@@ -3873,7 +4082,7 @@ msgstr "مکان فیلتر شده"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
 msgid "Find a Delivery Provider"
-msgstr ""
+msgstr "یافتن ارائه‌دهنده خدمات ارسال"
 
 #. module: stock
 #: model:product.removal,name:stock.removal_fifo
@@ -3884,24 +4093,24 @@ msgstr "اولین ورودی اولین خروجی (FIFO)"
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/lots_dialog.xml:0
 msgid "First Lot Number"
-msgstr ""
+msgstr "اولین شماره سری ساخت"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__next_serial
 msgid "First SN/Lot"
-msgstr ""
+msgstr "اولین شماره سریال/سری ساخت"
 
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/lots_dialog.xml:0
 msgid "First Serial Number"
-msgstr ""
+msgstr "اولین شماره سریال"
 
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/client_actions/stock_traceability_report_backend.xml:0
 msgid "Fold"
-msgstr ""
+msgstr "جمع کردن"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_lot__message_follower_ids
@@ -3921,7 +4130,7 @@ msgstr "پیروان (شرکاء)"
 #. odoo-javascript
 #: code:addons/stock/static/src/allocation_report/allocation_report.xml:0
 msgid "For"
-msgstr ""
+msgstr "برای"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_category__removal_strategy_id
@@ -3961,6 +4170,14 @@ msgid ""
 "Otherwise, this includes goods stored in any Stock Location with 'internal' "
 "type."
 msgstr ""
+"مقدار پیش‌بینی‌شده (محاسبه‌شده به‌صورت: مقدار موجود - خروجی + ورودی - مقدار قابل "
+"حذف)\n"
+"در زمینه‌ای با یک مکان انبار، شامل کالاهای ذخیره‌شده در این مکان یا هر یک از "
+"زیرمکان‌های آن است.\n"
+"در زمینه‌ای با یک انبار، شامل کالاهای ذخیره‌شده در مکان انبار این انبار یا هر "
+"یک از زیرمکان‌های آن است.\n"
+"در غیر این صورت، شامل کالاهای ذخیره‌شده در هر مکان انبار از نوع 'internal' "
+"(داخلی) است."
 
 #. module: stock
 #. odoo-javascript
@@ -3994,7 +4211,7 @@ msgstr "موجودی پیش بینی شده"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__forecasted_location_id
 msgid "Forecasted Location"
-msgstr ""
+msgstr "مکان پیش‌بینی"
 
 #. module: stock
 #. odoo-python
@@ -4040,6 +4257,12 @@ msgid ""
 "Won't be reached by on Hand stock if unforecasted demand is delivered while "
 "waiting for arrival."
 msgstr ""
+"سطح موجودی پیش‌بینی‌شده هنگام تجدید موجودی.\n"
+"به‌طور خودکار این‌گونه محاسبه می‌شود: حداقل + حداکثر(تناوب سفارش × تقاضای "
+"روزانه × ضریب رشد، MoQ) که در آن MoQ = حداقل مقدار سفارش از لیست قیمت "
+"فروشنده / BOM است.\n"
+"اگر در مدت انتظار برای رسیدن کالا، تقاضای پیش‌بینی‌نشده‌ای تحویل شود، موجودی "
+"فعلی به این سطح نخواهد رسید."
 
 #. module: stock
 #. odoo-javascript
@@ -4104,7 +4327,7 @@ msgstr "نام کامل مکان"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package__complete_name
 msgid "Full Package Name"
-msgstr ""
+msgstr "نام کامل بسته"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.search_product_lot_filter
@@ -4145,36 +4368,36 @@ msgstr "عمومی"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
 msgid "General Source Location"
-msgstr ""
+msgstr "مکان مبدأ عمومی"
 
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/generate_serial.js:0
 msgid "Generate Lot numbers"
-msgstr ""
+msgstr "تولید شماره‌های سری ساخت"
 
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/lots_dialog.xml:0
 msgid "Generate Lots"
-msgstr ""
+msgstr "تولید سری‌های ساخت"
 
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/generate_serial.js:0
 msgid "Generate Serial numbers"
-msgstr ""
+msgstr "تولید شماره‌های سریال"
 
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/lots_dialog.xml:0
 msgid "Generate Serials"
-msgstr ""
+msgstr "تولید شماره‌های سریال"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__print_label
 msgid "Generate Shipping Labels"
-msgstr ""
+msgstr "تولید برچسب‌های ارسال"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
@@ -4198,33 +4421,33 @@ msgstr "دنباله این خط را هنگام نمایش انبارها می 
 #. odoo-python
 #: code:addons/stock/models/stock_warehouse.py:0
 msgid "Go to Warehouses"
-msgstr ""
+msgstr "رفتن به انبارها"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_picking_type.py:0
 msgid "Goods Receipt Note"
-msgstr ""
+msgstr "یادداشت رسید کالا"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__wave_group_by_date
 msgid "Group by Date"
-msgstr ""
+msgstr "گروه‌بندی بر اساس تاریخ"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__batch_group_by_dest_loc
 msgid "Group by Destination Location"
-msgstr ""
+msgstr "گروه‌بندی بر اساس مکان مقصد"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__batch_group_by_src_loc
 msgid "Group by Source Location"
-msgstr ""
+msgstr "گروه‌بندی بر اساس مکان مبدأ"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "Gujarat"
-msgstr ""
+msgstr "گجرات"
 
 #. module: stock
 #. odoo-javascript
@@ -4241,12 +4464,12 @@ msgstr "سخت‌افزار"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package_type__has_quants
 msgid "Has Contents"
-msgstr ""
+msgstr "محتوا دارد"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__has_lines_without_result_package
 msgid "Has Lines Without Result Package"
-msgstr ""
+msgstr "سطرهایی دارد که بسته نتیجه ندارد"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_lot__has_message
@@ -4310,7 +4533,7 @@ msgstr "تاریخچه"
 #. odoo-javascript
 #: code:addons/stock/static/src/views/search/stock_orderpoint_search_panel.xml:0
 msgid "Horizon"
-msgstr ""
+msgstr "افق زمانی"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__reservation_method
@@ -4411,6 +4634,9 @@ msgid ""
 "services of a debt recovery company. All legal expenses will be payable by "
 "the client."
 msgstr ""
+"اگر پرداختی بیش از شصت (60) روز پس از تاریخ سررسید همچنان معوق بماند، My "
+"Company (Chicago) این حق را برای خود محفوظ می‌دارد که از خدمات یک شرکت وصول "
+"مطالبات استفاده کند. کلیه هزینه‌های قانونی بر عهده مشتری خواهد بود."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
@@ -4419,6 +4645,8 @@ msgid ""
 "in package will be generated, using the defined character(s) to separate "
 "each numbers"
 msgstr ""
+"اگر جداکننده تعریف شده باشد، یک کد QR حاوی تمام شماره‌های سریال موجود در بسته "
+"با استفاده از کاراکتر(های) تعریف شده برای جدا کردن هر شماره ایجاد می‌شود."
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_storage_category__allow_new_product__same
@@ -4462,6 +4690,8 @@ msgid ""
 "If the Automatic Batches feature is enabled, at least one 'Grouping by' "
 "option must be selected."
 msgstr ""
+"اگر قابلیت «دسته‌های خودکار» فعال باشد، باید دست‌کم یکی از گزینه‌های «گروه‌بندی "
+"بر اساس» انتخاب شود."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_lot_label_layout__label_quantity
@@ -4503,7 +4733,7 @@ msgstr "اگر همان SN در یک Quant دیگر باشد"
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_request_count__show_expected_quantity
 msgid "If the user can see the expected quantity or not"
-msgstr ""
+msgstr "اینکه آیا کاربر می‌تواند مقدار مورد انتظار را ببیند یا خیر"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__auto_print_delivery_slip
@@ -4583,6 +4813,8 @@ msgid ""
 "If this checkbox is ticked, Odoo will automatically show the allocation "
 "report (if there are moves to allocate to) when validating."
 msgstr ""
+"اگر این گزینه فعال باشد، Odoo هنگام تأیید اعتبار، گزارش تخصیص را به‌طور "
+"خودکار نمایش می‌دهد (در صورتی که انتقالی برای تخصیص وجود داشته باشد)."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_move_line__picking_type_use_create_lots
@@ -4634,6 +4866,8 @@ msgid ""
 "If ticked, packages to move will be directly displayed in Barcode instead of "
 "the products they contain"
 msgstr ""
+"با فعال بودن این گزینه، بسته‌هایی که باید جابه‌جا شوند مستقیماً در بارکد نمایش "
+"داده می‌شوند، نه محصولاتی که درون آن‌ها هستند"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__set_package_type
@@ -4641,6 +4875,8 @@ msgid ""
 "If ticked, you will be able to select which package or package type to use "
 "in a put in pack"
 msgstr ""
+"با فعال بودن این گزینه، می‌توانید هنگام «قرار دادن در بسته» انتخاب کنید از "
+"کدام بسته یا نوع بسته استفاده شود"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_rule__active
@@ -4672,12 +4908,12 @@ msgstr "وارد کردن شماره‌های سریال"
 #: code:addons/stock/static/src/widgets/generate_serial.js:0
 #: code:addons/stock/static/src/widgets/lots_dialog.xml:0
 msgid "Import Serials"
-msgstr ""
+msgstr "وارد کردن شماره‌های سریال"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_batch_filter
 msgid "In Progress"
-msgstr ""
+msgstr "در حال انجام"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse__in_type_id
@@ -4693,12 +4929,16 @@ msgid ""
 "        In case of incoming flow, validate the transfer before this date in "
 "order to have these products in stock at the date promised by the supplier"
 msgstr ""
+"برای گردش‌کار خروجی، انتقال را قبل از این تاریخ تأیید کنید تا امکان تحویل در "
+"تاریخ وعده داده شده به مشتری فراهم شود.\n"
+"برای گردش‌کار ورودی، انتقال را قبل از این تاریخ تأیید کنید تا این محصولات در "
+"تاریخ وعده داده شده توسط فروشنده در انبار موجود باشند."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.package_history_search_view
 #: model_terms:ir.ui.view,arch_db:stock.stock_package_view_search
 msgid "In internal locations"
-msgstr ""
+msgstr "در مکان‌های داخلی"
 
 #. module: stock
 #: model_terms:res.company,invoice_terms_html:stock.res_company_1
@@ -4708,11 +4948,13 @@ msgid ""
 "office within 8 days of the delivery of the goods or the provision of the "
 "services."
 msgstr ""
+"برای قابل‌بررسی بودن هر ادعا، باید ظرف 8 روز پس از تحویل کالا یا ارائه خدمات، "
+"از طریق نامه سفارشی به دفتر ثبت‌شده My Company (Chicago) اطلاع داده شود."
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking_batch__state__in_progress
 msgid "In progress"
-msgstr ""
+msgstr "در حال انجام"
 
 #. module: stock
 #. odoo-javascript
@@ -4787,12 +5029,12 @@ msgstr "نصب"
 #. module: stock
 #: model:ir.actions.server,name:stock.action_install_barcode
 msgid "Install Barcode"
-msgstr ""
+msgstr "نصب بارکد"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_partner_stock_warnings_form
 msgid "Instructions on the Stock Operations"
-msgstr ""
+msgstr "دستورالعمل‌های عملیات انبار"
 
 #. module: stock
 #. odoo-python
@@ -4803,7 +5045,7 @@ msgstr "ترانزیت بین انباری"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__location_dest_id
 msgid "Intermediate Location"
-msgstr ""
+msgstr "مکان میانی"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_location__usage__internal
@@ -4824,7 +5066,7 @@ msgstr "مکان های داخلی"
 #. odoo-python
 #: code:addons/stock/models/stock_picking_type.py:0
 msgid "Internal Move"
-msgstr ""
+msgstr "انتقال داخلی"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_lot__ref
@@ -4860,6 +5102,7 @@ msgid ""
 "Internal instructions for the partner or its parent company as set by the "
 "user."
 msgstr ""
+"دستورالعمل‌های داخلی برای همکار یا شرکت مادر آن، که توسط کاربر تنظیم شده است."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_location__child_internal_location_ids
@@ -4870,7 +5113,7 @@ msgstr "مکان‌های داخلی در بین نوادگان"
 #. odoo-python
 #: code:addons/stock/models/stock_location.py:0
 msgid "Internal locations having stock can't be converted"
-msgstr ""
+msgstr "مکان‌های داخلی که دارای موجودی کالا باشند نمی‌توانند تبدیل شوند."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_lot__ref
@@ -4940,7 +5183,7 @@ msgstr "برگه شمارش موجودی"
 #: model:ir.model.fields,field_description:stock.field_stock_quant__cyclic_inventory_frequency
 #: model_terms:ir.ui.view,arch_db:stock.view_location_form
 msgid "Inventory Frequency"
-msgstr ""
+msgstr "تناوب انبارگردانی"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_location
@@ -4956,12 +5199,12 @@ msgstr "از دست دادن موجودی"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_location_search
 msgid "Inventory Loss Locations"
-msgstr ""
+msgstr "مکان‌های کسری انبار"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__inventory_name
 msgid "Inventory Name"
-msgstr ""
+msgstr "نام انبارگردانی"
 
 #. module: stock
 #: model:ir.actions.act_window,name:stock.stock_picking_type_action
@@ -4981,12 +5224,12 @@ msgstr "دلیل موجودی"
 #. module: stock
 #: model:ir.actions.act_window,name:stock.action_stock_request_count
 msgid "Inventory Request"
-msgstr ""
+msgstr "درخواست انبارگردانی"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_route
 msgid "Inventory Route"
-msgstr ""
+msgstr "مسیر انبار"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_quant_form_editable
@@ -5002,17 +5245,17 @@ msgstr "موجودی در تاریخ"
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking__validate_button_style__invisible
 msgid "Invisible"
-msgstr ""
+msgstr "پنهان"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__is_date_editable
 msgid "Is Date Editable"
-msgstr ""
+msgstr "تاریخ قابل ویرایش است"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_location__is_empty
 msgid "Is Empty"
-msgstr ""
+msgstr "خالی است"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_lot__message_is_follower
@@ -5041,18 +5284,18 @@ msgstr "آیا بسته جزئی است"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__is_date_editable
 msgid "Is Scheduled Date Editable"
-msgstr ""
+msgstr "تاریخ برنامه‌ریزی‌شده قابل ویرایش است"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__is_scrap
 #: model:ir.model.fields,field_description:stock.field_stock_move_line__is_scrap
 msgid "Is Scrap"
-msgstr ""
+msgstr "اسقاطی است"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_lot__is_scrap
 msgid "Is Scrapped"
-msgstr ""
+msgstr "اسقاط شده است"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__is_signed
@@ -5062,7 +5305,7 @@ msgstr "امضا شده"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move_line__is_entire_pack
 msgid "Is added through entire package"
-msgstr ""
+msgstr "از طریق بسته کامل اضافه شده است"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__is_initial_demand_editable
@@ -5099,12 +5342,12 @@ msgstr "مشخص می کند که کالا به صورت جزئی یا یکجا 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__move_type
 msgid "It specifies goods to be transferred partially or all at once"
-msgstr ""
+msgstr "مشخص می‌کند که کالاها به‌صورت جزئی یا یکجا منتقل شوند."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package__json_popover
 msgid "JSON data for popover widget"
-msgstr ""
+msgstr "داده JSON برای ویجت پاپ‌اور"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__json_popover
@@ -5119,7 +5362,7 @@ msgstr "ژانویه"
 #. module: stock
 #: model:ir.ui.menu,name:stock.menu_stock_jobs
 msgid "Jobs"
-msgstr ""
+msgstr "کارها"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
@@ -5141,7 +5384,7 @@ msgstr "پاپ‌آپ JSON"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_replenishment_info__json_replenishment_graph
 msgid "Json Replenishment Graph"
-msgstr ""
+msgstr "گراف تجدید موجودی Json"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__res_company__annual_inventory_month__7
@@ -5177,7 +5420,7 @@ msgstr "خطوط فعلی را حفظ کنید"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_zero_demand_confirmation
 msgid "Keep lines"
-msgstr ""
+msgstr "نگه داشتن سطرها"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_inventory_conflict_form_view
@@ -5197,17 +5440,17 @@ msgstr ""
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_digest_digest__kpi_stock_delivery_count_value
 msgid "Kpi Stock Delivery Count Value"
-msgstr ""
+msgstr "مقدار KPI تعداد تحویل‌های انبار"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_digest_digest__kpi_stock_receipt_count_value
 msgid "Kpi Stock Receipt Count Value"
-msgstr ""
+msgstr "مقدار KPI تعداد رسیدهای انبار"
 
 #. module: stock
 #: model:ir.actions.server,name:stock.action_print_labels
 msgid "Labels"
-msgstr ""
+msgstr "برچسب‌ها"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_picking_label_type__label_type
@@ -5229,7 +5472,7 @@ msgstr "12 ماه گذشته"
 #: model:ir.model.fields.selection,name:stock.selection__stock_replenishment_info__based_on__one_year
 #: model:ir.model.fields.selection,name:stock.selection__stock_warehouse_orderpoint__min_max_based_on__one_year
 msgid "Last 12 months"
-msgstr ""
+msgstr "12 ماه گذشته"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_move_line_view_search
@@ -5275,7 +5518,7 @@ msgstr "آخرین ورودی، اولین خروجی (LIFO)"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_location__last_inventory_date
 msgid "Last Inventory"
-msgstr ""
+msgstr "آخرین انبارگردانی"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_lot_label_layout__write_uid
@@ -5392,7 +5635,7 @@ msgstr "آخرین باری که تعداد به روز شد"
 #: model:ir.model.fields.selection,name:stock.selection__stock_replenishment_info__based_on__last_year_quarter
 #: model:ir.model.fields.selection,name:stock.selection__stock_warehouse_orderpoint__min_max_based_on__last_year_quarter
 msgid "Last year quarter"
-msgstr ""
+msgstr "سه ماهه سال گذشته"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking__products_availability_state__late
@@ -5410,7 +5653,7 @@ msgstr "فعالیتهای اخیر"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_internal_search
 msgid "Late Availability"
-msgstr ""
+msgstr "در دسترس بودن با تأخیر"
 
 #. module: stock
 #: model:ir.actions.act_window,name:stock.action_picking_tree_late
@@ -5428,16 +5671,18 @@ msgid ""
 "Launch picking orders by aisle or area and regroup at packing zone. Ideal "
 "for large warehouses."
 msgstr ""
+"سفارش‌های برداشت را بر اساس راهرو یا ناحیه آغاز کنید و در منطقه بسته‌بندی "
+"دوباره گروه‌بندی کنید. مناسب برای انبارهای بزرگ."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__lead_days
 msgid "Lead Days"
-msgstr ""
+msgstr "روزهای انتظار"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__lead_horizon_date
 msgid "Lead Horizon Date"
-msgstr ""
+msgstr "تاریخ افق زمان انتظار"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_replenishment_option__lead_time
@@ -5449,7 +5694,7 @@ msgstr "زمان سرنخ"
 #. odoo-javascript
 #: code:addons/stock/static/src/stock_forecasted/forecasted_header.xml:0
 msgid "Lead Time Information"
-msgstr ""
+msgstr "اطلاعات زمان انتظار"
 
 #. module: stock
 #: model:product.removal,name:stock.removal_least_packages
@@ -5500,12 +5745,12 @@ msgstr ""
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_add_to_wave__line_ids
 msgid "Line"
-msgstr ""
+msgstr "سطر"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
 msgid "Lines"
-msgstr ""
+msgstr "سطرها"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_move_form
@@ -5515,7 +5760,7 @@ msgstr "انتقالات لینک شده"
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_batch__picking_ids
 msgid "List of transfers associated to this batch"
-msgstr ""
+msgstr "فهرست انتقال‌های مرتبط با این دسته"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_batch_form
@@ -5526,7 +5771,7 @@ msgstr "نمایش لیست عملیات‌های جزئیات شده"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
 msgid "List view of next transfers"
-msgstr ""
+msgstr "نمای لیست انتقال‌های بعدی"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
@@ -5561,17 +5806,17 @@ msgstr "مکان"
 #. module: stock
 #: model:ir.actions.server,name:stock.action_print_location_label_pdf
 msgid "Location Barcode (PDF)"
-msgstr ""
+msgstr "بارکد مکان (PDF)"
 
 #. module: stock
 #: model:ir.actions.server,name:stock.action_print_location_label_zpl
 msgid "Location Barcode (ZPL)"
-msgstr ""
+msgstr "بارکد مکان (ZPL)"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "Location From Name"
-msgstr ""
+msgstr "نام مکان مبدأ"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_location__name
@@ -5587,7 +5832,7 @@ msgstr "موجودی مکان"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "Location To Name"
-msgstr ""
+msgstr "نام مکان مقصد"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_location__usage
@@ -5598,12 +5843,12 @@ msgstr "نوع مکان"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__allocated_location_id
 msgid "Location for allocation"
-msgstr ""
+msgstr "مکان تخصیص"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_move__forecasted_location_id
 msgid "Location used in the computation of the forecast."
-msgstr ""
+msgstr "مکانی که در محاسبه پیش‌بینی استفاده می‌شود."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_putaway_search
@@ -5632,7 +5877,7 @@ msgstr "مکان‌ها"
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__wave_location_ids
 msgid "Locations to consider when grouping waves."
-msgstr ""
+msgstr "مکان‌هایی که هنگام گروه‌بندی موج‌ها در نظر گرفته می‌شوند."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
@@ -5660,7 +5905,7 @@ msgstr "فرمت برچسب لات برای چاپ خودکار"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "Lot Number"
-msgstr ""
+msgstr "شماره سری ساخت"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_product__lot_properties_definition
@@ -5671,7 +5916,7 @@ msgstr "ویژگی‌های دسته"
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/lots_dialog.xml:0
 msgid "Lot numbers"
-msgstr ""
+msgstr "شماره‌های سری ساخت"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__picking_label_type__label_type__lots
@@ -5734,7 +5979,6 @@ msgstr "شماره دسته/سریال جابجا شد"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_scrap_move_form
-#, fuzzy
 msgid "Lot/Serial Numbers"
 msgstr "سری ساخت/سریال"
 
@@ -5757,7 +6001,7 @@ msgstr "شماره سریال‌ها و دسته‌ها در فاکتور حمل
 #: model:ir.actions.act_window,name:stock.action_production_lot_form
 #: model:ir.ui.menu,name:stock.menu_action_production_lot_form
 msgid "Lots / Serial Numbers"
-msgstr ""
+msgstr "سری‌های ساخت/شماره‌های سریال"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move_line__lots_visible
@@ -5799,7 +6043,7 @@ msgstr "قاعده ساخت به سفارش"
 #: model_terms:ir.ui.view,arch_db:stock.package_history_search_view
 #: model_terms:ir.ui.view,arch_db:stock.stock_package_view_search
 msgid "Main Packages"
-msgstr ""
+msgstr "بسته‌های اصلی"
 
 #. module: stock
 #: model:res.groups,name:stock.group_tracking_owner
@@ -5834,7 +6078,7 @@ msgstr "جریان های موجودی Push and Pull را مدیریت کنید"
 #. module: stock
 #: model:ir.module.module,summary:base.module_stock
 msgid "Manage your stock and logistics activities"
-msgstr ""
+msgstr "موجودی کالا و فعالیت‌های لجستیکی خود را مدیریت کنید"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_warehouse_orderpoint__trigger__manual
@@ -5845,7 +6089,7 @@ msgstr "دستی"
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__batch_creation_type__manual
 msgid "Manual Only"
-msgstr ""
+msgstr "فقط دستی"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_rule__auto__manual
@@ -5871,14 +6115,14 @@ msgstr "مارچ"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
 msgid "Mark as To Do"
-msgstr ""
+msgstr "علامت‌گذاری به‌عنوان جهت اقدام"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_lot__activity_type_icon
 #: model:ir.model.fields,help:stock.field_stock_picking__activity_type_icon
 #: model:ir.model.fields,help:stock.field_stock_picking_batch__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "آیکون Material Symbols، برای مثال checklist"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_replenishment_info__product_max_qty
@@ -5911,7 +6155,7 @@ msgstr "حداکثر وزن باید یک عدد مثبت باشد."
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__batch_max_lines
 msgid "Maximum lines"
-msgstr ""
+msgstr "حداکثر سطرها"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__reservation_days_before_priority
@@ -5936,11 +6180,13 @@ msgid ""
 "Maximum quantity in each package. If the package size is smaller than the "
 "total quantity of the product you will get as many new packages as necessary."
 msgstr ""
+"حداکثر مقدار در هر بسته. اگر اندازه بسته از کل مقدار محصول کوچک‌تر باشد، به "
+"تعداد لازم بسته جدید ایجاد می‌شود."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__batch_max_pickings
 msgid "Maximum transfers"
-msgstr ""
+msgstr "حداکثر انتقال‌ها"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_package_type__max_weight
@@ -5960,7 +6206,7 @@ msgstr "اعضا"
 #. module: stock
 #: model:ir.actions.server,name:stock.action_merge_batch_picking
 msgid "Merge"
-msgstr ""
+msgstr "ادغام"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_lot__message_has_error
@@ -5996,17 +6242,17 @@ msgstr "حداقل"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_replenishment_info
 msgid "Min - Max Suggestion"
-msgstr ""
+msgstr "پیشنهاد حداقل - حداکثر"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_replenishment_info__min_coverage
 msgid "Min Coverage"
-msgstr ""
+msgstr "حداقل پوشش"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__min_max_based_on_factor
 msgid "Min Max Based On Factor"
-msgstr ""
+msgstr "حداقل/حداکثر بر اساس ضریب"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__product_min_qty
@@ -6022,6 +6268,10 @@ msgid ""
 "demand covered by the Minimum Level is > Replenishment Lead Times - "
 "Availability Time."
 msgstr ""
+"حداقل سطح موجودی پیش‌بینی‌شده که تجدید موجودی را آغاز می‌کند.\n"
+"اگر تعداد روزهای تقاضای پوشش‌داده‌شده توسط سطح حداقل > زمان‌های انتظار تجدید "
+"موجودی - زمان در دسترس بودن باشد، یک موجودی اطمینان برای پوشش شرایط غیرعادی "
+"در حداقل لحاظ می‌شود."
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_warehouse_orderpoint
@@ -6039,18 +6289,20 @@ msgid ""
 "Minimum days of coverage and order frequency to be achieved by Min and Max "
 "stock levels must first be defined for each product."
 msgstr ""
+"ابتدا باید برای هر محصول، حداقل روزهای پوشش و تناوب سفارشی که سطوح حداقل و "
+"حداکثر موجودی باید به آن برسند تعریف شود."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
 #: model_terms:ir.ui.view,arch_db:stock.report_picking
 msgid "Mitchel Admin"
-msgstr ""
+msgstr "میکائیل ادمین‌زاده"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_add_to_wave__mode
 #: model:ir.model.fields,field_description:stock.field_stock_picking_to_batch__mode
 msgid "Mode"
-msgstr ""
+msgstr "حالت"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_label_layout__move_ids
@@ -6060,7 +6312,7 @@ msgstr "جابجایی"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_move_form
 msgid "Move Date"
-msgstr ""
+msgstr "تاریخ انتقال"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_move_operations
@@ -6098,12 +6350,12 @@ msgstr "تعداد خطوط حرکت"
 #. odoo-javascript
 #: code:addons/stock/static/src/views/picking_form/stock_move_one2many.xml:0
 msgid "Move a Pack"
-msgstr ""
+msgstr "انتقال یک بسته"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_put_in_pack__move_line_ids
 msgid "Move lines"
-msgstr ""
+msgstr "سطرهای انتقال"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_move__origin_returned_move_id
@@ -6120,7 +6372,7 @@ msgstr "جابجایی ها"
 #: model:ir.actions.act_window,name:stock.stock_move_action
 #: model:ir.ui.menu,name:stock.stock_move_menu
 msgid "Moves Analysis"
-msgstr ""
+msgstr "تحلیل انتقال‌ها"
 
 #. module: stock
 #: model:ir.actions.act_window,name:stock.stock_move_line_action
@@ -6137,7 +6389,7 @@ msgstr "مسیرهای چند مرحله ای"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__replenishment_uom_id
 msgid "Multiple"
-msgstr ""
+msgstr "چندگانه"
 
 #. module: stock
 #: model:ir.model.constraint,message:stock.constraint_stock_storage_category_capacity_unique_package_type
@@ -6153,7 +6405,7 @@ msgstr "قوانین ظرفیت چندگانه برای یک محصول."
 #. odoo-python
 #: code:addons/stock/models/stock_package.py:0
 msgid "Multiple destinations"
-msgstr ""
+msgstr "مقاصد چندگانه"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.search_product_lot_filter
@@ -6179,6 +6431,11 @@ msgid ""
 "to appear as a third party in the context of any claim for damages filed "
 "against the client by an end consumer."
 msgstr ""
+"My Company (Chicago) نهایت تلاش خود را به کار می‌گیرد تا خدمات مطلوب را در "
+"موعد مقرر و مطابق با چارچوب‌های زمانی توافق‌شده ارائه دهد. با این حال، هیچ‌یک "
+"از تعهدات آن را نمی‌توان تعهد به نتیجه تلقی کرد. My Company (Chicago) تحت هیچ "
+"شرایطی از سوی مشتری ملزم نمی‌شود که در دعاوی مطالبه خسارتی که مصرف‌کننده نهایی "
+"علیه مشتری مطرح می‌کند، به‌عنوان شخص ثالث حاضر شود."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.quant_search_view
@@ -6235,7 +6492,7 @@ msgstr "هرگز"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__never_product_template_attribute_value_ids
 msgid "Never attribute Values"
-msgstr ""
+msgstr "مقادیر ویژگی «هرگز»"
 
 #. module: stock
 #. odoo-python
@@ -6281,19 +6538,19 @@ msgstr "نوع فعالیت بعدی"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_location__next_inventory_date
 msgid "Next Expected"
-msgstr ""
+msgstr "تاریخ انتظار بعدی"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_product__next_serial
 #: model:ir.model.fields,field_description:stock.field_product_template__next_serial
 msgid "Next Serial"
-msgstr ""
+msgstr "سریال بعدی"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_picking.py:0
 msgid "Next Transfers"
-msgstr ""
+msgstr "انتقال‌های بعدی"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_quant__inventory_date
@@ -6305,7 +6562,7 @@ msgstr "تاریخ بعدی مقدار موجود باید شمارش شود."
 #: model:ir.model.fields.selection,name:stock.selection__stock_replenishment_info__based_on__last_year_2
 #: model:ir.model.fields.selection,name:stock.selection__stock_warehouse_orderpoint__min_max_based_on__last_year_2
 msgid "Next month last year"
-msgstr ""
+msgstr "ماه آینده سال گذشته"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.exception_on_picking
@@ -6327,7 +6584,7 @@ msgstr "بدون سفارش معوق"
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/stock_package_m2m.js:0
 msgid "No Package"
-msgstr ""
+msgstr "بدون بسته"
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.stock_quant_action
@@ -6335,6 +6592,8 @@ msgid ""
 "No Stock On Hand. This analysis gives you an overview of the current stock "
 "level of your products."
 msgstr ""
+"موجودی فعلی وجود ندارد. این تحلیل، یک نمای کلی از سطح موجودی فعلی محصولات شما "
+"ارائه می‌دهد."
 
 #. module: stock
 #. odoo-javascript
@@ -6348,11 +6607,12 @@ msgstr "هیچ تخصیصی لازم نیست پیدا شود."
 #: code:addons/stock/models/stock_picking.py:0
 msgid "No backorder has been planned for undelivered demanded quantities: %s"
 msgstr ""
+"برای مقادیر درخواستیِ تحویل‌نشده هیچ سفارش معوقی برنامه‌ریزی نشده است: %s"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.help_message_template
 msgid "No delivery to do!"
-msgstr ""
+msgstr "تحویلی برای انجام وجود ندارد!"
 
 #. module: stock
 #. odoo-python
@@ -6375,7 +6635,7 @@ msgstr "عملیاتی یافت نشد. بیایید یک انتقال ایجا�
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
 msgid "No product found to generate Serials/Lots for."
-msgstr ""
+msgstr "محصولی برای تولید شماره سریال یا سری ساخت یافت نشد."
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.product_template_action_product
@@ -6390,7 +6650,7 @@ msgstr "قانون قرارگیری پیدا نشد. بیایید یکی ایج�
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.help_message_template
 msgid "No receipt yet! Create a new one."
-msgstr ""
+msgstr "هنوز رسیدی وجود ندارد! رسید جدیدی ایجاد کنید."
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.action_orderpoint
@@ -6404,6 +6664,8 @@ msgid ""
 "No rule has been found to replenish \"%(product)s\" in \"%(location)s\".\n"
 "Verify the routes configuration on the product."
 msgstr ""
+"قانونی برای تجدید موجودی \"%(product)s\" در \"%(location)s\" یافت نشد.\n"
+"مسیرهای پیکربندی شده در محصول را بررسی کنید."
 
 #. module: stock
 #. odoo-python
@@ -6432,9 +6694,8 @@ msgstr "انتقالی پیدا نشد بیایید یکی ایجاد کنیم!"
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__product_template__store_by__untracked
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
-#, fuzzy
 msgid "None"
-msgstr "هیچکدام"
+msgstr "هیچ‌کدام"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_move__priority__0
@@ -6488,7 +6749,7 @@ msgstr "تعداد شماره سریال"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__next_serial_count
 msgid "Number of SN/Lots"
-msgstr ""
+msgstr "تعداد شماره سریال‌ها/سری ساخت‌ها"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_lot__message_has_error_counter
@@ -6535,7 +6796,6 @@ msgstr "اکتبر"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
-#, fuzzy
 msgid ""
 "Odoo opens a PDF preview by default. If you (Enterprise users only) want to "
 "print instantly,\n"
@@ -6544,11 +6804,10 @@ msgid ""
 "                                        barcode operator and configure the "
 "routing of the reports."
 msgstr ""
-"اودو به صورت پیش‌فرض یک پیش‌نمایش PDF باز می‌کند. اگر شما (فقط کاربران سازمانی) "
-"می‌خواهید به‌صورت فوری چاپ کنید،\n"
-"                                        برنامه IoT را روی یک کامپیوتر که در "
-"همان شبکه محلی که اپراتور بارکد است نصب کنید و مسیر‌یابی گزارش‌ها را پیکربندی "
-"کنید."
+"اودو به‌صورت پیش‌فرض پیش‌نمایش PDF را باز می‌کند. اگر می‌خواهید فوراً چاپ کنید "
+"(فقط برای کاربران نسخه Enterprise)،\n"
+"                                        برنامه IoT را روی رایانه‌ای در همان "
+"شبکه محلی اپراتور بارکد نصب کنید و مسیریابی گزارش‌ها را پیکربندی کنید."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
@@ -6580,6 +6839,8 @@ msgid ""
 "On hand quantity which hasn't been reserved on a transfer and is still "
 "fresh, in the default unit of measure of the product"
 msgstr ""
+"مقدار موجودی که در هیچ انتقالی رزرو نشده و هنوز تازه است، بر حسب واحد "
+"اندازه‌گیری پیش‌فرض محصول"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__lot_label_layout__label_quantity__lots
@@ -6598,6 +6859,8 @@ msgid ""
 "Only %(nbr_done)s %(uom)s of %(product)s delivered in contrast to the "
 "expected %(nbr_demanded)s %(uom)s"
 msgstr ""
+"از %(product)s فقط %(nbr_done)s %(uom)s تحویل شد، در حالی که %(nbr_demanded)"
+"s %(uom)s انتظار می‌رفت"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_type_kanban
@@ -6607,18 +6870,18 @@ msgstr "باز"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__open_button_style
 msgid "Open Button Style"
-msgstr ""
+msgstr "سبک دکمه باز کردن"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
 msgid "Open: Stock Move"
-msgstr ""
+msgstr "باز کردن: انتقال موجودی"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_pickingtype_filter
 msgid "Operation Category"
-msgstr ""
+msgstr "دسته عملیات"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__mrp_finished_product_label_layout__move_quantity__move
@@ -6657,7 +6920,7 @@ msgstr "انواع عملیات"
 #. odoo-python
 #: code:addons/stock/report/stock_allocation_report.py:0
 msgid "Operation not found"
-msgstr ""
+msgstr "عملیات یافت نشد"
 
 #. module: stock
 #. odoo-python
@@ -6702,7 +6965,7 @@ msgstr "انواع عملیات"
 msgid ""
 "Optimize your transfers by grouping operations together and assigning jobs "
 "to workers"
-msgstr ""
+msgstr "انتقال‌ها را با گروه‌بندی عملیات‌ها و تخصیص کار به کارگران بهینه کنید."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_move__partner_id
@@ -6772,6 +7035,8 @@ msgid ""
 "Organize deliveries by dock, assign drivers and vehicles, and print "
 "consignment notes."
 msgstr ""
+"تحویل‌ها را بر اساس سکوی بارگیری سازمان‌دهی کنید، راننده و وسیله نقلیه تعیین "
+"کنید و بارنامه چاپ کنید."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_move_form
@@ -6782,17 +7047,17 @@ msgstr "مبدا"
 #: model:ir.model.fields,field_description:stock.field_stock_package_history__parent_orig_id
 #: model_terms:ir.ui.view,arch_db:stock.stock_package_view_list_editable
 msgid "Origin Container"
-msgstr ""
+msgstr "کانتینر مبدأ"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package_history__parent_orig_name
 msgid "Origin Container Name"
-msgstr ""
+msgstr "نام کانتینر مبدأ"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package_history__location_id
 msgid "Origin Location"
-msgstr ""
+msgstr "مکان مبدأ"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_move_form
@@ -6802,7 +7067,7 @@ msgstr "مبدا حرکت"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_put_in_pack__origin_package_ids
 msgid "Origin Package"
-msgstr ""
+msgstr "بسته مبدأ"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__origin_returned_move_id
@@ -6834,6 +7099,11 @@ msgid ""
 "My Company (Chicago) will be authorized to suspend any provision of services "
 "without prior warning in the event of late payment."
 msgstr ""
+"فاکتورهای ما ظرف 21 روز کاری قابل پرداخت هستند، مگر اینکه مهلت پرداخت دیگری "
+"در فاکتور یا سفارش ذکر شده باشد. در صورت عدم پرداخت تا تاریخ سررسید، My "
+"Company (Chicago) این حق را برای خود محفوظ می‌دارد که سود ثابتی معادل 10% از "
+"مبلغ باقی‌مانده را مطالبه کند. My Company (Chicago) مجاز خواهد بود در صورت "
+"تأخیر در پرداخت، ارائه هرگونه خدمات را بدون اطلاع قبلی متوقف کند."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse__out_type_id
@@ -6844,7 +7114,7 @@ msgstr "نوع خروج"
 #: model:ir.model.fields,field_description:stock.field_stock_package__outermost_package_id
 #: model:ir.model.fields,field_description:stock.field_stock_package_history__outermost_dest_id
 msgid "Outermost Destination Container"
-msgstr ""
+msgstr "بیرونی‌ترین کانتینر مقصد"
 
 #. module: stock
 #. odoo-javascript
@@ -6946,7 +7216,7 @@ msgstr "نوع بسته بندی"
 #: model_terms:ir.ui.view,arch_db:stock.stock_report_delivery_aggregated_move_lines
 #: model_terms:ir.ui.view,arch_db:stock.stock_report_delivery_has_serial_move_line
 msgid "Pack of 6"
-msgstr ""
+msgstr "بسته ۶ تایی"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_package
@@ -6977,7 +7247,7 @@ msgstr "بسته A"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking
 msgid "Package B"
-msgstr ""
+msgstr "بسته B"
 
 #. module: stock
 #: model:ir.actions.server,name:stock.action_print_package_history_label_pdf
@@ -6995,7 +7265,7 @@ msgstr "بارکد بسته (ZPL)"
 #: model:ir.actions.report,name:stock.action_report_package_barcode
 #: model:ir.actions.report,name:stock.action_report_package_history_barcode
 msgid "Package Barcode with Contents"
-msgstr ""
+msgstr "بارکد بسته با محتویات"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_storage_category__package_capacity_ids
@@ -7010,12 +7280,12 @@ msgstr "محتویات بسته"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move_line__package_history_id
 msgid "Package History"
-msgstr ""
+msgstr "تاریخچه بسته"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "Package ID"
-msgstr ""
+msgstr "شناسه بسته"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
@@ -7037,7 +7307,7 @@ msgstr "نام بسته"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package__dest_complete_name
 msgid "Package Name At Destination"
-msgstr ""
+msgstr "نام بسته در مقصد"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package__name
@@ -7049,7 +7319,7 @@ msgstr "مرجع بسته"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_put_in_pack__package_capacity
 msgid "Package Size"
-msgstr ""
+msgstr "اندازه بسته"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_package_view_form
@@ -7075,7 +7345,7 @@ msgstr "نوع بسته‌بندی"
 #. odoo-python
 #: code:addons/stock/models/stock_package_type.py:0
 msgid "Package Type Sequence %(code)s"
-msgstr ""
+msgstr "توالی نوع بسته %(code)s"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.package_pdf_label
@@ -7098,7 +7368,7 @@ msgstr "استفاده از بسته"
 #. odoo-python
 #: code:addons/stock/models/stock_package.py:0
 msgid "Package manually relocated"
-msgstr ""
+msgstr "بسته به صورت دستی جابه‌جا شده است"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package__valid_sscc
@@ -7110,7 +7380,7 @@ msgstr "نام بسته یک SSCC معتبر است"
 #: code:addons/stock/models/stock_move_line.py:0
 msgid ""
 "Package size must be greater than zero and not exceed the initial quantity."
-msgstr ""
+msgstr "اندازه بسته باید بزرگ‌تر از صفر باشد و از مقدار اولیه بیشتر نشود."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_putaway_list
@@ -7141,11 +7411,13 @@ msgid ""
 "Packages %(duplicate_names)s are moved to different locations while being in "
 "the same container %(container_name)s."
 msgstr ""
+"بسته‌های %(duplicate_names)s در حالی که در کانتینر یکسان %(container_name)s "
+"هستند، به مکان‌های مختلفی منتقل شده‌اند."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__packages_count
 msgid "Packages Count"
-msgstr ""
+msgstr "تعداد بسته‌ها"
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.action_package_view
@@ -7188,7 +7460,7 @@ msgstr "عرض بسته بندی"
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_move__packaging_uom_id
 msgid "Packaging unit from sale or purchase orders"
-msgstr ""
+msgstr "واحد بسته‌بندی از سفارش‌های فروش یا خرید"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse__wh_pack_stock_loc_id
@@ -7221,7 +7493,7 @@ msgstr "مسیر مادر"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_category__parent_route_ids
 msgid "Parent Routes"
-msgstr ""
+msgstr "مسیرهای والد"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_quant_relocate__partial_package_names
@@ -7247,11 +7519,10 @@ msgstr "نشانی شریک تجاری"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
 msgid "Partner-Specific Instructions"
-msgstr ""
+msgstr "دستورالعمل‌های مختص طرف همکار"
 
 #. module: stock
 #: model:res.company,pay_now_label:stock.res_company_1
-#, fuzzy
 msgid "Pay now"
 msgstr "اکنون بپرداز"
 
@@ -7259,7 +7530,7 @@ msgstr "اکنون بپرداز"
 #: model:ir.model.fields,field_description:stock.field_stock_orderpoint_suggest__percent_factor
 #: model:ir.model.fields,field_description:stock.field_stock_replenishment_info__percent_factor
 msgid "Percent Factor"
-msgstr ""
+msgstr "ضریب درصدی"
 
 #. module: stock
 #. odoo-python
@@ -7292,16 +7563,18 @@ msgid ""
 "Pick multiple orders in one trip and prepare orders as you pick. This "
 "reduces packing time and is ideal for small products."
 msgstr ""
+"چند سفارش را در یک نوبت برداشت کنید و هم‌زمان با برداشت، سفارش‌ها را آماده "
+"کنید. این کار زمان بسته‌بندی را کاهش می‌دهد و برای محصولات کوچک ایده‌آل است."
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_warehouse__delivery_steps__pick_ship
 msgid "Pick then Deliver (2 steps)"
-msgstr ""
+msgstr "برداشت و سپس تحویل (2 مرحله)"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_warehouse__delivery_steps__pick_pack_ship
 msgid "Pick, Pack, then Deliver (3 steps)"
-msgstr ""
+msgstr "برداشت، بسته‌بندی، سپس تحویل (3 مرحله)"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__picked
@@ -7320,7 +7593,7 @@ msgstr "برداشتن"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__picking_warning_text
 msgid "Picking Instructions"
-msgstr ""
+msgstr "دستورالعمل‌های برداشت"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_internal_search
@@ -7335,7 +7608,6 @@ msgstr "عملیات های برداشت"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_company__picking_policy
 #: model:ir.model.fields,field_description:stock.field_res_config_settings__picking_policy
-#, fuzzy
 msgid "Picking Policy"
 msgstr "سیاست برداشت"
 
@@ -7369,36 +7641,35 @@ msgstr "مسائل برنامه ریزی"
 #. odoo-python
 #: code:addons/stock/models/stock_warehouse.py:0
 msgid "Please contact your administrator to configure your warehouse."
-msgstr ""
+msgstr "برای پیکربندی انبار خود با مدیر سیستم تماس بگیرید."
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_warehouse.py:0
 msgid "Please create a warehouse for company %s."
-msgstr ""
+msgstr "لطفاً یک انبار برای شرکت %s ایجاد کنید."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.return_label_header
 msgid "Please put this document inside your return parcel.<br/>"
-msgstr ""
+msgstr "لطفاً این سند را داخل بسته مرجوعی خود قرار دهید.<br/>"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_picking_batch.py:0
 msgid "Please select at least two batch/wave transfers to merge."
-msgstr ""
+msgstr "لطفاً برای ادغام، دست‌کم دو انتقال دسته‌ای/موجی انتخاب کنید."
 
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/stock_rescheduling_popover.xml:0
-#, fuzzy
 msgid "Preceding operations"
 msgstr "عملیات قبلی"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__wave_date_granularity
 msgid "Precision to consider when grouping waves."
-msgstr ""
+msgstr "دقتی که هنگام گروه‌بندی موج‌ها در نظر گرفته می‌شود."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_replenish__route_id
@@ -7414,32 +7685,32 @@ msgstr "مسیر ترجیحی"
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__sequence_code
 msgid "Prefix value of the record for the sequence"
-msgstr ""
+msgstr "مقدار پیشوند رکورد برای دنباله"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_type_kanban
 msgid "Prepare Batch"
-msgstr ""
+msgstr "آماده‌سازی دسته"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_location_label_layout
 msgid "Prepare Location Labels"
-msgstr ""
+msgstr "آماده‌سازی برچسب‌های مکان"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_picking_type_label_layout
 msgid "Prepare Operation Type Labels"
-msgstr ""
+msgstr "آماده‌سازی برچسب‌های نوع عملیات"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_package_label_layout
 msgid "Prepare Package Labels"
-msgstr ""
+msgstr "آماده‌سازی برچسب‌های بسته"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking
 msgid "Presence depends on the operation category."
-msgstr ""
+msgstr "نمایش آن به دسته عملیات بستگی دارد."
 
 #. module: stock
 #. odoo-python
@@ -7448,6 +7719,8 @@ msgid ""
 "Press the \"New\" button to define the quantity for a product in your stock "
 "or import quantities from a spreadsheet via the Actions menu"
 msgstr ""
+"با استفاده از دکمه «جدید» مقادیر جدیدی برای محصولات انبار خود وارد کنید یا از "
+"طریق منوی «عملیات» مقادیر را از صفحه گسترده ایمپورت کنید"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__price_unit
@@ -7458,7 +7731,7 @@ msgstr "قیمت واحد"
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking__validate_button_style__primary
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__open_button_style__primary
 msgid "Primary"
-msgstr ""
+msgstr "اصلی"
 
 #. module: stock
 #. odoo-javascript
@@ -7490,7 +7763,7 @@ msgstr "چاپ لیبل ها"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_label_layout__print_packaging
 msgid "Print Packaging"
-msgstr ""
+msgstr "چاپ بسته‌بندی"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
@@ -7500,7 +7773,7 @@ msgstr "چاپ برچسب به‌صورت:"
 #. module: stock
 #: model:ir.model.fields,help:stock.field_product_label_layout__print_packaging
 msgid "Print labels with each delivery order line's packaging."
-msgstr ""
+msgstr "چاپ برچسب‌ها با بسته‌بندی هر سطر سفارش تحویل."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
@@ -7543,7 +7816,7 @@ msgstr "تدارک"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__procurement_values
 msgid "Procurement Values"
-msgstr ""
+msgstr "مقادیر تدارکات"
 
 #. module: stock
 #: model:ir.actions.server,name:stock.ir_cron_scheduler_action_ir_actions_server
@@ -7606,7 +7879,7 @@ msgstr "در دسترس بودن محصول"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "Product Barcode"
-msgstr ""
+msgstr "بارکد محصول"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_storage_category__product_capacity_ids
@@ -7661,7 +7934,7 @@ msgstr "انتقال محصول (سطر انتقال کوجودی)"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "Product Name"
-msgstr ""
+msgstr "نام محصول"
 
 #. module: stock
 #. odoo-python
@@ -7690,7 +7963,7 @@ msgstr "محصول تجدید موجودی"
 #. module: stock
 #: model:ir.model,name:stock.model_stock_replenish_mixin
 msgid "Product Replenish Mixin"
-msgstr ""
+msgstr "میکسین تجدید موجودی محصول"
 
 #. module: stock
 #: model:ir.actions.report,name:stock.action_report_stock_rule
@@ -7701,7 +7974,7 @@ msgstr "گزارش مسیرهای محصول"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
 msgid "Product Source Location"
-msgstr ""
+msgstr "مکان مبدأ محصول"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_replenish__product_tmpl_id
@@ -7735,12 +8008,12 @@ msgstr "بارکد محصول"
 #. module: stock
 #: model:mail.template,subject:stock.mail_template_data_stock_picking_recall
 msgid "Product recall for Delivery {{ object.name }}"
-msgstr ""
+msgstr "فراخوان محصول برای تحویل {{ object.name }}"
 
 #. module: stock
 #: model:mail.template,description:stock.mail_template_data_stock_picking_recall
 msgid "Product recall from lot/serial number"
-msgstr ""
+msgstr "فراخوان محصول بر اساس سری ساخت/شماره سریال"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_production_lot_form
@@ -7845,7 +8118,7 @@ msgstr "قاعده کشش"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_rule__push_domain
 msgid "Push Applicability"
-msgstr ""
+msgstr "قابلیت فشاری (Push)"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_stock_rule
@@ -7860,7 +8133,7 @@ msgstr "رانش به"
 #. module: stock
 #: model:ir.model,name:stock.model_stock_put_in_pack
 msgid "Put In Pack Wizard"
-msgstr ""
+msgstr "ویزارد قرار دادن در بسته"
 
 #. module: stock
 #: model:ir.actions.act_window,name:stock.action_put_in_pack_wizard
@@ -7926,7 +8199,7 @@ msgstr "محل کنترل کیفیت"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse__qc_type_id
 msgid "Quality Control Type"
-msgstr ""
+msgstr "نوع کنترل کیفیت"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_config_settings__module_quality_control_worksheet
@@ -8009,7 +8282,7 @@ msgstr "تعداد"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "Quantity Done"
-msgstr ""
+msgstr "مقدار انجام‌شده"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_product__qty_available
@@ -8022,7 +8295,7 @@ msgstr "تعداد موجود"
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/lots_dialog.xml:0
 msgid "Quantity Received"
-msgstr ""
+msgstr "مقدار دریافت شده"
 
 #. module: stock
 #. odoo-python
@@ -8065,7 +8338,7 @@ msgstr "مقدار در UoM پیش فرض محصول"
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_move__packaging_uom_qty
 msgid "Quantity in the packaging unit"
-msgstr ""
+msgstr "مقدار بر حسب واحد بسته‌بندی"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_product_product__incoming_qty
@@ -8129,7 +8402,7 @@ msgstr "مقدار یا مقدار رزرو شده باید تعیین شود."
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/lots_dialog.xml:0
 msgid "Quantity per Lot"
-msgstr ""
+msgstr "تعداد در هر سری ساخت"
 
 #. module: stock
 #: model:ir.model.constraint,message:stock.constraint_stock_storage_category_capacity_positive_quantity
@@ -8223,7 +8496,7 @@ msgstr "دریافت از"
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_warehouse__reception_steps__one_step
 msgid "Receive and Store (1 step)"
-msgstr ""
+msgstr "دریافت و انبار (1 مرحله)"
 
 #. module: stock
 #. odoo-python
@@ -8246,12 +8519,12 @@ msgstr "دریافت در 3 مرحله (ورودی + کنترل کیفیت + م�
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_warehouse__reception_steps__two_steps
 msgid "Receive then Store (2 steps)"
-msgstr ""
+msgstr "دریافت سپس انبار (2 مرحله)"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_warehouse__reception_steps__three_steps
 msgid "Receive, Quality Control, then Store (3 steps)"
-msgstr ""
+msgstr "دریافت، کنترل کیفیت، سپس انبار (3 مرحله)"
 
 #. module: stock
 #. odoo-python
@@ -8281,6 +8554,8 @@ msgid ""
 "                        locations management traceability, quality control, "
 "etc."
 msgstr ""
+"کاهش کمبود موجودی با هشدار، برنامه بارکد، پیشنهاد تجدید موجودی،\n"
+"ردیابی مدیریت مکان‌ها، کنترل کیفیت و غیره."
 
 #. module: stock
 #. odoo-javascript
@@ -8308,7 +8583,7 @@ msgstr "دنباله مرجع"
 #. module: stock
 #: model:ir.model,name:stock.model_stock_reference
 msgid "Reference between stock documents"
-msgstr ""
+msgstr "ارجاع بین اسناد انبار"
 
 #. module: stock
 #: model:ir.model.constraint,message:stock.constraint_stock_picking_name_uniq
@@ -8333,13 +8608,14 @@ msgstr "مراجع"
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/json_widget.xml:0
 msgid "Refresh"
-msgstr ""
+msgstr "تازه‌سازی"
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.stock_picking_batch_action
 msgid ""
 "Regroup multiple orders into one picking and consolidate at the packing zone."
 msgstr ""
+"چند سفارش را در یک برداشت گروه‌بندی کنید و در منطقه بسته‌بندی تجمیع کنید."
 
 #. module: stock
 #: model:ir.actions.server,name:stock.action_stock_quant_relocate
@@ -8382,7 +8658,7 @@ msgstr "حذف"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_zero_demand_confirmation
 msgid "Remove lines"
-msgstr ""
+msgstr "حذف سطرها"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_warehouse_orderpoint_tree_editable
@@ -8390,6 +8666,8 @@ msgid ""
 "Remove manually entered value and replace by the quantity to order based on "
 "the forecasted quantities"
 msgstr ""
+"مقدار وارد شده صورت دستی را حذف کنید و با مقدار سفارش بر اساس مقادیر پیش‌بینی "
+"شده جایگزین کنید"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_product__reordering_max_qty
@@ -8433,7 +8711,7 @@ msgstr "جایگزین"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_replenishment_info__replenish_frequency
 msgid "Replenish Frequency"
-msgstr ""
+msgstr "تناوب تجدید موجودی"
 
 #. module: stock
 #. odoo-python
@@ -8451,6 +8729,8 @@ msgid ""
 "Quantity To Order has been manually forced, this quantity will be ordered "
 "instead."
 msgstr ""
+"محصولات را تا حداکثر مقدار تعیین‌شده تجدید موجودی کنید. اگر مقدار سفارش به‌صورت "
+"دستی تعیین شده باشد، همان مقدار سفارش داده می‌شود."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_product_replenish
@@ -8473,12 +8753,15 @@ msgid ""
 "replenishment requests to optimize the balance between your storage costs "
 "and order costs and calculate your Maximum level."
 msgstr ""
+"تناوب تجدید موجودی: تعیین کنید بین درخواست‌های تجدید موجودی چند روز فاصله "
+"باشد تا تعادل میان هزینه‌های انبارداری و هزینه‌های سفارش بهینه شود و سطح "
+"حداکثر شما محاسبه شود."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_company__horizon_days
 #: model:ir.model.fields,field_description:stock.field_res_config_settings__horizon_days
 msgid "Replenishment Horizon"
-msgstr ""
+msgstr "افق زمانی تجدید موجودی"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_replenishment_option__replenishment_info_id
@@ -8512,12 +8795,12 @@ msgstr "جستجوی گزارش شارژ مجدد"
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/json_widget.xml:0
 msgid "Replenishment Time ("
-msgstr ""
+msgstr "زمان تجدید موجودی ("
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__replenishment_uom_id_placeholder
 msgid "Replenishment Uom Id Placeholder"
-msgstr ""
+msgstr "متغیر جایگزین شناسه واحد اندازه‌گیری تجدید موجودی"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_location__replenish_location
@@ -8568,7 +8851,6 @@ msgstr "روش رزرو"
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_batch_form
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
 #: model_terms:ir.ui.view,arch_db:stock.vpicktree
-#, fuzzy
 msgid "Reserve"
 msgstr "رزرو"
 
@@ -8608,7 +8890,7 @@ msgstr "رزرو بسته بندی های جزئی"
 #. odoo-javascript
 #: code:addons/stock/static/src/allocation_report/out_line/out_line.js:0
 msgid "Reserved"
-msgstr ""
+msgstr "رزرو شده"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_quant__reserved_quantity
@@ -8642,7 +8924,7 @@ msgstr "کاربر مسئول"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "Result Package ID"
-msgstr ""
+msgstr "شناسه بسته نهایی"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_warehouse
@@ -8668,7 +8950,7 @@ msgstr "بازگشت"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
 msgid "Return All"
-msgstr ""
+msgstr "برگشت همه"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
@@ -8713,7 +8995,7 @@ msgstr "نوع بازگشت‌ها"
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_package_type__package_use__reusable
 msgid "Reusable Box (totes)"
-msgstr ""
+msgstr "جعبه چندبار مصرف"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_package_type__package_use
@@ -8732,7 +9014,6 @@ msgstr ""
 
 #. module: stock
 #: model:ir.actions.server,name:stock.action_revert_move_line
-#, fuzzy
 msgid "Revert"
 msgstr "بازگرداندن"
 
@@ -8740,7 +9021,7 @@ msgstr "بازگرداندن"
 #. odoo-python
 #: code:addons/stock/models/stock_move_line.py:0
 msgid "Reverted Moves"
-msgstr ""
+msgstr "انتقال‌های بازگردانده شده"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_replenishment_option__route_id
@@ -8762,7 +9043,7 @@ msgstr "شرکت مسیر"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__route_id_placeholder
 msgid "Route Id Placeholder"
-msgstr ""
+msgstr "متغیر جایگزین شناسه مسیر"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_rule__route_sequence
@@ -8793,7 +9074,7 @@ msgstr "مسیرها را می توان روی این محصول انتخاب ک
 #. module: stock
 #: model:ir.model.fields,help:stock.field_uom_uom__route_ids
 msgid "Routes propagated from the package type"
-msgstr ""
+msgstr "مسیرهای منتشر شده از نوع بسته"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_warehouse__resupply_wh_ids
@@ -8893,7 +9174,7 @@ msgstr "شرایط و ضوابط فروش"
 #: model:ir.model.fields.selection,name:stock.selection__stock_replenishment_info__based_on__last_year
 #: model:ir.model.fields.selection,name:stock.selection__stock_warehouse_orderpoint__min_max_based_on__last_year
 msgid "Same month last year"
-msgstr ""
+msgstr "همین ماه در سال گذشته"
 
 #. module: stock
 #. odoo-python
@@ -8903,7 +9184,6 @@ msgstr "داده های نمونه"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_replenishment_info
-#, fuzzy
 msgid "Save"
 msgstr "ذخیره"
 
@@ -8911,7 +9191,7 @@ msgstr "ذخیره"
 #. odoo-python
 #: code:addons/stock/models/product.py:0
 msgid "Save the product form before updating the Quantity On Hand."
-msgstr ""
+msgstr "قبل از به‌روزرسانی موجودی فعلی، فرم محصول را ذخیره کنید."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_quant__inventory_date
@@ -8932,7 +9212,7 @@ msgstr "تاریخ برنامه ریزی شده"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_request_count__inventory_date
 msgid "Scheduled at"
-msgstr ""
+msgstr "زمان‌بندی شده برای"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_batch__scheduled_date
@@ -8945,6 +9225,12 @@ msgid ""
 "                but this scheduled date will not be set for all transfers in "
 "batch."
 msgstr ""
+"تاریخ برنامه‌ریزی‌شده برای پردازش انتقال‌ها.\n"
+"              - اگر به‌صورت دستی تعیین شود، تاریخ برنامه‌ریزی‌شده همه انتقال‌های "
+"این دسته به‌طور خودکار به این تاریخ به‌روزرسانی می‌شود.\n"
+"              - اگر دستی تغییر نکند و انتقال‌ها اضافه/حذف/به‌روزرسانی شوند، "
+"این تاریخ برابر با زودترین تاریخ برنامه‌ریزی‌شده آن‌ها خواهد بود\n"
+"                اما این تاریخ برای همه انتقال‌های دسته تنظیم نمی‌شود."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_move__date
@@ -8962,7 +9248,7 @@ msgstr "تاریخ برنامه ریزی شده یا پردازش"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_move_form
 msgid "Scheduled time for the first part of the shipment to be processed."
-msgstr ""
+msgstr "زمان زمان‌بندی شده برای پردازش اولین بخش از محموله."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking__scheduled_date
@@ -8987,7 +9273,7 @@ msgstr "اسقاط"
 #. odoo-python
 #: code:addons/stock/models/stock_lot.py:0
 msgid "Scrap %(lot_name)s"
-msgstr ""
+msgstr "اسقاط %(lot_name)s"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_company__scrap_location_id
@@ -9006,30 +9292,29 @@ msgstr "محصولات اسقاط شده"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__scrap_reason_tag_ids
 msgid "Scrap Reason"
-msgstr ""
+msgstr "دلیل اسقاط"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_scrap_reason_tag
 msgid "Scrap Reason Tag"
-msgstr ""
+msgstr "برچسب دلیل اسقاط"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
 msgid "Scrap of %s"
-msgstr ""
+msgstr "اسقاط %s"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_move_line_view_search
 #: model_terms:ir.ui.view,arch_db:stock.view_move_search
-#, fuzzy
 msgid "Scrapped"
-msgstr "اسقاط شد"
+msgstr "اسقاط‌شده"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_move_form
 msgid "Scrapped Lots"
-msgstr ""
+msgstr "سری‌های ساخت اسقاط‌شده"
 
 #. module: stock
 #: model:ir.actions.act_window,name:stock.stock_scrapped_moves_action
@@ -9041,12 +9326,12 @@ msgstr "قراضه‌ها"
 #. odoo-python
 #: code:addons/stock/models/stock_lot.py:0
 msgid "Scraps of %s"
-msgstr ""
+msgstr "اسقاط‌های %s"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_batch_filter
 msgid "Search Batch Transfer"
-msgstr ""
+msgstr "جستجوی انتقال دسته‌ای"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_rule_filter
@@ -9056,19 +9341,19 @@ msgstr "جستجوی تدارکات"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_reference_search_view
 msgid "Search Reference"
-msgstr ""
+msgstr "جستجوی مرجع"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
 msgid "Search not supported without a value."
-msgstr ""
+msgstr "جستجو بدون مقدار پشتیبانی نمی‌شود."
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking__validate_button_style__secondary
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__open_button_style__secondary
 msgid "Secondary"
-msgstr ""
+msgstr "ثانویه"
 
 #. module: stock
 #. odoo-javascript
@@ -9077,7 +9362,7 @@ msgstr ""
 #: code:addons/stock/static/src/views/list/stock_add_package_list_view.js:0
 #: code:addons/stock/static/src/views/picking_form/stock_move_one2many.js:0
 msgid "Select Packages to Move"
-msgstr ""
+msgstr "انتخاب بسته‌ها برای انتقال"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.replenishment_option_tree_view
@@ -9087,28 +9372,28 @@ msgstr "انتخاب مسیر"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_put_in_pack_form
 msgid "Select a Package Type"
-msgstr ""
+msgstr "یک نوع بسته انتخاب کنید"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
 msgid "Select a Product..."
-msgstr ""
+msgstr "یک محصول انتخاب کنید..."
 
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/views/search/stock_report_search_panel.xml:0
 msgid "Select a date..."
-msgstr ""
+msgstr "یک تاریخ انتخاب کنید..."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
 msgid "Select locations you want to group"
-msgstr ""
+msgstr "مکان‌هایی را که می‌خواهید گروه‌بندی شوند انتخاب کنید"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
 msgid "Select product categories you want to group"
-msgstr ""
+msgstr "دسته‌بندی‌های محصولی را که می‌خواهید گروه‌بندی شوند انتخاب کنید"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_location_route_form_view
@@ -9122,6 +9407,8 @@ msgid ""
 "Selected storage category does not exist in the 'store to' location or any "
 "of its sublocations"
 msgstr ""
+"دسته‌بندی ذخیره‌سازی انتخاب شده در مکان 'مقصد انبارش' یا هر یک از زیرمکان‌های "
+"آن وجود ندارد."
 
 #. module: stock
 #. odoo-python
@@ -9133,18 +9420,19 @@ msgstr "انتخاب پشتیبانی نمی‌شود."
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
 msgid "Sell and purchase products in different units of measure or packagings"
 msgstr ""
+"محصولات را با واحدهای اندازه‌گیری یا بسته‌بندی‌های مختلف خرید و فروش کنید"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move_line.py:0
 msgid "Send Email"
-msgstr ""
+msgstr "ارسال ایمیل"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
 msgid ""
 "Send an automatic confirmation Text Message when Delivery Orders are done"
-msgstr ""
+msgstr "هنگام انجام سفارش‌های تحویل، پیامک تأیید خودکار ارسال کنید"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
@@ -9193,7 +9481,7 @@ msgstr "دنباله"
 #. odoo-python
 #: code:addons/stock/models/stock_picking_type.py:0
 msgid "Sequence %(code)s"
-msgstr ""
+msgstr "%(code)s توالی"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package_type__sequence_code
@@ -9248,18 +9536,18 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/lots_dialog.xml:0
 msgid "Serial numbers"
-msgstr ""
+msgstr "شماره‌های سریال"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_product__lot_sequence_id
 #: model:ir.model.fields,field_description:stock.field_product_template__lot_sequence_id
 msgid "Serial/Lot Numbers Sequence"
-msgstr ""
+msgstr "توالی شماره‌های سریال/سری ساخت"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__set_package_type
 msgid "Set Package Type"
-msgstr ""
+msgstr "تنظیم نوع بسته"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
@@ -9282,6 +9570,17 @@ msgid ""
 "Least Packages: FIFO but with the least number of packages possible when "
 "there are several packages containing the same product."
 msgstr ""
+"یک استراتژی خروج مشخص کنید که بدون توجه به مکان مبدأ برای این دسته‌بندی محصول "
+"استفاده شود.\n"
+"\n"
+"FIFO: محصولات/سری‌هایی که ابتدا انبار شده‌اند ابتدا خارج می‌شوند.\n"
+"LIFO: محصولات/سری‌هایی که آخرین بار انبار شده‌اند ابتدا خارج می‌شوند.\n"
+"نزدیک‌ترین مکان: محصولات/سری‌هایی که به مکان هدف نزدیک‌تر هستند ابتدا خارج "
+"می‌شوند.\n"
+"FEFO: محصولات/سری‌هایی که دارای نزدیک‌ترین تاریخ حذف هستند ابتدا خارج می‌شوند "
+"(این روش نیازمند تنظیم «تاریخ‌های انقضا» است).\n"
+"کمترین بسته‌ها: همان FIFO است، اما اولویت با کمترین تعداد بسته ممکن با وجود "
+"چند بسته حاوی محصول یکسان است."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
@@ -9370,7 +9669,7 @@ msgstr "استفاده از نام مخفف جهت شناسه محل انبار"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__should_replenish_scrapped
 msgid "Should Replenish"
-msgstr ""
+msgstr "نیاز به تجدید موجودی"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__show_allocation
@@ -9381,7 +9680,7 @@ msgstr "نمایش تخصیص"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_batch__show_allocation
 msgid "Show Allocation Button"
-msgstr ""
+msgstr "نمایش دکمه تخصیص"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__show_check_availability
@@ -9391,7 +9690,7 @@ msgstr "نمایش بررسی در دسترس بودن"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_request_count__show_expected_quantity
 msgid "Show Expected Quantity"
-msgstr ""
+msgstr "نمایش مقدار مورد انتظار"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_product__show_forecasted_qty_status_button
@@ -9408,7 +9707,7 @@ msgstr "نمایش متن سریال‌ها"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__show_next_pickings
 msgid "Show Next Pickings"
-msgstr ""
+msgstr "نمایش برداشت‌های بعدی"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_product__show_on_hand_qty_status_button
@@ -9419,12 +9718,12 @@ msgstr "نمایش دکمه وضعیت مقدار در دست"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__is_favorite
 msgid "Show Operation in Overview"
-msgstr ""
+msgstr "نمایش عملیات در نمای کلی"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_put_in_pack__show_package_capacity
 msgid "Show Package Capacity"
-msgstr ""
+msgstr "نمایش ظرفیت بسته"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__show_picking_type
@@ -9434,7 +9733,7 @@ msgstr "نمایش نوع چیدن"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_product__show_qty_update_button
 msgid "Show Qty Update Button"
-msgstr ""
+msgstr "نمایش دکمه به‌روزرسانی مقدار"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__show_quant
@@ -9444,17 +9743,17 @@ msgstr "نمایش موجودی"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_batch__show_check_availability
 msgid "Show Reserve Button"
-msgstr ""
+msgstr "نمایش دکمه رزرو"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__show_return_picking_type
 msgid "Show Return Picking Type"
-msgstr ""
+msgstr "نمایش نوع عملیات بازگشت"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__show_supply_warning
 msgid "Show Supply Warning"
-msgstr ""
+msgstr "نمایش هشدار تأمین"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_backorder_confirmation__show_transfers
@@ -9464,14 +9763,13 @@ msgstr "نمایش انتقالات"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_batch_filter
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_internal_search
-#, fuzzy
 msgid "Show all records whose next activity date is past"
-msgstr "نمایش تمام رکوردهایی که تاریخ فعالیت بعدی آن‌ها گذشته است"
+msgstr "نمایش تمام رکوردهایی که تاریخ فعالیت بعدی آنها سپری شده است"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_move_kandan
 msgid "Show details"
-msgstr ""
+msgstr "نمایش جزئیات"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__show_lots_m2o
@@ -9486,7 +9784,7 @@ msgstr "نمایش lot_name"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__show_return
 msgid "Show return button"
-msgstr ""
+msgstr "نمایش دکمه بازگشت"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_rules_report__warehouse_ids
@@ -9552,7 +9850,7 @@ msgstr "به تعویق افتاد"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_zero_demand_confirmation
 msgid "Some moves have zero demand quantity."
-msgstr ""
+msgstr "برخی از جابه‌جایی‌ها مقدار تقاضای صفر دارند."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.inventory_warning_set_view
@@ -9623,13 +9921,13 @@ msgstr "جدا کردن"
 #. odoo-python
 #: code:addons/stock/models/stock_picking.py:0
 msgid "Split Backorder"
-msgstr ""
+msgstr "تفکیک سفارش معوق"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_picking.py:0
 msgid "Split from %(original_picking_link)s."
-msgstr ""
+msgstr "تفکیک‌شده از %(original_picking_link)s."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__wave_group_by_location
@@ -9637,6 +9935,8 @@ msgid ""
 "Split transfers by defined locations, then group transfers with the same "
 "location."
 msgstr ""
+"انتقال‌ها را بر اساس مکان‌های تعریف‌شده تفکیک می‌کند، سپس انتقال‌هایی را که مکان "
+"یکسان دارند گروه‌بندی می‌کند."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__wave_group_by_category
@@ -9644,23 +9944,27 @@ msgid ""
 "Split transfers by product category, then group transfers that have the same "
 "product category."
 msgstr ""
+"انتقال‌ها را بر اساس دسته‌بندی محصول تفکیک می‌کند، سپس انتقال‌هایی را که "
+"دسته‌بندی محصول یکسان دارند گروه‌بندی می‌کند."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__wave_group_by_product
 msgid ""
 "Split transfers by product then group transfers that have the same product."
 msgstr ""
+"انتقال‌ها را بر اساس محصول تفکیک می‌کند، سپس انتقال‌هایی را که محصول یکسان "
+"دارند گروه‌بندی می‌کند."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__wave_group_by_date
 msgid "Split transfers by their date."
-msgstr ""
+msgstr "انتقال‌ها را بر اساس تاریخشان تفکیک می‌کند."
 
 #. module: stock
 #: model:mail.message.subtype,description:stock.mt_batch_state
 #: model:mail.message.subtype,name:stock.mt_batch_state
 msgid "Stage Changed"
-msgstr ""
+msgstr "مرحله تغییر کرد"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_internal_search
@@ -9670,7 +9974,7 @@ msgstr "ستاره دار"
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.action_stock_reference
 msgid "Start transferring goods to see references"
-msgstr ""
+msgstr "برای دیدن مراجع، شروع به انتقال کالا کنید"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_report_stock_quantity__state
@@ -9694,7 +9998,7 @@ msgstr "وضعیت"
 #. odoo-javascript
 #: code:addons/stock/static/src/fields/stock_picking_locked_statusbar_field.js:0
 msgid "Status bar with lock/unlock indicator for Pickings"
-msgstr ""
+msgstr "نوار وضعیت با نشانگر قفل/باز بودن برای برداشت‌ها"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_lot__activity_state
@@ -9723,24 +10027,24 @@ msgstr "موجودی کالا"
 #. module: stock
 #: model:ir.model,name:stock.model_stock_allocation_report
 msgid "Stock Allocation Report"
-msgstr ""
+msgstr "گزارش تخصیص موجودی"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_config_settings__module_stock_barcode_barcodelookup
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
 msgid "Stock Barcode Database"
-msgstr ""
+msgstr "پایگاه داده بارکد انبار"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_batch_form
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_batch_tree
 msgid "Stock Batch Transfer"
-msgstr ""
+msgstr "انتقال دسته‌ای موجودی"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_company__stock_confirmation_type
 msgid "Stock Confirmation Type"
-msgstr ""
+msgstr "نوع تأیید موجودی"
 
 #. module: stock
 #. odoo-javascript
@@ -9779,12 +10083,12 @@ msgstr "انتقالهای موجودی"
 #. module: stock
 #: model:ir.actions.act_window,name:stock.stock_move_action_outgoing
 msgid "Stock Moves (deliveries)"
-msgstr ""
+msgstr "انتقال‌های موجودی (تحویل‌ها)"
 
 #. module: stock
 #: model:ir.actions.act_window,name:stock.stock_move_action_incoming
 msgid "Stock Moves (receipts)"
-msgstr ""
+msgstr "انتقال‌های موجودی (رسیدها)"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_move_graph
@@ -9800,7 +10104,7 @@ msgstr "عملیات موجودی"
 #. module: stock
 #: model:ir.model,name:stock.model_stock_orderpoint_suggest
 msgid "Stock Orderpoint Min-Max Suggestion"
-msgstr ""
+msgstr "پیشنهاد حداقل-حداکثر نقطه سفارش موجودی"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_package_destination
@@ -9810,7 +10114,7 @@ msgstr "مقصد بسته موجودی"
 #. module: stock
 #: model:ir.model,name:stock.model_stock_package_history
 msgid "Stock Package History"
-msgstr ""
+msgstr "تاریخچه بسته موجودی"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_product__stock_quant_ids
@@ -9831,7 +10135,7 @@ msgstr "گزارش کمیت موجودی"
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.action_stock_reference
 msgid "Stock Reference"
-msgstr ""
+msgstr "مرجع موجودی"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_forecasted_product_product
@@ -9863,44 +10167,44 @@ msgstr "گزارش قواعد انبار"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_company__stock_text_confirmation
 msgid "Stock Text Confirmation"
-msgstr ""
+msgstr "تایید متنی موجودی"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_config_settings__stock_confirmation_type
 msgid "Stock Text Validation type"
-msgstr ""
+msgstr "نوع تأیید متنی موجودی"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_config_settings__stock_text_confirmation
 msgid "Stock Text Validation with stock move"
-msgstr ""
+msgstr "تأیید متنی موجودی با انتقال موجودی"
 
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/stock_forecasted/forecasted_details.xml:0
 msgid "Stock To Reserve:"
-msgstr ""
+msgstr "موجودی برای رزرو:"
 
 #. module: stock
 #: model:ir.actions.act_window,name:stock.stock_quant_action
 #: model:ir.ui.menu,name:stock.menu_valuation
 msgid "Stock by Location"
-msgstr ""
+msgstr "موجودی بر اساس مکان"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_replenishment_info
 msgid "Stock delivery time information"
-msgstr ""
+msgstr "اطلاعات زمان تحویل موجودی"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_batch__move_line_ids
 msgid "Stock move lines"
-msgstr ""
+msgstr "سطرهای انتقال موجودی"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_batch__move_ids
 msgid "Stock moves"
-msgstr ""
+msgstr "انتقال‌های موجودی"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_move_search
@@ -9979,7 +10283,7 @@ msgstr "مکان های ذخیره سازی"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse__store_type_id
 msgid "Storage Type"
-msgstr ""
+msgstr "نوع ذخیره‌سازی"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_move_line_operation_tree
@@ -9992,6 +10296,8 @@ msgid ""
 "Store and retrieve information regarding every Lot/Serial Number (condition, "
 "product info, ...)."
 msgstr ""
+"ذخیره و بازیابی اطلاعات مربوط به هر سری ساخت/شماره سریال (شرایط، اطلاعات محصول"
+"، و...)."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_res_config_settings__group_stock_multi_locations
@@ -10006,7 +10312,7 @@ msgstr ""
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_putaway_list
 msgid "Store to"
-msgstr ""
+msgstr "مقصد انبارش"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_putaway_rule__location_out_id
@@ -10016,24 +10322,24 @@ msgstr "انتقال به زیر مکانی ذخیره سازی"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_putaway_rule__sublocation
 msgid "Sublocation"
-msgstr ""
+msgstr "زیرمکان"
 
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/views/stock_orderpoint_list_view.xml:0
 msgid "Suggest"
-msgstr ""
+msgstr "پیشنهاد"
 
 #. module: stock
 #: model:ir.actions.act_window,name:stock.action_orderpoint_suggest
 #: model_terms:ir.ui.view,arch_db:stock.stock_orderpoint_suggest_form
 msgid "Suggest Min-Max"
-msgstr ""
+msgstr "پیشنهاد حداقل-حداکثر"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "Summary:"
-msgstr ""
+msgstr "خلاصه:"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_route__supplied_wh_id
@@ -10101,6 +10407,8 @@ msgid ""
 "Technical Field: The Ir.Sequence record that is used to generate serial/lot "
 "numbers for this product"
 msgstr ""
+"فیلد فنی: رکورد Ir.Sequence که برای تولید شماره سریال/سری ساخت این محصول "
+"استفاده می‌شود"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_warehouse
@@ -10117,24 +10425,26 @@ msgid ""
 "Technical field holding the tracking method. False on a storable product "
 "means it's tracked by quantity only."
 msgstr ""
+"فیلد فنی که روش رهگیری را نگه می‌دارد. مقدار False برای یک محصول انبارشدنی "
+"یعنی فقط بر اساس مقدار رهگیری می‌شود."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking__show_check_availability
 msgid ""
 "Technical field used to compute whether the button \"Reserve\" should be "
 "displayed."
-msgstr ""
+msgstr "فیلد فنی برای محاسبه اینکه دکمه \"رزرو\" نمایش داده شود یا خیر."
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_quant.py:0
 msgid "Template for Inventory Adjustments"
-msgstr ""
+msgstr "قالب انبارگردانی"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
 msgid "Text Confirmation"
-msgstr ""
+msgstr "تأییدیه متنی"
 
 #. module: stock
 #. odoo-python
@@ -10143,6 +10453,8 @@ msgid ""
 "The %s location is required by the Inventory app and cannot be deleted, but "
 "you can archive it."
 msgstr ""
+"مکان %s توسط برنامه انبار مورد نیاز است و نمی‌توان آن را حذف کرد، اما "
+"می‌توانید آن را بایگانی کنید."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_rule__auto
@@ -10158,7 +10470,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock/models/stock_quant.py:0
 msgid "The Lot/Serial number (%s) is linked to another product."
-msgstr ""
+msgstr "سری ساخت/شماره سریال (%s) به محصول دیگری لینک شده است."
 
 #. module: stock
 #. odoo-python
@@ -10173,17 +10485,24 @@ msgid ""
 "Otherwise, the serial number should be corrected to prevent inconsistent "
 "data."
 msgstr ""
+"شماره سریال (%(serial_number)s) در مکان(های) %(location_list)s از قبل "
+"استفاده شده است.\n"
+"\n"
+"انتظار این را داشتید؟ مثال، اگر عملیات تحویل قبل از تأیید عملیات دریافت "
+"مربوطه تأیید شده باشد این اتفاق می‌افتد. در این حالت، مشکل به طور خودکار پس "
+"از تکمیل تمام مراحل حل می‌شود. در غیر این صورت، شماره سریال باید اصلاح شود تا "
+"از ایجاد داده‌های ناسازگار جلوگیری شود."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_move_form
 msgid "The actual date when the transfer was processed."
-msgstr ""
+msgstr "تاریخ واقعی که پردازش انتقال انجام شده است."
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_picking.py:0
 msgid "The backorder %(backorder_picking_link)s has been created."
-msgstr ""
+msgstr "سفارش معوق %(backorder_picking_link)s ایجاد شد."
 
 #. module: stock
 #: model:ir.model.constraint,message:stock.constraint_stock_location_barcode_company_uniq
@@ -10211,6 +10530,10 @@ msgid ""
 "The following combinations contain duplicates:\n"
 "%(error_lines)s"
 msgstr ""
+"ترکیب سری ساخت/شما ه سریال و محصول باید در یک شرکت منحصر به فرد باشد، حتی "
+"زمانی که شرکتی تعریف نشده است.\n"
+"ترکیب‌های زیر شامل موارد تکراری هستند:\n"
+"%(error_lines)s"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_warehouse__company_id
@@ -10223,7 +10546,7 @@ msgstr "شرکت به طور خودکار از روی تنظیمات کاربر 
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking__search_date_category__day_2
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_internal_search
 msgid "The day after tomorrow"
-msgstr ""
+msgstr "پس‌فردا"
 
 #. module: stock
 #. odoo-python
@@ -10249,14 +10572,14 @@ msgstr "اولین مورد در دنباله پیش فرض است."
 #: code:addons/stock/models/stock_move_line.py:0
 #: code:addons/stock/wizard/stock_picking_to_batch.py:0
 msgid "The following batch transfer has been created"
-msgstr ""
+msgstr "انتقال دسته‌ای زیر ایجاد شد"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move_line.py:0
 #: code:addons/stock/wizard/stock_picking_to_batch.py:0
 msgid "The following batch transfer has been updated"
-msgstr ""
+msgstr "انتقال دسته‌ای زیر به‌روزرسانی شد"
 
 #. module: stock
 #. odoo-python
@@ -10273,6 +10596,10 @@ msgid ""
 "\n"
 "Incompatibilities: %(incompatible_transfers)s"
 msgstr ""
+"انتقال‌های زیر را نمی‌توان به انتقال دسته‌ای %(batch)s اضافه کرد. لطفاً وضعیت و "
+"نوع عملیات آن‌ها را بررسی کنید.\n"
+"\n"
+"ناسازگاری‌ها: %(incompatible_transfers)s"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_product_replenish
@@ -10295,7 +10622,7 @@ msgstr "فرکانس موجودی (روزها) برای یک مکان باید �
 #: code:addons/stock/models/stock_orderpoint.py:0
 msgid ""
 "The minimum quantity must be less than or equal to the maximum quantity."
-msgstr ""
+msgstr "حداقل مقدار باید کمتر یا مساوی با حداکثر مقدار باشد."
 
 #. module: stock
 #: model:ir.model.constraint,message:stock.constraint_stock_warehouse_warehouse_name_uniq
@@ -10311,7 +10638,7 @@ msgstr "تعداد شماره‌های سریال برای تولید باید �
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_move__location_id
 msgid "The operation takes and suggests products from this location."
-msgstr ""
+msgstr "عملیات محصولات را از این مکان دریافت کرده و پیشنهاد می‌دهد."
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.stock_picking_type_action
@@ -10333,7 +10660,7 @@ msgstr ""
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_move__location_dest_id
 msgid "The operations brings product to this location"
-msgstr ""
+msgstr "عملیات محصول را به این مکان می‌آورد"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_quant__package_id
@@ -10355,6 +10682,8 @@ msgid ""
 "The procurement quantity will be rounded up to a multiple of this unit/"
 "packaging. If it is not set, it is not rounded."
 msgstr ""
+"تعداد تدارکات به مضربی از این واحد/بسته‌بندی گرد خواهد شد. اگر تنظیم نشده باشد"
+"، گرد نمی‌شود."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_warn_insufficient_qty_form_view
@@ -10393,7 +10722,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
 msgid "The quantity per lot should always be a positive value."
-msgstr ""
+msgstr "مقدار در هر دسته باید همیشه یک مقدار مثبت باشد."
 
 #. module: stock
 #. odoo-python
@@ -10418,25 +10747,25 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock/wizard/stock_add_to_wave.py:0
 msgid "The selected operations should belong to a unique company."
-msgstr ""
+msgstr "عملیات انتخاب‌شده باید متعلق به یک شرکت باشند."
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/wizard/stock_picking_to_batch.py:0
 msgid "The selected pickings should belong to an unique company."
-msgstr ""
+msgstr "برداشت‌های انتخاب‌شده باید متعلق به یک شرکت باشند."
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/wizard/stock_add_to_wave.py:0
 msgid "The selected transfers should belong to a unique company."
-msgstr ""
+msgstr "انتقال‌های انتخاب‌شده باید متعلق به یک شرکت باشند."
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/wizard/stock_add_to_wave.py:0
 msgid "The selected transfers should belong to the same operation type"
-msgstr ""
+msgstr "انتقال‌های انتخاب‌شده باید از یک نوع عملیات باشند"
 
 #. module: stock
 #. odoo-python
@@ -10445,6 +10774,8 @@ msgid ""
 "The sequence 'picking.batch' is misconfigured. Its prefix should end with a "
 "'/' separator."
 msgstr ""
+"دنباله 'picking.batch' به‌درستی پیکربندی نشده است. پیشوند آن باید با جداکننده "
+"'/' تمام شود."
 
 #. module: stock
 #. odoo-python
@@ -10496,7 +10827,7 @@ msgstr "هیچ تعدیل موجودی برای بازگرداندن وجود ن
 #. odoo-python
 #: code:addons/stock/models/stock_picking.py:0
 msgid "There is nothing to reserve."
-msgstr ""
+msgstr "چیزی برای رزرو وجود ندارد."
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.stock_move_line_action
@@ -10512,6 +10843,11 @@ msgid ""
 "manufacturing orders, etc. are triggered based on what way to replenish is "
 "set on the product (Buy or Manufacture route)."
 msgstr ""
+"این گزینه مسیر «تامین بر اساس سفارش (MTO)» را جهت اعمال روی محصولات اضافه "
+"می‌کند تا به محض تایید سفارش‌های فروش (برای مثال)، تجدید موجودی بر اساس تقاضا "
+"و با لینک مستقیم به آن‌ها ایجاد شود. بر اساس نحوه تجدید موجودی تنظیم شده روی "
+"محصول (مسیر خرید یا تولید)، سفارش‌های خرید، سفارش‌های تولید و غیره ایجاد "
+"می‌شوند."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
@@ -10531,7 +10867,7 @@ msgstr ""
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_batch__is_wave
 msgid "This batch is a wave"
-msgstr ""
+msgstr "این دسته یک موج است"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_move__picked
@@ -10554,6 +10890,9 @@ msgid ""
 "created. However, it is possible to change it afterwards or that the routes "
 "use another one by default."
 msgstr ""
+"هنگامی که عملیات به صورت دستی ایجاد شود، از این مکان به عنوان مکان مقصد "
+"پیش‌فرض استفاده می‌شود. البته می‌توانید آن را بعداً تغییر دهید یا مسیرها به طور "
+"پیش‌فرض از مکان دیگری استفاده کنند."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__default_location_src_id
@@ -10562,6 +10901,9 @@ msgid ""
 "However, it is possible to change it afterwards or that the routes use "
 "another one by default."
 msgstr ""
+"هنگامی که عملیات به صورت دستی ایجاد شود، از این مکان به عنوان مکان مبدأ "
+"پیش‌فرض استفاده می‌شود. البته می‌توانید آن را بعداً تغییر دهید یا مسیرها به طور "
+"پیش‌فرض از مکان دیگری استفاده کنند."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_quant__owner_id
@@ -10594,6 +10936,8 @@ msgid ""
 "This location will be used as the source location for stock moves generated "
 "by an inventory adjustment."
 msgstr ""
+"این مکان به‌عنوان مکان مبدأ برای انتقال‌های موجودی ایجادشده توسط انبارگردانی "
+"استفاده می‌شود."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_product_product__property_stock_production
@@ -10602,6 +10946,8 @@ msgid ""
 "This location will be used as the source location for stock moves generated "
 "by a manufacturing order."
 msgstr ""
+"این مکان به‌عنوان مکان مبدأ برای انتقال‌های موجودی ایجادشده توسط سفارش تولید "
+"استفاده می‌شود."
 
 #. module: stock
 #. odoo-python
@@ -10671,6 +11017,7 @@ msgstr ""
 #: code:addons/stock/models/stock_package.py:0
 msgid "This package is currently set to be sent in %(location_names_list)s."
 msgstr ""
+"این بسته در حال حاضر برای ارسال در %(location_names_list)s تنظیم شده است."
 
 #. module: stock
 #. odoo-python
@@ -10708,7 +11055,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/stock/static/src/views/list/inventory_report_list_model.js:0
 msgid "This record already exists"
-msgstr ""
+msgstr "این رکورد از قبل وجود دارد"
 
 #. module: stock
 #. odoo-python
@@ -10717,6 +11064,8 @@ msgid ""
 "This report cannot be used for done and not done %(doc_type)s at the same "
 "time"
 msgstr ""
+"این گزارش را نمی‌توان هم‌زمان برای %(doc_type)s انجام‌شده و انجام‌نشده استفاده "
+"کرد"
 
 #. module: stock
 #. odoo-python
@@ -10752,19 +11101,19 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock/models/stock_rule.py:0
 msgid "Time Horizon"
-msgstr ""
+msgstr "افق زمانی"
 
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/stock_forecasted/forecasted_header.xml:0
 msgid "Time to replenish:"
-msgstr ""
+msgstr "زمان تا تأمین:"
 
 #. module: stock
 #: model:digest.tip,name:stock.digest_tip_stock_1
 #: model_terms:digest.tip,tip_description:stock.digest_tip_stock_1
 msgid "Tip: Monitor Lot details"
-msgstr ""
+msgstr "نکته: بر جزئیات سری ساخت نظارت داشته باشید"
 
 #. module: stock
 #: model:digest.tip,name:stock.digest_tip_stock_0
@@ -10802,7 +11151,7 @@ msgstr "برای شمارش"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_type_kanban
 msgid "To Deliver"
-msgstr ""
+msgstr "برای تحویل"
 
 #. module: stock
 #: model:ir.actions.act_window,name:stock.action_picking_tree_graph
@@ -10829,17 +11178,17 @@ msgstr "برای سفارش"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__qty_to_order_computed
 msgid "To Order Computed"
-msgstr ""
+msgstr "برای سفارش محاسبه شده"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__qty_to_order_manual
 msgid "To Order Manual"
-msgstr ""
+msgstr "برای سفارش دستی"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__qty_to_order_to_max
 msgid "To Order to Reach Max"
-msgstr ""
+msgstr "مقدار سفارش تا رسیدن به حداکثر"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_quant_relocate_view_form
@@ -10854,7 +11203,7 @@ msgstr "برای پردازش"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_type_kanban
 msgid "To Receive"
-msgstr ""
+msgstr "برای دریافت"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_reorder_report_search
@@ -10891,7 +11240,7 @@ msgstr "فردا"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_quant_tree_editable
 msgid "Total Available"
-msgstr ""
+msgstr "مجموع موجودی"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_move_tree
@@ -11017,7 +11366,7 @@ msgstr "با ایجاد محصولات قابل انبار، مقادیر موج
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.product_template_search_view_inherit_stock
 msgid "Tracked Stock"
-msgstr ""
+msgstr "موجودی رهگیری شده"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_product__store_by
@@ -11031,7 +11380,7 @@ msgstr "ره گیری"
 #: model:ir.model.fields,field_description:stock.field_stock_move_line__tracking
 #: model:ir.model.fields,field_description:stock.field_stock_quant__tracking
 msgid "Tracking Method"
-msgstr ""
+msgstr "روش رهگیری"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_picking
@@ -11049,17 +11398,17 @@ msgstr "انتقال"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "Transfer Display Name"
-msgstr ""
+msgstr "نام نمایشی انتقال"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
 msgid "Transfer Name"
-msgstr ""
+msgstr "نام انتقال"
 
 #. module: stock
 #: model:mail.message.subtype,name:stock.mt_picking_state
 msgid "Transfer Status"
-msgstr ""
+msgstr "وضعیت انتقال"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_production_lot_tree
@@ -11074,27 +11423,29 @@ msgid ""
 "moving invisible goods around are you?\n"
 "Set some quantities and let's get moving!"
 msgstr ""
+"هشدار مشکل در انتقال! شما در حال تأیید یک انتقال با مقدار صفر هستید. ابتدا "
+"مقادیری برای انتقال تعیین کنید"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_move_operations
 msgid "Transfer:"
-msgstr ""
+msgstr "انتقال:"
 
 #. module: stock
 #: model:mail.template,name:stock.mail_template_data_stock_picking_recall
 msgid "Transfer: Product Recall"
-msgstr ""
+msgstr "انتقال: فراخوان محصول"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__package_history_ids
 msgid "Transfered Packages"
-msgstr ""
+msgstr "بسته‌های منتقل شده"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_picking_batch.py:0
 msgid "Transferred by"
-msgstr ""
+msgstr "انتقال داده‌شده توسط"
 
 #. module: stock
 #. odoo-python
@@ -11131,12 +11482,12 @@ msgstr ""
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_package__picking_ids
 msgid "Transfers in which the Package is set as Destination Package"
-msgstr ""
+msgstr "انتقال‌هایی که در آنها بسته به عنوان بسته مقصد تنظیم شده است"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_location__usage__transit
 msgid "Transit"
-msgstr ""
+msgstr "ترانزیت"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.quant_search_view
@@ -11146,7 +11497,7 @@ msgstr "مکان های حمل و نقل"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_config_settings__module_stock_fleet
 msgid "Transport Management"
-msgstr ""
+msgstr "مدیریت حمل‌ونقل"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__trigger
@@ -11168,7 +11519,7 @@ msgstr "در صورت عدم موجودی، قانون دیگری را فعال 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_location__replenish_location
 msgid "Trigger replenishment suggestions for this location when required"
-msgstr ""
+msgstr "در صورت نیاز، پیشنهاد تجدید موجودی را برای این مکان فعال کنید"
 
 #. module: stock
 #. odoo-javascript
@@ -11189,7 +11540,7 @@ msgstr "نوع"
 #: model:ir.model.fields,field_description:stock.field_stock_picking_batch__picking_type_code
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__code
 msgid "Type of Operation"
-msgstr ""
+msgstr "نوع عملیات"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_lot__activity_exception_decoration
@@ -11202,13 +11553,13 @@ msgstr "نوع فعالیت استثنایی برای رکورد."
 #. odoo-javascript
 #: code:addons/stock/static/src/stock_forecasted/forecasted_details.xml:0
 msgid "Unassign"
-msgstr ""
+msgstr "لغو تخصیص"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_picking.py:0
 msgid "Unassigned responsible from %s"
-msgstr ""
+msgstr "مسئول از طریق %s برداشته شد"
 
 #. module: stock
 #. odoo-python
@@ -11217,6 +11568,8 @@ msgid ""
 "Unavailable Serial numbers. Please correct the serial numbers encoded: %"
 "(serial_numbers_to_locations)s"
 msgstr ""
+"شماره سریال‌ها در دسترس نیستند. شماره سریال‌های وارد شده را اصلاح کنید: %"
+"(serial_numbers_to_locations)s"
 
 #. module: stock
 #. odoo-javascript
@@ -11258,9 +11611,8 @@ msgstr "عدد"
 #. module: stock
 #: model:ir.ui.menu,name:stock.menu_stock_uom_form_action
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
-#, fuzzy
 msgid "Units & Packagings"
-msgstr "واحدها و بسته‌بندی ها"
+msgstr "واحدها و بسته‌بندی‌ها"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_replenish__uom_id
@@ -11273,6 +11625,8 @@ msgid ""
 "Unless previously specified by the source document, this will be the default "
 "shipping policy for this operation type."
 msgstr ""
+"اگر از قبل در مدرک مبدأ مشخص نشده باشد، این سیاست حمل‌ونقل پیش‌فرض برای این "
+"نوع عملیات خواهد بود."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
@@ -11300,7 +11654,7 @@ msgstr "تجدید نامطلوب"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_orderpoint_suggest_form
 msgid "Update"
-msgstr ""
+msgstr "به‌روزرسانی"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_inventory_adjustment_name_form_view
@@ -11325,6 +11679,11 @@ msgid ""
 "\n"
 "To avoid this, please discard the source location change before saving."
 msgstr ""
+"به‌روزرسانی مکان این انتقال منجر به لغو رزرو آیتم‌های تخصیص یافته فعلی خواهد "
+"شد. تلاشی برای رزرو آیتم‌ها در مکان جدید انجام خواهد شد و لینک با انتقال‌های "
+"قبلی از بین خواهد رفت.\n"
+"\n"
+"برای جلوگیری از این اتفاق، تغییر مکان مبدأ را قبل از ذخیره لغو کنید."
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_move__priority__1
@@ -11394,12 +11753,11 @@ msgstr "تایید اعتبار"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__validate_button_style
 msgid "Validate Button Style"
-msgstr ""
+msgstr "سبک دکمه تأیید اعتبار"
 
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/xml/inventory_lines.xml:0
-#, fuzzy
 msgid "Validate Inventory"
 msgstr "ارزش گذاری موجودی"
 
@@ -11444,7 +11802,7 @@ msgstr "مشاهده مکان"
 #. odoo-javascript
 #: code:addons/stock/static/src/allocation_report/product_line/product_line.xml:0
 msgid "View more"
-msgstr ""
+msgstr "مشاهده بیشتر"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_location__usage__view
@@ -11455,7 +11813,7 @@ msgstr "مجازی"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_location_search
 msgid "Virtual Locations"
-msgstr ""
+msgstr "مکان‌های مجازی"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_location_route_form_view
@@ -11463,14 +11821,13 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:stock.view_location_form
 #: model_terms:ir.ui.view,arch_db:stock.view_production_lot_form
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_rule_form
-#, fuzzy
 msgid "Visible to all"
-msgstr "قابل‌مشاهده برای همه"
+msgstr "قابل مشاهده برای همه"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__shipping_volume
 msgid "Volume for Shipping"
-msgstr ""
+msgstr "حجم ارسال"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking
@@ -11533,6 +11890,7 @@ msgstr "انتقالات انبار"
 #: model:ir.model.fields,field_description:stock.field_stock_rule__warehouse_id
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse__name
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__warehouse_id
+#: model_terms:ir.ui.view,arch_db:stock.quant_search_view
 #: model_terms:ir.ui.view,arch_db:stock.replenishment_option_tree_view
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
 #: model_terms:ir.ui.view,arch_db:stock.stock_reorder_report_search
@@ -11585,7 +11943,6 @@ msgstr "مسیرهای انبار"
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/stock_forecasted/forecasted_warehouse_filter.xml:0
-#, fuzzy
 msgid "Warehouse:"
 msgstr "انبارها:"
 
@@ -11636,7 +11993,7 @@ msgstr "هشدار!"
 #. odoo-python
 #: code:addons/stock/models/stock_picking.py:0
 msgid "Warning: change source location"
-msgstr ""
+msgstr "هشدار: تغییر مکان مبدأ"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_internal_search
@@ -11651,23 +12008,23 @@ msgstr "هشدار برای موجودی"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__wave_location_ids
 msgid "Wave Locations"
-msgstr ""
+msgstr "مکان‌های موج"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__wave_category_ids
 msgid "Wave Product Categories"
-msgstr ""
+msgstr "دسته‌بندی‌های محصول موج"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__wave_date_granularity__week
 msgid "Week"
-msgstr ""
+msgstr "هفته"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move_line.py:0
 msgid "Week %d"
-msgstr ""
+msgstr "هفته %d"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package_type__base_weight
@@ -11723,7 +12080,7 @@ msgstr "وقتی همه محصولات آماده شد"
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_to_batch__is_create_draft
 msgid "When checked, create the batch in draft status"
-msgstr ""
+msgstr "در صورت انتخاب، دسته در وضعیت پیش‌نویس ایجاد می‌شود"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_route__product_selectable
@@ -11735,7 +12092,7 @@ msgstr "با علامت زدن، مسیر در برگه انبار فرم محص
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_route__package_type_selectable
 msgid "When checked, the route will be selectable on package types"
-msgstr ""
+msgstr "با فعال بودن این گزینه، مسیر در انواع بسته‌ها قابل انتخاب خواهد بود"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_route__product_categ_selectable
@@ -11756,6 +12113,9 @@ msgid ""
 "b> are created from <b>%(source_location)s</b> to fulfill the need. %"
 "(suffix)s"
 msgstr ""
+"هرگاه محصولی در <b>%(destination)s</b> مورد نیاز باشد، عملیات‌های <br> <b>%"
+"(operation)s</b> از <b>%(source_location)s</b> برای تحقق آن نیاز ایجاد "
+"خواهند شد. %(suffix)s"
 
 #. module: stock
 #. odoo-python
@@ -11764,6 +12124,8 @@ msgid ""
 "When products arrive in <b>%(source_location)s</b>, <br> <b>%(operation)s</"
 "b> are created to send them to <b>%(destination)s</b>."
 msgstr ""
+"هرگاه محصولات به <b>%(source_location)s</b> برسند، <br> <b>%(operation)s</b> "
+"ایجاد شده و آنها را به <b>%(destination)s</b> ارسال می‌کند."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_rule__location_dest_from_rule
@@ -11771,6 +12133,8 @@ msgid ""
 "When set to True the destination location of the stock.move will be the "
 "rule.Otherwise, it takes it from the picking type."
 msgstr ""
+"هرگاه این فیلد فعال (True) باشد، مکان مقصد انتقال مبنای قانون خواهد بود. در "
+"غیر این صورت، قانون از نوع برداشت دریافت خواهد شد."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking__is_locked
@@ -11798,7 +12162,6 @@ msgstr ""
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
-#, fuzzy
 msgid "When to start shipping"
 msgstr "زمان شروع حمل و نقل"
 
@@ -11854,7 +12217,7 @@ msgstr "برای هر نام دسته/سریال یک خط بنویسید و ب�
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_orderpoint_suggest_form
 msgid "X"
-msgstr ""
+msgstr "×"
 
 #. module: stock
 #. odoo-python
@@ -11946,6 +12309,8 @@ msgstr "شما می توانید:"
 #: code:addons/stock/models/stock_orderpoint.py:0
 msgid "You can not create a snoozed orderpoint that is not manually triggered."
 msgstr ""
+"شما نمی‌توانید یک نقطه سفارش به تعویق افتاده ایجاد کنید که به صورت دستی فعال "
+"نشده باشد."
 
 #. module: stock
 #. odoo-python
@@ -12000,6 +12365,8 @@ msgid ""
 "You can only snooze manual orderpoints. You should rather archive 'auto-"
 "trigger' orderpoints if you do not want them to be triggered."
 msgstr ""
+"فقط می‌توانید نقاط سفارش دستی را به تعویق بی‌اندازید. اگر نمی‌خواهید نقاط فروش "
+"اجرا نشوند، باید نقاط «راه‌اندازی خودکار» را بایگانی کنید."
 
 #. module: stock
 #. odoo-python
@@ -12008,6 +12375,8 @@ msgid ""
 "You can't deactivate the multi-location feature if you have more than one "
 "warehouse per company"
 msgstr ""
+"اگر برای هر شرکت بیش از یک انبار دارید، نمی‌توانید قابلیت چندمکانی را غیرفعال "
+"کنید"
 
 #. module: stock
 #. odoo-python
@@ -12022,6 +12391,8 @@ msgid ""
 "You cannot archive location %(location)s because it is used by warehouse %"
 "(warehouse)s"
 msgstr ""
+"نمی‌توانید مکان %(location)s را بایگانی کنید زیرا توسط انبار %(warehouse)s "
+"استفاده می‌شود."
 
 #. module: stock
 #. odoo-python
@@ -12045,7 +12416,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock/models/stock_picking.py:0
 msgid "You cannot change the Scheduled Date on a cancelled transfer."
-msgstr ""
+msgstr "نمی‌توانید تاریخ برنامه‌ریزی شده را در یک انتقال لغو شده تغییر دهید."
 
 #. module: stock
 #. odoo-python
@@ -12062,6 +12433,8 @@ msgid ""
 "You cannot change the company of a lot/serial number currently in a location "
 "belonging to another company."
 msgstr ""
+"نمی‌توانید شرکت یک سری ساخت/شماره سریالی که در حال حاضر در مکانی متعلق به "
+"شرکت دیگری است را تغییر دهید."
 
 #. module: stock
 #. odoo-python
@@ -12077,19 +12450,19 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock/models/stock_picking_batch.py:0
 msgid "You cannot delete Done batch transfers."
-msgstr ""
+msgstr "نمی‌توانید انتقال‌های دسته‌ای انجام‌شده را حذف کنید."
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_quant.py:0
 msgid "You cannot duplicate stock quants."
-msgstr ""
+msgstr "امکان تکثیر موجودی واقعی شمارش شده انبار وجود ندارد."
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_picking_batch.py:0
 msgid "You cannot merge done or cancelled batch/wave transfers."
-msgstr ""
+msgstr "نمی‌توانید انتقال‌های دسته‌ای/موجی انجام‌شده یا لغوشده را ادغام کنید."
 
 #. module: stock
 #. odoo-python
@@ -12104,6 +12477,8 @@ msgid ""
 "You cannot pack products into the same package when they are from different "
 "transfers with different operation types"
 msgstr ""
+"شما نمی‌توانید محصولاتی را که از انتقالات مختلف با انواع عملیات متفاوت هستند، "
+"در یک بسته بسته‌بندی کنید"
 
 #. module: stock
 #. odoo-python
@@ -12112,6 +12487,8 @@ msgid ""
 "You cannot set a location as a scrap location when it is assigned as a "
 "destination location for a manufacturing type operation."
 msgstr ""
+"نمی‌توانید مکانی را که به عنوان مکان مقصد یک عملیات از نوع تولید اختصاص داده "
+"شده است به عنوان مکان ضایعات تنظیم کنید."
 
 #. module: stock
 #. odoo-python
@@ -12195,19 +12572,19 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock/models/stock_picking_batch.py:0
 msgid "You have to set some pickings to batch."
-msgstr ""
+msgstr "باید چند برداشت را برای دسته‌بندی تعیین کنید."
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
 msgid "You must select a lot/serial number."
-msgstr ""
+msgstr "باید یک سری ساخت/شماره سریال انتخاب کنید."
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
 msgid "You need a transfer to add these packages to."
-msgstr ""
+msgstr "برای افزودن این بسته‌ها به یک انتقال نیاز دارید."
 
 #. module: stock
 #. odoo-python
@@ -12226,6 +12603,8 @@ msgid ""
 "You need to supply a Lot/Serial Number for product:\n"
 "%(products)s"
 msgstr ""
+"برای این محصول باید شماره سریال یا سری ساخت مشخص کنید:\n"
+"%(products)s"
 
 #. module: stock
 #. odoo-python
@@ -12245,6 +12624,7 @@ msgid ""
 "You still have ongoing operations for operation types %(operations)s in "
 "warehouse %(warehouse)s"
 msgstr ""
+"هنوز عملیات‌هایی از نوع %(operations)s در انبار %(warehouse)s در حال انجام است"
 
 #. module: stock
 #. odoo-javascript
@@ -12266,6 +12646,12 @@ msgid ""
 "            some products, and automate these rules to create RFQs or "
 "Manufacturing Orders."
 msgstr ""
+"در اینجا پیشنهادهای هوشمند تجدید موجودی بر اساس پیش‌بینی‌های موجودی را "
+"می‌یابید.\n"
+"            اگر می‌خواهید حداقل سطح موجودی را برای برخی محصولات حفظ کنید، "
+"قوانین تجدید موجودی جدید\n"
+"            ایجاد کنید و این قوانین را خودکار کنید تا درخواست پیش‌فاکتور یا "
+"سفارش تولید ایجاد کنند."
 
 #. module: stock
 #: model_terms:res.company,lunch_notify_message:stock.res_company_1
@@ -12279,7 +12665,7 @@ msgstr ""
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.return_label_header
 msgid "Your parcel must be sent to this address:"
-msgstr ""
+msgstr "بسته شما باید به این نشانی ارسال شود:"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_warehouse_orderpoint_tree_editable
@@ -12287,6 +12673,7 @@ msgid ""
 "Your product is missing a way to be replenished (Route, Vendor, Bill of "
 "Materials)."
 msgstr ""
+"محصول شما فاقد روشی برای تجدید موجودی است (مسیر، فروشنده، صورت مواد اولیه)."
 
 #. module: stock
 #. odoo-python
@@ -12307,14 +12694,14 @@ msgstr "برچسب‌های ZPL"
 #. module: stock
 #: model:ir.model,name:stock.model_stock_zero_demand_confirmation
 msgid "Zero Demand Confirmation"
-msgstr ""
+msgstr "تأیید تقاضای صفر"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_picking.py:0
 #: model_terms:ir.ui.view,arch_db:stock.view_zero_demand_confirmation
 msgid "Zero Demand Warning"
-msgstr ""
+msgstr "هشدار تقاضای صفر"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_stock_rule
@@ -12324,12 +12711,12 @@ msgstr "]<br/>حداقل:"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
 msgid "^A0N,44,33^FH^FDPack Date:"
-msgstr ""
+msgstr "^A0N,44,33^FH^FDPack Date:"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
 msgid "^A0N,44,33^FH^FDPackage Type:"
-msgstr ""
+msgstr "^A0N,44,33^FH^FDPackage Type:"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
@@ -12337,6 +12724,8 @@ msgid ""
 "^FO100,50\n"
 "^A0N,44,33^FH^FD"
 msgstr ""
+"^FO100,50\n"
+"^A0N,44,33^FH^FD"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
@@ -12345,11 +12734,14 @@ msgid ""
 "^BXN,10,200\n"
 "^FH^FD"
 msgstr ""
+"^FO100,50^BY3\n"
+"^BXN,10,200\n"
+"^FH^FD"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
 msgid "^FO310,150^BY3"
-msgstr ""
+msgstr "^FO310,150^BY3"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
@@ -12357,24 +12749,26 @@ msgid ""
 "^FO310,50\n"
 "^A0N,44,33^FH^FDSSCC:"
 msgstr ""
+"^FO310,50\n"
+"^A0N,44,33^FH^FDSSCC:"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.location_barcode_zpl_label
 #: model_terms:ir.ui.view,arch_db:stock.picking_type_barcode_zpl_label
 msgid "^FO5,100^BY3^BCN,110,N,N,N^FH^FD"
-msgstr ""
+msgstr "^FO5,100^BY3^BCN,110,N,N,N^FH^FD"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.location_barcode_zpl_label
 msgid "^FO5,215^A0N,22,17^FB366,1,0,C^FH^FD"
-msgstr ""
+msgstr "^FO5,215^A0N,22,17^FB366,1,0,C^FH^FD"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.location_barcode_zpl_label
 #: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
 #: model_terms:ir.ui.view,arch_db:stock.picking_type_barcode_zpl_label
 msgid "^FS"
-msgstr ""
+msgstr "متن اصلی:"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
@@ -12384,6 +12778,10 @@ msgid ""
 "^BCN,100,Y,N,N\n"
 "^FH^FD"
 msgstr ""
+"^FS\n"
+"^FO100,100^BY3\n"
+"^BCN,100,Y,N,N\n"
+"^FH^FD"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.package_zpl_label
@@ -12391,6 +12789,8 @@ msgid ""
 "^FS\n"
 "^FO310,100^BY3"
 msgstr ""
+"^FS\n"
+"^FO310,100^BY3"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.picking_type_barcode_zpl_label
@@ -12398,6 +12798,8 @@ msgid ""
 "^FS\n"
 "^FO5,215^A0N,22,17^FB366,1,0,C^FH^FD"
 msgstr ""
+"^FS\n"
+"^FO5,215^A0N,22,17^FB366,1,0,C^FH^FD"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.location_barcode_zpl_label
@@ -12407,29 +12809,32 @@ msgid ""
 "^LL297\n"
 "^FO5,60^A0N,30,24^FB366,1,0,C^FH^FD"
 msgstr ""
+"^PW376\n"
+"^LL297\n"
+"^FO5,60^A0N,30,24^FB366,1,0,C^FH^FD"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_add_to_wave__mode__new
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking_to_batch__mode__new
 msgid "a new batch transfer"
-msgstr ""
+msgstr "یک انتقال دسته‌ای جدید"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_add_to_wave__mode__existing
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking_to_batch__mode__existing
 msgid "an existing batch transfer"
-msgstr ""
+msgstr "یک انتقال دسته‌ای موجود"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
 msgid "barcodelookup.com"
-msgstr ""
+msgstr "barcodelookup.com"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/report/stock_allocation_report.py:0
 msgid "batches"
-msgstr ""
+msgstr "دسته‌ها"
 
 #. module: stock
 #: model:product.removal,method:stock.removal_closest
@@ -12458,12 +12863,12 @@ msgstr "روز قبل از/"
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/json_widget.xml:0
 msgid "days)"
-msgstr ""
+msgstr "روز)"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_location_form
 msgid "e.g. Aisle 1"
-msgstr ""
+msgstr "مثال: راهرو ۱"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_warehouse
@@ -12479,7 +12884,7 @@ msgstr "به عنوان مثال، انبار مرکزی"
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/lots_dialog.xml:0
 msgid "e.g. LOT-PR-00012"
-msgstr ""
+msgstr "مثال: LOT-PR-00012"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_production_lot_form
@@ -12514,12 +12919,12 @@ msgstr "e.g. SN000001"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_location_form
 msgid "e.g. Shelf 1"
-msgstr ""
+msgstr "مثال: قفسه ۱"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_partner_stock_warnings_form
 msgid "e.g. The delivery area is at the back of the building."
-msgstr ""
+msgstr "مثال: محوطه تحویل در پشت ساختمان است."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_location_route_form_view
@@ -12530,7 +12935,7 @@ msgstr "به عنوان مثال، پذیرش دو مرحله ای"
 #. odoo-javascript
 #: code:addons/stock/static/src/stock_forecasted/forecasted_details.xml:0
 msgid "expected on"
-msgstr ""
+msgstr "مورد انتظار در"
 
 #. module: stock
 #: model:product.removal,method:stock.removal_fifo
@@ -12547,7 +12952,7 @@ msgstr "از محل"
 #: code:addons/stock/models/stock_move_line.py:0
 #: code:addons/stock/models/stock_warehouse.py:0
 msgid "id"
-msgstr ""
+msgstr "id"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_warn_insufficient_qty_form_view
@@ -12557,7 +12962,7 @@ msgstr "در"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
 msgid "in barcode."
-msgstr ""
+msgstr "تنها با اسکن بارکد، محصول ایجاد کنید."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_product_replenish
@@ -12582,7 +12987,6 @@ msgstr "از"
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/stock_rescheduling_popover.xml:0
-#, fuzzy
 msgid "planned on"
 msgstr "برنامه ریزی شده در"
 
@@ -12599,32 +13003,32 @@ msgstr "گزارش_نمودار_مقدار_موجودی"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_batch__estimated_shipping_volume
 msgid "shipping_volume"
-msgstr ""
+msgstr "حجم ارسال"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_batch__estimated_shipping_weight
 msgid "shipping_weight"
-msgstr ""
+msgstr "وزن ارسال"
 
 #. module: stock
 #: model:ir.actions.server,name:stock.click_dashboard_graph
 msgid "stock.click_dashboard_graph"
-msgstr ""
+msgstr "stock.click_dashboard_graph"
 
 #. module: stock
 #: model:ir.actions.server,name:stock.method_action_picking_tree_incoming
 msgid "stock.method_action_picking_tree_incoming"
-msgstr ""
+msgstr "stock.method_action_picking_tree_incoming"
 
 #. module: stock
 #: model:ir.actions.server,name:stock.method_action_picking_tree_internal
 msgid "stock.method_action_picking_tree_internal"
-msgstr ""
+msgstr "stock.method_action_picking_tree_internal"
 
 #. module: stock
 #: model:ir.actions.server,name:stock.method_action_picking_tree_outgoing
 msgid "stock.method_action_picking_tree_outgoing"
-msgstr ""
+msgstr "stock.method_action_picking_tree_outgoing"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_category__filter_for_stock_putaway_rule
@@ -12634,7 +13038,7 @@ msgstr "قانون قرار دادن در انبار تارگت"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.help_message_template
 msgid "the barcode app"
-msgstr ""
+msgstr "برنامه بارکد"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_move__warehouse_id
@@ -12647,7 +13051,7 @@ msgstr "انبار برای در نظر گرفتن در انتخاب مسیر ب
 #. odoo-python
 #: code:addons/stock/report/stock_allocation_report.py:0
 msgid "transfers"
-msgstr ""
+msgstr "انتقال‌ها"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
@@ -12658,7 +13062,7 @@ msgstr "واحدها"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_replenishment_info
 msgid "x"
-msgstr ""
+msgstr "×"
 
 #. module: stock
 #: model:mail.template,subject:stock.mail_template_data_delivery_confirmation

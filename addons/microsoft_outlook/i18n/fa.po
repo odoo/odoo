@@ -8,16 +8,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:42+0000\n"
-"PO-Revision-Date: 2026-08-31 14:24+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-12 15:22+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/"
 "microsoft_outlook/fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: microsoft_outlook
 #: model_terms:ir.ui.view,arch_db:microsoft_outlook.fetchmail_server_view_form
@@ -34,6 +34,8 @@ msgid ""
 "<i class=\"oi\" data-icon=\"east\"/>\n"
 "                        Connect your Outlook account"
 msgstr ""
+"<i class=\"oi\" data-icon=\"east\"/>\n"
+"                        حساب اوت‌لوک خود را متصل کنید"
 
 #. module: microsoft_outlook
 #: model_terms:ir.ui.view,arch_db:microsoft_outlook.fetchmail_server_view_form
@@ -43,6 +45,10 @@ msgid ""
 "                        Outlook Token Valid\n"
 "                    </span>"
 msgstr ""
+"<span invisible=\"server_type != 'outlook' or not "
+"microsoft_outlook_refresh_token\" class=\"badge text-bg-success\">\n"
+"                        توکن اوت‌لوک معتبر است\n"
+"                    </span>"
 
 #. module: microsoft_outlook
 #: model_terms:ir.ui.view,arch_db:microsoft_outlook.ir_mail_server_view_form
@@ -52,6 +58,10 @@ msgid ""
 "                        Outlook Token Valid\n"
 "                    </span>"
 msgstr ""
+"<span invisible=\"smtp_authentication != 'outlook' or not "
+"microsoft_outlook_refresh_token\" class=\"badge text-bg-success\">\n"
+"                        توکن اوت‌لوک معتبر است\n"
+"                    </span>"
 
 #. module: microsoft_outlook
 #: model:ir.model.fields,field_description:microsoft_outlook.field_fetchmail_server__active
@@ -64,7 +74,7 @@ msgstr "فعال"
 #. odoo-python
 #: code:addons/microsoft_outlook/models/microsoft_outlook_mixin.py:0
 msgid "An error occurred when fetching the access token. %s"
-msgstr ""
+msgstr "هنگام دریافت توکن دسترسی خطایی رخ داد. %s"
 
 #. module: microsoft_outlook
 #: model:ir.model.fields,field_description:microsoft_outlook.field_ir_mail_server__smtp_authentication
@@ -76,7 +86,7 @@ msgstr "با استفاده از <b>پذیرش اعتبار</b>"
 #: model:ir.model.fields,field_description:microsoft_outlook.field_ir_mail_server__microsoft_outlook_uri
 #: model:ir.model.fields,field_description:microsoft_outlook.field_microsoft_outlook_mixin__microsoft_outlook_uri
 msgid "Authentication URI"
-msgstr ""
+msgstr "URI احراز هویت"
 
 #. module: microsoft_outlook
 #: model:ir.model,name:microsoft_outlook.model_res_config_settings
@@ -92,6 +102,10 @@ msgid ""
 "this server. To extend its use, you should set a \"mail.default.from\" "
 "system parameter."
 msgstr ""
+"حساب اوت‌لوک خود را از طریق فرایند احراز هویت OAuth متصل کنید.\n"
+"به‌طور پیش‌فرض، فقط کاربری که آدرس ایمیلش منطبق باشد می‌تواند از این سرور "
+"استفاده کند. برای گسترش استفاده از آن، باید پارامتر سیستمی "
+"\"mail.default.from\" را تنظیم کنید."
 
 #. module: microsoft_outlook
 #. odoo-python
@@ -100,6 +114,8 @@ msgid ""
 "Connect your personal Outlook account using OAuth. \n"
 "You will be redirected to the Outlook login page to accept the permissions."
 msgstr ""
+"حساب شخصی اوت‌لوک خود را با استفاده از OAuth متصل کنید.\n"
+"برای پذیرش مجوزها به صفحه ورود به اوت‌لوک هدایت می‌شوید."
 
 #. module: microsoft_outlook
 #: model:ir.model.fields,field_description:microsoft_outlook.field_fetchmail_server__display_name
@@ -128,7 +144,7 @@ msgstr "شناسه"
 #. module: microsoft_outlook
 #: model_terms:ir.ui.view,arch_db:microsoft_outlook.res_config_settings_view_form
 msgid "ID of your Outlook app"
-msgstr ""
+msgstr "شناسه برنامه اوت‌لوک شما"
 
 #. module: microsoft_outlook
 #: model:ir.model,name:microsoft_outlook.model_fetchmail_server
@@ -142,6 +158,8 @@ msgid ""
 "Incorrect Connection Security for Outlook mail server “%s”. Please set it to "
 "\"TLS (STARTTLS)\"."
 msgstr ""
+"تنظیم امنیت اتصال برای سرور ایمیل اوت‌لوک «%s» نادرست است. لطفاً آن را روی «"
+"TLS (STARTTLS)» تنظیم کنید."
 
 #. module: microsoft_outlook
 #: model:ir.model,name:microsoft_outlook.model_ir_mail_server
@@ -151,24 +169,24 @@ msgstr "سرور ایمیل"
 #. module: microsoft_outlook
 #: model:ir.module.module,shortdesc:base.module_microsoft_outlook
 msgid "Microsoft Outlook"
-msgstr ""
+msgstr "مایکروسافت اوت‌لوک"
 
 #. module: microsoft_outlook
 #: model:ir.model,name:microsoft_outlook.model_microsoft_outlook_mixin
 msgid "Microsoft Outlook Mixin"
-msgstr ""
+msgstr "Mixin مایکروسافت اوت‌لوک"
 
 #. module: microsoft_outlook
 #. odoo-python
 #: code:addons/microsoft_outlook/models/microsoft_outlook_mixin.py:0
 msgid "Only the administrator can link an Outlook mail server."
-msgstr ""
+msgstr "فقط مدیر سیستم می‌تواند سرور ایمیل اوت‌لوک را متصل کند."
 
 #. module: microsoft_outlook
 #. odoo-python
 #: code:addons/microsoft_outlook/models/microsoft_outlook_mixin.py:0
 msgid "Oops, we could not authenticate you. Please try again later."
-msgstr ""
+msgstr "متأسفیم، احراز هویت شما ممکن نشد. لطفاً بعداً دوباره تلاش کنید."
 
 #. module: microsoft_outlook
 #. odoo-python
@@ -177,11 +195,13 @@ msgid ""
 "Oops, you're creating an authorization to send from %(email_login)s but your "
 "address is %(email_server)s. Make sure your addresses match!"
 msgstr ""
+"متأسفیم، دارید مجوز ارسال از %(email_login)s را ایجاد می‌کنید، اما آدرس شما %"
+"(email_server)s است. مطمئن شوید آدرس‌ها یکسان هستند!"
 
 #. module: microsoft_outlook
 #: model:ir.model.fields,field_description:microsoft_outlook.field_res_users__outgoing_mail_server_type
 msgid "Outgoing Mail Server Type"
-msgstr ""
+msgstr "نوع سرور ایمیل خروجی"
 
 #. module: microsoft_outlook
 #: model:ir.model.fields.selection,name:microsoft_outlook.selection__res_users__outgoing_mail_server_type__outlook
@@ -193,14 +213,14 @@ msgstr "چشم‌انداز"
 #: model:ir.model.fields,field_description:microsoft_outlook.field_ir_mail_server__microsoft_outlook_access_token
 #: model:ir.model.fields,field_description:microsoft_outlook.field_microsoft_outlook_mixin__microsoft_outlook_access_token
 msgid "Outlook Access Token"
-msgstr ""
+msgstr "توکن دسترسی اوت‌لوک"
 
 #. module: microsoft_outlook
 #: model:ir.model.fields,field_description:microsoft_outlook.field_fetchmail_server__microsoft_outlook_access_token_expiration
 #: model:ir.model.fields,field_description:microsoft_outlook.field_ir_mail_server__microsoft_outlook_access_token_expiration
 #: model:ir.model.fields,field_description:microsoft_outlook.field_microsoft_outlook_mixin__microsoft_outlook_access_token_expiration
 msgid "Outlook Access Token Expiration Timestamp"
-msgstr ""
+msgstr "زمان انقضای توکن دسترسی اوت‌لوک"
 
 #. module: microsoft_outlook
 #: model:ir.model.fields,field_description:microsoft_outlook.field_res_config_settings__microsoft_outlook_client_identifier
@@ -216,37 +236,37 @@ msgstr "رمز کلاینت اوت‌لوک"
 #: model:ir.model.fields.selection,name:microsoft_outlook.selection__fetchmail_server__server_type__outlook
 #: model:ir.model.fields.selection,name:microsoft_outlook.selection__ir_mail_server__smtp_authentication__outlook
 msgid "Outlook OAuth Authentication"
-msgstr ""
+msgstr "احراز هویت OAuth اوت‌لوک"
 
 #. module: microsoft_outlook
 #: model:ir.model.fields,field_description:microsoft_outlook.field_fetchmail_server__microsoft_outlook_refresh_token
 #: model:ir.model.fields,field_description:microsoft_outlook.field_ir_mail_server__microsoft_outlook_refresh_token
 #: model:ir.model.fields,field_description:microsoft_outlook.field_microsoft_outlook_mixin__microsoft_outlook_refresh_token
 msgid "Outlook Refresh Token"
-msgstr ""
+msgstr "توکن تازه‌سازی اوت‌لوک"
 
 #. module: microsoft_outlook
 #: model:ir.module.module,description:base.module_microsoft_outlook
 msgid "Outlook support for incoming / outgoing mail servers"
-msgstr ""
+msgstr "پشتیبانی از اوت‌لوک برای سرورهای ایمیل ورودی / خروجی"
 
 #. module: microsoft_outlook
 #. odoo-python
 #: code:addons/microsoft_outlook/models/microsoft_outlook_mixin.py:0
 msgid "Please configure your Outlook credentials."
-msgstr ""
+msgstr "لطفاً اطلاعات احراز هویت اوت‌لوک خود را پیکربندی کنید."
 
 #. module: microsoft_outlook
 #. odoo-python
 #: code:addons/microsoft_outlook/models/microsoft_outlook_mixin.py:0
 msgid "Please connect with your Outlook account before using it."
-msgstr ""
+msgstr "لطفاً پیش از استفاده، حساب اوت‌لوک خود را متصل کنید."
 
 #. module: microsoft_outlook
 #. odoo-python
 #: code:addons/microsoft_outlook/models/microsoft_outlook_mixin.py:0
 msgid "Please enter a valid email address."
-msgstr ""
+msgstr "لطفاً یک آدرس ایمیل معتبر وارد کنید."
 
 #. module: microsoft_outlook
 #. odoo-python
@@ -256,6 +276,9 @@ msgid ""
 "(your email address). This should be the same account as the one used for "
 "the Outlook OAuthentication Token."
 msgstr ""
+"لطفاً فیلد «نام کاربری» را با نام کاربری اوت‌لوک/آفیس ۳۶۵ خود (آدرس ایمیل) پر "
+"کنید. این حساب باید همان حسابی باشد که برای توکن احراز هویت OAuth اوت‌لوک "
+"استفاده شده است."
 
 #. module: microsoft_outlook
 #. odoo-python
@@ -264,6 +287,8 @@ msgid ""
 "Please leave the password field empty for Outlook mail server “%s”. The "
 "OAuth process does not require it"
 msgstr ""
+"لطفاً فیلد گذرواژه را برای سرور ایمیل اوت‌لوک «%s» خالی بگذارید. فرایند OAuth "
+"به آن نیازی ندارد."
 
 #. module: microsoft_outlook
 #: model_terms:ir.ui.view,arch_db:microsoft_outlook.ir_mail_server_view_form
@@ -274,7 +299,7 @@ msgstr "بیشتر بخوانید"
 #. odoo-python
 #: code:addons/microsoft_outlook/models/fetchmail_server.py:0
 msgid "SSL is required for server “%s”."
-msgstr ""
+msgstr "برای سرور «%s» SSL الزامی است."
 
 #. module: microsoft_outlook
 #: model_terms:ir.ui.view,arch_db:microsoft_outlook.res_config_settings_view_form
@@ -284,7 +309,7 @@ msgstr "محرمانه"
 #. module: microsoft_outlook
 #: model_terms:ir.ui.view,arch_db:microsoft_outlook.res_config_settings_view_form
 msgid "Secret of your Outlook app"
-msgstr ""
+msgstr "کلید محرمانه برنامه اوت‌لوک شما"
 
 #. module: microsoft_outlook
 #: model:ir.model.fields,field_description:microsoft_outlook.field_fetchmail_server__server_type
@@ -296,7 +321,7 @@ msgstr "نوع سرور"
 #: model:ir.model.fields,help:microsoft_outlook.field_ir_mail_server__microsoft_outlook_uri
 #: model:ir.model.fields,help:microsoft_outlook.field_microsoft_outlook_mixin__microsoft_outlook_uri
 msgid "The URL to generate the authorization code from Outlook"
-msgstr ""
+msgstr "URL ایجاد کد مجوز از اوت‌لوک"
 
 #. module: microsoft_outlook
 #. odoo-python

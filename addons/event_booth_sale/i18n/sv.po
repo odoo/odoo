@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:42+0000\n"
-"PO-Revision-Date: 2026-11-24 08:54+0000\n"
+"PO-Revision-Date: 2026-12-10 10:37+0000\n"
 "Last-Translator: Hanna Kharraziha <hakha@odoo.com>\n"
 "Language-Team: Swedish <https://translate.odoo.com/projects/odoo-20/"
 "event_booth_sale/sv/>\n"
@@ -33,7 +33,7 @@ msgstr ""
 #. module: event_booth_sale
 #: model_terms:ir.ui.view,arch_db:event_booth_sale.event_booth_view_form_from_event
 msgid "<span class=\"o_stat_text\">Sale Order</span>"
-msgstr "<span class=\"o_stat_text\">Säljorder</span>"
+msgstr "<span class=\"o_stat_text\">Försäljningsorder</span>"
 
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_event_booth_configurator__event_booth_ids
@@ -50,8 +50,7 @@ msgstr "Monterkategori"
 #: model:ir.model.fields,help:event_booth_sale.field_event_booth_configurator__event_booth_category_available_ids
 msgid "Booth Category for which booths are still available. Used in frontend"
 msgstr ""
-"Kategori av montrar vars montrar fortfarande är tillgängliga. Används i "
-"frontend"
+"Monterkategori vars montrar fortfarande är tillgängliga. Används i frontend"
 
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_sale_order__event_booth_count
@@ -61,7 +60,7 @@ msgstr "Antal montrar"
 #. module: event_booth_sale
 #: model_terms:ir.ui.view,arch_db:event_booth_sale.event_booth_category_view_form
 msgid "Booth Details"
-msgstr "Detaljer om montern"
+msgstr "Information om monter"
 
 #. module: event_booth_sale
 #: model_terms:ir.ui.view,arch_db:event_booth_sale.event_booth_registration_view_form
@@ -98,23 +97,23 @@ msgstr "Kontakt"
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_event_booth_registration__contact_email
 msgid "Contact Email"
-msgstr "Kontakt e-postadress"
+msgstr "Kontaktens e-postadress"
 
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_event_booth_registration__contact_name
 msgid "Contact Name"
-msgstr "Kontaktnamn"
+msgstr "Kontaktens namn"
 
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_event_booth_registration__contact_phone
 msgid "Contact Phone"
-msgstr "Kontakttelefon"
+msgstr "Kontaktens telefon"
 
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_product_product__service_tracking
 #: model:ir.model.fields,field_description:event_booth_sale.field_product_template__service_tracking
 msgid "Create on Order"
-msgstr "Skapa på beställning"
+msgstr "Skapa vid beställning"
 
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_event_booth_configurator__create_uid
@@ -143,7 +142,7 @@ msgstr "Kund"
 #. module: event_booth_sale
 #: model_terms:ir.ui.view,arch_db:event_booth_sale.event_booth_registration_view_form
 msgid "Details"
-msgstr "Detaljer"
+msgstr "Information"
 
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_account_move__display_name
@@ -173,28 +172,28 @@ msgstr "Evenemangsmonter"
 #. module: event_booth_sale
 #: model:ir.model,name:event_booth_sale.model_event_booth_category
 msgid "Event Booth Category"
-msgstr "Kategori av evenemangsmonter"
+msgstr "Kategori av evenemangsmontrar"
 
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_event_booth_configurator__event_booth_category_available_ids
 msgid "Event Booth Category Available"
-msgstr "Tillgänglig kategori för evenemangsmonter"
+msgstr "Tillgänglig kategori för evenemangsmontrar"
 
 #. module: event_booth_sale
 #: model:ir.model,name:event_booth_sale.model_event_booth_configurator
 msgid "Event Booth Configurator"
-msgstr "Konfigurator för evenemangsmonter"
+msgstr "Inställningar för evenemangsmontrar"
 
 #. module: event_booth_sale
 #: model:ir.model,name:event_booth_sale.model_event_booth_registration
 #: model:ir.model.fields,field_description:event_booth_sale.field_event_booth__event_booth_registration_ids
 msgid "Event Booth Registration"
-msgstr "Registrering av evenemangsmonter"
+msgstr "Registrering av evenemangsmontrar"
 
 #. module: event_booth_sale
 #: model:ir.model,name:event_booth_sale.model_event_type_booth
 msgid "Event Booth Template"
-msgstr "Mall för evenemangsmonter"
+msgstr "Mall för evenemangsmontrar"
 
 #. module: event_booth_sale
 #: model:ir.module.module,shortdesc:base.module_event_booth_sale
@@ -204,7 +203,7 @@ msgstr "Försäljning av evenemangsmontrar"
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_event_booth__sale_order_line_id
 msgid "Final Sale Order Line"
-msgstr "Slutförsäljning orderrad"
+msgstr "Sista rad i försäljningsorder"
 
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_account_move__id
@@ -233,7 +232,7 @@ msgstr "Är betald"
 #. module: event_booth_sale
 #: model:ir.model,name:event_booth_sale.model_account_move
 msgid "Journal Entry"
-msgstr "Bokföringspost"
+msgstr "Verifikation"
 
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_event_booth_configurator__write_uid
@@ -308,7 +307,7 @@ msgstr "Rabatt inkl moms"
 #. module: event_booth_sale
 #: model:ir.model.fields,field_description:event_booth_sale.field_event_booth_category__price_incl
 msgid "Price incl"
-msgstr "Pris inkl."
+msgstr "Pris inkl. moms"
 
 #. module: event_booth_sale
 #: model:ir.model,name:event_booth_sale.model_product_template
@@ -382,8 +381,8 @@ msgid ""
 "The following booths are unavailable, please remove them to continue : %"
 "(booth_names)s"
 msgstr ""
-"Följande monter är inte tillgängliga, vänligen ta bort dem för att "
-"fortsätta : %(booth_names)s"
+"Följande monter är inte tillgängliga, vänligen ta bort dem för att fortsätta "
+": %(booth_names)s"
 
 #. module: event_booth_sale
 #. odoo-python

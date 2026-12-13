@@ -7,24 +7,25 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-13 18:30+0000\n"
+"POT-Creation-Date: 2026-12-11 18:19+0000\n"
 "PO-Revision-Date: 2026-11-23 06:35+0000\n"
 "Last-Translator: \"Malaz Siddig Elsayed Abuidris (msea)\" <msea@odoo.com>\n"
 "Language-Team: Arabic <https://translate.odoo.com/projects/odoo-20/"
 "l10n_ae_ubl_pint/ar/>\n"
+"Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
 "&& n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
-"Language: ar\n"
 "X-Generator: Weblate 2026.11.2\n"
 
 #. module: l10n_ae_ubl_pint
 #: model:ir.module.module,description:base.module_l10n_ae_ubl_pint
 msgid ""
 "\n"
-"The UBL PINT e-invoicing format for UAE is based on the Peppol International (PINT) model for Billing.\n"
+"The UBL PINT e-invoicing format for UAE is based on the Peppol International "
+"(PINT) model for Billing.\n"
 "It also registers the PINT AE document types on the Peppol network.\n"
 msgstr ""
 
@@ -203,8 +204,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_ae_ubl_pint/models/account_move.py:0
 msgid ""
-"Credit note(s) should be linked to an invoice. Set the invoice in \"Reversal"
-" Of\" (Other Info tab > FTA)"
+"Credit note(s) should be linked to an invoice. Set the invoice in \"Reversal "
+"Of\" (Other Info tab > FTA)"
 msgstr ""
 "يجب ربط إشعارات الدائن بفاتورة. حدد الفاتورة في حقل \"عكس لـ\" (تبويب "
 "معلومات أخرى > الهيئة الاتحادية للضرائب)"
@@ -377,8 +378,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_ae_ubl_pint/models/account_move.py:0
 msgid ""
-"Invoice(s) for a Free Trade Zone supply should have their Beneficiary ID "
-"set."
+"Invoice(s) for a Free Trade Zone supply should have their Beneficiary ID set."
 msgstr ""
 
 #. module: l10n_ae_ubl_pint
@@ -533,31 +533,37 @@ msgstr ""
 
 #. module: l10n_ae_ubl_pint
 #. odoo-python
-#: code:addons/l10n_ae_ubl_pint/models/account_move_send.py:0
-msgid ""
-"Please set the \"Registration Identifier Type\" (BTAE-15) and \"Registration"
-" Identifier\" (IBT-030) on the partner(s)."
+#: code:addons/l10n_ae_ubl_pint/models/account_move_line.py:0
+msgid "Please set only one tax on the invoice line(s)."
 msgstr ""
 
 #. module: l10n_ae_ubl_pint
 #. odoo-python
 #: code:addons/l10n_ae_ubl_pint/models/account_move_send.py:0
 msgid ""
-"Please set the \"Registration Identifier Type\" (BTAE-15) and \"Registration"
-" Identifier\" (IBT-030) on your company."
+"Please set the \"Registration Identifier Type\" (BTAE-15) and \"Registration "
+"Identifier\" (IBT-030) on the partner(s)."
 msgstr ""
-"يُرجى تحديد حقل \"نوع معرّف التسجيل\" (BTAE-15) وإدخال \"معرّف التسجيل\" (IBT-"
-"030) في إعدادات شركتك."
 
 #. module: l10n_ae_ubl_pint
 #. odoo-python
 #: code:addons/l10n_ae_ubl_pint/models/account_move_send.py:0
 msgid ""
-"Please set the \"Registration Identifier Type\" (BTAE-16) and \"Registration"
-" Identifier\" (IBT-047) on the partner(s)."
+"Please set the \"Registration Identifier Type\" (BTAE-15) and \"Registration "
+"Identifier\" (IBT-030) on your company."
 msgstr ""
-"يُرجى تحديد حقل \"نوع معرّف التسجيل\" (BTAE-16) وإدخال \"معرّف التسجيل\" (IBT-"
-"047) لدى الشريك (أو الشركاء) المعنيين."
+"يُرجى تحديد حقل \"نوع معرّف التسجيل\" (BTAE-15) وإدخال \"معرّف التسجيل\" "
+"(IBT-030) في إعدادات شركتك."
+
+#. module: l10n_ae_ubl_pint
+#. odoo-python
+#: code:addons/l10n_ae_ubl_pint/models/account_move_send.py:0
+msgid ""
+"Please set the \"Registration Identifier Type\" (BTAE-16) and \"Registration "
+"Identifier\" (IBT-047) on the partner(s)."
+msgstr ""
+"يُرجى تحديد حقل \"نوع معرّف التسجيل\" (BTAE-16) وإدخال \"معرّف التسجيل\" "
+"(IBT-047) لدى الشريك (أو الشركاء) المعنيين."
 
 #. module: l10n_ae_ubl_pint
 #: model:ir.model.fields.selection,name:l10n_ae_ubl_pint.selection__account_move__l10n_ae_credit_note_reason__dl8_61_1_c
@@ -872,8 +878,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_ae_ubl_pint/models/account_edi_xml_pint_ae.py:0
 msgid ""
-"When using billing frequency \"Others\", it must be explained in the Terms &"
-" Conditions [IBR-160-AE]."
+"When using billing frequency \"Others\", it must be explained in the Terms & "
+"Conditions [IBR-160-AE]."
 msgstr ""
 
 #. module: l10n_ae_ubl_pint

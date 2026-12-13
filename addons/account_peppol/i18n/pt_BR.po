@@ -10,11 +10,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:39+0000\n"
-"PO-Revision-Date: 2026-12-01 23:29+0000\n"
+"POT-Creation-Date: 2026-12-11 17:37+0000\n"
+"PO-Revision-Date: 2026-12-13 00:33+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
-"Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/"
-"odoo-20/account_peppol/pt_BR/>\n"
+"Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
+"20/account_peppol/pt_BR/>\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -842,8 +842,8 @@ msgstr "Contato"
 #. module: account_peppol
 #. odoo-python
 #: code:addons/account_peppol/wizard/peppol_registration.py:0
-msgid "Contact email and phone number are required."
-msgstr "O e-mail de contato e o número de telefone são obrigatórios."
+msgid "Contact email is required."
+msgstr "O e-mail de contato é obrigatório"
 
 #. module: account_peppol
 #. odoo-python
@@ -1794,9 +1794,10 @@ msgid "Peppol: webhook keep alive"
 msgstr "Peppol: manter o webhook ativo"
 
 #. module: account_peppol
-#: model_terms:ir.ui.view,arch_db:account_peppol.peppol_registration_form
-msgid "Phone"
-msgstr "Telefone"
+#. odoo-python
+#: code:addons/account_peppol/models/res_config_settings.py:0
+msgid "Please ask your administrator to activate this module."
+msgstr "Peça ao seu administrador para ativar este módulo."
 
 #. module: account_peppol
 #. odoo-python
@@ -2402,6 +2403,12 @@ msgstr "A mensagem não está em conformidade com a política AS4."
 
 #. module: account_peppol
 #. odoo-python
+#: code:addons/account_peppol/models/res_config_settings.py:0
+msgid "The module was not found. Please update the app list first."
+msgstr "O módulo não foi encontrado. Atualize a lista de aplicativos primeiro."
+
+#. module: account_peppol
+#. odoo-python
 #: code:addons/account_peppol/exceptions.py:0
 msgid ""
 "The processor determined that the message's security methods, parameters, "
@@ -2745,6 +2752,28 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_peppol/wizard/peppol_registration.py:0
 msgid ""
+"You are about to register with the main company. Use another %s to register "
+"with your company."
+msgstr ""
+"Você está prestes a se registrar com a empresa principal. Use outro %s para "
+"se registrar com a sua empresa."
+
+#. module: account_peppol
+#. odoo-python
+#: code:addons/account_peppol/wizard/peppol_registration.py:0
+msgid ""
+"You are about to register with your Slovak VAT (IČ DPH). Make sure you "
+"register with your Slovak DIČ (Tax identification number) first to be "
+"compliant with the new regulation."
+msgstr ""
+"Você está prestes a se registrar com seu IVA eslovaco (IČ DPH). Certifique-"
+"se de se registrar primeiro com seu DIČ eslovaco (Número de identificação "
+"fiscal) para estar em conformidade com a nova regulamentação."
+
+#. module: account_peppol
+#. odoo-python
+#: code:addons/account_peppol/wizard/peppol_registration.py:0
+msgid ""
 "You are about to register with your VAT number. Make sure you register with "
 "your Company Registry (BCE/KBO) first to be compliant with the new "
 "regulation."
@@ -2896,6 +2925,17 @@ msgstr ""
 "acesso (%s). Nós o registraremos no Odoo apenas como remetente."
 
 #. module: account_peppol
+#. odoo-python
+#: code:addons/account_peppol/models/res_config_settings.py:0
+msgid ""
+"Your company is located in Slovakia. To send and receive invoices via "
+"Peppol, you first need to install the Slovak - E-Invoicing (Peppol) module."
+msgstr ""
+"Sua empresa está localizada na Eslováquia. Para enviar e receber faturas via "
+"Peppol, primeiro você precisa instalar o módulo Eslováquia - Faturamento "
+"eletrônico (Peppol)."
+
+#. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.res_config_settings_view_form
 msgid ""
 "Your database is not linked to Peppol anymore. This might be due to a "
@@ -3024,6 +3064,12 @@ msgstr "para enviar faturas, mas este"
 #: model_terms:ir.ui.view,arch_db:account_peppol.mail_notification_layout_with_responsible_signature_and_peppol
 msgid "uses"
 msgstr "usa"
+
+#~ msgid "Contact email and phone number are required."
+#~ msgstr "O e-mail de contato e o número de telefone são obrigatórios."
+
+#~ msgid "Phone"
+#~ msgstr "Telefone"
 
 #~ msgid ""
 #~ "The following %s document(s) were sent via Peppol / PDP and will be left "

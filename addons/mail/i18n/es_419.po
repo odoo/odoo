@@ -10,8 +10,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:39+0000\n"
-"PO-Revision-Date: 2026-11-30 18:33+0000\n"
+"POT-Creation-Date: 2026-12-11 17:37+0000\n"
+"PO-Revision-Date: 2026-12-10 20:33+0000\n"
 "Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
 "odoo-20/mail/es_419/>\n"
@@ -2493,6 +2493,12 @@ msgstr "Enlaces de los archivos adjuntos"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/common/store_service.js:0
+msgid "Attachment not found"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/common/attachment_panel.xml:0
 #: code:addons/mail/static/src/discuss/core/common/thread_actions.js:0
 #: model:ir.model.fields,field_description:mail.field_mail_activity__attachment_ids
@@ -4605,7 +4611,7 @@ msgstr "Días"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_tracking_duration_mixin__rotting_days
 msgid "Days Rotting"
-msgstr "Días de deterioro"
+msgstr "Días en inactividad"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_search
@@ -8757,6 +8763,12 @@ msgstr "Marcar como hecho"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/public_web/messaging_menu/message_in_card.xml:0
+msgid "Mark as read"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/core/common/message_model.js:0
 msgid "Marked as unread"
 msgstr "Marcado como no leído"
@@ -8955,6 +8967,7 @@ msgstr "Mensaje %(thread name)s…"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/public_web/messaging_menu/message_in_card.xml:0
 #: code:addons/mail/static/src/core/public_web/messaging_menu/messaging_menu_item.js:0
 msgid "Message Actions"
 msgstr "Acciones del mensaje"
@@ -10442,6 +10455,12 @@ msgstr "Abrir el propietario"
 #: code:addons/mail/static/src/core/web/message_patch.js:0
 msgid "Open card"
 msgstr "Abrir tarjeta"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/public_web/messaging_menu/message_in_card.xml:0
+msgid "Open document"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -12268,7 +12287,7 @@ msgstr "Buscar roles"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_tracking_duration_mixin__is_rotting
 msgid "Rotting"
-msgstr "Deterioro"
+msgstr "En inactividad"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_discuss_channel__rtc_session_ids
@@ -16287,6 +16306,12 @@ msgstr ""
 #: code:addons/mail/models/res_users.py:0
 msgid "You are not allowed to create a personal mail server."
 msgstr "No tienes permisos para crear un servidor de correo personal."
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/controllers/attachment.py:0
+msgid "You are not allowed to delete this attachment."
+msgstr ""
 
 #. module: mail
 #. odoo-python

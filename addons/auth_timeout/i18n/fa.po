@@ -8,16 +8,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:41+0000\n"
-"PO-Revision-Date: 2026-08-31 14:00+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-12 15:23+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/"
 "auth_timeout/fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: auth_timeout
 #: model:ir.model,name:auth_timeout.model_res_groups
@@ -27,12 +27,12 @@ msgstr "گروه‌های حق دسترسی"
 #. module: auth_timeout
 #: model:ir.module.module,summary:base.module_auth_timeout
 msgid "Ask for authentication after user inactivity"
-msgstr ""
+msgstr "درخواست احراز هویت پس از عدم فعالیت کاربر"
 
 #. module: auth_timeout
 #: model:ir.module.module,shortdesc:base.module_auth_timeout
 msgid "Auth Timeout"
-msgstr ""
+msgstr "مهلت احراز هویت"
 
 #. module: auth_timeout
 #: model:ir.model,name:auth_timeout.model_auth_totp_device
@@ -52,12 +52,12 @@ msgstr "نام نمایشی"
 #: model:ir.model.fields,help:auth_timeout.field_res_groups__lock_timeout_inactivity_mfa
 msgid ""
 "Enable two-factor authentication when the inactivity timeout is reached."
-msgstr ""
+msgstr "فعال‌سازی احراز هویت دومرحله‌ای هنگام پایان مهلت عدم فعالیت."
 
 #. module: auth_timeout
 #: model:ir.model.fields,help:auth_timeout.field_res_groups__lock_timeout_mfa
 msgid "Enable two-factor authentication when the session timeout is reached."
-msgstr ""
+msgstr "فعال‌سازی احراز هویت دومرحله‌ای هنگام پایان مهلت نشست."
 
 #. module: auth_timeout
 #: model:ir.model,name:auth_timeout.model_ir_http
@@ -67,12 +67,12 @@ msgstr "مسیریابی HTTP"
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__has_lock_timeout
 msgid "Has Lock Timeout"
-msgstr ""
+msgstr "دارای مهلت قفل"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__has_lock_timeout_inactivity
 msgid "Has Lock Timeout Inactivity"
-msgstr ""
+msgstr "دارای مهلت قفل برای عدم فعالیت"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_auth_totp_device__id
@@ -86,42 +86,42 @@ msgstr "شناسه"
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__lock_timeout_inactivity
 msgid "Inactivity timeout"
-msgstr ""
+msgstr "مهلت عدم فعالیت"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__lock_timeout_2fa_selection
 msgid "Lock Timeout 2Fa Selection"
-msgstr ""
+msgstr "انتخاب احراز هویت دومرحله‌ای برای مهلت قفل"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__lock_timeout_delay_in_unit
 msgid "Lock Timeout Delay In Unit"
-msgstr ""
+msgstr "مدت مهلت قفل بر حسب واحد"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__lock_timeout_delay_unit
 msgid "Lock Timeout Delay Unit"
-msgstr ""
+msgstr "واحد مدت مهلت قفل"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__lock_timeout_inactivity_2fa_selection
 msgid "Lock Timeout Inactivity 2Fa Selection"
-msgstr ""
+msgstr "انتخاب احراز هویت دومرحله‌ای برای مهلت عدم فعالیت"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__lock_timeout_inactivity_delay_in_unit
 msgid "Lock Timeout Inactivity Delay In Unit"
-msgstr ""
+msgstr "مدت مهلت عدم فعالیت بر حسب واحد"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__lock_timeout_inactivity_delay_unit
 msgid "Lock Timeout Inactivity Delay Unit"
-msgstr ""
+msgstr "واحد مدت مهلت عدم فعالیت"
 
 #. module: auth_timeout
 #: model_terms:ir.ui.view,arch_db:auth_timeout.auth_passkey_groups_form
 msgid "Lock screen"
-msgstr ""
+msgstr "قفل صفحه"
 
 #. module: auth_timeout
 #: model:ir.model.fields.selection,name:auth_timeout.selection__res_groups__lock_timeout_2fa_selection__without_2fa
@@ -132,54 +132,55 @@ msgstr "خروج"
 #. module: auth_timeout
 #: model:ir.model.fields.selection,name:auth_timeout.selection__res_groups__lock_timeout_2fa_selection__with_2fa
 msgid "Logout with two-factor authentication"
-msgstr ""
+msgstr "خروج با احراز هویت دومرحله‌ای"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__lock_timeout_inactivity_mfa
 msgid "Require MFA on inactivity timeout"
-msgstr ""
+msgstr "الزام احراز هویت چندمرحله‌ای هنگام پایان مهلت عدم فعالیت"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__lock_timeout_mfa
 msgid "Require MFA on session timeout"
-msgstr ""
+msgstr "الزام احراز هویت چندمرحله‌ای هنگام پایان مهلت نشست"
 
 #. module: auth_timeout
 #: model:ir.model.fields,help:auth_timeout.field_res_groups__has_lock_timeout_inactivity
 msgid "Requires re-authentication after a period of user inactivity"
-msgstr ""
+msgstr "پس از مدتی عدم فعالیت کاربر، احراز هویت مجدد لازم است"
 
 #. module: auth_timeout
 #: model:ir.model.fields,help:auth_timeout.field_res_groups__has_lock_timeout
 msgid "Requires re-authentication after the user's last connection"
-msgstr ""
+msgstr "پس از آخرین اتصال کاربر، احراز هویت مجدد لازم است"
 
 #. module: auth_timeout
 #: model:ir.model.fields.selection,name:auth_timeout.selection__res_groups__lock_timeout_inactivity_2fa_selection__without_2fa
 msgid "Screen lock"
-msgstr ""
+msgstr "قفل صفحه"
 
 #. module: auth_timeout
 #: model:ir.model.fields.selection,name:auth_timeout.selection__res_groups__lock_timeout_inactivity_2fa_selection__with_2fa
 msgid "Screen lock with two-factor authentication"
-msgstr ""
+msgstr "قفل صفحه با احراز هویت دومرحله‌ای"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__lock_timeout
 msgid "Session timeout"
-msgstr ""
+msgstr "مهلت نشست"
 
 #. module: auth_timeout
 #: model_terms:ir.ui.view,arch_db:auth_timeout.auth_passkey_groups_form
 msgid ""
 "The screen of the users in this group will be locked after a defined delay"
-msgstr ""
+msgstr "صفحه کاربران این گروه پس از مدت تعیین‌شده قفل می‌شود"
 
 #. module: auth_timeout
 #: model_terms:ir.ui.view,arch_db:auth_timeout.auth_passkey_groups_form
 msgid ""
 "The users in this group will be automatically logout at regular intervals"
 msgstr ""
+"کاربران این گروه در فواصل زمانی منظم به‌طور خودکار از سیستم خارج می‌شوند"
 
 #. module: auth_timeout
 #: model:ir.model.fields,help:auth_timeout.field_res_groups__lock_timeout_inactivity
@@ -187,6 +188,7 @@ msgid ""
 "Time (in minutes) of user inactivity after which re-authentication is "
 "required."
 msgstr ""
+"مدت زمان عدم فعالیت کاربر (بر حسب دقیقه) که پس از آن احراز هویت مجدد لازم است."
 
 #. module: auth_timeout
 #: model:ir.model.fields,help:auth_timeout.field_res_groups__lock_timeout
@@ -194,16 +196,18 @@ msgid ""
 "Time interval (in minutes) after which re-authentication is required, "
 "regardless of inactivity."
 msgstr ""
+"فاصله زمانی (بر حسب دقیقه) که پس از آن، صرف‌نظر از فعالیت کاربر، احراز هویت "
+"مجدد لازم است."
 
 #. module: auth_timeout
 #: model_terms:ir.ui.view,arch_db:auth_timeout.auth_passkey_groups_form
 msgid "Timeouts"
-msgstr ""
+msgstr "مهلت‌ها"
 
 #. module: auth_timeout
 #: model_terms:ir.ui.view,arch_db:auth_timeout.auth_passkey_groups_form
 msgid "Two-factor authentication"
-msgstr ""
+msgstr "احراز هویت دومرحله‌ای"
 
 #. module: auth_timeout
 #: model:ir.model,name:auth_timeout.model_res_users
@@ -224,7 +228,7 @@ msgstr "روز"
 #. module: auth_timeout
 #: model_terms:ir.ui.view,arch_db:auth_timeout.auth_passkey_groups_form
 msgid "every"
-msgstr ""
+msgstr "هر"
 
 #. module: auth_timeout
 #: model:ir.model.fields.selection,name:auth_timeout.selection__res_groups__lock_timeout_delay_unit__hours
@@ -241,7 +245,7 @@ msgstr "دقیقه‌"
 #. module: auth_timeout
 #: model_terms:ir.ui.view,arch_db:auth_timeout.auth_passkey_groups_form
 msgid "of inactivity"
-msgstr ""
+msgstr "عدم فعالیت"
 
 #. module: auth_timeout
 #: model:ir.model,name:auth_timeout.model_ir_websocket

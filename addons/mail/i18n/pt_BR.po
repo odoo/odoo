@@ -22,11 +22,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:39+0000\n"
-"PO-Revision-Date: 2026-12-01 23:30+0000\n"
+"POT-Creation-Date: 2026-12-11 17:37+0000\n"
+"PO-Revision-Date: 2026-12-13 00:33+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
-"Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/"
-"odoo-20/mail/pt_BR/>\n"
+"Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
+"20/mail/pt_BR/>\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2499,6 +2499,12 @@ msgstr "Contador de anexos carregando..."
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__attachment_links
 msgid "Attachment links"
 msgstr "Links de anexos"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/store_service.js:0
+msgid "Attachment not found"
+msgstr "Anexo não encontrado"
 
 #. module: mail
 #. odoo-javascript
@@ -8731,6 +8737,12 @@ msgstr "Marcar como concluído"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/public_web/messaging_menu/message_in_card.xml:0
+msgid "Mark as read"
+msgstr "Marcar como não lido"
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/core/common/message_model.js:0
 msgid "Marked as unread"
 msgstr "Marcado como não lido"
@@ -8928,6 +8940,7 @@ msgstr "Mensagem %(thread name)s…"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/public_web/messaging_menu/message_in_card.xml:0
 #: code:addons/mail/static/src/core/public_web/messaging_menu/messaging_menu_item.js:0
 msgid "Message Actions"
 msgstr "Opções de mensagem"
@@ -10210,6 +10223,8 @@ msgstr ""
 msgid ""
 "Only administrators can modify 'model', 'res_id' and 'message_type' fields."
 msgstr ""
+"Somente administradores podem modificar os campos 'model', 'res_id' e "
+"'message_type'."
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_discuss_channel__is_readonly
@@ -10411,6 +10426,12 @@ msgstr "Dono aberto"
 #: code:addons/mail/static/src/core/web/message_patch.js:0
 msgid "Open card"
 msgstr "Abrir cartão"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/public_web/messaging_menu/message_in_card.xml:0
+msgid "Open document"
+msgstr "Abrir documento"
 
 #. module: mail
 #. odoo-javascript
@@ -13074,7 +13095,7 @@ msgstr "Atalho"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_patch.js:0
 msgid "Show %(count)s more"
-msgstr ""
+msgstr "Mostrar mais %(count)s"
 
 #. module: mail
 #. odoo-javascript
@@ -13872,7 +13893,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/mail/models/discuss/discuss_channel_member.py:0
 msgid "The call invitation must belong to the member's channel."
-msgstr ""
+msgstr "O convite para a chamada deve pertencer ao canal do membro."
 
 #. module: mail
 #: model:ir.model.constraint,message:mail.constraint_discuss_category_name_unique
@@ -16232,6 +16253,12 @@ msgstr "Não é permitido criar um servidor de e-mail pessoal."
 
 #. module: mail
 #. odoo-python
+#: code:addons/mail/controllers/attachment.py:0
+msgid "You are not allowed to delete this attachment."
+msgstr "Você não tem permissão para excluir este anexo."
+
+#. module: mail
+#. odoo-python
 #: code:addons/mail/models/mail_scheduled_message.py:0
 msgid "You are not allowed to send this scheduled message"
 msgstr "Você não tem permissão para enviar essa mensagem programada"
@@ -16382,7 +16409,7 @@ msgstr "Não é possível fixar mensagens em um canal somente leitura."
 #. odoo-python
 #: code:addons/mail/models/mail_thread.py:0
 msgid "You cannot post on this record."
-msgstr ""
+msgstr "Você não pode publicar neste registro."
 
 #. module: mail
 #. odoo-python

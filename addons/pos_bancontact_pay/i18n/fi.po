@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~19.3\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:42+0000\n"
-"PO-Revision-Date: 2026-11-16 12:33+0000\n"
+"PO-Revision-Date: 2026-12-10 14:34+0000\n"
 "Last-Translator: Saara Hakanen <sahak@odoo.com>\n"
 "Language-Team: Finnish <https://translate.odoo.com/projects/odoo-20/"
 "pos_bancontact_pay/fi/>\n"
@@ -28,24 +28,28 @@ msgid ""
 "This currency is not supported.\n"
 "Supported currencies: %(currencies)s."
 msgstr ""
+"Bancontact Pay -maksutapa on linkitetty päiväkirjaan, joka käyttää yrityksen "
+"oletusvaluuttaa.\n"
+"Tämä valuutta ei ole tuettu.\n"
+"Tuetut valuutat: %(currencies)s."
 
 #. module: pos_bancontact_pay
 #. odoo-javascript
 #: code:addons/pos_bancontact_pay/static/src/app/pos_store.js:0
 msgid "A payment for order %s has expired."
-msgstr ""
+msgstr "Tilauksen %s maksu on vanhentunut."
 
 #. module: pos_bancontact_pay
 #. odoo-javascript
 #: code:addons/pos_bancontact_pay/static/src/app/pos_store.js:0
 msgid "A payment for order %s has failed."
-msgstr ""
+msgstr "Tilauksen %s maksu epäonnistui."
 
 #. module: pos_bancontact_pay
 #. odoo-javascript
 #: code:addons/pos_bancontact_pay/static/src/app/pos_store.js:0
 msgid "A payment for order %s was cancelled."
-msgstr ""
+msgstr "Tilauksen %s maksu peruutettiin."
 
 #. module: pos_bancontact_pay
 #: model:ir.module.module,summary:base.module_pos_bancontact_pay
@@ -58,39 +62,39 @@ msgstr ""
 #. odoo-python
 #: code:addons/pos_bancontact_pay/errors/http.py:0
 msgid "Access denied. Please check your Bancontact permissions."
-msgstr ""
+msgstr "Pääsy estetty. Tarkista Bancontact-käyttöoikeutesi."
 
 #. module: pos_bancontact_pay
 #. odoo-python
 #: code:addons/pos_bancontact_pay/errors/http.py:0
 msgid "Authentication with Bancontact failed. Please verify your API key."
-msgstr ""
+msgstr "Todennus Bancontactin kanssa epäonnistui. Tarkista API-avaimesi."
 
 #. module: pos_bancontact_pay
 #: model:ir.model.fields,field_description:pos_bancontact_pay.field_pos_payment_method__bancontact_api_key
 msgid "Bancontact API Key"
-msgstr ""
+msgstr "Bancontact API-avain"
 
 #. module: pos_bancontact_pay
 #: model:ir.model.fields,field_description:pos_bancontact_pay.field_pos_payment__bancontact_id
 msgid "Bancontact ID"
-msgstr ""
+msgstr "Bancontact-tunnus"
 
 #. module: pos_bancontact_pay
 #: model:ir.model.fields,field_description:pos_bancontact_pay.field_pos_payment_method__bancontact_ppid
 msgid "Bancontact PPID"
-msgstr ""
+msgstr "Bancontact PPID"
 
 #. module: pos_bancontact_pay
 #. odoo-python
 #: code:addons/pos_bancontact_pay/models/pos_payment_method.py:0
 msgid "Bancontact PPID must be set to generate the sticker URL."
-msgstr ""
+msgstr "Bancontact PPID on määritettävä tarran URL-osoitteen luomiseksi."
 
 #. module: pos_bancontact_pay
 #: model_terms:ir.ui.view,arch_db:pos_bancontact_pay.pos_payment_method_view_form_inherit_bancontact_pay
 msgid "Bancontact Pay"
-msgstr ""
+msgstr "Bancontact Pay"
 
 #. module: pos_bancontact_pay
 #. odoo-python
@@ -99,6 +103,8 @@ msgid ""
 "Bancontact Pay only supports these currencies: %(currencies)s.\n"
 "The linked journal uses a different currency."
 msgstr ""
+"Bancontact Pay tukee vain seuraavia valuuttoja: %(currencies)s.\n"
+"Linkitetty päiväkirja käyttää eri valuuttaa."
 
 #. module: pos_bancontact_pay
 #: model:ir.model.fields,help:pos_bancontact_pay.field_pos_payment_method__bancontact_api_key
@@ -106,6 +112,8 @@ msgid ""
 "Bancontact Pro Portal > Admin Centre > Shops and products > Select a product "
 "> Manage API keys > View API key"
 msgstr ""
+"Bancontact Pro -portaali > Hallintakeskus > Kaupat ja tuotteet > Valitse "
+"tuote > Hallinnoi API-avaimia > Näytä API-avain"
 
 #. module: pos_bancontact_pay
 #: model:ir.model.fields,help:pos_bancontact_pay.field_pos_payment_method__bancontact_ppid
@@ -113,12 +121,14 @@ msgid ""
 "Bancontact Pro Portal > Admin Centre > Shops and products > Select a shop > "
 "Read the product ID from the card"
 msgstr ""
+"Bancontact Pro -portaali > Hallintakeskus > Kaupat ja tuotteet > Valitse "
+"kauppa > Lue tuotteen tunnus kortista"
 
 #. module: pos_bancontact_pay
 #. odoo-python
 #: code:addons/pos_bancontact_pay/errors/http.py:0
 msgid "Bancontact is currently unavailable. Please try again later."
-msgstr ""
+msgstr "Bancontact ei ole juuri nyt käytettävissä. Yritä myöhemmin uudelleen."
 
 #. module: pos_bancontact_pay
 #. odoo-python
@@ -127,6 +137,8 @@ msgid ""
 "Bancontact payments can only be cancelled for payment methods using "
 "Bancontact Pay as provider."
 msgstr ""
+"Bancontact-maksuja voi peruuttaa vain maksutavoissa, joiden "
+"palveluntarjoajana on Bancontact Pay."
 
 #. module: pos_bancontact_pay
 #. odoo-python
@@ -135,6 +147,8 @@ msgid ""
 "Bancontact payments can only be created for payment methods using Bancontact "
 "Pay as provider."
 msgstr ""
+"Bancontact-maksuja voi luoda vain maksutavoissa, joiden palveluntarjoajana "
+"on Bancontact Pay."
 
 #. module: pos_bancontact_pay
 #. odoo-python
@@ -143,6 +157,8 @@ msgid ""
 "Bancontact sticker URL can only be generated for payment methods configured "
 "with 'Static Sticker' usage."
 msgstr ""
+"Bancontact-tarran URL-osoitteen voi luoda vain maksutavoille, joiden "
+"käyttötavaksi on määritetty 'Staattinen tarra'."
 
 #. module: pos_bancontact_pay
 #. odoo-python
@@ -151,17 +167,19 @@ msgid ""
 "Bancontact sticker URL can only be generated for payment methods using "
 "Bancontact Pay as provider."
 msgstr ""
+"Bancontact-tarran URL-osoitteen voi luoda vain maksutavoille, joiden "
+"palveluntarjoajana on Bancontact Pay."
 
 #. module: pos_bancontact_pay
 #. odoo-javascript
 #: code:addons/pos_bancontact_pay/static/src/app/payment_bancontact.js:0
 msgid "Close"
-msgstr ""
+msgstr "Sulje"
 
 #. module: pos_bancontact_pay
 #: model:ir.model,name:pos_bancontact_pay.model_res_company
 msgid "Company"
-msgstr ""
+msgstr "Yritys"
 
 #. module: pos_bancontact_pay
 #: model:ir.model.fields,help:pos_bancontact_pay.field_pos_payment_method__bancontact_usage
@@ -172,6 +190,11 @@ msgid ""
 "- Static Sticker: A fixed QR sticker placed near the counter is used for "
 "scanning with every order."
 msgstr ""
+"Määrittää, miten QR-koodi näytetään asiakkaalle:\n"
+"- Näytöllä esitettävä: Jokaiselle tilaukselle näytetään näytöllä "
+"dynaamisesti uusi QR-koodi.\n"
+"- Staattinen tarra: Kassan läheisyyteen kiinnitettyä QR-tarraa käytetään "
+"skannaukseen jokaisen tilauksen yhteydessä."
 
 #. module: pos_bancontact_pay
 #: model:ir.model.fields,field_description:pos_bancontact_pay.field_account_journal__display_name
@@ -185,13 +208,13 @@ msgstr "Näyttönimi"
 #. module: pos_bancontact_pay
 #: model_terms:ir.ui.view,arch_db:pos_bancontact_pay.pos_payment_method_view_form_inherit_bancontact_pay
 msgid "Download Sticker"
-msgstr ""
+msgstr "Lataa tarra"
 
 #. module: pos_bancontact_pay
 #. odoo-javascript
 #: code:addons/pos_bancontact_pay/static/src/app/payment_bancontact.js:0
 msgid "Force Cancel"
-msgstr ""
+msgstr "Pakota peruutus"
 
 #. module: pos_bancontact_pay
 #: model:ir.model.fields,field_description:pos_bancontact_pay.field_account_journal__id
@@ -205,7 +228,7 @@ msgstr "Tunnus"
 #. module: pos_bancontact_pay
 #: model:ir.model,name:pos_bancontact_pay.model_account_journal
 msgid "Journal"
-msgstr ""
+msgstr "Päiväkirja"
 
 #. module: pos_bancontact_pay
 #. odoo-python
@@ -214,17 +237,19 @@ msgid ""
 "Merchant profile not found on Bancontact. Please check your Payment Profile "
 "ID (ppid)."
 msgstr ""
+"Kauppiasprofiilia ei löytynyt Bancontactista. Tarkista maksuprofiilin tunnus "
+"(ppid)."
 
 #. module: pos_bancontact_pay
 #. odoo-javascript
 #: code:addons/pos_bancontact_pay/static/src/app/payment_bancontact.js:0
 msgid "Oh snap !"
-msgstr ""
+msgstr "Voi ei!"
 
 #. module: pos_bancontact_pay
 #: model:ir.model.fields.selection,name:pos_bancontact_pay.selection__pos_payment_method__bancontact_usage__display
 msgid "On-Screen Display"
-msgstr ""
+msgstr "Näytöllä esitettävä"
 
 #. module: pos_bancontact_pay
 #. odoo-python
@@ -233,6 +258,8 @@ msgid ""
 "One Bancontact Pay sticker payment method can only be linked to one POS "
 "configuration."
 msgstr ""
+"Yhden Bancontact Pay -tarramaksutavan voi linkittää vain yhteen "
+"kassajärjestelmän määritykseen."
 
 #. module: pos_bancontact_pay
 #: model:ir.module.module,shortdesc:base.module_pos_bancontact_pay
@@ -246,78 +273,80 @@ msgid ""
 "Payment at %s\n"
 "POS %s"
 msgstr ""
+"Maksu: %s\n"
+"Kassajärjestelmä: %s"
 
 #. module: pos_bancontact_pay
 #. odoo-javascript
 #: code:addons/pos_bancontact_pay/static/src/app/pos_store.js:0
 msgid "Payment cancelled"
-msgstr ""
+msgstr "Maksu peruutettu"
 
 #. module: pos_bancontact_pay
 #. odoo-javascript
 #: code:addons/pos_bancontact_pay/static/src/app/pos_store.js:0
 msgid "Payment expired"
-msgstr ""
+msgstr "Maksu vanhentunut"
 
 #. module: pos_bancontact_pay
 #. odoo-javascript
 #: code:addons/pos_bancontact_pay/static/src/app/pos_store.js:0
 msgid "Payment failed"
-msgstr ""
+msgstr "Maksu epäonnistui"
 
 #. module: pos_bancontact_pay
 #. odoo-javascript
 #: code:addons/pos_bancontact_pay/static/src/app/pos_store.js:0
 msgid "Payment received"
-msgstr ""
+msgstr "Maksu vastaanotettu"
 
 #. module: pos_bancontact_pay
 #: model:ir.model,name:pos_bancontact_pay.model_pos_config
 msgid "Point of Sale Configuration"
-msgstr ""
+msgstr "Kassajärjestelmän asetukset"
 
 #. module: pos_bancontact_pay
 #: model:ir.model,name:pos_bancontact_pay.model_pos_payment
 msgid "Point of Sale Payment"
-msgstr ""
+msgstr "Kassajärjestelmän maksu"
 
 #. module: pos_bancontact_pay
 #: model:ir.model,name:pos_bancontact_pay.model_pos_payment_method
 msgid "Point of Sale Payment Method"
-msgstr ""
+msgstr "Kassajärjestelmän maksutapa"
 
 #. module: pos_bancontact_pay
 #: model:ir.model.fields,field_description:pos_bancontact_pay.field_pos_payment_method__bancontact_test_mode
 msgid "Preprod"
-msgstr ""
+msgstr "Esituotanto"
 
 #. module: pos_bancontact_pay
 #. odoo-javascript
 #: code:addons/pos_bancontact_pay/static/src/app/qr_code_popup/qr_code_popup.xml:0
 #: code:addons/pos_bancontact_pay/static/src/customer_display/customer_display.xml:0
 msgid "QR Code"
-msgstr ""
+msgstr "QR-koodi"
 
 #. module: pos_bancontact_pay
 #: model:ir.model.fields,field_description:pos_bancontact_pay.field_pos_payment_method__bancontact_usage
 msgid "QR Usage"
-msgstr ""
+msgstr "QR-koodin käyttö"
 
 #. module: pos_bancontact_pay
 #. odoo-python
 #: code:addons/pos_bancontact_pay/errors/http.py:0
 msgid "Rate limit reached with Bancontact. Please wait and try again."
-msgstr ""
+msgstr "Bancontactin pyyntöraja on saavutettu. Odota hetki ja yritä uudelleen."
 
 #. module: pos_bancontact_pay
 #: model:ir.model.fields,help:pos_bancontact_pay.field_pos_payment_method__bancontact_test_mode
 msgid "Run transactions in Bancontact's preprod environment."
-msgstr ""
+msgstr "Suorita maksutapahtumat Bancontactin esituotantoympäristössä."
 
 #. module: pos_bancontact_pay
 #: model:ir.model.fields.selection,name:pos_bancontact_pay.selection__pos_payment_method__bancontact_usage__sticker
 msgid "Static Sticker"
-msgstr ""
+msgstr "Staattinen tarra"
 
 #. module: pos_bancontact_pay
 #. odoo-python
@@ -327,18 +356,23 @@ msgid ""
 "to another POS configuration (%(config_names)s).\n"
 "A sticker can only be linked to one POS configuration at a time."
 msgstr ""
+"Bancontact-tarran maksutapa '%(method_name)s' on jo liitetty toiseen "
+"kassajärjestelmän määritykseen (%(config_names)s).\n"
+"Tarran voi liittää vain yhteen kassajärjestelmän määritykseen kerrallaan."
 
 #. module: pos_bancontact_pay
 #. odoo-python
 #: code:addons/pos_bancontact_pay/errors/http.py:0
 msgid "The action could not be completed. Please try again or contact support."
 msgstr ""
+"Toimintoa ei voitu suorittaa loppuun. Yritä uudelleen tai ota yhteyttä "
+"tukeen."
 
 #. module: pos_bancontact_pay
 #. odoo-javascript
 #: code:addons/pos_bancontact_pay/static/src/app/pos_payment_method.js:0
 msgid "The amount must be positive to use this payment method."
-msgstr ""
+msgstr "Summan on oltava positiivinen tämän maksutavan käyttämiseksi."
 
 #. module: pos_bancontact_pay
 #. odoo-javascript
@@ -346,7 +380,7 @@ msgstr ""
 msgid ""
 "The cancellation could not be completed. Do you want to force the "
 "cancellation?"
-msgstr ""
+msgstr "Peruutusta ei voitu suorittaa loppuun. Haluatko pakottaa peruutuksen?"
 
 #. module: pos_bancontact_pay
 #. odoo-javascript
@@ -357,6 +391,9 @@ msgid ""
 "If you need to cancel it, please ask the customer to do so on their device "
 "or force the cancellation."
 msgstr ""
+"Asiakas viimeistelee maksua parhaillaan, joten sitä ei voi peruuttaa nyt.\n"
+"Jos maksu täytyy peruuttaa, pyydä asiakasta tekemään se laitteellaan tai "
+"pakota peruutus."
 
 #. module: pos_bancontact_pay
 #. odoo-python
@@ -366,12 +403,15 @@ msgid ""
 "This payment method does not support the journal's currency.\n"
 "Supported currencies: %(currencies)s."
 msgstr ""
+"Päiväkirja '%(journal)s' on Bancontact Pay -maksutavan käytössä.\n"
+"Tämä maksutapa ei tue päiväkirjan valuuttaa.\n"
+"Tuetut valuutat: %(currencies)s."
 
 #. module: pos_bancontact_pay
 #. odoo-javascript
 #: code:addons/pos_bancontact_pay/static/src/app/pos_payment_method.js:0
 msgid "This sticker is already processing another payment."
-msgstr ""
+msgstr "Tämä tarra käsittelee jo toista maksua."
 
 #. module: pos_bancontact_pay
 #. odoo-python
@@ -379,6 +419,7 @@ msgstr ""
 msgid ""
 "Unable to cancel payment. The payment may not be in a cancellable state."
 msgstr ""
+"Maksun peruuttaminen ei onnistu. Maksu ei ehkä ole peruutettavassa tilassa."
 
 #. module: pos_bancontact_pay
 #. odoo-python
@@ -387,3 +428,5 @@ msgid ""
 "Unable to process the request. Please verify your configuration or try again "
 "later."
 msgstr ""
+"Pyynnön käsittely ei onnistu. Tarkista asetukset tai yritä myöhemmin "
+"uudelleen."

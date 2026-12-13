@@ -15,16 +15,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:41+0000\n"
-"PO-Revision-Date: 2026-08-31 14:11+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-12 15:23+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/"
 "base_import/fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: base_import
 #: model:ir.module.module,description:base.module_base_import
@@ -50,12 +50,31 @@ msgid ""
 "* In a module, so that administrators and users of Odoo who do not\n"
 "  need or want an online import can avoid it being available to users.\n"
 msgstr ""
+"\n"
+"ابزار جدید و توسعه‌پذیر ورود فایل برای اودو\n"
+"==============================================\n"
+"\n"
+"بازنویسی سیستم ورود فایل اودو:\n"
+"\n"
+"* در سمت سرور؛ سیستم قبلی بیشتر منطق را به سمت کلاینت منتقل می‌کرد\n"
+"  که باعث دوباره‌کاری (بین کلاینت‌ها) می‌شد، استفاده از سیستم ورود داده\n"
+"  بدون کلاینت (RPC مستقیم یا سایر روش‌های خودکارسازی) را بسیار دشوارتر\n"
+"  می‌کرد و گردآوری دانش درباره سیستم ورود/خروج داده را نیز سخت‌تر می‌ساخت،\n"
+"  چون این دانش در بیش از ۳ پروژه مختلف پراکنده بود.\n"
+"\n"
+"* به‌شیوه‌ای توسعه‌پذیرتر، تا کاربران و همکاران بتوانند رابط کاربری\n"
+"  خود را برای ورود داده از قالب‌های فایل دیگر (مثلاً فایل‌های\n"
+"  OpenDocument) بسازند که ممکن است در گردش کار یا با منابع تولید داده\n"
+"  آن‌ها ساده‌تر باشد.\n"
+"\n"
+"* در قالب یک ماژول، تا مدیران و کاربران اودو که به ورود داده آنلاین\n"
+"  نیاز ندارند یا آن را نمی‌خواهند، بتوانند آن را از دسترس کاربران خارج کنند.\n"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.js:0
 msgid "%(number)s file(s) selected"
-msgstr ""
+msgstr "%(number)s فایل انتخاب شده است"
 
 #. module: base_import
 #. odoo-python
@@ -101,16 +120,15 @@ msgid ""
 "import it at once."
 msgstr ""
 "یک مشکل ناشناخته در حین وارد کردن پیش آمد (احتمالاً قطع اتصال، تجاوز به حد "
-"داده یا تجاوز به محدودیت‌های حافظه). لطفاً در صورت موقتی بودن مشکل، دوباره "
-"تلاش کنید. اگر مشکل همچنان ادامه داشت، سعی کنید فایل را تقسیم کنید به جای "
-"اینکه آن را یکجا وارد کنید."
+"داده یا تجاوز به محدودیت‌های حافظه). لطفاً در صورت موقتی بودن مشکل، دوباره تلاش "
+"کنید. اگر مشکل همچنان ادامه داشت، سعی کنید فایل را تقسیم کنید به جای اینکه "
+"آن را یکجا وارد کنید."
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
-#, fuzzy
 msgid "Attachments"
-msgstr "پیوست ها"
+msgstr "پیوست‌ها"
 
 #. module: base_import
 #: model:ir.model,name:base_import.model_base
@@ -130,32 +148,31 @@ msgstr "مپینگ واردات پایه"
 #. module: base_import
 #: model:ir.module.module,shortdesc:base.module_base_import
 msgid "Base import"
-msgstr ""
+msgstr "ورود داده پایه"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_progress/import_data_progress.xml:0
-#, fuzzy
 msgid "Batch"
-msgstr "دسته‌‌ای"
+msgstr "دسته"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Batch interval"
-msgstr ""
+msgstr "فاصله زمانی بین دسته‌ها"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Batch max size"
-msgstr ""
+msgstr "حداکثر اندازه دسته"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Batch size"
-msgstr ""
+msgstr "اندازه دسته"
 
 #. module: base_import
 #. odoo-javascript
@@ -224,7 +241,6 @@ msgstr "شناسه پایگاه داده"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
-#, fuzzy
 msgid "Date Format"
 msgstr "قالب تاریخ"
 
@@ -232,19 +248,19 @@ msgstr "قالب تاریخ"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Datetime Format"
-msgstr ""
+msgstr "قالب تاریخ و زمان"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Decimals Separator"
-msgstr ""
+msgstr "جداکننده اعشار"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Defines how many megabytes can be imported in each batch"
-msgstr ""
+msgstr "مشخص می‌کند در هر دسته چند مگابایت می‌تواند وارد شود"
 
 #. module: base_import
 #. odoo-javascript
@@ -253,18 +269,21 @@ msgid ""
 "Defines the number of records that will be imported in one transaction. "
 "Reduce the batch size in case of heavy imports"
 msgstr ""
+"تعداد رکوردهایی را که در یک تراکنش وارد می‌شوند مشخص می‌کند. در ورود داده‌های "
+"حجیم، اندازه دسته را کاهش دهید"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Delay applied after each batch to prevent unthrottled calls"
 msgstr ""
+"تأخیری که پس از هر دسته اعمال می‌شود تا از فراخوانی‌های بی‌وقفه جلوگیری شود"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Delimiter"
-msgstr ""
+msgstr "جداکننده"
 
 #. module: base_import
 #: model:ir.model.fields,field_description:base_import.field_base_import_import__display_name
@@ -277,7 +296,6 @@ msgstr "نام نمایشی"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.xml:0
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
-#, fuzzy
 msgid "Documentation"
 msgstr "مستندات"
 
@@ -297,9 +315,8 @@ msgstr "دانلود"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
-#, fuzzy
 msgid "Encoding"
-msgstr "رمزگذاری"
+msgstr "کدگذاری"
 
 #. module: base_import
 #. odoo-python
@@ -386,14 +403,13 @@ msgstr "اندازه فایل بیشتر از حداکثر پیکربندی شد
 #. module: base_import
 #: model:ir.model.fields,help:base_import.field_base_import_import__file
 msgid "File to check and/or import"
-msgstr ""
+msgstr "فایلی که باید بررسی و/یا وارد شود"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_progress/import_data_progress.xml:0
-#, fuzzy
 msgid "Finalizing current batch before interrupting..."
-msgstr "نهایی کردن دسته فعلی قبل از قطع..."
+msgstr "در حال نهایی کردن دسته فعلی پیش از توقف..."
 
 #. module: base_import
 #. odoo-javascript
@@ -443,27 +459,28 @@ msgid ""
 "If checked, the changes are tracked in the chatter and notifications can be "
 "sent to followers, which could slow down the import"
 msgstr ""
+"اگر فعال باشد، تغییرات در بخش گفتگو ثبت می‌شوند و ممکن است برای دنبال‌کنندگان "
+"اعلان ارسال شود، که می‌تواند ورود داده را کند کند"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.js:0
 msgid "If checked, the first row of the sheet will not be imported"
-msgstr ""
+msgstr "اگر فعال باشد، سطر اول برگه وارد نمی‌شود"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
-#, fuzzy
 msgid ""
 "If the file contains\n"
 "                    the column names, Odoo can try auto-detecting the\n"
 "                    field corresponding to the column. This makes imports\n"
 "                    simpler especially when the file has many columns."
 msgstr ""
-"اگر فایل حاوی\n"
-"نام ستون ها، Odoo می تواند تشخیص خودکار فیلد مربوط به ستون را امتحان کند. "
-"این امر واردات را ساده تر می کند، به خصوص زمانی که فایل دارای ستون های زیادی "
-"باشد."
+"اگر فایل شامل\n"
+"                    نام ستون‌ها باشد، اودو می‌تواند فیلد متناظر با هر ستون را\n"
+"                    به‌طور خودکار تشخیص دهد. این کار ورود داده را\n"
+"                    ساده‌تر می‌کند، به‌ویژه وقتی فایل ستون‌های زیادی دارد."
 
 #. module: base_import
 #. odoo-javascript
@@ -477,7 +494,7 @@ msgstr "ورود"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Import failed: see errors below"
-msgstr ""
+msgstr "ورود داده ناموفق بود: خطاهای زیر را ببینید"
 
 #. module: base_import
 #. odoo-python
@@ -488,15 +505,14 @@ msgstr "فایل وارداتی هیچ محتوایی ندارد یا خراب �
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
-#, fuzzy
 msgid "Import preview failed due to: \""
-msgstr "پیش‌نمایش واردات به دلیل زیر ناموفق بود: \""
+msgstr "پیش‌نمایش ورود داده به این دلیل ناموفق بود: \""
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.js:0
 msgid "Imported records"
-msgstr ""
+msgstr "رکوردهای واردشده"
 
 #. module: base_import
 #. odoo-javascript
@@ -511,6 +527,8 @@ msgid ""
 "Invalid cell format at row %(row)s, column %(col)s: %(cell_value)s, with "
 "format: %(cell_format)s, as (%(format_type)s) formats are not supported."
 msgstr ""
+"فرمت سلول در ردیف %(row)s، ستون %(col)s: %(cell_value)s، با فرمت: %"
+"(cell_format)s نامعتبر است، زیرا فرمت‌های (%(format_type)s) پشتیبانی نمی‌شوند."
 
 #. module: base_import
 #. odoo-python
@@ -522,13 +540,13 @@ msgstr "مقدار نامعتبر سلول در ردیف %(row)s, ستون %(col
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
 msgid "Lang:"
-msgstr ""
+msgstr "زبان:"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
 msgid "Language"
-msgstr ""
+msgstr "زبان"
 
 #. module: base_import
 #: model:ir.model.fields,field_description:base_import.field_base_import_import__write_uid
@@ -558,7 +576,7 @@ msgstr "بارگذاری..."
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Mb"
-msgstr ""
+msgstr "مگابایت"
 
 #. module: base_import
 #: model:ir.model.fields,field_description:base_import.field_base_import_import__res_model
@@ -568,7 +586,6 @@ msgstr "مدل"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "Multiple errors occurred"
 msgstr "چندین خطا رخ داد."
 
@@ -582,26 +599,25 @@ msgstr "بدون جداکننده"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "No date detected"
-msgstr ""
+msgstr "هیچ تاریخی شناسایی نشد"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "No datetime detected"
-msgstr ""
+msgstr "هیچ تاریخ و زمانی شناسایی نشد"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.js:0
 msgid "No file selected"
-msgstr ""
+msgstr "فایلی انتخاب نشده است"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "No matching records found for the following name"
-msgstr "هیچ سوابقی با نام زیر یافت نشد."
+msgstr "هیچ رکوردی با نام زیر یافت نشد."
 
 #. module: base_import
 #. odoo-javascript
@@ -612,21 +628,20 @@ msgstr "فیلد اودو"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
-#, fuzzy
 msgid "Other"
-msgstr "Autre"
+msgstr "دیگر"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.js:0
 msgid "Please upload a single file."
-msgstr ""
+msgstr "لطفاً یک فایل آپلود کنید."
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.js:0
 msgid "Please upload an Excel (.xls or .xlsx) or .csv file to import."
-msgstr ""
+msgstr "لطفاً برای ورود داده، یک فایل اکسل (.xls یا .xlsx) یا .csv آپلود کنید."
 
 #. module: base_import
 #. odoo-javascript
@@ -650,7 +665,7 @@ msgstr "نمودار پیشرفت"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.xml:0
 msgid "Re-Upload"
-msgstr ""
+msgstr "بارگذاری مجدد"
 
 #. module: base_import
 #. odoo-javascript
@@ -662,7 +677,7 @@ msgstr "فیلدهای رابطه‌ای"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.js:0
 msgid "Required Fields"
-msgstr ""
+msgstr "فیلدهای الزامی"
 
 #. module: base_import
 #: model:ir.model.fields,field_description:base_import.field_base_import_mapping__res_model
@@ -685,12 +700,11 @@ msgstr "جستجو یک فیلد..."
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
 msgid "Search a language..."
-msgstr ""
+msgstr "جستجوی زبان..."
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "See possible values"
 msgstr "مقادیر ممکن را مشاهده کنید."
 
@@ -709,7 +723,6 @@ msgstr "نقطه‌ویرگول"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
-#, fuzzy
 msgid "Separator"
 msgstr "جداکننده"
 
@@ -798,6 +811,8 @@ msgid ""
 "There was an issue decoding the file using encoding “%s”.\n"
 "This encoding was automatically detected."
 msgstr ""
+"هنگام کدگشایی فایل با کدگذاری «%s» مشکلی پیش آمد.\n"
+"این کدگذاری به‌طور خودکار تشخیص داده شد."
 
 #. module: base_import
 #. odoo-python
@@ -806,6 +821,8 @@ msgid ""
 "There was an issue decoding the file using encoding “%s”.\n"
 "This encoding was manually selected."
 msgstr ""
+"هنگام کدگشایی فایل با کدگذاری «%s» مشکلی پیش آمد.\n"
+"این کدگذاری به‌صورت دستی انتخاب شد."
 
 #. module: base_import
 #. odoo-javascript
@@ -816,9 +833,8 @@ msgstr "این ستون در فیلد به هم متصل خواهد شد"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
-#, fuzzy
 msgid "Thousands Separator"
-msgstr "جداساز هزارگان"
+msgstr "جداکننده هزارگان"
 
 #. module: base_import
 #. odoo-javascript
@@ -836,7 +852,7 @@ msgstr "برای وارد کردن، یک فیلد را انتخاب کنید...
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Track changes in chatter"
-msgstr ""
+msgstr "ثبت تغییرات در بخش گفتگو"
 
 #. module: base_import
 #. odoo-python
@@ -866,7 +882,6 @@ msgstr "بدون عنوان"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.xml:0
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
-#, fuzzy
 msgid "Upload"
 msgstr "آپلود"
 
@@ -877,6 +892,8 @@ msgid ""
 "Upload attachments such as images or files that can be mapped with imported "
 "data"
 msgstr ""
+"پیوست‌هایی مانند تصاویر یا فایل‌ها را بارگذاری کنید که بتوان آن‌ها را با "
+"داده‌های واردشده مرتبط کرد"
 
 #. module: base_import
 #. odoo-javascript
@@ -902,15 +919,14 @@ msgid ""
 msgstr ""
 "از YYYY برای نمایش سال، از MM برای ماه و از DD برای روز استفاده کنید. "
 "جداکننده‌هایی مانند نقطه، اسلش یا خط تیره را شامل کنید. شما می‌توانید از یک "
-"فرمت سفارشی علاوه بر پیشنهادات ارائه‌شده استفاده کنید. برای اجازه دادن به "
-"اودو برای حدس زدن فرمت، آن را خالی بگذارید (توصیه‌شده)."
+"فرمت سفارشی علاوه بر پیشنهادات ارائه‌شده استفاده کنید. برای اجازه دادن به اودو "
+"برای حدس زدن فرمت، آن را خالی بگذارید (توصیه‌شده)."
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
-#, fuzzy
 msgid "Use first row as header"
-msgstr "از ردیف اول به عنوان سرصفحه استفاده کنید."
+msgstr "استفاده از ردیف اول به‌عنوان سرستون"
 
 #. module: base_import
 #. odoo-javascript
@@ -919,6 +935,8 @@ msgid ""
 "Use unique key across objects for External ID's, for example \"lead_1\" "
 "instead of \"1\""
 msgstr ""
+"برای آیدی خارجی از کلیدی یکتا در میان همه اشیا استفاده کنید، برای مثال "
+"\"lead_1\" به‌جای \"1\""
 
 #. module: base_import
 #: model:ir.model,name:base_import.model_res_users
@@ -938,6 +956,8 @@ msgid ""
 "You can not import file via URL, check with your administrator or support "
 "for the reason."
 msgstr ""
+"نمی‌توانید فایل را از طریق URL وارد کنید؛ برای اطلاع از علت، با مدیر سیستم یا "
+"پشتیبانی تماس بگیرید."
 
 #. module: base_import
 #. odoo-javascript
@@ -955,21 +975,18 @@ msgstr "برای وارد کردن باید حداقل یک فیلد را پیک
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "at multiple rows"
 msgstr "در چندین ردیف"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "at row"
 msgstr "در ردیف"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "in field"
 msgstr "در فیلد"
 
@@ -982,7 +999,6 @@ msgstr "دقیقه‌"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "more"
 msgstr "بیشتر"
 
@@ -990,14 +1006,13 @@ msgstr "بیشتر"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.xml:0
 msgid "or drag a file"
-msgstr ""
+msgstr "یا فایلی را بکشید و رها کنید"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_progress/import_data_progress.xml:0
-#, fuzzy
 msgid "out of"
-msgstr "خارج از"
+msgstr "از"
 
 #. module: base_import
 #. odoo-javascript

@@ -8,16 +8,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:41+0000\n"
-"PO-Revision-Date: 2026-08-31 19:00+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-12 16:36+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/"
 "website_slides_survey/fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: website_slides_survey
 #: model:ir.model.fields,field_description:website_slides_survey.field_slide_channel__members_certified_count
@@ -56,6 +56,28 @@ msgid ""
 "</div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        <t t-out=\"object.partner_id.name or 'participant' or ''\">"
+"شرکت‌کننده</t> گرامی،<br><br>\n"
+"        متأسفانه در آزمون گواهینامه قبول نشدید و از این رو دیگر عضو دوره <t "
+"t-out=\"object.slide_partner_id.channel_id.name or ''\">مبانی باغبانی</t> "
+"نیستید.<br><br>\n"
+"        می‌توانید همین حالا دوباره در این دوره ثبت‌نام کنید!\n"
+"        </p><div style=\"margin: 16px 0px 16px 0px;\">\n"
+"            <a t-att-href=\""
+"(object.slide_partner_id.channel_id.website_absolute_url)\" t-attf-"
+"style=\"background-color: {{user.company_id.email_secondary_color or "
+"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: {"
+"{user.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px; "
+"font-size:13px;\">\n"
+"                ثبت‌نام دوباره\n"
+"            </a>\n"
+"        </div>\n"
+"        از مشارکت شما سپاسگزاریم.\n"
+"    \n"
+"</div>\n"
+"            "
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.slide_content_detailed
@@ -74,6 +96,8 @@ msgid ""
 "<i class=\"oi me-2\" data-icon=\"chevron_backward\" aria-hidden=\"true\"/>Go "
 "back to course"
 msgstr ""
+"<i class=\"oi me-2\" data-icon=\"chevron_backward\" aria-hidden=\"true\"/>"
+"بازگشت به دوره"
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.survey_fill_form_done_inherit_website_slides
@@ -82,6 +106,9 @@ msgid ""
 "label=\"Share certification\" title=\"Share certification\"/>\n"
 "                        <span class=\"d-md-none\">Share certification</span>"
 msgstr ""
+"<i class=\"oi oi-filled d-none d-md-inline\" data-icon=\"share\" aria-"
+"label=\"اشتراک‌گذاری گواهی\" title=\"اشتراک‌گذاری گواهی\"/>\n"
+"                        <span class=\"d-md-none\">اشتراک‌گذاری گواهی</span>"
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.slide_content_detailed
@@ -149,7 +176,7 @@ msgstr "<span class=\"text-muted\">گواهی‌ها</span>"
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.survey_survey_view_kanban
 msgid "<span>Courses</span>"
-msgstr ""
+msgstr "<span>دوره‌ها</span>"
 
 #. module: website_slides_survey
 #: model_terms:ir.ui.view,arch_db:website_slides_survey.course_main
@@ -181,7 +208,7 @@ msgstr "افزودن گواهی"
 #. odoo-javascript
 #: code:addons/website_slides_survey/static/src/xml/website_slides_fullscreen.xml:0
 msgid "Add Questions to this Survey"
-msgstr ""
+msgstr "سؤالات را به این نظرسنجی اضافه کنید"
 
 #. module: website_slides_survey
 #: model_terms:ir.actions.act_window,help:website_slides_survey.slide_slide_action_certification
@@ -191,7 +218,7 @@ msgstr "یک گواهی جدید اضافه کنید"
 #. module: website_slides_survey
 #: model:ir.module.module,summary:base.module_website_slides_survey
 msgid "Add certification capabilities to your courses"
-msgstr ""
+msgstr "افزودن قابلیت گواهی به دوره‌ها"
 
 #. module: website_slides_survey
 #: model:ir.model.fields,field_description:website_slides_survey.field_slide_slide__is_preview
@@ -361,7 +388,7 @@ msgstr "دوره"
 #. module: website_slides_survey
 #: model:ir.module.module,shortdesc:base.module_website_slides_survey
 msgid "Course Certifications"
-msgstr ""
+msgstr "گواهی‌های دوره"
 
 #. module: website_slides_survey
 #. odoo-python
@@ -547,7 +574,7 @@ msgstr "قفسه"
 #. module: website_slides_survey
 #: model:ir.model,name:website_slides_survey.model_slide_slide
 msgid "Slide"
-msgstr ""
+msgstr "اسلاید"
 
 #. module: website_slides_survey
 #: model:ir.model,name:website_slides_survey.model_slide_slide_partner
@@ -652,6 +679,8 @@ msgid ""
 "This module lets you use the full power of certifications within your "
 "courses."
 msgstr ""
+"این ماژول به شما امکان می‌دهد از تمام قابلیت‌های گواهی در دوره‌های خود استفاده "
+"کنید."
 
 #. module: website_slides_survey
 #: model:ir.model.fields,field_description:website_slides_survey.field_slide_slide__name
@@ -667,6 +696,10 @@ msgid ""
 "The courses that need them are:\n"
 "%s"
 msgstr ""
+"اوه! نمی‌توانید نظرسنجی‌هایی را که به‌عنوان گواهی دوره استفاده می‌شوند حذف کنید! "
+"وگرنه ممکن است دانشجویان فکر کنند مدرک‌ها روی درخت سبز می‌شوند.\n"
+"دوره‌هایی که به آن‌ها نیاز دارند عبارت‌اند از:\n"
+"%s"
 
 #. module: website_slides_survey
 #: model:survey.question,title:website_slides_survey.furniture_certification_page_1_question_3

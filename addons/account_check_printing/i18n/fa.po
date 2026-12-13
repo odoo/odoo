@@ -18,16 +18,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-18 17:39+0000\n"
-"PO-Revision-Date: 2026-08-31 19:34+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-12 13:55+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/"
 "account_check_printing/fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: account_check_printing
 #: model:ir.module.module,description:base.module_account_check_printing
@@ -40,6 +40,11 @@ msgid ""
 "The check settings are located in the accounting journals configuration "
 "page.\n"
 msgstr ""
+"\n"
+"این ماژول قابلیت‌های پایه برای پرداخت از طریق چاپ چک را ارائه می‌دهد.\n"
+"این ماژول باید به‌عنوان وابستگی برای ماژول‌هایی استفاده شود که قالب‌های چک "
+"مخصوص هر کشور را ارائه می‌دهند.\n"
+"تنظیمات چک در صفحه پیکربندی دفاتر روزنامه حسابداری قرار دارد.\n"
 
 #. module: account_check_printing
 #. odoo-python
@@ -51,7 +56,7 @@ msgstr "%(journal)s: بررسی توالی اعداد"
 #. odoo-python
 #: code:addons/account_check_printing/models/account_payment.py:0
 msgid "%(number)s in journal %(journal)s"
-msgstr ""
+msgstr "%(number)s در دفتر روزنامه %(journal)s"
 
 #. module: account_check_printing
 #: model_terms:ir.ui.view,arch_db:account_check_printing.account_journal_dashboard_kanban_view_inherited
@@ -107,7 +112,7 @@ msgstr "چاپ چک"
 #. module: account_check_printing
 #: model:ir.module.module,shortdesc:base.module_account_check_printing
 msgid "Check Printing Base"
-msgstr ""
+msgstr "پایه چاپ چک"
 
 #. module: account_check_printing
 #: model:ir.model.fields,field_description:account_check_printing.field_res_config_settings__account_check_printing_margin_right
@@ -134,15 +139,14 @@ msgstr "اعداد وارد شده در چک فقط می توانند رقم ب�
 #. module: account_check_printing
 #: model:ir.module.module,summary:base.module_account_check_printing
 msgid "Check printing basic features"
-msgstr ""
+msgstr "امکانات پایه چاپ چک"
 
 #. module: account_check_printing
 #: model:ir.model.fields,help:account_check_printing.field_account_journal__check_manual_sequencing
 #: model:ir.model.fields,help:account_check_printing.field_account_payment__check_manual_sequencing
 msgid "Check this option if your pre-printed checks are not numbered."
 msgstr ""
-"اگر چک های از قبل چاپ شده شما شماره گذاری نشده است ، این گزینه را علامت "
-"بزنید."
+"اگر چک های از قبل چاپ شده شما شماره گذاری نشده است ، این گزینه را علامت بزنید."
 
 #. module: account_check_printing
 #: model_terms:ir.ui.view,arch_db:account_check_printing.account_journal_dashboard_kanban_view_inherited
@@ -176,7 +180,7 @@ msgstr "چکهای برای پرینت"
 #. module: account_check_printing
 #: model:ir.model,name:account_check_printing.model_res_company
 msgid "Company"
-msgstr ""
+msgstr "شرکت"
 
 #. module: account_check_printing
 #: model:ir.model,name:account_check_printing.model_res_config_settings
@@ -217,7 +221,7 @@ msgstr "برو به صفحه پیکربندی"
 #. module: account_check_printing
 #: model:ir.model.fields,field_description:account_check_printing.field_account_payment__check_layout_available
 msgid "Has Check Layout"
-msgstr ""
+msgstr "دارای قالب چک"
 
 #. module: account_check_printing
 #: model:ir.model.fields,field_description:account_check_printing.field_account_journal__id
@@ -277,6 +281,19 @@ msgid ""
 "U.S. ISO20022: Pay in the US by submitting an ISO20022 file to your bank. "
 "Module account_iso20022 is necessary.\n"
 msgstr ""
+"دستی: پرداخت یا دریافت وجه با هر روشی خارج از Odoo.\n"
+"ارائه‌دهندگان پرداخت: هر ارائه‌دهنده پرداخت، روش پرداخت مخصوص به خود را دارد. "
+"با استفاده از توکن پرداختی که همکار هنگام خرید یا اشتراک آنلاین ذخیره کرده است"
+"، درخواست تراکنش روی/به یک کارت ارسال می‌شود.\n"
+"چک: پرداخت صورتحساب‌ها با چک و چاپ آن از Odoo.\n"
+"واریز دسته‌ای: جمع‌آوری یکجای چند چک مشتری با ایجاد و ارسال واریز دسته‌ای به "
+"بانک. ماژول account_batch_payment لازم است.\n"
+"انتقال اعتباری SEPA: پرداخت در منطقه SEPA با ارسال فایل انتقال اعتباری SEPA "
+"به بانک. ماژول account_iso20022 لازم است.\n"
+"برداشت مستقیم SEPA: دریافت وجه در منطقه SEPA بر اساس مجوزی که همکار به شما "
+"داده است. ماژول account_iso20022 لازم است.\n"
+"U.S. ISO20022: پرداخت در ایالات متحده با ارسال فایل ISO20022 به بانک. ماژول "
+"account_iso20022 لازم است.\n"
 
 #. module: account_check_printing
 #: model:ir.model.fields,field_description:account_check_printing.field_res_company__account_check_printing_multi_stub
@@ -305,7 +322,7 @@ msgstr "هیچکدام"
 #. module: account_check_printing
 #: model:ir.model,name:account_check_printing.model_account_payment
 msgid "Payment"
-msgstr ""
+msgstr "پرداخت"
 
 #. module: account_check_printing
 #: model:ir.model,name:account_check_printing.model_account_payment_method
@@ -409,6 +426,8 @@ msgid ""
 "The check number you entered (%(num)s) exceeds the maximum allowed value of %"
 "(max)d. Please enter a smaller number."
 msgstr ""
+"شماره چکی که وارد کرده‌اید (%(num)s) از حداکثر مقدار مجاز %(max)d بیشتر است. "
+"لطفاً عدد کوچک‌تری وارد کنید."
 
 #. module: account_check_printing
 #. odoo-python
@@ -463,7 +482,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:account_check_printing.print_pre_numbered_checks_view
 msgid ""
 "This will allow to save on payments the number of the corresponding check."
-msgstr "این گزینه امکان ذخیره‌ی شماره‌ی چک‌های مربوطه را در پرداخت‌ها فراهم می‌کند."
+msgstr ""
+"این گزینه امکان ذخیره‌ی شماره‌ی چک‌های مربوطه را در پرداخت‌ها فراهم می‌کند."
 
 #. module: account_check_printing
 #: model_terms:ir.ui.view,arch_db:account_check_printing.view_account_payment_form_inherited
@@ -489,19 +509,19 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_check_printing/models/account_payment.py:0
 msgid "check_number"
-msgstr ""
+msgstr "check_number"
 
 #. module: account_check_printing
 #. odoo-python
 #: code:addons/account_check_printing/models/account_payment.py:0
 msgid "out_refund"
-msgstr ""
+msgstr "out_refund"
 
 #. module: account_check_printing
 #. odoo-python
 #: code:addons/account_check_printing/models/account_payment.py:0
 msgid "sep"
-msgstr ""
+msgstr "sep"
 
 #~ msgid "Sent"
 #~ msgstr "ارسال"

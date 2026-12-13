@@ -15,7 +15,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-18 17:40+0000\n"
+"POT-Creation-Date: 2026-12-11 17:39+0000\n"
 "PO-Revision-Date: 2026-10-28 09:33+0000\n"
 "Last-Translator: \"Chloe Wang (chwa)\" <chwa@odoo.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -57,8 +57,8 @@ msgstr "\" 来验证您的动作。"
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "\"Authorization\": f\"bearer {mcp_key}\","
-msgstr "\"Authorization\": f\"bearer {mcp_key}\","
+msgid "\"Authorization\": f\"bearer {api_key}\","
+msgstr ""
 
 #. module: portal
 #. odoo-javascript
@@ -390,7 +390,8 @@ msgstr ""
 msgid ""
 "Changing country is not allowed once document(s) have been issued for your "
 "account. Please contact us directly for this operation."
-msgstr "您的账户一旦已开具单据，就不允许更改国家/地区。请直接联系我们进行此操作。"
+msgstr ""
+"您的账户一旦已开具单据，就不允许更改国家/地区。请直接联系我们进行此操作。"
 
 #. module: portal
 #. odoo-python
@@ -1353,7 +1354,8 @@ msgstr "切换筛选"
 msgid ""
 "Updating VAT number is not allowed once document(s) have been issued for "
 "your account. Please contact us directly for this operation."
-msgstr "您的账户一旦已开具单据，就不允许更新增值税号。请直接联系我们进行此操作。"
+msgstr ""
+"您的账户一旦已开具单据，就不允许更新增值税号。请直接联系我们进行此操作。"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_wizard_user__user_id
@@ -1479,6 +1481,12 @@ msgstr "邮编"
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
+msgid "api_key = os.environ[\"ODOO_API_KEY\"]"
+msgstr ""
+
+#. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "e.g. \"Odoo MCP\""
 msgstr "例如 \"Odoo MCP\""
 
@@ -1506,12 +1514,6 @@ msgid "logged in"
 msgstr "已登录"
 
 #. module: portal
-#. odoo-javascript
-#: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "mcp_key = os.environ[\"ODOO_MCP_KEY\"]"
-msgstr "mcp_key = os.environ[\"ODOO_MCP_KEY\"]"
-
-#. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_record_sidebar
 msgid "odoo"
 msgstr "odoo"
@@ -1537,6 +1539,12 @@ msgstr "url = \""
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "your account details"
 msgstr "您的账户详情"
+
+#~ msgid "\"Authorization\": f\"bearer {mcp_key}\","
+#~ msgstr "\"Authorization\": f\"bearer {mcp_key}\","
+
+#~ msgid "mcp_key = os.environ[\"ODOO_MCP_KEY\"]"
+#~ msgstr "mcp_key = os.environ[\"ODOO_MCP_KEY\"]"
 
 #~ msgid "Confirm"
 #~ msgstr "确认"

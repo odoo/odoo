@@ -14,16 +14,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:39+0000\n"
-"PO-Revision-Date: 2026-08-31 16:51+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-12 15:25+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/"
 "hr_recruitment_survey/fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr_recruitment_survey
 #: model:ir.module.module,description:base.module_hr_recruitment_survey
@@ -33,6 +33,10 @@ msgid ""
 "This module is integrated with the survey module\n"
 "to allow you to define interviews for different jobs.\n"
 msgstr ""
+"\n"
+"استفاده از فرم‌های مصاحبه در فرایند استخدام.\n"
+"این ماژول با ماژول نظرسنجی یکپارچه است\n"
+"تا بتوانید برای موقعیت‌های شغلی مختلف مصاحبه تعریف کنید.\n"
 
 #. module: hr_recruitment_survey
 #: model:mail.template,body_html:hr_recruitment_survey.mail_template_applicant_interview_invite
@@ -68,11 +72,40 @@ msgid ""
 "</div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        <t t-out=\"object.partner_id.name or 'applicant'\">[نام متقاضی]</t> "
+"گرامی،<br><br>\n"
+"        <t>\n"
+"            خوشحالیم که به مرحله بعدی فرایند استخدام راه یافته‌اید. از شما "
+"دعوت می‌کنیم به چند پرسش پاسخ دهید.\n"
+"        </t>\n"
+"        </p><div style=\"margin: 16px 0px 16px 0px;\">\n"
+"            <a t-att-href=\"(object.get_start_url())\" t-attf-"
+"style=\"background-color: {{user.company_id.email_secondary_color or "
+"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: {"
+"{user.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px; "
+"font-size:13px;\">\n"
+"                <t>\n"
+"                    شروع مصاحبه کتبی\n"
+"                </t>\n"
+"            </a>\n"
+"        </div>\n"
+"        <t t-if=\"object.deadline\">\n"
+"            لطفاً تا تاریخ <t t-out=\"format_date(object.deadline)\">[تاریخ "
+"مهلت]</t> به پرسش‌های مصاحبه پاسخ دهید.<br><br>\n"
+"        </t>\n"
+"        <t>\n"
+"            برایتان آرزوی موفقیت داریم! پیشاپیش از مشارکت شما سپاسگزاریم.\n"
+"        </t>\n"
+"    \n"
+"</div>\n"
+"            "
 
 #. module: hr_recruitment_survey
 #: model_terms:ir.ui.view,arch_db:hr_recruitment_survey.hr_recruitment_survey_button_form_view
 msgid "<i class=\"oi me-2\" data-icon=\"east\"/>Go to Recruitment"
-msgstr ""
+msgstr "<i class=\"oi me-2\" data-icon=\"east\"/>رفتن به استخدام"
 
 #. module: hr_recruitment_survey
 #: model_terms:ir.ui.view,arch_db:hr_recruitment_survey.hr_applicant_view_form_inherit
@@ -86,7 +119,7 @@ msgstr ""
 #. module: hr_recruitment_survey
 #: model_terms:ir.ui.view,arch_db:hr_recruitment_survey.survey_survey_view_form
 msgid "<span class=\"o_stat_text\">Jobs</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">موقعیت‌های شغلی</span>"
 
 #. module: hr_recruitment_survey
 #: model:survey.question,title:hr_recruitment_survey.survey_recruitment_form_p1
@@ -96,12 +129,12 @@ msgstr "درباره شما"
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__accessible_by_current_user
 msgid "Accessible By Current User"
-msgstr ""
+msgstr "قابل دسترسی برای کاربر فعلی"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__accessible_by_interviewer_user
 msgid "Accessible By Interviewer User"
-msgstr ""
+msgstr "قابل دسترسی برای کاربر مصاحبه‌کننده"
 
 #. module: hr_recruitment_survey
 #: model:survey.question,title:hr_recruitment_survey.survey_recruitment_form_p1_q7
@@ -115,18 +148,16 @@ msgstr "افزودن نظرسنجی جدید"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__emails
-#, fuzzy
 msgid "Additional emails"
-msgstr "ایمیل های اضافی"
+msgstr "ایمیل‌های اضافی"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__all_surveys_are_recruitment
 msgid "All Surveys Are Recruitment"
-msgstr ""
+msgstr "همه نظرسنجی‌ها مربوط به استخدام هستند"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__deadline
-#, fuzzy
 msgid "Answer deadline"
 msgstr "مهلت پاسخگویی"
 
@@ -145,29 +176,25 @@ msgstr "مراجعه‌کننده: مصاحبه"
 #. module: hr_recruitment_survey
 #: model:ir.model,website_form_label:hr_recruitment_survey.model_hr_applicant
 msgid "Apply for a Job"
-msgstr ""
+msgstr "درخواست شغل"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__attachment_ids
-#, fuzzy
 msgid "Attachments"
-msgstr "پیوست ها"
+msgstr "پیوست‌ها"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__author_id
-#, fuzzy
 msgid "Author"
-msgstr "مولف"
+msgstr "نویسنده"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__body_has_template_value
-#, fuzzy
 msgid "Body content is the same as the template"
-msgstr "محتوای بدنه همان الگو است"
+msgstr "محتوای بدنه همانند قالب است"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__can_edit_body
-#, fuzzy
 msgid "Can Edit Body"
 msgstr "امکان ویرایش محتوا"
 
@@ -183,21 +210,18 @@ msgstr ""
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__body
-#, fuzzy
 msgid "Contents"
-msgstr "محتویات"
+msgstr "محتوا"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__create_uid
-#, fuzzy
 msgid "Created by"
 msgstr "ایجاد شده توسط"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__create_date
-#, fuzzy
 msgid "Created on"
-msgstr "ایجادشده در"
+msgstr "ایجاد شده در"
 
 #. module: hr_recruitment_survey
 #: model_terms:ir.ui.view,arch_db:hr_recruitment_survey.view_hr_job_kanban_inherit
@@ -220,15 +244,13 @@ msgstr "آموزش"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__existing_partner_ids
-#, fuzzy
 msgid "Existing Partner"
-msgstr "شریک موجود"
+msgstr "همکار موجود"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__existing_emails
-#, fuzzy
 msgid "Existing emails"
-msgstr "ایمیل های موجود"
+msgstr "ایمیل‌های موجود"
 
 #. module: hr_recruitment_survey
 #: model:survey.question,title:hr_recruitment_survey.survey_recruitment_form_p1_q2
@@ -247,14 +269,13 @@ msgstr "دریافت امکاناتی مانند پارکینگ رایگان، �
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__existing_mode
-#, fuzzy
 msgid "Handle existing"
-msgstr "رسیدگی به موجود"
+msgstr "رسیدگی به موارد موجود"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__has_many_applicants
 msgid "Has Many Applicants"
-msgstr ""
+msgstr "دارای چند متقاضی"
 
 #. module: hr_recruitment_survey
 #: model:survey.question.answer,value:hr_recruitment_survey.survey_recruitment_form_p1_q8_row1
@@ -274,12 +295,12 @@ msgstr "داشتن اقلام رایگان مانند چای، قهوه و لو�
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__hide_url
 msgid "Hide Url"
-msgstr ""
+msgstr "پنهان کردن URL"
 
 #. module: hr_recruitment_survey
 #: model:ir.module.module,shortdesc:base.module_hr_recruitment_survey
 msgid "Hr Recruitment Interview Forms"
-msgstr ""
+msgstr "فرم‌های مصاحبه استخدام"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_applicant__id
@@ -292,11 +313,10 @@ msgstr "شناسه"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,help:hr_recruitment_survey.field_hr_recruitment_survey_invite__survey_users_login_required
-#, fuzzy
 msgid ""
 "If checked, users have to login before answering even with a valid token."
 msgstr ""
-"اگر علامت زده شود، کاربران باید قبل از پاسخ دادن حتی با یک توکن معتبر وارد "
+"اگر علامت زده شود، کاربران حتی با داشتن توکن معتبر باید پیش از پاسخ دادن وارد "
 "سیستم شوند."
 
 #. module: hr_recruitment_survey
@@ -320,13 +340,13 @@ msgstr "فرم مصاحبه: %s"
 #. odoo-python
 #: code:addons/hr_recruitment_survey/wizard/hr_recruitment_survey_invite.py:0
 msgid "Interview Invitation"
-msgstr ""
+msgstr "دعوت به مصاحبه"
 
 #. module: hr_recruitment_survey
 #. odoo-python
 #: code:addons/hr_recruitment_survey/wizard/hr_recruitment_survey_invite.py:0
 msgid "Interview Invitation: %(survey_name)s"
-msgstr ""
+msgstr "دعوت به مصاحبه: %(survey_name)s"
 
 #. module: hr_recruitment_survey
 #: model_terms:ir.ui.view,arch_db:hr_recruitment_survey.res_config_settings_view_form
@@ -342,21 +362,19 @@ msgstr "مصاحبه‌ها"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__is_mail_template_editor
-#, fuzzy
 msgid "Is Editor"
 msgstr "ویرایشگر است"
 
 #. module: hr_recruitment_survey
 #. odoo-python
 #: code:addons/hr_recruitment_survey/models/survey_survey.py:0
-#, fuzzy
 msgid "Job"
 msgstr "شغل"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_survey_survey__job_count
 msgid "Job Count"
-msgstr ""
+msgstr "تعداد موقعیت‌های شغلی"
 
 #. module: hr_recruitment_survey
 #: model:ir.model,name:hr_recruitment_survey.model_hr_job
@@ -371,25 +389,21 @@ msgstr "دانش"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__lang
-#, fuzzy
 msgid "Language"
 msgstr "زبان"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__write_uid
-#, fuzzy
 msgid "Last Updated by"
-msgstr "آخرین بروز رسانی توسط"
+msgstr "آخرین تغییر توسط"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__write_date
-#, fuzzy
 msgid "Last Updated on"
-msgstr "آخرین بروز رسانی در"
+msgstr "آخرین به‌روزرسانی در"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__template_id
-#, fuzzy
 msgid "Mail Template"
 msgstr "قالب ایمیل"
 
@@ -416,12 +430,14 @@ msgid ""
 "usually be a placeholder expression that provides the appropriate language, "
 "e.g. {{ object.partner_id.lang }}."
 msgstr ""
+"زبان ترجمه اختیاری (کد ISO) برای انتخاب هنگام ارسال ایمیل. اگر تنظیم نشود، "
+"از زبان همکار اصلی استفاده می‌شود. این مقدار معمولاً باید یک عبارت جایگزین باشد "
+"که زبان مناسب را فراهم کند، مثلاً {{ object.partner_id.lang }}."
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__mail_server_id
-#, fuzzy
 msgid "Outgoing mail server"
-msgstr "میل سرور خروجی"
+msgstr "سرور ایمیل خروجی"
 
 #. module: hr_recruitment_survey
 #: model:mail.template,subject:hr_recruitment_survey.mail_template_applicant_interview_invite
@@ -465,8 +481,7 @@ msgstr "لطفاً نام متقاضی را وارد کنید."
 msgid ""
 "Please summarize your education history: schools, location, diplomas, ..."
 msgstr ""
-"لطفاً سابقه تحصیلی خود را به‌طور خلاصه بیان کنید: مدارس، مکان، مدارک "
-"تحصیلی، ..."
+"لطفاً سابقه تحصیلی خود را به‌طور خلاصه بیان کنید: مدارس، مکان، مدارک تحصیلی، ..."
 
 #. module: hr_recruitment_survey
 #: model_terms:survey.question,description:hr_recruitment_survey.survey_recruitment_form_p1_q7
@@ -477,7 +492,6 @@ msgstr ""
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__partner_ids
-#, fuzzy
 msgid "Recipients"
 msgstr "گیرندگان"
 
@@ -495,23 +509,20 @@ msgstr "فرم استخدام"
 #. odoo-python
 #: code:addons/hr_recruitment_survey/models/survey_survey.py:0
 msgid "Related Jobs"
-msgstr ""
+msgstr "موقعیت‌های شغلی مرتبط"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__render_model
-#, fuzzy
 msgid "Rendering Model"
-msgstr "مدل رندرینگ"
+msgstr "مدل رندر"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__survey_users_login_required
-#, fuzzy
 msgid "Require Login"
 msgstr "ورود الزامی"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__existing_text
-#, fuzzy
 msgid "Resend Comment"
 msgstr "ارسال مجدد نظر"
 
@@ -522,9 +533,8 @@ msgstr "پاسخ‌ها"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__scheduled_date
-#, fuzzy
 msgid "Scheduled Date"
-msgstr "تاریخ برنامه ریزی شده"
+msgstr "تاریخ برنامه‌ریزی‌شده"
 
 #. module: hr_recruitment_survey
 #: model_terms:ir.ui.view,arch_db:hr_recruitment_survey.hr_applicant_view_form_inherit
@@ -533,7 +543,6 @@ msgstr "مشاهده گزارش مصاحبه"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__send_email
-#, fuzzy
 msgid "Send Email"
 msgstr "ارسال ایمیل"
 
@@ -546,22 +555,21 @@ msgstr "ارسال مصاحبه"
 #. module: hr_recruitment_survey
 #: model_terms:ir.ui.view,arch_db:hr_recruitment_survey.crm_case_tree_view_job_inherit
 msgid "Send Interviews"
-msgstr ""
+msgstr "ارسال مصاحبه‌ها"
 
 #. module: hr_recruitment_survey
 #. odoo-python
 #: code:addons/hr_recruitment_survey/models/hr_applicant.py:0
 msgid "Send interviews"
-msgstr ""
+msgstr "ارسال مصاحبه‌ها"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__single_survey_id
 msgid "Single Survey"
-msgstr ""
+msgstr "نظرسنجی واحد"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__subject
-#, fuzzy
 msgid "Subject"
 msgstr "موضوع"
 
@@ -577,7 +585,7 @@ msgstr "نظرسنجی"
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__survey_access_mode
 msgid "Survey Access Mode"
-msgstr ""
+msgstr "حالت دسترسی نظرسنجی"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_survey_survey__survey_type
@@ -586,7 +594,6 @@ msgstr "نوع نظرسنجی"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__survey_start_url
-#, fuzzy
 msgid "Survey URL"
 msgstr "URL نظرسنجی"
 
@@ -598,9 +605,8 @@ msgstr "ورود کاربر نظرسنجی"
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__survey_ids
 #: model:ir.module.module,summary:base.module_hr_recruitment_survey
-#, fuzzy
 msgid "Surveys"
-msgstr "نظر سنجی‌ها"
+msgstr "نظرسنجی‌ها"
 
 #. module: hr_recruitment_survey
 #: model_terms:survey.survey,description_done:hr_recruitment_survey.survey_recruitment_form
@@ -621,17 +627,18 @@ msgid ""
 "The following emails you just entered are invalid:\n"
 "%s"
 msgstr ""
+"ایمیل‌های زیر که وارد کردید نامعتبر هستند:\n"
+"%s"
 
 #. module: hr_recruitment_survey
 #. odoo-python
 #: code:addons/hr_recruitment_survey/wizard/hr_recruitment_survey_invite.py:0
-#, fuzzy
 msgid ""
 "The following recipients have no user account: %s. You should create user "
 "accounts for them or allow external signup in configuration."
 msgstr ""
-"گیرندگان زیر هیچ حساب کاربری ندارند: %s. باید برای آنها حساب های کاربری "
-"ایجاد کنید یا اجازه ثبت نام خارجی را در پیکربندی بدهید."
+"گیرندگان زیر حساب کاربری ندارند: %s. باید برای آن‌ها حساب کاربری ایجاد کنید "
+"یا ثبت‌نام خارجی را در پیکربندی مجاز کنید."
 
 #. module: hr_recruitment_survey
 #. odoo-python
@@ -642,19 +649,17 @@ msgstr "نظرسنجی %(survey_link)s به %(partner_link)s ارسال شده �
 #. module: hr_recruitment_survey
 #. odoo-python
 #: code:addons/hr_recruitment_survey/wizard/hr_recruitment_survey_invite.py:0
-#, fuzzy
 msgid ""
 "This survey does not allow external people to participate. You should create "
 "user accounts or update survey access mode accordingly."
 msgstr ""
-"این نظرسنجی به افراد خارجی اجازه شرکت نمی دهد. باید حساب های کاربری ایجاد "
-"کنید یا حالت دسترسی نظرسنجی را بر این اساس بروز کنید."
+"این نظرسنجی اجازه مشارکت به افراد خارج از سازمان را نمی‌دهد. باید حساب کاربری "
+"ایجاد کنید یا حالت دسترسی نظرسنجی را متناسب با آن به‌روزرسانی کنید."
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__survey_users_can_signup
-#, fuzzy
 msgid "Users can signup"
-msgstr "کاربران می توانند ثبت نام کنند"
+msgstr "کاربران می‌توانند ثبت‌نام کنند"
 
 #. module: hr_recruitment_survey
 #: model:survey.question.answer,value:hr_recruitment_survey.survey_recruitment_form_p1_q8_col3
@@ -686,7 +691,7 @@ msgstr "شما اهل کدام کشور هستید؟"
 msgid ""
 "Wizard for sending interview invitations to job applicants during "
 "recruitment process"
-msgstr ""
+msgstr "ویزارد ارسال دعوت‌نامه مصاحبه برای متقاضیان شغل در فرایند استخدام"
 
 #. module: hr_recruitment_survey
 #: model:survey.question.answer,value:hr_recruitment_survey.survey_recruitment_form_p1_q8_row4
@@ -699,12 +704,15 @@ msgid ""
 "You can create surveys used for recruitments. Design easily your interview,\n"
 "                send invitations and analyze answers."
 msgstr ""
+"می‌توانید نظرسنجی‌هایی برای استخدام ایجاد کنید. به‌راحتی مصاحبه خود را طراحی "
+"کنید،\n"
+"                دعوت‌نامه بفرستید و پاسخ‌ها را تحلیل کنید."
 
 #. module: hr_recruitment_survey
 #. odoo-python
 #: code:addons/hr_recruitment_survey/models/survey_survey.py:0
 msgid "id"
-msgstr ""
+msgstr "id"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,help:hr_recruitment_survey.field_hr_recruitment_survey_invite__scheduled_date
@@ -712,3 +720,5 @@ msgid ""
 "send emails after that date. This date is considered as being in UTC "
 "timezone."
 msgstr ""
+"ایمیل‌ها پس از این تاریخ ارسال می‌شوند. این تاریخ بر اساس منطقه زمانی UTC در "
+"نظر گرفته می‌شود."

@@ -11,7 +11,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:39+0000\n"
-"PO-Revision-Date: 2026-11-12 12:45+0000\n"
+"PO-Revision-Date: 2026-12-08 11:25+0000\n"
 "Last-Translator: \"Anastasiia Koroleva (koan)\" <koan@odoo.com>\n"
 "Language-Team: Russian <https://translate.odoo.com/projects/odoo-20/"
 "hr_recruitment_survey/ru/>\n"
@@ -22,7 +22,7 @@ msgstr ""
 "Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
 "(n%100>=11 && n%100<=14)? 2 : 3);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr_recruitment_survey
 #: model:ir.module.module,description:base.module_hr_recruitment_survey
@@ -32,6 +32,10 @@ msgid ""
 "This module is integrated with the survey module\n"
 "to allow you to define interviews for different jobs.\n"
 msgstr ""
+"\n"
+"Используйте анкеты собеседований в процессе подбора персонала.\n"
+"Этот модуль интегрирован с модулем для опросов,\n"
+"чтобы вы могли настраивать собеседования для разных должностей.\n"
 
 #. module: hr_recruitment_survey
 #: model:mail.template,body_html:hr_recruitment_survey.mail_template_applicant_interview_invite
@@ -67,11 +71,40 @@ msgid ""
 "</div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        Здравствуйте,<t t-out=\"object.partner_id.name or 'кандидат'\">[имя "
+"кандидата]</t>!<br><br>\n"
+"        <t>\n"
+"            Вы успешно прошли этап отбора, и мы хотели бы попросить вас "
+"ответить на несколько вопросов.\n"
+"        </t>\n"
+"        </p><div style=\"margin: 16px 0px 16px 0px;\">\n"
+"            <a t-att-href=\"(object.get_start_url())\" t-attf-"
+"style=\"background-color: {{user.company_id.email_secondary_color or "
+"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: {"
+"{user.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px; "
+"font-size:13px;\">\n"
+"                <t>\n"
+"                    Начать письменное собеседование\n"
+"                </t>\n"
+"            </a>\n"
+"        </div>\n"
+"        <t t-if=\"object.deadline\">\n"
+"            Пожалуйста, пройдите собеседование до <t t-out=\"format_date"
+"(object.deadline)\">[крайний срок]</t>.<br><br>\n"
+"        </t>\n"
+"        <t>\n"
+"            Желаем вам удачи! Заранее благодарим за участие.\n"
+"        </t>\n"
+"    \n"
+"</div>\n"
+"            "
 
 #. module: hr_recruitment_survey
 #: model_terms:ir.ui.view,arch_db:hr_recruitment_survey.hr_recruitment_survey_button_form_view
 msgid "<i class=\"oi me-2\" data-icon=\"east\"/>Go to Recruitment"
-msgstr ""
+msgstr "<i class=\"oi me-2\" data-icon=\"east\"/>Перейти в Подбор персонала"
 
 #. module: hr_recruitment_survey
 #: model_terms:ir.ui.view,arch_db:hr_recruitment_survey.hr_applicant_view_form_inherit
@@ -85,7 +118,7 @@ msgstr ""
 #. module: hr_recruitment_survey
 #: model_terms:ir.ui.view,arch_db:hr_recruitment_survey.survey_survey_view_form
 msgid "<span class=\"o_stat_text\">Jobs</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Должности</span>"
 
 #. module: hr_recruitment_survey
 #: model:survey.question,title:hr_recruitment_survey.survey_recruitment_form_p1
@@ -95,12 +128,12 @@ msgstr "О вас"
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__accessible_by_current_user
 msgid "Accessible By Current User"
-msgstr ""
+msgstr "Доступно текущему пользователю"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__accessible_by_interviewer_user
 msgid "Accessible By Interviewer User"
-msgstr ""
+msgstr "Доступно интервьюеру"
 
 #. module: hr_recruitment_survey
 #: model:survey.question,title:hr_recruitment_survey.survey_recruitment_form_p1_q7
@@ -114,18 +147,16 @@ msgstr "Aggiungere un nuovo sondaggio"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__emails
-#, fuzzy
 msgid "Additional emails"
-msgstr "Дополнительные электронные письма"
+msgstr "Дополнительные адреса эл. почты"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__all_surveys_are_recruitment
 msgid "All Surveys Are Recruitment"
-msgstr ""
+msgstr "Все опросы относятся к подбору персонала"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__deadline
-#, fuzzy
 msgid "Answer deadline"
 msgstr "Срок ответа"
 
@@ -148,27 +179,23 @@ msgstr "Откликнуться на вакансию"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__attachment_ids
-#, fuzzy
 msgid "Attachments"
 msgstr "Вложения"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__author_id
-#, fuzzy
 msgid "Author"
 msgstr "Автор"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__body_has_template_value
-#, fuzzy
 msgid "Body content is the same as the template"
-msgstr "Содержание тела соответствует шаблону"
+msgstr "Содержимое текста совпадает с шаблоном"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__can_edit_body
-#, fuzzy
 msgid "Can Edit Body"
-msgstr "Можно редактировать тело"
+msgstr "Можно редактировать текст"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,help:hr_recruitment_survey.field_hr_applicant__survey_id
@@ -182,21 +209,18 @@ msgstr ""
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__body
-#, fuzzy
 msgid "Contents"
-msgstr "Содержание"
+msgstr "Содержимое"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__create_uid
-#, fuzzy
 msgid "Created by"
-msgstr "Создано"
+msgstr "Создал"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__create_date
-#, fuzzy
 msgid "Created on"
-msgstr "Создано"
+msgstr "Дата создания"
 
 #. module: hr_recruitment_survey
 #: model_terms:ir.ui.view,arch_db:hr_recruitment_survey.view_hr_job_kanban_inherit
@@ -219,15 +243,13 @@ msgstr "Образование"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__existing_partner_ids
-#, fuzzy
 msgid "Existing Partner"
 msgstr "Существующий партнер"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__existing_emails
-#, fuzzy
 msgid "Existing emails"
-msgstr "Существующие электронные письма"
+msgstr "Существующие адреса эл. почты"
 
 #. module: hr_recruitment_survey
 #: model:survey.question,title:hr_recruitment_survey.survey_recruitment_form_p1_q2
@@ -246,14 +268,13 @@ msgstr "Получение льгот, таких как бесплатная п
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__existing_mode
-#, fuzzy
 msgid "Handle existing"
-msgstr "Обращайтесь с существующими"
+msgstr "Обработка существующих"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__has_many_applicants
 msgid "Has Many Applicants"
-msgstr ""
+msgstr "Несколько кандидатов"
 
 #. module: hr_recruitment_survey
 #: model:survey.question.answer,value:hr_recruitment_survey.survey_recruitment_form_p1_q8_row1
@@ -273,12 +294,12 @@ msgstr "Бесплатные подарки, такие как чай, кофе 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__hide_url
 msgid "Hide Url"
-msgstr ""
+msgstr "Скрыть URL"
 
 #. module: hr_recruitment_survey
 #: model:ir.module.module,shortdesc:base.module_hr_recruitment_survey
 msgid "Hr Recruitment Interview Forms"
-msgstr ""
+msgstr "Анкеты собеседований для подбора персонала"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_applicant__id
@@ -291,12 +312,11 @@ msgstr "ID"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,help:hr_recruitment_survey.field_hr_recruitment_survey_invite__survey_users_login_required
-#, fuzzy
 msgid ""
 "If checked, users have to login before answering even with a valid token."
 msgstr ""
-"Если флажок установлен, пользователи должны войти в систему перед ответом "
-"даже с действительным токеном."
+"Если этот флажок установлен, пользователи должны войти в систему перед "
+"ответом даже при наличии действительного токена."
 
 #. module: hr_recruitment_survey
 #: model:survey.question.answer,value:hr_recruitment_survey.survey_recruitment_form_p1_q8_col2
@@ -319,13 +339,13 @@ msgstr "Форма интервью: %s"
 #. odoo-python
 #: code:addons/hr_recruitment_survey/wizard/hr_recruitment_survey_invite.py:0
 msgid "Interview Invitation"
-msgstr ""
+msgstr "Приглашение на собеседование"
 
 #. module: hr_recruitment_survey
 #. odoo-python
 #: code:addons/hr_recruitment_survey/wizard/hr_recruitment_survey_invite.py:0
 msgid "Interview Invitation: %(survey_name)s"
-msgstr ""
+msgstr "Приглашение на собеседование: %(survey_name)s"
 
 #. module: hr_recruitment_survey
 #: model_terms:ir.ui.view,arch_db:hr_recruitment_survey.res_config_settings_view_form
@@ -341,21 +361,19 @@ msgstr "Интервью"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__is_mail_template_editor
-#, fuzzy
 msgid "Is Editor"
 msgstr "Редактор"
 
 #. module: hr_recruitment_survey
 #. odoo-python
 #: code:addons/hr_recruitment_survey/models/survey_survey.py:0
-#, fuzzy
 msgid "Job"
-msgstr "Работа"
+msgstr "Должность"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_survey_survey__job_count
 msgid "Job Count"
-msgstr ""
+msgstr "Количество должностей"
 
 #. module: hr_recruitment_survey
 #: model:ir.model,name:hr_recruitment_survey.model_hr_job
@@ -370,27 +388,23 @@ msgstr "Знание"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__lang
-#, fuzzy
 msgid "Language"
 msgstr "Язык"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__write_uid
-#, fuzzy
 msgid "Last Updated by"
-msgstr "Последнее обновление"
+msgstr "Последний раз обновил"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__write_date
-#, fuzzy
 msgid "Last Updated on"
-msgstr "Последнее обновление"
+msgstr "Дата последнего обновления"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__template_id
-#, fuzzy
 msgid "Mail Template"
-msgstr "Шаблон сообщения"
+msgstr "Шаблон письма"
 
 #. module: hr_recruitment_survey
 #: model:survey.question.answer,value:hr_recruitment_survey.survey_recruitment_form_p1_q8_row6
@@ -409,21 +423,19 @@ msgstr "Расположение офиса"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,help:hr_recruitment_survey.field_hr_recruitment_survey_invite__lang
-#, fuzzy
 msgid ""
 "Optional translation language (ISO code) to select when sending out an "
 "email. If not set, the main partner's language will be used. This should "
 "usually be a placeholder expression that provides the appropriate language, "
 "e.g. {{ object.partner_id.lang }}."
 msgstr ""
-"Опциональный язык перевода (код ISO), выбираемый при отправке e-mail. Если "
-"не установлен, будет использоваться язык основного партнера. Обычно это "
-"выражение-заполнитель, предоставляющее нужный язык, напр. "
-"{{ object.partner_id.lang }}."
+"Необязательный язык перевода (код ISO), выбираемый при отправке эл. письма. "
+"Если не указан, будет использоваться язык основного партнера. Обычно это "
+"выражение-заполнитель, передающее нужный язык, например {{ "
+"object.partner_id.lang }}."
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__mail_server_id
-#, fuzzy
 msgid "Outgoing mail server"
 msgstr "Сервер исходящей почты"
 
@@ -482,7 +494,6 @@ msgstr ""
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__partner_ids
-#, fuzzy
 msgid "Recipients"
 msgstr "Получатели"
 
@@ -500,25 +511,22 @@ msgstr "Анкета для набора персонала"
 #. odoo-python
 #: code:addons/hr_recruitment_survey/models/survey_survey.py:0
 msgid "Related Jobs"
-msgstr ""
+msgstr "Связанные должности"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__render_model
-#, fuzzy
 msgid "Rendering Model"
 msgstr "Модель рендеринга"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__survey_users_login_required
-#, fuzzy
 msgid "Require Login"
-msgstr "Требуется логин"
+msgstr "Требуется вход в систему"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__existing_text
-#, fuzzy
 msgid "Resend Comment"
-msgstr "Отправить комментарий повторно"
+msgstr "Комментарий при повторной отправке"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_applicant__response_ids
@@ -527,9 +535,8 @@ msgstr "Ответы"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__scheduled_date
-#, fuzzy
 msgid "Scheduled Date"
-msgstr "Планируемая дата"
+msgstr "Запланированная дата"
 
 #. module: hr_recruitment_survey
 #: model_terms:ir.ui.view,arch_db:hr_recruitment_survey.hr_applicant_view_form_inherit
@@ -538,9 +545,8 @@ msgstr "Смотрите отчет об интервью"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__send_email
-#, fuzzy
 msgid "Send Email"
-msgstr "Отправить Email"
+msgstr "Отправить эл. письмо"
 
 #. module: hr_recruitment_survey
 #: model:ir.actions.server,name:hr_recruitment_survey.action_applicant_send_interview
@@ -557,16 +563,15 @@ msgstr "Отправить интервью"
 #. odoo-python
 #: code:addons/hr_recruitment_survey/models/hr_applicant.py:0
 msgid "Send interviews"
-msgstr ""
+msgstr "Отправить собеседования"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__single_survey_id
 msgid "Single Survey"
-msgstr ""
+msgstr "Один опрос"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__subject
-#, fuzzy
 msgid "Subject"
 msgstr "Тема"
 
@@ -582,7 +587,7 @@ msgstr "Опрос"
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__survey_access_mode
 msgid "Survey Access Mode"
-msgstr ""
+msgstr "Режим доступа к опросу"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_survey_survey__survey_type
@@ -591,9 +596,8 @@ msgstr "Тип опроса"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__survey_start_url
-#, fuzzy
 msgid "Survey URL"
-msgstr "URL-адрес исследования"
+msgstr "URL-адрес опроса"
 
 #. module: hr_recruitment_survey
 #: model:ir.model,name:hr_recruitment_survey.model_survey_user_input
@@ -603,7 +607,6 @@ msgstr "Опрос пользователей ввод"
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__survey_ids
 #: model:ir.module.module,summary:base.module_hr_recruitment_survey
-#, fuzzy
 msgid "Surveys"
 msgstr "Опросы"
 
@@ -626,18 +629,19 @@ msgid ""
 "The following emails you just entered are invalid:\n"
 "%s"
 msgstr ""
+"Следующие введенные вами адреса эл. почты недействительны:\n"
+"%s"
 
 #. module: hr_recruitment_survey
 #. odoo-python
 #: code:addons/hr_recruitment_survey/wizard/hr_recruitment_survey_invite.py:0
-#, fuzzy
 msgid ""
 "The following recipients have no user account: %s. You should create user "
 "accounts for them or allow external signup in configuration."
 msgstr ""
-"Следующие получатели не имеют учетной записи пользователя: %s. Вам следует "
-"создать для них учетные записи пользователей или разрешить внешнюю "
-"регистрацию в конфигурации."
+"У следующих получателей нет учетной записи пользователя: %s. Вам следует "
+"создать для них учетные записи или разрешить внешнюю регистрацию в "
+"настройках."
 
 #. module: hr_recruitment_survey
 #. odoo-python
@@ -648,20 +652,17 @@ msgstr "Опрос %(survey_link)s был отправлен на %(partner_link
 #. module: hr_recruitment_survey
 #. odoo-python
 #: code:addons/hr_recruitment_survey/wizard/hr_recruitment_survey_invite.py:0
-#, fuzzy
 msgid ""
 "This survey does not allow external people to participate. You should create "
 "user accounts or update survey access mode accordingly."
 msgstr ""
-"В этом опросе не могут участвовать посторонние люди. Вам следует создать "
-"учетные записи пользователей или соответствующим образом изменить режим "
-"доступа к опросу."
+"В этом опросе не могут участвовать внешние пользователи. Вам следует создать "
+"учетные записи или соответствующим образом изменить режим доступа к опросу."
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__survey_users_can_signup
-#, fuzzy
 msgid "Users can signup"
-msgstr "Пользователи могут зарегистрироваться"
+msgstr "Пользователи могут регистрироваться"
 
 #. module: hr_recruitment_survey
 #: model:survey.question.answer,value:hr_recruitment_survey.survey_recruitment_form_p1_q8_col3
@@ -694,6 +695,8 @@ msgid ""
 "Wizard for sending interview invitations to job applicants during "
 "recruitment process"
 msgstr ""
+"Мастер отправки приглашений на собеседование кандидатам в процессе подбора "
+"персонала"
 
 #. module: hr_recruitment_survey
 #: model:survey.question.answer,value:hr_recruitment_survey.survey_recruitment_form_p1_q8_row4
@@ -713,19 +716,16 @@ msgstr ""
 #. module: hr_recruitment_survey
 #. odoo-python
 #: code:addons/hr_recruitment_survey/models/survey_survey.py:0
-#, fuzzy
 msgid "id"
 msgstr "id"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,help:hr_recruitment_survey.field_hr_recruitment_survey_invite__scheduled_date
-#, fuzzy
 msgid ""
 "send emails after that date. This date is considered as being in UTC "
 "timezone."
 msgstr ""
-"отправлять электронные письма после этой даты. Дата указывается в часовом "
-"поясе UTC."
+"отправлять эл. письма после этой даты. Дата указывается в часовом поясе UTC."
 
 #~ msgid ""
 #~ "<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"

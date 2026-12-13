@@ -25,16 +25,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 17:37+0000\n"
-"PO-Revision-Date: 2026-08-31 14:26+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/mrp/"
-"fa/>\n"
+"PO-Revision-Date: 2026-12-12 15:24+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/mrp/fa/>"
+"\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__state
@@ -69,6 +69,8 @@ msgid ""
 " <br/><br/> The manufactured products will be moved towards <b>%"
 "(destination)s</b>, <br/> as specified from <b>%(operation)s</b> destination."
 msgstr ""
+" <br/><br/> محصولات تولیدی به سمت <b>%(destination)s</b> منتقل خواهند شد، "
+"<br/> همان‌طور که از مقصد <b>%(operation)s</b> مشخص شده است."
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_bom__ready_to_produce__all_available
@@ -89,12 +91,12 @@ msgstr "تعداد لیست موادی که استفاده شده اند"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_split__num_splits
 msgid "# Splits"
-msgstr ""
+msgstr "تعداد تقسیم‌ها"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__workorder_ready_count
 msgid "# To Do Work Orders"
-msgstr ""
+msgstr "تعداد سفارش‌های کار آماده انجام"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_routing_workcenter__workorder_count
@@ -111,25 +113,25 @@ msgstr "تعداد لیست موادی که استفاده شده اند"
 #. odoo-python
 #: code:addons/mrp/models/mrp_bom.py:0
 msgid "%(display_name)s"
-msgstr ""
+msgstr "%(display_name)s"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/stock_warehouse.py:0
 msgid "%(name)s Sequence picking before manufacturing"
-msgstr ""
+msgstr "%(name)s توالی برداشت قبل از تولید"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/stock_warehouse.py:0
 msgid "%(name)s Sequence production"
-msgstr ""
+msgstr "%(name)s توالی تولید"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/stock_warehouse.py:0
 msgid "%(name)s Sequence stock after manufacturing"
-msgstr ""
+msgstr "%(name)s توالی موجودی بعد از تولید"
 
 #. module: mrp
 #. odoo-python
@@ -141,7 +143,7 @@ msgstr "آماده %(producible_qty)s"
 #. odoo-python
 #: code:addons/mrp/models/mrp_unbuild.py:0
 msgid "%(product)s: Insufficient Quantity To Unbuild"
-msgstr ""
+msgstr "%(product)s: مقدار برای واسازی کافی نیست"
 
 #. module: mrp
 #. odoo-python
@@ -159,13 +161,13 @@ msgstr "%(qty)s %(measure)s تولید نشده در %(order)s"
 #. odoo-python
 #: code:addons/mrp/report/mrp_report_bom_structure.py:0
 msgid "%(qty)s Ready To Produce"
-msgstr ""
+msgstr "%(qty)s آماده تولید"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/report/mrp_report_bom_structure.py:0
 msgid "%(qty)s To %(route)s"
-msgstr ""
+msgstr "%(qty)s به %(route)s"
 
 #. module: mrp
 #. odoo-python
@@ -183,7 +185,7 @@ msgstr "%s زیر سفارش های تولید"
 #. odoo-python
 #: code:addons/mrp/models/mrp_bom.py:0
 msgid "%s Days"
-msgstr ""
+msgstr "%s روز"
 
 #. module: mrp
 #. odoo-python
@@ -204,7 +206,7 @@ msgstr "'نمای کلی MO - %s' % object.display_name"
 #. module: mrp
 #: model:ir.actions.report,print_report_name:mrp.action_report_mrp_packages
 msgid "'Packages - %s' % (object.name)"
-msgstr ""
+msgstr "'بسته‌ها - %s' % (object.name)"
 
 #. module: mrp
 #: model:ir.actions.report,print_report_name:mrp.action_report_production_order
@@ -230,13 +232,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/mrp/models/stock_rule.py:0
 msgid "+ %d days"
-msgstr ""
+msgstr "+ %d روز"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/stock_rule.py:0
 msgid "+ %s days"
-msgstr ""
+msgstr "+ %s روز"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mo_overview_content
@@ -256,7 +258,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/mrp/models/mrp_bom.py:0
 msgid "0 Days"
-msgstr ""
+msgstr "0 روز"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_stock_warehouse__manufacture_steps
@@ -266,6 +268,10 @@ msgid ""
 "              3 Steps: Pick components from stock, produce, and then move "
 "final product(s) from production area to stock."
 msgstr ""
+"1 مرحله‌ای: مصرف قطعات از انبار و تولید.\n"
+"              2 مرحله‌ای: برداشت قطعات از انبار و سپس تولید.\n"
+"              3 مرحله‌ای: برداشت قطعات از انبار، تولید، و سپس انتقال محصول"
+"(های) نهایی از منطقه تولید به انبار."
 
 #. module: mrp
 #: model_terms:product.template,description:mrp.product_product_computer_desk_leg_product_template
@@ -281,7 +287,7 @@ msgstr "8 گیگابایت رم"
 #. odoo-javascript
 #: code:addons/mrp/static/src/workcenter_dashboard_graph/workcenter_dashboard_graph_field.js:0
 msgid ":  hours"
-msgstr ""
+msgstr ":  ساعت"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.workcenter_line_kanban
@@ -289,6 +295,8 @@ msgid ""
 "<i class=\"oi me-1 my-auto\" data-icon=\"schedule\" title=\"planned date "
 "start\"/>"
 msgstr ""
+"<i class=\"oi me-1 my-auto\" data-icon=\"schedule\" title=\"تاریخ شروع "
+"برنامه‌ریزی‌شده\"/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.workcenter_line_kanban
@@ -296,6 +304,8 @@ msgid ""
 "<i class=\"oi me-1\" data-icon=\"hourglass_bottom\" title=\"time remaining\"/"
 ">"
 msgstr ""
+"<i class=\"oi me-1\" data-icon=\"hourglass_bottom\" title=\"زمان "
+"باقی‌مانده\"/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_card_view
@@ -303,6 +313,8 @@ msgid ""
 "<i class=\"oi mx-1 mt-1\" data-icon=\"build\" role=\"img\" title=\"Child "
 "MO's\"/>"
 msgstr ""
+"<i class=\"oi mx-1 mt-1\" data-icon=\"build\" role=\"img\" title=\"سفارش‌های "
+"تولید زیرمجموعه\"/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_card_view
@@ -310,6 +322,8 @@ msgid ""
 "<i class=\"oi mx-1 mt-1\" data-icon=\"calendar_today\" role=\"img\" "
 "title=\"Deadline\"/>"
 msgstr ""
+"<i class=\"oi mx-1 mt-1\" data-icon=\"calendar_today\" role=\"img\" "
+"title=\"مهلت\"/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_card_view
@@ -317,6 +331,8 @@ msgid ""
 "<i class=\"oi mx-1 mt-1\" data-icon=\"hourglass_bottom\" role=\"img\" "
 "title=\"Remaining Time\"/>"
 msgstr ""
+"<i class=\"oi mx-1 mt-1\" data-icon=\"hourglass_bottom\" role=\"img\" "
+"title=\"زمان باقی‌مانده\"/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_card_view
@@ -324,26 +340,28 @@ msgid ""
 "<i class=\"oi mx-1 mt-1\" data-icon=\"package_2\" role=\"img\" "
 "title=\"Components Availability\"/>"
 msgstr ""
+"<i class=\"oi mx-1 mt-1\" data-icon=\"package_2\" role=\"img\" title=\"در "
+"دسترس بودن قطعات\"/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.stock_production_type_kanban
 msgid "<span class=\"col-6\">In Progress</span>"
-msgstr ""
+msgstr "<span class=\"col-6\">در حال انجام</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.stock_production_type_kanban
 msgid "<span class=\"col-6\">Late</span>"
-msgstr ""
+msgstr "<span class=\"col-6\">تأخیردار</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.stock_production_type_kanban
 msgid "<span class=\"col-6\">To Close</span>"
-msgstr ""
+msgstr "<span class=\"col-6\">آماده بستن</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.stock_production_type_kanban
 msgid "<span class=\"col-6\">Waiting</span>"
-msgstr ""
+msgstr "<span class=\"col-6\">در انتظار</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
@@ -360,6 +378,16 @@ msgid ""
 "                                        <span class=\"o_annotation "
 "o_annotation_5 o_annotation_start position-absolute\">Select Operator</span>"
 msgstr ""
+"<span class=\"o_annotation o_annotation_1 o_annotation_end position-"
+"absolute\">ثبت زمان کارکرد</span>\n"
+"                                        <span class=\"o_annotation "
+"o_annotation_2 o_annotation_end position-absolute\">کنترل کیفیت</span>\n"
+"                                        <span class=\"o_annotation "
+"o_annotation_3 o_annotation_start position-absolute\">حلقه بازخورد</span>\n"
+"                                        <span class=\"o_annotation "
+"o_annotation_4 o_annotation_start position-absolute\">ثبت مواد</span>\n"
+"                                        <span class=\"o_annotation "
+"o_annotation_5 o_annotation_start position-absolute\">انتخاب اپراتور</span>"
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.mrp_routing_action
@@ -375,21 +403,31 @@ msgid ""
 "                    <span class=\"o_annotation o_annotation_5 "
 "o_annotation_start position-absolute\">Select Operator</span>"
 msgstr ""
+"<span class=\"o_annotation o_annotation_1 o_annotation_end position-"
+"absolute\">ثبت زمان کارکرد</span>\n"
+"                    <span class=\"o_annotation o_annotation_2 "
+"o_annotation_end position-absolute\">کنترل کیفی</span>\n"
+"                    <span class=\"o_annotation o_annotation_3 "
+"o_annotation_start position-absolute\">حلقه بازخورد</span>\n"
+"                    <span class=\"o_annotation o_annotation_4 "
+"o_annotation_start position-absolute\">ثبت مواد</span>\n"
+"                    <span class=\"o_annotation o_annotation_5 "
+"o_annotation_start position-absolute\">انتخاب اپراتور</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
 msgid "<span class=\"o_stat_text order-2\">Components</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text order-2\">قطعات</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
 msgid "<span class=\"o_stat_text order-2\">Sub Assemblies</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text order-2\">زیرمونتاژها</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
 msgid "<span class=\"o_stat_text\">Add Operation</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">افزودن عملیات</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
@@ -409,7 +447,7 @@ msgstr "<span class=\"o_stat_text\">زیر سفارش تولید</span>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
 msgid "<span class=\"o_stat_text\">Copy Existing Operations</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">کپی عملیات موجود</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_view
@@ -435,7 +473,7 @@ msgstr "<span class=\"o_stat_text\">تولید</span>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "<span class=\"o_stat_text\">Moves</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">انتقال‌ها</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_view
@@ -460,7 +498,7 @@ msgstr "<span class=\"o_stat_text\">نمای کلی</span>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "<span class=\"o_stat_text\">Packages</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">بسته‌ها</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_view
@@ -476,7 +514,7 @@ msgstr "<span class=\"o_stat_text\">حرکت‌های محصول</span>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
 msgid "<span class=\"o_stat_text\">Productions</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">تولیدات</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
@@ -486,7 +524,7 @@ msgstr "<span class=\"o_stat_text\">ضایعات</span>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "<span class=\"o_stat_text\">Serial Numbers</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">شماره‌های سریال</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
@@ -511,22 +549,27 @@ msgid ""
 "the quantities of components to consume for this manufacturing order.\n"
 "                    </span>"
 msgstr ""
+"<span class=\"text-muted\">\n"
+"                        تغییر مقدار تولید، مقدار قطعات مصرفی این سفارش تولید "
+"را نیز تغییر می‌دهد.\n"
+"                    </span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_routing_workcenter_form_view
 msgid "<span invisible=\"time_mode == 'manual'\"> / last </span>"
-msgstr ""
+msgstr "<span invisible=\"time_mode == 'manual'\"> / آخرین </span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_routing_workcenter_form_view
 msgid "<span invisible=\"time_mode == 'manual'\">work orders</span>"
-msgstr ""
+msgstr "<span invisible=\"time_mode == 'manual'\">سفارش‌های کار</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid ""
 "<span name=\"to_produce\" class=\"fw-bold text-nowrap\">To Produce</span>"
 msgstr ""
+"<span name=\"to_produce\" class=\"fw-bold text-nowrap\">نیازمند تولید</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
@@ -535,6 +578,9 @@ msgid ""
 "                                    Serial Numbers\n"
 "                                </span>"
 msgstr ""
+"<span>\n"
+"                                    شماره‌های سریال\n"
+"                                </span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
@@ -547,7 +593,7 @@ msgstr "<span> اجزاء </span>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
 msgid "<span>/</span>"
-msgstr ""
+msgstr "<span>/</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_kanban
@@ -557,7 +603,7 @@ msgstr "<span>اقدامات</span>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "<span>Generate BOM</span>"
-msgstr ""
+msgstr "<span>ایجاد صورت مواد اولیه</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.stock_production_type_kanban
@@ -587,12 +633,12 @@ msgstr "<span>سفارشات کار</span>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
 msgid "<span>days</span>"
-msgstr ""
+msgstr "<span>روز</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
 msgid "<strong>Actual Duration</strong>"
-msgstr ""
+msgstr "<strong>مدت واقعی</strong>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
@@ -607,7 +653,7 @@ msgstr "<strong>توضیحات:</strong><br/>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
 msgid "<strong>Duration</strong>"
-msgstr ""
+msgstr "<strong>مدت زمان</strong>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_workcenter_productivity_loss_kanban
@@ -642,12 +688,12 @@ msgstr "<strong>محصول:</strong><br/>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
 msgid "<strong>Production Date:</strong><br/>"
-msgstr ""
+msgstr "<strong>تاریخ تولید:</strong><br/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
 msgid "<strong>Quantity Produced:</strong><br/>"
-msgstr ""
+msgstr "<strong>مقدار تولیدشده:</strong><br/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_workorder
@@ -674,7 +720,7 @@ msgstr "<strong>منبع:</strong><br/>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
 msgid "<strong>Start/Stop</strong>"
-msgstr ""
+msgstr "<strong>شروع/توقف</strong>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_bom
@@ -684,7 +730,7 @@ msgstr "<strong>هزینه واحد</strong>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
 msgid "<strong>Work Center</strong>"
-msgstr ""
+msgstr "<strong>مرکز کار</strong>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.stock_warn_insufficient_qty_unbuild_form_view
@@ -713,7 +759,7 @@ msgstr ""
 #. module: mrp
 #: model:ir.model,name:mrp.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "گروه‌های دسترسی"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_rule__action
@@ -741,7 +787,7 @@ msgstr "فعال"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__active_workcenter_ids
 msgid "Active Workcenter"
-msgstr ""
+msgstr "مرکز کار فعال"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__activity_ids
@@ -765,7 +811,7 @@ msgstr "دکوراسیون استثنایی فعالیت"
 #: model:ir.model.fields,field_description:mrp.field_mrp_unbuild__activity_plans_ids
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__activity_plans_ids
 msgid "Activity Plans"
-msgstr ""
+msgstr "برنامه‌های فعالیت"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__activity_state
@@ -786,18 +832,18 @@ msgstr "آیکون نوع فعالیت"
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_workorder__cost_mode__actual
 msgid "Actual"
-msgstr ""
+msgstr "واقعی"
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_routing_workcenter__cost_mode__actual
 msgid "Actual time"
-msgstr ""
+msgstr "زمان واقعی"
 
 #. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/views/mrp_workorder_kanban/mrp_workorder_kanban_header.js:0
 msgid "Add Work Orders to planning"
-msgstr ""
+msgstr "افزودن سفارش‌های کار به برنامه‌ریزی"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_block_wizard_form
@@ -825,7 +871,7 @@ msgstr ""
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
 msgid "Add component"
-msgstr ""
+msgstr "افزودن قطعه"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.res_config_settings_view_form
@@ -841,7 +887,7 @@ msgstr "افزودن برچسب برای مرکز کار"
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__note
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__note
 msgid "Additional Notes"
-msgstr ""
+msgstr "یادداشت‌های تکمیلی"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_bom__note
@@ -850,6 +896,8 @@ msgid ""
 "Additional notes for the manufacturing order. Notes added here will also be "
 "displayed in the Shop Floor."
 msgstr ""
+"یادداشت‌های تکمیلی سفارش تولید. یادداشت‌هایی که اینجا اضافه می‌شوند در سطح "
+"کارگاه نیز نمایش داده می‌شوند."
 
 #. module: mrp
 #: model:res.groups,name:mrp.group_mrp_manager
@@ -870,12 +918,12 @@ msgstr "همه"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__all_move_ids
 msgid "All Move"
-msgstr ""
+msgstr "همه انتقال‌ها"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__all_move_raw_ids
 msgid "All Move Raw"
-msgstr ""
+msgstr "همه انتقال‌های مواد اولیه"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_view
@@ -888,6 +936,8 @@ msgid ""
 "All automatically generated manufacturing orders for this product will be of "
 "this size."
 msgstr ""
+"همه سفارش‌های تولیدی که به‌طور خودکار برای این محصول ایجاد می‌شوند، این اندازه "
+"را خواهند داشت."
 
 #. module: mrp
 #: model:ir.model.constraint,message:mrp.constraint_mrp_bom_line_bom_qty_zero
@@ -937,7 +987,7 @@ msgstr "اجازه ایجاد شماره‌های سریال/سری ساخت ج�
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__allowed_uom_ids
 #: model:ir.model.fields,field_description:mrp.field_product_uom__allowed_uom_ids
 msgid "Allowed Uom"
-msgstr ""
+msgstr "واحد اندازه‌گیری مجاز"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__reserve_visible
@@ -999,6 +1049,8 @@ msgid ""
 "Are you sure you want to cancel these manufacturing orders?\n"
 "This action cannot be undone."
 msgstr ""
+"آیا مطمئن هستید که می‌خواهید این سفارش‌های تولید را لغو کنید؟\n"
+"این عمل قابل بازگشت نیست."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
@@ -1006,6 +1058,8 @@ msgid ""
 "Are you sure you want to cancel this manufacturing order?\n"
 "This action cannot be undone."
 msgstr ""
+"آیا مطمئن هستید که می‌خواهید این سفارش تولید را لغو کنید؟\n"
+"این عمل قابل بازگشت نیست."
 
 #. module: mrp
 #. odoo-python
@@ -1015,6 +1069,10 @@ msgid ""
 "been used for this product, the change of unit of measure can not be done.If "
 "you want to change it, please archive the product and create a new one."
 msgstr ""
+"از آنجایی که واحدهای اندازه‌گیری دیگری (مثلاً: %(problem_uom)s) غیر از %(uom)s "
+"قبلاً برای این محصول استفاده شده است، تغییر واحد اندازه‌گیری امکان‌پذیر نیست. "
+"اگر می‌خواهید آن را تغییر دهید، لطفاً محصول را بایگانی کرده و یک محصول جدید "
+"ایجاد کنید."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
@@ -1029,7 +1087,7 @@ msgstr "اختصاص شماره سریال"
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_production_serials
 msgid "Assign serial numbers to production order"
-msgstr ""
+msgstr "اختصاص شماره سریال به سفارش تولید"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__message_attachment_count
@@ -1056,7 +1114,7 @@ msgstr "مقادیر مشخصه"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__auto_confirm_production
 msgid "Auto Confirm Production"
-msgstr ""
+msgstr "تأیید خودکار تولید"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__auto_print_mrp_reception_report
@@ -1131,7 +1189,7 @@ msgstr "در دسترس"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__available_packaging_ids
 msgid "Available Packaging"
-msgstr ""
+msgstr "بسته‌بندی‌های موجود"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_bom__produce_delay
@@ -1193,13 +1251,13 @@ msgstr "سطرهای صورت مواد اولیه از صورت مواد اول�
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/product_catalog/kanban_controller.js:0
 msgid "Back to BoM"
-msgstr ""
+msgstr "بازگشت به صورت مواد اولیه"
 
 #. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/product_catalog/kanban_controller.js:0
 msgid "Back to Production"
-msgstr ""
+msgstr "بازگشت به تولید"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_production_backorder_line
@@ -1249,12 +1307,12 @@ msgstr "بر پایه"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__enable_batch_size
 msgid "Batch Size"
-msgstr ""
+msgstr "اندازه دسته"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__batch_size
 msgid "Batch Size Value"
-msgstr ""
+msgstr "مقدار اندازه دسته"
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__search_date_category__before
@@ -1439,7 +1497,7 @@ msgstr "بوام"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_warehouse_orderpoint__bom_id_placeholder
 msgid "Bom Id Placeholder"
-msgstr ""
+msgstr "متغیر جایگزین صورت مواد اولیه"
 
 #. module: mrp
 #. odoo-javascript
@@ -1508,22 +1566,22 @@ msgstr "لغو"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Cancel Manufacturing Order"
-msgstr ""
+msgstr "لغو سفارش تولید"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_tree_view
 msgid "Cancel Manufacturing Orders"
-msgstr ""
+msgstr "لغو سفارش‌های تولید"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_tree_view
 msgid "Cancel these Orders"
-msgstr ""
+msgstr "لغو این سفارش‌ها"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Cancel this Order"
-msgstr ""
+msgstr "لغو این سفارش"
 
 #. module: mrp
 #. odoo-javascript
@@ -1550,7 +1608,7 @@ msgstr "ظرفیت"
 #. module: mrp
 #: model:ir.model.constraint,message:mrp.constraint_mrp_workcenter_capacity_positive_capacity
 msgid "Capacity should be a non-negative number."
-msgstr ""
+msgstr "ظرفیت باید عددی غیرمنفی باشد."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__qty_reported_from_previous_wo
@@ -1597,17 +1655,19 @@ msgid ""
 "Changing the product or variant will permanently reset all previously "
 "encoded variant-related data."
 msgstr ""
+"تغییر محصول یا گونه، همه داده‌های مرتبط با گونه را که قبلاً ثبت شده‌اند برای "
+"همیشه بازنشانی می‌کند."
 
 #. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/widgets/mrp_bom_popover.xml:0
 msgid "Check BoM Overview"
-msgstr ""
+msgstr "بررسی نمای کلی صورت مواد اولیه"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_group__child_ids
 msgid "Child Manufacturing Orders"
-msgstr ""
+msgstr "سفارش‌های تولید زیرمجموعه"
 
 #. module: mrp
 #. odoo-python
@@ -1641,12 +1701,12 @@ msgstr "پاک کردن"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Clears the selected lot/serial number"
-msgstr ""
+msgstr "سری ساخت/شماره سریال انتخاب شده را پاک می‌کند"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_backorder_form
 msgid "Close Production"
-msgstr ""
+msgstr "بستن تولید"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__code
@@ -1667,7 +1727,7 @@ msgstr "رنگ پس زمینه"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__columns
 msgid "Columns"
-msgstr ""
+msgstr "ستون‌ها"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_res_company
@@ -1687,7 +1747,7 @@ msgstr "شرکت"
 #. module: mrp
 #: model:ir.actions.server,name:mrp.action_open_bom_lines
 msgid "Compare BoMs"
-msgstr ""
+msgstr "مقایسه صورت‌های مواد اولیه"
 
 #. module: mrp
 #. odoo-javascript
@@ -1706,7 +1766,7 @@ msgstr "قطعات"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__component_count
 msgid "Component Count"
-msgstr ""
+msgstr "تعداد قطعات"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__components_availability
@@ -1737,7 +1797,7 @@ msgstr "وضعیت در دسترس بودن قطعات"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 msgid "Components Available"
-msgstr ""
+msgstr "قطعات موجود"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__location_src_id
@@ -1754,7 +1814,7 @@ msgstr "قطعات ابتدا برای MO با بالاترین اولویت ر�
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_routing_workcenter__time_mode__auto
 msgid "Computed"
-msgstr ""
+msgstr "محاسبه‌شده"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_routing_workcenter__time_computed_on
@@ -1794,11 +1854,12 @@ msgstr "تایید شده"
 msgid ""
 "Conflict: this work order overlaps with another one on the same work center"
 msgstr ""
+"تداخل: زمان این سفارش کار با سفارش کار دیگری در همین مرکز کار هم‌پوشانی دارد"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_workorder_form_view_filter
 msgid "Conflicts"
-msgstr ""
+msgstr "تداخل‌ها"
 
 #. module: mrp
 #. odoo-javascript
@@ -1829,7 +1890,7 @@ msgstr "مصرف شده در عملیات"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
 msgid "Consumed/To Consume"
-msgstr ""
+msgstr "مصرف‌شده/برای مصرف"
 
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.action_mrp_consumption_warning
@@ -1840,12 +1901,12 @@ msgstr "هشدار مصرف"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__continuous
 msgid "Continuous Production"
-msgstr ""
+msgstr "تولید پیوسته"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__custom_quantity
 msgid "Copies"
-msgstr ""
+msgstr "تعداد نسخه‌ها"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_routing_workcenter_bom_tree_view
@@ -1873,7 +1934,7 @@ msgstr "تفکیک هزینه محصولات"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__cost_mode
 msgid "Cost Mode"
-msgstr ""
+msgstr "حالت هزینه‌یابی"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_byproduct__cost_share
@@ -1884,7 +1945,7 @@ msgstr "سهم هزینه (%)"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_routing_workcenter__cost_mode
 msgid "Cost based on"
-msgstr ""
+msgstr "مبنای هزینه‌یابی"
 
 #. module: mrp
 #. odoo-javascript
@@ -1924,17 +1985,17 @@ msgstr "تعداد سفارشات معوق لینک شده"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__backorder_count
 msgid "Count of linked backorders"
-msgstr ""
+msgstr "تعداد سفارش‌های معوق مرتبط"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__serial_numbers_count
 msgid "Count of serial numbers"
-msgstr ""
+msgstr "تعداد شماره‌های سریال"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_backorder_form
 msgid "Create Backorder"
-msgstr ""
+msgstr "ایجاد سفارش معوق"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__use_create_components_lots
@@ -1968,6 +2029,8 @@ msgid ""
 "Create and confirm Manufacturing Orders this many days in advance, to have "
 "enough time to replenish components or manufacture semi-finished products."
 msgstr ""
+"سفارش‌های تولید را این تعداد روز زودتر ایجاد و تأیید کنید تا زمان کافی برای "
+"تأمین قطعات یا تولید محصولات نیمه‌ساخته داشته باشید."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.res_config_settings_view_form
@@ -2040,12 +2103,12 @@ msgstr "ایجادشده در"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Creates a new lot number"
-msgstr ""
+msgstr "سری ساخت جدیدی ایجاد می‌کند"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Creates new serial numbers"
-msgstr ""
+msgstr "شماره‌های سریال جدید ایجاد می‌کند"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__currency_id
@@ -2071,8 +2134,8 @@ msgstr ""
 "در زمینه ای با یک انبار واحد، این شامل کالاهای ذخیره شده در محل انبار این "
 "انبار یا هر یک از فرزندان آن می شود.\n"
 "در محل انبار این فروشگاه یا هر یک از فرزندان آن ذخیره می شود.\n"
-"در غیر این صورت، این شامل کالاهای ذخیره شده در هر مکان انبار با نوع "
-"\"داخلی\" می شود."
+"در غیر این صورت، این شامل کالاهای ذخیره شده در هر مکان انبار با نوع \"داخلی\" "
+"می شود."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__qty_producing
@@ -2088,12 +2151,12 @@ msgstr "توضیحات سفارشی"
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__allow_operation_dependencies
 #: model:ir.model.fields,field_description:mrp.field_mrp_routing_workcenter__allow_operation_dependencies
 msgid "Custom Operation Dependencies"
-msgstr ""
+msgstr "وابستگی‌های سفارشی عملیات"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_routing_workcenter__time_cycle
 msgid "Cycles"
-msgstr ""
+msgstr "چرخه‌ها"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.oee_search_view
@@ -2105,12 +2168,12 @@ msgstr "تاریخ"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__search_date_category
 msgid "Date Category"
-msgstr ""
+msgstr "دسته‌بندی تاریخ"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Date at which you finished production."
-msgstr ""
+msgstr "تاریخی که تولید را به پایان رسانده‌اید."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
@@ -2120,6 +2183,9 @@ msgid ""
 "deadline.                                           Orange if the scheduled "
 "date is in the past."
 msgstr ""
+"تاریخی که قصد شروع دارید. اگر زمان پایان برنامه‌ریزی شده پس از سررسید سفارش "
+"تولید پیش‌بینی شود، قرمز خواهد بود.                                           "
+"اگر تاریخ برنامه‌ریزی شده در گذشته باشد نارنجی خواهد بود."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
@@ -2164,13 +2230,13 @@ msgstr "روزهای تأمین قطعات"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__days_to_prepare_mo
 msgid "Days to prepare"
-msgstr ""
+msgstr "روزهای لازم برای آماده‌سازی"
 
 #. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/widgets/mrp_bom_popover.xml:0
 msgid "Days to prepare estimation for"
-msgstr ""
+msgstr "تخمین روزهای آماده‌سازی برای"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__date_deadline
@@ -2181,12 +2247,12 @@ msgstr "آخرین مهلت"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 msgid "Deadline by Week"
-msgstr ""
+msgstr "مهلت به تفکیک هفته"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__decoration_dates
 msgid "Decoration Dates"
-msgstr ""
+msgstr "تاریخ‌های نمایشی"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_routing_workcenter_form_view
@@ -2200,6 +2266,9 @@ msgid ""
 "If you are in the computed duration mode, enter an estimate since there "
 "aren't any work orders yet."
 msgstr ""
+"زمان پیش‌فرض عملیات. واحد پایه دقیقه است.\n"
+"اگر در حالت محاسبه خودکار مدت هستید، یک تخمین وارد کنید، چون هنوز هیچ سفارش "
+"کاری وجود ندارد."
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.product_template_action
@@ -2216,6 +2285,8 @@ msgid ""
 "Define the working schedule of the resource. Assign a flexible calendar for "
 "fully flexible working hours."
 msgstr ""
+"برنامه کاری منبع را تعریف کنید. برای ساعات کاری کاملاً شناور، یک تقویم "
+"انعطاف‌پذیر اختصاص دهید."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__delay_alert_date
@@ -2225,12 +2296,12 @@ msgstr "تاریخ هشدار تاخیر"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 msgid "Delayed Productions"
-msgstr ""
+msgstr "تولیدهای تأخیردار"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.res_config_settings_view_form
 msgid "Delegate part of the production process to subcontractors"
-msgstr ""
+msgstr "بخشی از فرآیند تولید را به پیمانکاران فرعی واگذار کنید"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__delivery_count
@@ -2240,7 +2311,7 @@ msgstr "سفارشات تحویل"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
 msgid "Demand"
-msgstr ""
+msgstr "تقاضا"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__note
@@ -2262,7 +2333,7 @@ msgstr "مکان مقصد"
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.action_detailed_operations
 msgid "Detailed Operations"
-msgstr ""
+msgstr "عملیات تفصیلی"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
@@ -2278,6 +2349,10 @@ msgid ""
 "- Based on Theoretical time: the cost will be calculated based on estimated "
 "time and costs."
 msgstr ""
+"روش محاسبه هزینه عملیات در Odoo را تعیین می‌کند:\n"
+"- بر اساس زمان واقعی: هزینه بر اساس زمان ثبت‌شده و هزینه واقعی کارکنان محاسبه "
+"می‌شود.\n"
+"- بر اساس زمان تئوریک: هزینه بر اساس زمان و هزینه‌های تخمینی محاسبه می‌شود."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_move__unbuild_id
@@ -2295,7 +2370,7 @@ msgstr "رها کردن"
 #: code:addons/mrp/static/src/components/bom_overview_display_filter/mrp_bom_overview_display_filter.xml:0
 #: code:addons/mrp/static/src/components/wo_list_view_dropdown/wo_list_view_dropdown.js:0
 msgid "Display"
-msgstr ""
+msgstr "نمایش"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_change_production_qty__display_name
@@ -2453,21 +2528,23 @@ msgid ""
 "Each operation can have multiple steps (scan products, view instructions) or "
 "even quality checks."
 msgstr ""
+"هر عملیات می‌تواند چند مرحله (اسکن محصولات، مشاهده دستورالعمل‌ها) یا حتی "
+"بررسی‌های کیفی داشته باشد."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Edit Serial Numbers"
-msgstr ""
+msgstr "ویرایش شماره‌های سریال"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Edit generated serial numbers"
-msgstr ""
+msgstr "ویرایش شماره‌های سریال ایجادشده"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_warehouse_orderpoint__effective_bom_id
 msgid "Effective Bill of Materials"
-msgstr ""
+msgstr "صورت مواد اولیه مؤثر"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter_productivity__loss_type
@@ -2485,6 +2562,8 @@ msgid ""
 "Either the Bill of Materials set directly or the one computed to be used by "
 "this replenishment"
 msgstr ""
+"صورت مواد اولیه‌ای که مستقیماً تنظیم شده یا صورت مواد اولیه‌ای که برای این "
+"تأمین موجودی محاسبه شده است"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__date_finished
@@ -2506,13 +2585,13 @@ msgstr "خرابی تجهیزات"
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_workorder__cost_mode__estimated
 msgid "Estimated"
-msgstr ""
+msgstr "تخمینی"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/report/mrp_report_bom_structure.py:0
 msgid "Estimated %(date)s %(workcenter_name)s"
-msgstr ""
+msgstr "تخمینی %(date)s %(workcenter_name)s"
 
 #. module: mrp
 #. odoo-python
@@ -2565,19 +2644,19 @@ msgstr "مدت مورد انتظار"
 #. odoo-python
 #: code:addons/mrp/models/mrp_bom.py:0
 msgid "Exploded BoM Lines"
-msgstr ""
+msgstr "سطرهای بازشده صورت مواد اولیه"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__extra_html
 msgid "Extra Content"
-msgstr ""
+msgstr "محتوای اضافی"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_line_view_list
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_line_view_pivot
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_line_view_search
 msgid "Final Product"
-msgstr ""
+msgstr "محصول نهایی"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__move_finished_ids
@@ -2602,7 +2681,7 @@ msgstr "برچسب محصول نهایی (ZPL)"
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_finished_product_label_layout
 msgid "Finished Product Label Layout"
-msgstr ""
+msgstr "چیدمان برچسب محصول نهایی"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__move_finished_ids
@@ -2679,6 +2758,14 @@ msgid ""
 "Otherwise, this includes goods stored in any Stock Location with 'internal' "
 "type."
 msgstr ""
+"مقدار پیش‌بینی‌شده (محاسبه‌شده به صورت موجودی در دست - خروجی + ورودی - مقدار "
+"قابل حذف)\n"
+"در زمینه‌ای با یک مکان انباری واحد، این مقدار شامل کالاهای ذخیره‌شده در این "
+"مکان یا هر یک از زیرمجموعه‌های آن است.\n"
+"در زمینه‌ای با یک انبار واحد، این مقدار شامل کالاهای ذخیره‌شده در مکان انباری "
+"آن انبار یا هر یک از زیرمجموعه‌های آن است.\n"
+"در غیر این صورت، این مقدار شامل کالاهای ذخیره‌شده در هر مکان انباری از نوع "
+"'داخلی' است."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
@@ -2693,12 +2780,12 @@ msgstr "مسئله پیش بینی شده"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__forecasted_location_id
 msgid "Forecasted Location"
-msgstr ""
+msgstr "مکان پیش‌بینی"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__print_format
 msgid "Format"
-msgstr ""
+msgstr "فرمت"
 
 #. module: mrp
 #. odoo-javascript
@@ -2748,7 +2835,7 @@ msgstr "ایجاد"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Generate Lot Number"
-msgstr ""
+msgstr "ایجاد سری ساخت"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
@@ -2820,12 +2907,12 @@ msgstr "دارای خطوط برنامه‌ریزی"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__has_conflicts
 msgid "Has conflicts"
-msgstr ""
+msgstr "دارای تداخل"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__has_planning_issues
 msgid "Has planning issues"
-msgstr ""
+msgstr "دارای مشکل برنامه‌ریزی"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workcenter__costs_hour
@@ -2927,6 +3014,8 @@ msgid ""
 "If active, registering production on a work order will automatically unblock "
 "the next work order if it is blocked."
 msgstr ""
+"در صورت فعال بودن، ثبت تولید در یک سفارش کار، سفارش کار بعدی را در صورت "
+"مسدود بودن به‌طور خودکار رفع انسداد می‌کند."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_bom__message_needaction
@@ -2962,9 +3051,9 @@ msgid ""
 "next procurement) is cancelled or split, the move generated by this move "
 "will too"
 msgstr ""
-"اگر علامت زده شود، زمانی که جابجایی قبلی جابجایی (که توسط تهیه بعدی تولید "
-"شده بود) لغو یا تقسیم شود، جابجایی تولید شده توسط این جابجایی نیز لغو یا "
-"تقسیم خواهد شد"
+"اگر علامت زده شود، زمانی که جابجایی قبلی جابجایی (که توسط تهیه بعدی تولید شده "
+"بود) لغو یا تقسیم شود، جابجایی تولید شده توسط این جابجایی نیز لغو یا تقسیم "
+"خواهد شد"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workcenter__active
@@ -3038,7 +3127,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/mrp/report/mrp_report_bom_structure.py:0
 msgid "Impossible to plan. Please check the workcenter availabilities."
-msgstr ""
+msgstr "برنامه‌ریزی ممکن نیست. لطفاً در دسترس بودن مرکز کار را بررسی کنید."
 
 #. module: mrp
 #. odoo-javascript
@@ -3063,12 +3152,12 @@ msgstr "در حال حمل و نقل"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.product_view_search_catalog
 msgid "In the BoM"
-msgstr ""
+msgstr "در صورت مواد اولیه"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.product_view_search_catalog
 msgid "In the MO"
-msgstr ""
+msgstr "در سفارش تولید"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__date_deadline
@@ -3082,7 +3171,7 @@ msgstr ""
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__product_default_code
 msgid "Internal Reference"
-msgstr ""
+msgstr "مرجع داخلی"
 
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.action_mrp_production_moves
@@ -3092,7 +3181,7 @@ msgstr "انتقالات انبارداری"
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_route
 msgid "Inventory Route"
-msgstr ""
+msgstr "مسیر انبار"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workorder__move_line_ids
@@ -3102,17 +3191,17 @@ msgstr "حرکت‌های موجودی که باید یک شماره سریال 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__validate_button_style__invisible
 msgid "Invisible"
-msgstr ""
+msgstr "پنهان"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__is_delayed
 msgid "Is Delayed"
-msgstr ""
+msgstr "تأخیر دارد"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__is_due_today
 msgid "Is Due Today"
-msgstr ""
+msgstr "موعد آن امروز است"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__message_is_follower
@@ -3138,7 +3227,7 @@ msgstr "قفل شده"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__is_planned
 msgid "Is Planned"
-msgstr ""
+msgstr "برنامه‌ریزی شده است"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter_productivity_loss__manual
@@ -3197,7 +3286,7 @@ msgstr "کیت"
 #. module: mrp
 #: model:ir.actions.server,name:mrp.action_print_labels
 msgid "Labels"
-msgstr ""
+msgstr "برچسب‌ها"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_workorder
@@ -3300,7 +3389,7 @@ msgstr "فعالیتهای اخیر"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 msgid "Late Availability"
-msgstr ""
+msgstr "در دسترس بودن با تأخیر"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
@@ -3343,12 +3432,12 @@ msgstr "خط مصرف خطا"
 #. module: mrp
 #: model:ir.model,name:mrp.model_product_uom
 msgid "Link between products and their UoMs"
-msgstr ""
+msgstr "ارتباط میان محصولات و واحدهای اندازه‌گیری آن‌ها"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "List view of detailed operations"
-msgstr ""
+msgstr "نمای لیست عملیات تفصیلی"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_warn_insufficient_qty_unbuild__location_id
@@ -3358,7 +3447,7 @@ msgstr "مکان"
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__forecasted_location_id
 msgid "Location used in the computation of the forecast."
-msgstr ""
+msgstr "مکانی که در محاسبه پیش‌بینی استفاده می‌شود."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_unbuild__location_id
@@ -3469,7 +3558,7 @@ msgstr "گزارش کلی تولید"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 msgid "MO Pending"
-msgstr ""
+msgstr "سفارش تولید در انتظار"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__reservation_state
@@ -3484,13 +3573,13 @@ msgstr "آماده تولید"
 #. module: mrp
 #: model:mail.message.subtype,name:mrp.mt_mo_state
 msgid "MO State"
-msgstr ""
+msgstr "وضعیت سفارش تولید"
 
 #. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/widgets/mrp_boolean_icon_field.js:0
 msgid "MRP Boolean Icon"
-msgstr ""
+msgstr "آیکون بولی MRP"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_res_config_settings__group_mrp_routings
@@ -3511,7 +3600,7 @@ msgstr "مدیریت عملیات سفارش کار"
 #: model:res.groups,comment:mrp.group_mrp_manager
 msgid ""
 "Manage the manufacturing processes and generate reports on those processes."
-msgstr ""
+msgstr "فرایندهای تولید را مدیریت کنید و از آن‌ها گزارش تهیه کنید."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_routing_workcenter__time_cycle_manual
@@ -3646,7 +3735,7 @@ msgstr "سفارشات تولید"
 #. module: mrp
 #: model:ir.module.module,summary:base.module_mrp
 msgid "Manufacturing Orders & BOMs"
-msgstr ""
+msgstr "سفارش‌های تولید و صورت‌های مواد اولیه"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
@@ -3673,6 +3762,11 @@ msgid ""
 "                In the Shop Floor application, you can choose the work "
 "centers you want to manage at your work station."
 msgstr ""
+"عملیات تولید در مراکز کار انجام می‌شوند. یک مرکز کار می‌تواند\n"
+"                نماینده کارگران و/یا ماشین‌آلات باشد. مراکز کار برای هزینه‌یابی"
+"، زمان‌بندی، برنامه‌ریزی ظرفیت و غیره استفاده می‌شوند.\n"
+"                در برنامه سطح کارگاه می‌توانید مراکز کاری را که می‌خواهید در "
+"ایستگاه کاری خود مدیریت کنید انتخاب کنید."
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.mrp_workcenter_kanban_action
@@ -3684,6 +3778,12 @@ msgid ""
 "centers you want to manage at your work station.\n"
 "                They can be defined via the configuration menu."
 msgstr ""
+"عملیات تولید در مراکز کار انجام می‌شوند. یک مرکز کار می‌تواند\n"
+"                نماینده کارگران و/یا ماشین‌آلات باشد. مراکز کار برای هزینه‌یابی"
+"، زمان‌بندی، برنامه‌ریزی ظرفیت و غیره استفاده می‌شوند.\n"
+"                در برنامه سطح کارگاه می‌توانید مراکز کاری را که می‌خواهید در "
+"ایستگاه کاری خود مدیریت کنید انتخاب کنید.\n"
+"                مراکز کار را می‌توان از منوی پیکربندی تعریف کرد."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__reservation_state
@@ -3733,12 +3833,12 @@ msgstr "در دسترس بودن مواد"
 #: model:ir.model.fields,help:mrp.field_mrp_unbuild__activity_type_icon
 #: model:ir.model.fields,help:mrp.field_mrp_workorder__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "آیکون Material Symbols، برای مثال checklist"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_split__max_batch_size
 msgid "Max Batch Size"
-msgstr ""
+msgstr "حداکثر اندازه دسته"
 
 #. module: mrp
 #: model:ir.actions.server,name:mrp.action_production_order_merge
@@ -3785,13 +3885,13 @@ msgstr "متفرقه"
 #. odoo-javascript
 #: code:addons/mrp/static/src/widgets/mrp_bom_popover.xml:0
 msgid "Missing route info for components."
-msgstr ""
+msgstr "اطلاعات مسیر قطعات وجود ندارد."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning_line__move_id
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__move_ids
 msgid "Move"
-msgstr ""
+msgstr "انتقال"
 
 #. module: mrp
 #. odoo-python
@@ -3843,7 +3943,7 @@ msgstr "موعد نهای فعالیت من"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 msgid "My MOs"
-msgstr ""
+msgstr "سفارش‌های تولید من"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_group__name
@@ -3853,7 +3953,7 @@ msgstr "نام"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__never_product_template_attribute_value_ids
 msgid "Never attribute values"
-msgstr ""
+msgstr "مقادیر مشخصه «هرگز»"
 
 #. module: mrp
 #. odoo-python
@@ -3909,19 +4009,19 @@ msgstr "نوع فعالیت بعدی"
 #. module: mrp
 #: model:res.groups.privilege,placeholder:mrp.res_groups_privilege_manufacturing
 msgid "No"
-msgstr ""
+msgstr "خیر"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/stock_rule.py:0
 msgid "No BoM Found"
-msgstr ""
+msgstr "صورت مواد اولیه‌ای یافت نشد"
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.mrp_routing_action
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
 msgid "No Operations Yet !"
-msgstr ""
+msgstr "هنوز عملیاتی وجود ندارد!"
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.mrp_bom_form_action
@@ -3965,7 +4065,7 @@ msgstr "هیچ سفارش ساخته نشده ای پیدا نشد"
 #. odoo-python
 #: code:addons/mrp/wizard/mrp_production_serial_numbers.py:0
 msgid "No valid serial numbers provided."
-msgstr ""
+msgstr "شماره سریال معتبری ارائه نشده است."
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.action_mrp_workorder_production
@@ -4004,7 +4104,7 @@ msgstr "در دسترس نیست"
 #. odoo-javascript
 #: code:addons/mrp/static/src/widgets/mrp_bom_popover.xml:0
 msgid "Not Available:"
-msgstr ""
+msgstr "ناموجود:"
 
 #. module: mrp
 #. odoo-python
@@ -4036,8 +4136,8 @@ msgid ""
 "Note that product(s): '%s' is/are still linked to active Bill of Materials, "
 "which means that the product can still be used on it/them."
 msgstr ""
-"توجه داشته باشید که محصول(ها): '%s' همچنان به فهرست مواد فعال مرتبط است/"
-"هستند، که به این معنی است که محصول همچنان می‌تواند در آن/آن‌ها استفاده شود."
+"توجه داشته باشید که محصول(ها): '%s' همچنان به فهرست مواد فعال مرتبط است/هستند"
+"، که به این معنی است که محصول همچنان می‌تواند در آن/آن‌ها استفاده شود."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__message_needaction_counter
@@ -4052,7 +4152,7 @@ msgstr "تعداد اقدامات"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__count_mo_in_progress
 msgid "Number of Manufacturing Orders In Progress"
-msgstr ""
+msgstr "تعداد سفارش‌های تولید در حال انجام"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__count_mo_late
@@ -4062,7 +4162,7 @@ msgstr "تعداد سفارش‌های تولید با تاخیر"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__count_mo_to_close
 msgid "Number of Manufacturing Orders To Close"
-msgstr ""
+msgstr "تعداد سفارش‌های تولید آماده بستن"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__count_mo_waiting
@@ -4087,12 +4187,12 @@ msgstr "تعداد بازگشایی‌ها"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__mrp_production_all_child_count
 msgid "Number of all generated MO"
-msgstr ""
+msgstr "تعداد کل سفارش‌های تولید ایجادشده"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__mrp_production_all_child_done_count
 msgid "Number of done all generated MO"
-msgstr ""
+msgstr "تعداد سفارش‌های تولید ایجادشده‌ای که انجام شده‌اند"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__message_has_error_counter
@@ -4135,6 +4235,8 @@ msgid ""
 "Number of pieces that can be produced in parallel for this product or for "
 "all, depending on the unit."
 msgstr ""
+"تعداد واحدهایی که بسته به واحد اندازه‌گیری، می‌توان به‌صورت موازی برای این "
+"محصول یا همه محصولات تولید کرد."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__mrp_production_source_count
@@ -4230,6 +4332,77 @@ msgid ""
 "manufacturing operations.\n"
 "\n"
 msgstr ""
+"برنامه‌ریزی منابع تولید Odoo\n"
+"----------------------------\n"
+"\n"
+"صورت مواد اولیه را مدیریت کنید، سفارش‌های تولید را برنامه‌ریزی کنید و سفارش‌های "
+"کار را\n"
+"با برنامه <a href=\"https://www.odoo.com/app/manufacturing\">MRP متن‌باز</a> "
+"Odoo پیگیری کنید.\n"
+"\n"
+"همه عملیات مونتاژ یا تولید خود را با Odoo مدیریت کنید. سفارش‌های تولید و "
+"سفارش‌های کار را\n"
+"به‌صورت خودکار زمان‌بندی کنید. برنامه پیشنهادی را با نماهای هوشمند کانبان و "
+"گانت\n"
+"بررسی کنید. با قابلیت‌های پیشرفته تحلیلی، گلوگاه‌های ظرفیت منابع و مکان‌های "
+"انبار را\n"
+"شناسایی کنید.\n"
+"\n"
+"زمان‌بندی کارآمد سفارش‌های تولید\n"
+"--------------------------------\n"
+"\n"
+"سفارش‌های تولید و سفارش‌های کار را بر اساس قوانین تأمین، مقادیر پیش‌بینی‌شده و\n"
+"تقاضای وابسته (تقاضا برای یک قطعه بر اساس قطعه دیگری که آن را مصرف می‌کند)\n"
+"به‌صورت خودکار زمان‌بندی کنید.\n"
+"\n"
+"تعریف داده‌های پایه انعطاف‌پذیر\n"
+"-------------------------------\n"
+"\n"
+"با انعطاف کامل، صورت مواد اولیه چندسطحی، مسیر تولید اختیاری، تغییرات نسخه و\n"
+"صورت مواد اولیه مجازی (فانتوم) ایجاد کنید. می‌توانید از صورت مواد اولیه برای "
+"کیت‌ها یا\n"
+"سفارش‌های تولید استفاده کنید.\n"
+"\n"
+"انعطاف‌پذیری در همه عملیات\n"
+"--------------------------\n"
+"\n"
+"همه عملیات پیشنهادی را در هر مرحله از پیشرفت کار به‌صورت دستی ویرایش کنید. با "
+"Odoo\n"
+"دیگر گرفتار یک سیستم خشک و انعطاف‌ناپذیر نخواهید شد.\n"
+"\n"
+"زمان‌بندی سفارش‌های کار\n"
+"-----------------------\n"
+"\n"
+"ظرفیت منابع را بررسی کنید و گلوگاه‌ها را برطرف کنید. مسیرهای تولید را تعریف "
+"کنید و\n"
+"زمان کاری و ظرفیت منابع خود را برنامه‌ریزی کنید. نیازمندی‌های منابع و گلوگاه‌ها "
+"را\n"
+"به‌سرعت شناسایی کنید تا تولید شما با تاریخ‌های زمان‌بندی‌شده تحویل هماهنگ باشد.\n"
+"\n"
+"\n"
+"رابط کاربری کارآمد\n"
+"------------------\n"
+"\n"
+"سفارش‌های تولید و سفارش‌های کار را به شیوه دلخواه خود سازمان‌دهی کنید. سفارش‌های "
+"بعدی را\n"
+"از نمای لیست پردازش کنید، در نمای تقویم کنترل کنید و زمان‌بندی پیشنهادی را\n"
+"در نمای گانت ویرایش کنید.\n"
+"\n"
+"\n"
+"تحلیل‌های انبار و تولید\n"
+"-----------------------\n"
+"\n"
+"روند تغییر ارزش موجودی را متناسب با پیشرفت فعالیت‌های تولیدی در فرایند\n"
+"تبدیل پیگیری کنید.\n"
+"\n"
+"یکپارچگی کامل با عملیات\n"
+"-----------------------\n"
+"\n"
+"با یکپارچگی کامل با برنامه‌های فروش و خرید، برنامه‌ریزی منابع تولید خود را "
+"دقیق کنید.\n"
+"یکپارچگی با حسابداری امکان ارزش‌گذاری بلادرنگ حسابداری و گزارش‌گیری دقیق‌تر از\n"
+"هزینه‌ها و درآمدهای عملیات تولیدی شما را فراهم می‌کند.\n"
+"\n"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
@@ -4240,8 +4413,8 @@ msgid ""
 "                                barcode operator and configure the routing "
 "of the reports."
 msgstr ""
-"اودوو به صورت پیش‌فرض یک پیش‌نمایش PDF باز می‌کند. اگر می‌خواهید بلافاصله چاپ "
-"کنید،\n"
+"اودوو به صورت پیش‌فرض یک پیش‌نمایش PDF باز می‌کند. اگر می‌خواهید بلافاصله چاپ کنید"
+"،\n"
 "                                برنامه IoT را روی کامپیوتری که در همان شبکه "
 "محلی با اپراتور بارکد قرار دارد نصب کنید \n"
 "                                و مسیر‌یابی گزارش‌ها را پیکربندی کنید."
@@ -4261,7 +4434,7 @@ msgstr "موجود"
 #: code:addons/mrp/models/mrp_production.py:0
 msgid ""
 "Only manufacturing orders in either a draft or confirmed state can be merged"
-msgstr ""
+msgstr "فقط سفارش‌های تولید در وضعیت پیش‌نویس یا تأییدشده را می‌توان ادغام کرد"
 
 #. module: mrp
 #. odoo-python
@@ -4298,7 +4471,7 @@ msgstr "نوع عملیات"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_routing_workcenter_form_view
 msgid "Operation..."
-msgstr ""
+msgstr "عملیات..."
 
 #. module: mrp
 #. odoo-javascript
@@ -4328,7 +4501,7 @@ msgstr "عملیات"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__operation_count
 msgid "Operations Count"
-msgstr ""
+msgstr "تعداد عملیات"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
@@ -4407,22 +4580,22 @@ msgstr "موثر بودن کلی تجهیزات: بدون زمان کار یا �
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_package
 msgid "Package"
-msgstr ""
+msgstr "بسته"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
 msgid "Package Content"
-msgstr ""
+msgstr "محتویات بسته"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__package_history_ids
 msgid "Package History"
-msgstr ""
+msgstr "تاریخچه بسته"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
 msgid "Package Label"
-msgstr ""
+msgstr "برچسب بسته"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
@@ -4435,17 +4608,17 @@ msgstr "بارکد بسته‌بندی"
 #: model:ir.actions.report,name:mrp.action_report_mrp_packages
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Packages"
-msgstr ""
+msgstr "بسته‌ها"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__packages_count
 msgid "Packages Count"
-msgstr ""
+msgstr "تعداد بسته‌ها"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__packaging_id
 msgid "Packaging"
-msgstr ""
+msgstr "بسته‌بندی"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_line__bom_id
@@ -4455,7 +4628,7 @@ msgstr "صورت مواد اولیه مادر"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_group__parent_ids
 msgid "Parent Manufacturing Orders"
-msgstr ""
+msgstr "سفارش‌های تولید والد"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_line__parent_product_tmpl_id
@@ -4505,7 +4678,7 @@ msgstr "قطعات را انتخاب کنید و سپس تولید کنید"
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__stock_warehouse__manufacture_steps__pbm
 msgid "Pick components then manufacture (2 steps)"
-msgstr ""
+msgstr "برداشت قطعات و سپس تولید (2 مرحله‌ای)"
 
 #. module: mrp
 #. odoo-python
@@ -4516,7 +4689,7 @@ msgstr "برداشتن قطعات، تولید و سپس ذخیره محصولا
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__stock_warehouse__manufacture_steps__pbm_sam
 msgid "Pick components, manufacture, then store products (3 steps)"
-msgstr ""
+msgstr "برداشت قطعات، تولید و سپس انبار کردن محصولات (3 مرحله‌ای)"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_warehouse__pbm_mto_pull_id
@@ -4560,7 +4733,7 @@ msgstr "طرح"
 #. odoo-javascript
 #: code:addons/mrp/static/src/views/mrp_workorder_kanban/mrp_workorder_kanban_controller.xml:0
 msgid "Plan MO"
-msgstr ""
+msgstr "برنامه‌ریزی سفارش تولید"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_kanban
@@ -4571,12 +4744,12 @@ msgstr "برنامه ریزی سفارش‌ها"
 #. odoo-javascript
 #: code:addons/mrp/static/src/views/mrp_workorder_kanban/mrp_workorder_kanban_header.xml:0
 msgid "Plan Work Order"
-msgstr ""
+msgstr "برنامه‌ریزی سفارش کار"
 
 #. module: mrp
 #: model:ir.actions.server,name:mrp.action_plan_at_date
 msgid "Plan at Date"
-msgstr ""
+msgstr "برنامه‌ریزی در تاریخ"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.res_config_settings_view_form
@@ -4593,7 +4766,7 @@ msgstr "برنامه ریزی شده"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__date_start
 msgid "Planned Date"
-msgstr ""
+msgstr "تاریخ برنامه‌ریزی‌شده"
 
 #. module: mrp
 #. odoo-javascript
@@ -4602,6 +4775,8 @@ msgid ""
 "Planned cost before the MO is done. Once the MO is done its actual cost "
 "based on consumption."
 msgstr ""
+"هزینه برنامه‌ریزی‌شده پیش از انجام سفارش تولید. پس از انجام سفارش تولید، هزینه "
+"واقعی آن بر اساس مصرف محاسبه می‌شود."
 
 #. module: mrp
 #: model:ir.ui.menu,name:mrp.mrp_planning_menu_root
@@ -4613,13 +4788,14 @@ msgstr "برنامه ریزی"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_workorder_form_view_filter
 msgid "Planning Issues"
-msgstr ""
+msgstr "مشکلات برنامه‌ریزی"
 
 #. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/widgets/workorder_planning_status.xml:0
 msgid "Planning issue: this work order is scheduled before a dependency"
 msgstr ""
+"مشکل برنامه‌ریزی: این سفارش کار پیش از یکی از پیش‌نیازهایش زمان‌بندی شده است"
 
 #. module: mrp
 #: model:product.template,name:mrp.product_product_plastic_laminate_product_template
@@ -4630,7 +4806,7 @@ msgstr "لمینیت پلاستیک"
 #. odoo-python
 #: code:addons/mrp/models/stock_move.py:0
 msgid "Please enter a positive quantity."
-msgstr ""
+msgstr "لطفاً مقدار مثبتی وارد کنید."
 
 #. module: mrp
 #. odoo-python
@@ -4646,18 +4822,21 @@ msgid ""
 "It will allow us to retrieve the lots/serial numbers of the correct "
 "components and/or byproducts."
 msgstr ""
+"لطفاً یک سفارش تولید مشخص کنید.\n"
+"با این کار می‌توانیم شماره‌های سری ساخت یا سریال قطعات یا محصولات جانبی صحیح را "
+"بازیابی کنیم."
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "Please specify a quantity greater than 0."
-msgstr ""
+msgstr "لطفاً مقداری بزرگ‌تر از 0 وارد کنید."
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "Please specify the produced serial numbers."
-msgstr ""
+msgstr "لطفاً شماره‌های سریال تولیدشده را مشخص کنید."
 
 #. module: mrp
 #: model:product.template,name:mrp.product_product_wood_ply_product_template
@@ -4692,22 +4871,22 @@ msgstr "پیش‌تولید"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_serials_form
 msgid "Prepare MO"
-msgstr ""
+msgstr "آماده‌سازی سفارش تولید"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__previous_date_start
 msgid "Previous Date Start"
-msgstr ""
+msgstr "تاریخ شروع قبلی"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__pricelist_id
 msgid "Pricelist"
-msgstr ""
+msgstr "لیست قیمت"
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__validate_button_style__primary
 msgid "Primary"
-msgstr ""
+msgstr "اصلی"
 
 #. module: mrp
 #. odoo-javascript
@@ -4719,27 +4898,27 @@ msgstr "چاپ"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__print_packaging
 msgid "Print Packaging"
-msgstr ""
+msgstr "چاپ بسته‌بندی"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__with_price
 msgid "Print With Price"
-msgstr ""
+msgstr "چاپ همراه با قیمت"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
 msgid "Print label as:"
-msgstr ""
+msgstr "چاپ برچسب به‌صورت:"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_finished_product_label_layout__print_packaging
 msgid "Print labels with each delivery order line's packaging."
-msgstr ""
+msgstr "چاپ برچسب‌ها همراه با بسته‌بندی هر سطر سفارش تحویل."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
 msgid "Print on \"Put in Pack\""
-msgstr ""
+msgstr "چاپ هنگام «قرار دادن در بسته»"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
@@ -4807,7 +4986,7 @@ msgstr "تولید شده"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
 msgid "Produced Quantity"
-msgstr ""
+msgstr "مقدار تولیدشده"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_serials__serial_numbers
@@ -4847,7 +5026,7 @@ msgstr "محصول"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
 msgid "Product Barcode"
-msgstr ""
+msgstr "بارکد محصول"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__capacity_ids
@@ -4859,7 +5038,7 @@ msgstr "ظرفیت‌های محصول"
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0
 msgid "Product Documents"
-msgstr ""
+msgstr "اسناد محصول"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_move__product_virtual_available
@@ -4889,7 +5068,7 @@ msgstr "انتقال محصول (سطر انتقال کوجودی)"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__product_name
 msgid "Product Name"
-msgstr ""
+msgstr "نام محصول"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_move__product_qty_available
@@ -4904,7 +5083,7 @@ msgstr "محصول تجدید موجودی"
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_replenish_mixin
 msgid "Product Replenish Mixin"
-msgstr ""
+msgstr "میکسین تأمین موجودی محصول"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_line__product_tmpl_id
@@ -4915,12 +5094,12 @@ msgstr "قالب محصول"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__product_tmpl_ids
 msgid "Product Tmpl"
-msgstr ""
+msgstr "قالب محصول"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__product_uom_ids
 msgid "Product Uom"
-msgstr ""
+msgstr "واحد اندازه‌گیری محصول"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_product_product
@@ -4937,7 +5116,7 @@ msgstr "محصول برای ساخت..."
 #. module: mrp
 #: model:ir.model.constraint,message:mrp.constraint_mrp_workcenter_capacity_workcenter_product_product_uom_unique
 msgid "Product/Unit capacity should be unique for each workcenter."
-msgstr ""
+msgstr "ظرفیت محصول/واحد باید برای هر مرکز کار یکتا باشد."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_serials__production_id
@@ -4960,14 +5139,14 @@ msgstr "تاریخ تولید"
 #. odoo-python
 #: code:addons/mrp/models/stock_rule.py:0
 msgid "Production End Date"
-msgstr ""
+msgstr "تاریخ پایان تولید"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_production_group
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__production_group_id
 #: model:ir.model.fields,field_description:mrp.field_stock_picking__production_group_id
 msgid "Production Group"
-msgstr ""
+msgstr "گروه تولید"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_view
@@ -5000,7 +5179,7 @@ msgstr "سفارش تولید برای محصولات نهایی"
 #. odoo-python
 #: code:addons/mrp/models/stock_rule.py:0
 msgid "Production Start Date"
-msgstr ""
+msgstr "تاریخ شروع تولید"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__production_state
@@ -5082,7 +5261,7 @@ msgstr "پخش کنسل و تقسیم"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__properties
 msgid "Properties"
-msgstr ""
+msgstr "ویژگی‌ها"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_res_config_settings__module_quality_control
@@ -5149,7 +5328,7 @@ msgstr "در حال تولید مقدار"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__qty_ready
 msgid "Quantity Ready"
-msgstr ""
+msgstr "تعداد آماده"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__qty_remaining
@@ -5177,6 +5356,8 @@ msgid ""
 "active on the bill of materials, recording quantities will unblock the next "
 "operation."
 msgstr ""
+"مقداری که تاکنون در این سفارش کار پردازش شده است. اگر تولید پیوسته در صورت "
+"مواد اولیه فعال باشد، ثبت مقادیر، عملیات بعدی را رفع انسداد می‌کند."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__production_capacity
@@ -5187,7 +5368,7 @@ msgstr "مقداری که می‌توان با موجودی فعلی اجزا ت
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__move_quantity
 msgid "Quantity to print"
-msgstr ""
+msgstr "تعداد برای چاپ"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_workorder
@@ -5259,7 +5440,7 @@ msgstr "مرجع‌"
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_reference
 msgid "Reference between stock documents"
-msgstr ""
+msgstr "ارجاع بین اسناد انبار"
 
 #. module: mrp
 #: model:ir.model.constraint,message:mrp.constraint_mrp_production_name_uniq
@@ -5285,7 +5466,7 @@ msgstr "مراجع"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_tree_editable_view
 msgid "Remaining"
-msgstr ""
+msgstr "باقی‌مانده"
 
 #. module: mrp
 #. odoo-javascript
@@ -5296,13 +5477,13 @@ msgstr "روزهای باقی مانده"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.workcenter_line_kanban
 msgid "Remaining Time"
-msgstr ""
+msgstr "زمان باقی‌مانده"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__remaining_time
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__remaining_time
 msgid "Remaining Working Time"
-msgstr ""
+msgstr "زمان کاری باقی‌مانده"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_routing_workcenter__cycle_number
@@ -5337,12 +5518,12 @@ msgstr "گزارش"
 #: model:ir.actions.server,name:mrp.mrp_production_action_reserve
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_tree_view
 msgid "Reserve"
-msgstr ""
+msgstr "رزرو"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Reset to Draft"
-msgstr ""
+msgstr "بازنشانی به پیش‌نویس"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__resource_id
@@ -5391,7 +5572,7 @@ msgstr "مراکز کار خطوط تولید"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__rows
 msgid "Rows"
-msgstr ""
+msgstr "سطرها"
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.mrp_routing_action
@@ -5400,6 +5581,8 @@ msgid ""
 "Run your Shop Floor with work orders for each operation defined on your bill "
 "of material."
 msgstr ""
+"کارگاه تولید خود را با سفارش‌های کار برای هر عملیات تعریف‌شده در صورت مواد "
+"اولیه اداره کنید."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__message_has_sms_error
@@ -5414,7 +5597,7 @@ msgstr "خطای تحویل پیامک"
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workcenter__barcode
 msgid "Scan to select the workcenter in shopfloor."
-msgstr ""
+msgstr "برای انتخاب مرکز کار در سطح کارگاه، اسکن کنید."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_split_line__date
@@ -5468,7 +5651,7 @@ msgstr "جستجوی صورت مواد اولیه"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_line_view_search
 msgid "Search BoM Line"
-msgstr ""
+msgstr "جستجوی سطر صورت مواد اولیه"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
@@ -5488,7 +5671,7 @@ msgstr "مراکز کاری mrp را جستجو کنید"
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__validate_button_style__secondary
 msgid "Secondary"
-msgstr ""
+msgstr "ثانویه"
 
 #. module: mrp
 #. odoo-python
@@ -5503,6 +5686,8 @@ msgid ""
 "Select to customise operation dependencies. When checked, operations will be "
 "in parallel by default."
 msgstr ""
+"برای سفارشی‌سازی وابستگی‌های عملیات انتخاب کنید. در صورت انتخاب، عملیات به‌طور "
+"پیش‌فرض به‌صورت موازی انجام می‌شوند."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__sequence
@@ -5527,7 +5712,7 @@ msgstr "شماره های سریال"
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "Serial number(s) for product %(product_name)s already produced"
-msgstr ""
+msgstr "شماره سریال(های) محصول %(product_name)s قبلاً تولید شده است"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_change_production_qty_wizard
@@ -5540,17 +5725,17 @@ msgstr "تنظیم تعداد"
 msgid ""
 "Set a quantity that is smaller than the initial demand to split the "
 "manufacturing order."
-msgstr ""
+msgstr "برای تقسیم سفارش تولید، مقداری کمتر از تقاضای اولیه وارد کنید."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_replenishment_tree_view
 msgid "Set as Bill of Materials"
-msgstr ""
+msgstr "تنظیم به‌عنوان صورت مواد اولیه"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Set to In Progress"
-msgstr ""
+msgstr "تغییر به در حال انجام"
 
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.action_mrp_configuration
@@ -5589,22 +5774,22 @@ msgstr "نمایش ستون BoM"
 #: model:ir.model.fields,field_description:mrp.field_product_replenish__show_bom
 #: model:ir.model.fields,field_description:mrp.field_stock_replenish_mixin__show_bom
 msgid "Show Bom"
-msgstr ""
+msgstr "نمایش صورت مواد اولیه"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_replenishment_info__show_bom_tab
 msgid "Show Bom Tab"
-msgstr ""
+msgstr "نمایش زبانه صورت مواد اولیه"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__show_copy_operations_button
 msgid "Show Copy Operations Button"
-msgstr ""
+msgstr "نمایش دکمه کپی عملیات"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Show Details"
-msgstr ""
+msgstr "نمایش جزئیات"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__show_final_lots
@@ -5614,7 +5799,7 @@ msgstr "نمایش دسته‌های نهایی"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__show_generate_bom
 msgid "Show Generate BOM"
-msgstr ""
+msgstr "نمایش ایجاد صورت مواد اولیه"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__show_lock
@@ -5624,18 +5809,18 @@ msgstr "نمایش دکمه‌های قفل/باز کردن قفل"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__show_set_bom_button
 msgid "Show Set Bom Button"
-msgstr ""
+msgstr "نمایش دکمه تنظیم صورت مواد اولیه"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_routing_workcenter__show_time_total
 msgid "Show Total Duration?"
-msgstr ""
+msgstr "نمایش مدت زمان کل؟"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_unbuild_search_view
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 msgid "Show all records whose next activity date is past"
-msgstr ""
+msgstr "نمایش تمام رکوردهایی که تاریخ فعالیت بعدی آنها سپری شده است"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder__show_backorder_lines
@@ -5664,6 +5849,8 @@ msgid ""
 "Some product have invalid variants.\n"
 "\t%(error_message)s"
 msgstr ""
+"برخی محصولات گونه‌های نامعتبر دارند.\n"
+"\t%(error_message)s"
 
 #. module: mrp
 #. odoo-python
@@ -5674,8 +5861,8 @@ msgid ""
 "\n"
 "It’d be a shame to waste all that progress, right?"
 msgstr ""
-"برخی از دستورات کاری قبلاً انجام شده‌اند، بنابراین نمی‌توانید این دستور تولید "
-"را لغو برنامه‌ریزی کنید.\n"
+"برخی از دستورات کاری قبلاً انجام شده‌اند، بنابراین نمی‌توانید این دستور تولید را "
+"لغو برنامه‌ریزی کنید.\n"
 "\n"
 "متاسفانه هدر دادن تمام این پیشرفت واقعاً حیف است، درست است؟"
 
@@ -5780,7 +5967,7 @@ msgstr "تاریخ آغاز"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_tree_editable_view
 msgid "Start date"
-msgstr ""
+msgstr "تاریخ شروع"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__state
@@ -5830,7 +6017,7 @@ msgstr "موجودی پس از قانون ساخت"
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_allocation_report
 msgid "Stock Allocation Report"
-msgstr ""
+msgstr "گزارش تخصیص موجودی"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__production_availability
@@ -5855,7 +6042,7 @@ msgstr "انتقالهای موجودی"
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_package_history
 msgid "Stock Package History"
-msgstr ""
+msgstr "تاریخچه بسته موجودی"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_forecasted_product_product
@@ -5875,7 +6062,7 @@ msgstr "انبار پس از محل تولید"
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_replenishment_info
 msgid "Stock delivery time information"
-msgstr ""
+msgstr "اطلاعات زمان تحویل موجودی"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_report_stock_report_stock_rule
@@ -5896,7 +6083,7 @@ msgstr "زیر فهرست مواد (BoM)"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__subassembly_count
 msgid "Subassembly Count"
-msgstr ""
+msgstr "تعداد زیرمونتاژها"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_res_config_settings__module_mrp_subcontracting
@@ -5959,6 +6146,8 @@ msgid ""
 "Technical field holding the tracking method. False on a storable product "
 "means it's tracked by quantity only."
 msgstr ""
+"فیلد فنی که روش ردیابی را نگه می‌دارد. مقدار False برای یک محصول انبارشدنی به "
+"این معناست که فقط بر اساس مقدار ردیابی می‌شود."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__reserve_visible
@@ -5976,18 +6165,18 @@ msgid ""
 "Technical field used to control the visibility of the 'Copy Existing "
 "Operations' button."
 msgstr ""
+"فیلد فنی که برای کنترل قابلیت نمایش دکمه «کپی عملیات موجود» استفاده می‌شود."
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_bom.py:0
 msgid "Template for Bills of Materials"
-msgstr ""
+msgstr "قالب صورت‌های مواد اولیه"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__is_outdated_bom
 msgid "The BoM has been updated since creation of the MO"
-msgstr ""
-"<span dir=\"rtl\">از زمان ایجاد تولید، فهرست مواد تغییر کرده است</span>"
+msgstr "<span dir=\"rtl\">از زمان ایجاد تولید، فهرست مواد تغییر کرده است</span>"
 
 #. module: mrp
 #. odoo-python
@@ -6009,18 +6198,18 @@ msgstr ""
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "The backorder %s has been created."
-msgstr ""
+msgstr "سفارش معوق %s ایجاد شد."
 
 #. module: mrp
 #: model:ir.model.constraint,message:mrp.constraint_mrp_workcenter_barcode_company_uniq
 msgid "The barcode for a workcenter must be unique per company."
-msgstr ""
+msgstr "بارکد مرکز کار باید در هر شرکت یکتا باشد."
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_bom.py:0
 msgid "The batch size must be positive!"
-msgstr ""
+msgstr "اندازه دسته باید مثبت باشد!"
 
 #. module: mrp
 #. odoo-python
@@ -6034,13 +6223,13 @@ msgstr "پیکربندی فعلی نادرست است زیرا چرخه‌ای �
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__search_date_category__day_2
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 msgid "The day after tomorrow"
-msgstr ""
+msgstr "پس‌فردا"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "The end date cannot be set in the future."
-msgstr ""
+msgstr "تاریخ پایان نمی‌تواند در آینده باشد."
 
 #. module: mrp
 #. odoo-python
@@ -6052,13 +6241,13 @@ msgstr "سفارش تأمین زیر ایجاد شده است"
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "The manufacturing order has been planned."
-msgstr ""
+msgstr "سفارش تولید برنامه‌ریزی شد."
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "The manufacturing order has been unplanned."
-msgstr ""
+msgstr "برنامه‌ریزی سفارش تولید لغو شد."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_bom_line__operation_id
@@ -6118,12 +6307,12 @@ msgstr "مقدار تولید شده ای که در زنجیره سفارش‌ه
 #. odoo-python
 #: code:addons/mrp/models/mrp_workorder.py:0
 msgid "The quantity produced must be positive."
-msgstr ""
+msgstr "مقدار تولیدشده باید مثبت باشد."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workorder__qty_to_produce
 msgid "The quantity to produce in this workorder in the backorders chain."
-msgstr ""
+msgstr "مقدار قابل تولید در این سفارش کار در زنجیره سفارش‌های معوق."
 
 #. module: mrp
 #: model:ir.model.constraint,message:mrp.constraint_mrp_bom_qty_positive
@@ -6139,12 +6328,12 @@ msgstr "مقدار لازم برای بازسازی باید مثبت باشد!"
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__remaining_time
 msgid "The remaining time to finish this production in hours."
-msgstr ""
+msgstr "زمان باقی‌مانده برای اتمام این تولید، بر حسب ساعت."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workorder__remaining_time
 msgid "The remaining time to finish this work order."
-msgstr ""
+msgstr "زمان باقی‌مانده برای اتمام این سفارش کار."
 
 #. module: mrp
 #. odoo-python
@@ -6187,12 +6376,12 @@ msgstr "سهم کل هزینه برای محصولات فرعی سفارش تو�
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_split_form
 msgid "The total should be equal to the quantity to produce."
-msgstr ""
+msgstr "مقدار کل باید برابر با مقدار تولید باشد."
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_routing_workcenter__cost_mode__estimated
 msgid "Theoretical time"
-msgstr ""
+msgstr "زمان تئوریک"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
@@ -6212,7 +6401,7 @@ msgstr "در مرکز کار %s تقویم تعریف‌شده‌ای وجود �
 #. odoo-python
 #: code:addons/mrp/wizard/mrp_production_serial_numbers.py:0
 msgid "There is no serial numbers to apply."
-msgstr ""
+msgstr "شماره سریالی برای اعمال وجود ندارد."
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.action_mrp_unbuild_moves
@@ -6224,6 +6413,8 @@ msgstr "هنوز هیچ جابجایی محصولی انجام نشده است"
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "This MO cannot be planned because it has no Work Orders to Plan."
 msgstr ""
+"این سفارش تولید قابل برنامه‌ریزی نیست، زیرا هیچ سفارش کاری برای برنامه‌ریزی "
+"ندارد."
 
 #. module: mrp
 #. odoo-python
@@ -6292,7 +6483,7 @@ msgstr "این تولید در %s ادغام شده است"
 #. odoo-python
 #: code:addons/mrp/models/mrp_workorder.py:0
 msgid "This production order has been closed."
-msgstr ""
+msgstr "این سفارش تولید بسته شد."
 
 #. module: mrp
 #. odoo-python
@@ -6316,11 +6507,13 @@ msgid ""
 "This work order is planned at the same time as other work orders in this "
 "work center"
 msgstr ""
+"این سفارش کار هم‌زمان با سفارش‌های کار دیگری در این مرکز کار برنامه‌ریزی شده است"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
 msgid "This work order is planned before its blocked by work order(s)"
 msgstr ""
+"این سفارش کار پیش از سفارش(های) کاری که مسدودش کرده‌اند برنامه‌ریزی شده است"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__time_ids
@@ -6340,7 +6533,7 @@ msgstr "ثبت رویداد زمانی"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
 msgid "Time Spent"
-msgstr ""
+msgstr "زمان صرف‌شده"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
@@ -6415,7 +6608,7 @@ msgstr "برای اجرا"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.stock_production_type_kanban
 msgid "To Manufacture"
-msgstr ""
+msgstr "برای تولید"
 
 #. module: mrp
 #. odoo-python
@@ -6427,7 +6620,7 @@ msgstr "برای سفارش"
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_workorder_form_view_filter
 msgid "To Plan"
-msgstr ""
+msgstr "برای برنامه‌ریزی"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
@@ -6439,7 +6632,7 @@ msgstr "برای تولید"
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
 msgid "To Replenish"
-msgstr ""
+msgstr "برای تأمین موجودی"
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__search_date_category__today
@@ -6469,7 +6662,7 @@ msgstr "بالای لایه یک پانل چوبی."
 #: code:addons/mrp/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_bom
 msgid "Total Cost"
-msgstr ""
+msgstr "هزینه کل"
 
 #. module: mrp
 #. odoo-javascript
@@ -6513,7 +6706,7 @@ msgstr "مجموع سفارشات معلق"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_tree_view_backorders
 msgid "Total Produced"
-msgstr ""
+msgstr "کل تولیدشده"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_to_plan
@@ -6530,13 +6723,13 @@ msgstr "تعداد کل"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_tree_view_backorders
 msgid "Total Remaining"
-msgstr ""
+msgstr "کل باقی‌مانده"
 
 #. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/mrp_production_kanban/mrp_production_kanban_header.js:0
 msgid "Total Remaining Time"
-msgstr ""
+msgstr "کل زمان باقی‌مانده"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__workorder_progress_count
@@ -6546,7 +6739,7 @@ msgstr "کل سفارشات در حال اجرا"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_tree_view_backorders
 msgid "Total To Produce"
-msgstr ""
+msgstr "کل مقدار تولید"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_to_plan
@@ -6562,7 +6755,7 @@ msgstr "کل مدت زمان مورد انتظار (بر حسب دقیقه)"
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workorder__cost
 msgid "Total real cost of the work order based on duration and hourly cost."
-msgstr ""
+msgstr "هزینه واقعی کل سفارش کار بر اساس مدت زمان و هزینه ساعتی."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_to_plan
@@ -6592,7 +6785,7 @@ msgstr "گزارش رهگیری"
 #: model:ir.model.fields,field_description:mrp.field_mrp_unbuild__has_tracking
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__product_tracking
 msgid "Tracking Method"
-msgstr ""
+msgstr "روش رهگیری"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_picking
@@ -6607,12 +6800,12 @@ msgstr "انتقالات"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__barcode_format
 msgid "Type"
-msgstr ""
+msgstr "نوع"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__code
 msgid "Type of Operation"
-msgstr ""
+msgstr "نوع عملیات"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__activity_exception_decoration
@@ -6664,6 +6857,8 @@ msgid ""
 "Uncheck this option if you want to create a draft production order on "
 "replenishment, instead of a confirmed one."
 msgstr ""
+"اگر می‌خواهید هنگام تأمین موجودی به‌جای سفارش تولید تأییدشده، سفارش تولید "
+"پیش‌نویس ایجاد شود، تیک این گزینه را بردارید."
 
 #. module: mrp
 #. odoo-javascript
@@ -6761,7 +6956,7 @@ msgstr "بروزرسانی صورت مواد اولیه"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_consumption_warning_form
 msgid "Update Quantities & Validate"
-msgstr ""
+msgstr "به‌روزرسانی مقادیر و تأیید"
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__priority__1
@@ -6786,12 +6981,12 @@ msgstr "استفاده شده در"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_move__production_group_id
 msgid "Used for Productions"
-msgstr ""
+msgstr "استفاده شده برای تولیدها"
 
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.mrp_bom_line_action_used_in_boms
 msgid "Used in BoM"
-msgstr ""
+msgstr "استفاده‌شده در صورت مواد اولیه"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter_productivity__user_id
@@ -6818,7 +7013,7 @@ msgstr "معتبر"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__valid_product_template_attribute_line_ids
 msgid "Valid Product Attribute Lines"
-msgstr ""
+msgstr "سطرهای معتبر مشخصه محصول"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_backorder_form
@@ -6828,7 +7023,7 @@ msgstr "تایید اعتبار"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__validate_button_style
 msgid "Validate Button Style"
-msgstr ""
+msgstr "سبک دکمه تأیید"
 
 #. module: mrp
 #. odoo-javascript
@@ -6844,18 +7039,18 @@ msgstr "فروشنده ABC"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
 msgid "View Planning"
-msgstr ""
+msgstr "مشاهده برنامه‌ریزی"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_view
 msgid "Visible to all"
-msgstr ""
+msgstr "قابل مشاهده برای همه"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_move_line__visual_lot_name
 msgid "Visual Pre-generated Lot"
-msgstr ""
+msgstr "نمایش سری ساخت از پیش ایجادشده"
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__reservation_state__confirmed
@@ -6877,7 +7072,7 @@ msgstr "انبار"
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/bom_overview_control_panel/mrp_bom_overview_control_panel.xml:0
 msgid "Warehouse:"
-msgstr ""
+msgstr "انبار:"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_warn_insufficient_qty_unbuild
@@ -6910,6 +7105,11 @@ msgid ""
 "BoM search. That allows to define stock rules which trigger different "
 "manufacturing orders with different BoMs."
 msgstr ""
+"هنگامی که یک تدارک با مسیر «تولید» دارای نوع عملیات تنظیم‌شده باشد، سعی می‌کند "
+"با استفاده از صورت مواد اولیه‌ای با همان نوع عملیات، برای آن محصول سفارش "
+"تولید ایجاد کند. در غیر این صورت، نوع عملیات در جستجوی صورت مواد اولیه در "
+"نظر گرفته نمی‌شود. این امکان را می‌دهد قوانین موجودی‌ای تعریف کنید که سفارش‌های "
+"تولید مختلف با صورت‌های مواد اولیه مختلف ایجاد کنند."
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_bom__ready_to_produce__asap
@@ -6942,8 +7142,8 @@ msgid ""
 "maintenance alerts, scrap products, etc."
 msgstr ""
 "با کنترل پنل مرکز کار Odoo، کارگر شما می تواند سفارشات کاری را در مغازه شروع "
-"کند و دستورالعمل های کاربرگ را دنبال کند. تست های کیفیت کاملاً در فرآیند "
-"ادغام شده اند. کارگران می توانند حلقه های بازخورد، هشدارهای تعمیر و نگهداری، "
+"کند و دستورالعمل های کاربرگ را دنبال کند. تست های کیفیت کاملاً در فرآیند ادغام "
+"شده اند. کارگران می توانند حلقه های بازخورد، هشدارهای تعمیر و نگهداری، "
 "محصولات ضایعاتی و غیره را راه اندازی کنند."
 
 #. module: mrp
@@ -6952,6 +7152,8 @@ msgid ""
 "Wizard for warning about mismatching expected vs actual component "
 "consumption quantities for MOs"
 msgstr ""
+"ویزارد هشدار درباره مغایرت مقادیر مصرف مورد انتظار و واقعی قطعات در سفارش‌های "
+"تولید"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_production_split_multi
@@ -6992,7 +7194,7 @@ msgstr "مرکز کار"
 #. odoo-python
 #: code:addons/mrp/models/mrp_workcenter.py:0
 msgid "Work Center Blocked: %s"
-msgstr ""
+msgstr "مرکز کار مسدود شد: %s"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_workcenter_capacity
@@ -7019,7 +7221,7 @@ msgstr "نام مرکز کار"
 #. odoo-python
 #: code:addons/mrp/models/mrp_workcenter.py:0
 msgid "Work Center Unblocked"
-msgstr ""
+msgstr "رفع انسداد مرکز کار"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_routing_workcenter
@@ -7089,7 +7291,7 @@ msgstr "سفارشات کار"
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.mrp_workorder_report
 msgid "Work Orders Analysis"
-msgstr ""
+msgstr "تحلیل سفارش‌های کار"
 
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.mrp_workorder_workcenter_report
@@ -7196,22 +7398,22 @@ msgstr "کاربر فعال در این سفارش کاری."
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_serials__workorder_id
 msgid "Workorder"
-msgstr ""
+msgstr "سفارش کار"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_workcenter_productivity_loss_type
 msgid "Workorder Productivity Loss Type"
-msgstr ""
+msgstr "نوع اتلاف بهره‌وری سفارش کار"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__wo_properties_definition
 msgid "Workorder Properties"
-msgstr ""
+msgstr "ویژگی‌های سفارش کار"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
 msgid "Workorder Title..."
-msgstr ""
+msgstr "عنوان سفارش کار..."
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__search_date_category__yesterday
@@ -7287,13 +7489,13 @@ msgstr "شما فقط می‌توانید تولیداتی را با همان و
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "You cannot cancel a manufacturing order that is already done."
-msgstr ""
+msgstr "نمی‌توانید سفارش تولیدی که قبلاً انجام شده است را لغو کنید."
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_workorder.py:0
 msgid "You cannot change the workcenter of a work order that is done."
-msgstr ""
+msgstr "نمی‌توانید مرکز کار یک سفارش کار انجام‌شده را تغییر دهید."
 
 #. module: mrp
 #. odoo-python
@@ -7312,7 +7514,7 @@ msgstr "شما نمی‌توانید وابستگی چرخه‌ای ایجاد �
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "You cannot delete a manufacturing order that is already done."
-msgstr ""
+msgstr "نمی‌توانید سفارش تولیدی که قبلاً انجام شده است را حذف کنید."
 
 #. module: mrp
 #. odoo-python
@@ -7324,8 +7526,7 @@ msgstr "اگر حالت «انجام شده»، نمی‌توانید سفارش
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "You cannot have %s  as the finished product and in the Byproducts"
-msgstr ""
-"شما نمی توانید %s را به عنوان محصول نهایی و در محصولات فرعی داشته باشید"
+msgstr "شما نمی توانید %s را به عنوان محصول نهایی و در محصولات فرعی داشته باشید"
 
 #. module: mrp
 #. odoo-python
@@ -7353,19 +7554,19 @@ msgstr ""
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "You cannot set more than 1 lot"
-msgstr ""
+msgstr "نمی‌توانید بیش از ۱ سری ساخت تنظیم کنید"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "You cannot set more than 1 lot per product"
-msgstr ""
+msgstr "نمی‌توانید بیش از ۱ سری ساخت برای هر محصول تنظیم کنید"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_workorder.py:0
 msgid "You cannot start a work order that is already done or cancelled"
-msgstr ""
+msgstr "نمی‌توانید سفارش کاری که قبلاً انجام شده یا لغو شده است را آغاز کنید"
 
 #. module: mrp
 #. odoo-python
@@ -7391,6 +7592,10 @@ msgid ""
 "the bill of materials.\n"
 "                        Please confirm it has been done on purpose."
 msgstr ""
+"برای محصولات زیر مقداری متفاوت با مقدار مورد انتظار مصرف کرده‌اید\n"
+"                        و/یا محصولی را مصرف کرده‌اید که در صورت مواد اولیه "
+"نیست.\n"
+"                        لطفاً تأیید کنید که این کار عمداً انجام شده است."
 
 #. module: mrp
 #. odoo-python
@@ -7434,7 +7639,7 @@ msgstr ""
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.action_mrp_production_backorder
 msgid "You produced less than the initial demand"
-msgstr ""
+msgstr "مقدار تولید کمتر از تقاضای اولیه است"
 
 #. module: mrp
 #. odoo-python
@@ -7455,32 +7660,32 @@ msgstr ""
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__zpl_preview
 msgid "ZPL Preview"
-msgstr ""
+msgstr "پیش‌نمایش ZPL"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_finished_product_label_layout__zpl_template
 msgid "ZPL Template"
-msgstr ""
+msgstr "قالب ZPL"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
 msgid "^FO14,67^BY2^BCN,74,N^FH^FD"
-msgstr ""
+msgstr "^FO14,67^BY2^BCN,74,N^FH^FD"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
 msgid "^FO14,90^A0N,22^FB378,1,0,C^FDNo barcode available^FS"
-msgstr ""
+msgstr "^FO14,90^A0N,22^FB378,1,0,C^FDNo barcode available^FS"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
 msgid "^FO222,159^A0N,21,16^FB170,1,0,R^FH^FD"
-msgstr ""
+msgstr "^FO222,159^A0N,21,16^FB170,1,0,R^FH^FD"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
 msgid "^FS"
-msgstr ""
+msgstr "^FS"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
@@ -7488,6 +7693,8 @@ msgid ""
 "^FS\n"
 "^FO14,159^A0N,21,16^FB170,1,0,L^FH^FD"
 msgstr ""
+"^FS\n"
+"^FO14,159^A0N,21,16^FB170,1,0,L^FH^FD"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
@@ -7495,6 +7702,8 @@ msgid ""
 "^FS\n"
 "^FO250,23^A0N,23,18^FB142,1,0,R^FH^FD"
 msgstr ""
+"^FS\n"
+"^FO250,23^A0N,23,18^FB142,1,0,R^FH^FD"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.finished_product_zpl_label
@@ -7503,12 +7712,15 @@ msgid ""
 "^LL203\n"
 "^FO14,23^A0N,23^FB235,1,0,L^FH^FD"
 msgstr ""
+"^PW406\n"
+"^LL203\n"
+"^FO14,23^A0N,23^FB235,1,0,L^FH^FD"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_routing.py:0
 msgid "bom_id"
-msgstr ""
+msgstr "bom_id"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.exception_on_mo
@@ -7518,7 +7730,7 @@ msgstr "لغوشده"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_serials_form
 msgid "copy paste a list and/or use Generate"
-msgstr ""
+msgstr "یک فهرست را کپی و جای‌گذاری کنید و/یا از «ایجاد» استفاده کنید"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
@@ -7537,7 +7749,7 @@ msgstr "از محل"
 #: code:addons/mrp/models/mrp_workorder.py:0
 #: code:addons/mrp/models/stock_picking.py:0
 msgid "id"
-msgstr ""
+msgstr "id"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
@@ -7563,7 +7775,7 @@ msgstr "سفارش ساخت"
 #. odoo-python
 #: code:addons/mrp/report/stock_allocation_report.py:0
 msgid "manufacturing orders"
-msgstr ""
+msgstr "سفارش‌های تولید"
 
 #. module: mrp
 #. odoo-python
@@ -7589,7 +7801,7 @@ msgstr "هر مرکز کار"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "product_qty"
-msgstr ""
+msgstr "product_qty"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.production_message

@@ -34,7 +34,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:39+0000\n"
-"PO-Revision-Date: 2026-11-25 09:21+0000\n"
+"PO-Revision-Date: 2026-12-07 08:06+0000\n"
 "Last-Translator: Saara Hakanen <sahak@odoo.com>\n"
 "Language-Team: Finnish <https://translate.odoo.com/projects/odoo-20/event/"
 "fi/>\n"
@@ -173,8 +173,8 @@ msgid ""
 "'Full Page Ticket - %s - %s' % ((object.event_id.name or "
 "'Event').replace('/',''), (object.name or '').replace('/',''))"
 msgstr ""
-"'Koko sivun lippu - %s - %s' % ((object.event_id.name or "
-"'Event').replace('/',''), (object.name or '').replace('/',''))"
+"'Koko sivun lippu - %s - %s' % ((object.event_id.name or 'Event').replace('/"
+"',''), (object.name or '').replace('/',''))"
 
 #. module: event
 #: model:ir.actions.report,print_report_name:event.action_report_event_event_full_page_ticket
@@ -223,8 +223,8 @@ msgid ""
 "<b>The Design Fair is preceded by 2 days of Training Sessions for experts!</"
 "b><br> We propose 3 different training sessions, 2 days each."
 msgstr ""
-"<b>Design-messuja edeltää kahden päivän koulutusjakso asiantuntijoille!</"
-"b><br> Tarjoamme kolme erilaista koulutusta, kukin kaksi päivää."
+"<b>Design-messuja edeltää kahden päivän koulutusjakso asiantuntijoille!</b>"
+"<br> Tarjoamme kolme erilaista koulutusta, kukin kaksi päivää."
 
 #. module: event
 #: model_terms:event.event,description:event.event_0
@@ -264,8 +264,8 @@ msgid ""
 "                                            <span class=\"me-1\">from</span>"
 msgstr ""
 "<br/>\n"
-"                                            <span "
-"class=\"me-1\">osoitteesta</span>"
+"                                            <span class=\"me-1\">"
+"osoitteesta</span>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_report_template_full_page_ticket
@@ -274,8 +274,8 @@ msgid ""
 "                                            <span class=\"me-1\">to</span>"
 msgstr ""
 "<br/>\n"
-"                                            <span "
-"class=\"me-1\">osoitteeseen</span>"
+"                                            <span class=\"me-1\">"
+"osoitteeseen</span>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
@@ -352,8 +352,7 @@ msgstr ""
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_registration_view_kanban
 msgid "<i class=\"oi oi-filled\" data-icon=\"calendar_today\" title=\"Slot\"/>"
-msgstr ""
-"<i class=\"oi oi-filled\" data-icon=\"calendar_today\" title=\"Slot\"/>"
+msgstr "<i class=\"oi oi-filled\" data-icon=\"calendar_today\" title=\"Slot\"/>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.portal_my_events
@@ -420,8 +419,7 @@ msgstr "<span class=\"me-1\">osoitteeseen</span>"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_report_template_badge_card
 msgid "<span class=\"o_event_badge_font_faded\">My Placeholder Company</span>"
-msgstr ""
-"<span class=\"o_event_badge_font_faded\">Oma paikanvaraajayritys</span>"
+msgstr "<span class=\"o_event_badge_font_faded\">Oma paikanvaraajayritys</span>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_form
@@ -3555,7 +3553,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/event/static/src/views/event_slot/calendar/event_slot_calendar_controller.js:0
 msgid "Confirmation"
-msgstr ""
+msgstr "Vahvistus"
 
 #. module: event
 #: model:ir.model,name:event.model_res_partner
@@ -4241,8 +4239,8 @@ msgid ""
 "href=\"mailto:events@odoo.com\">events@odoo.com</a>"
 msgstr ""
 "Lisätietoja saat ottamalla yhteyttä osoitteessa <a "
-"class=\"o_translate_inline\" "
-"href=\"mailto:events@odoo.com\">events@odoo.com</a>"
+"class=\"o_translate_inline\" href=\"mailto:events@odoo.com\">"
+"events@odoo.com</a>"
 
 #. module: event
 #: model_terms:event.event,description:event.event_7
@@ -4252,8 +4250,8 @@ msgid ""
 "href=\"mailto:events@openwood.example.com\">events@penwood.example.com</a>."
 msgstr ""
 "Lisätietoja saat ottamalla yhteyttä osoitteessa<a "
-"class=\"o_translate_inline\" "
-"href=\"mailto:events@openwood.example.com\">events@penwood.example.com</a>."
+"class=\"o_translate_inline\" href=\"mailto:events@openwood.example.com\">"
+"events@penwood.example.com</a>."
 
 #. module: event
 #: model_terms:event.event,description:event.event_0
@@ -4266,8 +4264,8 @@ msgid ""
 "href=\"mailto:events@yourcompany.com\">events@yourcompany.com</a>."
 msgstr ""
 "Lisätietoja saat ottamalla yhteyttä osoitteessa <a "
-"class=\"o_translate_inline\" "
-"href=\"mailto:events@yourcompany.com\">events@yourcompany.com</a>."
+"class=\"o_translate_inline\" href=\"mailto:events@yourcompany.com\">"
+"events@yourcompany.com</a>."
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_search
@@ -5456,8 +5454,7 @@ msgstr "Valmis seuraavaan vaiheeseen"
 #. odoo-javascript
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Ready to <b>organize events</b> in a few minutes? Let's get started!"
-msgstr ""
-"Oletko valmis <b>järjestämään tapahtumia</b> vain hetkessä? Aloitetaan!"
+msgstr "Oletko valmis <b>järjestämään tapahtumia</b> vain hetkessä? Aloitetaan!"
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_registration__state__open
@@ -6627,8 +6624,7 @@ msgstr ""
 #. module: event
 #: model_terms:event.event,description:event.event_2
 msgid "Warehouse management, Manufacturing (MRP) &amp; Sales, Import/Export."
-msgstr ""
-"Varastonhallinta, Tuotanto (Tarvelaskenta) &amp; Myynnin vienti/tuonti."
+msgstr "Varastonhallinta, Tuotanto (Tarvelaskenta) &amp; Myynnin vienti/tuonti."
 
 #. module: event
 #: model_terms:event.event,description:event.event_1

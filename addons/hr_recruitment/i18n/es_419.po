@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-13 17:38+0000\n"
-"PO-Revision-Date: 2026-11-20 22:09+0000\n"
+"PO-Revision-Date: 2026-12-10 20:33+0000\n"
 "Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
 "odoo-20/hr_recruitment/es_419/>\n"
@@ -56,8 +56,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/hr_recruitment/static/src/js/tours/hr_recruitment.js:0
 msgid "<b>Drag this card</b>, to qualify him for a first interview."
-msgstr ""
-"<b>Arrastre esta tarjeta</b> para calificarle a una primera entrevista."
+msgstr "<b>Arrastre esta tarjeta</b> para calificarle a una primera entrevista."
 
 #. module: hr_recruitment
 #: model:mail.template,body_html:hr_recruitment.email_template_data_applicant_congratulations
@@ -372,15 +371,15 @@ msgstr ""
 "        <br><br>\n"
 "        Saludos,<br>\n"
 "        <div style=\"font-size: 11px; color: grey;\">\n"
-"            <t t-if=\"object.recruiter_id and "
-"object.recruiter_id.user_id\">\n"
+"            <t t-if=\"object.recruiter_id and object.recruiter_id.user_id\">"
+"\n"
 "                -- <br>\n"
 "                <strong t-out=\"object.recruiter_id.name or ''\">Marc Demo</"
 "strong><br>\n"
-"                Correo: <t t-out=\"object.recruiter_id.work_email or "
-"''\">mark.brown23@ejemplo.com</t><br>\n"
-"                Teléfono: <t t-out=\"object.recruiter_id.work_phone or "
-"''\">+1 650-123-4567</t>\n"
+"                Correo: <t t-out=\"object.recruiter_id.work_email or ''\">"
+"mark.brown23@ejemplo.com</t><br>\n"
+"                Teléfono: <t t-out=\"object.recruiter_id.work_phone or ''\">"
+"+1 650-123-4567</t>\n"
 "            </t>\n"
 "            <t t-else=\"\">\n"
 "                -- <br>\n"
@@ -612,9 +611,9 @@ msgid ""
 "<div><b>Try to send an email</b> to the applicant.</div><div><i>Tips: All "
 "emails sent or received are saved in the history here</i>"
 msgstr ""
-"<div><b>Intente enviar un correo electrónico</b> al candidato.</"
-"div><div><i>Consejo: todos los correos electrónicos enviados o recibidos se "
-"guardan en este historial</i>"
+"<div><b>Intente enviar un correo electrónico</b> al candidato.</div><div><i>"
+"Consejo: todos los correos electrónicos enviados o recibidos se guardan en "
+"este historial</i>"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
@@ -899,8 +898,7 @@ msgstr "Agregar o eliminar seguidores"
 #. odoo-python
 #: code:addons/hr_recruitment/wizard/talent_pool_add_applicants.py:0
 msgid "Added the following talents to %(talent_pools)s: %(talent_names)s."
-msgstr ""
-"Agregamos los siguientes talentos a %(talent_pools)s: %(talent_names)s."
+msgstr "Agregamos los siguientes talentos a %(talent_pools)s: %(talent_names)s."
 
 #. module: hr_recruitment
 #: model:res.groups,name:hr_recruitment.group_hr_recruitment_manager
@@ -1540,7 +1538,7 @@ msgstr "Número de días desde la última actualización de este recurso"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__rotting_days
 msgid "Days Rotting"
-msgstr "Días de deterioro"
+msgstr "Días en inactividad"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__day_close
@@ -1555,7 +1553,7 @@ msgstr "Días para la apertura"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_recruitment_stage__rotting_threshold_days
 msgid "Days to rot"
-msgstr "Días para deteriorarse"
+msgstr "Días para la inactividad"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__alias_defaults
@@ -3401,12 +3399,12 @@ msgstr "Contenido del currículum"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__is_rotting
 msgid "Rotting"
-msgstr "Deterioro"
+msgstr "En inactividad"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_stage_form
 msgid "Rotting in"
-msgstr "Se está deteriorando en"
+msgstr "Se marca como inactivo en"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis

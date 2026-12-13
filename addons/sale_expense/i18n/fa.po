@@ -13,16 +13,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-18 17:39+0000\n"
-"PO-Revision-Date: 2026-08-31 20:11+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-12 16:34+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/"
 "sale_expense/fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: sale_expense
 #: model:ir.module.module,description:base.module_sale_expense
@@ -35,6 +35,13 @@ msgid ""
 "This module allow to reinvoice employee expense, by setting the SO directly "
 "on the expense.\n"
 msgstr ""
+"\n"
+"صدور مجدد فاکتور هزینه‌های کارمندان\n"
+"====================================\n"
+"\n"
+"محصولاتی ایجاد کنید که بتوانید هزینه‌های آن‌ها را مجدداً به مشتری فاکتور کنید.\n"
+"این ماژول امکان صدور مجدد فاکتور هزینه‌های کارمندان را با تعیین مستقیم سفارش "
+"فروش روی هزینه فراهم می‌کند.\n"
 
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_sale_order__expense_count
@@ -44,7 +51,7 @@ msgstr "تعداد هزینه‌ها"
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_hr_expense__attach_receipts_to_invoice
 msgid "Attach receipts to future customer invoices"
-msgstr ""
+msgstr "پیوست رسیدها به فاکتورهای آتی مشتری"
 
 #. module: sale_expense
 #: model:ir.model.fields,help:sale_expense.field_hr_expense__attach_receipts_to_invoice
@@ -52,19 +59,21 @@ msgid ""
 "Attach the expense receipts to customer invoices generated later from the "
 "related sales order"
 msgstr ""
+"رسیدهای هزینه به فاکتورهای مشتری که بعداً از سفارش فروش مرتبط صادر می‌شوند "
+"پیوست شوند"
 
 #. module: sale_expense
 #. odoo-javascript
 #: code:addons/sale_expense/static/src/views/attachment_selector.js:0
 #: model:ir.model,name:sale_expense.model_expense_attachment_selection_wizard
 msgid "Attachment Selection"
-msgstr ""
+msgstr "انتخاب پیوست"
 
 #. module: sale_expense
 #. odoo-python
 #: code:addons/sale_expense/models/sale_order.py:0
 msgid "Attachments Selection"
-msgstr ""
+msgstr "انتخاب پیوست‌ها"
 
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_hr_expense__can_be_reinvoiced
@@ -75,12 +84,12 @@ msgstr "می‌تواند دوباره فاکتور شود"
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_expense_attachment_selection_wizard__create_uid
 msgid "Created by"
-msgstr ""
+msgstr "ایجاد شده توسط"
 
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_expense_attachment_selection_wizard__create_date
 msgid "Created on"
-msgstr ""
+msgstr "ایجاد شده در"
 
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_account_move__display_name
@@ -92,7 +101,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sale_expense.field_sale_order__display_name
 #: model:ir.model.fields,field_description:sale_expense.field_sale_order_line__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "نام نمایشی"
 
 #. module: sale_expense
 #: model:ir.model,name:sale_expense.model_hr_expense
@@ -103,12 +112,12 @@ msgstr "هزینه"
 #: model:ir.model.fields,field_description:sale_expense.field_product_product__expense_policy_tooltip
 #: model:ir.model.fields,field_description:sale_expense.field_product_template__expense_policy_tooltip
 msgid "Expense Policy Tooltip"
-msgstr ""
+msgstr "متن توضیحی سیاست هزینه"
 
 #. module: sale_expense
 #: model:ir.model,name:sale_expense.model_hr_expense_split
 msgid "Expense Split"
-msgstr ""
+msgstr "تقسیم هزینه"
 
 #. module: sale_expense
 #: model:ir.actions.act_window,name:sale_expense.hr_expense_action_from_sale_order
@@ -122,7 +131,7 @@ msgstr "هزینه ها"
 #. odoo-python
 #: code:addons/sale_expense/models/product_template.py:0
 msgid "Expenses of this product may not be added to a Sales Order."
-msgstr ""
+msgstr "هزینه‌های این محصول را نمی‌توان به سفارش فروش اضافه کرد."
 
 #. module: sale_expense
 #. odoo-python
@@ -130,6 +139,7 @@ msgstr ""
 msgid ""
 "Expenses will be added to the Sales Order at their actual cost when posted."
 msgstr ""
+"هزینه‌ها در زمان ثبت، با بهای تمام‌شده واقعی به سفارش فروش اضافه خواهند شد."
 
 #. module: sale_expense
 #. odoo-python
@@ -138,6 +148,8 @@ msgid ""
 "Expenses will be added to the Sales Order at their sales price (product "
 "price, pricelist, etc.) when posted."
 msgstr ""
+"هزینه‌ها در زمان ثبت، با قیمت فروش (قیمت محصول، لیست قیمت و ...) به سفارش "
+"فروش اضافه خواهند شد."
 
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_account_move__id
@@ -149,7 +161,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sale_expense.field_sale_order__id
 #: model:ir.model.fields,field_description:sale_expense.field_sale_order_line__id
 msgid "ID"
-msgstr ""
+msgstr "شناسه"
 
 #. module: sale_expense
 #: model:ir.model.fields,help:sale_expense.field_hr_expense__sale_order_id
@@ -157,16 +169,18 @@ msgid ""
 "If the category has an expense policy, it will be reinvoiced on this sales "
 "order"
 msgstr ""
+"اگر دسته‌بندی دارای سیاست هزینه باشد، در این سفارش فروش برای آن فاکتور مجدد "
+"صادر خواهد شد"
 
 #. module: sale_expense
 #: model_terms:ir.ui.view,arch_db:sale_expense.expense_attachment_selection_wizard_view
 msgid "Import Attachments"
-msgstr ""
+msgstr "وارد کردن پیوست‌ها"
 
 #. module: sale_expense
 #: model_terms:ir.ui.view,arch_db:sale_expense.sale_order_form_view_inherit
 msgid "Import Expense Attachments"
-msgstr ""
+msgstr "وارد کردن پیوست‌های هزینه"
 
 #. module: sale_expense
 #: model_terms:ir.ui.view,arch_db:sale_expense.product_product_view_form_inherit_sale_expense
@@ -176,12 +190,12 @@ msgstr "صدور فاکتور"
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_sale_order__is_linked_to_expense_with_attachment
 msgid "Is Linked To Expense With Attachment"
-msgstr ""
+msgstr "مرتبط با هزینه دارای پیوست"
 
 #. module: sale_expense
 #: model:ir.model,name:sale_expense.model_account_move
 msgid "Journal Entry"
-msgstr ""
+msgstr "سند حسابداری"
 
 #. module: sale_expense
 #: model:ir.model,name:sale_expense.model_account_move_line
@@ -191,24 +205,24 @@ msgstr "آیتم روزنامه"
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_expense_attachment_selection_wizard__write_uid
 msgid "Last Updated by"
-msgstr ""
+msgstr "آخرین به‌روزرسانی توسط"
 
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_expense_attachment_selection_wizard__write_date
 msgid "Last Updated on"
-msgstr ""
+msgstr "آخرین به‌روزرسانی در"
 
 #. module: sale_expense
 #. odoo-python
 #: code:addons/sale_expense/models/sale_order.py:0
 msgid "No attachment found to import from linked expense(s)"
-msgstr ""
+msgstr "هیچ پیوستی برای وارد کردن از هزینه(های) مرتبط یافت نشد"
 
 #. module: sale_expense
 #. odoo-python
 #: code:addons/sale_expense/wizard/expense_attachment_selection_wizard.py:0
 msgid "Please select at least one attachment to import."
-msgstr ""
+msgstr "لطفاً حداقل یک پیوست را برای وارد کردن انتخاب کنید."
 
 #. module: sale_expense
 #: model:ir.model,name:sale_expense.model_product_template
@@ -218,28 +232,28 @@ msgstr "محصول"
 #. module: sale_expense
 #: model:ir.module.module,summary:base.module_sale_expense
 msgid "Quotation, Sales Orders, Delivery & Invoicing Control"
-msgstr ""
+msgstr "پیش‌فاکتور، سفارش‌های فروش، کنترل تحویل و صدور فاکتور"
 
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_hr_expense__sale_order_id
 #: model:ir.model.fields,field_description:sale_expense.field_hr_expense_split__sale_order_id
 msgid "Reinvoice to"
-msgstr ""
+msgstr "فاکتور مجدد به"
 
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_expense_attachment_selection_wizard__sale_order_id
 msgid "Sale Order"
-msgstr ""
+msgstr "سفارش فروش"
 
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_hr_expense__sale_order_line_id
 msgid "Sale Order Line"
-msgstr ""
+msgstr "سطر سفارش فروش"
 
 #. module: sale_expense
 #: model:ir.module.module,shortdesc:base.module_sale_expense
 msgid "Sales Expense"
-msgstr ""
+msgstr "هزینه‌های فروش"
 
 #. module: sale_expense
 #: model:ir.model,name:sale_expense.model_sale_order
@@ -250,15 +264,15 @@ msgstr "سفارش فروش"
 #. module: sale_expense
 #: model:ir.model,name:sale_expense.model_sale_order_line
 msgid "Sales Order Line"
-msgstr ""
+msgstr "سطر سفارش فروش"
 
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_expense_attachment_selection_wizard__selected_attachments
 msgid "Selected Attachments"
-msgstr ""
+msgstr "پیوست‌های انتخاب‌شده"
 
 #. module: sale_expense
 #. odoo-python
 #: code:addons/sale_expense/wizard/expense_attachment_selection_wizard.py:0
 msgid "The following expense receipts were attached from reinvoiced expenses."
-msgstr ""
+msgstr "رسیدهای هزینه زیر از هزینه‌هایی که مجدداً فاکتور شده‌اند پیوست شدند."

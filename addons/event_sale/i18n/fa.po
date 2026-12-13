@@ -17,16 +17,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:42+0000\n"
-"PO-Revision-Date: 2026-08-31 13:37+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-12 15:24+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/"
 "event_sale/fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: event_sale
 #: model:ir.module.module,description:base.module_event_sale
@@ -50,6 +50,20 @@ msgid ""
 "registration for\n"
 "this event.\n"
 msgstr ""
+"\n"
+"ایجاد ثبت‌نام از طریق سفارش‌های فروش.\n"
+"========================================\n"
+"\n"
+"این ماژول به شما امکان می‌دهد ایجاد ثبت‌نام‌ها را خودکار کرده و آن را به فرایند "
+"اصلی\n"
+"فروش خود متصل کنید و در نتیجه قابلیت صدور فاکتور\n"
+"برای ثبت‌نام‌ها را فعال کنید.\n"
+"\n"
+"این ماژول نوع جدیدی از محصولات خدماتی تعریف می‌کند که امکان انتخاب یک "
+"دسته‌بندی\n"
+"رویداد مرتبط با آن را فراهم می‌کند. هنگام ثبت سفارش فروش برای آن محصول،\n"
+"می‌توانید یکی از رویدادهای موجود در آن دسته‌بندی را انتخاب کنید و با تأیید\n"
+"سفارش فروش، ثبت‌نام برای این رویداد به‌طور خودکار ایجاد می‌شود.\n"
 
 #. module: event_sale
 #: model_terms:ir.ui.view,arch_db:event_sale.event_registration_change_exception
@@ -88,7 +102,7 @@ msgstr "افزودن"
 #. module: event_sale
 #: model:ir.model.fields,field_description:event_sale.field_event_event_configurator__additional_product_ids
 msgid "Additional Products"
-msgstr ""
+msgstr "محصولات اضافی"
 
 #. module: event_sale
 #: model_terms:ir.ui.view,arch_db:event_sale.event_configurator_view_form
@@ -110,6 +124,8 @@ msgid ""
 "attendees and the maximum number of tickets registrations are defined for "
 "each time slot instead of the whole event."
 msgstr ""
+"امکان تعریف چند بازه زمانی. پیام‌ها، حداکثر تعداد شرکت‌کنندگان و حداکثر تعداد "
+"ثبت‌نام بلیت‌ها به‌جای کل رویداد، برای هر بازه زمانی تعریف می‌شوند."
 
 #. module: event_sale
 #: model:ir.model.fields.selection,name:event_sale.selection__event_sale_report__event_registration_state__done
@@ -157,8 +173,7 @@ msgstr "لغو شد"
 msgid ""
 "Choose an event and it will automatically create a registration for this "
 "event."
-msgstr ""
-"رخداد را انتخاب کنید تا به صورت خودکار ثبت نام بای این رخداد انجام گیرد"
+msgstr "رخداد را انتخاب کنید تا به صورت خودکار ثبت نام بای این رخداد انجام گیرد"
 
 #. module: event_sale
 #: model:ir.model.fields,help:event_sale.field_sale_order_line__event_slot_id
@@ -166,6 +181,7 @@ msgid ""
 "Choose an event slot and it will automatically create a registration for "
 "this event slot."
 msgstr ""
+"یک بازه زمانی رویداد انتخاب کنید تا ثبت‌نام برای آن به‌طور خودکار ایجاد شود."
 
 #. module: event_sale
 #: model:ir.model.fields,help:event_sale.field_sale_order_line__event_ticket_id
@@ -315,7 +331,7 @@ msgstr "رویداد گزارش فروش‌ها"
 #: model:ir.model.fields,field_description:event_sale.field_event_sale_report__event_slot_id
 #: model:ir.model.fields,field_description:event_sale.field_registration_editor_line__event_slot_id
 msgid "Event Slot"
-msgstr ""
+msgstr "بازه زمانی رویداد"
 
 #. module: event_sale
 #: model:ir.model.fields,field_description:event_sale.field_event_sale_report__event_date_begin
@@ -339,7 +355,7 @@ msgstr "نوع رویداد"
 #. module: event_sale
 #: model:ir.module.module,shortdesc:base.module_event_sale
 msgid "Events Sales"
-msgstr ""
+msgstr "فروش رویدادها"
 
 #. module: event_sale
 #: model_terms:ir.ui.view,arch_db:event_sale.event_sale_report_view_search
@@ -381,6 +397,7 @@ msgstr "شناسه"
 #: code:addons/event_sale/wizard/event_configurator.py:0
 msgid "Invalid slot choice \"%(slot_name)s\" for event \"%(event_name)s\"."
 msgstr ""
+"انتخاب بازه زمانی «%(slot_name)s» برای رویداد «%(event_name)s» نامعتبر است."
 
 #. module: event_sale
 #. odoo-python
@@ -397,7 +414,7 @@ msgstr "آدرس فاکتور"
 #: model:ir.model.fields,field_description:event_sale.field_event_event_configurator__is_multi_slots
 #: model:ir.model.fields,field_description:event_sale.field_sale_order_line__is_multi_slots
 msgid "Is Multi Slots"
-msgstr ""
+msgstr "چند بازه زمانی است"
 
 #. module: event_sale
 #: model:ir.model.fields,field_description:event_sale.field_event_sale_report__active
@@ -575,7 +592,7 @@ msgstr "فروش ها"
 #. module: event_sale
 #: model:ir.model.fields,field_description:event_sale.field_event_event__sale_price_total
 msgid "Sales (Tax Included)"
-msgstr ""
+msgstr "فروش (با احتساب مالیات)"
 
 #. module: event_sale
 #: model:ir.model,name:event_sale.model_sale_order
@@ -608,6 +625,8 @@ msgid ""
 "Select products to include with each registration. They will also show up "
 "separately on Sale Orders."
 msgstr ""
+"محصولاتی را که باید همراه با هر ثبت‌نام ارائه شوند انتخاب کنید. این محصولات در "
+"سفارش‌های فروش نیز به‌صورت جداگانه نمایش داده می‌شوند."
 
 #. module: event_sale
 #. odoo-python
@@ -641,6 +660,8 @@ msgid ""
 "The sale order line with the product %(product_name)s needs an event, a "
 "ticket and a slot in case the event has multiple time slots."
 msgstr ""
+"اگر رویداد دارای چند بازه زمانی باشد، سطر سفارش فروش با محصول %(product_name)"
+"s نیازمند یک رویداد، یک بلیت و یک بازه زمانی است."
 
 #. module: event_sale
 #. odoo-python
@@ -708,7 +729,7 @@ msgstr "ما نتوانستیم بلیت رویداد منطبقی برای ای
 #. module: event_sale
 #: model_terms:ir.ui.view,arch_db:event_sale.event_registration_change_exception
 msgid "changed from"
-msgstr ""
+msgstr "تغییر یافته از"
 
 #. module: event_sale
 #: model_terms:ir.ui.view,arch_db:event_sale.view_event_registration_editor_form

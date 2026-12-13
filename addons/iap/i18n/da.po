@@ -13,16 +13,15 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~15.4\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-30 17:39+0000\n"
-"PO-Revision-Date: 2026-09-09 13:55+0000\n"
-"Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
-"Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/iap/"
-"da/>\n"
+"PO-Revision-Date: 2026-12-07 16:33+0000\n"
+"Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
+"Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/iap/da/>\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: iap
 #: model:ir.module.module,description:base.module_iap
@@ -32,6 +31,10 @@ msgid ""
 "helpers)\n"
 "to support In-App Purchase inside Odoo. "
 msgstr ""
+"\n"
+"Dette modul indeholder standardværktøjer (kontomodel, kontekststyring og "
+"hjælpefunktioner)\n"
+"til understøttelse af køb i appen i Odoo. "
 
 #. module: iap
 #: model_terms:ir.ui.view,arch_db:iap.iap_account_view_form
@@ -41,7 +44,7 @@ msgstr "Kontoinformation"
 #. module: iap
 #: model_terms:ir.ui.view,arch_db:iap.iap_account_view_form
 msgid "Account Name"
-msgstr ""
+msgstr "Kontonavn"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__account_token
@@ -52,7 +55,7 @@ msgstr "Konto token"
 #: model:ir.model.fields,help:iap.field_iap_account__account_token
 msgid ""
 "Account token is your authentication key for this service. Do not share it."
-msgstr ""
+msgstr "Kontotokenet er din godkendelsesnøgle til denne tjeneste. Del det ikke."
 
 #. module: iap
 #. odoo-python
@@ -61,6 +64,8 @@ msgid ""
 "An error occurred while reaching %s. Please contact Odoo support if this "
 "error persists."
 msgstr ""
+"Der opstod en fejl ved forbindelse til %s. Kontakt Odoo-support, hvis fejlen "
+"fortsætter."
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__balance
@@ -70,22 +75,22 @@ msgstr "Balance"
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__balance_amount
 msgid "Balance Amount"
-msgstr ""
+msgstr "Saldobeløb"
 
 #. module: iap
 #: model:ir.model.fields.selection,name:iap.selection__iap_account__state__banned
 msgid "Banned"
-msgstr ""
+msgstr "Udelukket"
 
 #. module: iap
 #: model:ir.module.module,summary:base.module_iap
 msgid "Basic models and helpers to support In-App Purchase."
-msgstr ""
+msgstr "Basismodeller og hjælpefunktioner til understøttelse af køb i appen."
 
 #. module: iap
 #: model_terms:ir.ui.view,arch_db:iap.iap_account_view_form
 msgid "Buy Credits"
-msgstr ""
+msgstr "Køb kreditter"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__company_ids
@@ -95,7 +100,7 @@ msgstr "Virksomhed"
 #. module: iap
 #: model:ir.model,name:iap.model_res_config_settings
 msgid "Config Settings"
-msgstr ""
+msgstr "Konfigurationsindstillinger"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__create_uid
@@ -114,12 +119,12 @@ msgstr "Oprettet den"
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_service_pack__credit
 msgid "Credit"
-msgstr ""
+msgstr "Kredit"
 
 #. module: iap
 #: model:iap.service,unit_name:iap.iap_service_reveal
 msgid "Credits"
-msgstr ""
+msgstr "Kreditter"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__description
@@ -139,17 +144,17 @@ msgstr "Visningsnavn"
 #. module: iap
 #: model_terms:ir.ui.view,arch_db:iap.iap_account_view_form
 msgid "Email Alert"
-msgstr ""
+msgstr "E-mailadvarsel"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__warning_user_ids
 msgid "Email Alert Recipients"
-msgstr ""
+msgstr "Modtagere af e-mailadvarsel"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__warning_threshold
 msgid "Email Alert Threshold"
-msgstr ""
+msgstr "Tærskel for e-mailadvarsel"
 
 #. module: iap
 #: model:iap.service,description:iap.iap_service_reveal
@@ -158,6 +163,9 @@ msgid ""
 "leads, generate leads based on a set of criteria and enrich the company data "
 "of your opportunities."
 msgstr ""
+"Få kvalificerede leads og salgsmuligheder: Konvertér besøgende på din "
+"hjemmeside til leads, generér leads ud fra en række kriterier, og berig "
+"virksomhedsdataene for dine salgsmuligheder."
 
 #. module: iap
 #: model:ir.ui.menu,name:iap.iap_root_menu
@@ -177,12 +185,12 @@ msgstr "IAP Lead berigelse API"
 #. module: iap
 #: model:ir.model,name:iap.model_iap_service
 msgid "IAP Service"
-msgstr ""
+msgstr "IAP-tjeneste"
 
 #. module: iap
 #: model:ir.model,name:iap.model_iap_service_pack
 msgid "IAP Service Pack"
-msgstr ""
+msgstr "IAP-servicepakke"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__id
@@ -196,39 +204,39 @@ msgstr "ID"
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_service_pack__iap_service_pack_identifier
 msgid "Iap Service Pack Identifier"
-msgstr ""
+msgstr "Id for IAP-servicepakke"
 
 #. module: iap
 #: model:ir.module.module,shortdesc:base.module_iap
 msgid "In-App Purchase"
-msgstr ""
+msgstr "Køb i appen"
 
 #. module: iap
 #: model_terms:ir.ui.view,arch_db:iap.iap_account_view_form
 msgid "In-App Purchase Account"
-msgstr ""
+msgstr "Konto til køb i appen"
 
 #. module: iap
 #: model:ir.actions.act_window,name:iap.iap_account_action
 #: model:ir.ui.menu,name:iap.iap_account_menu
 #: model_terms:ir.ui.view,arch_db:iap.iap_account_view_tree
 msgid "In-App Purchase Accounts"
-msgstr ""
+msgstr "Konti til køb i appen"
 
 #. module: iap
 #: model_terms:ir.ui.view,arch_db:iap.iap_service_pack_view_tree
 msgid "In-App Purchase Service Packs"
-msgstr ""
+msgstr "Servicepakker til køb i appen"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_service__integer_balance
 msgid "Integer Balance"
-msgstr ""
+msgstr "Saldo i heltal"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__is_balance_below_warning_threshold
 msgid "Is Balance Below Warning Threshold"
-msgstr ""
+msgstr "Er saldoen under advarselstærsklen"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__write_uid
@@ -247,18 +255,18 @@ msgstr "Sidst opdateret den"
 #. module: iap
 #: model:iap.service,name:iap.iap_service_reveal
 msgid "Lead Generation"
-msgstr ""
+msgstr "Leadgenerering"
 
 #. module: iap
 #: model_terms:ir.ui.view,arch_db:iap.iap_account_view_tree
 msgid "Manage"
-msgstr ""
+msgstr "Administrer"
 
 #. module: iap
 #. odoo-javascript
 #: code:addons/iap/static/src/action_buttons_widget/action_buttons_widget.xml:0
 msgid "Manage Service & Buy Credits"
-msgstr ""
+msgstr "Administrer tjeneste & køb kreditter"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__name
@@ -271,12 +279,12 @@ msgstr "Navn"
 #. odoo-python
 #: code:addons/iap/models/iap_account.py:0
 msgid "No service exists with the provided technical name"
-msgstr ""
+msgstr "Der findes ingen tjeneste med det angivne tekniske navn"
 
 #. module: iap
 #: model_terms:ir.ui.view,arch_db:iap.res_config_settings_view_form
 msgid "Odoo In-App Purchase"
-msgstr ""
+msgstr "Odoo køb i appen"
 
 #. module: iap
 #: model:ir.model.fields,help:iap.field_iap_account__warning_threshold
@@ -284,6 +292,9 @@ msgid ""
 "Once you have this many credits or less, the system will automatically "
 "notify the following recipients by email. Set to 0 to disable email warnings."
 msgstr ""
+"Når du har dette antal kreditter eller færre, giver systemet automatisk "
+"følgende modtagere besked pr. e-mail. Angiv 0 for at deaktivere e-"
+"mailadvarsler."
 
 #. module: iap
 #. odoo-python
@@ -292,29 +303,32 @@ msgid ""
 "One of the email alert recipients doesn't have an email address set. Users: "
 "%s"
 msgstr ""
+"En af modtagerne af e-mailadvarsler har ingen e-mailadresse angivet. "
+"Brugere: %s"
 
 #. module: iap
 #: model:ir.model.constraint,message:iap.constraint_iap_service_unique_technical_name
 msgid "Only one service can exist with a specific technical_name"
-msgstr ""
+msgstr "Der kan kun findes én tjeneste med et bestemt technical_name"
 
 #. module: iap
 #: model:ir.model.constraint,message:iap.constraint_iap_service_pack_unique_iap_service_pack_identifier
 msgid ""
 "Only one service pack can exist with a specific iap_service_pack_identifier"
 msgstr ""
+"Der kan kun findes én servicepakke med et bestemt iap_service_pack_identifier"
 
 #. module: iap
 #. odoo-python
 #: code:addons/iap/models/iap_account.py:0
 msgid "Please set a positive email alert threshold."
-msgstr ""
+msgstr "Angiv en positiv tærskel for e-mailadvarsler."
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__service_price_description
 #: model:ir.model.fields,field_description:iap.field_iap_service__price_description
 msgid "Price Description"
-msgstr ""
+msgstr "Prisbeskrivelse"
 
 #. module: iap
 #: model:ir.model.fields.selection,name:iap.selection__iap_account__state__registered
@@ -324,12 +338,12 @@ msgstr "Registreret"
 #. module: iap
 #: model_terms:ir.ui.view,arch_db:iap.iap_account_view_tree
 msgid "Rotate"
-msgstr ""
+msgstr "Udskift"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_service_pack__price
 msgid "Sales Price (EUR)"
-msgstr ""
+msgstr "Salgspris (EUR)"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__service_id
@@ -340,12 +354,12 @@ msgstr "Ydelse"
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__service_locked
 msgid "Service Locked"
-msgstr ""
+msgstr "Tjeneste låst"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_service__pack_ids
 msgid "Service Packs"
-msgstr ""
+msgstr "Servicepakker"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__state
@@ -365,12 +379,14 @@ msgid ""
 "The IAP server is unreachable and the information may not be up to date. "
 "Please try again later."
 msgstr ""
+"IAP-serveren kan ikke nås, og oplysningerne er muligvis ikke opdaterede. "
+"Prøv igen senere."
 
 #. module: iap
 #. odoo-python
 #: code:addons/iap/models/iap_account.py:0
 msgid "The IAP token provided is invalid or empty."
-msgstr ""
+msgstr "Det angivne IAP-token er ugyldigt eller tomt."
 
 #. module: iap
 #: model_terms:ir.ui.view,arch_db:iap.iap_account_view_tree
@@ -378,23 +394,27 @@ msgid ""
 "This is useful if you think it may have leaked. It will also deactivate auto-"
 "refill if set. Are you sure to rotate your IAP token?"
 msgstr ""
+"Det er nyttigt, hvis du tror, at det kan være lækket. Det deaktiverer også "
+"automatisk genopfyldning, hvis den er slået til. Er du sikker på, at du vil "
+"udskifte dit IAP-token?"
 
 #. module: iap
 #. odoo-python
 #: code:addons/iap/models/iap_account.py:0
 msgid "Unable to rotate token, another process is busy. Please try later."
 msgstr ""
+"Tokenet kan ikke udskiftes, da en anden proces er i gang. Prøv igen senere."
 
 #. module: iap
 #. odoo-python
 #: code:addons/iap/models/iap_account.py:0
 msgid "Unexpected while contacting IAP. Please contact the support."
-msgstr ""
+msgstr "Uventet fejl ved kontakt til IAP. Kontakt support."
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_service__unit_name
 msgid "Unit Name"
-msgstr ""
+msgstr "Enhedsnavn"
 
 #. module: iap
 #: model:ir.model.fields.selection,name:iap.selection__iap_account__state__unregistered
@@ -404,7 +424,7 @@ msgstr "Uregistreret"
 #. module: iap
 #: model_terms:ir.ui.view,arch_db:iap.view_iap_users_tree
 msgid "Users"
-msgstr ""
+msgstr "Brugere"
 
 #. module: iap
 #. odoo-javascript

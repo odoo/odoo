@@ -21,11 +21,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:36+0000\n"
-"PO-Revision-Date: 2026-12-01 09:15+0000\n"
+"POT-Creation-Date: 2026-12-11 17:36+0000\n"
+"PO-Revision-Date: 2026-12-06 20:56+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
-"Language-Team: Spanish <https://translate.odoo.com/projects/odoo-20/stock/"
-"es/>\n"
+"Language-Team: Spanish <https://translate.odoo.com/projects/odoo-20/stock/es/"
+">\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -570,14 +570,14 @@ msgstr ""
 "strong>:<br><br>\n"
 "\n"
 "                    <strong>Productos:</strong><br>\n"
-"                    <t t-out=\"ctx.get('recalled_products_dict', {}).get(str"
-"(object.id))\">[EJEMPLO] Cajón</t><br><br>\n"
+"                    <t t-out=\"ctx.get('recalled_products_dict', "
+"{}).get(str(object.id))\">[EJEMPLO] Cajón</t><br><br>\n"
 "                    <strong>Lote o número de serie:</strong><br>\n"
-"                    <t t-out=\"ctx.get('recalled_lots_dict', {}).get(str"
-"(object.id))\">0000000000029</t><br><br>\n"
+"                    <t t-out=\"ctx.get('recalled_lots_dict', "
+"{}).get(str(object.id))\">0000000000029</t><br><br>\n"
 "\n"
-"                    Te pedimos disculpas por las molestias ocasionadas.<br>"
-"<br>\n"
+"                    Te pedimos disculpas por las molestias ocasionadas."
+"<br><br>\n"
 "                    Saludos,\n"
 "                </p>\n"
 "            </div>\n"
@@ -2170,7 +2170,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock/models/stock_picking_batch.py:0
 msgid "Batch/Wave transfers with different states cannot be merged."
-msgstr "No se pueden combinar traslados por lotes u olas con distintos estados."
+msgstr ""
+"No se pueden combinar traslados por lotes u olas con distintos estados."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_type_kanban
@@ -10740,8 +10741,8 @@ msgid ""
 "\n"
 "Incompatibilities: %(incompatible_transfers)s"
 msgstr ""
-"Los siguientes traslados no se pueden añadir al traslado por lotes %(batch)"
-"s. Revisa tus estados y tipos de operación.\n"
+"Los siguientes traslados no se pueden añadir al traslado por lotes %"
+"(batch)s. Revisa tus estados y tipos de operación.\n"
 "\n"
 "Incompatibilidades: %(incompatible_transfers)s"
 
@@ -10912,7 +10913,8 @@ msgstr "Los traslados seleccionados deben pertenecer a una única empresa."
 #. odoo-python
 #: code:addons/stock/wizard/stock_add_to_wave.py:0
 msgid "The selected transfers should belong to the same operation type"
-msgstr "Los traslados seleccionados deben pertenecer al mismo tipo de operación"
+msgstr ""
+"Los traslados seleccionados deben pertenecer al mismo tipo de operación"
 
 #. module: stock
 #. odoo-python
@@ -12051,6 +12053,7 @@ msgstr "Traslados en espera"
 #: model:ir.model.fields,field_description:stock.field_stock_rule__warehouse_id
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse__name
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__warehouse_id
+#: model_terms:ir.ui.view,arch_db:stock.quant_search_view
 #: model_terms:ir.ui.view,arch_db:stock.replenishment_option_tree_view
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
 #: model_terms:ir.ui.view,arch_db:stock.stock_reorder_report_search

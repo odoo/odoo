@@ -20,17 +20,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-18 17:40+0000\n"
-"PO-Revision-Date: 2026-08-31 14:43+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
-"portal/fa/>\n"
+"POT-Creation-Date: 2026-12-11 17:39+0000\n"
+"PO-Revision-Date: 2026-12-12 15:24+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/portal/"
+"fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: portal
 #: model:ir.module.module,description:base.module_portal
@@ -45,6 +45,15 @@ msgid ""
 "of this module is to allow the display of a customer portal without having\n"
 "a dependency towards website editing and customization capabilities."
 msgstr ""
+"\n"
+"این ماژول کد پایه لازم برای یک پورتال مشتری کاملاً یکپارچه را اضافه می‌کند.\n"
+"شامل کلاس کنترلر پایه و قالب‌های پایه است. افزونه‌های تجاری\n"
+"قالب‌ها و کنترلرهای مخصوص خود را برای گسترش پورتال مشتری\n"
+"اضافه می‌کنند.\n"
+"\n"
+"بیشتر کد این ماژول از website_portal در odoo v10 آمده است. هدف\n"
+"این ماژول امکان نمایش پورتال مشتری بدون وابستگی به\n"
+"قابلیت‌های ویرایش و سفارشی‌سازی وب‌سایت است."
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -54,26 +63,26 @@ msgstr "\" برای تأیید اقدام خود."
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "\"Authorization\": f\"bearer {mcp_key}\","
+msgid "\"Authorization\": f\"bearer {api_key}\","
 msgstr ""
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "\"Content-Type\": \"application/json\","
-msgstr ""
+msgstr "\"Content-Type\": \"application/json\","
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "# Store the API key securely, not in the code."
-msgstr ""
+msgstr "# کلید API را به‌صورت امن نگه دارید، نه داخل کد."
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/wizard/portal_share.py:0
 msgid "%(model_name)s shared with %(partner_names)s"
-msgstr ""
+msgstr "%(model_name)s با %(partner_names)s به اشتراک گذاشته شد"
 
 #. module: portal
 #. odoo-javascript
@@ -84,7 +93,7 @@ msgstr "%s روز تأخیر"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_docs_entry
 msgid "'Icon for %s' % entry.name"
-msgstr ""
+msgstr "'آیکون %s' % entry.name"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -111,11 +120,13 @@ msgid ""
 "<i class=\"oi m-auto ms-auto me-3\" data-icon=\"mail\" role=\"img\" aria-"
 "label=\"Send Message\"/>"
 msgstr ""
+"<i class=\"oi m-auto ms-auto me-3\" data-icon=\"mail\" role=\"img\" aria-"
+"label=\"ارسال پیام\"/>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.my_addresses
 msgid "<i class=\"oi me-1\" data-icon=\"add\"/>Add"
-msgstr ""
+msgstr "<i class=\"oi me-1\" data-icon=\"add\"/>افزودن"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_back_in_edit_mode
@@ -133,6 +144,8 @@ msgid ""
 "<i class=\"oi oi-fw me-1 small text-primary-emphasis\" data-icon=\"badge\"/> "
 "My Account"
 msgstr ""
+"<i class=\"oi oi-fw me-1 small text-primary-emphasis\" data-icon=\"badge\"/> "
+"حساب من"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.user_dropdown
@@ -140,6 +153,8 @@ msgid ""
 "<i class=\"oi oi-fw me-1 small text-primary-emphasis\" data-"
 "icon=\"grid_view\"/> Apps"
 msgstr ""
+"<i class=\"oi oi-fw me-1 small text-primary-emphasis\" data-"
+"icon=\"grid_view\"/> برنامه‌ها"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.user_dropdown
@@ -147,6 +162,7 @@ msgid ""
 "<i class=\"oi oi-fw small text-primary-emphasis\" data-icon=\"logout\"/> "
 "Logout"
 msgstr ""
+"<i class=\"oi oi-fw small text-primary-emphasis\" data-icon=\"logout\"/> خروج"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.record_pager
@@ -181,6 +197,8 @@ msgid ""
 "<span class=\"oi\" data-icon=\"chevron_backward\" role=\"img\" aria-"
 "label=\"Previous\" title=\"Previous\"/>"
 msgstr ""
+"<span class=\"oi\" data-icon=\"chevron_backward\" role=\"img\" aria-"
+"label=\"قبلی\" title=\"قبلی\"/>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.pager
@@ -188,6 +206,8 @@ msgid ""
 "<span class=\"oi\" data-icon=\"chevron_forward\" role=\"img\" aria-"
 "label=\"Next\" title=\"Next\"/>"
 msgstr ""
+"<span class=\"oi\" data-icon=\"chevron_forward\" role=\"img\" aria-"
+"label=\"بعدی\" title=\"بعدی\"/>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_footer
@@ -212,7 +232,7 @@ msgstr "<span class=\"small me-1 navbar-text\">مرتب‌سازی بر اساس
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_contact
 msgid "<span class=\"small text-muted\">Your Contact</span>"
-msgstr ""
+msgstr "<span class=\"small text-muted\">مخاطب شما</span>"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_share_template
@@ -246,7 +266,7 @@ msgstr "هشدار دسترسی"
 #: model_terms:ir.ui.view,arch_db:portal.portal_breadcrumbs
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_details
 msgid "Account Details"
-msgstr ""
+msgstr "جزئیات حساب"
 
 #. module: portal
 #. odoo-python
@@ -262,7 +282,7 @@ msgstr "افزودن یادداشت"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.my_addresses
 msgid "Add an address"
-msgstr ""
+msgstr "افزودن آدرس"
 
 #. module: portal
 #. odoo-javascript
@@ -293,13 +313,13 @@ msgstr "اضافه شده در"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_management
 msgid "Address Management"
-msgstr ""
+msgstr "مدیریت آدرس"
 
 #. module: portal
 #: model:portal.entry,name:portal.portal_entry_addresses
 #: model_terms:ir.ui.view,arch_db:portal.portal_breadcrumbs
 msgid "Addresses"
-msgstr ""
+msgstr "آدرس‌ها"
 
 #. module: portal
 #: model:ir.model.fields.selection,name:portal.selection__portal_wizard_user__email_state__exist
@@ -310,13 +330,13 @@ msgstr "قبلاً ثبت‌نام کرده‌اید"
 #. odoo-python
 #: code:addons/portal/wizard/portal_share.py:0
 msgid "An email invitation has been sent to the selected users."
-msgstr ""
+msgstr "دعوت‌نامه ایمیلی برای کاربران انتخاب‌شده ارسال شد."
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/interactions/portal_profile_editor.js:0
 msgid "An error occurred while saving your profile."
-msgstr ""
+msgstr "هنگام ذخیره نمایه شما خطایی رخ داد."
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
@@ -337,7 +357,7 @@ msgstr "آواتار"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_card
 msgid "Billing Address"
-msgstr ""
+msgstr "آدرس صورت‌حساب"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_management
@@ -347,12 +367,12 @@ msgstr "آدرس صورت‌حساب"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.my_addresses
 msgid "Billing addresses"
-msgstr ""
+msgstr "آدرس‌های صورت‌حساب"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__category
 msgid "Category"
-msgstr ""
+msgstr "دسته‌بندی"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -366,6 +386,8 @@ msgid ""
 "Changing %(field_description)s is not allowed once document(s) have been "
 "issued for your account. Please contact us directly for this operation."
 msgstr ""
+"پس از صدور سند برای حساب شما، تغییر %(field_description)s مجاز نیست. لطفاً "
+"برای این کار مستقیماً با ما تماس بگیرید."
 
 #. module: portal
 #. odoo-python
@@ -374,6 +396,8 @@ msgid ""
 "Changing country is not allowed once document(s) have been issued for your "
 "account. Please contact us directly for this operation."
 msgstr ""
+"پس از صدور سند برای حساب شما، تغییر کشور مجاز نیست. لطفاً برای این کار "
+"مستقیماً با ما تماس بگیرید."
 
 #. module: portal
 #. odoo-python
@@ -382,6 +406,8 @@ msgid ""
 "Changing your country is not allowed once document(s) have been issued for "
 "your account. Please contact us directly for this operation."
 msgstr ""
+"تغییر کشور پس از صدور سند(ها) برای حساب شما مجاز نیست. لطفاً برای این عملیات "
+"مستقیماً با ما تماس بگیرید."
 
 #. module: portal
 #. odoo-javascript
@@ -397,7 +423,7 @@ msgstr "شهر"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "City..."
-msgstr ""
+msgstr "شهر..."
 
 #. module: portal
 #. odoo-javascript
@@ -417,17 +443,17 @@ msgstr "بستن"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.message_thread
 msgid "Communication History"
-msgstr ""
+msgstr "تاریخچه ارتباطات"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "Company"
-msgstr ""
+msgstr "شرکت"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__is_config_card
 msgid "Config Card"
-msgstr ""
+msgstr "کارت پیکربندی"
 
 #. module: portal
 #: model:ir.model,name:portal.model_res_config_settings
@@ -448,7 +474,7 @@ msgstr "رمز عبور را تایید کنید"
 #. module: portal
 #: model:portal.entry,name:portal.portal_entry_base
 msgid "Connection & Security"
-msgstr ""
+msgstr "اتصال و امنیت"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -473,13 +499,13 @@ msgstr "مخاطبان"
 #. odoo-javascript
 #: code:addons/portal/static/src/interactions/portal_security.js:0
 msgid "Copied to clipboard"
-msgstr ""
+msgstr "در کلیپ‌بورد کپی شد"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/interactions/portal_composer.js:0
 msgid "Could not save file %s"
-msgstr ""
+msgstr "فایل %s ذخیره نشد"
 
 #. module: portal
 #: model:ir.model,name:portal.model_res_country
@@ -490,13 +516,13 @@ msgstr "کشور"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "Country..."
-msgstr ""
+msgstr "کشور..."
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/interactions/portal_security.js:0
 msgid "Create Key"
-msgstr ""
+msgstr "ایجاد کلید"
 
 #. module: portal
 #: model:ir.model,website_form_label:portal.model_res_partner
@@ -528,7 +554,7 @@ msgstr "کلید‌های API مشتریان"
 #: model:ir.module.module,shortdesc:base.module_portal
 #: model:ir.module.module,summary:base.module_portal
 msgid "Customer Portal"
-msgstr ""
+msgstr "پورتال مشتری"
 
 #. module: portal
 #: model:ir.model.fields,help:portal.field_portal_mixin__access_url
@@ -569,7 +595,7 @@ msgstr "آدرس تحویل"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.my_addresses
 msgid "Delivery addresses"
-msgstr ""
+msgstr "آدرس‌های تحویل"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -579,7 +605,7 @@ msgstr "توصیف"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__description
 msgid "Description of Card"
-msgstr ""
+msgstr "توضیحات کارت"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_breadcrumbs
@@ -611,7 +637,7 @@ msgstr ""
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Discard"
-msgstr ""
+msgstr "رها کردن"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_ir_http__display_name
@@ -673,7 +699,7 @@ msgstr "تاریخ انقضا"
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "Expires"
-msgstr ""
+msgstr "انقضا"
 
 #. module: portal
 #. odoo-javascript
@@ -745,12 +771,12 @@ msgstr ""
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "If you want to modify it, update"
-msgstr ""
+msgstr "اگر می‌خواهید آن را تغییر دهید، می‌توانید"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__image
 msgid "Image"
-msgstr ""
+msgstr "تصویر"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
@@ -804,7 +830,7 @@ msgstr "پورتال است"
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "Key Name — your only way to identify that key"
-msgstr ""
+msgstr "نام کلید — تنها راه شما برای شناسایی این کلید"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__write_uid
@@ -846,7 +872,7 @@ msgstr "از تمامی دستگاه‌ها خارج شوید"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_card
 msgid "Main Address"
-msgstr ""
+msgstr "آدرس اصلی"
 
 #. module: portal
 #: model:ir.model,name:portal.model_mail_message
@@ -877,12 +903,12 @@ msgstr "حساب من"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.my_addresses
 msgid "My addresses"
-msgstr ""
+msgstr "آدرس‌های من"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "Name"
-msgstr ""
+msgstr "نام"
 
 #. module: portal
 #. odoo-javascript
@@ -922,7 +948,7 @@ msgstr "فقط کاربران داخلی و پورتال می‌توانند ک�
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_chatter.xml:0
 msgid "Oops! Something went wrong. Try to reload the page and log in."
-msgstr ""
+msgstr "اوه! مشکلی پیش آمد. صفحه را دوباره بارگذاری کنید و وارد شوید."
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_wizard__partner_ids
@@ -952,7 +978,7 @@ msgstr "تلفن"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__placeholder_count
 msgid "Placeholder Count"
-msgstr ""
+msgstr "تعداد جانگهدارها"
 
 #. module: portal
 #. odoo-javascript
@@ -975,7 +1001,7 @@ msgstr "آدرس دسترسی پرتال"
 #. module: portal
 #: model:ir.model,name:portal.model_portal_entry
 msgid "Portal Entry"
-msgstr ""
+msgstr "ورودی پورتال"
 
 #. module: portal
 #: model:ir.model,name:portal.model_portal_mixin
@@ -1044,7 +1070,7 @@ msgstr "مدل مدرک مربوطه"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_card
 msgid "Remove this address"
-msgstr ""
+msgstr "حذف این آدرس"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
@@ -1064,7 +1090,7 @@ msgstr "همان آدرس تحویل"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_footer
 msgid "Save Address"
-msgstr ""
+msgstr "ذخیره آدرس"
 
 #. module: portal
 #. odoo-javascript
@@ -1126,7 +1152,7 @@ msgstr "اشتراک سند"
 #. odoo-python
 #: code:addons/portal/wizard/portal_share.py:0
 msgid "Shared successfully"
-msgstr ""
+msgstr "با موفقیت به اشتراک گذاشته شد"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_ir_ui_view__customize_show
@@ -1136,7 +1162,7 @@ msgstr "نمایش به عنوان ارث‌بری اختیاری"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__show_in_portal
 msgid "Show in Portal"
-msgstr ""
+msgstr "نمایش در پورتال"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.user_sign_in
@@ -1146,7 +1172,7 @@ msgstr "ورود به سیستم"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.frontend_layout
 msgid "Skip to Content"
-msgstr ""
+msgstr "رفتن به محتوا"
 
 #. module: portal
 #. odoo-javascript
@@ -1172,7 +1198,7 @@ msgstr "ایالت / استان"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "State / Province..."
-msgstr ""
+msgstr "استان..."
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_wizard_user__email_state
@@ -1187,7 +1213,7 @@ msgstr "خیابان و شماره"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__url
 msgid "Target URL"
-msgstr ""
+msgstr "URL مقصد"
 
 #. module: portal
 #. odoo-javascript
@@ -1199,13 +1225,13 @@ msgstr "سپاسگزاریم!"
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "The %(field_description)s is managed on your company account."
-msgstr ""
+msgstr "%(field_description)s در حساب شرکت شما مدیریت می‌شود."
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "The %(field_description)s is managed on your main account address."
-msgstr ""
+msgstr "%(field_description)s در آدرس اصلی حساب شما مدیریت می‌شود."
 
 #. module: portal
 #. odoo-python
@@ -1231,7 +1257,7 @@ msgstr "پیوست وجود ندارد یا شما دسترسی لازم برا�
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "The company billing details can only be updated on the company account."
-msgstr ""
+msgstr "اطلاعات صورت‌حساب شرکت فقط از طریق حساب شرکت قابل به‌روزرسانی است."
 
 #. module: portal
 #. odoo-python
@@ -1239,6 +1265,7 @@ msgstr ""
 msgid ""
 "The company name and VAT number can only be updated on your main account."
 msgstr ""
+"نام شرکت و شناسه مالیاتی فقط در حساب کاربری اصلی شما قابل به‌روزرسانی هستند."
 
 #. module: portal
 #. odoo-python
@@ -1304,6 +1331,9 @@ msgid ""
 "This key won't be shown again. Please copy it and store it securely. Treat "
 "it like a password, it grants full access to your account."
 msgstr ""
+"این کلید دوباره نمایش داده نخواهد شد. لطفاً آن را کپی کرده و در جای امنی نگه "
+"دارید. با آن مانند گذرواژه رفتار کنید؛ این کلید دسترسی کامل به حساب شما "
+"می‌دهد."
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
@@ -1327,13 +1357,13 @@ msgstr "این متن در ایمیلی که به کاربران جدید پرت
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__name
 msgid "Title of Card"
-msgstr ""
+msgstr "عنوان کارت"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "To login, use the following parameters (Python):"
-msgstr ""
+msgstr "برای ورود، از پارامترهای زیر استفاده کنید (Python):"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_searchbar
@@ -1347,6 +1377,8 @@ msgid ""
 "Updating VAT number is not allowed once document(s) have been issued for "
 "your account. Please contact us directly for this operation."
 msgstr ""
+"پس از صدور سند برای حساب شما، به‌روزرسانی شناسه مالیاتی مجاز نیست. لطفاً برای "
+"این کار مستقیماً با ما تماس بگیرید."
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_wizard_user__user_id
@@ -1357,7 +1389,7 @@ msgstr "کاربر"
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "User Dashboard"
-msgstr ""
+msgstr "داشبورد کاربر"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_wizard__user_ids
@@ -1405,7 +1437,7 @@ msgstr "نوشتن یک پیام ..."
 #. odoo-javascript
 #: code:addons/portal/static/src/chatter/portal/composer_patch.js:0
 msgid "Write a message…"
-msgstr ""
+msgstr "پیامی بنویسید…"
 
 #. module: portal
 #. odoo-javascript
@@ -1422,13 +1454,13 @@ msgstr "کلمه عبور اشتباه است."
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "You cannot archive your main address"
-msgstr ""
+msgstr "نمی‌توانید آدرس اصلی خود را بایگانی کنید"
 
 #. module: portal
 #. odoo-python
 #: code:addons/portal/controllers/portal.py:0
 msgid "You cannot edit another user's profile."
-msgstr ""
+msgstr "نمی‌توانید نمایه کاربر دیگری را ویرایش کنید."
 
 #. module: portal
 #. odoo-python
@@ -1440,7 +1472,7 @@ msgstr "هیچ یک از فیلد های کلمه عبور نباید خالی �
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_chatter.xml:0
 msgid "You must be"
-msgstr ""
+msgstr "شما باید"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -1457,7 +1489,7 @@ msgstr "ابتدا باید دسترسی پرتال به شریک \"%s\" را ا
 #. odoo-python
 #: code:addons/portal/wizard/portal_wizard.py:0
 msgid "Your Account"
-msgstr ""
+msgstr "حساب شما"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_contact
@@ -1472,8 +1504,14 @@ msgstr "کد پستی"
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "e.g. \"Odoo MCP\""
+msgid "api_key = os.environ[\"ODOO_API_KEY\"]"
 msgstr ""
+
+#. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/xml/portal_security.xml:0
+msgid "e.g. \"Odoo MCP\""
+msgstr "مثلاً \"Odoo MCP\""
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_share_template
@@ -1484,25 +1522,19 @@ msgstr "شما را دعوت کرده است تا به موارد زیر دست�
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "headers = {"
-msgstr ""
+msgstr "headers = {"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "import requests"
-msgstr ""
+msgstr "import requests"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_chatter.xml:0
 msgid "logged in"
 msgstr "وارد شده"
-
-#. module: portal
-#. odoo-javascript
-#: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "mcp_key = os.environ[\"ODOO_MCP_KEY\"]"
-msgstr ""
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_record_sidebar
@@ -1512,24 +1544,24 @@ msgstr "اودو"
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__sequence
 msgid "sequence"
-msgstr ""
+msgstr "ترتیب"
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_chatter.xml:0
 msgid "to post a comment."
-msgstr ""
+msgstr "تا بتوانید نظر بگذارید."
 
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "url = \""
-msgstr ""
+msgstr "url = \""
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "your account details"
-msgstr ""
+msgstr "جزئیات حساب خود را به‌روزرسانی کنید."
 
 #~ msgid "Confirm"
 #~ msgstr "تایید کردن"

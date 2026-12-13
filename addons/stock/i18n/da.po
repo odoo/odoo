@@ -17,11 +17,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:36+0000\n"
-"PO-Revision-Date: 2026-12-04 07:33+0000\n"
+"POT-Creation-Date: 2026-12-11 17:36+0000\n"
+"PO-Revision-Date: 2026-12-08 09:29+0000\n"
 "Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
-"Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/stock/da/>"
-"\n"
+"Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/stock/da/"
+">\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -156,7 +156,6 @@ msgstr " - Produkt: %(product)s, parti/serienummer: %(lot)s"
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_location__cyclic_inventory_frequency
 #: model:ir.model.fields,help:stock.field_stock_quant__cyclic_inventory_frequency
-#, fuzzy
 msgid ""
 " When different than 0, inventory count date for products stored at this "
 "location will be automatically set at the defined frequency."
@@ -438,7 +437,7 @@ msgstr "+ %d dage"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_stock_rule
 msgid ", max:"
-msgstr ", maks;"
+msgstr ", maks:"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.message_body
@@ -524,8 +523,8 @@ msgid ""
 "<br>The products will be moved towards <b>%(destination)s</b>, <br/> as "
 "specified from <b>%(operation)s</b> destination."
 msgstr ""
-"<br>Produkterne flyttes mod <b>%(destination)s</b>, <br/> som angivet fra <b>"
-"%(operation)s</b> destination."
+"<br>Produkterne flyttes mod <b>%(destination)s</b>, <br/> som angivet fra "
+"<b>%(operation)s</b> destination."
 
 #. module: stock
 #: model:mail.template,body_html:stock.mail_template_data_stock_picking_recall
@@ -554,19 +553,19 @@ msgid ""
 msgstr ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "                <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"                    Hej <t t-out=\"object.partner_id.display_name or ''\">"
-"Marc Demo</t><br><br>\n"
+"                    Hej <t t-out=\"object.partner_id.display_name or "
+"''\">Marc Demo</t><br><br>\n"
 "                    Vi ønsker at tilbagekalde følgende varer fra din "
 "levering\n"
 "                    <strong><t t-out=\"object.name\">WH/OUT/EXAMPLE</t></"
 "strong>:<br><br>\n"
 "\n"
 "                    <strong>Produkt(er):</strong><br>\n"
-"                    <t t-out=\"ctx.get('recalled_products_dict', {}).get(str"
-"(object.id))\">[EKSEMPEL] Skuffe</t><br><br>\n"
+"                    <t t-out=\"ctx.get('recalled_products_dict', "
+"{}).get(str(object.id))\">[EKSEMPEL] Skuffe</t><br><br>\n"
 "                    <strong>Parti-/serienumre:</strong><br>\n"
-"                    <t t-out=\"ctx.get('recalled_lots_dict', {}).get(str"
-"(object.id))\">0000000000029</t><br><br>\n"
+"                    <t t-out=\"ctx.get('recalled_lots_dict', "
+"{}).get(str(object.id))\">0000000000029</t><br><br>\n"
 "\n"
 "                    Vi beklager ulejligheden.<br><br>\n"
 "                    Med venlig hilsen\n"
@@ -626,8 +625,8 @@ msgid ""
 msgstr ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"        Hej <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>"
-",<br><br>\n"
+"        Hej <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>,"
+"<br><br>\n"
 "        <t t-if=\"hasattr(object, 'delivery_type') and object.delivery_type "
 "== 'in_store'\">\n"
 "            Din ordre er afhentet.\n"
@@ -643,8 +642,8 @@ msgstr ""
 "                <t t-set=\"multiple_carrier_tracking\" t-"
 "value=\"object.get_multiple_carrier_tracking()\"></t>\n"
 "                <t t-if=\"multiple_carrier_tracking\">\n"
-"                    <t t-foreach=\"multiple_carrier_tracking\" t-as=\"line\">"
-"\n"
+"                    <t t-foreach=\"multiple_carrier_tracking\" t-"
+"as=\"line\">\n"
 "                        <br><a t-att-href=\"line[1]\" target=\"_blank\" t-"
 "out=\"line[0] or ''\"></a>\n"
 "                    </t>\n"
@@ -3106,7 +3105,7 @@ msgstr "Den dato, de resulterende flytninger dateres."
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking__date_done
 msgid "Date at which the transfer has been processed or cancelled."
-msgstr "Dato hvor overførslen er blevet behandlet eller annulleret"
+msgstr "Dato hvor overførslen er blevet behandlet eller annulleret."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_warehouse_orderpoint__deadline_date
@@ -3689,7 +3688,7 @@ msgstr "Detaljeret operationer"
 #: model_terms:ir.ui.view,arch_db:stock.stock_move_view_list_from_batch
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
 msgid "Details"
-msgstr "Detaljer:"
+msgstr "Detaljer"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__show_details_visible
@@ -4471,7 +4470,8 @@ msgstr "Gujarat"
 #. odoo-javascript
 #: code:addons/stock/static/src/client_actions/multi_print.js:0
 msgid "HTML reports cannot be auto-printed, skipping report: %s"
-msgstr "HTML-rapporter kan ikke udskrives automatisk; springer rapport over: %s"
+msgstr ""
+"HTML-rapporter kan ikke udskrives automatisk; springer rapport over: %s"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
@@ -4694,7 +4694,7 @@ msgstr ""
 msgid "If checked, when this move is cancelled, cancel the linked move too"
 msgstr ""
 "Hvis afkrydset, når denne flytning annulleres, skal den forbundne flytning "
-"også."
+"også annulleres"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_move_line__result_package_id
@@ -8566,7 +8566,7 @@ msgstr "Modtag, kvalitetskontrollér og opbevar derefter (3 trin)"
 #. odoo-python
 #: code:addons/stock/models/product.py:0
 msgid "Received Qty"
-msgstr "Modtaget ant."
+msgstr "Modtaget antal"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
@@ -10331,8 +10331,8 @@ msgid ""
 "Store and retrieve information regarding every Lot/Serial Number (condition, "
 "product info, ...)."
 msgstr ""
-"Gem og hent oplysninger om hvert parti/serienummer (tilstand, produktinfo "
-"...)."
+"Gem og hent oplysninger om hvert parti/serienummer (tilstand, "
+"produktinfo ...)."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_res_config_settings__group_stock_multi_locations
@@ -10369,7 +10369,7 @@ msgstr "Foreslå"
 #: model:ir.actions.act_window,name:stock.action_orderpoint_suggest
 #: model_terms:ir.ui.view,arch_db:stock.stock_orderpoint_suggest_form
 msgid "Suggest Min-Max"
-msgstr "Foreslå min./maks."
+msgstr "Foreslå min./maks"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking_batch
@@ -11943,6 +11943,7 @@ msgstr "Afventer overførsler"
 #: model:ir.model.fields,field_description:stock.field_stock_rule__warehouse_id
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse__name
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__warehouse_id
+#: model_terms:ir.ui.view,arch_db:stock.quant_search_view
 #: model_terms:ir.ui.view,arch_db:stock.replenishment_option_tree_view
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
 #: model_terms:ir.ui.view,arch_db:stock.stock_reorder_report_search
@@ -12166,9 +12167,9 @@ msgid ""
 "b> are created from <b>%(source_location)s</b> to fulfill the need. %"
 "(suffix)s"
 msgstr ""
-"Når der er brug for produkter på <b>%(destination)s</b>, <br> <b>%(operation)"
-"s</b> oprettes fra <b>%(source_location)s</b> for at dække behovet. %(suffix)"
-"s"
+"Når der er brug for produkter på <b>%(destination)s</b>, <br> <b>%"
+"(operation)s</b> oprettes fra <b>%(source_location)s</b> for at dække "
+"behovet. %(suffix)s"
 
 #. module: stock
 #. odoo-python
@@ -12177,8 +12178,8 @@ msgid ""
 "When products arrive in <b>%(source_location)s</b>, <br> <b>%(operation)s</"
 "b> are created to send them to <b>%(destination)s</b>."
 msgstr ""
-"Når produkter ankommer til <b>%(source_location)s</b>, <br> <b>%(operation)"
-"s</b> oprettes for at sende dem til <b>%(destination)s</b>."
+"Når produkter ankommer til <b>%(source_location)s</b>, <br> <b>%"
+"(operation)s</b> oprettes for at sende dem til <b>%(destination)s</b>."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_rule__location_dest_from_rule

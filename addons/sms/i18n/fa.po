@@ -18,16 +18,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-11 17:43+0000\n"
-"PO-Revision-Date: 2026-08-31 17:06+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/sms/"
-"fa/>\n"
+"PO-Revision-Date: 2026-12-12 16:34+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/sms/fa/>"
+"\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: sms
 #: model:ir.module.module,description:base.module_sms
@@ -38,6 +38,11 @@ msgid ""
 "\n"
 "The service is provided by the In App Purchase Odoo platform.\n"
 msgstr ""
+"\n"
+"این ماژول چارچوبی برای ارسال پیامک فراهم می‌کند\n"
+"----------------------------------------------------\n"
+"\n"
+"این سرویس توسط پلتفرم خرید درون‌برنامه‌ای Odoo (IAP) ارائه می‌شود.\n"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_composer__recipient_invalid_count
@@ -70,6 +75,8 @@ msgid ""
 "<i class=\"oi\" data-icon=\"east\"/>\n"
 "                            Register"
 msgstr ""
+"<i class=\"oi\" data-icon=\"east\"/>\n"
+"                            ثبت‌نام"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.iap_account_view_form
@@ -77,6 +84,8 @@ msgid ""
 "<i class=\"oi\" data-icon=\"east\"/>\n"
 "                            Set Sender Name"
 msgstr ""
+"<i class=\"oi\" data-icon=\"east\"/>\n"
+"                            تنظیم نام فرستنده"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.iap_account_view_form
@@ -84,6 +93,8 @@ msgid ""
 "<i class=\"oi\" data-icon=\"warning\"/> An error occurred with your account. "
 "Please contact the support for more information..."
 msgstr ""
+"<i class=\"oi\" data-icon=\"warning\"/> در حساب شما خطایی رخ داده است. لطفاً "
+"برای اطلاعات بیشتر با پشتیبانی تماس بگیرید..."
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.iap_account_view_form
@@ -91,6 +102,8 @@ msgid ""
 "<i class=\"oi\" data-icon=\"warning\"/> You cannot send SMS while your "
 "account is not registered."
 msgstr ""
+"<i class=\"oi\" data-icon=\"warning\"/> تا زمانی که حساب شما ثبت نشده باشد، "
+"نمی‌توانید پیامک ارسال کنید."
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_template_view_form
@@ -120,7 +133,7 @@ msgstr ""
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form
 msgid "<span class=\"text-muted\">To</span>"
-msgstr ""
+msgstr "<span class=\"text-muted\">به</span>"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_template_preview_form
@@ -147,7 +160,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sms/wizard/sms_composer.py:0
 msgid "A message can only be scheduled in comment mode"
-msgstr ""
+msgstr "پیام فقط در حالت نظر قابل زمان‌بندی است"
 
 #. module: sms
 #: model:ir.model.constraint,message:sms.constraint_sms_tracker_sms_uuid_unique
@@ -158,7 +171,7 @@ msgstr "یک رکورد برای این UUID در حال حاضر وجود دا�
 #. odoo-python
 #: code:addons/sms/wizard/sms_composer.py:0
 msgid "A scheduled date is needed to schedule a message"
-msgstr ""
+msgstr "برای زمان‌بندی پیام، تعیین تاریخ زمان‌بندی الزامی است"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_account_code__account_id
@@ -180,7 +193,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sms.selection__sms_composer__sms_type__alert
 #: model:ir.model.fields.selection,name:sms.selection__sms_sms__sms_type__alert
 msgid "Alert"
-msgstr ""
+msgstr "اخطار"
 
 #. module: sms
 #: model:ir.model.fields,help:sms.field_sms_sms__uuid
@@ -198,7 +211,7 @@ msgstr "هنگام ارسال پیامک خطایی رخ داد"
 #. odoo-javascript
 #: code:addons/sms/static/src/core/failure_model_patch.js:0
 msgid "An error occurred when sending an SMS on “%(record_name)s”"
-msgstr ""
+msgstr "هنگام ارسال پیامک در «%(record_name)s» خطایی رخ داد"
 
 #. module: sms
 #. odoo-python
@@ -207,6 +220,7 @@ msgid ""
 "An unknown error occurred. Please contact Odoo support if this error "
 "persists."
 msgstr ""
+"خطای ناشناخته‌ای رخ داد. اگر این خطا ادامه داشت، با پشتیبانی Odoo تماس بگیرید."
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_template__model_id
@@ -227,7 +241,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sms/controllers/main.py:0
 msgid "Bad parameters"
-msgstr ""
+msgstr "پارامترها نامعتبر هستند"
 
 #. module: sms
 #: model:ir.model.fields.selection,name:sms.selection__sms_sms__failure_type__sms_blacklist
@@ -279,12 +293,12 @@ msgstr "انتخاب یک نمونه"
 #: code:addons/sms/wizard/sms_account_code.py:0
 #: model_terms:ir.ui.view,arch_db:sms.sms_account_sender_view_form
 msgid "Choose your sender name"
-msgstr ""
+msgstr "نام فرستنده را انتخاب کنید"
 
 #. module: sms
 #: model:ir.model,name:sms.model_res_company
 msgid "Company"
-msgstr ""
+msgstr "شرکت"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_composer__composition_mode
@@ -321,7 +335,7 @@ msgstr "کشور-ثبت‌نام خاص لازم است"
 #. odoo-python
 #: code:addons/sms/wizard/sms_composer.py:0
 msgid "Create an SMS Template"
-msgstr ""
+msgstr "ایجاد قالب پیامک"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_account_code__create_uid
@@ -352,7 +366,7 @@ msgstr "ایجادشده در"
 #. module: sms
 #: model:iap.service,unit_name:sms.iap_service_sms
 msgid "Credits"
-msgstr ""
+msgstr "اعتبار"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_sms__partner_id
@@ -370,7 +384,7 @@ msgstr "مشتری: پیامک خودکار"
 #: model:ir.model.fields.selection,name:sms.selection__mail_notification__failure_type__sms_database_non_active
 #: model:ir.model.fields.selection,name:sms.selection__sms_sms__failure_type__sms_database_non_active
 msgid "Database non active"
-msgstr ""
+msgstr "پایگاه داده غیرفعال"
 
 #. module: sms
 #: model:sms.template,body:sms.sms_template_demo_0
@@ -407,7 +421,7 @@ msgstr "نام نمایشی"
 #. module: sms
 #: model:ir.model,name:sms.model_mail_followers
 msgid "Document Follower"
-msgstr ""
+msgstr "دنبال‌کننده سند"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_composer__res_id
@@ -438,12 +452,12 @@ msgstr "تکثیر کردن"
 #. odoo-python
 #: code:addons/sms/models/mail_scheduled_message.py:0
 msgid "Edit Scheduled SMS"
-msgstr ""
+msgstr "ویرایش پیامک زمان‌بندی‌شده"
 
 #. module: sms
 #: model:ir.model.fields.selection,name:sms.selection__mail_scheduled_message__send_method__email
 msgid "Email"
-msgstr ""
+msgstr "ایمیل"
 
 #. module: sms
 #: model:ir.model,name:sms.model_mail_thread
@@ -459,7 +473,7 @@ msgstr "فعال‌سازی پیامک"
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_account_phone_view_form
 msgid "Enter a phone number to get an SMS with a verification code."
-msgstr ""
+msgstr "برای دریافت پیامک حاوی کد تأیید، شماره تلفن خود را وارد کنید."
 
 #. module: sms
 #: model:ir.model.fields.selection,name:sms.selection__sms_sms__state__error
@@ -571,7 +585,7 @@ msgstr "اگر علامت زده شود، برخی از پیام ها دارای
 #. odoo-python
 #: code:addons/sms/wizard/sms_composer.py:0
 msgid "Impossible to determine the model for the template."
-msgstr ""
+msgstr "تعیین مدل قالب ممکن نیست."
 
 #. module: sms
 #: model:ir.model.fields.selection,name:sms.selection__sms_sms__state__outgoing
@@ -587,7 +601,7 @@ msgstr "نشان می‌دهد که آیا ترکیب‌کننده پیامک ی
 #. odoo-javascript
 #: code:addons/sms/static/src/components/sms_widget/fields_sms_widget.xml:0
 msgid "Insert Field"
-msgstr ""
+msgstr "درج فیلد"
 
 #. module: sms
 #. odoo-javascript
@@ -612,6 +626,9 @@ msgid ""
 "i.e. a plus sign (+), then country code, city code, and local phone number. "
 "For example: +1 555-555-555"
 msgstr ""
+"شماره تلفن نامعتبر است. لطفاً مطمئن شوید که از فرمت بین‌المللی پیروی می‌کنید، "
+"یعنی یک علامت مثبت (+)، سپس کد کشور، کد شهر و شماره تلفن محلی. به عنوان مثال: "
+"+1 555-555-555"
 
 #. module: sms
 #. odoo-python
@@ -689,7 +706,7 @@ msgstr "برای حذف علامت‌گذاری شده"
 #: model:ir.model.fields.selection,name:sms.selection__sms_composer__sms_type__marketing
 #: model:ir.model.fields.selection,name:sms.selection__sms_sms__sms_type__marketing
 msgid "Marketing"
-msgstr ""
+msgstr "بازاریابی"
 
 #. module: sms
 #: model:ir.model,name:sms.model_mail_message
@@ -701,7 +718,7 @@ msgstr "پیام"
 #. module: sms
 #: model:ir.model,name:sms.model_mail_notification
 msgid "Message Notification"
-msgstr ""
+msgstr "اعلان پیام"
 
 #. module: sms
 #. odoo-javascript
@@ -714,7 +731,7 @@ msgstr "عدد گمشده"
 #. module: sms
 #: model:ir.model,name:sms.model_ir_model
 msgid "Model"
-msgstr ""
+msgstr "مدل"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_template__name
@@ -744,7 +761,7 @@ msgstr "تحویل داده نشده"
 #. odoo-python
 #: code:addons/sms/models/sms_sms.py:0
 msgid "Not enough credits to send SMS"
-msgstr ""
+msgstr "اعتبار کافی برای ارسال پیامک وجود ندارد"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_account_sender_view_form
@@ -752,6 +769,8 @@ msgid ""
 "Note that this is not required, if you don't set a sender name, your SMS "
 "will be sent from a short code."
 msgstr ""
+"توجه داشته باشید که این مورد اجباری نیست. اگر نام ارسال‌کننده را تنظیم نکنید، "
+"پیامک شما از یک کد کوتاه ارسال خواهد شد."
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_mail_notification__notification_type
@@ -790,6 +809,10 @@ msgid ""
 "usually be a placeholder expression that provides the appropriate language, "
 "e.g. {{ object.partner_id.lang }}."
 msgstr ""
+"زبان ترجمه اختیاری (کد ISO) برای انتخاب هنگام ارسال ایمیل. اگر تنظیم نشود، "
+"از زبان اصلی طرف همکار استفاده خواهد شد که معمولاً باید یک عبارت جایگزین "
+"(Placeholder) باشد که زبان مناسب را فراهم می‌کند، به عنوان مثال {{ "
+"object.partner_id.lang }}."
 
 #. module: sms
 #: model:ir.model,name:sms.model_sms_sms
@@ -812,7 +835,7 @@ msgstr "شماره تلفن گیرنده. اگر تغییر کند، در پرو
 #. odoo-python
 #: code:addons/sms/wizard/sms_composer.py:0
 msgid "Please provide a name for the template."
-msgstr ""
+msgstr "لطفاً یک نام برای قالب وارد کنید."
 
 #. module: sms
 #: model:ir.model.fields.selection,name:sms.selection__sms_composer__composition_mode__comment
@@ -825,6 +848,8 @@ msgid ""
 "Prevent sending messages to blacklisted contacts. Disable only when "
 "absolutely necessary."
 msgstr ""
+"از ارسال پیام به مخاطبان لیست سیاه جلوگیری کنید. فقط در صورت ضرورت مطلق "
+"غیرفعال کنید."
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_template_preview_form
@@ -876,13 +901,13 @@ msgstr "ثبت نام"
 #: code:addons/sms/models/iap_account.py:0
 #: code:addons/sms/wizard/sms_account_phone.py:0
 msgid "Register Account"
-msgstr ""
+msgstr "ثبت حساب"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_account_code_view_form
 #: model_terms:ir.ui.view,arch_db:sms.sms_account_phone_view_form
 msgid "Register your SMS account"
-msgstr ""
+msgstr "ثبت حساب کاربری پیامک"
 
 #. module: sms
 #. odoo-javascript
@@ -946,28 +971,28 @@ msgstr "پیامک"
 #. odoo-javascript
 #: code:addons/sms/static/src/components/sms_widget/fields_sms_widget.xml:0
 msgid "SMS ("
-msgstr ""
+msgstr "پیامک ("
 
 #. module: sms
 #. odoo-javascript
 #: code:addons/sms/static/src/thread/message_patch.js:0
 msgid "SMS Account"
-msgstr ""
+msgstr "حساب پیامک"
 
 #. module: sms
 #: model:ir.model,name:sms.model_sms_account_phone
 msgid "SMS Account Registration Phone Number Wizard"
-msgstr ""
+msgstr "ویزارد شماره تلفن ثبت‌نام حساب پیامک"
 
 #. module: sms
 #: model:ir.model,name:sms.model_sms_account_sender
 msgid "SMS Account Sender Name Wizard"
-msgstr ""
+msgstr "ویزارد نام فرستنده حساب کاربری پیامک"
 
 #. module: sms
 #: model:ir.model,name:sms.model_sms_account_code
 msgid "SMS Account Verification Code Wizard"
-msgstr ""
+msgstr "ویزارد کد تأیید حساب پیامک"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_account_analytic_account__message_has_sms_error
@@ -1012,7 +1037,7 @@ msgstr "خطای تحویل پیامک"
 #. odoo-javascript
 #: code:addons/sms/static/src/messaging_menu/messaging_menu_patch.js:0
 msgid "SMS Failure: %(modelName)s"
-msgstr ""
+msgstr "خطای پیامک: %(modelName)s"
 
 #. module: sms
 #. odoo-javascript
@@ -1081,7 +1106,7 @@ msgstr "قالب‌های پیامک بازنشانی شده‌اند"
 #. module: sms
 #: model:ir.module.module,summary:base.module_sms
 msgid "SMS Text Messaging"
-msgstr ""
+msgstr "ارسال پیامک"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_mail_notification__sms_tracker_ids
@@ -1096,7 +1121,7 @@ msgstr "محتوای پیامک"
 #. module: sms
 #: model:ir.module.module,shortdesc:base.module_sms
 msgid "SMS gateway"
-msgstr ""
+msgstr "درگاه پیامک"
 
 #. module: sms
 #. odoo-python
@@ -1127,34 +1152,34 @@ msgstr "شماره معتبر شده"
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form_template_save
 msgid "Save Template"
-msgstr ""
+msgstr "ذخیره قالب"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form_template_save
 msgid "Save as SMS Template"
-msgstr ""
+msgstr "ذخیره به‌عنوان قالب پیامک"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form
 msgid "Schedule"
-msgstr ""
+msgstr "زمان‌بندی"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_composer__scheduled_date
 msgid "Scheduled Date"
-msgstr ""
+msgstr "تاریخ زمان‌بندی"
 
 #. module: sms
 #: model:ir.model,name:sms.model_mail_scheduled_message
 #: model:ir.model.fields,field_description:sms.field_sms_composer__mail_scheduled_message_id
 msgid "Scheduled Message"
-msgstr ""
+msgstr "پیام زمان‌بندی‌شده"
 
 #. module: sms
 #. odoo-python
 #: code:addons/sms/wizard/sms_composer.py:0
 msgid "Scheduling messages is only supported on mail.thread models."
-msgstr ""
+msgstr "زمان‌بندی پیام فقط در مدل‌های mail.thread پشتیبانی می‌شود."
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_sms_view_search
@@ -1166,7 +1191,7 @@ msgstr "جستجوی قالب‌های پیامک"
 #. odoo-javascript
 #: code:addons/sms/static/src/components/sms_widget/sms_composer_template_selector.js:0
 msgid "Select a Template"
-msgstr ""
+msgstr "انتخاب قالب"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form
@@ -1177,12 +1202,12 @@ msgstr "ارسال"
 #. odoo-python
 #: code:addons/sms/models/ir_actions_server.py:0
 msgid "Send %(template_name)s"
-msgstr ""
+msgstr "ارسال %(template_name)s"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_mail_scheduled_message__send_method
 msgid "Send Method"
-msgstr ""
+msgstr "روش ارسال"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_sms_view_tree
@@ -1219,7 +1244,7 @@ msgstr "ارسال پیامک به صورت گروهی"
 #. module: sms
 #: model:iap.service,description:sms.iap_service_sms
 msgid "Send SMS to your contacts directly from your database."
-msgstr ""
+msgstr "مستقیماً از پایگاه داده خود برای مخاطبانتان پیامک بفرستید."
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form
@@ -1234,7 +1259,7 @@ msgstr "ارسال مستقیم"
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form
 msgid "Send now"
-msgstr ""
+msgstr "ارسال فوری"
 
 #. module: sms
 #: model:ir.model.fields.selection,name:sms.selection__sms_composer__composition_mode__numbers
@@ -1244,19 +1269,19 @@ msgstr "ارسال به شماره‌ها"
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_account_phone_view_form
 msgid "Send verification code"
-msgstr ""
+msgstr "ارسال کد تأیید"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_iap_account__sender_name
 #: model:ir.model.fields,field_description:sms.field_sms_account_sender__sender_name
 msgid "Sender Name"
-msgstr ""
+msgstr "نام فرستنده"
 
 #. module: sms
 #. odoo-python
 #: code:addons/sms/models/ir_actions_server.py:0
 msgid "Sending SMS can only be done on a not transient mail.thread model"
-msgstr ""
+msgstr "ارسال پیامک فقط روی مدل‌های mail.thread غیرموقت امکان‌پذیر است"
 
 #. module: sms
 #: model:ir.model.fields.selection,name:sms.selection__sms_sms__state__pending
@@ -1279,7 +1304,7 @@ msgstr "خطای سرور"
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_account_sender_view_form
 msgid "Set sender name"
-msgstr ""
+msgstr "تنظیم نام فرستنده"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_template__sidebar_action_id
@@ -1303,7 +1328,7 @@ msgstr "حالت تکی"
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_account_sender_view_form
 msgid "Skip for now"
-msgstr ""
+msgstr "فعلاً صرف‌نظر شود"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_template_preview__sms_template_id
@@ -1314,7 +1339,7 @@ msgstr "قالب پیامک"
 #: model:ir.model.fields,field_description:sms.field_sms_composer__sms_type
 #: model:ir.model.fields,field_description:sms.field_sms_sms__sms_type
 msgid "Sms Type"
-msgstr ""
+msgstr "نوع پیامک"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_composer__recipient_single_number
@@ -1341,7 +1366,7 @@ msgstr "نام فایل الگو"
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_composer__template_name
 msgid "Template Name"
-msgstr ""
+msgstr "نام قالب"
 
 #. module: sms
 #: model:ir.actions.act_window,name:sms.sms_template_preview_action
@@ -1365,6 +1390,8 @@ msgid ""
 "The SMS Service is currently unavailable for new users and new accounts "
 "registrations are suspended."
 msgstr ""
+"سرویس پیامک در حال حاضر برای کاربران جدید در دسترس نیست و ثبت‌نام حساب‌های "
+"جدید متوقف شده است."
 
 #. module: sms
 #. odoo-python
@@ -1401,7 +1428,7 @@ msgstr "نوع سندی که از این الگو می‌توان با آن اس
 #. odoo-python
 #: code:addons/sms/tools/sms_api.py:0
 msgid "The verification code is incorrect."
-msgstr ""
+msgstr "کد احراز هویت نادرست است."
 
 #. module: sms
 #. odoo-python
@@ -1420,12 +1447,12 @@ msgstr "این پیامک حذف شده است زیرا شماره قبلاً ا
 #: code:addons/sms/tools/sms_api.py:0
 msgid ""
 "This account already has an existing sender name and it cannot be changed."
-msgstr ""
+msgstr "این حساب از قبل نام فرستنده دارد و قابل تغییر نیست."
 
 #. module: sms
 #: model:ir.model.fields,help:sms.field_iap_account__sender_name
 msgid "This is the name that will be displayed as the sender of the SMS."
-msgstr ""
+msgstr "این نامی است که به‌عنوان فرستنده پیامک نمایش داده می‌شود."
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.res_partner_view_form
@@ -1439,7 +1466,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sms/tools/sms_api.py:0
 msgid "This phone number/account has been banned from our service."
-msgstr ""
+msgstr "این شماره تلفن/حساب از استفاده از سرویس ما محروم شده است."
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_ir_actions_server__state
@@ -1466,6 +1493,17 @@ msgid ""
 "- 'Multi Actions': define an action that triggers several other server "
 "actions\n"
 msgstr ""
+"نوع کنش کارپذیر. مقادیر زیر در دسترس هستند:\n"
+"- «به‌روزرسانی رکورد»: مقادیر یک رکورد را به‌روزرسانی می‌کند\n"
+"- «ایجاد فعالیت»: یک فعالیت ایجاد می‌کند (بحث)\n"
+"- «ارسال ایمیل»: یک پیام یا یادداشت ثبت می‌کند یا ایمیل می‌فرستد (بحث)\n"
+"- «ارسال پیامک»: پیامک می‌فرستد و آن را روی اسناد ثبت می‌کند (پیامک)- «افزودن/"
+"حذف دنبال‌کنندگان»: دنبال‌کنندگان را به یک رکورد اضافه یا از آن حذف می‌کند (بحث)"
+"\n"
+"- «ایجاد رکورد»: یک رکورد جدید با مقادیر جدید ایجاد می‌کند\n"
+"- «اجرای کد»: یک قطعه کد پایتون که اجرا خواهد شد\n"
+"- «ارسال اعلان وب‌هوک»: یک درخواست POST به یک سیستم خارجی (وب‌هوک) ارسال می‌کند\n"
+"- «چند کنش»: کنشی تعریف می‌کند که چند کنش کارپذیر دیگر را اجرا می‌کند\n"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_sms__uuid
@@ -1493,7 +1531,7 @@ msgstr "حساب ثبت‌نشده"
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_composer__use_exclusion_list
 msgid "Use Exclusion List"
-msgstr ""
+msgstr "استفاده از لیست استثنا"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_composer__template_id
@@ -1543,7 +1581,7 @@ msgstr "هشدار"
 #. odoo-python
 #: code:addons/sms/tools/sms_api.py:0
 msgid "We were not able to find your account in our database."
-msgstr ""
+msgstr "حساب شما را در پایگاه داده خود پیدا نکردیم."
 
 #. module: sms
 #. odoo-python
@@ -1552,6 +1590,8 @@ msgid ""
 "We were not able to reach you via your phone number. If you have requested "
 "multiple codes recently, please retry later."
 msgstr ""
+"برقراری ارتباط با شما از طریق شماره تلفن امکان‌پذیر نبود. اگر اخیراً چند کد "
+"درخواست کرده‌اید، بعداً دوباره امتحان کنید."
 
 #. module: sms
 #: model:ir.model.fields,help:sms.field_ir_model__is_mail_thread_sms
@@ -1595,7 +1635,7 @@ msgstr "شما اعتبار کافی در حساب IAP خود ندارید."
 #. odoo-python
 #: code:addons/sms/tools/sms_api.py:0
 msgid "You tried too many times. Please retry later."
-msgstr ""
+msgstr "تعداد تلاش‌های شما بیش از حد مجاز است. لطفاً بعداً دوباره امتحان کنید."
 
 #. module: sms
 #. odoo-javascript
@@ -1608,19 +1648,19 @@ msgstr "پیامک شما باید حداقل شامل یک نویسه غیر ف
 #. odoo-python
 #: code:addons/sms/wizard/sms_account_code.py:0
 msgid "Your SMS account has been successfully registered."
-msgstr ""
+msgstr "حساب پیامک شما با موفقیت ثبت شد."
 
 #. module: sms
 #. odoo-python
 #: code:addons/sms/tools/sms_api.py:0
 msgid "Your country is not supported due to sender registration legislation"
-msgstr ""
+msgstr "به دلیل قوانین ثبت فرستنده، کشور شما پشتیبانی نمی‌شود"
 
 #. module: sms
 #. odoo-python
 #: code:addons/sms/tools/sms_api.py:0
 msgid "Your database is not activated"
-msgstr ""
+msgstr "پایگاه داده شما فعال نشده است"
 
 #. module: sms
 #. odoo-python
@@ -1629,7 +1669,7 @@ msgstr ""
 msgid ""
 "Your sender name must be between 3 and 11 characters long and only contain "
 "alphanumeric characters."
-msgstr ""
+msgstr "نام فرستنده باید بین 3 تا 11 کاراکتر باشد و فقط شامل حروف و اعداد باشد."
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_account_sender_view_form
@@ -1639,12 +1679,16 @@ msgid ""
 "                        It must fit your company name, and you aren't "
 "allowed to modify it once you registered one, choose it carefully."
 msgstr ""
+"نام فرستنده باید بین 3 الی 11 کاراکتر باشد و تنها حاوی کاراکترهای الفبایی و "
+"عددی باشد.\n"
+"                       این نام باید متناسب با نام شرکت باشد و پس از ثبت شدن "
+"دیگر قادر به ویرایش آن نخواهید بود، پس دقت کنید."
 
 #. module: sms
 #. odoo-python
 #: code:addons/sms/tools/sms_api.py:0
 msgid "Your sms account has not been activated yet."
-msgstr ""
+msgstr "حساب پیامک شما هنوز فعال‌سازی نشده است."
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form
@@ -1669,7 +1713,7 @@ msgstr "مثلاً fa_IR یا {{ object.partner_id.lang }}"
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form_template_save
 msgid "e.g: Send order confirmation"
-msgstr ""
+msgstr "مثلاً: ارسال تأیید سفارش"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form

@@ -7,16 +7,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:39+0000\n"
-"PO-Revision-Date: 2026-08-31 16:33+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-12 15:25+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/"
 "hr_presence/fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr_presence
 #: model:ir.module.module,description:base.module_hr_presence
@@ -32,6 +32,16 @@ msgid ""
 "\n"
 "Allows to contact directly the employee in case of unjustified absence.\n"
 msgstr ""
+"\n"
+"کنترل حضور کارکنان\n"
+"==========================\n"
+"\n"
+"بر اساس:\n"
+"    * نشانی IP\n"
+"    * نشست کاربر\n"
+"    * ایمیل‌های ارسال‌شده\n"
+"\n"
+"امکان تماس مستقیم با کارمند را در صورت غیبت غیرموجه فراهم می‌کند.\n"
 
 #. module: hr_presence
 #: model:mail.template,body_html:hr_presence.mail_template_presence
@@ -51,26 +61,39 @@ msgid ""
 "                </div>\n"
 "            "
 msgstr ""
+"<div>\n"
+"                    <t t-out=\"object.name or ''\">Abigail Peterson</t> گرامی"
+"،<br><br>\n"
+"امیدواریم در سلامت کامل باشید. متوجه شده‌ایم که در حال حاضر در محل کار حضور "
+"ندارید و هیچ درخواست مرخصی‌ای نیز از سوی شما ثبت نشده است. اگر این غیبت ناشی "
+"از اشتباهی از جانب ما باشد، بابت هرگونه سوءتفاهم صمیمانه پوزش می‌خواهیم.\n"
+"لطفاً اقدامات لازم را برای رسیدگی به این غیبت برنامه‌ریزی‌نشده انجام دهید. در "
+"صورت داشتن هرگونه پرسش یا نیاز به راهنمایی، در اولین فرصت با مدیر خود یا "
+"واحد منابع انسانی تماس بگیرید.\n"
+"از رسیدگی سریع شما به این موضوع سپاسگزاریم.\n"
+"                    <br>با احترام،<br><br>\n"
+"                </div>\n"
+"            "
 
 #. module: hr_presence
 #: model_terms:ir.ui.view,arch_db:hr_presence.hr_employee_view_search
 msgid "Absent"
-msgstr ""
+msgstr "غایب"
 
 #. module: hr_presence
 #: model:ir.model,name:hr_presence.model_res_company
 msgid "Company"
-msgstr ""
+msgstr "شرکت"
 
 #. module: hr_presence
 #: model:ir.model,name:hr_presence.model_res_config_settings
 msgid "Config Settings"
-msgstr ""
+msgstr "تنظیمات پیکربندی"
 
 #. module: hr_presence
 #: model:ir.actions.server,name:hr_presence.action_hr_employee_presence_time_off
 msgid "Create a Time Off"
-msgstr ""
+msgstr "ایجاد مرخصی"
 
 #. module: hr_presence
 #: model:ir.model.fields,field_description:hr_presence.field_hr_employee__display_name
@@ -80,38 +103,38 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_presence.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:hr_presence.field_res_users_log__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "نام نمایشی"
 
 #. module: hr_presence
 #: model:ir.model.fields,field_description:hr_presence.field_hr_employee__email_sent
 #: model:ir.model.fields,field_description:hr_presence.field_hr_employee_public__email_sent
 msgid "Email Sent"
-msgstr ""
+msgstr "ایمیل ارسال شد"
 
 #. module: hr_presence
 #: model:ir.model,name:hr_presence.model_hr_employee
 msgid "Employee"
-msgstr ""
+msgstr "کارمند"
 
 #. module: hr_presence
 #: model:ir.module.module,shortdesc:base.module_hr_presence
 msgid "Employee Presence Control"
-msgstr ""
+msgstr "کنترل حضور کارکنان"
 
 #. module: hr_presence
 #: model:sms.template,name:hr_presence.sms_template_data_hr_presence
 msgid "Employee: Presence Reminder"
-msgstr ""
+msgstr "کارمند: یادآوری حضور"
 
 #. module: hr_presence
 #: model:ir.actions.server,name:hr_presence.ir_cron_presence_control_ir_actions_server
 msgid "HR Presence: cron"
-msgstr ""
+msgstr "حضور منابع انسانی: cron"
 
 #. module: hr_presence
 #: model:mail.template,name:hr_presence.mail_template_presence
 msgid "HR: Employee Absence email"
-msgstr ""
+msgstr "منابع انسانی: ایمیل غیبت کارمند"
 
 #. module: hr_presence
 #: model:sms.template,body:hr_presence.sms_template_data_hr_presence
@@ -120,11 +143,14 @@ msgid ""
 "an oversight from us, we apologize. Please contact your manager or HR ASAP. "
 "Thanks"
 msgstr ""
+"سلام، متوجه شدیم که سر کار حاضر نیستید و درخواست مرخصی هم ثبت نشده است. اگر "
+"این موضوع اشتباهی از طرف ما است، عذرخواهی می‌کنیم. لطفاً هرچه زودتر با مدیر "
+"خود یا واحد منابع انسانی تماس بگیرید. با تشکر"
 
 #. module: hr_presence
 #: model:ir.model.fields,field_description:hr_presence.field_res_company__hr_presence_last_compute_date
 msgid "Hr Presence Last Compute Date"
-msgstr ""
+msgstr "تاریخ آخرین محاسبه حضور"
 
 #. module: hr_presence
 #: model:ir.model.fields,field_description:hr_presence.field_hr_employee__id
@@ -134,48 +160,48 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_presence.field_res_config_settings__id
 #: model:ir.model.fields,field_description:hr_presence.field_res_users_log__id
 msgid "ID"
-msgstr ""
+msgstr "شناسه"
 
 #. module: hr_presence
 #: model:ir.model.fields,field_description:hr_presence.field_res_users_log__ip
 msgid "IP Address"
-msgstr ""
+msgstr "نشانی IP"
 
 #. module: hr_presence
 #: model:ir.model.fields,field_description:hr_presence.field_hr_employee__ip_connected
 #: model:ir.model.fields,field_description:hr_presence.field_hr_employee_public__ip_connected
 msgid "Ip Connected"
-msgstr ""
+msgstr "متصل از طریق IP"
 
 #. module: hr_presence
 #: model:ir.model.fields,field_description:hr_presence.field_hr_employee__manually_set_presence
 #: model:ir.model.fields,field_description:hr_presence.field_hr_employee_public__manually_set_presence
 msgid "Manually Set Presence"
-msgstr ""
+msgstr "تنظیم دستی حضور"
 
 #. module: hr_presence
 #: model:ir.model.fields,field_description:hr_presence.field_hr_employee__manually_set_present
 #: model:ir.model.fields,field_description:hr_presence.field_hr_employee_public__manually_set_present
 msgid "Manually Set Present"
-msgstr ""
+msgstr "تنظیم دستی به‌عنوان حاضر"
 
 #. module: hr_presence
 #. odoo-javascript
 #: code:addons/hr_presence/static/src/presence_cog_menu/presence_cog_menu.xml:0
 msgid "Presence Control"
-msgstr ""
+msgstr "کنترل حضور"
 
 #. module: hr_presence
 #: model:ir.model,name:hr_presence.model_hr_employee_public
 msgid "Public Employee"
-msgstr ""
+msgstr "کارمند عمومی"
 
 #. module: hr_presence
 #. odoo-python
 #: code:addons/hr_presence/models/hr_employee.py:0
 #: model:ir.actions.server,name:hr_presence.action_hr_employee_presence_sms
 msgid "Send SMS"
-msgstr ""
+msgstr "ارسال پیامک"
 
 #. module: hr_presence
 #: model:mail.template,description:hr_presence.mail_template_presence
@@ -183,32 +209,34 @@ msgid ""
 "Sent manually in presence module when an employee wasn't working despite not "
 "being off"
 msgstr ""
+"در ماژول حضور، زمانی که کارمند با وجود نداشتن مرخصی سر کار نبوده است، به‌صورت "
+"دستی ارسال می‌شود"
 
 #. module: hr_presence
 #: model:ir.actions.server,name:hr_presence.action_hr_employee_presence_absent
 msgid "Set Absent"
-msgstr ""
+msgstr "تنظیم به‌عنوان غایب"
 
 #. module: hr_presence
 #: model:ir.actions.server,name:hr_presence.action_hr_employee_presence_present
 msgid "Set Present"
-msgstr ""
+msgstr "تنظیم به‌عنوان حاضر"
 
 #. module: hr_presence
 #: model:mail.template,subject:hr_presence.mail_template_presence
 msgid "Unexpected Absence"
-msgstr ""
+msgstr "غیبت پیش‌بینی‌نشده"
 
 #. module: hr_presence
 #. odoo-python
 #: code:addons/hr_presence/models/hr_employee.py:0
 msgid "Unplanned Absence"
-msgstr ""
+msgstr "غیبت برنامه‌ریزی‌نشده"
 
 #. module: hr_presence
 #: model:ir.model,name:hr_presence.model_res_users_log
 msgid "Users Log"
-msgstr ""
+msgstr "گزارش ورود کاربران"
 
 #. module: hr_presence
 #. odoo-python
@@ -223,14 +251,21 @@ msgid ""
 "your manager or the HR department at your earliest convenience.\n"
 "Thank you for your prompt attention to this matter."
 msgstr ""
+"امیدواریم حالتان خوب باشد. متوجه شده‌ایم که در حال حاضر سر کار حضور ندارید و "
+"هیچ درخواست مرخصی‌ای از شما ثبت نشده است. اگر این غیبت ناشی از اشتباهی از طرف "
+"ما است، صمیمانه بابت هرگونه سردرگمی عذرخواهی می‌کنیم.\n"
+"لطفاً اقدامات لازم را برای رسیدگی به این غیبت برنامه‌ریزی‌نشده انجام دهید. در "
+"صورت داشتن هرگونه سؤال یا نیاز به کمک، در اولین فرصت با مدیر خود یا واحد "
+"منابع انسانی تماس بگیرید.\n"
+"از توجه سریع شما به این موضوع سپاسگزاریم."
 
 #. module: hr_presence
 #. odoo-python
 #: code:addons/hr_presence/models/hr_employee.py:0
 msgid "You don't have the right to do this. Please contact an Administrator."
-msgstr ""
+msgstr "شما اجازه انجام این کار را ندارید. لطفاً با مدیر سیستم تماس بگیرید."
 
 #. module: hr_presence
 #: model:ir.model,name:hr_presence.model_ir_websocket
 msgid "websocket message handling"
-msgstr ""
+msgstr "مدیریت پیام‌های وب‌سوکت"

@@ -21,7 +21,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 17:39+0000\n"
-"PO-Revision-Date: 2026-12-03 09:13+0000\n"
+"PO-Revision-Date: 2026-12-07 18:12+0000\n"
 "Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
 "Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/website/"
 "da/>\n"
@@ -460,6 +460,35 @@ msgid ""
 "                    }\n"
 "                }"
 msgstr ""
+".headShake {\n"
+"                    animation: headShake 1.3s ease-in-out forwards;\n"
+"                    animation-delay: 0.75s;\n"
+"                }\n"
+"                @keyframes headShake {\n"
+"                    0% {\n"
+"                        transform: translateX(0)\n"
+"                    }\n"
+"\n"
+"                    6.5% {\n"
+"                        transform: translateX(-6px) rotateY(-9deg)\n"
+"                    }\n"
+"\n"
+"                    18.5% {\n"
+"                        transform: translateX(5px) rotateY(7deg)\n"
+"                    }\n"
+"\n"
+"                    31.5% {\n"
+"                        transform: translateX(-3px) rotateY(-5deg)\n"
+"                    }\n"
+"\n"
+"                    43.5% {\n"
+"                        transform: translateX(2px) rotateY(3deg)\n"
+"                    }\n"
+"\n"
+"                    50% {\n"
+"                        transform: translateX(0)\n"
+"                    }\n"
+"                }"
 
 #. module: website
 #: model:website,contact_us_link_url:website.website2
@@ -472,27 +501,27 @@ msgstr "/kontaktos"
 #. module: website
 #: model:website.page,url:website.contactus_thanks
 msgid "/contactus-thank-you"
-msgstr ""
+msgstr "/contactus-thank-you"
 
 #. module: website
 #: model:website.page,url:website.privacy_policy_page
 msgid "/privacy"
-msgstr ""
+msgstr "/privacy"
 
 #. module: website
 #: model:website.page,url:website.bs_debug_page
 msgid "/website/demo/bootstrap"
-msgstr ""
+msgstr "/website/demo/bootstrap"
 
 #. module: website
 #: model:website.page,url:website.color_combinations_debug_page
 msgid "/website/demo/color-combinations"
-msgstr ""
+msgstr "/website/demo/color-combinations"
 
 #. module: website
 #: model:website.page,url:website.snippets_debug_page
 msgid "/website/demo/snippets"
-msgstr ""
+msgstr "/website/demo/snippets"
 
 #. module: website
 #. odoo-javascript
@@ -599,7 +628,7 @@ msgstr "24/7 Support"
 #: model_terms:ir.ui.view,arch_db:website.template_footer_mega
 #: model_terms:ir.ui.view,arch_db:website.template_footer_mega_columns
 msgid "250 Executive Park Blvd, Suite 3400 <br/>San Francisco CA 94134"
-msgstr ""
+msgstr "250 Executive Park Blvd, Suite 3400 <br/>San Francisco CA 94134"
 
 #. module: website
 #. odoo-javascript
@@ -721,8 +750,8 @@ msgid ""
 "50,000+ companies run Odoo <br class=\"d-none d-lg-inline\"/>to grow their "
 "businesses."
 msgstr ""
-"Mere end 50.000 virksomheder bruger Odoo <br class=\"d-none d-lg-inline\"/"
-">til at udvikle deres forretning."
+"Mere end 50.000 virksomheder bruger Odoo <br class=\"d-none d-lg-inline\"/>"
+"til at udvikle deres forretning."
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_call_to_action
@@ -831,8 +860,8 @@ msgid ""
 "email\">info@yourcompany.example.com</a>"
 msgstr ""
 "<a class=\"o_translate_inline\" href=\"mail-"
-"to:info@yourcompany.example.com\" title=\"Send an "
-"email\">info@yourcompany.example.com</a>"
+"to:info@yourcompany.example.com\" title=\"Send an email\">"
+"info@yourcompany.example.com</a>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.template_footer_call_to_action
@@ -840,6 +869,8 @@ msgid ""
 "<a class=\"o_translate_inline\" "
 "href=\"mailto:info@yourcompany.example.com\">info@yourcompany.example.com</a>"
 msgstr ""
+"<a class=\"o_translate_inline\" href=\"mailto:info@yourcompany.example.com\">"
+"=</a>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_contact_info
@@ -878,8 +909,8 @@ msgid ""
 "<a href=\"#\" class=\"btn btn-primary o_translate_inline\" "
 "role=\"button\">More details</a>"
 msgstr ""
-"<a href=\"#\" class=\"btn btn-primary o_translate_inline\" "
-"role=\"button\">Flere oplysninger</a>"
+"<a href=\"#\" class=\"btn btn-primary o_translate_inline\" role=\"button\">"
+"Flere oplysninger</a>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_image_text_full
@@ -939,8 +970,8 @@ msgid ""
 "<a href=\"#\" role=\"button\" class=\"btn btn-secondary "
 "o_translate_inline\">View All</a>"
 msgstr ""
-"<a href=\"#\" role=\"button\" class=\"btn btn-secondary "
-"o_translate_inline\">Vis alle</a>"
+"<a href=\"#\" role=\"button\" class=\"btn btn-secondary o_translate_inline\">"
+"Vis alle</a>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_table_of_content
@@ -978,20 +1009,20 @@ msgstr ""
 "ser, er det du får</a>\n"
 "                        <a href=\"#table_of_content_heading_1_3\" "
 "class=\"o_translate_inline table_of_content_link list-group-item list-group-"
-"item-action py-2 border-0 rounded-0 "
-"table_of_content_link_depth_1\">Tilpasningsværktøj</a>\n"
+"item-action py-2 border-0 rounded-0 table_of_content_link_depth_1\">"
+"Tilpasningsværktøj</a>\n"
 "                        <a href=\"#table_of_content_heading_1_4\" "
 "class=\"o_translate_inline table_of_content_link list-group-item list-group-"
-"item-action py-2 border-0 rounded-0 "
-"table_of_content_link_depth_0\">Designfunktioner</a>\n"
+"item-action py-2 border-0 rounded-0 table_of_content_link_depth_0\">"
+"Designfunktioner</a>\n"
 "                        <a href=\"#table_of_content_heading_1_5\" "
 "class=\"o_translate_inline table_of_content_link list-group-item list-group-"
-"item-action py-2 border-0 rounded-0 "
-"table_of_content_link_depth_1\">Byggeklodssystem</a>\n"
+"item-action py-2 border-0 rounded-0 table_of_content_link_depth_1\">"
+"Byggeklodssystem</a>\n"
 "                        <a href=\"#table_of_content_heading_1_6\" "
 "class=\"o_translate_inline table_of_content_link list-group-item list-group-"
-"item-action py-2 border-0 rounded-0 "
-"table_of_content_link_depth_1\">Bootstrap-baserede skabeloner</a>"
+"item-action py-2 border-0 rounded-0 table_of_content_link_depth_1\">"
+"Bootstrap-baserede skabeloner</a>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_carousel
@@ -1220,6 +1251,9 @@ msgid ""
 "                        <span class=\"o_force_ltr\"><small>+1 555-555-5556</"
 "small></span>"
 msgstr ""
+"<i class=\"oi oi-1x oi-fw i-filled me-1\" data-icon=\"phone\"/>\n"
+"                        <span class=\"o_force_ltr\"><small>+1 555-555-5556</"
+"small></span>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.header_text_element
@@ -1243,8 +1277,8 @@ msgid ""
 "<i class=\"oi oi-2x text-primary\" data-icon=\"arrow_forward\" title=\"URL\"/"
 ">"
 msgstr ""
-"<i class=\"oi oi-2x text-primary\" data-icon=\"arrow_forward\" title=\"URL\"/"
-">"
+"<i class=\"oi oi-2x text-primary\" data-icon=\"arrow_forward\" "
+"title=\"URL\"/>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.protected_403
@@ -1524,8 +1558,8 @@ msgid ""
 ">\n"
 "                            <b>Guides</b>"
 msgstr ""
-"<i class=\"s_mega_menu_little_icons_icon oi oi-fw me-2\" data-icon=\"map\"/"
-">\n"
+"<i class=\"s_mega_menu_little_icons_icon oi oi-fw me-2\" data-icon=\"map\"/>"
+"\n"
 "                            <b>Vejledninger</b>"
 
 #. module: website
@@ -1546,8 +1580,8 @@ msgid ""
 ">\n"
 "                            <b>Products</b>"
 msgstr ""
-"<i class=\"s_mega_menu_little_icons_icon oi oi-fw me-2\" data-icon=\"sell\"/"
-">\n"
+"<i class=\"s_mega_menu_little_icons_icon oi oi-fw me-2\" data-icon=\"sell\"/>"
+"\n"
 "                            <b>Produkter</b>"
 
 #. module: website
@@ -1557,8 +1591,8 @@ msgid ""
 ">\n"
 "                            <b>Customers</b>"
 msgstr ""
-"<i class=\"s_mega_menu_little_icons_icon oi oi-fw me-2\" data-icon=\"star\"/"
-">\n"
+"<i class=\"s_mega_menu_little_icons_icon oi oi-fw me-2\" data-icon=\"star\"/>"
+"\n"
 "                            <b>Kunder</b>"
 
 #. module: website
@@ -1600,8 +1634,8 @@ msgid ""
 "<i class=\"s_mega_menu_thumbnails_icon oi me-2\" data-icon=\"deployed_code\"/"
 "> Free returns"
 msgstr ""
-"<i class=\"s_mega_menu_thumbnails_icon oi me-2\" data-icon=\"deployed_code\"/"
-"> Gratis returnering"
+"<i class=\"s_mega_menu_thumbnails_icon oi me-2\" data-"
+"icon=\"deployed_code\"/> Gratis returnering"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_thumbnails
@@ -1717,8 +1751,8 @@ msgid ""
 "                        </small>"
 msgstr ""
 "<small class=\"text-muted\" style=\"text-align: center;\">\n"
-"                            Dine oplysninger er beskyttet med krypteret<br/"
-">\n"
+"                            Dine oplysninger er beskyttet med krypteret<br/>"
+"\n"
 "                            betaling og pålidelige betalingsmetoder.\n"
 "                        </small>"
 
@@ -1917,9 +1951,9 @@ msgid ""
 "                            UI elements\n"
 "                        </span>"
 msgstr ""
-"<span class=\"badge o_website_theme_colors_preview_label align-self-start "
-"mb-2\" style=\"--badge-border-color: #cccccc; --badge-bg: white; --badge-"
-"color: black;\">\n"
+"<span class=\"badge o_website_theme_colors_preview_label align-self-start mb-"
+"2\" style=\"--badge-border-color: #cccccc; --badge-bg: white; --badge-color: "
+"black;\">\n"
 "                            UI-elementer\n"
 "                        </span>"
 
@@ -1937,10 +1971,10 @@ msgstr ""
 "<span class=\"badge text-bg-success\">Succes</span>\n"
 "                                    <span class=\"badge text-bg-info\">Info</"
 "span>\n"
-"                                    <span class=\"badge text-bg-"
-"warning\">Advarsel</span>\n"
-"                                    <span class=\"badge text-bg-"
-"danger\">Fejl</span>"
+"                                    <span class=\"badge text-bg-warning\">"
+"Advarsel</span>\n"
+"                                    <span class=\"badge text-bg-danger\">"
+"Fejl</span>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_projects_list
@@ -2237,12 +2271,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.s_countdown_bordered_text_template
 #: model_terms:ir.ui.view,arch_db:website.s_countdown_text_template
 msgid "<span class=\"o_count_item_nbs d-inline-flex fw-bold\">00</span>"
-msgstr ""
+msgstr "<span class=\"o_count_item_nbs d-inline-flex fw-bold\">00</span>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_countdown_big_numbers_template
 msgid "<span class=\"o_count_item_nbs fs-3 fw-bold\">00</span>"
-msgstr ""
+msgstr "<span class=\"o_count_item_nbs fs-3 fw-bold\">00</span>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_countdown_wrapped_numbers_template
@@ -2250,6 +2284,8 @@ msgid ""
 "<span class=\"o_count_item_nbs o_colored_item d-flex justify-content-center "
 "align-items-center rounded p-2\">00</span>"
 msgstr ""
+"<span class=\"o_count_item_nbs o_colored_item d-flex justify-content-center "
+"align-items-center rounded p-2\">00</span>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_countdown_dominoes_template
@@ -2261,6 +2297,12 @@ msgid ""
 "position-relative rounded py-1 px-2 fs-4 fw-bold\">0</span>\n"
 "                        </span>"
 msgstr ""
+"<span class=\"o_count_item_nbs o_count_item_nbs_split d-inline-flex\">\n"
+"                            <span class=\"o_count_item_nb o_colored_item "
+"position-relative rounded py-1 px-2 fs-4 fw-bold\">0</span>\n"
+"                            <span class=\"o_count_item_nb o_colored_item "
+"position-relative rounded py-1 px-2 fs-4 fw-bold\">0</span>\n"
+"                        </span>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_timeline_list
@@ -2351,7 +2393,7 @@ msgstr ""
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.template_footer_links
 msgid "<span class=\"o_force_ltr\">+1 555-555-5556\"</span>"
-msgstr ""
+msgstr "<span class=\"o_force_ltr\">+1 555-555-5556\"</span>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.footer_custom
@@ -2372,8 +2414,8 @@ msgid ""
 "\">Our company was founded ten years ago around a common dream made by our "
 "founders.</span>"
 msgstr ""
-"<span class=\"o_rfs\" style=\"font-size: clamp(8px, 1em + 0.4505vw, 400px);"
-"\">Vores virksomhed blev grundlagt for ti år siden omkring en fælles drøm "
+"<span class=\"o_rfs\" style=\"font-size: clamp(8px, 1em + 0.4505vw, 400px)"
+";\">Vores virksomhed blev grundlagt for ti år siden omkring en fælles drøm "
 "hos vores stiftere.</span>"
 
 #. module: website
@@ -2382,8 +2424,8 @@ msgid ""
 "<span class=\"o_rfs\" style=\"font-size: clamp(8px, 1em + 4.2272vw, 400px);"
 "\">PORTFOLIO</span>"
 msgstr ""
-"<span class=\"o_rfs\" style=\"font-size: clamp(8px, 1em + 4.2272vw, 400px);"
-"\">PORTEFØLJE</span>"
+"<span class=\"o_rfs\" style=\"font-size: clamp(8px, 1em + 4.2272vw, 400px)"
+";\">PORTEFØLJE</span>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_website_form_bold
@@ -2391,8 +2433,8 @@ msgid ""
 "<span class=\"o_rfs\" style=\"font-size: clamp(8px, 1em + 8.2563vw, 400px);"
 "\">Contact us.</span>"
 msgstr ""
-"<span class=\"o_rfs\" style=\"font-size: clamp(8px, 1em + 8.2563vw, 400px);"
-"\">Kontakt os.</span>"
+"<span class=\"o_rfs\" style=\"font-size: clamp(8px, 1em + 8.2563vw, 400px)"
+";\">Kontakt os.</span>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.website_search_box
@@ -2402,8 +2444,8 @@ msgid ""
 "                <span class=\"visually-hidden\">Loading...</span>\n"
 "            </span>"
 msgstr ""
-"<span class=\"o_search_spinner d-none spinner-border spinner-border-sm "
-"text-500\" style=\"--spinner-border-width: 0.1em;\" role=\"status\">\n"
+"<span class=\"o_search_spinner d-none spinner-border spinner-border-sm text-"
+"500\" style=\"--spinner-border-width: 0.1em;\" role=\"status\">\n"
 "                <span class=\"visually-hidden\">Indlæser ...</span>\n"
 "            </span>"
 
@@ -2433,8 +2475,8 @@ msgid ""
 msgstr ""
 "<span class=\"o_small-fs\">\n"
 "                                            <strong>Jane DOE</strong><br/>\n"
-"                                            <span class=\"text-"
-"muted\">Direktør hos MyCompany</span>\n"
+"                                            <span class=\"text-muted\">"
+"Direktør hos MyCompany</span>\n"
 "                                        </span>"
 
 #. module: website
@@ -2448,8 +2490,8 @@ msgid ""
 msgstr ""
 "<span class=\"o_small-fs\">\n"
 "                                            <strong>John DOE</strong><br/>\n"
-"                                            <span class=\"text-"
-"muted\">Kommerciel direktør hos MyCompany</span>\n"
+"                                            <span class=\"text-muted\">"
+"Kommerciel direktør hos MyCompany</span>\n"
 "                                        </span>"
 
 #. module: website
@@ -2463,8 +2505,8 @@ msgid ""
 msgstr ""
 "<span class=\"o_small-fs\">\n"
 "                                        Specialist i møbeldesign\n"
-"                                        <br/><br/><br/><br/><br/><br/><br/"
-"><br/><br/><br/><br/>\n"
+"                                        <br/><br/><br/><br/><br/><br/><br/>"
+"<br/><br/><br/><br/>\n"
 "                                    </span>"
 
 #. module: website
@@ -2553,8 +2595,8 @@ msgid ""
 msgstr ""
 "<span class=\"o_small-fs\">\n"
 "                    <strong>Paul Dawson</strong><br/>\n"
-"                    <span class=\"text-muted\">Direktør hos MyCompany</"
-"span>\n"
+"                    <span class=\"text-muted\">Direktør hos MyCompany</span>"
+"\n"
 "                </span>"
 
 #. module: website
@@ -2570,7 +2612,7 @@ msgstr "<span class=\"o_stat_text\">Offline</span>"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_comparisons_horizontal
 msgid "<span class=\"oi\" data-icon=\"check_circle\"/>  24/7 Support"
-msgstr ""
+msgstr "<span class=\"oi\" data-icon=\"check_circle\"/>  Support døgnet rundt"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_comparisons_horizontal
@@ -2610,8 +2652,7 @@ msgstr "<span class=\"oi\" data-icon=\"check_circle\"/>  PaaS-adgang"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_comparisons_horizontal
 msgid "<span class=\"oi\" data-icon=\"check_circle\"/>  Unlimited CRM support"
-msgstr ""
-"<span class=\"oi\" data-icon=\"check_circle\"/>  Ubegrænset CRM-support"
+msgstr "<span class=\"oi\" data-icon=\"check_circle\"/>  Ubegrænset CRM-support"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_comparisons_horizontal
@@ -2625,6 +2666,8 @@ msgid ""
 "<span class=\"s_animated_number_value oe_unremovable o_not_editable\" "
 "contenteditable=\"false\">0</span>"
 msgstr ""
+"<span class=\"s_animated_number_value oe_unremovable o_not_editable\" "
+"contenteditable=\"false\">0</span>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_badge
@@ -2637,8 +2680,8 @@ msgid ""
 msgstr ""
 "<span class=\"s_badge badge text-bg-secondary o_animable\" data-"
 "name=\"Badge\" data-vxml=\"001\">\n"
-"        <i class=\"oi oi-fw oi-filled o_not-animable\" data-icon=\"folder\"/"
-">Kategori\n"
+"        <i class=\"oi oi-fw oi-filled o_not-animable\" data-icon=\"folder\"/>"
+"Kategori\n"
 "    </span>"
 
 #. module: website
@@ -2689,8 +2732,8 @@ msgid ""
 "<span class=\"s_website_form_field_description small form-text text-"
 "muted\">We typically respond within 1-2 business days.</span>"
 msgstr ""
-"<span class=\"s_website_form_field_description small form-text text-"
-"muted\">Vi svarer normalt inden for 1-2 arbejdsdage.</span>"
+"<span class=\"s_website_form_field_description small form-text text-muted\">"
+"Vi svarer normalt inden for 1-2 arbejdsdage.</span>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.contactus
@@ -2852,8 +2895,8 @@ msgid ""
 msgstr ""
 "<span style=\"font-size: 10.75rem;\">\n"
 "                        <font class=\"text-gradient\" style=\"background-"
-"image: linear-gradient(0deg, var(--o-color-4) 25%, var(--o-color-5) 90%);"
-"\">\n"
+"image: linear-gradient(0deg, var(--o-color-4) 25%, var(--o-color-5) 90%);\">"
+"\n"
 "                            87 %\n"
 "                        </font>\n"
 "                    </span>"
@@ -2872,8 +2915,8 @@ msgid ""
 "HEADLINE\n"
 "                        </span>"
 msgstr ""
-"<span style=\"font-size: clamp(8px, 1em + 1.657vw, 400px);\" "
-"class=\"o_rfs\">\n"
+"<span style=\"font-size: clamp(8px, 1em + 1.657vw, 400px);\" class=\"o_rfs\">"
+"\n"
 "                            <font class=\"bg-o-color-1\">EN SLAGKRAFTIG</"
 "font> OVERSKRIFT\n"
 "                        </span>"
@@ -2894,7 +2937,7 @@ msgstr ""
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.search_result_items
 msgid "<span> · </span>"
-msgstr ""
+msgstr "<span> · </span>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.website_controller_pages_form_view
@@ -2913,8 +2956,8 @@ msgstr ""
 "<span>Vi bruger cookies for at give dig en bedre brugeroplevelse på denne "
 "hjemmeside.</span>\n"
 "                                            <a href=\"/website/cookie-"
-"policy\" class=\"o_cookies_bar_text_policy small "
-"o_translate_inline\">Cookiepolitik</a>"
+"policy\" class=\"o_cookies_bar_text_policy small o_translate_inline\">"
+"Cookiepolitik</a>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_comparisons_horizontal
@@ -2974,22 +3017,22 @@ msgstr "<strong class=\"s_rating_title\">Bedømmelse</strong>"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_numbers_inline
 msgid "<strong>12k</strong>"
-msgstr ""
+msgstr "<strong>12.000</strong>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_numbers_inline
 msgid "<strong>15%</strong>"
-msgstr ""
+msgstr "<strong>15%</strong>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_numbers_inline
 msgid "<strong>45%</strong>"
-msgstr ""
+msgstr "<strong>45%</strong>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_numbers_inline
 msgid "<strong>8+</strong>"
-msgstr ""
+msgstr "<strong>8+</strong>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_numbers_boxed
@@ -3133,8 +3176,8 @@ msgid ""
 "Director</span>"
 msgstr ""
 "<strong>Sullivan Mitchell</strong><br/>\n"
-"                                <span class=\"text-"
-"muted\">Marketingdirektør</span>"
+"                                <span class=\"text-muted\">"
+"Marketingdirektør</span>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_numbers_boxed
@@ -3218,7 +3261,7 @@ msgstr "<u>info@dinvirksomhed.eksempel.com</u>"
 #. odoo-javascript
 #: code:addons/website/static/src/components/website_loader/website_loader.xml:0
 msgid "A"
-msgstr ""
+msgstr "A"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.res_config_settings_view_form
@@ -3481,7 +3524,7 @@ msgstr ""
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.contactus
 msgid "ACME Corp"
-msgstr ""
+msgstr "ACME Corp"
 
 #. module: website
 #. odoo-javascript
@@ -3580,8 +3623,7 @@ msgstr "Akkordeonbillede"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.res_config_settings_view_form
 msgid "Accounts created on this website are usable across all other websites"
-msgstr ""
-"Konti oprettet på denne hjemmeside kan bruges på alle andre hjemmesider"
+msgstr "Konti oprettet på denne hjemmeside kan bruges på alle andre hjemmesider"
 
 #. module: website
 #. odoo-javascript
@@ -3665,8 +3707,8 @@ msgid ""
 "Add 3rd-party service domains <em>(\"www.example.com\" or \"example.com\")</"
 "em>, one per line."
 msgstr ""
-"Indtast tredjepartsdomæner <em>(\"www.eksempel.com\" eller "
-"\"eksempel.com\")</em>, ét pr. linje."
+"Indtast tredjepartsdomæner <em>(\"www.eksempel.com\" eller \"eksempel.com\")"
+"</em>, ét pr. linje."
 
 #. module: website
 #. odoo-javascript
@@ -3795,8 +3837,7 @@ msgstr "Tilføj hjemmeside"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/font/add_font_dialog.xml:0
 msgid "Add a Google font or upload a custom font"
-msgstr ""
-"Tilføj en Google-skrifttype, eller upload en brugerdefineret skrifttype"
+msgstr "Tilføj en Google-skrifttype, eller upload en brugerdefineret skrifttype"
 
 #. module: website
 #. odoo-javascript
@@ -4348,7 +4389,7 @@ msgstr "Fantastiske sider"
 #. odoo-javascript
 #: code:addons/website/static/src/client_actions/configurator/configurator.js:0
 msgid "Amber"
-msgstr ""
+msgstr "Amber"
 
 #. module: website
 #. odoo-javascript
@@ -4659,7 +4700,7 @@ msgstr "Aktiver via en kopi af mig"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_manifesto
 msgid "Assistance"
-msgstr ""
+msgstr "Assistance"
 
 #. module: website
 #. odoo-javascript
@@ -4693,7 +4734,7 @@ msgstr "Lydfiler"
 #. odoo-javascript
 #: code:addons/website/static/src/client_actions/configurator/configurator.js:0
 msgid "Aurora"
-msgstr ""
+msgstr "Aurora"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.cookie_policy
@@ -4791,7 +4832,7 @@ msgstr "Synlig på hjemmesiden"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/whatsapp_option.xml:0
 msgid "Avatar"
-msgstr ""
+msgstr "Avatar"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_animated_cover
@@ -4809,7 +4850,7 @@ msgstr "Liste over priser"
 #. odoo-javascript
 #: code:addons/website/static/src/components/website_loader/website_loader.xml:0
 msgid "B"
-msgstr ""
+msgstr "B"
 
 #. module: website
 #: model:website.page,name:website.bs_debug_page
@@ -5383,7 +5424,7 @@ msgstr "Brudte links"
 #. odoo-javascript
 #: code:addons/website/static/src/client_actions/configurator/configurator.js:0
 msgid "Bronze"
-msgstr ""
+msgstr "Bronze"
 
 #. module: website
 #. odoo-javascript
@@ -5492,7 +5533,7 @@ msgstr "Følgende tjenestedomæner er som standard blokeret:"
 #: code:addons/website/static/src/components/dialog/seo.xml:0
 #: code:addons/website/static/src/components/website_loader/website_loader.xml:0
 msgid "C"
-msgstr ""
+msgstr "C"
 
 #. module: website
 #: model:ir.model.fields,field_description:website.field_res_config_settings__cdn_url
@@ -6114,7 +6155,7 @@ msgstr "Cirkel"
 #. odoo-javascript
 #: code:addons/website/static/src/client_actions/configurator/configurator.js:0
 msgid "Citron"
-msgstr ""
+msgstr "Citron"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_manifesto
@@ -6840,7 +6881,7 @@ msgstr "Ophavsret"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.footer_copyright_company_name
 msgid "Copyright &amp;copy;"
-msgstr ""
+msgstr "Copyright &amp;copy;"
 
 #. module: website
 #. odoo-javascript
@@ -7216,7 +7257,7 @@ msgstr ""
 #: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
 #: code:addons/website/static/src/components/dialog/seo.xml:0
 msgid "D"
-msgstr ""
+msgstr "D"
 
 #. module: website
 #. odoo-javascript
@@ -7602,8 +7643,8 @@ msgid ""
 "Design is the intermediary between <strong>information</strong> and "
 "<strong>understanding</strong>"
 msgstr ""
-"Design er bindeleddet mellem <strong>information</strong> og "
-"<strong>forståelse</strong>"
+"Design er bindeleddet mellem <strong>information</strong> og <strong>"
+"forståelse</strong>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_services_pack
@@ -7666,7 +7707,7 @@ msgstr "Opsummering"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_services_pack
 msgid "Digital Marketing"
-msgstr ""
+msgstr "Digital Marketing"
 
 #. module: website
 #. odoo-javascript
@@ -7876,8 +7917,8 @@ msgid ""
 msgstr ""
 "Oplev ansvarligt fremskaffede møbler i holdbare materialer, designet til at "
 "give varig komfort, naturlig skønhed og varme i dit hjem.\n"
-"                        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/"
-"><br/><br/><br/><br/><br/>"
+"                        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>"
+"<br/><br/><br/><br/><br/>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_comparisons_horizontal
@@ -8334,7 +8375,7 @@ msgstr "F.eks. https://www.mitdomæne.dk"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_projects_list
 msgid "ECHO"
-msgstr ""
+msgstr "ECHO"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_banner_categories
@@ -8399,8 +8440,7 @@ msgstr ""
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.contactus
 msgid "Easy ways to reach us, no matter your favorite transport."
-msgstr ""
-"Nemme måder at nå os på, uanset hvilket transportmiddel du foretrækker."
+msgstr "Nemme måder at nå os på, uanset hvilket transportmiddel du foretrækker."
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_cards_grid
@@ -8750,7 +8790,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website/static/src/components/dialog/add_page_dialog.xml:0
 msgid "Enter"
-msgstr ""
+msgstr "Enter"
 
 #. module: website
 #. odoo-javascript
@@ -9250,7 +9290,7 @@ msgstr "Ekstra side"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_big_icons_subtitles
 msgid "F.A.Q."
-msgstr "FAQ"
+msgstr "FAQ."
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.snippets
@@ -9270,7 +9310,7 @@ msgstr "FAQ-liste"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_projects_list
 msgid "FORM™"
-msgstr ""
+msgstr "FORM™"
 
 #. module: website
 #. odoo-javascript
@@ -9629,7 +9669,7 @@ msgstr "Fast"
 #: code:addons/website/static/src/builder/plugins/options/footer_copyright_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/language_selector_option.xml:0
 msgid "Flag"
-msgstr ""
+msgstr "Flag"
 
 #. module: website
 #. odoo-javascript
@@ -10256,7 +10296,7 @@ msgstr "Nøgle til Google Search Console"
 #. module: website
 #: model:ir.model.fields,field_description:website.field_res_config_settings__has_google_analytics
 msgid "Google Tag Manager/Google Analytics"
-msgstr ""
+msgstr "Google Tag Manager/Google Analytics"
 
 #. module: website
 #: model:ir.model.fields,help:website.field_res_config_settings__google_search_console
@@ -10922,7 +10962,7 @@ msgstr "Sådan opretter du dit Plausible Shared-link"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.res_config_settings_view_form
 msgid "How to?"
-msgstr "Anvendelse"
+msgstr "Anvendelse?"
 
 #. module: website
 #. odoo-javascript
@@ -11898,7 +11938,7 @@ msgstr "Inverterede farver"
 #. odoo-javascript
 #: code:addons/website/static/src/client_actions/configurator/configurator.js:0
 msgid "Iris"
-msgstr ""
+msgstr "Iris"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_company_team
@@ -12184,15 +12224,14 @@ msgstr "Jakke"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_company_team_detail
 msgid "James leads the tech strategy and innovation efforts at the company."
-msgstr ""
-"James står i spidsen for virksomhedens tekniske strategi og innovation."
+msgstr "James står i spidsen for virksomhedens tekniske strategi og innovation."
 
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/whatsapp_option.xml:0
 #: model_terms:ir.ui.view,arch_db:website.s_whatsapp
 msgid "Jane Doe"
-msgstr ""
+msgstr "Jane Doe"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_pricelist_cafe
@@ -12219,7 +12258,7 @@ msgstr "Job"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.contactus
 msgid "John Doe"
-msgstr ""
+msgstr "John Doe"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_launch_countdown
@@ -12249,7 +12288,7 @@ msgstr ""
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_projects_list
 msgid "KINETIC"
-msgstr ""
+msgstr "KINETIC"
 
 #. module: website
 #. odoo-javascript
@@ -12362,7 +12401,7 @@ msgstr "KPI-værdi for antal besøgende på hjemmeside"
 #: model:ir.model.fields,field_description:website.field_website_llms__content
 #: model_terms:ir.ui.view,arch_db:website.res_config_settings_view_form
 msgid "LLMs.txt"
-msgstr ""
+msgstr "LLMs.txt"
 
 #. module: website
 #: model:ir.model,name:website.model_website_llms
@@ -12381,7 +12420,7 @@ msgstr ""
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_projects_list
 msgid "LUMEN"
-msgstr ""
+msgstr "LUMEN"
 
 #. module: website
 #. odoo-javascript
@@ -13032,7 +13071,7 @@ msgstr "Lav"
 #. odoo-javascript
 #: code:addons/website/static/src/client_actions/configurator/configurator.js:0
 msgid "Luna"
-msgstr ""
+msgstr "Luna"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_bento_grid_avatars
@@ -13285,7 +13324,7 @@ msgstr "Mød vores team"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/footer_option_plugin.js:0
 msgid "Mega"
-msgstr ""
+msgstr "Mega"
 
 #. module: website
 #. odoo-javascript
@@ -13430,7 +13469,7 @@ msgstr "Forén partnerguide"
 #. odoo-javascript
 #: code:addons/website/static/src/client_actions/configurator/configurator.js:0
 msgid "Merlot"
-msgstr ""
+msgstr "Merlot"
 
 #. module: website
 #. odoo-javascript
@@ -13554,7 +13593,7 @@ msgstr "Minimumsalder"
 #. odoo-javascript
 #: code:addons/website/static/src/client_actions/configurator/configurator.js:0
 msgid "Mink"
-msgstr ""
+msgstr "Mink"
 
 #. module: website
 #. odoo-javascript
@@ -13924,7 +13963,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website/static/src/client_actions/configurator/configurator.js:0
 msgid "Neon"
-msgstr ""
+msgstr "Neon"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_odoo_menu
@@ -14225,7 +14264,7 @@ msgstr "Ingen"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/theme/theme_shadow_option.xml:0
 msgid "Normal"
-msgstr ""
+msgstr "Normal"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.website_pages_kanban_view
@@ -15731,7 +15770,7 @@ msgstr "Betal"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/social_media_option_plugin.js:0
 msgid "Paypal"
-msgstr ""
+msgstr "Paypal"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_pricelist_boxed
@@ -15892,7 +15931,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website/static/src/snippets/s_website_form/form.js:0
 msgid "Please select at least one option."
-msgstr ""
+msgstr "Vælg mindst én mulighed."
 
 #. module: website
 #. odoo-javascript
@@ -17282,7 +17321,7 @@ msgstr "Ikoneksempler"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.template_footer_mega_cards
 msgid "San Francisco CA 94134"
-msgstr ""
+msgstr "San Francisco CA 94134"
 
 #. module: website
 #. odoo-javascript
@@ -17662,8 +17701,7 @@ msgstr "Se Google Trends om '%(keyword)s'"
 #. odoo-javascript
 #: code:addons/website/static/src/components/dialog/seo.xml:0
 msgid "See how this page might look in search results and on social media."
-msgstr ""
-"Se, hvordan denne side kan se ud i søgeresultater og på sociale medier."
+msgstr "Se, hvordan denne side kan se ud i søgeresultater og på sociale medier."
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_references_grid
@@ -18500,8 +18538,7 @@ msgstr "Softwarelevering"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_projects_grid_minimal
 msgid "Some of the latest projects we had the pleasure to work on"
-msgstr ""
-"Nogle af de nyeste projekter, vi har haft fornøjelsen af at bidrage til"
+msgstr "Nogle af de nyeste projekter, vi har haft fornøjelsen af at bidrage til"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.bs_debug_view
@@ -18523,8 +18560,8 @@ msgid ""
 "Something exciting is on the horizon, and we can't wait to share it with you."
 "<br/>Sign up now to be the first to know when we launch."
 msgstr ""
-"Noget spændende er på vej, og vi glæder os til at dele det med dig.<br/"
-">Tilmeld dig nu, og vær den første til at få besked, når vi lancerer."
+"Noget spændende er på vej, og vi glæder os til at dele det med dig.<br/>"
+"Tilmeld dig nu, og vær den første til at få besked, når vi lancerer."
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_company_team_grid
@@ -18985,7 +19022,7 @@ msgstr "Systemsider"
 #. odoo-javascript
 #: code:addons/website/static/src/components/dialog/seo.xml:0
 msgid "T"
-msgstr ""
+msgstr "="
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_menus_logos
@@ -19211,7 +19248,7 @@ msgstr "Servicevilkår"
 #. odoo-javascript
 #: code:addons/website/static/src/client_actions/configurator/configurator.js:0
 msgid "Terra"
-msgstr ""
+msgstr "Terra"
 
 #. module: website
 #. odoo-javascript
@@ -19534,8 +19571,7 @@ msgstr "Grænsen skal være mellem 1 og 16."
 #. odoo-javascript
 #: code:addons/website/static/src/client_actions/configurator/configurator.js:0
 msgid "The logo is too large. Please upload a logo smaller than 2.5 MB."
-msgstr ""
-"Logoet er for stort. Upload venligst et logo, der er mindre end 2,5 MB."
+msgstr "Logoet er for stort. Upload venligst et logo, der er mindre end 2,5 MB."
 
 #. module: website
 #. odoo-javascript
@@ -19701,8 +19737,7 @@ msgstr "Der er i øjeblikket ingen sider til denne hjemmeside."
 #. odoo-python
 #: code:addons/website/models/website_visitor.py:0
 msgid "There are no contact and/or no email linked to this visitor."
-msgstr ""
-"Der er ingen kontakt og/eller ingen e-mail knyttet til denne besøgende."
+msgstr "Der er ingen kontakt og/eller ingen e-mail knyttet til denne besøgende."
 
 #. module: website
 #. odoo-javascript
@@ -19789,8 +19824,7 @@ msgstr "Dette felt er det samme som 'arch'-feltet uden oversættelser"
 #. module: website
 #: model:ir.model.fields,help:website.field_res_config_settings__website_default_lang_code
 msgid "This field is used to set/get locales for user"
-msgstr ""
-"Dette felt bruges til at angive brugerens lokale indstillinger (Locale)"
+msgstr "Dette felt bruges til at angive brugerens lokale indstillinger (Locale)"
 
 #. module: website
 #. odoo-javascript
@@ -20268,8 +20302,8 @@ msgid ""
 "menu *Action*."
 msgstr ""
 "Hvis du vil sende invitationer i B2B-tilstand, skal du åbne en kontakt eller "
-"vælge flere i listevisningen og derefter klikke på ‘Portal Access "
-"Management’ i rullemenuen *Handling*."
+"vælge flere i listevisningen og derefter klikke på ‘Portal Access Management"
+"’ i rullemenuen *Handling*."
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.bs_debug_view
@@ -20890,8 +20924,7 @@ msgstr "Brug hovedmenuen som overordnet element"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.res_config_settings_view_form
 msgid "Use a CDN to optimize the availability of your website's content"
-msgstr ""
-"Brug et CDN til at optimere tilgængeligheden af din hjemmesides indhold"
+msgstr "Brug et CDN til at optimere tilgængeligheden af din hjemmesides indhold"
 
 #. module: website
 #: model:ir.model.fields,field_description:website.field_res_config_settings__has_default_share_image
@@ -21224,7 +21257,7 @@ msgstr "Visninger nedarvet fra denne"
 #. odoo-javascript
 #: code:addons/website/static/src/client_actions/configurator/configurator.js:0
 msgid "Violet"
-msgstr ""
+msgstr "Violet"
 
 #. module: website
 #. odoo-javascript
@@ -21573,8 +21606,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website.s_showcase_square
 msgid ""
 "We clearly showcase the main benefits and unique aspects of your product."
-msgstr ""
-"Vi viser tydeligt de vigtigste fordele og unikke sider ved dit produkt."
+msgstr "Vi viser tydeligt de vigtigste fordele og unikke sider ved dit produkt."
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.contactus
@@ -21724,8 +21756,7 @@ msgstr ""
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_cards
 msgid "We offer tailor-made products according to your needs and your budget."
-msgstr ""
-"Vi tilbyder skræddersyede produkter alt efter dine behov og dit budget."
+msgstr "Vi tilbyder skræddersyede produkter alt efter dine behov og dit budget."
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_showcase_square
@@ -21993,7 +22024,7 @@ msgstr "Oplysninger om hjemmeside"
 #. module: website
 #: model:ir.model,name:website.model_website_located_mixin
 msgid "Website Located Mixin"
-msgstr ""
+msgstr "Mixin for placering på hjemmeside"
 
 #. module: website
 #. odoo-javascript
@@ -22092,7 +22123,7 @@ msgstr "Hjemmeside-snippetfilter"
 #. module: website
 #: model:ir.model,name:website.model_website_structured_data_mixin
 msgid "Website Structured Data Mixin"
-msgstr ""
+msgstr "Mixin for strukturerede data på hjemmeside"
 
 #. module: website
 #: model:ir.model,name:website.model_website_technical_page
@@ -22112,7 +22143,7 @@ msgstr "Hjemmesidens temaside"
 #. module: website
 #: model:ir.model,name:website.model_website_trackable_mixin
 msgid "Website Trackable Mixin"
-msgstr ""
+msgstr "Mixin for sporbarhed på hjemmeside"
 
 #. module: website
 #: model:ir.model.fields,field_description:website.field_res_partner__website_url
@@ -22501,7 +22532,7 @@ msgstr "Skriv din tekst"
 #: model_terms:ir.ui.view,arch_db:website.template_footer_headline
 #: model_terms:ir.ui.view,arch_db:website.template_footer_links
 msgid "X"
-msgstr ""
+msgstr "X"
 
 #. module: website
 #. odoo-javascript
@@ -22641,8 +22672,7 @@ msgstr "Du angav ikke noget gyldigt Facebook-link"
 #. odoo-javascript
 #: code:addons/website/static/src/client_actions/website_preview/new_content_systray_item.xml:0
 msgid "You do not have the necessary permissions to create new content pages."
-msgstr ""
-"Du har ikke de nødvendige rettigheder til at oprette nye indholdssider."
+msgstr "Du har ikke de nødvendige rettigheder til at oprette nye indholdssider."
 
 #. module: website
 #. odoo-python
@@ -22699,15 +22729,15 @@ msgid ""
 "if you reject or discard those cookies."
 msgstr ""
 "Du kan fravælge tredjeparters brug af cookies ved at besøge <a "
-"class=\"o_translate_inline\" href=\"https://optout.networkadvertising.org/?"
-"c=1\" rel=\"nofollow\">Network Advertising Initiatives fravalgsside</a>.\n"
+"class=\"o_translate_inline\" href=\"https://optout.networkadvertising.org/"
+"?c=1\" rel=\"nofollow\">Network Advertising Initiatives fravalgsside</a>.\n"
 "                                                Hjemmesiden vil stadig "
 "fungere, selv om du afviser eller sletter disse cookies."
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_searchbar
 msgid "You will get results from blog posts, products, etc"
-msgstr "Du får resultater fra blogindlæg, produkter m.m."
+msgstr "Du får resultater fra blogindlæg, produkter m.m"
 
 #. module: website
 #. odoo-javascript
@@ -22961,7 +22991,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website/static/src/snippets/s_whatsapp/whatsapp_chatbox.xml:0
 msgid "agent"
-msgstr ""
+msgstr "agent"
 
 #. module: website
 #. odoo-javascript
@@ -23532,7 +23562,7 @@ msgstr "eksempel"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.contactus
 msgid "example@mail.com"
-msgstr ""
+msgstr "example@mail.com"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.snippets
@@ -23620,6 +23650,8 @@ msgid ""
 "frontend_lang (Odoo)<br/>\n"
 "                                            tz (Odoo)"
 msgstr ""
+"frontend_lang (Odoo)<br/>\n"
+"                                            tz (Odoo)"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.snippets
@@ -24086,7 +24118,7 @@ msgstr "link"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.theme_colors_preview
 msgid "links"
-msgstr ""
+msgstr "links"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.snippets
@@ -24634,19 +24666,19 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website/static/src/components/fields/redirect_field.xml:0
 msgid "text-danger"
-msgstr ""
+msgstr "text-danger"
 
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/components/fields/redirect_field.xml:0
 msgid "text-success"
-msgstr ""
+msgstr "text-success"
 
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/components/fields/redirect_field.xml:0
 msgid "text-warning"
-msgstr ""
+msgstr "text-warning"
 
 #. module: website
 #: model:ir.model.fields.selection,name:website.selection__theme_ir_ui_view__inherit_id__theme_ir_ui_view
@@ -24691,37 +24723,37 @@ msgstr "med en"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_achievements_list
 msgid "x1"
-msgstr ""
+msgstr "x1"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_achievements_list
 msgid "x2"
-msgstr ""
+msgstr "x2"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_achievements_list
 msgid "x3"
-msgstr ""
+msgstr "x3"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_achievements_list
 msgid "x4"
-msgstr ""
+msgstr "x4"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_achievements_list
 msgid "x5"
-msgstr ""
+msgstr "x5"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_achievements_list
 msgid "x6"
-msgstr ""
+msgstr "x6"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_achievements_list
 msgid "x8"
-msgstr ""
+msgstr "x8"
 
 #. module: website
 #. odoo-javascript
@@ -24743,7 +24775,7 @@ msgstr "zip, ttf, woff, woff2, otf"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.new_page_template_portfolio_s_announcement_scroll
 msgid "— FREELANCER"
-msgstr ""
+msgstr "— FREELANCER"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_bento_grid_avatars

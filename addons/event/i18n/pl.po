@@ -34,7 +34,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:39+0000\n"
-"PO-Revision-Date: 2026-12-02 10:33+0000\n"
+"PO-Revision-Date: 2026-12-06 23:54+0000\n"
 "Last-Translator: \"Marta (wacm)\" <wacm@odoo.com>\n"
 "Language-Team: Polish <https://translate.odoo.com/projects/odoo-20/event/pl/>"
 "\n"
@@ -161,8 +161,8 @@ msgid ""
 "'Badge - %s - %s' % ((object.event_id.name or 'Event').replace('/',''), "
 "(object.name or '').replace('/',''))"
 msgstr ""
-"'Plakietka - %s - %s' % ((object.event_id.name or "
-"'Wydarzenie').replace('/',''), (object.name or '').replace('/',''))"
+"'Plakietka - %s - %s' % ((object.event_id.name or 'Wydarzenie').replace('/"
+"',''), (object.name or '').replace('/',''))"
 
 #. module: event
 #: model:ir.actions.report,print_report_name:event.action_report_event_event_badge
@@ -175,8 +175,8 @@ msgid ""
 "'Full Page Ticket - %s - %s' % ((object.event_id.name or "
 "'Event').replace('/',''), (object.name or '').replace('/',''))"
 msgstr ""
-"'Bilet na całą stronę - %s - %s' % ((object.event_id.name or "
-"'Wydarzenie').replace('/',''), (object.name or '').replace('/',''))"
+"'Bilet na całą stronę - %s - %s' % ((object.event_id.name or 'Wydarzenie')"
+".replace('/',''), (object.name or '').replace('/',''))"
 
 #. module: event
 #: model:ir.actions.report,print_report_name:event.action_report_event_event_full_page_ticket
@@ -2881,8 +2881,8 @@ msgid ""
 msgstr ""
 "Slot nie może być zaplanowany poza zakresem czasowym wydarzenia.\n"
 "\n"
-"Wydarzenie:\t%(event_start_date)s, %(event_start_time)s - %"
-"(event_end_date)s, %(event_end_time)s\n"
+"Wydarzenie:\t%(event_start_date)s, %(event_start_time)s - %(event_end_date)"
+"s, %(event_end_time)s\n"
 "Slot:\t%(slot_name)s"
 
 #. module: event
@@ -3861,8 +3861,7 @@ msgstr "Godzina zakończenia"
 #. module: event
 #: model:event.event,subtitle:event.event_2
 msgid "Enhance your architectural business and improve professional skills."
-msgstr ""
-"Rozwijaj swój biznes architektoniczny i doskonal umiejętności zawodowe."
+msgstr "Rozwijaj swój biznes architektoniczny i doskonal umiejętności zawodowe."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__entry_limit
@@ -4264,8 +4263,8 @@ msgid ""
 "href=\"mailto:events@odoo.com\">events@odoo.com</a>"
 msgstr ""
 "Aby uzyskać dodatkowe informacje, skontaktuj się z nami pod adresem <a "
-"class=\"o_translate_inline\" "
-"href=\"mailto:events@odoo.com\">events@odoo.com</a>"
+"class=\"o_translate_inline\" href=\"mailto:events@odoo.com\">"
+"events@odoo.com</a>"
 
 #. module: event
 #: model_terms:event.event,description:event.event_7
@@ -4275,8 +4274,8 @@ msgid ""
 "href=\"mailto:events@openwood.example.com\">events@penwood.example.com</a>."
 msgstr ""
 "Aby uzyskać dodatkowe informacje, skontaktuj się z nami pod adresem <a "
-"class=\"o_translate_inline\" "
-"href=\"mailto:events@openwood.example.com\">events@penwood.example.com</a>."
+"class=\"o_translate_inline\" href=\"mailto:events@openwood.example.com\">"
+"events@penwood.example.com</a>."
 
 #. module: event
 #: model_terms:event.event,description:event.event_0
@@ -4289,8 +4288,8 @@ msgid ""
 "href=\"mailto:events@yourcompany.com\">events@yourcompany.com</a>."
 msgstr ""
 "Aby uzyskać dodatkowe informacje, skontaktuj się z nami pod adresem <a "
-"class=\"o_translate_inline\" "
-"href=\"mailto:events@yourcompany.com\">events@yourcompany.com</a>."
+"class=\"o_translate_inline\" href=\"mailto:events@yourcompany.com\">"
+"events@yourcompany.com</a>."
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_search
@@ -4718,8 +4717,7 @@ msgstr "Niepowodzenie z błędem %(error)s."
 #. module: event
 #: model:ir.model.fields,help:event.field_event_type__seats_max
 msgid "It will select this default maximum value when you choose this event"
-msgstr ""
-"Wybierze tę domyślną wartość maksymalną, jeśli wybierzesz to wydarzenie"
+msgstr "Wybierze tę domyślną wartość maksymalną, jeśli wybierzesz to wydarzenie"
 
 #. module: event
 #: model_terms:event.event,description:event.event_2

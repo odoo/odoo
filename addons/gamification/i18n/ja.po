@@ -15,7 +15,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:41+0000\n"
-"PO-Revision-Date: 2026-11-20 06:16+0000\n"
+"PO-Revision-Date: 2026-12-07 07:46+0000\n"
 "Last-Translator: \"Junko Augias (juau)\" <juau@odoo.com>\n"
 "Language-Team: Japanese <https://translate.odoo.com/projects/odoo-20/"
 "gamification/ja/>\n"
@@ -47,6 +47,24 @@ msgid ""
 "modules and actions. When installed, this module creates easy goals to help "
 "new users to discover Odoo and configure their user profile.\n"
 msgstr ""
+"\n"
+"ゲーミフィケーションプロセス\n"
+"====================\n"
+"ゲーミフィケーションモジュールは、Odooのユーザを評価し、モチベーションを高め"
+"るための手段を提供します。\n"
+"\n"
+"ユーザは、達成すべき目標や数値目標を用いて評価することができます。\n"
+"**目標** は **チャレンジ** を通じて割り当てられ、チームメンバー同士を比較した"
+"り、時系列で評価したりするために使用されます。\n"
+"\n"
+"数値化できない成果に対しては、ユーザに **バッジ** を付与することができます。"
+"ちょっとした「ありがとう」の気持ちから特別な功績まで、バッジはユーザの優れた"
+"仕事に対して感謝の意を伝える手軽な方法です。\n"
+"\n"
+"目標とバッジはどちらも柔軟性が高く、幅広いモジュールやアクションに適応させる"
+"ことができます。このモジュールをインストールすると、新しいユーザがOdooの機能"
+"を理解し、ユーザプロフィールを設定するのを助ける簡単な目標が自動的に作成され"
+"ます。\n"
 
 #. module: gamification
 #: model:ir.model.fields,field_description:gamification.field_gamification_challenge__user_count
@@ -923,8 +941,8 @@ msgid ""
 "Challenge that generated the goal, assign challenge to users to generate "
 "goals with a value in this field."
 msgstr ""
-"目標を生成したチャレンジは、このフィールドの値を使用して目標を生成し、ユー"
-"ザーにチャレンジを割り当てます。"
+"目標を生成したチャレンジは、このフィールドの値を使用して目標を生成し、"
+"ユーザーにチャレンジを割り当てます。"
 
 #. module: gamification
 #: model:ir.actions.act_window,name:gamification.challenge_list_action
@@ -1102,8 +1120,7 @@ msgstr "日付フィールド"
 msgid ""
 "Define how the goals will be computed. The result of the operation will be "
 "stored in the field 'Current'."
-msgstr ""
-"ゴールの計算方法を定義します。演算結果はフィールド'現在'に格納されます。"
+msgstr "ゴールの計算方法を定義します。演算結果はフィールド'現在'に格納されます。"
 
 #. module: gamification
 #: model:ir.model.fields,help:gamification.field_gamification_challenge__challenge_category
@@ -1316,7 +1333,7 @@ msgstr "収益"
 #. module: gamification
 #: model:ir.module.module,shortdesc:base.module_gamification
 msgid "Gamification"
-msgstr ""
+msgstr "ゲーミフィケーション"
 
 #. module: gamification
 #: model:ir.model,name:gamification.model_gamification_badge
@@ -1616,8 +1633,8 @@ msgid ""
 "In batch mode, the domain is evaluated globally. If enabled, do not use "
 "keyword 'user' in above filter domain."
 msgstr ""
-"バッチモードでは、ドメインはグローバルに評価されます。 有効になっている場合"
-"は、上記のフィルタドメインでキーワード 'user'を使用しないでください。"
+"バッチモードでは、ドメインはグローバルに評価されます。 有効になっている場合は"
+"、上記のフィルタドメインでキーワード 'user'を使用しないでください。"
 
 #. module: gamification
 #: model:ir.model.fields,help:gamification.field_gamification_goal_definition__batch_distinctive_field
@@ -1824,8 +1841,7 @@ msgstr "モチベーション向上"
 #. module: gamification
 #: model:ir.model.fields,help:gamification.field_gamification_karma_rank__description_motivational
 msgid "Motivational phrase to reach this rank on your profile page"
-msgstr ""
-"プロフィールページでこのランクに到達するためのモチベーションを高めるフレーズ"
+msgstr "プロフィールページでこのランクに到達するためのモチベーションを高めるフレーズ"
 
 #. module: gamification
 #: model_terms:ir.ui.view,arch_db:gamification.goal_search_view
@@ -1929,8 +1945,8 @@ msgid ""
 "Nobody has succeeded to reach every goal, no badge is rewarded for this "
 "challenge."
 msgstr ""
-"すべての目標に到達することに成功した人はおらず、このチャレンジに報われるバッ"
-"ジもありません。"
+"すべての目標に到達することに成功した人はおらず、このチャレンジに報われる"
+"バッジもありません。"
 
 #. module: gamification
 #. odoo-python
@@ -2563,8 +2579,7 @@ msgstr ""
 msgid ""
 "The field name on the user profile (res.users) containing the value for "
 "res_id for action."
-msgstr ""
-"アクションのres_idの値を含むユーザプロファイル(res.users) のフィールド名。"
+msgstr "アクションのres_idの値を含むユーザプロファイル(res.users) のフィールド名。"
 
 #. module: gamification
 #: model:ir.model.fields.selection,name:gamification.selection__gamification_goal_definition__condition__higher
@@ -2836,8 +2851,8 @@ msgid ""
 "With this option enabled, a user can receive a badge only once. The top 3 "
 "badges are still rewarded only at the end of the challenge."
 msgstr ""
-"このオプションを有効にすると、ユーザは1回だけバッジを受け取ることができま"
-"す。 トップ3のバッジはチャレンジの終わりにしかまだ報奨がありません。"
+"このオプションを有効にすると、ユーザは1回だけバッジを受け取ることができます"
+"。 トップ3のバッジはチャレンジの終わりにしかまだ報奨がありません。"
 
 #. module: gamification
 #: model_terms:gamification.badge,description:gamification.badge_idea
@@ -2913,8 +2928,7 @@ msgstr "あなたは自分が話していることを理解しており、人々
 #. module: gamification
 #: model_terms:gamification.karma.rank,description:gamification.rank_bachelor
 msgid "You love learning things. Curiosity is a good way to progress."
-msgstr ""
-"あなたは物事を学ぶのが好きなのです。好奇心は進歩するための良い方法です。"
+msgstr "あなたは物事を学ぶのが好きなのです。好奇心は進歩するための良い方法です。"
 
 #. module: gamification
 #: model_terms:gamification.karma.rank,description:gamification.rank_student

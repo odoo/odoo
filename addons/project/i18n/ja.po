@@ -18,7 +18,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 17:39+0000\n"
-"PO-Revision-Date: 2026-11-26 08:23+0000\n"
+"PO-Revision-Date: 2026-12-06 21:43+0000\n"
 "Last-Translator: \"Junko Augias (juau)\" <juau@odoo.com>\n"
 "Language-Team: Japanese <https://translate.odoo.com/projects/odoo-20/project/"
 "ja/>\n"
@@ -389,10 +389,10 @@ msgid ""
 "        "
 msgstr ""
 "<div>\n"
-"    <t t-out=\"object.partner_id.name or '顧客'\">Brandon Freeman</t>様"
-"<br><br>\n"
-"    この度は、お問い合わせいただきありがとうございます。当社のプロダクト/サー"
-"ビスにご関心をお寄せいただき、誠にありがとうございます。<br>\n"
+"    <t t-out=\"object.partner_id.name or '顧客'\">Brandon Freeman</t>様<br>"
+"<br>\n"
+"    この度は、お問い合わせいただきありがとうございます。当社のプロダクト/"
+"サービスにご関心をお寄せいただき、誠にありがとうございます。<br>\n"
 "    現在、担当チームにてお問い合わせ内容を確認しております。できる限り早く"
 "メールにてご返信いたします。<br>\n"
 "    それまでの間にご不明な点やご質問などがございましたら、どうぞお気軽にお知"
@@ -413,8 +413,8 @@ msgid ""
 "<i class=\"d-none d-md-inline oi oi-fw me-2\" data-icon=\"label\" "
 "title=\"Tags\"/>"
 msgstr ""
-"<i class=\"d-none d-md-inline oi oi-fw me-2\" data-icon=\"label\" title=\"タ"
-"グ\"/>"
+"<i class=\"d-none d-md-inline oi oi-fw me-2\" data-icon=\"label\" "
+"title=\"タグ\"/>"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.edit_project
@@ -487,8 +487,8 @@ msgid ""
 "Manager\" title=\"Project Manager\" data-tooltip=\"Project Manager\"/>"
 msgstr ""
 "<i class=\"oi oi-filled me-2\" data-icon=\"person\" aria-label=\"Project "
-"Manager\" title=\"プロジェクトマネジャー\" data-tooltip=\"プロジェクトマネ"
-"ジャー\"/>"
+"Manager\" title=\"プロジェクトマネジャー\" data-"
+"tooltip=\"プロジェクトマネジャー\"/>"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.project_milestone_view_kanban
@@ -540,14 +540,14 @@ msgid ""
 "title=\"Unhappy\"/>"
 msgstr ""
 "<i class=\"oi oi-fw o_button_icon text-success\" data-"
-"icon=\"sentiment_satisfied\" invisible=\"rating_avg &lt; 3.66\" title=\"満足"
-"\"/>\n"
+"icon=\"sentiment_satisfied\" invisible=\"rating_avg &lt; 3.66\" title=\"満"
+"足\"/>\n"
 "                            <i class=\"oi oi-fw o_button_icon text-warning\" "
 "data-icon=\"sentiment_neutral\" invisible=\"rating_avg &lt; 2.33 or "
 "rating_avg &gt;= 3.66\" title=\"普通\"/>\n"
 "                            <i class=\"oi oi-fw o_button_icon text-danger\" "
-"data-icon=\"sentiment_sad\" invisible=\"rating_avg &gt;= 2.33\" title=\"不満"
-"\"/>"
+"data-icon=\"sentiment_sad\" invisible=\"rating_avg &gt;= 2.33\" title=\"不"
+"満\"/>"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.view_task_form2
@@ -920,8 +920,8 @@ msgid ""
 "                    (e.g. \"Progress Report\", \"Stand-up Meeting\", ...)"
 msgstr ""
 "活動プランは、数回のクリックで活動リストを割当てるために使用されます。\n"
-"                    (例 \"進捗レポート\"、\"スタンドアップミーティング"
-"\"、 ...)"
+"                    (例 \"進捗レポート\"、\"スタンドアップミーティング\"、 "
+"...)"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.view_project_project_filter
@@ -953,8 +953,8 @@ msgid ""
 "Add columns to organize your tasks into <b>stages</b> <i>e.g. New - In "
 "Progress - Done</i>."
 msgstr ""
-"<b>ステージ</b> でタスクを整理するために列を追加します。<i>例: 新規 - 進行中 "
-"- 完了</i>。"
+"<b>ステージ</b> でタスクを整理するために列を追加します。<i>例: 新規 - 進行"
+"中 - 完了</i>。"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.project_sharing_project_task_view_form
@@ -995,8 +995,8 @@ msgid ""
 "Add project-specific property fields to tasks to better customize your "
 "project management process."
 msgstr ""
-"プロジェクト管理プロセスをより適切にカスタマイズできるよう、タスクにプロジェ"
-"クト固有のプロパティフィールドを追加してください。"
+"プロジェクト管理プロセスをより適切にカスタマイズできるよう、タスクに"
+"プロジェクト固有のプロパティフィールドを追加してください。"
 
 #. module: project
 #. odoo-javascript
@@ -1035,8 +1035,8 @@ msgid ""
 "Advanced Edit: create and update tasks, change their priority, and move them "
 "between stages."
 msgstr ""
-"詳細編集：タスクの作成・更新、優先度の変更、およびステージ間の移動ができま"
-"す。"
+"詳細編集：タスクの作成・更新、優先度の変更、およびステージ間の移動ができます"
+"。"
 
 #. module: project
 #. odoo-javascript
@@ -1380,8 +1380,8 @@ msgid ""
 msgstr ""
 "顧客がこのステージのフィードバックに返信すると、自動的にステータスが変更され"
 "ます。\n"
-"* 顧客からの良いフィードバックは、ステータスを'承認'(緑色の丸)に更新しま"
-"す。\n"
+"* 顧客からの良いフィードバックは、ステータスを'承認'(緑色の丸)に更新します"
+"。\n"
 "* 中立または悪いフィードバックは、かんばんステータスを'変更要求'（オレンジ色"
 "の丸）に設定します。\n"
 
@@ -1391,9 +1391,9 @@ msgid ""
 "Automatically send an email to customers when a task reaches a specific "
 "stage in a project by setting this template on that stage"
 msgstr ""
-"このテンプレートをプロジェクトの特定のステージに設定することで、タスクがプロ"
-"ジェクトの特定のステージに達したときに、自動的に顧客に電子メールを送信しま"
-"す。"
+"このテンプレートをプロジェクトの特定のステージに設定することで、タスクが"
+"プロジェクトの特定のステージに達したときに、自動的に顧客に電子メールを送信し"
+"ます。"
 
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_project__rating_avg
@@ -1516,8 +1516,8 @@ msgid ""
 "Check the stage tracker on tasks to quickly spot bottlenecks in your project "
 "workflow."
 msgstr ""
-"タスクのステージトラッカーを確認すると、プロジェクトワークフローのボトルネッ"
-"クをすばやく特定できます。"
+"タスクのステージトラッカーを確認すると、プロジェクトワークフローの"
+"ボトルネックをすばやく特定できます。"
 
 #. module: project
 #. odoo-javascript
@@ -1636,8 +1636,8 @@ msgid ""
 "designs to the task, so that information flows from\n"
 "      designers to the workers who print the t-shirt."
 msgstr ""
-"Eメールゲートウェイを使用して、タスクについて顧客とややり取りします。ロゴデザ"
-"インをタスクに添付し、デザイナからTシャツをプリントする\n"
+"Eメールゲートウェイを使用して、タスクについて顧客とややり取りします。"
+"ロゴデザインをタスクに添付し、デザイナからTシャツをプリントする\n"
 "作業者へ情報が流れるようにします。"
 
 #. module: project
@@ -1762,8 +1762,7 @@ msgstr "カバー画像"
 #: code:addons/project/static/src/js/tours/project.js:0
 msgid ""
 "Create <b>activities</b> to set yourself to-dos or to schedule meetings."
-msgstr ""
-"<b>活動</b>を作成して自分でToDoを設定する、またはミーティングを予定します。"
+msgstr "<b>活動</b>を作成して自分でToDoを設定する、またはミーティングを予定します。"
 
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_task_stage_report__create_date
@@ -1843,8 +1842,8 @@ msgid ""
 "Create projects to organize your tasks. Define a different workflow for each "
 "project."
 msgstr ""
-"プロジェクトを作成し、タスクを整理します。プロジェクトごとに異なるワークフ"
-"ローを定義します。"
+"プロジェクトを作成し、タスクを整理します。プロジェクトごとに異なる"
+"ワークフローを定義します。"
 
 #. module: project
 #: model_terms:digest.tip,tip_description:project.digest_tip_project_8
@@ -1852,8 +1851,8 @@ msgid ""
 "Create reusable task templates to quickly set up tasks and standardize your "
 "workflows."
 msgstr ""
-"タスクを素早く設定し、ワークフローを標準化するための再利用可能なタスクテンプ"
-"レートを作成します。"
+"タスクを素早く設定し、ワークフローを標準化するための再利用可能な"
+"タスクテンプレートを作成します。"
 
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_task__create_date
@@ -2731,8 +2730,8 @@ msgid ""
 "views of your projects. Projects in a folded stage are considered as closed."
 msgstr ""
 "有効にすると、このステージはプロジェクトのかんばんビューおよびリストビューで"
-"折りたたんで表示されます。折りたたまれたステージにあるプロジェクトは、完了(ク"
-"ローズ)したものとして扱われます。"
+"折りたたんで表示されます。折りたたまれたステージにあるプロジェクトは、完了"
+"(クローズ)したものとして扱われます。"
 
 #. module: project
 #: model:ir.model.fields,help:project.field_project_project_stage__mail_template_id
@@ -3112,8 +3111,8 @@ msgid ""
 "acquired projects,\n"
 "      assign them and use the"
 msgstr ""
-"かんばんビューでプロジェクトのライフサイクルを管理。新しく取得したプロジェク"
-"トを追加し、\n"
+"かんばんビューでプロジェクトのライフサイクルを管理。新しく取得した"
+"プロジェクトを追加し、\n"
 "割り当て、そして"
 
 #. module: project
@@ -3663,8 +3662,8 @@ msgid ""
 "                    Collaborate efficiently by chatting in real-time or via "
 "email."
 msgstr ""
-"パイプラインを横断してタスクをディスパッチすることで、タスクを整理できます。"
-"<br>\n"
+"パイプラインを横断してタスクをディスパッチすることで、タスクを整理できます"
+"。<br>\n"
 "　　　　　リアルタイムチャットやEメールによる効率的に協働します。"
 
 #. module: project
@@ -3800,8 +3799,8 @@ msgstr ""
 "メールゲートウェイを使用したメッセージドキュメント投稿のポリシー\n"
 "- 全員: 誰でも投稿可能\n"
 "- 取引先: 認証済みの取引先のみ\n"
-"- フォロワー: 関連ドキュメントのフォロワーか、フォローしているチャネルのメン"
-"バーのみ\n"
+"- フォロワー: 関連ドキュメントのフォロワーか、フォローしているチャネルの"
+"メンバーのみ\n"
 
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_project__access_url
@@ -4240,8 +4239,8 @@ msgstr ""
 "\n"
 "• 内部ユーザは、プロジェクトアプリケーションへのアクセス権がない場合でも、直"
 "接リンクからタスクを開くことができます。\n"
-"• プロジェクト管理者は、チームメンバでなくてもプライベートプロジェクトにアク"
-"セスできます。"
+"• プロジェクト管理者は、チームメンバでなくてもプライベートプロジェクトに"
+"アクセスできます。"
 
 #. module: project
 #. odoo-javascript
@@ -4358,9 +4357,9 @@ msgid ""
 "several projects, you can share this stage among them and get consolidated "
 "information this way."
 msgstr ""
-"このステージが存在するプロジェクト。複数のプロジェクトで同じようなワークフ"
-"ローをたどっている場合、このステージをプロジェクト間で共有することで、統合さ"
-"れた情報を得ることができます。"
+"このステージが存在するプロジェクト。複数のプロジェクトで同じような"
+"ワークフローをたどっている場合、このステージをプロジェクト間で共有することで"
+"、統合された情報を得ることができます。"
 
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_task__task_properties
@@ -5001,9 +5000,9 @@ msgid ""
 "property."
 msgstr ""
 "マイルストーン、タグ、または専用のプロパティを使用して、タスクをスプリントご"
-"とに整理できます。各スプリントの終了時には、リストに残っているタスクを選択"
-"し、マイルストーン、タグ、またはプロパティを編集するだけで、次のスプリントへ"
-"一括で移動できます。"
+"とに整理できます。各スプリントの終了時には、リストに残っているタスクを選択し"
+"、マイルストーン、タグ、またはプロパティを編集するだけで、次のスプリントへ一"
+"括で移動できます。"
 
 #. module: project
 #. odoo-javascript
@@ -5328,8 +5327,7 @@ msgstr "タスク名..."
 #: code:addons/project/models/project_task.py:0
 msgid ""
 "Task Transferred from Project %(source_project)s to %(destination_project)s"
-msgstr ""
-"プロジェクト %(source_project)s から %(destination_project)sへ移行済のタスク"
+msgstr "プロジェクト %(source_project)s から %(destination_project)sへ移行済のタスク"
 
 #. module: project
 #: model:mail.message.subtype,description:project.mt_task_waiting
@@ -5523,8 +5521,7 @@ msgstr "現ユーザの個人ページ"
 #. odoo-python
 #: code:addons/project/controllers/portal.py:0
 msgid "The document does not exist or you do not have the rights to access it."
-msgstr ""
-"ドキュメントが存在しないか、ドキュメントにアクセスする権限がありません。"
+msgstr "ドキュメントが存在しないか、ドキュメントにアクセスする権限がありません。"
 
 #. module: project
 #. odoo-python
@@ -5556,8 +5553,8 @@ msgid ""
 "new record of this model (e.g. a Project Task)"
 msgstr ""
 "このエイリアスに対応した(Odooドキュメント種別)モデル。既存のレコードに返信し"
-"ない任意の受信メールは、このモデルの新しいレコード(例えば、プロジェクトタス"
-"ク)の作成を引き起こします"
+"ない任意の受信メールは、このモデルの新しいレコード(例えば、"
+"プロジェクトタスク)の作成を引き起こします"
 
 #. module: project
 #: model:ir.model.fields,help:project.field_project_project__alias_name
@@ -5598,9 +5595,10 @@ msgid ""
 "Chart or by \"Is Closed\" to represent a Burn-up chart. Without one of these "
 "groupings applied, the report will not provide relevant information."
 msgstr ""
-"レポートは、バーンダウンチャートであれば \"ステージ \"で、バーンアップチャー"
-"トであれば \"クローズ済か\"でグループ化する必要があります。これらのグループ分"
-"けのいずれかが適用されていないと、レポートは関連情報を提供しません。"
+"レポートは、バーンダウンチャートであれば \"ステージ \"で、"
+"バーンアップチャートであれば \"クローズ済か\"でグループ化する必要があります。"
+"これらのグループ分けのいずれかが適用されていないと、レポートは関連情報を提供"
+"しません。"
 
 #. module: project
 #. odoo-python
@@ -5619,8 +5617,8 @@ msgstr "当時、タスクの説明は空欄でした。"
 #: code:addons/project/report/project_task_burndown_chart_report.py:0
 msgid "The view must be grouped by date and by Stage - Burndown chart"
 msgstr ""
-"ビューは「日付」と「ステージ」でグループ化する必要があります - バーンダウン"
-"チャート"
+"ビューは「日付」と「ステージ」でグループ化する必要があります - "
+"バーンダウンチャート"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.portal_my_projects
@@ -5653,8 +5651,8 @@ msgid ""
 msgstr ""
 "共有プロジェクトのタスクを編集したり、ウェブサイト上で特定のドキュメントを閲"
 "覧モードで表示したりすることができます。これには、案件/案件情報、見積書/販売"
-"オーダ、購買オーダ、顧客請求書および仕入先請求書、タイムシート、およびチケッ"
-"トが含まれます。"
+"オーダ、購買オーダ、顧客請求書および仕入先請求書、タイムシート、および"
+"チケットが含まれます。"
 
 #. module: project
 #. odoo-python
@@ -5688,8 +5686,8 @@ msgstr ""
 "この分析アカウントは以下のプロジェクトと関連しています:\n"
 "%(projectList)s\n"
 "\n"
-"アカウントをアーカイブすると、これらのプロジェクトのタイムシートを記録するオ"
-"プションが削除されます。\n"
+"アカウントをアーカイブすると、これらのプロジェクトのタイムシートを記録する"
+"オプションが削除されます。\n"
 "\n"
 "本当にこのまま進めますか？"
 
@@ -5700,8 +5698,8 @@ msgid ""
 "This follower is currently a project collaborator. Removing them will revoke "
 "their portal access to the project. Are you sure you want to proceed?"
 msgstr ""
-"このフォロワーは現在プロジェクトの共同作業者です。このフォロワーを削除する"
-"と、プロジェクトへのポータルアクセスが無効になります。本当によろしいですか？"
+"このフォロワーは現在プロジェクトの共同作業者です。このフォロワーを削除すると"
+"、プロジェクトへのポータルアクセスが無効になります。本当によろしいですか？"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.project_sharing_project_task_view_form
@@ -5740,10 +5738,10 @@ msgid ""
 "stage. Alternatively, you can update the company information for these "
 "records to align them under the same company."
 msgstr ""
-"このプロジェクトは、 %(project_company)sに関連していますが、選択されたステー"
-"ジは、 %(stage_company)sに属しています。プロジェクトまたはステージから会社の"
-"指定を削除するか、これらのレコードの会社情報を更新して、同じ会社の下に揃える"
-"こともできます。"
+"このプロジェクトは、 %(project_company)sに関連していますが、選択された"
+"ステージは、 %(stage_company)sに属しています。プロジェクトまたはステージから"
+"会社の指定を削除するか、これらのレコードの会社情報を更新して、同じ会社の下に"
+"揃えることもできます。"
 
 #. module: project
 #. odoo-python
@@ -5751,8 +5749,7 @@ msgstr ""
 msgid ""
 "This project is currently a template. Would you like to convert it back into "
 "a regular project?"
-msgstr ""
-"このプロジェクトは現在テンプレートです。通常のプロジェクトに戻しますか?"
+msgstr "このプロジェクトは現在テンプレートです。通常のプロジェクトに戻しますか?"
 
 #. module: project
 #. odoo-python
@@ -5923,8 +5920,8 @@ msgid ""
 "leave the parent task field blank to convert a sub-task into a standalone "
 "task."
 msgstr ""
-"タスクをサブタスクに変換するには、親タスクを選択します。または、親タスク"
-"フィールドを空白のままにして、 サブタスクを独立したタスクに変換します。"
+"タスクをサブタスクに変換するには、親タスクを選択します。または、親"
+"タスクフィールドを空白のままにして、 サブタスクを独立したタスクに変換します。"
 
 #. module: project
 #. odoo-python
@@ -6113,8 +6110,8 @@ msgid ""
 "Use keywords in the title to set task details automatically. For example, "
 "type:<br>"
 msgstr ""
-"タイトル内のキーワードを使用して、タスクの詳細を自動的に設定します。たとえ"
-"ば、次のように入力します：<br>"
+"タイトル内のキーワードを使用して、タスクの詳細を自動的に設定します。たとえば"
+"、次のように入力します：<br>"
 
 #. module: project
 #: model_terms:ir.actions.act_window,help:project.project_tags_action
@@ -6288,8 +6285,8 @@ msgid ""
 "anyone already assigned."
 msgstr ""
 "テンプレートからプロジェクトを作成する際、各役割を担当する従業員を選択できま"
-"す。これらの従業員は、既に割り当てられている従業員と共にタスクに追加されま"
-"す。"
+"す。これらの従業員は、既に割り当てられている従業員と共にタスクに追加されます"
+"。"
 
 #. module: project
 #: model:project.tags,name:project.project_tags_14
@@ -6340,8 +6337,7 @@ msgstr "クローズまでの稼働時間"
 msgid ""
 "Would you like to unarchive all of the projects contained in these stages as "
 "well?"
-msgstr ""
-"これらのステージに含まれるすべてのプロジェクトもアーカイブ解除しますか？"
+msgstr "これらのステージに含まれるすべてのプロジェクトもアーカイブ解除しますか？"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.view_project_task_type_unarchive_wizard
@@ -6440,16 +6436,15 @@ msgid ""
 "You cannot delete stages containing tasks. You can either archive them or "
 "first delete all of their tasks."
 msgstr ""
-"タスクを含むステージは削除できません。アーカイブするか、最初にすべてのプロ"
-"ジェクトを削除して下さい。"
+"タスクを含むステージは削除できません。アーカイブするか、最初にすべての"
+"プロジェクトを削除して下さい。"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.view_project_task_type_delete_wizard
 msgid ""
 "You cannot delete stages containing tasks. You should first delete all of "
 "their tasks."
-msgstr ""
-"タスクを含むステージは削除できません。最初にすべてのタスクを削除して下さい。"
+msgstr "タスクを含むステージは削除できません。最初にすべてのタスクを削除して下さい。"
 
 #. module: project
 #. odoo-python
@@ -6478,8 +6473,7 @@ msgstr "次のタスクドキュメントをフォローするよう招待され
 msgid ""
 "You have full control and can revoke portal access anytime. Are you ready to "
 "proceed?"
-msgstr ""
-"いつでもポータルへのアクセスを取り消すことができます。準備はできましたか？"
+msgstr "いつでもポータルへのアクセスを取り消すことができます。準備はできましたか？"
 
 #. module: project
 #. odoo-javascript
@@ -6631,8 +6625,8 @@ msgid ""
 "icon to see tasks waiting on other ones. Once a task is marked as complete "
 "or cancelled, all of its dependencies will be unblocked."
 msgstr ""
-"アイコンで他のタスクを待機しているタスクを表示します。タスクが完了またはキャ"
-"ンセルとしてマークされると、すべての依存関係のブロックが解除されます。"
+"アイコンで他のタスクを待機しているタスクを表示します。タスクが完了または"
+"キャンセルとしてマークされると、すべての依存関係のブロックが解除されます。"
 
 #. module: project
 #. odoo-javascript
@@ -6712,8 +6706,7 @@ msgstr "で、アイデアの現在のステータスを示します。"
 msgid ""
 "{{ object.project_id.company_id.name or user.env.company.name }}: "
 "Satisfaction Survey"
-msgstr ""
-"{{ object.project_id.company_id.name or user.env.company.name }}: 満足度調査"
+msgstr "{{ object.project_id.company_id.name or user.env.company.name }}: 満足度調査"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.view_project_card

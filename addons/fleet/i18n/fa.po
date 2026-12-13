@@ -20,16 +20,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:41+0000\n"
-"PO-Revision-Date: 2026-08-31 14:46+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/fleet/"
+"PO-Revision-Date: 2026-12-12 15:22+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/fleet/"
 "fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: fleet
 #: model:ir.module.module,description:base.module_fleet
@@ -51,6 +51,22 @@ msgid ""
 "* Show all costs associated to a vehicle or to a type of service\n"
 "* Analysis graph for costs\n"
 msgstr ""
+"\n"
+"خودرو، لیزینگ، بیمه‌ها، هزینه‌ها\n"
+"==================================\n"
+"با این ماژول، اودو به شما کمک می‌کند همه خودروهای خود، قراردادهای\n"
+"مرتبط با آن‌ها و همچنین خدمات، هزینه‌ها و بسیاری از امکانات دیگر\n"
+"لازم برای مدیریت ناوگان\n"
+"خودروهای خود را مدیریت کنید\n"
+"\n"
+"امکانات اصلی\n"
+"----------------\n"
+"* افزودن خودرو به ناوگان\n"
+"* مدیریت قراردادهای خودروها\n"
+"* یادآوری هنگام رسیدن قرارداد به تاریخ انقضا\n"
+"* ثبت خدمات و مقادیر کیلومترشمار برای همه خودروها\n"
+"* نمایش همه هزینه‌های مرتبط با یک خودرو یا یک نوع خدمت\n"
+"* نمودار تحلیلی هزینه‌ها\n"
 
 #. module: fleet
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_view_kanban
@@ -63,11 +79,13 @@ msgid ""
 "<span class=\"o_stat_value\">New</span>\n"
 "                                <span class=\"o_stat_text\">Vehicle</span>"
 msgstr ""
+"<span class=\"o_stat_value\">جدید</span>\n"
+"                                <span class=\"o_stat_text\">خودرو</span>"
 
 #. module: fleet
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_log_services_view_kanban
 msgid "<span class=\"text-muted\"> - </span>"
-msgstr ""
+msgstr "<span class=\"text-muted\"> - </span>"
 
 #. module: fleet
 #: model_terms:ir.ui.view,arch_db:fleet.res_config_settings_view_form
@@ -90,6 +108,8 @@ msgid ""
 "A trailer hitch is a device attached to a vehicle's chassis for towing "
 "purposes,             such as pulling trailers, boats, or other vehicles."
 msgstr ""
+"قلاب تریلر وسیله‌ای است که به شاسی وسیله نقلیه با هدف بکسل کردن متصل می‌شود، "
+"مانند کشیدن تریلر، قایق یا وسایل نقلیه دیگر."
 
 #. module: fleet
 #: model:fleet.service.type,name:fleet.type_service_1
@@ -149,7 +169,7 @@ msgstr "فعالیت ها"
 #. module: fleet
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_log_contract_view_search
 msgid "Activities of"
-msgstr ""
+msgstr "فعالیت‌های"
 
 #. module: fleet
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle__activity_exception_decoration
@@ -165,7 +185,7 @@ msgstr "دکوراسیون استثنایی فعالیت"
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle_log_services__activity_plans_ids
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle_model__activity_plans_ids
 msgid "Activity Plans"
-msgstr ""
+msgstr "برنامه‌های فعالیت"
 
 #. module: fleet
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle__activity_state
@@ -221,6 +241,8 @@ msgid ""
 "All services and contracts linked to this vehicle will also be archived.\n"
 "Are you sure you want to proceed?"
 msgstr ""
+"همه خدمات و قراردادهای مرتبط با این خودرو نیز بایگانی خواهند شد.\n"
+"آیا مطمئن هستید که می‌خواهید ادامه دهید؟"
 
 #. module: fleet
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_view_search
@@ -230,7 +252,7 @@ msgstr "همه خودروها"
 #. module: fleet
 #: model:ir.model.fields.selection,name:fleet.selection__fleet_vehicle_model__drive_type__awd
 msgid "All-Wheel Drive (AWD)"
-msgstr ""
+msgstr "همه چرخ‌ها محرک (AWD)"
 
 #. module: fleet
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_view_form
@@ -246,13 +268,13 @@ msgstr "بایگانی"
 #. odoo-javascript
 #: code:addons/fleet/static/src/js/fleet_form.js:0
 msgid "Archive Vehicle"
-msgstr ""
+msgstr "بایگانی خودرو"
 
 #. module: fleet
 #. odoo-javascript
 #: code:addons/fleet/static/src/js/fleet_form.js:0
 msgid "Archive Vehicle & Contracts"
-msgstr ""
+msgstr "بایگانی خودرو و قراردادها"
 
 #. module: fleet
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_log_contract_view_form
@@ -315,7 +337,7 @@ msgstr "در دسترس"
 #. module: fleet
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle__next_assignation_date
 msgid "Available From"
-msgstr ""
+msgstr "در دسترس از"
 
 #. module: fleet
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle__avatar_1920
@@ -430,7 +452,7 @@ msgstr "انتشار CO2 این خودرو"
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle__co2
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle_model__default_co2
 msgid "CO₂ Emissions"
-msgstr ""
+msgstr "انتشار CO₂"
 
 #. module: fleet
 #: model:fleet.service.type,name:fleet.type_service_service_1
@@ -472,19 +494,19 @@ msgstr "خودروها"
 #: model:ir.model.fields,field_description:fleet.field_res_partner__partner_cars_count
 #: model:ir.model.fields,field_description:fleet.field_res_users__partner_cars_count
 msgid "Cars Count"
-msgstr ""
+msgstr "تعداد خودروها"
 
 #. module: fleet
 #. odoo-python
 #: code:addons/fleet/models/res_partner.py:0
 #: model_terms:ir.ui.view,arch_db:fleet.view_partner_form
 msgid "Cars History"
-msgstr ""
+msgstr "سوابق خودروها"
 
 #. module: fleet
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle__car_value
 msgid "Catalog Value (Tax Incl.)"
-msgstr ""
+msgstr "ارزش کاتالوگ (با احتساب مالیات)"
 
 #. module: fleet
 #: model:fleet.service.type,name:fleet.type_service_15
@@ -555,7 +577,7 @@ msgstr "انتخاب کن آیا سرویس به قراردادها، سرویس
 #. module: fleet
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_log_contract_view_form
 msgid "Close"
-msgstr ""
+msgstr "بستن"
 
 #. module: fleet
 #: model:ir.model.fields.selection,name:fleet.selection__fleet_vehicle__contract_state__closed
@@ -567,7 +589,7 @@ msgstr "بسته شد"
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle__co2_emission_unit
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle_model__co2_emission_unit
 msgid "Co2 Emission Unit"
-msgstr ""
+msgstr "واحد انتشار Co2"
 
 #. module: fleet
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle__color
@@ -583,7 +605,7 @@ msgstr "رنگ کردن خودرو"
 #. module: fleet
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_send_mail_view_form
 msgid "Communication about your vehicle."
-msgstr ""
+msgstr "پیام‌های مربوط به خودرو."
 
 #. module: fleet
 #: model:ir.model.fields,field_description:fleet.field_fleet_service_type__company_id
@@ -609,7 +631,7 @@ msgstr "پیکربندی"
 #. module: fleet
 #: model:ir.model,name:fleet.model_res_partner
 msgid "Contact"
-msgstr ""
+msgstr "مخاطب"
 
 #. module: fleet
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_model_view_search
@@ -652,13 +674,13 @@ msgstr "تاریخ شروع قرارداد"
 #. module: fleet
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle_log_contract__cost_subtype_id
 msgid "Contract Type"
-msgstr ""
+msgstr "نوع قرارداد"
 
 #. module: fleet
 #: model:ir.actions.act_window,name:fleet.fleet_vehicle_contract_types_action
 #: model:ir.ui.menu,name:fleet.fleet_vehicle_contract_types_menu
 msgid "Contract Types"
-msgstr ""
+msgstr "انواع قرارداد"
 
 #. module: fleet
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_log_contract_view_form
@@ -676,6 +698,8 @@ msgstr "تجدید قراداد"
 #: model_terms:ir.actions.act_window,help:fleet.fleet_vehicle_contract_types_action
 msgid "Contract types define the kinds of vehicle agreements you can track."
 msgstr ""
+"انواع قرارداد، انواع توافق‌نامه‌های خودرویی را که می‌توانید پیگیری کنید مشخص "
+"می‌کنند."
 
 #. module: fleet
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_view_kanban
@@ -738,7 +762,7 @@ msgstr "کد کشور"
 #. module: fleet
 #: model:ir.model,website_form_label:fleet.model_res_partner
 msgid "Create a Customer"
-msgstr ""
+msgstr "ایجاد مشتری"
 
 #. module: fleet
 #: model_terms:ir.actions.act_window,help:fleet.fleet_vehicle_model_category_action
@@ -773,7 +797,7 @@ msgstr "ایجاد ورودی سرویس جدید"
 #. module: fleet
 #: model_terms:ir.actions.act_window,help:fleet.fleet_vehicle_contract_types_action
 msgid "Create a new type of contract"
-msgstr ""
+msgstr "ایجاد یک نوع قرارداد جدید"
 
 #. module: fleet
 #: model_terms:ir.actions.act_window,help:fleet.fleet_vehicle_service_types_action
@@ -952,7 +976,7 @@ msgstr "کاهش یافته"
 #. module: fleet
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle_model__drive_type
 msgid "Drive Type"
-msgstr ""
+msgstr "نوع دیفرانسیل"
 
 #. module: fleet
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle__driver_id
@@ -1018,7 +1042,7 @@ msgstr "کمک الکتریکی"
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle__co2_standard
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle_model__co2_standard
 msgid "Emission Standard"
-msgstr ""
+msgstr "استاندارد آلایندگی"
 
 #. module: fleet
 #: model:ir.model.fields,help:fleet.field_fleet_vehicle__co2_standard
@@ -1026,6 +1050,8 @@ msgid ""
 "Emission Standard specifies the regulatory test procedure             or "
 "guideline under which a vehicle's emissions are measured."
 msgstr ""
+"استاندارد آلایندگی، رویه آزمون نظارتی یا دستورالعملی را مشخص می‌کند که تحت آن "
+"آلایندگی وسیله نقلیه اندازه‌گیری می‌شود."
 
 #. module: fleet
 #: model:ir.model.fields,help:fleet.field_fleet_vehicle_model__co2_standard
@@ -1033,6 +1059,8 @@ msgid ""
 "Emission Standard specifies the regulatory test procedure or             "
 "guideline under which a vehicle's emissions are measured."
 msgstr ""
+"استاندارد آلایندگی، رویه آزمون نظارتی یا دستورالعملی را مشخص می‌کند که تحت آن "
+"آلایندگی وسیله نقلیه اندازه‌گیری می‌شود."
 
 #. module: fleet
 #: model:fleet.service.type,name:fleet.type_service_service_16
@@ -1063,12 +1091,12 @@ msgstr "هشدار تاریخ انقضای قرارداد"
 #. module: fleet
 #: model:ir.model.constraint,message:fleet.constraint_fleet_vehicle_log_services_check_service_dates
 msgid "End date must be on or after the start date."
-msgstr ""
+msgstr "تاریخ پایان باید هم‌زمان با تاریخ شروع یا پس از آن باشد."
 
 #. module: fleet
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle_log_services__date_to
 msgid "End of Service"
-msgstr ""
+msgstr "پایان خدمت"
 
 #. module: fleet
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_model_view_form
@@ -1104,7 +1132,7 @@ msgstr "تعویض منیفولد اگزوز"
 #. module: fleet
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_log_contract_view_search
 msgid "Expiration Date"
-msgstr ""
+msgstr "تاریخ انقضا"
 
 #. module: fleet
 #: model:ir.model.fields.selection,name:fleet.selection__fleet_vehicle__contract_state__expired
@@ -1166,7 +1194,7 @@ msgstr "مدیر ناوگان"
 #. module: fleet
 #: model:ir.model,name:fleet.model_fleet_vehicle_odometer_report
 msgid "Fleet Odometer Analysis Report"
-msgstr ""
+msgstr "گزارش تحلیل کیلومترشمار ناوگان"
 
 #. module: fleet
 #: model:ir.model,name:fleet.model_fleet_service_type
@@ -1202,7 +1230,7 @@ msgstr "پیروان (شرکاء)"
 #. module: fleet
 #: model:ir.model.fields.selection,name:fleet.selection__fleet_vehicle_model__drive_type__4wd
 msgid "Four-Wheel Drive (4WD)"
-msgstr ""
+msgstr "چهارچرخ محرک (4WD)"
 
 #. module: fleet
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle__frame_size
@@ -1212,7 +1240,7 @@ msgstr "اندازه فریم"
 #. module: fleet
 #: model:ir.model.fields.selection,name:fleet.selection__fleet_vehicle_model__drive_type__fwd
 msgid "Front-Wheel Drive (FWD)"
-msgstr ""
+msgstr "دیفرانسیل جلو (FWD)"
 
 #. module: fleet
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle_cost_report__fuel_type
@@ -1287,7 +1315,7 @@ msgstr "آیا دارای پیام است"
 #. module: fleet
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle_log_contract__has_open_contract
 msgid "Has Open Contract"
-msgstr ""
+msgstr "دارای قرارداد باز"
 
 #. module: fleet
 #: model:fleet.service.type,name:fleet.type_service_24
@@ -1324,7 +1352,7 @@ msgstr "اسب بخار"
 #. module: fleet
 #: model:ir.model.fields.selection,name:fleet.selection__fleet_vehicle_model__power_unit__horsepower
 msgid "Horsepower (hp)"
-msgstr ""
+msgstr "اسب بخار (hp)"
 
 #. module: fleet
 #: model:ir.model.fields.selection,name:fleet.selection__fleet_vehicle__fuel_type__hydrogen
@@ -1579,12 +1607,12 @@ msgstr "قالب ایمیل"
 #. module: fleet
 #: model:ir.actions.server,name:fleet.action_fleet_vehicle_send_mail
 msgid "Mail to Driver"
-msgstr ""
+msgstr "ایمیل به راننده"
 
 #. module: fleet
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_view_form
 msgid "Make Vehicle Available"
-msgstr ""
+msgstr "در دسترس قرار دادن وسیله نقلیه"
 
 #. module: fleet
 #: model_terms:ir.actions.act_window,help:fleet.fleet_vehicle_log_contract_action
@@ -1607,12 +1635,12 @@ msgstr ""
 #. module: fleet
 #: model_terms:ir.actions.act_window,help:fleet.fleet_vehicle_odometer_reporting_action
 msgid "Manage efficiently your vehicle Odometers with Odoo."
-msgstr ""
+msgstr "کیلومترشمار وسایل نقلیه خود را به طور کارآمد با اودو مدیریت کنید."
 
 #. module: fleet
 #: model:ir.module.module,summary:base.module_fleet
 msgid "Manage your fleet and track car costs"
-msgstr ""
+msgstr "ناوگان خود را مدیریت و هزینه‌های خودروها را پیگیری کنید"
 
 #. module: fleet
 #: model:fleet.service.type,name:fleet.type_service_service_10
@@ -1643,7 +1671,7 @@ msgstr "سازنده"
 #. module: fleet
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_log_contract_view_form
 msgid "Mark as Done"
-msgstr ""
+msgstr "علامت‌گذاری به‌عنوان انجام‌شده"
 
 #. module: fleet
 #: model:ir.model.fields,help:fleet.field_fleet_vehicle__activity_type_icon
@@ -1651,7 +1679,7 @@ msgstr ""
 #: model:ir.model.fields,help:fleet.field_fleet_vehicle_log_services__activity_type_icon
 #: model:ir.model.fields,help:fleet.field_fleet_vehicle_model__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "آیکون Material Symbols، برای مثال checklist"
 
 #. module: fleet
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle__message_has_error
@@ -1672,7 +1700,7 @@ msgstr "پیام ها"
 #. module: fleet
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle_odometer_report__mileage_delta
 msgid "Mileage Delta"
-msgstr ""
+msgstr "تغییر مسافت پیموده شده"
 
 #. module: fleet
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle__model_id
@@ -1831,7 +1859,7 @@ msgstr "داده‌ای برای تحلیل نیست"
 #. module: fleet
 #: model_terms:ir.actions.act_window,help:fleet.fleet_vehicle_odometer_reporting_action
 msgid "No data for odometer analysis"
-msgstr ""
+msgstr "داده‌ای برای تحلیل کیلومترشمار وجود ندارد"
 
 #. module: fleet
 #. odoo-python
@@ -1862,7 +1890,7 @@ msgstr "تعداد اقدامات"
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle__doors
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle_model__doors
 msgid "Number of Doors"
-msgstr ""
+msgstr "تعداد درها"
 
 #. module: fleet
 #: model:ir.model.fields,help:fleet.field_fleet_vehicle__doors
@@ -1908,7 +1936,7 @@ msgstr "ادئومتر"
 #. module: fleet
 #: model:ir.actions.act_window,name:fleet.fleet_vehicle_odometer_reporting_action
 msgid "Odometer Analysis"
-msgstr ""
+msgstr "تحلیل کیلومترشمار"
 
 #. module: fleet
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_odometer_view_form
@@ -1919,7 +1947,7 @@ msgstr "ثبت وقایع ادوئومتر"
 #. module: fleet
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_view_form
 msgid "Odometer Report"
-msgstr ""
+msgstr "گزارش کیلومترشمار"
 
 #. module: fleet
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle__odometer_unit
@@ -1980,6 +2008,9 @@ msgid ""
 "usually be a placeholder expression that provides the appropriate language, "
 "e.g. {{ object.partner_id.lang }}."
 msgstr ""
+"زبان ترجمه اختیاری (کد ISO) برای انتخاب هنگام ارسال ایمیل. اگر تنظیم نشود، "
+"زبان همکار اصلی استفاده می‌شود. این مقدار معمولاً باید یک عبارت جایگزین باشد که "
+"زبان مناسب را فراهم کند، برای مثال {{ object.partner_id.lang }}."
 
 #. module: fleet
 #: model:fleet.service.type,name:fleet.type_service_service_15
@@ -1999,7 +2030,7 @@ msgstr "سفارش داده شد"
 #. module: fleet
 #: model:ir.model.fields.selection,name:fleet.selection__fleet_vehicle_model__vehicle_type__other
 msgid "Other"
-msgstr ""
+msgstr "سایر"
 
 #. module: fleet
 #: model:fleet.service.type,name:fleet.type_service_33
@@ -2019,7 +2050,7 @@ msgstr "تعویض سنسور اکسیژن"
 #. module: fleet
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle__plan_to_change_vehicle
 msgid "Plan To Change Vehicle"
-msgstr ""
+msgstr "برنامه تعویض خودرو"
 
 #. module: fleet
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_view_search
@@ -2058,7 +2089,7 @@ msgstr "تعویض پمپ فرمان برقی"
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle__power_unit
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle_model__power_unit
 msgid "Power Unit"
-msgstr ""
+msgstr "واحد قدرت"
 
 #. module: fleet
 #: model:ir.model.fields,help:fleet.field_fleet_vehicle__power
@@ -2096,7 +2127,7 @@ msgstr "گستره"
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle__range_unit
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle_model__range_unit
 msgid "Range Unit"
-msgstr ""
+msgstr "واحد برد"
 
 #. module: fleet
 #: model:ir.model.fields,help:fleet.field_fleet_vehicle__vehicle_range
@@ -2105,11 +2136,13 @@ msgid ""
 "Range represents the maximum distance a vehicle can travel on a full charge "
 "(for EVs) or             a full tank (for fuel-powered vehicles)"
 msgstr ""
+"برد نشان‌دهنده حداکثر مسافتی است که خودرو می‌تواند با یک بار شارژ کامل (برای "
+"خودروهای برقی) یا             یک باک پر (برای خودروهای سوختی) طی کند"
 
 #. module: fleet
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_log_contract_view_form
 msgid "Reactivate"
-msgstr ""
+msgstr "فعال‌سازی مجدد"
 
 #. module: fleet
 #: model_terms:ir.actions.act_window,help:fleet.fleet_vehicle_action
@@ -2119,7 +2152,7 @@ msgstr "آیا آماده‌اید ناوگان خود را به‌طور مؤث
 #. module: fleet
 #: model:ir.model.fields.selection,name:fleet.selection__fleet_vehicle_model__drive_type__rwd
 msgid "Rear-Wheel Drive (RWD)"
-msgstr ""
+msgstr "دیفرانسیل عقب (RWD)"
 
 #. module: fleet
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle_log_contract__cost_generated
@@ -2159,7 +2192,7 @@ msgstr "مدل رندرینگ"
 #. module: fleet
 #: model:fleet.service.type,name:fleet.type_service_service_11
 msgid "Rent (Excluding Tax)"
-msgstr ""
+msgstr "اجاره (بدون مالیات)"
 
 #. module: fleet
 #: model:fleet.service.type,name:fleet.type_service_service_7
@@ -2194,7 +2227,7 @@ msgstr "ارزش برجا"
 #. module: fleet
 #: model:fleet.service.type,name:fleet.type_service_service_14
 msgid "Residual value (Excluding Tax)"
-msgstr ""
+msgstr "ارزش باقی‌مانده (بدون مالیات)"
 
 #. module: fleet
 #: model:fleet.service.type,name:fleet.type_service_service_18
@@ -2228,7 +2261,7 @@ msgstr "تجدید سطح روتورها"
 #. odoo-python
 #: code:addons/fleet/models/fleet_vehicle.py:0
 msgid "Review driver change"
-msgstr ""
+msgstr "بررسی تغییر راننده"
 
 #. module: fleet
 #: model:fleet.service.type,name:fleet.type_service_39
@@ -2255,13 +2288,13 @@ msgstr "ذخیره به عنوان الگوی جدید"
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle__seats
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle_model__seats
 msgid "Seating Capacity"
-msgstr ""
+msgstr "ظرفیت سرنشین"
 
 #. module: fleet
 #: model:ir.model.fields.selection,name:fleet.selection__fleet_vehicle__transmission__semi_automatic
 #: model:ir.model.fields.selection,name:fleet.selection__fleet_vehicle_model__transmission__semi_automatic
 msgid "Semi-Automatic"
-msgstr ""
+msgstr "نیمه‌خودکار"
 
 #. module: fleet
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_send_mail_view_form
@@ -2277,7 +2310,7 @@ msgstr "ارسال ایمیل"
 #. module: fleet
 #: model:ir.model,name:fleet.model_fleet_vehicle_send_mail
 msgid "Send mails to Drivers"
-msgstr ""
+msgstr "ارسال ایمیل به رانندگان"
 
 #. module: fleet
 #: model:fleet.vehicle.tag,name:fleet.vehicle_tag_senior
@@ -2320,7 +2353,7 @@ msgstr "انواع سرویس"
 #. module: fleet
 #: model_terms:ir.actions.act_window,help:fleet.fleet_vehicle_service_types_action
 msgid "Service types define categories of vehicle maintenance and servicing."
-msgstr ""
+msgstr "انواع سرویس، دسته‌بندی‌های نگهداری و سرویس خودروها را مشخص می‌کنند."
 
 #. module: fleet
 #: model:ir.actions.act_window,name:fleet.fleet_vehicle_log_services_action
@@ -2360,7 +2393,7 @@ msgstr "تنظیمات"
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_log_contract_view_search
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_view_search
 msgid "Show all records whose next activity date is past"
-msgstr ""
+msgstr "نمایش تمام رکوردهایی که تاریخ فعالیت بعدی آنها سپری شده است"
 
 #. module: fleet
 #: model:fleet.service.type,name:fleet.type_service_service_6
@@ -2378,6 +2411,7 @@ msgid ""
 "Specifies the total number of doors, including the truck and hatch doors, if "
 "applicable."
 msgstr ""
+"تعداد کل درها، از جمله در صندوق عقب و در هاچ‌بک (در صورت وجود) را مشخص می‌کند."
 
 #. module: fleet
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle_log_services__state
@@ -2393,7 +2427,7 @@ msgstr "تاریخ آغاز"
 #. module: fleet
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle_log_services__date_from
 msgid "Start of Service"
-msgstr ""
+msgstr "شروع خدمت"
 
 #. module: fleet
 #: model:fleet.service.type,name:fleet.type_service_42
@@ -2498,23 +2532,25 @@ msgid ""
 "The date from which this vehicle becomes available for assignment. Leave "
 "empty if it's available immediately."
 msgstr ""
+"تاریخی که از آن به بعد این خودرو برای تخصیص در دسترس است. اگر بلافاصله در "
+"دسترس است، خالی بگذارید."
 
 #. module: fleet
 #. odoo-python
 #: code:addons/fleet/wizard/fleet_vehicle_send_mail.py:0
 msgid "The following vehicle drivers are missing an email address: %s."
-msgstr ""
+msgstr "این رانندگان خودرو آدرس ایمیل ندارند: %s."
 
 #. module: fleet
 #: model:ir.model.constraint,message:fleet.constraint_fleet_vehicle_unique_license_plate
 msgid "The license plate must be unique"
-msgstr ""
+msgstr "پلاک خودرو باید یکتا باشد"
 
 #. module: fleet
 #. odoo-python
 #: code:addons/fleet/models/fleet_vehicle.py:0
 msgid "The odometer value cannot be lower than the previous one."
-msgstr ""
+msgstr "مقدار کیلومترشمار نمی‌تواند کمتر از مقدار قبلی باشد."
 
 #. module: fleet
 #: model:fleet.service.type,name:fleet.type_service_43
@@ -2526,6 +2562,8 @@ msgstr "تعویض ترموستات"
 msgid ""
 "This will allow this vehicle to be selectable for the Salary Configurator"
 msgstr ""
+"این کار به این وسیله نقلیه اجازه می‌دهد تا برای پیکربندی حقوق و دستمزد قابل "
+"انتخاب باشد"
 
 #. module: fleet
 #: model:fleet.service.type,name:fleet.type_service_44
@@ -2566,7 +2604,7 @@ msgstr "جمع کل:"
 #. module: fleet
 #: model:fleet.service.type,name:fleet.type_service_service_13
 msgid "Total expenses (Excluding Tax)"
-msgstr ""
+msgstr "کل هزینه‌ها (بدون مالیات)"
 
 #. module: fleet
 #: model:fleet.service.type,name:fleet.type_service_service_17
@@ -2642,12 +2680,12 @@ msgstr "عدد"
 #. odoo-python
 #: code:addons/fleet/models/fleet_vehicle.py:0
 msgid "Unnamed Vehicle"
-msgstr ""
+msgstr "خودروی بی‌نام"
 
 #. module: fleet
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_view_form
 msgid "Unregistered"
-msgstr ""
+msgstr "ثبت نشده"
 
 #. module: fleet
 #. odoo-python
@@ -2694,7 +2732,7 @@ msgstr "نام خودرو"
 #. module: fleet
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_odometer_report_view_graph
 msgid "Vehicle Odometer Timeline"
-msgstr ""
+msgstr "خط زمانی کیلومترشمار وسیله نقلیه"
 
 #. module: fleet
 #: model:ir.model.fields,field_description:fleet.field_fleet_vehicle_model__vehicle_properties_definition
@@ -2729,7 +2767,7 @@ msgstr "نوع خودرو"
 #. odoo-python
 #: code:addons/fleet/wizard/fleet_vehicle_send_mail.py:0
 msgid "Vehicle: Mass mail drivers"
-msgstr ""
+msgstr "خودرو: پیام انبوه به رانندگان"
 
 #. module: fleet
 #. odoo-python
@@ -2782,7 +2820,7 @@ msgstr "فروشندگان"
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_model_view_form
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_view_form
 msgid "Visible to all"
-msgstr ""
+msgstr "قابل مشاهده برای همه"
 
 #. module: fleet
 #: model:fleet.vehicle.state,name:fleet.fleet_vehicle_state_waiting_list
@@ -2850,6 +2888,8 @@ msgid ""
 "Write here any other information related to this vehicle to show in salary "
 "configurator"
 msgstr ""
+"هر اطلاعات دیگری مربوط به این خودرو را که باید در پیکربندی حقوق نمایش داده شود"
+"، اینجا بنویسید"
 
 #. module: fleet
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_send_mail_view_form
@@ -2908,25 +2948,25 @@ msgstr "مثلا تسلا"
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_model_view_form
 #: model_terms:ir.ui.view,arch_db:fleet.fleet_vehicle_view_form
 msgid "eg. WLTP, Euro 6, or EPA, ..."
-msgstr ""
+msgstr "مثلاً WLTP، یورو ۶ یا EPA، ..."
 
 #. module: fleet
 #: model:ir.model.fields.selection,name:fleet.selection__fleet_vehicle__co2_emission_unit__g/km
 #: model:ir.model.fields.selection,name:fleet.selection__fleet_vehicle_model__co2_emission_unit__g/km
 msgid "g/km"
-msgstr ""
+msgstr "g/km"
 
 #. module: fleet
 #: model:ir.model.fields.selection,name:fleet.selection__fleet_vehicle__co2_emission_unit__g/mi
 #: model:ir.model.fields.selection,name:fleet.selection__fleet_vehicle_model__co2_emission_unit__g/mi
 msgid "g/mi"
-msgstr ""
+msgstr "g/mi"
 
 #. module: fleet
 #: model:ir.model.fields.selection,name:fleet.selection__fleet_vehicle__power_unit__power
 #: model:ir.model.fields.selection,name:fleet.selection__fleet_vehicle_model__power_unit__power
 msgid "kW"
-msgstr ""
+msgstr "kW"
 
 #. module: fleet
 #: model:ir.model.fields.selection,name:fleet.selection__fleet_vehicle__odometer_unit__kilometers
@@ -2961,4 +3001,4 @@ msgstr "نمایش ثبت وقایع سرویسها برای این خودرو"
 #. odoo-python
 #: code:addons/fleet/models/fleet_vehicle.py:0
 msgid "user_id"
-msgstr ""
+msgstr "user_id"

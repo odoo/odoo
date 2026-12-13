@@ -11,9 +11,9 @@ msgstr ""
 "Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 17:37+0000\n"
-"PO-Revision-Date: 2026-08-31 20:29+0000\n"
+"PO-Revision-Date: 2026-12-10 10:37+0000\n"
 "Last-Translator: \"Anastasiia Koroleva (koan)\" <koan@odoo.com>\n"
-"Language-Team: Russian <https://translate.odoo.com/projects/odoo-s19-4/"
+"Language-Team: Russian <https://translate.odoo.com/projects/odoo-20/"
 "stock_account/ru/>\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
@@ -22,7 +22,7 @@ msgstr ""
 "Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
 "(n%100>=11 && n%100<=14)? 2 : 3);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: stock_account
 #: model:ir.module.module,description:base.module_stock_account
@@ -42,6 +42,20 @@ msgid ""
 "------------------------------------------------------\n"
 "* Stock Inventory Value at given date (support dates in the past)\n"
 msgstr ""
+"\n"
+"Складской учет\n"
+"=======================\n"
+"Это расширение связывает модули Склад и Бухгалтерия, позволяя создавать "
+"бухгалтерские проводки для оценки складских перемещений\n"
+"\n"
+"Основные возможности\n"
+"--------------------\n"
+"* Оценка запасов (периодическая или автоматическая)\n"
+"* Выставление счетов из складских операций\n"
+"\n"
+"Дашборд и отчеты для управления складом включают:\n"
+"-------------------------------------------------\n"
+"* Стоимость складских запасов на заданную дату (с поддержкой дат в прошлом)\n"
 
 #. module: stock_account
 #. odoo-python
@@ -56,6 +70,8 @@ msgid ""
 "%(lot)s cost update from %(old_value)s to %(new_value)s for %(quantity)s by %"
 "(user)s"
 msgstr ""
+"Себестоимость %(lot)s изменена с %(old_value)s на %(new_value)s для %"
+"(quantity)s пользователем %(user)s"
 
 #. module: stock_account
 #. odoo-python
@@ -64,6 +80,8 @@ msgid ""
 "%(move)s cost update from %(old_value)s to %(new_value)s for %(quantity)s by "
 "%(user)s"
 msgstr ""
+"Себестоимость %(move)s изменена с %(old_value)s на %(new_value)s для %"
+"(quantity)s пользователем %(user)s"
 
 #. module: stock_account
 #. odoo-python
@@ -74,7 +92,7 @@ msgstr "%(quantity)s %(uom)s по себестоимости товара"
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.view_move_form
 msgid "<span class=\"o_stat_text\">Product Value</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Стоимость товара</span>"
 
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.stock_account_report_invoice_document
@@ -109,17 +127,19 @@ msgstr "Стоимость по средней цене (AVCO)"
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "Группы доступа"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__account_move_id
 msgid "Account Move"
-msgstr ""
+msgstr "Бухгалтерская запись"
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_stock_move__cogs_aml_ids
 msgid "Account move lines using this move in order to compute their COGS"
 msgstr ""
+"Строки бухгалтерских записей, использующие это перемещение для расчета "
+"себестоимости проданных товаров (COGS)"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_inventory_adjustment_name__accounting_date
@@ -172,12 +192,12 @@ msgstr "Скорректировано %(date)s пользователем %(use
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__adjustment
 msgid "Adjustment"
-msgstr ""
+msgstr "Корректировка"
 
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.product_value_search_view
 msgid "Adjustments"
-msgstr ""
+msgstr "Корректировки"
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_res_config_settings__module_stock_landed_costs
@@ -202,7 +222,7 @@ msgstr "Аналитическая линия счетов"
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_account_analytic_plan
 msgid "Analytic Plan"
-msgstr ""
+msgstr "План аналитики"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_product__avg_cost
@@ -228,18 +248,18 @@ msgstr "Бекон"
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__cogs_aml_ids
 msgid "COGS lines"
-msgstr ""
+msgstr "Строки себестоимости (COGS)"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_account_move_line__cogs_move_ids
 msgid "COGS stock moves"
-msgstr ""
+msgstr "Складские перемещения для себестоимости (COGS)"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_account_bank_statement_line__closing_datetime
 #: model:ir.model.fields,field_description:stock_account.field_account_move__closing_datetime
 msgid "Closing Date"
-msgstr ""
+msgstr "Дата закрытия"
 
 #. module: stock_account
 #. odoo-python
@@ -304,6 +324,8 @@ msgstr "Себестоимость производства"
 msgid ""
 "Cost update from %(old_value)s to %(new_value)s for %(quantity)s by %(user)s"
 msgstr ""
+"Себестоимость изменена с %(old_value)s на %(new_value)s для %(quantity)s "
+"пользователем %(user)s"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_category__property_cost_method
@@ -410,7 +432,7 @@ msgstr "Отображение серийного номера и номера �
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.product_value_list_view
 msgid "Done By"
-msgstr ""
+msgstr "Выполнил"
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_stock_location__valuation_account_id
@@ -485,6 +507,9 @@ msgid ""
 "If the move originates from a document from another company, contains that "
 "company's partner, otherwise the move's partner."
 msgstr ""
+"Если перемещение создано на основе документа другой компании, здесь "
+"указывается партнер этой компании; в противном случае – партнер самого "
+"перемещения."
 
 #. module: stock_account
 #. odoo-python
@@ -500,7 +525,7 @@ msgstr "Ссылка на корректировку запасов / причи
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_location
 msgid "Inventory Location"
-msgstr ""
+msgstr "Местоположение запасов"
 
 #. module: stock_account
 #. odoo-javascript
@@ -513,17 +538,17 @@ msgstr "Потери запасов"
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_account_move_line__cogs_move_ids
 msgid "Inventory moves used to compute COGS values."
-msgstr ""
+msgstr "Складские перемещения, используемые для расчета себестоимости (COGS)."
 
 #. module: stock_account
 #: model:ir.module.module,summary:base.module_stock_account
 msgid "Inventory, Logistic, Valuation, Accounting"
-msgstr ""
+msgstr "Запасы, логистика, оценка, бухгалтерия"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__invoice_line_ids
 msgid "Invoice Line"
-msgstr ""
+msgstr "Строка счета"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__is_dropship
@@ -615,7 +640,7 @@ msgstr "Переместить"
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__new_cost
 msgid "New Unit Cost"
-msgstr ""
+msgstr "Новая себестоимость единицы"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__new_value
@@ -626,12 +651,12 @@ msgstr "Новая стоимость"
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__old_cost
 msgid "Old Unit Cost"
-msgstr ""
+msgstr "Прежняя себестоимость единицы"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__old_value
 msgid "Old Value"
-msgstr ""
+msgstr "Прежняя стоимость"
 
 #. module: stock_account
 #. odoo-python
@@ -646,22 +671,24 @@ msgid ""
 "Only set if the move is generated from a document belonging to another "
 "company"
 msgstr ""
+"Указывается только в том случае, если перемещение создано из документа, "
+"принадлежащего другой компании"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__order_partner_id
 msgid "Order Partner"
-msgstr ""
+msgstr "Партнер заказа"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__origin_company_id
 msgid "Origin Company"
-msgstr ""
+msgstr "Исходная компания"
 
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "Others"
-msgstr ""
+msgstr "Прочее"
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_picking_type
@@ -726,6 +753,8 @@ msgid ""
 "Product should be passed as an argument in order to get the unit price for "
 "moves in a kit."
 msgstr ""
+"Необходимо передать товар в качестве аргумента, чтобы получить цену за "
+"единицу для перемещений в составе комплекта."
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_res_company__account_production_wip_account_id
@@ -740,12 +769,12 @@ msgstr "Счет накладных расходов НЗП по произво�
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_quant
 msgid "Quant"
-msgstr ""
+msgstr "Квант"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__quantity
 msgid "Quantity"
-msgstr ""
+msgstr "Количество"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__reference
@@ -792,6 +821,11 @@ msgid ""
 "cost.\n"
 "        "
 msgstr ""
+"Стандартная цена: товары оцениваются по стандартной себестоимости, указанной "
+"в карточке товара.\n"
+"        Средняя себестоимость (AVCO): товары оцениваются по средневзвешенной "
+"себестоимости.\n"
+"        "
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_avco_report
@@ -828,6 +862,8 @@ msgid ""
 "Technical field holding the tracking method. False on a storable product "
 "means it's tracked by quantity only."
 msgstr ""
+"Техническое поле, хранящее метод прослеживаемости. Значение False для "
+"складируемого товара означает учет только по количеству."
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_product_product__company_currency_id
@@ -868,7 +904,7 @@ msgstr ""
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.stock_move_view_list
 msgid "Total"
-msgstr ""
+msgstr "Итого"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__total_quantity
@@ -897,7 +933,7 @@ msgstr "Общая стоимость"
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__product_tracking
 msgid "Tracking Method"
-msgstr ""
+msgstr "Метод прослеживаемости"
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_picking
@@ -951,7 +987,7 @@ msgstr "Оценка"
 #: model:ir.actions.act_window,name:stock_account.product_value_list_action
 #: model:ir.ui.menu,name:stock_account.valuation_adjustments_menu
 msgid "Valuation Adjustments"
-msgstr ""
+msgstr "Корректировки оценки"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_product__company_currency_id
@@ -970,7 +1006,7 @@ msgstr "Оценка по партиям/серийным номерам"
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "Valuation correction following a cost change on: %s"
-msgstr ""
+msgstr "Корректировка оценки после изменения себестоимости для: %s"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__value
@@ -990,7 +1026,7 @@ msgstr "Описание стоимости"
 #. odoo-javascript
 #: code:addons/stock_account/static/src/stock_account_forecasted/forecasted_header.xml:0
 msgid "Value On Hand:"
-msgstr ""
+msgstr "Стоимость в наличии:"
 
 #. module: stock_account
 #. odoo-python
@@ -1002,7 +1038,7 @@ msgstr "Стоимость на основе исходного перемеще
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "Value from previous move %(references)s"
-msgstr ""
+msgstr "Стоимость из предыдущего перемещения %(references)s"
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_stock_lot__standard_price
@@ -1012,8 +1048,8 @@ msgid ""
 "inventory adjustment).\n"
 "        Used to compute margins on sale orders."
 msgstr ""
-"Стоимость партии (автоматически рассчитывается при использовании метода "
-"AVCO).\n"
+"Стоимость партии (автоматически рассчитывается при использовании метода AVCO)"
+".\n"
 "        Используется для оценки товара, когда стоимость закупки неизвестна "
 "(например, при инвентаризации).\n"
 "        Также используется для расчета маржи по заказам на продажу."
@@ -1021,12 +1057,12 @@ msgstr ""
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.product_value_list_view
 msgid "View Account Move"
-msgstr ""
+msgstr "Просмотреть бухгалтерскую запись"
 
 #. module: stock_account
 #: model:ir.module.module,shortdesc:base.module_stock_account
 msgid "WMS Accounting"
-msgstr ""
+msgstr "Складской учет (WMS)"
 
 #. module: stock_account
 #. odoo-python

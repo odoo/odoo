@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-13 17:40+0000\n"
-"PO-Revision-Date: 2026-11-21 13:37+0000\n"
+"PO-Revision-Date: 2026-12-06 22:37+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "pos_glory_cash/ro/>\n"
@@ -44,12 +44,12 @@ msgstr "Anularea plății"
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
 msgid "Cash Machine Error"
-msgstr "Eroare la bancomat"
+msgstr "Eroare la automatul de gestionare a numerarului"
 
 #. module: pos_glory_cash
 #: model:ir.model.fields,field_description:pos_glory_cash.field_pos_payment_method__glory_websocket_address
 msgid "Cash Machine IP"
-msgstr "IP bancomat"
+msgstr "Adresa IP a automatului de gestionare a numerarului"
 
 #. module: pos_glory_cash
 #: model:ir.model.fields,field_description:pos_glory_cash.field_pos_payment_method__glory_use_lna
@@ -59,19 +59,19 @@ msgstr "Acces la rețeaua locală a aparatului de numerar"
 #. module: pos_glory_cash
 #: model:ir.model.fields,field_description:pos_glory_cash.field_pos_payment_method__glory_password
 msgid "Cash Machine Password"
-msgstr "Parola bancomatului"
+msgstr "Parola automatului de gestionare a numerarului"
 
 #. module: pos_glory_cash
 #: model:ir.model.fields,field_description:pos_glory_cash.field_pos_payment_method__glory_username
 msgid "Cash Machine Username"
-msgstr "Nume de utilizator pentru bancomat"
+msgstr "Numele de utilizator al automatului de gestionare a numerarului"
 
 #. module: pos_glory_cash
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/components/cancel_dialog.xml:0
 #: code:addons/pos_glory_cash/static/src/app/components/glory_error_dialog.xml:0
 msgid "Cash machine error"
-msgstr "Eroare la bancomat"
+msgstr "Eroare la automatul de gestionare a numerarului"
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -83,7 +83,7 @@ msgstr "Aparatul de numerar este deconectat"
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/screens/payment_screen/payment_lines/payment_lines.xml:0
 msgid "Cash machine status:"
-msgstr "Starea bancomatului:"
+msgstr "Starea automatului de gestionare a numerarului:"
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -124,7 +124,7 @@ msgstr "Numărarea numerarului reîncărcat"
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/backend/glory_admin_buttons/glory_admin_buttons.xml:0
 msgid "Current cash machine status:"
-msgstr "Starea curentă a aparatului de numerar:"
+msgstr "Starea curentă a automatului de gestionare a numerarului:"
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -171,7 +171,8 @@ msgstr "Autentificare eșuată"
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
 msgid "Failed to cancel cash machine transaction: %s."
-msgstr "Anularea tranzacției aparatului de numerar a eșuat: %s."
+msgstr ""
+"Anularea tranzacției de la automatul de gestionare a numerarului a eșuat: %s."
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -180,8 +181,8 @@ msgid ""
 "Failed to connect to Glory cash machine, please ensure it is switched on and "
 "connected to the network."
 msgstr ""
-"Nu s-a putut conecta la bancomatul Glory, vă rugăm să vă asigurați că este "
-"pornit și conectat la rețea."
+"Conectarea la automatul de gestionare a numerarului Glory a eșuat. Asigură-"
+"te că este pornit și conectat la rețea."
 
 #. module: pos_glory_cash
 #. odoo-javascript
@@ -190,8 +191,8 @@ msgid ""
 "Failed to login to Glory cash machine, please check the configured username "
 "and password."
 msgstr ""
-"Nu s-a putut conecta la bancomatul Glory, vă rugăm să verificați numele de "
-"utilizator și parola configurate."
+"Autentificarea la automatul de gestionare a numerarului Glory a eșuat. "
+"Verifică numele de utilizator și parola configurate."
 
 #. module: pos_glory_cash
 #: model_terms:ir.ui.view,arch_db:pos_glory_cash.pos_payment_method_view_form_inherit_pos_glory_cash
@@ -240,7 +241,9 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pos_glory_cash/static/src/app/payment_glory.js:0
 msgid "Only managers can withdraw cash from the cash machine."
-msgstr "Numai managerii pot retrage numerar din bancomat."
+msgstr ""
+"Numai managerii pot retrage numerar de la automatul de gestionare a "
+"numerarului."
 
 #. module: pos_glory_cash
 #. odoo-javascript

@@ -8,16 +8,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:42+0000\n"
-"PO-Revision-Date: 2026-08-31 19:41+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-12 15:22+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/"
 "google_gmail/fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: google_gmail
 #: model_terms:ir.ui.view,arch_db:google_gmail.fetchmail_server_view_form
@@ -88,7 +88,7 @@ msgstr "فعال"
 #. odoo-python
 #: code:addons/google_gmail/controllers/main.py:0
 msgid "An error occurred during the authentication process."
-msgstr ""
+msgstr "خطایی در فرآیند احراز هویت رخ داد."
 
 #. module: google_gmail
 #. odoo-python
@@ -143,7 +143,7 @@ msgstr "نام نمایشی"
 #. module: google_gmail
 #: model:ir.model.fields.selection,name:google_gmail.selection__res_users__outgoing_mail_server_type__gmail
 msgid "Gmail"
-msgstr ""
+msgstr "جیمیل"
 
 #. module: google_gmail
 #: model:ir.model.fields,field_description:google_gmail.field_res_config_settings__google_gmail_client_identifier
@@ -164,7 +164,7 @@ msgstr "احراز هویت OAuth جیمیل"
 #. module: google_gmail
 #: model:ir.module.module,description:base.module_google_gmail
 msgid "Gmail support for incoming / outgoing mail servers"
-msgstr ""
+msgstr "پشتیبانی از جیمیل برای سرورهای ایمیل ورودی/خروجی"
 
 #. module: google_gmail
 #: model_terms:ir.ui.view,arch_db:google_gmail.google_gmail_oauth_error
@@ -174,7 +174,7 @@ msgstr "برگرد"
 #. module: google_gmail
 #: model:ir.module.module,shortdesc:base.module_google_gmail
 msgid "Google Gmail"
-msgstr ""
+msgstr "جیمیل گوگل"
 
 #. module: google_gmail
 #: model:ir.model,name:google_gmail.model_google_gmail_mixin
@@ -208,6 +208,8 @@ msgid ""
 "Incorrect Connection Security for Gmail mail server “%s”. Please set it to "
 "\"TLS (STARTTLS)\"."
 msgstr ""
+"امنیت اتصال برای سرور ایمیل جیمیل «%s» نادرست است. لطفاً آن را روی «TLS "
+"(STARTTLS)» تنظیم کنید."
 
 #. module: google_gmail
 #: model:ir.model,name:google_gmail.model_ir_mail_server
@@ -224,7 +226,7 @@ msgstr "فقط مدیر می‌تواند یک سرور پست الکترونی�
 #. odoo-python
 #: code:addons/google_gmail/models/google_gmail_mixin.py:0
 msgid "Oops, we could not authenticate you. Please try again later."
-msgstr ""
+msgstr "متأسفیم، احراز هویت شما انجام نشد. لطفاً بعداً دوباره تلاش کنید."
 
 #. module: google_gmail
 #. odoo-python
@@ -233,11 +235,13 @@ msgid ""
 "Oops, you're creating an authorization to send from %(email_login)s but your "
 "address is %(email_server)s. Make sure your addresses match!"
 msgstr ""
+"متأسفیم، شما در حال ایجاد مجوز ارسال از %(email_login)s هستید، اما آدرس شما %"
+"(email_server)s است. مطمئن شوید آدرس‌ها یکسان باشند!"
 
 #. module: google_gmail
 #: model:ir.model.fields,field_description:google_gmail.field_res_users__outgoing_mail_server_type
 msgid "Outgoing Mail Server Type"
-msgstr ""
+msgstr "نوع سرور ایمیل خروجی"
 
 #. module: google_gmail
 #. odoo-python
@@ -249,7 +253,7 @@ msgstr "لطفاً اطلاعات ورود به جیمیل خود را پیکر�
 #. odoo-python
 #: code:addons/google_gmail/models/google_gmail_mixin.py:0
 msgid "Please enter a valid email address."
-msgstr ""
+msgstr "لطفاً آدرس ایمیل معتبری وارد کنید."
 
 #. module: google_gmail
 #. odoo-python
@@ -269,6 +273,8 @@ msgid ""
 "Please leave the password field empty for Gmail mail server “%s”. The OAuth "
 "process does not require it"
 msgstr ""
+"لطفاً فیلد رمز عبور را برای سرور ایمیل جیمیل «%s» خالی بگذارید. فرایند OAuth "
+"به آن نیازی ندارد"
 
 #. module: google_gmail
 #: model_terms:ir.ui.view,arch_db:google_gmail.ir_mail_server_view_form
@@ -286,7 +292,7 @@ msgstr "به روزرسانی پروکسی"
 #. odoo-python
 #: code:addons/google_gmail/models/fetchmail_server.py:0
 msgid "SSL is required for server “%s”."
-msgstr ""
+msgstr "برای سرور «%s» وجود SSL الزامی است."
 
 #. module: google_gmail
 #: model_terms:ir.ui.view,arch_db:google_gmail.res_config_settings_view_form
@@ -307,7 +313,7 @@ msgstr "نوع سرور"
 #. odoo-python
 #: code:addons/google_gmail/tools.py:0
 msgid "Something went wrong. Try again later"
-msgstr ""
+msgstr "خطایی رخ داد. بعداً دوباره امتحان کنید"
 
 #. module: google_gmail
 #: model:ir.model.fields,help:google_gmail.field_fetchmail_server__google_gmail_uri
@@ -332,4 +338,4 @@ msgstr "کاربر"
 #. odoo-python
 #: code:addons/google_gmail/tools.py:0
 msgid "You don't have an active subscription"
-msgstr ""
+msgstr "شما اشتراک فعالی ندارید"

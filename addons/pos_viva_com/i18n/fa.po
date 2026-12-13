@@ -8,16 +8,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-30 17:38+0000\n"
-"PO-Revision-Date: 2026-08-31 17:54+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-12 16:33+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/"
 "pos_viva_com/fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: pos_viva_com
 #: model:ir.model.fields,field_description:pos_viva_com.field_pos_payment_method__viva_com_api_key
@@ -28,13 +28,14 @@ msgstr "کلید API"
 #. odoo-python
 #: code:addons/pos_viva_com/models/pos_payment_method.py:0
 msgid "Can't create payment method. Please check the data and update it."
-msgstr ""
+msgstr "ایجاد روش پرداخت ممکن نیست. لطفاً داده‌ها را بررسی و به‌روزرسانی کنید."
 
 #. module: pos_viva_com
 #. odoo-python
 #: code:addons/pos_viva_com/models/pos_payment_method.py:0
 msgid "Can't update payment method. Please check the data and update it."
 msgstr ""
+"به‌روزرسانی روش پرداخت ممکن نیست. لطفاً داده‌ها را بررسی و به‌روزرسانی کنید."
 
 #. module: pos_viva_com
 #: model:ir.model.fields,field_description:pos_viva_com.field_pos_payment_method__viva_com_client_id
@@ -44,13 +45,13 @@ msgstr "شناسه مشتری"
 #. module: pos_viva_com
 #: model:ir.model.fields,field_description:pos_viva_com.field_pos_payment_method__viva_com_client_secret
 msgid "Client secret"
-msgstr ""
+msgstr "رمز کلاینت"
 
 #. module: pos_viva_com
 #. odoo-javascript
 #: code:addons/pos_viva_com/static/src/app/screens/payment_screen/payment_lines/payment_lines.js:0
 msgid "Continue on Viva app"
-msgstr ""
+msgstr "ادامه در برنامه Viva"
 
 #. module: pos_viva_com
 #. odoo-javascript
@@ -59,6 +60,8 @@ msgid ""
 "Could not connect to the Odoo server, please check your internet connection "
 "and try again."
 msgstr ""
+"اتصال به سرور اودوو برقرار نشد، لطفاً اتصال اینترنت خود را بررسی کنید و "
+"دوباره تلاش کنید."
 
 #. module: pos_viva_com
 #. odoo-javascript
@@ -67,6 +70,7 @@ msgid ""
 "Could not sync the order before starting the Viva.com payment. Please try "
 "again."
 msgstr ""
+"همگام‌سازی سفارش پیش از شروع پرداخت Viva.com ممکن نشد. لطفاً دوباره تلاش کنید."
 
 #. module: pos_viva_com
 #: model:ir.model.fields,field_description:pos_viva_com.field_pos_payment__display_name
@@ -83,7 +87,7 @@ msgstr "شناسه"
 #. module: pos_viva_com
 #: model:ir.module.module,summary:base.module_pos_viva_com
 msgid "Integrate your PoS with a Viva.com payment terminal"
-msgstr ""
+msgstr "پایانه فروش خود را با پایانه پرداخت Viva.com یکپارچه کنید"
 
 #. module: pos_viva_com
 #. odoo-javascript
@@ -92,12 +96,14 @@ msgid ""
 "Is the vivawallet application installed on your device? If so, the payment "
 "will initialize directly from it."
 msgstr ""
+"آیا برنامه vivawallet روی دستگاه شما نصب است؟ در این صورت، پرداخت مستقیماً از "
+"طریق آن آغاز می‌شود."
 
 #. module: pos_viva_com
 #. odoo-python
 #: code:addons/pos_viva_com/models/pos_payment_method.py:0
 msgid "It is essential to provide API key for the use of Viva.com"
-msgstr ""
+msgstr "برای استفاده از Viva.com وارد کردن کلید API الزامی است"
 
 #. module: pos_viva_com
 #: model:ir.model.fields,help:pos_viva_com.field_pos_payment_method__viva_com_api_key
@@ -105,6 +111,7 @@ msgstr ""
 msgid ""
 "Log into Viva.com then navigate to Settings > API Access > Access credentials"
 msgstr ""
+"وارد Viva.com شوید و سپس به Settings > API Access > Access credentials بروید"
 
 #. module: pos_viva_com
 #: model:ir.model.fields,help:pos_viva_com.field_pos_payment_method__viva_com_client_id
@@ -113,6 +120,8 @@ msgid ""
 "Log into Viva.com then navigate to Settings > API Access > POS APIs "
 "Credentials"
 msgstr ""
+"وارد Viva.com شوید و سپس به Settings > API Access > POS APIs Credentials "
+"بروید"
 
 #. module: pos_viva_com
 #: model:ir.model.fields,field_description:pos_viva_com.field_pos_payment_method__viva_com_merchant_id
@@ -123,12 +132,11 @@ msgstr "شناسه فروشنده"
 #. odoo-javascript
 #: code:addons/pos_viva_com/static/src/app/payment_viva_com.js:0
 msgid "Message from Viva.com: %s"
-msgstr ""
+msgstr "پیام از Viva.com: %s"
 
 #. module: pos_viva_com
 #. odoo-javascript
 #: code:addons/pos_viva_com/static/src/app/screens/payment_screen/payment_screen.js:0
-#, fuzzy
 msgid "No"
 msgstr "خیر"
 
@@ -137,18 +145,19 @@ msgstr "خیر"
 #: code:addons/pos_viva_com/static/src/app/payment_viva_com.js:0
 msgid "No internet connection. Waiting for recovery to confirm the payment..."
 msgstr ""
+"اتصال اینترنت برقرار نیست. در انتظار برقراری مجدد اتصال برای تأیید پرداخت..."
 
 #. module: pos_viva_com
 #. odoo-javascript
 #: code:addons/pos_viva_com/static/src/app/hooks/use_viva_app.js:0
 msgid "Oh snap !"
-msgstr ""
+msgstr "ای وای!"
 
 #. module: pos_viva_com
 #. odoo-python
 #: code:addons/pos_viva_com/models/pos_payment_method.py:0
 msgid "Only 'group_pos_user' are allowed to cancel a Viva.com payment"
-msgstr ""
+msgstr "فقط کاربران 'group_pos_user' مجاز به لغو پرداخت Viva.com هستند"
 
 #. module: pos_viva_com
 #. odoo-python
@@ -156,24 +165,27 @@ msgstr ""
 msgid ""
 "Only 'group_pos_user' are allowed to get the payment status from Viva.com"
 msgstr ""
+"فقط کاربران 'group_pos_user' مجاز به دریافت وضعیت پرداخت از Viva.com هستند"
 
 #. module: pos_viva_com
 #. odoo-python
 #: code:addons/pos_viva_com/models/pos_payment_method.py:0
 msgid "Only 'group_pos_user' are allowed to send a Viva.com payment request"
 msgstr ""
+"فقط کاربران 'group_pos_user' مجاز به ارسال درخواست پرداخت Viva.com هستند"
 
 #. module: pos_viva_com
 #. odoo-python
 #: code:addons/pos_viva_com/models/pos_payment_method.py:0
 msgid "Only 'group_pos_user' are allowed to send a Viva.com refund request"
 msgstr ""
+"فقط کاربران 'group_pos_user' مجاز به ارسال درخواست بازپرداخت Viva.com هستند"
 
 #. module: pos_viva_com
 #. odoo-javascript
 #: code:addons/pos_viva_com/static/src/app/screens/payment_screen/payment_lines/payment_lines.js:0
 msgid "Pay with the Viva Wallet application"
-msgstr ""
+msgstr "پرداخت با برنامه Viva Wallet"
 
 #. module: pos_viva_com
 #. odoo-javascript
@@ -182,6 +194,8 @@ msgid ""
 "Please note that your order has not been finalized, try again or choose "
 "another payment method."
 msgstr ""
+"توجه داشته باشید که سفارش شما نهایی نشده است؛ دوباره تلاش کنید یا روش پرداخت "
+"دیگری را انتخاب کنید."
 
 #. module: pos_viva_com
 #. odoo-javascript
@@ -190,38 +204,40 @@ msgid ""
 "Please note that your order has not been finalized, try again or choose "
 "another payment method. (%s)"
 msgstr ""
+"توجه داشته باشید که سفارش شما نهایی نشده است؛ دوباره تلاش کنید یا روش پرداخت "
+"دیگری را انتخاب کنید. (%s)"
 
 #. module: pos_viva_com
 #: model:ir.module.module,shortdesc:base.module_pos_viva_com
 msgid "PoS Viva.com"
-msgstr ""
+msgstr "پایانه فروش Viva.com"
 
 #. module: pos_viva_com
 #: model:ir.model,name:pos_viva_com.model_pos_payment
 msgid "Point of Sale Payment"
-msgstr ""
+msgstr "پرداخت پایانه فروش"
 
 #. module: pos_viva_com
 #: model:ir.model,name:pos_viva_com.model_pos_payment_method
 msgid "Point of Sale Payment Method"
-msgstr ""
+msgstr "روش پرداخت پایانه فروش"
 
 #. module: pos_viva_com
 #. odoo-javascript
 #: code:addons/pos_viva_com/static/src/app/screens/payment_screen/payment_lines/payment_lines.js:0
 msgid "Reset Integration"
-msgstr ""
+msgstr "بازنشانی یکپارچه‌سازی"
 
 #. module: pos_viva_com
 #. odoo-javascript
 #: code:addons/pos_viva_com/static/src/app/screens/payment_screen/payment_lines/payment_lines.js:0
 msgid "Reset Viva Integration"
-msgstr ""
+msgstr "بازنشانی یکپارچه‌سازی Viva"
 
 #. module: pos_viva_com
 #: model:ir.model.fields,help:pos_viva_com.field_pos_payment_method__viva_com_test_mode
 msgid "Run transactions in the test environment."
-msgstr ""
+msgstr "تراکنش‌ها را در محیط آزمایشی اجرا کنید."
 
 #. module: pos_viva_com
 #: model:ir.model.fields,help:pos_viva_com.field_pos_payment__viva_com_session_id
@@ -229,11 +245,13 @@ msgid ""
 "Session ID of the transaction, stored so that it can be used to refund the "
 "payment."
 msgstr ""
+"شناسه نشست تراکنش که ذخیره می‌شود تا بتوان از آن برای بازپرداخت وجه استفاده "
+"کرد."
 
 #. module: pos_viva_com
 #: model:ir.model.fields,field_description:pos_viva_com.field_pos_payment_method__viva_com_terminal_id
 msgid "Terminal ID"
-msgstr ""
+msgstr "شناسه پایانه"
 
 #. module: pos_viva_com
 #: model:ir.model.fields,field_description:pos_viva_com.field_pos_payment_method__viva_com_test_mode
@@ -244,19 +262,19 @@ msgstr "روش تست"
 #. odoo-python
 #: code:addons/pos_viva_com/models/pos_payment_method.py:0
 msgid "There are some issues between us and Viva.com, try again later."
-msgstr ""
+msgstr "ارتباط ما با Viva.com با مشکل مواجه شده است؛ بعداً دوباره تلاش کنید."
 
 #. module: pos_viva_com
 #. odoo-python
 #: code:addons/pos_viva_com/models/pos_payment_method.py:0
 msgid "There are some issues between us and Viva.com, try again later. %s"
-msgstr ""
+msgstr "ارتباط ما با Viva.com با مشکل مواجه شده است؛ بعداً دوباره تلاش کنید. %s"
 
 #. module: pos_viva_com
 #. odoo-python
 #: code:addons/pos_viva_com/models/pos_payment_method.py:0
 msgid "There are some issues between us and Viva.com, try again later.%s)"
-msgstr ""
+msgstr "ارتباط ما با Viva.com با مشکل مواجه شده است؛ بعداً دوباره تلاش کنید.%s)"
 
 #. module: pos_viva_com
 #. odoo-python
@@ -265,62 +283,64 @@ msgid ""
 "Unable to retrieve Viva.com Bearer Token: Please verify that the Client ID "
 "and Client Secret are correct"
 msgstr ""
+"دریافت توکن Bearer از Viva.com ممکن نشد: لطفاً بررسی کنید که شناسه کلاینت و "
+"رمز کلاینت درست باشند"
 
 #. module: pos_viva_com
 #. odoo-javascript
 #: code:addons/pos_viva_com/static/src/app/screens/payment_screen/payment_lines/payment_lines.js:0
 msgid "Use Viva app"
-msgstr ""
+msgstr "استفاده از برنامه Viva"
 
 #. module: pos_viva_com
 #: model_terms:ir.ui.view,arch_db:pos_viva_com.pos_payment_method_view_form_inherit_pos_viva_com
 msgid "Viva Com"
-msgstr ""
+msgstr "Viva Com"
 
 #. module: pos_viva_com
 #: model:ir.model.fields,field_description:pos_viva_com.field_pos_payment_method__viva_com_bearer_token
 msgid "Viva Com Bearer Token"
-msgstr ""
+msgstr "توکن Bearer برای Viva Com"
 
 #. module: pos_viva_com
 #: model:ir.model.fields,field_description:pos_viva_com.field_pos_payment__viva_com_session_id
 msgid "Viva Com Session"
-msgstr ""
+msgstr "نشست Viva Com"
 
 #. module: pos_viva_com
 #: model:ir.model.fields,field_description:pos_viva_com.field_pos_payment_method__viva_com_webhook_endpoint
 msgid "Viva Com Webhook Endpoint"
-msgstr ""
+msgstr "نقطه پایانی وب‌هوک Viva Com"
 
 #. module: pos_viva_com
 #: model:ir.model.fields,field_description:pos_viva_com.field_pos_payment_method__viva_com_webhook_verification_key
 msgid "Viva Com Webhook Verification Key"
-msgstr ""
+msgstr "کلید تأیید وب‌هوک Viva Com"
 
 #. module: pos_viva_com
 #. odoo-javascript
 #: code:addons/pos_viva_com/static/src/app/screens/payment_screen/payment_screen.js:0
 msgid "Viva Wallet Application"
-msgstr ""
+msgstr "برنامه Viva Wallet"
 
 #. module: pos_viva_com
 #. odoo-javascript
 #: code:addons/pos_viva_com/static/src/app/hooks/use_viva_app.js:0
 msgid "Viva Wallet Payment Error"
-msgstr ""
+msgstr "خطای پرداخت Viva Wallet"
 
 #. module: pos_viva_com
 #. odoo-javascript
 #: code:addons/pos_viva_com/static/src/app/payment_viva_com.js:0
 msgid "Viva.com Error"
-msgstr ""
+msgstr "خطای Viva.com"
 
 #. module: pos_viva_com
 #. odoo-javascript
 #: code:addons/pos_viva_com/static/src/app/hooks/use_viva_app.js:0
 #: code:addons/pos_viva_com/static/src/app/payment_viva_com.js:0
 msgid "Viva.com Payment Error"
-msgstr ""
+msgstr "خطای پرداخت Viva.com"
 
 #. module: pos_viva_com
 #. odoo-javascript
@@ -330,6 +350,9 @@ msgid ""
 "customer may have been charged; refund the transaction on the Viva terminal "
 "before retrying."
 msgstr ""
+"Viva.com مبلغ %s را دریافت کرده است که با مبلغ کل این سفارش (%s) مطابقت "
+"ندارد. ممکن است از مشتری وجه کسر شده باشد؛ پیش از تلاش مجدد، تراکنش را در "
+"پایانه Viva بازپرداخت کنید."
 
 #. module: pos_viva_com
 #. odoo-javascript
@@ -339,6 +362,9 @@ msgid ""
 "(%s). The customer may have been charged; refund the transaction on the Viva "
 "terminal before retrying."
 msgstr ""
+"Viva.com مبلغ را به ارز %s دریافت کرده است که با ارز تعیین‌شده برای این سفارش "
+"(%s) مطابقت ندارد. ممکن است از مشتری وجه کسر شده باشد؛ پیش از تلاش مجدد، "
+"تراکنش را در پایانه Viva بازپرداخت کنید."
 
 #. module: pos_viva_com
 #. odoo-javascript
@@ -347,11 +373,12 @@ msgid ""
 "Viva.com payment could not be validated. The customer may have been charged; "
 "refund the transaction on the Viva terminal before retrying."
 msgstr ""
+"اعتبارسنجی پرداخت Viva.com ممکن نشد. ممکن است از مشتری وجه کسر شده باشد؛ پیش "
+"از تلاش مجدد، تراکنش را در پایانه Viva بازپرداخت کنید."
 
 #. module: pos_viva_com
 #. odoo-javascript
 #: code:addons/pos_viva_com/static/src/app/screens/payment_screen/payment_screen.js:0
-#, fuzzy
 msgid "Yes"
 msgstr "بله"
 
@@ -359,21 +386,21 @@ msgstr "بله"
 #. odoo-python
 #: code:addons/pos_viva_com/models/pos_payment_method.py:0
 msgid "Your transaction with Viva.com failed. Please try again later."
-msgstr ""
+msgstr "تراکنش شما با Viva.com ناموفق بود. لطفاً بعداً دوباره تلاش کنید."
 
 #. module: pos_viva_com
 #: model:ir.model.fields,help:pos_viva_com.field_pos_payment_method__viva_com_terminal_id
 msgid "[ID of the Viva.com terminal], e.g. 16002169"
-msgstr ""
+msgstr "[شناسه پایانه Viva.com]، مثلاً 16002169"
 
 #. module: pos_viva_com
 #. odoo-python
 #: code:addons/pos_viva_com/controllers/main.py:0
 msgid "received a message for a pos payment provider not registered."
-msgstr ""
+msgstr "پیامی برای یک ارائه‌دهنده پرداخت پایانه فروش ثبت‌نشده دریافت شد."
 
 #. module: pos_viva_com
 #. odoo-python
 #: code:addons/pos_viva_com/controllers/main.py:0
 msgid "received a message for a terminal not registered in Odoo: %s"
-msgstr ""
+msgstr "پیامی برای پایانه‌ای که در اودوو ثبت نشده است دریافت شد: %s"

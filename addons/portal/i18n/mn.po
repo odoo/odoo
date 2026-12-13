@@ -19,8 +19,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-18 17:40+0000\n"
-"PO-Revision-Date: 2026-11-26 03:33+0000\n"
+"POT-Creation-Date: 2026-12-11 17:39+0000\n"
+"PO-Revision-Date: 2026-12-09 06:33+0000\n"
 "Last-Translator: Bayarkhuu Bataa <bbayarkhuu@gmail.com>\n"
 "Language-Team: Mongolian <https://translate.odoo.com/projects/odoo-20/portal/"
 "mn/>\n"
@@ -53,7 +53,7 @@ msgstr ""
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "\"Authorization\": f\"bearer {mcp_key}\","
+msgid "\"Authorization\": f\"bearer {api_key}\","
 msgstr ""
 
 #. module: portal
@@ -123,7 +123,7 @@ msgstr ""
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.side_content
 msgid "<i class=\"oi oi-filled\" data-icon=\"edit\"/> Edit information"
-msgstr ""
+msgstr "<i class=\"oi oi-filled\" data-icon=\"edit\"/> Мэдээлэл засах"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.my_account_link
@@ -131,6 +131,8 @@ msgid ""
 "<i class=\"oi oi-fw me-1 small text-primary-emphasis\" data-icon=\"badge\"/> "
 "My Account"
 msgstr ""
+"<i class=\"oi oi-fw me-1 small text-primary-emphasis\" data-icon=\"badge\"/> "
+"Миний бүртгэл"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.user_dropdown
@@ -238,7 +240,7 @@ msgstr "Хандалтын анхааруулга"
 #: model_terms:ir.ui.view,arch_db:portal.portal_breadcrumbs
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_details
 msgid "Account Details"
-msgstr ""
+msgstr "Бүртгэлийн дэлгэрэнгүй"
 
 #. module: portal
 #. odoo-python
@@ -275,7 +277,7 @@ msgstr "Имэйлд харуулах нэмэлт агуулга нэмнэ ү�
 #. module: portal
 #: model:portal.entry,description:portal.portal_entry_addresses
 msgid "Add, remove or modify your addresses"
-msgstr ""
+msgstr "Өөрийн хаягаа нэмэх, хасах, засах"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -291,7 +293,7 @@ msgstr ""
 #: model:portal.entry,name:portal.portal_entry_addresses
 #: model_terms:ir.ui.view,arch_db:portal.portal_breadcrumbs
 msgid "Addresses"
-msgstr ""
+msgstr "Хаяг"
 
 #. module: portal
 #: model:ir.model.fields.selection,name:portal.selection__portal_wizard_user__email_state__exist
@@ -339,7 +341,7 @@ msgstr ""
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.my_addresses
 msgid "Billing addresses"
-msgstr ""
+msgstr "Төлбөрийн хаяг"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__category
@@ -429,7 +431,7 @@ msgstr "Тохиргооны тохируулга"
 #. module: portal
 #: model:portal.entry,description:portal.portal_entry_base
 msgid "Configure your connection parameters"
-msgstr ""
+msgstr "Холболтын мэдээллээ тохируулах"
 
 #. module: portal
 #. odoo-javascript
@@ -440,12 +442,12 @@ msgstr "Нууц үгийг баталгаажуулах"
 #. module: portal
 #: model:portal.entry,name:portal.portal_entry_base
 msgid "Connection & Security"
-msgstr ""
+msgstr "Холболт & Нууцлал"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
 msgid "Connection &amp; Security"
-msgstr ""
+msgstr "Холболт &amp; Нууцлал"
 
 #. module: portal
 #: model:ir.model,name:portal.model_res_partner
@@ -561,7 +563,7 @@ msgstr ""
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.my_addresses
 msgid "Delivery addresses"
-msgstr ""
+msgstr "Хүргэлтийн хаяг"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -855,12 +857,12 @@ msgstr ""
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_layout
 msgid "My account"
-msgstr ""
+msgstr "Миний бүртгэл"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.my_addresses
 msgid "My addresses"
-msgstr ""
+msgstr "Миний хаяг"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
@@ -1454,6 +1456,12 @@ msgstr "Бүсийн Код"
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
+msgid "api_key = os.environ[\"ODOO_API_KEY\"]"
+msgstr ""
+
+#. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "e.g. \"Odoo MCP\""
 msgstr ""
 
@@ -1481,12 +1489,6 @@ msgid "logged in"
 msgstr "нэвтэрч орсоны дараа"
 
 #. module: portal
-#. odoo-javascript
-#: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "mcp_key = os.environ[\"ODOO_MCP_KEY\"]"
-msgstr ""
-
-#. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_record_sidebar
 msgid "odoo"
 msgstr "odoo"
@@ -1511,7 +1513,7 @@ msgstr ""
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "your account details"
-msgstr ""
+msgstr "таны бүртгэлийн дэлгэрэнгүй"
 
 #~ msgid "Confirm"
 #~ msgstr "Батлах"

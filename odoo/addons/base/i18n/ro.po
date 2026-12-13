@@ -21,7 +21,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-06 17:49+0000\n"
-"PO-Revision-Date: 2026-12-05 18:33+0000\n"
+"PO-Revision-Date: 2026-12-08 11:25+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/base/"
 "ro/>\n"
@@ -366,8 +366,8 @@ msgstr "- domain ="
 #: code:addons/base/models/ir_ui_view.py:0
 msgid "- element “%(node)s” is shown in the view for groups: %(groups)s"
 msgstr ""
-"- elementul “%(node)s” este afișat în vizualizare pentru grupurile: %"
-"(groups)s"
+"- elementul “%(node)s” este afișat în vizualizare pentru grupurile: %(groups)"
+"s"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.report_irmodeloverview
@@ -718,7 +718,7 @@ msgid ""
 "icon=\"key\" title=\"Login\" invisible=\"login == email\"/>"
 msgstr ""
 "<i class=\"oi oi-filled d-none d-md-block\" data-icon=\"mail\" "
-"title=\"Autentificare / Email\" invisible=\"login != email\"/>\n"
+"title=\"Autentificare / E-mail\" invisible=\"login != email\"/>\n"
 "                                    <i class=\"oi d-none d-md-block\" data-"
 "icon=\"key\" title=\"Autentificare\" invisible=\"login == email\"/>"
 
@@ -922,9 +922,7 @@ msgstr ""
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_lang_form
 msgid "<span class=\"o_stat_text\">Activate and Translate</span>"
-msgstr ""
-"<span class=\"o_form_label\">Vă recomandăm să reîncărcați fila meniului "
-"pentru a afișa noile meniuri (Ctrl+T, apoi Ctrl+R).\"</span>"
+msgstr "<span class=\"o_stat_text\">Activează și traduce</span>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
@@ -1108,8 +1106,8 @@ msgid ""
 "                                </span>"
 msgstr ""
 "<span invisible=\"update_field_id != False or evaluation_type != 'value'\" "
-"class=\"o_actions_server_set_a_value text-muted\">Setați o valoare...</"
-"span>\n"
+"class=\"o_actions_server_set_a_value text-muted\">Setați o valoare...</span>"
+"\n"
 "                                <span invisible=\"evaluation_type != "
 "'equation'\">\n"
 "la această expresie Python:\n"
@@ -7513,8 +7511,8 @@ msgid ""
 "Demo data should only be used on test databases!\n"
 "                             Once they are loaded, they cannot be removed!"
 msgstr ""
-"Datele demo trebuie folosite numai în bazele de date de testare! Odată ce "
-"sunt încărcate, nu pot fi îndepărtate!"
+"Datele demonstrative trebuie folosite numai în bazele de date de testare!\n"
+"                             După ce sunt încărcate, nu pot fi șterse!"
 
 #. module: base
 #: model:ir.model,name:base.model_ir_demo_failure
@@ -7847,8 +7845,7 @@ msgstr ""
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.act_report_xml_view
 msgid "Display an option on related documents to print this report"
-msgstr ""
-"Afișează o opțiune pe documentele aferente pentru a tipări acest raport"
+msgstr "Afișează o opțiune pe documentele aferente pentru a tipări acest raport"
 
 #. module: base
 #. odoo-python
@@ -7994,8 +7991,8 @@ msgid ""
 "Domain on non-relational field \"%(name)s\" makes no sense (domain:%"
 "(domain)s)"
 msgstr ""
-"Domeniul pe câmpul non-relațional \"%(name)s\" nu are sens (domeniu:%"
-"(domain)s)"
+"Domeniul pe câmpul non-relațional \"%(name)s\" nu are sens (domeniu:%(domain)"
+"s)"
 
 #. module: base
 #: model:res.country,name:base.dm
@@ -9843,7 +9840,7 @@ msgstr "Format"
 #: model:ir.model.fields,help:base.field_res_partner__email_formatted
 #: model:ir.model.fields,help:base.field_res_users__email_formatted
 msgid "Format email address \"Name <email@domain>\""
-msgstr "Format adresă de email \"Name <email@domain>\""
+msgstr "Formatul adresei de e-mail „Name <email@domain>”"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_partner__email_formatted
@@ -11566,7 +11563,7 @@ msgid ""
 "Invalid %(use)s: “%(expr)s”\n"
 "%(error)s"
 msgstr ""
-"%(use)s invalid: „%(expr)s”\n"
+"%(use)s nevalidă: „%(expr)s”\n"
 "%(error)s"
 
 #. module: base
@@ -11606,7 +11603,7 @@ msgid ""
 "\n"
 " %(error)s"
 msgstr ""
-"Context invalid: „%(expr)s” nu este o expresie Python validă. \n"
+"Context nevalid: „%(expr)s” nu este o expresie Python validă. \n"
 "\n"
 " %(error)s"
 
@@ -11642,7 +11639,7 @@ msgstr "Domeniu nevalid %(domain)s: %(error)s"
 #. odoo-python
 #: code:addons/base/models/ir_default.py:0
 msgid "Invalid field %(model)s.%(field)s"
-msgstr "Câmp invalid %(model)s.%(field)s"
+msgstr "Câmpul %(model)s.%(field)s nu este valid"
 
 #. module: base
 #. odoo-python
@@ -11659,8 +11656,8 @@ msgid ""
 "Invalid inherit mode. Module \"%(module)s\" and template name \"%"
 "(template_name)s\""
 msgstr ""
-"Mod de moștenire invalid. Modul „%(module)s” și nume șablon „%"
-"(template_name)s”"
+"Mod de moștenire invalid. Modul „%(module)s” și nume șablon „%(template_name)"
+"s”"
 
 #. module: base
 #: model:ir.model.constraint,message:base.constraint_ir_ui_view_inheritance_mode
@@ -14104,9 +14101,9 @@ msgid ""
 "(field)s' and the following error was encountered when we attempted to "
 "create one: %(error_message)s"
 msgstr ""
-"Nu s-a găsit nicio înregistrare de potrivire pentru %(field_type)s '%"
-"(value)s' în câmpul '%%(field)s' și a apărut următoarea eroare când am "
-"încercat să creăm una: %(error_message)s"
+"Nu s-a găsit nicio înregistrare de potrivire pentru %(field_type)s '%(value)"
+"s' în câmpul '%%(field)s' și a apărut următoarea eroare când am încercat să "
+"creăm una: %(error_message)s"
 
 #. module: base
 #: model_terms:ir.actions.act_window,help:base.open_module_tree
@@ -14555,15 +14552,15 @@ msgstr ""
 "Se aplică numai dacă această vizualizare moștenește o altă vizualizare "
 "(inherit_id nu este False/Null).\n"
 "\n"
-"* dacă este o extensie (implicit), atunci când se solicită această "
-"vizualizare, se caută cea mai apropiată vizualizare primară (prin inherit_id)"
-", apoi se aplică toate vizualizările care o moștenesc și au același model ca "
-"această vizualizare\n"
-"* dacă este primară, se rezolvă complet cea mai apropiată vizualizare "
-"primară (chiar dacă folosește un model diferit de cel al acestei vizualizări)"
-", apoi se aplică specificațiile de moștenire ale acestei vizualizări "
-"(<xpath/>), iar rezultatul este folosit ca și cum ar fi arhitectura reală a "
-"acestei vizualizări\n"
+"* dacă este o extensie (implicit) și se solicită această vizualizare, se "
+"caută cea mai apropiată vizualizare principală\n"
+"(prin inherit_id), apoi se caută toate vizualizările care o moștenesc\n"
+"și folosesc același model ca această vizualizare\n"
+"* dacă este o vizualizare principală, se rezolvă complet cea mai apropiată "
+"vizualizare principală\n"
+"(chiar dacă folosește un alt model), apoi se aplică regulile de moștenire\n"
+"ale acestei vizualizări (<xpath/>)\n"
+"și rezultatul este folosit ca arhitectura efectivă a acestei vizualizări.\n"
 
 #. module: base
 #. odoo-python
@@ -15601,8 +15598,8 @@ msgid ""
 "Please configure an email on the current user to simulate sending an email "
 "message via this outgoing server"
 msgstr ""
-"Vă rugăm să configurați un e-mail pe utilizatorul actual pentru a simula "
-"trimiterea unui mesaj de e-mail prin intermediul acestui server de ieșire"
+"Vă rugăm să configurați o adresă de e-mail pentru utilizatorul curent, ca să "
+"puteți simula trimiterea unui mesaj prin acest server de ieșire"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.demo_force_install_form
@@ -16964,8 +16961,7 @@ msgstr "Port SMTP"
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_mail_server__smtp_port
 msgid "SMTP Port. Usually 465 for SSL, and 25 or 587 for other cases."
-msgstr ""
-"Port SMTP. De obicei 465 pentru SSL, și 25 sau 587 în celelalte cazuri."
+msgstr "Port SMTP. De obicei 465 pentru SSL, și 25 sau 587 în celelalte cazuri."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_mail_server__smtp_host
@@ -17359,8 +17355,7 @@ msgstr "Eticheta de căutare poate conține un singur panou de căutare"
 #. odoo-python
 #: code:addons/base/models/ir_ui_view.py:0
 msgid "Searchpanel item with select multi cannot have a domain."
-msgstr ""
-"Elementul panoului de căutare cu select multi nu poate avea un domeniu."
+msgstr "Elementul panoului de căutare cu select multi nu poate avea un domeniu."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__secondary_color
@@ -18819,8 +18814,9 @@ msgid ""
 "Where B = National bank code, S = Branch code, C = Account No, k = Check "
 "digit"
 msgstr ""
-"IBAN-ul nu pare să fi corect. Trebuie să introduceți ceva de genul %s Unde B "
-"= Codul de banca, S = Cod domeniu, C= Număr cont, k = sumă control"
+"IBAN-ul nu pare corect. Ar fi trebuit să introduceți o valoare de forma %s\n"
+"Unde B = codul bancar național, S = codul sucursalei, C = numărul contului, "
+"k = cifra de control"
 
 #. module: base
 #. odoo-python
@@ -19042,9 +19038,12 @@ msgid ""
 "to each record with a dictionary-like\n"
 "                                                assignment."
 msgstr ""
-"Câmpul <strong>Compute</strong> conține codul Python pentru calculul valorii "
-"câmpului dintr-un set de înregistrări. Valoarea câmpului trebuie să fie "
-"atribuită fiecărei înregistrări cu o atribuire asemănătoare unui dicționar."
+"Câmpul <strong>Compute</strong> conține cod Python pentru\n"
+"                                                calcularea valorii câmpului "
+"pentru un set de înregistrări. Valoarea\n"
+"                                                câmpului trebuie atribuită "
+"fiecărei înregistrări printr-o\n"
+"                                                atribuire de tip dicționar."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_model_fields_form
@@ -19056,9 +19055,12 @@ msgid ""
 "record with a dictionary-like\n"
 "                                    assignment."
 msgstr ""
-"Câmpul <strong>Compute</strong> conține codul Python pentru calculul valorii "
-"câmpului dintr-un set de înregistrări. Valoarea câmpului trebuie să fie "
-"atribuită fiecărei înregistrări cu o atribuire asemănătoare unui dicționar."
+"Câmpul <strong>Compute</strong> conține cod Python pentru\n"
+"                                    calcularea valorii câmpului pentru un "
+"set de înregistrări. Valoarea\n"
+"                                    câmpului trebuie atribuită fiecărei "
+"înregistrări printr-o\n"
+"                                    atribuire de tip dicționar."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_model_form
@@ -20005,9 +20007,8 @@ msgid ""
 "remaining=task_remaining_count)</code>"
 msgstr ""
 "Pentru a notifica progresul pentru apelul CRON și a reiniția un apel dacă "
-"mai sunt sarcini rămase, folosiți "
-"<code>env['ir.cron']._notify_progress(done=task_done_count, "
-"remaining=task_remaining_count)</code>"
+"mai sunt sarcini rămase, folosiți <code>env['ir.cron']._notify_progress"
+"(done=task_done_count, remaining=task_remaining_count)</code>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
@@ -20337,20 +20338,20 @@ msgid ""
 "- 'Multi Actions': define an action that triggers several other server "
 "actions\n"
 msgstr ""
-"Tipul acțiunii de server. Sunt disponibile următoarele tipuri:\n"
-"- „Actualizare înregistrare”: actualizează valorile unei înregistrări\n"
-"- „Creare activitate”: creează o activitate (Discuss)\n"
-"- „Trimitere e-mail”: publică un mesaj, o notă sau trimite un e-mail "
-"(Discuss)\n"
-"- „Trimitere SMS”: trimite SMS-uri și le înregistrează în documente (SMS); - "
-"„Adăugare/eliminare urmăritori”: adaugă sau elimină urmăritori de la o "
-"înregistrare (Discuss)\n"
-"- „Creare înregistrare”: creează o înregistrare nouă cu valori noi\n"
-"- „Executare cod”: execută un bloc de cod Python\n"
-"- „Trimitere notificare webhook”: trimite o solicitare POST către un sistem "
-"extern (webhook)\n"
-"- „Acțiuni multiple”: definește o acțiune care declanșează mai multe acțiuni "
-"de server\n"
+"Tipul acțiunii de server. Sunt disponibile următoarele valori:\n"
+"- „Actualizează o înregistrare”: actualizează valorile unei înregistrări\n"
+"- „Creează activitate”: creează o activitate (Discuții)\n"
+"- „Trimite e-mail”: publică un mesaj sau o notă ori trimite un e-mail "
+"(Discuții)\n"
+"- „Trimite SMS”: trimite SMS-uri și le înregistrează în documente (SMS) – „"
+"Adaugă/elimină urmăritori”: adaugă sau elimină urmăritori dintr-o "
+"înregistrare (Discuții)\n"
+"- „Creează înregistrare”: creează o înregistrare cu valori noi\n"
+"- „Execută cod”: execută un bloc de cod Python\n"
+"- „Trimite notificare webhook”: trimite o solicitare POST către un sistem "
+"extern (Webhook)\n"
+"- „Acțiuni multiple”: definește o acțiune care declanșează mai multe alte "
+"acțiuni de server\n"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_constraint__type
@@ -20415,7 +20416,7 @@ msgstr "Atașamentul URL (%s) nu ar trebui migrat local."
 #: model:ir.model.fields,help:base.field_ir_actions_server__webhook_url
 #: model:ir.model.fields,help:base.field_ir_cron__webhook_url
 msgid "URL to send the POST request to."
-msgstr "URL la care se trimite cererea POST."
+msgstr "URL-ul la care se trimite cererea POST."
 
 #. module: base
 #: model:res.country,name:base.um
@@ -20719,8 +20720,8 @@ msgstr ""
 #: code:addons/base/models/ir_ui_view.py:0
 msgid "Unsearchable field “%(field)s” in path “%(field_path)s” in %(use)s)"
 msgstr ""
-"Câmp imposibil de căutat \"%(field)s\" în calea \"%(field_path)s\" din %"
-"(use)s)"
+"Câmp imposibil de căutat \"%(field)s\" în calea \"%(field_path)s\" din %(use)"
+"s)"
 
 #. module: base
 #. odoo-python

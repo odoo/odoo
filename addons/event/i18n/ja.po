@@ -17,7 +17,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:39+0000\n"
-"PO-Revision-Date: 2026-11-19 09:19+0000\n"
+"PO-Revision-Date: 2026-12-07 07:47+0000\n"
 "Last-Translator: \"Junko Augias (juau)\" <juau@odoo.com>\n"
 "Language-Team: Japanese <https://translate.odoo.com/projects/odoo-20/event/"
 "ja/>\n"
@@ -45,6 +45,18 @@ msgid ""
 "* Use emails to automatically confirm and send acknowledgments for any event "
 "registration\n"
 msgstr ""
+"\n"
+"イベントの開催と管理\n"
+"======================================\n"
+"\n"
+"イベントモジュールを使用すると、イベントおよび関連するすべての業務(計画、登録"
+"の追跡、\n"
+"出欠管理など)を効率的に管理できます。\n"
+"\n"
+"主な機能\n"
+"------------\n"
+"* イベントと登録の管理\n"
+"* メールを使用したイベント登録の自動確定と確認通知の送信\n"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_question__event_count
@@ -143,8 +155,8 @@ msgid ""
 "'Full Page Ticket - %s - %s' % ((object.event_id.name or "
 "'Event').replace('/',''), (object.name or '').replace('/',''))"
 msgstr ""
-"'フルページチケット - %s - %s' % ((object.event_id.name or "
-"'Event').replace('/',''), (object.name or '').replace('/',''))"
+"'フルページチケット - %s - %s' % ((object.event_id.name or 'Event').replace"
+"('/',''), (object.name or '').replace('/',''))"
 
 #. module: event
 #: model:ir.actions.report,print_report_name:event.action_report_event_event_full_page_ticket
@@ -213,10 +225,11 @@ msgid ""
 "contribute, there is a free ticket, therefore, catering and access to "
 "evening events aren't included."
 msgstr ""
-"<b>イベントはすべて一般公開されています！</b><br>参加費は3日間の費用(コーヒー"
-"ブレイク、ケータリング、ドリンク、サプライズコンサートとビアパーティー)として"
-"49.50ユーロ頂いております。<br>参加費を払いたくない方には、無料チケットをご用"
-"意しておりますが、ケータリングと夜のイベントへのアクセスは含まれません。"
+"<b>イベントはすべて一般公開されています！</b><br>参加費は3日間の費用"
+"(コーヒーブレイク、ケータリング、ドリンク、サプライズコンサートと"
+"ビアパーティー)として49.50ユーロ頂いております。<br>参加費を払いたくない方に"
+"は、無料チケットをご用意しておりますが、ケータリングと夜のイベントへの"
+"アクセスは含まれません。"
 
 #. module: event
 #: model_terms:event.event,description:event.event_0
@@ -275,8 +288,8 @@ msgstr ""
 "<em>プレゼンテーションを希望する場合は、トピックの提案をできるだけ早くngh "
 "[at] yourcompany [dot] comに送り、Mr. Famke Jenssensから承認を得てください。"
 "プレゼンテーションは、例えば、コミュニティモジュールの提示、ケーススタディ、"
-"方法論のフィードバック、技術的なものなどである必要があります。各プレゼンテー"
-"ションは英語で用意してください。</em>"
+"方法論のフィードバック、技術的なものなどである必要があります。各"
+"プレゼンテーションは英語で用意してください。</em>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_kanban
@@ -312,12 +325,13 @@ msgid ""
 "<i class=\"oi oi-filled mt-1 me-2 text-center\" data-icon=\"location_on\" "
 "title=\"Location\"/>"
 msgstr ""
+"<i class=\"oi oi-filled mt-1 me-2 text-center\" data-icon=\"location_on\" "
+"title=\"ロケーション\"/>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_registration_view_kanban
 msgid "<i class=\"oi oi-filled\" data-icon=\"calendar_today\" title=\"Slot\"/>"
-msgstr ""
-"<i class=\"oi oi-filled\" data-icon=\"calendar_today\" title=\"Slot\"/>"
+msgstr "<i class=\"oi oi-filled\" data-icon=\"calendar_today\" title=\"Slot\"/>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.portal_my_events
@@ -327,6 +341,10 @@ msgid ""
 "                                <span class=\"d-none d-md-inline\"> "
 "Attended</span>"
 msgstr ""
+"<i class=\"oi oi-fw\" data-icon=\"check\" aria-label=\"Attended\" "
+"title=\"Attended\" role=\"img\"/>\n"
+"                                <span class=\"d-none d-md-inline\"> 出席済</"
+"span>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.portal_my_events
@@ -336,6 +354,10 @@ msgid ""
 "                                <span class=\"d-none d-md-inline\"> "
 "Registered</span>"
 msgstr ""
+"<i class=\"oi oi-fw\" data-icon=\"check\" aria-label=\"Registered\" "
+"title=\"Registered\" role=\"img\"/>\n"
+"                                <span class=\"d-none d-md-inline\"> 登録済</"
+"span>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.portal_my_events
@@ -345,6 +367,10 @@ msgid ""
 "                                <span class=\"d-none d-md-inline\"> "
 "Cancelled</span>"
 msgstr ""
+"<i class=\"oi oi-fw\" data-icon=\"close\" aria-label=\"Cancelled\" "
+"title=\"Cancelled\" role=\"img\"/>\n"
+"                                <span class=\"d-none d-md-inline\"> "
+"キャンセル済</span>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.portal_my_events
@@ -354,6 +380,10 @@ msgid ""
 "                                <span class=\"d-none d-md-inline\"> "
 "Unconfirmed</span>"
 msgstr ""
+"<i class=\"oi oi-fw\" data-icon=\"schedule\" aria-label=\"Unconfirmed\" "
+"title=\"Unconfirmed\" role=\"img\"/>\n"
+"                                <span class=\"d-none d-md-inline\"> 未確認</"
+"span>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_registration_view_kanban
@@ -384,8 +414,7 @@ msgstr "<span class=\"me-1\">から</span>"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_report_template_badge_card
 msgid "<span class=\"o_event_badge_font_faded\">My Placeholder Company</span>"
-msgstr ""
-"<span class=\"o_event_badge_font_faded\">プレースホルダーカンパニー</span>"
+msgstr "<span class=\"o_event_badge_font_faded\">プレースホルダーカンパニー</span>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_form
@@ -2388,6 +2417,421 @@ msgid ""
 "</table>\n"
 "            "
 msgstr ""
+"<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"padding-top: "
+"16px; background-color: #F1F1F1; font-family:Verdana, Arial,sans-serif; "
+"color: #454748; width: 100%; border-collapse:separate;\"><tr><td "
+"align=\"center\">\n"
+"<t t-set=\"date_begin\" t-value=\"format_datetime(object.event_begin_date, "
+"tz='UTC', dt_format=&quot;yyyyMMdd'T'HHmmss'Z'&quot;)\"></t>\n"
+"<t t-set=\"date_end\" t-value=\"format_datetime(object.event_end_date, "
+"tz='UTC', dt_format=&quot;yyyyMMdd'T'HHmmss'Z'&quot;)\"></t>\n"
+"<t t-set=\"is_online\" t-value=\"'is_published' in object.event_id and "
+"object.event_id.is_published\"></t>\n"
+"<t t-set=\"is_sale\" t-value=\"'sale_order_id' in object and "
+"object.sale_order_id\"></t>\n"
+"<t t-set=\"event_organizer\" t-value=\"object.event_id.organizer_id\"></t>\n"
+"<t t-set=\"event_address\" t-value=\"object.event_id.address_id\"></t>\n"
+"<t t-set=\"event_website_url\" t-value=\"object.event_id.event_share_url\"></"
+"t>\n"
+"<t t-set=\"registration_ids\" t-value=\"object.ids if not is_sale else "
+"object._get_event_registration_ids_from_order()\"></t>\n"
+"<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"590\" "
+"style=\"padding: 16px; background-color: white; color: #454748; border-"
+"collapse:separate;\">\n"
+"<tbody>\n"
+"    <!-- HEADER -->\n"
+"    <tr>\n"
+"        <td align=\"center\" style=\"min-width: 590px;\">\n"
+"            <table width=\"590\" border=\"0\" cellpadding=\"0\" "
+"cellspacing=\"0\" style=\"min-width: 590px; background-color: white; "
+"padding: 0px 8px 0px 8px; border-collapse:separate;\">\n"
+"                <tr><td valign=\"middle\">\n"
+"                    <span style=\"font-size: 10px;\">ご登録内容</span><br>\n"
+"                    <span style=\"font-size: 20px; font-weight: bold;\">\n"
+"                        <t t-set=\"default_name\">ゲスト</t>\n"
+"                        <t t-out=\"object.name or default_name\"></t>\n"
+"                    </span>\n"
+"                    <div style=\"margin-bottom: 5px;margin-top: 18px;\">\n"
+"                        <a t-if=\"object.event_id.address_id\" t-attf-"
+"href=\"/event/{{ object.event_id.id }}/my_tickets?registration_ids={{ "
+"object.ids }}&amp;tickets_hash={{ object.event_id._get_tickets_access_hash"
+"(object.ids) }}&amp;responsive_html=1\" target=\"_blank\" t-attf-"
+"style=\"padding: 8px 12px; font-size: 12px; color: {"
+"{object.event_id.company_id.email_primary_color or '#FFFFFF'}}; text-"
+"decoration: none !important; font-weight: 400; background-color: {"
+"{object.event_id.company_id.email_secondary_color or '#875A7B'}}; border-"
+"radius:3px\">\n"
+"                            チケットを表示\n"
+"                        </a>\n"
+"                        <a t-else=\"event_website_url\" t-att-"
+"href=\"event_website_url\" target=\"_blank\" style=\"padding: 8px 12px; font-"
+"size: 12px; color: #FFFFFF; text-decoration: none !important; font-weight: "
+"400; background-color: #875A7B; border: 0px solid #875A7B; border-"
+"radius:3px\">\n"
+"                             オンラインで表示\n"
+"                        </a>\n"
+"                    </div>\n"
+"                </td><td valign=\"middle\" align=\"right\">\n"
+"                    <t t-if=\"object.barcode\"> \n"
+"                        <div style=\"margin-bottom: 5px;\">\n"
+"                            <img t-attf-src=\"/report/barcode/QR/{"
+"{object.barcode}}?&amp;width=100&amp;height=100\" width=\"100\" "
+"height=\"100\" alt=\"QR Code\" t-att-style=\"'height: 100px !important;'\">\n"
+"                        </div>\n"
+"                    </t>\n"
+"                    <t t-if=\"not object.company_id.uses_default_logo\">\n"
+"                        <img t-att-src=\"'/logo.png?company=%s' % "
+"object.company_id.id\" style=\"padding: 0px; margin: 0px; margin-right: "
+"10px; height: auto; width: 80px;\" t-att-alt=\"'%s' % "
+"object.company_id.name\">\n"
+"                    </t>\n"
+"                </td></tr>\n"
+"                <tr><td colspan=\"2\" style=\"text-align:center;\">\n"
+"                  <hr width=\"100%\" style=\"background-color:rgb"
+"(204,204,204);border:medium none;clear:both;display:block;font-size:0px;min-"
+"height:1px;line-height:0; margin:16px 0px 16px 0px;\">\n"
+"                </td></tr>\n"
+"            </table>\n"
+"        </td>\n"
+"    </tr>\n"
+"    <!-- EVENT DESCRIPTION -->\n"
+"    <tr>\n"
+"        <td align=\"center\" style=\"min-width: 590px;\">\n"
+"            <table width=\"590\" border=\"0\" cellpadding=\"0\" "
+"cellspacing=\"0\" style=\"min-width: 590px; background-color: white; "
+"padding: 0px 8px 0px 8px; border-collapse:separate;\">\n"
+"                <tr><td valign=\"top\" style=\"font-size: 14px;\">\n"
+"                    <div>\n"
+"                        <t t-set=\"default_name\">ゲスト</t>\n"
+"                        <t t-out=\"object.name or default_name\"></t>様<br>"
+"<br>\n"
+"                        いつもお世話になっております。\n"
+"                        <t t-if=\"event_website_url\">\n"
+"                            <a t-att-href=\"event_website_url\" t-attf-"
+"style=\"color: {{object.event_id.company_id.email_secondary_color or "
+"'#875A7B'}}; text-decoration:none;font-weight:bold;\" t-"
+"out=\"object.event_id.name or ''\">OpenWooコレクションオンライン発表会</a>へ"
+"のご登録が完了いたしました。\n"
+"                        </t>\n"
+"                        <t t-else=\"\">\n"
+"                            <strong t-out=\"object.event_id.name or ''\">"
+"OpenWoodコレクションオンライン発表会</strong>\n"
+"                        </t>.\n"
+"                        <t t-if=\"object.partner_id and "
+"object.partner_id.name and object.partner_id.name != object.name\">\n"
+"                            このチケットは<t t-"
+"out=\"object.partner_id.name\"></t>様によって登録されました。\n"
+"                        </t>\n"
+"                    </div>\n"
+"                    <div t-if=\"is_sale\">\n"
+"                        <br>\n"
+"                        このチケットのご注文番号は<t t-"
+"out=\"object.sale_order_id.name\"></t>\n"
+"                        で<t t-out=\"object.sale_order_id.date_order.date()"
+"\"></t>\n"
+"                        <t t-if=\"object.sale_order_line_id.price_total\">に"
+"合計\n"
+"                            <t t-"
+"out=\"object.sale_order_line_id.price_total\" t-options=\"{'widget': "
+"'monetary', 'display_currency': object.sale_order_line_id.currency_id}\"></t>"
+"\n"
+"                        </t>でご注文いただきました。\n"
+"                    </div>\n"
+"                    <br>\n"
+"                    <table style=\"width: auto;\">\n"
+"                        <tr>\n"
+"                            <td>\n"
+"                                <strong>このイベントをカレンダーに追加</"
+"strong>\n"
+"                            </td>\n"
+"                            <td>\n"
+"                                <a t-attf-href=\"/event/{{ slug"
+"(object.event_id) }}/ics?slot_id={{ object.event_slot_id.id }}{{ "
+"'&amp;lang=%s' % ctx['lang'] if ctx.get('lang') else '' }}\" style=\"padding-"
+"top: 10px; padding-right:8px; padding-bottom:2px; padding-left:8px; margin-"
+"left: 8px; border-radius: 3px; background-color: #E7E9ED;\">\n"
+"                                    <img src=\"/event/static/src/img/apple-"
+"calendar-128.png\" alt=\"iCal\" title=\"iCal\" style=\"height: 20px; "
+"vertical-align: baseline;\">\n"
+"                                </a>\n"
+"                            </td>\n"
+"                            <td>\n"
+"                                <a t-attf-href=\"/event/{{ slug"
+"(object.event_id) }}/ics?slot_id={{ object.event_slot_id.id }}{{ "
+"'&amp;lang=%s' % ctx['lang'] if ctx.get('lang') else '' }}\" style=\"padding-"
+"top: 10px; padding-right:8px; padding-bottom:2px; padding-left:8px; margin-"
+"left: 8px; border-radius: 3px; background-color: #E7E9ED;\">\n"
+"                                    <img src=\"/event/static/src/img/outlook-"
+"calendar-128.png\" alt=\"Outlook\" title=\"Outlook\" style=\"height: 20px; "
+"vertical-align: baseline;\">\n"
+"                                </a>\n"
+"                            </td>\n"
+"                            <td>\n"
+"                                <a t-attf-href=\"https://www.google.com/"
+"calendar/render?action=TEMPLATE&amp;text={{ object.event_id.name }}"
+"&amp;dates={{ date_begin }}/{{ date_end }}&amp;location={{ location }}"
+"&amp;details={{ object.event_id._get_external_description_url_encoded() }}\" "
+"target=\"new\" style=\"padding-top: 10px; padding-right:8px; padding-"
+"bottom:2px; padding-left:8px; margin-left: 8px; border-radius: 3px; "
+"background-color: #E7E9ED;\">\n"
+"                                    <img src=\"/event/static/src/img/google-"
+"calendar-128.png\" alt=\"Google\" title=\"Google\" style=\"height: 20px; "
+"vertical-align: baseline;\">\n"
+"                                </a>\n"
+"                            </td>\n"
+"                        </tr>\n"
+"                    </table>\n"
+"                    <br><br>\n"
+"                    <div>\n"
+"                        当日お会いできるのを楽しみにしております。<br>\n"
+"                        <span style=\"color: #454748;\">\n"
+"                        -- <br>\n"
+"                        <t t-if=\"event_organizer\">\n"
+"                            <t t-out=\"event_organizer.name\">YourCompany</t>"
+"\n"
+"                        </t>\n"
+"                        <t t-else=\"\">\n"
+"                            The <t t-out=\"object.event_id.name or ''\">"
+"OpenWoodコレクションオンライン発表会</t>チーム\n"
+"                        </t>\n"
+"                        </span>\n"
+"                    </div>\n"
+"                </td></tr>\n"
+"                <tr><td style=\"text-align:center;\">\n"
+"                  <hr width=\"100%\" style=\"background-color:rgb"
+"(204,204,204);border:medium none;clear:both;display:block;font-size:0px;min-"
+"height:1px;line-height:0; margin: 16px 0px 16px 0px;\">\n"
+"                </td></tr>\n"
+"            </table>\n"
+"        </td>\n"
+"    </tr>\n"
+"    <!-- DETAILS -->\n"
+"    <tr>\n"
+"        <td align=\"center\" style=\"min-width: 590px;\">\n"
+"            <table width=\"590\" border=\"0\" cellpadding=\"0\" "
+"cellspacing=\"0\" style=\"min-width: 590px; background-color: white; "
+"padding: 0px 8px 0px 8px; border-collapse:separate;\">\n"
+"                <tr><td valign=\"top\" style=\"font-size: 14px;\">\n"
+"                    <table style=\"width:100%;\">\n"
+"                        <tr>\n"
+"                            <td style=\"vertical-align:top;\">\n"
+"                                <img src=\"/mail/font_to_img/61555/rgb"
+"(81,81,102)/34\" style=\"padding:4px;max-width:inherit;\" height=\"34\" "
+"alt=\"\">\n"
+"                            </td>\n"
+"                            <td style=\"padding: 0px 10px 0px "
+"10px;width:50%;line-height:20px;vertical-align:top;\">\n"
+"                                <div t-if=\"object.event_id.is_one_day\">\n"
+"                                    <t t-out=\"object.event_begin_date\" t-"
+"options=\"{&quot;widget&quot;: &quot;datetime&quot;, &quot;date_only&quot;: "
+"True, &quot;tz_name&quot;: object.event_id.date_tz, &quot;format&quot;: "
+"&quot;long&quot;}\">2021年5月4日</t>\n"
+"                                    <t t-out=\"object.event_begin_date\" t-"
+"options=\"{&quot;widget&quot;: &quot;datetime&quot;, &quot;time_only&quot;: "
+"True, &quot;tz_name&quot;: object.event_id.date_tz, "
+"&quot;hide_seconds&quot;: True, &quot;format&quot;: &quot;short&quot;}\">"
+"7:00 AM</t>\n"
+"                                     - <t t-out=\"object.event_end_date\" t-"
+"options=\"{&quot;widget&quot;: &quot;datetime&quot;, &quot;time_only&quot;: "
+"True, &quot;tz_name&quot;: object.event_id.date_tz, "
+"&quot;hide_seconds&quot;: True, &quot;format&quot;: &quot;short&quot;}\">"
+"5:00 PM</t>\n"
+"                                </div>\n"
+"                                <div t-else=\"\">\n"
+"                                    <strong>開始日時</strong>\n"
+"                                    <t t-out=\"object.event_begin_date\" t-"
+"options=\"{&quot;widget&quot;: &quot;datetime&quot;, "
+"&quot;show_seconds&quot;: False, &quot;tz_name&quot;: "
+"object.event_id.date_tz, &quot;format&quot;: &quot;medium&quot;}\">May 4, "
+"2021 - 7:00 AM</t>\n"
+"                                    <br>\n"
+"                                    <strong>終了日時</strong>\n"
+"                                    <t t-out=\"object.event_end_date\" t-"
+"options=\"{&quot;widget&quot;: &quot;datetime&quot;, "
+"&quot;show_seconds&quot;: False, &quot;tz_name&quot;: "
+"object.event_id.date_tz, &quot;format&quot;: &quot;medium&quot;}\">2021年5月6"
+"日 - 5:00 PM</t>\n"
+"                                </div>\n"
+"                                <div style=\"font-size:12px;color:#9e9e9e\">"
+"<i>(<t t-out=\"object.event_id.date_tz or ''\">Europe/Brussels</t>)</i></div>"
+"\n"
+"                            </td>\n"
+"                            <td style=\"vertical-align:top;\">\n"
+"                                <t t-if=\"event_address\">\n"
+"                                    <img src=\"/mail/font_to_img/61505/rgb"
+"(81,81,102)/34\" style=\"padding:4px;max-width:inherit;\" height=\"34\" "
+"alt=\"\">\n"
+"                                </t>\n"
+"                            </td>\n"
+"                            <td style=\"padding: 0px 10px 0px "
+"10px;width:50%;vertical-align:top;\">\n"
+"                                <t t-if=\"event_address\">\n"
+"                                    <t t-set=\"location\" t-value=\"''\"></t>"
+"\n"
+"                                    <t t-"
+"if=\"object.event_id.address_id.name\">\n"
+"                                        <div t-"
+"out=\"object.event_id.address_id.name\">Teksa SpA</div>\n"
+"                                    </t>\n"
+"                                    <t t-"
+"if=\"object.event_id.address_id.street\">\n"
+"                                        <div t-"
+"out=\"object.event_id.address_id.street\">Puerto Madero 9710</div>\n"
+"                                        <t t-set=\"location\" t-"
+"value=\"object.event_id.address_id.street\"></t>\n"
+"                                    </t>\n"
+"                                    <t t-"
+"if=\"object.event_id.address_id.street2\">\n"
+"                                        <div t-"
+"out=\"object.event_id.address_id.street2\">Of A15, Santiago (RM)</div>\n"
+"                                        <t t-set=\"location\" t-valuef=\"{"
+"{location}}, {{object.event_id.address_id.street2}}\"></t>\n"
+"                                    </t>\n"
+"                                    <div>\n"
+"                                    <t t-"
+"if=\"object.event_id.address_id.city\">\n"
+"                                        <t t-"
+"out=\"object.event_id.address_id.city\">Pudahuel</t>,\n"
+"                                        <t t-set=\"location\" t-valuef=\"{"
+"{location}}, {{object.event_id.address_id.city}}\"></t>\n"
+"                                    </t>\n"
+"                                    <t t-"
+"if=\"object.event_id.address_id.state_id.name\">\n"
+"                                        <t t-"
+"out=\"object.event_id.address_id.state_id.name\">C1</t>,\n"
+"                                        <t t-set=\"location\" t-valuef=\"{"
+"{location}}, {{object.event_id.address_id.state_id.name}}\"></t>\n"
+"                                    </t>\n"
+"                                    <t t-"
+"if=\"object.event_id.address_id.zip\">\n"
+"                                        <t t-"
+"out=\"object.event_id.address_id.zip\">98450</t>\n"
+"                                        <t t-set=\"location\" t-valuef=\"{"
+"{location}}, {{object.event_id.address_id.zip}}\"></t>\n"
+"                                    </t>\n"
+"                                    </div>\n"
+"                                    <t t-"
+"if=\"object.event_id.address_id.country_id.name\">\n"
+"                                        <div t-"
+"out=\"object.event_id.address_id.country_id.name\">Argentina</div>\n"
+"                                        <t t-set=\"location\" t-valuef=\"{"
+"{location}}, {{object.event_id.address_id.country_id.name}}\"></t>\n"
+"                                    </t>\n"
+"                                </t>\n"
+"                            </td>\n"
+"                        </tr>\n"
+"                    </table>\n"
+"                </td></tr>\n"
+"                <tr><td style=\"text-align:center;\">\n"
+"                    <t t-if=\"event_organizer\">\n"
+"                        <hr width=\"100%\" style=\"background-color:rgb"
+"(204,204,204);border:medium none;clear:both;display:block;font-size:0px;min-"
+"height:1px;line-height:0; margin: 16px 0px 16px 0px;\">\n"
+"                    </t>\n"
+"                </td></tr>\n"
+"\n"
+"                <tr><td valign=\"top\" style=\"font-size: 14px;\">\n"
+"                    <!-- CONTACT ORGANIZER -->\n"
+"                    <t t-if=\"event_organizer\">\n"
+"                        <div>\n"
+"                            <span style=\"font-weight:300;margin:10px 0px\">"
+"このイベントに関するお問い合わせ</span>\n"
+"                            <div>主催者までご連絡ください:</div>\n"
+"                            <ul>\n"
+"                                <li><t t-out=\"event_organizer.name or ''\">"
+"YourCompany</t></li>\n"
+"                                <t t-if=\"event_organizer.email\">\n"
+"                                    <li>メール: <a t-attf-href=\"mailto:{{ "
+"event_organizer.email }}\" t-attf-style=\"text-decoration:none; color: {"
+"{object.event_id.company_id.email_secondary_color or '#875A7B'}};\" t-"
+"out=\"event_organizer.email or ''\">info@yourcompany.com</a></li>\n"
+"                                </t>\n"
+"                                <t t-if=\"event_organizer.phone\">\n"
+"                                    <li>電話: <t t-"
+"out=\"event_organizer.phone\">+1 650-123-4567</t></li>\n"
+"                                </t>\n"
+"                            </ul>\n"
+"                        </div>\n"
+"                    </t>\n"
+"                </td></tr>\n"
+"                <tr><td style=\"text-align:center;\">\n"
+"                    <!-- CONTACT ORGANIZER SEPARATION -->\n"
+"                    <t t-if=\"is_online or event_address\">\n"
+"                        <hr width=\"100%\" style=\"background-color:rgb"
+"(204,204,204);border:medium none;clear:both;display:block;font-size:0px;min-"
+"height:1px;line-height:0; margin: 16px 0px 16px 0px;\">\n"
+"                    </t>\n"
+"                </td></tr>\n"
+"\n"
+"                <tr><td valign=\"top\" style=\"font-size: 14px;\">\n"
+"                    <!-- PWA MARKGETING -->\n"
+"                    <t t-if=\"is_online\">\n"
+"                        <div>\n"
+"                            <strong>モバイルで快適にご利用いただけます。</"
+"strong>\n"
+"                            <a href=\"/event\">モバイルアプリをインストール</"
+"a>\n"
+"                        </div>\n"
+"                    </t>\n"
+"                </td></tr>\n"
+"                <tr><td style=\"text-align:center;\">\n"
+"                    <!-- PWA MARKGETING SEPARATION-->\n"
+"                    <t t-if=\"is_online and event_address\">\n"
+"                        <hr width=\"100%\" style=\"background-color:rgb"
+"(204,204,204);border:medium none;clear:both;display:block;font-size:0px;min-"
+"height:1px;line-height:0; margin: 16px 0px 16px 0px;\">\n"
+"                    </t>\n"
+"                </td></tr>\n"
+"\n"
+"                <tr><td valign=\"top\" style=\"font-size: 14px;\">\n"
+"                    <!-- GOOGLE MAPS LINK -->\n"
+"                    <t t-if=\"event_address and location\">\n"
+"                        <table style=\"width:100%;\"><tr><td>\n"
+"                            <div>\n"
+"                                <img src=\"/web_editor/font_to_img/61505/rgb"
+"(81,81,102)/20\" height=\"20\" style=\"vertical-align: bottom;\">\n"
+"                                <a t-attf-href=\"https://maps.google.com/"
+"maps?q={{ location }}\" target=\"new\">\n"
+"                                    <img t-if=\"event_address.static_map_url "
+"and event_address.static_map_url_is_valid\" t-att-"
+"src=\"event_address.static_map_url\" style=\"vertical-align:bottom; width: "
+"100%;\" alt=\"Google Maps\">\n"
+"                                    <t t-else=\"\">Googleマップで場所を確認</"
+"t>\n"
+"                                </a>\n"
+"                            </div>\n"
+"                        </td></tr></table>\n"
+"                    </t>\n"
+"                </td></tr>\n"
+"            </table>\n"
+"        </td>\n"
+"    </tr>\n"
+"</tbody>\n"
+"</table>\n"
+"</td></tr>\n"
+"<!-- FOOTER BY -->\n"
+"<tr><td align=\"center\" style=\"min-width: 590px;\">\n"
+"    <t t-if=\"object.company_id\">\n"
+"        <table width=\"590\" border=\"0\" cellpadding=\"0\" "
+"cellspacing=\"0\" style=\"min-width: 590px; background-color: #F1F1F1; "
+"color: #454748; padding: 8px; border-collapse:separate;\">\n"
+"        <tr><td style=\"text-align: center; font-size: 14px;\">\n"
+"            送信元 <a target=\"_blank\" t-attf-href=\"{{ "
+"object.company_id.website }}\" t-attf-style=\"color: {"
+"{object.event_id.company_id.email_secondary_color or '#875A7B'}};\" t-"
+"out=\"object.company_id.name or ''\">YourCompany</a>\n"
+"            <t t-if=\"is_online\">\n"
+"                <br>\n"
+"                <a href=\"/event\" t-attf-style=\"color: {"
+"{object.event_id.company_id.email_secondary_color or '#875A7B'}};\">すべての"
+"イベント</a>を見る\n"
+"            </t>\n"
+"        </td></tr>\n"
+"        </table>\n"
+"    </t>\n"
+"</td></tr>\n"
+"</table>\n"
+"            "
 
 #. module: event
 #: model:ir.model.constraint,message:event.constraint_event_question_check_default_question_is_reusable
@@ -2446,7 +2890,7 @@ msgstr "A6"
 #. module: event
 #: model:portal.entry,description:event.portal_events_client
 msgid "Access all your event tickets"
-msgstr ""
+msgstr "すべてのイベントチケットにアクセス"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__message_needaction
@@ -2522,8 +2966,8 @@ msgid ""
 "Add a navigation menu to your event web pages with schedule, tracks, a track "
 "proposal form, etc."
 msgstr ""
-"スケジュール、トラック、トラック提案書などを含むイベントWebページにナビゲー"
-"ションメニューを追加する。"
+"スケジュール、トラック、トラック提案書などを含むイベントWebページに"
+"ナビゲーションメニューを追加する。"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
@@ -2589,7 +3033,7 @@ msgstr "年齢"
 #. odoo-python
 #: code:addons/event/controllers/portal.py:0
 msgid "All"
-msgstr ""
+msgstr "すべて"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_event_ticket_form_view
@@ -2707,10 +3151,10 @@ msgid ""
 "founded TinyERP. This was the first phase of OpenERP which would later "
 "became Odoo, the most installed open-source business software worldwide."
 msgstr ""
-"わずか13歳にして、ジョン・ドーはすでに顧客向けの最初のビジネス・アプリケー"
-"ションを開発し始めていました。土木工学を学んだ後、TinyERPを設立。これは、後に"
-"世界で最もインストールされるオープンソースのビジネスソフトウェアであるOdooと"
-"なるOpenERPの初期段階でした。"
+"わずか13歳にして、ジョン・ドーはすでに顧客向けの最初のビジネス・"
+"アプリケーションを開発し始めていました。土木工学を学んだ後、TinyERPを設立。こ"
+"れは、後に世界で最もインストールされるオープンソースのビジネスソフトウェアで"
+"あるOdooとなるOpenERPの初期段階でした。"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__message_attachment_count
@@ -2799,8 +3243,8 @@ msgid ""
 "per slot</span>"
 msgstr ""
 "参加者\n"
-"                                    <span invisible=\"not is_multi_slots\">ス"
-"ロットごと</span>"
+"                                    <span invisible=\"not is_multi_slots\">"
+"スロットごと</span>"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__seats_available
@@ -2914,8 +3358,8 @@ msgid ""
 "Bring your outdoor field hockey season to the next level by taking the field "
 "at this 9th annual Field Hockey tournament."
 msgstr ""
-"この第9回フィールドホッケー大会でフィールドに立ち、屋外フィールドホッケーシー"
-"ズンを次のレベルに引き上げましょう。"
+"この第9回フィールドホッケー大会でフィールドに立ち、屋外"
+"フィールドホッケーシーズンを次のレベルに引き上げましょう。"
 
 #. module: event
 #: model:event.event,name:event.event_4
@@ -2985,8 +3429,8 @@ msgid ""
 "Choose a template to auto-fill tickets, communications, descriptions and "
 "other fields."
 msgstr ""
-"チケット、コミュニケーション、説明、その他のフィールドを自動入力するテンプ"
-"レートを選択します。"
+"チケット、コミュニケーション、説明、その他のフィールドを自動入力する"
+"テンプレートを選択します。"
 
 #. module: event
 #. odoo-javascript
@@ -3096,7 +3540,7 @@ msgstr "参加を確定しますか?"
 #. odoo-javascript
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Confirm the selected dates."
-msgstr ""
+msgstr "選択した日付を確定してください。"
 
 #. module: event
 #. odoo-javascript
@@ -3315,8 +3759,8 @@ msgid ""
 "During this conference, our team will give a detailed overview of our "
 "business applications. You’ll know all the benefits of using it."
 msgstr ""
-"この会議で、私たちのチームはビジネスアプリケーションの詳細な概要を説明しま"
-"す。 あなたはそれを使うことのすべての利点を知るでしょう。"
+"この会議で、私たちのチームはビジネスアプリケーションの詳細な概要を説明します"
+"。 あなたはそれを使うことのすべての利点を知るでしょう。"
 
 #. module: event
 #. odoo-javascript
@@ -3604,8 +4048,8 @@ msgid ""
 "                \"Roadshow\", \"Online Webinar\", etc)."
 msgstr ""
 "ベントテンプレートは、よく使う設定を組み合わせたもので、\n"
-"                通常開催するイベントのタイプに基づいています。 (例: \"ワーク"
-"ショップ\"、\n"
+"                通常開催するイベントのタイプに基づいています。 (例: "
+"\"ワークショップ\"、\n"
 "                \"ロードショー\"、 \"オンラインウェビナー\"など)"
 
 #. module: event
@@ -3687,7 +4131,7 @@ msgstr "イベントメールスケジューラ"
 #. module: event
 #: model:ir.module.module,shortdesc:base.module_event
 msgid "Events Organization"
-msgstr ""
+msgstr "イベント企画運営"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_stage_view_form
@@ -3718,8 +4162,8 @@ msgid ""
 "source the features of the new version!"
 msgstr ""
 "毎年、コミュニティ、パートナー、エンドユーザを招待しています！新機能、将来の"
-"バージョンのロードマップ、ソフトウェアの成果、ワークショップ、トレーニング"
-"セッションなどを紹介する理想的なイベントです。\n"
+"バージョンのロードマップ、ソフトウェアの成果、ワークショップ、"
+"トレーニングセッションなどを紹介する理想的なイベントです。\n"
 "　　このイベントは、パートナーのケーススタディ、方法論、開発などを紹介する機"
 "会でもあります。新バージョンの機能をソースから直接ご覧下さい！"
 
@@ -3731,9 +4175,9 @@ msgid ""
 "of future versions, achievements of the software, workshops, training "
 "sessions, etc...."
 msgstr ""
-"毎年、私たちはコミュニティ、パートナー、エンドユーザを招待しています！新機"
-"能、将来のバージョンのロードマップ、ソフトウェアの成果、ワークショップ、ト"
-"レーニングセッションなどを発表する理想的なイベントです。"
+"毎年、私たちはコミュニティ、パートナー、エンドユーザを招待しています！新機能"
+"、将来のバージョンのロードマップ、ソフトウェアの成果、ワークショップ、"
+"トレーニングセッションなどを発表する理想的なイベントです。"
 
 #. module: event
 #: model:event.type,name:event.event_type_0
@@ -4031,7 +4475,7 @@ msgstr "ID"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
 msgid "ID of your Google app"
-msgstr ""
+msgstr "GoogleアプリのID"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__activity_exception_icon
@@ -4069,8 +4513,7 @@ msgstr "有効にすると、一部のメッセージに配信エラーが発生
 #: model:ir.model.fields,help:event.field_event_event__start_sale_datetime
 msgid ""
 "If ticketing is used, contains the earliest starting sale date of tickets."
-msgstr ""
-"チケット販売を利用する場合は、チケットの最も早い販売開始日を記載します。"
+msgstr "チケット販売を利用する場合は、チケットの最も早い販売開始日を記載します。"
 
 #. module: event
 #: model_terms:event.event,ticket_instructions:event.event_0
@@ -4473,7 +4916,7 @@ msgstr "マーケティング"
 #: model:ir.model.fields,help:event.field_event_event__activity_type_icon
 #: model:ir.model.fields,help:event.field_event_registration__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Material Symbolsアイコン（例：checklist）"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_event_ticket_view_tree_from_event
@@ -4622,7 +5065,7 @@ msgstr "次の活動タイプ"
 #. module: event
 #: model:res.groups.privilege,placeholder:event.res_groups_privilege_events
 msgid "No"
-msgstr ""
+msgstr "いいえ"
 
 #. module: event
 #: model_terms:ir.actions.act_window,help:event.action_event_registration_report
@@ -4656,7 +5099,7 @@ msgstr "体系"
 #. odoo-python
 #: code:addons/event/controllers/portal.py:0
 msgid "None"
-msgstr ""
+msgstr "なし"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_search
@@ -4695,8 +5138,7 @@ msgstr "まだ予定がありません！"
 #. odoo-javascript
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Now that your event is ready, click here to move it to another stage."
-msgstr ""
-"イベントの準備が整いました。ここをクリックして別のステージに移動して下さい。"
+msgstr "イベントの準備が整いました。ここをクリックして別のステージに移動して下さい。"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__message_needaction_counter
@@ -4807,14 +5249,13 @@ msgstr "未設定の場合オンライン"
 #. odoo-javascript
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Open date range picker.<br/>Pick a Start and End date for your event."
-msgstr ""
-"日付範囲ピッカーを開きます。<br/>イベントの開始日・終了日を選択します。"
+msgstr "日付範囲ピッカーを開きます。<br/>イベントの開始日・終了日を選択します。"
 
 #. module: event
 #. odoo-javascript
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Open the Tickets tab."
-msgstr ""
+msgstr "「チケット」タブを開きます。"
 
 #. module: event
 #: model_terms:event.event,description:event.event_0
@@ -4859,7 +5300,7 @@ msgstr "取引先"
 #. odoo-python
 #: code:addons/event/controllers/portal.py:0
 msgid "Past"
-msgstr ""
+msgstr "過去"
 
 #. module: event
 #: model:event.question,title:event.event_question_phone
@@ -4877,13 +5318,13 @@ msgstr "電話番号"
 #. odoo-javascript
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Pick a start date."
-msgstr ""
+msgstr "開始日を選択してください。"
 
 #. module: event
 #. odoo-javascript
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Pick an end date."
-msgstr ""
+msgstr "終了日を選択してください。"
 
 #. module: event
 #: model_terms:event.event,ticket_instructions:event.event_0
@@ -5172,7 +5613,7 @@ msgstr "SMS配信エラー"
 #. odoo-javascript
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Save the ticket."
-msgstr ""
+msgstr "チケットを保存します。"
 
 #. module: event
 #. odoo-javascript
@@ -5197,8 +5638,8 @@ msgid ""
 "Schedule and organize your events: handle registrations, send automated "
 "confirmation emails, sell tickets, etc."
 msgstr ""
-"イベントのスケジュール管理：登録処理、自動確認メールの送信、チケット販売な"
-"ど。"
+"イベントのスケジュール管理：登録処理、自動確認メールの送信、チケット販売など"
+"。"
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_mail__mail_state__scheduled
@@ -5235,7 +5676,7 @@ msgstr "シークレット"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
 msgid "Secret of your Google app"
-msgstr ""
+msgstr "Googleアプリのシークレット"
 
 #. module: event
 #. odoo-javascript
@@ -5297,8 +5738,7 @@ msgstr "送信日"
 #: model:mail.template,description:event.event_reminder
 msgid ""
 "Sent automatically to attendees if there is a reminder defined on the event"
-msgstr ""
-"イベントにリマインダが定義されている場合、参加者に自動的に送信されます。"
+msgstr "イベントにリマインダが定義されている場合、参加者に自動的に送信されます。"
 
 #. module: event
 #: model:mail.template,description:event.event_registration_mail_template_badge
@@ -5561,8 +6001,7 @@ msgstr "テキスト解答"
 #: code:addons/event/models/event_ticket.py:0
 msgid ""
 "The Entry Limit of event tickets %(ticket_names)s cannot be lower than 0."
-msgstr ""
-"イベントチケット%(ticket_names)s の参加人数制限は、0未満に設定できません。"
+msgstr "イベントチケット%(ticket_names)s の参加人数制限は、0未満に設定できません。"
 
 #. module: event
 #: model:event.event,subtitle:event.event_1
@@ -5576,8 +6015,7 @@ msgstr "Great Reno気球レースは世界最大の無料熱気球イベント�
 msgid ""
 "The best Hockey teams of the country will compete for the national Hockey "
 "trophy."
-msgstr ""
-"国内最高峰のホッケーチームが、全国ホッケートロフィーをかけて競い合います。"
+msgstr "国内最高峰のホッケーチームが、全国ホッケートロフィーをかけて競い合います。"
 
 #. module: event
 #: model_terms:event.event,description:event.event_1
@@ -5613,7 +6051,7 @@ msgstr ""
 msgid ""
 "The finest OpenWood furniture is coming to your house in a brand new "
 "collection"
-msgstr ""
+msgstr "最高品質のOpenWood家具が、新コレクションとしてあなたのご自宅へやってきます"
 
 #. module: event
 #. odoo-python
@@ -5698,13 +6136,13 @@ msgid ""
 "There are more registrations than this limit, the event will be sold out and "
 "the extra registrations will remain."
 msgstr ""
-"この上限を超える登録がある場合、イベントは満席(完売)となり、超過分の登録は"
-"残ったままになります。"
+"この上限を超える登録がある場合、イベントは満席(完売)となり、超過分の登録は残"
+"ったままになります。"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.portal_my_events
 msgid "There are no event registrations."
-msgstr ""
+msgstr "イベント登録はありません。"
 
 #. module: event
 #. odoo-python
@@ -5874,7 +6312,7 @@ msgstr ""
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid ""
 "Ticket types allow you to distinguish your attendees. Let's create a new one."
-msgstr ""
+msgstr "チケットタイプを使用すると、参加者を区別できます。新しく作成しましょう。"
 
 #. module: event
 #. odoo-javascript
@@ -5964,7 +6402,7 @@ msgstr "トレーニング"
 #. module: event
 #: model:ir.module.module,summary:base.module_event
 msgid "Trainings, Conferences, Meetings, Exhibitions, Registrations"
-msgstr ""
+msgstr "研修、カンファレンス、ミーティング、展示会、参加登録"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_registration_form
@@ -6030,8 +6468,7 @@ msgstr ""
 msgid ""
 "Under this technical menu you will find all scheduled communication related "
 "to your events."
-msgstr ""
-"この技術メニューの下には、イベントに関連するすべての予定連絡があります。"
+msgstr "この技術メニューの下には、イベントに関連するすべての予定連絡があります。"
 
 #. module: event
 #: model_terms:event.event,description:event.event_2
@@ -6059,7 +6496,7 @@ msgstr "終了"
 #. odoo-python
 #: code:addons/event/controllers/portal.py:0
 msgid "Upcoming"
-msgstr ""
+msgstr "今後"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_search
@@ -6102,7 +6539,7 @@ msgstr "イベントタグを分類・整理するには、イベントタグカ
 #. odoo-javascript
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Use the breadcrumbs to go back to your kanban overview."
-msgstr ""
+msgstr "パンくずリストを使用して、かんばん概要に戻ります。"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__seats_used
@@ -6237,8 +6674,8 @@ msgid ""
 "You cannot delete a question that has already been answered by attendees. "
 "You can archive it instead."
 msgstr ""
-"参加者が回答済みの質問は削除できません。代わりにアーカイブすることができま"
-"す。"
+"参加者が回答済みの質問は削除できません。代わりにアーカイブすることができます"
+"。"
 
 #. module: event
 #. odoo-python
@@ -6313,7 +6750,7 @@ msgstr "例: VIPチケット"
 #. odoo-python
 #: code:addons/event/controllers/portal.py:0
 msgid "event_begin_date"
-msgstr ""
+msgstr "event_begin_date"
 
 #. module: event
 #. odoo-python
@@ -6365,8 +6802,7 @@ msgstr "organizer@email.com"
 msgid ""
 "registrations have started if the current datetime is after the earliest "
 "starting date of tickets."
-msgstr ""
-"現在の日付がチケットの最も早い開始日以降であれば、登録は開始されています。"
+msgstr "現在の日付がチケットの最も早い開始日以降であれば、登録は開始されています。"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_event_ticket_view_kanban_from_event

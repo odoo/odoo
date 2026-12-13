@@ -24,17 +24,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-08-31 20:18+0000\n"
-"Last-Translator: Heshmatkhah <maheshmatkhah.soft@gmail.com>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
-"purchase/fa/>\n"
+"POT-Creation-Date: 2026-12-11 17:36+0000\n"
+"PO-Revision-Date: 2026-12-12 16:33+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/purchase/"
+"fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: purchase
 #: model:ir.actions.report,print_report_name:purchase.action_report_purchase_order
@@ -44,6 +44,10 @@ msgid ""
 "Quotation - %s' % (object.name) or\n"
 "                'Purchase Order - %s' % (object.name))"
 msgstr ""
+"\n"
+"                (object.state in ('draft', 'sent') and 'درخواست پیش‌فاکتور - "
+"%s' % (object.name) or\n"
+"                'سفارش خرید - %s' % (object.name))"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__partner_bill_count
@@ -59,7 +63,7 @@ msgstr "تعداد سطرها"
 #. odoo-python
 #: code:addons/purchase/models/account_invoice.py:0
 msgid "%(added_lines_count)s PO lines added to the bill."
-msgstr ""
+msgstr "%(added_lines_count)s سطر سفارش خرید به صورت‌حساب افزوده شد."
 
 #. module: purchase
 #. odoo-python
@@ -68,6 +72,8 @@ msgid ""
 "%(matched_lines_count)s bill lines matched, %(unmatched_lines_count)s "
 "unmatched remaining."
 msgstr ""
+"%(matched_lines_count)s سطر صورت‌حساب تطبیق داده شد، %(unmatched_lines_count)"
+"s سطر تطبیق‌نشده باقی مانده است."
 
 #. module: purchase
 #. odoo-python
@@ -76,12 +82,14 @@ msgid ""
 "%(order)s - %(order_line)s; %(quantity_billed)s Billed, %"
 "(quantity_received)s Received at %(unit_price)s each"
 msgstr ""
+"%(order)s - %(order_line)s؛ %(quantity_billed)s صورت‌حساب‌شده، %"
+"(quantity_received)s دریافت‌شده، هر واحد به مبلغ %(unit_price)s"
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/wizard/accrued_orders.py:0
 msgid "%(order)s - %(order_line)s; price difference for %(product)s"
-msgstr ""
+msgstr "%(order)s - %(order_line)s؛ اختلاف قیمت برای %(product)s"
 
 #. module: purchase
 #. odoo-python
@@ -112,6 +120,8 @@ msgid ""
 ", it's 100% free! You'll save time creating beautiful quotations and track "
 "sales."
 msgstr ""
+"، کاملاً رایگان است! با آن در زمان ساخت پیش‌فاکتورهای زیبا صرفه‌جویی می‌کنید و "
+"فروش‌ها را پیگیری می‌کنید."
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.track_po_line_qty_received_template
@@ -123,7 +133,7 @@ msgstr "-&gt;"
 #. odoo-python
 #: code:addons/purchase/models/account_invoice.py:0
 msgid "0 bill lines matched with this PO."
-msgstr ""
+msgstr "هیچ سطر صورت‌حسابی با این سفارش خرید تطبیق داده نشد."
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.res_config_settings_view_form_purchase
@@ -176,6 +186,44 @@ msgid ""
 "    </p>\n"
 "</div>"
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>\n"
+"        <t t-if=\"object.partner_id.parent_id\">\n"
+"            (<t t-out=\"object.partner_id.parent_id.name or ''\">Azure "
+"Interior</t>)\n"
+"        </t>\n"
+"        گرامی،\n"
+"        <br><br>\n"
+"        بدین‌وسیله یادآوری می‌شود که تاریخ مورد انتظار برای تحویل سفارش خرید "
+"<span style=\"font-weight:bold;\" t-out=\"object.name or ''\">P00015</span>\n"
+"        <t t-if=\"object.partner_ref\">\n"
+"            <span style=\"font-weight:bold;\">(<t t-out=\"object.partner_ref "
+"or ''\">REF_XXX</t>)</span>\n"
+"        </t>\n"
+"        عبارت است از: \n"
+"        <t t-if=\"object.date_planned\">\n"
+"            <span style=\"font-weight:bold;\" t-out=\"format_date"
+"(object.date_planned) or ''\">05/05/2021</span>.\n"
+"        </t>\n"
+"         <t t-else=\"\">\n"
+"            <span style=\"font-weight:bold;\">نامشخص</span>.\n"
+"        </t>\n"
+"        خواهشمند است تحویل به‌موقع سفارش را تأیید فرمایید.\n"
+"        <br><br>\n"
+"        <a t-att-href=\"object.get_acknowledge_url()\" target=\"_blank\" "
+"style=\"padding: 5px 10px; color: #FFFFFF; text-decoration: none; background-"
+"color: #875A7B; border: 1px solid #875A7B; border-radius: 3px\">\n"
+"            تأیید</a>\n"
+"        <br><br>\n"
+"        <t t-if=\"not is_html_empty(object.user_id.signature)\">\n"
+"            <br><br>\n"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
+"out=\"object.user_id.signature or ''\">Mitchell Admin</t></div>\n"
+"        </t>\n"
+"        <br><br>\n"
+"    </p>\n"
+"</div>"
 
 #. module: purchase
 #: model:mail.template,body_html:purchase.email_template_edi_purchase_done
@@ -219,6 +267,46 @@ msgid ""
 "    </p>\n"
 "</div>"
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>\n"
+"        <t t-if=\"object.partner_id.parent_id\">\n"
+"            (<t t-out=\"object.partner_id.parent_id.name or ''\">Azure "
+"Interior</t>)\n"
+"        </t>\n"
+"        گرامی،\n"
+"        <br><br>\n"
+"        سفارش خرید <span style=\"font-weight:bold;\" t-out=\"object.name or "
+"''\">P00015</span>\n"
+"        <t t-if=\"object.partner_ref\">\n"
+"            با شماره مرجع: <t t-out=\"object.partner_ref or ''\">REF_XXX</t>"
+"\n"
+"        </t>\n"
+"        به مبلغ <span style=\"font-weight:bold;\" t-out=\"format_amount"
+"(object.amount_total, object.currency_id) or ''\">$ 10.00</span>\n"
+"        از طرف <t t-out=\"object.company_id.name or ''\">YourCompany</t> به "
+"پیوست ارسال می‌شود. \n"
+"        <br><br>\n"
+"        <t t-if=\"object.date_planned\">\n"
+"            دریافت کالا در تاریخ <span style=\"font-weight:bold;\" t-"
+"out=\"format_date(object.date_planned) or ''\">05/05/2021</span> پیش‌بینی شده "
+"است.\n"
+"            <br><br>\n"
+"            خواهشمند است دریافت این سفارش را تأیید فرمایید.\n"
+"            <br><br>\n"
+"            <a t-att-href=\"object.get_acknowledge_url()\" target=\"_blank\" "
+"style=\"padding: 5px 10px; color: #FFFFFF; text-decoration: none; background-"
+"color: #875A7B; border: 1px solid #875A7B; border-radius: 3px\">\n"
+"                تأیید</a>\n"
+"        </t>\n"
+"        <t t-if=\"not is_html_empty(object.user_id.signature)\">\n"
+"            <br><br>\n"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
+"out=\"object.user_id.signature or ''\">Mitchell Admin</t></div>\n"
+"        </t>\n"
+"        <br><br>\n"
+"    </p>\n"
+"</div>"
 
 #. module: purchase
 #: model:mail.template,body_html:purchase.email_template_edi_purchase
@@ -250,11 +338,39 @@ msgid ""
 "    </p>\n"
 "</div>"
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>\n"
+"        <t t-if=\"object.partner_id.parent_id\">\n"
+"            (<t t-out=\"object.partner_id.parent_id.name or ''\">Azure "
+"Interior</t>)\n"
+"        </t>\n"
+"        گرامی،\n"
+"        <br><br>\n"
+"        درخواست پیش‌فاکتور <span style=\"font-weight:bold;\" t-"
+"out=\"object.name or ''\">P00015</span>\n"
+"        <t t-if=\"object.partner_ref\">\n"
+"            با شماره مرجع: <t t-out=\"object.partner_ref or ''\">REF_XXX</t>"
+"\n"
+"        </t>\n"
+"        از طرف <t t-out=\"object.company_id.name or ''\">YourCompany</t> به "
+"پیوست ارسال می‌شود.\n"
+"        <br><br>\n"
+"        در صورت هرگونه پرسش، لطفاً با ما در تماس باشید.\n"
+"        <br><br>\n"
+"        با احترام،\n"
+"        <t t-if=\"not is_html_empty(object.user_id.signature)\">\n"
+"            <br><br>\n"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
+"out=\"object.user_id.signature or ''\">Mitchell Admin</t></div>\n"
+"        </t>\n"
+"    </p>\n"
+"</div>"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.portal_my_purchase_order
 msgid "<i class=\"oi me-1\" data-icon=\"print\"/>Download / Print"
-msgstr ""
+msgstr "<i class=\"oi me-1\" data-icon=\"print\"/>دانلود / چاپ"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.portal_my_purchase_orders
@@ -263,16 +379,19 @@ msgid ""
 "label=\"Waiting for Bill\" title=\"Waiting for Bill\"/><span class=\"d-none "
 "d-md-inline\"> Waiting for Bill</span>"
 msgstr ""
+"<i class=\"oi oi-fw oi-filled\" data-icon=\"article\" role=\"img\" aria-"
+"label=\"در انتظار صورت‌حساب\" title=\"در انتظار صورت‌حساب\"/><span class=\"d-"
+"none d-md-inline\"> در انتظار صورت‌حساب</span>"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_portal_content
 msgid "<i class=\"oi oi-fw\" data-icon=\"check\"/>Paid"
-msgstr ""
+msgstr "<i class=\"oi oi-fw\" data-icon=\"check\"/>پرداخت‌شده"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_portal_content
 msgid "<i class=\"oi oi-fw\" data-icon=\"check\"/>Reversed"
-msgstr ""
+msgstr "<i class=\"oi oi-fw\" data-icon=\"check\"/>برگشت‌شده"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.portal_my_purchase_orders
@@ -281,11 +400,13 @@ msgid ""
 "label=\"Cancelled\" title=\"Cancelled\"/><span class=\"d-none d-md-inline\"> "
 "Cancelled</span>"
 msgstr ""
+"<i class=\"oi oi-fw\" data-icon=\"close\" role=\"img\" aria-label=\"لغو "
+"شده\" title=\"لغو شده\"/><span class=\"d-none d-md-inline\"> لغو شده</span>"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_portal_content
 msgid "<i class=\"oi oi-fw\" data-icon=\"schedule\"/>Waiting Payment"
-msgstr ""
+msgstr "<i class=\"oi oi-fw\" data-icon=\"schedule\"/>در انتظار پرداخت"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
@@ -293,6 +414,8 @@ msgid ""
 "<i class=\"oi\" data-icon=\"lock\"/>\n"
 "                        Locked"
 msgstr ""
+"<i class=\"oi\" data-icon=\"lock\"/>\n"
+"                        قفل‌شده"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.portal_my_purchase_orders
@@ -301,6 +424,8 @@ msgid ""
 "                          <span class=\"d-block d-md-none\">Confirmation</"
 "span>"
 msgstr ""
+"<span class=\"d-none d-md-inline\">تاریخ تأیید</span>\n"
+"                          <span class=\"d-block d-md-none\">تأیید</span>"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.portal_my_purchase_orders
@@ -308,6 +433,8 @@ msgid ""
 "<span class=\"d-none d-md-inline\">Purchase Order #</span>\n"
 "                          <span class=\"d-block d-md-none\">Ref.</span>"
 msgstr ""
+"<span class=\"d-none d-md-inline\">شماره سفارش خرید</span>\n"
+"                          <span class=\"d-block d-md-none\">کد</span>"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.portal_my_purchase_rfqs
@@ -315,6 +442,8 @@ msgid ""
 "<span class=\"d-none d-md-inline\">Request for Quotation #</span>\n"
 "                        <span class=\"d-block d-md-none\">Ref.</span>"
 msgstr ""
+"<span class=\"d-none d-md-inline\">شماره درخواست پیش‌فاکتور</span>\n"
+"                        <span class=\"d-block d-md-none\">کد</span>"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
@@ -324,11 +453,15 @@ msgid ""
 "                        <span class=\"o_form_label\" invisible=\"state in "
 "('draft', 'sent')\">Purchase Order</span>"
 msgstr ""
+"<span class=\"o_form_label\" invisible=\"state not in ('draft', 'sent')\">"
+"درخواست پیش‌فاکتور</span>\n"
+"                        <span class=\"o_form_label\" invisible=\"state in "
+"('draft', 'sent')\">سفارش خرید</span>"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
 msgid "<span class=\"o_stat_text\">Price Comparison</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">مقایسه قیمت</span>"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.product_normal_form_view_inherit_purchase
@@ -344,11 +477,14 @@ msgid ""
 "                                    Incoming\n"
 "                                </span>"
 msgstr ""
+"<span class=\"o_stat_value text-muted\">\n"
+"                                    ورودی\n"
+"                                </span>"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
 msgid "<span invisible=\"not receipt_reminder_email\">day(s) before</span>"
-msgstr ""
+msgstr "<span invisible=\"not receipt_reminder_email\">روز قبل</span>"
 
 #. module: purchase
 #: model_terms:web_tour.tour,rainbow_man_message:purchase.purchase_tour
@@ -383,13 +519,13 @@ msgstr "<strong class=\"d-block mb-1\">فاکتورها</strong>"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_portal_content
 msgid "<strong class=\"d-block mb-1\">Shipping address:</strong>"
-msgstr ""
+msgstr "<strong class=\"d-block mb-1\">آدرس ارسال:</strong>"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.report_purchaseorder_document
 #: model_terms:ir.ui.view,arch_db:purchase.report_purchasequotation_document
 msgid "<strong class=\"d-block mt-3\">Shipping address</strong>"
-msgstr ""
+msgstr "<strong class=\"d-block mt-3\">آدرس ارسال</strong>"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.report_purchaseorder_document
@@ -399,7 +535,7 @@ msgstr "<strong>مقدار</strong>"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.report_purchaseorder_document
 msgid "<strong>Buyer</strong>"
-msgstr ""
+msgstr "<strong>خریدار</strong>"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_portal_content
@@ -415,12 +551,12 @@ msgstr "<strong>شرح</strong>"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.report_purchaseorder_document
 msgid "<strong>Disc.</strong>"
-msgstr ""
+msgstr "<strong>تخفیف</strong>"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.report_purchaseorder_document
 msgid "<strong>Expected Arrival:</strong>"
-msgstr ""
+msgstr "<strong>زمان تحویل مورد انتظار:</strong>"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.report_purchasequotation_document
@@ -431,7 +567,7 @@ msgstr "<strong>تاریخ مورد انتظار</strong>"
 #: model_terms:ir.ui.view,arch_db:purchase.report_purchaseorder_document
 #: model_terms:ir.ui.view,arch_db:purchase.report_purchasequotation_document
 msgid "<strong>Incoterm:</strong>"
-msgstr ""
+msgstr "<strong>اینکوترمز:</strong>"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_portal_content
@@ -442,12 +578,12 @@ msgstr "<strong>تاریخ سفارش:</strong>"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.report_purchaseorder_document
 msgid "<strong>Order Deadline:</strong>"
-msgstr ""
+msgstr "<strong>سررسید سفارش:</strong>"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.report_purchaseorder_document
 msgid "<strong>Payment Terms: </strong>"
-msgstr ""
+msgstr "<strong>شرایط پرداخت: </strong>"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.report_purchaseorder_document
@@ -463,12 +599,12 @@ msgstr "<strong>تاریخ تحویل:</strong>"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_portal_content
 msgid "<strong>Request For Quotation Date:</strong>"
-msgstr ""
+msgstr "<strong>تاریخ درخواست پیش‌فاکتور:</strong>"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.report_purchasequotation_document
 msgid "<strong>Requested Ship Date:</strong>"
-msgstr ""
+msgstr "<strong>تاریخ ارسال درخواستی:</strong>"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.report_purchaseorder_document
@@ -478,7 +614,7 @@ msgstr "<strong>مالیات</strong>"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.track_po_line_qty_received_template
 msgid "<strong>The received quantity has been updated.</strong>"
-msgstr ""
+msgstr "<strong>تعداد دریافت شده به‌روز شد.</strong>"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.report_purchaseorder_document
@@ -488,7 +624,7 @@ msgstr "<strong>قیمت واحد</strong>"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.report_purchaseorder_document
 msgid "<strong>Your Order Reference</strong>"
-msgstr ""
+msgstr "<strong>کد سفارش شما</strong>"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.res_config_settings_view_form_purchase
@@ -497,6 +633,8 @@ msgid ""
 "supplier to deliver goods or services to the buyer at a preset price for a "
 "period of time."
 msgstr ""
+"سفارش خرید کلی توافقنامه‌ای بین خریدار و فروشنده برای تحویل کالا یا خدمات به "
+"خریدار با قیمت از پیش تعیین شده برای یک دوره زمانی مشخص است."
 
 #. module: purchase
 #. odoo-python
@@ -512,7 +650,7 @@ msgstr "یک هشدار می‌توان بر روی محصول یا مشتری �
 #. module: purchase
 #: model:ir.model,name:purchase.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "گروه‌های دسترسی"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__access_warning
@@ -527,6 +665,10 @@ msgid ""
 "  - Manual: the quantity is set manually on the line\n"
 "  - Stock Moves: the quantity comes from confirmed pickings\n"
 msgstr ""
+"بر اساس پیکربندی محصول، مقدار دریافت‌شده می‌تواند با یکی از روش‌های زیر به‌طور "
+"خودکار محاسبه شود:\n"
+"  - دستی: مقدار به‌صورت دستی در سطر وارد می‌شود\n"
+"  - جابه‌جایی‌های انبار: مقدار از حواله‌های انبار تأییدشده گرفته می‌شود\n"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_line_match__account_move_id
@@ -540,6 +682,9 @@ msgid ""
 "With perpetual valuation, it counterbalances the stock valuation account at "
 "closing."
 msgstr ""
+"حسابی که ارزش تعهدی کالاهای صورت‌حساب‌شده اما هنوز دریافت‌نشده را نگه می‌دارد. در "
+"ارزش‌گذاری دائمی موجودی، این حساب در زمان بستن دوره طرف مقابل حساب ارزش‌گذاری "
+"موجودی قرار می‌گیرد."
 
 #. module: purchase
 #: model:ir.model.fields,help:purchase.field_product_category__property_account_bills_to_receive_id
@@ -548,11 +693,14 @@ msgid ""
 "With perpetual valuation, it counterbalances the stock valuation account at "
 "closing."
 msgstr ""
+"حسابی که ارزش تعهدی کالاهای دریافت‌شده اما هنوز صورت‌حساب‌نشده را نگه می‌دارد. در "
+"ارزش‌گذاری دائمی موجودی، این حساب در زمان بستن دوره طرف مقابل حساب ارزش‌گذاری "
+"موجودی قرار می‌گیرد."
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__accrual_move_ids
 msgid "Accrual Entries"
-msgstr ""
+msgstr "اسناد تعهدی"
 
 #. module: purchase
 #: model:ir.model.fields,help:purchase.field_purchase_order_line__accrual_move_ids
@@ -560,6 +708,9 @@ msgid ""
 "Accrual entries generated for this line, so it isn't accrued again while one "
 "is still standing (posted, not yet reversed or cancelled)."
 msgstr ""
+"اسناد تعهدی ایجادشده برای این سطر؛ تا زمانی که یکی از آن‌ها همچنان برقرار "
+"باشد (ثبت‌شده و هنوز برگشت یا لغو نشده)، برای این سطر دوباره سند تعهدی ثبت "
+"نمی‌شود."
 
 #. module: purchase
 #: model:ir.actions.server,name:purchase.action_accrued_expense_entry_purchase_order_line
@@ -569,23 +720,23 @@ msgstr "سند هزینه تعهدی"
 #. module: purchase
 #: model:ir.model,name:purchase.model_account_accrued_orders_wizard
 msgid "Accrued Orders Wizard"
-msgstr ""
+msgstr "ویزارد سفارش‌های تعهدی"
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/wizard/accrued_orders.py:0
 msgid "Accrued total"
-msgstr ""
+msgstr "جمع کل تعهدی"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
 msgid "Acknowledge"
-msgstr ""
+msgstr "تأیید"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__acknowledged
 msgid "Acknowledged"
-msgstr ""
+msgstr "تأیید شده"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__message_needaction
@@ -600,7 +751,7 @@ msgstr "فعالیت ها"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_view_search
 msgid "Activities of"
-msgstr ""
+msgstr "فعالیت‌های"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__activity_exception_decoration
@@ -610,7 +761,7 @@ msgstr "دکوراسیون استثنایی فعالیت"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__activity_plans_ids
 msgid "Activity Plans"
-msgstr ""
+msgstr "برنامه‌های فعالیت"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__activity_state
@@ -630,7 +781,7 @@ msgstr "نوع فعالیت"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.bill_to_po_wizard_form
 msgid "Add Down Payment"
-msgstr ""
+msgstr "افزودن پیش‌پرداخت"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.bill_to_po_wizard_form
@@ -655,22 +806,22 @@ msgstr "افزودن بخش"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
 msgid "Add note"
-msgstr ""
+msgstr "افزودن یادداشت"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
 msgid "Add product"
-msgstr ""
+msgstr "افزودن محصول"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
 msgid "Add section"
-msgstr ""
+msgstr "افزودن بخش"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.res_config_settings_view_form_purchase
 msgid "Add several variants to the purchase order from a grid"
-msgstr ""
+msgstr "از طریق جدول، چند گونه محصول را به سفارش خرید اضافه کنید"
 
 #. module: purchase
 #. odoo-javascript
@@ -682,18 +833,18 @@ msgstr "برخی از محصولات یا خدمات را به قیمت خود �
 #: model_terms:ir.ui.view,arch_db:purchase.bill_to_po_wizard_form
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_bill_line_match_tree
 msgid "Add to PO"
-msgstr ""
+msgstr "افزودن به سفارش خرید"
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/models/purchase_bill_line_match.py:0
 msgid "Add to Purchase Order"
-msgstr ""
+msgstr "افزودن به سفارش خرید"
 
 #. module: purchase
 #: model:ir.actions.act_window,name:purchase.mail_followers_edit_action_from_purchase
 msgid "Add/Remove Followers"
-msgstr ""
+msgstr "افزودن/حذف دنبال‌کنندگان"
 
 #. module: purchase
 #: model:res.groups,name:purchase.group_purchase_manager
@@ -712,7 +863,7 @@ msgstr "همه"
 #. odoo-javascript
 #: code:addons/purchase/static/src/views/purchase_dashboard.xml:0
 msgid "All Days to Order"
-msgstr ""
+msgstr "کل روزهای مانده به سفارش"
 
 #. module: purchase
 #. odoo-javascript
@@ -730,24 +881,24 @@ msgstr "همه درخواست استعلام قیمت دیر شده"
 #. odoo-javascript
 #: code:addons/purchase/static/src/views/purchase_dashboard.xml:0
 msgid "All Late Receipt POs"
-msgstr ""
+msgstr "همه سفارش‌های خرید با دریافت تأخیردار"
 
 #. module: purchase
 #. odoo-javascript
 #: code:addons/purchase/static/src/views/purchase_dashboard.xml:0
 msgid "All Not Acknowledged POs"
-msgstr ""
+msgstr "همه سفارش‌های خرید تأییدنشده"
 
 #. module: purchase
 #. odoo-javascript
 #: code:addons/purchase/static/src/views/purchase_dashboard.xml:0
 msgid "All Sent RFQs"
-msgstr ""
+msgstr "همه درخواست‌های پیش‌فاکتور ارسال‌شده"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.product_supplierinfo_tree_view2
 msgid "All variants"
-msgstr ""
+msgstr "همه گونه‌ها"
 
 #. module: purchase
 #: model:ir.model.fields,help:purchase.field_res_config_settings__group_send_reminder
@@ -763,12 +914,12 @@ msgstr "اجازه دادن ویرایش سفارشات خرید"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__allowed_uom_ids
 msgid "Allowed Uom"
-msgstr ""
+msgstr "واحد اندازه‌گیری مجاز"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_line_match__aml_id
 msgid "Aml"
-msgstr ""
+msgstr "سطر سند حسابداری"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_union__amount
@@ -820,12 +971,12 @@ msgstr "موافقت با سفارش"
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_kpis_tree
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_view_tree
 msgid "Are you sure you want to cancel the selected RFQs/Orders?"
-msgstr ""
+msgstr "از لغو درخواست‌های پیش‌فاکتور/سفارش‌های انتخاب شده مطمئن هستید؟"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
 msgid "Arrival Confirmation"
-msgstr ""
+msgstr "تأیید زمان دریافت"
 
 #. module: purchase
 #. odoo-python
@@ -835,6 +986,10 @@ msgid ""
 "been used for this product, the change of unit of measure can not be done.If "
 "you want to change it, please archive the product and create a new one."
 msgstr ""
+"از آنجایی که واحدهای اندازه‌گیری دیگری (مثلاً: %(problem_uom)s) غیر از %(uom)s "
+"قبلاً برای این محصول استفاده شده است، تغییر واحد اندازه‌گیری امکان‌پذیر نیست. "
+"اگر می‌خواهید آن را تغییر دهید، لطفاً محصول را بایگانی کرده و یک محصول جدید "
+"ایجاد کنید."
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__message_attachment_count
@@ -867,7 +1022,7 @@ msgstr "تکمیل خودکار از سفارش خرید قبلی."
 #: model:ir.model.fields,help:purchase.field_account_bank_statement_line__purchase_vendor_bill_id
 #: model:ir.model.fields,help:purchase.field_account_move__purchase_vendor_bill_id
 msgid "Auto-complete from a previous bill, refund, or purchase order."
-msgstr ""
+msgstr "تکمیل خودکار از یک صورت‌حساب، بازپرداخت یا سفارش خرید قبلی."
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.res_config_settings_view_form_purchase
@@ -908,29 +1063,29 @@ msgstr "سطرهای صورت"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__bill_matched_ratio
 msgid "Bill Matched Ratio"
-msgstr ""
+msgstr "نسبت تطبیق صورت‌حساب"
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/models/purchase_order.py:0
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
 msgid "Bill Matching"
-msgstr ""
+msgstr "تطبیق صورت‌حساب"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_bill_line_match_tree
 msgid "Bill Qty"
-msgstr ""
+msgstr "تعداد صورت‌حساب"
 
 #. module: purchase
 #: model:ir.model,name:purchase.model_bill_to_po_wizard
 msgid "Bill to Purchase Order"
-msgstr ""
+msgstr "صورت‌حساب به سفارش خرید"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__bill_to_receive
 msgid "Bill to Receive"
-msgstr ""
+msgstr "صورت‌حساب در انتظار دریافت"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__qty_invoiced_at_date
@@ -942,18 +1097,18 @@ msgstr "صورتحساب شده"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_line_match__billed_amount_untaxed
 msgid "Billed Amount Untaxed"
-msgstr ""
+msgstr "مبلغ صورت‌حساب بدون مالیات"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_product_category__property_account_billed_not_received_id
 #: model:ir.model.fields,field_description:purchase.field_res_company__account_billed_not_received_id
 msgid "Billed Not Received Account"
-msgstr ""
+msgstr "حساب کالای صورت‌حساب‌شده و دریافت‌نشده"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_product_category__property_account_billed_not_received_active
 msgid "Billed Not Received Account Active"
-msgstr ""
+msgstr "حساب کالای صورت‌حساب‌شده و دریافت‌نشده فعال است"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__qty_invoiced
@@ -990,12 +1145,12 @@ msgstr "صورتهای دریافت شده"
 #: model:ir.model.fields,field_description:purchase.field_product_category__property_account_bills_to_receive_id
 #: model:ir.model.fields,field_description:purchase.field_res_company__account_bills_to_receive_id
 msgid "Bills to Receive Account"
-msgstr ""
+msgstr "حساب صورت‌حساب‌های در انتظار دریافت"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_product_category__property_account_bills_to_receive_active
 msgid "Bills to Receive Account Active"
-msgstr ""
+msgstr "حساب صورت‌حساب‌های در انتظار دریافت فعال است"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__user_id
@@ -1038,7 +1193,7 @@ msgstr "سفارش خرید لغو شده #"
 #. odoo-python
 #: code:addons/purchase/models/purchase_order_line.py:0
 msgid "Cannot delete a purchase order line which is in state “%s”."
-msgstr ""
+msgstr "امکان حذف سطر سفارش خریدی که در حالت «%s» است وجود ندارد."
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
@@ -1101,7 +1256,7 @@ msgstr "تایید سفارش"
 #. module: purchase
 #: model:ir.actions.server,name:purchase.action_confirm_rfqs
 msgid "Confirm RFQ"
-msgstr ""
+msgstr "تأیید درخواست پیش‌فاکتور"
 
 #. module: purchase
 #: model:ir.model.fields.selection,name:purchase.selection__res_company__po_double_validation__one_step
@@ -1112,7 +1267,7 @@ msgstr "تایید سفارش خرید در یک گام"
 #. odoo-javascript
 #: code:addons/purchase/static/src/js/tours/purchase.js:0
 msgid "Confirm the price."
-msgstr ""
+msgstr "قیمت را تأیید کنید."
 
 #. module: purchase
 #. odoo-javascript
@@ -1141,12 +1296,12 @@ msgstr "اتصال به نرم افزار شما"
 #: model_terms:ir.ui.view,arch_db:purchase.report_purchaseorder_document
 #: model_terms:ir.ui.view,arch_db:purchase.report_purchasequotation_document
 msgid "Connect your software"
-msgstr ""
+msgstr "نرم‌افزار خود را"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__consolidation_currency_id
 msgid "Consolidation Currency"
-msgstr ""
+msgstr "ارز تلفیق"
 
 #. module: purchase
 #: model:ir.model,name:purchase.model_res_partner
@@ -1224,7 +1379,7 @@ msgstr "آدرس پرتال مشتری"
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_bill_line_match_search
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_line_list_invoice
 msgid "Date"
-msgstr ""
+msgstr "تاریخ"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__date_calendar_start
@@ -1258,7 +1413,7 @@ msgstr "روز برای تایید"
 #. odoo-javascript
 #: code:addons/purchase/static/src/views/purchase_dashboard.xml:0
 msgid "Days to Order"
-msgstr ""
+msgstr "روز تا سفارش"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_report__delay_pass
@@ -1321,7 +1476,7 @@ msgstr "توصیف"
 #: model:ir.model.fields,help:purchase.field_purchase_bill_line_match__qty_to_invoice_raw
 msgid ""
 "Difference between demand and quantity but not affected by invoice policy"
-msgstr ""
+msgstr "اختلاف بین مقدار درخواستی و مقدار، بدون تأثیرپذیری از سیاست صدور فاکتور"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_history_tree
@@ -1344,12 +1499,12 @@ msgstr "تخفیف:"
 #: model:ir.model.fields,field_description:purchase.field_account_bank_statement_line__display_auto_complete_field
 #: model:ir.model.fields,field_description:purchase.field_account_move__display_auto_complete_field
 msgid "Display Auto Complete Field"
-msgstr ""
+msgstr "نمایش فیلد تکمیل خودکار"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_line_match__display_matching_tag
 msgid "Display Matching Tag"
-msgstr ""
+msgstr "نمایش برچسب تطبیق"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_account_accrued_orders_wizard__display_name
@@ -1390,7 +1545,7 @@ msgstr "حساب تحلیلی توزیعی"
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__document_tax_mode
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__document_tax_mode
 msgid "Document Tax Mode"
-msgstr ""
+msgstr "حالت مالیات سند"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_account_analytic_applicability__business_domain
@@ -1406,7 +1561,7 @@ msgstr "مقدار دوبار تایید شده"
 #. odoo-python
 #: code:addons/purchase/wizard/bill_to_po_wizard.py:0
 msgid "Down Payment (ref: %(ref)s)"
-msgstr ""
+msgstr "پیش‌پرداخت (مرجع: %(ref)s)"
 
 #. module: purchase
 #. odoo-python
@@ -1425,6 +1580,8 @@ msgid ""
 "Drag and drop the request for quotation PDF file into your list of "
 "quotations in Odoo. Enjoy the automation!"
 msgstr ""
+"کافی است فایل PDF درخواست پیش‌فاکتور را به بخش پیش‌فاکتورهای اودو بکشید و رها "
+"کنید. بقیه مراحل را به اتوماسیون بسپارید!"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__dest_address_id
@@ -1444,25 +1601,31 @@ msgstr "سفارش تکراری"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
 msgid "Enter a Description..."
-msgstr ""
+msgstr "توضیحات را وارد کنید..."
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__date_planned
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__date_planned
 msgid "Expected Arrival"
-msgstr ""
+msgstr "تاریخ تحویل مورد انتظار"
 
 #. module: purchase
 #: model:ir.model.fields,help:purchase.field_purchase_order__date_planned
 msgid ""
 "Expected delivery date of goods by the vendor based on the latest information"
-msgstr ""
+msgstr "تاریخ مورد انتظار تحویل کالا توسط فروشنده بر اساس آخرین اطلاعات"
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/models/purchase_order_line.py:0
 msgid "Extra line with %s "
 msgstr "سطر اضافی با %s "
+
+#. module: purchase
+#. odoo-python
+#: code:addons/purchase/models/purchase_order.py:0
+msgid "Failed to send the email."
+msgstr ""
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__fiscal_position_id
@@ -1473,12 +1636,12 @@ msgstr "موقعیت مالی"
 #. module: purchase
 #: model:portal.entry,description:purchase.portal_purchase_orders
 msgid "Follow orders you have to fulfill"
-msgstr ""
+msgstr "سفارش‌هایی را که باید انجام دهید پیگیری کنید"
 
 #. module: purchase
 #: model:portal.entry,description:purchase.portal_rfq
 msgid "Follow your Requests for Quotation"
-msgstr ""
+msgstr "درخواست‌های پیش‌فاکتور خود را پیگیری کنید"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__message_follower_ids
@@ -1493,13 +1656,13 @@ msgstr "پیروان (شرکاء)"
 #. module: purchase
 #: model:ir.model.constraint,message:purchase.constraint_purchase_order_line_non_accountable_null_fields
 msgid "Forbidden values on non-accountable purchase order line"
-msgstr ""
+msgstr "مقادیر غیرمجاز در سطر غیرحسابداری سفارش خرید"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.product_product_purchase_tree_view
 #: model_terms:ir.ui.view,arch_db:purchase.product_template_purchase_tree_view
 msgid "Forecasted"
-msgstr ""
+msgstr "پیش‌بینی‌شده"
 
 #. module: purchase
 #. odoo-python
@@ -1511,7 +1674,7 @@ msgstr "از %s"
 #. odoo-python
 #: code:addons/purchase/models/account_invoice.py:0
 msgid "From Electronic Document"
-msgstr ""
+msgstr "از سند الکترونیکی"
 
 #. module: purchase
 #: model:ir.model.fields.selection,name:purchase.selection__purchase_order__invoice_status__invoiced
@@ -1521,7 +1684,7 @@ msgstr "کامل صورتحساب شده"
 #. module: purchase
 #: model:ir.model.fields.selection,name:purchase.selection__purchase_order__receipt_status__full
 msgid "Fully Received"
-msgstr ""
+msgstr "به‌طور کامل دریافت‌شده"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_view_search
@@ -1551,6 +1714,8 @@ msgid ""
 "Goods are tangible materials and merchandise you provide.\n"
 "A service is a non-material product you provide."
 msgstr ""
+"کالاها اقلام و اجناس ملموسی هستند که ارائه می‌دهید.\n"
+"خدمت محصولی غیرمادی است که ارائه می‌دهید."
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_report__weight
@@ -1620,6 +1785,8 @@ msgid ""
 "If enabled, activates 3-way matching on vendor bills : the items must be "
 "received in order to pay the invoice."
 msgstr ""
+"این گزینه تطبیق 3 مرحله‌ای را برای صورتحساب‌های فروشنده فعال می‌کند: برای "
+"پرداخت فاکتور، ابتدا باید اقلام دریافت شده باشند."
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.res_config_settings_view_form_purchase
@@ -1627,6 +1794,7 @@ msgid ""
 "If installed, the product variants will be added to purchase orders through "
 "a grid entry."
 msgstr ""
+"در صورت نصب، گونه‌های محصول از طریق ورود جدولی به سفارش‌های خرید اضافه می‌شوند."
 
 #. module: purchase
 #. odoo-python
@@ -1641,6 +1809,8 @@ msgid ""
 "In selected purchase order to merge these details must be same\n"
 "Vendor, currency, destination, dropship address and agreement"
 msgstr ""
+"در سفارش‌های خرید انتخاب‌شده برای ادغام، این موارد باید یکسان باشند:\n"
+"فروشنده، ارز، مقصد، آدرس دراپشیپ و توافق‌نامه"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.product_view_search_catalog
@@ -1657,7 +1827,7 @@ msgstr "اینکوترمز"
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__incoterm_location
 #: model_terms:ir.ui.view,arch_db:purchase.view_partner_property_form
 msgid "Incoterm Location"
-msgstr ""
+msgstr "محل اینکوترمز"
 
 #. module: purchase
 #. odoo-javascript
@@ -1670,7 +1840,7 @@ msgstr "مقدار محصولی که می خواهید سفارش دهید را 
 #: model:ir.model.fields,help:purchase.field_account_move__purchase_warning_text
 #: model:ir.model.fields,help:purchase.field_purchase_order__purchase_warning_text
 msgid "Internal warning for the partner or the products as set by the user."
-msgstr ""
+msgstr "هشدار داخلی برای همکار یا محصولات که کاربر تنظیم کرده است."
 
 #. module: purchase
 #: model:ir.model.fields,help:purchase.field_purchase_order__incoterm_id
@@ -1713,14 +1883,14 @@ msgstr "دیر شده"
 #: model:ir.model.fields,field_description:purchase.field_account_bank_statement_line__is_purchase_matched
 #: model:ir.model.fields,field_description:purchase.field_account_move__is_purchase_matched
 msgid "Is Purchase Matched"
-msgstr ""
+msgstr "تطبیق خرید انجام شده است"
 
 #. module: purchase
 #: model:ir.model.fields,help:purchase.field_purchase_order__acknowledged
 msgid ""
 "It indicates that the vendor has acknowledged the receipt of the purchase "
 "order."
-msgstr ""
+msgstr "مشخص می‌کند که آیا فروشنده دریافت سفارش خرید را تأیید کرده است یا خیر."
 
 #. module: purchase
 #: model:ir.model,name:purchase.model_account_move
@@ -1735,7 +1905,7 @@ msgstr "آیتم روزنامه"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__label
 msgid "Label"
-msgstr ""
+msgstr "شرح"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_bill_to_po_wizard__write_uid
@@ -1766,13 +1936,13 @@ msgstr "فعالیتهای اخیر"
 #. odoo-javascript
 #: code:addons/purchase/static/src/views/purchase_dashboard.xml:0
 msgid "Late RFQ"
-msgstr ""
+msgstr "درخواست پیش‌فاکتور تأخیردار"
 
 #. module: purchase
 #. odoo-javascript
 #: code:addons/purchase/static/src/views/purchase_dashboard.xml:0
 msgid "Late Receipt"
-msgstr ""
+msgstr "دریافت تأخیردار"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.view_purchase_order_filter
@@ -1808,22 +1978,22 @@ msgstr "سطح رضایت"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_line_match__line_amount_untaxed
 msgid "Line Amount Untaxed"
-msgstr ""
+msgstr "مبلغ سطر بدون مالیات"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_line_match__line_qty
 msgid "Line Qty"
-msgstr ""
+msgstr "مقدار سطر"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_line_match__line_uom_id
 msgid "Line Uom"
-msgstr ""
+msgstr "واحد اندازه‌گیری سطر"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.res_config_settings_view_form_purchase
 msgid "Link RFQs together and compare them."
-msgstr ""
+msgstr "درخواست‌های پیش‌فاکتور را به هم پیوند دهید و با یکدیگر مقایسه کنید."
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
@@ -1843,7 +2013,7 @@ msgstr "قفل شده"
 #. module: purchase
 #: model:ir.model.fields,help:purchase.field_purchase_order__locked
 msgid "Locked Purchase Orders cannot be modified."
-msgstr ""
+msgstr "سفارش‌های خرید قفل شده قابل تغییر نیستند."
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.res_config_settings_view_form_purchase
@@ -1854,7 +2024,7 @@ msgstr "مطمئن شوید شما تنها صورتهایی که دریافت �
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.res_config_settings_view_form_purchase
 msgid "Manage blanket orders and purchase templates"
-msgstr ""
+msgstr "مدیریت سفارش‌های کلی و قالب‌های خرید"
 
 #. module: purchase
 #: model:ir.model.fields.selection,name:purchase.selection__purchase_order_line__qty_received_method__manual
@@ -1879,41 +2049,41 @@ msgstr "همخوانی"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_bill_line_match_search
 msgid "Matched"
-msgstr ""
+msgstr "تطبیق‌شده"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__matched_invoice_count
 msgid "Matched Invoices Count"
-msgstr ""
+msgstr "تعداد فاکتورهای تطبیق‌شده"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_line_match__matching_id
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_bill_line_match_search
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_bill_line_match_tree
 msgid "Matching"
-msgstr ""
+msgstr "تطبیق"
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/models/purchase_order_line.py:0
 msgid "Matching Invoices"
-msgstr ""
+msgstr "فاکتورهای تطبیق‌شده"
 
 #. module: purchase
 #: model:ir.model.fields,help:purchase.field_purchase_order__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "آیکون Material Symbols، برای مثال checklist"
 
 #. module: purchase
 #: model:ir.actions.server,name:purchase.action_merger
 msgid "Merge RFQs"
-msgstr ""
+msgstr "ادغام درخواست‌های پیش‌فاکتور"
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/models/purchase_order.py:0
 msgid "Merged RFQs"
-msgstr ""
+msgstr "درخواست‌های پیش‌فاکتور ادغام شده"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__message_has_error
@@ -1951,13 +2121,13 @@ msgstr "حداقل مقداری که برای آن تایید مضاعف لاز�
 #. module: purchase
 #: model:ir.model.constraint,message:purchase.constraint_purchase_order_line_accountable_required_fields
 msgid "Missing required fields on accountable purchase order line."
-msgstr ""
+msgstr "فیلدهای الزامی در سطر حسابداری سفارش خرید تکمیل نشده‌اند."
 
 #. module: purchase
 #. odoo-javascript
 #: code:addons/purchase/static/src/views/purchase_dashboard.xml:0
 msgid "My"
-msgstr ""
+msgstr "من"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_view_search
@@ -1974,7 +2144,7 @@ msgstr "موعد نهای فعالیت من"
 #. odoo-javascript
 #: code:addons/purchase/static/src/views/purchase_dashboard.xml:0
 msgid "My Days to Order"
-msgstr ""
+msgstr "روزهای من تا سفارش"
 
 #. module: purchase
 #. odoo-javascript
@@ -1992,13 +2162,13 @@ msgstr "درخواست های استعلام قیمت دیر شده من"
 #. odoo-javascript
 #: code:addons/purchase/static/src/views/purchase_dashboard.xml:0
 msgid "My Late Receipt POs"
-msgstr ""
+msgstr "سفارش‌های خرید با دریافت تأخیردار من"
 
 #. module: purchase
 #. odoo-javascript
 #: code:addons/purchase/static/src/views/purchase_dashboard.xml:0
 msgid "My Not Acknowledged POs"
-msgstr ""
+msgstr "سفارش‌های خرید تأییدنشده من"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_view_search
@@ -2025,7 +2195,7 @@ msgstr "نام"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
 msgid "Name, TIN, Email, or Reference"
-msgstr ""
+msgstr "نام، شناسه مالیاتی، ایمیل، یا شماره ارجاع"
 
 #. module: purchase
 #. odoo-javascript
@@ -2070,18 +2240,18 @@ msgstr "نوع فعالیت بعدی"
 #. module: purchase
 #: model:res.groups.privilege,placeholder:purchase.res_groups_privilege_purchase
 msgid "No"
-msgstr ""
+msgstr "خیر"
 
 #. module: purchase
 #. odoo-javascript
 #: code:addons/purchase/static/src/product_catalog/kanban_renderer.xml:0
 msgid "No Products for the selected Vendor."
-msgstr ""
+msgstr "برای فروشنده انتخاب شده محصولی وجود ندارد."
 
 #. module: purchase
 #: model_terms:ir.actions.act_window,help:purchase.action_purchase_order_report_all
 msgid "No Purchase Analysis"
-msgstr ""
+msgstr "تحلیل خرید وجود ندارد"
 
 #. module: purchase
 #. odoo-python
@@ -2102,7 +2272,7 @@ msgstr "سفارش خرید پیدا نشد بیایید یکی ایجاد کن�
 #. module: purchase
 #: model_terms:ir.actions.act_window,help:purchase.action_purchase_history
 msgid "No purchase order were made for this product yet!"
-msgstr ""
+msgstr "هنوز هیچ سفارش خریدی برای این محصول ثبت نشده است!"
 
 #. module: purchase
 #: model_terms:ir.actions.act_window,help:purchase.purchase_rfq
@@ -2112,7 +2282,7 @@ msgstr "هیچ درخواستی برای استعلام قیمت یافت نشد
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__non_deductible_tax
 msgid "Non Deductible Tax"
-msgstr ""
+msgstr "مالیات غیرقابل کسر"
 
 #. module: purchase
 #: model:ir.model.fields.selection,name:purchase.selection__purchase_order__priority__0
@@ -2129,17 +2299,17 @@ msgstr "تایید نشده است"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__qty_to_invoice_raw
 msgid "Not Invoiced Quantity"
-msgstr ""
+msgstr "مقدار فاکتورنشده"
 
 #. module: purchase
 #: model:ir.model.fields.selection,name:purchase.selection__purchase_order__receipt_status__pending
 msgid "Not Received"
-msgstr ""
+msgstr "دریافت‌نشده"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.portal_my_purchase_order
 msgid "Not using Odoo?"
-msgstr ""
+msgstr "از اودو استفاده نمی‌کنید؟"
 
 #. module: purchase
 #: model:ir.model.fields.selection,name:purchase.selection__purchase_order_line__display_type__line_note
@@ -2266,6 +2436,81 @@ msgid ""
 "etc.\n"
 "\n"
 msgstr ""
+"زنجیره تأمین اودو\n"
+"-----------------\n"
+"\n"
+"فرایند درخواست تا پرداخت را خودکار کنید و صورت‌حساب‌ها را با\n"
+"<a href=\"https://www.odoo.com/app/purchase\">زنجیره تأمین متن‌باز</a> اودو "
+"کنترل کنید.\n"
+"\n"
+"پیشنهادهای تدارکات را خودکار کنید، درخواست پیش‌فاکتور ارسال کنید، سفارش‌های "
+"خرید را\n"
+"پیگیری کنید، اطلاعات فروشندگان را مدیریت کنید، دریافت محصولات را کنترل کنید و\n"
+"صورت‌حساب‌های فروشندگان را بررسی کنید.\n"
+"\n"
+"پیشنهادهای خودکار تدارکات\n"
+"----------------------------------\n"
+"\n"
+"با قوانین تدارکات، سطح موجودی را کاهش دهید. پیشنهاد خرید مناسب را در زمان "
+"مناسب\n"
+"دریافت کنید تا سطح موجودی شما کاهش یابد. عملکرد خرید و موجودی خود را با "
+"قوانین\n"
+"تدارکات مبتنی بر سطح موجودی، قوانین لجستیکی، سفارش‌های فروش، سفارش‌های ساخت\n"
+"پیش‌بینی‌شده و غیره بهبود دهید.\n"
+"\n"
+"درخواست‌های پیش‌فاکتور یا سفارش‌های خرید را تنها با یک کلیک برای فروشنده ارسال "
+"کنید.\n"
+"از سفارش خرید به دریافت‌های محصول و صورت‌حساب‌ها دسترسی داشته باشید.\n"
+"\n"
+"مناقصه‌های خرید\n"
+"----------------\n"
+"\n"
+"مناقصه‌های خرید برگزار کنید، پاسخ فروشندگان را در فرایند وارد کنید و\n"
+"پیشنهادها را با هم مقایسه کنید. بهترین پیشنهاد را انتخاب کنید و به‌راحتی "
+"سفارش خرید ارسال کنید.\n"
+"سپس با گزارش‌گیری، کیفیت فروشندگان خود را تحلیل کنید.\n"
+"\n"
+"\n"
+"یکپارچگی با ایمیل\n"
+"------------------\n"
+"\n"
+"همه مکاتبات فروشندگان را روی سفارش‌های خرید (یا درخواست‌های پیش‌فاکتور) یکپارچه "
+"کنید تا\n"
+"ردیابی دقیقی بر مذاکرات یا مشکلات خدمات پس از فروش داشته باشید. از ماژول\n"
+"مدیریت شکایات برای پیگیری مشکلات مربوط به فروشندگان استفاده کنید.\n"
+"\n"
+"قیمت استاندارد، میانگین قیمت، FIFO\n"
+"-----------------------------------\n"
+"\n"
+"روش بهای تمام‌شده‌ای را به کار ببرید که با کسب‌وکار شما سازگار است: قیمت "
+"استاندارد، میانگین\n"
+"قیمت، FIFO یا LIFO. اسناد حسابداری و ارزش‌گذاری صحیح موجودی را به‌صورت\n"
+"بلادرنگ دریافت کنید؛ اودو همه چیز را به‌طور شفاف برای شما مدیریت می‌کند.\n"
+"\n"
+"درون‌بُرد لیست قیمت فروشندگان\n"
+"---------------------------------\n"
+"\n"
+"با استفاده از بهترین قیمت‌ها، تصمیم‌های خرید هوشمندانه بگیرید. لیست قیمت "
+"فروشندگان را\n"
+"به‌آسانی درون‌بُرد کنید تا بر اساس تخفیف‌ها، قیمت‌های وابسته به مقدار و شرایط "
+"ویژه\n"
+"قرارداد، تصمیم‌های خرید هوشمندانه‌تری بگیرید. حتی می‌توانید قیمت فروش خود را\n"
+"بر اساس قیمت‌های فروشنده تعیین کنید.\n"
+"\n"
+"کنترل محصولات و صورت‌حساب‌ها\n"
+"-----------------------------\n"
+"\n"
+"هیچ محصول یا سفارشی جا نمی‌ماند؛ کنترل موجودی به شما امکان می‌دهد سفارش‌های\n"
+"معوق، مرجوعی‌ها، دریافت محصول و کنترل کیفیت را مدیریت کنید. روش کنترل\n"
+"مناسب را بر اساس نیاز خود انتخاب کنید.\n"
+"\n"
+"صورت‌حساب‌های فروشندگان را بدون زحمت کنترل کنید. روش مناسب را بر اساس\n"
+"نیاز خود انتخاب کنید: پیش‌نویس صورت‌حساب‌ها را بر اساس سفارش‌های خرید یا دریافت "
+"محصولات\n"
+"از پیش ایجاد کنید، صورت‌حساب‌ها را به‌صورت دستی ایجاد کرده و سطرها را از "
+"سفارش‌های خرید\n"
+"درون‌بُرد کنید و غیره.\n"
+"\n"
 
 #. module: purchase
 #: model:ir.model.fields.selection,name:purchase.selection__product_template__purchase_method__purchase
@@ -2311,7 +2556,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/purchase/models/purchase_order.py:0
 msgid "Only a purchase manager can approve this purchase order."
-msgstr ""
+msgstr "فقط مدیر خرید می‌تواند این سفارش خرید را تأیید کند."
 
 #. module: purchase
 #. odoo-python
@@ -2330,7 +2575,7 @@ msgstr "تاریخ سفارش"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_line_search
 msgid "Order DeadLine: Last 365 Days"
-msgstr ""
+msgstr "موعد نهایی سفارش: 365 روز گذشته"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__date_order
@@ -2343,7 +2588,7 @@ msgstr "موعد نهایی سفارش"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.view_purchase_order_search
 msgid "Order Deadline: Last 365 Days"
-msgstr ""
+msgstr "موعد نهایی سفارش: 365 روز گذشته"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__order_line
@@ -2368,6 +2613,8 @@ msgid ""
 "Ordered quantity not invoiced. This may or may not include quantities that "
 "won't be invoiced, depending on the product's Control Policy."
 msgstr ""
+"مقدار سفارش‌داده‌شده‌ای که فاکتور نشده است. بسته به سیاست کنترلی محصول، این "
+"مقدار ممکن است شامل مقادیری باشد که فاکتور نخواهند شد."
 
 #. module: purchase
 #: model:ir.ui.menu,name:purchase.menu_procurement_management
@@ -2380,37 +2627,37 @@ msgstr "سفارشات"
 #. odoo-python
 #: code:addons/purchase/models/purchase_order.py:0
 msgid "Order due %(date)s"
-msgstr ""
+msgstr "سررسید سفارش %(date)s"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
 msgid "Other Info"
-msgstr ""
+msgstr "اطلاعات دیگر"
 
 #. module: purchase
 #: model:portal.entry,name:purchase.portal_purchase_orders
 msgid "Our Orders"
-msgstr ""
+msgstr "سفارش‌های ما"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.view_move_form_inherit_purchase
 msgid "PO Matching"
-msgstr ""
+msgstr "تطبیق سفارش خرید"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_bill_line_match_tree
 msgid "PO Qty"
-msgstr ""
+msgstr "تعداد سفارش خرید"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__parent_id
 msgid "Parent Section Line"
-msgstr ""
+msgstr "سطر بخش والد"
 
 #. module: purchase
 #: model:ir.model.fields.selection,name:purchase.selection__purchase_order__receipt_status__partial
 msgid "Partially Received"
-msgstr ""
+msgstr "به‌طور جزئی دریافت‌شده"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_bill_to_po_wizard__partner_id
@@ -2441,23 +2688,25 @@ msgid ""
 "Please select at least two purchase orders with state RFQ and RFQ sent to "
 "merge."
 msgstr ""
+"لطفاً برای ادغام، حداقل دو سفارش خرید با وضعیت «درخواست پیش‌فاکتور» یا «"
+"درخواست پیش‌فاکتور ارسال‌شده» انتخاب کنید."
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/models/purchase_bill_line_match.py:0
 msgid "Please select bill lines with the same vendor."
-msgstr ""
+msgstr "لطفاً سطرهای صورت‌حسابی را انتخاب کنید که فروشنده یکسانی داشته باشند."
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/models/purchase_bill_line_match.py:0
 msgid "Please select purchase order lines with the same vendor."
-msgstr ""
+msgstr "لطفاً سطرهای سفارش خریدی را انتخاب کنید که فروشنده یکسانی دارند."
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_line_match__pol_id
 msgid "Pol"
-msgstr ""
+msgstr "سطر سفارش خرید"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__access_url
@@ -2467,7 +2716,7 @@ msgstr "آدرس دسترسی پرتال"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__prepaid_expense
 msgid "Prepaid Expense"
-msgstr ""
+msgstr "هزینه پیش‌پرداخت"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
@@ -2527,17 +2776,17 @@ msgstr "نوع محصول"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_line_match__product_uom_price
 msgid "Product Uom Price"
-msgstr ""
+msgstr "قیمت واحد اندازه‌گیری محصول"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_line_match__product_uom_qty
 msgid "Product Uom Qty"
-msgstr ""
+msgstr "تعداد واحد اندازه‌گیری محصول"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_line_match__product_uom_qty_to_invoice
 msgid "Product Uom Qty To Invoice"
-msgstr ""
+msgstr "مقدار قابل فاکتور به واحد محصول"
 
 #. module: purchase
 #: model:ir.model,name:purchase.model_product_product
@@ -2547,7 +2796,7 @@ msgstr "گونه محصول"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__product_no_variant_attribute_value_ids
 msgid "Product attribute values that do not create variants"
-msgstr ""
+msgstr "مقادیر مشخصه محصول که گونه ایجاد نمی‌کنند"
 
 #. module: purchase
 #: model:ir.actions.act_window,name:purchase.product_normal_action_puchased
@@ -2583,12 +2832,12 @@ msgstr "توافقات خرید"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_res_config_settings__module_purchase_alternative
 msgid "Purchase Alternative"
-msgstr ""
+msgstr "جایگزین خرید"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_line_match__purchase_amount_untaxed
 msgid "Purchase Amount Untaxed"
-msgstr ""
+msgstr "مبلغ خرید بدون مالیات"
 
 #. module: purchase
 #: model:ir.actions.act_window,name:purchase.action_purchase_order_report_all
@@ -2601,13 +2850,13 @@ msgstr "تحلیل خرید"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_bill_line_match_tree
 msgid "Purchase Bill Lines"
-msgstr ""
+msgstr "سطرهای صورت‌حساب خرید"
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/models/purchase_order.py:0
 msgid "Purchase Comparison for %s"
-msgstr ""
+msgstr "مقایسه خرید برای %s"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.view_product_supplier_inherit
@@ -2617,41 +2866,41 @@ msgstr "توضیحات خرید"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_res_config_settings__module_purchase_product_matrix
 msgid "Purchase Grid Entry"
-msgstr ""
+msgstr "ورود جدولی در خرید"
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/models/product.py:0
 msgid "Purchase History for %s"
-msgstr ""
+msgstr "سابقه خرید %s"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_account_move_line__purchase_line_warn_msg
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__purchase_line_warn_msg
 msgid "Purchase Line Warn Msg"
-msgstr ""
+msgstr "پیام هشدار سطر خرید"
 
 #. module: purchase
 #: model:ir.model,name:purchase.model_purchase_bill_line_match
 msgid "Purchase Line and Vendor Bill line matching view"
-msgstr ""
+msgstr "نمای تطبیق سطر خرید و سطر صورت‌حساب فروشنده"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_account_bank_statement_line__purchase_matched_ratio
 #: model:ir.model.fields,field_description:purchase.field_account_move__purchase_matched_ratio
 msgid "Purchase Matched Ratio"
-msgstr ""
+msgstr "نسبت تطبیق خرید"
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/models/account_invoice.py:0
 msgid "Purchase Matching"
-msgstr ""
+msgstr "تطبیق خرید"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_account_move_line__purchase_matching_issue_msg
 msgid "Purchase Matching Issue Msg"
-msgstr ""
+msgstr "پیام مشکل تطبیق خرید"
 
 #. module: purchase
 #. odoo-python
@@ -2743,7 +2992,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:purchase.field_account_bank_statement_line__purchase_order_name
 #: model:ir.model.fields,field_description:purchase.field_account_move__purchase_order_name
 msgid "Purchase Order Name"
-msgstr ""
+msgstr "نام سفارش خرید"
 
 #. module: purchase
 #. odoo-python
@@ -2768,14 +3017,14 @@ msgstr "گزارش خرید"
 #: model:ir.model.fields,field_description:purchase.field_account_bank_statement_line__purchase_vendor_bill_id
 #: model:ir.model.fields,field_description:purchase.field_account_move__purchase_vendor_bill_id
 msgid "Purchase Vendor Bill"
-msgstr ""
+msgstr "صورتحساب فروشنده (خرید)"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_account_bank_statement_line__purchase_warning_text
 #: model:ir.model.fields,field_description:purchase.field_account_move__purchase_warning_text
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__purchase_warning_text
 msgid "Purchase Warning"
-msgstr ""
+msgstr "هشدار خرید"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_res_config_settings__group_warning_purchase
@@ -2795,12 +3044,12 @@ msgstr "سفارشات خرید که شامل سطری هستند که فاکت�
 #. module: purchase
 #: model:ir.module.module,summary:base.module_purchase
 msgid "Purchase orders, tenders and agreements"
-msgstr ""
+msgstr "سفارش‌های خرید، مناقصه‌ها و توافق‌نامه‌ها"
 
 #. module: purchase
 #: model:ir.actions.server,name:purchase.purchase_send_reminder_mail_ir_actions_server
 msgid "Purchase reminder"
-msgstr ""
+msgstr "یادآوری خرید"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.res_config_settings_view_form_purchase
@@ -2812,17 +3061,17 @@ msgstr ""
 #. module: purchase
 #: model:mail.template,name:purchase.email_template_edi_purchase_done
 msgid "Purchase: Purchase Order"
-msgstr ""
+msgstr "خرید: سفارش خرید"
 
 #. module: purchase
 #: model:mail.template,name:purchase.email_template_edi_purchase
 msgid "Purchase: Request For Quotation"
-msgstr ""
+msgstr "خرید: درخواست پیش‌فاکتور"
 
 #. module: purchase
 #: model:mail.template,name:purchase.email_template_edi_purchase_reminder
 msgid "Purchase: Vendor Reminder"
-msgstr ""
+msgstr "خرید: یادآوری به فروشنده"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_product_product__purchased_product_qty
@@ -2840,6 +3089,8 @@ msgid ""
 "Purchased in the last 365 days. Incoming represents confirmed purchase "
 "orders not received, or partially received"
 msgstr ""
+"خریداری‌شده در 365 روز گذشته. «ورودی» شامل سفارش‌های خرید تأییدشده‌ای است که "
+"دریافت نشده یا بخشی از آن‌ها دریافت شده است"
 
 #. module: purchase
 #. odoo-python
@@ -2853,7 +3104,7 @@ msgstr "خریدها"
 #. module: purchase
 #: model:ir.model,name:purchase.model_purchase_bill_union
 msgid "Purchases & Bills Union"
-msgstr ""
+msgstr "الحاق صورت‌حساب‌ها و خریدها"
 
 #. module: purchase
 #: model:ir.model.fields,help:purchase.field_purchase_order__dest_address_id
@@ -2887,12 +3138,12 @@ msgstr "تعداد دریافت شده"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_line_match__qty_to_invoice_raw
 msgid "Qty not invoiced"
-msgstr ""
+msgstr "تعداد فاکتورنشده"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_line_list_invoice
 msgid "Qty to Invoice"
-msgstr ""
+msgstr "تعداد قابل فاکتور"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_report__qty_to_be_billed
@@ -2903,7 +3154,7 @@ msgstr "تعداد برای صورتحساب شدن"
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_line_match__qty_to_invoice
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_bill_line_match_tree
 msgid "Qty to invoice"
-msgstr ""
+msgstr "تعداد قابل فاکتور"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__product_qty
@@ -2919,6 +3170,8 @@ msgid ""
 "Quantity on hand minus outgoing quantity from Sales Orders plus incoming "
 "quantity from Purchase Orders"
 msgstr ""
+"موجودی در دست، منهای مقدار خروجی سفارش‌های فروش، به‌علاوه مقدار ورودی سفارش‌های "
+"خرید"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
@@ -2953,13 +3206,13 @@ msgstr "درخواست قیمت ارسال شد"
 #. odoo-python
 #: code:addons/purchase/models/purchase_order.py:0
 msgid "RFQ merged with %(oldest_rfq_name)s and %(cancelled_rfq)s"
-msgstr ""
+msgstr "درخواست پیش‌فاکتور با %(oldest_rfq_name)s و %(cancelled_rfq)s ادغام شد"
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/models/purchase_order.py:0
 msgid "RFQ merged with %s"
-msgstr ""
+msgstr "درخواست پیش‌فاکتور با %s ادغام شد"
 
 #. module: purchase
 #: model:ir.actions.act_window,name:purchase.act_res_partner_2_purchase_order
@@ -2969,7 +3222,7 @@ msgstr "درخواست های پیش فاکتور و خریدها"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__consolidation_rate
 msgid "Rate"
-msgstr ""
+msgstr "نرخ"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__rating_ids
@@ -2979,7 +3232,7 @@ msgstr "رتبه‌ها"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.portal_my_purchase_order
 msgid "Read the documentation"
-msgstr ""
+msgstr "با مراجعه به اسناد راهنما،"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__receipt_reminder_email
@@ -2992,13 +3245,13 @@ msgstr "یادآوری رسید"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__receipt_status
 msgid "Receipt Status"
-msgstr ""
+msgstr "وضعیت دریافت"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_view_tree
 msgid "Receive"
-msgstr ""
+msgstr "دریافت"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__qty_received_at_date
@@ -3045,7 +3298,7 @@ msgstr "مرجع‌"
 #: model_terms:ir.ui.view,arch_db:purchase.view_purchase_bill_union_list_invoice
 #: model_terms:ir.ui.view,arch_db:purchase.view_purchase_bill_union_tree
 msgid "Reference Document"
-msgstr ""
+msgstr "مرجع سند"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_report__uom_id
@@ -3135,6 +3388,8 @@ msgid ""
 "time                                     and previous information from the "
 "RFQ."
 msgstr ""
+"بازنشانی به تاریخ امروز برای محاسبه دوباره تاریخ تحویل مورد انتظار بر اساس "
+"زمان انتظار موجود و اطلاعات قبلی درخواست پیش‌فاکتور."
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__activity_user_id
@@ -3150,7 +3405,7 @@ msgstr "خطای تحویل پیامک"
 #. odoo-javascript
 #: code:addons/purchase/static/src/js/tours/purchase.js:0
 msgid "Save the line."
-msgstr ""
+msgstr "سطر را ذخیره کنید."
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_portal_content
@@ -3167,7 +3422,7 @@ msgstr "جستجوی سفارش خرید"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.view_purchase_bill_union_filter
 msgid "Search Reference Document"
-msgstr ""
+msgstr "جستجوی سند مرجع"
 
 #. module: purchase
 #: model:ir.model.fields.selection,name:purchase.selection__purchase_order_line__display_type__line_section
@@ -3188,43 +3443,44 @@ msgstr "توکن امنیتی"
 #. odoo-python
 #: code:addons/purchase/models/purchase_bill_line_match.py:0
 msgid "Select Vendor Bill lines to add to a Purchase Order"
-msgstr ""
+msgstr "سطرهای صورت‌حساب فروشنده را برای افزودن به سفارش خرید انتخاب کنید"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
 msgid "Select a Product"
-msgstr ""
+msgstr "یک محصول انتخاب کنید"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.view_move_form_inherit_purchase
 msgid "Select a purchase document"
-msgstr ""
+msgstr "یک سند خرید را انتخاب کنید"
 
 #. module: purchase
 #. odoo-javascript
 #: code:addons/purchase/static/src/js/tours/purchase.js:0
 msgid "Select price"
-msgstr ""
+msgstr "قیمت را انتخاب کنید"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__selected_seller_id
 msgid "Selected Seller"
-msgstr ""
+msgstr "فروشنده انتخاب‌شده"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.res_config_settings_view_form_purchase
 msgid "Sell and purchase products in different units of measure or packagings"
 msgstr ""
+"محصولات را با واحدهای اندازه‌گیری یا بسته‌بندی‌های مختلف بفروشید و بخرید"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
 msgid "Send PO"
-msgstr ""
+msgstr "ارسال سفارش خرید"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
 msgid "Send RFQ"
-msgstr ""
+msgstr "ارسال درخواست پیش‌فاکتور"
 
 #. module: purchase
 #: model:ir.actions.server,name:purchase.action_purchase_send_reminder
@@ -3239,7 +3495,7 @@ msgstr "برای تایید تحویل، یک ایمیل یادآوری خودک
 #. module: purchase
 #: model:ir.actions.act_window,name:purchase.action_purchase_order_mass_mail
 msgid "Send by mail"
-msgstr ""
+msgstr "ارسال با ایمیل"
 
 #. module: purchase
 #. odoo-javascript
@@ -3255,18 +3511,20 @@ msgstr "ارسال"
 #. module: purchase
 #: model:mail.template,description:purchase.email_template_edi_purchase
 msgid "Sent manually to vendor to request a quotation"
-msgstr ""
+msgstr "برای درخواست پیش‌فاکتور به صورت دستی به فروشنده ارسال می‌شود"
 
 #. module: purchase
 #: model:mail.template,description:purchase.email_template_edi_purchase_done
 msgid "Sent to vendor with the purchase order in attachment"
-msgstr ""
+msgstr "این ایمیل با پیوست سفارش خرید مربوطه به فروشنده ارسال می‌شود"
 
 #. module: purchase
 #: model:mail.template,description:purchase.email_template_edi_purchase_reminder
 msgid ""
 "Sent to vendors before expected arrival, based on the purchase order setting"
 msgstr ""
+"این ایمیل پیش از تاریخ دریافت مورد انتظار و بر اساس تنظیمات سفارش خرید برای "
+"فروشندگان ارسال می‌شود"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__sequence
@@ -3292,18 +3550,18 @@ msgstr "اشتراک‌گذاری"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__show_comparison
 msgid "Show Comparison"
-msgstr ""
+msgstr "نمایش مقایسه"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__show_receive_button
 msgid "Show Receive Button"
-msgstr ""
+msgstr "نمایش دکمه دریافت"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_view_search
 #: model_terms:ir.ui.view,arch_db:purchase.view_purchase_order_filter
 msgid "Show all records whose next activity date is past"
-msgstr ""
+msgstr "نمایش تمام رکوردهایی که تاریخ فعالیت بعدی آنها سپری شده است"
 
 #. module: purchase
 #. odoo-python
@@ -3312,6 +3570,7 @@ msgid ""
 "Some order lines are missing a product, you need to correct them before "
 "going further."
 msgstr ""
+"برخی از سطرهای سفارش فاقد محصول هستند؛ پیش از ادامه باید آن‌ها را اصلاح کنید."
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_union__reference
@@ -3328,7 +3587,7 @@ msgstr "ستاره دار"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.portal_my_purchase_order
 msgid "Start on Odoo"
-msgstr ""
+msgstr "شروع کار با اودو"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_line_match__state
@@ -3360,12 +3619,12 @@ msgstr ""
 #. module: purchase
 #: model:ir.model.fields.selection,name:purchase.selection__purchase_order_line__display_type__line_subsection
 msgid "Subsection"
-msgstr ""
+msgstr "زیربخش"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
 msgid "Subsection Name"
-msgstr ""
+msgstr "نام زیربخش"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__price_subtotal
@@ -3422,12 +3681,12 @@ msgstr "مالیات کشور"
 #. module: purchase
 #: model:ir.model.fields.selection,name:purchase.selection__purchase_order__document_tax_mode__tax_excluded
 msgid "Tax Excl."
-msgstr ""
+msgstr "بدون مالیات"
 
 #. module: purchase
 #: model:ir.model.fields.selection,name:purchase.selection__purchase_order__document_tax_mode__tax_included
 msgid "Tax Incl."
-msgstr ""
+msgstr "با احتساب مالیات"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__tax_totals
@@ -3443,12 +3702,12 @@ msgstr "روش گردکردن محاسبه مالیات"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
 msgid "Tax excl.:"
-msgstr ""
+msgstr "بدون مالیات:"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
 msgid "Tax incl.:"
-msgstr ""
+msgstr "با احتساب مالیات:"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__amount_tax
@@ -3469,7 +3728,7 @@ msgstr "فیلد فنی برای منظور UX."
 #. module: purchase
 #: model:ir.model.fields,help:purchase.field_purchase_order_line__technical_price_unit
 msgid "Technical field for price computation"
-msgstr ""
+msgstr "فیلد فنی برای محاسبه قیمت"
 
 #. module: purchase
 #: model:ir.model.fields,help:purchase.field_purchase_order__tax_country_id
@@ -3477,23 +3736,26 @@ msgid ""
 "Technical field to filter the available taxes depending on the fiscal "
 "country and fiscal position."
 msgstr ""
+"فیلد فنی برای فیلتر کردن مالیات‌های موجود بسته به کشور مالی و موقعیت مالی."
 
 #. module: purchase
 #: model:ir.model.fields,help:purchase.field_purchase_order_line__selected_seller_id
 msgid "Technical field to get the vendor pricelist used to generate this line"
 msgstr ""
+"فیلد فنی برای دریافت لیست قیمت فروشنده‌ای که برای ایجاد این سطر استفاده شده "
+"است"
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/models/product.py:0
 msgid "Template for Products"
-msgstr ""
+msgstr "قالب محصولات"
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/models/purchase_order.py:0
 msgid "Template for Requests for Quotation"
-msgstr ""
+msgstr "قالب درخواست‌های پیش‌فاکتور"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_portal_content
@@ -3517,7 +3779,7 @@ msgstr ""
 #. module: purchase
 #: model:ir.model.fields,help:purchase.field_purchase_order_line__price_unit_product_uom
 msgid "The Price of one unit of the product's Unit of Measure"
-msgstr ""
+msgstr "قیمت هر واحد از واحد اندازه‌گیری محصول"
 
 #. module: purchase
 #. odoo-python
@@ -3526,22 +3788,23 @@ msgid ""
 "The following purchase orders %(invalid_orders)s can't be received. "
 "Cancelled all receptions."
 msgstr ""
+"سفارش‌های خرید %(invalid_orders)s قابل دریافت نیستند. همه دریافت‌ها لغو شد."
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.track_po_line_template
 msgid "The ordered quantity and unit price have been updated."
-msgstr ""
+msgstr "تعداد سفارش‌داده‌شده و قیمت واحد به‌روز شد."
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.track_po_line_template
 msgid "The ordered quantity has been updated."
-msgstr ""
+msgstr "تعداد سفارش‌داده‌شده به‌روز شد."
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/models/res_partner.py:0
 msgid "The partner cannot be deleted because it is used as a dropship address"
-msgstr ""
+msgstr "این همکار قابل حذف نیست، زیرا به‌عنوان آدرس دراپ‌شیپ استفاده شده است"
 
 #. module: purchase
 #: model_terms:ir.actions.act_window,help:purchase.act_res_partner_2_purchase_order
@@ -3558,7 +3821,7 @@ msgstr ""
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.track_po_line_template
 msgid "The unit price has been updated."
-msgstr ""
+msgstr "قیمت واحد به‌روز شد."
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.portal_my_purchase_orders
@@ -3576,6 +3839,7 @@ msgstr "در حال حاضر هیچ درخواستی برای استعلام ق�
 msgid ""
 "There are no products to add to the Purchase Order. Are these Down Payments?"
 msgstr ""
+"محصولی برای افزودن به سفارش خرید وجود ندارد. آیا این‌ها پیش‌پرداخت هستند؟"
 
 #. module: purchase
 #: model_terms:ir.actions.act_window,help:purchase.action_purchase_order_report_all
@@ -3585,12 +3849,16 @@ msgid ""
 "                You can track your negotiation performance, the delivery "
 "performance of your vendors, etc"
 msgstr ""
+"این تحلیل به شما امکان می‌دهد سوابق و عملکرد خرید شرکت خود را به‌راحتی بررسی و "
+"تحلیل کنید.\n"
+"                می‌توانید عملکرد مذاکره، عملکرد تحویل فروشندگان و موارد دیگر "
+"را پیگیری کنید."
 
 #. module: purchase
 #: model:ir.model.fields,help:purchase.field_res_partner__property_purchase_currency_id
 #: model:ir.model.fields,help:purchase.field_res_users__property_purchase_currency_id
 msgid "This currency will be used for purchases from the current partner"
-msgstr ""
+msgstr "این واحد پول برای خریدهای این همکار استفاده خواهد شد"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.view_product_supplier_inherit
@@ -3601,13 +3869,13 @@ msgstr "این یادداشت به سفارش خرید اضافه می شود."
 #. odoo-python
 #: code:addons/purchase/models/account_invoice.py:0
 msgid "This vendor bill has been created from: "
-msgstr ""
+msgstr "این صورتحساب فروشنده بر اساس این موارد ایجاد شده است: "
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/models/account_invoice.py:0
 msgid "This vendor bill has been modified from: "
-msgstr ""
+msgstr "این صورتحساب فروشنده بر اساس این موارد ویرایش شده است: "
 
 #. module: purchase
 #: model_terms:ir.actions.act_window,help:purchase.act_res_partner_2_purchase_order
@@ -3638,7 +3906,7 @@ msgstr "برای موافقت"
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__price_subtotal_to_invoice
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_line_list_invoice
 msgid "To Invoice"
-msgstr ""
+msgstr "قابل فاکتور"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__qty_to_invoice
@@ -3664,13 +3932,13 @@ msgstr "جمع کل:"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_bill_line_match_tree
 msgid "Total Billed"
-msgstr ""
+msgstr "مبلغ کل صورتحساب‌شده"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.product_product_purchase_tree_view
 #: model_terms:ir.ui.view,arch_db:purchase.product_template_purchase_tree_view
 msgid "Total Forecasted"
-msgstr ""
+msgstr "مجموع پیش‌بینی‌شده"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_bill_line_match_tree
@@ -3680,7 +3948,7 @@ msgstr "جمع خریداری شده"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_history_pivot
 msgid "Total Qty purchased"
-msgstr ""
+msgstr "مجموع تعداد خریداری‌شده"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__product_uom_qty
@@ -3710,18 +3978,18 @@ msgstr "مبلغ کل"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__amount_total_cc
 msgid "Total in currency"
-msgstr ""
+msgstr "جمع کل بر حسب واحد پول"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_history_pivot
 msgid "Total purchased amount"
-msgstr ""
+msgstr "مجموع مبلغ خریداری‌شده"
 
 #. module: purchase
 #. odoo-javascript
 #: code:addons/purchase/static/src/product_catalog/kanban_renderer.xml:0
 msgid "Try removing the top filter to broaden your search"
-msgstr ""
+msgstr "برای گسترش محدوده جستجوی خود، فیلتر بالایی را حذف کنید"
 
 #. module: purchase
 #: model:ir.model.fields,help:purchase.field_purchase_order__activity_exception_decoration
@@ -3735,12 +4003,15 @@ msgid ""
 "Unable to cancel purchase order(s): %s. You must first cancel their related "
 "vendor bills."
 msgstr ""
+"امکان لغو سفارش(های) خرید وجود ندارد: %s. ابتدا باید صورتحساب‌های فروشنده "
+"مرتبط با آن‌ها را لغو کنید."
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/models/purchase_order.py:0
 msgid "Unable to cancel purchase order(s): %s. You must first unlock them."
 msgstr ""
+"امکان لغو سفارش(های) خرید وجود ندارد: %s. ابتدا باید قفل آن‌ها را باز کنید."
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_line_match__product_uom_id
@@ -3760,12 +4031,12 @@ msgstr "قیمت واحد"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__price_unit_discounted
 msgid "Unit Price (Discounted)"
-msgstr ""
+msgstr "قیمت واحد (تخفیف‌دار)"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__price_unit_product_uom
 msgid "Unit Price Product UoM"
-msgstr ""
+msgstr "قیمت واحد بر حسب واحد اندازه‌گیری محصول"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
@@ -3777,7 +4048,7 @@ msgstr "قیمت واحد:"
 #: model:ir.ui.menu,name:purchase.menu_purchase_uom_form_action
 #: model_terms:ir.ui.view,arch_db:purchase.res_config_settings_view_form_purchase
 msgid "Units & Packagings"
-msgstr ""
+msgstr "واحدها و بسته‌بندی‌ها"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
@@ -3787,18 +4058,18 @@ msgstr "باز کردن قفل"
 #. module: purchase
 #: model:ir.actions.server,name:purchase.action_unmatch_lines
 msgid "Unmatch"
-msgstr ""
+msgstr "لغو تطبیق"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_bill_line_match_search
 msgid "Unmatched"
-msgstr ""
+msgstr "تطبیق‌نشده"
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/models/purchase_order.py:0
 msgid "Unsupported operator"
-msgstr ""
+msgstr "عملگر پشتیبانی نمی‌شود"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_kpis_tree
@@ -3821,13 +4092,13 @@ msgstr "جمع کل بدون مالیات"
 #. odoo-python
 #: code:addons/purchase/models/account_invoice.py:0
 msgid "Update"
-msgstr ""
+msgstr "به‌روزرسانی"
 
 #. module: purchase
 #. odoo-javascript
 #: code:addons/purchase/static/src/components/purchase_file_uploader/purchase_file_uploader.xml:0
 msgid "Upload Bill"
-msgstr ""
+msgstr "آپلود صورت‌حساب"
 
 #. module: purchase
 #: model:ir.model.fields.selection,name:purchase.selection__purchase_order__priority__1
@@ -3840,6 +4111,8 @@ msgid ""
 "Use the above REST URL to get structured data of the purchase order in UBL "
 "format."
 msgstr ""
+"برای دریافت داده‌های ساختاریافته این سفارش خرید در قالب UBL، از نشانی REST "
+"بالا استفاده کنید."
 
 #. module: purchase
 #: model:res.groups,name:purchase.group_purchase_user
@@ -3879,13 +4152,13 @@ msgstr "فروشنده"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_union__vendor_bill_id
 msgid "Vendor Bill"
-msgstr ""
+msgstr "صورتحساب فروشنده"
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/models/purchase_bill_line_match.py:0
 msgid "Vendor Bill lines can only be added to one Purchase Order."
-msgstr ""
+msgstr "سطرهای صورت‌حساب فروشنده فقط می‌توانند به یک سفارش خرید اضافه شوند."
 
 #. module: purchase
 #: model:ir.actions.act_window,name:purchase.act_res_partner_2_supplier_invoices
@@ -3904,13 +4177,13 @@ msgstr "کشور فروشنده"
 #: model:ir.model.fields,field_description:purchase.field_res_partner__purchase_incoterm_id
 #: model:ir.model.fields,field_description:purchase.field_res_users__purchase_incoterm_id
 msgid "Vendor Incoterm"
-msgstr ""
+msgstr "اینکوترمز فروشنده"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_res_partner__purchase_incoterm_location
 #: model:ir.model.fields,field_description:purchase.field_res_users__purchase_incoterm_location
 msgid "Vendor Incoterm Location"
-msgstr ""
+msgstr "محل اینکوترمز فروشنده"
 
 #. module: purchase
 #: model:ir.ui.menu,name:purchase.menu_product_pricelist_action2_purchase
@@ -3977,17 +4250,17 @@ msgstr "صورتهای در انتظار"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.portal_my_purchase_order
 msgid "Want to import this document in Odoo?"
-msgstr ""
+msgstr "می‌خواهید این سند را در اودو وارد کنید؟"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.view_product_supplier_inherit
 msgid "Warning on Purchase Orders"
-msgstr ""
+msgstr "هشدار در سفارش‌های خرید"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.res_partner_view_purchase_buttons
 msgid "Warning on Purchase Orders and Bills"
-msgstr ""
+msgstr "هشدار در سفارش‌های خرید و صورت‌حساب‌ها"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_view_search
@@ -4006,6 +4279,11 @@ msgid ""
 "dates and keep you informed in case of any delays. To get the vendor's "
 "performance statistics, click on the OTD rate."
 msgstr ""
+"هنگام ایجاد سفارش خرید، به نرخ <i>تحویل به‌موقع</i> فروشنده توجه کنید: درصد "
+"محصولاتی که به‌موقع ارسال شده‌اند. اگر این نرخ خیلی پایین است، <i>یادآورهای "
+"خودکار</i> را فعال کنید. چند روز پیش از موعد ارسال، اودو ایمیلی برای فروشنده "
+"می‌فرستد تا تاریخ‌های ارسال را تأیید کند و در صورت هرگونه تأخیر شما را مطلع "
+"می‌کند. برای مشاهده آمار عملکرد فروشنده، روی نرخ OTD کلیک کنید."
 
 #. module: purchase
 #: model_terms:digest.tip,tip_description:purchase.digest_tip_purchase_1
@@ -4032,7 +4310,7 @@ msgstr "می توانید فروشنده ای را با نام، TIN، ایمی�
 #: code:addons/purchase/models/purchase_order.py:0
 #: code:addons/purchase/static/src/components/purchase_file_uploader/purchase_file_uploader.js:0
 msgid "You can only upload a bill for a single vendor at a time."
-msgstr ""
+msgstr "هر بار فقط می‌توانید صورت‌حساب یک فروشنده را آپلود کنید."
 
 #. module: purchase
 #. odoo-python
@@ -4047,7 +4325,7 @@ msgstr ""
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.portal_my_purchase_order
 msgid "You don't use a good CRM software?"
-msgstr ""
+msgstr "از یک نرم‌افزار CRM خوب استفاده نمی‌کنید؟"
 
 #. module: purchase
 #: model_terms:ir.actions.act_window,help:purchase.product_normal_action_puchased
@@ -4064,6 +4342,7 @@ msgstr ""
 msgid ""
 "You must select at least one Purchase Order line to match or create bill."
 msgstr ""
+"باید حداقل یک سطر سفارش خرید را برای تطبیق یا ایجاد صورتحساب انتخاب کنید."
 
 #. module: purchase
 #. odoo-python
@@ -4074,71 +4353,75 @@ msgid ""
 " Please change the company of your RFQ or remove the products from other "
 "companies (%(bad_products)s)."
 msgstr ""
+"درخواست پیش‌فاکتور شما شامل محصولاتی از شرکت %(product_company)s است، در حالی "
+"که این درخواست پیش‌فاکتور به شرکت %(quote_company)s تعلق دارد. \n"
+" لطفاً شرکت درخواست پیش‌فاکتور خود را تغییر دهید یا محصولات متعلق به شرکت‌های "
+"دیگر (%(bad_products)s) را حذف کنید."
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
 msgid "billing"
-msgstr ""
+msgstr "صورت‌حساب"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.view_product_supplier_inherit
 msgid "e.g. There is a newer version of this product."
-msgstr ""
+msgstr "مثال: نسخه جدیدتری از این محصول موجود است."
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.res_partner_view_purchase_buttons
 msgid "e.g. This vendor is on vacation until the end of August."
-msgstr ""
+msgstr "مثال: این فروشنده تا پایان مرداد در تعطیلات است."
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/models/purchase_order_line.py:0
 msgid "id"
-msgstr ""
+msgstr "id"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.bill_to_po_wizard_form
 msgid "or create new"
-msgstr ""
+msgstr "یا ایجاد جدید"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
 msgid "purchase"
-msgstr ""
+msgstr "خرید"
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/models/purchase_order.py:0
 msgid "res_id"
-msgstr ""
+msgstr "res_id"
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/models/purchase_order.py:0
 msgid "res_model"
-msgstr ""
+msgstr "res_model"
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/controllers/portal.py:0
 msgid "state"
-msgstr ""
+msgstr "وضعیت"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.report_purchaseorder_document
 #: model_terms:ir.ui.view,arch_db:purchase.report_purchasequotation_document
 msgid "to create quotes automatically."
-msgstr ""
+msgstr "متصل کنید تا پیش‌فاکتورها به صورت خودکار ایجاد شوند."
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.portal_my_purchase_order
 msgid "to learn all the ways to connect your software with"
-msgstr ""
+msgstr "روش‌های مختلف اتصال نرم‌افزار خود به اودو را بیاموزید:"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
 msgid "tracking"
-msgstr ""
+msgstr "پیگیری"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.report_purchaseorder_document
@@ -4150,7 +4433,7 @@ msgstr "با"
 #: model:mail.template,subject:purchase.email_template_edi_purchase_done
 #: model:mail.template,subject:purchase.email_template_edi_purchase_reminder
 msgid "{{ object.company_id.name }} Order (Ref {{ object.name or 'n/a' }})"
-msgstr ""
+msgstr "سفارش {{ object.company_id.name }} (مرجع {{ object.name or 'n/a' }})"
 
 #. module: purchase
 #: model:mail.template,subject:purchase.email_template_edi_purchase
@@ -4158,6 +4441,8 @@ msgid ""
 "{{ object.company_id.name }} Request for Quotation (Ref {{ object.name or 'n/"
 "a' }})"
 msgstr ""
+"درخواست پیش‌فاکتور {{ object.company_id.name }} (مرجع {{ object.name or 'n/"
+"a' }})"
 
 #~ msgid "<strong class=\"mr16\">Subtotal</strong>"
 #~ msgstr "<strong class=\"mr16\">مجموع</strong>"

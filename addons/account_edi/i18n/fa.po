@@ -8,16 +8,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~18.2\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:41+0000\n"
-"PO-Revision-Date: 2026-08-31 16:05+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-12 13:54+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/"
 "account_edi/fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: account_edi
 #: model:ir.module.module,description:base.module_account_edi
@@ -34,24 +34,32 @@ msgid ""
 "exchange (other company,\n"
 "governements, etc.)\n"
 msgstr ""
+"\n"
+"تبادل الکترونیکی داده (EDI)\n"
+"=======================================\n"
+"EDI تبادل الکترونیکی اطلاعات تجاری با استفاده از یک قالب استاندارد است.\n"
+"\n"
+"این ماژول پایه برای ورود و صدور فاکتورها در قالب‌های مختلف EDI، و\n"
+"انتقال این اسناد به طرف‌های مختلف درگیر در تبادل (شرکت‌های دیگر،\n"
+"نهادهای دولتی و غیره) است.\n"
 
 #. module: account_edi
 #. odoo-python
 #: code:addons/account_edi/models/account_move.py:0
 msgid "%(count)s Electronic invoicing error(s)"
-msgstr ""
+msgstr "%(count)s خطای فاکتور الکترونیکی"
 
 #. module: account_edi
 #. odoo-python
 #: code:addons/account_edi/models/account_move.py:0
 msgid "%(count)s Electronic invoicing info(s)"
-msgstr ""
+msgstr "%(count)s اطلاعیه فاکتور الکترونیکی"
 
 #. module: account_edi
 #. odoo-python
 #: code:addons/account_edi/models/account_move.py:0
 msgid "%(count)s Electronic invoicing warning(s)"
-msgstr ""
+msgstr "%(count)s هشدار فاکتور الکترونیکی"
 
 #. module: account_edi
 #. odoo-python
@@ -71,6 +79,8 @@ msgid ""
 "Are you sure you want to cancel this invoice without waiting for the EDI "
 "document to be canceled?"
 msgstr ""
+"آیا مطمئن هستید که می‌خواهید این فاکتور را بدون منتظر ماندن برای لغو سند EDI "
+"لغو کنید؟"
 
 #. module: account_edi
 #: model:ir.model,name:account_edi.model_ir_attachment
@@ -117,8 +127,7 @@ msgstr "لغو شد"
 msgid ""
 "Cannot deactivate (%s) on this journal because not all documents are "
 "synchronized"
-msgstr ""
-"نمی توان (%s) را در این روزنامه غیرفعال کرد زیرا همه اسناد همگام نیستند"
+msgstr "نمی توان (%s) را در این روزنامه غیرفعال کرد زیرا همه اسناد همگام نیستند"
 
 #. module: account_edi
 #: model:ir.model.fields,field_description:account_edi.field_account_edi_format__code
@@ -229,7 +238,7 @@ msgstr "Edi نمایش دکمه لغو"
 #: model:ir.model.fields,field_description:account_edi.field_account_bank_statement_line__edi_show_force_cancel_button
 #: model:ir.model.fields,field_description:account_edi.field_account_move__edi_show_force_cancel_button
 msgid "Edi Show Force Cancel Button"
-msgstr ""
+msgstr "نمایش دکمه لغو اجباری EDI"
 
 #. module: account_edi
 #: model:ir.model.fields,field_description:account_edi.field_account_bank_statement_line__edi_web_services_to_process
@@ -270,7 +279,7 @@ msgstr "خطا"
 #. module: account_edi
 #: model_terms:ir.ui.view,arch_db:account_edi.view_move_form_inherit
 msgid "Force Cancel"
-msgstr ""
+msgstr "لغو اجباری"
 
 #. module: account_edi
 #: model:ir.model.fields,field_description:account_edi.field_account_edi_document__edi_format_name
@@ -298,7 +307,7 @@ msgstr "شناسه"
 #. module: account_edi
 #: model:ir.module.module,shortdesc:base.module_account_edi
 msgid "Import/Export Invoices From XML/PDF"
-msgstr ""
+msgstr "وارد کردن/خروجی گرفتن فاکتورها از XML/PDF"
 
 #. module: account_edi
 #: model:ir.model.fields.selection,name:account_edi.selection__account_edi_document__blocking_level__info
@@ -395,7 +404,7 @@ msgstr "ارسال"
 #. module: account_edi
 #: model:ir.model,name:account_edi.model_account_move_send
 msgid "Shared Send Invoice Wizard Functions"
-msgstr ""
+msgstr "توابع مشترک ابزار ارسال فاکتور"
 
 #. module: account_edi
 #: model:ir.model.fields,field_description:account_edi.field_account_edi_document__state
@@ -454,6 +463,7 @@ msgid ""
 "This invoice was canceled while the EDIs %s still had a pending cancellation "
 "request."
 msgstr ""
+"این فاکتور در حالی لغو شد که EDIهای %s هنوز درخواست لغو در انتظار داشتند."
 
 #. module: account_edi
 #: model:ir.model.fields.selection,name:account_edi.selection__account_edi_document__state__to_cancel

@@ -14,8 +14,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:37+0000\n"
-"PO-Revision-Date: 2026-12-03 09:13+0000\n"
+"POT-Creation-Date: 2026-12-11 17:36+0000\n"
+"PO-Revision-Date: 2026-12-07 15:39+0000\n"
 "Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
 "Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/"
 "hr_expense/da/>\n"
@@ -137,11 +137,13 @@ msgid ""
 "'Expense - %s - %s' % (object.employee_id.name, (object.name or "
 "'').replace('/', ''))"
 msgstr ""
+"'Udgift - %s - %s' % (object.employee_id.name, (object.name or "
+"'').replace('/', ''))"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_submitted_expenses
 msgid "--<br/>"
-msgstr ""
+msgstr "--<br/>"
 
 #. module: hr_expense
 #. odoo-python
@@ -165,7 +167,7 @@ msgstr "<i class=\"oi\" data-icon=\"east\"/> Konfigurér dit aliasdomæne"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split
 msgid "<span class=\"mx-1\" invisible=\"split_possible\">/</span>"
-msgstr ""
+msgstr "<span class=\"mx-1\" invisible=\"split_possible\">/</span>"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.view_payment_form_inherit_expense
@@ -308,6 +310,14 @@ msgstr "Alle godkender"
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
 msgid "All Paid"
 msgstr "Alle betalt"
+
+#. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/hr_expense.py:0
+#: code:addons/hr_expense/wizard/hr_expense_refuse_reason.py:0
+msgid ""
+"All expenses must be in Submitted or Approved state to perform this action."
+msgstr ""
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
@@ -2072,7 +2082,7 @@ msgstr "Gem denne side og kom tilbage hertil for at konfigurere funktionen."
 #: code:addons/hr_expense/static/src/views/kanban.xml:0
 #: code:addons/hr_expense/static/src/views/list.xml:0
 msgid "Scan"
-msgstr ""
+msgstr "Scan"
 
 #. module: hr_expense
 #. odoo-python
@@ -2334,8 +2344,8 @@ msgid ""
 "The current user has no related employee. Please, create one in %(company)s, "
 "or switch to a company where they have one."
 msgstr ""
-"Den aktuelle bruger har ingen tilknyttet medarbejder. Opret en i %(company)"
-"s, eller skift til en virksomhed, hvor brugeren har en."
+"Den aktuelle bruger har ingen tilknyttet medarbejder. Opret en i %"
+"(company)s, eller skift til en virksomhed, hvor brugeren har en."
 
 #. module: hr_expense
 #. odoo-python
@@ -2558,7 +2568,7 @@ msgstr "Opdatér kostpris"
 #: code:addons/hr_expense/static/src/views/kanban.xml:0
 #: code:addons/hr_expense/static/src/views/list.xml:0
 msgid "Upload"
-msgstr ""
+msgstr "Upload"
 
 #. module: hr_expense
 #: model_terms:ir.actions.act_window,help:hr_expense.hr_expense_actions_my_all
@@ -2613,13 +2623,13 @@ msgid ""
 "like allowances for mileage, per diem, "
 "accommodation                                             or meal."
 msgstr ""
-"Når kostprisen for et udgiftsprodukt er forskellig fra 0, kan brugeren"
-"                                             af produktet ikke ændre "
+"Når kostprisen for et udgiftsprodukt er forskellig fra 0, kan "
+"brugeren                                             af produktet ikke ændre "
 "udgiftens beløb,                                             kun antallet. "
-"Brug en kostpris forskellig fra 0 til udgiftsprodukter, som virksomheden"
-"                                             betaler til en fast pris, "
-"f.eks. kørselsgodtgørelse, dagpenge, logi"
-"                                             eller måltider."
+"Brug en kostpris forskellig fra 0 til udgiftsprodukter, som "
+"virksomheden                                             betaler til en fast "
+"pris, f.eks. kørselsgodtgørelse, dagpenge, "
+"logi                                             eller måltider."
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__product_has_tax
@@ -2631,6 +2641,12 @@ msgstr "Om momsen er fastsat på et valgt produkt"
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__wizard_id
 msgid "Wizard"
 msgstr "Guide"
+
+#. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/hr_expense.py:0
+msgid "You can not submit an expense that's not in 'draft' state."
+msgstr ""
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_register
@@ -2665,7 +2681,8 @@ msgstr ""
 #: code:addons/hr_expense/models/ir_attachment.py:0
 msgid ""
 "You can't delete attachments from an expense once it has been submitted."
-msgstr "Du kan ikke slette vedhæftede filer fra en udgift, når den er indsendt."
+msgstr ""
+"Du kan ikke slette vedhæftede filer fra en udgift, når den er indsendt."
 
 #. module: hr_expense
 #. odoo-python
@@ -2681,7 +2698,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "You cannot cancel an expense linked to a journal entry"
-msgstr "Du kan ikke annullere en udgift, der er knyttet til en journalpostering"
+msgstr ""
+"Du kan ikke annullere en udgift, der er knyttet til en journalpostering"
 
 #. module: hr_expense
 #. odoo-python

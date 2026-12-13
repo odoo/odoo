@@ -15,7 +15,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-12-04 07:33+0000\n"
+"PO-Revision-Date: 2026-12-08 09:29+0000\n"
 "Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
 "Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/"
 "point_of_sale/da/>\n"
@@ -38,7 +38,7 @@ msgstr " (Refundering)"
 #: code:addons/point_of_sale/receipt/pos_order_receipt.py:0
 #: code:addons/point_of_sale/static/src/app/models/pos_order_line.js:0
 msgid " (after discount)"
-msgstr ""
+msgstr " (efter rabat)"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -46,7 +46,7 @@ msgstr ""
 #: code:addons/point_of_sale/receipt/pos_order_receipt.py:0
 #: code:addons/point_of_sale/static/src/app/models/pos_order_line.js:0
 msgid " (before discount)"
-msgstr ""
+msgstr " (før rabat)"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -175,7 +175,7 @@ msgstr "%s påkrævet"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/product_screen/product_screen.js:0
 msgid "%s update not allowed"
-msgstr "'Opdatering af %s er ikke tilladt'"
+msgstr "Opdatering af %s er ikke tilladt"
 
 #. module: point_of_sale
 #. odoo-python
@@ -412,9 +412,8 @@ msgid ""
 "(is_invoiced)sfor             %(pos_name)s amounting in %(amount)s from %"
 "(company_name)s. </p>"
 msgstr ""
-"<p>Hej %(client_name)s.<br/>Her er din kvittering %"
-"(is_invoiced)sfor             %(pos_name)s på %(amount)s fra %"
-"(company_name)s. </p>"
+"<p>Hej %(client_name)s.<br/>Her er din kvittering %(is_invoiced)sfor"
+"             %(pos_name)s på %(amount)s fra %(company_name)s. </p>"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_order_receipt
@@ -1070,7 +1069,7 @@ msgstr "Adresse"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Adds a button to set a global discount"
-msgstr "Tilføjer en knap til fastsættelse af en generel rabat."
+msgstr "Tilføjer en knap til fastsættelse af en generel rabat"
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_config__set_tip_after_payment
@@ -2215,8 +2214,7 @@ msgstr "Slank afslappet T-shirt i ren bomuld. Fås i forskellige størrelser"
 #. module: point_of_sale
 #: model:product.template,description_sale:point_of_sale.casual_t_shirt_product_template
 msgid "Casual t-shirt 100% cotton. Various colors and sizes available."
-msgstr ""
-"Afslappet T-shirt i ren bomuld. Fås i forskellige farver og størrelser."
+msgstr "Afslappet T-shirt i ren bomuld. Fås i forskellige farver og størrelser."
 
 #. module: point_of_sale
 #: model_terms:ir.actions.act_window,help:point_of_sale.product_pos_category_action
@@ -2296,7 +2294,7 @@ msgstr "Kontrollér, om produktet skal vises i kassesystemet."
 msgid ""
 "Check if you want to group products of this unit in point of sale orders"
 msgstr ""
-"Kontrollér, om produkter fra denne enhed skal samles i én ordre ved betaling."
+"Kontrollér, om produkter fra denne enhed skal samles i én ordre ved betaling"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_config_view_form
@@ -3037,8 +3035,7 @@ msgstr "Opret nyt produkt"
 msgid ""
 "Create one invoice for all orders related to same customer and same "
 "invoicing address"
-msgstr ""
-"Opret én faktura for alle ordrer med samme kunde og faktureringsadresse"
+msgstr "Opret én faktura for alle ordrer med samme kunde og faktureringsadresse"
 
 #. module: point_of_sale
 #: model_terms:ir.actions.act_window,help:point_of_sale.action_pos_note_model
@@ -3542,7 +3539,7 @@ msgstr "Skriveborde"
 #: code:addons/point_of_sale/static/src/app/components/popups/cash_move_popup/cash_move_popup.xml:0
 #: code:addons/point_of_sale/static/src/app/screens/ticket_screen/ticket_screen.xml:0
 msgid "Details"
-msgstr "Detaljer:"
+msgstr "Detaljer"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -5802,7 +5799,7 @@ msgstr "Kunde skal være angivet for at kunne fakturere"
 #: code:addons/point_of_sale/static/src/app/screens/scale_screen/scale_screen.xml:0
 #: code:addons/point_of_sale/static/src/customer_display/customer_display.xml:0
 msgid "Net Weight:"
-msgstr "Nettovægt"
+msgstr "Nettovægt:"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -6331,6 +6328,131 @@ msgid ""
 "interaction history, profiles, and more.\n"
 "\n"
 msgstr ""
+"Odoo Kassesystem\n"
+"-----------------------------\n"
+"\n"
+"Odoos kassesystem\n"
+"har en superenkel brugerflade, der ikke kræver installation, og som kører\n"
+"online og offline på moderne hardware.\n"
+"\n"
+"Den fulde integration med virksomhedens lager og regnskab giver dig\n"
+"statistik og konsolidering på tværs af alle butikker i realtid uden besværet "
+"med\n"
+"at integrere flere applikationer.\n"
+"\n"
+"Brug den hardware, du allerede har\n"
+"----------------------------------\n"
+"\n"
+"### I din webbrowser\n"
+"\n"
+"Odoos kassesystem er en webapplikation, der kan køre på enhver enhed, som "
+"kan vise\n"
+"hjemmesider, med minimal eller ingen opsætning.\n"
+"\n"
+"### Berøringsskærm eller tastatur?\n"
+"\n"
+"Kassesystemet fungerer perfekt på alle slags berøringsfølsomme enheder, "
+"uanset\n"
+"om det er multitouch-tablets som en iPad eller resistive berøringsskærms-\n"
+"terminaler uden tastatur.\n"
+"\n"
+"### Vægte og printere\n"
+"\n"
+"Stregkodescannere og printere understøttes direkte uden\n"
+"opsætning. Vægte, kasseskuffer og andet tilbehør kan bruges via proxy-\n"
+"API'et.\n"
+"\n"
+"Online og offline\n"
+"-----------------\n"
+"\n"
+"### Odoos kassesystem er pålideligt, selv når din forbindelse ikke er\n"
+"\n"
+"Åbn nye butikker med blot en internetforbindelse: **ingen installation, "
+"ingen\n"
+"særlig hardware påkrævet**. Det fungerer med enhver **iPad, tablet-pc, "
+"bærbar** eller\n"
+"industriel kasseterminal.\n"
+"\n"
+"Selvom der kræves en internetforbindelse for at starte kassesystemet, "
+"forbliver det\n"
+"funktionsdygtigt, selv hvis forbindelsen afbrydes helt.\n"
+"\n"
+"\n"
+"En superenkel brugerflade\n"
+"-------------------------\n"
+"\n"
+"### Enkel og flot\n"
+"\n"
+"Sig farvel til grim, forældet kassesoftware, og nyd Odoos webbrugerflade,\n"
+"der er designet til moderne detailhandel.\n"
+"\n"
+"### Designet til produktivitet\n"
+"\n"
+"Uanset om det er til en restaurant eller en butik, kan du aktivere flere "
+"ordrer\n"
+"parallelt, så dine kunder ikke skal vente.\n"
+"\n"
+"### Lynhurtig søgning\n"
+"\n"
+"Scan produkter, gennemse hierarkiske kategorier, eller få hurtigt "
+"oplysninger\n"
+"om produkter med det lynhurtige filter på tværs af alle dine produkter.\n"
+"\n"
+"Integreret lagerstyring\n"
+"-----------------------\n"
+"\n"
+"Konsolidér alle dine salgsteams i realtid: butikker, e-handel og salgs-\n"
+"teams. Få realtidskontrol over lageret og præcise prognoser til at styre\n"
+"genbestillinger.\n"
+"\n"
+"Et komplet lagerstyringssystem lige ved hånden: få oplysninger om\n"
+"produkters tilgængelighed, udløs genbestillinger osv.\n"
+"\n"
+"Tilbyd kundeservice i butikken\n"
+"------------------------------\n"
+"\n"
+"Giv dine kunder en stærk oplevelse ved at integrere kundeservice i\n"
+"butikken. Håndtér reparationer, følg garantier og kundereklamationer, "
+"planlæg\n"
+"leveringer osv.\n"
+"\n"
+"Integration med fakturering og regnskab\n"
+"---------------------------------------\n"
+"\n"
+"Opret kundefakturaer med få klik. Kontrollér salg og kontanter i real-\n"
+"tid, og brug Odoos stærke rapportering til at træffe klogere beslutninger, "
+"der forbedrer\n"
+"din butiks effektivitet.\n"
+"\n"
+"Slut med besværet med at integrere forskellige systemer: alle dine salgs- "
+"og\n"
+"lageroperationer bogføres automatisk i dit finansbogholderi.\n"
+"\n"
+"Ensartede data på tværs af alle butikker\n"
+"----------------------------------------\n"
+"\n"
+"Få nye produkter, prisstrategier og kampagner anvendt automatisk på\n"
+"udvalgte butikker. Arbejd med en fælles kundebase. Der kræves ingen "
+"kompliceret brugerflade\n"
+"for at styre en global strategi på tværs af alle dine butikker.\n"
+"\n"
+"Med Odoo som backend har du et system, der har vist sig at passe perfekt "
+"til\n"
+"både små butikker og store multinationale virksomheder.\n"
+"\n"
+"Kend dine kunder – i butikken og udenfor\n"
+"----------------------------------------\n"
+"\n"
+"Succesfulde brands integrerer alle deres kunderelationer på tværs af alle "
+"deres\n"
+"kanaler for at opbygge præcise kundeprofiler og kommunikere med kunderne, "
+"mens\n"
+"de træffer købsbeslutninger, i butikken eller online.\n"
+"\n"
+"Med Odoo får du et 360°-overblik over kunden, herunder salg på tværs af "
+"kanaler,\n"
+"interaktionshistorik, profiler og meget mere.\n"
+"\n"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -6600,7 +6722,7 @@ msgstr "Åbningskontanter"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_session.py:0
 msgid "Opening control message: "
-msgstr "Besked ved kasseeftersyn "
+msgstr "Besked ved kasseeftersyn: "
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -6752,7 +6874,7 @@ msgstr "Bestillingstidspunkt"
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_order__refunded_order_id
 msgid "Order from which items were refunded in this order"
-msgstr "Ordre, som indeholder varer fra denne ordre, der er blevet refunderet."
+msgstr "Ordre, som indeholder varer fra denne ordre, der er blevet refunderet"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_pos_form
@@ -7403,8 +7525,8 @@ msgstr ""
 msgid ""
 "Please enter your billing information <small class=\"text-muted\">or</small>"
 msgstr ""
-"Indtast venligst dine faktureringsoplysninger <small class=\"text-"
-"muted\">eller</small>"
+"Indtast venligst dine faktureringsoplysninger <small class=\"text-muted\">"
+"eller</small>"
 
 #. module: point_of_sale
 #. odoo-python
@@ -9921,7 +10043,7 @@ msgstr "Momsvisning"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order_line__price_subtotal
 msgid "Tax Excl."
-msgstr "Ekskl. moms"
+msgstr "Ekskl. moms."
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_price_inclusion_wizard_form
@@ -9942,7 +10064,7 @@ msgstr "Momsnummer"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order_line__price_subtotal_incl
 msgid "Tax Incl."
-msgstr "Inkl. moms"
+msgstr "Inkl. moms."
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_price_inclusion_wizard_form
@@ -10200,7 +10322,7 @@ msgid ""
 "(See Tips field.)"
 msgstr ""
 "Standardproduktet for drikkepenge mangler. Indtast drikkepengene manuelt i "
-"feltet til drikkepenge."
+"feltet til drikkepenge"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -10625,7 +10747,7 @@ msgstr ""
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "The transactions are processed by Pine Labs on the terminal."
-msgstr "Transaktionerne håndteres af Pine Labs i terminalen"
+msgstr "Transaktionerne håndteres af Pine Labs i terminalen."
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_res_config_settings__module_pos_pine_labs
@@ -11126,8 +11248,7 @@ msgstr "For at registrere nye ordrer bedes du starte en ny session."
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_order.py:0
 msgid "To return product(s), you need to open a session in the POS %s"
-msgstr ""
-"For at returnere produkt(er) skal du åbne en session i kassesystemet %s"
+msgstr "For at returnere produkt(er) skal du åbne en session i kassesystemet %s"
 
 #. module: point_of_sale
 #. odoo-javascript

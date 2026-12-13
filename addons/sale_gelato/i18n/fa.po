@@ -8,16 +8,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:40+0000\n"
-"PO-Revision-Date: 2026-08-31 18:10+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-12 16:34+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/"
 "sale_gelato/fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: sale_gelato
 #: model:mail.template,body_html:sale_gelato.order_status_update
@@ -62,6 +62,44 @@ msgid ""
 "            </div>\n"
 "        "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"                سلام <t t-out=\"object.partner_id.name or ''\">Brandon "
+"Freeman</t>،<br><br>\n"
+"                <!-- Order in transit body -->\n"
+"                <t t-if=\"ctx.get('tracking_data')\">\n"
+"                    خوشحالیم به اطلاع شما برسانیم که سفارشتان در مسیر ارسال "
+"است.\n"
+"                    <t t-if=\"len(ctx['tracking_data']) == 1\">\n"
+"                        <t t-set=\"tracking_url\" t-value=\"list"
+"(ctx['tracking_data'].keys())[0]\"></t>\n"
+"                        کد رهگیری مرسوله شما <a t-att-href=\"tracking_url\" "
+"t-out=\"ctx['tracking_data'][tracking_url]\"></a> است.\n"
+"                        <br><br>\n"
+"                    </t>\n"
+"                    <t t-else=\"\">\n"
+"                        کدهای رهگیری مرسوله‌های شما:\n"
+"                        <ul>\n"
+"                            <li t-foreach=\"ctx['tracking_data']\" t-"
+"as=\"tracking_url\">\n"
+"                                <a t-att-href=\"tracking_url\" t-"
+"out=\"ctx['tracking_data'][tracking_url]\"></a>\n"
+"                            </li>\n"
+"                        </ul>\n"
+"                    </t>\n"
+"                </t>\n"
+"                <!-- Order delivered body -->\n"
+"                <t t-if=\"ctx.get('order_delivered')\">\n"
+"                    خوشحالیم به اطلاع شما برسانیم که سفارشتان تحویل داده شد.\n"
+"                    <br><br>\n"
+"                </t>\n"
+"                با سپاس،\n"
+"                <t t-if=\"object.user_id.name\">\n"
+"                    <br>\n"
+"                    <div data-o-mail-quote=\"1\">--<br data-o-mail-"
+"quote=\"1\"><t t-out=\"object.user_id.name or ''\">Mitchell Admin</t></div>\n"
+"                </t>\n"
+"            </div>\n"
+"        "
 
 #. module: sale_gelato
 #: model_terms:ir.ui.view,arch_db:sale_gelato.product_template_form
@@ -72,6 +110,12 @@ msgid ""
 "invisible=\"not gelato_missing_images\" class=\"oi text-danger fs-3 me-3\" "
 "data-icon=\"help\"/>"
 msgstr ""
+"<i title=\"همه تصاویر چاپی تنظیم شده‌اند\" "
+"invisible=\"gelato_missing_images\" class=\"oi oi-filled text-success fs-3 "
+"me-3\" data-icon=\"check_circle\"/>\n"
+"                        <i title=\"برخی تصاویر چاپی موجود نیستند\" "
+"invisible=\"not gelato_missing_images\" class=\"oi text-danger fs-3 me-3\" "
+"data-icon=\"help\"/>"
 
 #. module: sale_gelato
 #: model_terms:ir.ui.view,arch_db:sale_gelato.res_config_settings_form
@@ -81,7 +125,7 @@ msgstr "کلید API"
 #. module: sale_gelato
 #: model:ir.model,name:sale_gelato.model_res_company
 msgid "Company"
-msgstr ""
+msgstr "شرکت"
 
 #. module: sale_gelato
 #: model:ir.model,name:sale_gelato.model_res_config_settings
@@ -97,13 +141,13 @@ msgstr "مخاطب"
 #. odoo-python
 #: code:addons/sale_gelato/utils.py:0
 msgid "Could not establish the connection to the Gelato API."
-msgstr ""
+msgstr "برقراری ارتباط با API Gelato ممکن نشد."
 
 #. module: sale_gelato
 #. odoo-python
 #: code:addons/sale_gelato/models/product_template.py:0
 msgid "Could not synchronize with Gelato"
-msgstr ""
+msgstr "همگام‌سازی با Gelato ممکن نشد"
 
 #. module: sale_gelato
 #: model:ir.model,website_form_label:sale_gelato.model_res_partner
@@ -113,7 +157,7 @@ msgstr "ایجاد مشتری"
 #. module: sale_gelato
 #: model:ir.model,name:sale_gelato.model_delivery_carrier
 msgid "Delivery Method"
-msgstr ""
+msgstr "روش تحویل"
 
 #. module: sale_gelato
 #: model:ir.model.fields,field_description:sale_gelato.field_delivery_carrier__display_name
@@ -132,12 +176,12 @@ msgstr "نام نمایشی"
 #: model:delivery.carrier,name:sale_gelato.express_delivery
 #: model:ir.model.fields.selection,name:sale_gelato.selection__delivery_carrier__gelato_shipping_service_type__express
 msgid "Express Delivery"
-msgstr ""
+msgstr "تحویل اکسپرس"
 
 #. module: sale_gelato
 #: model:product.template,name:sale_gelato.express_delivery_product_product_template
 msgid "Express Delivery (Gelato)"
-msgstr ""
+msgstr "تحویل اکسپرس (Gelato)"
 
 #. module: sale_gelato
 #: model:ir.model.fields.selection,name:sale_gelato.selection__delivery_carrier__delivery_type__gelato
@@ -145,51 +189,51 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sale_gelato.product_product_normal_form
 #: model_terms:ir.ui.view,arch_db:sale_gelato.product_template_form
 msgid "Gelato"
-msgstr ""
+msgstr "Gelato"
 
 #. module: sale_gelato
 #: model:ir.model.fields,field_description:sale_gelato.field_res_company__gelato_api_key
 #: model:ir.model.fields,field_description:sale_gelato.field_res_config_settings__gelato_api_key
 msgid "Gelato API Key"
-msgstr ""
+msgstr "کلید API Gelato"
 
 #. module: sale_gelato
 #: model:ir.model.fields,field_description:sale_gelato.field_product_product__gelato_image_ids
 #: model:ir.model.fields,field_description:sale_gelato.field_product_template__gelato_image_ids
 msgid "Gelato Print Images"
-msgstr ""
+msgstr "تصاویر چاپی Gelato"
 
 #. module: sale_gelato
 #: model:ir.model.fields,field_description:sale_gelato.field_product_template__gelato_product_uid
 msgid "Gelato Product UID"
-msgstr ""
+msgstr "UID محصول Gelato"
 
 #. module: sale_gelato
 #: model:ir.model.fields,field_description:sale_gelato.field_product_product__gelato_product_uid
 msgid "Gelato Product Uid"
-msgstr ""
+msgstr "UID محصول Gelato"
 
 #. module: sale_gelato
 #: model:ir.model.fields,field_description:sale_gelato.field_delivery_carrier__gelato_shipping_service_type
 msgid "Gelato Shipping Service Type"
-msgstr ""
+msgstr "نوع سرویس ارسال Gelato"
 
 #. module: sale_gelato
 #: model:ir.model.fields,field_description:sale_gelato.field_product_product__gelato_template_ref
 #: model:ir.model.fields,field_description:sale_gelato.field_product_template__gelato_template_ref
 msgid "Gelato Template Reference"
-msgstr ""
+msgstr "مرجع قالب Gelato"
 
 #. module: sale_gelato
 #: model:ir.model.fields,field_description:sale_gelato.field_product_product__gelato_variant_image_ids
 msgid "Gelato Variant Print Images"
-msgstr ""
+msgstr "تصاویر چاپی گونه Gelato"
 
 #. module: sale_gelato
 #: model:ir.model.fields,field_description:sale_gelato.field_res_company__gelato_webhook_secret
 #: model:ir.model.fields,field_description:sale_gelato.field_res_config_settings__gelato_webhook_secret
 msgid "Gelato Webhook Secret"
-msgstr ""
+msgstr "کلید محرمانه وب‌هوک Gelato"
 
 #. module: sale_gelato
 #. odoo-python
@@ -198,28 +242,30 @@ msgid ""
 "Gelato could not proceed with the fulfillment of order %(order_reference)s: %"
 "(gelato_message)s"
 msgstr ""
+"Gelato نتوانست انجام سفارش %(order_reference)s را ادامه دهد: %"
+"(gelato_message)s"
 
 #. module: sale_gelato
 #. odoo-python
 #: code:addons/sale_gelato/controllers/main.py:0
 msgid "Gelato has canceled order %(reference)s."
-msgstr ""
+msgstr "Gelato سفارش %(reference)s را لغو کرد."
 
 #. module: sale_gelato
 #. odoo-python
 #: code:addons/sale_gelato/controllers/main.py:0
 msgid "Gelato has returned order %(reference)s."
-msgstr ""
+msgstr "Gelato سفارش %(reference)s را مرجوع کرد."
 
 #. module: sale_gelato
 #: model:mail.template,name:sale_gelato.order_status_update
 msgid "Gelato: Order status update"
-msgstr ""
+msgstr "Gelato: به‌روزرسانی وضعیت سفارش"
 
 #. module: sale_gelato
 #: model_terms:ir.ui.view,arch_db:sale_gelato.product_product_normal_form
 msgid "Generate Print Images"
-msgstr ""
+msgstr "ایجاد تصاویر چاپی"
 
 #. module: sale_gelato
 #: model:ir.model.fields,field_description:sale_gelato.field_delivery_carrier__id
@@ -238,52 +284,52 @@ msgstr "شناسه"
 #. odoo-python
 #: code:addons/sale_gelato/models/delivery_carrier.py:0
 msgid "Invalid source document type"
-msgstr ""
+msgstr "نوع سند مبدأ نامعتبر است"
 
 #. module: sale_gelato
 #: model:ir.model.fields,field_description:sale_gelato.field_product_document__is_gelato
 msgid "Is Gelato"
-msgstr ""
+msgstr "Gelato است"
 
 #. module: sale_gelato
 #: model_terms:ir.ui.view,arch_db:sale_gelato.res_config_settings_form
 msgid "Manage Delivery Methods"
-msgstr ""
+msgstr "مدیریت روش‌های تحویل"
 
 #. module: sale_gelato
 #: model:ir.model.fields,field_description:sale_gelato.field_product_product__gelato_missing_images
 #: model:ir.model.fields,field_description:sale_gelato.field_product_template__gelato_missing_images
 msgid "Missing Print Images"
-msgstr ""
+msgstr "تصاویر چاپی ناموجود"
 
 #. module: sale_gelato
 #. odoo-python
 #: code:addons/sale_gelato/models/product_product.py:0
 msgid "Missing images have been successfully created."
-msgstr ""
+msgstr "تصاویر ناموجود با موفقیت ایجاد شدند."
 
 #. module: sale_gelato
 #. odoo-python
 #: code:addons/sale_gelato/models/product_template.py:0
 msgid "Missing product variants and images have been successfully created."
-msgstr ""
+msgstr "گونه‌های محصول و تصاویر ناموجود با موفقیت ایجاد شدند."
 
 #. module: sale_gelato
 #: model:ir.module.module,summary:base.module_sale_gelato
 msgid "Place orders through Gelato's print-on-demand service"
-msgstr ""
+msgstr "ثبت سفارش از طریق سرویس چاپ بر اساس تقاضای Gelato"
 
 #. module: sale_gelato
 #: model_terms:ir.ui.view,arch_db:sale_gelato.product_product_normal_form
 #: model_terms:ir.ui.view,arch_db:sale_gelato.product_template_form
 msgid "Print Images"
-msgstr ""
+msgstr "تصاویر چاپی"
 
 #. module: sale_gelato
 #. odoo-python
 #: code:addons/sale_gelato/models/product_document.py:0
 msgid "Print images must be set on products before they can be ordered."
-msgstr ""
+msgstr "پیش از سفارش‌دادن محصولات، باید تصاویر چاپی آن‌ها تنظیم شود."
 
 #. module: sale_gelato
 #: model:ir.model,name:sale_gelato.model_product_template
@@ -299,7 +345,7 @@ msgstr "سند محصول"
 #: model_terms:ir.ui.view,arch_db:sale_gelato.product_product_normal_form
 #: model_terms:ir.ui.view,arch_db:sale_gelato.product_template_form
 msgid "Product UID"
-msgstr ""
+msgstr "UID محصول"
 
 #. module: sale_gelato
 #: model:ir.model,name:sale_gelato.model_product_product
@@ -325,29 +371,30 @@ msgstr "سطر سفارش‌فروش"
 #: model:mail.template,description:sale_gelato.order_status_update
 msgid "Sent to the customer when Gelato updates the status of an order"
 msgstr ""
+"هنگامی که Gelato وضعیت یک سفارش را به‌روزرسانی می‌کند، برای مشتری ارسال می‌شود"
 
 #. module: sale_gelato
 #: model:delivery.carrier,name:sale_gelato.standard_delivery
 #: model:ir.model.fields.selection,name:sale_gelato.selection__delivery_carrier__gelato_shipping_service_type__normal
 msgid "Standard Delivery"
-msgstr ""
+msgstr "تحویل استاندارد"
 
 #. module: sale_gelato
 #: model:product.template,name:sale_gelato.standard_delivery_product_product_template
 msgid "Standard Delivery (Gelato)"
-msgstr ""
+msgstr "تحویل استاندارد (Gelato)"
 
 #. module: sale_gelato
 #. odoo-python
 #: code:addons/sale_gelato/models/product_template.py:0
 msgid "Successfully synchronized with Gelato"
-msgstr ""
+msgstr "همگام‌سازی با Gelato با موفقیت انجام شد"
 
 #. module: sale_gelato
 #. odoo-python
 #: code:addons/sale_gelato/models/product_product.py:0
 msgid "Successfully updated print images."
-msgstr ""
+msgstr "تصاویر چاپی با موفقیت به‌روزرسانی شدند."
 
 #. module: sale_gelato
 #: model_terms:ir.ui.view,arch_db:sale_gelato.product_product_normal_form
@@ -359,42 +406,42 @@ msgstr "همگام سازی"
 #: model:ir.model.fields,help:sale_gelato.field_product_product__gelato_template_ref
 #: model:ir.model.fields,help:sale_gelato.field_product_template__gelato_template_ref
 msgid "Synchronize to fetch variants from Gelato"
-msgstr ""
+msgstr "برای دریافت گونه‌ها از Gelato همگام‌سازی کنید"
 
 #. module: sale_gelato
 #: model_terms:ir.ui.view,arch_db:sale_gelato.product_template_form
 msgid "Template Reference"
-msgstr ""
+msgstr "مرجع قالب"
 
 #. module: sale_gelato
 #. odoo-python
 #: code:addons/sale_gelato/models/sale_order.py:0
 msgid "The address is incorrect."
-msgstr ""
+msgstr "آدرس نادرست است."
 
 #. module: sale_gelato
 #. odoo-python
 #: code:addons/sale_gelato/models/delivery_carrier.py:0
 msgid "The delivery method is not available for this order."
-msgstr ""
+msgstr "این روش تحویل برای این سفارش در دسترس نیست."
 
 #. module: sale_gelato
 #. odoo-python
 #: code:addons/sale_gelato/models/res_partner.py:0
 msgid "The following address fields are too long: %s"
-msgstr ""
+msgstr "فیلدهای آدرس زیر بیش از حد طولانی هستند: %s"
 
 #. module: sale_gelato
 #. odoo-python
 #: code:addons/sale_gelato/models/res_partner.py:0
 msgid "The following required address fields are missing: %s"
-msgstr ""
+msgstr "فیلدهای الزامی آدرس زیر وارد نشده‌اند: %s"
 
 #. module: sale_gelato
 #. odoo-python
 #: code:addons/sale_gelato/models/sale_order.py:0
 msgid "The order has been successfully passed on Gelato."
-msgstr ""
+msgstr "سفارش با موفقیت در Gelato ثبت شد."
 
 #. module: sale_gelato
 #. odoo-python
@@ -403,6 +450,8 @@ msgid ""
 "The order with reference %(order_reference)s was not sent to Gelato.\n"
 "Reason: %(error_message)s"
 msgstr ""
+"سفارش با مرجع %(order_reference)s به Gelato ارسال نشد.\n"
+"دلیل: %(error_message)s"
 
 #. module: sale_gelato
 #: model:ir.model.fields,help:sale_gelato.field_product_product__gelato_image_ids
@@ -412,25 +461,27 @@ msgid ""
 "To ensure a good printing result, upload a PNG of the entire printing area "
 "with your graphics correctly placed on it."
 msgstr ""
+"برای اطمینان از کیفیت مطلوب چاپ، یک فایل PNG از کل ناحیه چاپ بارگذاری کنید "
+"که طرح‌های شما به‌درستی روی آن قرار گرفته باشند."
 
 #. module: sale_gelato
 #. odoo-python
 #: code:addons/sale_gelato/models/sale_order.py:0
 msgid ""
 "Unable to confirm the order %(order_reference)s on Gelato.%(error_message)s"
-msgstr ""
+msgstr "تأیید سفارش %(order_reference)s در Gelato ممکن نشد.%(error_message)s"
 
 #. module: sale_gelato
 #. odoo-python
 #: code:addons/sale_gelato/models/sale_order.py:0
 msgid ""
 "Unable to delete the order %(order_reference)s on Gelato.%(error_message)s"
-msgstr ""
+msgstr "حذف سفارش %(order_reference)s در Gelato ممکن نشد.%(error_message)s"
 
 #. module: sale_gelato
 #: model_terms:ir.ui.view,arch_db:sale_gelato.res_config_settings_form
 msgid "Webhook Secret"
-msgstr ""
+msgstr "کلید محرمانه وب‌هوک"
 
 #. module: sale_gelato
 #. odoo-python
@@ -438,14 +489,15 @@ msgstr ""
 msgid ""
 "You cannot mix Gelato products with non-Gelato products in the same order."
 msgstr ""
+"نمی‌توانید محصولات Gelato و محصولات غیر Gelato را در یک سفارش با هم ترکیب کنید."
 
 #. module: sale_gelato
 #. odoo-python
 #: code:addons/sale_gelato/models/sale_order_line.py:0
 msgid "You cannot order unconfigured Gelato products."
-msgstr ""
+msgstr "نمی‌توانید محصولات Gelato پیکربندی‌نشده را سفارش دهید."
 
 #. module: sale_gelato
 #: model:mail.template,subject:sale_gelato.order_status_update
 msgid "{{ object.reference }}"
-msgstr ""
+msgstr "{{ object.reference }}"

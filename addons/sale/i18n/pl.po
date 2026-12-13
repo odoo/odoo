@@ -45,7 +45,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 17:38+0000\n"
-"PO-Revision-Date: 2026-12-02 11:48+0000\n"
+"PO-Revision-Date: 2026-12-09 18:13+0000\n"
 "Last-Translator: \"Marta (wacm)\" <wacm@odoo.com>\n"
 "Language-Team: Polish <https://translate.odoo.com/projects/odoo-20/sale/pl/>"
 "\n"
@@ -2050,8 +2050,8 @@ msgid ""
 "been used for this product, the change of unit of measure can not be done.\n"
 "If you want to change it, please archive the product and create a new one."
 msgstr ""
-"Ponieważ dla tego produktu zostały już użyte inne jednostki miary niż %"
-"(uom)s (np. %(problem_uom)s), zmiana jednostki miary nie jest możliwa.\n"
+"Ponieważ dla tego produktu zostały już użyte inne jednostki miary niż %(uom)"
+"s (np. %(problem_uom)s), zmiana jednostki miary nie jest możliwa.\n"
 "Jeśli chcesz ją zmienić, zarchiwizuj produkt i utwórz nowy."
 
 #. module: sale
@@ -2315,8 +2315,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sale/static/src/js/tours/sale.js:0
 msgid "Click here to add some products or services to your quotation."
-msgstr ""
-"Kliknij tutaj, aby dodać niektóre produkty lub usługi do swojej oferty."
+msgstr "Kliknij tutaj, aby dodać niektóre produkty lub usługi do swojej oferty."
 
 #. module: sale
 #. odoo-javascript
@@ -2590,7 +2589,7 @@ msgid ""
 "Confirmation date of confirmed orders."
 msgstr ""
 "Data utworzenia szkiców/wysłanych zamówień,\n"
-"Data potwierdzenia potwierdzonych zamówień."
+"Data potwierdzenia zamówień."
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_advance_payment_inv__currency_id
@@ -4342,8 +4341,8 @@ msgid ""
 "Once the quotation is confirmed by the customer, it becomes a sales order."
 "<br> You will be able to create an invoice and collect the payment."
 msgstr ""
-"Po potwierdzeniu oferty przez klienta, staje się ona zamówieniem sprzedaży."
-"<br> Będziesz mieć możliwość stworzyć fakturę i odebrać płatność."
+"Po potwierdzeniu oferty przez klienta, staje się ona zamówieniem "
+"sprzedaży.<br> Będziesz mieć możliwość stworzyć fakturę i odebrać płatność."
 
 #. module: sale
 #: model_terms:ir.actions.act_window,help:sale.action_orders
@@ -4696,8 +4695,7 @@ msgstr "Kwota zaliczki"
 #: code:addons/sale/models/res_company.py:0
 #: code:addons/sale/models/sale_order.py:0
 msgid "Prepayment percentage must be a valid percentage."
-msgstr ""
-"Wartość procentowa przedpłaty musi być prawidłową wartością procentową."
+msgstr "Wartość procentowa przedpłaty musi być prawidłową wartością procentową."
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
@@ -6922,8 +6920,8 @@ msgid ""
 "{{ object.company_id.name }} Order {{ object.name or 'n/a' }} "
 "{{ object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
 msgstr ""
-"{{ object.company_id.name }} Zamówienie {{ object.name or 'n/a' }} "
-"{{ object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
+"{{ object.company_id.name }} Zamówienie {{ object.name or 'n/a' }} {{ "
+"object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
 
 #. module: sale
 #: model:mail.template,subject:sale.mail_template_sale_payment_executed
@@ -6933,8 +6931,8 @@ msgid ""
 "a' }})"
 msgstr ""
 "{{ object.company_id.name }} {{ (object.get_portal_last_transaction().state "
-"== 'pending') and 'Oczekujące zamówienie' or 'Zamówienie' }} (Ref "
-"{{ object.name or 'n/a' }})"
+"== 'pending') and 'Oczekujące zamówienie' or 'Zamówienie' }} (Ref {{ "
+"object.name or 'n/a' }})"
 
 #. module: sale
 #: model:mail.template,subject:sale.email_template_proforma
@@ -6953,8 +6951,8 @@ msgid ""
 "{{ object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
 msgstr ""
 "{{ object.company_id.name }} {{ object.state in ('draft', 'sent') and "
-"'Oferta' or 'Zamówienie' }} {{ object.name or 'n/a' }} "
-"{{ object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
+"'Oferta' or 'Zamówienie' }} {{ object.name or 'n/a' }} {{ "
+"object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
 
 #~ msgid ""
 #~ "%(order)s - %(order_line)s: Goods Delivered not Invoiced (perpetual "

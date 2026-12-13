@@ -16,7 +16,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-11-27 14:33+0000\n"
+"PO-Revision-Date: 2026-12-07 00:42+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-20/"
 "point_of_sale/es/>\n"
@@ -346,8 +346,8 @@ msgstr ""
 "                    <div>Adjunta encontrarás la factura simplificada de la "
 "compra realizada el <span><t t-out=\"format_datetime(dt=object.date_order, "
 "tz=tz, dt_format=&quot;EEEE d MMMM&quot;,                          "
-"lang_code=lg) or ''\">fecha</t> <t t-"
-"out=\"format_time(time=object.date_order, tz=tz, "
+"lang_code=lg) or ''\">fecha</t> <t t-out=\"format_time"
+"(time=object.date_order, tz=tz, "
 "time_format='short',                          lang_code=lg)\">a las (hora)</"
 "t>.</span>\n"
 "                    </div>\n"
@@ -416,9 +416,9 @@ msgid ""
 "(is_invoiced)sfor             %(pos_name)s amounting in %(amount)s from %"
 "(company_name)s. </p>"
 msgstr ""
-"<p>Estimado/a %(client_name)s:<br/>Aquí tiene su recibo %(is_invoiced)s "
-"para             %(pos_name)s con un importe de %(amount)s de %"
-"(company_name)s. </p>"
+"<p>Estimado/a %(client_name)s:<br/>Aquí tiene su recibo %(is_invoiced)s para"
+"             %(pos_name)s con un importe de %(amount)s de %(company_name)s. "
+"</p>"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_order_receipt
@@ -459,8 +459,7 @@ msgstr "<span class=\"text-muted\">Sin categorías</span>"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.product_pricelist_view_kanban_pos
 msgid "<span class=\"text-muted\">No Company Selected</span>"
-msgstr ""
-"<span class=\"text-muted\">No se ha seleccionado ninguna empresa</span>"
+msgstr "<span class=\"text-muted\">No se ha seleccionado ninguna empresa</span>"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.product_pricelist_view_kanban_pos
@@ -484,8 +483,8 @@ msgid ""
 "text-info\">Tip: add a return pricelist (i.e. 0€)</span>"
 msgstr ""
 "<span invisible=\"not is_return or pricelist_id\" class=\"oe_inline ps-2 "
-"text-info\">Consejo: añada una lista de precios de devolución (es decir, 0 "
-"€)</span>"
+"text-info\">Consejo: añada una lista de precios de devolución (es decir, 0 €)"
+"</span>"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_order_receipt_header
@@ -1727,8 +1726,7 @@ msgstr "Código de barras"
 #. odoo-python
 #: code:addons/point_of_sale/models/product_product.py:0
 msgid "Barcode \"%(barcode)s\" already assigned to \"%(product_list)s\""
-msgstr ""
-"El código de barras «%(barcode)s» ya está asignado a «%(product_list)s»"
+msgstr "El código de barras «%(barcode)s» ya está asignado a «%(product_list)s»"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -2706,8 +2704,7 @@ msgstr "Nombre completo"
 #. odoo-python
 #: code:addons/point_of_sale/wizard/pos_price_inclusion_wizard.py:0
 msgid "Computed tax amount: %(price_excl)s → %(price_recalc)s incl."
-msgstr ""
-"Importe de impuestos calculado: %(price_excl)s → %(price_recalc)s incl."
+msgstr "Importe de impuestos calculado: %(price_excl)s → %(price_recalc)s incl."
 
 #. module: point_of_sale
 #. odoo-python
@@ -5556,8 +5553,7 @@ msgstr "Gestionar pedidos por tiempo"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Manage promotion that will grant customers discounts or gifts"
-msgstr ""
-"Gestionar promoción que le otorgará a los clientes descuentos o regalos"
+msgstr "Gestionar promoción que le otorgará a los clientes descuentos o regalos"
 
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_order_line__price_type__manual
@@ -10465,8 +10461,7 @@ msgstr "La cantidad gratuita de un combo debe ser mayor o igual a 1."
 #. odoo-python
 #: code:addons/point_of_sale/models/product_combo.py:0
 msgid "The free quantity of an upsell combo must be equal to 0."
-msgstr ""
-"La cantidad gratuita de un combo de venta adicional debe ser igual a 0."
+msgstr "La cantidad gratuita de un combo de venta adicional debe ser igual a 0."
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_config__session_closing_daily_hour
@@ -10565,8 +10560,7 @@ msgstr "No hay papel; por favor, carga papel en la impresora"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "The partner account will be used to generate out receipts."
-msgstr ""
-"La cuenta del contacto se utilizará para generar comprobantes de venta."
+msgstr "La cuenta del contacto se utilizará para generar comprobantes de venta."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -10662,8 +10656,7 @@ msgstr "No se puede acceder a la impresora."
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "The printers are properly configured and the LNA is activated."
-msgstr ""
-"Las impresoras están correctamente configuradas y el LNA está activado."
+msgstr "Las impresoras están correctamente configuradas y el LNA está activado."
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_category__hour_after
@@ -12351,8 +12344,8 @@ msgid ""
 "You want to sell a product at %(price_incl)s using tax \"%(tax_name)s\" (%"
 "(amount_type_label)s)"
 msgstr ""
-"Quieres vender un producto a %(price_incl)s usando el impuesto «%"
-"(tax_name)s» (%(amount_type_label)s)"
+"Quieres vender un producto a %(price_incl)s usando el impuesto «%(tax_name)s"
+"» (%(amount_type_label)s)"
 
 #. module: point_of_sale
 #. odoo-python

@@ -17,9 +17,8 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 17:38+0000\n"
-"PO-Revision-Date: 2026-11-25 15:34+0000\n"
-"Last-Translator: Weblate Translation Memory <noreply-mt-weblate-translation-"
-"memory@weblate.org>\n"
+"PO-Revision-Date: 2026-12-09 18:13+0000\n"
+"Last-Translator: Cristina Paniagua Ramiro <crpan@odoo.com>\n"
 "Language-Team: Portuguese <https://translate.odoo.com/projects/odoo-20/"
 "pos_hr/pt/>\n"
 "Language: pt\n"
@@ -39,11 +38,17 @@ msgid ""
 "The actual till still requires one user but an unlimited number of employees "
 "can log on to that till and process sales.\n"
 msgstr ""
+"\n"
+"Este módulo permite que os colaboradores (e não os utilizadores) iniciem "
+"sessão na aplicação Ponto de venda através de um código de barras, de um "
+"código PIN ou de ambos.\n"
+"A caixa registadora continua a exigir um utilizador, mas um número ilimitado "
+"de colaboradores pode iniciar sessão nessa caixa e processar vendas.\n"
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_res_config_settings__pos_manager_employee_ids
 msgid " Full access, including reporting, cash management, and session close."
-msgstr ""
+msgstr " Acesso total, incluindo relatórios, gestão de caixa e fecho de sessão."
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_res_config_settings__pos_cashier_employee_ids
@@ -51,26 +56,28 @@ msgid ""
 " Full register access. Can process sales, discounts, refunds, and close out "
 "payments."
 msgstr ""
+" Acesso total à caixa. Pode processar vendas, descontos, reembolsos e "
+"finalizar pagamentos."
 
 #. module: pos_hr
 #: model_terms:ir.ui.view,arch_db:pos_hr.single_employee_sales_report
 msgid "Abigal Peterson"
-msgstr ""
+msgstr "Abigal Peterson"
 
 #. module: pos_hr
 #: model:ir.model.fields,field_description:pos_hr.field_pos_daily_sales_reports_wizard__add_report_per_employee
 msgid "Add a report per each employee"
-msgstr ""
+msgstr "Adicionar um relatório por cada colaborador"
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_pos_config__logged_employee_ids
 msgid "All employees who have logged into the current session"
-msgstr ""
+msgstr "Todos os colaboradores que iniciaram sessão na sessão atual"
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_pos_session__logged_employee_ids
 msgid "All employees who have logged into this session"
-msgstr ""
+msgstr "Todos os colaboradores que iniciaram sessão nesta sessão"
 
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_account_bank_statement_line
@@ -84,18 +91,24 @@ msgid ""
 "Can process sales and close payments, but not apply discounts, refunds, or "
 "cancel orders."
 msgstr ""
+"Pode processar vendas e finalizar pagamentos, mas não aplicar descontos, "
+"efetuar reembolsos nem cancelar pedidos."
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_pos_config__supervised_employee_ids
 msgid ""
 "Can process sales, but a higher level must approve before payment is closed"
 msgstr ""
+"Pode processar vendas, mas um nível superior tem de aprovar antes de o "
+"pagamento ser finalizado"
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_res_config_settings__pos_supervised_employee_ids
 msgid ""
 "Can process sales, but a higher level must approve before payment is closed."
 msgstr ""
+"Pode processar vendas, mas um nível superior tem de aprovar antes de o "
+"pagamento ser finalizado."
 
 #. module: pos_hr
 #: model_terms:ir.ui.view,arch_db:pos_hr.view_pos_daily_sales_reports_wizard
@@ -103,12 +116,14 @@ msgid ""
 "Cannot generate report per employee: only one employee logged in during this "
 "session."
 msgstr ""
+"Não é possível gerar um relatório por colaborador: apenas um colaborador "
+"iniciou sessão durante esta sessão."
 
 #. module: pos_hr
 #. odoo-javascript
 #: code:addons/pos_hr/static/src/app/components/popups/closing_popup/closing_popup.xml:0
 msgid "Cash in/out"
-msgstr ""
+msgstr "Entrada/saída de caixa"
 
 #. module: pos_hr
 #: model:ir.model.fields,field_description:pos_hr.field_pos_order__employee_id
@@ -118,18 +133,18 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pos_hr.pos_order_list_select_inherit
 #: model_terms:ir.ui.view,arch_db:pos_hr.res_config_settings_view_form
 msgid "Cashier"
-msgstr "Caixa"
+msgstr "Operador de caixa"
 
 #. module: pos_hr
 #. odoo-python
 #: code:addons/pos_hr/models/pos_order.py:0
 msgid "Cashier %s"
-msgstr ""
+msgstr "Operador de caixa %s"
 
 #. module: pos_hr
 #: model:ir.model.fields,field_description:pos_hr.field_pos_order__cashier
 msgid "Cashier name"
-msgstr ""
+msgstr "Nome do operador de caixa"
 
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_res_config_settings
@@ -145,7 +160,7 @@ msgstr "Contacto"
 #. odoo-javascript
 #: code:addons/pos_hr/static/src/app/components/popups/closing_popup/closing_popup.xml:0
 msgid "Counted"
-msgstr "Contabilizadas"
+msgstr "Contado"
 
 #. module: pos_hr
 #: model:ir.model,website_form_label:pos_hr.model_res_partner
@@ -193,12 +208,12 @@ msgstr "Colaborador"
 #. module: pos_hr
 #: model_terms:ir.ui.view,arch_db:pos_hr.single_employee_sales_report
 msgid "Employee Sales Report"
-msgstr ""
+msgstr "Relatório de vendas por colaborador"
 
 #. module: pos_hr
 #: model_terms:ir.ui.view,arch_db:pos_hr.single_employee_sales_report
 msgid "Employee:"
-msgstr ""
+msgstr "Colaborador:"
 
 #. module: pos_hr
 #: model_terms:ir.ui.view,arch_db:pos_hr.view_pos_session_form_inherit_pos_hr
@@ -209,36 +224,36 @@ msgstr "Colaboradores"
 #: model:ir.model.fields,field_description:pos_hr.field_pos_config__cashier_employee_ids
 #: model:ir.model.fields,field_description:pos_hr.field_res_config_settings__pos_cashier_employee_ids
 msgid "Employees with cashier level access"
-msgstr ""
+msgstr "Colaboradores com nível de acesso de operador de caixa"
 
 #. module: pos_hr
 #: model:ir.model.fields,field_description:pos_hr.field_pos_config__manager_employee_ids
 #: model:ir.model.fields,field_description:pos_hr.field_res_config_settings__pos_manager_employee_ids
 msgid "Employees with manager level access"
-msgstr ""
+msgstr "Colaboradores com nível de acesso de gestor"
 
 #. module: pos_hr
 #: model:ir.model.fields,field_description:pos_hr.field_pos_config__restrictive_employee_ids
 #: model:ir.model.fields,field_description:pos_hr.field_res_config_settings__pos_restrictive_employee_ids
 msgid "Employees with restrictive level access"
-msgstr ""
+msgstr "Colaboradores com nível de acesso restrito"
 
 #. module: pos_hr
 #: model:ir.model.fields,field_description:pos_hr.field_pos_config__supervised_employee_ids
 #: model:ir.model.fields,field_description:pos_hr.field_res_config_settings__pos_supervised_employee_ids
 msgid "Employees with supervised level access"
-msgstr ""
+msgstr "Colaboradores com nível de acesso supervisionado"
 
 #. module: pos_hr
 #. odoo-javascript
 #: code:addons/pos_hr/static/src/app/screens/login_screen/login_screen.xml:0
 msgid "Enter your PIN"
-msgstr ""
+msgstr "Introduza o seu PIN"
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_pos_config__manager_employee_ids
 msgid "Full access, including reporting, cash management, and session close."
-msgstr ""
+msgstr "Acesso total, incluindo relatórios, gestão de caixa e fecho de sessão."
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_pos_config__cashier_employee_ids
@@ -246,6 +261,8 @@ msgid ""
 "Full register access. Can process sales, discounts, refunds, and close out "
 "payments."
 msgstr ""
+"Acesso total à caixa. Pode processar vendas, descontos, reembolsos e "
+"finalizar pagamentos."
 
 #. module: pos_hr
 #: model:ir.model.fields,field_description:pos_hr.field_account_bank_statement_line__id
@@ -267,38 +284,38 @@ msgstr "ID"
 #. module: pos_hr
 #: model:ir.module.module,summary:base.module_pos_hr
 msgid "Link module between Point of Sale and HR"
-msgstr ""
+msgstr "Módulo de ligação entre o Ponto de venda e os RH"
 
 #. module: pos_hr
 #. odoo-javascript
 #: code:addons/pos_hr/static/src/app/components/navbar/navbar.xml:0
 #: code:addons/pos_hr/static/src/app/components/popups/cashier_selection_popup/cashier_selection_popup.xml:0
 msgid "Lock"
-msgstr "Travar"
+msgstr "Bloquear"
 
 #. module: pos_hr
 #: model:ir.model.fields,field_description:pos_hr.field_pos_config__logged_employee_ids
 #: model:ir.model.fields,field_description:pos_hr.field_pos_session__logged_employee_ids
 msgid "Logged In Cashiers"
-msgstr ""
+msgstr "Operadores de caixa com sessão iniciada"
 
 #. module: pos_hr
 #: model_terms:ir.ui.view,arch_db:pos_hr.pos_config_form_view_inherit
 #: model_terms:ir.ui.view,arch_db:pos_hr.res_config_settings_view_form
 msgid "Manager"
-msgstr ""
+msgstr "Gestor"
 
 #. module: pos_hr
 #. odoo-javascript
 #: code:addons/pos_hr/static/src/app/components/popups/cashier_selection_popup/cashier_selection_popup.xml:0
 msgid "More..."
-msgstr ""
+msgstr "Mais..."
 
 #. module: pos_hr
 #. odoo-javascript
 #: code:addons/pos_hr/static/src/app/services/pos_store.js:0
 msgid "No Cashiers"
-msgstr ""
+msgstr "Sem operadores de caixa"
 
 #. module: pos_hr
 #. odoo-javascript
@@ -307,18 +324,20 @@ msgid ""
 "Only the cashier linked to the logged-in user (%s) can proceed to the "
 "Backend."
 msgstr ""
+"Apenas o operador de caixa associado ao utilizador com sessão iniciada (%s) "
+"pode aceder ao back-end."
 
 #. module: pos_hr
 #. odoo-javascript
 #: code:addons/pos_hr/static/src/app/screens/login_screen/login_screen.xml:0
 msgid "Open Register"
-msgstr "Abrir caixa registradora"
+msgstr "Abrir caixa registadora"
 
 #. module: pos_hr
 #. odoo-python
 #: code:addons/pos_hr/models/pos_session.py:0
 msgid "Opened register"
-msgstr ""
+msgstr "Caixa registadora aberta"
 
 #. module: pos_hr
 #. odoo-javascript
@@ -337,18 +356,18 @@ msgstr "Outros"
 #: code:addons/pos_hr/static/src/app/plugins/access_right_plugin.js:0
 #: code:addons/pos_hr/static/src/app/services/pos_store.js:0
 msgid "PIN not found"
-msgstr ""
+msgstr "PIN não encontrado"
 
 #. module: pos_hr
 #: model:ir.module.module,shortdesc:base.module_pos_hr
 msgid "POS - HR"
-msgstr ""
+msgstr "POS - RH"
 
 #. module: pos_hr
 #. odoo-javascript
 #: code:addons/pos_hr/static/src/app/plugins/access_right_plugin.js:0
 msgid "Password?"
-msgstr "Senha?"
+msgstr "Palavra-passe?"
 
 #. module: pos_hr
 #. odoo-javascript
@@ -359,12 +378,12 @@ msgstr "Pagamentos"
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_pos_config
 msgid "Point of Sale Configuration"
-msgstr "Configuração do Ponto de Venda"
+msgstr "Configuração do Ponto de venda"
 
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_pos_daily_sales_reports_wizard
 msgid "Point of Sale Daily Report"
-msgstr "Relatório diário do Ponto de Venda"
+msgstr "Relatório diário do Ponto de venda"
 
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_pos_order
@@ -374,22 +393,22 @@ msgstr "Pedido do POS"
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_pos_order_receipt
 msgid "Point of Sale Order Receipt Generator"
-msgstr ""
+msgstr "Gerador de recibos de pedidos do Ponto de venda"
 
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_report_pos_order
 msgid "Point of Sale Orders Report"
-msgstr "Relatório de pedidos de ponto de venda"
+msgstr "Relatório de pedidos do Ponto de venda"
 
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_pos_payment
 msgid "Point of Sale Payment"
-msgstr ""
+msgstr "Pagamento do Ponto de venda"
 
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_pos_session
 msgid "Point of Sale Session"
-msgstr "Sessão do Ponto de Venda"
+msgstr "Sessão do Ponto de venda"
 
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_product_product
@@ -400,58 +419,58 @@ msgstr "Variante de produto"
 #: model_terms:ir.ui.view,arch_db:pos_hr.pos_config_form_view_inherit
 #: model_terms:ir.ui.view,arch_db:pos_hr.res_config_settings_view_form
 msgid "Restrictive"
-msgstr ""
+msgstr "Restrito"
 
 #. module: pos_hr
 #. odoo-javascript
 #: code:addons/pos_hr/static/src/app/components/popups/cashier_selection_popup/cashier_selection_popup.xml:0
 msgid "Select Cashier"
-msgstr ""
+msgstr "Selecionar operador de caixa"
 
 #. module: pos_hr
 #: model_terms:ir.ui.view,arch_db:pos_hr.pos_config_form_view_inherit
 #: model_terms:ir.ui.view,arch_db:pos_hr.res_config_settings_view_form
 msgid "Select Employee(s)"
-msgstr ""
+msgstr "Selecionar colaborador(es)"
 
 #. module: pos_hr
 #: model:ir.model,name:pos_hr.model_report_pos_hr_single_employee_sales_report
 msgid "Session sales details for a single employee"
-msgstr ""
+msgstr "Detalhes de vendas da sessão de um único colaborador"
 
 #. module: pos_hr
 #: model_terms:ir.ui.view,arch_db:pos_hr.pos_config_form_view_inherit
 #: model_terms:ir.ui.view,arch_db:pos_hr.res_config_settings_view_form
 msgid "Supervised"
-msgstr ""
+msgstr "Supervisionado"
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_pos_session__employee_id
 msgid "The employee who currently uses the cash register"
-msgstr ""
+msgstr "O colaborador que utiliza atualmente a caixa registadora"
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_account_bank_statement_line__employee_id
 msgid "The employee who made the cash move."
-msgstr ""
+msgstr "O colaborador que efetuou o movimento de caixa."
 
 #. module: pos_hr
 #: model:ir.model.fields,help:pos_hr.field_pos_order__employee_id
 #: model:ir.model.fields,help:pos_hr.field_pos_payment__employee_id
 msgid "The employee who uses the cash register."
-msgstr ""
+msgstr "O colaborador que utiliza a caixa registadora."
 
 #. module: pos_hr
 #. odoo-javascript
 #: code:addons/pos_hr/static/src/app/services/pos_store.js:0
 msgid "There is no cashier available."
-msgstr ""
+msgstr "Não existe nenhum operador de caixa disponível."
 
 #. module: pos_hr
 #. odoo-javascript
 #: code:addons/pos_hr/static/src/app/screens/login_screen/login_screen.xml:0
 msgid "Unlock Register"
-msgstr ""
+msgstr "Desbloquear caixa registadora"
 
 #. module: pos_hr
 #. odoo-javascript
@@ -469,6 +488,10 @@ msgid ""
 "Employee: %(employee)s\n"
 "PoS Config(s): %(config_list)s"
 msgstr ""
+"Não pode eliminar um colaborador que possa estar a ser utilizado numa sessão "
+"ativa do POS. Feche primeiro a(s) sessão(ões):\n"
+"Colaborador: %(employee)s\n"
+"Configuração(ões) do POS: %(config_list)s"
 
 #~ msgid "Bank Statement Line"
 #~ msgstr "Linha de Extrato Bancário"

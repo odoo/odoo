@@ -14,28 +14,28 @@ msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-18 17:39+0000\n"
-"PO-Revision-Date: 2026-08-31 17:37+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-12 16:34+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/"
 "product_expiry/fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: product_expiry
 #. odoo-python
 #: code:addons/product_expiry/models/production_lot.py:0
 msgid "\t--Expire on %(date)s--"
-msgstr ""
+msgstr "\t--انقضا در %(date)s--"
 
 #. module: product_expiry
 #. odoo-python
 #: code:addons/product_expiry/models/production_lot.py:0
 msgid "\t--Expired--"
-msgstr ""
+msgstr "\t--منقضی شده--"
 
 #. module: product_expiry
 #: model:ir.module.module,description:base.module_product_expiry
@@ -54,6 +54,19 @@ msgid ""
 "Also implements the removal strategy First Expiry First Out (FEFO) widely "
 "used, for example, in food industries.\n"
 msgstr ""
+"\n"
+"پیگیری تاریخ‌های مختلف روی محصولات و سری‌های ساخت.\n"
+"======================================================\n"
+"\n"
+"تاریخ‌های زیر قابل پیگیری هستند:\n"
+"--------------------------------\n"
+"    - پایان عمر مفید\n"
+"    - بهترین تاریخ مصرف\n"
+"    - تاریخ برداشت\n"
+"    - تاریخ هشدار\n"
+"\n"
+"همچنین استراتژی برداشت «اولین انقضا، اولین خروج» (FEFO) را پیاده‌سازی می‌کند "
+"که برای نمونه در صنایع غذایی کاربرد گسترده‌ای دارد.\n"
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.view_move_form_expiry
@@ -64,6 +77,11 @@ msgid ""
 "            <span class=\"badge rounded-pill float-end text-bg-danger\" "
 "invisible=\"not product_expiry_alert\">Expired</span>"
 msgstr ""
+"<span class=\"badge rounded-pill float-end text-bg-warning\" invisible=\"not "
+"(alert_date &lt;= time.strftime('%Y-%m-%d %H:%M:%S') &lt; expiration_date)\">"
+"رو به انقضا</span>\n"
+"            <span class=\"badge rounded-pill float-end text-bg-danger\" "
+"invisible=\"not product_expiry_alert\">منقضی شده</span>"
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.view_production_lot_view_kanban
@@ -72,21 +90,24 @@ msgid ""
 "invisible=\"product_qty &lt;= 0 or not product_expiry_alert or not "
 "expiration_date\"/>"
 msgstr ""
+"<span title=\"هشدار\" class=\"oi text-danger me-2\" data-icon=\"warning\" "
+"invisible=\"product_qty &lt;= 0 or not product_expiry_alert or not "
+"expiration_date\"/>"
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.view_product_form_expiry
 msgid "<span> days after receipt</span>"
-msgstr ""
+msgstr "<span> روز پس از دریافت</span>"
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.view_product_form_expiry
 msgid "<span> days before expiration date</span>"
-msgstr ""
+msgstr "<span> روز پیش از تاریخ انقضا</span>"
 
 #. module: product_expiry
 #: model:ir.model,name:product_expiry.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "گروه‌های دسترسی"
 
 #. module: product_expiry
 #: model:ir.model.fields,field_description:product_expiry.field_product_product__alert_time
@@ -104,12 +125,12 @@ msgstr "موعد تاریخ انقضاء رسید"
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.quant_search_view_inherit_product_expiry
 msgid "Alert Lots"
-msgstr ""
+msgstr "سری‌های ساخت دارای هشدار"
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.view_move_form_expiry
 msgid "Alert from"
-msgstr ""
+msgstr "هشدار از"
 
 #. module: product_expiry
 #: model:ir.model.fields,field_description:product_expiry.field_stock_quant__available_quantity
@@ -128,23 +149,31 @@ msgid ""
 "Otherwise, this includes goods stored in any Stock Location with 'internal' "
 "type."
 msgstr ""
+"مقدار در دسترس (محاسبه‌شده به‌صورت: مقدار موجود - مقدار رزروشده - مقدار قابل "
+"برداشت)\n"
+"در زمینه‌ای با یک مکان انبار، شامل کالاهای ذخیره‌شده در این مکان یا هر یک از "
+"زیرمکان‌های آن است.\n"
+"در زمینه‌ای با یک انبار، شامل کالاهای ذخیره‌شده در مکان انبار این انبار یا هر "
+"یک از زیرمکان‌های آن است.\n"
+"در غیر این صورت، شامل کالاهای ذخیره‌شده در هر مکان انبار از نوع 'internal' "
+"(داخلی) است."
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.report_lot_label_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.report_lot_qr_label_expiry
 msgid "B.b."
-msgstr ""
+msgstr "بهترین مصرف"
 
 #. module: product_expiry
 #: model:ir.model.fields,field_description:product_expiry.field_product_product__use_time
 #: model:ir.model.fields,field_description:product_expiry.field_product_template__use_time
 msgid "Best Before Date"
-msgstr ""
+msgstr "بهترین تاریخ مصرف"
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.view_move_form_expiry
 msgid "Best before"
-msgstr ""
+msgstr "بهترین مصرف تا"
 
 #. module: product_expiry
 #: model:ir.model.fields,field_description:product_expiry.field_stock_lot__use_date
@@ -154,7 +183,7 @@ msgstr "بهترین تاریخ مصرف"
 #. module: product_expiry
 #: model:ir.model,name:product_expiry.model_lot_label_layout
 msgid "Choose the sheet layout to print lot labels"
-msgstr ""
+msgstr "انتخاب طرح برگه برای چاپ برچسب‌های سری ساخت"
 
 #. module: product_expiry
 #: model:ir.model,name:product_expiry.model_res_config_settings
@@ -194,6 +223,8 @@ msgid ""
 "Date to determine the expired lots and serial numbers using the filter "
 "\"Expiration Alerts\"."
 msgstr ""
+"تاریخی که برای تشخیص سری‌های ساخت و شماره‌سریال‌های منقضی‌شده با فیلتر «هشدارهای "
+"انقضا» استفاده می‌شود."
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.view_move_form_expiry
@@ -209,7 +240,7 @@ msgstr "توصیف"
 #. module: product_expiry
 #: model:ir.model.fields,field_description:product_expiry.field_res_config_settings__group_expiry_date_on_delivery_slip
 msgid "Display Expiration Dates on Delivery Slips"
-msgstr ""
+msgstr "نمایش تاریخ‌های انقضا روی برگه‌های تحویل"
 
 #. module: product_expiry
 #: model:ir.model.fields,field_description:product_expiry.field_expiry_picking_confirmation__display_name
@@ -235,7 +266,7 @@ msgstr "نام نمایشی"
 #: model_terms:ir.ui.view,arch_db:product_expiry.report_lot_qr_label_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.report_package_barcode_content_inherit_expiry
 msgid "Exp."
-msgstr ""
+msgstr "انقضا"
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.view_move_form_expiry
@@ -245,7 +276,7 @@ msgstr "انقضا"
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.search_product_lot_filter_inherit_product_expiry
 msgid "Expiration Alerts"
-msgstr ""
+msgstr "هشدارهای انقضا"
 
 #. module: product_expiry
 #. odoo-javascript
@@ -264,38 +295,38 @@ msgstr "تاریخ انقضا"
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.res_config_settings_view_form_stock
 msgid "Expiration dates will appear on the delivery slip"
-msgstr ""
+msgstr "تاریخ‌های انقضا روی برگه تحویل نمایش داده می‌شوند"
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.view_production_lot_view_kanban
 msgid "Expiration:"
-msgstr ""
+msgstr "انقضا:"
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.confirm_expiry_view
 msgid "Expired Lot(s)"
-msgstr ""
+msgstr "سری(های) ساخت منقضی‌شده"
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.quant_search_view_inherit_product_expiry
 msgid "Expired Lots"
-msgstr ""
+msgstr "سری‌های ساخت منقضی‌شده"
 
 #. module: product_expiry
 #. odoo-javascript
 #: code:addons/product_expiry/static/src/forecasted_details.xml:0
 msgid "Expired Stock"
-msgstr ""
+msgstr "موجودی منقضی‌شده"
 
 #. module: product_expiry
 #: model:ir.model.fields,field_description:product_expiry.field_stock_lot__product_expiry_reminded
 msgid "Expiry has been reminded"
-msgstr ""
+msgstr "انقضا یادآوری شده است"
 
 #. module: product_expiry
 #: model:product.removal,name:product_expiry.removal_fefo
 msgid "First Expiry First Out (FEFO)"
-msgstr ""
+msgstr "اولین انقضا، اولین خروج (FEFO)"
 
 #. module: product_expiry
 #: model:ir.model.fields,help:product_expiry.field_product_product__virtual_available
@@ -309,6 +340,14 @@ msgid ""
 "Otherwise, this includes goods stored in any Stock Location with 'internal' "
 "type."
 msgstr ""
+"مقدار پیش‌بینی‌شده (محاسبه‌شده به‌صورت: مقدار موجود - خروجی + ورودی - مقدار قابل "
+"برداشت)\n"
+"در زمینه‌ای با یک مکان انبار، شامل کالاهای ذخیره‌شده در این مکان یا هر یک از "
+"زیرمکان‌های آن است.\n"
+"در زمینه‌ای با یک انبار، شامل کالاهای ذخیره‌شده در مکان انبار این انبار یا هر "
+"یک از زیرمکان‌های آن است.\n"
+"در غیر این صورت، شامل کالاهای ذخیره‌شده در هر مکان انبار از نوع 'internal' "
+"(داخلی) است."
 
 #. module: product_expiry
 #: model:ir.model.fields,field_description:product_expiry.field_product_product__virtual_available
@@ -342,7 +381,7 @@ msgstr "شناسه"
 #. module: product_expiry
 #: model:res.groups,name:product_expiry.group_expiry_date_on_delivery_slip
 msgid "Include expiration dates on delivery slip"
-msgstr ""
+msgstr "درج تاریخ‌های انقضا در برگه تحویل"
 
 #. module: product_expiry
 #: model:ir.model.fields,field_description:product_expiry.field_expiry_picking_confirmation__write_uid
@@ -372,6 +411,9 @@ msgid ""
 "stock after production) after which the goods may become dangerous and must "
 "not be consumed. It will be computed on the lot/serial number."
 msgstr ""
+"تعداد روزهایی پس از دریافت محصولات (از فروشنده یا ورود به انبار پس از تولید) "
+"که پس از آن کالاها ممکن است خطرناک شوند و نباید مصرف شوند. این مقدار روی سری "
+"ساخت/شماره سریال محاسبه می‌شود."
 
 #. module: product_expiry
 #: model:ir.model.fields,help:product_expiry.field_product_product__alert_time
@@ -381,6 +423,8 @@ msgid ""
 "raised on the lot/serial number. It will be computed on the lot/serial "
 "number."
 msgstr ""
+"تعداد روزهای پیش از تاریخ انقضا که از آن به بعد باید برای سری ساخت/شماره "
+"سریال هشدار داده شود. این مقدار روی سری ساخت/شماره سریال محاسبه می‌شود."
 
 #. module: product_expiry
 #: model:ir.model.fields,help:product_expiry.field_product_product__removal_time
@@ -390,6 +434,9 @@ msgid ""
 "removed from the stock and not be counted in the Fresh On Hand Stock "
 "anymore.It will be computed on the lot/serial number."
 msgstr ""
+"تعداد روزهای پیش از تاریخ انقضا که از آن به بعد کالاها باید از موجودی برداشته "
+"شوند و دیگر جزو موجودی تازه در دسترس محسوب نشوند. این مقدار روی سری ساخت/"
+"شماره سریال محاسبه می‌شود."
 
 #. module: product_expiry
 #: model:ir.model.fields,help:product_expiry.field_product_product__use_time
@@ -399,6 +446,9 @@ msgid ""
 "deteriorating, without being dangerous yet. It will be computed on the lot/"
 "serial number."
 msgstr ""
+"تعداد روزهای پیش از تاریخ انقضا که از آن به بعد کیفیت کالاها رو به کاهش "
+"می‌گذارد، بی‌آنکه هنوز خطرناک باشند. این مقدار روی سری ساخت/شماره سریال محاسبه "
+"می‌شود."
 
 #. module: product_expiry
 #: model:ir.model.fields,help:product_expiry.field_stock_quant__available_quantity
@@ -406,6 +456,8 @@ msgid ""
 "On hand quantity which hasn't been reserved on a transfer and is still "
 "fresh, in the default unit of measure of the product"
 msgstr ""
+"مقدار موجودی که در هیچ انتقالی رزرو نشده و هنوز تازه است، بر حسب واحد "
+"اندازه‌گیری پیش‌فرض محصول"
 
 #. module: product_expiry
 #: model:ir.model.fields,field_description:product_expiry.field_expiry_picking_confirmation__picking_ids
@@ -415,7 +467,7 @@ msgstr "برداشتن"
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.confirm_expiry_view
 msgid "Proceed except expired"
-msgstr ""
+msgstr "ادامه بدون موارد منقضی‌شده"
 
 #. module: product_expiry
 #: model:ir.model,name:product_expiry.model_product_template
@@ -426,7 +478,7 @@ msgstr "محصول"
 #: model:ir.model.fields,field_description:product_expiry.field_stock_lot__product_expiry_alert
 #: model:ir.model.fields,field_description:product_expiry.field_stock_move_line__is_expired
 msgid "Product Expiry Alert"
-msgstr ""
+msgstr "هشدار انقضای محصول"
 
 #. module: product_expiry
 #: model:ir.model,name:product_expiry.model_stock_move_line
@@ -441,12 +493,12 @@ msgstr "گونه محصول"
 #. module: product_expiry
 #: model:ir.module.module,shortdesc:base.module_product_expiry
 msgid "Products Expiration Date"
-msgstr ""
+msgstr "تاریخ انقضای محصولات"
 
 #. module: product_expiry
 #: model:ir.model,name:product_expiry.model_stock_quant
 msgid "Quant"
-msgstr ""
+msgstr "کوانت"
 
 #. module: product_expiry
 #: model:ir.model.fields,field_description:product_expiry.field_product_product__removal_time
@@ -456,17 +508,17 @@ msgstr ""
 #: model:ir.model.fields,field_description:product_expiry.field_stock_quant__removal_date
 #: model_terms:ir.ui.view,arch_db:product_expiry.view_move_form_expiry
 msgid "Removal Date"
-msgstr ""
+msgstr "تاریخ برداشت"
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.view_production_lot_view_kanban
 msgid "Removal:"
-msgstr ""
+msgstr "برداشت:"
 
 #. module: product_expiry
 #: model:ir.model.fields,field_description:product_expiry.field_expiry_picking_confirmation__show_lots
 msgid "Show Lots"
-msgstr ""
+msgstr "نمایش سری‌های ساخت"
 
 #. module: product_expiry
 #: model:ir.model,name:product_expiry.model_stock_move
@@ -492,13 +544,13 @@ msgstr "قانون موجودی انبار"
 #: model:ir.model.fields,help:product_expiry.field_stock_lot__product_expiry_alert
 #: model:ir.model.fields,help:product_expiry.field_stock_move_line__is_expired
 msgid "The Expiration Date has been reached."
-msgstr ""
+msgstr "تاریخ انقضا فرا رسیده است."
 
 #. module: product_expiry
 #. odoo-python
 #: code:addons/product_expiry/models/production_lot.py:0
 msgid "The alert date has been reached for this lot/serial number"
-msgstr ""
+msgstr "تاریخ هشدار برای این سری ساخت/شماره سریال فرا رسیده است"
 
 #. module: product_expiry
 #: model:ir.model.fields,help:product_expiry.field_stock_lot__expiration_date
@@ -508,6 +560,8 @@ msgid ""
 "This is the date on which the goods with this Serial Number may become "
 "dangerous and must not be consumed."
 msgstr ""
+"این تاریخی است که از آن به بعد کالاهای دارای این شماره سریال ممکن است خطرناک "
+"شوند و نباید مصرف شوند."
 
 #. module: product_expiry
 #: model:ir.model.fields,help:product_expiry.field_stock_lot__removal_date
@@ -517,6 +571,9 @@ msgid ""
 "removed from the stock and not be counted in the Fresh On Hand Stock "
 "anymore. This date will be used in FEFO removal strategy."
 msgstr ""
+"این تاریخی است که در آن کالاهای دارای این شماره سریال باید از موجودی برداشته "
+"شوند و دیگر جزو موجودی تازه در دسترس محسوب نشوند. این تاریخ در استراتژی "
+"برداشت FEFO استفاده می‌شود."
 
 #. module: product_expiry
 #: model:ir.model.fields,help:product_expiry.field_stock_lot__use_date
@@ -524,29 +581,31 @@ msgid ""
 "This is the date on which the goods with this Serial Number start "
 "deteriorating, without being dangerous yet."
 msgstr ""
+"این تاریخی است که از آن به بعد کیفیت کالاهای دارای این شماره سریال رو به کاهش "
+"می‌گذارد، بی‌آنکه هنوز خطرناک باشند."
 
 #. module: product_expiry
 #. odoo-javascript
 #: code:addons/product_expiry/static/src/forecasted_header.xml:0
 msgid "To Remove"
-msgstr ""
+msgstr "قابل برداشت"
 
 #. module: product_expiry
 #. odoo-javascript
 #: code:addons/product_expiry/static/src/forecasted_details.xml:0
 msgid "To remove now"
-msgstr ""
+msgstr "برداشت فوری"
 
 #. module: product_expiry
 #. odoo-javascript
 #: code:addons/product_expiry/static/src/forecasted_details.xml:0
 msgid "To remove on"
-msgstr ""
+msgstr "برداشت در"
 
 #. module: product_expiry
 #: model:ir.model,name:product_expiry.model_stock_traceability_report
 msgid "Traceability Report"
-msgstr ""
+msgstr "گزارش رهگیری"
 
 #. module: product_expiry
 #: model:ir.model,name:product_expiry.model_stock_picking
@@ -561,7 +620,7 @@ msgstr "انتقال"
 #: model:ir.model.fields,field_description:product_expiry.field_stock_move_line__use_expiration_date
 #: model:ir.model.fields,field_description:product_expiry.field_stock_quant__use_expiration_date
 msgid "Use Expiration Date"
-msgstr ""
+msgstr "استفاده از تاریخ انقضا"
 
 #. module: product_expiry
 #: model:ir.model.fields,help:product_expiry.field_product_product__use_expiration_date
@@ -575,6 +634,8 @@ msgid ""
 "product expiration, on the product and on the corresponding lot/serial "
 "numbers"
 msgstr ""
+"با علامت زدن این گزینه، می‌توانید برای مدیریت انقضای محصول، تاریخ‌هایی را روی "
+"محصول و سری‌های ساخت/شماره‌سریال‌های مربوط به آن تعیین کنید"
 
 #. module: product_expiry
 #. odoo-python
@@ -583,6 +644,8 @@ msgid ""
 "You are going to deliver some product expired lots.\n"
 "Do you confirm you want to proceed?"
 msgstr ""
+"در حال تحویل برخی سری‌های ساخت منقضی‌شده محصول هستید.\n"
+"آیا ادامه کار را تأیید می‌کنید؟"
 
 #. module: product_expiry
 #. odoo-python
@@ -592,46 +655,49 @@ msgid ""
 "expired or should at least be removed from stock.\n"
 "Do you confirm you want to proceed?"
 msgstr ""
+"در حال تحویل محصول %(product_name)s، %(lot_name)s هستید که منقضی شده یا "
+"دست‌کم باید از موجودی برداشته شود.\n"
+"آیا ادامه کار را تأیید می‌کنید؟"
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.alternative_zpl_lot_label_qr_expiry
 msgid "^A0N,16^TBN,246,23^FH^FD"
-msgstr ""
+msgstr "^A0N,16^TBN,246,23^FH^FD"
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.alternative_zpl_lot_label_qr_expiry
 msgid "^A0N,16^TBN,246,23^FH^FDB.b."
-msgstr ""
+msgstr "^A0N,16^TBN,246,23^FH^FDB.b."
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.report_lot_label_zpl_expiry
 msgid "^A0N,21,16^FB170,1,0,R^FH^FDExp."
-msgstr ""
+msgstr "^A0N,21,16^FB170,1,0,R^FH^FDExp."
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.alternative_zpl_lot_label_qr_expiry
 msgid "^FO155,"
-msgstr ""
+msgstr "^FO155,"
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.alternative_zpl_lot_label_qr_expiry
 msgid "^FO155,145^A0N,16^TBN,246,23^FH^FDExp."
-msgstr ""
+msgstr "^FO155,145^A0N,16^TBN,246,23^FH^FDExp."
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.report_lot_label_zpl_expiry
 msgid "^FO222,22"
-msgstr ""
+msgstr "^FO222,22"
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.report_lot_label_zpl_expiry
 msgid "^FO222,22^A0N,21,16^FB170,1,0,R^FH^FDB.b."
-msgstr ""
+msgstr "^FO222,22^A0N,21,16^FB170,1,0,R^FH^FDB.b."
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.report_lot_label_zpl_expiry
 msgid "^FO222,44"
-msgstr ""
+msgstr "^FO222,44"
 
 #. module: product_expiry
 #: model_terms:ir.ui.view,arch_db:product_expiry.alternative_zpl_lot_label_qr_expiry
@@ -642,4 +708,4 @@ msgstr "متن اصلی:"
 #. module: product_expiry
 #: model:product.removal,method:product_expiry.removal_fefo
 msgid "fefo"
-msgstr ""
+msgstr "fefo"

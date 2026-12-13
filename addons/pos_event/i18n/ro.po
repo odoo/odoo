@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-23 17:41+0000\n"
-"PO-Revision-Date: 2026-11-21 09:33+0000\n"
+"PO-Revision-Date: 2026-12-07 02:36+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "pos_event/ro/>\n"
@@ -46,8 +46,8 @@ msgid ""
 "<i class=\"oi me-1\" data-icon=\"picture_as_pdf\" aria-hidden=\"true\"/"
 ">Print Event Badges"
 msgstr ""
-"<i class=\"oi me-1\" data-icon=\"picture_as_pdf\" aria-hidden=\"true\"/"
-">Tipărește ecusoane eveniment"
+"<i class=\"oi me-1\" data-icon=\"picture_as_pdf\" aria-hidden=\"true\"/>"
+"Tipărește ecusoane eveniment"
 
 #. module: pos_event
 #: model_terms:ir.ui.view,arch_db:pos_event.pos_order_form_view_inherit
@@ -55,8 +55,8 @@ msgid ""
 "<i class=\"oi me-1\" data-icon=\"picture_as_pdf\" aria-hidden=\"true\"/"
 ">Print Event Tickets"
 msgstr ""
-"<i class=\"oi me-1\" data-icon=\"picture_as_pdf\" aria-hidden=\"true\"/"
-">Tipărește bilete eveniment"
+"<i class=\"oi me-1\" data-icon=\"picture_as_pdf\" aria-hidden=\"true\"/>"
+"Tipărește bilete eveniment"
 
 #. module: pos_event
 #: model_terms:ir.ui.view,arch_db:pos_event.event_registration_ticket_view_form
@@ -131,7 +131,7 @@ msgstr "Eveniment"
 #. module: pos_event
 #: model:ir.model,name:pos_event.model_event_question
 msgid "Event Question"
-msgstr "Întrebare Eveniment"
+msgstr "Întrebare despre eveniment"
 
 #. module: pos_event
 #: model:ir.model,name:pos_event.model_event_question_answer
@@ -141,7 +141,7 @@ msgstr "Răspuns la întrebarea evenimentului"
 #. module: pos_event
 #: model:ir.model,name:pos_event.model_event_registration
 msgid "Event Registration"
-msgstr "Înregistrare eveniment"
+msgstr "Înregistrare la eveniment"
 
 #. module: pos_event
 #: model:ir.model,name:pos_event.model_event_registration_answer
@@ -151,12 +151,12 @@ msgstr "Răspuns la înregistrarea evenimentului"
 #. module: pos_event
 #: model:ir.model.fields,field_description:pos_event.field_pos_order_line__event_registration_ids
 msgid "Event Registrations"
-msgstr "Înregistrări eveniment"
+msgstr "Înregistrări la eveniment"
 
 #. module: pos_event
 #: model:ir.model,name:pos_event.model_event_slot
 msgid "Event Slot"
-msgstr "Slot eveniment"
+msgstr "Intervalul evenimentului"
 
 #. module: pos_event
 #: model:ir.model,name:pos_event.model_event_event_ticket
@@ -185,7 +185,7 @@ msgstr "Tichet pe pagină întreagă"
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_registration_popup/event_registration_popup.xml:0
 msgid "Global questions"
-msgstr "Întrebări globale"
+msgstr "Întrebări generale"
 
 #. module: pos_event
 #: model:ir.model.fields,field_description:pos_event.field_event_event__id
@@ -211,7 +211,7 @@ msgstr "Modul de integrare între Punctul de vânzare și Evenimente"
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_slot_selection_popup/event_slot_selection_popup.xml:0
 msgid "No Slot Selected"
-msgstr "Niciun slot selectat"
+msgstr "Nu este selectat niciun interval"
 
 #. module: pos_event
 #. odoo-javascript
@@ -223,7 +223,7 @@ msgstr "Nu mai sunt locuri disponibile pentru acest eveniment"
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/product_card/product_card.xml:0
 msgid "No slots"
-msgstr "Niciun slot"
+msgstr "Niciun interval"
 
 #. module: pos_event
 #. odoo-javascript
@@ -292,20 +292,20 @@ msgstr "Sesiune Punct de vânzare"
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_slot_selection_popup/event_slot_selection_popup.js:0
 msgid "Select a slot for %(event)s"
-msgstr "Selectați un slot pentru %(event)s"
+msgstr "Selectează un interval pentru %(event)s"
 
 #. module: pos_event
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.js:0
 msgid "Select tickets for %(event)s"
-msgstr "Selectați bilete pentru %(event)s"
+msgstr "Selectează bilete pentru %(event)s"
 
 #. module: pos_event
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.js:0
 msgid "Select tickets for %(event)s (%(seats)s seats available%(suffix)s)"
 msgstr ""
-"Selectați bilete pentru %(event)s (%(seats)s locuri disponibile%(suffix)s)"
+"Selectează bilete pentru %(event)s (locuri disponibile: %(seats)s%(suffix)s)"
 
 #. module: pos_event
 #. odoo-javascript
@@ -350,7 +350,7 @@ msgstr "Limita de bilete a fost depășită"
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_registration_popup/event_registration_popup.xml:0
 msgid "Tickets"
-msgstr "Tichete"
+msgstr "Bilete"
 
 #. module: pos_event
 #: model_terms:ir.ui.view,arch_db:pos_event.event_event_view_form_inherit_pos_event
@@ -397,7 +397,7 @@ msgstr "pentru"
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/popup/event_configurator_popup/event_configurator_popup.xml:0
 msgid "left"
-msgstr "stânga"
+msgstr "rămase"
 
 #. module: pos_event
 #. odoo-javascript
@@ -409,10 +409,10 @@ msgstr "locuri"
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/product_card/product_card.xml:0
 msgid "slot"
-msgstr "fanta"
+msgstr "interval"
 
 #. module: pos_event
 #. odoo-javascript
 #: code:addons/pos_event/static/src/app/components/product_card/product_card.xml:0
 msgid "slots"
-msgstr "sloturi"
+msgstr "intervale"

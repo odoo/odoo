@@ -11,9 +11,9 @@ msgstr ""
 "Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:41+0000\n"
-"PO-Revision-Date: 2026-08-31 14:12+0000\n"
+"PO-Revision-Date: 2026-12-08 11:25+0000\n"
 "Last-Translator: \"Anastasiia Koroleva (koan)\" <koan@odoo.com>\n"
-"Language-Team: Russian <https://translate.odoo.com/projects/odoo-s19-4/"
+"Language-Team: Russian <https://translate.odoo.com/projects/odoo-20/"
 "base_import/ru/>\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
@@ -22,7 +22,7 @@ msgstr ""
 "Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
 "(n%100>=11 && n%100<=14)? 2 : 3);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: base_import
 #: model:ir.module.module,description:base.module_base_import
@@ -48,6 +48,26 @@ msgid ""
 "* In a module, so that administrators and users of Odoo who do not\n"
 "  need or want an online import can avoid it being available to users.\n"
 msgstr ""
+"\n"
+"Новый расширяемый импорт файлов для Odoo\n"
+"======================================\n"
+"\n"
+"Переработанная система импорта файлов в Odoo:\n"
+"\n"
+"* На стороне сервера: предыдущая система переносила большую часть логики на\n"
+"  клиент, что дублировало усилия между клиентами, усложняло использование\n"
+"  импорта без клиента (через прямой RPC или другие средства автоматизации) "
+"и\n"
+"  затрудняло сбор знаний о системе импорта/экспорта, распределенной по трем\n"
+"  и более проектам.\n"
+"\n"
+"* Более расширяемая архитектура: пользователи и партнеры могут создавать\n"
+"  собственные интерфейсы для импорта из других форматов файлов (например,\n"
+"  OpenDocument), которые удобнее в их рабочих процессах или источниках "
+"данных.\n"
+"\n"
+"* В виде отдельного модуля: администраторы и пользователи Odoo, которым не\n"
+"  нужен онлайн-импорт, могут просто отключить его.\n"
 
 #. module: base_import
 #. odoo-javascript
@@ -106,7 +126,6 @@ msgstr ""
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
-#, fuzzy
 msgid "Attachments"
 msgstr "Вложения"
 
@@ -128,32 +147,31 @@ msgstr "Сопоставление базового импорта"
 #. module: base_import
 #: model:ir.module.module,shortdesc:base.module_base_import
 msgid "Base import"
-msgstr ""
+msgstr "Базовый импорт"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_progress/import_data_progress.xml:0
-#, fuzzy
 msgid "Batch"
-msgstr "Порция"
+msgstr "Пакет"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Batch interval"
-msgstr ""
+msgstr "Интервал между пакетами"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Batch max size"
-msgstr ""
+msgstr "Максимальный размер пакета"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Batch size"
-msgstr ""
+msgstr "Размер пакета"
 
 #. module: base_import
 #. odoo-javascript
@@ -196,8 +214,8 @@ msgstr "Запятая"
 msgid ""
 "Could not retrieve URL: %(url)s [%(field_name)s: L%(line_number)d]: %(error)s"
 msgstr ""
-"Не удалось получить URL: %(url)s [%(field_name)s: L%(line_number)d]: %"
-"(error)s"
+"Не удалось получить URL: %(url)s [%(field_name)s: L%(line_number)d]: %(error)"
+"s"
 
 #. module: base_import
 #. odoo-javascript
@@ -226,7 +244,6 @@ msgstr "ID базы данных"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
-#, fuzzy
 msgid "Date Format"
 msgstr "Формат даты"
 
@@ -234,19 +251,19 @@ msgstr "Формат даты"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Datetime Format"
-msgstr ""
+msgstr "Формат даты и времени"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Decimals Separator"
-msgstr ""
+msgstr "Десятичный разделитель"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Defines how many megabytes can be imported in each batch"
-msgstr ""
+msgstr "Определяет, сколько мегабайт можно импортировать в каждом пакете"
 
 #. module: base_import
 #. odoo-javascript
@@ -255,18 +272,22 @@ msgid ""
 "Defines the number of records that will be imported in one transaction. "
 "Reduce the batch size in case of heavy imports"
 msgstr ""
+"Определяет количество записей, импортируемых за одну транзакцию. Уменьшите "
+"размер пакета при объемном импорте"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Delay applied after each batch to prevent unthrottled calls"
 msgstr ""
+"Задержка после каждого пакета для предотвращения неограниченного потока "
+"запросов"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Delimiter"
-msgstr ""
+msgstr "Разделитель"
 
 #. module: base_import
 #: model:ir.model.fields,field_description:base_import.field_base_import_import__display_name
@@ -279,7 +300,6 @@ msgstr "Отображаемое имя"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.xml:0
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
-#, fuzzy
 msgid "Documentation"
 msgstr "Документация"
 
@@ -299,7 +319,6 @@ msgstr "Скачать"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
-#, fuzzy
 msgid "Encoding"
 msgstr "Кодировка"
 
@@ -389,14 +408,13 @@ msgstr "Размер файла превышает заданный максим
 #. module: base_import
 #: model:ir.model.fields,help:base_import.field_base_import_import__file
 msgid "File to check and/or import"
-msgstr ""
+msgstr "Файл для проверки и/или импорта"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_progress/import_data_progress.xml:0
-#, fuzzy
 msgid "Finalizing current batch before interrupting..."
-msgstr "Завершение работы над текущей партией перед прерыванием..."
+msgstr "Завершение текущего пакета перед прерыванием..."
 
 #. module: base_import
 #. odoo-javascript
@@ -446,17 +464,18 @@ msgid ""
 "If checked, the changes are tracked in the chatter and notifications can be "
 "sent to followers, which could slow down the import"
 msgstr ""
+"Если этот флажок установлен, изменения отслеживаются в чате, а подписчикам "
+"могут отправляться уведомления, что способно замедлить импорт"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.js:0
 msgid "If checked, the first row of the sheet will not be imported"
-msgstr ""
+msgstr "Если этот флажок установлен, первая строка листа не будет импортирована"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
-#, fuzzy
 msgid ""
 "If the file contains\n"
 "                    the column names, Odoo can try auto-detecting the\n"
@@ -464,10 +483,9 @@ msgid ""
 "                    simpler especially when the file has many columns."
 msgstr ""
 "Если файл содержит\n"
-"                    имена столбцов, Odoo может попробовать автоматически "
-"определить\n"
-"                    поле, соответствующее столбцу. Это делает импорт\n"
-"                    особенно если файл содержит много столбцов."
+"                    названия столбцов, Odoo может автоматически определить\n"
+"                    поле, соответствующее столбцу. Это упрощает импорт,\n"
+"                    особенно когда в файле много столбцов."
 
 #. module: base_import
 #. odoo-javascript
@@ -481,7 +499,7 @@ msgstr "Импорт"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "Import failed: see errors below"
-msgstr ""
+msgstr "Сбой импорта: см. ошибки ниже"
 
 #. module: base_import
 #. odoo-python
@@ -492,9 +510,8 @@ msgstr "Файл импорта не содержит содержимого и�
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
-#, fuzzy
 msgid "Import preview failed due to: \""
-msgstr "Предварительный просмотр импорта не удался из-за: \""
+msgstr "Не удалось выполнить предпросмотр импорта из-за: «"
 
 #. module: base_import
 #. odoo-javascript
@@ -515,9 +532,9 @@ msgid ""
 "Invalid cell format at row %(row)s, column %(col)s: %(cell_value)s, with "
 "format: %(cell_format)s, as (%(format_type)s) formats are not supported."
 msgstr ""
-"Недопустимый формат ячейки в строке %(row)s, столбце %(col)s: %"
-"(cell_value)s, с форматом: %(cell_format)s, так как формат (%(format_type)s) "
-"не поддерживается."
+"Недопустимый формат ячейки в строке %(row)s, столбце %(col)s: %(cell_value)"
+"s, с форматом: %(cell_format)s, так как формат (%(format_type)s) не "
+"поддерживается."
 
 #. module: base_import
 #. odoo-python
@@ -531,13 +548,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
 msgid "Lang:"
-msgstr ""
+msgstr "Язык:"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
 msgid "Language"
-msgstr ""
+msgstr "Язык"
 
 #. module: base_import
 #: model:ir.model.fields,field_description:base_import.field_base_import_import__write_uid
@@ -577,9 +594,8 @@ msgstr "Модель"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "Multiple errors occurred"
-msgstr "Произошло несколько ошибок"
+msgstr "Возникло несколько ошибок"
 
 #. module: base_import
 #. odoo-javascript
@@ -591,13 +607,13 @@ msgstr "Без разделителя"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "No date detected"
-msgstr ""
+msgstr "Дата не обнаружена"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
 msgid "No datetime detected"
-msgstr ""
+msgstr "Дата и время не обнаружены"
 
 #. module: base_import
 #. odoo-javascript
@@ -608,9 +624,8 @@ msgstr "Файл не выбран"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "No matching records found for the following name"
-msgstr "Не найдено ни одной подходящей записи для следующего имени"
+msgstr "Не найдено совпадающих записей для следующего названия"
 
 #. module: base_import
 #. odoo-javascript
@@ -621,7 +636,6 @@ msgstr "Поле Odoo"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
-#, fuzzy
 msgid "Other"
 msgstr "Другое"
 
@@ -635,8 +649,7 @@ msgstr "Пожалуйста, загрузите один файл."
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.js:0
 msgid "Please upload an Excel (.xls or .xlsx) or .csv file to import."
-msgstr ""
-"Пожалуйста, загрузите файл Excel (.xls или .xlsx) или .csv для импорта."
+msgstr "Пожалуйста, загрузите файл Excel (.xls или .xlsx) или .csv для импорта."
 
 #. module: base_import
 #. odoo-javascript
@@ -660,7 +673,7 @@ msgstr "Прогресс-бар"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.xml:0
 msgid "Re-Upload"
-msgstr ""
+msgstr "Загрузить повторно"
 
 #. module: base_import
 #. odoo-javascript
@@ -672,7 +685,7 @@ msgstr "Поля отношений"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.js:0
 msgid "Required Fields"
-msgstr ""
+msgstr "Обязательные поля"
 
 #. module: base_import
 #: model:ir.model.fields,field_description:base_import.field_base_import_mapping__res_model
@@ -695,14 +708,13 @@ msgstr "Поиск по полю..."
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_content/import_data_content.xml:0
 msgid "Search a language..."
-msgstr ""
+msgstr "Поиск языка..."
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "See possible values"
-msgstr "См. возможные значения"
+msgstr "Посмотреть возможные значения"
 
 #. module: base_import
 #. odoo-javascript
@@ -719,7 +731,6 @@ msgstr "Запятая"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
-#, fuzzy
 msgid "Separator"
 msgstr "Разделитель"
 
@@ -830,7 +841,6 @@ msgstr "Этот столбец будет конкатенирован в по�
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_model.js:0
-#, fuzzy
 msgid "Thousands Separator"
 msgstr "Разделитель тысяч"
 
@@ -850,7 +860,7 @@ msgstr "Для импорта выберите поле..."
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
 msgid "Track changes in chatter"
-msgstr ""
+msgstr "Отслеживать изменения в чате"
 
 #. module: base_import
 #. odoo-python
@@ -858,8 +868,8 @@ msgstr ""
 msgid ""
 "Unable to load \"{extension}\" file: requires Python module \"{modname}\""
 msgstr ""
-"Невозможно загрузить файл \"{extension}\": требуется модуль Python "
-"\"{modname}\""
+"Невозможно загрузить файл \"{extension}\": требуется модуль Python \""
+"{modname}\""
 
 #. module: base_import
 #. odoo-python
@@ -880,7 +890,6 @@ msgstr "Без названия"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.xml:0
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
-#, fuzzy
 msgid "Upload"
 msgstr "Загрузить"
 
@@ -891,6 +900,8 @@ msgid ""
 "Upload attachments such as images or files that can be mapped with imported "
 "data"
 msgstr ""
+"Загрузите вложения, например изображения или файлы, которые можно "
+"сопоставить с импортируемыми данными"
 
 #. module: base_import
 #. odoo-javascript
@@ -922,9 +933,8 @@ msgstr ""
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_sidepanel/import_data_sidepanel.xml:0
-#, fuzzy
 msgid "Use first row as header"
-msgstr "Используйте первый ряд в качестве заголовка"
+msgstr "Использовать первую строку как заголовок"
 
 #. module: base_import
 #. odoo-javascript
@@ -933,6 +943,8 @@ msgid ""
 "Use unique key across objects for External ID's, for example \"lead_1\" "
 "instead of \"1\""
 msgstr ""
+"Используйте уникальный ключ для разных объектов в качестве внешнего ID, "
+"например «lead_1» вместо «1»"
 
 #. module: base_import
 #: model:ir.model,name:base_import.model_res_users
@@ -971,21 +983,18 @@ msgstr "Вы должны настроить хотя бы одно поле д�
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "at multiple rows"
-msgstr "в несколько рядов"
+msgstr "в нескольких строках"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "at row"
-msgstr "в ряд"
+msgstr "в строке"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "in field"
 msgstr "в поле"
 
@@ -998,7 +1007,6 @@ msgstr "минут"
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_column_error/import_data_column_error.xml:0
-#, fuzzy
 msgid "more"
 msgstr "еще"
 
@@ -1006,12 +1014,11 @@ msgstr "еще"
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.xml:0
 msgid "or drag a file"
-msgstr ""
+msgstr "или перетащите файл"
 
 #. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_data_progress/import_data_progress.xml:0
-#, fuzzy
 msgid "out of"
 msgstr "из"
 

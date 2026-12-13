@@ -18,16 +18,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 17:41+0000\n"
-"PO-Revision-Date: 2026-08-31 20:27+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-12 16:34+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/"
 "snailmail/fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: snailmail
 #: model:ir.module.module,description:base.module_snailmail
@@ -36,6 +36,9 @@ msgid ""
 "Allows users to send documents by post\n"
 "=====================================================\n"
 msgstr ""
+"\n"
+"ارسال اسناد از طریق پست توسط کاربران\n"
+"=====================================================\n"
 
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__error_code__attachment_error
@@ -53,7 +56,7 @@ msgstr "افزودن صفحه جلد"
 #: code:addons/snailmail/static/src/core/failure_model_patch.js:0
 msgid ""
 "An error occurred when sending a letter with Snailmail on “%(record_name)s”"
-msgstr ""
+msgstr "هنگام ارسال نامه با پست حلزونی برای «%(record_name)s» خطایی رخ داد"
 
 #. module: snailmail
 #. odoo-javascript
@@ -103,7 +106,7 @@ msgstr "در هر دو طرف"
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 msgid "Bounced"
-msgstr ""
+msgstr "برگشت‌خورده"
 
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__error_code__credit_error
@@ -185,7 +188,7 @@ msgstr "ایجادشده در"
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 msgid "Dispatched"
-msgstr ""
+msgstr "ارسال‌شده"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_ir_actions_report__display_name
@@ -278,7 +281,7 @@ msgstr "نام گیرنده نامعتبر است."
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__error_code__letter_undeliverable
 msgid "LETTER_UNDELIVERABLE"
-msgstr ""
+msgstr "نامه غیرقابل تحویل"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__write_uid
@@ -300,13 +303,13 @@ msgstr "نامه"
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 msgid "Letter Undeliverable"
-msgstr ""
+msgstr "نامه غیرقابل تحویل"
 
 #. module: snailmail
 #. odoo-python
 #: code:addons/snailmail/controller/snailmail_webhook.py:0
 msgid "Letter is delivered successfully"
-msgstr ""
+msgstr "نامه با موفقیت تحویل داده شد"
 
 #. module: snailmail
 #. odoo-python
@@ -318,7 +321,7 @@ msgstr "نامه ارسال شده از طریق پست با Snailmail"
 #. odoo-python
 #: code:addons/snailmail/controller/snailmail_webhook.py:0
 msgid "Letter was unable to be delivered"
-msgstr ""
+msgstr "تحویل نامه امکان‌پذیر نبود"
 
 #. module: snailmail
 #: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_list
@@ -339,13 +342,13 @@ msgstr "پیام"
 #. module: snailmail
 #: model:ir.model,name:snailmail.model_mail_notification
 msgid "Message Notification"
-msgstr ""
+msgstr "اعلان پیام"
 
 #. module: snailmail
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 msgid "Missing Required Fields"
-msgstr ""
+msgstr "فیلدهای الزامی تکمیل نشده‌اند"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__model
@@ -361,7 +364,7 @@ msgstr "قیمت موجود نیست"
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 msgid "No IAP Credits"
-msgstr ""
+msgstr "اعتبار IAP ندارید"
 
 #. module: snailmail
 #. odoo-python
@@ -410,7 +413,7 @@ msgstr "چاپ رنگی"
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__process
 #: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Processing"
-msgstr ""
+msgstr "در حال پردازش"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__partner_id
@@ -436,6 +439,8 @@ msgstr "هم اکنون ارسال شود"
 #: model:iap.service,description:snailmail.iap_service_snailmail
 msgid "Send your customer invoices and follow-up reports by post, worldwide."
 msgstr ""
+"فاکتورهای مشتری و گزارش‌های پیگیری خود را در سراسر جهان از طریق پست ارسال "
+"کنید."
 
 #. module: snailmail
 #. odoo-javascript
@@ -454,7 +459,7 @@ msgstr "ارسال شده توسط"
 #: model:iap.service,name:snailmail.iap_service_snailmail
 #: model:ir.module.module,shortdesc:base.module_snailmail
 msgid "Snail Mail"
-msgstr ""
+msgstr "پست حلزونی (Snail Mail)"
 
 #. module: snailmail
 #. odoo-python
@@ -482,7 +487,7 @@ msgstr "خطای اعتبار پست حلزون"
 #. odoo-javascript
 #: code:addons/snailmail/static/src/messaging_menu/messaging_menu_patch.js:0
 msgid "Snailmail Failure: %(modelName)s"
-msgstr ""
+msgstr "خطای پست حلزونی: %(modelName)s"
 
 #. module: snailmail
 #. odoo-javascript
@@ -530,7 +535,7 @@ msgstr "خطای آزمایشی پست حلزونی"
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__mail_notification__failure_type__sn_undeliverable
 msgid "Snailmail Undeliverable"
-msgstr ""
+msgstr "پست حلزونی غیرقابل تحویل"
 
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__mail_notification__failure_type__sn_error
@@ -540,7 +545,7 @@ msgstr "خطای ناشناخته پست حلزونی"
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__letter_uid
 msgid "Snailmail letter ID"
-msgstr ""
+msgstr "شناسه نامه پستی"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_mail_mail__snailmail_error
@@ -613,12 +618,14 @@ msgid ""
 "The document has been accepted by postal service provider and is being "
 "processed.<br>The tracking id is %s"
 msgstr ""
+"سند توسط ارائه‌دهنده خدمات پستی پذیرفته شده و در حال پردازش است.<br>شناسه "
+"رهگیری: %s"
 
 #. module: snailmail
 #. odoo-python
 #: code:addons/snailmail/models/snailmail_letter.py:0
 msgid "The document to be sent exceeds the maximum allowed limit of 8 pages."
-msgstr ""
+msgstr "سندی که باید ارسال شود از حداکثر مجاز ۸ صفحه بیشتر است."
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_mail_mail__message_type
@@ -670,6 +677,12 @@ msgid ""
 "If not sent or delivered, it will got in state 'Error' and the error message "
 "will be displayed in the field 'Error Message'."
 msgstr ""
+"وقتی نامه‌ای ایجاد می‌شود، وضعیت آن «در انتظار» است.\n"
+"اگر نامه به‌درستی برای ارائه‌دهنده ارسال شود، وضعیت به «در حال پردازش» تغییر "
+"می‌کند.\n"
+"اگر ارائه‌دهنده تحویل نامه را تأیید کند، وضعیت به «ارسال‌شده» تغییر می‌کند.\n"
+"اگر ارسال یا تحویل انجام نشود، وضعیت به «خطا» تغییر می‌کند و پیام خطا در فیلد "
+"«پیام خطا» نمایش داده می‌شود."
 
 #. module: snailmail
 #. odoo-python

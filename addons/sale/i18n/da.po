@@ -15,7 +15,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 17:38+0000\n"
-"PO-Revision-Date: 2026-12-02 13:33+0000\n"
+"PO-Revision-Date: 2026-12-07 16:33+0000\n"
 "Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
 "Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/sale/da/>"
 "\n"
@@ -39,9 +39,11 @@ msgid ""
 "            UBL-RequestForQuotation file will work as well.\n"
 "        "
 msgstr ""
-"Hvis din kunde bruger Odoo 18 eller nyere, oprettes kundedata og "
+"\n"
+"            Hvis din kunde bruger Odoo 18 eller nyere, oprettes kundedata og "
 "salgsordrelinjer automatisk. Andre PDF-filer med en vedhæftet UBL-"
-"RequestForQuotation-fil virker også."
+"RequestForQuotation-fil virker også.\n"
+"        "
 
 #. module: sale
 #: model:ir.module.module,description:base.module_sale
@@ -748,7 +750,8 @@ msgstr ""
 "out=\"object.partner_invoice_id.state_id.name or ''\">California</t> <t t-"
 "out=\"object.partner_invoice_id.zip or ''\">90015</t><br> <t t-"
 "out=\"object.partner_invoice_id.country_id.name or ''\">United States</t> </"
-"td> </tr> </table> </t> </div>"
+"td> </tr> </table> </t> </div>\n"
+"            "
 
 #. module: sale
 #: model:mail.template,body_html:sale.mail_template_sale_payment_executed
@@ -833,7 +836,8 @@ msgstr ""
 "spørgsmål. <t t-if=\"not is_html_empty(object.user_id.signature)\"> <div "
 "data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
 "out=\"object.user_id.signature or ''\">Mitchell Admin</t></div> </t> </p> </"
-"div>"
+"div>\n"
+"            "
 
 #. module: sale
 #: model:mail.template,body_html:sale.email_template_proforma
@@ -883,7 +887,8 @@ msgstr ""
 "t-if=\"not is_html_empty(object.user_id.signature)\"> <div data-o-mail-"
 "quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
 "out=\"object.user_id.signature or ''\">Mitchell Admin</t></div> </t> </p> </"
-"div>"
+"div>\n"
+"            "
 
 #. module: sale
 #: model:mail.template,body_html:sale.email_template_edi_sale
@@ -979,7 +984,8 @@ msgstr ""
 "du har spørgsmål. <t t-if=\"not is_html_empty(object.user_id.signature)\"> "
 "<div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
 "out=\"object.user_id.signature or ''\">Mitchell Admin</t></div> </t> </p> </"
-"div>"
+"div>\n"
+"            "
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
@@ -1922,8 +1928,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sale/static/src/js/tours/sale.js:0
 msgid "Click here to add some products or services to your quotation."
-msgstr ""
-"Klik her for at tilføje nogle produkter eller tjenester til dit tilbud."
+msgstr "Klik her for at tilføje nogle produkter eller tjenester til dit tilbud."
 
 #. module: sale
 #. odoo-javascript
@@ -5456,7 +5461,7 @@ msgstr "Momsland"
 #: model:ir.model.fields.selection,name:sale.selection__sale_order__document_tax_mode__tax_excluded
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
 msgid "Tax Excl."
-msgstr "Ekskl. moms"
+msgstr "Ekskl. moms."
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.report_saleorder_document
@@ -5467,7 +5472,7 @@ msgstr "Moms-ID"
 #: model:ir.model.fields.selection,name:sale.selection__sale_order__document_tax_mode__tax_included
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
 msgid "Tax Incl."
-msgstr "Inkl. moms"
+msgstr "Inkl. moms."
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template

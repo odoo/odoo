@@ -33,7 +33,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-18 17:40+0000\n"
+"POT-Creation-Date: 2026-12-11 17:39+0000\n"
 "PO-Revision-Date: 2026-11-09 14:54+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Turkish <https://translate.odoo.com/projects/odoo-20/portal/"
@@ -77,8 +77,8 @@ msgstr "\" İşleminizi doğrulamak için."
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "\"Authorization\": f\"bearer {mcp_key}\","
-msgstr "\"Authorization\": f\"bearer {mcp_key}\","
+msgid "\"Authorization\": f\"bearer {api_key}\","
+msgstr ""
 
 #. module: portal
 #. odoo-javascript
@@ -128,7 +128,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:portal.address_footer
 msgid ""
 "<i class=\"fw-light oi me-2\" data-icon=\"keyboard_arrow_left\"/>Discard"
-msgstr "<i class=\"fw-light oi me-2\" data-icon=\"keyboard_arrow_left\"/>Vazgeç"
+msgstr ""
+"<i class=\"fw-light oi me-2\" data-icon=\"keyboard_arrow_left\"/>Vazgeç"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_contact
@@ -1528,6 +1529,12 @@ msgstr "Posta Kodu"
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
+msgid "api_key = os.environ[\"ODOO_API_KEY\"]"
+msgstr ""
+
+#. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "e.g. \"Odoo MCP\""
 msgstr "örn. \"Odoo MCP\""
 
@@ -1555,12 +1562,6 @@ msgid "logged in"
 msgstr "oturum açıldı"
 
 #. module: portal
-#. odoo-javascript
-#: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "mcp_key = os.environ[\"ODOO_MCP_KEY\"]"
-msgstr "mcp_key = os.environ[\"ODOO_MCP_KEY\"]"
-
-#. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_record_sidebar
 msgid "odoo"
 msgstr "odoo"
@@ -1586,6 +1587,12 @@ msgstr "url = \""
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "your account details"
 msgstr "hesap bilgileriniz"
+
+#~ msgid "\"Authorization\": f\"bearer {mcp_key}\","
+#~ msgstr "\"Authorization\": f\"bearer {mcp_key}\","
+
+#~ msgid "mcp_key = os.environ[\"ODOO_MCP_KEY\"]"
+#~ msgstr "mcp_key = os.environ[\"ODOO_MCP_KEY\"]"
 
 #~ msgid "Confirm"
 #~ msgstr "Onayla"

@@ -16,16 +16,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:39+0000\n"
-"PO-Revision-Date: 2026-08-31 16:04+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-12 15:23+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/"
 "auth_signup/fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: auth_signup
 #: model:ir.module.module,description:base.module_auth_signup
@@ -34,6 +34,9 @@ msgid ""
 "Allow users to sign up and reset their password\n"
 "===============================================\n"
 msgstr ""
+"\n"
+"امکان ثبت‌نام کاربران و بازنشانی گذرواژه\n"
+"===============================================\n"
 
 #. module: auth_signup
 #: model_terms:ir.ui.view,arch_db:auth_signup.reset_password_email
@@ -44,6 +47,10 @@ msgid ""
 "        You may change your password by following this link which will "
 "remain valid during"
 msgstr ""
+"،<br/><br/>\n"
+"        درخواست بازنشانی گذرواژه برای حساب مرتبط با این ایمیل ثبت شده است.\n"
+"        می‌توانید از طریق پیوند زیر گذرواژه خود را تغییر دهید. این پیوند به "
+"مدت"
 
 #. module: auth_signup
 #: model:mail.template,body_html:auth_signup.mail_template_user_signup_account_created
@@ -74,6 +81,31 @@ msgid ""
 "                        </t>\n"
 "                    </t>"
 msgstr ""
+"<t>\n"
+"                        <t t-out=\"object.name or ''\">Marc Demo</t> گرامی"
+"،<br><br>\n"
+"                        حساب کاربری شما با موفقیت ایجاد شد!<br>\n"
+"                        نام کاربری شما: <strong><t t-out=\"object.email or "
+"''\">mark.brown23@example.com</t></strong><br>\n"
+"                        برای ورود به حساب کاربری خود می‌توانید از پیوند زیر "
+"استفاده کنید:\n"
+"                        <div style=\"margin: 32px 0px 32px 0px;\">\n"
+"                            <a t-attf-href=\"/web/login?auth_login={"
+"{object.email}}\" t-attf-style=\"background-color: {"
+"{object.company_id.email_secondary_color or '#875A7B'}}; padding: 8px 16px "
+"8px 16px; text-decoration: none; color: {"
+"{object.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px; "
+"font-size:13px;\">\n"
+"                                ورود به حساب کاربری\n"
+"                            </a>\n"
+"                        </div>\n"
+"                        با سپاس،<br>\n"
+"                        <t t-if=\"user.signature\">\n"
+"                            <br>\n"
+"                            <div data-o-mail-quote=\"1\">--<br data-o-mail-"
+"quote=\"1\"><t t-out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
+"                        </t>\n"
+"                    </t>"
 
 #. module: auth_signup
 #: model:mail.template,body_html:auth_signup.portal_set_password_email
@@ -100,6 +132,28 @@ msgid ""
 "company's portal.</t>\n"
 "            </t>"
 msgstr ""
+"<t>\n"
+"                <t t-out=\"object.name or ''\">Marc Demo</t> گرامی،<br> <br>"
+"\n"
+"                به پورتال <t t-out=\"object.company_id.name\">YourCompany</"
+"t> خوش آمدید!<br><br>\n"
+"                یک حساب کاربری با نام کاربری زیر برای شما ایجاد شده است: <t "
+"t-out=\"object.login\">demo</t><br><br>\n"
+"                برای تعیین گذرواژه و فعال‌سازی حساب کاربری خود، روی دکمه زیر "
+"کلیک کنید.\n"
+"                <div style=\"margin: 16px 0px 16px 0px; text-align: "
+"center;\">\n"
+"                    <a t-att-href=\"object.partner_id._get_signup_url()\" t-"
+"attf-style=\"display: inline-block; padding: 10px; text-decoration: none; "
+"font-size: 12px; background-color: {{object.company_id.email_secondary_color "
+"or '#875A7B'}}; color: {{object.company_id.email_primary_color or '#FFFFFF'}}"
+"; border-radius: 5px;\">\n"
+"                        <strong>فعال‌سازی حساب</strong>\n"
+"                    </a>\n"
+"                </div>\n"
+"                <t t-out=\"ctx.get('welcome_message') or ''\">به پورتال شرکت "
+"ما خوش آمدید.</t>\n"
+"            </t>"
 
 #. module: auth_signup
 #: model:mail.template,body_html:auth_signup.set_password_email
@@ -140,6 +194,41 @@ msgid ""
 "--<br>The <t t-out=\"company_name\"></t> Team</t>\n"
 "            "
 msgstr ""
+"<t>\n"
+"<t t-set=\"company_name\" t-value=\"object.company_id.name or ''\"></t>\n"
+"<t t-set=\"website_url\" t-value=\"object.get_base_url()\"></t>\n"
+"سلام <t t-out=\"object.name or ''\">Marc Demo</t>،<br><br>\n"
+"<em>این پیوند به مدت <t t-out=\"(object.env['ir.config_parameter'].sudo()"
+".get_int('auth_signup.signup.validity.hours') or 144)//24\">"
+"link_validity_days</t> روز معتبر است </em><br>\n"
+"<b><t t-out=\"company_name\"></t></b> برای اداره کسب‌وکار خود از <a "
+"href=\"https://odoo.com\" t-attf-style=\"color: {"
+"{object.company_id.email_secondary_color or '#875A7B'}};\">اودو</a>\n"
+"استفاده می‌کند. <b><t t-out=\"object.create_uid.name or ''\">OdooBot</t></b> "
+"شما را به پیوستن دعوت کرده است.\n"
+"<br><br>\n"
+"پس از پذیرش دعوت، می‌توانید از این طریق دوباره وارد شوید: <br>\n"
+"<ul>\n"
+"    <li>نام کاربری: <a t-attf-href=\"/web/login?login={{ object.email }}\" "
+"target=\"_blank\" t-out=\"object.email or ''\">mark.brown23@example.com</a></"
+"li>\n"
+"    <li>پیوند: <a t-att-href=\"website_url\" t-out=\"website_url or ''\">"
+"http://yourcompany.odoo.com</a></li>\n"
+"</ul>\n"
+"<br>\n"
+"<div style=\"margin: 16px 0px 16px 0px;\">\n"
+"    <a t-att-href=\"object.partner_id._get_signup_url()\" t-attf-"
+"style=\"background-color: {{object.company_id.email_secondary_color or "
+"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: {"
+"{object.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px; "
+"font-size:13px;\">\n"
+"        پذیرش دعوت\n"
+"    </a>\n"
+"</div>\n"
+"<br>\n"
+"از کار با اودو لذت ببرید!<br><br>\n"
+"--<br>تیم <t t-out=\"company_name\"></t></t>\n"
+"            "
 
 #. module: auth_signup
 #: model:mail.template,body_html:auth_signup.mail_template_data_unregistered_users
@@ -160,6 +249,20 @@ msgid ""
 "--<br>The <t t-out=\"object.company_id.name or ''\">YourCompany</t> Team\n"
 "            </t>"
 msgstr ""
+"<t>\n"
+"<t t-out=\"object.name or ''\">Mitchell Admin</t> گرامی،<br> <br>\n"
+"کاربر(ان) زیر را به پایگاه داده خود افزوده‌اید، اما هنوز ثبت‌نام نکرده‌اند:\n"
+"<ul>\n"
+"    <t t-foreach=\"invited_users\" t-as=\"invited_user\">\n"
+"        <li t-out=\"invited_user or ''\">demo@example.com</li>\n"
+"    </t>\n"
+"</ul>\n"
+"لطفاً موضوع را با آن‌ها پیگیری کنید تا بتوانند به پایگاه داده شما دسترسی پیدا "
+"کنند و همکاری با شما را آغاز کنند.\n"
+"<br><br>\n"
+"روز خوبی داشته باشید!<br>\n"
+"--<br>تیم <t t-out=\"object.company_id.name or ''\">YourCompany</t>\n"
+"            </t>"
 
 #. module: auth_signup
 #. odoo-python
@@ -202,7 +305,6 @@ msgstr "تنظیمات پیکربندی"
 
 #. module: auth_signup
 #: model_terms:ir.ui.view,arch_db:auth_signup.fields
-#, fuzzy
 msgid "Confirm Password"
 msgstr "تأیید گذرواژه"
 
@@ -220,7 +322,7 @@ msgstr "مخاطب"
 #. odoo-javascript
 #: code:addons/auth_signup/static/src/components/signup.xml:0
 msgid "Copy Reset Password Link"
-msgstr ""
+msgstr "کپی پیوند بازنشانی گذرواژه"
 
 #. module: auth_signup
 #. odoo-python
@@ -251,7 +353,6 @@ msgstr "ایجاد مشتری"
 
 #. module: auth_signup
 #: model:ir.model.fields,field_description:auth_signup.field_res_config_settings__auth_signup_uninvited
-#, fuzzy
 msgid "Customer Account"
 msgstr "حساب مشتری"
 
@@ -262,7 +363,6 @@ msgstr "عزیز"
 
 #. module: auth_signup
 #: model_terms:ir.ui.view,arch_db:auth_signup.res_config_settings_view_form
-#, fuzzy
 msgid "Default Access Rights"
 msgstr "دسترسی‌های پیش‌فرض"
 
@@ -293,7 +393,6 @@ msgstr "فعال‌سازی بازنشانی گذرواژه از صفحه ورو
 
 #. module: auth_signup
 #: model:ir.model.fields.selection,name:auth_signup.selection__res_config_settings__auth_signup_uninvited__b2c
-#, fuzzy
 msgid "Free sign up"
 msgstr "ثبت‌نام رایگان"
 
@@ -316,17 +415,19 @@ msgid ""
 "If you do not expect this, you can safely ignore this email.<br/><br/>\n"
 "        Thanks,"
 msgstr ""
+"اگر چنین درخواستی نداده‌اید، می‌توانید این ایمیل را نادیده بگیرید.<br/><br/>\n"
+"        با تشکر،"
 
 #. module: auth_signup
 #: model:ir.model.fields.selection,name:auth_signup.selection__res_users__state__inactive
 msgid "Inactive"
-msgstr ""
+msgstr "غیرفعال"
 
 #. module: auth_signup
 #. odoo-python
 #: code:addons/auth_signup/controllers/main.py:0
 msgid "Invalid email; please enter a valid email address."
-msgstr ""
+msgstr "ایمیل نامعتبر است؛ لطفاً یک آدرس ایمیل معتبر وارد کنید."
 
 #. module: auth_signup
 #. odoo-python
@@ -353,7 +454,7 @@ msgstr "برای مشاهده اسناد، به مشتریان خود اجازه
 #. odoo-javascript
 #: code:addons/auth_signup/static/src/components/signup.js:0
 msgid "Link copied to clipboard!"
-msgstr ""
+msgstr "پیوند در کلیپ‌بورد کپی شد!"
 
 #. module: auth_signup
 #: model_terms:ir.ui.view,arch_db:auth_signup.reset_password_email
@@ -392,7 +493,7 @@ msgstr "با دعوتنامه"
 #. odoo-python
 #: code:addons/auth_signup/models/res_users.py:0
 msgid "Only administrators can generate reset password link."
-msgstr ""
+msgstr "فقط مدیران سیستم می‌توانند پیوند بازنشانی گذرواژه ایجاد کنند."
 
 #. module: auth_signup
 #: model_terms:ir.ui.view,arch_db:auth_signup.fields
@@ -424,7 +525,6 @@ msgstr "گذرواژه مطابقت ندارد؛ دوباره تلاش کنید.
 
 #. module: auth_signup
 #: model_terms:ir.ui.view,arch_db:auth_signup.login_successful
-#, fuzzy
 msgid "Registration successful."
 msgstr "ثبت‌نام با موفقیت انجام شد."
 
@@ -481,7 +581,6 @@ msgstr "برای کاربری که خود اقدام به ثبت‌نام در �
 
 #. module: auth_signup
 #: model:mail.template,name:auth_signup.mail_template_user_signup_account_created
-#, fuzzy
 msgid "Settings: New Portal Sign Up"
 msgstr "تنظیمات: ثبت‌نام جدید در پورتال"
 
@@ -515,12 +614,12 @@ msgstr "ثبت نام"
 #. odoo-python
 #: code:addons/auth_signup/models/res_users.py:0
 msgid "Sign-up link sent by email!"
-msgstr ""
+msgstr "پیوند ثبت‌نام از طریق ایمیل ارسال شد!"
 
 #. module: auth_signup
 #: model:ir.module.module,shortdesc:base.module_auth_signup
 msgid "Signup"
-msgstr ""
+msgstr "ثبت‌نام"
 
 #. module: auth_signup
 #: model:ir.model.fields,field_description:auth_signup.field_res_partner__signup_type
@@ -607,7 +706,7 @@ msgstr "کاربران: در مورد کاربران ثبت نام نشده اط
 #. odoo-python
 #: code:addons/auth_signup/models/res_users.py:0
 msgid "Welcome to Odoo"
-msgstr ""
+msgstr "به اودو خوش آمدید"
 
 #. module: auth_signup
 #: model:mail.template,subject:auth_signup.mail_template_user_signup_account_created
@@ -624,14 +723,14 @@ msgstr "نمی‌توانید این عملیات را روی یک کاربر ب
 #. odoo-python
 #: code:addons/auth_signup/models/res_users.py:0
 msgid "You cannot perform this action on your own user."
-msgstr ""
+msgstr "نمی‌توانید این عملیات را روی کاربر خودتان انجام دهید."
 
 #. module: auth_signup
 #. odoo-python
 #: code:addons/auth_signup/controllers/main.py:0
 #: code:addons/auth_signup/models/res_users.py:0
 msgid "Your Account"
-msgstr ""
+msgstr "حساب شما"
 
 #. module: auth_signup
 #: model:mail.template,subject:auth_signup.portal_set_password_email

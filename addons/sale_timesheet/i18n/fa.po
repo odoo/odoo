@@ -18,16 +18,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-09 17:40+0000\n"
-"PO-Revision-Date: 2026-08-31 19:48+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-12 16:36+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/"
 "sale_timesheet/fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: sale_timesheet
 #. odoo-python
@@ -42,6 +42,14 @@ msgid ""
 "                </p>\n"
 "            "
 msgstr ""
+"\n"
+"                <p class=\"o_view_nocontent_smiling_face\">\n"
+"                    هیچ فعالیتی یافت نشد. یک فعالیت جدید ایجاد کنید!\n"
+"                </p><p>\n"
+"                    ساعات کاری خود را روزانه به تفکیک پروژه پیگیری کنید و "
+"این زمان را برای مشتریان فاکتور کنید.\n"
+"                </p>\n"
+"            "
 
 #. module: sale_timesheet
 #. odoo-python
@@ -60,6 +68,16 @@ msgid ""
 "                </p>\n"
 "            "
 msgstr ""
+"\n"
+"                <p class=\"o_view_nocontent_smiling_face\">\n"
+"                    ثبت ساعات کارکرد\n"
+"                </p><p>\n"
+"            می‌توانید ساعات کارکرد خود بر روی پروژه را به صورت روزانه ثبت و "
+"پیگیری کنید.\n"
+"            زمان صرف شده در پروژه، به هزینه تبدیل شده و در صورت لزوم،\n"
+"            می‌توان آن را مجدد برای مشتری فاکتور کرد.\n"
+"                </p>\n"
+"            "
 
 #. module: sale_timesheet
 #: model:ir.module.module,description:base.module_sale_timesheet
@@ -72,6 +90,13 @@ msgid ""
 "according to the order/contract you work on. This allows to\n"
 "have real delivered quantities in sales orders.\n"
 msgstr ""
+"\n"
+"امکان فروش ساعات کارکرد در سفارش فروش\n"
+"=============================================\n"
+"\n"
+"این ماژول محصول درست را روی همه سطرهای برگه ساعت کارکرد\n"
+"بر اساس سفارش/قراردادی که روی آن کار می‌کنید تنظیم می‌کند. به این ترتیب\n"
+"مقادیر واقعی تحویل‌شده در سفارش‌های فروش ثبت می‌شود.\n"
 
 #. module: sale_timesheet
 #. odoo-python
@@ -81,11 +106,13 @@ msgid ""
 "distribution of the sale order item '%(so_line_name)s' linked to the "
 "timesheet."
 msgstr ""
+"طرح(های) تحلیلی '%(missing_plan_names)s' در توزیع تحلیلی آیتم سفارش فروش '%"
+"(so_line_name)s' لینک‌شده به برگه ساعت کارکرد الزامی است."
 
 #. module: sale_timesheet
 #: model:ir.actions.report,print_report_name:sale_timesheet.timesheet_report_account_move
 msgid "('%s Timesheets' % (object.name))"
-msgstr ""
+msgstr "('برگه ساعت کارکرد %s' % (object.name))"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,job_details:sale_timesheet.job_engineer
@@ -130,18 +157,18 @@ msgid ""
 "<a href=\"/\" class=\"btn btn-primary o_translate_inline\" "
 "target=\"_blank\"><small><b>READ</b></small></a>"
 msgstr ""
-"<a href=\"/\" class=\"btn btn-primary o_translate_inline\" "
-"target=\"_blank\"><small><b>خواندن</b></small></a>"
+"<a href=\"/\" class=\"btn btn-primary o_translate_inline\" target=\"_blank\">"
+"<small><b>خواندن</b></small></a>"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.project_project_view_form
 msgid "<b>Daily Cost: </b>"
-msgstr ""
+msgstr "<b>هزینه روزانه: </b>"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.project_project_view_form
 msgid "<b>Unit Price: </b>"
-msgstr ""
+msgstr "<b>قیمت واحد: </b>"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.project_project_view_form
@@ -154,11 +181,18 @@ msgid ""
 "create separate sales order items.\n"
 "                        </span>"
 msgstr ""
+"<i class=\"oi\" data-icon=\"lightbulb\"/>\n"
+"                        <span>\n"
+"                            تعیین کنید زمان هر کارمند بر اساس تخصص، مهارت‌ها "
+"یا تجربه او با چه نرخی فاکتور شود.\n"
+"                            برای فاکتور کردن یک خدمت با نرخی متفاوت، آیتم‌های "
+"سفارش فروش جداگانه ایجاد کنید.\n"
+"                        </span>"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.hr_timesheet_line_form_inherit
 msgid "<span class=\"o_stat_text\">Invoice</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">فاکتور</span>"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.account_invoice_view_form_inherit_sale_timesheet
@@ -169,7 +203,7 @@ msgstr "<span class=\"o_stat_text\">ثبت شد</span>"
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.hr_timesheet_line_form_inherit
 msgid "<span class=\"o_stat_text\">Sales Order</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">سفارش فروش</span>"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.hr_timesheet_line_form_inherit
@@ -178,6 +212,9 @@ msgid ""
 "order associated with this timesheet entry has been cancelled.\" "
 "invisible=\"sale_order_state != 'cancel'\"/>"
 msgstr ""
+"<span class=\"oi text-warning\" data-icon=\"warning\" title=\"سفارش فروش "
+"مرتبط با این ردیف برگه ساعت کارکرد لغو شده است.\" "
+"invisible=\"sale_order_state != 'cancel'\"/>"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,job_details:sale_timesheet.job_engineer
@@ -207,11 +244,13 @@ msgid ""
 "<span class=\"text-muted\">Timesheets without a sales order item are "
 "reported as </span>"
 msgstr ""
+"<span class=\"text-muted\">ساعات کارکردی که آیتم سفارش فروش ندارند، این‌گونه "
+"گزارش می‌شوند: </span>"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.report_timesheet_sale_timesheet
 msgid "<span>Sales Order Item: </span>"
-msgstr ""
+msgstr "<span>آیتم سفارش فروش: </span>"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_rating:sale_timesheet.job_engineer
@@ -251,27 +290,27 @@ msgstr "<strong class=\"s_rating_title\">تخصص فنی</strong>"
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.portal_my_task_inherit
 msgid "<strong>Amount Due:</strong>"
-msgstr ""
+msgstr "<strong>مبلغ سررسید:</strong>"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.portal_my_task_inherit
 msgid "<strong>Invoiced:</strong>"
-msgstr ""
+msgstr "<strong>فاکتورشده:</strong>"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.portal_my_task_inherit
 msgid "<strong>Invoices:</strong>"
-msgstr ""
+msgstr "<strong>فاکتورها:</strong>"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.portal_my_task_inherit
 msgid "<strong>Sales Order:</strong>"
-msgstr ""
+msgstr "<strong>سفارش فروش:</strong>"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.portal_timesheet_table_with_total_inherit
 msgid "<strong>Time Remaining on SO: </strong>"
-msgstr ""
+msgstr "<strong>زمان باقی‌مانده در سفارش فروش: </strong>"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_description:sale_timesheet.job_engineer
@@ -292,6 +331,13 @@ msgid ""
 "this line\n"
 "  - Stock Moves: the quantity comes from confirmed pickings\n"
 msgstr ""
+"بسته به پیکربندی محصول، مقدار تحویل‌شده می‌تواند به‌طور خودکار با یکی از "
+"سازوکارهای زیر محاسبه شود:\n"
+"  - دستی: مقدار به‌صورت دستی در سطر تنظیم می‌شود\n"
+"  - تحلیلی از هزینه‌ها: مقدار برابر با مجموع مقادیر هزینه‌های ثبت‌شده است\n"
+"  - برگه ساعت کارکرد: مقدار برابر با مجموع ساعات ثبت‌شده در وظایف مرتبط با "
+"این سطر است\n"
+"  - انتقال‌های موجودی: مقدار از برداشت‌های تأییدشده به دست می‌آید\n"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_description:sale_timesheet.job_engineer
@@ -311,7 +357,7 @@ msgstr "زبان‌های دیگر"
 #: model:account.analytic.account,name:sale_timesheet.account_analytic_account_project_support
 #: model:project.project,name:sale_timesheet.project_support
 msgid "After-Sales Services"
-msgstr ""
+msgstr "خدمات پس از فروش"
 
 #. module: sale_timesheet
 #: model:ir.model.fields,field_description:sale_timesheet.field_project_project__allocated_hours
@@ -356,6 +402,17 @@ msgid ""
 "done\"\n"
 "spirit. To be successful, you will have solid solving problem skills."
 msgstr ""
+"به‌عنوان کارمند شرکت ما، <b>با همه بخش‌ها همکاری خواهید کرد\n"
+"تا محصولات نوآورانه و تحول‌آفرین بسازید و عرضه کنید.</b> به شرکتی در حال رشد "
+"بپیوندید\n"
+"که مزایای عالی و فرصت پیشرفت و یادگیری\n"
+"در کنار مدیرانی موفق را فراهم می‌کند. ما به دنبال همکاری باتجربه و\n"
+"برجسته هستیم.\n"
+"<br><br>\n"
+"این موقعیت شغلی ذاتاً هم <b>خلاقانه و هم دقیق</b> است و باید\n"
+"فراتر از چارچوب‌های معمول فکر کنید. از داوطلب انتظار داریم فعال باشد و روحیه «"
+"کار را تمام کن»\n"
+"داشته باشد. برای موفقیت در این نقش، به مهارت بالایی در حل مسئله نیاز دارید."
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_description:sale_timesheet.job_engineer
@@ -368,7 +425,7 @@ msgstr "مدرک کارشناسی یا بالاتر"
 #. odoo-python
 #: code:addons/sale_timesheet/models/product_template.py:0
 msgid "Based on Timesheets"
-msgstr ""
+msgstr "بر اساس ساعات کارکرد"
 
 #. module: sale_timesheet
 #: model:ir.model.fields,field_description:sale_timesheet.field_account_analytic_line__allow_billable
@@ -379,7 +436,7 @@ msgstr "قابل فاکتور"
 #. module: sale_timesheet
 #: model:ir.model.fields,field_description:sale_timesheet.field_timesheets_analysis_report__billable_time
 msgid "Billable Time"
-msgstr ""
+msgstr "زمان قابل فاکتور"
 
 #. module: sale_timesheet
 #: model:ir.model.fields,field_description:sale_timesheet.field_timesheets_analysis_report__billable_type
@@ -395,7 +452,7 @@ msgstr "صورتحساب"
 #: model:ir.model.fields,field_description:sale_timesheet.field_project_project__billing_type
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.timesheet_view_search
 msgid "Billing Type"
-msgstr ""
+msgstr "نوع صدور فاکتور"
 
 #. module: sale_timesheet
 #: model:ir.ui.menu,name:sale_timesheet.menu_timesheet_billing_analysis
@@ -405,7 +462,7 @@ msgstr "بر اساس نوع صورتحساب"
 #. module: sale_timesheet
 #: model:ir.model.fields,field_description:sale_timesheet.field_account_analytic_line__commercial_partner_id
 msgid "Commercial Partner"
-msgstr ""
+msgstr "همکار تجاری"
 
 #. module: sale_timesheet
 #: model:ir.model,name:sale_timesheet.model_res_config_settings
@@ -457,17 +514,17 @@ msgstr "مشتری"
 #. module: sale_timesheet
 #: model:product.template,name:sale_timesheet.product_service_order_timesheet_product_template
 msgid "Customer Care (Prepaid Hours)"
-msgstr ""
+msgstr "خدمات مشتریان (ساعات پیش‌پرداخت)"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.portal_my_timesheets_inherit
 msgid "Days Ordered,"
-msgstr ""
+msgstr "روز سفارش‌داده‌شده،"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.portal_my_timesheets_inherit
 msgid "Days Remaining)"
-msgstr ""
+msgstr "روز باقی‌مانده)"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_description:sale_timesheet.job_engineer
@@ -522,6 +579,13 @@ msgid ""
 "                    sports sessions, team building events, monthly drink, "
 "and much more"
 msgstr ""
+"هر کارمند فرصت دارد تأثیر کار خود را ببیند.\n"
+"                    شما می‌توانید سهمی واقعی در موفقیت شرکت داشته باشید.\n"
+"                    <br>\n"
+"                    در طول سال فعالیت‌های متعددی برگزار می‌شود، مانند جلسات "
+"ورزشی\n"
+"                    هفتگی، رویدادهای تیم‌سازی، دورهمی ماهانه و بسیاری موارد "
+"دیگر"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_description:sale_timesheet.job_engineer
@@ -533,7 +597,7 @@ msgstr "خوردن &amp; آشامیدن"
 #. module: sale_timesheet
 #: model:product.template,name:sale_timesheet.product_product_elevator_installation_product_template
 msgid "Elevator Installation"
-msgstr ""
+msgstr "نصب آسانسور"
 
 #. module: sale_timesheet
 #: model:ir.model,name:sale_timesheet.model_hr_employee
@@ -544,7 +608,7 @@ msgstr "کارمند"
 #. module: sale_timesheet
 #: model:ir.model,name:sale_timesheet.model_hr_employee_departure
 msgid "Employee Departure"
-msgstr ""
+msgstr "خروج کارمند"
 
 #. module: sale_timesheet
 #: model:ir.model.fields.selection,name:sale_timesheet.selection__project_project__pricing_type__employee_rate
@@ -585,7 +649,7 @@ msgstr "میوه، قهوه و <br>میان‌وعده فراهم است."
 #. module: sale_timesheet
 #: model:product.template,name:sale_timesheet.product_service_deliver_manual_product_template
 msgid "Furniture Delivery (Manual)"
-msgstr ""
+msgstr "تحویل مبلمان (دستی)"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_description:sale_timesheet.job_engineer
@@ -604,12 +668,12 @@ msgstr "تیمی عالی از افراد باهوش، در فرهنگی دوس�
 #. module: sale_timesheet
 #: model:hr.job,name:sale_timesheet.job_labour
 msgid "Handyman"
-msgstr ""
+msgstr "تعمیرکار"
 
 #. module: sale_timesheet
 #: model:ir.model.fields,field_description:sale_timesheet.field_project_task__has_multi_sol
 msgid "Has Multi Sol"
-msgstr ""
+msgstr "دارای چند آیتم سفارش فروش"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_description:sale_timesheet.job_engineer
@@ -626,12 +690,12 @@ msgstr "هزینه ساعتی"
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.portal_my_timesheets_inherit
 msgid "Hours Ordered,"
-msgstr ""
+msgstr "ساعت سفارش‌داده‌شده،"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.portal_my_timesheets_inherit
 msgid "Hours Remaining)"
-msgstr ""
+msgstr "ساعت باقی‌مانده)"
 
 #. module: sale_timesheet
 #: model:ir.model.fields,field_description:sale_timesheet.field_account_analytic_line__id
@@ -658,12 +722,12 @@ msgstr "شناسه"
 #. module: sale_timesheet
 #: model:hr.job,name:sale_timesheet.job_interior_designer
 msgid "Interior Designer"
-msgstr ""
+msgstr "طراح داخلی"
 
 #. module: sale_timesheet
 #: model:product.template,name:sale_timesheet.product_product_interior_designing_product_template
 msgid "Interior Designing"
-msgstr ""
+msgstr "طراحی داخلی"
 
 #. module: sale_timesheet
 #. odoo-python
@@ -679,13 +743,13 @@ msgstr "فاکتور"
 #. module: sale_timesheet
 #: model:ir.model.fields,field_description:sale_timesheet.field_res_config_settings__invoice_policy
 msgid "Invoice Policy"
-msgstr ""
+msgstr "سیاست صدور فاکتور"
 
 #. module: sale_timesheet
 #. odoo-python
 #: code:addons/sale_timesheet/models/product_template.py:0
 msgid "Invoice based on timesheets (delivered quantity)."
-msgstr ""
+msgstr "صدور فاکتور بر اساس برگه‌های ساعت کارکرد (مقدار تحویل‌شده)."
 
 #. module: sale_timesheet
 #: model:ir.model.fields,help:sale_timesheet.field_timesheets_analysis_report__reinvoice_move_id
@@ -706,12 +770,12 @@ msgstr "صدور فاکتور"
 #. module: sale_timesheet
 #: model:ir.model.fields,field_description:sale_timesheet.field_project_task__is_project_map_empty
 msgid "Is Project map empty"
-msgstr ""
+msgstr "نگاشت پروژه خالی است"
 
 #. module: sale_timesheet
 #: model:ir.model.fields,field_description:sale_timesheet.field_account_analytic_line__is_so_line_edited
 msgid "Is Sales Order Item Manually Edited"
-msgstr ""
+msgstr "آیتم سفارش فروش به صورت دستی ویرایش شده است"
 
 #. module: sale_timesheet
 #: model:ir.model,name:sale_timesheet.model_account_move
@@ -721,7 +785,7 @@ msgstr "داده روزنامه"
 #. module: sale_timesheet
 #: model:ir.model,name:sale_timesheet.model_account_move_reversal
 msgid "Journal Entry Reversal"
-msgstr ""
+msgstr "برگشت سند حسابداری"
 
 #. module: sale_timesheet
 #: model:ir.model,name:sale_timesheet.model_account_move_line
@@ -731,17 +795,17 @@ msgstr "آیتم روزنامه"
 #. module: sale_timesheet
 #: model:product.template,name:sale_timesheet.product_service_deliver_timesheet_2_product_template
 msgid "Junior Architect (Invoice on Timesheets)"
-msgstr ""
+msgstr "معمار تازه‌کار (فاکتور بر اساس ساعات کارکرد)"
 
 #. module: sale_timesheet
 #: model:product.template,name:sale_timesheet.product_service_deliver_milestones_product_template
 msgid "Kitchen Assembly (Milestones)"
-msgstr ""
+msgstr "مونتاژ کابینت آشپزخانه (گام‌های کلیدی)"
 
 #. module: sale_timesheet
 #: model:ir.model.fields,field_description:sale_timesheet.field_project_task__last_sol_of_customer
 msgid "Last Sol Of Customer"
-msgstr ""
+msgstr "آخرین آیتم سفارش فروش مشتری"
 
 #. module: sale_timesheet
 #: model:ir.model.fields,field_description:sale_timesheet.field_project_sale_line_employee_map__write_uid
@@ -798,12 +862,12 @@ msgstr "روش بروز رسانی تعداد تحویل شده"
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.product_template_view_search_sale_timesheet
 msgid "Milestone services"
-msgstr ""
+msgstr "خدمات گام کلیدی"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.hr_timesheet_line_search
 msgid "Mine"
-msgstr ""
+msgstr "موارد من"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_description:sale_timesheet.job_engineer
@@ -866,7 +930,7 @@ msgstr "بدون اتلاف وقت در فرآیندهای سازمانی، مس
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.timesheet_view_search
 msgid "Non-Billable"
-msgstr ""
+msgstr "غیرقابل فاکتور"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.hr_timesheet_line_form_inherit
@@ -883,12 +947,12 @@ msgstr "غیرقابل پرداخت"
 #. module: sale_timesheet
 #: model:ir.model.fields,field_description:sale_timesheet.field_timesheets_analysis_report__non_billable_time
 msgid "Non-billable Time"
-msgstr ""
+msgstr "زمان غیرقابل فاکتور"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.portal_my_timesheets_inherit
 msgid "Not Billed"
-msgstr ""
+msgstr "فاکتور نشده"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.view_product_timesheet_form
@@ -896,21 +960,23 @@ msgid ""
 "Notify the salesperson about an upsell opportunity when completed work "
 "exceeds"
 msgstr ""
+"اطلاع‌رسانی به فروشنده درباره فرصت فروش بیشتر (Upsell)، هنگامی که کار انجام‌شده "
+"از"
 
 #. module: sale_timesheet
 #: model:ir.model.fields,help:sale_timesheet.field_timesheets_analysis_report__timesheet_revenues
 msgid "Number of hours spent multiplied by the unit price per hour/day."
-msgstr ""
+msgstr "تعداد ساعات صرف شده ضرب در قیمت واحد هر ساعت/روز."
 
 #. module: sale_timesheet
 #: model:ir.model.fields,help:sale_timesheet.field_timesheets_analysis_report__billable_time
 msgid "Number of hours/days linked to a SOL."
-msgstr ""
+msgstr "تعداد ساعات/روزهای متصل به یک سطر سفارش فروش."
 
 #. module: sale_timesheet
 #: model:ir.model.fields,help:sale_timesheet.field_timesheets_analysis_report__non_billable_time
 msgid "Number of hours/days not linked to a SOL."
-msgstr ""
+msgstr "تعداد ساعات/روزهایی که به یک سطر سفارش فروش متصل نیستند."
 
 #. module: sale_timesheet
 #: model:ir.model.fields,help:sale_timesheet.field_sale_advance_payment_inv__date_end_invoice_timesheet
@@ -930,7 +996,7 @@ msgstr ""
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.timesheet_sale_page
 msgid "Order"
-msgstr ""
+msgstr "سفارش"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_description:sale_timesheet.job_engineer
@@ -953,6 +1019,8 @@ msgid ""
 "Percentage of time delivered compared to the prepaid amount that must be "
 "reached for the upselling opportunity activity to be triggered."
 msgstr ""
+"درصد زمان تحویل‌شده نسبت به مقدار پیش‌پرداخت‌شده که باید به آن برسد تا فعالیت "
+"فرصت فروش بیشتر (Upsell) ایجاد شود."
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_description:sale_timesheet.job_engineer
@@ -1003,7 +1071,7 @@ msgstr "پروژه"
 #. module: sale_timesheet
 #: model:ir.model,name:sale_timesheet.model_project_sale_line_employee_map
 msgid "Project Sales line, employee mapping"
-msgstr ""
+msgstr "سطر فروش پروژه، نگاشت کارمند"
 
 #. module: sale_timesheet
 #: model:ir.model.fields,field_description:sale_timesheet.field_product_product__project_template_id
@@ -1054,11 +1122,13 @@ msgstr "مسئولیت‌ها"
 msgid ""
 "Review your timesheets by billing type and make sure your time is billable."
 msgstr ""
+"ساعات کارکرد خود را بر اساس نوع صورت‌حساب بررسی کنید و مطمئن شوید که زمان شما "
+"قابل فاکتور است."
 
 #. module: sale_timesheet
 #: model:product.template,name:sale_timesheet.product_product_roofing_product_template
 msgid "Roofing"
-msgstr ""
+msgstr "پوشش بام"
 
 #. module: sale_timesheet
 #: model:ir.model,name:sale_timesheet.model_sale_advance_payment_inv
@@ -1104,7 +1174,7 @@ msgstr "سفارشات فروش"
 #. module: sale_timesheet
 #: model:ir.module.module,shortdesc:base.module_sale_timesheet
 msgid "Sales Timesheet"
-msgstr ""
+msgstr "برگه ساعت کارکرد فروش"
 
 #. module: sale_timesheet
 #: model:ir.model.fields,help:sale_timesheet.field_project_project__sale_line_employee_ids
@@ -1121,6 +1191,17 @@ msgid ""
 "timesheets on this project specifically. It will bypass the timesheet cost "
 "set on the employee."
 msgstr ""
+"آیتم سفارش فروشی که به‌طور پیش‌فرض در برگه‌های ساعت کارکرد کارمند مربوطه انتخاب "
+"می‌شود. این آیتم، آیتم سفارش فروش تعریف‌شده در پروژه و وظیفه را نادیده می‌گیرد "
+"و در صورت لزوم می‌توان آن را در هر ثبت برگه ساعت کارکرد تغییر داد. به عبارت "
+"دیگر، برای مثال نرخی را تعیین می‌کند که زمان کارمند بر اساس تخصص، مهارت یا "
+"تجربه‌اش با آن فاکتور می‌شود.\n"
+"اگر می‌خواهید یک خدمت را با نرخ متفاوتی فاکتور کنید، باید دو آیتم سفارش فروش "
+"جداگانه ایجاد کنید، زیرا هر آیتم سفارش فروش در هر زمان فقط می‌تواند یک قیمت "
+"واحد داشته باشد.\n"
+"همچنین می‌توانید هزینه ساعتی شرکت برای کارمندان را به‌طور خاص برای برگه‌های "
+"ساعت کارکرد آن‌ها در این پروژه تعیین کنید. این مقدار، هزینه برگه ساعت کارکرد "
+"تعیین‌شده برای کارمند را نادیده می‌گیرد."
 
 #. module: sale_timesheet
 #: model:ir.model.fields,help:sale_timesheet.field_account_analytic_line__so_line
@@ -1141,7 +1222,7 @@ msgstr "سفارش فروش که وظیفه به آن مرتبط است."
 #. odoo-python
 #: code:addons/sale_timesheet/controllers/portal.py:0
 msgid "Search in Invoice"
-msgstr ""
+msgstr "جستجو در فاکتور"
 
 #. module: sale_timesheet
 #. odoo-python
@@ -1152,7 +1233,7 @@ msgstr "در آیتم سفارش فروش جستجو کنید"
 #. module: sale_timesheet
 #: model:ir.module.module,summary:base.module_sale_timesheet
 msgid "Sell based on timesheets"
-msgstr ""
+msgstr "فروش بر اساس ساعات کارکرد"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.res_config_settings_view_form
@@ -1162,12 +1243,12 @@ msgstr "فروش خدمات و فاکتور زمان صرف شده"
 #. module: sale_timesheet
 #: model:product.template,name:sale_timesheet.product_service_deliver_timesheet_1_product_template
 msgid "Senior Architect (Invoice on Timesheets)"
-msgstr ""
+msgstr "معمار ارشد (فاکتور بر اساس ساعات کارکرد)"
 
 #. module: sale_timesheet
 #: model:product.template,name:sale_timesheet.time_product_product_template
 msgid "Service on Timesheets"
-msgstr ""
+msgstr "خدمات مبتنی بر ساعات کارکرد"
 
 #. module: sale_timesheet
 #: model:ir.model.fields,help:sale_timesheet.field_project_project__timesheet_product_id
@@ -1177,6 +1258,9 @@ msgid ""
 "task. It can be modified on each task individually by selecting a specific "
 "sales order item."
 msgstr ""
+"خدمتی که به‌طور پیش‌فرض هنگام فاکتور کردن زمان صرف‌شده روی وظیفه استفاده می‌شود. "
+"با انتخاب یک آیتم سفارش فروش مشخص، می‌توان آن را برای هر وظیفه جداگانه تغییر "
+"داد."
 
 #. module: sale_timesheet
 #: model:ir.actions.act_window,name:sale_timesheet.product_template_action_default_services
@@ -1187,17 +1271,17 @@ msgstr "محصولات"
 #. module: sale_timesheet
 #: model:ir.model,name:sale_timesheet.model_account_move_send
 msgid "Shared Send Invoice Wizard Functions"
-msgstr ""
+msgstr "توابع مشترک ویزارد ارسال فاکتور"
 
 #. module: sale_timesheet
 #: model:hr.job,name:sale_timesheet.job_engineer
 msgid "Site Manager"
-msgstr ""
+msgstr "سرپرست کارگاه"
 
 #. module: sale_timesheet
 #: model:product.template,name:sale_timesheet.product_product_solar_installation_product_template
 msgid "Solar Panel Installation"
-msgstr ""
+msgstr "نصب پنل خورشیدی"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_description:sale_timesheet.job_engineer
@@ -1231,7 +1315,7 @@ msgstr "وظیفه"
 #. module: sale_timesheet
 #: model:ir.model.fields.selection,name:sale_timesheet.selection__project_project__pricing_type__task_rate
 msgid "Task rate"
-msgstr ""
+msgstr "نرخ وظیفه"
 
 #. module: sale_timesheet
 #: model:ir.model,name:sale_timesheet.model_report_project_task_user
@@ -1246,12 +1330,14 @@ msgid ""
 "The %s product is required by the Timesheets app and cannot be archived, "
 "deleted nor linked to a company."
 msgstr ""
+"محصول %s برای برنامه برگه ساعت کارکرد لازم است و نمی‌توان آن را بایگانی، حذف "
+"یا به شرکتی لینک کرد."
 
 #. module: sale_timesheet
 #. odoo-python
 #: code:addons/sale_timesheet/models/sale_order.py:0
 msgid "The Sales Order must contain at least one service product."
-msgstr ""
+msgstr "سفارش فروش باید حداقل شامل یک محصول خدماتی باشد."
 
 #. module: sale_timesheet
 #: model:ir.model.fields,help:sale_timesheet.field_project_project__pricing_type
@@ -1265,6 +1351,12 @@ msgid ""
 "senior consultants would deliver the same service (= consultancy), but at a "
 "different rate because of their level of seniority."
 msgstr ""
+"اگر بخواهید خدمات متفاوتی را با نرخ‌های متفاوت برای مشتریان مختلف فاکتور کنید"
+"، نرخ وظیفه بهترین گزینه است. اگر یک خدمت را با نرخ ثابت ساعتی یا روزانه، "
+"صرف‌نظر از کارمندی که آن را انجام داده، فاکتور می‌کنید، نرخ ثابت بهترین گزینه "
+"است. اگر کارمندان شما یک خدمت یکسان را با نرخ‌های متفاوت ارائه می‌دهند، نرخ "
+"کارمند ترجیح دارد. برای مثال، مشاوران تازه‌کار و ارشد یک خدمت یکسان (= "
+"مشاوره) را ارائه می‌دهند، اما به دلیل سطح سابقه‌شان با نرخ‌های متفاوت."
 
 #. module: sale_timesheet
 #: model:ir.model.fields,help:sale_timesheet.field_project_sale_line_employee_map__cost
@@ -1272,6 +1364,7 @@ msgid ""
 "This cost overrides the employee's default employee hourly wage in "
 "employee's HR Settings"
 msgstr ""
+"این هزینه جایگزین دستمزد ساعتی پیش‌فرض کارمند در تنظیمات منابع انسانی او می‌شود"
 
 #. module: sale_timesheet
 #: model:ir.model.fields,field_description:sale_timesheet.field_product_product__service_upsell_threshold
@@ -1283,14 +1376,14 @@ msgstr "آستانه"
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.project_project_view_form
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.res_config_settings_view_form
 msgid "Time Billing"
-msgstr ""
+msgstr "فاکتور کردن زمان"
 
 #. module: sale_timesheet
 #: model:ir.model.fields,field_description:sale_timesheet.field_project_task__remaining_hours_so
 #: model:ir.model.fields,field_description:sale_timesheet.field_report_project_task_user__remaining_hours_so
 #: model:ir.model.fields,field_description:sale_timesheet.field_sale_order_line__remaining_hours
 msgid "Time Remaining on SO"
-msgstr ""
+msgstr "زمان باقی‌مانده در سفارش فروش"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.view_hr_timesheet_line_graph_employee_per_date
@@ -1301,7 +1394,7 @@ msgstr "زمان صرف شده"
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.product_template_view_search_sale_timesheet
 msgid "Time-based services"
-msgstr ""
+msgstr "خدمات مبتنی بر زمان"
 
 #. module: sale_timesheet
 #: model:ir.actions.act_window,name:sale_timesheet.timesheet_action_from_plan
@@ -1327,7 +1420,7 @@ msgstr "هزینه های برگه ساعت کارکرد"
 #: model:ir.model.fields,field_description:sale_timesheet.field_project_project__timesheet_product_id
 #: model:ir.model.fields,field_description:sale_timesheet.field_project_task__timesheet_product_id
 msgid "Timesheet Product"
-msgstr ""
+msgstr "محصول برگه ساعت کارکرد"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.hr_timesheet_report_search_sale_timesheet
@@ -1337,7 +1430,7 @@ msgstr "گزارش برگه‌ی کار"
 #. module: sale_timesheet
 #: model:ir.model.fields,field_description:sale_timesheet.field_timesheets_analysis_report__timesheet_revenues
 msgid "Timesheet Revenues"
-msgstr ""
+msgstr "درآمد برگه‌های ساعت کارکرد"
 
 #. module: sale_timesheet
 #: model:ir.model.fields,field_description:sale_timesheet.field_account_bank_statement_line__timesheet_total_duration
@@ -1364,31 +1457,31 @@ msgstr "برگه ساعت کارکرد"
 #. odoo-python
 #: code:addons/sale_timesheet/models/account_analytic_line.py:0
 msgid "Timesheets (Fixed Price)"
-msgstr ""
+msgstr "ساعات کارکرد (قیمت ثابت)"
 
 #. module: sale_timesheet
 #. odoo-python
 #: code:addons/sale_timesheet/models/account_analytic_line.py:0
 msgid "Timesheets (Manual)"
-msgstr ""
+msgstr "ساعات کارکرد (دستی)"
 
 #. module: sale_timesheet
 #. odoo-python
 #: code:addons/sale_timesheet/models/account_analytic_line.py:0
 msgid "Timesheets (Milestones)"
-msgstr ""
+msgstr "ساعات کارکرد (گام‌های کلیدی)"
 
 #. module: sale_timesheet
 #. odoo-python
 #: code:addons/sale_timesheet/models/account_analytic_line.py:0
 msgid "Timesheets (Non-Billable)"
-msgstr ""
+msgstr "ساعات کارکرد (غیرقابل فاکتور)"
 
 #. module: sale_timesheet
 #. odoo-python
 #: code:addons/sale_timesheet/models/account_analytic_line.py:0
 msgid "Timesheets (Time & Materials)"
-msgstr ""
+msgstr "ساعات کارکرد (زمان و مواد)"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.timesheets_analysis_report_pivot_invoice_type
@@ -1424,7 +1517,7 @@ msgstr "برگه ساعت کارکرد پروژه (یک برگه برای هر �
 #. module: sale_timesheet
 #: model:ir.model.fields,help:sale_timesheet.field_timesheets_analysis_report__margin
 msgid "Timesheets revenues minus the costs"
-msgstr ""
+msgstr "درآمد برگه‌های ساعت کارکرد منهای هزینه‌ها"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.res_config_settings_view_form
@@ -1434,7 +1527,7 @@ msgstr "برگه های ساعت کارکرد در نظر گرفته شده در
 #. module: sale_timesheet
 #: model:ir.model.fields,help:sale_timesheet.field_res_config_settings__invoice_policy
 msgid "Timesheets taken when invoicing time spent"
-msgstr ""
+msgstr "برگه‌های ساعت کارکرد لحاظ‌شده هنگام فاکتور کردن زمان صرف‌شده"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.timesheets_analysis_report_list_inherited
@@ -1493,6 +1586,17 @@ msgid ""
 "        Make sure to use the right format and order e.g. Improve the "
 "configuration screen 5h #feature #v16 @Mitchell !"
 msgstr ""
+"برای تنظیم وظایف جدید، از این کلیدواژه‌ها در عنوان استفاده کنید:\n"
+"\n"
+"        30h تخصیص 30 ساعت به وظیفه\n"
+"        #tags تعیین برچسب برای وظیفه\n"
+"        @user محول کردن وظیفه به یک کاربر\n"
+"        ! تعیین اولویت متوسط برای وظیفه\n"
+"        !! تعیین اولویت بالا برای وظیفه\n"
+"        !!! تعیین اولویت فوری برای وظیفه\n"
+"\n"
+"        حتماً قالب و ترتیب درست را رعایت کنید، برای مثال: بهبود صفحه پیکربندی "
+"5h #feature #v16 @Mitchell !"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_description:sale_timesheet.job_engineer
@@ -1504,7 +1608,7 @@ msgstr "مجوز کار معتبر برای بلژیک"
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.portal_invoice_page_inherit
 msgid "View Timesheet"
-msgstr ""
+msgstr "مشاهده برگه ساعت کارکرد"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.portal_invoice_page_inherit
@@ -1533,6 +1637,8 @@ msgid ""
 "You cannot link a billable project to a sales order item that comes from an "
 "expense or a vendor bill."
 msgstr ""
+"نمی‌توانید پروژه قابل فاکتور را به آیتم سفارش فروشی که از هزینه یا صورتحساب "
+"فروشنده ایجاد شده است لینک کنید."
 
 #. module: sale_timesheet
 #. odoo-python
@@ -1541,45 +1647,47 @@ msgid ""
 "You cannot link a billable project to a sales order item that is not a "
 "service."
 msgstr ""
+"نمی‌توانید پروژه قابل فاکتور را به آیتم سفارش فروشی که جزو خدمات نیست لینک "
+"کنید."
 
 #. module: sale_timesheet
 #. odoo-python
 #: code:addons/sale_timesheet/models/account_analytic_line.py:0
 msgid "You cannot modify timsheets that are already invoiced."
-msgstr ""
+msgstr "نمی‌توانید ساعات کارکردی را که قبلاً فاکتور شده‌اند ویرایش کنید."
 
 #. module: sale_timesheet
 #. odoo-python
 #: code:addons/sale_timesheet/models/account_analytic_line.py:0
 msgid "You cannot remove timsheets that are already invoiced."
-msgstr ""
+msgstr "نمی‌توانید ساعات کارکردی را که قبلاً فاکتور شده‌اند حذف کنید."
 
 #. module: sale_timesheet
 #: model:ir.model.fields.selection,name:sale_timesheet.selection__project_project__billing_type__manually
 msgid "billed manually"
-msgstr ""
+msgstr "به‌صورت دستی فاکتور شده"
 
 #. module: sale_timesheet
 #. odoo-python
 #: code:addons/sale_timesheet/models/sale_order_line.py:0
 msgid "days remaining"
-msgstr ""
+msgstr "روز باقی‌مانده"
 
 #. module: sale_timesheet
 #: model:ir.model.fields.selection,name:sale_timesheet.selection__project_project__billing_type__not_billable
 msgid "not billable"
-msgstr ""
+msgstr "غیرقابل فاکتور"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.view_product_timesheet_form
 msgid "of the hours sold."
-msgstr ""
+msgstr "ساعات فروخته‌شده فراتر رود."
 
 #. module: sale_timesheet
 #. odoo-python
 #: code:addons/sale_timesheet/models/account_move.py:0
 msgid "project_id"
-msgstr ""
+msgstr "project_id"
 
 #~ msgid "S0001"
 #~ msgstr "S0001"

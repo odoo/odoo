@@ -26,16 +26,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-30 17:40+0000\n"
-"PO-Revision-Date: 2026-08-31 17:01+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
-"product/fa/>\n"
+"PO-Revision-Date: 2026-12-12 16:33+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/product/"
+"fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: product
 #: model:ir.module.module,description:base.module_product
@@ -60,6 +60,26 @@ msgid ""
 "\n"
 "Print product labels with barcode.\n"
 msgstr ""
+"\n"
+"این ماژول پایه برای مدیریت محصولات و لیست‌های قیمت در اودو است.\n"
+"========================================================================\n"
+"\n"
+"محصولات از گونه‌ها، روش‌های مختلف قیمت‌گذاری، اطلاعات فروشندگان،\n"
+"تولید برای انبار/سفارش، واحدهای اندازه‌گیری مختلف، بسته‌بندی و ویژگی‌ها "
+"پشتیبانی می‌کنند.\n"
+"\n"
+"لیست‌های قیمت از موارد زیر پشتیبانی می‌کنند:\n"
+"-------------------\n"
+"    * تخفیف چندسطحی (بر اساس محصول، دسته‌بندی، تعداد)\n"
+"    * محاسبه قیمت بر اساس معیارهای مختلف:\n"
+"        * لیست قیمت دیگر\n"
+"        * بهای تمام‌شده\n"
+"        * قیمت فهرست\n"
+"        * قیمت فروشنده\n"
+"\n"
+"ترجیحات لیست قیمت بر اساس محصول و/یا همکاران.\n"
+"\n"
+"چاپ برچسب محصول همراه با بارکد.\n"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__product_variant_count
@@ -80,6 +100,8 @@ msgid ""
 "%(item_name)s: end date (%(end_date)s) should be after start date (%"
 "(start_date)s)"
 msgstr ""
+"%(item_name)s: تاریخ پایان (%(end_date)s) باید بعد از تاریخ شروع (%"
+"(start_date)s) باشد"
 
 #. module: product
 #. odoo-python
@@ -126,7 +148,7 @@ msgstr "- %(amount)s تخفیف"
 #. odoo-python
 #: code:addons/product/models/product_product.py:0
 msgid "- Barcode \"%(barcode)s\" already assigned to %(product_list)s"
-msgstr ""
+msgstr "- بارکد «%(barcode)s» قبلاً به %(product_list)s اختصاص داده شده است"
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_attribute__create_variant
@@ -138,6 +160,13 @@ msgid ""
 "        - Never: Variants are never created for the attribute.\n"
 "        Note: this cannot be changed once the attribute is used on a product."
 msgstr ""
+"- فوری: تمام گونه‌های ممکن به محض اضافه شدن مشخصه و مقادیر آن به یک محصول "
+"ایجاد می‌شوند.\n"
+"        - پویا: گونه فقط زمانی ایجاد می‌شود که مشخصه‌ها و مقادیر مربوطه آن به "
+"سفارش فروش اضافه شوند.\n"
+"        - هرگز: برای این مشخصه هرگز گونه‌ای ایجاد نمی‌شود.\n"
+"        توجه: این تنظیم پس از استفاده از مشخصه در یک محصول، دیگر قابل تغییر "
+"نیست."
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_duration_month_1
@@ -152,12 +181,12 @@ msgstr "1 سال"
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.report_pricelist_page
 msgid "10 Units"
-msgstr ""
+msgstr "10 واحد"
 
 #. module: product
 #: model:product.template,description_sale:product.product_product_4_product_template
 msgid "160x80cm, with large legs"
-msgstr ""
+msgstr "160×80 سانتی‌متر، با پایه‌های بزرگ"
 
 #. module: product
 #: model:ir.model.fields.selection,name:product.selection__mrp_finished_product_label_layout__print_format__2x7
@@ -168,7 +197,7 @@ msgstr ""
 #. module: product
 #: model:product.attribute.value,name:product.pav_duration_year_2
 msgid "2 years"
-msgstr ""
+msgstr "2 سال"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_size_2xl
@@ -210,7 +239,7 @@ msgstr ""
 #. module: product
 #: model:product.attribute.value,name:product.pav_duration_month_6
 msgid "6 months"
-msgstr ""
+msgstr "6 ماه"
 
 #. module: product
 #: model_terms:product.template,website_description:product.product_product_4_product_template
@@ -218,6 +247,8 @@ msgid ""
 "<a href=\"/contactus\" class=\"mb-2 btn btn-primary "
 "o_translate_inline\">Contact Us</a>"
 msgstr ""
+"<a href=\"/contactus\" class=\"mb-2 btn btn-primary o_translate_inline\">"
+"تماس با ما</a>"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_item_form_view
@@ -245,12 +276,12 @@ msgstr "<span class=\"o_stat_text\"> محصولات</span>"
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_view
 msgid "<span class=\"o_stat_text\">Daily Rates</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">نرخ‌های روزانه</span>"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.uom_uom_view_form
 msgid "<span class=\"o_stat_text\">Packaging Barcodes</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">بارکدهای بسته‌بندی</span>"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_attribute_view_form
@@ -263,17 +294,19 @@ msgid ""
 "<span class=\"text-muted\" invisible=\"product_variant_count &lt;= 1\">Based "
 "on variants</span>"
 msgstr ""
+"<span class=\"text-muted\" invisible=\"product_variant_count &lt;= 1\">بر "
+"اساس گونه‌ها</span>"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_kanban_view
 #: model_terms:ir.ui.view,arch_db:product.product_template_kanban_view
 msgid "<span class=\"text-muted\">On Hand</span>"
-msgstr ""
+msgstr "<span class=\"text-muted\">موجود</span>"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_item_form_view
 msgid "<span class=\"text-nowrap\">% on</span>"
-msgstr ""
+msgstr "<span class=\"text-nowrap\">% از</span>"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.report_pricelist_page
@@ -283,7 +316,7 @@ msgstr ""
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_template_form_view
 msgid "<span>per</span>"
-msgstr ""
+msgstr "<span>به ازای</span>"
 
 #. module: product
 #: model:ir.model.constraint,message:product.constraint_product_uom_barcode_uniq
@@ -329,7 +362,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/product/models/product_product.py:0
 msgid "A packaging already uses the barcode"
-msgstr ""
+msgstr "یک بسته‌بندی قبلاً از این بارکد استفاده می‌کند"
 
 #. module: product
 #: model_terms:ir.actions.act_window,help:product.product_pricelist_action2
@@ -340,6 +373,10 @@ msgid ""
 "            This is the perfect tool to handle several pricings, seasonal "
 "discounts, etc."
 msgstr ""
+"هر قیمت، مجموعه‌ای از قیمت‌های فروش یا قوانینی برای محاسبه قیمت سطرهای سفارش "
+"فروش بر اساس محصول، دسته‌بندی محصولات، تاریخ‌ها و تعداد سفارش داده شده است.\n"
+"            این ویژگی یک ابزار عالی برای مدیریت چند قیمت، تخفیف‌های فصلی و "
+"غیره است."
 
 #. module: product
 #. odoo-python
@@ -348,6 +385,8 @@ msgid ""
 "A pricelist item with \"Other Pricelist\" as base must have a "
 "base_pricelist_id."
 msgstr ""
+"آیتم لیست قیمتی که مبنای آن \"لیست قیمت دیگر\" است، باید دارای "
+"base_pricelist_id باشد."
 
 #. module: product
 #. odoo-python
@@ -359,18 +398,18 @@ msgstr "یک محصول قبلاً از بارکد استفاده می کند"
 #. odoo-python
 #: code:addons/product/models/product_template.py:0
 msgid "A sellable combo product can only contain sellable products."
-msgstr ""
+msgstr "محصول ترکیبی قابل فروش فقط می‌تواند شامل محصولات قابل فروش باشد."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_product__is_storable
 #: model:ir.model.fields,help:product.field_product_template__is_storable
 msgid "A storable product is a product for which you manage stock."
-msgstr ""
+msgstr "محصول انبارشدنی محصولی است که موجودی آن را مدیریت می‌کنید."
 
 #. module: product
 #: model:ir.model,name:product.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "گروه‌های دسترسی"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_document__access_token
@@ -380,17 +419,17 @@ msgstr "توکن دسترسی"
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.report_pricelist_page
 msgid "Acme Widget"
-msgstr ""
+msgstr "ویجت Acme"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.report_pricelist_page
 msgid "Acme Widget - Blue"
-msgstr ""
+msgstr "ویجت Acme - آبی"
 
 #. module: product
 #: model:product.template,name:product.product_template_acoustic_bloc_screens
 msgid "Acoustic Bloc Screens"
-msgstr ""
+msgstr "پارتیشن‌های آکوستیک"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_category__message_needaction
@@ -434,7 +473,7 @@ msgstr "دکوراسیون استثنایی فعالیت"
 #: model:ir.model.fields,field_description:product.field_product_product__activity_plans_ids
 #: model:ir.model.fields,field_description:product.field_product_template__activity_plans_ids
 msgid "Activity Plans"
-msgstr ""
+msgstr "برنامه‌های فعالیت"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist__activity_state
@@ -455,13 +494,13 @@ msgstr "آیکون نوع فعالیت"
 #: code:addons/product/static/src/product_catalog/order_line/order_line.xml:0
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_item_form_view
 msgid "Add"
-msgstr ""
+msgstr "افزودن"
 
 #. module: product
 #. odoo-javascript
 #: code:addons/product/static/src/js/pricelist_report/product_pricelist_report.xml:0
 msgid "Add Products"
-msgstr ""
+msgstr "افزودن محصولات"
 
 #. module: product
 #. odoo-javascript
@@ -487,6 +526,8 @@ msgid ""
 "Add products using the \"Add Products\" button at the top right to\n"
 "                                include them in the report."
 msgstr ""
+"محصولات را با استفاده از دکمه «افزودن محصولات» در بالا سمت راست اضافه کنید\n"
+"                                تا در گزارش لحاظ شوند."
 
 #. module: product
 #. odoo-python
@@ -508,7 +549,7 @@ msgstr "افزودن به محصولات"
 #: model:ir.model.fields,help:product.field_product_product__uom_ids
 #: model:ir.model.fields,help:product.field_product_template__uom_ids
 msgid "Additional packagings for this product which can be used for sales"
-msgstr ""
+msgstr "بسته‌بندی‌های دیگر این محصول که می‌توان از آن‌ها در فروش استفاده کرد"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_brand_adidas
@@ -523,7 +564,7 @@ msgstr "همه"
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_category_form_view
 msgid "All Companies"
-msgstr ""
+msgstr "همه شرکت‌ها"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__all_product_tag_ids
@@ -573,19 +614,19 @@ msgstr "همه گونه ها"
 #: model:ir.model.fields,help:product.field_product_attribute_value__is_custom
 #: model:ir.model.fields,help:product.field_product_template_attribute_value__is_custom
 msgid "Allow customers to set their own value"
-msgstr ""
+msgstr "به مشتریان اجازه دهید مقدار دلخواه خود را تنظیم کنند"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__allowed_uom_ids
 #: model:ir.model.fields,field_description:product.field_product_uom__allowed_uom_ids
 msgid "Allowed Uom"
-msgstr ""
+msgstr "واحدهای اندازه‌گیری مجاز"
 
 #. module: product
 #: model:ir.model.fields.selection,name:product.selection__mrp_finished_product_label_layout__zpl_template__alternative
 #: model:ir.model.fields.selection,name:product.selection__product_label_layout__zpl_template__alternative
 msgid "Alternative (2.00\" x 1.00\")"
-msgstr ""
+msgstr "جایگزین (2.00\" x 1.00\")"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_legs_aluminium
@@ -605,12 +646,12 @@ msgstr "اعمال روی"
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_item_calendar
 msgid "Applied on"
-msgstr ""
+msgstr "اعمال روی"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_item_form_view
 msgid "Apply"
-msgstr ""
+msgstr "اعمال"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__applied_on
@@ -636,7 +677,7 @@ msgstr "بایگانی شده"
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_supplierinfo_search_view
 msgid "Archived Products"
-msgstr ""
+msgstr "محصولات بایگانی‌شده"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_brand_ariel
@@ -647,12 +688,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:product.field_res_partner__specific_property_product_pricelist
 #: model:ir.model.fields,field_description:product.field_res_users__specific_property_product_pricelist
 msgid "Assigned Pricelist"
-msgstr ""
+msgstr "لیست قیمت اختصاص‌یافته"
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_supplierinfo__sequence
 msgid "Assigns the priority to the list of product vendor."
-msgstr ""
+msgstr "اولویت را در لیست فروشندگان محصول تعیین می‌کند."
 
 #. module: product
 #. odoo-javascript
@@ -661,6 +702,8 @@ msgid ""
 "At most %s quantities can be displayed simultaneously. Remove a selected "
 "quantity to add others."
 msgstr ""
+"حداکثر %s مقدار را می‌توان به‌طور هم‌زمان نمایش داد. برای افزودن مقادیر دیگر، "
+"یکی از مقادیر انتخاب‌شده را حذف کنید."
 
 #. module: product
 #: model:ir.model,name:product.model_ir_attachment
@@ -718,7 +761,7 @@ msgstr "مقادیر مشخصه"
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_template_only_form_view
 msgid "Attribute name (e.g. Color, Size, ... )"
-msgstr ""
+msgstr "نام مشخصه (مثلاً رنگ، اندازه، ...)"
 
 #. module: product
 #: model:ir.actions.act_window,name:product.attribute_action
@@ -736,7 +779,7 @@ msgstr "مشخصه ها و گونه ها"
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_label_layout__available_packaging_ids
 msgid "Available Packaging"
-msgstr ""
+msgstr "بسته‌بندی‌های موجود"
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_product__free_qty
@@ -750,6 +793,13 @@ msgid ""
 "Otherwise, this includes goods stored in any Stock Location with 'internal' "
 "type."
 msgstr ""
+"تعداد در دسترس (محاسبه‌شده به صورت تعداد موجود - تعداد رزروشده - تعداد قابل "
+"برداشت)\n"
+"در زمینه‌ای با یک مکان انبار واحد، شامل کالاهای نگهداری‌شده در این مکان یا هر "
+"یک از زیرمکان‌های آن است.\n"
+"در زمینه‌ای با یک انبار واحد، شامل کالاهای نگهداری‌شده در مکان انبارِ این انبار "
+"یا هر یک از زیرمکان‌های آن است.\n"
+"در غیر این صورت، شامل کالاهای نگهداری‌شده در هر مکان انبار از نوع «داخلی» است."
 
 #. module: product
 #. odoo-javascript
@@ -776,13 +826,13 @@ msgstr "بارکد"
 #: model:ir.model.fields.selection,name:product.selection__mrp_finished_product_label_layout__barcode_format__barcode
 #: model:ir.model.fields.selection,name:product.selection__product_label_layout__barcode_format__barcode
 msgid "Barcode 1D"
-msgstr ""
+msgstr "بارکد یک‌بعدی"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_res_config_settings__module_product_barcodelookup
 #: model_terms:ir.ui.view,arch_db:product.res_config_settings_view_form
 msgid "Barcode Database"
-msgstr ""
+msgstr "پایگاه داده بارکد"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.res_config_settings_view_form
@@ -798,38 +848,41 @@ msgid ""
 "\n"
 "%s"
 msgstr ""
+"بارکد(های) زیر قبلاً اختصاص داده شده‌اند:\n"
+"\n"
+"%s"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_uom_uom__product_uom_ids
 #: model_terms:ir.ui.view,arch_db:product.product_template_form_view
 msgid "Barcodes"
-msgstr ""
+msgstr "بارکدها"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.uom_uom_view_form
 msgid "Barcodes can be configured on"
-msgstr ""
+msgstr "امکان پیکربندی بارکد وجود دارد برای"
 
 #. module: product
 #: model:ir.model,name:product.model_report_product_label_base
 msgid "Base Label Report"
-msgstr ""
+msgstr "گزارش پایه برچسب"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__base_unit_name
 #: model:ir.model.fields,field_description:product.field_product_template__base_unit_name
 msgid "Base Unit Name"
-msgstr ""
+msgstr "نام واحد پایه"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_res_config_settings__group_show_uom_price
 msgid "Base Unit Price"
-msgstr ""
+msgstr "قیمت واحد پایه"
 
 #. module: product
 #: model:ir.actions.act_window,name:product.base_unit_action
 msgid "Base Units"
-msgstr ""
+msgstr "واحدهای پایه"
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_pricelist_item__base
@@ -839,6 +892,10 @@ msgid ""
 "Cost Price: The base price will be the cost price.\n"
 "Other Pricelist: Computation of the base price based on another Pricelist."
 msgstr ""
+"قیمت پایه برای محاسبه.\n"
+"قیمت فروش: قیمت پایه معادل قیمت فروش خواهد بود.\n"
+"بهای تمام شده: قیمت پایه معادل بهای تمام شده خواهد بود.\n"
+"لیست قیمت دیگر: قیمت پایه بر اساس لیست قیمت دیگری محاسبه می‌شود."
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__base
@@ -853,12 +910,12 @@ msgstr "لیست قیمت های اصلی"
 #. module: product
 #: model:product.attribute.value,name:product.pav_color_beige
 msgid "Beige"
-msgstr ""
+msgstr "بژ"
 
 #. module: product
 #: model:product.template,description_sale:product.consu_delivery_02_product_template
 msgid "Big table seats 10–12 for team discussions"
-msgstr ""
+msgstr "میز بزرگ 10 تا 12 نفره برای جلسات تیمی"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_color_black
@@ -873,7 +930,7 @@ msgstr "آبی"
 #. module: product
 #: model:product.template,description_sale:product.product_product_7_product_template
 msgid "Blue plastic bin for flexible office storage"
-msgstr ""
+msgstr "جعبه پلاستیکی آبی برای نگهداری انعطاف‌پذیر وسایل اداری"
 
 #. module: product
 #: model:product.attribute,name:product.pa_brand
@@ -915,13 +972,13 @@ msgstr ""
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__catalog_is_in_order
 msgid "Catalog Is In Order"
-msgstr ""
+msgstr "کاتالوگ در سفارش است"
 
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_catalog_mixin.py:0
 msgid "Catalog missing the child field to update."
-msgstr ""
+msgstr "فیلد فرزند برای به‌روزرسانی در کاتالوگ وجود ندارد."
 
 #. module: product
 #: model:ir.actions.act_window,name:product.product_category_action_form
@@ -939,7 +996,7 @@ msgstr "دسته بندی"
 #. module: product
 #: model:product.combo,name:product.chairs_combo
 msgid "Chairs Combo"
-msgstr ""
+msgstr "کمبوی صندلی"
 
 #. module: product
 #. odoo-python
@@ -951,6 +1008,10 @@ msgid ""
 "All existing records (Sales orders, Purchase orders, etc.) using this "
 "product will be updated by replacing the unit name."
 msgstr ""
+"تغییر واحد اندازه‌گیری برای محصول شما تبدیل ۱ %(old_uom_name)s = ۱ %"
+"(new_uom_name)s را اعمال خواهد کرد.\n"
+"تمام رکوردهای موجود (سفارش‌های فروش، سفارش‌های خرید و غیره) که از این محصول "
+"استفاده می‌کنند با جایگزینی نام واحد به‌روزرسانی خواهند شد."
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_document__checksum
@@ -971,13 +1032,13 @@ msgstr "انتخاب اندازه کاغذ برای چاپ لیبل ها"
 #. odoo-javascript
 #: code:addons/product/static/src/product_catalog/product_catalog_search_panel.xml:0
 msgid "Clear All"
-msgstr ""
+msgstr "پاک کردن همه"
 
 #. module: product
 #. odoo-javascript
 #: code:addons/product/static/src/product_catalog/product_catalog_search_panel.xml:0
 msgid "Close"
-msgstr ""
+msgstr "بستن"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_brand_cocacola
@@ -1013,7 +1074,7 @@ msgstr "ستون‌ها"
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__combination_indices
 msgid "Combination Indices"
-msgstr ""
+msgstr "شاخص‌های ترکیبی"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_combo_item__combo_id
@@ -1025,7 +1086,7 @@ msgstr "کمبو"
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_combo_view_form
 msgid "Combo Choice"
-msgstr ""
+msgstr "انتخاب ترکیبی"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__combo_ids
@@ -1042,13 +1103,13 @@ msgstr "مورد ترکیبی"
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_combo__base_price
 msgid "Combo Price"
-msgstr ""
+msgstr "قیمت محصول ترکیبی"
 
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_template.py:0
 msgid "Combo products can't have attributes."
-msgstr ""
+msgstr "محصولات ترکیبی نمی‌توانند مشخصه داشته باشند."
 
 #. module: product
 #. odoo-python
@@ -1063,7 +1124,7 @@ msgstr ""
 #. module: product
 #: model:product.template,description_sale:product.product_delivery_01_product_template
 msgid "Comfortable yellow chair for daily work"
-msgstr ""
+msgstr "صندلی زرد راحت برای کار روزانه"
 
 #. module: product
 #: model:ir.model,name:product.model_res_company
@@ -1099,7 +1160,7 @@ msgstr "محاسبه قیمت"
 #. module: product
 #: model:product.template,name:product.product_product_11_product_template
 msgid "Conference Chair"
-msgstr ""
+msgstr "صندلی کنفرانس"
 
 #. module: product
 #: model:ir.model,name:product.model_res_config_settings
@@ -1125,12 +1186,12 @@ msgstr "مخاطب"
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_label_layout__custom_quantity
 msgid "Copies"
-msgstr ""
+msgstr "تعداد نسخه"
 
 #. module: product
 #: model:product.template,name:product.product_product_13_product_template
 msgid "Corner Desk Left Sit"
-msgstr ""
+msgstr "میز گوشه‌ای، نشیمن سمت چپ"
 
 #. module: product
 #: model:product.template,name:product.product_product_5_product_template
@@ -1184,7 +1245,7 @@ msgstr "ایجاد یک محصول جدید"
 #. module: product
 #: model_terms:ir.actions.act_window,help:product.product_category_action_form
 msgid "Create a new product category"
-msgstr ""
+msgstr "ایجاد یک دسته‌بندی محصول جدید"
 
 #. module: product
 #: model_terms:ir.actions.act_window,help:product.product_variant_action
@@ -1206,7 +1267,7 @@ msgstr "ایجاد روی سفارش"
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.res_config_settings_view_form
 msgid "Create products by scanning using"
-msgstr ""
+msgstr "ایجاد محصول با اسکن به کمک"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_attribute__create_uid
@@ -1257,12 +1318,12 @@ msgstr "ایجادشده در"
 #. module: product
 #: model:ir.model.fields.selection,name:product.selection__res_config_settings__product_volume_volume_in_cubic_feet__1
 msgid "Cubic Feet (ft³)"
-msgstr ""
+msgstr "فوت مکعب (ft³)"
 
 #. module: product
 #: model:ir.model.fields.selection,name:product.selection__res_config_settings__product_volume_volume_in_cubic_feet__0
 msgid "Cubic Meters (m³)"
-msgstr ""
+msgstr "متر مکعب (m³)"
 
 #. module: product
 #: model:ir.model,name:product.model_res_currency
@@ -1290,6 +1351,13 @@ msgid ""
 "Otherwise, this includes goods stored in any Stock Location with 'internal' "
 "type."
 msgstr ""
+"تعداد فعلی محصولات.\n"
+"در زمینه‌ای با یک مکان انبار واحد، شامل کالاهای نگهداری‌شده در این مکان یا هر "
+"یک از زیرمکان‌های آن است.\n"
+"در زمینه‌ای با یک انبار واحد، شامل کالاهای نگهداری‌شده در مکان انبارِ این انبار "
+"یا هر یک از زیرمکان‌های آن است.\n"
+"نگهداری‌شده در مکان انبارِ انبارِ این فروشگاه یا هر یک از زیرمکان‌های آن.\n"
+"در غیر این صورت، شامل کالاهای نگهداری‌شده در هر مکان انبار از نوع «داخلی» است."
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_custom
@@ -1302,7 +1370,7 @@ msgstr "سفارشی"
 #: model:ir.model.fields,field_description:product.field_product_product__base_unit_id
 #: model:ir.model.fields,field_description:product.field_product_template__base_unit_id
 msgid "Custom Unit of Measure"
-msgstr ""
+msgstr "واحد اندازه‌گیری سفارشی"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_attribute_custom_value__custom_value
@@ -1312,7 +1380,7 @@ msgstr "مقدار سفارشی"
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__partner_ref
 msgid "Customer Ref"
-msgstr ""
+msgstr "مرجع مشتری"
 
 #. module: product
 #: model:product.template,name:product.product_product_4_product_template
@@ -1322,7 +1390,7 @@ msgstr "میز سفارشی سازی شده"
 #. module: product
 #: model:product.attribute,name:product.pa_customization
 msgid "Customization"
-msgstr ""
+msgstr "سفارشی‌سازی"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_color_cyan
@@ -1334,7 +1402,7 @@ msgstr "سین"
 #: code:addons/product/models/product_pricelist.py:0
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_item_calendar
 msgid "Daily Rates"
-msgstr ""
+msgstr "نرخ‌های روزانه"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_document__db_datas
@@ -1345,13 +1413,13 @@ msgstr "داده پایگاه داده"
 #. odoo-javascript
 #: code:addons/product/static/src/js/pricelist_report/product_pricelist_report.xml:0
 msgid "Date"
-msgstr ""
+msgstr "تاریخ"
 
 #. module: product
 #. odoo-javascript
 #: code:addons/product/static/src/product_catalog/order_line/order_line.xml:0
 msgid "Decrease quantity"
-msgstr ""
+msgstr "کاهش تعداد"
 
 #. module: product
 #. odoo-python
@@ -1381,6 +1449,7 @@ msgstr "واحد اندازه گیری پیش فرض برای همه عملیا�
 #: model:ir.model.fields,help:product.field_product_template__base_unit_id
 msgid "Define a custom unit to display in the price per unit of measure field."
 msgstr ""
+"یک واحد سفارشی برای نمایش در فیلد قیمت به ازای واحد اندازه‌گیری تعریف کنید."
 
 #. module: product
 #: model_terms:ir.actions.act_window,help:product.product_tag_action
@@ -1419,12 +1488,12 @@ msgstr "توصیف"
 #. module: product
 #: model:product.template,description_sale:product.product_order_01_product_template
 msgid "Design and plan smart offices with ease"
-msgstr ""
+msgstr "طراحی و برنامه‌ریزی آسان دفاتر هوشمند"
 
 #. module: product
 #: model:product.combo,name:product.desk_accessories_combo
 msgid "Desk Accessories Combo"
-msgstr ""
+msgstr "کمبوی لوازم جانبی میز"
 
 #. module: product
 #: model:product.template,name:product.product_product_3_product_template
@@ -1444,17 +1513,17 @@ msgstr "پَد دسک"
 #. module: product
 #: model:product.template,name:product.product_product_22_product_template
 msgid "Desk Stand with Screen"
-msgstr ""
+msgstr "پایه میز با صفحه نمایش"
 
 #. module: product
 #: model:product.template,description_sale:product.product_product_3_product_template
 msgid "Desk combination, black-brown: chair + desk + drawer"
-msgstr ""
+msgstr "ست میز، مشکی-قهوه‌ای: صندلی + میز + کشو"
 
 #. module: product
 #: model:product.combo,name:product.desks_combo
 msgid "Desks Combo"
-msgstr ""
+msgstr "کمبوی میز"
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_attribute__sequence
@@ -1529,6 +1598,7 @@ msgstr "نوع نمایش"
 #: model:ir.model.fields,help:product.field_product_template__base_unit_count
 msgid "Display base unit price. Set to 0 to hide it for this product."
 msgstr ""
+"نمایش قیمت واحد پایه. برای پنهان کردن آن در این محصول، مقدار را 0 قرار دهید."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_product__base_unit_name
@@ -1537,6 +1607,8 @@ msgid ""
 "Displays the custom unit for the products if defined or the selected unit of "
 "measure otherwise."
 msgstr ""
+"در صورت تعریف، واحد سفارشی محصولات و در غیر این صورت واحد اندازه‌گیری "
+"انتخاب‌شده را نمایش می‌دهد."
 
 #. module: product
 #. odoo-python
@@ -1551,7 +1623,7 @@ msgstr "اسناد"
 #: model:ir.model.fields,field_description:product.field_product_product__product_document_count
 #: model:ir.model.fields,field_description:product.field_product_template__product_document_count
 msgid "Documents Count"
-msgstr ""
+msgstr "تعداد اسناد"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_brand_dove
@@ -1576,7 +1648,7 @@ msgstr "کشو سیاه"
 #. module: product
 #: model_terms:product.template,description:product.product_product_27_product_template
 msgid "Drawer with two routing possiblities"
-msgstr ""
+msgstr "کشو با دو مسیر ممکن"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_options_drawers
@@ -1587,7 +1659,7 @@ msgstr "کشوها"
 #. odoo-python
 #: code:addons/product/models/product_product.py:0
 msgid "Duplicate values in attribute values are not allowed: %s"
-msgstr ""
+msgstr "وجود مقدار تکراری برای مقادیر مشخصه مجاز نیست: %s"
 
 #. module: product
 #: model:product.attribute,name:product.pa_duration
@@ -1613,7 +1685,7 @@ msgstr ""
 #. module: product
 #: model:ir.model.constraint,message:product.constraint_product_template_attribute_value_attribute_value_unique
 msgid "Each value should be defined only once per attribute per product."
-msgstr ""
+msgstr "هر مقدار باید فقط یک بار برای هر مشخصه در هر محصول تعریف شود."
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_document_kanban
@@ -1634,6 +1706,8 @@ msgid ""
 "End date can't be earlier than the start date. Please check dates for vendor "
 "pricelist: %s"
 msgstr ""
+"تاریخ پایان نمی‌تواند پیش از تاریخ شروع باشد. لطفاً تاریخ‌های لیست قیمت فروشنده "
+"را بررسی کنید: %s"
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_supplierinfo__date_end
@@ -1646,43 +1720,45 @@ msgid ""
 "Ending datetime for the pricelist item validation\n"
 "The displayed value depends on the timezone set in your preferences."
 msgstr ""
+"تاریخ و ساعت پایان اعتبار آیتم لیست قیمت\n"
+"مقدار نمایش‌داده‌شده به منطقه زمانی تنظیم‌شده در ترجیحات شما بستگی دارد."
 
 #. module: product
 #: model_terms:product.template,website_description:product.product_product_4_product_template
 msgid "Ergonomic"
-msgstr ""
+msgstr "ارگونومیک"
 
 #. module: product
 #. odoo-javascript
 #: code:addons/product/static/src/js/pricelist_report/product_pricelist_report.js:0
 msgid "Error exporting file. Please try again."
-msgstr ""
+msgstr "خطا در اکسپورت فایل. لطفاً دوباره امتحان کنید."
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_item_form_view
 msgid "Example:"
-msgstr ""
+msgstr "مثال:"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_template_attribute_value__excluded_value_ids
 msgid "Exclude For"
-msgstr ""
+msgstr "مستثنی برای"
 
 #. module: product
 #: model:product.category,name:product.product_category_expenses
 msgid "Expenses"
-msgstr ""
+msgstr "هزینه‌ها"
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_pricelist_item__name
 #: model:ir.model.fields,help:product.field_product_pricelist_item__price
 msgid "Explicit rule name for this pricelist line."
-msgstr ""
+msgstr "نام صریح قانون برای این سطر لیست قیمت."
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_label_layout__extra_html
 msgid "Extra Content"
-msgstr ""
+msgstr "محتوای اضافی"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__price_surcharge
@@ -1692,7 +1768,7 @@ msgstr "هزینه اضافی"
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__extra_uom_ids
 msgid "Extra Packagings"
-msgstr ""
+msgstr "بسته‌بندی‌های اضافی"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_combo_item__extra_price
@@ -1706,6 +1782,8 @@ msgid ""
 "Extra price for the variant with this attribute value on sale price. eg. 200 "
 "price extra, 1000 + 200 = 1200."
 msgstr ""
+"قیمت اضافی گونه‌ای که این مقدار مشخصه را دارد، نسبت به قیمت فروش. مثال: با "
+"قیمت اضافی 200، 1000 + 200 = 1200."
 
 #. module: product
 #: model:product.attribute,name:product.pa_fabric
@@ -1727,7 +1805,7 @@ msgstr "علاقه‌مندی ها"
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_document_form
 msgid "File"
-msgstr ""
+msgstr "فایل"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_document__raw
@@ -1742,13 +1820,13 @@ msgstr "حجم فایل"
 #. module: product
 #: model:product.attribute.value,name:product.pav_options_file_cabinets
 msgid "File cabinets"
-msgstr ""
+msgstr "کمد بایگانی"
 
 #. module: product
 #. odoo-javascript
 #: code:addons/product/static/src/product_catalog/product_catalog_search_panel.xml:0
 msgid "Filters"
-msgstr ""
+msgstr "فیلترها"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__fixed_price
@@ -1760,12 +1838,12 @@ msgstr "قیمت مقطوع"
 #: model:ir.model.fields,field_description:product.field_product_product__fixed_pricelist_rule_ids
 #: model:ir.model.fields,field_description:product.field_product_template__fixed_pricelist_rule_ids
 msgid "Fixed Pricelist Rule"
-msgstr ""
+msgstr "قانون ثابت لیست قیمت"
 
 #. module: product
 #: model:product.template,name:product.product_product_20_product_template
 msgid "Flipover"
-msgstr ""
+msgstr "فلیپ‌چارت"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_category__message_follower_ids
@@ -1790,6 +1868,9 @@ msgid ""
 "the minimum quantity specified in this field.\n"
 "Expressed in the default unit of measure of the product."
 msgstr ""
+"برای اعمال این قانون، تعداد خریداری‌شده یا فروخته‌شده باید بزرگ‌تر از حداقل "
+"تعداد مشخص‌شده در این فیلد یا مساوی با آن باشد.\n"
+"بر حسب واحد اندازه‌گیری پیش‌فرض محصول بیان می‌شود."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_product__virtual_available
@@ -1803,17 +1884,24 @@ msgid ""
 "Otherwise, this includes goods stored in any Stock Location with 'internal' "
 "type."
 msgstr ""
+"تعداد پیش‌بینی‌شده (محاسبه‌شده به صورت تعداد موجود - خروجی + ورودی - تعداد قابل "
+"برداشت)\n"
+"در زمینه‌ای با یک مکان انبار واحد، شامل کالاهای نگهداری‌شده در این مکان یا هر "
+"یک از زیرمکان‌های آن است.\n"
+"در زمینه‌ای با یک انبار واحد، شامل کالاهای نگهداری‌شده در مکان انبارِ این انبار "
+"یا هر یک از زیرمکان‌های آن است.\n"
+"در غیر این صورت، شامل کالاهای نگهداری‌شده در هر مکان انبار از نوع «داخلی» است."
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_view_list_qty
 msgid "Forecasted"
-msgstr ""
+msgstr "پیش‌بینی‌شده"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__virtual_available
 #: model:ir.model.fields,field_description:product.field_product_template__virtual_available
 msgid "Forecasted Quantity"
-msgstr ""
+msgstr "تعداد پیش‌بینی‌شده"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_label_layout__print_format
@@ -1828,28 +1916,28 @@ msgstr "میز چهار نفره"
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_template__free_qty
 msgid "Free To Use"
-msgstr ""
+msgstr "آزاد برای استفاده"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__free_qty
 msgid "Free To Use Quantity "
-msgstr ""
+msgstr "تعداد آزاد برای استفاده "
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_attribute_value__is_custom
 #: model:ir.model.fields,field_description:product.field_product_template_attribute_value__is_custom
 msgid "Free text"
-msgstr ""
+msgstr "متن آزاد"
 
 #. module: product
 #: model:product.category,name:product.product_category_furniture
 msgid "Furniture"
-msgstr ""
+msgstr "مبلمان"
 
 #. module: product
 #: model:product.template,name:product.product_product_furniture_product_template
 msgid "Furniture Assembly"
-msgstr ""
+msgstr "مونتاژ مبلمان"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_template_search_view
@@ -1870,12 +1958,12 @@ msgstr ""
 #: model:ir.model.fields,help:product.field_product_product__sequence
 #: model:ir.model.fields,help:product.field_product_template__sequence
 msgid "Gives the sequence order when displaying a product list"
-msgstr ""
+msgstr "ترتیب نمایش لیست محصولات را مشخص می‌کند"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_fabric_glass
 msgid "Glass"
-msgstr ""
+msgstr "شیشه"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_color_gold
@@ -1885,7 +1973,7 @@ msgstr "طلا"
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.report_pricelist_page
 msgid "Gold Member Pricelist"
-msgstr ""
+msgstr "لیست قیمت اعضای طلایی"
 
 #. module: product
 #: model:ir.model.fields.selection,name:product.selection__product_template__type__consu
@@ -1902,11 +1990,13 @@ msgid ""
 "Goods are tangible materials and merchandise you provide.\n"
 "A service is a non-material product you provide."
 msgstr ""
+"کالاها اقلام و اجناس ملموسی هستند که ارائه می‌دهید.\n"
+"خدمات محصولات غیرمادی‌ای هستند که ارائه می‌دهید."
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_color_gray
 msgid "Gray"
-msgstr ""
+msgstr "خاکستری"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_color_green
@@ -1934,7 +2024,7 @@ msgstr "آیا دارای پیام است"
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_document__has_thumbnail
 msgid "Has Thumbnail"
-msgstr ""
+msgstr "تصویر بندانگشتی دارد"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_brand_head_shoulders
@@ -1949,7 +2039,7 @@ msgstr "ارتفاع"
 #. module: product
 #: model:res.groups.privilege,description:product.res_groups_privilege_product
 msgid "Helps you manage your product catalog."
-msgstr ""
+msgstr "به شما در مدیریت کاتالوگ محصولات کمک می‌کند."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_attribute_value__html_color
@@ -1958,21 +2048,23 @@ msgid ""
 "Here you can set a specific HTML color index (e.g. #ff0000) to display the "
 "color if the attribute type is 'Color'."
 msgstr ""
+"اگر نوع مشخصه «رنگ» باشد، در اینجا می‌توانید یک شاخص رنگ HTML مشخص (مثل "
+"#ff0000) را برای نمایش رنگ تعریف کنید."
 
 #. module: product
 #: model:product.template,description_sale:product.product_product_12_product_template
 msgid "High-back office chair with great support"
-msgstr ""
+msgstr "صندلی اداری پشتی‌بلند با تکیه‌گاه عالی"
 
 #. module: product
 #: model:product.category,name:product.product_category_construction
 msgid "Home Construction"
-msgstr ""
+msgstr "ساخت‌وساز خانگی"
 
 #. module: product
 #: model:product.template,name:product.expense_hotel_product_template
 msgid "Hotel Accommodation"
-msgstr ""
+msgstr "اقامت در هتل"
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_pricelist_item__compute_price
@@ -1983,6 +2075,11 @@ msgid ""
 "Fixed Price: a set amount, ignoring the base price entirely.\n"
 "Activate the discount settings to show the discount to the customer."
 msgstr ""
+"نحوه به‌دست آمدن قیمت از قیمت پایه.\n"
+"تخفیف: درصدی که از آن کسر می‌شود.\n"
+"اضافه‌بها: درصدی که به آن افزوده می‌شود.\n"
+"قیمت مقطوع: مبلغی مشخص، بدون در نظر گرفتن قیمت پایه.\n"
+"برای نمایش تخفیف به مشتری، تنظیمات تخفیف را فعال کنید."
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_ir_attachment__id
@@ -2063,13 +2160,15 @@ msgstr "اگر قیمت فروشنده تعیین نشود برای تمام گ�
 #: model:ir.model.fields,help:product.field_product_attribute__active
 msgid ""
 "If unchecked, it will allow you to hide the attribute without removing it."
-msgstr ""
+msgstr "اگر فعال نباشد، می‌توانید مشخصه را بدون حذف آن مخفی کنید."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_pricelist__active
 msgid ""
 "If unchecked, it will allow you to hide the pricelist without removing it."
 msgstr ""
+"با غیرفعال بودن این گزینه، می‌توانید لیست قیمت را بدون نیاز به حذف، پنهان "
+"کنید."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_product__active
@@ -2077,6 +2176,7 @@ msgstr ""
 msgid ""
 "If unchecked, it will allow you to hide the product without removing it."
 msgstr ""
+"با غیرفعال بودن این گزینه، می‌توانید محصول را بدون نیاز به حذف، پنهان کنید."
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_attribute_value__image
@@ -2138,13 +2238,13 @@ msgstr "غیرفعال"
 #: model:ir.model.fields,field_description:product.field_product_product__incoming_qty
 #: model:ir.model.fields,field_description:product.field_product_template__incoming_qty
 msgid "Incoming"
-msgstr ""
+msgstr "ورودی"
 
 #. module: product
 #. odoo-javascript
 #: code:addons/product/static/src/product_catalog/order_line/order_line.xml:0
 msgid "Increase quantity"
-msgstr ""
+msgstr "افزایش تعداد"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_document__index_content
@@ -2178,7 +2278,7 @@ msgstr "مرجع داخلی"
 #. module: product
 #: model:ir.model.fields,help:product.field_product_product__barcode
 msgid "International Article Number used for product identification."
-msgstr ""
+msgstr "شماره بین‌المللی کالا که برای شناسایی محصول استفاده می‌شود."
 
 #. module: product
 #. odoo-javascript
@@ -2195,7 +2295,7 @@ msgstr "انبار"
 #: model:ir.model.fields,field_description:product.field_product_product__is_dynamically_created
 #: model:ir.model.fields,field_description:product.field_product_template__is_dynamically_created
 msgid "Is Dynamically Created"
-msgstr ""
+msgstr "به صورت پویا ایجاد شده است"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_category__message_is_follower
@@ -2209,12 +2309,12 @@ msgstr "آیا دنبال می کند"
 #: model:ir.model.fields,field_description:product.field_res_partner__is_pricelist_manually_set
 #: model:ir.model.fields,field_description:product.field_res_users__is_pricelist_manually_set
 msgid "Is Pricelist Manually Set"
-msgstr ""
+msgstr "لیست قیمت دستی تنظیم شده است"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__is_pricelist_required
 msgid "Is Pricelist Required"
-msgstr ""
+msgstr "لیست قیمت الزامی است"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__is_product_variant
@@ -2242,18 +2342,18 @@ msgstr "یک سند عمومی است"
 #: code:addons/product/models/product_product.py:0
 msgid ""
 "It is not possible to import different values for the same attribute: %s"
-msgstr ""
+msgstr "امکان ایمپورت مقادیر مختلف برای مشخصه یکسان وجود ندارد: %s"
 
 #. module: product
 #: model:ir.model.fields.selection,name:product.selection__mrp_finished_product_label_layout__zpl_template__jewelry
 #: model:ir.model.fields.selection,name:product.selection__product_label_layout__zpl_template__jewelry
 msgid "Jewelry (2.20\" x 0.50\")"
-msgstr ""
+msgstr "جواهرات (2.20\" x 0.50\")"
 
 #. module: product
 #: model:ir.model.fields.selection,name:product.selection__res_config_settings__product_weight_in_lbs__0
 msgid "Kilograms (kg)"
-msgstr ""
+msgstr "کیلوگرم (kg)"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_size_l
@@ -2273,24 +2373,24 @@ msgstr ""
 #. module: product
 #: model:ir.model,name:product.model_report_product_report_product_label_dymo
 msgid "Label Dymo Report"
-msgstr ""
+msgstr "گزارش برچسب Dymo"
 
 #. module: product
 #: model:ir.model,name:product.model_report_product_report_product_label_pdf
 msgid "Label PDF Report"
-msgstr ""
+msgstr "گزارش PDF برچسب"
 
 #. module: product
 #: model:ir.model,name:product.model_report_product_report_product_label_zpl
 msgid "Label ZPL Report"
-msgstr ""
+msgstr "گزارش ZPL برچسب"
 
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_product.py:0
 #: code:addons/product/models/product_template.py:0
 msgid "Labels cannot be printed for products of service type"
-msgstr ""
+msgstr "برای محصولات از نوع خدمات نمی‌توان برچسب چاپ کرد"
 
 #. module: product
 #: model:product.template,name:product.product_product_6_product_template
@@ -2380,7 +2480,7 @@ msgstr "چرم"
 #. module: product
 #: model:product.template,description_sale:product.product_product_13_product_template
 msgid "Left-sided workspace with storage"
-msgstr ""
+msgstr "فضای کار سمت چپ با فضای ذخیره‌سازی"
 
 #. module: product
 #: model:product.attribute,name:product.pa_legs
@@ -2405,7 +2505,7 @@ msgstr ""
 #. module: product
 #: model:product.attribute.value,name:product.pav_fabric_linen
 msgid "Linen"
-msgstr ""
+msgstr "کتان"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_attribute__attribute_line_ids
@@ -2416,17 +2516,17 @@ msgstr "سطرها"
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_document_kanban
 msgid "Link"
-msgstr ""
+msgstr "لینک"
 
 #. module: product
 #: model:ir.model,name:product.model_product_uom
 msgid "Link between products and their UoMs"
-msgstr ""
+msgstr "پیوند میان محصولات و واحدهای اندازه‌گیری آن‌ها"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_template_only_form_view
 msgid "List of possible values (e.g. Blue, Green, White, ... )"
-msgstr ""
+msgstr "فهرست مقادیر ممکن (مثلاً آبی، سبز، سفید، ...)"
 
 #. module: product
 #: model:product.template,name:product.product_product_local_delivery_product_template
@@ -2436,7 +2536,7 @@ msgstr "تحویل محلی"
 #. module: product
 #: model_terms:product.template,website_description:product.product_product_4_product_template
 msgid "Locally handmade"
-msgstr ""
+msgstr "دست‌ساز محلی"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_template_form_view
@@ -2449,6 +2549,8 @@ msgid ""
 "Looking for a custom bamboo stain to match existing furniture? Contact us "
 "for a quote."
 msgstr ""
+"به دنبال رنگ بامبوی سفارشی متناسب با مبلمان فعلی خود هستید؟ برای دریافت "
+"پیش‌فاکتور با ما تماس بگیرید."
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_size_m
@@ -2459,7 +2561,7 @@ msgstr ""
 #: model:ir.model.fields,help:product.field_product_template_attribute_value__excluded_value_ids
 msgid ""
 "Make this attribute value not compatible with other values of the product."
-msgstr ""
+msgstr "این مقدار مشخصه را با سایر مقادیر محصول ناسازگار می‌کند."
 
 #. module: product
 #: model:res.groups,name:product.group_product_variant
@@ -2474,19 +2576,19 @@ msgstr "حاشیه ها"
 #. module: product
 #: model:product.attribute.value,name:product.pav_color_maroon
 msgid "Maroon"
-msgstr ""
+msgstr "زرشکی"
 
 #. module: product
 #: model:product.attribute,name:product.pa_material
 msgid "Material"
-msgstr ""
+msgstr "جنس"
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_pricelist__activity_type_icon
 #: model:ir.model.fields,help:product.field_product_product__activity_type_icon
 #: model:ir.model.fields,help:product.field_product_template__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "آیکون Material Symbols، مثلاً checklist"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_item_form_view
@@ -2527,7 +2629,7 @@ msgstr "پیام ها"
 #. module: product
 #: model:product.attribute.value,name:product.pav_fabric_metal
 msgid "Metal"
-msgstr ""
+msgstr "فلز"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_document__mimetype
@@ -2552,12 +2654,12 @@ msgstr "تعداد کمینه"
 #. module: product
 #: model:product.template,description_sale:product.product_product_8_product_template
 msgid "Minimalist wooden desk for executive use"
-msgstr ""
+msgstr "میز چوبی مینیمال برای مدیران"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_item_form_view
 msgid "Minimum Quantity"
-msgstr ""
+msgstr "حداقل تعداد"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_update_product_attribute_value__mode
@@ -2577,13 +2679,13 @@ msgstr ""
 #. module: product
 #: model:ir.model.fields.selection,name:product.selection__product_attribute__display_type__multi
 msgid "Multi-checkbox"
-msgstr ""
+msgstr "چک‌باکس چندتایی"
 
 #. module: product
 #: model:ir.model.constraint,message:product.constraint_product_attribute_check_multi_checkbox_no_variant
 msgid ""
 "Multi-checkbox display type is not compatible with the creation of variants"
-msgstr ""
+msgstr "نوع نمایش چک‌باکس چندتایی با ایجاد گونه‌ها سازگاری ندارد"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_template_search_view
@@ -2614,7 +2716,7 @@ msgstr "نام"
 #. module: product
 #: model:product.attribute.value,name:product.pav_color_navy
 msgid "Navy"
-msgstr ""
+msgstr "سرمه‌ای"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_brand_nestle
@@ -2687,18 +2789,20 @@ msgid ""
 "No product to print, if the product is archived please unarchive it before "
 "printing its label."
 msgstr ""
+"محصولی برای چاپ وجود ندارد. اگر محصول بایگانی شده است لطفاً ابتدا آن را از "
+"بایگانی خارج کنید و سپس برچسب آن را چاپ کنید."
 
 #. module: product
 #. odoo-javascript
 #: code:addons/product/static/src/product_catalog/kanban_renderer.xml:0
 msgid "No products could be found."
-msgstr ""
+msgstr "هیچ محصولی یافت نشد"
 
 #. module: product
 #. odoo-javascript
 #: code:addons/product/static/src/js/pricelist_report/product_pricelist_report.xml:0
 msgid "No products found in the report"
-msgstr ""
+msgstr "هیچ محصولی در گزارش یافت نشد"
 
 #. module: product
 #: model_terms:ir.actions.act_window,help:product.product_supplierinfo_type_action
@@ -2714,18 +2818,18 @@ msgstr "نه، نگهش دار"
 #. module: product
 #: model:product.template,description_sale:product.product_template_acoustic_bloc_screens
 msgid "Noise-reducing panels for open spaces"
-msgstr ""
+msgstr "پنل‌های کاهنده صدا برای فضاهای باز"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_category_form_view
 msgid "None"
-msgstr ""
+msgstr "هیچ‌کدام"
 
 #. module: product
 #: model:ir.model.fields.selection,name:product.selection__mrp_finished_product_label_layout__zpl_template__normal
 #: model:ir.model.fields.selection,name:product.selection__product_label_layout__zpl_template__normal
 msgid "Normal (2.25\" x 1.25\")"
-msgstr ""
+msgstr "معمولی (2.25\" x 1.25\")"
 
 #. module: product
 #. odoo-python
@@ -2738,7 +2842,7 @@ msgstr "یادداشت:"
 #. odoo-python
 #: code:addons/product/models/product_product.py:0
 msgid "Note: Some products may be hidden due to access restrictions."
-msgstr ""
+msgstr "توجه: ممکن است برخی محصولات به دلیل محدودیت‌های دسترسی پنهان باشند."
 
 #. module: product
 #: model:ir.model.fields.selection,name:product.selection__product_template__service_tracking__no
@@ -2748,7 +2852,7 @@ msgstr "هیچ چیز"
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_attribute__number_related_products
 msgid "Number Related Products"
-msgstr ""
+msgstr "تعداد محصولات مرتبط"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_category__message_needaction_counter
@@ -2785,7 +2889,7 @@ msgstr "تعداد پیامهای با خطای تحویل"
 #. module: product
 #: model:product.category,name:product.product_category_office
 msgid "Office"
-msgstr ""
+msgstr "دفتر کار"
 
 #. module: product
 #: model:product.template,name:product.product_delivery_01_product_template
@@ -2800,7 +2904,7 @@ msgstr "صندلی اداری سیاه"
 #. module: product
 #: model:product.template,name:product.office_combo_product_template
 msgid "Office Combo"
-msgstr ""
+msgstr "کمبوی اداری"
 
 #. module: product
 #: model:product.template,name:product.product_order_01_product_template
@@ -2820,14 +2924,14 @@ msgstr ""
 #. module: product
 #: model:product.attribute.value,name:product.pav_color_olive
 msgid "Olive"
-msgstr ""
+msgstr "زیتونی"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_product_tree_view
 #: model_terms:ir.ui.view,arch_db:product.product_template_tree_view
 #: model_terms:ir.ui.view,arch_db:product.product_view_list_qty
 msgid "On Hand"
-msgstr ""
+msgstr "موجود"
 
 #. module: product
 #. odoo-python
@@ -2836,6 +2940,8 @@ msgid ""
 "On the product %(product)s you cannot associate the value %(value)s with the "
 "attribute %(attribute)s because they do not match."
 msgstr ""
+"در محصول %(product)s نمی‌توانید مقدار %(value)s را با مشخصه %(attribute)s "
+"ارتباط دهید چون با هم تطابق ندارند."
 
 #. module: product
 #. odoo-python
@@ -2844,18 +2950,20 @@ msgid ""
 "On the product %(product)s you cannot transform the attribute %"
 "(attribute_src)s into the attribute %(attribute_dest)s."
 msgstr ""
+"در محصول %(product)s نمی‌توانید مشخصه %(attribute_src)s را به مشخصه %"
+"(attribute_dest)s تبدیل کنید."
 
 #. module: product
 #. odoo-javascript
 #: code:addons/product/static/src/js/product_document_kanban/upload_button/upload_button.js:0
 msgid "Oops! '%(fileName)s' didn’t upload since its format isn’t allowed."
-msgstr ""
+msgstr "'%(fileName)s' آپلود نشد زیرا فرمت آن مجاز نیست."
 
 #. module: product
 #. odoo-javascript
 #: code:addons/product/static/src/product_catalog/product_catalog_search_panel.xml:0
 msgid "Open filters"
-msgstr ""
+msgstr "باز کردن فیلترها"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_combo_item__product_id
@@ -2893,36 +3001,36 @@ msgstr "دیگر لیست قیمتها"
 #. module: product
 #: model:product.category,name:product.product_category_outdoor_furniture
 msgid "Outdoor"
-msgstr ""
+msgstr "فضای باز"
 
 #. module: product
 #: model:product.template,name:product.product_template_dining_table
 msgid "Outdoor dining table"
-msgstr ""
+msgstr "میز ناهارخوری فضای باز"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__outgoing_qty
 #: model:ir.model.fields,field_description:product.field_product_template__outgoing_qty
 msgid "Outgoing"
-msgstr ""
+msgstr "خروجی"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_options_overhead_shelves
 msgid "Overhead shelves"
-msgstr ""
+msgstr "قفسه‌های بالاسری"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_label_layout__packaging_id
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__uom_id
 msgid "Packaging"
-msgstr ""
+msgstr "بسته‌بندی"
 
 #. module: product
 #: model:ir.actions.act_window,name:product.product_uom_action_view_list
 #: model_terms:ir.ui.view,arch_db:product.product_template_form_view
 #: model_terms:ir.ui.view,arch_db:product.product_uom_list_view
 msgid "Packaging Barcodes"
-msgstr ""
+msgstr "بارکدهای بسته‌بندی"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__uom_ids
@@ -2943,7 +3051,7 @@ msgstr ""
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_category_form_view
 msgid "Parent"
-msgstr ""
+msgstr "والد"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_category__parent_id
@@ -2958,7 +3066,7 @@ msgstr "مسیر مادر"
 #. module: product
 #: model:product.attribute,name:product.pa_pattern
 msgid "Pattern"
-msgstr ""
+msgstr "طرح"
 
 #. module: product
 #: model:product.template,name:product.product_product_9_product_template
@@ -2988,13 +3096,13 @@ msgstr "صورتی"
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__is_plain_discount
 msgid "Plain Discount"
-msgstr ""
+msgstr "تخفیف ساده"
 
 #. module: product
 #. odoo-javascript
 #: code:addons/product/static/src/js/pricelist_report/product_pricelist_report.js:0
 msgid "Please enter a positive whole number."
-msgstr ""
+msgstr "لطفاً یک عدد صحیح و مثبت وارد کنید."
 
 #. module: product
 #. odoo-python
@@ -3005,6 +3113,10 @@ msgid ""
 "\n"
 "Invalid URL: %s"
 msgstr ""
+"لطفاً آدرس URL معتبری وارد کنید.\n"
+"مثال: https://www.odoo.com\n"
+"\n"
+"آدرس نامعتبر: %s"
 
 #. module: product
 #. odoo-javascript
@@ -3016,25 +3128,25 @@ msgstr "لطفا ابتدا برخی از محصولات را انتخاب کن�
 #. odoo-python
 #: code:addons/product/models/product_pricelist_item.py:0
 msgid "Please specify the category for which this rule should be applied"
-msgstr ""
+msgstr "لطفاً دسته‌بندی مورد نظر برای اعمال این قانون را مشخص کنید"
 
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_pricelist_item.py:0
 msgid "Please specify the product for which this rule should be applied"
-msgstr ""
+msgstr "لطفاً محصول مورد نظر برای اعمال این قانون را مشخص کنید"
 
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_pricelist_item.py:0
 msgid ""
 "Please specify the product variant for which this rule should be applied"
-msgstr ""
+msgstr "لطفاً گونه محصول مورد نظر برای اعمال این قانون را مشخص کنید"
 
 #. module: product
 #: model:ir.model.fields.selection,name:product.selection__res_config_settings__product_weight_in_lbs__1
 msgid "Pounds (lb)"
-msgstr ""
+msgstr "پوند (lb)"
 
 #. module: product
 #: model_terms:product.template,website_description:product.product_product_4_product_template
@@ -3042,6 +3154,8 @@ msgid ""
 "Press a button and watch your desk glide effortlessly from sitting to "
 "standing height in seconds."
 msgstr ""
+"دکمه‌ای را فشار دهید و ببینید میزتان در چند ثانیه به‌آرامی از ارتفاع نشسته به "
+"ارتفاع ایستاده می‌رود."
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__price
@@ -3058,7 +3172,7 @@ msgstr "تخفیف قیمت"
 #: model:ir.model.fields,field_description:product.field_product_product__base_unit_price
 #: model:ir.model.fields,field_description:product.field_product_template__base_unit_price
 msgid "Price Per Unit"
-msgstr ""
+msgstr "قیمت هر واحد"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__price_round
@@ -3075,7 +3189,7 @@ msgstr "قوانین قیمت"
 #: model:ir.model.fields,help:product.field_product_product__list_price
 #: model:ir.model.fields,help:product.field_product_template__list_price
 msgid "Price at which the product is sold to customers."
-msgstr ""
+msgstr "قیمتی که محصول با آن به مشتریان فروخته می‌شود."
 
 #. module: product
 #. odoo-javascript
@@ -3095,7 +3209,7 @@ msgstr "لیست قیمت"
 #. module: product
 #: model:ir.model.fields,help:product.field_product_pricelist_item__applied_on
 msgid "Pricelist Item applicable on selected option"
-msgstr ""
+msgstr "آیتم لیست قیمت که برای گزینه انتخاب شده قابل اعمال است"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist__name
@@ -3115,7 +3229,7 @@ msgstr "گزارش لیست قیمت"
 #. odoo-python
 #: code:addons/product/models/product_pricelist.py:0
 msgid "Pricelist Report Preview"
-msgstr ""
+msgstr "پیش‌نمایش گزارش لیست قیمت"
 
 #. module: product
 #: model:ir.model,name:product.model_product_pricelist_item
@@ -3163,12 +3277,12 @@ msgstr "چاپ لیبل ها"
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_label_layout__with_price
 msgid "Print With Price"
-msgstr ""
+msgstr "چاپ همراه با قیمت"
 
 #. module: product
 #: model:product.template,description_sale:product.product_product_24_product_template
 msgid "Private pod with desk and chair"
-msgstr ""
+msgstr "کابین خصوصی با میز و صندلی"
 
 #. module: product
 #. odoo-python
@@ -3228,12 +3342,12 @@ msgstr "مشخصه های محصول"
 #. module: product
 #: model:ir.model,name:product.model_product_catalog_line_mixin
 msgid "Product Catalog Line Mixin"
-msgstr ""
+msgstr "میکسین سطر کاتالوگ محصول"
 
 #. module: product
 #: model:ir.model,name:product.model_product_catalog_mixin
 msgid "Product Catalog Mixin"
-msgstr ""
+msgstr "میکسین کاتالوگ محصول"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_category_list_view
@@ -3276,17 +3390,17 @@ msgstr "سند محصول"
 #. module: product
 #: model:ir.actions.report,name:product.report_product_template_label_zpl
 msgid "Product Label (ZPL)"
-msgstr ""
+msgstr "برچسب محصول (ZPL)"
 
 #. module: product
 #: model:ir.actions.report,name:product.action_report_product_label_dymo
 msgid "Product Labels (Dymo)"
-msgstr ""
+msgstr "برچسب‌های محصول (Dymo)"
 
 #. module: product
 #: model:ir.actions.report,name:product.action_report_product_label_pdf
 msgid "Product Labels (PDF)"
-msgstr ""
+msgstr "برچسب‌های محصول (PDF)"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_template_tree_view
@@ -3335,7 +3449,7 @@ msgstr "ارزش ویژگی الگوی محصول"
 #: model:ir.model.fields,field_description:product.field_product_tag__product_template_ids
 #: model_terms:ir.ui.view,arch_db:product.product_template_view_tree_tag
 msgid "Product Templates"
-msgstr ""
+msgstr "قالب‌های محصول"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_label_layout__product_tmpl_ids
@@ -3346,7 +3460,7 @@ msgstr "قالب محصول"
 #: model:ir.model.fields,field_description:product.field_product_product__product_tooltip
 #: model:ir.model.fields,field_description:product.field_product_template__product_tooltip
 msgid "Product Tooltip"
-msgstr ""
+msgstr "متن توضیحی محصول"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__type
@@ -3364,13 +3478,13 @@ msgstr "واحد اندازه گیری محصول"
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_label_layout__product_uom_ids
 msgid "Product Uom"
-msgstr ""
+msgstr "واحد اندازه‌گیری محصول"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__import_attribute_values
 #: model:ir.model.fields,field_description:product.field_product_template__import_attribute_values
 msgid "Product Values"
-msgstr ""
+msgstr "مقادیر محصول"
 
 #. module: product
 #: model:ir.model,name:product.model_product_product
@@ -3407,7 +3521,7 @@ msgstr "محصولات"
 #. module: product
 #: model:ir.module.module,shortdesc:base.module_product
 msgid "Products & Pricelists"
-msgstr ""
+msgstr "محصولات و لیست‌های قیمت"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_view_search
@@ -3439,7 +3553,7 @@ msgstr "محصولات: %(category)s"
 #. module: product
 #: model:product.template,description_sale:product.product_product_furniture_product_template
 msgid "Professional furniture assembly service"
-msgstr ""
+msgstr "خدمات حرفه‌ای مونتاژ مبلمان"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_res_config_settings__module_loyalty
@@ -3480,18 +3594,18 @@ msgstr "بنفش"
 #: model:ir.model.fields.selection,name:product.selection__mrp_finished_product_label_layout__barcode_format__qr
 #: model:ir.model.fields.selection,name:product.selection__product_label_layout__barcode_format__qr
 msgid "QR Code"
-msgstr ""
+msgstr "کد QR"
 
 #. module: product
 #. odoo-javascript
 #: code:addons/product/static/src/js/pricelist_report/product_pricelist_report.xml:0
 msgid "Quantities"
-msgstr ""
+msgstr "تعداد"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.report_pricelist_page
 msgid "Quantities (Price)"
-msgstr ""
+msgstr "تعداد (قیمت)"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_supplierinfo__min_qty
@@ -3502,13 +3616,13 @@ msgstr "تعداد"
 #. odoo-python
 #: code:addons/product/controllers/pricelist_report.py:0
 msgid "Quantity (%s UoM)"
-msgstr ""
+msgstr "تعداد (%s واحد اندازه‌گیری)"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__qty_available
 #: model:ir.model.fields,field_description:product.field_product_template__qty_available
 msgid "Quantity On Hand"
-msgstr ""
+msgstr "تعداد موجود"
 
 #. module: product
 #. odoo-javascript
@@ -3527,6 +3641,13 @@ msgid ""
 "Otherwise, this includes goods arriving to any Stock Location with "
 "'internal' type."
 msgstr ""
+"تعداد محصولات ورودی برنامه‌ریزی‌شده.\n"
+"در زمینه‌ای با یک مکان انبار واحد، شامل کالاهایی است که به این مکان یا هر یک "
+"از زیرمکان‌های آن وارد می‌شوند.\n"
+"در زمینه‌ای با یک انبار واحد، شامل کالاهایی است که به مکان انبارِ این انبار یا "
+"هر یک از زیرمکان‌های آن وارد می‌شوند.\n"
+"در غیر این صورت، شامل کالاهایی است که به هر مکان انبار از نوع «داخلی» وارد "
+"می‌شوند."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_product__outgoing_qty
@@ -3539,11 +3660,18 @@ msgid ""
 "Otherwise, this includes goods leaving any Stock Location with 'internal' "
 "type."
 msgstr ""
+"تعداد محصولات خروجی برنامه‌ریزی‌شده.\n"
+"در زمینه‌ای با یک مکان انبار واحد، شامل کالاهایی است که از این مکان یا هر یک "
+"از زیرمکان‌های آن خارج می‌شوند.\n"
+"در زمینه‌ای با یک انبار واحد، شامل کالاهایی است که از مکان انبارِ این انبار یا "
+"هر یک از زیرمکان‌های آن خارج می‌شوند.\n"
+"در غیر این صورت، شامل کالاهایی است که از هر مکان انبار از نوع «داخلی» خارج "
+"می‌شوند."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_template__free_qty
 msgid "Quantity on hand minus outgoing quantity."
-msgstr ""
+msgstr "تعداد موجود منهای تعداد خروجی."
 
 #. module: product
 #: model:ir.model.fields.selection,name:product.selection__product_attribute__display_type__radio
@@ -3553,7 +3681,7 @@ msgstr "رادیو"
 #. module: product
 #: model:ir.model.fields.selection,name:product.selection__product_attribute__display_type__range
 msgid "Range"
-msgstr ""
+msgstr "گستره"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_brand_rayban
@@ -3564,7 +3692,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/product/models/product_pricelist_item.py:0
 msgid "Recursive pricelist rules detected: %s"
-msgstr ""
+msgstr "قوانین لیست قیمت بازگشتی شناسایی شد: %s"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_color_red
@@ -3586,7 +3714,7 @@ msgstr "مرجع‌"
 #: model:ir.model.fields,field_description:product.field_product_product__base_unit_count
 #: model:ir.model.fields,field_description:product.field_product_template__base_unit_count
 msgid "Reference Unit"
-msgstr ""
+msgstr "واحد مرجع"
 
 #. module: product
 #: model_terms:ir.actions.act_window,help:product.product_supplierinfo_type_action
@@ -3616,17 +3744,17 @@ msgstr "پیوست مربوطه"
 #. odoo-javascript
 #: code:addons/product/static/src/js/pricelist_report/product_pricelist_report.xml:0
 msgid "Remove quantity"
-msgstr ""
+msgstr "حذف تعداد"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_document__res_access_read
 msgid "Res Access Read"
-msgstr ""
+msgstr "دسترسی خواندن رکورد"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_document__res_access_write
 msgid "Res Access Write"
-msgstr ""
+msgstr "دسترسی نوشتن رکورد"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_document__res_field
@@ -3658,12 +3786,12 @@ msgstr "کاربر مسئول"
 #. module: product
 #: model:product.template,name:product.expense_product_product_template
 msgid "Restaurant Expenses"
-msgstr ""
+msgstr "هزینه‌های رستوران"
 
 #. module: product
 #: model:product.template,description_sale:product.product_product_5_product_template
 msgid "Right-aligned desk with storage"
-msgstr ""
+msgstr "میز سمت راست با فضای ذخیره‌سازی"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_brand_rolex
@@ -3673,7 +3801,7 @@ msgstr ""
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_item_form_view
 msgid "Round off to"
-msgstr ""
+msgstr "گرد کردن به"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_label_layout__rows
@@ -3683,12 +3811,12 @@ msgstr "ردیفها"
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__rule_tip
 msgid "Rule Tip"
-msgstr ""
+msgstr "راهنمای قانون"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_view
 msgid "Rules"
-msgstr ""
+msgstr "قوانین"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_size_s
@@ -3769,54 +3897,58 @@ msgid ""
 "Rounding is applied after the discount and before the surcharge.\n"
 "To have prices that end in 9.99, round off to 10.00 and set an extra at -0.01"
 msgstr ""
+"قیمت را طوری تنظیم می‌کند که مضربی از این مقدار باشد.\n"
+"گرد کردن پس از تخفیف و قبل از هزینه اضافی اعمال می‌شود.\n"
+"برای داشتن قیمت‌هایی که به 9.99 ختم می‌شوند، به 10.00 گرد کنید و یک هزینه "
+"اضافی به میزان -0.01 تنظیم کنید."
 
 #. module: product
 #: model:product.attribute,name:product.pa_shoe_size
 msgid "Shoes size"
-msgstr ""
+msgstr "سایز کفش"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_template_form_view
 msgid "Short Description"
-msgstr ""
+msgstr "توضیح کوتاه"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_template_attribute_value__show_price_extra
 msgid "Show Extra Price"
-msgstr ""
+msgstr "نمایش قیمت اضافی"
 
 #. module: product
 #. odoo-javascript
 #: code:addons/product/static/src/js/pricelist_report/product_pricelist_report.xml:0
 msgid "Show Name"
-msgstr ""
+msgstr "نمایش نام"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__show_qty_update_button
 #: model:ir.model.fields,field_description:product.field_product_template__show_qty_update_button
 msgid "Show Qty Update Button"
-msgstr ""
+msgstr "نمایش دکمه به‌روزرسانی تعداد"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__show_sales_price_page
 #: model:ir.model.fields,field_description:product.field_product_template__show_sales_price_page
 msgid "Show Sales Price Page"
-msgstr ""
+msgstr "نمایش صفحه قیمت فروش"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_template_search_view
 msgid "Show all records whose next activity date is past"
-msgstr ""
+msgstr "نمایش تمام رکوردهایی که تاریخ فعالیت بعدی آنها سپری شده است"
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_template_attribute_value__show_price_extra
 msgid "Show separately the extra price for this attribute value."
-msgstr ""
+msgstr "قیمت اضافی این مقدار مشخصه را جداگانه نمایش می‌دهد."
 
 #. module: product
 #: model:product.attribute,name:product.pa_sides
 msgid "Sides"
-msgstr ""
+msgstr "غذاهای جانبی"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_color_silver
@@ -3832,12 +3964,12 @@ msgstr "اندازه"
 #: model:ir.model.fields.selection,name:product.selection__mrp_finished_product_label_layout__zpl_template__small
 #: model:ir.model.fields.selection,name:product.selection__product_label_layout__zpl_template__small
 msgid "Small (1.25\" x 1.00\")"
-msgstr ""
+msgstr "کوچک (1.25\" x 1.00\")"
 
 #. module: product
 #: model:product.template,description_sale:product.product_product_9_product_template
 msgid "Soft-close pedal bin for office use"
-msgstr ""
+msgstr "سطل پدالی با در آرام‌بند برای استفاده اداری"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_brand_sony
@@ -3848,7 +3980,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/product/report/product_pricelist_report.py:0
 msgid "Sorry, you are not allowed to access this document."
-msgstr ""
+msgstr "متأسفیم، شما اجازه دسترسی به این سند را ندارید."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_pricelist_item__categ_id
@@ -3856,6 +3988,8 @@ msgid ""
 "Specify a product category if this rule only applies to products belonging "
 "to this category or its children categories. Keep empty otherwise."
 msgstr ""
+"اگر این قانون فقط برای محصولات متعلق به این دسته‌بندی یا زیردسته‌های آن اعمال "
+"شود، دسته‌بندی محصول را مشخص کنید. در غیر این صورت، خالی بگذارید."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_pricelist_item__product_id
@@ -3881,22 +4015,24 @@ msgid ""
 "Specify the fixed amount to add or subtract (if negative) to the amount "
 "calculated with the discount."
 msgstr ""
+"مقدار ثابتی را که باید به مبلغ محاسبه‌شده با تخفیف اضافه یا (در صورت منفی "
+"بودن) از آن کسر شود، مشخص کنید."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_pricelist_item__price_max_margin
 msgid "Specify the maximum amount of margin over the base price."
-msgstr ""
+msgstr "حداکثر حاشیه سود را نسبت به قیمت پایه مشخص کنید."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_pricelist_item__price_min_margin
 msgid "Specify the minimum amount of margin over the base price."
-msgstr ""
+msgstr "حداقل حاشیه سود را نسبت به قیمت پایه مشخص کنید."
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_normal_form_view
 #: model_terms:ir.ui.view,arch_db:product.product_template_only_form_view
 msgid "Specify unit"
-msgstr ""
+msgstr "تعیین واحد"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__date_start
@@ -3915,6 +4051,8 @@ msgid ""
 "Starting datetime for the pricelist item validation\n"
 "The displayed value depends on the timezone set in your preferences."
 msgstr ""
+"تاریخ و ساعت شروع اعتبار آیتم لیست قیمت\n"
+"مقدار نمایش‌داده‌شده به منطقه زمانی تنظیم‌شده در ترجیحات شما بستگی دارد."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_pricelist__activity_state
@@ -3956,7 +4094,7 @@ msgstr "لیست قیمت تامین کننده"
 #: model:ir.model.fields.selection,name:product.selection__product_pricelist_item__compute_price__markup
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_item_form_view
 msgid "Surcharge"
-msgstr ""
+msgstr "اضافه‌بها"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_tag_form_view
@@ -3980,12 +4118,12 @@ msgstr "برچسب‌ها"
 #. module: product
 #: model_terms:ir.actions.act_window,help:product.product_tag_action
 msgid "Tags are used to search product for a given theme."
-msgstr ""
+msgstr "از برچسب‌ها برای جستجوی محصولات مرتبط با یک موضوع مشخص استفاده می‌شود."
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_color_tan
 msgid "Tan"
-msgstr ""
+msgstr "قهوه‌ای روشن"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_color_teal
@@ -3995,25 +4133,25 @@ msgstr "سبز آبی"
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_attribute__template_value_ids
 msgid "Template Values"
-msgstr ""
+msgstr "مقادیر قالب"
 
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_pricelist.py:0
 msgid "Template for Pricelists"
-msgstr ""
+msgstr "قالب لیست‌های قیمت"
 
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_template.py:0
 msgid "Template for Products"
-msgstr ""
+msgstr "قالب محصولات"
 
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_supplierinfo.py:0
 msgid "Template for Vendor Pricelists"
-msgstr ""
+msgstr "قالب لیست‌های قیمت فروشنده"
 
 #. module: product
 #. odoo-python
@@ -4025,7 +4163,7 @@ msgstr "مرجع داخلی '%s' از قبل وجود دارد."
 #. odoo-python
 #: code:addons/product/models/product_product.py:0
 msgid "The Reference '%s' already exists."
-msgstr ""
+msgstr "مرجع '%s' از قبل وجود دارد."
 
 #. module: product
 #. odoo-python
@@ -4034,6 +4172,7 @@ msgid ""
 "The attribute %(attribute)s must have at least one value for the product %"
 "(product)s."
 msgstr ""
+"مشخصه %(attribute)s برای محصول %(product)s باید حداقل یک مقدار داشته باشد."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_attribute_value__attribute_id
@@ -4041,13 +4180,14 @@ msgid ""
 "The attribute cannot be changed once the value is used on at least one "
 "product."
 msgstr ""
+"اگر مقدار مشخصه حداقل در یک محصول استفاده شود، مشخصه دیگر قابل تغییر نیست."
 
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_product.py:0
 #: code:addons/product/models/product_template.py:0
 msgid "The cost of a product can't be negative."
-msgstr ""
+msgstr "هزینه محصول نمی‌تواند منفی باشد."
 
 #. module: product
 #: model:product.template,description_sale:product.desk_organizer_product_template
@@ -4065,7 +4205,7 @@ msgstr ""
 #: model:ir.model.fields,help:product.field_product_attribute_value__display_type
 #: model:ir.model.fields,help:product.field_product_template_attribute_value__display_type
 msgid "The display type used in the Product Configurator."
-msgstr ""
+msgstr "نوع نمایش مورد استفاده در پیکربندی‌کننده محصول."
 
 #. module: product
 #. odoo-python
@@ -4075,6 +4215,8 @@ msgid ""
 "is not equivalent to \"%(existing_values)s\" for \"%(external_id)s\", \"%"
 "(id)s\""
 msgstr ""
+"محصول موجود مقدار مشخصه متفاوتی دارد. «%(imported_values)s» با «%"
+"(existing_values)s» برای %(external_id)s، %(id)s معادل نیست."
 
 #. module: product
 #: model_terms:product.template,website_description:product.product_product_4_product_template
@@ -4082,12 +4224,14 @@ msgid ""
 "The minimum height is 65 cm, and for standing work the maximum height "
 "position is 125 cm."
 msgstr ""
+"حداقل ارتفاع 65 سانتی‌متر و حداکثر ارتفاع برای کار در حالت ایستاده 125 "
+"سانتی‌متر است."
 
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_pricelist_item.py:0
 msgid "The minimum margin should be lower than the maximum margin."
-msgstr ""
+msgstr "حداقل حاشیه سود باید کمتر از حداکثر حاشیه سود باشد."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_combo__base_price
@@ -4097,13 +4241,17 @@ msgid ""
 "combo product. This heuristic ensures that whatever product the user chooses "
 "in a combo, it will always be the same price."
 msgstr ""
+"حداقل قیمت در بین محصولات این ترکیب. این مقدار برای محاسبه متناسب قیمت این "
+"ترکیب نسبت به محصولات دیگر در داخل محصول ترکیبی استفاده می‌شود. این روش "
+"اطمینان می‌دهد که هر محصولی که کاربر در یک محصول ترکیبی انتخاب کند، همیشه "
+"قیمت یکسانی خواهد داشت."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_category__product_count
 msgid ""
 "The number of products under this category (Does not consider the children "
 "categories)"
-msgstr ""
+msgstr "تعداد محصولات این دسته‌بندی (بدون در نظر گرفتن دسته‌بندی‌های زیرشاخه)"
 
 #. module: product
 #. odoo-python
@@ -4114,6 +4262,9 @@ msgid ""
 "the sales order. To do so, open the form view of attributes and change the "
 "mode of *Create Variants*."
 msgstr ""
+"تعداد گونه‌های قابل ایجاد بیشتر از حد مجاز است. یا برای همه ترکیب‌ها گونه "
+"ایجاد نکنید، یا آن‌ها را هنگام نیاز از روی سفارش فروش ایجاد کنید. برای این کار"
+"، نمای فرم مشخصه‌ها را باز کرده و حالت «ایجاد گونه‌ها» را تغییر دهید."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_supplierinfo__price
@@ -4124,7 +4275,7 @@ msgstr "قیمت خرید محصول"
 #. odoo-python
 #: code:addons/product/models/product_template.py:0
 msgid "The product template is archived so no combination is possible."
-msgstr ""
+msgstr "قالب محصول بایگانی شده است بنابراین هیچ ترکیبی امکان‌پذیر نیست."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_supplierinfo__min_qty
@@ -4133,12 +4284,15 @@ msgid ""
 "a vendor unit is set, quantity should be specified in this unit, otherwise "
 "it should be specified in the default unit of the product."
 msgstr ""
+"مقدار خرید از این فروشنده برای بهره‌مندی از قیمت واحد مشخص شده. اگر واحد "
+"فروشنده تنظیم شده باشد، تعداد باید در این واحد مشخص شود، در غیر این صورت "
+"باید در واحد پیش‌فرض محصول مشخص شود."
 
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_pricelist_item.py:0
 msgid "The rounding method must be strictly positive."
-msgstr ""
+msgstr "روش گرد کردن باید مثبت و غیرصفر باشد."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_combo_item__lst_price
@@ -4147,6 +4301,8 @@ msgid ""
 "The sale price can be set manually or computed from the product template. "
 "Click on the 'Configure Variants' button to set the extra attribute prices."
 msgstr ""
+"قیمت فروش را می‌توان به صورت دستی تعیین کرد یا از قالب محصول محاسبه کرد. برای "
+"تعیین قیمت‌های اضافی مشخصه‌ها، روی دکمه «پیکربندی گونه‌ها» کلیک کنید."
 
 #. module: product
 #. odoo-python
@@ -4155,6 +4311,7 @@ msgid ""
 "The value %(value)s is not defined for the attribute %(attribute)s on the "
 "product %(product)s."
 msgstr ""
+"مقدار %(value)s برای مشخصه %(attribute)s در محصول %(product)s تعریف نشده است."
 
 #. module: product
 #. odoo-python
@@ -4163,6 +4320,8 @@ msgid ""
 "The value of Base Unit Count must be greater than 0. Use 0 to hide the price "
 "per unit on this product."
 msgstr ""
+"مقدار «تعداد واحد پایه» باید بزرگ‌تر از 0 باشد. برای پنهان کردن قیمت هر واحد "
+"در این محصول، از 0 استفاده کنید."
 
 #. module: product
 #. odoo-python
@@ -4171,6 +4330,8 @@ msgid ""
 "There are multiple lines with the same product, please update those one by "
 "one and not through the catalog."
 msgstr ""
+"چند سطر با محصول یکسان وجود دارد؛ لطفاً آن‌ها را یکی‌یکی به‌روزرسانی کنید، نه از "
+"طریق کاتالوگ."
 
 #. module: product
 #. odoo-python
@@ -4182,13 +4343,13 @@ msgstr "هیچ ترکیبی قابل انجام نیست"
 #. odoo-python
 #: code:addons/product/models/product_template.py:0
 msgid "There are no remaining closest combination."
-msgstr ""
+msgstr "هیچ نزدیک‌ترین ترکیبی باقی نمانده است."
 
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_template.py:0
 msgid "There are no remaining possible combination."
-msgstr ""
+msgstr "هیچ ترکیب ممکن دیگری باقی نمانده است."
 
 #. module: product
 #. odoo-python
@@ -4198,11 +4359,13 @@ msgid ""
 "to no possible variant. Please archive or delete your product directly if "
 "intended."
 msgstr ""
+"این پیکربندیِ مشخصه‌ها، مقادیر و استثناهای محصول به هیچ گونه‌ای منتهی نمی‌شود. "
+"در صورت نیاز، محصول را مستقیماً بایگانی یا حذف کنید."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_product__price_extra
 msgid "This is the sum of the extra price of all attributes"
-msgstr ""
+msgstr "این مبلغ، مجموع قیمت اضافی همه مشخصه‌هاست"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_template_form_view
@@ -4220,6 +4383,8 @@ msgstr "این یادداشت فقط برای مقاصد داخلی است"
 msgid ""
 "This product is part of a combo, so its type can't be changed to \"combo\"."
 msgstr ""
+"این محصول بخشی از یک محصول ترکیبی است، بنابراین نوع آن را نمی‌توان به «ترکیبی"
+"» تغییر داد."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_supplierinfo__product_code
@@ -4227,6 +4392,8 @@ msgid ""
 "This vendor's product code will be used when printing a request for "
 "quotation. Keep empty to use the internal one."
 msgstr ""
+"کد محصولِ این فروشنده هنگام چاپ درخواست پیش‌فاکتور استفاده می‌شود. برای استفاده "
+"از کد داخلی، خالی بگذارید."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_supplierinfo__product_name
@@ -4234,6 +4401,8 @@ msgid ""
 "This vendor's product name will be used when printing a request for "
 "quotation. Keep empty to use the internal one."
 msgstr ""
+"نام محصولِ این فروشنده هنگام چاپ درخواست پیش‌فاکتور استفاده می‌شود. برای "
+"استفاده از نام داخلی، خالی بگذارید."
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_document__thumbnail
@@ -4253,30 +4422,30 @@ msgstr "فعالیت های امروز"
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_view_list_qty
 msgid "Total Forecasted"
-msgstr ""
+msgstr "مجموع پیش‌بینی‌شده"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_product_tree_view
 #: model_terms:ir.ui.view,arch_db:product.product_template_tree_view
 #: model_terms:ir.ui.view,arch_db:product.product_view_list_qty
 msgid "Total On Hand"
-msgstr ""
+msgstr "مجموع موجودی"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__is_storable
 #: model:ir.model.fields,field_description:product.field_product_template__is_storable
 msgid "Track Inventory"
-msgstr ""
+msgstr "ردیابی موجودی"
 
 #. module: product
 #: model:product.template,name:product.consu_delivery_01_product_template
 msgid "Two-Seat Sofa"
-msgstr ""
+msgstr "مبل دونفره"
 
 #. module: product
 #: model:product.template,description_sale:product.consu_delivery_01_product_template
 msgid "Two-Seater Sofa with Oak Wood Frame"
-msgstr ""
+msgstr "مبل دونفره با قاب چوب بلوط"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_document__type
@@ -4296,12 +4465,12 @@ msgstr "نوع فعالیت استثنایی برای رکورد."
 #: code:addons/product/controllers/pricelist_report.py:0
 #: model_terms:ir.ui.view,arch_db:product.report_pricelist_page
 msgid "UOM"
-msgstr ""
+msgstr "واحد اندازه‌گیری"
 
 #. module: product
 #: model:res.groups,name:product.group_show_uom_price
 msgid "UOM price display"
-msgstr ""
+msgstr "نمایش قیمت واحد اندازه‌گیری"
 
 #. module: product
 #. odoo-python
@@ -4310,6 +4479,8 @@ msgid ""
 "Unable to import products with attribute value without attribute name "
 "(defined as: attribute:value): %s"
 msgstr ""
+"امکان ایمپورت محصولات با مقدار مشخصه بدون نام مشخصه (به صورت attribute:value) "
+"وجود ندارد: %s"
 
 #. module: product
 #. odoo-python
@@ -4318,6 +4489,8 @@ msgid ""
 "Unable to import products with attribute values but without name of product "
 "set"
 msgstr ""
+"امکان ایمپورت محصولاتی که دارای مقادیر مشخصه هستند اما نام محصول برای آن‌ها "
+"تنظیم نشده است وجود ندارد"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_brand_underarmour
@@ -4327,7 +4500,7 @@ msgstr ""
 #. module: product
 #: model:product.attribute.value,name:product.pav_options_under_desk_pedestals
 msgid "Under-desk pedestals"
-msgstr ""
+msgstr "کشوهای زیرمیزی"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_brand_uniqlo
@@ -4345,7 +4518,7 @@ msgstr "عدد"
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__product_uom_ids
 msgid "Unit Barcode"
-msgstr ""
+msgstr "بارکد واحد"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__product_uom_name
@@ -4364,7 +4537,7 @@ msgstr "قیمت واحد"
 #. module: product
 #: model:ir.model,name:product.model_product_base_unit
 msgid "Unit of Measure for price per unit on products."
-msgstr ""
+msgstr "واحد اندازه‌گیری برای قیمت هر واحد در محصولات."
 
 #. module: product
 #. odoo-javascript
@@ -4381,27 +4554,27 @@ msgstr "واحدهای اندازه گیری"
 #. module: product
 #: model:ir.model.fields,field_description:product.field_res_config_settings__group_uom
 msgid "Units of Measure & Packagings"
-msgstr ""
+msgstr "واحدهای اندازه‌گیری و بسته‌بندی‌ها"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_view_list_qty
 msgid "Update Quantities"
-msgstr ""
+msgstr "به‌روزرسانی تعداد"
 
 #. module: product
 #: model:ir.actions.act_window,name:product.product_variant_edit_qty_action
 msgid "Update Variant Quantities"
-msgstr ""
+msgstr "به‌روزرسانی تعداد گونه‌ها"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_attribute_view_form
 msgid "Update extra prices"
-msgstr ""
+msgstr "به‌روزرسانی قیمت‌های اضافی"
 
 #. module: product
 #: model:ir.model,name:product.model_update_product_attribute_value
 msgid "Update product attribute value"
-msgstr ""
+msgstr "به‌روزرسانی مقدار مشخصه محصول"
 
 #. module: product
 #. odoo-python
@@ -4412,19 +4585,19 @@ msgstr "قیمت های اضافی محصول را به روز کنید"
 #. module: product
 #: model:ir.model.fields.selection,name:product.selection__update_product_attribute_value__mode__update_extra_price
 msgid "Update the extra price on existing products"
-msgstr ""
+msgstr "به‌روزرسانی قیمت اضافی روی محصولات موجود"
 
 #. module: product
 #. odoo-javascript
 #: code:addons/product/static/src/js/product_document_kanban/upload_button/upload_button.xml:0
 msgid "Upload"
-msgstr ""
+msgstr "آپلود"
 
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_template.py:0
 msgid "Upload files to your product"
-msgstr ""
+msgstr "آپلود فایل برای محصول"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_template_form_view
@@ -4443,12 +4616,14 @@ msgid ""
 "Use this feature to store any files you would like to share with your "
 "customers"
 msgstr ""
+"از این ویژگی برای ذخیره هر فایلی که می‌خواهید با مشتریان خود به اشتراک "
+"بگذارید استفاده کنید"
 
 #. module: product
 #: model:ir.model.fields,help:product.field_res_partner__property_product_pricelist
 #: model:ir.model.fields,help:product.field_res_users__property_product_pricelist
 msgid "Used for sales to the current partner"
-msgstr ""
+msgstr "برای فروش به همکار فعلی استفاده می‌شود"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_attribute_value__is_used_on_products
@@ -4470,7 +4645,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:product.field_product_product__valid_product_template_attribute_line_ids
 #: model:ir.model.fields,field_description:product.field_product_template__valid_product_template_attribute_line_ids
 msgid "Valid Product Attribute Lines"
-msgstr ""
+msgstr "سطرهای معتبر مشخصه محصول"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_item_form_view
@@ -4490,7 +4665,7 @@ msgstr "مقدار"
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_template_attribute_line__value_count
 msgid "Value Count"
-msgstr ""
+msgstr "تعداد مقادیر"
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_product__standard_price
@@ -4501,6 +4676,10 @@ msgid ""
 "inventory adjustment).\n"
 "        Used to compute margins on sale orders."
 msgstr ""
+"ارزش محصول (محاسبه خودکار به روش AVCO).\n"
+"        برای ارزش‌گذاری محصول زمانی که بهای خرید آن مشخص نیست (به‌عنوان مثال، "
+"انبارگردانی) استفاده می‌شود.\n"
+"        برای محاسبه‌ی حاشیه سود در سفارش‌های فروش استفاده می‌شود."
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_attribute__value_ids
@@ -4520,7 +4699,7 @@ msgstr "گونه"
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_document__variant_attribute_value_ids
 msgid "Variant Attribute Value"
-msgstr ""
+msgstr "مقدار مشخصه گونه"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_supplierinfo__product_variant_count
@@ -4566,12 +4745,12 @@ msgstr "قیمت اضافی گونه"
 #: model:ir.model.fields,field_description:product.field_product_product__variant_seller_ids
 #: model:ir.model.fields,field_description:product.field_product_template__variant_seller_ids
 msgid "Variant Seller"
-msgstr ""
+msgstr "فروشنده گونه"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__additional_product_tag_ids
 msgid "Variant Tags"
-msgstr ""
+msgstr "برچسب‌های گونه"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.attribute_tree_view
@@ -4584,6 +4763,8 @@ msgid ""
 "Variant-specific additional packagings for this product which can be used "
 "for sales"
 msgstr ""
+"بسته‌بندی‌های اضافی مختص گونه برای این محصول که می‌توان از آن‌ها برای فروش "
+"استفاده کرد"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_res_config_settings__group_product_variant
@@ -4595,7 +4776,7 @@ msgstr "گونه ها"
 #. module: product
 #: model:product.attribute.value,name:product.pav_fabric_velvet
 msgid "Velvet"
-msgstr ""
+msgstr "مخمل"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_supplierinfo__partner_id
@@ -4640,18 +4821,18 @@ msgstr "فروشندگان"
 #. module: product
 #: model:res.groups.privilege,placeholder:product.res_groups_privilege_product
 msgid "View"
-msgstr ""
+msgstr "مشاهده"
 
 #. module: product
 #: model:product.template,name:product.product_product_2_product_template
 msgid "Virtual Home Staging"
-msgstr ""
+msgstr "چیدمان مجازی منزل"
 
 #. module: product
 #: model:product.template,name:product.product_product_1_product_template
 #: model_terms:ir.ui.view,arch_db:product.report_pricelist_page
 msgid "Virtual Interior Design"
-msgstr ""
+msgstr "طراحی داخلی مجازی"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_combo_view_form
@@ -4659,12 +4840,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_view
 #: model_terms:ir.ui.view,arch_db:product.product_template_form_view
 msgid "Visible to all"
-msgstr ""
+msgstr "قابل مشاهده برای همه"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_tag__visible_to_customers
 msgid "Visible to customers"
-msgstr ""
+msgstr "قابل مشاهده برای مشتریان"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_document__voice_ids
@@ -4701,6 +4882,8 @@ msgid ""
 "We pay special attention to detail, which is why our desks are of a superior "
 "quality."
 msgstr ""
+"ما به جزئیات توجه ویژه‌ای داریم و به همین دلیل میزهای ما از کیفیت برتری "
+"برخوردارند."
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__weight
@@ -4725,17 +4908,17 @@ msgstr "برچسب واحد اندازه گیری وزن"
 #: code:addons/product/models/product_product.py:0
 #: code:addons/product/models/product_template.py:0
 msgid "What to expect ?"
-msgstr ""
+msgstr "چه انتظاری باید داشت؟"
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_pricelist_item__is_plain_discount
 msgid "Whether the rule lowers the price by exactly its discount percentage."
-msgstr ""
+msgstr "آیا این قانون قیمت را دقیقاً به اندازه درصد تخفیف خود کاهش می‌دهد."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_tag__visible_to_customers
 msgid "Whether the tag is displayed to customers."
-msgstr ""
+msgstr "اینکه آیا برچسب به مشتریان نمایش داده می‌شود یا خیر."
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_brand_whirlpool
@@ -4751,7 +4934,7 @@ msgstr "سفید"
 #: model:product.attribute.value,name:product.pav_fabric_wood
 #: model:product.attribute.value,name:product.pav_legs_wood
 msgid "Wood"
-msgstr ""
+msgstr "چوب"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__write_date
@@ -4762,7 +4945,7 @@ msgstr "تاریخ را بنویسید"
 #. odoo-python
 #: code:addons/product/models/product_catalog_mixin.py:0
 msgid "Wrong catalog child field!"
-msgstr ""
+msgstr "فیلد فرزند کاتالوگ نادرست است!"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_size_xl
@@ -4786,12 +4969,14 @@ msgid ""
 "You are about to add the value \"%(attribute_value)s\" to %(product_count)s "
 "products."
 msgstr ""
+"شما در حال افزودن مقدار «%(attribute_value)s» به %(product_count)s محصول "
+"هستید."
 
 #. module: product
 #. odoo-python
 #: code:addons/product/wizard/update_product_attribute_value.py:0
 msgid "You are about to update the extra price of %s products."
-msgstr ""
+msgstr "شما در حال به‌روزرسانی قیمت اضافی %s محصول هستید."
 
 #. module: product
 #. odoo-python
@@ -4800,6 +4985,8 @@ msgid ""
 "You are deactivating the pricelist feature. Every active pricelist will be "
 "archived."
 msgstr ""
+"شما در حال غیرفعال کردن ویژگی لیست قیمت هستید. همه لیست‌های قیمت فعال بایگانی "
+"خواهند شد."
 
 #. module: product
 #: model_terms:ir.actions.act_window,help:product.product_pricelist_action2
@@ -4807,6 +4994,8 @@ msgid ""
 "You can assign pricelists to your customers or select one when creating a "
 "new sales quotation."
 msgstr ""
+"می‌توانید لیست‌های قیمت را به مشتریان اختصاص دهید یا هنگام ایجاد پیش‌فاکتور "
+"جدید فروش، یک لیست قیمت انتخاب کنید."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_document__type
@@ -4823,6 +5012,7 @@ msgstr ""
 msgid ""
 "You can only print labels for packaging barcodes using the same packaging."
 msgstr ""
+"برچسب بارکدهای بسته‌بندی را فقط با استفاده از همان بسته‌بندی می‌توانید چاپ کنید."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_attribute_value__image
@@ -4831,18 +5021,19 @@ msgid ""
 "You can upload an image that will be used as the color of the attribute "
 "value."
 msgstr ""
+"می‌توانید تصویری آپلود کنید که به عنوان رنگ مقدار مشخصه استفاده خواهد شد."
 
 #. module: product
 #. odoo-javascript
 #: code:addons/product/static/src/product_catalog/order_line/order_line.xml:0
 msgid "You can't edit this product in the catalog."
-msgstr ""
+msgstr "امکان ویرایش این محصول در کاتالوگ وجود ندارد."
 
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_catalog_mixin.py:0
 msgid "You cannot add or remove products from this record."
-msgstr ""
+msgstr "نمی‌توانید محصولی به این رکورد اضافه یا از آن حذف کنید."
 
 #. module: product
 #. odoo-python
@@ -4852,6 +5043,8 @@ msgid ""
 "You cannot archive a product that is part of a combo. Please remove it from "
 "the following combos first: %s"
 msgstr ""
+"نمی‌توانید محصولی را که بخشی از یک کمبو است بایگانی کنید. لطفاً ابتدا آن را از "
+"کمبوهای زیر حذف کنید: %s"
 
 #. module: product
 #. odoo-python
@@ -4859,6 +5052,7 @@ msgstr ""
 msgid ""
 "You cannot archive this attribute as there are still products linked to it"
 msgstr ""
+"نمی‌توانید این مشخصه را بایگانی کنید زیرا هنوز محصولاتی به آن مرتبط هستند"
 
 #. module: product
 #. odoo-python
@@ -4868,6 +5062,9 @@ msgid ""
 "because it is used on the following products:\n"
 "%(products)s"
 msgstr ""
+"تغییر حالت ایجاد گونه برای مشخصه %(attribute)s امکان‌پذیر نیست چون در محصولات "
+"زیر استفاده شده است:\n"
+"%(products)s"
 
 #. module: product
 #. odoo-python
@@ -4876,6 +5073,8 @@ msgid ""
 "You cannot change the attribute of the value %(value)s because it is used on "
 "the following products: %(products)s"
 msgstr ""
+"امکان تغییر مشخصه مقدار %(value)s وجود ندارد، زیرا در این محصولات استفاده شده "
+"است: %(products)s"
 
 #. module: product
 #. odoo-python
@@ -4884,6 +5083,8 @@ msgid ""
 "You cannot change the company of %(categories)s as they hold products shared "
 "between companies or belonging to other companies."
 msgstr ""
+"نمی‌توانید شرکت %(categories)s را تغییر دهید، زیرا شامل محصولاتی هستند که بین "
+"شرکت‌ها مشترک‌اند یا به شرکت‌های دیگر تعلق دارند."
 
 #. module: product
 #. odoo-python
@@ -4892,6 +5093,8 @@ msgid ""
 "You cannot change the company of %(category)s as it holds products shared "
 "between companies or belonging to other companies."
 msgstr ""
+"نمی‌توانید شرکت %(category)s را تغییر دهید، زیرا شامل محصولاتی است که بین "
+"شرکت‌ها مشترک‌اند یا به شرکت‌های دیگر تعلق دارند."
 
 #. module: product
 #. odoo-python
@@ -4900,6 +5103,8 @@ msgid ""
 "You cannot change the product of the value %(value)s set on product %"
 "(product)s."
 msgstr ""
+"امکان تغییر محصول برای مقدار %(value)s که در محصول %(product)s تنظیم شده است "
+"وجود ندارد."
 
 #. module: product
 #. odoo-python
@@ -4908,6 +5113,7 @@ msgid ""
 "You cannot change the value of the value %(value)s set on product %"
 "(product)s."
 msgstr ""
+"امکان تغییر مقدار %(value)s که در محصول %(product)s تنظیم شده است وجود ندارد."
 
 #. module: product
 #. odoo-python
@@ -4918,6 +5124,10 @@ msgid ""
 "They are used within pricelist(s):\n"
 "%(other_pricelists)s"
 msgstr ""
+"نمی‌توانید لیست(های) قیمت را حذف کنید:\n"
+"(%(pricelists)s)\n"
+"زیرا در لیست(های) قیمت زیر استفاده شده‌اند:\n"
+"%(other_pricelists)s"
 
 #. module: product
 #. odoo-python
@@ -4927,6 +5137,8 @@ msgid ""
 "following products:\n"
 "%(products)s"
 msgstr ""
+"حذف مشخصه %(attribute)s امکان‌پذیر نیست، زیرا در محصولات زیر استفاده شده است:\n"
+"%(products)s"
 
 #. module: product
 #. odoo-python
@@ -4936,6 +5148,8 @@ msgid ""
 "products:\n"
 "%(products)s\n"
 msgstr ""
+"نمی‌توانید مقدار %(value)s را حذف کنید زیرا در محصولات زیر استفاده شده است:\n"
+"%(products)s\n"
 
 #. module: product
 #. odoo-python
@@ -4944,6 +5158,8 @@ msgid ""
 "You cannot move the attribute %(attribute)s from the product %(product_src)s "
 "to the product %(product_dest)s."
 msgstr ""
+"امکان انتقال مشخصه %(attribute)s از محصول %(product_src)s به محصول %"
+"(product_dest)s وجود ندارد."
 
 #. module: product
 #. odoo-python
@@ -4952,6 +5168,8 @@ msgid ""
 "You cannot update related variants from the values. Please update related "
 "values from the variants."
 msgstr ""
+"نمی‌توانید گونه‌های مرتبط را از مقادیر ویرایش کنید. مقادیر مرتبط را از گونه‌ها "
+"به‌روز کنید."
 
 #. module: product
 #. odoo-javascript
@@ -4961,6 +5179,8 @@ msgid ""
 "                            whether it's a storable product, a consumable or "
 "a service."
 msgstr ""
+"باید برای هر چیزی که می‌فروشید یا می‌خرید، یک محصول تعریف کنید،\n"
+"                           چه محصول انبارکردنی، چه مصرفی و چه خدماتی."
 
 #. module: product
 #: model_terms:ir.actions.act_window,help:product.product_template_action
@@ -5005,17 +5225,17 @@ msgstr "شما باید یک مقدار مثبت تعیین کنید."
 #: model:ir.model.fields.selection,name:product.selection__mrp_finished_product_label_layout__print_format__zpl
 #: model:ir.model.fields.selection,name:product.selection__product_label_layout__print_format__zpl
 msgid "ZPL Labels"
-msgstr ""
+msgstr "برچسب‌های ZPL"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_label_layout__zpl_preview
 msgid "ZPL Preview"
-msgstr ""
+msgstr "پیش‌نمایش ZPL"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_label_layout__zpl_template
 msgid "ZPL Template"
-msgstr ""
+msgstr "قالب ZPL"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_brand_zara
@@ -5378,12 +5598,12 @@ msgstr "تخفیف"
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_product_view_form_normalized
 msgid "e.g. 1234567890"
-msgstr ""
+msgstr "مثال: 1234567890"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_combo_view_form
 msgid "e.g. Burger Choice"
-msgstr ""
+msgstr "مثال: انتخاب برگر"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_product_view_form_normalized
@@ -5399,17 +5619,17 @@ msgstr "برای مثال لامپها"
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_template_form_view
 msgid "e.g. Starter - Meal - Desert"
-msgstr ""
+msgstr "مثال: پیش‌غذا - غذای اصلی - دسر"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_view
 msgid "e.g. USD Retailers"
-msgstr ""
+msgstr "مثال: خرده‌فروشان USD"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.uom_uom_view_form
 msgid "each variant"
-msgstr ""
+msgstr "هر گونه"
 
 #. module: product
 #. odoo-javascript
@@ -5440,19 +5660,19 @@ msgstr "هزینه محصول"
 #. odoo-python
 #: code:addons/product/models/product_product.py:0
 msgid "product: %(name)s"
-msgstr ""
+msgstr "محصول: %(name)s"
 
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_product.py:0
 msgid "product: %(product_name)s"
-msgstr ""
+msgstr "محصول: %(product_name)s"
 
 #. module: product
 #. odoo-python
 #: code:addons/product/models/product_product.py:0
 msgid "product: %(product_name)s with variant: %(variant_name)s"
-msgstr ""
+msgstr "محصول: %(product_name)s با گونه: %(variant_name)s"
 
 #. module: product
 #. odoo-python
@@ -5465,7 +5685,7 @@ msgstr "قیمت فروش"
 #. odoo-python
 #: code:addons/product/models/product_pricelist_item.py:0
 msgid "surcharge"
-msgstr ""
+msgstr "اضافه‌بها"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_supplierinfo_form_view

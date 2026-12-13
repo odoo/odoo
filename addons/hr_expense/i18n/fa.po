@@ -19,17 +19,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:37+0000\n"
-"PO-Revision-Date: 2026-08-31 16:38+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
+"POT-Creation-Date: 2026-12-11 17:36+0000\n"
+"PO-Revision-Date: 2026-12-12 15:23+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/"
 "hr_expense/fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr_expense
 #: model:ir.module.module,description:base.module_hr_expense
@@ -57,6 +57,27 @@ msgid ""
 "on timesheet module so that you are able to automatically re-invoice your "
 "customers' expenses if your work by project.\n"
 msgstr ""
+"\n"
+"مدیریت هزینه‌های کارکنان\n"
+"============================\n"
+"\n"
+"این برنامه به شما امکان می‌دهد هزینه‌های روزانه کارکنان خود را مدیریت کنید. با "
+"آن به یادداشت‌های هزینه کارکنان دسترسی دارید و می‌توانید آن‌ها را تکمیل، تأیید "
+"یا رد کنید. پس از تأیید، یک فاکتور برای کارمند ایجاد می‌شود.\n"
+"کارکنان می‌توانند هزینه‌های خود را ثبت کنند و پس از تأیید مدیران، این هزینه‌ها "
+"به‌طور خودکار وارد حسابداری می‌شوند.\n"
+"\n"
+"\n"
+"کل فرایند به این صورت پیاده‌سازی شده است:\n"
+"--------------------------------------------------\n"
+"* پیش‌نویس هزینه\n"
+"* ارسال توسط کارمند برای مدیرش\n"
+"* تأیید توسط مدیر\n"
+"* اعتبارسنجی توسط حسابدار و ایجاد اسناد حسابداری\n"
+"\n"
+"این ماژول از حسابداری تحلیلی نیز استفاده می‌کند و با ماژول فاکتور بر اساس "
+"برگه ساعت کارکرد سازگار است، بنابراین اگر به‌صورت پروژه‌ای کار می‌کنید، "
+"می‌توانید هزینه‌های مشتریان خود را به‌طور خودکار مجدداً فاکتور کنید.\n"
 
 #. module: hr_expense
 #: model:ir.model.fields,help:hr_expense.field_hr_expense__has_existing_bill
@@ -67,30 +88,35 @@ msgid ""
 "directly on the expense account, as usual.\n"
 "            "
 msgstr ""
+" - اگر صورتحسابی از قبل وجود داشته باشد، پرداخت از حساب پرداختنی فروشنده "
+"استفاده می‌کند تا بتوان آن را با صورتحساب تطبیق داد.\n"
+"                 - اگر صورتحسابی وجود نداشته باشد، پرداخت طبق روال معمول "
+"مستقیماً در حساب هزینه ثبت می‌شود.\n"
+"            "
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "%(employee_name)s: %(expense_name)s"
-msgstr ""
+msgstr "%(employee_name)s: %(expense_name)s"
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "%(expense_name)s: It is not from your department"
-msgstr ""
+msgstr "%(expense_name)s: این هزینه مربوط به دپارتمان شما نیست"
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "%(expense_name)s: It is your own expense"
-msgstr ""
+msgstr "%(expense_name)s: این هزینه شخصی شماست"
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "%(expense_name)s: You are neither a Manager nor a HR Officer"
-msgstr ""
+msgstr "%(expense_name)s: شما نه مدیر و نه مسئول منابع انسانی هستید"
 
 #. module: hr_expense
 #. odoo-python
@@ -99,6 +125,7 @@ msgid ""
 "%(expense_name)s: Your are neither a Manager nor a HR Officer of this "
 "expense's company"
 msgstr ""
+"%(expense_name)s: شما نه مدیر و نه مسئول منابع انسانی شرکت این هزینه هستید"
 
 #. module: hr_expense
 #. odoo-python
@@ -112,11 +139,13 @@ msgid ""
 "'Expense - %s - %s' % (object.employee_id.name, (object.name or "
 "'').replace('/', ''))"
 msgstr ""
+"'هزینه - %s - %s' % (object.employee_id.name, (object.name or '').replace('/"
+"', ''))"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_submitted_expenses
 msgid "--<br/>"
-msgstr ""
+msgstr "--<br/>"
 
 #. module: hr_expense
 #. odoo-python
@@ -128,22 +157,22 @@ msgstr "١ %(exp_cur)s = %(rate)s %(comp_cur)s"
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "<b>Wasting time recording your receipts?</b> Let’s try a better way."
-msgstr ""
+msgstr "<b>با ثبت رسیدها وقت‌تان هدر می‌رود؟</b> راه بهتری را امتحان کنید."
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
 msgid "<i class=\"oi\" data-icon=\"east\"/> Setup your alias domain"
-msgstr ""
+msgstr "<i class=\"oi\" data-icon=\"east\"/> دامنه نام مستعار خود را تنظیم کنید"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split
 msgid "<span class=\"mx-1\" invisible=\"split_possible\">/</span>"
-msgstr ""
+msgstr "<span class=\"mx-1\" invisible=\"split_possible\">/</span>"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.view_payment_form_inherit_expense
 msgid "<span class=\"o_stat_text\">Expense</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">هزینه</span>"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
@@ -153,18 +182,20 @@ msgstr "<span class=\"o_stat_text\">مطلب ثبت شده در روزنامه</
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "<span class=\"o_stat_text\">Payment</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">پرداخت</span>"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
 msgid ""
 "<span class=\"text-muted\" invisible=\"standard_price\">Per expense</span>"
 msgstr ""
+"<span class=\"text-muted\" invisible=\"standard_price\">به ازای هر هزینه</"
+"span>"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "<span class=\"text-muted\">A bill is sent separately</span>"
-msgstr ""
+msgstr "<span class=\"text-muted\">صورتحساب جداگانه ارسال می‌شود</span>"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
@@ -174,7 +205,7 @@ msgstr "<span>@</span>"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
 msgid "<span>Approver:</span>"
-msgstr ""
+msgstr "<span>تأییدکننده:</span>"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
@@ -192,16 +223,18 @@ msgid ""
 "<span>This bill was already paid by an employee and the bill has been sent "
 "to you. Don't pay the supplier</span>"
 msgstr ""
+"<span>این صورتحساب قبلاً توسط یک کارمند پرداخت شده و صورتحساب برای شما ارسال "
+"شده است. به فروشنده پرداخت نکنید</span>"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_submitted_expenses
 msgid "<strong>expenses</strong> pending approval, from:"
-msgstr ""
+msgstr "<strong>هزینه</strong> در انتظار تأیید دارید، از طرف:"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_submitted_expenses
 msgid "A new expense is waiting for your approval in Odoo."
-msgstr ""
+msgstr "یک هزینه جدید در اودو منتظر تأیید شماست."
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__account_id
@@ -226,7 +259,7 @@ msgstr "اقدام مورد نیاز است"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
 msgid "Action Required"
-msgstr ""
+msgstr "نیازمند اقدام"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__activity_ids
@@ -241,7 +274,7 @@ msgstr "دکوراسیون استثنایی فعالیت"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__activity_plans_ids
 msgid "Activity Plans"
-msgstr ""
+msgstr "برنامه‌های فعالیت"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__activity_state
@@ -277,6 +310,14 @@ msgstr "تایید کننده همه"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
 msgid "All Paid"
+msgstr "همه پرداخت‌شده‌ها"
+
+#. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/hr_expense.py:0
+#: code:addons/hr_expense/wizard/hr_expense_refuse_reason.py:0
+msgid ""
+"All expenses must be in Submitted or Approved state to perform this action."
 msgstr ""
 
 #. module: hr_expense
@@ -287,12 +328,12 @@ msgstr "تمام روش‌های پرداخت مجاز هستند"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
 msgid "All to Pay"
-msgstr ""
+msgstr "همه موارد نیازمند پرداخت"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
 msgid "All to Post"
-msgstr ""
+msgstr "همه موارد آماده ثبت"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__amount_residual
@@ -304,12 +345,12 @@ msgstr "مقدار سررسید"
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "Amount reimbursed"
-msgstr ""
+msgstr "مبلغ بازپرداخت‌شده"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "An"
-msgstr ""
+msgstr "یک"
 
 #. module: hr_expense
 #. odoo-javascript
@@ -325,6 +366,10 @@ msgid ""
 "For company paid expenses with a matched bill, the account needs to be the "
 "payable account of the bill."
 msgstr ""
+"برای هزینه‌های پرداخت‌شده توسط کارمند و هزینه‌های پرداخت‌شده توسط شرکت که "
+"صورتحساب تطبیق‌یافته ندارند، باید یک حساب هزینه تعیین شود.\n"
+"برای هزینه‌های پرداخت‌شده توسط شرکت که صورتحساب تطبیق‌یافته دارند، حساب باید "
+"حساب پرداختنی همان صورتحساب باشد."
 
 #. module: hr_expense
 #. odoo-javascript
@@ -333,13 +378,15 @@ msgid ""
 "An expense with the same product, amount, and date already exists.\n"
 "Are you sure you want to submit this one as well?"
 msgstr ""
+"هزینه‌ای با همین محصول، مبلغ و تاریخ از قبل وجود دارد.\n"
+"آیا مطمئن هستید که می‌خواهید این یکی را هم ارسال کنید؟"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split_form_view
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "Analytic"
-msgstr ""
+msgstr "تحلیلی"
 
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_account_analytic_account
@@ -394,7 +441,7 @@ msgstr "موافقت شد"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__manager_id
 msgid "Approver"
-msgstr ""
+msgstr "تأییدکننده"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
@@ -417,7 +464,7 @@ msgstr "رسید را پیوست کنید - معمولاً یک تصویر یا 
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_ir_attachment
 msgid "Attachment"
-msgstr ""
+msgstr "پیوست"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__message_attachment_count
@@ -439,18 +486,18 @@ msgstr "پیوست ها"
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 #: model_terms:ir.ui.view,arch_db:hr_expense.view_employee_tree_inherit_expense
 msgid "Auto-validation"
-msgstr ""
+msgstr "تأیید خودکار"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "Bill"
-msgstr ""
+msgstr "صورتحساب"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_account_bank_statement_line__bill_paid_by_employee
 #: model:ir.model.fields,field_description:hr_expense.field_account_move__bill_paid_by_employee
 msgid "Bill Paid By Employee"
-msgstr ""
+msgstr "صورتحساب پرداخت‌شده توسط کارمند"
 
 #. module: hr_expense
 #: model:ir.model.fields,help:hr_expense.field_hr_expense__tax_ids
@@ -469,7 +516,7 @@ msgstr "می‌تواند تایید کند"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__can_edit_account
 msgid "Can Edit Account"
-msgstr ""
+msgstr "امکان ویرایش حساب"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__can_reset
@@ -479,7 +526,7 @@ msgstr "امکان بازنشانی"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "Cap Reimbursement to Policy"
-msgstr ""
+msgstr "محدود کردن بازپرداخت به سقف مجاز"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
@@ -495,13 +542,13 @@ msgstr "کنترل مجموع/SHA1"
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Click here to create your employee profile."
-msgstr ""
+msgstr "برای ایجاد پروفایل کارمندی خود اینجا کلیک کنید."
 
 #. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Click on all expenses"
-msgstr ""
+msgstr "روی همه هزینه‌ها کلیک کنید"
 
 #. module: hr_expense
 #: model:product.template,name:hr_expense.expense_product_communication_product_template
@@ -521,7 +568,7 @@ msgstr "شرکت"
 #. module: hr_expense
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__payment_mode__company_account
 msgid "Company Card"
-msgstr ""
+msgstr "کارت شرکت"
 
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_res_config_settings
@@ -536,7 +583,7 @@ msgstr "پیکربندی"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__company_currency_id
 msgid "Cost Currency"
-msgstr ""
+msgstr "ارز هزینه"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_kanban_view
@@ -546,13 +593,13 @@ msgstr "هزینه:"
 #. module: hr_expense
 #: model_terms:ir.actions.act_window,help:hr_expense.action_hr_expense_account
 msgid "Create a new expense"
-msgstr ""
+msgstr "یک هزینه جدید ایجاد کنید"
 
 #. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Create and edit a new employee profile."
-msgstr ""
+msgstr "یک پروفایل کارمند جدید ایجاد و ویرایش کنید."
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
@@ -570,6 +617,8 @@ msgid ""
 "Create prepaid virtual and physical cards for both one-time and recurring "
 "expenses, integrated into Odoo through Stripe Issuing."
 msgstr ""
+"کارت‌های پیش‌پرداخت مجازی و فیزیکی برای هزینه‌های یک‌باره و دوره‌ای ایجاد کنید که "
+"از طریق Stripe Issuing با اودو یکپارچه شده‌اند."
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__create_uid
@@ -607,7 +656,7 @@ msgstr "نرخ ارز"
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__date
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
 msgid "Date"
-msgstr ""
+msgstr "تاریخ"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_register
@@ -716,7 +765,7 @@ msgstr "هزینه تکراری"
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/views/expense_form_view.js:0
 msgid "Duplicate Expense found"
-msgstr ""
+msgstr "هزینه تکراری پیدا شد"
 
 #. module: hr_expense
 #. odoo-python
@@ -725,6 +774,8 @@ msgid ""
 "Each expense paid by the company must have a distinct and dedicated journal "
 "entry."
 msgstr ""
+"هر هزینه‌ای که توسط شرکت پرداخت می‌شود باید یک سند حسابداری مجزا و اختصاصی "
+"داشته باشد."
 
 #. module: hr_expense
 #. odoo-python
@@ -753,42 +804,42 @@ msgstr "هزینه‌های کارکنان"
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "Enter a description and select a product to proceed."
-msgstr ""
+msgstr "برای ادامه، یک شرح وارد کنید و یک محصول انتخاب کنید."
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "Enter a description to proceed."
-msgstr ""
+msgstr "برای ادامه، یک شرح وارد کنید."
 
 #. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Enter the total amount of the expense."
-msgstr ""
+msgstr "مبلغ کل هزینه را وارد کنید."
 
 #. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Enter your name to create your employee profile."
-msgstr ""
+msgstr "برای ایجاد پروفایل کارمندی خود، نامتان را وارد کنید."
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "Exceeds company limit"
-msgstr ""
+msgstr "بیش از سقف مجاز شرکت"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__existing_bill_id
 msgid "Existing Bill"
-msgstr ""
+msgstr "صورتحساب موجود"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_account_bank_statement_line__existing_expense_ids
 #: model:ir.model.fields,field_description:hr_expense.field_account_move__existing_expense_ids
 msgid "Existing Expense"
-msgstr ""
+msgstr "هزینه موجود"
 
 #. module: hr_expense
 #. odoo-javascript
@@ -813,7 +864,7 @@ msgstr "هزینه"
 #. module: hr_expense
 #: model:ir.actions.act_window,name:hr_expense.action_hr_expense_department_filtered
 msgid "Expense Analysis"
-msgstr ""
+msgstr "تحلیل هزینه"
 
 #. module: hr_expense
 #: model:mail.activity.type,name:hr_expense.mail_act_expense_approval
@@ -834,12 +885,12 @@ msgstr "تایید کننده هزینه"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.account_journal_dashboard_kanban_view_inherit_expense
 msgid "Expense Bills"
-msgstr ""
+msgstr "صورتحساب‌های هزینه"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
 msgid "Expense Card"
-msgstr ""
+msgstr "کارت هزینه"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
@@ -859,14 +910,14 @@ msgstr "مدیریت دخل و خرج"
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_hr_expense_product_job_position_limit
 msgid "Expense Product Limit by Job Position"
-msgstr ""
+msgstr "سقف محصول هزینه بر اساس موقعیت شغلی"
 
 #. module: hr_expense
 #: model:ir.actions.act_window,name:hr_expense.hr_expense_product
 #: model:ir.ui.menu,name:hr_expense.menu_hr_product
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
 msgid "Expense Products"
-msgstr ""
+msgstr "محصولات هزینه"
 
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_hr_expense_refuse_wizard
@@ -901,29 +952,29 @@ msgstr "تایید هزینه تکراری"
 #. module: hr_expense
 #: model:mail.message.subtype,description:hr_expense.mt_expense_approved
 msgid "Expense approved"
-msgstr ""
+msgstr "هزینه تأیید شد"
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "Expense created from a split."
-msgstr ""
+msgstr "هزینه از طریق تقسیم ایجاد شد."
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/account_journal.py:0
 msgid "Expense linked moves"
-msgstr ""
+msgstr "اسناد حسابداری مرتبط با هزینه"
 
 #. module: hr_expense
 #: model:mail.message.subtype,description:hr_expense.mt_expense_paid
 msgid "Expense paid"
-msgstr ""
+msgstr "هزینه پرداخت شد"
 
 #. module: hr_expense
 #: model_terms:ir.actions.act_window,help:hr_expense.hr_expense_product
 msgid "Expense products can be reinvoiced to your customers."
-msgstr ""
+msgstr "محصولات هزینه را می‌توان مجدداً به مشتریان فاکتور کرد."
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_refuse_wizard_view_form
@@ -933,12 +984,12 @@ msgstr "دلیل رد هزینه"
 #. module: hr_expense
 #: model:mail.message.subtype,description:hr_expense.mt_expense_refused
 msgid "Expense refused"
-msgstr ""
+msgstr "هزینه رد شد"
 
 #. module: hr_expense
 #: model:mail.message.subtype,description:hr_expense.mt_expense_reset
 msgid "Expense reset to Draft"
-msgstr ""
+msgstr "هزینه به پیش‌نویس بازنشانی شد"
 
 #. module: hr_expense
 #. odoo-python
@@ -984,7 +1035,7 @@ msgstr "گزارش هزینه‌ها"
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "Expenses of %(employee)s"
-msgstr ""
+msgstr "هزینه‌های %(employee)s"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
@@ -995,13 +1046,13 @@ msgstr "هزینه‌های عضو تیم شما"
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "Expenses similar to %(other_expense_name)s"
-msgstr ""
+msgstr "هزینه‌های مشابه %(other_expense_name)s"
 
 #. module: hr_expense
 #: model:ir.actions.act_window,name:hr_expense.action_hr_expense_department_to_approve
 #: model:ir.model.fields,field_description:hr_expense.field_hr_department__expenses_to_approve_count
 msgid "Expenses to Approve"
-msgstr ""
+msgstr "هزینه‌های نیازمند تأیید"
 
 #. module: hr_expense
 #: model:ir.actions.act_window,name:hr_expense.hr_expense_actions_to_process
@@ -1012,13 +1063,13 @@ msgstr "هزینه‌ها برای پردازش"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.view_account_invoice_filter_inherit_expense
 msgid "Expenses to post"
-msgstr ""
+msgstr "هزینه‌های آماده ثبت"
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "Expenses with a similar receipt to %(other_expense_name)s"
-msgstr ""
+msgstr "هزینه‌های دارای رسید مشابه با %(other_expense_name)s"
 
 #. module: hr_expense
 #. odoo-python
@@ -1027,6 +1078,8 @@ msgid ""
 "Failed to send mails for submitted expenses. No valid email was found for "
 "the company"
 msgstr ""
+"ارسال ایمیل برای هزینه‌های ارسال‌شده ناموفق بود. ایمیل معتبری برای شرکت یافت "
+"نشد"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_employee__filter_for_expense
@@ -1052,7 +1105,7 @@ msgstr "پیروان (شرکاء)"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__former_sheet_id
 msgid "Former Report"
-msgstr ""
+msgstr "گزارش قبلی"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
@@ -1079,34 +1132,34 @@ msgstr "هدایا به مشتریان یا فروشندگان"
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "Go to Account"
-msgstr ""
+msgstr "رفتن به حساب"
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "Go to expense(s)"
-msgstr ""
+msgstr "رفتن به هزینه(ها)"
 
 #. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Go to the Settings tab to configure the expense approver."
-msgstr ""
+msgstr "برای پیکربندی تأییدکننده هزینه، به زبانه تنظیمات بروید."
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
 msgid "Guideline"
-msgstr ""
+msgstr "راهنما"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__has_existing_bill
 msgid "Has Existing Bill"
-msgstr ""
+msgstr "دارای صورتحساب موجود"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__has_expense_job_position_limit
 msgid "Has Expense Job Position Limit"
-msgstr ""
+msgstr "دارای سقف هزینه موقعیت شغلی"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__has_message
@@ -1116,7 +1169,7 @@ msgstr "آیا دارای پیام است"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_submitted_expenses
 msgid "Hi"
-msgstr ""
+msgstr "سلام"
 
 #. module: hr_expense
 #: model_terms:product.template,description:hr_expense.expense_product_travel_accommodation_product_template
@@ -1126,12 +1179,12 @@ msgstr "هتل، بلیط هواپیما، تاکسی، و غیره."
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_account_tax__hr_expense_ids
 msgid "Hr Expense"
-msgstr ""
+msgstr "هزینه منابع انسانی"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__hr_expense_alias_domain_id
 msgid "Hr Expense Alias Domain"
-msgstr ""
+msgstr "دامنه مستعار هزینه منابع انسانی"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_account_analytic_account__id
@@ -1212,7 +1265,7 @@ msgstr "فایل پیوست نامعتبر است!"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.view_account_invoice_filter_inherit_expense
 msgid "Invoices from an expense, approved but not posted yet"
-msgstr ""
+msgstr "فاکتورهای حاصل از هزینه که تأیید شده‌اند اما هنوز ثبت نشده‌اند"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__is_editable
@@ -1222,7 +1275,7 @@ msgstr "توسط کاربر فعلی قابل ویرایش است"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__is_expense_exceeding_job_position_limit
 msgid "Is Expense Exceeding Job Position Limit"
-msgstr ""
+msgstr "آیا هزینه از سقف موقعیت شغلی بیشتر است"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__message_is_follower
@@ -1232,7 +1285,7 @@ msgstr "آیا دنبال می کند"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__is_own_expense
 msgid "Is Own Expense"
-msgstr ""
+msgstr "هزینه شخصی است"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__is_multiple_currency
@@ -1254,22 +1307,22 @@ msgstr "همه چیز از اینجا شروع می‌شود - بزن بریم!"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__expense_job_position_limit_amount
 msgid "Job Position Limit"
-msgstr ""
+msgstr "سقف موقعیت شغلی"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__expense_job_position_limit_amount_currency
 msgid "Job Position Limit in Currency"
-msgstr ""
+msgstr "سقف موقعیت شغلی به ارز"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_product_product__expense_job_position_limit_ids
 msgid "Job Position Limits"
-msgstr ""
+msgstr "سقف‌های موقعیت شغلی"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__job_ids
 msgid "Job Positions"
-msgstr ""
+msgstr "موقعیت‌های شغلی"
 
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_account_journal
@@ -1291,12 +1344,12 @@ msgstr "ورود\\-به\\-دفتر پاک‌شده"
 #. module: hr_expense
 #: model:mail.message.subtype,name:hr_expense.mt_expense_entry_draft
 msgid "Journal Entry Reset to Draft"
-msgstr ""
+msgstr "سند حسابداری به پیش‌نویس بازنشانی شد"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__account_move_state
 msgid "Journal Entry Status"
-msgstr ""
+msgstr "وضعیت سند حسابداری"
 
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_account_move_line
@@ -1307,13 +1360,13 @@ msgstr "آیتم روزنامه"
 #. odoo-python
 #: code:addons/hr_expense/models/account_move.py:0
 msgid "Journal entry created from these expenses: %(links)s"
-msgstr ""
+msgstr "سند حسابداری از این هزینه‌ها ایجاد شده است: %(links)s"
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/account_move.py:0
 msgid "Journal entry created from this expense: %(link)s"
-msgstr ""
+msgstr "سند حسابداری از این هزینه ایجاد شده است: %(link)s"
 
 #. module: hr_expense
 #: model:mail.message.subtype,description:hr_expense.mt_expense_entry_delete
@@ -1323,7 +1376,7 @@ msgstr "ورود به ژورنال حذف شد"
 #. module: hr_expense
 #: model:mail.message.subtype,description:hr_expense.mt_expense_entry_draft
 msgid "Journal entry reset to draft"
-msgstr ""
+msgstr "سند حسابداری به پیش‌نویس بازنشانی شد"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__label_currency_rate
@@ -1333,7 +1386,7 @@ msgstr "برچسب نرخ ارز"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__last_notification_date
 msgid "Last Notification Date"
-msgstr ""
+msgstr "تاریخ آخرین اعلان"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__write_uid
@@ -1363,7 +1416,7 @@ msgstr "فعالیتهای اخیر"
 #. module: hr_expense
 #: model:ir.model.fields,help:hr_expense.field_hr_expense_product_job_position_limit__job_ids
 msgid "Leave empty to define the limit for all job positions."
-msgstr ""
+msgstr "برای تعیین سقف برای همه موقعیت‌های شغلی، خالی بگذارید."
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__hr_expense_use_mailgateway
@@ -1386,12 +1439,12 @@ msgstr "به هزینه‌های خود برگردیم."
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__limit_amount
 msgid "Limit"
-msgstr ""
+msgstr "سقف"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
 msgid "Limits"
-msgstr ""
+msgstr "سقف‌ها"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__module_hr_expense_stripe
@@ -1399,6 +1452,8 @@ msgid ""
 "Link your stripe issuing account to manage company credit cards for your "
 "employees through Odoo"
 msgstr ""
+"حساب Stripe Issuing خود را متصل کنید تا کارت‌های اعتباری شرکت را برای کارکنان "
+"خود از طریق اودو مدیریت کنید"
 
 #. module: hr_expense
 #. odoo-python
@@ -1423,18 +1478,20 @@ msgid ""
 "Managers can approve the expense here, then an accountant can post the "
 "accounting entries."
 msgstr ""
+"مدیران می‌توانند هزینه را در اینجا تأیید کنند، سپس یک حسابدار می‌تواند اسناد "
+"حسابداری را ثبت کند."
 
 #. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Managers can inspect and select expenses from here."
-msgstr ""
+msgstr "مدیران می‌توانند از اینجا هزینه‌ها را بررسی و انتخاب کنند."
 
 #. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Managers can inspect expenses from here."
-msgstr ""
+msgstr "مدیران می‌توانند از اینجا هزینه‌ها را بررسی کنند."
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
@@ -1444,7 +1501,7 @@ msgstr "دموی مارچ"
 #. module: hr_expense
 #: model:ir.model.fields,help:hr_expense.field_hr_expense__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "آیکون Material Symbols، برای مثال checklist"
 
 #. module: hr_expense
 #: model:product.template,name:hr_expense.expense_product_meal_product_template
@@ -1475,19 +1532,19 @@ msgstr "میچل ادمین"
 #. odoo-python
 #: code:addons/hr_expense/models/ir_actions_report.py:0
 msgid "Multiple Approvers"
-msgstr ""
+msgstr "چند تأییدکننده"
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/ir_actions_report.py:0
 msgid "Multiple employees"
-msgstr ""
+msgstr "چند کارمند"
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/ir_actions_report.py:0
 msgid "Multiple payment modes"
-msgstr ""
+msgstr "چند روش پرداخت"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
@@ -1521,7 +1578,7 @@ msgstr "نام"
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "New expenses waiting for your approval"
-msgstr ""
+msgstr "هزینه‌های جدید در انتظار تأیید شما"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__activity_calendar_event_id
@@ -1559,24 +1616,25 @@ msgstr "هنوز هیچ داده ای وجود ندارد!"
 #. odoo-python
 #: code:addons/hr_expense/models/ir_actions_report.py:0
 msgid "No employee"
-msgstr ""
+msgstr "بدون کارمند"
 
 #. module: hr_expense
 #: model_terms:ir.actions.act_window,help:hr_expense.hr_expense_product
 msgid "No expense products found. Let's create one!"
-msgstr ""
+msgstr "هیچ محصول هزینه‌ای پیدا نشد. بیایید یکی ایجاد کنیم!"
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "No work contact found for the employee %(name)s, please configure one."
 msgstr ""
+"اطلاعات تماس کاری برای کارمند %(name)s یافت نشد، لطفاً آن را پیکربندی کنید."
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/ir_actions_report.py:0
 msgid "None (automatic)"
-msgstr ""
+msgstr "هیچ‌کدام (خودکار)"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_categories_tree_view
@@ -1607,7 +1665,7 @@ msgstr "تعداد هزینه‌ها"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__split_expense_count
 msgid "Number of Split Expenses"
-msgstr ""
+msgstr "تعداد هزینه‌های تقسیم‌شده"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__message_has_error_counter
@@ -1628,7 +1686,7 @@ msgstr "تعداد پیامهای با خطای تحویل"
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/components/expense_dashboard.xml:0
 msgid "Numbers computed from your personal expenses."
-msgstr ""
+msgstr "اعداد بر اساس هزینه‌های شخصی شما محاسبه شده‌اند."
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_register_no_user
@@ -1645,6 +1703,9 @@ msgid ""
 "Give Odoo a hand to find an account by setting up an expense account.\n"
 "%(expense)s %(expense_name)s.\n"
 msgstr ""
+"اودو هزینه، محصول، شرکت و دفتر روزنامه شما را بررسی کرد اما نتیجه‌ای نیافت.\n"
+"با تنظیم حساب هزینه به اودو کمک کنید تا یک حساب پیدا کند.\n"
+"%(expense)s %(expense_name)s.\n"
 
 #. module: hr_expense
 #: model_terms:ir.actions.act_window,help:hr_expense.action_hr_expense_account
@@ -1662,6 +1723,8 @@ msgid ""
 "Once your <b>Expense</b> is ready, you can submit it to your manager and "
 "wait for approval."
 msgstr ""
+"وقتی <b>هزینه</b> آماده شد، می‌توانید آن را برای مدیر خود ارسال کرده و منتظر "
+"تأیید بمانید."
 
 #. module: hr_expense
 #. odoo-python
@@ -1669,52 +1732,56 @@ msgstr ""
 msgid ""
 "Only HR Officers, accountants, or the concerned employee can reset to draft."
 msgstr ""
+"فقط کارشناسان منابع انسانی، حسابداران یا کارمند مربوطه می‌توانند به حالت "
+"پیش‌نویس بازنشانی کنند."
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "Only draft expenses can have a total of 0."
-msgstr ""
+msgstr "فقط هزینه‌های پیش‌نویس می‌توانند مجموع 0 داشته باشند."
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "Only one expense can be linked to a particular payment"
-msgstr ""
+msgstr "فقط یک هزینه می‌تواند به یک پرداخت مشخص مرتبط شود"
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense_product_job_position_limit.py:0
 msgid "Only one generic expense limit can be defined per product."
-msgstr ""
+msgstr "برای هر محصول فقط یک سقف هزینه عمومی می‌توان تعریف کرد."
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "Only submitted expenses exceeding a job position limit can be capped."
 msgstr ""
+"فقط هزینه‌های ارسال‌شده‌ای که از سقف موقعیت شغلی بیشتر هستند را می‌توان محدود "
+"کرد."
 
 #. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Open burger menu."
-msgstr ""
+msgstr "منوی همبرگری را باز کنید."
 
 #. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Open the actions menu."
-msgstr ""
+msgstr "منوی اقدامات را باز کنید."
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__split_expense_origin_id
 msgid "Origin Split Expense"
-msgstr ""
+msgstr "هزینه مبدأ تقسیم"
 
 #. module: hr_expense
 #: model:ir.model.fields,help:hr_expense.field_hr_expense__split_expense_origin_id
 msgid "Original expense from a split."
-msgstr ""
+msgstr "هزینه اصلی پیش از تقسیم."
 
 #. module: hr_expense
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__state__paid
@@ -1726,17 +1793,17 @@ msgstr "پرداخت شد"
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__payment_mode
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
 msgid "Paid by"
-msgstr ""
+msgstr "پرداخت‌شده توسط"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
 msgid "Paid by Company card"
-msgstr ""
+msgstr "پرداخت‌شده با کارت شرکت"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
 msgid "Paid by Employee"
-msgstr ""
+msgstr "پرداخت‌شده توسط کارمند"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.view_move_list_expense
@@ -1746,12 +1813,12 @@ msgstr "همکار"
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_account_payment_register
 msgid "Pay"
-msgstr ""
+msgstr "پرداخت"
 
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_account_payment
 msgid "Payment"
-msgstr ""
+msgstr "پرداخت"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__payment_method_line_id
@@ -1792,6 +1859,8 @@ msgid ""
 "Please specify if the expenses were paid by the company, reimbursed to the "
 "employee directly, or in a payslip."
 msgstr ""
+"لطفاً مشخص کنید که هزینه‌ها توسط شرکت پرداخت شده‌اند، مستقیماً به کارمند "
+"بازپرداخت شده‌اند یا در فیش حقوقی منظور شده‌اند."
 
 #. module: hr_expense
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__state__posted
@@ -1815,7 +1884,7 @@ msgstr "قیمت:"
 #: code:addons/hr_expense/models/hr_expense.py:0
 #: code:addons/hr_expense/static/src/views/list.xml:0
 msgid "Print"
-msgstr ""
+msgstr "چاپ"
 
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_product_template
@@ -1854,12 +1923,12 @@ msgstr "گونه های محصول"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_register
 msgid "Product:"
-msgstr ""
+msgstr "محصول:"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_register
 msgid "Product: not found"
-msgstr ""
+msgstr "محصول: یافت نشد"
 
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_hr_employee_public
@@ -1869,7 +1938,7 @@ msgstr "کارمند عمومی"
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_publisher_warranty_contract
 msgid "Publisher Warranty Contract"
-msgstr ""
+msgstr "قرارداد ضمانت ناشر"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__quantity
@@ -1890,6 +1959,9 @@ msgid ""
 "don't <em>need to save</em> - Odoo will save everything for you when you "
 "navigate."
 msgstr ""
+"آماده‌اید؟ از اینجا می‌توانید آن را دستی ذخیره کنید یا تغییرات را نادیده "
+"بگیرید. <em>نیازی به ذخیره کردن</em> ندارید - اودو هنگام جابه‌جایی بین صفحات "
+"همه‌چیز را برایتان ذخیره می‌کند."
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_refuse_wizard__reason
@@ -1911,7 +1983,7 @@ msgstr "مرجع‌"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
 msgid "Refund employees via their payslips."
-msgstr ""
+msgstr "بازپرداخت به کارمندان از طریق فیش حقوقی انجام می‌شود."
 
 #. module: hr_expense
 #. odoo-javascript
@@ -1948,7 +2020,7 @@ msgstr "بازپرداخت در فیش‌حقوق"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "Related"
-msgstr ""
+msgstr "مرتبط"
 
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_ir_actions_report
@@ -1983,7 +2055,7 @@ msgstr "رستوران‌ها، ناهارهای کاری، و غیره."
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_submitted_expenses
 msgid "Review Expenses"
-msgstr ""
+msgstr "بررسی هزینه‌ها"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__message_has_sms_error
@@ -1998,13 +2070,13 @@ msgstr "قیمت فروش"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__same_receipt_expense_ids
 msgid "Same Receipt Expense"
-msgstr ""
+msgstr "هزینه با همان رسید"
 
 #. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Save the employee profile."
-msgstr ""
+msgstr "پروفایل کارمند را ذخیره کنید."
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
@@ -2016,25 +2088,25 @@ msgstr "این صفحه را ذخیره کنید و برای تنظیم این �
 #: code:addons/hr_expense/static/src/views/kanban.xml:0
 #: code:addons/hr_expense/static/src/views/list.xml:0
 msgid "Scan"
-msgstr ""
+msgstr "اسکن"
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "Select a product to proceed."
-msgstr ""
+msgstr "برای ادامه، یک محصول انتخاب کنید."
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "Select an employee to proceed."
-msgstr ""
+msgstr "برای ادامه، یک کارمند انتخاب کنید."
 
 #. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Select the expense approver."
-msgstr ""
+msgstr "تأییدکننده هزینه را انتخاب کنید."
 
 #. module: hr_expense
 #: model:ir.model.fields,help:hr_expense.field_hr_employee__expense_manager_id
@@ -2044,6 +2116,10 @@ msgid ""
 "expense approver), otherwise by the employee's manager. If there is none, "
 "the expense is auto-validated."
 msgstr ""
+"کاربری را که مسئول تأیید \"هزینه‌های\" این کارمند است انتخاب کنید.\n"
+"اگر خالی باشد، تأیید توسط مدیر دپارتمان (در صورتی که تأییدکننده هزینه باشد) "
+"و در غیر این صورت توسط مدیر کارمند انجام می‌شود. اگر هیچ‌کدام وجود نداشته باشد"
+"، هزینه به‌طور خودکار تأیید می‌شود."
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__selectable_payment_method_line_ids
@@ -2059,6 +2135,10 @@ msgid ""
 "will automatically be set. Type the expense amount in the mail subject to "
 "set it on the expense too."
 msgstr ""
+"یک ایمیل همراه با رسید پیوست‌شده به این نام مستعار ایمیل بفرستید تا با یک "
+"کلیک هزینه ایجاد شود. اگر اولین کلمه موضوع ایمیل شامل مرجع داخلی یا نام "
+"محصول باشد، محصول مربوطه به‌طور خودکار تنظیم می‌شود. مبلغ هزینه را نیز در "
+"موضوع ایمیل بنویسید تا روی هزینه ثبت شود."
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__module_hr_expense_extract
@@ -2068,13 +2148,13 @@ msgstr "ارسال صورت خرید به OCR برای ایجاد هزینه"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__sequence
 msgid "Sequence"
-msgstr ""
+msgstr "ترتیب"
 
 #. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Set an expense approver for this employee."
-msgstr ""
+msgstr "برای این کارمند یک تأییدکننده هزینه تعیین کنید."
 
 #. module: hr_expense
 #: model:ir.actions.act_window,name:hr_expense.action_hr_expense_configuration
@@ -2085,7 +2165,7 @@ msgstr "تنظیمات"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
 msgid "Show all records whose next activity date is past"
-msgstr ""
+msgstr "نمایش همه رکوردهایی که تاریخ فعالیت بعدی آن‌ها گذشته است"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.view_move_list_expense
@@ -2148,12 +2228,12 @@ msgstr "ارسال"
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/views/expense_form_view.js:0
 msgid "Submit Expense"
-msgstr ""
+msgstr "ارسال هزینه"
 
 #. module: hr_expense
 #: model:ir.module.module,summary:base.module_hr_expense
 msgid "Submit, validate and reinvoice employee expenses"
-msgstr ""
+msgstr "ارسال، تأیید و فاکتور مجدد هزینه‌های کارکنان"
 
 #. module: hr_expense
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__approval_state__submitted
@@ -2176,7 +2256,7 @@ msgstr "جمع جزء به ارز"
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Switch to the list view."
-msgstr ""
+msgstr "به نمای فهرست بروید."
 
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_account_tax
@@ -2228,7 +2308,7 @@ msgstr "مالیات ها"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "Taxes included"
-msgstr ""
+msgstr "با احتساب مالیات"
 
 #. module: hr_expense
 #: model:res.groups,name:hr_expense.group_hr_expense_team_approver
@@ -2238,13 +2318,13 @@ msgstr "تایید ‌کننده تیم"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_submitted_expenses
 msgid "Thanks,"
-msgstr ""
+msgstr "با سپاس،"
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "The account %(name)s (%(code)s) is archived. Activate it to continue"
-msgstr ""
+msgstr "حساب %(name)s (%(code)s) بایگانی شده است. برای ادامه آن را فعال کنید"
 
 #. module: hr_expense
 #. odoo-python
@@ -2253,6 +2333,7 @@ msgid ""
 "The attachment (%(attachment_name)s) has not been added to the report due to "
 "the following error: '%(error)s'"
 msgstr ""
+"پیوست (%(attachment_name)s) به دلیل خطای زیر به گزارش اضافه نشد: '%(error)s'"
 
 #. module: hr_expense
 #: model:ir.model.fields,help:hr_expense.field_res_company__expense_journal_id
@@ -2269,12 +2350,14 @@ msgid ""
 "The current user has no related employee. Please, create one in %(company)s, "
 "or switch to a company where they have one."
 msgstr ""
+"کاربر فعلی کارمند مرتبطی ندارد. لطفاً یک کارمند در %(company)s ایجاد کنید یا "
+"به شرکتی بروید که در آن کارمند دارد."
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/res_company.py:0
 msgid "The employee expense journal must be a purchase journal."
-msgstr ""
+msgstr "دفتر روزنامه هزینه کارکنان باید از نوع دفتر روزنامه خرید باشد."
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_register
@@ -2282,6 +2365,8 @@ msgid ""
 "The first word of the email subject did not correspond to any product code. "
 "You'll have to set the product manually on the expense."
 msgstr ""
+"اولین کلمه موضوع ایمیل با هیچ کد محصولی مطابقت نداشت. باید محصول را به‌صورت "
+"دستی روی هزینه تنظیم کنید."
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_approve_duplicate_view_form
@@ -2290,6 +2375,8 @@ msgid ""
 "than some expenses of this report. Please verify this report does not "
 "contain duplicates."
 msgstr ""
+"هزینه‌های تأییدشده زیر از نظر کارمند، مبلغ و محصول با برخی از هزینه‌های این "
+"گزارش مشابه هستند. لطفاً بررسی کنید که این گزارش هزینه تکراری نداشته باشد."
 
 #. module: hr_expense
 #. odoo-python
@@ -2299,6 +2386,9 @@ msgid ""
 "this isn't supported:\n"
 "%(expenses)s"
 msgstr ""
+"روش پرداخت هزینه‌های زیر به چند حساب پرداختنی منجر می‌شود و این حالت پشتیبانی "
+"نمی‌شود:\n"
+"%(expenses)s"
 
 #. module: hr_expense
 #: model:ir.model.fields,help:hr_expense.field_hr_expense__payment_method_line_id
@@ -2324,6 +2414,9 @@ msgid ""
 "payment method.\n"
 "Please set a vendor on the expenses."
 msgstr ""
+"برای هزینه‌هایی که روش پرداخت آن‌ها انتقال اعتبار SEPA است، تعیین فروشنده "
+"الزامی است.\n"
+"لطفاً یک فروشنده روی هزینه‌ها تنظیم کنید."
 
 #. module: hr_expense
 #. odoo-python
@@ -2332,6 +2425,8 @@ msgid ""
 "There are draft expenses linked to this product. Updating the product cost "
 "will change expense amounts. Make sure it is what you want to do."
 msgstr ""
+"هزینه‌های پیش‌نویسی به این محصول مرتبط هستند. به‌روزرسانی بهای تمام‌شده محصول، "
+"مبلغ این هزینه‌ها را تغییر می‌دهد. مطمئن شوید که همین را می‌خواهید."
 
 #. module: hr_expense
 #: model_terms:web_tour.tour,rainbow_man_message:hr_expense.hr_expense_tour
@@ -2341,7 +2436,7 @@ msgstr "اینجا می‌بینید - مدیریت هزینه به صورت خ�
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "This expense exceeds the limit of"
-msgstr ""
+msgstr "این هزینه از سقف"
 
 #. module: hr_expense
 #: model:digest.tip,name:hr_expense.digest_tip_hr_expense_0
@@ -2353,12 +2448,12 @@ msgstr "نکته: با برنامه کنترل از راه دور، از رسی�
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "Tip: try sending receipts by email"
-msgstr ""
+msgstr "نکته: ارسال رسید از طریق ایمیل را امتحان کنید"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
 msgid "To Post"
-msgstr ""
+msgstr "آماده ثبت"
 
 #. module: hr_expense
 #. odoo-python
@@ -2402,7 +2497,7 @@ msgstr "کل مالیات"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__untaxed_amount
 msgid "Total Untaxed Amount"
-msgstr ""
+msgstr "مبلغ کل بدون مالیات"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__untaxed_amount_currency
@@ -2438,6 +2533,10 @@ msgid ""
 "Reach out to the administrators, flash your best smile, and see if they'll "
 "grant you the magical access you seek."
 msgstr ""
+"اوه! نمی‌توانید این هزینه را ویرایش کنید.\n"
+"\n"
+"با مدیران تماس بگیرید، بهترین لبخندتان را بزنید و ببینید آیا دسترسی جادویی "
+"مورد نظرتان را به شما می‌دهند یا نه."
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__product_uom_id
@@ -2456,7 +2555,7 @@ msgstr "قیمت واحد"
 #: code:addons/hr_expense/models/ir_actions_report.py:0
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "Unknown"
-msgstr ""
+msgstr "ناشناخته"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
@@ -2467,20 +2566,20 @@ msgstr "مبلغ بدون مالیات"
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/components/hr_expense_product_form_view.js:0
 msgid "Update cost"
-msgstr ""
+msgstr "به‌روزرسانی بهای تمام‌شده"
 
 #. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/views/kanban.xml:0
 #: code:addons/hr_expense/static/src/views/list.xml:0
 msgid "Upload"
-msgstr ""
+msgstr "آپلود"
 
 #. module: hr_expense
 #: model_terms:ir.actions.act_window,help:hr_expense.hr_expense_actions_my_all
 #: model_terms:ir.actions.act_window,help:hr_expense.hr_expense_actions_to_process
 msgid "Upload or drop an expense receipt"
-msgstr ""
+msgstr "رسید هزینه را آپلود کنید یا به اینجا بکشید و رها کنید"
 
 #. module: hr_expense
 #. odoo-javascript
@@ -2515,7 +2614,7 @@ msgstr "منتظر موافقت"
 #: code:addons/hr_expense/models/hr_expense.py:0
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
 msgid "Waiting Reimbursement"
-msgstr ""
+msgstr "در انتظار بازپرداخت"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
@@ -2529,6 +2628,11 @@ msgid ""
 "like allowances for mileage, per diem, "
 "accommodation                                             or meal."
 msgstr ""
+"اگر بهای تمام‌شده یک محصول هزینه غیر از صفر باشد، کاربری که از این محصول "
+"استفاده می‌کند نمی‌تواند مبلغ هزینه را تغییر دهد و فقط می‌تواند مقدار را تغییر "
+"دهد. برای محصولات هزینه‌ای که شرکت با بهای ثابت تأمین می‌کند، مانند کمک‌هزینه "
+"مسافت، فوق‌العاده روزانه، اقامت یا غذا، از بهای تمام‌شده‌ای غیر از صفر استفاده "
+"کنید."
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__product_has_tax
@@ -2542,6 +2646,12 @@ msgid "Wizard"
 msgstr "تَردست"
 
 #. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/hr_expense.py:0
+msgid "You can not submit an expense that's not in 'draft' state."
+msgstr ""
+
+#. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_register
 msgid "You can now submit it to the manager from the following link."
 msgstr "هم اکنون می توانید آن را از لینک زیر به مدیر ارسال کنید."
@@ -2550,13 +2660,13 @@ msgstr "هم اکنون می توانید آن را از لینک زیر به م
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "You can only generate an accounting entry for approved expense(s)."
-msgstr ""
+msgstr "فقط برای هزینه(های) تأییدشده می‌توانید سند حسابداری ایجاد کنید."
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "You can't add an attachment to an expense once it has been approved."
-msgstr ""
+msgstr "پس از تأیید هزینه، نمی‌توانید به آن پیوست اضافه کنید."
 
 #. module: hr_expense
 #. odoo-python
@@ -2565,13 +2675,15 @@ msgid ""
 "You can't create move for employee-paid expenses belonging to different "
 "companies at the same time"
 msgstr ""
+"نمی‌توانید هم‌زمان برای هزینه‌های پرداخت‌شده توسط کارمند که به شرکت‌های مختلف "
+"تعلق دارند سند حسابداری ایجاد کنید"
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/ir_attachment.py:0
 msgid ""
 "You can't delete attachments from an expense once it has been submitted."
-msgstr ""
+msgstr "پس از ارسال هزینه، نمی‌توانید پیوست‌های آن را حذف کنید."
 
 #. module: hr_expense
 #. odoo-python
@@ -2580,12 +2692,14 @@ msgid ""
 "You cannot approve:\n"
 " %(reasons)s"
 msgstr ""
+"شما امکان تأیید ندارید:\n"
+" %(reasons)s"
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "You cannot cancel an expense linked to a journal entry"
-msgstr ""
+msgstr "نمی‌توانید هزینه‌ای را که به یک سند حسابداری مرتبط است لغو کنید"
 
 #. module: hr_expense
 #. odoo-python
@@ -2606,12 +2720,13 @@ msgstr ""
 msgid ""
 "You cannot do this modification since the payment is linked to an expense."
 msgstr ""
+"از آنجا که پرداخت به یک هزینه مرتبط است، نمی‌توانید این تغییر را انجام دهید."
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "You cannot edit the security fields of an expense manually"
-msgstr ""
+msgstr "نمی‌توانید فیلدهای امنیتی یک هزینه را به‌صورت دستی ویرایش کنید"
 
 #. module: hr_expense
 #. odoo-python
@@ -2620,41 +2735,44 @@ msgid ""
 "You cannot refuse:\n"
 "%(reasons)s"
 msgstr ""
+"نمی‌توانید رد کنید:\n"
+"%(reasons)s"
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "You cannot reset to draft an expense linked to a journal entry."
 msgstr ""
+"نمی‌توانید هزینه‌ای را که به یک سند حسابداری مرتبط است به پیش‌نویس بازگردانید."
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "You cannot split an expense that is already posted."
-msgstr ""
+msgstr "نمی‌توانید هزینه‌ای را که قبلاً ثبت شده است، تقسیم کنید."
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_submitted_expenses
 msgid "You currently have"
-msgstr ""
+msgstr "در حال حاضر"
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "You do not have the required permission to submit this expense."
-msgstr ""
+msgstr "شما مجوز لازم برای ارسال این هزینه را ندارید."
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "You do not have the rights to edit this expense."
-msgstr ""
+msgstr "شما حق ویرایش این هزینه را ندارید."
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "You don't have the access rights to modify this expense."
-msgstr ""
+msgstr "شما دسترسی لازم برای ویرایش این هزینه را ندارید."
 
 #. module: hr_expense
 #. odoo-python
@@ -2665,7 +2783,7 @@ msgstr "شما نیاز دارید که یک روش پرداخت دستی در �
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_refuse_reason
 msgid "Your Expense"
-msgstr ""
+msgstr "هزینه شما"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_register
@@ -2675,7 +2793,7 @@ msgstr "هزینه شما با موفقیت ثبت شده است."
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "Your job position has a limit of"
-msgstr ""
+msgstr "موقعیت شغلی شما سقفی به مبلغ"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
@@ -2685,7 +2803,7 @@ msgstr "نام مستعار"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "defined for this job position."
-msgstr ""
+msgstr "برای این موقعیت شغلی فراتر رفته است."
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
@@ -2700,7 +2818,7 @@ msgstr "برای مثال، ناهار با مشتری"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
 msgid "e.g. Restaurants: only week days, for lunch"
-msgstr ""
+msgstr "برای مثال، رستوران: فقط روزهای کاری، برای ناهار"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
@@ -2710,12 +2828,12 @@ msgstr "برای مثال mycompany.com"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "expense"
-msgstr ""
+msgstr "هزینه"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "for this expense. You may not be fully reimbursed!"
-msgstr ""
+msgstr "برای این هزینه دارد. ممکن است تمام مبلغ به شما بازپرداخت نشود!"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_refuse_reason
@@ -2725,7 +2843,7 @@ msgstr "رد شده است"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
 msgid "no taxes"
-msgstr ""
+msgstr "بدون مالیات"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
@@ -2740,12 +2858,12 @@ msgstr "استفاده از OCR برای پرکردن داده‌ها از یک 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "with the same category, date, amount, and employee already exists."
-msgstr ""
+msgstr "با همین دسته‌بندی، تاریخ، مبلغ و کارمند از قبل وجود دارد."
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "with the same receipt already exists."
-msgstr ""
+msgstr "با همین رسید از قبل وجود دارد."
 
 #~ msgid "<span>Manager:</span>"
 #~ msgstr "<span>مدیر:</span>"

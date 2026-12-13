@@ -7,16 +7,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-27 18:24+0000\n"
-"PO-Revision-Date: 2026-08-31 18:08+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-12 16:36+0000\n"
+"Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/"
 "sale_project/fa/>\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: sale_project
 #. odoo-python
@@ -31,6 +31,14 @@ msgid ""
 "                </p>\n"
 "            "
 msgstr ""
+"\n"
+"                <p class=\"o_view_nocontent_smiling_face\">\n"
+"                    هیچ گام کلیدی‌ای یافت نشد. بیایید یکی ایجاد کنیم!\n"
+"                </p><p>\n"
+"                    نقاط پیشرفت مهمی را که برای رسیدن به موفقیت باید به آن‌ها "
+"دست یابید پیگیری کنید.\n"
+"                </p>\n"
+"            "
 
 #. module: sale_project
 #: model:ir.module.module,description:base.module_sale_project
@@ -40,12 +48,16 @@ msgid ""
 "=============================================\n"
 "This module allows to generate a project/task from sales orders.\n"
 msgstr ""
+"\n"
+"امکان ایجاد وظیفه از سفارش فروش\n"
+"=============================================\n"
+"این ماژول امکان ایجاد پروژه/وظیفه از سفارش‌های فروش را فراهم می‌کند.\n"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/project_project.py:0
 msgid "%(name)s's Margins"
-msgstr ""
+msgstr "حاشیه سود %(name)s"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
@@ -58,28 +70,35 @@ msgid ""
 "                            Make Billable\n"
 "                        </span>"
 msgstr ""
+"<span class=\"o_stat_text\">\n"
+"                            <span class=\"o_stat_value\">0</span> سفارش "
+"فروش\n"
+"                        </span>\n"
+"                        <span class=\"o_stat_text\">\n"
+"                            قابل فاکتور کردن\n"
+"                        </span>"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_order_form_inherit_sale_project
 msgid "<span class=\"o_stat_text\"> Projects</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\"> پروژه‌ها</span>"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_order_form_inherit_sale_project
 msgid "<span class=\"o_stat_text\"> Tasks</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\"> وظایف</span>"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
 msgid "<span class=\"o_stat_text\">Customer View</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">نمای مشتری</span>"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.project_milestone_view_form
 #: model_terms:ir.ui.view,arch_db:sale_project.project_sharing_inherit_project_task_view_form
 #: model_terms:ir.ui.view,arch_db:sale_project.view_sale_project_inherit_form
 msgid "<span class=\"o_stat_text\">Sales Order</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">سفارش فروش</span>"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
@@ -90,6 +109,10 @@ msgid ""
 "the cancellation of the sales order.\" invisible=\"sale_order_state != "
 "'cancel'\"/>"
 msgstr ""
+"<span class=\"oi text-warning\" data-icon=\"warning\" title=\"سفارش فروش "
+"مرتبط با این پروژه لغو شده است. توصیه می‌کنیم آیتم سفارش فروش را به‌روزرسانی "
+"کنید یا متناسب با لغو سفارش فروش، این پروژه را نیز لغو کنید.\" "
+"invisible=\"sale_order_state != 'cancel'\"/>"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_sale_project_inherit_form
@@ -100,11 +123,15 @@ msgid ""
 "cancellation of the sales order.\" invisible=\"sale_order_state != "
 "'cancel'\"/>"
 msgstr ""
+"<span class=\"oi text-warning\" data-icon=\"warning\" title=\"سفارش فروش "
+"مرتبط با این وظیفه لغو شده است. توصیه می‌کنیم آیتم سفارش فروش را به‌روزرسانی "
+"کنید یا متناسب با لغو سفارش فروش، این وظیفه را نیز لغو کنید.\" "
+"invisible=\"sale_order_state != 'cancel'\"/>"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.project_milestone_view_form
 msgid "<span>)</span>"
-msgstr ""
+msgstr "<span>)</span>"
 
 #. module: sale_project
 #: model:ir.model.fields,help:sale_project.field_sale_order__project_id
@@ -113,6 +140,8 @@ msgid ""
 "analytic distribution of this project will also serve as a reference for "
 "newly created sales order items."
 msgstr ""
+"پس از تأیید سفارش فروش، یک وظیفه برای پروژه ایجاد خواهد شد. توزیع تحلیلی این "
+"پروژه به‌عنوان مرجع برای آیتم‌های سفارش فروش جدید نیز استفاده می‌شود."
 
 #. module: sale_project
 #: model:ir.model.fields,help:sale_project.field_sale_order_line__qty_delivered_method
@@ -126,56 +155,63 @@ msgid ""
 "this line\n"
 "  - Stock Moves: the quantity comes from confirmed pickings\n"
 msgstr ""
+"بسته به پیکربندی محصول، مقدار تحویل‌شده می‌تواند با یکی از روش‌های زیر به‌طور "
+"خودکار محاسبه شود:\n"
+"  - دستی: مقدار به‌صورت دستی در سطر وارد می‌شود\n"
+"  - تحلیلی از هزینه‌ها: مقدار برابر با مجموع مقادیر هزینه‌های ثبت‌شده است\n"
+"  - برگه ساعت کارکرد: مقدار برابر با مجموع ساعات ثبت‌شده روی وظایف مرتبط با "
+"این سطر است\n"
+"  - انتقال‌های موجودی: مقدار از انتقال‌های تأییدشده به دست می‌آید\n"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_account_analytic_line
 msgid "Analytic Line"
-msgstr ""
+msgstr "سطر تحلیلی"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/product_template.py:0
 msgid "Based on Delivery (Manual)"
-msgstr ""
+msgstr "بر اساس تحویل (دستی)"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/product_template.py:0
 msgid "Based on Milestones"
-msgstr ""
+msgstr "بر اساس گام‌های کلیدی"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_project__allow_billable
 #: model:ir.model.fields,field_description:sale_project.field_project_task__allow_billable
 #: model:ir.model.fields,field_description:sale_project.field_project_template_create_wizard__allow_billable
 msgid "Billable"
-msgstr ""
+msgstr "قابل فاکتور"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_account_analytic_line__billable_type
 msgid "Billable Type"
-msgstr ""
+msgstr "نوع قابل فاکتور"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.sale_project_line_search
 msgid "Category"
-msgstr ""
+msgstr "دسته‌بندی"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_account_analytic_line__category_report
 msgid "Category Report"
-msgstr ""
+msgstr "گزارش دسته‌بندی"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_order_simple_form
 msgid "Confirm & Close"
-msgstr ""
+msgstr "تأیید و بستن"
 
 #. module: sale_project
 #. odoo-javascript
 #: code:addons/sale_project/static/src/views/project_form/project_project_form_controller.js:0
 msgid "Confirmation Required"
-msgstr ""
+msgstr "تأیید لازم است"
 
 #. module: sale_project
 #. odoo-python
@@ -184,27 +220,28 @@ msgid ""
 "Converting this template to a regular project will unlink it from its "
 "associated products."
 msgstr ""
+"تبدیل این قالب به یک پروژه عادی، پیوند آن را از محصولات مرتبطش قطع خواهد کرد."
 
 #. module: sale_project
 #: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__category_report__costs
 msgid "Costs"
-msgstr ""
+msgstr "هزینه‌ها"
 
 #. module: sale_project
 #: model:ir.actions.server,name:sale_project.model_sale_order_action_create_project
 msgid "Create Project"
-msgstr ""
+msgstr "ایجاد پروژه"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/sale_order.py:0
 msgid "Create a Project"
-msgstr ""
+msgstr "ایجاد پروژه"
 
 #. module: sale_project
 #: model:ir.model,website_form_label:sale_project.model_project_task
 msgid "Create a Task"
-msgstr ""
+msgstr "ایجاد یک وظیفه"
 
 #. module: sale_project
 #. odoo-python
@@ -213,24 +250,26 @@ msgid ""
 "Create a project for the order with a task for each sales order line to "
 "track the time spent."
 msgstr ""
+"یک پروژه برای سفارش و یک وظیفه به ازای هر سطر سفارش فروش ایجاد می‌شود تا زمان "
+"صرف‌شده پیگیری شود."
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/product_template.py:0
 msgid "Create a task in an existing project to track the time spent."
-msgstr ""
+msgstr "وظیفه‌ای در یک پروژه موجود ایجاد می‌شود تا زمان صرف‌شده پیگیری شود."
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/product_template.py:0
 msgid "Create an empty project for the order to track the time spent."
-msgstr ""
+msgstr "برای سفارش، پروژه‌ای خالی ایجاد می‌شود تا زمان صرف‌شده پیگیری شود."
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_product_product__service_tracking
 #: model:ir.model.fields,field_description:sale_project.field_product_template__service_tracking
 msgid "Create on Order"
-msgstr ""
+msgstr "ایجاد هنگام سفارش"
 
 #. module: sale_project
 #. odoo-python
@@ -239,6 +278,8 @@ msgid ""
 "Create projects or tasks later, and link them to order to track the time "
 "spent."
 msgstr ""
+"بعداً پروژه‌ها یا وظایف را ایجاد کرده و برای پیگیری زمان صرف‌شده، آن‌ها را به "
+"سفارش متصل کنید."
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_project__partner_id
@@ -246,17 +287,17 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sale_project.project_project_view_form_simplified_inherit
 #: model_terms:ir.ui.view,arch_db:sale_project.project_project_view_form_simplified_template
 msgid "Customer"
-msgstr ""
+msgstr "مشتری"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.product_template_form_view_invoice_policy_inherit_sale_project
 msgid "Defined on quotation"
-msgstr ""
+msgstr "تعریف شده در پیش‌فاکتور"
 
 #. module: sale_project
 #: model:product.template,name:sale_project.product_service_create_project_only_product_template
 msgid "Digital Marketing Campaign (project)"
-msgstr ""
+msgstr "کمپین بازاریابی دیجیتال (پروژه)"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_account_analytic_line__display_name
@@ -275,22 +316,22 @@ msgstr ""
 #: model:ir.model.fields,field_description:sale_project.field_sale_order_template_line__display_name
 #: model:ir.model.fields,field_description:sale_project.field_sale_report__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "نام نمایشی"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_task__display_sale_order_button
 msgid "Display Sales Order"
-msgstr ""
+msgstr "نمایش سفارش فروش"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.product_template_form_view_invoice_policy_inherit_sale_project
 msgid "Empty project"
-msgstr ""
+msgstr "پروژه خالی"
 
 #. module: sale_project
 #: model:product.template,name:sale_project.product_product_flooring_product_template
 msgid "Flooring Services"
-msgstr ""
+msgstr "خدمات کف‌پوش"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_account_analytic_line__id
@@ -309,35 +350,35 @@ msgstr ""
 #: model:ir.model.fields,field_description:sale_project.field_sale_order_template_line__id
 #: model:ir.model.fields,field_description:sale_project.field_sale_report__id
 msgid "ID"
-msgstr ""
+msgstr "شناسه"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/product_template.py:0
 msgid "Invoice your milestones when they are reached."
-msgstr ""
+msgstr "گام‌های کلیدی را پس از تحقق، فاکتور کنید."
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
 msgid "Invoice your time and material to customers"
-msgstr ""
+msgstr "زمان و مواد مصرفی را برای مشتریان فاکتور کنید"
 
 #. module: sale_project
 #: model:ir.embedded.actions,name:sale_project.project_embedded_action_invoices
 #: model:ir.embedded.actions,name:sale_project.project_embedded_action_invoices_dashboard
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
 msgid "Invoices"
-msgstr ""
+msgstr "فاکتورها"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.product_template_form_view_invoice_policy_inherit_sale_project
 msgid "Invoicing Policy"
-msgstr ""
+msgstr "سیاست صدور فاکتور"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_account_move_line
 msgid "Journal Item"
-msgstr ""
+msgstr "آیتم دفتر روزنامه"
 
 #. module: sale_project
 #. odoo-javascript
@@ -347,6 +388,9 @@ msgid ""
 "create tasks in it or use it as a template. Are you sure you want to "
 "continue?"
 msgstr ""
+"با غیرقابل فاکتور کردن این پروژه، پیوند آن با همه محصولاتی که در آن وظیفه "
+"ایجاد می‌کنند یا از آن به‌عنوان قالب استفاده می‌کنند قطع می‌شود. آیا مطمئن هستید "
+"که می‌خواهید ادامه دهید؟"
 
 #. module: sale_project
 #: model:ir.model.fields,help:sale_project.field_product_product__service_type
@@ -359,24 +403,30 @@ msgid ""
 "Create a task and track hours: Create a task on the sales order validation "
 "and track the work hours."
 msgstr ""
+"تنظیم دستی مقادیر در سفارش: فاکتور بر اساس مقدار واردشده به‌صورت دستی و بدون "
+"ایجاد حساب تحلیلی صادر می‌شود.\n"
+"برگه‌های ساعت کارکرد قرارداد: فاکتور بر اساس ساعات ثبت‌شده در برگه ساعت کارکرد "
+"مربوطه صادر می‌شود.\n"
+"ایجاد وظیفه و پیگیری ساعات: هنگام تأیید سفارش فروش یک وظیفه ایجاد می‌شود و "
+"ساعات کار پیگیری می‌شود."
 
 #. module: sale_project
 #: model:ir.actions.act_window,name:sale_project.action_analytic_reporting_inherit_sale_project
 #: model:ir.embedded.actions,name:sale_project.project_embedded_action_project_actual_margin
 #: model:ir.ui.menu,name:sale_project.analytic_margins_menu_project
 msgid "Margins"
-msgstr ""
+msgstr "حاشیه سود"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/account_analytic_line.py:0
 msgid "Materials"
-msgstr ""
+msgstr "مواد"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_sale_order_line__qty_delivered_method
 msgid "Method to update delivered qty"
-msgstr ""
+msgstr "روش به‌روزرسانی مقدار تحویل‌شده"
 
 #. module: sale_project
 #. odoo-python
@@ -384,57 +434,57 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sale_project.selection__sale_order_line__qty_delivered_method__milestones
 #: model_terms:ir.ui.view,arch_db:sale_project.view_order_form_inherit_sale_project
 msgid "Milestones"
-msgstr ""
+msgstr "گام‌های کلیدی"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/sale_order_line.py:0
 msgid "New Sales Order Item"
-msgstr ""
+msgstr "آیتم سفارش فروش جدید"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.sale_project_view_form_simplified_template
 msgid "New project"
-msgstr ""
+msgstr "پروژه جدید"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.project_milestone_view_form
 #: model_terms:ir.ui.view,arch_db:sale_project.project_milestone_view_tree
 #: model_terms:ir.ui.view,arch_db:sale_project.view_sale_project_inherit_form
 msgid "Non-billable"
-msgstr ""
+msgstr "غیرقابل فاکتور"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.portal_tasks_list_inherit
 msgid "Not Billed"
-msgstr ""
+msgstr "فاکتور نشده"
 
 #. module: sale_project
 #: model:product.template,name:sale_project.product_service_create_task_only_product_template
 msgid "Office Furniture Set (task)"
-msgstr ""
+msgstr "مجموعه مبلمان اداری (وظیفه)"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/account_analytic_line.py:0
 msgid "Other Costs"
-msgstr ""
+msgstr "سایر هزینه‌ها"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/account_analytic_line.py:0
 msgid "Other Revenue"
-msgstr ""
+msgstr "سایر درآمدها"
 
 #. module: sale_project
 #: model:product.template,name:sale_project.product_product_painting_product_template
 msgid "Painting"
-msgstr ""
+msgstr "نقاشی ساختمان"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_template_create_wizard__partner_id
 msgid "Partner"
-msgstr ""
+msgstr "همکار"
 
 #. module: sale_project
 #: model:ir.model.fields,help:sale_project.field_project_milestone__quantity_percentage
@@ -442,33 +492,35 @@ msgid ""
 "Percentage of the ordered quantity that will automatically be delivered once "
 "the milestone is reached."
 msgstr ""
+"درصدی از مقدار سفارش‌داده‌شده که با تحقق گام کلیدی به‌طور خودکار تحویل داده "
+"می‌شود."
 
 #. module: sale_project
 #: model:product.template,name:sale_project.product_product_plumbing_product_template
 msgid "Plumbing Services"
-msgstr ""
+msgstr "خدمات لوله‌کشی"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/project_task.py:0
 msgid "Portal Sale Order"
-msgstr ""
+msgstr "سفارش فروش پورتال"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/product_template.py:0
 msgid "Prepaid/Fixed Price"
-msgstr ""
+msgstr "پیش‌پرداخت/قیمت ثابت"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_product_template
 msgid "Product"
-msgstr ""
+msgstr "محصول"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_product_product
 msgid "Product Variant"
-msgstr ""
+msgstr "گونه محصول"
 
 #. module: sale_project
 #: model:ir.model.fields,help:sale_project.field_project_project__reinvoiced_sale_order_id
@@ -477,6 +529,9 @@ msgid ""
 "generate analytic costs, will be re-invoiced in this sales order if they are "
 "set up for it."
 msgstr ""
+"محصولاتی که به انتقال‌های انباری اضافه می‌شوند که نوع عملیاتشان برای ایجاد "
+"هزینه‌های تحلیلی پیکربندی شده است، در صورت تنظیم برای فاکتور مجدد، در این "
+"سفارش فروش دوباره فاکتور می‌شوند."
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_project_project
@@ -487,116 +542,116 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sale_project.selection__product_template__service_tracking__project_only
 #: model_terms:ir.ui.view,arch_db:sale_project.sale_report_view_search
 msgid "Project"
-msgstr ""
+msgstr "پروژه"
 
 #. module: sale_project
 #: model:ir.model.fields.selection,name:sale_project.selection__product_template__service_tracking__task_in_project
 msgid "Project & Task"
-msgstr ""
+msgstr "پروژه و وظیفه"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_sale_order__project_account_id
 msgid "Project Account"
-msgstr ""
+msgstr "حساب پروژه"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_project_milestone
 msgid "Project Milestone"
-msgstr ""
+msgstr "گام کلیدی پروژه"
 
 #. module: sale_project
 #: model:ir.model.fields.selection,name:sale_project.selection__product_template__service_type__milestones
 msgid "Project Milestones"
-msgstr ""
+msgstr "گام‌های کلیدی پروژه"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_sale_order__project_required
 msgid "Project Required"
-msgstr ""
+msgstr "پروژه الزامی است"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_product_product__project_template_id
 #: model:ir.model.fields,field_description:sale_project.field_product_template__project_template_id
 #: model_terms:ir.ui.view,arch_db:sale_project.sale_project_view_form_simplified_template
 msgid "Project Template"
-msgstr ""
+msgstr "قالب پروژه"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_template_create_wizard__sale_warning_text
 msgid "Project Template Warning"
-msgstr ""
+msgstr "هشدار قالب پروژه"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_project_template_create_wizard
 msgid "Project Template create Wizard"
-msgstr ""
+msgstr "ویزارد ایجاد قالب پروژه"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_project__sale_warning_text
 msgid "Project Warning"
-msgstr ""
+msgstr "هشدار پروژه"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_task__project_sale_order_id
 msgid "Project's sale order"
-msgstr ""
+msgstr "سفارش فروش پروژه"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_milestone__product_uom_qty
 #: model_terms:ir.ui.view,arch_db:sale_project.project_milestone_view_form
 msgid "Quantity"
-msgstr ""
+msgstr "مقدار"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_milestone__quantity_percentage
 #: model_terms:ir.ui.view,arch_db:sale_project.project_milestone_view_tree
 msgid "Quantity (%)"
-msgstr ""
+msgstr "مقدار (%)"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_sale_order_template_line
 msgid "Quotation Template Line"
-msgstr ""
+msgstr "سطر قالب پیش‌فاکتور"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
 msgid "Real Costs"
-msgstr ""
+msgstr "هزینه‌های واقعی"
 
 #. module: sale_project
 #: model:ir.model.fields.selection,name:sale_project.selection__account_analytic_line__category_report__revenues
 msgid "Revenue"
-msgstr ""
+msgstr "درآمد"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_template_create_wizard__role_to_users_ids
 msgid "Role To Users"
-msgstr ""
+msgstr "نقش‌ها به کاربران"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
 msgid "Sales"
-msgstr ""
+msgstr "فروش"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
 msgid "Sales & Invoicing"
-msgstr ""
+msgstr "فروش و صدور فاکتور"
 
 #. module: sale_project
 #: model:ir.module.module,shortdesc:base.module_sale_project
 msgid "Sales - Project"
-msgstr ""
+msgstr "فروش - پروژه"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_sale_report
 msgid "Sales Analysis Report"
-msgstr ""
+msgstr "گزارش تحلیل فروش"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
 msgid "Sales Items"
-msgstr ""
+msgstr "آیتم‌های فروش"
 
 #. module: sale_project
 #. odoo-python
@@ -608,7 +663,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sale_project.field_report_project_task_user__sale_order_id
 #: model:project.project,name:sale_project.so_template_project
 msgid "Sales Order"
-msgstr ""
+msgstr "سفارش فروش"
 
 #. module: sale_project
 #. odoo-python
@@ -621,12 +676,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sale_project.project_sharing_inherit_project_task_view_form
 #: model_terms:ir.ui.view,arch_db:sale_project.view_sale_project_inherit_form
 msgid "Sales Order Item"
-msgstr ""
+msgstr "آیتم سفارش فروش"
 
 #. module: sale_project
 #: model:ir.model.fields,help:sale_project.field_project_milestone__sale_line_id
 msgid "Sales Order Item that will be updated once the milestone is reached."
-msgstr ""
+msgstr "آیتم سفارش فروشی که با تحقق گام کلیدی به‌روزرسانی می‌شود."
 
 #. module: sale_project
 #: model:ir.model.fields,help:sale_project.field_project_task__sale_line_id
@@ -640,6 +695,13 @@ msgid ""
 "also change or remove the sales order item of each timesheet entry "
 "individually."
 msgstr ""
+"آیتم سفارش فروشی که زمان صرف شده برای این وظیفه به آن افزوده خواهد شد تا "
+"برای مشتری فاکتور شود.\n"
+"در حالت پیش‌فرض آیتم سفارش فروش تنظیم شده برای پروژه انتخاب خواهد شد. اگر "
+"آیتم سفارش فروش پیش‌فرض وجود نداشته باشد، آخرین آیتم پیش‌پرداخت که زمان "
+"باقی‌مانده دارد استفاده خواهد شد.\n"
+"برای غیرقابل فاکتور کردن وظیفه، آیتم سفارش فروش را حذف کنید. همچنین می‌توانید "
+"آیتم سفارش فروش هر ثبت برگه ساعت کارکرد را به‌طور جداگانه ویرایش یا حذف کنید."
 
 #. module: sale_project
 #. odoo-python
@@ -647,18 +709,18 @@ msgstr ""
 #: model:ir.embedded.actions,name:sale_project.project_embedded_action_sales_order_items
 #: model:ir.embedded.actions,name:sale_project.project_embedded_action_sales_order_items_dashboard
 msgid "Sales Order Items"
-msgstr ""
+msgstr "آیتم‌های سفارش فروش"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_sale_order_line
 msgid "Sales Order Line"
-msgstr ""
+msgstr "سطر سفارش فروش"
 
 #. module: sale_project
 #: model:ir.embedded.actions,name:sale_project.project_embedded_action_sales_orders
 #: model:ir.embedded.actions,name:sale_project.project_embedded_action_sales_orders_dashboard
 msgid "Sales Orders"
-msgstr ""
+msgstr "سفارش‌های فروش"
 
 #. module: sale_project
 #: model:ir.model.fields,help:sale_project.field_project_project__sale_line_id
@@ -669,123 +731,128 @@ msgid ""
 "It can be modified on each task and timesheet entry individually if "
 "necessary."
 msgstr ""
+"آیتم سفارش فروشی که به‌طور پیش‌فرض در وظایف و برگه‌های ساعت کارکرد این پروژه "
+"انتخاب می‌شود، مگر اینکه کارمندِ تعیین‌شده در برگه ساعت کارکرد صراحتاً به آیتم "
+"سفارش فروش دیگری در پروژه مرتبط شده باشد.\n"
+"در صورت نیاز می‌توان آن را در هر وظیفه یا هر ثبت برگه ساعت کارکرد به‌طور "
+"جداگانه تغییر داد."
 
 #. module: sale_project
 #: model:ir.model.fields,help:sale_project.field_project_task__sale_order_id
 msgid "Sales order to which the task is linked."
-msgstr ""
+msgstr "سفارش فروشی که وظیفه به آن مرتبط است."
 
 #. module: sale_project
 #: model:product.template,name:sale_project.product_product_screw_driver_product_template
 msgid "Screw Driver"
-msgstr ""
+msgstr "پیچ‌گوشتی"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/controllers/portal.py:0
 msgid "Search in Invoice"
-msgstr ""
+msgstr "جستجو در فاکتور"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/controllers/portal.py:0
 msgid "Search in Sales Order Item"
-msgstr ""
+msgstr "جستجو در آیتم سفارش فروش"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.project_project_view_form_simplified_inherit
 #: model_terms:ir.ui.view,arch_db:sale_project.project_project_view_form_simplified_template
 msgid "Select who to bill..."
-msgstr ""
+msgstr "انتخاب شخص برای صدور فاکتور..."
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_product_product__service_policy
 #: model:ir.model.fields,field_description:sale_project.field_product_template__service_policy
 msgid "Service Invoicing Policy"
-msgstr ""
+msgstr "سیاست صدور فاکتور برای خدمات"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/account_analytic_line.py:0
 msgid "Service Revenue (Fixed Price)"
-msgstr ""
+msgstr "درآمد خدمات (قیمت ثابت)"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/account_analytic_line.py:0
 msgid "Service Revenue (Manual)"
-msgstr ""
+msgstr "درآمد خدمات (دستی)"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/account_analytic_line.py:0
 msgid "Service Revenue (Milestones)"
-msgstr ""
+msgstr "درآمد خدمات (گام‌های کلیدی)"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/account_analytic_line.py:0
 msgid "Service Revenue (Time & Materials)"
-msgstr ""
+msgstr "درآمد خدمات (زمان و مواد)"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_task__sale_order_state
 msgid "Status"
-msgstr ""
+msgstr "وضعیت"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_project_task
 #: model:ir.model.fields.selection,name:sale_project.selection__product_template__service_tracking__task_global_project
 msgid "Task"
-msgstr ""
+msgstr "وظیفه"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/sale_order_line.py:0
 msgid "Task Created (%(name)s): %(link)s"
-msgstr ""
+msgstr "وظیفه ایجاد شد (%(name)s): %(link)s"
 
 #. module: sale_project
 #: model:ir.module.module,summary:base.module_sale_project
 msgid "Task Generation from Sales Orders"
-msgstr ""
+msgstr "ایجاد وظیفه از سفارش‌های فروش"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_project_task_recurrence
 msgid "Task Recurrence"
-msgstr ""
+msgstr "تکرار وظیفه"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_project_task_type
 msgid "Task Stage"
-msgstr ""
+msgstr "مرحله وظیفه"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_product_product__task_template_id
 #: model:ir.model.fields,field_description:sale_project.field_product_template__task_template_id
 msgid "Task Template"
-msgstr ""
+msgstr "قالب وظیفه"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_task__sale_warning_text
 msgid "Task Warning"
-msgstr ""
+msgstr "هشدار وظیفه"
 
 #. module: sale_project
 #: model:project.project,label_tasks:sale_project.so_template_project
 msgid "Tasks"
-msgstr ""
+msgstr "وظایف"
 
 #. module: sale_project
 #: model:ir.model,name:sale_project.model_report_project_task_user
 msgid "Tasks Analysis"
-msgstr ""
+msgstr "تحلیل وظایف"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/sale_order.py:0
 msgid "The Sales Order must contain at least one service product."
-msgstr ""
+msgstr "سفارش فروش باید دست‌کم شامل یک محصول خدماتی باشد."
 
 #. module: sale_project
 #. odoo-python
@@ -793,7 +860,7 @@ msgstr ""
 msgid ""
 "The product %s should not have a global project since it will generate a "
 "project."
-msgstr ""
+msgstr "محصول %s نباید پروژه عمومی داشته باشد، زیرا خودش پروژه ایجاد می‌کند."
 
 #. module: sale_project
 #. odoo-python
@@ -802,6 +869,7 @@ msgid ""
 "The product %s should not have a project nor a project template since it "
 "will not generate project."
 msgstr ""
+"محصول %s نباید پروژه یا قالب پروژه داشته باشد، زیرا پروژه‌ای ایجاد نمی‌کند."
 
 #. module: sale_project
 #. odoo-python
@@ -810,6 +878,8 @@ msgid ""
 "The product %s should not have a project template since it will generate a "
 "task in a global project."
 msgstr ""
+"محصول %s نباید قالب پروژه داشته باشد، زیرا در یک پروژه عمومی وظیفه ایجاد "
+"می‌کند."
 
 #. module: sale_project
 #. odoo-python
@@ -817,18 +887,18 @@ msgstr ""
 msgid ""
 "The project couldn't be created because you don't have the right to create a "
 "project"
-msgstr ""
+msgstr "پروژه ایجاد نشد، زیرا شما مجوز ایجاد پروژه را ندارید"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_task__task_to_invoice
 msgid "To invoice"
-msgstr ""
+msgstr "در انتظار فاکتور"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_product_product__service_type
 #: model:ir.model.fields,field_description:sale_project.field_product_template__service_type
 msgid "Track Service"
-msgstr ""
+msgstr "پیگیری خدمت"
 
 #. module: sale_project
 #: model:ir.model.fields,help:sale_project.field_project_task__display_name
@@ -845,6 +915,17 @@ msgid ""
 "        Make sure to use the right format and order e.g. Improve the "
 "configuration screen 5h #feature #v16 @Mitchell !"
 msgstr ""
+"برای تنظیم وظایف جدید، از این کلیدواژه‌ها در عنوان استفاده کنید:\n"
+"\n"
+"        30h تخصیص 30 ساعت به وظیفه\n"
+"        #tags تعیین برچسب برای وظیفه\n"
+"        @user محول کردن وظیفه به یک کاربر\n"
+"        ! تعیین اولویت متوسط برای وظیفه\n"
+"        !! تعیین اولویت بالا برای وظیفه\n"
+"        !!! تعیین اولویت فوری برای وظیفه\n"
+"\n"
+"        حتماً قالب و ترتیب درست را رعایت کنید، برای مثال: بهبود صفحه پیکربندی "
+"5h #feature #v16 @Mitchell !"
 
 #. module: sale_project
 #. odoo-python
@@ -854,29 +935,29 @@ msgstr ""
 #: model:ir.embedded.actions,name:sale_project.project_embedded_action_vendor_bills_dashboard
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
 msgid "Vendor Bills"
-msgstr ""
+msgstr "صورتحساب‌های فروشنده"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.project_milestone_view_tree
 msgid "View Sales Order"
-msgstr ""
+msgstr "مشاهده سفارش فروش"
 
 #. module: sale_project
 #: model:ir.model.fields,help:sale_project.field_project_project__sale_warning_text
 #: model:ir.model.fields,help:sale_project.field_project_task__sale_warning_text
 #: model:ir.model.fields,help:sale_project.field_project_template_create_wizard__sale_warning_text
 msgid "Warning for the partner as set by the user."
-msgstr ""
+msgstr "هشداری که کاربر برای همکار تنظیم کرده است."
 
 #. module: sale_project
 #: model:product.template,name:sale_project.product_service_create_project_and_task_product_template
 msgid "Website Redesign Service (project & task)"
-msgstr ""
+msgstr "خدمات طراحی مجدد وب‌سایت (پروژه و وظیفه)"
 
 #. module: sale_project
 #: model:product.template,name:sale_project.product_product_wiring_product_template
 msgid "Wiring Services"
-msgstr ""
+msgstr "خدمات سیم‌کشی"
 
 #. module: sale_project
 #. odoo-python
@@ -885,21 +966,23 @@ msgid ""
 "You cannot link the order item %(order_id)s - %(product_id)s to this task "
 "because it is a re-invoiced expense."
 msgstr ""
+"نمی‌توانید آیتم سفارش %(order_id)s - %(product_id)s را به این وظیفه مرتبط کنید"
+"، زیرا یک هزینه فاکتور مجدد است."
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/sale_order.py:0
 msgid "[Project] %(task_name)s"
-msgstr ""
+msgstr "[پروژه] %(task_name)s"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/product_template.py:0
 msgid "delivered_manual"
-msgstr ""
+msgstr "delivered_manual"
 
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/sale_order.py:0
 msgid "sale_line_id"
-msgstr ""
+msgstr "sale_line_id"

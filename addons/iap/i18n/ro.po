@@ -13,7 +13,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~15.4\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-30 17:39+0000\n"
-"PO-Revision-Date: 2026-11-21 10:57+0000\n"
+"PO-Revision-Date: 2026-12-07 00:14+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/iap/ro/>"
 "\n"
@@ -167,9 +167,10 @@ msgid ""
 "leads, generate leads based on a set of criteria and enrich the company data "
 "of your opportunities."
 msgstr ""
-"Obțineți piste și oportunități de calitate: convertiți vizitatorii site-ului "
-"în piste, generați piste pe baza unui set de criterii și îmbogățiți datele "
-"companiei oportunităților dvs."
+"Obține clienți potențiali și oportunități de calitate: transformă "
+"vizitatorii site-ului în clienți potențiali, generează clienți potențiali pe "
+"baza unor criterii și completează datele despre companiile asociate "
+"oportunităților."
 
 #. module: iap
 #: model:ir.ui.menu,name:iap.iap_root_menu
@@ -184,7 +185,7 @@ msgstr "Cont IAP"
 #. module: iap
 #: model:ir.model,name:iap.model_iap_enrich_api
 msgid "IAP Lead Enrichment API"
-msgstr "API IAP pentru îmbogățirea leadurilor"
+msgstr "API IAP pentru completarea datelor clienților potențiali"
 
 #. module: iap
 #: model:ir.model,name:iap.model_iap_service
@@ -259,7 +260,7 @@ msgstr "Ultima actualizare pe"
 #. module: iap
 #: model:iap.service,name:iap.iap_service_reveal
 msgid "Lead Generation"
-msgstr "Generare Pistă"
+msgstr "Generare de clienți potențiali"
 
 #. module: iap
 #: model_terms:ir.ui.view,arch_db:iap.iap_account_view_tree
@@ -313,7 +314,7 @@ msgstr ""
 #. module: iap
 #: model:ir.model.constraint,message:iap.constraint_iap_service_unique_technical_name
 msgid "Only one service can exist with a specific technical_name"
-msgstr "Poate exista un singur serviciu cu un anumit nume_tehnic"
+msgstr "Poate exista un singur serviciu cu un anumit nume tehnic"
 
 #. module: iap
 #: model:ir.model.constraint,message:iap.constraint_iap_service_pack_unique_iap_service_pack_identifier
@@ -343,7 +344,7 @@ msgstr "Înregistrat"
 #. module: iap
 #: model_terms:ir.ui.view,arch_db:iap.iap_account_view_tree
 msgid "Rotate"
-msgstr "Rotire"
+msgstr "Rotează"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_service_pack__price
@@ -399,17 +400,17 @@ msgid ""
 "This is useful if you think it may have leaked. It will also deactivate auto-"
 "refill if set. Are you sure to rotate your IAP token?"
 msgstr ""
-"Această opțiune este utilă dacă suspectați că tokenul a fost compromis. De "
-"asemenea, dezactivează reîncărcarea automată, dacă este configurată. Sigur "
-"doriți să reînnoiți tokenul IAP?"
+"Folosește această opțiune dacă tokenul ar fi putut fi divulgat. Reîncărcarea "
+"automată va fi dezactivată, dacă este activată. Sigur vrei să generezi un "
+"token IAP nou?"
 
 #. module: iap
 #. odoo-python
 #: code:addons/iap/models/iap_account.py:0
 msgid "Unable to rotate token, another process is busy. Please try later."
 msgstr ""
-"Tokenul nu poate fi reînnoit deoarece un alt proces este în desfășurare. "
-"Încercați din nou mai târziu."
+"Tokenul nu poate fi schimbat deoarece un alt proces este în desfășurare. "
+"Încearcă din nou mai târziu."
 
 #. module: iap
 #. odoo-python
@@ -439,12 +440,12 @@ msgstr "Utilizatori"
 #: code:addons/iap/static/src/action_buttons_widget/action_buttons_widget.xml:0
 #: model_terms:ir.ui.view,arch_db:iap.res_config_settings_view_form
 msgid "View My Services"
-msgstr "Vizualizare Servicile mele"
+msgstr "Vizualizează serviciile mele"
 
 #. module: iap
 #: model_terms:ir.ui.view,arch_db:iap.res_config_settings_view_form
 msgid "View your IAP Services and recharge your credits"
-msgstr "Vizualizați serviciile IAP și reîncărcați creditele"
+msgstr "Vizualizează serviciile IAP și reîncarcă creditele"
 
 #~ msgid ""
 #~ "The request to the service timed out. Please contact the author of the "
