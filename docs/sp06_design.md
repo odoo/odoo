@@ -139,3 +139,5 @@ System-mode integrity locking preserves existing native authority and acquires
 the same shared row revision without requiring a human operational group.
 The native Arabic export produced331 distinct translated sources; browser
 import/rendering still requires actual bilingual workflow verification.
+
+New observation forms defer required generated name/receipt values to the server factory. Native web_save may submit an exact empty attachment_ids collection; this no-op is accepted, while any attachment command remains outside the create allowlist. Files must be attached after the original-actor-authorized source has a persisted identity.

@@ -138,7 +138,8 @@ def main():
         baseline = ROOT / '.runtime' / ('sp05-baseline-' + uuid.uuid4().hex[:10]); source = extract_baseline(baseline)
         modules = closure(ROOT / 'custom_addons')
         if 'mg_general_cargo' not in modules: raise RuntimeError('The current suite must install real general cargo.')
-        source.update(target_custom_modules=modules, target_custom_source_sha256=fingerprint(ROOT / 'custom_addons', modules))
+        source.update(target_custom_modules=modules,
+            target_preparation_source_sha256=fingerprint(ROOT / 'custom_addons', modules))
         command = [sys.executable, str(Path(__file__).resolve()), '--database', database, '--state', str(args.state), '--report', str(args.report)]
         commands = [
             ('old_source_install', ['bash', str(ROOT / 'scripts/runtime_odoo.sh'), '--addons-path=' + str(ROOT / 'addons') + ',' + str(baseline / 'custom_addons'),
@@ -151,7 +152,16 @@ def main():
         phase = 'prepare'
         try:
             for name in ('sp05-install', 'sp06-upgrade'): (ROOT / '.runtime' / ('sp06-preservation-' + name + '.log')).write_text('')
-            for phase, cmd in commands: subprocess.run(cmd, cwd=ROOT, env=dict(os.environ, MG_DB_NAME=database), check=True)
+            for phase, cmd in commands:
+                if phase == 'current_source_upgrade':
+                    if closure(ROOT / 'custom_addons') != modules:
+                        raise AssertionError('Target module dependencies changed while preparing the old-source fixture.')
+                    # The old-source install/seed never loads target addons.
+                    # Bind the actual target just before it is first loaded,
+                    # and require those exact bytes through upgrade/verification.
+                    source['target_custom_source_sha256'] = fingerprint(ROOT / 'custom_addons', modules)
+                    source['target_upgrade_started_at_utc'] = datetime.now(timezone.utc).isoformat()
+                subprocess.run(cmd, cwd=ROOT, env=dict(os.environ, MG_DB_NAME=database), check=True)
             if fingerprint(ROOT / 'custom_addons', modules) != source['target_custom_source_sha256']:
                 raise AssertionError('Current addon sources changed during the preservation rehearsal.')
             result = json.loads(args.report.read_text()); result.update(source)

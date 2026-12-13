@@ -10,6 +10,18 @@ from .common import CargoFixture
 
 @tagged('post_install', '-at_install')
 class TestCargoNativeCompatibility(CargoFixture, TransactionCase):
+    def test_new_native_forms_accept_only_an_empty_evidence_collection(self):
+        voyage = self._start(self._cargo_voyage())
+        for create in (self._tally, self._survey):
+            observation = create(voyage.cargo_ids, attachment_ids=[])
+            self.assertEqual(observation.state, 'draft')
+            self.assertTrue(observation.name)
+            self.assertTrue(observation.received_at)
+            self.assertFalse(observation.attachment_ids)
+            with self.assertRaises(ValidationError), self.cr.savepoint():
+                create(voyage.cargo_ids, attachment_ids=[Command.create({
+                    'name': 'Forbidden unsaved evidence', 'raw': b'not accepted'})])
+
     def test_later_loading_cannot_mask_an_earlier_negative_physical_balance(self):
         voyage = self._start(self._cargo_voyage())
         cargo = voyage.cargo_ids

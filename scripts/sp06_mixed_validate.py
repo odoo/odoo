@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--database', required=True)
+    parser.add_argument('--mode', choices=('install', 'upgrade'), default='install')
     args = parser.parse_args()
     if not re.fullmatch(r'mg_mms_sp06_mixed_test_[a-zA-Z0-9_]+', args.database):
         parser.error('Use a new disposable mg_mms_sp06_mixed_test_* database.')
@@ -29,15 +30,17 @@ def main():
         exists = cursor.fetchone() is not None
     connection.rollback()
     connection.close()
-    if exists:
+    if exists and args.mode == 'install':
         raise SystemExit('Mixed clean validation requires a NEW disposable database.')
+    if not exists and args.mode == 'upgrade':
+        raise SystemExit('Mixed upgrade requires an existing disposable test database.')
     modules = sorted(mixed_addon_closure())
     tests = [name for name in modules
              if list((ROOT / 'custom_addons' / name / 'tests').glob('test_*.py'))]
     fingerprint = source_fingerprint(modules)
     result_path = ROOT / '.runtime/sp06-mixed-result.json'
     log = ROOT / '.runtime/sp06-mixed-final.log'
-    result = {'database': args.database, 'passed': False,
+    result = {'database': args.database, 'mode': args.mode, 'passed': False,
         'custom_modules': modules, 'test_modules': tests,
         'custom_source_sha256_before': fingerprint,
         'started_at_utc': datetime.now(timezone.utc).isoformat(),
@@ -45,8 +48,9 @@ def main():
     result_path.parent.mkdir(exist_ok=True)
     result_path.write_text(json.dumps(result, indent=2) + '\n')
     log.write_text('')
+    selection = ['-i', 'mg_maritime_suite,mg_logistics_suite'] if args.mode == 'install' else ['-u', ','.join(modules)]
     command = ['bash', str(ROOT / 'scripts/runtime_odoo.sh'),
-        '-i', 'mg_maritime_suite,mg_logistics_suite', '--without-demo=True',
+        *selection, '--without-demo=True',
         '--test-enable', '--test-tags', ','.join('/' + name for name in tests),
         '--http-interface=127.0.0.1', '--http-port=18135', '--no-http',
         '--stop-after-init', '--logfile=' + str(log)]

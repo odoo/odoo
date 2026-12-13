@@ -159,6 +159,13 @@ class CargoObservation(models.AbstractModel):
             raise AccessError(_('Cargo observation identity, clocks and filing evidence are server controlled.'))
         defaults = self.default_get(list(business) + ['cargo_id'])
         for incoming in vals_list:
+            # Native web_save sends an empty evidence collection for a new
+            # form, even though uploads stay hidden until an ID exists.
+            # Accept that exact no-op only; attachment commands still fail
+            # the strict payload allowlist below and cannot create/rebind files.
+            if incoming.get('attachment_ids') == []:
+                incoming = {key: value for key, value in incoming.items()
+                            if key != 'attachment_ids'}
             if SERVER_FIELDS & incoming.keys():
                 raise AccessError(_('Cargo observation identity, clocks and filing evidence are server controlled.'))
             if set(incoming) - business - {'cargo_id', 'company_id'}:
