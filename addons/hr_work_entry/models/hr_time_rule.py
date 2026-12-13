@@ -154,6 +154,7 @@ class HrTimeRule(models.Model):
     _name = 'hr.time.rule'
     _description = "Time Rule"
     _order = 'sequence, id'
+    _clear_cache_name = 'default'
 
     name = fields.Char(required=True)
     description = fields.Text()
@@ -274,6 +275,16 @@ class HrTimeRule(models.Model):
         'OR apply_friday OR apply_saturday OR apply_sunday OR apply_on_public_holidays)',
         "A time rule must apply on at least one day or on public holidays.",
     )
+
+    @api.model
+    @api.ormcache('frozenset(self.env.companies.ids)')
+    def _has_active_time_rules(self):
+        return bool(self.sudo().search_count([
+            ('active', '=', True),
+            '|',
+                ('company_id', '=', False),
+                ('company_id', 'in', self.env.companies.ids),
+        ], limit=1))
 
     def copy_data(self, default=None):
         vals_list = super().copy_data(default)
