@@ -1,0 +1,91 @@
+name: MG-MMS SP07 ports and controlled documents
+
+'on':
+  pull_request:
+    paths:
+      - 'custom_addons/**'
+      - 'scripts/sp07_*'
+      - 'scripts/runtime_*'
+      - 'scripts/check_addons.py'
+      - 'scripts/mms_*'
+      - 'docs/sp07*'
+      - 'docs/requirements.json'
+      - '.github/workflows/mg-mms-sp07.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mg-mms-sp07-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  common-code:
+    name: Odoo19 SP07 ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [maritime, mixed]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: mg_test
+          POSTGRES_PASSWORD: ephemeral-ci-password
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mg_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      MG_DB_HOST: 127.0.0.1
+      MG_DB_PORT: '5432'
+      MG_DB_USER: mg_test
+      PGPASSWORD: ephemeral-ci-password
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Fetch exact owner-merged SP06 source
+        if: matrix.profile == 'maritime'
+        run: git fetch --no-tags --depth=1 origin 6e90cf7ccdc26623fbbe9b0894df340c31d502f3
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare native Python and patched-Qt PDF runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libpq-dev libxml2-dev libxslt1-dev libjpeg-dev zlib1g-dev libssl-dev libxrender1 libxext6 libfontconfig1 fonts-dejavu-core xfonts-75dpi xfonts-base
+          python3 scripts/runtime_setup.py
+      - name: Native closure installation and upgrade
+        run: .venv/bin/python scripts/sp07_validate.py --database mg_mms_sp07_test_ci_${{ matrix.profile }} --profile ${{ matrix.profile }}
+      - name: Physical appointment, issue and revision races
+        if: matrix.profile == 'maritime'
+        run: .venv/bin/python scripts/sp07_concurrency.py --database mg_mms_sp07_test_ci_maritime
+      - name: Preserve genuine released SP06 source facts and files
+        if: matrix.profile == 'maritime'
+        run: .venv/bin/python scripts/sp07_preservation.py --database mg_mms_sp07_preservation_test_ci
+      - name: Record acceptance boundary
+        run: |
+          echo 'Actual Odoo19 Community common-code installation, upgrade and native PDF tests.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Enterprise/Odoo.sh, real bank execution, legal eBL/signature and owner UAT remain separate gates.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mg-mms-sp07-${{ matrix.profile }}-evidence
+          path: |
+            .runtime/sp07-${{ matrix.profile }}-validation.json
+            .runtime/sp07-${{ matrix.profile }}-install.log
+            .runtime/sp07-${{ matrix.profile }}-upgrade.log
+            .runtime/sp07-concurrency.json
+            .runtime/sp07-preservation.json
+            .runtime/sp07-preservation-sp06-install.log
+            .runtime/sp07-preservation-sp07-upgrade.log
+          retention-days: 14

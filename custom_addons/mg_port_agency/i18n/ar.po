@@ -1,0 +1,2050 @@
+# Arabic translations for MG-MMS 19 Ports and Documents.
+# Copyright (C) 2026 MAJESTIC GLOBAL SHIPPING
+# This file is distributed under the same license as the MG-MMS 19 Ports and Documents project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: MG-MMS 19 Ports and Documents 19.0.7.0.0\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-13 00:00+0000\n"
+"PO-Revision-Date: 2026-12-13 00:00+0000\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=0 && "
+"n%100<=2 ? 4 : 5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.10.3\n"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.advance_form
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.invoice_form
+msgid "<span class=\"o_mg_cargo_eyebrow\">MAJESTIC GLOBAL · NATIVE ACCOUNTING REFERENCE</span>"
+msgstr "<span class=\"o_mg_cargo_eyebrow\">ماجيستك جلوبال · مرجع محاسبي أصلي</span>"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.appointment_form
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.fda_form model_terms:ir.ui.view,arch_db:mg_port_agency.pda_form
+msgid "<span class=\"o_mg_cargo_eyebrow\">MAJESTIC GLOBAL · PORT AGENCY</span>"
+msgstr "<span class=\"o_mg_cargo_eyebrow\">ماجيستك جلوبال · وكالة الميناء</span>"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.port_event_form
+msgid "<span class=\"o_mg_cargo_eyebrow\">MAJESTIC GLOBAL · PORT OPERATIONS</span>"
+msgstr "<span class=\"o_mg_cargo_eyebrow\">ماجيستك جلوبال · عمليات الميناء</span>"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:97
+msgid "A closed appointment requires a separate authorized financial correction workflow."
+msgstr "يتطلب تعيين الوكيل المغلق مسار تصحيح مالي مستقلًا ومعتمدًا."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:270
+msgid "A current independently approved active agency appointment is required."
+msgstr "يلزم تعيين وكيل ساري ونشط ومعتمد بصورة مستقلة."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/events.py:45
+msgid "A filed port fact requires its actual port call and source reference."
+msgstr "تتطلب واقعة الميناء المسجلة زيارة الميناء الفعلية ومرجع المصدر."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:546
+msgid "A finance actor must independently review the actual FDA source."
+msgstr "يجب أن يراجع مسؤول مالي الحساب النهائي الفعلي بصورة مستقلة."
+
+#. module: mg_port_agency
+#: model:ir.model.constraint,message:mg_port_agency.constraint_mg_port_agent_advance_payment_unique
+msgid "A native payment has one agency reference; do not count it twice."
+msgstr "للدفعة الأصلية مرجع وكالة واحد؛ لا تحتسبها مرتين."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/events.py:30
+msgid "A port-service fact must belong to its source voyage."
+msgstr "يجب أن تنتمي واقعة خدمة الميناء إلى رحلة مصدرها."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/events.py:32
+msgid "A port-service fact must retain its source port."
+msgstr "يجب أن تحتفظ واقعة خدمة الميناء بميناء مصدرها."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:134
+msgid "A supplier or its related contact cannot approve its agency claim."
+msgstr "لا يجوز للمورد أو جهة اتصاله المرتبطة اعتماد مطالبته لدى الوكيل."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:20
+msgid "A supplier or its related contact cannot perform independent agency finance review."
+msgstr "لا يجوز للمورد أو جهة اتصاله المرتبطة إجراء المراجعة المالية المستقلة للوكالة."
+
+#. module: mg_port_agency
+#: model:ir.model.constraint,message:mg_port_agency.constraint_mg_port_invoice_reference_invoice_unique
+msgid "A whole supplier bill belongs to one agency claim; split allocation is not implemented here."
+msgstr "تتبع فاتورة المورد الكاملة مطالبة وكالة واحدة؛ توزيع الفاتورة الجزئي غير منفذ هنا."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:118
+msgid "Account appointment and agent bindings are permanent."
+msgstr "روابط تعيين الحساب والوكيل دائمة."
+
+#. module: mg_port_agency
+#: model:ir.model.fields.selection,name:mg_port_agency.selection__mg_port_fda__state__financial_review
+msgid "Accounting Reviewed"
+msgstr "تمت المراجعة المحاسبية"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:559
+msgid "Accounting review history cannot be deleted."
+msgstr "لا يمكن حذف سجل المراجعة المحاسبية."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:556
+msgid "Accounting review history cannot be overwritten."
+msgstr "لا يمكن استبدال سجل المراجعة المحاسبية."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:265
+msgid "Accounting review requires access to every referenced native financial record."
+msgstr "تتطلب المراجعة المحاسبية الوصول إلى جميع السجلات المالية الأصلية المشار إليها."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:540
+msgid "Accounting reviews are produced only by the typed source action."
+msgstr "تُنشأ المراجعات المحاسبية من إجراء المصدر المحدد فقط."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:465
+msgid "Accounting-reviewed references are locked."
+msgstr "تُقفل المراجع التي تمت مراجعتها محاسبيًا."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:472
+msgid "Accounting-reviewed references are permanent."
+msgstr "مراجع المراجعة المحاسبية دائمة."
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__message_needaction
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__message_needaction
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__message_needaction
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__message_needaction
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__message_needaction
+msgid "Action Needed"
+msgstr "يتطلب إجراءً"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.appointment_form
+msgid "Activate Appointment"
+msgstr "تفعيل تعيين الوكيل"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__activated_at
+msgid "Activated At"
+msgstr "وقت التفعيل"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__activated_by_id
+msgid "Activated By"
+msgstr "فعّل بواسطة"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__active
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__active
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__active
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__active
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__active
+msgid "Active"
+msgstr "نشط"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__activity_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__activity_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__activity_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__activity_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__activity_ids
+msgid "Activities"
+msgstr "الأنشطة"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__activity_exception_decoration
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__activity_exception_decoration
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__activity_exception_decoration
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__activity_exception_decoration
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "تمييز استثناء النشاط"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__activity_state
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__activity_state
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__activity_state
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__activity_state
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__activity_state
+msgid "Activity State"
+msgstr "حالة النشاط"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__activity_type_icon
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__activity_type_icon
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__activity_type_icon
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__activity_type_icon
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "أيقونة نوع النشاط"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_accounting_review__actor_id
+msgid "Actor"
+msgstr "المنفّذ"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_voyage_event__service_end_at
+msgid "Actual Service End"
+msgstr "نهاية الخدمة الفعلية"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/security.py:83
+msgid "Add agency evidence only to a permitted draft."
+msgstr "أضف أدلة الوكالة إلى مسودة مسموح بها فقط."
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__advance_ids
+msgid "Advance"
+msgstr "سلفة"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.pda_form
+msgid "Advance References"
+msgstr "مراجع السلف"
+
+#. module: mg_port_agency
+#: model:ir.actions.act_window,name:mg_port_agency.action_appointment
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_voyage_port_call__agency_appointment_ids
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.appointment_form
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.appointment_list
+msgid "Agency Appointment"
+msgstr "تعيين الوكيل"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:59 model:ir.ui.menu,name:mg_port_agency.menu_appointment
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.port_call_agency_buttons
+msgid "Agency Appointments"
+msgstr "تعيينات الوكلاء"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.appointment_form
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.fda_form model_terms:ir.ui.view,arch_db:mg_port_agency.pda_form
+msgid "Agency Authority"
+msgstr "صلاحية الوكالة"
+
+#. module: mg_port_agency
+#: model:res.groups,name:mg_port_agency.group_agency_finance
+msgid "Agency Financial Review"
+msgstr "المراجعة المالية للوكالة"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.appointment_form
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.fda_form model_terms:ir.ui.view,arch_db:mg_port_agency.pda_form
+msgid "Agency Terms"
+msgstr "شروط الوكالة"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:249
+msgid "Agency activation requires the agency manager role."
+msgstr "يتطلب تفعيل الوكالة دور مدير الوكالة."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:237
+msgid "Agency appointment approval requires the agency manager role."
+msgstr "يتطلب اعتماد تعيين الوكيل دور مدير الوكالة."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:309
+msgid "Agency cancellation requires the agency manager role."
+msgstr "يتطلب إلغاء الوكالة دور مدير الوكالة."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:281
+msgid "Agency case closure requires the agency manager role."
+msgstr "يتطلب إقفال حالة الوكالة دور مدير الوكالة."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:380
+msgid "Agency charge bindings and calculated totals cannot be overwritten."
+msgstr "لا يمكن استبدال روابط تكاليف الوكالة والإجماليات المحتسبة."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:292
+msgid "Agency closure requires access to all related account sources."
+msgstr "يتطلب إقفال الوكالة الوصول إلى جميع مصادر الحسابات المرتبطة."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:300
+msgid "Agency closure requires access to all related final claims."
+msgstr "يتطلب إقفال الوكالة الوصول إلى جميع المطالبات النهائية المرتبطة."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:115
+msgid "Agency company must match the port call."
+msgstr "يجب أن تطابق شركة الوكالة شركة زيارة الميناء."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/security.py:106 code:addons/mg_port_agency/models/security.py:128
+msgid "Agency evidence must contain stored binary bytes."
+msgstr "يجب أن تحتوي أدلة الوكالة على بيانات ثنائية محفوظة."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:145
+msgid "Agency evidence needs private stored bytes matching its checksum."
+msgstr "تتطلب أدلة الوكالة بيانات خاصة محفوظة تطابق بصمتها."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/security.py:80
+msgid "Agency evidence requires a saved source."
+msgstr "تتطلب أدلة الوكالة مصدرًا محفوظًا."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:30 code:addons/mg_port_agency/models/agency.py:35
+msgid "Agency integrity revisions are server controlled."
+msgstr "يتحكم الخادم في إصدارات سلامة الوكالة."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:107
+msgid "Agency provenance and approval evidence are server controlled."
+msgstr "يتحكم الخادم في مصدر بيانات الوكالة وأدلة اعتمادها."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:121
+msgid "Agency references are generated by the server."
+msgstr "ينشئ الخادم مراجع الوكالة."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:131
+msgid "Agency source bindings and provenance are permanent."
+msgstr "روابط مصدر الوكالة وبيانات منشئها دائمة."
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_voyage_event__agency_reference
+msgid "Agent / Port Reference"
+msgstr "مرجع الوكيل / الميناء"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_charge_mixin__unit_price
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda_line__unit_price
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda_line__unit_price
+msgid "All-Inclusive Quoted / Claimed Unit Amount"
+msgstr "مبلغ الوحدة الشامل المعروض / المطالب به"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.fda_form model_terms:ir.ui.view,arch_db:mg_port_agency.pda_form
+msgid ""
+"All-inclusive quotation or agent-claim amounts are separate from native invoice recognition. This table "
+"does not calculate tax or reserve a budget balance."
+msgstr ""
+"تختلف مبالغ عرض الوكيل أو مطالبته الشاملة عن إثبات الفاتورة الأصلية. لا يحتسب هذا الجدول الضريبة ولا يحجز "
+"رصيد موازنة."
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__amount
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__amount
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_charge_mixin__amount
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda_line__amount
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda_line__amount
+msgid "Amount"
+msgstr "مبلغ"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:319
+msgid "An accounting-reviewed final claim is permanent; use a subsequent financial correction workflow."
+msgstr "المطالبة النهائية التي تمت مراجعتها محاسبيًا دائمة؛ استخدم مسار تصحيح مالي لاحقًا."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:174
+msgid "An approved economic version cannot be reset to mutable draft."
+msgstr "لا يمكن إعادة الإصدار المالي المعتمد إلى مسودة قابلة للتعديل."
+
+#. module: mg_port_agency
+#: model:ir.model.fields.selection,name:mg_port_agency.selection__mg_port_agency_appointment__state__in_progress
+msgid "Appointed"
+msgstr "تم تعيين الوكيل"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__partner_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__partner_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__partner_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__partner_id
+msgid "Appointed Agent"
+msgstr "الوكيل المعيّن"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__appointment_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__appointment_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__appointment_id
+msgid "Appointment"
+msgstr "الموعد"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:213
+msgid "Appointment approval does not grant a financial amount."
+msgstr "لا يمنح اعتماد تعيين الوكيل تفويضًا بمبلغ مالي."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:223
+msgid "Appointment approval has no independent financial amount or currency."
+msgstr "لا يتضمن اعتماد تعيين الوكيل مبلغًا أو عملة ماليين مستقلين."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:230
+msgid "Appointment end cannot precede its effective start."
+msgstr "لا يجوز أن تسبق نهاية التعيين تاريخ بدء سريانه."
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__approval_budget_reference
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__approval_budget_reference
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__approval_budget_reference
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__approval_budget_reference
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__approval_budget_reference
+msgid "Approval Budget Reference"
+msgstr "مرجع الموازنة للاعتماد"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__approval_content_revision
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__approval_content_revision
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__approval_content_revision
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__approval_content_revision
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__approval_content_revision
+msgid "Approval Content Revision"
+msgstr "رقم مراجعة محتوى الاعتماد"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__approval_deadline
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__approval_deadline
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__approval_deadline
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__approval_deadline
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__approval_deadline
+msgid "Approval Deadline"
+msgstr "الموعد النهائي للاعتماد"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__approval_department_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__approval_department_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__approval_department_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__approval_department_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__approval_department_id
+msgid "Approval Department"
+msgstr "إدارة الاعتماد"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__approval_emergency_reason
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__approval_emergency_reason
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__approval_emergency_reason
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__approval_emergency_reason
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__approval_emergency_reason
+msgid "Approval Emergency Reason"
+msgstr "سبب طلب اعتماد الطوارئ"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.appointment_form
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.fda_form model_terms:ir.ui.view,arch_db:mg_port_agency.pda_form
+msgid "Approval Evidence"
+msgstr "أدلة الاعتماد"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__approval_fx_date
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__approval_fx_date
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__approval_fx_date
+msgid "Approval Fx Date"
+msgstr "تاريخ صرف العملة عند الاعتماد"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__approval_fx_rate
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__approval_fx_rate
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__approval_fx_rate
+msgid "Approval Fx Rate"
+msgstr "سعر صرف العملة عند الاعتماد"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__approval_policy_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__approval_policy_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__approval_policy_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__approval_policy_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__approval_policy_id
+msgid "Approval Policy"
+msgstr "سياسة الاعتماد"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__approval_quorum
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__approval_quorum
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__approval_quorum
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__approval_quorum
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__approval_quorum
+msgid "Approval Quorum"
+msgstr "نصاب الاعتماد"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__approval_request_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__approval_request_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__approval_request_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__approval_request_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__approval_request_id
+msgid "Approval Request"
+msgstr "طلب الاعتماد"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__approval_resume_state
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__approval_resume_state
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__approval_resume_state
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__approval_resume_state
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__approval_resume_state
+msgid "Approval Resume State"
+msgstr "الحالة التشغيلية المحفوظة لإعادة الاعتماد"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__approval_revision
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__approval_revision
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__approval_revision
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__approval_revision
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__approval_revision
+msgid "Approval Revision"
+msgstr "إصدار الاعتماد"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__approval_risk_level
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__approval_risk_level
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__approval_risk_level
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__approval_risk_level
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__approval_risk_level
+msgid "Approval Risk Level"
+msgstr "مستوى مخاطر الاعتماد"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__approval_approver_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__approval_approver_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__approval_approver_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__approval_approver_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__approval_approver_ids
+msgid "Approval Route"
+msgstr "مسار الاعتماد"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__approval_sequential
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__approval_sequential
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__approval_sequential
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__approval_sequential
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__approval_sequential
+msgid "Approval Sequential"
+msgstr "اعتماد متسلسل"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__approval_snapshot
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__approval_snapshot
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__approval_snapshot
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__approval_snapshot
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__approval_snapshot
+msgid "Approval Snapshot"
+msgstr "النسخة الثابتة للاعتماد"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__approval_snapshot_hash
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__approval_snapshot_hash
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__approval_snapshot_hash
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__approval_snapshot_hash
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__approval_snapshot_hash
+msgid "Approval Snapshot Hash"
+msgstr "بصمة النسخة الثابتة للاعتماد"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__approval_valid
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__approval_valid
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__approval_valid
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__approval_valid
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__approval_valid
+msgid "Approval Valid"
+msgstr "الاعتماد ساري"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__approval_vote_user_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__approval_vote_user_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__approval_vote_user_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__approval_vote_user_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__approval_vote_user_ids
+msgid "Approval Vote User"
+msgstr "المستخدم المعتمِد"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__approval_voyage_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__approval_voyage_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__approval_voyage_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__approval_voyage_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__approval_voyage_id
+msgid "Approval Voyage"
+msgstr "رحلة الاعتماد"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.appointment_form
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.fda_form model_terms:ir.ui.view,arch_db:mg_port_agency.pda_form
+msgid "Approve"
+msgstr "اعتماد"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__approval_voter_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__approval_voter_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__approval_voter_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__approval_voter_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__approval_voter_ids
+msgid "Approved By"
+msgstr "اعتمد بواسطة"
+
+#. module: mg_port_agency
+#: model:ir.model.fields.selection,name:mg_port_agency.selection__mg_voyage_event__agency_event_kind__arrival_notice
+msgid "Arrival Notification"
+msgstr "إشعار الوصول"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:441
+msgid "Attach native accounting references before recording the accounting review."
+msgstr "أرفق مراجع المحاسبة الأصلية قبل تسجيل المراجعة المحاسبية."
+
+#. module: mg_port_agency
+#: model:ir.model,name:mg_port_agency.model_ir_attachment
+msgid "Attachment"
+msgstr "مرفق"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__message_attachment_count
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__message_attachment_count
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__message_attachment_count
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__message_attachment_count
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__message_attachment_count
+msgid "Attachment Count"
+msgstr "عدد المرفقات"
+
+#. module: mg_port_agency
+#: model:ir.model.fields.selection,name:mg_port_agency.selection__mg_voyage_event__agency_event_kind__berthing
+msgid "Berthing"
+msgstr "الرسو"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.fda_form
+msgid "Bill References"
+msgstr "مراجع الفواتير"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.appointment_form
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.fda_form model_terms:ir.ui.view,arch_db:mg_port_agency.pda_form
+msgid "Cancel"
+msgstr "إلغاء"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.appointment_form
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.fda_form model_terms:ir.ui.view,arch_db:mg_port_agency.pda_form
+msgid "Cancel this source while retaining its approval and stored evidence history?"
+msgstr "هل تريد إلغاء هذا المصدر مع الاحتفاظ بسجل اعتماده وأدلته المحفوظة؟"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:113
+msgid "Cancelled port operations cannot receive new agency documents."
+msgstr "لا يمكن إضافة مستندات وكالة إلى عمليات ميناء ملغاة."
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__captured_vessel_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__captured_vessel_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__captured_vessel_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__captured_vessel_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__captured_vessel_ids
+msgid "Captured Vessel"
+msgstr "السفينة المحفوظة في النطاق"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/security.py:134
+msgid "Captured agency evidence cannot be deleted."
+msgstr "لا يمكن حذف أدلة الوكالة المحفوظة عند الاعتماد."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/security.py:118
+msgid "Captured agency evidence is permanent. Preserve its original bytes and binding."
+msgstr "أدلة الوكالة المحفوظة دائمة. احتفظ ببياناتها الأصلية وروابطها."
+
+#. module: mg_port_agency
+#: model:ir.model.fields.selection,name:mg_port_agency.selection__mg_voyage_event__agency_event_kind__cargo_handling
+msgid "Cargo Handling"
+msgstr "مناولة البضائع"
+
+#. module: mg_port_agency
+#: model:ir.model.fields.selection,name:mg_port_agency.selection__mg_port_fda__state__closed
+msgid "Case Closed"
+msgstr "أُقفلت الحالة"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:371
+msgid "Charge company, currency and total come from its source."
+msgstr "تُستمد شركة التكلفة وعملتها وإجماليها من مصدرها."
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__variance
+msgid "Claim vs PDA Variance"
+msgstr "فرق المطالبة عن الحساب التقديري"
+
+#. module: mg_port_agency
+#: model:ir.model,name:mg_port_agency.model_mg_port_fda_line
+msgid "Claimed Port Service"
+msgstr "خدمة ميناء مطالب بها"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.appointment_form
+msgid "Close Agency Case"
+msgstr "إقفال حالة الوكالة"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.fda_form
+msgid "Close Reviewed Claim"
+msgstr "إقفال المطالبة المراجعة"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:285
+msgid "Close an activated appointment only after actual port departure."
+msgstr "أقفل تعيين الوكيل المفعل بعد المغادرة الفعلية للميناء فقط."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:302
+msgid "Close the accounting-reviewed final claims before closing the agency appointment."
+msgstr "أقفل المطالبات النهائية المراجعة محاسبيًا قبل إقفال تعيين الوكيل."
+
+#. module: mg_port_agency
+#: model:ir.model.fields.selection,name:mg_port_agency.selection__mg_port_agency_appointment__state__closed
+msgid "Closed"
+msgstr "مغلق"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:439
+msgid "Closed agency cases cannot receive another advance reference."
+msgstr "لا تقبل حالات الوكالة المغلقة مرجع سلفة إضافيًا."
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__company_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_accounting_review__company_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__company_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agent_advance__company_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__company_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_charge_mixin__company_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__company_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda_line__company_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_invoice_reference__company_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__company_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda_line__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:144
+msgid "Configure a dated native currency rate before financial approval; no implicit 1:1 conversion is permitted."
+msgstr "هيئ سعر صرف أصليًا مؤرخًا قبل الاعتماد المالي؛ لا يُسمح بتحويل ضمني بنسبة 1:1."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:124
+msgid "Configure an agency document sequence before creating records."
+msgstr "هيئ تسلسل مستندات الوكالة قبل إنشاء السجلات."
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__contract_reference
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__contract_reference
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__contract_reference
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__contract_reference
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__contract_reference
+msgid "Contract Reference"
+msgstr "مرجع العقد"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_charge_mixin__cost_category_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda_line__cost_category_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda_line__cost_category_id
+msgid "Cost Category"
+msgstr "فئة التكلفة"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_accounting_review__create_uid
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__create_uid
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agent_advance__create_uid
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__create_uid
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda_line__create_uid
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_invoice_reference__create_uid
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__create_uid
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda_line__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_accounting_review__create_date
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__create_date
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agent_advance__create_date
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__create_date
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda_line__create_date
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_invoice_reference__create_date
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__create_date
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda_line__create_date
+msgid "Created on"
+msgstr "تاريخ الإنشاء"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__currency_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__currency_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agent_advance__currency_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__currency_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_charge_mixin__currency_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__currency_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda_line__currency_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_invoice_reference__currency_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__currency_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda_line__currency_id
+msgid "Currency"
+msgstr "العملة"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:150
+msgid "Describe the agent reference and quoted or claimed charges before submission."
+msgstr "أدخل مرجع الوكيل والخدمات المعروضة أو المطالب بها قبل الإرسال."
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__description
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__description
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__description
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_charge_mixin__description
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__description
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda_line__description
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__description
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda_line__description
+msgid "Description"
+msgstr "الوصف"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_ir_attachment__display_name
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__display_name
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_accounting_review__display_name
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__display_name
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agent_advance__display_name
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__display_name
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_charge_mixin__display_name
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__display_name
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda_line__display_name
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_finance_reference_mixin__display_name
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_invoice_reference__display_name
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__display_name
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda_line__display_name
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_voyage_event__display_name
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_voyage_port_call__display_name
+#: model:ir.model.fields,field_description:mg_port_agency.field_res_users__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:94
+msgid "Economic terms are locked. Preserve the approved version and prepare a new document."
+msgstr "الشروط المالية مقفلة. احتفظ بالإصدار المعتمد وأعد مستندًا جديدًا."
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__effective_from
+msgid "Effective From"
+msgstr "نافذة من"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__effective_until
+msgid "Effective Until"
+msgstr "نافذة حتى"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/security.py:108 code:addons/mg_port_agency/models/security.py:126
+msgid "Evidence company must match its agency source."
+msgstr "يجب أن تطابق شركة الدليل شركة مصدر الوكالة."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/security.py:98 code:addons/mg_port_agency/models/security.py:101
+#: code:addons/mg_port_agency/models/security.py:114
+msgid "Evidence freeze provenance is server controlled."
+msgstr "يتحكم الخادم في بيانات تجميد الأدلة."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:451 code:addons/mg_port_agency/models/accounts.py:461
+msgid "Explain the association with the original native accounting record."
+msgstr "اشرح الارتباط بالسجل المحاسبي الأصلي."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:250
+msgid "Explain the difference between the final claim and its PDA."
+msgstr "اشرح الفرق بين المطالبة النهائية وحسابها التقديري."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:104
+msgid "FDA and PDA currencies must match."
+msgstr "يجب أن تتطابق عملتا الحساب النهائي والحساب التقديري."
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_accounting_review__fda_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda_line__fda_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_invoice_reference__fda_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__fda_ids
+msgid "Fda"
+msgstr "الحساب النهائي"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_voyage_event__agency_event_kind
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.port_event_form
+msgid "Filed Port Fact"
+msgstr "واقعة ميناء مسجلة"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/events.py:69
+msgid "Filed Port Facts and Services"
+msgstr "وقائع الميناء وخدماته المسجلة"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/events.py:54
+msgid "Filed port facts are immutable; append a separately referenced correction fact."
+msgstr "وقائع الميناء المسجلة غير قابلة للتعديل؛ أضف واقعة تصحيح بمرجع مستقل."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/events.py:49
+msgid "Filed port facts require actual ordered times, not future service estimates."
+msgstr "تتطلب وقائع الميناء المسجلة أوقاتًا فعلية مرتبة، وليست تقديرات خدمات مستقبلية."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/events.py:27
+msgid "Filed port facts retain their original actor and recording clock."
+msgstr "تحتفظ وقائع الميناء المسجلة بمنشئها الأصلي ووقت تسجيلها."
+
+#. module: mg_port_agency
+#: model:ir.ui.menu,name:mg_port_agency.menu_fda model_terms:ir.ui.view,arch_db:mg_port_agency.pda_form
+msgid "Final Claims"
+msgstr "المطالبات النهائية"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:183
+msgid "Final Disbursement Accounts"
+msgstr "الحسابات النهائية لمصروفات الميناء"
+
+#. module: mg_port_agency
+#: model:ir.actions.act_window,name:mg_port_agency.action_fda
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.fda_form model_terms:ir.ui.view,arch_db:mg_port_agency.fda_list
+msgid "Final Disbursement Claim"
+msgstr "مطالبة المصروفات النهائية"
+
+#. module: mg_port_agency
+#: model:ir.model,name:mg_port_agency.model_mg_port_fda
+msgid "Final Port Disbursement Claim"
+msgstr "المطالبة النهائية لمصروفات الميناء"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:147
+msgid "Financial approval requires a finite positive native conversion rate."
+msgstr "يتطلب الاعتماد المالي سعر تحويل أصليًا محدودًا وموجبًا."
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__message_follower_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__message_follower_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__message_follower_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__message_follower_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__message_follower_ids
+msgid "Followers"
+msgstr "المتابعون"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__message_partner_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__message_partner_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__message_partner_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__message_partner_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "المتابعون من جهات الاتصال"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_account_mixin__activity_type_icon
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_agency_appointment__activity_type_icon
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_approval_mixin__activity_type_icon
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_fda__activity_type_icon
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_pda__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "أيقونة من Font Awesome، مثل fa-tasks"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.fda_form model_terms:ir.ui.view,arch_db:mg_port_agency.pda_form
+msgid "Gross"
+msgstr "الإجمالي الشامل"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__has_message
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__has_message
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__has_message
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__has_message
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__has_message
+msgid "Has Message"
+msgstr "توجد رسالة"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_ir_attachment__id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_accounting_review__id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agent_advance__id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_charge_mixin__id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda_line__id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_finance_reference_mixin__id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_invoice_reference__id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda_line__id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_voyage_event__id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_voyage_port_call__id
+#: model:ir.model.fields,field_description:mg_port_agency.field_res_users__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__activity_exception_icon
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__activity_exception_icon
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__activity_exception_icon
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__activity_exception_icon
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__activity_exception_icon
+msgid "Icon"
+msgstr "الأيقونة"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_account_mixin__activity_exception_icon
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_agency_appointment__activity_exception_icon
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_approval_mixin__activity_exception_icon
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_fda__activity_exception_icon
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_pda__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "أيقونة تشير إلى نشاط استثنائي."
+
+#. module: mg_port_agency
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_account_mixin__message_needaction
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_agency_appointment__message_needaction
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_approval_mixin__message_needaction
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_fda__message_needaction
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_pda__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "عند تفعيل هذا الخيار، تتطلب الرسائل الجديدة انتباهك."
+
+#. module: mg_port_agency
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_account_mixin__message_has_error
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_account_mixin__message_has_sms_error
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_agency_appointment__message_has_error
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_agency_appointment__message_has_sms_error
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_approval_mixin__message_has_error
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_approval_mixin__message_has_sms_error
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_fda__message_has_error
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_fda__message_has_sms_error
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_pda__message_has_error
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_pda__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "عند تفعيل هذا الخيار، توجد رسائل تعذر تسليمها."
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.fda_form
+msgid "Immutable Accounting Review"
+msgstr "مراجعة محاسبية غير قابلة للتعديل"
+
+#. module: mg_port_agency
+#: model:ir.model,name:mg_port_agency.model_mg_port_accounting_review
+msgid "Immutable Independent Agency Accounting Review"
+msgstr "مراجعة محاسبية مستقلة ودائمة للوكالة"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.fda_form
+msgid "Independent Accounting Review"
+msgstr "المراجعة المحاسبية المستقلة"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_accounting_review__invoice_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_invoice_reference__invoice_id
+msgid "Invoice"
+msgstr "الفاتورة"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__invoice_reference_ids
+msgid "Invoice Reference"
+msgstr "مرجع الفاتورة"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__message_is_follower
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__message_is_follower
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__message_is_follower
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__message_is_follower
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__message_is_follower
+msgid "Is Follower"
+msgstr "متابع"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:198
+msgid "Keep a PDA with financial references or final claims as permanent history."
+msgstr "احتفظ بالحساب التقديري ذي المراجع المالية أو المطالبات النهائية كسجل دائم."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/events.py:60
+msgid "Keep filed port-service facts as operational history."
+msgstr "احتفظ بوقائع خدمات الميناء المسجلة ضمن السجل التشغيلي."
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_accounting_review__write_uid
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__write_uid
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agent_advance__write_uid
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__write_uid
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda_line__write_uid
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_invoice_reference__write_uid
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__write_uid
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda_line__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_accounting_review__write_date
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__write_date
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agent_advance__write_date
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__write_date
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda_line__write_date
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_invoice_reference__write_date
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__write_date
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda_line__write_date
+msgid "Last Updated on"
+msgstr "تاريخ آخر تحديث"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__line_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__line_ids
+msgid "Line"
+msgstr "البند"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__message_has_error
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__message_has_error
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__message_has_error
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__message_has_error
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__message_has_error
+msgid "Message Delivery error"
+msgstr "خطأ في تسليم الرسالة"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__message_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__message_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__message_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__message_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__message_ids
+msgid "Messages"
+msgstr "الرسائل"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_ir_attachment__mg_agency_frozen
+#: model:ir.model.fields,field_description:mg_port_agency.field_product_document__mg_agency_frozen
+#: model:ir.model.fields,field_description:mg_port_agency.field_quotation_document__mg_agency_frozen
+msgid "Mg Agency Frozen"
+msgstr "دليل وكالة مجمد"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_voyage_port_call__mg_agency_revision
+msgid "Mg Agency Revision"
+msgstr "إصدار سلامة الوكالة"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__my_activity_date_deadline
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__my_activity_date_deadline
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__my_activity_date_deadline
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__my_activity_date_deadline
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "الموعد النهائي لنشاطي"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__name
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__name
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__name
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__name
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_invoice_reference__amount
+msgid "Native Bill Gross Total"
+msgstr "إجمالي فاتورة المورد الأصلية"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:230
+msgid "Native Bill References"
+msgstr "مراجع الفواتير الأصلية"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.pda_form
+msgid "Native Payments"
+msgstr "المدفوعات الأصلية"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agent_advance__amount
+msgid "Native Registered Amount"
+msgstr "المبلغ المسجل أصليًا"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.invoice_form
+msgid "Native Supplier Bill Reference"
+msgstr "مرجع فاتورة المورد الأصلية"
+
+#. module: mg_port_agency
+#: model:ir.model,name:mg_port_agency.model_mg_port_invoice_reference
+msgid "Native Supplier Bill for an Agency Claim"
+msgstr "فاتورة المورد الأصلية لمطالبة وكالة"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.fda_form
+msgid "Native Supplier Bills"
+msgstr "فواتير المورد الأصلية"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:305
+msgid "Native accounting references changed; append another accounting review."
+msgstr "تغيرت المراجع المحاسبية الأصلية؛ أضف مراجعة محاسبية أخرى."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:459
+msgid "Native financial bindings and factual snapshots are permanent."
+msgstr "الروابط المالية الأصلية واللقطات الواقعية دائمة."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:433
+msgid "Native financial reference facts are generated from authorized Accounting records."
+msgstr "تُنشأ حقائق المرجع المالي من سجلات محاسبية أصلية مصرح بها."
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__activity_calendar_event_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__activity_calendar_event_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__activity_calendar_event_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__activity_calendar_event_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "حدث التقويم للنشاط التالي"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__activity_date_deadline
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__activity_date_deadline
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__activity_date_deadline
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__activity_date_deadline
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "الموعد النهائي للنشاط التالي"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__activity_summary
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__activity_summary
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__activity_summary
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__activity_summary
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__activity_summary
+msgid "Next Activity Summary"
+msgstr "ملخص النشاط التالي"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__activity_type_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__activity_type_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__activity_type_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__activity_type_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__activity_type_id
+msgid "Next Activity Type"
+msgstr "نوع النشاط التالي"
+
+#. module: mg_port_agency
+#: model:ir.model.fields.selection,name:mg_port_agency.selection__mg_voyage_event__agency_event_kind__nor
+msgid "Notice of Readiness"
+msgstr "إشعار الجاهزية"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__message_needaction_counter
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__message_needaction_counter
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__message_needaction_counter
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__message_needaction_counter
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__message_needaction_counter
+msgid "Number of Actions"
+msgstr "عدد الإجراءات"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__message_has_error_counter
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__message_has_error_counter
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__message_has_error_counter
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__message_has_error_counter
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__message_has_error_counter
+msgid "Number of errors"
+msgstr "عدد الأخطاء"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_account_mixin__message_needaction_counter
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_agency_appointment__message_needaction_counter
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_approval_mixin__message_needaction_counter
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_fda__message_needaction_counter
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_pda__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "عدد الرسائل التي تتطلب إجراءً"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_account_mixin__message_has_error_counter
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_agency_appointment__message_has_error_counter
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_approval_mixin__message_has_error_counter
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_fda__message_has_error_counter
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_pda__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "عدد الرسائل التي تعذر تسليمها"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/security.py:91
+msgid "Only agency-source evidence uses this freeze marker."
+msgstr "يقتصر مؤشر التجميد هذا على أدلة مصدر الوكالة."
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.appointment_form
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.fda_form model_terms:ir.ui.view,arch_db:mg_port_agency.pda_form
+msgid "Operational Source"
+msgstr "المصدر التشغيلي"
+
+#. module: mg_port_agency
+#: model:ir.model,name:mg_port_agency.model_mg_port_finance_reference_mixin
+msgid "Original Native Accounting Reference"
+msgstr "مرجع محاسبي أصلي"
+
+#. module: mg_port_agency
+#: model:ir.model.fields.selection,name:mg_port_agency.selection__mg_voyage_event__agency_event_kind__service
+msgid "Other Port Service"
+msgstr "خدمة ميناء أخرى"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.appointment_form
+msgid "PDA Records"
+msgstr "سجلات الحساب التقديري"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__partner_id
+msgid "Partner"
+msgstr "الشريك"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_accounting_review__payment_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agent_advance__payment_id
+msgid "Payment"
+msgstr "الدفع"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__pda_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agent_advance__pda_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__pda_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda_line__pda_id
+msgid "Pda"
+msgstr "الحساب التقديري"
+
+#. module: mg_port_agency
+#: model:ir.model.fields.selection,name:mg_port_agency.selection__mg_voyage_event__agency_event_kind__pilotage
+msgid "Pilotage"
+msgstr "الإرشاد البحري"
+
+#. module: mg_port_agency
+#: model:res.groups,name:mg_port_agency.group_agency_manager
+msgid "Port Agency Manager"
+msgstr "مدير وكالة الميناء"
+
+#. module: mg_port_agency
+#: model:res.groups,name:mg_port_agency.group_agency_user
+msgid "Port Agency Operations"
+msgstr "عمليات وكالة الميناء"
+
+#. module: mg_port_agency
+#: model:ir.model,name:mg_port_agency.model_mg_port_account_mixin
+msgid "Port Agency Quote or Claim"
+msgstr "عرض أو مطالبة وكالة الميناء"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__port_call_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__port_call_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__port_call_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__port_call_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__port_call_id
+msgid "Port Call"
+msgstr "زيارة الميناء"
+
+#. module: mg_port_agency
+#: model:ir.model.fields.selection,name:mg_port_agency.selection__mg_voyage_event__agency_event_kind__clearance
+msgid "Port Clearance"
+msgstr "تصريح مغادرة الميناء"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.port_call_agency_buttons
+msgid "Port Facts and Services"
+msgstr "وقائع الميناء وخدماته"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:353
+msgid "Port charge quantities and unit amounts must be finite and nonnegative, with positive quantity."
+msgstr "يجب أن تكون كميات خدمات الميناء وأسعار وحداتها محدودة وغير سالبة، مع كمية موجبة."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:346
+msgid "Port charge totals must be finite."
+msgstr "يجب أن تكون إجماليات تكاليف الميناء محدودة."
+
+#. module: mg_port_agency
+#: model:ir.ui.menu,name:mg_port_agency.menu_agency
+msgid "Ports and Agencies"
+msgstr "الموانئ والوكلاء"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:179
+msgid "Preserve agency documents and their approval history."
+msgstr "احتفظ بمستندات الوكالة وسجل اعتمادها."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:43
+msgid "Preserve port identities and agents with approved agency history. Create a replacement authorized port plan."
+msgstr "احتفظ بهويات الموانئ والوكلاء المرتبطين بتاريخ وكالة معتمد. أنشئ خطة ميناء بديلة ومعتمدة."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:498
+msgid "Preserve registered agent payment references as history."
+msgstr "احتفظ بمراجع مدفوعات الوكلاء المسجلة ضمن السجل التاريخي."
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_charge_mixin__product_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda_line__product_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda_line__product_id
+msgid "Product"
+msgstr "المنتج"
+
+#. module: mg_port_agency
+#: model:ir.ui.menu,name:mg_port_agency.menu_pda
+msgid "Proforma Accounts"
+msgstr "الحسابات التقديرية"
+
+#. module: mg_port_agency
+#: model:ir.actions.act_window,name:mg_port_agency.action_pda
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.pda_form model_terms:ir.ui.view,arch_db:mg_port_agency.pda_list
+msgid "Proforma Disbursement Account"
+msgstr "حساب المصروفات التقديري"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:274
+msgid "Proforma Disbursement Accounts"
+msgstr "حسابات المصروفات التقديرية"
+
+#. module: mg_port_agency
+#: model:ir.model,name:mg_port_agency.model_mg_port_pda
+msgid "Proforma Port Disbursement Account"
+msgstr "حساب مصروفات الميناء التقديري"
+
+#. module: mg_port_agency
+#: model:ir.model,name:mg_port_agency.model_mg_port_pda_line
+msgid "Proforma Port Service"
+msgstr "خدمة ميناء تقديرية"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_charge_mixin__quantity
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda_line__quantity
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda_line__quantity
+msgid "Quantity"
+msgstr "الكمية"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.fda_list model_terms:ir.ui.view,arch_db:mg_port_agency.pda_list
+msgid "Quoted / Claimed Gross"
+msgstr "الإجمالي المعروض / المطالب به"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__amount
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__amount
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__amount
+msgid "Quoted / Claimed Gross Total"
+msgstr "الإجمالي الشامل المعروض / المطالب به"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.fda_form model_terms:ir.ui.view,arch_db:mg_port_agency.pda_form
+msgid "Quoted / Claimed Services"
+msgstr "الخدمات المعروضة / المطالب بها"
+
+#. module: mg_port_agency
+#: model:ir.model,name:mg_port_agency.model_mg_port_charge_mixin
+msgid "Quoted or Claimed Port Service"
+msgstr "خدمة ميناء معروضة أو مطالب بها"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.fda_form
+msgid "Record Accounting Review"
+msgstr "تسجيل المراجعة المحاسبية"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:290
+msgid "Record an accounting review note."
+msgstr "سجّل ملاحظة للمراجعة المحاسبية."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:301
+msgid "Record the independent accounting review before closing the agency case."
+msgstr "سجّل المراجعة المحاسبية المستقلة قبل إقفال حالة الوكالة."
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_accounting_review__recorded_at
+msgid "Recorded At"
+msgstr "وقت التسجيل"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agent_advance__reference_reason
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_finance_reference_mixin__reference_reason
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_invoice_reference__reference_reason
+msgid "Reference Reason"
+msgstr "سبب المرجع"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__reference_revision
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__reference_revision
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__reference_revision
+msgid "Reference Revision"
+msgstr "إصدار المرجع"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.fda_form
+msgid ""
+"Reference posted native supplier bills before review. Accounting records are the only ledger. Recorded "
+"payments and accounting review do not certify bank execution."
+msgstr ""
+"أضف مراجع فواتير الموردين الأصلية المرحّلة قبل المراجعة. السجلات المحاسبية هي دفتر الأستاذ الوحيد. لا تثبت "
+"الدفعات المسجلة أو المراجعة المحاسبية التنفيذ البنكي."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:311
+msgid "Referenced Native Supplier Bills"
+msgstr "فواتير المورد الأصلية المشار إليها"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:272
+msgid "Referenced posted supplier bills must equal the approved gross claim; review the native invoices."
+msgstr "يجب أن تساوي فواتير الموردين المرحّلة المشار إليها إجمالي المطالبة المعتمد؛ راجع الفواتير الأصلية."
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.advance_form
+msgid "Registered Agent Advance"
+msgstr "سلفة وكيل مسجلة"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:177
+msgid "Registered Agent Advance References"
+msgstr "مراجع سلف الوكلاء المسجلة"
+
+#. module: mg_port_agency
+#: model:ir.model,name:mg_port_agency.model_mg_port_agent_advance
+msgid "Registered Native Agent Payment Reference"
+msgstr "مرجع دفعة وكيل أصلية مسجلة"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:189
+msgid "Registered Native Payments"
+msgstr "المدفوعات الأصلية المسجلة"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.appointment_form
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.fda_form model_terms:ir.ui.view,arch_db:mg_port_agency.pda_form
+msgid "Reject"
+msgstr "رفض"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:216
+msgid "Reopen voyage planning before creating a new appointment after handover."
+msgstr "أعد فتح تخطيط الرحلة قبل إنشاء تعيين وكيل جديد بعد التسليم الإداري."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:314
+msgid "Resolve related agency accounts before cancelling their appointment."
+msgstr "عالج حسابات الوكالة المرتبطة قبل إلغاء تعيينها."
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__activity_user_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__activity_user_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__activity_user_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__activity_user_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__activity_user_id
+msgid "Responsible User"
+msgstr "المستخدم المسؤول"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.appointment_form
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.fda_form model_terms:ir.ui.view,arch_db:mg_port_agency.pda_form
+msgid "Return to Draft"
+msgstr "إعادة إلى المسودة"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__review_ids
+msgid "Review"
+msgstr "مراجعة"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__review_note
+msgid "Review Note"
+msgstr "ملاحظة المراجعة"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:287
+msgid "Review an independently approved final claim."
+msgstr "راجع مطالبة نهائية معتمدة بصورة مستقلة."
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__message_has_sms_error
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__message_has_sms_error
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__message_has_sms_error
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__message_has_sms_error
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "خطأ في تسليم الرسالة النصية"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:109
+msgid "Save a draft before attaching stored evidence."
+msgstr "احفظ مسودة قبل إرفاق الأدلة المحفوظة."
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.appointment_form
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.fda_form model_terms:ir.ui.view,arch_db:mg_port_agency.pda_form
+msgid ""
+"Save a draft before uploading stored evidence. Files captured on submission retain their original bytes and"
+" bindings permanently."
+msgstr "احفظ مسودة قبل رفع الأدلة. تحتفظ الملفات المحفوظة عند الإرسال ببياناتها الأصلية وروابطها بصورة دائمة."
+
+#. module: mg_port_agency
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_account_mixin__approval_budget_reference
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_agency_appointment__approval_budget_reference
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_approval_mixin__approval_budget_reference
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_fda__approval_budget_reference
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_pda__approval_budget_reference
+msgid "Scope identifier only. A budget balance/control engine belongs to the treasury phase."
+msgstr "معرّف نطاق فقط؛ رصيد الموازنة ومحرك الرقابة عليها ضمن مرحلة الخزينة."
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__sealed
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__sealed
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__sealed
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__sealed
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__sealed
+msgid "Sealed"
+msgstr "مجمد"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:355
+msgid "Select a cost category for agency charges."
+msgstr "اختر تصنيف تكلفة لخدمات الوكالة."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/security.py:77
+msgid "Select an existing agency evidence source."
+msgstr "اختر مصدر دليل وكالة موجودًا."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:444
+msgid "Select an existing native accounting record."
+msgstr "اختر سجلًا محاسبيًا أصليًا موجودًا."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:13
+msgid "Select an existing source record."
+msgstr "اختر سجل مصدر موجودًا."
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_accounting_review__snapshot
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agent_advance__snapshot
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_finance_reference_mixin__snapshot
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_invoice_reference__snapshot
+msgid "Snapshot"
+msgstr "نسخة ثابتة"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_accounting_review__snapshot_hash
+msgid "Snapshot Hash"
+msgstr "بصمة النسخة الثابتة"
+
+#. module: mg_port_agency
+#: model:ir.model,name:mg_port_agency.model_mg_port_approval_mixin
+msgid "Source-bound Port Agency Approval"
+msgstr "اعتماد وكالة ميناء مرتبط بالمصدر"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__state
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__state
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__state
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__state
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__state
+msgid "State"
+msgstr "الحالة"
+
+#. module: mg_port_agency
+#: model:ir.model.fields.selection,name:mg_port_agency.selection__mg_voyage_event__agency_event_kind__sof
+msgid "Statement of Facts Entry"
+msgstr "بند بيان الوقائع"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_account_mixin__activity_state
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_agency_appointment__activity_state
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_approval_mixin__activity_state
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_fda__activity_state
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_pda__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"الحالة بحسب الأنشطة\n"
+"متأخر: انقضى تاريخ الاستحقاق\n"
+"اليوم: موعد النشاط اليوم\n"
+"مخطط: أنشطة مستقبلية."
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.appointment_form
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.fda_form model_terms:ir.ui.view,arch_db:mg_port_agency.pda_form
+msgid "Stored Agency Evidence"
+msgstr "أدلة الوكالة المحفوظة"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__attachment_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__attachment_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__attachment_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__attachment_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__attachment_ids
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.appointment_form
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.fda_form model_terms:ir.ui.view,arch_db:mg_port_agency.pda_form
+msgid "Stored Evidence"
+msgstr "الأدلة المحفوظة"
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.appointment_form
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.fda_form model_terms:ir.ui.view,arch_db:mg_port_agency.pda_form
+msgid "Submit for Approval"
+msgstr "إرسال للاعتماد"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:366 code:addons/mg_port_agency/models/accounts.py:368
+#: code:addons/mg_port_agency/models/accounts.py:386 code:addons/mg_port_agency/models/accounts.py:388
+msgid "Supply finite numeric charge quantities and prices."
+msgstr "أدخل كميات وأسعار خدمات رقمية ومحدودة."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:109
+msgid "The agency account must retain its appointed agent."
+msgstr "يجب أن يحتفظ حساب الوكالة بوكيله المعين."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:107
+msgid "The agency account must retain its appointment port call."
+msgstr "يجب أن يحتفظ حساب الوكالة بزيارة الميناء الخاصة بتعيينه."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:243
+msgid "The appointed agent and related contacts cannot approve their own appointment."
+msgstr "لا يجوز للوكيل المعين وجهات اتصاله المرتبطة اعتماد تعيينهم."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:254
+msgid "The appointment is outside its effective dates."
+msgstr "التعيين خارج فترة سريانه."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:233
+msgid "The appointment must match the planned agent; revise the authorized port plan first."
+msgstr "يجب أن يطابق التعيين الوكيل المخطط له؛ عدّل خطة الميناء المعتمدة أولًا."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:285
+msgid "The claim maker cannot perform its independent accounting review."
+msgstr "لا يجوز لمنشئ المطالبة إجراء مراجعتها المحاسبية المستقلة."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:102
+msgid "The final claim must reference an approved PDA."
+msgstr "يجب أن ترتبط المطالبة النهائية بحساب تقديري معتمد."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:100
+msgid "The final claim must retain the PDA appointment."
+msgstr "يجب أن تحتفظ المطالبة النهائية بتعيين الحساب التقديري."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:244
+msgid "The final claim retains its original PDA and currency."
+msgstr "تحتفظ المطالبة النهائية بحسابها التقديري وعملتها الأصليين."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:447
+msgid "The native accounting reference does not exist."
+msgstr "المرجع المحاسبي الأصلي غير موجود."
+
+#. module: mg_port_agency
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_agent_advance__currency_id
+msgid "The payment's currency."
+msgstr "عملة الدفع."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:240
+msgid "The represented approver must hold agency appointment authority."
+msgstr "يجب أن يحمل المعتمد المُمثل صلاحية تعيين الوكيل."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:132
+msgid "The represented approver must hold agency finance authority."
+msgstr "يجب أن يحمل المعتمد المُمثل صلاحية الشؤون المالية للوكالة."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/events.py:35
+msgid "The retained voyage event classification must match its port fact."
+msgstr "يجب أن يطابق تصنيف حدث الرحلة المحفوظ واقعة الميناء."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:16
+msgid "The source record no longer exists."
+msgstr "سجل المصدر لم يعد موجودًا."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:18
+msgid "This action requires the agency finance role."
+msgstr "يتطلب هذا الإجراء الدور المالي للوكالة."
+
+#. module: mg_port_agency
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.advance_form
+#: model_terms:ir.ui.view,arch_db:mg_port_agency.invoice_form
+msgid ""
+"This associates an existing authorized native Accounting record. It does not create a payment, authorize "
+"bank execution or create a parallel balance."
+msgstr ""
+"يربط هذا سجلًا محاسبيًا أصليًا موجودًا ومصرحًا به. لا ينشئ دفعة ولا يفوض تنفيذًا بنكيًا ولا ينشئ رصيدًا "
+"موازيًا."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:259
+msgid "This port call already has an active appointment."
+msgstr "لزيارة الميناء هذه تعيين وكيل نشط بالفعل."
+
+#. module: mg_port_agency
+#: model:ir.model.fields.selection,name:mg_port_agency.selection__mg_voyage_event__agency_event_kind__towage
+msgid "Towage"
+msgstr "القطر البحري"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_account_mixin__activity_exception_decoration
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_agency_appointment__activity_exception_decoration
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_approval_mixin__activity_exception_decoration
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_fda__activity_exception_decoration
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_pda__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "نوع النشاط الاستثنائي في السجل."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:29
+msgid "Use a posted positive supplier bill for this company, agent and currency."
+msgstr "استخدم فاتورة مورد موجبة ومرحّلة لهذه الشركة والوكيل والعملة."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:44
+msgid "Use a registered outbound supplier payment for this company, agent and currency."
+msgstr "استخدم دفعة مورد صادرة ومسجلة لهذه الشركة والوكيل والعملة."
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:117
+msgid "Use an enabled legal entity."
+msgstr "استخدم كيانًا قانونيًا مفعّلًا."
+
+#. module: mg_port_agency
+#: model:ir.model,name:mg_port_agency.model_res_users
+msgid "User"
+msgstr "المستخدم"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__variance_reason
+msgid "Variance Reason"
+msgstr "سبب الفرق"
+
+#. module: mg_port_agency
+#: model:ir.model,name:mg_port_agency.model_mg_port_agency_appointment
+msgid "Versioned Port Agency Appointment"
+msgstr "تعيين وكيل ميناء بإصدارات محفوظة"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__vessel_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__vessel_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__vessel_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__vessel_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__vessel_id
+msgid "Vessel"
+msgstr "السفينة"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__voyage_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__voyage_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__voyage_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__voyage_id
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__voyage_id
+msgid "Voyage"
+msgstr "الرحلة"
+
+#. module: mg_port_agency
+#: model:ir.model,name:mg_port_agency.model_mg_voyage_event
+msgid "Voyage Operational Event"
+msgstr "حدث تشغيلي للرحلة"
+
+#. module: mg_port_agency
+#: model:ir.model,name:mg_port_agency.model_mg_voyage_port_call
+msgid "Voyage Port Call"
+msgstr "زيارة ميناء الرحلة"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_account_mixin__website_message_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_agency_appointment__website_message_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_approval_mixin__website_message_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_fda__website_message_ids
+#: model:ir.model.fields,field_description:mg_port_agency.field_mg_port_pda__website_message_ids
+msgid "Website Messages"
+msgstr "رسائل الموقع الإلكتروني"
+
+#. module: mg_port_agency
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_account_mixin__website_message_ids
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_agency_appointment__website_message_ids
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_approval_mixin__website_message_ids
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_fda__website_message_ids
+#: model:ir.model.fields,help:mg_port_agency.field_mg_port_pda__website_message_ids
+msgid "Website communication history"
+msgstr "سجل التواصل عبر الموقع الإلكتروني"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:276
+msgid "appointment_id"
+msgstr "تعيين الوكيل"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:232
+msgid "fda_id"
+msgstr "الحساب النهائي"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:191 code:addons/mg_port_agency/models/accounts.py:313
+msgid "id"
+msgstr "المعرف"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/accounts.py:179 code:addons/mg_port_agency/models/accounts.py:184
+msgid "pda_id"
+msgstr "الحساب التقديري"
+
+#. module: mg_port_agency
+#. odoo-python
+#: code:addons/mg_port_agency/models/agency.py:61
+msgid "port_call_id"
+msgstr "زيارة الميناء"
+

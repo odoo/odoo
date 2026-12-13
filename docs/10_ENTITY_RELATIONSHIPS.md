@@ -206,3 +206,26 @@ erDiagram
 ```
 
 Optional line/hold/hatch links remain empty for genuine legacy allocations. New managed cargo requires the explicit applicable sources at readiness. The same line may be transported on sequential voyages; allocation bounds are per voyage/line and hold. Every tally/survey belongs to one retained allocation, and its company/vessel/voyage/shipment are source-derived. A predecessor has at most one correction successor, while only filed chain heads contribute to effective tally quantities. Attachment binding uses native res_model/res_id, not a second file store. Source architecture remains In Progress until root native evidence is recorded.
+
+## MG-SP07 source and evidence relationships — In Progress
+
+```mermaid
+erDiagram
+  MG_VOYAGE_PORT_CALL ||--o{ MG_PORT_AGENCY_APPOINTMENT : appoints
+  MG_PORT_AGENCY_APPOINTMENT ||--o{ MG_PORT_PDA : quotes
+  MG_PORT_PDA ||--o{ MG_PORT_FDA : compares
+  MG_PORT_PDA ||--o{ MG_PORT_AGENT_ADVANCE : references
+  ACCOUNT_PAYMENT ||--o| MG_PORT_AGENT_ADVANCE : original
+  MG_PORT_FDA ||--o{ MG_PORT_INVOICE_REFERENCE : references
+  ACCOUNT_MOVE ||--o| MG_PORT_INVOICE_REFERENCE : original
+  MG_PORT_FDA ||--o{ MG_PORT_ACCOUNTING_REVIEW : reviews
+  MG_MARITIME_DOCUMENT_TYPE ||--o{ MG_MARITIME_DOCUMENT : authorizes
+  MG_MARITIME_DOCUMENT ||--o| MG_MARITIME_DOCUMENT : supersedes
+  MG_MARITIME_DOCUMENT ||--o| IR_ATTACHMENT : issues
+  MG_MARITIME_DOCUMENT ||--o| MG_SHIPMENT_DOCUMENT : projects
+  IR_ATTACHMENT ||--o| MG_SHIPMENT_DOCUMENT : same_artifact
+```
+
+Existing voyage/port/shipment/vessel relations retain native IDs. The controlled
+projection does not copy file bytes. Company and full captured asset scope apply
+to each source, approval record, projection, report and file delivery.

@@ -61,7 +61,7 @@ jobs:
       - name: Install native test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential libpq-dev libxml2-dev libxslt1-dev libjpeg-dev zlib1g-dev libssl-dev
+          sudo apt-get install -y build-essential libpq-dev libxml2-dev libxslt1-dev libjpeg-dev zlib1g-dev libssl-dev libxrender1 libxext6 libfontconfig1 fonts-dejavu-core xfonts-75dpi xfonts-base
       - name: Prepare development Python runtime
         run: python3 scripts/runtime_setup.py
       - name: Clean installation, critical tests and upgrade

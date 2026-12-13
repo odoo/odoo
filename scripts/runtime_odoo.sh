@@ -2,6 +2,7 @@
 set -euo pipefail
 mg_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 mkdir -p "$mg_root/.runtime/odoo"
+export PATH="$mg_root/.venv/bin:$PATH"
 exec "$mg_root/.venv/bin/python" "$mg_root/odoo-bin" \
   --addons-path="$mg_root/addons,$mg_root/custom_addons" \
   --data-dir="$mg_root/.runtime/odoo" \

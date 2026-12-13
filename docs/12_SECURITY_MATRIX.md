@@ -158,3 +158,24 @@ no-op. Uploads require a saved original-actor-accessible source. Stored bytes
 freeze on filing; URL/public/token sharing, rebinding and company changes
 cannot bypass that source. Unrelated private native attachment operations keep
 their standard behavior.
+
+## MG-SP07 role additions — In Progress
+
+Agency Operations prepares company/source-scoped appointments and quote/claim
+lines. Agency Manager approves and activates appointments. Agency Finance
+independently approves PDA/FDA and records native financial references/review;
+it implies native Accounting read-only access, not payment execution. Native
+invoice/payment rules also intersect reference and review snapshots. Missing
+access to any reference fails review rather than silently dropping it.
+
+Document Preparation prepares scoped draft content. Document Manager approves
+and may issue only if independently configured in the dated issuing authority.
+Maker/beneficiary/related-contact conflicts are rejected on the server. Actual
+and represented approvers must hold the relevant domain authority. Raw workflow,
+creator, capture scope, issue facts and artifact writes are rejected, including
+context defaults. Read-only audit ACLs do not grant operational write authority.
+
+Frozen agency evidence and issued document bytes cannot be edited/deleted or
+shared by public/token access. Archived sources remain searchable only within
+original company/vessel scope. A private source-query hook extends archived
+file access without sudo or a public-context authorization switch.

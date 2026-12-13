@@ -104,3 +104,19 @@ General Cargo quantities describe goods carried for a customer. Creating a shipm
 Source weights in kilograms are converted explicitly to allocation/tally metric tonnes for operational checks. This conversion is not a financial unit-price, tax or currency conversion. Effective loading less discharge is an operational cargo quantity; it is not the general ledger or an independent inventory-valuation balance. Future invoice/cost/claim recognition must link these source identities to standard Accounting without adding operational quantities as expenses or revenues again.
 
 The commercial fixture and native Sales order remain the sole delivered billing path. Cargo filing/correction must not manufacture financial approval, alter an approved original study or recalculate posted accounting. Full cargo profitability and approved damage-claim recognition remain later financial/claims phases.
+
+## MG-SP07 boundary — In Progress
+
+PDA is an approved quote and FDA an approved gross claim. Neither posts a journal
+entry. Whole posted positive supplier bills must match company, agent commercial
+entity and currency; their gross total must equal the approved claim for review.
+Registered outbound supplier payments retain their native states and explicit
+bank_execution_certified=false. A changed invoice/payment fact requires another
+immutable review before case close. Outstanding payables need not be paid to
+close a reviewed case. Native accounting remains the only ledger.
+
+These controls do not implement global purchase/payment approval, invoice-line
+allocation, budget reservation, recognized voyage P&L or bank execution. Those
+remain later slices and are not inferred from an association or operational
+review. Foreign-currency financial approval requires an actual dated native FX
+rate; implicit fallback1:1 is rejected and the conversion input is captured.
