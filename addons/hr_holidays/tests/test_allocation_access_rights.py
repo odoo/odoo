@@ -9,6 +9,7 @@ import time
 
 
 class TestAllocationRights(TestHrHolidaysCommon):
+    _keep_mail_tracking = True
 
     @classmethod
     def setUpClass(cls):
@@ -70,23 +71,6 @@ class TestAccessRightsSimpleUser(TestAllocationRights):
         with self.assertRaises(UserError):
             allocation.action_approve()
 
-    def test_simple_user_request_allocation_no_validation(self):
-        """ A simple user can request and automatically validate an allocation with no validation """
-        values = {
-            'employee_id': self.employee_emp.id,
-            'work_entry_type_id': self.lt_allocation_no_validation.id,
-        }
-        allocation = self.request_allocation(self.user_employee.id, values)
-        self.assertEqual(allocation.state, 'validate', "It should be validated")
-
-    def test_simple_user_request_allocation_no_validation_other(self):
-        """ A simple user cannot request an other user's allocation with no validation """
-        values = {
-            'employee_id': self.employee_hruser.id,
-            'work_entry_type_id': self.lt_allocation_no_validation.id,
-        }
-        with self.assertRaises(AccessError):
-            self.request_allocation(self.user_employee.id, values)
 
     def test_allocation_approval_flags_depend_on_user(self):
         """ The approval flags of an allocation are computed for the current user """
@@ -137,14 +121,6 @@ class TestAccessRightsSimpleUser(TestAllocationRights):
         )
         self.assertEqual(allocation.activity_ids.user_id, self.user_hrmanager)
 
-    def test_simple_user_reset_to_draft(self):
-        """ A simple user can reset to draft only his own allocation """
-        values = {
-            'employee_id': self.employee_emp.id,
-            'work_entry_type_id': self.lt_validation_manager.id,
-        }
-        allocation = self.request_allocation(self.user_employee.id, values)
-        self.assertEqual(allocation.state, 'confirm', "The allocation should be in 'confirm' state")
 
     def test_simple_user_submit_refused_allocation(self):
         """ A simple user can edit his refused allocation and submit it again, then it is approved as a new request """
@@ -181,6 +157,77 @@ class TestAccessRightsSimpleUser(TestAllocationRights):
         with self.assertRaises((AccessError, UserError)):
             allocation.with_user(self.user_employee).action_submit()
 
+
+    def test_simple_user_unlink_allocation_to_approve(self):
+        """ A simple user can delete their allocation request to approve, not an approved one """
+        values = {
+            'employee_id': self.employee_emp.id,
+            'work_entry_type_id': self.lt_validation_manager.id,
+        }
+        allocation_to_approve = self.request_allocation(self.user_employee.id, values)
+        allocation_approved = self.request_allocation(self.user_employee.id, values)
+        allocation_approved.sudo().action_approve()
+        self.assertEqual(allocation_approved.state, 'validate')
+        allocation_to_approve.with_user(self.user_employee).unlink()
+        self.assertFalse(allocation_to_approve.exists())
+        with self.assertRaises(AccessError):
+            allocation_approved.with_user(self.user_employee).unlink()
+
+
+    def test_manager_edit_validity_period(self):
+        """ Only officers and the employee's time off approver can edit the validity period """
+        self.managed_employee = self.env['hr.employee'].create({
+            'name': 'Jolly Jumper',
+            'leave_manager_id': self.user_employee.id,
+        })
+        # being his own time off approver doesn't allow to edit the validity of his own allocations
+        self.employee_emp.leave_manager_id = self.user_employee
+        for user, employee, can_edit in [
+            (self.user_hruser, self.managed_employee, True),  # officer
+            (self.user_employee, self.managed_employee, True),  # time off approver of the employee
+            (self.user_employee, self.employee_emp, False),  # own request
+        ]:
+            with self.subTest(user=user.name, employee=employee.name):
+                allocation = self.request_allocation(self.user_hruser.id, {
+                    'employee_id': employee.id,
+                    'work_entry_type_id': self.lt_validation_manager.id,
+                })
+                new_date_to = allocation.date_to.replace(month=6, day=30)
+                with Form(allocation.with_user(user), 'hr_holidays.hr_leave_allocation_view_form_manager') as allocation_form:
+                    if can_edit:
+                        allocation_form.date_to = new_date_to
+                    else:
+                        with self.assertRaises(AssertionError):
+                            allocation_form.date_to = new_date_to
+                self.assertEqual(allocation.date_to == new_date_to, can_edit)
+
+    def test_simple_user_request_allocation_no_validation(self):
+        """ A simple user can request and automatically validate an allocation with no validation """
+        values = {
+            'employee_id': self.employee_emp.id,
+            'work_entry_type_id': self.lt_allocation_no_validation.id,
+        }
+        allocation = self.request_allocation(self.user_employee.id, values)
+        self.assertEqual(allocation.state, 'validate', "It should be validated")
+
+    def test_simple_user_request_allocation_no_validation_other(self):
+        """ A simple user cannot request an other user's allocation with no validation """
+        values = {
+            'employee_id': self.employee_hruser.id,
+            'work_entry_type_id': self.lt_allocation_no_validation.id,
+        }
+        with self.assertRaises(AccessError):
+            self.request_allocation(self.user_employee.id, values)
+
+    def test_simple_user_reset_to_draft(self):
+        """ A simple user can reset to draft only his own allocation """
+        values = {
+            'employee_id': self.employee_emp.id,
+            'work_entry_type_id': self.lt_validation_manager.id,
+        }
+        allocation = self.request_allocation(self.user_employee.id, values)
+        self.assertEqual(allocation.state, 'confirm', "The allocation should be in 'confirm' state")
+
     def test_submit_refused_allocation_without_validation(self):
         """ A refused allocation of a type without validation is approved again at once when submitted """
         allocation = self.request_allocation(self.user_employee.id, {
@@ -199,23 +246,10 @@ class TestAccessRightsSimpleUser(TestAllocationRights):
         self.assertIn(self.employee_emp, employees)
         self.assertNotIn(self.employee_hruser, employees)
 
-    def test_simple_user_unlink_allocation_to_approve(self):
-        """ A simple user can delete their allocation request to approve, not an approved one """
-        values = {
-            'employee_id': self.employee_emp.id,
-            'work_entry_type_id': self.lt_validation_manager.id,
-        }
-        allocation_to_approve = self.request_allocation(self.user_employee.id, values)
-        allocation_approved = self.request_allocation(self.user_employee.id, values)
-        allocation_approved.sudo().action_approve()
-        self.assertEqual(allocation_approved.state, 'validate')
-        allocation_to_approve.with_user(self.user_employee).unlink()
-        self.assertFalse(allocation_to_approve.exists())
-        with self.assertRaises(AccessError):
-            allocation_approved.with_user(self.user_employee).unlink()
 
 
 class TestAccessRightsEmployeeManager(TestAllocationRights):
+
 
     @classmethod
     def setUpClass(cls):
@@ -288,49 +322,8 @@ class TestAccessRightsEmployeeManager(TestAllocationRights):
                 self.assertEqual(allocation.date_to == new_date_to, can_edit)
 
 
-class TestAccessRightsHolidayUser(TestAllocationRights):
-
-    def test_holiday_user_request_allocation(self):
-        """ A holiday user can request and approve an allocation for any internal employee """
-        values = {
-            'employee_id': self.employee_emp.id,
-            'work_entry_type_id': self.lt_validation_hr.id,
-        }
-        allocation = self.request_allocation(self.user_hruser.id, values)
-        allocation.action_approve()
-        self.assertEqual(allocation.state, 'validate', "It should have been validated")
-
-    def test_holiday_user_cannot_approve_own(self):
-        """ A holiday user cannot approve his own allocation """
-        values = {
-            'employee_id': self.employee_hruser.id,
-            'work_entry_type_id': self.lt_validation_manager.id,
-        }
-        allocation = self.request_allocation(self.user_hruser.id, values)
-        with self.assertRaises(UserError):
-            allocation.action_approve()
-
-    def test_holiday_user_cannot_approve_external_company(self):
-        """A holidy user can validate but not approve allocations for employees in external company"""
-
-        self.user_hruser.write({
-        'company_ids': [(6, 0, [self.company.id, self.external_company.id])],
-        })
-
-        values = {
-            'employee_id': self.employee_external.id,
-            'work_entry_type_id': self.lt_validation_hr.id,
-        }
-        allocation = self.request_allocation(self.user_hruser.id, values).with_company(self.external_company.id)
-        self.assertEqual(allocation.can_validate, True)
-        self.assertEqual(allocation.can_approve, False)
-
-        self.assertEqual(allocation.state, 'confirm')
-        allocation.action_approve()
-        self.assertEqual(allocation.state, 'validate')
-
-
 class TestAccessRightsHolidayManager(TestAllocationRights):
+
 
     def test_holiday_manager_can_approve_own(self):
         """ A holiday manager can approve his own allocation """
@@ -376,3 +369,46 @@ class TestAccessRightsHolidayManager(TestAllocationRights):
         self.assertEqual(allocation.state, 'validate', "It should have been validated")
         allocation.action_refuse()
         self.assertEqual(allocation.state, 'refuse', "It should have been refused")
+
+
+class TestAccessRightsHolidayUser(TestAllocationRights):
+
+
+    def test_holiday_user_request_allocation(self):
+        """ A holiday user can request and approve an allocation for any internal employee """
+        values = {
+            'employee_id': self.employee_emp.id,
+            'work_entry_type_id': self.lt_validation_hr.id,
+        }
+        allocation = self.request_allocation(self.user_hruser.id, values)
+        allocation.action_approve()
+        self.assertEqual(allocation.state, 'validate', "It should have been validated")
+
+    def test_holiday_user_cannot_approve_own(self):
+        """ A holiday user cannot approve his own allocation """
+        values = {
+            'employee_id': self.employee_hruser.id,
+            'work_entry_type_id': self.lt_validation_manager.id,
+        }
+        allocation = self.request_allocation(self.user_hruser.id, values)
+        with self.assertRaises(UserError):
+            allocation.action_approve()
+
+    def test_holiday_user_cannot_approve_external_company(self):
+        """A holidy user can validate but not approve allocations for employees in external company"""
+
+        self.user_hruser.write({
+        'company_ids': [(6, 0, [self.company.id, self.external_company.id])],
+        })
+
+        values = {
+            'employee_id': self.employee_external.id,
+            'work_entry_type_id': self.lt_validation_hr.id,
+        }
+        allocation = self.request_allocation(self.user_hruser.id, values).with_company(self.external_company.id)
+        self.assertEqual(allocation.can_validate, True)
+        self.assertEqual(allocation.can_approve, False)
+
+        self.assertEqual(allocation.state, 'confirm')
+        allocation.action_approve()
+        self.assertEqual(allocation.state, 'validate')

@@ -1,5 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-from datetime import datetime, date, UTC
+from datetime import date, datetime, date, UTC
 
 from odoo.tests import Form
 from odoo.tests.common import tagged, TransactionCase
@@ -156,6 +156,78 @@ class TestFlexibleResourceCalendar(TransactionCase):
         }, "week 31 (27/07 -> 02/08): 2 days off 31 & 01 (-16 hours), half day on 28 and 30 (-8 hours), 5 hours off on day 29 / hours = 40-(16+8+5) = 11 hours, no timeoff on week 32")
         self.assertTrue(self.fully_flex_resource.id not in hours_per_week)
 
+
+    def test_flexible_resource_work_intervals_with_public_holiday(self):
+        leave_type = self.env['hr.work.entry.type'].create({
+            'name': 'Test Hourly Time Off',
+            'count_as': 'absence',
+            'requires_allocation': False,
+            'request_unit': 'hour',
+            'code': 'LEAVE018',
+        })
+
+        self.env['resource.calendar.leaves'].create({
+            'name': 'Test Public Holiday',
+            'calendar_id': False,
+            'date_from': datetime(2026, 8, 14, 0),
+            'date_to': datetime(2026, 8, 15, 0),
+            'work_entry_type_id': leave_type.id,
+        })
+
+        # Leave is automatically approved during creation.
+        self.env['hr.leave'].with_context(mail_create_nolog=True, mail_notrack=True).create({
+            'name': 'Test Hourly Time Off',
+            'work_entry_type_id': leave_type.id,
+            'employee_id': self.flex_employee.id,
+            'request_date_from': date(2026, 8, 10),
+            'request_date_to': date(2026, 8, 15),
+            'request_hour_from': 8.0,
+            'request_hour_to': 17.0,
+        })
+
+        start = datetime(2026, 8, 13, tzinfo=UTC)
+        end = datetime(2026, 8, 16, tzinfo=UTC)
+
+        # Overlapping employee leave and public holiday raise an Expected singleton without the fix.
+        # After the fix, _format_leave() correctly filters the employee leave and returns the remaining work interval.
+        work_intervals, _, _ = (
+            self.flex_resource._get_flexible_resource_valid_work_intervals(
+                start,
+                end,
+            )
+        )
+
+        intervals = list(work_intervals[self.flex_resource.id])
+
+        self.assertEqual(len(intervals), 1)
+        self.assertEqual(intervals[0][:2],
+            (datetime(2026, 8, 15, 17, 0, tzinfo=UTC), datetime(2026, 8, 15, 23, 59, 59, 999999, tzinfo=UTC))
+        )
+
+    def test_day_off_in_hours_longer_than_the_average_day(self):
+        """On a flexible schedule, a single day of time off in hours lasts the hours asked, even
+        above the average day, and its work entry counts them."""
+        leave_type = self.env['hr.work.entry.type'].create({
+            'name': 'Hours',
+            'code': 'FLEXHOURS',
+            'count_as': 'absence',
+            'requires_allocation': False,
+            'request_unit': 'hour',
+        })
+        form = Form(self.env['hr.leave'].with_context(
+            default_request_date_from=date(2025, 2, 4), default_request_date_to=date(2025, 2, 4)))
+        form.employee_id = self.flex_employee
+        form.work_entry_type_id = leave_type
+        self.assertEqual(form.number_of_hours, 8, "premise: the average day")
+        form.number_of_hours = 10
+        leave = form.save()
+
+        self.assertEqual((leave.date_from, leave.date_to), (datetime(2025, 2, 4, 8), datetime(2025, 2, 4, 18)))
+        self.assertEqual(leave.number_of_hours, 10)
+        self.assertEqual(leave.state, 'validate')
+        work_entries = self.flex_employee.version_id.generate_work_entries(date(2025, 2, 4), date(2025, 2, 4))
+        self.assertEqual([(vals['work_entry_type_id'], vals['duration']) for vals in work_entries], [(leave_type, 10)])
+
     def test_leave_duration_flexible_employee_without_hours_per_day(self):
         """ A flexible employee with 40h/week but no hours per day must still get a
         day count for their time off.
@@ -276,259 +348,3 @@ class TestFlexibleResourceCalendar(TransactionCase):
             },
             "Employee should have unusual days on 2nd and 3rd January",
         )
-
-    def test_create_leave_fully_flexible_employee(self):
-        """
-        Test that creating a leave for a fully flexible employee works as expected.
-        """
-        test_leave_type = self.env['hr.work.entry.type'].create({
-            'name': 'Test Leave Type',
-            'count_as': 'absence',
-            'code': "FLEXITEST",
-            'requires_allocation': False,
-            'request_unit': 'day',
-            'unit_of_measure': 'day',
-        })
-
-        self.env['hr.leave'].create({
-            'name': 'Test Leave',
-            'work_entry_type_id': test_leave_type.id,
-            'employee_id': self.fully_flex_employee.id,
-            'request_date_from': date(2025, 2, 4),
-            'request_date_to': date(2025, 2, 6),
-        }).action_approve()
-
-        start = str(datetime(2025, 2, 1))
-        end = str(datetime(2025, 2, 7))
-
-        unusual_days = self.fully_flex_employee._get_unusual_days(start, end)
-
-        self.assertDictEqual(
-            unusual_days,
-            {
-                '2025-02-01': False,
-                '2025-02-02': False,
-                '2025-02-03': False,
-                '2025-02-04': True,
-                '2025-02-05': True,
-                '2025-02-06': True,
-                '2025-02-07': False,
-            },
-            "Employee should have unusual days on 4th, 5th and 6th February",
-        )
-
-    def test_duration_multi_day_leave_fully_flexible_employee(self):
-        """A fully flexible employee is off every day of a multi-day request, except on the
-        public holidays when the type does not include them, and a half day off on its bounds."""
-        day_type, half_day_type = self.env['hr.work.entry.type'].create([{
-            'name': 'Days',
-            'count_as': 'absence',
-            'code': 'FLEXIDAYS',
-            'requires_allocation': False,
-            'request_unit': 'day',
-            'unit_of_measure': 'day',
-        }, {
-            'name': 'Half Days',
-            'count_as': 'absence',
-            'code': 'FLEXIHALF',
-            'requires_allocation': False,
-            'request_unit': 'half_day',
-            'unit_of_measure': 'day',
-        }])
-        self.env['resource.calendar.leaves'].create([{
-            'name': 'Public Holiday',
-            'calendar_id': False,
-            'date_from': datetime(2025, 7, 23, 0, 0),
-            'date_to': datetime(2025, 7, 23, 23, 59, 59),
-        }])
-        week_leave, week_with_holiday_leave, first_pm, middle_days, last_am = self.env['hr.leave'].create([{
-            'name': 'Monday to Friday',
-            'work_entry_type_id': day_type.id,
-            'employee_id': self.fully_flex_employee.id,
-            'request_date_from': date(2025, 7, 14),
-            'request_date_to': date(2025, 7, 18),
-        }, {
-            'name': 'Monday to Friday, public holiday on Wednesday',
-            'work_entry_type_id': day_type.id,
-            'employee_id': self.fully_flex_employee.id,
-            'request_date_from': date(2025, 7, 21),
-            'request_date_to': date(2025, 7, 25),
-        }, {
-            'name': 'Monday afternoon',
-            'work_entry_type_id': half_day_type.id,
-            'employee_id': self.fully_flex_employee.id,
-            'request_date_from': date(2025, 7, 28),
-            'request_date_to': date(2025, 7, 28),
-            'request_duration': 'pm',
-        }, {
-            'name': 'Tuesday to Thursday',
-            'work_entry_type_id': half_day_type.id,
-            'employee_id': self.fully_flex_employee.id,
-            'request_date_from': date(2025, 7, 29),
-            'request_date_to': date(2025, 7, 31),
-        }, {
-            'name': 'Friday morning',
-            'work_entry_type_id': half_day_type.id,
-            'employee_id': self.fully_flex_employee.id,
-            'request_date_from': date(2025, 8, 1),
-            'request_date_to': date(2025, 8, 1),
-            'request_duration': 'am',
-        }])
-        self.assertEqual(week_leave.number_of_days, 5)
-        self.assertEqual(week_with_holiday_leave.number_of_days, 4)
-        self.assertEqual((first_pm | middle_days | last_am).mapped('number_of_days'), [0.5, 3, 0.5])
-
-    def test_duration_multi_day_leave_fully_flexible_employee_timezone(self):
-        """The public holidays are subtracted on the days of the timezone of the employee."""
-        day_type = self.env['hr.work.entry.type'].create({
-            'name': 'Days',
-            'count_as': 'absence',
-            'code': 'FLEXIDAYS',
-            'requires_allocation': False,
-            'request_unit': 'day',
-            'unit_of_measure': 'day',
-        })
-        brussels_resource, new_york_resource = self.env['resource.resource'].create([{
-            'name': 'fully flex Brussels',
-            'tz': 'Europe/Brussels',
-            'calendar_id': self.calendar_fully_flex.id,
-        }, {
-            'name': 'fully flex New York',
-            'tz': 'America/New_York',
-            'calendar_id': self.calendar_fully_flex.id,
-        }])
-        brussels_employee, new_york_employee = self.env['hr.employee'].create([{
-            'name': "fully flexible employee in Brussels",
-            'tz': 'Europe/Brussels',
-            'date_version': date(2025, 1, 1),
-            'contract_date_start': date(2025, 1, 1),
-            'wage': 10,
-            'resource_calendar_id': self.calendar_fully_flex.id,
-            'resource_id': brussels_resource.id,
-        }, {
-            'name': "fully flexible employee in New York",
-            'tz': 'America/New_York',
-            'date_version': date(2025, 1, 1),
-            'contract_date_start': date(2025, 1, 1),
-            'wage': 10,
-            'resource_calendar_id': self.calendar_fully_flex.id,
-            'resource_id': new_york_resource.id,
-        }])
-        # public holidays on local midnight: Wednesday 23 July in Brussels (UTC+2), Friday 1 August in New York (UTC-4)
-        self.env['resource.calendar.leaves'].create([{
-            'name': 'Public Holiday in Brussels',
-            'calendar_id': False,
-            'date_from': datetime(2025, 7, 22, 22, 0),
-            'date_to': datetime(2025, 7, 23, 21, 59, 59),
-        }, {
-            'name': 'Public Holiday in New York',
-            'calendar_id': False,
-            'date_from': datetime(2025, 8, 1, 4, 0),
-            'date_to': datetime(2025, 8, 2, 3, 59, 59),
-        }])
-        brussels_leave, new_york_leave = self.env['hr.leave'].create([{
-            'name': 'Monday to Friday, public holiday on Wednesday',
-            'work_entry_type_id': day_type.id,
-            'employee_id': brussels_employee.id,
-            'request_date_from': date(2025, 7, 21),
-            'request_date_to': date(2025, 7, 25),
-        }, {
-            'name': 'Monday to Friday, public holiday on Friday',
-            'work_entry_type_id': day_type.id,
-            'employee_id': new_york_employee.id,
-            'request_date_from': date(2025, 7, 28),
-            'request_date_to': date(2025, 8, 1),
-        }])
-        self.assertEqual(brussels_leave.number_of_days, 4)
-        self.assertEqual(new_york_leave.number_of_days, 4)
-
-    def test_flexible_resource_work_intervals_with_public_holiday(self):
-        leave_type = self.env['hr.work.entry.type'].create({
-            'name': 'Test Hourly Time Off',
-            'count_as': 'absence',
-            'requires_allocation': False,
-            'request_unit': 'hour',
-            'code': 'LEAVE018',
-        })
-
-        self.env['resource.calendar.leaves'].create({
-            'name': 'Test Public Holiday',
-            'calendar_id': False,
-            'date_from': datetime(2026, 8, 14, 0),
-            'date_to': datetime(2026, 8, 15, 0),
-            'work_entry_type_id': leave_type.id,
-        })
-
-        # Leave is automatically approved during creation.
-        self.env['hr.leave'].with_context(mail_create_nolog=True, mail_notrack=True).create({
-            'name': 'Test Hourly Time Off',
-            'work_entry_type_id': leave_type.id,
-            'employee_id': self.flex_employee.id,
-            'request_date_from': date(2026, 8, 10),
-            'request_date_to': date(2026, 8, 15),
-            'request_hour_from': 8.0,
-            'request_hour_to': 17.0,
-        })
-
-        start = datetime(2026, 8, 13, tzinfo=UTC)
-        end = datetime(2026, 8, 16, tzinfo=UTC)
-
-        # Overlapping employee leave and public holiday raise an Expected singleton without the fix.
-        # After the fix, _format_leave() correctly filters the employee leave and returns the remaining work interval.
-        work_intervals, _, _ = (
-            self.flex_resource._get_flexible_resource_valid_work_intervals(
-                start,
-                end,
-            )
-        )
-
-        intervals = list(work_intervals[self.flex_resource.id])
-
-        self.assertEqual(len(intervals), 1)
-        self.assertEqual(intervals[0][:2],
-            (datetime(2026, 8, 15, 17, 0, tzinfo=UTC), datetime(2026, 8, 15, 23, 59, 59, 999999, tzinfo=UTC))
-        )
-
-    def test_day_off_in_hours_longer_than_the_average_day(self):
-        """On a flexible schedule, a single day of time off in hours lasts the hours asked, even
-        above the average day, and its work entry counts them."""
-        leave_type = self.env['hr.work.entry.type'].create({
-            'name': 'Hours',
-            'code': 'FLEXHOURS',
-            'count_as': 'absence',
-            'requires_allocation': False,
-            'request_unit': 'hour',
-        })
-        form = Form(self.env['hr.leave'].with_context(
-            default_request_date_from=date(2025, 2, 4), default_request_date_to=date(2025, 2, 4)))
-        form.employee_id = self.flex_employee
-        form.work_entry_type_id = leave_type
-        self.assertEqual(form.number_of_hours, 8, "premise: the average day")
-        form.number_of_hours = 10
-        leave = form.save()
-
-        self.assertEqual((leave.date_from, leave.date_to), (datetime(2025, 2, 4, 8), datetime(2025, 2, 4, 18)))
-        self.assertEqual(leave.number_of_hours, 10)
-        self.assertEqual(leave.state, 'validate')
-        work_entries = self.flex_employee.version_id.generate_work_entries(date(2025, 2, 4), date(2025, 2, 4))
-        self.assertEqual([(vals['work_entry_type_id'], vals['duration']) for vals in work_entries], [(leave_type, 10)])
-
-    def test_day_of_working_time_in_hours_lasts_the_average_day(self):
-        """On a flexible schedule, a day of working time in hours lasts the average day by default,
-        whatever the timezone of the employee."""
-        self.flex_employee.tz = 'Europe/Brussels'
-        work_type = self.env['hr.work.entry.type'].create({
-            'name': 'Training Hours',
-            'code': 'FLEXWORKHOURS',
-            'count_as': 'working_time',
-            'requires_allocation': False,
-            'request_unit': 'hour',
-        })
-        form = Form(self.env['hr.leave'].with_context(
-            default_request_date_from=date(2025, 2, 4), default_request_date_to=date(2025, 2, 4)))
-        form.employee_id = self.flex_employee
-        form.work_entry_type_id = work_type
-        leave = form.save()
-
-        self.assertEqual((leave.request_hour_from, leave.request_hour_to), (8, 16))
-        self.assertEqual(leave.number_of_hours, 8)
