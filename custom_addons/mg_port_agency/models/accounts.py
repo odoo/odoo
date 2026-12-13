@@ -338,6 +338,21 @@ class Charge(models.AbstractModel):
     def _parent(self):
         return self.mapped(self._parent_field)
 
+    def _check_charge_targets(self, values, creating=False):
+        defaults = self.default_get(['product_id', 'cost_category_id']) if creating else {}
+        for name, model in (('product_id', 'product.product'), ('cost_category_id', 'mg.reference.type')):
+            identifier = values.get(name, defaults.get(name))
+            if not identifier:
+                continue
+            if type(identifier) is not int or identifier <= 0:
+                raise ValidationError(_('Select an existing source record.'))
+            record = self.env[model].browse(identifier).exists()
+            if not record:
+                raise ValidationError(_('Select an existing source record.'))
+            # Authorize as the original writer before related/store computes
+            # can run with native compute_sudo. Company checks are not ACLs.
+            record.check_access('read')
+
     @api.depends('quantity', 'unit_price', 'currency_id')
     def _compute_charge(self):
         for line in self:
@@ -346,9 +361,11 @@ class Charge(models.AbstractModel):
                 raise ValidationError(_('Port charge totals must be finite.'))
             line.amount = line.currency_id.round(value) if line.currency_id else value
 
-    @api.constrains('quantity', 'unit_price', 'cost_category_id')
+    @api.constrains('quantity', 'unit_price', 'cost_category_id', 'product_id')
     def _check_charge(self):
         for line in self:
+            line.product_id.check_access('read')
+            line.cost_category_id.check_access('read')
             if not isfinite(line.quantity) or not isfinite(line.unit_price) or line.quantity <= 0 or line.unit_price < 0:
                 raise ValidationError(_('Port charge quantities and unit amounts must be finite and nonnegative, with positive quantity.'))
             if line.cost_category_id and line.cost_category_id.kind != 'cost':
@@ -372,6 +389,7 @@ class Charge(models.AbstractModel):
             parent = target(self.env[self._parent_model], values.get(self._parent_field,
                 self.env.context.get('default_' + self._parent_field)))
             parent._assert_draft(); parent._approval_touch_content()
+            self._check_charge_targets(values, creating=True)
             values.update(company_id=parent.company_id.id, currency_id=parent.currency_id.id)
         return super().create(vals_list)
 
@@ -387,6 +405,7 @@ class Charge(models.AbstractModel):
                 if isinstance(vals[name], bool) or not isfinite(number):
                     raise ValidationError(_('Supply finite numeric charge quantities and prices.'))
         self._parent()._assert_draft(); self._parent()._approval_touch_content()
+        self._check_charge_targets(vals)
         return super().write(vals)
 
     def unlink(self):

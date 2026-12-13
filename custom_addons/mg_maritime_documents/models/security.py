@@ -5,7 +5,8 @@ from odoo.fields import Domain
 
 SOURCE = 'mg.maritime.document'
 CONTENT = {'name', 'raw', 'datas', 'db_datas', 'store_fname', 'checksum', 'file_size',
-    'mimetype', 'type', 'url', 'public', 'access_token', 'company_id', 'res_model', 'res_id', 'res_field'}
+    'mimetype', 'type', 'url', 'public', 'access_token', 'company_id', 'res_model', 'res_id', 'res_field',
+    'create_uid', 'create_date', 'write_uid', 'write_date'}
 
 
 class Users(models.Model):

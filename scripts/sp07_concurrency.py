@@ -96,8 +96,8 @@ def main():
                 'planned_end': now - timedelta(hours=1), 'agent_id': agent.id})
             appointments = env['mg.port.agency.appointment'].create([{'port_call_id': call.id,
                 'partner_id': agent.id, 'contract_reference': 'Synthetic appointment ' + key,
-                'effective_from': fields.Date.today()} for key in ('first', 'second')])
-            for record in appointments:
+                'effective_from': fields.Date.today()} for key in ('first', 'second', 'evidence')])
+            for record in appointments[:2]:
                 record.action_submit()
                 record.with_user(approver).action_approve()
             documents = env['mg.maritime.document'].create([{'type_id': authority.id,
@@ -149,9 +149,45 @@ def main():
         return {'passed': True, 'backend_pids': pids, 'stale_snapshot_after_commit': stale,
             'loser': blocked, 'fresh_retry': retried, 'winner_action': winner}
 
+    def evidence_race():
+        source_id = fixture['appointments'][2]
+        with registry.cursor() as first, registry.cursor() as second:
+            pids = [first._cnx.get_backend_pid(), second._cnx.get_backend_pid()]
+            if len(set(pids)) != 2:
+                raise AssertionError('Evidence race requires distinct physical PostgreSQL backends.')
+            maker = environment(first, fixture['company'], fixture['maker'])
+            uploader = environment(second, fixture['company'], fixture['maker'])
+            uploader['mg.port.agency.appointment'].browse(source_id).read(['state'])
+            maker['mg.port.agency.appointment'].browse(source_id).action_submit()
+            first.commit()
+            values = {'name': 'SP07 rejected stale evidence', 'raw': b'No late evidence may be committed',
+                'res_model': 'mg.port.agency.appointment', 'res_id': source_id}
+            try:
+                uploader['ir.attachment'].create(values)
+            except (LockError, SerializationFailure) as error:
+                blocked = type(error).__name__
+                second.rollback()
+            else:
+                raise AssertionError('A stale Draft uploader appended evidence after committed submission.')
+        with registry.cursor() as cursor:
+            env = environment(cursor, fixture['company'], fixture['maker'])
+            try:
+                env['ir.attachment'].create(values)
+            except AccessError:
+                cursor.rollback()
+            else:
+                raise AssertionError('Fresh upload retry ignored the committed Pending state.')
+            source = environment(cursor, fixture['company'], fixture['maker'])['mg.port.agency.appointment'].browse(source_id)
+            source.approval_request_id._assert_current(source)
+            if source.attachment_ids:
+                raise AssertionError('A rejected stale upload left a source attachment.')
+        return {'passed': True, 'backend_pids': pids, 'loser': blocked,
+            'fresh_retry': 'AccessError', 'original_submission_snapshot_preserved': True}
+
     try:
         fixture = prepare()
         result['fixture_company_id'] = fixture['company']
+        result['evidence_submission'] = evidence_race()
         result['appointment'] = physical_race('appointment', 'mg.port.agency.appointment',
             fixture['appointments'][0], fixture['appointments'][1], 'action_activate', stale=True)
         result['document_lineage'] = physical_race('lineage', 'mg.maritime.document',

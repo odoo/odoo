@@ -170,12 +170,17 @@ class TestAgency(VoyageFixture, TransactionCase):
 
     def test_evidence_bytes_frozen_after_submission(self):
         record = self._appointment()
+        with self.assertRaises(AccessError):
+            self._as(self.env['ir.attachment']).create({'name': 'Forged creator.txt', 'raw': b'No forged actor',
+                'res_model': record._name, 'res_id': record.id, 'create_uid': self.approver.id})
         file = self._as(self.env['ir.attachment']).create({'name': 'Agent instructions.txt',
             'raw': b'SP07 immutable agency evidence', 'res_model': record._name, 'res_id': record.id})
         record.action_submit()
         self.assertTrue(file.mg_agency_frozen)
         with self.assertRaises(AccessError):
             file.write({'raw': b'Changed'})
+        with self.assertRaises(AccessError):
+            file.write({'create_uid': self.approver.id})
         with self.assertRaises(AccessError):
             file.unlink()
 
@@ -283,6 +288,15 @@ class TestAgency(VoyageFixture, TransactionCase):
         for value in (True, float('nan'), float('inf')):
             with self.assertRaises(ValidationError), self.cr.savepoint():
                 pda.line_ids.write({'quantity': value})
+
+    def test_charge_cannot_bind_an_unreadable_native_product(self):
+        pda = self._pda()
+        self.env['ir.rule'].create({'name': 'SP07 hidden native product',
+            'model_id': self.env['ir.model']._get_id('product.product'),
+            'domain_force': "[('id', '!=', %s)]" % self.product.id})
+        self.assertFalse(self.product.with_user(self.maker).has_access('read'))
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            pda.line_ids.write({'product_id': self.product.id})
 
     def test_source_port_agent_binding_cannot_change_after_approval(self):
         appointment = self._appointment(activate=True)

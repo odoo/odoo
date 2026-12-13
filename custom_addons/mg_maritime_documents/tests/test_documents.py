@@ -73,7 +73,8 @@ class TestControlledDocuments(VoyageFixture, TransactionCase):
 
     def test_issued_bytes_and_bindings_permanent(self):
         record = self._issued_document()
-        for values in ({'raw': b'forged'}, {'name': 'forged.pdf'}, {'res_id': 0}, {'public': True}, {'mg_controlled_frozen': False}):
+        for values in ({'raw': b'forged'}, {'name': 'forged.pdf'}, {'res_id': 0}, {'public': True},
+                       {'mg_controlled_frozen': False}, {'create_uid': self.approver.id}):
             with self.assertRaises(AccessError), self.cr.savepoint():
                 record.artifact_id.write(values)
         with self.assertRaises(AccessError):

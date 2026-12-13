@@ -38,3 +38,24 @@ forgery protection, actual native tests, responsive EN/AR views and evidence.
 Critical tests cover shared-parent races, evidence freeze, scope revocation,
 financial-reference consistency, issuance/revision authority and report bytes.
 No SP07 capability is Verified until its complete native gates have executed.
+
+## Source authority and evidence review
+
+The native approval_voyage_id field is derived from the real port/document
+voyage and is protected from raw/default writes. A separate caller-supplied
+routing voyage cannot select a different approval policy. Successor documents
+retain their original language. Ordinary and represented approvers need the
+domain role and cannot be the beneficiary or its commercial related contact.
+
+Agency evidence mutations lock and revise their actual approval source before
+checking its Draft/Rejected state. A stale Draft upload must conflict after a
+concurrent committed submission, rather than append bytes outside the captured
+snapshot. Frozen artifacts also protect native creator/recording metadata.
+Optional product/category bindings are authorized as the original writer before
+native stored/related computations. Negative source access is a critical native
+test, not a view-only product domain.
+
+The prior cargo receipt-clock regression uses an event clock already known by
+the earlier received discharge. It retains the immutable-receipt constraint;
+creating the later loading record must not retime that older discharge into the
+future of its own receipt. No operational business rule is weakened.

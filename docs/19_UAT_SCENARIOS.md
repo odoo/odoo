@@ -124,3 +124,26 @@ Record named owner, date, version, actual result and defects before Accepted. Au
 7. Allocate a shipment across vessels A and B. A user assigned only A must not read combined shipment/package/tally/survey terms or private files; adding another functional group must not widen this global source boundary.
 8. Record condition, shortage, damage and securing evidence. Verify no claim settlement, technical certificate or accounting recognition is inferred. After financial handover, new observations/file changes must fail through the same server boundary.
 9. Review the actual bilingual mobile/desktop workflow, upgrade preservation and concurrency evidence. Record Accepted only through a named owner sign-off; automated tests establish Verified only for their documented scope.
+
+## SP07 scenarios awaiting owner acceptance
+
+1. Configure a dated company appointment policy, financial routes and document
+   issuing authority with distinct maker, approver and issuer accounts.
+2. Approve/activate an appointment for a retained port call; reject raw-state,
+   wrong-voyage, supplier-contact and self-approval attempts.
+3. Quote a PDA, explain an FDA variance and reference actual posted supplier
+   bills/registered payments. Review all accessible references independently,
+   change a native bill and verify that close requires another current review.
+4. File actual NOR/SOF/service events with source references and ordered clocks;
+   verify immutability and preserve separate planning/actual times.
+5. Approve EN/AR document content, issue a PDF independently, download unchanged
+   bytes and verify that a shipment projection references the same attachment.
+6. Prepare a successor, approve/issue it independently and retain predecessor
+   bytes. Record cancellation without deleting its original artifact/history.
+7. Repeat on a phone in Arabic RTL, using the native More menu for secondary
+   status actions. Revoke vessel/company/native-bill access and verify source,
+   history, report and attachment confidentiality.
+
+Local automated evidence does not set these scenarios to Accepted. Jurisdiction
+wording, actual legal authority, full treasury settlement and licensed optional
+bridges need their separately documented gates.

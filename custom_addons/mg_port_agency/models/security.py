@@ -6,7 +6,8 @@ from .agency import MODELS
 
 CONTENT = frozenset({'name', 'datas', 'raw', 'db_datas', 'store_fname', 'checksum',
     'file_size', 'mimetype', 'type', 'url', 'res_model', 'res_id', 'res_field',
-    'company_id', 'public', 'access_token'})
+    'company_id', 'public', 'access_token', 'create_uid', 'create_date', 'write_uid', 'write_date'})
+AUDIT = frozenset({'create_uid', 'create_date', 'write_uid', 'write_date'})
 
 
 class Users(models.Model):
@@ -79,6 +80,10 @@ class Attachment(models.Model):
         if not source:
             raise ValidationError(_('Agency evidence requires a saved source.'))
         source.check_access('write')
+        # File membership changes serialize with submission over the source
+        # row. An uploader with an older Draft snapshot cannot append evidence
+        # after another transaction has committed a frozen approval snapshot.
+        source._approval_touch_content()
         if source.state not in ('draft', 'rejected'):
             raise AccessError(_('Add agency evidence only to a permitted draft.'))
         return source
@@ -102,6 +107,8 @@ class Attachment(models.Model):
             source = self._mg_agency_source(values.get('res_model', self.env.context.get('default_res_model')),
                 values.get('res_id', self.env.context.get('default_res_id')))
             if source:
+                if AUDIT & values.keys() or any('default_' + name in self.env.context for name in AUDIT):
+                    raise AccessError(_('Agency provenance and approval evidence are server controlled.'))
                 if values.get('type', self.env.context.get('default_type', 'binary')) != 'binary' or values.get('url', self.env.context.get('default_url')):
                     raise ValidationError(_('Agency evidence must contain stored binary bytes.'))
                 if values.get('company_id') and values['company_id'] != source.company_id.id:
@@ -121,6 +128,8 @@ class Attachment(models.Model):
             for file in self.sudo().with_context(prefetch_fields=False):
                 old = self._mg_agency_source(file.res_model, file.res_id)
                 new = self._mg_agency_source(vals.get('res_model', file.res_model), vals.get('res_id', file.res_id))
+                if (old or new) and AUDIT & vals.keys():
+                    raise AccessError(_('Agency provenance and approval evidence are server controlled.'))
                 for source in (old, new):
                     if source and ('company_id' in vals and vals['company_id'] != source.company_id.id):
                         raise ValidationError(_('Evidence company must match its agency source.'))
