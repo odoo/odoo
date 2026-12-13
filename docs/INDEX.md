@@ -55,3 +55,5 @@ SP04 executed evidence: [validation](evidence/sp04-validation.json), [mixed regr
 - [SP05 actual verification](sp05_verification.md)
 
 - [SP05 PR6 conflict resolution](sp05_pr6_resolution.md)
+- [SP06 cargo design and boundaries](sp06_design.md)
+- [SP06 actual verification](sp06_verification.md)

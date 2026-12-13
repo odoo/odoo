@@ -139,3 +139,22 @@ Narrow metadata elevation is limited to reservation/execution existence and immu
 | Planning and technical masters | Source edits serialize on connected voyage before shipment/vessel; committed terms cannot be widened by child-only writes or extra functional groups. |
 
 Security helpers use the pre-cargo base voyage domain when deriving shipment visibility, then expand voyage scope from those complete shipments. This avoids recursive shipment→voyage→shipment rule expansion. Company consistency and global asset/source rules remain independent of UI visibility and native role-group accumulation. Native stock package-type read permission does not grant warehouse, stock-adjustment or accounting authority. Actual ORM/HTTP/import/file evidence remains a separate acceptance gate.
+
+### SP06 historical source scope
+
+A cargo source requires every participating vessel and its applicable fixture
+scope, including archived assets. Its finite domain consumes the pre-cargo
+voyage domain, preventing recursive shipment/voyage rule expansion. Requests
+and readiness/planning history additionally intersect the scope captured when
+created; later source detachment cannot expose old multi-vessel snapshots.
+Legacy empty captured scope is not backfilled. Only the narrowly bounded
+invalidation hook reads fixed request relationship/status metadata with
+elevation, rechecks the original actor's current source/company/write authority
+and can write the literal invalidated status. It does not elevate snapshot
+reads or create approval authority; see ADR23 and the native security tests.
+
+Native observation creation accepts only an empty evidence collection as a
+no-op. Uploads require a saved original-actor-accessible source. Stored bytes
+freeze on filing; URL/public/token sharing, rebinding and company changes
+cannot bypass that source. Unrelated private native attachment operations keep
+their standard behavior.

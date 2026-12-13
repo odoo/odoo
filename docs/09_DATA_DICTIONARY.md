@@ -160,3 +160,16 @@ All new operation/evidence links use native company consistency and restricted d
 | Tally/survey correction wizards | Transient source-specific dialog with required reason. Typed action creates a new draft; old filed facts/bytes remain permanent. |
 
 One tonne equals 1000 kg. Package records carry total mass/volume for that detail, not a price or implicit stock-unit conversion. File/model presence is not verification: document26 records final native acceptance and the installed field registry is authoritative.
+
+### SP06 captured scope and native observation creation
+
+`mg.approval.request.mg_cargo_scope_vessel_ids` and the voyage evidence mixin's
+same-named M2M store the vessel scope captured by their private typed factories.
+They remain immutable when a current shipment/fixture is detached. Empty rows
+from before SP06 stay unknown; no retrospective vessel scope is invented.
+Tally/survey optional `port_call_id` binds only a same-voyage/company call and
+preserves stated provenance in correction snapshots. Native creation
+`recorded_at` is the concrete model's `create_date`; server `received_at` and
+name remain required in the ORM, while form validation defers generation to
+that protected factory. An exact empty `attachment_ids` list is a native UI
+no-op; nonempty creation commands are rejected until the source is saved.

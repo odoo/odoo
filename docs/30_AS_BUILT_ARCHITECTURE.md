@@ -174,3 +174,16 @@ The sixteenth custom addon, `mg_general_cargo`, extends retained shipment/line/v
 Plan edits lock connected voyage first, then shipment/vessel sources, and preserve committed material terms. Typed tally/survey facts use the operational revision. Filed observation snapshots and private binary bindings are immutable; a reasoned successor remains draft until filing. Effective tally projections select filed correction-chain heads only, replacing one old contribution exactly once. They introduce no stock quant, valuation, journal entry or settlement.
 
 Global complete-source visibility joins company, voyage/vessel, shipment and optional commercial scope without recursive domain expansion. A shared A+B shipment cannot disclose its combined terms or observation/file history to an A-only actor. Source helper metadata elevation never supplies hidden quantities or file bytes. The manifest-derived 16-addon graph is acyclic; installation/upgrade, security, preservation, races and bilingual workflow outcomes remain separate root evidence. Future port/document/claims/technical/finance/integration modules remain tracked capability boundaries, not delivered empty addons.
+
+SP06 compatibility hardening captures whole-cargo vessel scope on new approval
+and evidence histories, retains archived assigned assets in authorization,
+serializes both ends of source rebinding and validates chronological tally
+prefixes. Native web_save creates new observations through protected server
+identity/receipt generation and accepts only an empty evidence-list no-op.
+The final native browser rehearsal passed24 EN/AR desktop/mobile forms,
+8 correction dialogs and2 actual-record Kanban views, plus real independent
+approval, private evidence upload/download/freeze, loading correction,
+discharge creation and operational completion. Four physical PostgreSQL races
+passed against the same final16-addon hash. Full installation/upgrade,
+mixed-profile and preservation results remain in document26; those gates are
+not inferred from the browser evidence.

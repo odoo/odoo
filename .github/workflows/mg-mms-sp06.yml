@@ -55,7 +55,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          fetch-depth: 0
+          fetch-depth: 1
+      - name: Fetch exact released SP05 source for preservation
+        run: git fetch --no-tags --depth=1 origin 35f2b23188355747dbb73a0d744f43df86b1f06b
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

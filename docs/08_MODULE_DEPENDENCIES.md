@@ -19,7 +19,7 @@ Future rows are design boundaries, not installed empty packages.
 | M05 | Chartering | mg_chartering → mg_vessel_management + native sale_crm/sale_management; SP04 Verified for the stated SP04 common-code slice |
 | M06 | Estimation | mg_voyage_estimation → mg_chartering; SP04 Verified for the stated SP04 common-code slice |
 | M07 | Voyage | Retained mg_voyage → vessel/shipment/approval; mg_voyage_control → mg_voyage_estimation adds the active SP05 bridge |
-| M08 | General Cargo | mg_general_cargo → mg_voyage_control + native stock; SP06 source slice In Progress pending actual verification |
+| M08 | General Cargo | mg_general_cargo → mg_voyage_control + native stock; SP06 stated common-code slice Verified; evidence in document26 |
 | M09 | Ports | Future mg_port_agency → voyage/governance/Purchase/Accounting |
 | M10 | Documents | Future mg_maritime_documents → cargo/ports; optional Sign/Documents |
 | M11 | Laytime/claims | Future mg_laytime_claims → chartering/ports; explicit recognition |

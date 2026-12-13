@@ -131,8 +131,18 @@ The retained native report model has no human display-name field, so breadcrumbs
 
 ## MG-SP06 cargo scope and pending acceptance
 
-The General Cargo bridge is In Progress until root-coordinated native install/upgrade, security, preservation, concurrency and bilingual workflow evidence is recorded. File/model/view presence does not establish a complete cargo product or owner acceptance.
+The stated General Cargo operational common-code slice is Verified by actual native install/upgrade, mixed-profile, security, preservation, concurrency, bilingual workflow and six CI results. This is not complete-product or owner acceptance.
 
 Physical-package, planned hold-allocation and effective tally quantities describe customer-carried cargo. They are not company inventory ownership, a certified stability/stress/lashing calculation, a claim recognition engine or a second financial/stock ledger. Technical master limits are configured references; unknown/zero limits do not imply unlimited certified capacity. Legacy shipments are not automatically converted to explicit managed cargo or assigned invented package/hold/actual observations.
 
-Complete document issuance/eBL, PDA/FDA/agency settlement, laytime, insurance claims recognition, bunker valuation, scheduled PMS, full maritime costing/close and encrypted offline capture remain their later tracked phases. Native Enterprise/Odoo.sh, actual providers and owner UAT remain separate gates. The current publication-review boundary is not changed by local build success.
+Complete document issuance/eBL, PDA/FDA/agency settlement, laytime, insurance claims recognition, bunker valuation, scheduled PMS, full maritime costing/close and encrypted offline capture remain their later tracked phases. Native Enterprise/Odoo.sh, actual providers and owner UAT remain separate gates.
+
+### Remaining cargo capabilities
+
+Time-phased hold reuse across sequential port calls and operational re-stow
+optimization are **Not Implemented**. Current planning applies source/hold/ship
+limits to aggregate allocations within one voyage; actual observations remain
+bound to their authorized allocation. Certified stability/stress/lashing and
+specialist dangerous-goods approval remain external authorities. Legal document
+issuance and complete financial cargo profitability belong to later tracked
+phases; no test result promotes those capabilities to Verified or Accepted.

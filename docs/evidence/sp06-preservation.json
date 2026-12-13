@@ -1,0 +1,104 @@
+{
+  "passed": true,
+  "database": "mg_mms_sp06_preservation_test_20261213f",
+  "completed_at_utc": "2026-12-13T04:22:03.498008+00:00",
+  "scope": "Exact released SP05 native workflows upgraded to SP06 in an isolated Community19 fixture database",
+  "models_and_ids": {
+    "mg.vessel": [
+      1
+    ],
+    "mg.shipment": [
+      1
+    ],
+    "mg.shipment.line": [
+      1
+    ],
+    "mg.voyage": [
+      1,
+      2
+    ],
+    "mg.voyage.cargo": [
+      1
+    ],
+    "mg.voyage.leg": [
+      1
+    ],
+    "mg.voyage.port.call": [
+      1
+    ],
+    "mg.voyage.noon.report": [
+      1
+    ],
+    "mg.voyage.readiness": [
+      1,
+      2
+    ],
+    "mg.voyage.budget": [
+      1
+    ],
+    "mg.voyage.forecast": [
+      1
+    ],
+    "sale.order": [
+      1
+    ],
+    "sale.order.line": [
+      1
+    ],
+    "mg.charter.fixture": [
+      1
+    ],
+    "mg.voyage.estimate": [
+      1
+    ],
+    "mg.approval.request": [
+      1,
+      3,
+      4
+    ],
+    "mg.approval.decision": [
+      1,
+      3,
+      4
+    ],
+    "ir.attachment": [
+      538
+    ]
+  },
+  "original_ids_values_approval_and_physical_clocks_preserved": true,
+  "live_executing_voyage_authority_preserved": true,
+  "filed_report_payload_and_private_bytes_preserved": true,
+  "filed_bytes_remain_immutable": true,
+  "readiness_and_approved_estimate_planning_snapshots_preserved": true,
+  "legacy_cargo_classification_and_stowage_not_fabricated": true,
+  "no_cargo_tallies_packages_or_surveys_fabricated": true,
+  "no_financial_transactions_created": true,
+  "fixture_database_retained": true,
+  "edition_boundary": "Community19 common code only; Enterprise/Odoo.sh and production migration acceptance remain separate gates.",
+  "baseline_commit": "35f2b23188355747dbb73a0d744f43df86b1f06b",
+  "baseline_tree": "ee836d7bdd8efff9665fdb7ca4a2ec53167e10fd",
+  "baseline_custom_source_sha256": "941f77e183dec98ef4e3c17f47d3287f323c59c023d91afab8454441dc54c820",
+  "baseline_maritime_source_sha256": "3e6dc54ad553cf074f8264a1b450f50ac95fbcf6ee95d583c596a1c9df1eda1b",
+  "verified_old_custom_source_files": 274,
+  "target_custom_modules": [
+    "mg_logistics_core",
+    "mg_logistics_approval",
+    "mg_vessel",
+    "mg_shipment",
+    "mg_voyage",
+    "mg_maritime_core",
+    "mg_maritime_governance",
+    "mg_maritime_dashboard",
+    "mg_maritime_security",
+    "mg_maritime_audit",
+    "mg_vessel_management",
+    "mg_chartering",
+    "mg_voyage_estimation",
+    "mg_voyage_control",
+    "mg_general_cargo",
+    "mg_maritime_suite"
+  ],
+  "target_preparation_source_sha256": "97c59c4afde92f648649c931687451c48ba16daf6d21a87c742363005e09ad22",
+  "target_custom_source_sha256": "97c59c4afde92f648649c931687451c48ba16daf6d21a87c742363005e09ad22",
+  "target_upgrade_started_at_utc": "2026-12-13T04:21:23.322551+00:00"
+}

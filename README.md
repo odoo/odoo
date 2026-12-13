@@ -1,8 +1,8 @@
 # MG-MMS 19 — Majestic Global Maritime
 
 The maritime project entry point is [MG_MMS_README.md](MG_MMS_README.md).
-Current development: MG-SP05 voyage control and daily reports over the verified MG-SP00–SP04 baseline.
-SP05 final verification and target-platform gates are tracked in [implementation status](docs/26_IMPLEMENTATION_STATUS.md). Target: Odoo19 Enterprise / Odoo.sh;
+Current development: MG-SP06 general cargo over the retained MG-SP00–SP05 maritime baseline.
+Current phase verification and target-platform gates are tracked in [implementation status](docs/26_IMPLEMENTATION_STATUS.md). Target: Odoo19 Enterprise / Odoo.sh;
 actual runtime and verification limits are documented explicitly.
 The upstream Odoo README below is preserved.
 

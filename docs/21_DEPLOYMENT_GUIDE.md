@@ -19,8 +19,8 @@ and the authorized project's actual settings when establishing the target.
 - Shared compatible existing addons remain in place; the new suite manifest
   determines its actual dependency closure.
 - `scripts/mms_assess.py`: safe source/edition assessment.
-- `scripts/sp03_validate.sh`: current guarded clean/upgrade test entry point; `sp02_validate.sh` and `mms_validate.sh` retain prior-phase reproduction.
-- `.github/workflows/mg-mms-sp03.yml`: current Community-source CI; the retained SP02/foundation workflows provide their own scoped results; none deploys.
+- `scripts/sp06_validate.sh`: current guarded clean/upgrade test entry point; prior phase validators retain their own reproducible scopes.
+- `.github/workflows/mg-mms-sp06.yml`: current Community-source CI; retained phase/foundation workflows provide cumulative compatibility checks; none deploys.
 - `deployment/release-checklist.md`: evidence gates for release.
 - `migration/`: preservation policy and future versioned migration instructions.
 
@@ -209,3 +209,22 @@ Develop the additive cargo bridge on a feature branch over the retained SP05 sou
 Run the phase-specific clean installation, upgrade, full retained-suite regression, actual released-source preservation and separate-connection concurrency harnesses against new disposable test databases. Root coordinates database ownership; do not seed or mutate a database while its test/upgrade process is running. Freeze addon bytes before final bilingual UI/proof runs and reject changed-source fingerprints or empty native test summaries. Scripts and evidence names are specified by the final root release record, not assumed from a preceding phase.
 
 A successful Community19 build prepares a reviewable local artifact; it does not deploy Enterprise/Odoo.sh or production. Licensed source, development/staging access, approved UAT, backup/rollback rehearsal and a separate production authorization remain required. Respect the current remote-publication review boundary; an upload rejection is not permission to publish the same payload by another route.
+
+Current local release commands use explicit disposable databases:
+
+```bash
+MG_DB_NAME=mg_mms_sp06_review_test bash scripts/sp06_validate.sh
+.venv/bin/python scripts/sp06_concurrency.py --database mg_mms_sp06_review_test
+.venv/bin/python scripts/sp06_preservation.py --database mg_mms_sp06_preservation_test_review
+.venv/bin/python scripts/sp06_mixed_validate.py --database mg_mms_sp06_mixed_test_review
+.venv/bin/python scripts/sp06_package.py --evidence
+```
+
+The mixed runner defaults to a NEW both-suite database; explicit `--mode upgrade`
+can rehearse all21 addons on an existing disposable mixed profile. Product
+installation remains the16-addon maritime closure. Package creation requires
+actual final UI and log-backed proof as well; command presence alone is not
+verification. The resulting `dist/mg-mms19-sp06.zip` contains custom sources and
+review evidence for an existing Odoo19 runtime, not Odoo core or an Enterprise
+licence. Validate the actual Odoo.sh addons layout against platform-supplied
+standard modules before any independently approved target release.

@@ -184,3 +184,16 @@ rows; independent PostgreSQL races must verify repeatable-read protection.
 Native system callers retain their existing ORM authority, while ordinary users
 retain operational role and company/vessel checks. Unrelated native attachments
 retain their standard behavior.
+
+## ADR24 · Verification binds actual source boundaries
+
+Released-source preservation extracts and hashes the exact reviewed SP05 Git
+blobs before installing that isolated baseline. It binds the current target
+fingerprint immediately before loading target addons and checks the same bytes
+through upgrade and verification. X2many IDs compare as membership sets to
+avoid native cache insertion order being mistaken for a migration change;
+scalar values, clocks, approval JSON/hashes and file bytes remain exact.
+CI fetches the current tree and the one exact released baseline commit, rather
+than the complete upstream Odoo history. The baseline commit/tree/blob guards
+remain mandatory. Browser scripts use the actual Odoo19 OWL SelectMenu and
+exercise native new-form saves rather than silently substituting API creation.

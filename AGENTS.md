@@ -2,15 +2,16 @@
 
 ## Current product and scope
 
-MAJESTIC GLOBAL SHIPPING — MG-MMS 19. The controlling brief is the maritime
-specification dated 2026-12-02. MG-SP00 (assessment) and MG-SP01
-(maritime foundation) and MG-SP02 governance form the retained baseline. The delivered
-slice is MG-SP05 (voyage control and versioned daily reports), locally verified
-on Community19 with281 clean /281 upgrade /311 mixed methods and native UI.
-All five remote CI workflows passed; exact hashes and run URLs are in document26. The mg_voyage_control bridge extends existing voyage identities;
-preserve all SP00–SP04 models, workflows, approvals and operational identities. Later phases remain
-tracked requirements, not installed placeholder addons. Existing logistics and
-land addons are preserved for data compatibility but are outside the new suite.
+MAJESTIC GLOBAL SHIPPING — MG-MMS19. The controlling maritime brief is dated
+2026-12-02. MG-SP00–SP05 are retained; PR6 was repaired and owner-merged into19.0.
+The delivered MG-SP06 general-cargo common-code slice is locally Verified:
+16-addon clean346/upgrade346 and21-addon mixed377 methods, plus actual source
+preservation, physical races and bilingual native workflows. Six remote CI
+workflows passed on the frozen application source; exact hashes/runs are in
+ document26. No Enterprise/Odoo.sh or owner UAT acceptance is implied.
+Preserve all operational IDs, source approvals and immutable evidence. Existing
+logistics/land addons remain for compatibility outside the16-addon maritime
+profile. Later capabilities remain tracked rather than placeholder addons.
 
 ## Repository and runtime
 
@@ -91,10 +92,21 @@ land addons are preserved for data compatibility but are outside the new suite.
 
 The user requested repairing PR6 against19.0 before continuing SP06. The target already contains the canonical mg_voyage_control bridge. Do not reactivate the old parallel foundational sp05.py/port_call.py/operations.py schema; retain the target's planned/actual hooks and forward-port useful tests to the bridge. See docs/sp05_pr6_resolution.md. No production merge or deployment is implied.
 
-## Active continuation: MG-SP06
+## MG-SP06 delivered invariants
 
 - Develop general cargo by inheriting retained shipment/line/allocation/hold identities. Customer-carried cargo creates no owned inventory or parallel ledger.
 - Preserve genuine SP05 live approval hashes when new optional cargo fields are empty. Planned quantities and filed tally facts are different dimensions; corrections append versions.
 - Whole-source shipment scope is derived from the pre-SP06 voyage domain to avoid recursive rules, then intersects voyage/child/history/file access.
 - Source quantities are kg on shipment lines, tonnes on voyage allocations; conversions are explicit. Native stock.package.type supplies package classifications only, not customer stock ownership.
 - PR6 is merged into19.0 and its applicable CI passed; MG-SP06 continues from that merged baseline.
+
+## Next planned slice: MG-SP07
+
+Inspect existing mg.voyage.port.call, mg.location, mg.shipment.document and native
+Purchase/Accounting/attachments before creating port or document models. Reuse
+retained identities. PDA/FDA, controlled document issue and settlement must gain
+source/approval/company/vessel guards and real native tests. Do not infer bank
+execution from registered payments or legal eBL from a PDF. Optional Enterprise
+Documents/Sign hooks remain blocked until licensed source is inspected. No SP07
+addon is delivered yet; continue from the current reviewed source, not an older
+experimental SP05 schema.
