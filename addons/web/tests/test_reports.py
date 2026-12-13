@@ -142,3 +142,21 @@ class TestReports(odoo.tests.HttpCase):
             self.assertIn('report.footer.tmp', deleted_files)
             self.assertIn('report.body.tmp', deleted_files)
             self.assertIn('report.tmp', deleted_files)
+
+    def test_header_footer_use_document_language(self):
+        """ header and footer must get the same direction as the body,
+        even if the env language (user) is different from the document one """
+        self.env['res.lang']._activate_lang('ar_001')
+        self.env.user.lang = 'en_US'
+        html = """
+            <html><body><main>
+                <div class="header"><span>header</span></div>
+                <div class="article" data-oe-lang="ar_001"><span>body</span></div>
+                <div class="footer"><span>footer</span></div>
+            </main></body></html>
+        """
+        report = self.env['ir.actions.report']
+        bodies, _res_ids, header, footer, _args = report._prepare_html(html)
+        for rendered in (bodies[0], header, footer):
+            self.assertIn('dir="rtl"', rendered)
+            self.assertIn('.rtl.', rendered)  # rtl css bundle
