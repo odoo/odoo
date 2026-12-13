@@ -35,6 +35,25 @@ class TestPacking(TestPackingCommon):
             'product_id': test_carrier_product.id,
         })
 
+    def _create_picking(self, picking_type, quantities, location=False, location_dest=False, carrier=False):
+        location = location or picking_type.default_location_src_id
+        location_dest = location_dest or picking_type.default_location_dest_id
+        picking = self.env['stock.picking'].create({
+            'picking_type_id': picking_type.id,
+            'location_id': location.id,
+            'location_dest_id': location_dest.id,
+            'carrier_id': carrier.id if carrier else False,
+            'move_ids': [Command.create({
+                'product_id': product.id,
+                'product_uom_qty': quantity,
+                'location_id': location.id,
+                'location_dest_id': location_dest.id,
+            }) for product, quantity in quantities.items()],
+        })
+        picking.action_confirm()
+        picking.action_assign()
+        return picking
+
     def test_put_in_pack_weight_wizard(self):
         """ Check that de default weight is correctly set by default when using the 'stock.put.in.pack' wizard.
         This purpose of this wizard is to set the delivery package type and weight before validating the package.
@@ -547,3 +566,35 @@ class TestPacking(TestPackingCommon):
         return_picking.button_validate()
         self.test_carrier.can_generate_return = True
         self.assertFalse(return_picking.is_return_picking)
+
+    def test_package_shipping_weight_reset_when_emptied(self):
+        """
+        Ensure packages left empty by a delivery do not keep their shipping weight.
+        """
+        receipt = self._create_picking(self.picking_type_in, {self.product_aw: 3, self.product_bw: 2}, carrier=self.test_carrier)
+        ml_aw = receipt.move_line_ids.filtered(lambda ml: ml.product_id == self.product_aw)
+        ml_bw = receipt.move_line_ids - ml_aw
+        ml_aw.with_context(weight=7.2).action_put_in_pack(package_type_id=self.pack_type_box.id)
+        ml_bw.with_context(weight=0.6).action_put_in_pack(package_type_id=self.pack_type_box.id)
+        emptied_box, removed_box = ml_aw.result_package_id, ml_bw.result_package_id
+        receipt.move_line_ids.with_context(weight=7.8).action_put_in_pack(package_type_id=self.pack_type_pallet.id)
+        pallet = emptied_box.package_dest_id
+        receipt.button_validate()
+        self.assertTrue(emptied_box.parent_package_id.id == removed_box.parent_package_id.id == pallet.id)
+        self.assertAlmostEqual(emptied_box.shipping_weight, 7.2)
+        self.assertAlmostEqual(removed_box.shipping_weight, 0.6)
+        self.assertAlmostEqual(pallet.shipping_weight, 7.8)
+
+        delivery = self._create_picking(self.warehouse.out_type_id, {self.product_aw: 3, self.product_bw: 2}, location=self.stock_location)
+        delivery_ml_aw = delivery.move_line_ids.filtered(lambda ml: ml.product_id == self.product_aw)
+        delivery_ml_bw = delivery.move_line_ids - delivery_ml_aw
+        self.assertEqual(delivery_ml_aw.package_id, emptied_box)
+        self.assertEqual(delivery_ml_bw.package_id, removed_box)
+        delivery_ml_aw.result_package_id = False
+        delivery_ml_bw.result_package_id = removed_box
+        removed_box.package_dest_id = False
+        delivery.button_validate()
+        self.assertFalse(removed_box.parent_package_id)
+        self.assertFalse(emptied_box.shipping_weight)
+        self.assertAlmostEqual(removed_box.shipping_weight, 0.6)
+        self.assertFalse(pallet.shipping_weight)

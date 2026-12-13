@@ -1024,9 +1024,6 @@ export const accountTaxHelpers = {
                     // Price-excluded rounding.
                     const raw_total_excluded =
                         values[`target_total_excluded${delta_currency_indicator}`];
-                    if (!raw_total_excluded) {
-                        continue;
-                    }
 
                     const rounded_raw_total_excluded = roundPrecision(
                         raw_total_excluded,
@@ -1045,9 +1042,6 @@ export const accountTaxHelpers = {
                     const raw_total_included =
                         values[`target_total_excluded${delta_currency_indicator}`] +
                         values[`target_tax_amount${delta_currency_indicator}`];
-                    if (!raw_total_included) {
-                        continue;
-                    }
                     const rounded_raw_total_included = roundPrecision(
                         raw_total_included,
                         delta_currency.rounding
@@ -2020,27 +2014,34 @@ export const accountTaxHelpers = {
      */
     reduce_base_lines_with_grouping_function(
         base_lines,
-        { grouping_function = null, aggregate_function = null, computation_key = null } = {}
+        {
+            grouping_function = null,
+            aggregate_function = null,
+            filter_function = null,
+            computation_key = null,
+        } = {}
     ) {
-        const base_line_map = {};
+        const aggregated_base_lines_mapping = {};
+        const order_base_lines_mapping = [];
         for (const base_line of base_lines) {
+            const has_to_be_grouped = !filter_function || filter_function(base_line);
+            if (!has_to_be_grouped) {
+                order_base_lines_mapping.push(["line", base_line]);
+                continue;
+            }
+
             const price_unit_after_discount =
                 base_line.price_unit * (1 - base_line.discount / 100.0);
-            const new_base_line = this.prepare_base_line_for_taxes_computation(base_line, {
+            const new_base_line = {
+                ...base_line,
                 price_unit: base_line.quantity * price_unit_after_discount,
                 quantity: 1.0,
                 discount: 0.0,
-            });
-            const raw_grouping_key = {
-                tax_ids: new_base_line.tax_ids.map((tax) => tax.id),
-                computation_key: base_line.computation_key,
             };
-            const grouping_key = {
-                tax_ids: new_base_line.tax_ids.map((tax) => tax),
-                computation_key: base_line.computation_key,
-            };
+            const raw_grouping_key = { tax_ids: new_base_line.tax_ids.map((tax) => tax.id) };
+            const grouping_key = { tax_ids: new_base_line.tax_ids.map((tax) => tax) };
             if (grouping_function) {
-                const generated_grouping_key = grouping_function(new_base_line);
+                const generated_grouping_key = grouping_function(base_line);
 
                 // There is no FrozenDict in javascript.
                 // When the key is a record, it can't be jsonified so this is a trick to provide both the
@@ -2055,7 +2056,7 @@ export const accountTaxHelpers = {
             }
 
             const grouping_key_json = JSON.stringify(raw_grouping_key);
-            let target_base_line = base_line_map[grouping_key_json];
+            let target_base_line = aggregated_base_lines_mapping[grouping_key_json];
             if (target_base_line) {
                 target_base_line.price_unit += new_base_line.price_unit;
                 target_base_line.tax_details = this.merge_tax_details(
@@ -2076,18 +2077,31 @@ export const accountTaxHelpers = {
                         ),
                     },
                 });
-                base_line_map[grouping_key_json] = target_base_line;
+                aggregated_base_lines_mapping[grouping_key_json] = target_base_line;
+                order_base_lines_mapping.push(["group", grouping_key_json]);
                 if (aggregate_function) {
                     aggregate_function(target_base_line, base_line);
                 }
             }
         }
 
-        // Remove zero lines.
-        const reduced_base_lines = Object.values(base_line_map).filter(
-            (base_line) => !floatIsZero(base_line.price_unit, base_line.currency_id.decimal_places)
-        );
-        return reduced_base_lines;
+        const new_base_lines = [];
+        for (const [quid, item] of order_base_lines_mapping) {
+            if (quid === "line") {
+                new_base_lines.push(item);
+            } else {
+                const target_base_line = aggregated_base_lines_mapping[item];
+                const currency = target_base_line.currency_id;
+
+                // Remove zero lines.
+                if (floatIsZero(target_base_line.price_unit, currency.decimal_places)) {
+                    continue;
+                }
+
+                new_base_lines.push(target_base_line);
+            }
+        }
+        return new_base_lines;
     },
 
     /**
@@ -2500,10 +2514,11 @@ export const accountTaxHelpers = {
                 const amount_to_distribute = amounts_to_distribute[i];
                 const tax_details = base_line.tax_details;
                 tax_details[`delta_total_excluded${delta_suffix}`] += amount_to_distribute;
-                if (delta_suffix === "_currency") {
-                    base_line.price_unit += amount_to_distribute;
-                }
             }
+        }
+
+        for (const base_line of new_base_lines) {
+            base_line.price_unit += base_line.tax_details.delta_total_excluded_currency;
         }
         return new_base_lines;
     },
@@ -2758,9 +2773,20 @@ export const accountTaxHelpers = {
             }
 
             // Split 'base_line'.
+            // The price-included part of the removed taxes has to be removed from the price of the first base line.
+            let first_price_unit = base_line.price_unit;
+            const removed_included_amount = [tax_data_to_remove, ...second_tax_details.taxes_data]
+                .filter((tax_data) => tax_data.price_include)
+                .reduce((sum, tax_data) => sum + tax_data.raw_tax_amount_currency, 0.0);
+            const quantity_after_discount = base_line.quantity * (1 - base_line.discount / 100.0);
+            if (removed_included_amount && quantity_after_discount) {
+                first_price_unit -= removed_included_amount / quantity_after_discount;
+            }
+
             const first_taxes = first_tax_details.taxes_data.map((tax_data) => tax_data.tax);
             const first_base_line = this.prepare_base_line_for_taxes_computation(base_line, {
                 tax_ids: first_taxes,
+                price_unit: first_price_unit,
                 tax_details: first_tax_details,
             });
 

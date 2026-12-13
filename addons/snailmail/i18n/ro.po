@@ -13,8 +13,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-10 18:39+0000\n"
-"PO-Revision-Date: 2026-08-02 14:23+0000\n"
+"POT-Creation-Date: 2026-12-04 17:49+0000\n"
+"PO-Revision-Date: 2026-12-01 20:10+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-19/"
 "snailmail/ro/>\n"
@@ -24,7 +24,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < "
 "20)) ? 1 : 2;\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__error_code__attachment_error
@@ -104,6 +104,7 @@ msgstr "Anulează"
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__canceled
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Cancelled"
 msgstr "Anulat"
 
@@ -115,7 +116,7 @@ msgstr "Localitate"
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__color
 msgid "Color"
-msgstr "Color"
+msgstr "Culoare"
 
 #. module: snailmail
 #: model:ir.model,name:snailmail.model_res_company
@@ -165,6 +166,7 @@ msgstr "Creat de"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__create_date
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Created on"
 msgstr "Creat în"
 
@@ -201,6 +203,7 @@ msgstr "Fir E-mail"
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__error_code
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__error
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Error"
 msgstr "Eroare"
 
@@ -234,6 +237,7 @@ msgstr "ID"
 
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__pending
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "In Queue"
 msgstr "În coadă"
 
@@ -278,6 +282,7 @@ msgstr "Scrisoare trimisă prin poștă cu Snailmail"
 
 #. module: snailmail
 #: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_list
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Letters"
 msgstr "Scrisori"
 
@@ -300,7 +305,7 @@ msgstr "Mesaje notificări"
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 msgid "Missing Required Fields"
-msgstr ""
+msgstr "Lipsesc câmpuri obligatorii"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__model
@@ -316,7 +321,7 @@ msgstr "NO_PRICE_AVAILABLE"
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 msgid "No IAP Credits"
-msgstr ""
+msgstr "Nu există credite IAP"
 
 #. module: snailmail
 #. odoo-python
@@ -343,7 +348,7 @@ msgstr "Unul sau mai multe câmpuri obligatorii sunt goale."
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__report_template
 msgid "Optional report to print and attach"
-msgstr "Raport optional care va fi printat si atasat"
+msgstr "Raport opțional de tipărit și atașat"
 
 #. module: snailmail
 #. odoo-python
@@ -392,6 +397,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__sent
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Sent"
 msgstr "Trimis"
 
@@ -504,6 +510,7 @@ msgstr "Stare"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__state
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Status"
 msgstr "Stare"
 
@@ -549,6 +556,8 @@ msgstr "Țara partenerului nu este acoperită de Snailmail."
 #: code:addons/snailmail/models/snailmail_letter.py:0
 msgid "The document to be sent exceeds the maximum allowed limit of 8 pages."
 msgstr ""
+"Documentul care urmează să fie trimis depășește limita maximă permisă de 8 "
+"pagini."
 
 #. module: snailmail
 #. odoo-python
@@ -636,7 +645,7 @@ msgstr ""
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__zip
 msgid "Zip"
-msgstr "Cod postal"
+msgstr "Cod poștal"
 
 #~ msgid "Address"
 #~ msgstr "Adresa"

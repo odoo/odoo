@@ -2082,9 +2082,6 @@ class AccountTax(models.Model):
                 if current_mode == 'excluded':
                     # Price-excluded rounding.
                     raw_total_excluded = values[f'target_total_excluded{delta_currency_indicator}']
-                    if not raw_total_excluded:
-                        continue
-
                     rounded_raw_total_excluded = delta_currency.round(raw_total_excluded)
                     total_excluded = values[f'total_excluded{delta_currency_indicator}']
                     delta_total_excluded = rounded_raw_total_excluded - total_excluded
@@ -2101,9 +2098,6 @@ class AccountTax(models.Model):
                         values[f'target_total_excluded{delta_currency_indicator}']
                         + values[f'target_tax_amount{delta_currency_indicator}']
                     )
-                    if not raw_total_included:
-                        continue
-
                     rounded_raw_total_included = delta_currency.round(raw_total_included)
                     total_included = (
                         values[f'total_excluded{delta_currency_indicator}']
@@ -3498,7 +3492,14 @@ class AccountTax(models.Model):
         }
 
     @api.model
-    def _reduce_base_lines_with_grouping_function(self, base_lines, grouping_function=None, aggregate_function=None, computation_key=None):
+    def _reduce_base_lines_with_grouping_function(
+        self,
+        base_lines,
+        grouping_function=None,
+        aggregate_function=None,
+        filter_function=None,
+        computation_key=None,
+    ):
         """ Create the new base lines that will get the discount.
         Since they no longer contain fixed taxes, we can remove the quantity and aggregate them depending on
         the grouping_function passed as parameter.
@@ -3511,29 +3512,32 @@ class AccountTax(models.Model):
                                     being the way the base lines will be aggregated all together.
                                     By default, the base lines will be aggregated by taxes.
         :param aggregate_function:  An optional function taking the 2 base lines as parameter to be aggregated together.
+        :param filter_function:     An optional function taking the base line as parameter.
+                                    If the method returns True, then the base line will be grouped.
         :param computation_key:     The computation_key to be set on the aggregated base_lines.
         :return:                    The base lines aggregated.
         """
-        aggregated_base_lines = {}
-        base_line_map = {}
+        aggregated_base_lines_mapping = {}
+        order_base_lines_mapping = []
         for base_line in base_lines:
+            has_to_be_grouped = filter_function is None or filter_function(base_line)
+            if not has_to_be_grouped:
+                order_base_lines_mapping.append(('line_without_group', base_line))
+                continue
+
             price_unit_after_discount = base_line['price_unit'] * (1 - (base_line['discount'] / 100.0))
-            new_base_line = self._prepare_base_line_for_taxes_computation(
-                base_line,
-                price_unit=base_line['quantity'] * price_unit_after_discount,
-                quantity=1.0,
-                discount=0.0,
-            )
+            new_base_line = {
+                **base_line,
+                'price_unit': base_line['quantity'] * price_unit_after_discount,
+                'quantity': 1.0,
+                'discount': 0.0,
+            }
             grouping_key = {'tax_ids': new_base_line['tax_ids']}
             if grouping_function:
-                grouping_key.update(grouping_function(new_base_line))
+                grouping_key.update(grouping_function(base_line))
             grouping_key = frozendict(grouping_key)
 
-            if base_line['analytic_distribution']:
-                for account_id, distribution in base_line['analytic_distribution'].items():
-                    aggregated_base_lines.setdefault(account_id, []).append(distribution)
-
-            target_base_line = base_line_map.get(grouping_key)
+            target_base_line, aggregated_base_lines = aggregated_base_lines_mapping.get(grouping_key, (None, None))
             if target_base_line:
                 target_base_line['price_unit'] += new_base_line['price_unit']
                 target_base_line['tax_details'] = self._merge_tax_details(
@@ -3542,6 +3546,7 @@ class AccountTax(models.Model):
                 )
                 if aggregate_function:
                     aggregate_function(target_base_line, base_line)
+                aggregated_base_lines_mapping[grouping_key][1].append(base_line)
             else:
                 target_base_line = self._prepare_base_line_for_taxes_computation(
                     new_base_line,
@@ -3552,42 +3557,47 @@ class AccountTax(models.Model):
                         'taxes_data': [dict(tax_data) for tax_data in base_line['tax_details']['taxes_data']],
                     },
                 )
-                base_line_map[grouping_key] = target_base_line
+                aggregated_base_lines_mapping[grouping_key] = (target_base_line, [base_line])
+                order_base_lines_mapping.append(('group', grouping_key))
                 if aggregate_function:
                     aggregate_function(target_base_line, base_line)
-            aggregated_base_lines.setdefault(grouping_key, []).append(base_line)
 
-        # Remove zero lines.
-        base_line_map = {
-            grouping_key: base_line
-            for grouping_key, base_line in base_line_map.items()
-            if not base_line['currency_id'].is_zero(base_line['price_unit'])
-        }
+        new_base_lines = []
+        for quid, item in order_base_lines_mapping:
+            if quid == 'line_without_group':
+                new_base_lines.append(item)
+            else:
+                target_base_line, aggregated_base_lines = aggregated_base_lines_mapping[item]
 
-        # Compute the analytic distribution for the new base line.
-        # To do so, we have to aggregate the analytic distribution of each line that has been aggregated.
-        # We need to take care about the negative lines but also of the negative distribution.
-        # Suppose:
-        # - line1 of 1000 having an analytic distribution of 100%
-        # - line2 of -100 having an analytic distribution of 50%
-        # After the aggregation, the result will be an analytic distribution of
-        # ((1000 * 1) + (-100 * 0.5)) / (1000 - 100) = 1.055555556
-        # In the special case the aggregated line total is 0, set analytic distribution to 100% by default
-        # (could be anything since 100% of 0 or 50% of 0 is the same)
-        for grouping_key, base_line in base_line_map.items():
-            total_factor = 0.0
-            analytic_distribution_to_aggregate = defaultdict(float)
-            for aggregated_base_line in aggregated_base_lines[grouping_key]:
-                amount = aggregated_base_line['tax_details']['raw_total_excluded_currency']
-                total_factor += amount
-                for account_id, distribution in (aggregated_base_line['analytic_distribution'] or {}).items():
-                    analytic_distribution_to_aggregate[account_id] += distribution * amount / 100.0
-            analytic_distribution = {}
-            for account_id, amount in analytic_distribution_to_aggregate.items():
-                analytic_distribution[account_id] = (amount * 100 / total_factor) if total_factor else 100.0
-            base_line['analytic_distribution'] = analytic_distribution
+                # Remove zero lines.
+                if target_base_line['currency_id'].is_zero(target_base_line['price_unit']):
+                    continue
 
-        return list(base_line_map.values())
+                # Compute the analytic distribution for the new base line.
+                # To do so, we have to aggregate the analytic distribution of each line that has been aggregated.
+                # We need to take care about the negative lines but also of the negative distribution.
+                # Suppose:
+                # - line1 of 1000 having an analytic distribution of 100%
+                # - line2 of -100 having an analytic distribution of 50%
+                # After the aggregation, the result will be an analytic distribution of
+                # ((1000 * 1) + (-100 * 0.5)) / (1000 - 100) = 1.055555556
+                # In the special case the aggregated line total is 0, set analytic distribution to 100% by default
+                # (could be anything since 100% of 0 or 50% of 0 is the same)
+                total_factor = 0.0
+                analytic_distribution_to_aggregate = defaultdict(float)
+                for aggregated_base_line in aggregated_base_lines:
+                    amount = aggregated_base_line['tax_details']['raw_total_excluded_currency']
+                    total_factor += amount
+                    for account_id, distribution in (aggregated_base_line['analytic_distribution'] or {}).items():
+                        analytic_distribution_to_aggregate[account_id] += distribution * amount / 100.0
+                analytic_distribution = {}
+                for account_id, amount in analytic_distribution_to_aggregate.items():
+                    analytic_distribution[account_id] = (amount * 100 / total_factor) if total_factor else 100.0
+                target_base_line['analytic_distribution'] = analytic_distribution
+
+                new_base_lines.append(target_base_line)
+
+        return new_base_lines
 
     @api.model
     def _apply_base_lines_manual_amounts_to_reach(
@@ -3917,8 +3927,9 @@ class AccountTax(models.Model):
                 base_line = target_factor['base_line']
                 tax_details = base_line['tax_details']
                 tax_details[f'delta_total_excluded{delta_suffix}'] += amount_to_distribute
-                if delta_suffix == '_currency':
-                    base_line['price_unit'] += amount_to_distribute
+
+        for base_line in new_base_lines:
+            base_line['price_unit'] += base_line['tax_details']['delta_total_excluded_currency']
 
         return new_base_lines
 
@@ -4207,12 +4218,24 @@ class AccountTax(models.Model):
                 first_tax_details['total_included'] += first_tax_data['tax_amount']
 
             # Split 'base_line'.
+            # The price-included part of the removed taxes has to be removed from the price of the first base line.
+            first_price_unit = base_line['price_unit']
+            removed_included_amount = sum(
+                tax_data['raw_tax_amount_currency']
+                for tax_data in [tax_data_to_remove] + second_tax_details['taxes_data']
+                if tax_data['price_include']
+            )
+            quantity_after_discount = base_line['quantity'] * (1 - base_line['discount'] / 100.0)
+            if removed_included_amount and quantity_after_discount:
+                first_price_unit -= removed_included_amount / quantity_after_discount
+
             first_taxes = self.env['account.tax']
             for tax_data in first_tax_details['taxes_data']:
                 first_taxes += tax_data['tax']
             first_base_line = self._prepare_base_line_for_taxes_computation(
                 base_line,
                 tax_ids=first_taxes,
+                price_unit=first_price_unit,
                 tax_details=first_tax_details,
             )
 
@@ -4490,6 +4513,7 @@ class AccountTax(models.Model):
         target_currency,
         raw_current_amount,
         raw_current_amount_precision_digits,
+        target_amount_precision_digits=None,
     ):
         """ Get the minimum missing amount having 'raw_current_amount_precision_digits' as precision
         to be added to 'raw_current_amount' to give 'target_amount' after rounding using 'target_currency'.
@@ -4505,13 +4529,17 @@ class AccountTax(models.Model):
         """
         target_amount_sign = -1 if target_amount < 0.0 else 1
         raw_current_amount_rounding = math.pow(10, -raw_current_amount_precision_digits)
+        if target_currency:
+            target_amount_rounding = target_currency.rounding
+        else:
+            target_amount_rounding = math.pow(10, -target_amount_precision_digits)
         tolerance_bounds = (
             float_round(
-                abs(target_amount) + (target_currency.rounding / 2) - raw_current_amount_rounding,
+                abs(target_amount) + (target_amount_rounding / 2) - raw_current_amount_rounding,
                 precision_digits=raw_current_amount_precision_digits,
             ),
             float_round(
-                abs(target_amount) - (target_currency.rounding / 2),
+                abs(target_amount) - (target_amount_rounding / 2),
                 precision_digits=raw_current_amount_precision_digits,
             ),
         )
@@ -4524,7 +4552,7 @@ class AccountTax(models.Model):
         else:
             return 0.0
 
-        return target_amount_sign * delta_raw_amount
+        return float_round(target_amount_sign * delta_raw_amount, precision_digits=raw_current_amount_precision_digits)
 
     @api.model
     def _round_raw_total_excluded(
@@ -4616,6 +4644,14 @@ class AccountTax(models.Model):
         tax_details = base_line['tax_details']
         raw_total_excluded = tax_details[f'raw_total_excluded{suffix}']
 
+        # The distributed global discount is part of 'raw_total_excluded' but is not affected by the line discount.
+        # It has to be removed before reverting the line discount.
+        if account_discount_base_lines:
+            raw_total_excluded -= sum(
+                discount_base_line['tax_details'][f'raw_total_excluded{suffix}']
+                for discount_base_line in base_line.get('discount_base_lines', [])
+            )
+
         discount_factor = 1 - (base_line['discount'] / 100.0)
         if discount_factor:
             raw_gross_total_excluded = raw_total_excluded / discount_factor
@@ -4625,11 +4661,6 @@ class AccountTax(models.Model):
             raw_gross_total_excluded = base_line['price_unit'] * base_line['quantity'] / base_line['rate']
         else:
             raw_gross_total_excluded = 0.0
-        if account_discount_base_lines:
-            raw_gross_total_excluded -= sum(
-                discount_base_line['tax_details'][f'raw_total_excluded{suffix}']
-                for discount_base_line in base_line.get('discount_base_lines', [])
-            )
 
         if precision_digits is not None:
             raw_gross_total_excluded = float_round(raw_gross_total_excluded, precision_digits=precision_digits)

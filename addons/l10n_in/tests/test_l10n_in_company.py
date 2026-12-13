@@ -38,3 +38,28 @@ class TestL10nInCompany(L10nInTestInvoicingCommon):
 
         # Audit Trail should remain True
         self.assertTrue(in_company.restrictive_audit_trail)
+
+    def test_l10n_in_reload_chart_template_keeps_default_taxes(self):
+        """Reloading the chart template must not reset the default taxes
+        when the GST registration status does not change."""
+        company = self.default_company
+        chart_template = self.env['account.chart.template']
+        sgst_purchase_18 = chart_template.ref('sgst_purchase_18')
+        company.write({
+            'account_sale_tax_id': self.sgst_sale_18.id,
+            'account_purchase_tax_id': sgst_purchase_18.id,
+        })
+
+        self.assertRecordValues(company, [{
+            'l10n_in_is_gst_registered': True,
+            'account_sale_tax_id': self.sgst_sale_18.id,
+            'account_purchase_tax_id': sgst_purchase_18.id,
+        }])
+
+        chart_template.try_loading(company.chart_template, company=company, install_demo=False)
+
+        self.assertRecordValues(company, [{
+            'l10n_in_is_gst_registered': True,
+            'account_sale_tax_id': self.sgst_sale_18.id,
+            'account_purchase_tax_id': sgst_purchase_18.id,
+        }])

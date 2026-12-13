@@ -289,9 +289,8 @@ class StockPackage(models.Model):
     def write(self, vals):
         if 'name' in vals and not vals.get('name'):
             # Recomputes the name according the sequence if the name was emptied.
-            package_type = self.env['stock.package.type'].browse(vals.get('package_type_id'))
             for package in self:
-                package_type = self.env['stock.package.type'].browse(vals.get('package_type_id', self.package_type_id.id))
+                package_type = self.env['stock.package.type'].browse(vals.get('package_type_id', package.package_type_id.id))
                 package.name = package_type._get_next_name_by_sequence()
             del vals['name']
         if 'location_id' in vals:
@@ -312,6 +311,21 @@ class StockPackage(models.Model):
                 raise ValidationError(self.env._("A package can't have one of its contained packages as destination container."))
 
         return super().write(vals)
+
+    def _reset_shipping_weight_if_empty(self):
+        packages = self.filtered('shipping_weight')
+        if not packages:
+            return
+        [[packages_with_quants]] = self.env['stock.quant']._read_group(
+            [('package_id', 'child_of', packages.ids), ('quantity', '>', 0)],
+            aggregates=['package_id:recordset'],
+        )
+        non_empty_package_ids = {
+            int(package_id)
+            for parent_path in packages_with_quants.mapped('parent_path')
+            for package_id in parent_path.split('/')[:-1]
+        }
+        packages.filtered(lambda p: p.id not in non_empty_package_ids).shipping_weight = 0.0
 
     def unpack(self):
         """ Unpacks quants directly inside the container, and remove contained packages from this package.

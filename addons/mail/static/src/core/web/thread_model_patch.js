@@ -33,7 +33,10 @@ const threadPatch = {
         return this.recipientsCount === this.recipients.length;
     },
     computeIsDisplayed() {
-        return this.isDisplayedInDiscussAppDesktop || super.computeIsDisplayed();
+        if (this.store.discuss.isActive && !this.store.env.services.ui.isSmall) {
+            return this.eq(this.store.discuss.thread);
+        }
+        return super.computeIsDisplayed();
     },
     async loadMoreFollowers() {
         const data = await this.store.env.services.orm.call(this.model, "message_get_followers", [

@@ -355,11 +355,11 @@ class ProjectTask(models.Model):
 
     @property
     def TASK_PORTAL_READABLE_FIELDS(self):
-        return PROJECT_TASK_READABLE_FIELDS
+        return set(PROJECT_TASK_READABLE_FIELDS)
 
     @property
     def TASK_PORTAL_WRITABLE_FIELDS(self):
-        return PROJECT_TASK_WRITABLE_FIELDS
+        return set(PROJECT_TASK_WRITABLE_FIELDS)
 
     @api.depends('parent_id.project_id')
     def _compute_project_id(self):

@@ -15,6 +15,13 @@ def patch_module():
         # which still has defused.
         #
         # Directly instruct xlsx to use lxml as we have a hard dependency on that.
+        original_iterparse = getattr(etree, 'iterparse')
+
+        def iterparse(source, *args, **kwargs):
+            kwargs['resolve_entities'] = False
+            return original_iterparse(source, *args, **kwargs)
+
+        etree.iterparse = iterparse
         xlsx.ET = etree
         xlsx.ET_has_iterparse = True
         xlsx.Element_has_iter = True

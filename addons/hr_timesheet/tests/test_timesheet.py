@@ -1096,3 +1096,17 @@ class TestTimesheet(TestCommonTimesheet):
         self.timesheet.write({'project_id': self.project_customer.id})
         self.assertFalse(self.timesheet.task_id)
         self.assertEqual(self.timesheet.project_id, self.project_customer)
+
+    def test_search_remaining_hours_percentage_task(self):
+        """A task with overtime compared to the allocated. It has a negative hours percentage.
+        If we try to find the task, we must find it."""
+        self.task1.allocated_hours = 10
+        self.env['account.analytic.line'].create({
+            'name': 'Extra hours',
+            'task_id': self.task1.id,
+            'unit_amount': 15,
+            'employee_id': self.empl_employee.id,
+        })
+        self.env.flush_all()
+        tasks = self.env['project.task'].search([('remaining_hours_percentage', '<', 0)])
+        self.assertIn(self.task1, tasks)

@@ -92,6 +92,8 @@ class WebsiteBlog(http.Controller):
                     return request.redirect(new_url, 301)
             domain &= Domain('tag_ids', 'in', active_tags.ids)
 
+        published_count = 0
+        unpublished_count = 0
         if request.env.user.has_group('website.group_website_designer'):
             count_domain = domain & Domain("website_published", "=", True) & Domain("post_date", "<=", fields.Datetime.now())
             published_count = BlogPost.search_count(count_domain)

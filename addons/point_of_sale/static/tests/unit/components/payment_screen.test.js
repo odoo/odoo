@@ -1,6 +1,11 @@
 import { test, animationFrame, expect } from "@odoo/hoot";
 import { advanceTime } from "@odoo/hoot-mock";
-import { mountWithCleanup, mockService, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import {
+    contains,
+    mountWithCleanup,
+    mockService,
+    patchWithCleanup,
+} from "@web/../tests/web_test_helpers";
 import { session } from "@web/session";
 import { setupPosEnv, getFilledOrder, expectFormattedPrice } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
@@ -142,6 +147,62 @@ test("No second QR code payment for an amount already covered by a QR code", asy
     order.payment_ids[0].setAmount(10);
     expect(await comp.addNewPaymentLine(qrPm)).toBe(true);
     expect(order.payment_ids[1].getAmount()).toBe(7.85);
+});
+
+test("force done dialog closes once the payment ends", async () => {
+    const store = await setupPosEnv();
+    const order = await getFilledOrder(store);
+    const card = store.models["pos.payment.method"].get(2);
+    const comp = await mountWithCleanup(PaymentScreen, {
+        props: { orderUuid: order.uuid },
+    });
+    const { data: line } = order.addPaymentline(card);
+    line.setPaymentStatus("waiting");
+
+    comp.sendForceDone(line);
+    await animationFrame();
+    line.setPaymentStatus("waitingCard");
+    await animationFrame();
+    expect(".modal").toHaveCount(1);
+
+    line.setPaymentStatus("done");
+    await animationFrame();
+    await animationFrame();
+    expect(".modal").toHaveCount(0);
+});
+
+test("force done dialog on a payment already done", async () => {
+    const store = await setupPosEnv();
+    const order = await getFilledOrder(store);
+    const card = store.models["pos.payment.method"].get(2);
+    const comp = await mountWithCleanup(PaymentScreen, {
+        props: { orderUuid: order.uuid },
+    });
+    const { data: line } = order.addPaymentline(card);
+    line.setPaymentStatus("done");
+
+    comp.sendForceDone(line);
+    await animationFrame();
+    await animationFrame();
+    expect(".modal").toHaveCount(0);
+});
+
+test("force cancel dialog does nothing once the cancel was refused", async () => {
+    const store = await setupPosEnv();
+    const order = await getFilledOrder(store);
+    const card = store.models["pos.payment.method"].get(2);
+    const comp = await mountWithCleanup(PaymentScreen, {
+        props: { orderUuid: order.uuid },
+    });
+    const { data: line } = order.addPaymentline(card);
+    line.setPaymentStatus("waitingCancel");
+
+    comp.sendForceCancel(line);
+    await animationFrame();
+    line.setPaymentStatus("waitingCard");
+    await animationFrame();
+    await contains(".modal .btn-secondary").click();
+    expect(line.payment_status).toBe("waitingCard");
 });
 
 const getPaidOrder = async (store, { invoiced = false } = {}) => {

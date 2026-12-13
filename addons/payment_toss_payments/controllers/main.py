@@ -29,7 +29,7 @@ class TossPaymentsController(http.Controller):
             return request.redirect('/payment/status')
 
         access_token = data.get('access_token')
-        if not access_token or not payment_utils.check_access_token(access_token, tx_sudo.reference):
+        if not access_token or not payment_utils.check_access_token(access_token, tx_sudo.id):
             return request.redirect('/payment/status')
 
         # Prevent tampering the amount from the client by validating it before sending the payment
@@ -63,7 +63,7 @@ class TossPaymentsController(http.Controller):
             return request.redirect('/payment/status')
 
         access_token = data.get('access_token')
-        if not access_token or not payment_utils.check_access_token(access_token, tx_sudo.reference):
+        if not access_token or not payment_utils.check_access_token(access_token, tx_sudo.id):
             return request.redirect('/payment/status')
 
         tx_sudo._set_error(f"{data['message']} ({data['code']})")

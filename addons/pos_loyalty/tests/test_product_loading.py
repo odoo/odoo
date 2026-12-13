@@ -143,3 +143,31 @@ class TestPOSLoyaltyProductLoading(TestPointOfSaleHttpCommon):
         data = session.with_context(pos_last_server_date=last_server_date).load_data([])
         rules = {r['id']: r for r in data['loyalty.rule']}
         self.assertIn(new_product.id, rules[rule.id]['valid_product_ids'])
+
+    def test_loyalty_rule_matches_variant_tag_hidden_from_cashier(self):
+        """A product still qualifies for a PoS loyalty rule when its variant tag is hidden from the cashier."""
+        tag = self.env['product.tag'].create({'name': 'Loyalty Tag'})
+        product = self.env['product.product'].create({
+            'name': 'Tagged Product',
+            'available_in_pos': True,
+            'additional_product_tag_ids': [Command.link(tag.id)],
+        })
+        program = self.env['loyalty.program'].create({
+            'name': 'Tagged Promotion',
+            'program_type': 'promotion',
+            'rule_ids': [Command.create({'product_tag_id': tag.id})],
+        })
+        self.main_pos_config.open_ui()
+        self.env['ir.rule'].create({
+            'name': 'Hide Loyalty Tag',
+            'model_id': self.env['ir.model']._get_id('product.tag'),
+            'domain_force': repr([('id', '!=', tag.id)]),
+        })
+        self.env.invalidate_all()
+
+        # Prime the cashier's tag cache with the restricted relation.
+        self.assertFalse(product.with_user(self.pos_user).additional_product_tag_ids)
+        session = self.main_pos_config.current_session_id.with_user(self.pos_user)
+        rules = session.load_data(['loyalty.rule'])['loyalty.rule']
+        loaded_rules = {rule['id']: rule for rule in rules}
+        self.assertEqual(loaded_rules[program.rule_ids.id]['valid_product_ids'], product.ids)

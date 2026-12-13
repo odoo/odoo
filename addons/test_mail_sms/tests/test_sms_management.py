@@ -64,6 +64,10 @@ class TestSMSActionsCommon(SMSCommon, TestSMSRecipients):
 @tagged('sms_management')
 class TestSMSActions(TestSMSActionsCommon):
 
+    def test_message_has_sms_error_of_current_user(self):
+        self.assertFalse(self.test_record.with_user(self.user_admin).message_has_sms_error)
+        self.assertTrue(self.test_record.with_user(self.user_employee).message_has_sms_error)
+
     def test_sms_notify_cancel(self):
         self._reset_bus()
 

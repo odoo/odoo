@@ -125,6 +125,24 @@ class TestTranslationController(HttpCaseWithUserDemo):
             ["zh-CN", "zh-TW"],
         )
 
+    def test_translation_detect_text_only(self):
+        message = self.env["mail.message"].create(
+            {
+                "body": '<div class="o-paragraph">Hello team,</div><div class="o-paragraph">Al mal tiempo, buena cara.</div>',
+                "model": "res.partner",
+                "res_id": self.env.ref("base.user_admin").partner_id.id,
+                "message_type": "comment",
+            }
+        )
+        self.authenticate("admin", "admin")
+        with patch.object(requests, "post", wraps=self._patched_post) as mock_post:
+            result = self.make_jsonrpc_request("/mail/message/translate", {"message_id": message.id})
+        self.assertFalse(result.get("error"))
+        # The language is detected on the text, the markup would skew the detection.
+        detect_call, translate_call = mock_post.call_args_list
+        self.assertEqual(detect_call.kwargs["data"]["q"], "Hello team, Al mal tiempo, buena cara.")
+        self.assertEqual(translate_call.kwargs["data"]["q"], message.body)
+
     def test_invalid_api_key(self):
         self.env["ir.config_parameter"].set_param("mail.google_translate_api_key", "INVALIDKEY")
         self.authenticate("demo", "demo")

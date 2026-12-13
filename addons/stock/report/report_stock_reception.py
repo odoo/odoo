@@ -182,7 +182,9 @@ class ReportStockReport_Reception(models.AbstractModel):
 
     def _get_report_source(self, move):
         # We expect len(source) = 2 when picking + origin [e.g. SO] and len() = 1 otherwise [e.g. MO].
-        source = move._get_source_document()
+        # The source document may not be readable by the user (e.g. SO of another salesperson).
+        source = move.sudo()._get_source_document()
+        source = source and (source.with_env(self.env)._filtered_access('read') or move.picking_id)
         if not source:
             return False
         if move.picking_id and source != move.picking_id:

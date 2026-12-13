@@ -776,3 +776,34 @@ class TestLotValuation(TestStockValuationCommon):
         in_move.picked = True
         in_move.with_context(allowed_company_ids=[c1.id, c2.id])._action_done()
         self.assertEqual(self.product.standard_price, 15)
+
+    def test_lot_valuation_internal_location_outside_warehouse(self):
+        """ Check that value of quants are correct for lot valuated product with quantites in
+        internal location that or not child of WH (for instance 'Subcontracting' location),
+        (also if a non lot valuated product quant's value is computed in the same recordset)
+        """
+        decoy_product = self.product_standard
+        self.product.categ_id = self.category_standard
+        self.product.standard_price = 15
+        self.lot1.standard_price = 15
+        non_wh_internal_location = self.env['stock.location'].create({
+            'name': 'Internal Location Outside Warehouse',
+            'usage': 'internal',
+            'company_id': self.company.id,
+        })
+        self._make_in_move(decoy_product, 1)
+        self._make_in_move(self.product, 7, lot_ids=[self.lot1])
+        self._make_in_move(self.product, 1, lot_ids=[self.lot1], location_dest_id=non_wh_internal_location.id)
+        other_quant = self.product_standard.stock_quant_ids.filtered(lambda q: q.location_id == self.stock_location)
+        lot_quant = self.lot1.quant_ids.filtered(lambda q: q.location_id == self.stock_location)
+
+        # Quant of the lot valuated product alone
+        self.env.invalidate_all()
+        self.assertEqual(lot_quant.value, 105)
+
+        # Quants of both products at once
+        self.env.invalidate_all()
+        self.assertRecordValues(other_quant | lot_quant, [
+              {'value': 10},
+              {'value': 105},
+        ])

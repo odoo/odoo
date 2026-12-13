@@ -7,7 +7,7 @@
 from odoo.addons.stock.tests.common import TestStockCommon
 from odoo.exceptions import UserError
 from odoo.fields import Command
-from odoo.tests import Form, tagged
+from odoo.tests import Form, new_test_user, tagged
 
 
 class TestVirtualAvailable(TestStockCommon):
@@ -387,6 +387,20 @@ class TestVirtualAvailable(TestStockCommon):
         with Form(product) as product_form:
             product_form.qty_available = 0.0
         self.assertEqual(product.qty_available, 0.0)
+
+    def test_archive_product_without_stock_access(self):
+        """ A user who may edit products but not the reordering rules can archive a product:
+        its reordering rules are archived with it. """
+        user = new_test_user(self.env, login='product_editor', groups='base.group_user,base.group_system')
+        orderpoint = self.env['stock.warehouse.orderpoint'].create({
+            'product_id': self.product_3.id,
+            'location_id': self.stock_location.id,
+            'product_min_qty': 0.0,
+            'product_max_qty': 5.0,
+        })
+        self.product_3.with_user(user).action_archive()
+        self.assertFalse(self.product_3.active)
+        self.assertFalse(orderpoint.active)
 
 
 @tagged('post_install', '-at_install')

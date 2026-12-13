@@ -575,6 +575,33 @@ class TestAccountPaymentRegister(AccountTestInvoicingCommon, PaymentCommon):
             },
         ])
 
+    def test_register_payment_different_type_single_batch_not_grouped_partner_bank(self):
+        """ Pay a bill (1000) and a bigger refund (1600) of the same vendor with separated payments.
+        The payment of the bill sends money to the bank account of the vendor, not to the one of the company.
+        """
+        self.bank_journal_1.bank_account_id = self.comp_bank_account1
+        self.in_invoice_1.with_context(skip_readonly_check=True).partner_bank_id = self.partner_bank_account1
+        self.in_refund_1.with_context(skip_readonly_check=True).partner_bank_id = self.comp_bank_account1
+
+        active_ids = (self.in_invoice_1 + self.in_refund_1).ids
+        payments = self.env['account.payment.register'].with_context(active_model='account.move', active_ids=active_ids).create({
+            'journal_id': self.bank_journal_1.id,
+            'group_payment': False,
+        })._create_payments()
+
+        self.assertRecordValues(payments, [
+            {
+                'memo': 'BILL/2017/01/0001',
+                'payment_type': 'outbound',
+                'partner_bank_id': self.partner_bank_account1.id,
+            },
+            {
+                'memo': 'RBILL/2017/01/0001',
+                'payment_type': 'inbound',
+                'partner_bank_id': self.comp_bank_account1.id,
+            },
+        ])
+
     def test_register_payment_single_batch_grouped_with_credit_note(self):
         ''' Pay 1400.0 on two vendor bills (1000.0 + 2000.0) and one credit note (1600.0). '''
         active_ids = (self.in_invoice_1 + self.in_invoice_2 + self.in_refund_1).ids

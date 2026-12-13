@@ -19,7 +19,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-24 17:38+0000\n"
-"PO-Revision-Date: 2026-11-19 16:59+0000\n"
+"PO-Revision-Date: 2026-12-03 10:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-19/sale/"
 "ro/>\n"
@@ -94,8 +94,8 @@ msgid ""
 "(object.state in ('draft', 'sent') and 'Quotation - %s' % (object.name)) or "
 "'Order - %s' % (object.name)"
 msgstr ""
-"(object.state in ('draft', 'sent') and 'Oferta - %s' % (object.name)) or "
-"'Comanda - %s' % (object.name)"
+"(object.state in ('draft', 'sent') and 'Ofertă - %s' % (object.name)) or "
+"'Comandă - %s' % (object.name)"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
@@ -103,8 +103,8 @@ msgid ""
 ", it's 100% free! You'll save time creating beautiful quotations and track "
 "sales."
 msgstr ""
-", este 100% gratuit! Veți economisi timp creând oferte frumoase și urmărind "
-"vânzările."
+", este 100% fără costuri! Veți economisi timp creând oferte frumoase și "
+"urmărind vânzările."
 
 #. module: sale
 #. odoo-javascript
@@ -112,7 +112,8 @@ msgstr ""
 msgid ""
 "<b>Send the quote</b> to yourself and check what the customer will receive."
 msgstr ""
-"<b>Trimiteți oferta</b>cătra dumneavoastră și verificați ce primesc clienții."
+"<b>Trimiteți oferta</b> către dumneavoastră și verificați ce va primi "
+"clientul."
 
 #. module: sale
 #: model:mail.template,body_html:sale.mail_template_sale_payment_executed
@@ -179,20 +180,19 @@ msgstr ""
 "    <p style=\"margin: 0px; padding: 0px; font-size: 12px;\">\n"
 "        <t t-set=\"transaction_sudo\" t-"
 "value=\"object.get_portal_last_transaction()\"/>\n"
-"        Bună,\n"
+"        Bună ziua,\n"
 "        <br/><br/>\n"
 "        O plată cu referința\n"
 "        <span style=\"font-weight:bold;\" t-out=\"transaction_sudo.reference "
 "or ''\">SOOO49</span>\n"
 "        în valoare de\n"
-"        <span style=\"font-weight:bold;\" t-"
-"out=\"format_amount(transaction_sudo.amount, object.currency_id) or ''\">$ "
-"10.00</span>\n"
+"        <span style=\"font-weight:bold;\" t-out=\"format_amount"
+"(transaction_sudo.amount, object.currency_id) or ''\">$ 10.00</span>\n"
 "        pentru comanda dvs.\n"
-"        <span style=\"font-weight:bold;\" t-out=\"object.name or "
-"''\">S00049</span>\n"
-"        <t t-if=\"transaction_sudo and transaction_sudo.state == "
-"'pending'\">\n"
+"        <span style=\"font-weight:bold;\" t-out=\"object.name or ''\">"
+"S00049</span>\n"
+"        <t t-if=\"transaction_sudo and transaction_sudo.state == 'pending'\">"
+"\n"
 "            este în așteptare.\n"
 "            <br/>\n"
 "            <t t-if=\"object.currency_id.compare_amounts(object.amount_paid "
@@ -203,9 +203,9 @@ msgstr ""
 "            </t>\n"
 "            <t t-else=\"\">\n"
 "                Odată confirmată,\n"
-"                <span style=\"font-weight:bold;\" t-"
-"out=\"format_amount(object.amount_total - object.amount_paid - "
-"transaction_sudo.amount, object.currency_id) or ''\">$ 10.00</span>\n"
+"                <span style=\"font-weight:bold;\" t-out=\"format_amount"
+"(object.amount_total - object.amount_paid - transaction_sudo.amount, "
+"object.currency_id) or ''\">$ 10.00</span>\n"
 "                va rămâne de plată.\n"
 "            </t>\n"
 "        </t>\n"
@@ -214,10 +214,10 @@ msgstr ""
 "            <t t-if=\"object.currency_id.compare_amounts(object.amount_paid, "
 "object.amount_total) &lt; 0\">\n"
 "                <br/>\n"
-"                <span style=\"font-weight:bold;\" t-"
-"out=\"format_amount(object.amount_total - object.amount_paid, "
-"object.currency_id) or ''\">$ 10.00</span>\n"
-"                rămân de plată.\n"
+"                <span style=\"font-weight:bold;\" t-out=\"format_amount"
+"(object.amount_total - object.amount_paid, object.currency_id) or ''\">$ "
+"10.00</span>\n"
+"                rămâne de achitat.\n"
 "            </t>\n"
 "        </t>\n"
 "        <br/><br/>\n"
@@ -561,7 +561,7 @@ msgid ""
 msgstr ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 12px;\">\n"
-"        Bună,\n"
+"        Bună ziua,\n"
 "        <br/><br/>\n"
 "        <t t-set=\"tx_sudo\" t-value=\"object.get_portal_last_transaction()"
 "\"/>\n"
@@ -572,7 +572,7 @@ msgstr ""
 "        <t t-if=\"object.state == 'sale' or (tx_sudo and tx_sudo.state in "
 "('done', 'authorized'))\">\n"
 "            a fost confirmată.<br/>\n"
-"            Mulțumim pentru încrederea dvs. !\n"
+"            Vă mulțumim pentru încrederea acordată!\n"
 "        </t>\n"
 "        <t t-elif=\"tx_sudo and tx_sudo.state == 'pending'\">\n"
 "            este în așteptare. Aceasta va fi confirmată când plata este "
@@ -583,8 +583,8 @@ msgstr ""
 "            </t>\n"
 "        </t>\n"
 "        <br/>\n"
-"        <t t-set=\"documents\" t-value=\"object._get_product_documents()\"/"
-">\n"
+"        <t t-set=\"documents\" t-value=\"object._get_product_documents()\"/>"
+"\n"
 "        <t t-if=\"documents\">\n"
 "            <br/>\n"
 "            <t t-if=\"len(documents)&gt;1\">\n"
@@ -617,8 +617,8 @@ msgstr ""
 "        <table width=\"100%\" style=\"color: #454748; font-size: 12px; "
 "border-collapse: collapse; white-space: nowrap;\">\n"
 "            <tr style=\"border-bottom: 2px solid #dee2e6;\">\n"
-"                <td style=\"width: 150px;\"><span style=\"font-weight:bold;"
-"\">Produse</span></td>\n"
+"                <td style=\"width: 150px;\"><span style=\"font-"
+"weight:bold;\">Produse</span></td>\n"
 "                <td/>\n"
 "                <td width=\"15%\" align=\"center\"><span style=\"font-"
 "weight:bold;\">Cantitate</span></td>\n"
@@ -640,8 +640,8 @@ msgstr ""
 "            <t t-set=\"line_subtotal\" t-value=\"                     "
 "line.price_subtotal                     if hasattr(object, 'website_id') and "
 "object.website_id.show_line_subtotals_tax_selection == "
-"'tax_excluded'                     else line.price_total                 \"/"
-">\n"
+"'tax_excluded'                     else line.price_total                 \"/>"
+"\n"
 "            <t t-set=\"current_subtotal\" t-value=\"current_subtotal + "
 "line_subtotal\"/>\n"
 "            <t t-if=\"(not hasattr(line, 'is_delivery') or not "
@@ -664,8 +664,8 @@ msgstr ""
 "out=\"line.name or ''\">Taking care of Trees Course</span>\n"
 "                                <t t-set=\"current_section\" t-"
 "value=\"line\"/>\n"
-"                                <t t-set=\"current_subtotal\" t-value=\"0\"/"
-">\n"
+"                                <t t-set=\"current_subtotal\" t-value=\"0\"/>"
+"\n"
 "                            </t>\n"
 "                            <t t-elif=\"line.display_type == 'line_note'\">\n"
 "                                <i t-out=\"line.name or ''\">Taking care of "
@@ -686,9 +686,9 @@ msgstr ""
 "                        <t t-set=\"loop_cycle_number\" t-"
 "value=\"loop_cycle_number + 1\"/>\n"
 "                        <td style=\"width: 150px;\">\n"
-"                            <img t-attf-src=\"/web/image/product.product/"
-"{{ line.product_id.id }}/image_128\" t-attf-style=\"width: 64px; height: "
-"{{hasattr(object, 'website_id') and object.website_id and "
+"                            <img t-attf-src=\"/web/image/product.product/{{ "
+"line.product_id.id }}/image_128\" t-attf-style=\"width: 64px; height: {"
+"{hasattr(object, 'website_id') and object.website_id and "
 "object.website_id._get_product_image_ratio_height() or '64px'}}; object-fit: "
 "cover; object-position: center;\" alt=\"Product image\"/>\n"
 "                        </td>\n"
@@ -700,28 +700,24 @@ msgstr ""
 "weight:bold; white-space: nowrap;\">\n"
 "                        <t t-if=\"hasattr(object, 'website_id') and "
 "object.website_id.show_line_subtotals_tax_selection == 'tax_excluded'\">\n"
-"                            <t t-"
-"out=\"format_amount(line.price_reduce_taxexcl, object.currency_id) or ''\">$ "
-"10.00</t>\n"
+"                            <t t-out=\"format_amount"
+"(line.price_reduce_taxexcl, object.currency_id) or ''\">$ 10.00</t>\n"
 "                        </t>\n"
 "                        <t t-else=\"\">\n"
-"                            <t t-"
-"out=\"format_amount(line.price_reduce_taxinc, object.currency_id) or ''\">$ "
-"10.00</t>\n"
+"                            <t t-out=\"format_amount"
+"(line.price_reduce_taxinc, object.currency_id) or ''\">$ 10.00</t>\n"
 "                        </t>\n"
 "                        </span></td>\n"
 "                    </tr>\n"
 "                </table>\n"
 "            </t>\n"
-"            <t t-if=\"current_section and "
-"(                     line_last                     or "
-"object.order_line[line_index+1].display_type in ('line_section', "
-"'line_subsection')                     or "
+"            <t t-if=\"current_section and (                     line_last"
+"                     or object.order_line[line_index+1].display_type in "
+"('line_section', 'line_subsection')                     or "
 "object.order_line[line_index+1].product_type == 'combo'                     "
 "or (                         line.combo_item_id                         and "
-"not "
-"object.order_line[line_index+1].combo_item_id                     )                 ) "
-"and not line.is_downpayment\">\n"
+"not object.order_line[line_index+1].combo_item_id                     )"
+"                 ) and not line.is_downpayment\">\n"
 "                <t t-set=\"current_section\" t-value=\"None\"/>\n"
 "                <table width=\"100%\" style=\"color: #454748; font-size: "
 "12px; border-collapse: collapse;\">\n"
@@ -770,8 +766,8 @@ msgstr ""
 "            <tr>\n"
 "                <td style=\"width: 60%\"/>\n"
 "                <td style=\"width: 30%; border-top: 1px solid #dee2e6;\" "
-"align=\"right\"><span style=\"font-weight:bold;\">Untaxed Amount:</span></"
-"td>\n"
+"align=\"right\"><span style=\"font-weight:bold;\">Untaxed Amount:</span></td>"
+"\n"
 "                <td style=\"width: 10%; border-top: 1px solid #dee2e6;\" "
 "align=\"right\" t-out=\"format_amount(object.amount_untaxed, "
 "object.currency_id) or ''\">$ 10.00</td>\n"
@@ -819,14 +815,14 @@ msgstr ""
 "            </tr>\n"
 "            <tr>\n"
 "                <td>\n"
-"                    <span style=\"font-weight:bold;\">Metoda de plată:</"
-"span>\n"
+"                    <span style=\"font-weight:bold;\">Metoda de plată:</span>"
+"\n"
 "                    <t t-if=\"tx_sudo.token_id\">\n"
 "                        <t t-out=\"tx_sudo.token_id.display_name or ''\"/>\n"
 "                    </t>\n"
 "                    <t t-else=\"\">\n"
-"                        <t t-out=\"tx_sudo.provider_id.sudo().name or ''\"/"
-">\n"
+"                        <t t-out=\"tx_sudo.provider_id.sudo().name or ''\"/>"
+"\n"
 "                    </t>\n"
 "                    (<t t-out=\"format_amount(tx_sudo.amount, "
 "object.currency_id) or ''\">$ 10.00</t>)\n"
@@ -842,8 +838,8 @@ msgstr ""
 "                <td>\n"
 "                    <br/>\n"
 "                    <span style=\"font-weight:bold;\">Livrat către:</span>\n"
-"                    <t t-out=\"object.partner_shipping_id.street or "
-"''\">1201 S Figueroa St</t>\n"
+"                    <t t-out=\"object.partner_shipping_id.street or ''\">"
+"1201 S Figueroa St</t>\n"
 "                    <t t-out=\"object.partner_shipping_id.city or ''\">Los "
 "Angeles</t>\n"
 "                    <t t-out=\"object.partner_shipping_id.state_id.name or "
@@ -915,6 +911,35 @@ msgid ""
 "</div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        Bună ziua,\n"
+"        <br/><br/>\n"
+"        <t t-if=\"object.state in ('draft', 'sent')\">\n"
+"            Factura dvs. pro forma pentru oferta <span style=\"font-weight: "
+"bold;\" t-out=\"object.name or ''\">S00052</span>\n"
+"        </t>\n"
+"        <t t-else=\"\">\n"
+"            Factura ta pro forma pentru comanda <span style=\"font-weight: "
+"bold;\" t-out=\"object.name or ''\">S00052</span>\n"
+"        </t>\n"
+"        <t t-if=\"object.origin\">\n"
+"            (cu referința: <t t-out=\"object.origin or ''\"/>)\n"
+"        </t>\n"
+"        în valoare de <span style=\"font-weight: bold;\" t-"
+"out=\"format_amount(object.amount_total, object.currency_id) or ''\">$ "
+"10.00</span> este disponibilă.\n"
+"        <br/><br/>\n"
+"        Nu ezitați să ne contactați dacă aveți întrebări.\n"
+"        <t t-if=\"not is_html_empty(object.user_id.signature)\" data-o-mail-"
+"quote-container=\"1\">\n"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
+"out=\"object.user_id.signature or ''\" data-o-mail-quote=\"1\">Mitchell "
+"Admin</t></div>\n"
+"        </t>\n"
+"    </p>\n"
+"</div>\n"
+"            "
 
 #. module: sale
 #: model:mail.template,body_html:sale.email_template_edi_sale
@@ -978,6 +1003,63 @@ msgid ""
 "</div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        Bună ziua,\n"
+"        <br/><br/>\n"
+"        <t t-if=\"object.state in ('draft', 'sent')\">\n"
+"            Oferta dvs. <span style=\"font-weight: bold;\" t-"
+"out=\"object.name or ''\"/>\n"
+"            <t t-if=\"object.origin\">\n"
+"                (cu referința: <t t-out=\"object.origin or ''\">S00052</t>)\n"
+"            </t>\n"
+"            în valoare de <span style=\"font-weight: bold;\" t-"
+"out=\"format_amount(object.amount_total, object.currency_id) or ''\">$ "
+"10.00</span> este gata pentru examinare.\n"
+"        </t>\n"
+"        <t t-else=\"\">\n"
+"            Comanda dvs. <span style=\"font-weight: bold;\" t-"
+"out=\"object.name or ''\"/>\n"
+"            <t t-if=\"object.origin\">\n"
+"                (cu referința: <t t-out=\"object.origin or ''\">S00052</t>)\n"
+"            </t>\n"
+"            în valoare de <span style=\"font-weight: bold;\" t-"
+"out=\"format_amount(object.amount_total, object.currency_id) or ''\">$ "
+"10.00</span> este gata pentru examinare.\n"
+"        </t>\n"
+"        <br/>\n"
+"        <t t-set=\"documents\" t-value=\"object._get_product_documents()\"/>"
+"\n"
+"        <t t-if=\"documents\">\n"
+"            <br/>\n"
+"            <t t-if=\"len(documents)&gt;1\">\n"
+"                Iată câteva documente suplimentare care v-ar putea "
+"interesa:\n"
+"            </t>\n"
+"            <t t-else=\"\">\n"
+"                Iată un document suplimentar care v-ar putea interesa:\n"
+"            </t>\n"
+"            <ul style=\"margin-bottom: 0;\">\n"
+"                <t t-foreach=\"documents\" t-as=\"document\">\n"
+"                    <li style=\"font-size: 13px;\">\n"
+"                        <a t-out=\"document.ir_attachment_id.name\" t-att-"
+"href=\"object.get_portal_url('/document/' + str(document.id))\" t-att-"
+"target=\"target\"/>\n"
+"                    </li>\n"
+"                </t>\n"
+"            </ul>\n"
+"        </t>\n"
+"        <br/>\n"
+"        Nu ezitați să ne contactați dacă aveți întrebări.\n"
+"        <t t-if=\"not is_html_empty(object.user_id.signature)\" data-o-mail-"
+"quote-container=\"1\">\n"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
+"out=\"object.user_id.signature or ''\" data-o-mail-quote=\"1\">Mitchell "
+"Admin</t></div>\n"
+"        </t>\n"
+"    </p>\n"
+"</div>\n"
+"            "
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
@@ -1134,7 +1216,7 @@ msgstr "<span>Suma</span>"
 #: model_terms:ir.ui.view,arch_db:sale.report_saleorder_document
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_content
 msgid "<span>Disc.%</span>"
-msgstr "<span>Disc.%</span>"
+msgstr "<span>Reduc.%</span>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.product_document_kanban
@@ -1164,6 +1246,9 @@ msgid ""
 "                            Invoicing Address\n"
 "                        </strong>"
 msgstr ""
+"<strong>\n"
+"                            Adresa de facturare\n"
+"                        </strong>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.report_saleorder_document
@@ -1172,6 +1257,9 @@ msgid ""
 "                            Shipping Address\n"
 "                        </strong>"
 msgstr ""
+"<strong>\n"
+"                            Adresa de livrare\n"
+"                        </strong>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.report_saleorder_document
@@ -1180,6 +1268,9 @@ msgid ""
 "                        Invoicing and Shipping Address\n"
 "                    </strong>"
 msgstr ""
+"<strong>\n"
+"                        Adresa de facturare și livrare\n"
+"                    </strong>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.report_saleorder_document
@@ -1396,8 +1487,9 @@ msgid ""
 "up\", ...)"
 msgstr ""
 "Planurile de activitate sunt folosite pentru a atribui o listă de activități "
-"în doar câteva click-uri\n"
-"                (ex: \"Programare livrare\", \"Urmărire plată comandă\", ...)"
+"în doar câteva clicuri\n"
+"                (de ex.: „Programarea livrării”, „Urmărirea plății comenzii” "
+"etc.)"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_sales_order_filter
@@ -1476,12 +1568,12 @@ msgstr "UM permise"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
 msgid "Allows you to send Pro-Forma Invoice to your customers"
-msgstr "Vă permite să trimiteți clienților dvs. Factură Pro-Forma"
+msgstr "Vă permite să trimiteți facturi proforme clienților dumneavoastră"
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_res_config_settings__group_proforma_sales
 msgid "Allows you to send pro-forma invoice."
-msgstr "Vă permite să trimiteți factură pro-forma."
+msgstr "Vă permite să trimiteți o factură proformă."
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_product_document__attached_on_sale
@@ -1514,7 +1606,7 @@ msgstr ""
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_payment_link_wizard__amount_paid
 msgid "Already Paid"
-msgstr "Already Paid"
+msgstr "Sumă deja achitată"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_advance_payment_inv__amount_invoiced
@@ -1575,7 +1667,7 @@ msgstr "Analitic Din Cheltuieli"
 #. module: sale
 #: model:ir.model,name:sale.model_account_analytic_line
 msgid "Analytic Line"
-msgstr "Linie analitica"
+msgstr "Linie analitică"
 
 #. module: sale
 #: model:ir.model,name:sale.model_account_analytic_applicability
@@ -1603,9 +1695,9 @@ msgid ""
 "Apply manual discounts on sales order lines or display discounts computed "
 "from pricelists (option to activate in the pricelist configuration)."
 msgstr ""
-"Aplicați reduceri manuale pe liniile de comandă de vânzări sau afișați "
-"reduceri calculate de la lista de preturi (opțiune de activare în "
-"configurația listei de prețuri)."
+"Aplicați reduceri manuale pe liniile comenzilor de vânzare sau afișați "
+"reducerile calculate pe baza listelor de prețuri (opțiunea se activează din "
+"configurarea listei de prețuri)."
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.mass_cancel_orders_view_form
@@ -1727,10 +1819,10 @@ msgid ""
 "purchase amount, period). Rewards can be discounts (% or amount) or free "
 "products."
 msgstr ""
-"Îmbunătățiți-vă vânzările cu mai multe tipuri de programe: Cupoane, "
-"Promoții, Card cadou, Fidelitate. Condiții specifice pot fi stabilite "
-"(produse, clienți, valoare minimă de achiziție, perioadă). Recompensele pot "
-"fi reduceri (% sau valoare) sau produse gratuite."
+"Stimulați vânzările cu programe variate: cupoane, promoții, carduri cadou și "
+"fidelitate. Puteți stabili condiții specifice (produse, clienți, valoarea "
+"minimă a achiziției, perioadă). Recompensele pot consta în reduceri "
+"exprimate în % ori în valoare fixă sau în produse gratuite."
 
 #. module: sale
 #. odoo-javascript
@@ -1811,18 +1903,19 @@ msgid ""
 "   • For services (and other products), change the 'Invoicing Policy' to "
 "'Prepaid/Fixed Price'.\n"
 msgstr ""
-"Nu se poate crea o factură. Nu sunt articole disponibile pentru facturare..\n"
+"Nu se poate crea o factură. Nu există articole disponibile pentru "
+"facturare.\n"
 "\n"
-"Pentru a rezolva această problemă, asigurați-vă că:\n"
-"  • Produsele au fost livrate înainte de facturarea acestora.\n"
-"  • Politica de facturare a produsului este configurată corect.\n"
+"Pentru a rezolva problema, asigurați-vă că:\n"
+"   • Produsele au fost livrate înainte de facturare.\n"
+"   • Politica de facturare a produsului este configurată corect.\n"
 "\n"
-"În schimb, dacă doriți să facturați pe baza cantităților comandate:\n"
-"  • Pentru produsele consumabile sau stocabile, deschideți fereastra "
-"produsului, accesați fila „Informații generale” și modificați „Politica de "
-"facturare” din „Cantități livrate” în „Cantități comandate”.\n"
-"  • Pentru servicii (și alte produse), modificați „Politica de facturare” în "
-"„Plătit anticipat/Preț fix”.\n"
+"Dacă doriți să facturați cantitățile comandate:\n"
+"   • Pentru produsele consumabile sau stocabile, deschideți produsul, "
+"accesați fila „Informații generale” și schimbați „Politica de facturare” din "
+"„Cantități livrate” în „Cantități comandate”.\n"
+"   • Pentru servicii și alte produse, schimbați „Politica de facturare” în „"
+"Plătit în avans/Preț fix”.\n"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
@@ -1865,19 +1958,21 @@ msgstr "Verificați un exemplu. Este curat!"
 #. odoo-javascript
 #: code:addons/sale/static/src/js/tours/sale.js:0
 msgid "Click here to add some products or services to your quotation."
-msgstr "Click aici pentru a adăuga unele produse sau servicii la oferta dvs."
+msgstr ""
+"Faceți clic aici pentru a adăuga produse sau servicii la oferta "
+"dumneavoastră."
 
 #. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/js/product_card/product_card.xml:0
 msgid "Click to configure"
-msgstr "Click pentru a configura"
+msgstr "Faceți clic pentru a configura"
 
 #. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/xml/sales_team_progress_bar_template.xml:0
 msgid "Click to define an invoicing target"
-msgstr "Click aici pentru a defini o țintă de facturare"
+msgstr "Faceți clic pentru a defini o țintă de facturare"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_pay_modal
@@ -2257,7 +2352,7 @@ msgstr "URL Portal Clienți"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__client_order_ref
 msgid "Customer Reference"
-msgstr "Referință Client"
+msgstr "Referință client"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
@@ -2434,7 +2529,7 @@ msgstr "Descriere"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
 msgid "Disc.%"
-msgstr "Disc.%"
+msgstr "Reduc.%"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.mass_cancel_orders_view_form
@@ -2466,7 +2561,8 @@ msgstr "Reducere %(percent)s%%"
 #. odoo-python
 #: code:addons/sale/wizard/sale_order_discount.py:0
 msgid "Discount %(percent)s%%- On products with the following taxes %(taxes)s"
-msgstr "Reducere %(percent)s%%- La produse cu următoarele taxe %(taxes)s"
+msgstr ""
+"Reducere de %(percent)s%% - pentru produsele cu următoarele taxe %(taxes)s"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__discount
@@ -2486,7 +2582,7 @@ msgstr "Reducere produs"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_discount__discount_type
 msgid "Discount Type"
-msgstr "Tip discount"
+msgstr "Tipul reducerii"
 
 #. module: sale
 #: model:ir.model,name:sale.model_sale_order_discount
@@ -2502,7 +2598,7 @@ msgstr "Reduceri pe linii"
 #. odoo-python
 #: code:addons/sale/wizard/sale_order_discount.py:0
 msgid "Discount- On products with the following taxes %(taxes)s"
-msgstr "Reducere - La produse cu următoarele taxe %(taxes)s"
+msgstr "Reducere pentru produsele cu următoarele taxe %(taxes)s"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
@@ -2790,7 +2886,7 @@ msgstr "Sumă fixă"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.portal_my_home_sale
 msgid "Follow, view or pay your orders"
-msgstr "Urmăriți, vizualizați sau plătiți comenzile dvs"
+msgstr "Urmăriți, vizualizați sau plătiți comenzile dumneavoastră"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__message_follower_ids
@@ -2805,7 +2901,7 @@ msgstr "Urmăritori (Parteneri)"
 #. module: sale
 #: model:ir.model.fields,help:sale.field_sale_order__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
-msgstr "Pictogramă minunată pentru font, de ex. fa-sarcini"
+msgstr "Pictogramă Font Awesome, de exemplu fa-tasks"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.product_pricelist_item_form
@@ -2829,10 +2925,9 @@ msgid ""
 "customer. The search tool can also be used to personalise your Invoices "
 "reports and so, match this analysis to your needs."
 msgstr ""
-"Din acest raport, puteți avea o imagine de ansamblu asupra valoare facturat "
-"clientului dumneavoastră. Instrumentul de căutare poate fi, de asemenea, "
-"utilizat pentru a personaliza rapoartele dvs. de facturi și, astfel, "
-"potriviți această analiză la nevoile dvs."
+"Din acest raport puteți vedea valoarea facturată clientului dumneavoastră. "
+"Instrumentul de căutare poate fi folosit și pentru a personaliza rapoartele "
+"privind facturile, astfel încât analiza să corespundă nevoilor dumneavoastră."
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_pay_modal_amount_selector
@@ -2887,7 +2982,7 @@ msgstr "Obțineți avertismente la comenzi pentru produse sau clienți"
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__sale_order_discount__discount_type__so_discount
 msgid "Global Discount"
-msgstr "Discount Global"
+msgstr "Reducere globală"
 
 #. module: sale
 #. odoo-javascript
@@ -3018,8 +3113,8 @@ msgid ""
 "If set, the SO will invoice in this journal; otherwise the sales journal "
 "with the lowest sequence is used."
 msgstr ""
-"Dacă este setat, comada de vânzare (SO) va factura în acest jurnal; în caz "
-"contrar, se utilizează jurnalul de vânzări cu cea mai mică secvență."
+"Dacă este setat, comanda de vânzare (SO) va fi facturată în acest jurnal; în "
+"caz contrar, se va utiliza jurnalul de vânzări cu cea mai mică secvență."
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
@@ -3109,7 +3204,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sale/wizard/sale_order_discount.py:0
 msgid "Invalid discount amount"
-msgstr "Sumă de discount invalidă"
+msgstr "Valoare invalidă a reducerii"
 
 #. module: sale
 #. odoo-python
@@ -3186,9 +3281,9 @@ msgid ""
 "has invoiced this month. It is used to compute the progression ratio of the "
 "current and target revenue on the kanban view."
 msgstr ""
-"Venit din factură pentru luna curentă. Aceasta este suma pe care canalul de "
-"vânzări la facturat luna aceasta. Acesta este folosit pentru a calcula rata "
-"de evoluție a venitului curent și a venitului țintă din afișarea kanban ."
+"Venit din factură pentru luna curentă. Aceasta este suma facturată de "
+"canalul de vânzări în această lună. Acesta este folosit pentru a calcula "
+"rata de evoluție a venitului curent și a celui țintă în vizualizarea kanban."
 
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__res_config_settings__default_invoice_policy__delivery
@@ -3248,7 +3343,7 @@ msgstr "Analiza Facturilor"
 #. module: sale
 #: model:ir.model,name:sale.model_account_invoice_report
 msgid "Invoices Statistics"
-msgstr "Statistica Facturi"
+msgstr "Statistica facturilor"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
@@ -3392,7 +3487,7 @@ msgstr "Permite clienților logați să-și vadă documentele"
 #. odoo-javascript
 #: code:addons/sale/static/src/js/tours/sale.js:0
 msgid "Let’s create a beautiful quotation in a few clicks ."
-msgstr "Hai să creăm o ofertă frumoasă în câteva click-uri."
+msgstr "Hai să creăm o ofertă atractivă în câteva clicuri."
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__linked_line_id
@@ -3477,12 +3572,12 @@ msgid ""
 "Create a task and track hours: Create a task on the sales order validation "
 "and track the work hours."
 msgstr ""
-"Setați manual cantități la comandă: factură pe baza cantității introduse "
-"manual, fără a crea un cont analitic.\n"
-"Fișe de lucru pe contract: factură bazată pe orele urmărite în intervalul de "
-"timp aferentt.\n"
-"Creați o sarcină și urmăriți orele: creați o sarcină pentru validarea "
-"comenzii de vânzare și urmăriți orele de lucru."
+"Setați manual cantitățile pe comandă: factura se bazează pe cantitatea "
+"introdusă manual, fără a crea un cont analitic.\n"
+"Pontaj pe contract: factura se bazează pe orele înregistrate în fișa de "
+"pontaj asociată.\n"
+"Creați o sarcină și înregistrați orele: creați o sarcină la confirmarea "
+"comenzii de vânzare și înregistrați orele de lucru."
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_res_config_settings__module_sale_margin
@@ -3531,7 +3626,7 @@ msgstr "Metoda de actualizare a cantității livrate"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.product_pricelist_item_form
 msgid "Min Qty"
-msgstr "Cant. min."
+msgstr "Cantitate minimă"
 
 #. module: sale
 #: model:ir.model.constraint,message:sale.constraint_sale_order_line_accountable_required_fields
@@ -3610,7 +3705,7 @@ msgstr "Sumarul următoarei activități"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__activity_type_id
 msgid "Next Activity Type"
-msgstr "Tip de activitate urmatoare"
+msgstr "Tipul activității următoare"
 
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__product_template__expense_policy__no
@@ -3819,7 +3914,7 @@ msgid ""
 "(cross-sell strategy, e.g. for computers: warranty, software, etc.)."
 msgstr ""
 "Produsele opționale sunt sugerate ori de câte ori clientul apasă *Adăugați "
-"în coș * (strategie de vânzare încrucișată, de exemplu, pentru calculatoare: "
+"în coș* (strategie de vânzare încrucișată, de exemplu, pentru calculatoare: "
 "garanție, software etc.)."
 
 #. module: sale
@@ -4024,7 +4119,7 @@ msgstr "Furnizori de plată"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__reference
 msgid "Payment Ref."
-msgstr "Referință plată"
+msgstr "Referință de plată"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__payment_term_id
@@ -4224,7 +4319,7 @@ msgstr "Tip produs"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__product_uom_readonly
 msgid "Product Uom Readonly"
-msgstr "Uom produs doar pentru citire"
+msgstr "UM-ul produsului (doar pentru citire)"
 
 #. module: sale
 #: model:ir.model,name:sale.model_product_product
@@ -4453,7 +4548,7 @@ msgstr "Citește documentația"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.product_template_view_form
 msgid "Recommend when 'Adding to Cart' or quotation"
-msgstr "Recomandați la \"Adăugarea în coș\" sau la ofertă de preț"
+msgstr "Recomandare la adăugarea în coș sau în ofertă"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
@@ -4536,7 +4631,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sale/models/sale_order.py:0
 msgid "Requested date is too soon."
-msgstr "Data solicitată este prea curând."
+msgstr "Data solicitată este prea apropiată."
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__activity_user_id
@@ -4579,7 +4674,7 @@ msgstr "Vânzare"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_product_document__attached_on_sale
 msgid "Sale : Visible at"
-msgstr "Vânzare : Vizibil la"
+msgstr "Vânzare: Vizibil la"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_content
@@ -4597,7 +4692,7 @@ msgstr "Mesaj de avertizare privind linia de vânzare"
 #: model:ir.model.fields,field_description:sale.field_sale_order_discount__sale_order_id
 #: model:ir.model.fields.selection,name:sale.selection__account_analytic_applicability__business_domain__sale_order
 msgid "Sale Order"
-msgstr "Comadă vânzare"
+msgstr "Comandă de vânzare"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_account_bank_statement_line__sale_order_count
@@ -4622,7 +4717,7 @@ msgstr "Avertismente la vânzare"
 #: code:addons/sale/models/res_partner.py:0
 #: model_terms:ir.ui.view,arch_db:sale.account_invoice_form
 msgid "Sale Orders"
-msgstr "Comenzi de Vanzari"
+msgstr "Comenzi de vânzări"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_mass_cancel_orders__sale_orders_count
@@ -4759,7 +4854,7 @@ msgstr "Liniile din comenzile de vânzare pregătite să fie facturate"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_sales_order_line_filter
 msgid "Sales Order Lines related to a Sales Order of mine"
-msgstr "Liniile Comenzii de vanzare asociate unei Comenzi de vanzare de-a mea"
+msgstr "Liniile comenzilor de vânzare asociate comenzilor mele de vânzare"
 
 #. module: sale
 #. odoo-python
@@ -4894,7 +4989,7 @@ msgstr "Sumar secțiune"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__access_token
 msgid "Security Token"
-msgstr "Security Token"
+msgstr "Token de securitate"
 
 #. module: sale
 #. odoo-javascript
@@ -5057,7 +5152,7 @@ msgstr "Semnătură"
 #. odoo-python
 #: code:addons/sale/controllers/portal.py:0
 msgid "Signature is missing."
-msgstr "Semnatura lipsește."
+msgstr "Semnătura lipsește."
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__signed_by
@@ -5102,8 +5197,7 @@ msgid ""
 "Some order lines are missing a product, you need to correct them before "
 "going further."
 msgstr ""
-"Unele linii de comandă nu au un produs, trebuie să le corectați înainte de a "
-"merge mai departe."
+"Unele linii de comandă nu au un produs. Corectați-le înainte de a continua."
 
 #. module: sale
 #. odoo-python
@@ -5155,14 +5249,14 @@ msgid ""
 "Planned: Future activities."
 msgstr ""
 "Stare bazată pe activități\n"
-"Întârziată: data scadentă este deja trecută\n"
-"Astăzi: activității pentru astăzi\n"
+"Întârziată: termenul scadent a trecut deja\n"
+"Astăzi: data activității este astăzi\n"
 "Planificate: activități viitoare."
 
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__res_company__sale_onboarding_payment_method__stripe
 msgid "Stripe"
-msgstr "Dungat"
+msgstr "Stripe"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
@@ -5243,7 +5337,7 @@ msgstr "Țara taxei"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
 msgid "Tax Excl."
-msgstr "Fără taxe"
+msgstr "Taxe excluse"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.report_saleorder_document
@@ -5253,7 +5347,7 @@ msgstr "CIF"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
 msgid "Tax Incl."
-msgstr "Cu taxe"
+msgstr "Taxe incluse"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_tree
@@ -5390,8 +5484,8 @@ msgid ""
 "The company is required, please select one before making any other changes "
 "to the sale order."
 msgstr ""
-"Compania este obligatorie, vă rugăm să selectați una înainte de a face alte "
-"modificări la comanda de vânzare."
+"Trebuie să selectați o companie înainte de orice modificare a comenzii de "
+"vânzare."
 
 #. module: sale
 #. odoo-python
@@ -5419,11 +5513,12 @@ msgid ""
 "You can archive these products and recreate them with your company "
 "restriction instead, or leave them as shared product."
 msgstr ""
-"Următoarele produse nu pot fi restricționate la companie%(company)s deoarece "
-"au fost deja utilizate în oferte sau comenzi de vânzare în altă companie:\n"
+"Următoarele produse nu pot fi restricționate la compania %(company)s, "
+"deoarece au fost deja utilizate în oferte sau comenzi de vânzare în altă "
+"companie:\n"
 "%(used_products)s\n"
-"Puteți arhiva aceste produse și le puteți recrea cu restricția companiei "
-"dvs. sau le puteți lăsa ca produs comun."
+"Puteți arhiva aceste produse și le puteți recrea cu restricția de companie "
+"sau le puteți lăsa partajate."
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_res_config_settings__automatic_invoice
@@ -5531,7 +5626,7 @@ msgstr "Comanda de vânzare a expirat."
 #. odoo-python
 #: code:addons/sale/wizard/sale_make_invoice_advance.py:0
 msgid "The value of the down payment amount must be positive."
-msgstr "Valoarea avansului trebuie să fie pozitivă"
+msgstr "Valoarea avansului trebuie să fie pozitivă."
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.portal_my_quotations
@@ -5556,9 +5651,9 @@ msgid ""
 "yet. You can either use a per-line discount, or ask an administrator to "
 "grant the discount the first time."
 msgstr ""
-"Nu pare să existe niciun produs de discount configurat pentru această "
-"companie. Puteți folosi o reducere pe linie sau puteți cere unui "
-"administrator să acorde discountul prima dată."
+"Nu pare să fie configurat încă niciun produs pentru reduceri în această "
+"companie. Puteți aplica o reducere pe fiecare linie sau îi puteți cere "
+"administratorului să configureze produsul pentru reduceri la prima utilizare."
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_res_company__downpayment_account_id
@@ -5592,9 +5687,9 @@ msgid ""
 "This is the delivery date promised to the customer. If set, the delivery "
 "order will be scheduled based on this date rather than product lead times."
 msgstr ""
-"Aceasta este data de livrare promisă clientului. Dacă este setat, comanda de "
-"livrare va fi programată pe baza acestei date mai degrabă decât a termenelor "
-"de livrare a produsului."
+"Aceasta este data de livrare promisă clientului. Dacă este setată, comanda "
+"de livrare va fi programată pe baza acestei date, nu în funcție de termenele "
+"de livrare ale produselor."
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_account_bank_statement_line__medium_id
@@ -5639,13 +5734,11 @@ msgid ""
 "having invoiced yet. If you want to analyse your turnover, you should use "
 "the Invoice Analysis report in the Accounting application."
 msgstr ""
-"Acest raport efectuează analiza ofertelor și a comenzilor de vânzare ale "
-"dumneavoastră. Analiza verifica veniturile din vânzări și le sortează după "
-"diferite criterii de grup (agent de vânzări, partener, produs, etc). "
-"Folosiți acest raport pentru a efectua analiza vânzărilor care nu au fost "
-"facturate încă. Daca doriți să analizați cifra dumneavoastră de afaceri, "
-"trebuie sa utilizați raportul Analiza Facturilor din Aplicația de "
-"contabilitate."
+"Acest raport analizează ofertele și comenzile de vânzare, precum și "
+"veniturile, pe care le grupează după criterii precum agentul de vânzări, "
+"partenerul sau produsul. Folosiți-l pentru a analiza vânzările care nu au "
+"fost încă facturate. Pentru analiza cifrei de afaceri, utilizați raportul „"
+"Analiza facturilor” din aplicația Contabilitate."
 
 #. module: sale
 #: model_terms:ir.actions.act_window,help:sale.action_order_report_quotation_salesteam
@@ -5718,8 +5811,8 @@ msgid ""
 "menu *Action*."
 msgstr ""
 "Pentru a trimite invitații în modul B2B, deschideți un contact sau selectați "
-"mai multe din vizualizarea listelor și faceți clic pe opțiunea „Portal Acces "
-"Management” din meniul derulant * Action"
+"mai multe contacte din vizualizarea listă, apoi faceți clic pe opțiunea „"
+"Gestionarea accesului la portal” din meniul derulant „Acțiune”."
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_sales_order_filter
@@ -5967,7 +6060,7 @@ msgstr ""
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
 msgid "Values set here are company-specific."
-msgstr ""
+msgstr "Valorile stabilite aici sunt specifice companiei."
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
@@ -6088,7 +6181,7 @@ msgstr "Nu puteți anula o comandă blocată. Vă rugăm să o deblocați mai î
 #. odoo-python
 #: code:addons/sale/models/sale_order.py:0
 msgid "You cannot change the pricelist of a confirmed order !"
-msgstr "Nu puteți modifica lista de prețuri a unei comenzi confirmate !"
+msgstr "Nu puteți modifica lista de prețuri a unei comenzi confirmate!"
 
 #. module: sale
 #. odoo-python
@@ -6146,12 +6239,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sale.portal_my_home_sale
 #: model_terms:ir.ui.view,arch_db:sale.portal_my_orders
 msgid "Your Orders"
-msgstr "Comenzile dvs."
+msgstr "Comenzile dumneavoastră"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_content
 msgid "Your Reference:"
-msgstr "Referința dvs:"
+msgstr "Referința dumneavoastră:"
 
 #. module: sale
 #. odoo-javascript
@@ -6184,7 +6277,7 @@ msgstr "Comanda dvs. a fost semnată."
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
 msgid "Your order is not in a state to be rejected."
-msgstr "Comanda dvs. nu este în stare să fie respinsă."
+msgstr "Comanda dvs. nu poate fi respinsă în starea actuală."
 
 #. module: sale
 #. odoo-python
@@ -6219,7 +6312,7 @@ msgstr "Conector bPost"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
 msgid "close"
-msgstr "inchideți"
+msgstr "Închideți"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
@@ -6285,7 +6378,7 @@ msgstr "unități"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.report_saleorder_document
 msgid "x"
-msgstr ""
+msgstr "x"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_pay_modal
@@ -6301,7 +6394,7 @@ msgid ""
 "a' }})"
 msgstr ""
 "{{ object.company_id.name }} {{ (object.get_portal_last_transaction().state "
-"== 'pending') and 'Comandă în așteptare' or 'Comandă' }} (Ref {{ object.name "
+"== 'pending') and 'Comandă în așteptare' or 'Comandă' }} (nr. {{ object.name "
 "or 'n/a' }})"
 
 #. module: sale
@@ -6311,7 +6404,7 @@ msgid ""
 "'Proforma' or 'Order'}} (Ref {{ object.name or 'n/a' }})"
 msgstr ""
 "{{ object.company_id.name }} {{ object.state in ('draft', 'sent') and "
-"'Proformă' or 'Comandă'}} (Ref {{ object.name or 'n/a' }})"
+"'Proformă' or 'Comandă'}} (nr. {{ object.name or 'n/a' }})"
 
 #. module: sale
 #: model:mail.template,subject:sale.email_template_edi_sale
@@ -6320,7 +6413,7 @@ msgid ""
 "'Quotation' or 'Order' }} (Ref {{ object.name or 'n/a' }})"
 msgstr ""
 "{{ object.company_id.name }} {{ object.state in ('draft', 'sent') and "
-"'Ofertă' or 'Comandă' }} (Ref {{ object.name or 'n/a' }})"
+"'Ofertă' or 'Comandă' }} (nr. {{ object.name or 'n/a' }})"
 
 #~ msgid ""
 #~ "<div style=\"margin: 0px; padding: 0px;\">\n"

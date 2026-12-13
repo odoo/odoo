@@ -70,6 +70,22 @@ class TestAccountPartner(AccountTestInvoicingCommon):
             self.env.cr.postcommit.run()
         self.assertEqual(self.partner_a.customer_rank, 2)
 
+    def test_rank_increase_of_a_partner_rolled_back_with_a_savepoint(self):
+        # a partner that already has a rank is increased in postcommit
+        self.partner_a.customer_rank = 1
+        self.partner_a._increase_rank('customer_rank')
+
+        with self.assertRaises(UserError), self.env.cr.savepoint():
+            partner = self.env['res.partner'].with_context(default_customer_rank=1).create({'name': 'Rolled back'})
+            partner._increase_rank('customer_rank')
+            raise UserError("The savepoint is rolled back with the partner")
+        self.assertFalse(partner.exists())
+
+        # the increase queued for the rolled back partner must not break the others
+        with self.enter_registry_test_mode():
+            self.env.cr.postcommit.run()
+        self.assertEqual(self.partner_a.customer_rank, 2)
+
     def test_manually_write_partner_id(self):
         move = self.env['account.move'].create({
             'move_type': 'out_invoice',

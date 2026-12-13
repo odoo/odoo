@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-13 17:36+0000\n"
-"PO-Revision-Date: 2026-11-20 06:05+0000\n"
+"POT-Creation-Date: 2026-12-11 17:35+0000\n"
+"PO-Revision-Date: 2026-12-03 03:37+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-19/"
 "account_edi_ubl_cii/ro/>\n"
@@ -31,8 +31,14 @@ msgstr "%(invoice_name)s - Generat de Odoo"
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_xml_ubl_bis3.py:0
-msgid "%s should have a valid KBO/BCE number in the Company ID field"
+msgid "%s should have a CVR number in the Company ID field."
 msgstr ""
+
+#. module: account_edi_ubl_cii
+#. odoo-python
+#: code:addons/account_edi_ubl_cii/models/account_edi_xml_ubl_bis3.py:0
+msgid "%s should have a valid KBO/BCE number in the Company ID field"
+msgstr "Câmpul „ID-ul companiei” trebuie să conțină un număr KBO/BCE valid: %s"
 
 #. module: account_edi_ubl_cii
 #: model:ir.actions.server,name:account_edi_ubl_cii.action_group_ungroup_lines_by_tax
@@ -57,7 +63,7 @@ msgstr ""
 #. module: account_edi_ubl_cii
 #: model_terms:ir.ui.view,arch_db:account_edi_ubl_cii.account_invoice_pdfa_3_facturx_metadata
 msgid "A"
-msgstr ""
+msgstr "A"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -98,12 +104,12 @@ msgstr "Schimb AS2"
 #. module: account_edi_ubl_cii
 #: model:ir.model,name:account_edi_ubl_cii.model_account_move_send
 msgid "Account Move Send"
-msgstr "Trimitere mișcare cont"
+msgstr "Trimitere notă contabilă"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model,name:account_edi_ubl_cii.model_account_move_send_wizard
 msgid "Account Move Send Wizard"
-msgstr "Asistent trimitere mișcare cont"
+msgstr "Asistent trimitere notă contabilă"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9923
@@ -219,16 +225,16 @@ msgstr "Lipsește codul țării cumpărătorului [IBR-011]."
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Buyer Electronic Address / Endpoint ID is missing [IBR-080]."
 msgstr ""
-"Lipsește adresa electronică / ID-ul punctului final al cumpărătorului [IBR-"
-"080]."
+"Lipsește adresa electronică / ID-ul punctului final al cumpărătorului "
+"[IBR-080]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Buyer Electronic Address Scheme Identifier is missing [IBR-063]."
 msgstr ""
-"Lipsește identificatorul schemei adresei electronice a cumpărătorului [IBR-"
-"063]."
+"Lipsește identificatorul schemei adresei electronice a cumpărătorului "
+"[IBR-063]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -289,12 +295,13 @@ msgstr "Cod unic unitate organizatorică iPA"
 msgid ""
 "Common functions for EDI documents: generate the data, the constraints, etc"
 msgstr ""
-"Funcții comune pentru documente EDI: generarea datelor, constrângerilor etc."
+"Funcții comune pentru documente EDI: generarea datelor, definirea "
+"constrângerilor etc"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model,name:account_edi_ubl_cii.model_res_company
 msgid "Companies"
-msgstr ""
+msgstr "Companii"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -338,6 +345,16 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
 msgid ""
+"Could not retrieve a partner corresponding to '%s' with the same endpoint. A "
+"new partner was created."
+msgstr ""
+"Nu s-a putut găsi un partener corespunzător pentru „%s” cu același endpoint. "
+"A fost creat un partener nou."
+
+#. module: account_edi_ubl_cii
+#. odoo-python
+#: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
+msgid ""
 "Could not retrieve a partner corresponding to '%s'. A new partner was "
 "created."
 msgstr ""
@@ -367,21 +384,24 @@ msgstr ""
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
+msgid ""
+"Could not retrieve the tax for line '%(line)s': a new tax '%(tax_name)s' was "
+"created."
+msgstr ""
+
+#. module: account_edi_ubl_cii
+#. odoo-python
+#: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
 msgid "Could not retrieve the tax: %(amount)s %% for line '%(line)s'."
 msgstr "Nu s-a putut găsi taxa: %(amount)s %% pentru linia '%(line)s'."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
-msgid "Could not retrieve the tax: %(tax_percentage)s %% for line '%(line)s'."
-msgstr "Nu s-a putut găsi taxa: %(tax_percentage)s %% pentru linia '%(line)s'."
-
-#. module: account_edi_ubl_cii
-#. odoo-python
-#: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
-msgid "Could not retrieve the tax: %s for the document level allowance/charge."
+msgid ""
+"Could not retrieve the tax: %(amount)s %% for the document level allowance/"
+"charge."
 msgstr ""
-"Nu s-a putut găsi taxa: %s pentru discount/majorare la nivel de document."
 
 #. module: account_edi_ubl_cii
 #: model:ir.model,website_form_label:account_edi_ubl_cii.model_res_partner
@@ -510,7 +530,7 @@ msgstr ""
 #: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl.py:0
 msgid "Draft"
-msgstr ""
+msgstr "Ciornă"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_category_code__e
@@ -593,7 +613,7 @@ msgstr "Export în afara UE"
 #. module: account_edi_ubl_cii
 #: model:ir.model,name:account_edi_ubl_cii.model_account_edi_xml_cii
 msgid "Factur-x/ZUGFeRD CII 2.2.0"
-msgstr ""
+msgstr "Factur-x/ZUGFeRD CII 2.2.0"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__au
@@ -641,7 +661,7 @@ msgstr "Format folosit pentru importul documentului: %s"
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
 msgid "Format used to import the invoice: %s"
-msgstr ""
+msgstr "Formatul utilizat pentru importul facturii: %s"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -658,11 +678,6 @@ msgstr "Franța (FacturX)"
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0225
 msgid "France FRCTC Electronic Address"
 msgstr "Adresă electronică FRCTC Franța"
-
-#. module: account_edi_ubl_cii
-#: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0240
-msgid "France Register of legal persons"
-msgstr "Registrul persoanelor juridice din Franța"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0002
@@ -914,8 +929,8 @@ msgstr "Linia %s: lipsește cantitatea facturată [IBR-022]."
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Line %s: Invoiced quantity unit of measure code is missing [IBR-023]."
 msgstr ""
-"Linia %s: lipsește codul unității de măsură pentru cantitatea facturată [IBR-"
-"023]."
+"Linia %s: lipsește codul unității de măsură pentru cantitatea facturată "
+"[IBR-023]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -951,6 +966,11 @@ msgstr "JAK Lituania"
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9937
 msgid "Lithuania VAT"
 msgstr "TVA Lituania"
+
+#. module: account_edi_ubl_cii
+#: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0240
+msgid "Luxembourg Register of legal persons"
+msgstr ""
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9938
@@ -1154,11 +1174,6 @@ msgid "SIA Object Identifiers"
 msgstr "Identificatori obiect SIA"
 
 #. module: account_edi_ubl_cii
-#: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0245
-msgid "SK Tax identification number (DIČ)"
-msgstr "Număr de identificare fiscală SK (DIČ)"
-
-#. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9951
 msgid "San Marino VAT"
 msgstr "TVA San Marino"
@@ -1174,16 +1189,16 @@ msgstr "Lipsește codul țării vânzătorului [IBR-009]."
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Seller Electronic Address / Endpoint ID is missing [IBR-081]."
 msgstr ""
-"Lipsește adresa electronică / ID-ul punctului final al vânzătorului [IBR-"
-"081]."
+"Lipsește adresa electronică / ID-ul punctului final al vânzătorului "
+"[IBR-081]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Seller Electronic Address Scheme Identifier is missing [IBR-062]."
 msgstr ""
-"Lipsește identificatorul schemei adresei electronice a vânzătorului [IBR-"
-"062]."
+"Lipsește identificatorul schemei adresei electronice a vânzătorului "
+"[IBR-062]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -1205,6 +1220,11 @@ msgstr "Singapore (BIS Billing 3.0 SG)"
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0195
 msgid "Singapore UEN"
 msgstr "Singapore UEN"
+
+#. module: account_edi_ubl_cii
+#: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0245
+msgid "Slovakia DIČ (Tax identification number)"
+msgstr ""
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9950
@@ -1266,7 +1286,7 @@ msgstr "Cod motiv scutire taxă"
 #: model_terms:ir.ui.view,arch_db:account_edi_ubl_cii.layout_invoices_generated_by_odoo
 #: model_terms:ir.ui.view,arch_db:account_edi_ubl_cii.report_invoice_document
 msgid "Tax ID"
-msgstr ""
+msgstr "CIF"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -1303,6 +1323,7 @@ msgstr ""
 #: code:addons/account_edi_ubl_cii/models/res_partner.py:0
 msgid "The Peppol endpoint is not valid. A valid email is required"
 msgstr ""
+"Punctul final Peppol nu este valid. Este necesară o adresă de e-mail validă"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -1322,6 +1343,10 @@ msgid ""
 "Identification Number (TIN). If your business is VAT-registered, this is the "
 "first 10 digits of your 15-digit TRN. Expected format: 1001234567."
 msgstr ""
+"Punctul final Peppol nu este valid. Introdu un număr de identificare fiscală "
+"(TIN) valid, format din 10 cifre. Dacă firma ta este înregistrată în scopuri "
+"de TVA, acesta reprezintă primele 10 cifre ale numărului TRN din 15 cifre. "
+"Format așteptat: 1001234567."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -1479,12 +1504,12 @@ msgstr "UBL BIS Facturare 3.0.12"
 #. module: account_edi_ubl_cii
 #: model:ir.model,name:account_edi_ubl_cii.model_account_edi_ubl_cen_en16931
 msgid "UBL CEN-EN16931"
-msgstr ""
+msgstr "UBL CEN-EN16931"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model,name:account_edi_ubl_cii.model_account_edi_ubl_pint
 msgid "UBL PINT"
-msgstr ""
+msgstr "UBL PINT"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model,name:account_edi_ubl_cii.model_account_edi_ubl_pint_eu
@@ -1553,7 +1578,7 @@ msgstr "TVA Regatul Unit"
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_move.py:0
 msgid "Unknown partner"
-msgstr ""
+msgstr "Partener necunoscut"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -1565,7 +1590,7 @@ msgstr "Tipul de fișier nu este acceptat prin %s"
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_move.py:0
 msgid "Untaxed"
-msgstr ""
+msgstr "Fără taxe"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-132
@@ -2313,8 +2338,8 @@ msgid ""
 "VATEX-FR-CNWVAT - France domestic Credit Notes without VAT, due to supplier "
 "forfeit of VAT for discount"
 msgstr ""
-"VATEX-FR-CNWVAT - Note de credit interne Franța fără TVA, din cauza "
-"renunțării furnizorului la TVA pentru discount"
+"VATEX-FR-CNWVAT - Note de credit interne din Franța fără TVA, ca urmare a "
+"renunțării furnizorului la TVA pentru o reducere"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-f
@@ -2412,6 +2437,23 @@ msgstr "fx"
 #: model_terms:ir.ui.view,arch_db:account_edi_ubl_cii.account_invoice_pdfa_3_facturx_metadata
 msgid "urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#"
 msgstr "urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#"
+
+#~ msgid "SK Tax identification number (DIČ)"
+#~ msgstr "Număr de identificare fiscală SK (DIČ)"
+
+#~ msgid ""
+#~ "Could not retrieve the tax: %(tax_percentage)s %% for line '%(line)s'."
+#~ msgstr ""
+#~ "Nu s-a putut găsi taxa: %(tax_percentage)s %% pentru linia '%(line)s'."
+
+#~ msgid ""
+#~ "Could not retrieve the tax: %s for the document level allowance/charge."
+#~ msgstr ""
+#~ "Nu s-a putut prelua taxa %s asociată reducerii sau taxei suplimentare la "
+#~ "nivel de document."
+
+#~ msgid "France Register of legal persons"
+#~ msgstr "Registrul persoanelor juridice din Franța"
 
 #~ msgid "Factur-x/XRechnung CII 2.2.0"
 #~ msgstr "Factur-x/XRechnung CII 2.2.0"

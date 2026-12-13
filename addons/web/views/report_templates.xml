@@ -730,14 +730,14 @@
             <table class="o_ignore_layout_styling table table-borderless mb-0">
                 <tbody>
                     <tr>
-                        <td t-if="company.report_header" class="o_company_tagline fw-bold p-0 pe-2">
-                            <span t-field="company.report_header">
+                        <td class="o_company_tagline p-0 pe-2 fw-bold">
+                            <span t-if="company.report_header" t-field="company.report_header">
                                 Company tagline
                             </span>
                         </td>
-                        <td class="p-0 text-end">
+                        <td class="p-0 w-50 text-end">
                             <img t-if="company.logo" class="o_company_logo mb-2" t-att-src="image_data_uri(company.logo)" alt="Logo"/>
-                            <div name="company_address" class="w-50 ms-auto">
+                            <div name="company_address">
                                 <ul class="list-unstyled" name="company_address_list">
                                     <li t-if="company.is_company_details_empty">
                                         <span t-field="company.partner_id" t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": true}'>

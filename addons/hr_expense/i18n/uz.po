@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-30 17:37+0000\n"
+"POT-Creation-Date: 2026-12-11 17:35+0000\n"
 "PO-Revision-Date: 2026-08-05 02:09+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Uzbek <https://translate.odoo.com/projects/odoo-19/hr_expense/"
@@ -242,6 +242,14 @@ msgstr "Barcha tasdiqlovchilar"
 #, fuzzy
 msgid "All Paid"
 msgstr "Hammasi to‘langan"
+
+#. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/hr_expense.py:0
+#: code:addons/hr_expense/wizard/hr_expense_refuse_reason.py:0
+msgid ""
+"All expenses must be in Submitted or Approved state to perform this action."
+msgstr ""
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
@@ -1650,6 +1658,7 @@ msgstr "Faqat loyiha holatidagi xarajatlargina 0 ga teng bo‘lishi mumkin."
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
+#: code:addons/hr_expense/wizard/hr_expense_post_wizard.py:0
 #, fuzzy
 msgid "Only expense paid by the employee can be posted with the wizard"
 msgstr ""
@@ -2613,6 +2622,12 @@ msgstr "Tanlangan mahsulot uchun soliq belgilanganmi"
 #, fuzzy
 msgid "Wizard"
 msgstr "Yo‘riqnoma"
+
+#. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/hr_expense.py:0
+msgid "You can not submit an expense that's not in 'draft' state."
+msgstr ""
 
 #. module: hr_expense
 #. odoo-python

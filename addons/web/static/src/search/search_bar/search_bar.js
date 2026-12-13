@@ -418,7 +418,9 @@ export class SearchBar extends Component {
      */
     selectItem(item) {
         if (item.isAddCustomFilterButton) {
-            return this.env.searchModel.spawnCustomFilterDialog();
+            return this.env.searchModel.spawnCustomFilterDialog({
+                onConfirm: () => this.inputDropdownState.close(),
+            });
         }
 
         const searchItem = this.getSearchItem(item.searchItemId);

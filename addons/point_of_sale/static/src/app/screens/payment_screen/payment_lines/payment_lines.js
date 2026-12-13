@@ -15,6 +15,7 @@ export class PaymentScreenPaymentLines extends Component {
         deleteLine: Function,
         selectLine: Function,
         sendForceDone: Function,
+        sendForceCancel: Function,
         sendPaymentCancel: Function,
         sendPaymentRequest: Function,
         sendPaymentReverse: Function,

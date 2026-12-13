@@ -29,6 +29,7 @@ class AccountChartTemplate(models.AbstractModel):
                 'deferred_expense_account_id': 'l10n_cn_common_account_1801',
                 'deferred_revenue_account_id': 'l10n_cn_common_account_2401',
                 'account_default_pos_receivable_account_id': 'l10n_cn_common_account_112201',
+                'tax_calculation_rounding_method': 'round_per_line',
             },
         }
 

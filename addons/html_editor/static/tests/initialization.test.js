@@ -1,6 +1,7 @@
 import { describe, test } from "@odoo/hoot";
 import { testEditor } from "./_helpers/editor";
 import { unformat } from "./_helpers/format";
+import { deleteBackward } from "./_helpers/user_actions";
 import { FORMATTABLE_TAGS } from "@html_editor/utils/formatting";
 
 /**
@@ -465,7 +466,28 @@ describe("empty inline fields", () => {
             contentBeforeEdit:
                 '<p>ab<span class="oe_unremovable" data-oe-field="name" data-oe-zws-empty-inline="">\u200B</span>cd<span class="oe_unremovable" data-oe-field="description">ef</span></p>',
             contentAfter:
-                '<p>ab<span class="oe_unremovable" data-oe-field="name"></span>cd<span class="oe_unremovable" data-oe-field="description">ef</span></p>',
+                '<p>ab<span class="oe_unremovable" data-oe-field="name" data-oe-zws-empty-inline=""></span>cd<span class="oe_unremovable" data-oe-field="description">ef</span></p>',
+        });
+    });
+
+    test("should not fill empty inline fields that are not editable", async () => {
+        await testEditor({
+            contentBefore:
+                '<p>ab<span class="oe_unremovable" data-oe-field="name" contenteditable="false"></span>cd</p>',
+            contentBeforeEdit:
+                '<p>ab<span class="oe_unremovable" data-oe-field="name" contenteditable="false"></span>cd</p>',
+        });
+    });
+
+    test("should keep data-oe-zws-empty-inline on emptied arch elements on save", async () => {
+        await testEditor({
+            contentBefore:
+                '<p>ab<span class="oe_unremovable" data-oe-field="arch">[cd]</span>ef</p>',
+            stepFunction: deleteBackward,
+            contentAfterEdit:
+                '<p>ab<span class="oe_unremovable" data-oe-field="arch" data-oe-zws-empty-inline="">[]\u200B</span>ef</p>',
+            contentAfter:
+                '<p>ab<span class="oe_unremovable" data-oe-field="arch" data-oe-zws-empty-inline="">[]</span>ef</p>',
         });
     });
 });

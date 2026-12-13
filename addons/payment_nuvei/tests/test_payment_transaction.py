@@ -24,7 +24,7 @@ class TestPaymentTransaction(NuveiCommon):
         webhook_url = self._build_url(NuveiController._webhook_url)
         cancel_url_params = {
             'tx_ref': tx.reference,
-            'error_access_token': self._generate_test_access_token(tx.reference),
+            'error_access_token': self._generate_test_access_token(tx.id),
         }
         cancel_url = f'{return_url}?{urls.url_encode(cancel_url_params)}'
         first_name, last_name = " ".join(tx.partner_name.split()[:-1]), tx.partner_name.split()[-1]

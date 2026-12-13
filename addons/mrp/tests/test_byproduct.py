@@ -160,6 +160,43 @@ class TestMrpByProduct(common.TransactionCase):
         self.assertEqual(mnf_product_a.move_raw_ids.product_id.id, self.product_c_id)
         self.assertFalse(mnf_product_a.move_byproduct_ids)
 
+    def test_set_bom_with_byproduct_on_variant(self):
+        """ Set a BoM with a by-product on an existing MO of any variant of the BoM's template: the MO
+        must keep the finished move of its own variant next to the by-product move. """
+        # the form sends `move_byproduct_ids` only when the by-products tab is shown
+        self.env.user.group_ids += self.env.ref('mrp.group_mrp_byproducts')
+        color = self.env['product.attribute'].create({
+            'name': 'Color',
+            'value_ids': [Command.create({'name': 'Red'}), Command.create({'name': 'Blue'})],
+        })
+        template = self.env['product.template'].create({
+            'name': 'Product with variants',
+            'is_storable': True,
+            'attribute_line_ids': [Command.create({
+                'attribute_id': color.id,
+                'value_ids': [Command.set(color.value_ids.ids)],
+            })],
+        })
+        mos = self.env['mrp.production']
+        for variant in template.product_variant_ids:
+            mo_form = Form(self.env['mrp.production'])
+            mo_form.product_id = variant
+            mos |= mo_form.save()
+        self.assertFalse(mos.bom_id)
+
+        bom = self.MrpBom.create({
+            'product_tmpl_id': template.id,
+            'bom_line_ids': [Command.create({'product_id': self.product_c_id, 'product_qty': 2})],
+            'byproduct_ids': [Command.create({'product_id': self.product_b.id, 'product_qty': 1})],
+        })
+        for mo in mos:
+            with self.subTest(variant=mo.product_id.display_name):
+                mo_form = Form(mo)
+                mo_form.bom_id = bom
+                mo_form.save()
+                self.assertEqual(mo.move_finished_ids.product_id, mo.product_id | self.product_b)
+                self.assertEqual(mo.move_byproduct_ids.product_id, self.product_b)
+
     def test_default_uom(self):
         """ Tests the `uom_id` on the byproduct gets set automatically while creating a byproduct with a product,
             without the need to call an onchange or to set the uom manually in the create.
@@ -624,3 +661,53 @@ class TestMrpByProduct(common.TransactionCase):
         self.assertRecordValues(mo.move_byproduct_ids, [
             {'quantity': 10.0, 'state': 'done'},
         ])
+
+    def test_bom_count_with_active_and_archived_byproduct_boms(self):
+        """ Check that `bom_count` includes the BoMs producing the product as a by-product,
+        and that archived BoMs are only counted when `active_test` is disabled. """
+        product_c = self.env['product.product'].browse(self.product_c_id)
+        product_d = self.env['product.product'].create({'name': 'Product D', 'is_storable': True})
+        byproduct_b = Command.create({'product_id': self.product_b.id, 'product_uom_id': self.uom_unit_id, 'product_qty': 1})
+        # `self.bom_byproduct` (from setUpClass) is an active template BoM of product A producing product B as a by-product
+        self.MrpBom.create([
+            # archived BoM producing product B as a by-product
+            {
+                'product_tmpl_id': product_c.product_tmpl_id.id,
+                'product_uom_id': self.uom_unit_id,
+                'active': False,
+                'byproduct_ids': [byproduct_b],
+            },
+            # variant BoM producing product B as a by-product
+            {
+                'product_tmpl_id': product_d.product_tmpl_id.id,
+                'product_id': product_d.id,
+                'product_uom_id': self.uom_unit_id,
+                'byproduct_ids': [byproduct_b],
+            },
+            # variant BoM of product B
+            {
+                'product_tmpl_id': self.product_b.product_tmpl_id.id,
+                'product_id': self.product_b.id,
+                'product_uom_id': self.uom_unit_id,
+            },
+            # archived template BoM of product B
+            {
+                'product_tmpl_id': self.product_b.product_tmpl_id.id,
+                'product_uom_id': self.uom_unit_id,
+                'active': False,
+            },
+        ])
+        products = self.product_a + self.product_b + product_c
+        for records in (products, products.product_tmpl_id):
+            records.invalidate_recordset(['bom_count'])
+            self.assertRecordValues(records, [
+                {'bom_count': 1},  # A: self.bom_byproduct
+                {'bom_count': 3},  # B: self.bom_byproduct, D's variant BoM, B's variant BoM
+                {'bom_count': 0},  # C: its only BoM is archived
+            ])
+            records.invalidate_recordset(['bom_count'])
+            self.assertRecordValues(records.with_context(active_test=False), [
+                {'bom_count': 1},  # A: self.bom_byproduct
+                {'bom_count': 5},  # B: the 3 above + C's archived BoM, B's archived template BoM
+                {'bom_count': 1},  # C: its archived BoM
+            ])

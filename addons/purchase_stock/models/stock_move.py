@@ -240,7 +240,17 @@ class StockMove(models.Model):
 
     def _get_value_from_bill(self, aml):
         self.ensure_one()
-        return aml.company_id.currency_id.round(aml.price_subtotal / aml.currency_rate)
+        value = aml.price_subtotal
+        if aml.tax_ids:
+            value = aml.tax_ids.compute_all(
+                aml.price_unit * (1 - (aml.discount or 0.0) / 100.0),
+                currency=aml.currency_id,
+                quantity=aml.quantity,
+                product=aml.product_id,
+                partner=aml.partner_id,
+                rounding_method="round_globally",
+            )['total_void']
+        return aml.company_id.currency_id.round(value / aml.currency_rate)
 
     def _get_quantity_from_bill(self, aml, quantity):
         self.ensure_one()
@@ -249,6 +259,28 @@ class StockMove(models.Model):
     def _get_cost_ratio(self, quantity):
         self.ensure_one()
         return quantity
+
+    def _get_price_unit_dropshipped(self):
+        """ Value the moves linked to a purchase line at the purchase line's price. """
+        purchase_moves = self.filtered('purchase_line_id')
+        other_moves = self - purchase_moves
+        total_value = 0.0
+        total_qty = 0.0
+        for move in purchase_moves:
+            qty = move.product_uom._compute_quantity(move.quantity, move.product_id.uom_id)
+            if not qty:
+                continue
+            price_unit = move.purchase_line_id.with_context(conversion_date=move.date)._get_stock_move_price_unit()
+            total_value += price_unit * qty
+            total_qty += qty
+        if other_moves:
+            other_qty = sum(
+                move.product_uom._compute_quantity(move.quantity, move.product_id.uom_id)
+                for move in other_moves
+            )
+            total_value += super(StockMove, other_moves)._get_price_unit_dropshipped() * other_qty
+            total_qty += other_qty
+        return total_value / total_qty if total_qty else 0
 
     def _get_value_from_quotation(self, quantity, at_date=None):
         # TODO: Start from global value

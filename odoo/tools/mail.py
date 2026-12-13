@@ -84,6 +84,8 @@ safe_attrs = defs.safe_attrs | frozenset(
      'data-bs-toggle',  # support nav-tabs
      ])
 
+unsafe_attrs = ('data-tooltip-template', 'data-tooltip-info')
+
 defs.link_attrs |= {'xlink:href'}
 
 SANITIZE_TAGS = {
@@ -126,6 +128,9 @@ class _Cleaner(clean.Cleaner):
 
     def __call__(self, doc):
         super(_Cleaner, self).__call__(doc)
+
+        if self.javascript:
+            etree.strip_attributes(doc, *unsafe_attrs)
 
         # if we keep attributes but still remove classes
         if not getattr(self, 'safe_attrs_only', False) and self.strip_classes:
@@ -393,9 +398,9 @@ def html_normalize(src, filter_callback=None, output_method="html"):
     for el in doc.iter(tag=etree.Element):
         tag_quote(el)
 
-    serialized = html.tostring(doc, method=output_method)
-    serialized = serialized.replace(b'--!>', b'-->')
-    serialized = re.sub(rb'(<!-->|<!--->)', b'<!-- -->', serialized)
+    serialized = html.tostring(doc, encoding='unicode', method=output_method)
+    serialized = serialized.replace('--!>', '-->')
+    serialized = re.sub(r'(<!-->|<!--->)', '<!-- -->', serialized)
     doc = html.fromstring(serialized)
 
     if filter_callback:

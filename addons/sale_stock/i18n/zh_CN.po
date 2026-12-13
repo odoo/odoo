@@ -15,7 +15,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-02-13 18:36+0000\n"
+"POT-Creation-Date: 2026-12-11 17:37+0000\n"
 "PO-Revision-Date: 2026-08-07 13:28+0000\n"
 "Last-Translator: \"Chloe Wang (chwa)\" <chwa@odoo.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -165,11 +165,15 @@ msgstr "有现货"
 msgid ""
 "Blue: Not Delivered/Started\n"
 "            Orange: Partially Delivered\n"
-"            Green: Fully Delivered"
+"            Green: Fully Delivered\n"
+"            Red: Cancelled"
 msgstr ""
-"蓝色：未交货/开始\n"
-"            橙色：部分交货\n"
-"            绿色：已全部交货"
+
+#. module: sale_stock
+#: model:ir.model.fields.selection,name:sale_stock.selection__sale_order__delivery_status__cancel
+#: model_terms:ir.ui.view,arch_db:sale_stock.portal_my_orders
+msgid "Cancelled"
+msgstr ""
 
 #. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_stock_rules_report__so_route_ids
@@ -911,6 +915,15 @@ msgstr "已处理，替换"
 #: code:addons/sale_stock/static/src/xml/delay_alert.xml:0
 msgid "will be late."
 msgstr "将会延迟。"
+
+#~ msgid ""
+#~ "Blue: Not Delivered/Started\n"
+#~ "            Orange: Partially Delivered\n"
+#~ "            Green: Fully Delivered"
+#~ msgstr ""
+#~ "蓝色：未交货/开始\n"
+#~ "            橙色：部分交货\n"
+#~ "            绿色：已全部交货"
 
 #~ msgid "Stock Valuation"
 #~ msgstr "库存估值"

@@ -17,6 +17,7 @@ The module is designed to provide a standard accounting setup for companies oper
     'depends': [
         'account',
     ],
+    'auto_install': ['account'],
     'demo': [
         'demo/demo_company.xml',
     ],

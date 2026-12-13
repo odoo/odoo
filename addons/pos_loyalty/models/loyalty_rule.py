@@ -40,19 +40,44 @@ class LoyaltyRule(models.Model):
 
     @api.depends('product_ids', 'product_category_id', 'product_tag_id', 'product_domain')  # TODO later: product tags
     def _compute_valid_product_ids(self):
+        domain_by_rules = {}
         for key, rules in self.grouped(lambda rule: (
             tuple(rule.product_ids.ids),
             rule.product_category_id.id,
             rule.product_tag_id.id,
-            '' if rule.product_domain in ('[]', "[['sale_ok', '=', True]]") else rule.product_domain,
+            rule.product_domain or '[]',
         )).items():
-            if any(key):
-                domain = Domain.AND([[('available_in_pos', '=', True)], rules[:1]._get_valid_product_domain()])
-                rules.valid_product_ids = self.env['product.product'].search(domain, order="id")
+            if any(key[:3]) or key[3] not in ('[]', "[['sale_ok', '=', True]]"):
+                domain_by_rules[rules] = rules[:1]._get_valid_product_domain()
                 rules.any_product = False
             else:
-                rules.valid_product_ids = self.env['product.product']
+                rules.valid_product_ids = False
                 rules.any_product = True
+        if domain_by_rules:
+            products = self.env['product.product'].search(Domain.AND([
+                [('available_in_pos', '=', True)],
+                Domain.OR(domain_by_rules.values()),
+            ]), order="id")
+            tag_ids = self.product_tag_id.ids
+            products_by_tag = {tag_id: set() for tag_id in tag_ids}
+            if tag_ids:
+                for field in ('product_tag_ids', 'additional_product_tag_ids'):
+                    for tag, product_ids in self.env['product.product'].sudo().with_context(active_test=False)._read_group(
+                        domain=[('available_in_pos', '=', True), (field, 'in', tag_ids)],
+                        groupby=[field],
+                        aggregates=['id:array_agg'],
+                    ):
+                        if tag.id in products_by_tag:
+                            products_by_tag[tag.id].update(product_ids)
+
+            for rules, domain in domain_by_rules.items():
+                if tag_id := rules[0].product_tag_id.id:
+                    tag_condition = Domain('all_product_tag_ids', 'in', tag_id)
+                    product_condition = Domain('id', 'in', products_by_tag[tag_id])
+                    domain = domain.map_conditions(
+                        lambda condition: product_condition if condition == tag_condition else condition
+                    )
+                rules.valid_product_ids = products.filtered_domain(domain)
 
     @api.depends('code')
     def _compute_promo_barcode(self):

@@ -545,10 +545,7 @@ test("theme background image uploaded through the media dialog is saved as its a
 
 test("normalizeBodyBackgroundImage converts body-image variable before save", async () => {
     const { scssChanges } = setupBodyImageMocks();
-    onRpc("ir.ui.view", "save", () => {
-        expect.step("websiteSave");
-        return true;
-    });
+    onRpc("ir.ui.view", "save", () => true);
 
     const { getEditor } = await setupWebsiteBuilder("<div>content</div>", {
         styleContent: `
@@ -561,7 +558,7 @@ test("normalizeBodyBackgroundImage converts body-image variable before save", as
 
     getEditor().editable.querySelector("#wrap").classList.add("o_dirty");
     await contains(".o-snippets-top-actions [data-action='save']").click();
-    await expect.waitForSteps(["websiteSave", "attachment_add_data", "scss_customization"]);
+    await expect.waitForSteps(["attachment_add_data", "scss_customization"]);
     expect(scssChanges["body-image"]).toBe(`'${bodyImageSrc}'`);
     expect(scssChanges["body-image-type"]).toBe(undefined);
 });

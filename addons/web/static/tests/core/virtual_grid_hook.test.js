@@ -355,8 +355,20 @@ test("renders correctly after the ref has been detached and reattached", async (
     comp.state.render = true;
     await animationFrame();
 
+    // The hook doesn't scroll the new element: the indexes follow its actual
+    // scroll position.
     expect(".scrollable").toHaveCount(1);
-    // FIXME: initial scroll is lost here, this is wrong
-    expect(comp.virtualGrid.rowsIndexes).toEqual([95, 109]);
-    expect(comp.virtualGrid.columnsIndexes).toEqual([30, 59]);
+    expect(".scrollable").toHaveProperty("scrollTop", 0);
+    expect(".scrollable").toHaveProperty("scrollLeft", 0);
+    expect(comp.virtualGrid.rowsIndexes).toEqual([0, 9]);
+    expect(comp.virtualGrid.columnsIndexes).toEqual([0, 19]);
+
+    // Simulate the owner scrolling the new element to its initial position
+    await scroll(".scrollable", { top: 2000 });
+    await animationFrame();
+
+    expect(".scrollable").toHaveProperty("scrollTop", 2000);
+    expect(".scrollable").toHaveProperty("scrollLeft", 0);
+    expect(comp.virtualGrid.rowsIndexes).toEqual([35, 49]);
+    expect(comp.virtualGrid.columnsIndexes).toEqual([0, 19]);
 });

@@ -195,25 +195,29 @@ export class HtmlField extends Component {
     }
 
     async _commitChanges({ urgent }) {
+        if (status(this) === "destroyed" || !this.isDirty) {
+            return;
+        }
+        if (this.state.showCodeView) {
+            await this.updateValue(this.codeViewRef.el.value);
+            return;
+        }
+        if (urgent) {
+            await this.updateValue(this.editor.getContent());
+        }
         if (status(this) === "destroyed") {
             return;
         }
-        if (this.isDirty) {
-            if (this.state.showCodeView) {
-                await this.updateValue(this.codeViewRef.el.value);
-                return;
-            }
-            if (urgent) {
-                await this.updateValue(this.editor.getContent());
-            }
-            const changeId = this.lastChangeId;
-            const el = await this.getEditorContent();
-            const content = el.innerHTML;
-            this.clearElementToCompare(el);
-            const comparisonValue = el.innerHTML;
-            if (!urgent || (urgent && this.lastValue !== comparisonValue)) {
-                await this.updateValue(content, { changeId });
-            }
+        const changeId = this.lastChangeId;
+        const el = await this.getEditorContent();
+        if (status(this) === "destroyed") {
+            return;
+        }
+        const content = el.innerHTML;
+        this.clearElementToCompare(el);
+        const comparisonValue = el.innerHTML;
+        if (!urgent || (urgent && this.lastValue !== comparisonValue)) {
+            await this.updateValue(content, { changeId });
         }
     }
 
@@ -304,9 +308,9 @@ export class HtmlField extends Component {
         if (
             !("allowVideo" in config) &&
             !this.props.embeddedComponents &&
-            (sanitize_tags || (sanitize_tags === undefined && sanitize))
+            (sanitize_tags || sanitize)
         ) {
-            config.allowVideo = false; // Tag-sanitized fields remove videos.
+            config.allowVideo = false;
         }
         if (this.props.codeview) {
             config.resources = {

@@ -18,7 +18,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-30 17:40+0000\n"
-"PO-Revision-Date: 2026-08-02 19:00+0000\n"
+"PO-Revision-Date: 2026-12-01 21:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-19/"
 "website_forum/ro/>\n"
@@ -28,7 +28,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < "
 "20)) ? 1 : 2;\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: website_forum
 #. odoo-javascript
@@ -77,7 +77,8 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website_forum/static/src/interactions/website_forum.js:0
 msgid "%(score)s karma is required to perform this action."
-msgstr "% (scor) karma este necesară pentru a efectua această acțiune."
+msgstr ""
+"Pentru a efectua această acțiune sunt necesare %(score)s puncte de karmă."
 
 #. module: website_forum
 #. odoo-python
@@ -101,7 +102,7 @@ msgstr "%d karma necesară pentru a închide/redeschide postare."
 #. odoo-python
 #: code:addons/website_forum/models/forum_post.py:0
 msgid "%d karma required to comment."
-msgstr "%d karma necesară pentru a putea adăuga comentarii"
+msgstr "Sunt necesare %d puncte de karma pentru a comenta."
 
 #. module: website_forum
 #. odoo-python
@@ -231,7 +232,7 @@ msgstr "/ (zile + 2) **"
 #. odoo-javascript
 #: code:addons/website_forum/static/src/xml/public_templates.xml:0
 msgid "45% of questions shared"
-msgstr "45% din întrebări partajate"
+msgstr "45% dintre întrebările distribuite"
 
 #. module: website_forum
 #. odoo-javascript
@@ -249,6 +250,8 @@ msgid ""
 "<a class=\"btn btn-primary forum_register_url o_translate_inline\" href=\"/"
 "web/login\">Sign up</a>"
 msgstr ""
+"<a class=\"btn btn-primary forum_register_url o_translate_inline\" href=\"/"
+"web/login\">Înregistrează-te</a>"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.post_display
@@ -618,8 +621,8 @@ msgid ""
 "<i class=\"fa fa-times\"/> Good morning to all! Please, can someone help "
 "solve my tax computation problem in Canada? Thanks!"
 msgstr ""
-"<i class=\"fa fa-times\"/>Bună dimineața tuturor! Vă rog, poate cineva să mă "
-"ajute să rezolv problema mea de de calcul fiscal în Canada? Mulțumesc!"
+"<i class=\"fa fa-times\"/> Bună dimineața tuturor! Mă poate ajuta cineva să "
+"rezolv problema cu calculul fiscal în Canada? Mulțumesc!"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.show_flag_validator
@@ -657,6 +660,8 @@ msgid ""
 "<i class=\"oi oi-arrow-right display-inline-block\"/> Return to questions "
 "list"
 msgstr ""
+"<i class=\"oi oi-arrow-right display-inline-block\"/> Înapoi la lista de "
+"întrebări"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.post_dropdown
@@ -664,6 +669,8 @@ msgid ""
 "<i class=\"oi oi-ellipsis-h\" data-bs-toggle=\"tooltip\" data-bs-"
 "placement=\"top\" title=\"More\"/>"
 msgstr ""
+"<i class=\"oi oi-ellipsis-h\" data-bs-toggle=\"tooltip\" data-bs-"
+"placement=\"top\" title=\"Mai multe\"/>"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.user_profile_content
@@ -1004,7 +1011,7 @@ msgstr "Răspuns:"
 #. module: website_forum
 #: model:ir.model.fields.selection,name:website_forum.selection__forum_forum__default_order__child_count_desc
 msgid "Answered"
-msgstr "S-a raspuns"
+msgstr "S-a răspuns"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.forum_post_view_search
@@ -1084,7 +1091,7 @@ msgstr "Adresați întrebări fără validare"
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.new_question
 msgid "Ask your question"
-msgstr "Adresați întrebarea dvs."
+msgstr "Puneți întrebarea"
 
 #. module: website_forum
 #: model_terms:gamification.badge,description:website_forum.badge_26
@@ -1380,7 +1387,7 @@ msgstr "Motiv închidere"
 #. module: website_forum
 #: model:ir.model.fields,field_description:website_forum.field_forum_tag__color
 msgid "Color"
-msgstr "Color"
+msgstr "Culoare"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.post_display
@@ -1747,12 +1754,12 @@ msgstr "Editează-ți postarea"
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.edit_post
 msgid "Edit your answer"
-msgstr "Editați răspunsul dvs."
+msgstr "Editați răspunsul"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.edit_post
 msgid "Edit your question"
-msgstr "Editați întrebarea dvs."
+msgstr "Editați întrebarea"
 
 #. module: website_forum
 #: model:gamification.badge,name:website_forum.badge_7
@@ -2037,7 +2044,7 @@ msgstr "Provocare Competiție"
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.follow
 msgid "Get notified when there's activity on this post"
-msgstr "Primiți o notificare când există activitate la acestă postare"
+msgstr "Primiți o notificare când există activitate la această postare"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.follow
@@ -2241,10 +2248,10 @@ msgid ""
 "            users having a high karma can see offensive posts to moderate\n"
 "            them."
 msgstr ""
-"Dacă marcați această postare drept ofensivă, atunci va fi ascunsă pentru "
+"Dacă marcați această postare drept ofensatoare, ea va fi ascunsă pentru "
 "majoritatea utilizatorilor. Doar\n"
-"utilizatorii care au karma ridicat pot să vadă postările ofensive și sa \n"
-"le modereze."
+"            utilizatorii cu un nivel ridicat de karma pot vedea postările "
+"ofensatoare pentru a le modera."
 
 #. module: website_forum
 #: model:ir.model.fields,field_description:website_forum.field_forum_forum__image_1920
@@ -2458,7 +2465,7 @@ msgstr "Marcați ca spam"
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.forum_all_oe_structure_forum_all_top
 msgid "Meet our community members"
-msgstr ""
+msgstr "Fă cunoștință cu membrii comunității noastre"
 
 #. module: website_forum
 #: model:ir.model.fields,field_description:website_forum.field_forum_forum__message_has_error
@@ -2705,7 +2712,7 @@ msgstr "Postări ofensive"
 #. odoo-javascript
 #: code:addons/website_forum/static/src/interactions/website_forum.js:0
 msgid "Oh no! Please sign in to perform this action"
-msgstr ""
+msgstr "Vai! Autentifică-te pentru a efectua această acțiune"
 
 #. module: website_forum
 #. odoo-javascript
@@ -3256,7 +3263,7 @@ msgstr ""
 #. module: website_forum
 #: model:ir.model.fields,field_description:website_forum.field_forum_forum__allow_share
 msgid "Sharing Options"
-msgstr "Optiuni de partajare"
+msgstr "Opțiuni de partajare"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.forum_index_tags
@@ -4000,7 +4007,7 @@ msgstr "Ați recuperat complet&amp;nbsp;!"
 #: model_terms:ir.ui.view,arch_db:website_forum.edit_post
 #: model_terms:ir.ui.view,arch_db:website_forum.post_answer
 msgid "Your Answer"
-msgstr "Răspunsurile dvs."
+msgstr "Răspunsul dumneavoastră"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.display_post_question_block
@@ -4020,7 +4027,7 @@ msgstr "și alăturați-vă acestui forum"
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.forum_index_tags
 msgid "and search"
-msgstr "și căutăți"
+msgstr "și căutați"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.author_box
@@ -4268,8 +4275,8 @@ msgid ""
 "there is no actual problem to be solved: “I’m curious if other people feel "
 "like I do.”"
 msgstr ""
-"nu există nicio problemă reală de rezolvat: “Sunt curios dacă alte persoane "
-"simt ca mine”."
+"nu există nicio problemă reală de rezolvat: „Sunt curios dacă și alții simt "
+"la fel.”"
 
 #. module: website_forum
 #: model_terms:ir.ui.view,arch_db:website_forum.faq_karma

@@ -301,6 +301,9 @@ class AccountMoveSend(models.AbstractModel):
         edi_model._add_invoice_config_vals(vals)
         nsmap = edi_model._get_document_nsmap(vals)
 
+        document_description = edi_model._get_document_description()
+        document_description_node = {'_text': document_description} if document_description else None
+
         attachments_to_embed = [
             {
                 'filename': attachment.name,
@@ -317,6 +320,7 @@ class AccountMoveSend(models.AbstractModel):
             'raw': pdf_values['raw'],
             'mimetype': pdf_values['mimetype'],
             'document_type_node': doc_type_code_node,
+            'document_description_node': document_description_node,
         })
 
         for attachment_values in attachments_to_embed:
@@ -324,6 +328,7 @@ class AccountMoveSend(models.AbstractModel):
                 '_tag': 'cac:AdditionalDocumentReference',
                 'cbc:ID': {'_text': attachment_values['filename']},
                 'cbc:DocumentTypeCode': attachment_values.get('document_type_node'),
+                'cbc:DocumentDescription': attachment_values.get('document_description_node'),
                 'cac:Attachment': {
                     'cbc:EmbeddedDocumentBinaryObject': {
                         '_text': base64.b64encode(attachment_values['raw']).decode(),

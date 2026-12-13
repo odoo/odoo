@@ -1,3 +1,4 @@
+import uuid
 from collections import defaultdict
 from datetime import timedelta
 from markupsafe import Markup
@@ -1161,7 +1162,7 @@ class SaleOrderLine(models.Model):
                     amount_invoiced += amount_invoiced_unsigned * -invoice.direction_sign
             line.amount_invoiced = amount_invoiced
 
-    @api.depends('state', 'product_id', 'untaxed_amount_invoiced', 'qty_delivered', 'product_uom_qty', 'price_unit')
+    @api.depends('state', 'product_id', 'untaxed_amount_invoiced', 'qty_delivered', 'product_uom_qty', 'price_unit', 'discount', 'tax_ids')
     def _compute_untaxed_amount_to_invoice(self):
         """ Total of remaining amount to invoice on the sale order line (taxes excl.) as
                 total_sol - amount already invoiced
@@ -1380,6 +1381,22 @@ class SaleOrderLine(models.Model):
         for vals in vals_list:
             if 'price_unit' in vals and 'technical_price_unit' not in vals:
                 vals['technical_price_unit'] = vals['price_unit']
+
+    def copy_data(self, default=None):
+        vals_list = super().copy_data(default=default)
+        # `linked_line_id` isn't copied: relink combo item lines to their
+        # copied combo line through virtual ids instead.
+        vals_by_line = dict(zip(self, vals_list))
+        for line, vals in vals_by_line.items():
+            if not line.combo_item_id or line.linked_virtual_id:
+                continue
+            combo_line_vals = vals_by_line.get(line.linked_line_id)
+            if combo_line_vals:
+                # Keep an existing virtual id, other item lines may use it.
+                if not combo_line_vals.get('virtual_id'):
+                    combo_line_vals['virtual_id'] = str(uuid.uuid4())
+                vals['linked_virtual_id'] = combo_line_vals['virtual_id']
+        return vals_list
 
     def write(self, vals):
         values = vals

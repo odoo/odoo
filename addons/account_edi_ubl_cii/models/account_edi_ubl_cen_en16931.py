@@ -9,8 +9,17 @@ class AccountEdiUBLCenEn16931(models.AbstractModel):
     _description = "UBL CEN-EN16931"
 
     # -------------------------------------------------------------------------
-    # EXPORT: NODES
+    # EXPORT
     # -------------------------------------------------------------------------
+
+    def _ubl_export_early_payment_discount_as(self, vals, base_line):
+        return 'allowances_charges'
+
+    def _ubl_export_global_discount_lines_as(self, vals, base_line):
+        return 'allowances_charges'
+
+    def _ubl_export_cash_rounding_as(self, vals, base_line):
+        return 'payable_rounding_amount'
 
     def _ubl_add_notes_nodes(self, vals):
         super()._ubl_add_notes_nodes(vals)
@@ -67,18 +76,6 @@ class AccountEdiUBLCenEn16931(models.AbstractModel):
         ):
             allowance_charge_reason_node['_text'] = allowance_charge_reason_node['_text'][:1024]
 
-    def _ubl_should_export_early_payment_discount_as_line(self, vals):
-        # Early payment discount lines should not appear as lines but as allowances/charges.
-        return False
-
-    def _ubl_should_export_global_discount_as_line(self, vals):
-        # Global discount lines should not appear as lines but as allowances/charges.
-        return False
-
-    def _ubl_should_export_cash_rounding_as_line(self, vals):
-        # Cash rounding lines should not appear as lines but in PayableRoundingAmount.
-        return False
-
     def _need_party_tax_scheme_nodes(self, vals):
         # [BR-O-03]/[BR-O-04]/[BR-O-05] no party tax scheme with "Not subject to VAT" VAT Category Code
         if (
@@ -91,19 +88,6 @@ class AccountEdiUBLCenEn16931(models.AbstractModel):
         ):
             return False
         return super()._need_party_tax_scheme_nodes(vals)
-
-    def _ubl_default_tax_category_grouping_key(self, base_line, tax_data, vals, currency):
-        # Recycling contribution taxes / excises should not appear anywhere as taxes but as allowances/charges.
-        # Cash rounding lines should not appear as lines but in PayableRoundingAmount.
-        # Since this method produces a default 0% tax automatically when no tax is set on the line by default,
-        # we have to do something here to avoid it.
-        if (
-            self._ubl_is_cash_rounding_base_line(base_line)
-            or self._ubl_is_recycling_contribution_tax(tax_data)
-            or self._ubl_is_excise_tax(tax_data)
-        ):
-            return
-        return super()._ubl_default_tax_category_grouping_key(base_line, tax_data, vals, currency)
 
     def _ubl_tax_totals_node_grouping_key(self, base_line, tax_data, vals, currency):
         tax_total_keys = super()._ubl_tax_totals_node_grouping_key(base_line, tax_data, vals, currency)

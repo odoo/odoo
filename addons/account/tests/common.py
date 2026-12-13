@@ -704,7 +704,11 @@ class AccountTestInvoicingCommon(ProductCommon):
 
     @classmethod
     def _prepare_invoice_line(cls, price_unit=None, product_id=None, quantity=1.0, tax_ids=None, **line_args):
-        assert price_unit is not None or product_id is not None, "Either `price_unit` or `product_id` must be filled!"
+        is_section_note = line_args.get('display_type') in ('line_section', 'line_note')
+        if is_section_note:
+            assert not price_unit and not product_id and not line_args.get('account_id'), "A section/note should not have any accounting impact!"
+        else:
+            assert price_unit is not None or product_id is not None, "Either `price_unit` or `product_id` must be filled!"
         invoice_line_args = {
             'price_unit': price_unit,
             'product_id': product_id,

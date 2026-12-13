@@ -30,6 +30,7 @@ class MicrosoftCalendarAccountReset(models.TransientModel):
         non_recurring_events = self.env['calendar.event'].search([
             ('user_id', '=', self.user_id.id),
             ('recurrence_id', '=', False),
+            ('microsoft_id', '!=', False),
             ('ms_universal_event_id', '!=', False)])
 
         if self.delete_policy in ('delete_microsoft', 'delete_both'):

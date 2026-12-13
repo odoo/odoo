@@ -231,9 +231,9 @@ class PaymentTransaction(models.Model):
         if self.provider_code != 'mercado_pago':
             return super()._extract_amount_data(payment_data)
 
-        if self.operation in ('online_redirect', 'online_direct'):
+        if self.operation == 'online_redirect':
             amount = payment_data.get('additional_info', {}).get('items', [{}])[0].get('unit_price')
-        else:  # 'online_token', 'offline'
+        else:  # 'online_direct', 'online_token', 'offline'
             amount = payment_data.get('transaction_amount')
         currency_code = payment_data.get('currency_id')
         return {

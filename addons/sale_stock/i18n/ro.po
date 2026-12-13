@@ -15,9 +15,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-02-13 18:36+0000\n"
-"PO-Revision-Date: 2026-08-07 17:06+0000\n"
-"Last-Translator: Ciocoiu Beatrice-Flavia <ciocoiuflavia008@gmail.com>\n"
+"POT-Creation-Date: 2026-12-11 17:37+0000\n"
+"PO-Revision-Date: 2026-12-03 08:33+0000\n"
+"Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-19/"
 "sale_stock/ro/>\n"
 "Language: ro\n"
@@ -26,7 +26,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < "
 "20)) ? 1 : 2;\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.exception_on_picking
@@ -39,7 +39,7 @@ msgstr "Pot fi necesare acțiuni manuale."
 #. odoo-javascript
 #: code:addons/sale_stock/static/src/sale_stock_forecasted/forecasted_details.xml:0
 msgid "1 Quotation"
-msgstr ""
+msgstr "1 ofertă"
 
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.sale_order_portal_content_inherit_sale_stock
@@ -167,11 +167,15 @@ msgstr "Disponibil în stoc"
 msgid ""
 "Blue: Not Delivered/Started\n"
 "            Orange: Partially Delivered\n"
-"            Green: Fully Delivered"
+"            Green: Fully Delivered\n"
+"            Red: Cancelled"
 msgstr ""
-"Albastru: Nelivrat/Început\n"
-"            Portocaliu: Livrat parțial\n"
-"            Verde: Livrat complet"
+
+#. module: sale_stock
+#: model:ir.model.fields.selection,name:sale_stock.selection__sale_order__delivery_status__cancel
+#: model_terms:ir.ui.view,arch_db:sale_stock.portal_my_orders
+msgid "Cancelled"
+msgstr ""
 
 #. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_stock_rules_report__so_route_ids
@@ -276,7 +280,8 @@ msgstr "Afișare widget cantitate"
 #: code:addons/sale_stock/models/sale_order.py:0
 msgid ""
 "Do not forget to change the partner on the following delivery orders: %s"
-msgstr "Nu uitați să schimbați partenerul la următoarele comenzi de livrare: %s"
+msgstr ""
+"Nu uitați să schimbați partenerul la următoarele comenzi de livrare: %s"
 
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_sale_order__effective_date
@@ -340,7 +345,7 @@ msgstr "Livrat în întregime"
 #. odoo-javascript
 #: code:addons/sale_stock/static/src/stock_valuation/stock_valuation_report.js:0
 msgid "Goods Delivered Not Invoiced"
-msgstr ""
+msgstr "Bunuri livrate, nefacturate"
 
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_sale_order__show_json_popover
@@ -414,8 +419,8 @@ msgid ""
 "International Commercial Terms are a series of predefined commercial terms "
 "used in international transactions."
 msgstr ""
-"Termenii Comerciali Internationali sunt o serie de termeni comerciali "
-"predefiniți folosiți in tranzacțiile internaționale."
+"Termenii comerciali internaționali sunt un set de condiții comerciale "
+"prestabilite, utilizate în tranzacțiile internaționale."
 
 #. module: sale_stock
 #: model:ir.model,name:sale_stock.model_stock_route
@@ -475,10 +480,10 @@ msgid ""
 "for delivery that many days earlier than the actual promised date, to cope "
 "with unexpected delays in the supply chain."
 msgstr ""
-"Marja de eroare pentru datele promise clienților. Produsele vor fi "
-"programate pentru livrare cu multe zile mai devreme decât data reală "
-"promisă, pentru a face față întârzierilor neașteptate în lanțul de "
-"aprovizionare."
+"Marja de eroare pentru datele de livrare promise clienților. Pentru a "
+"compensa întârzierile neprevăzute din lanțul de aprovizionare, produsele vor "
+"fi programate pentru livrare cu numărul respectiv de zile înaintea datei "
+"promise."
 
 #. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_res_company__security_lead
@@ -489,10 +494,10 @@ msgid ""
 "for procurement and delivery that many days earlier than the actual promised "
 "date, to cope with unexpected delays in the supply chain."
 msgstr ""
-"Marja de eroare pentru datele promise clienților. Produsele vor fi "
-"programate pentru achiziție și livrare cu multe zile mai devreme decât data "
-"reală promisă, pentru a face față întârzierilor neașteptate în lanțul de "
-"aprovizionare."
+"Marja de eroare pentru datele promise clienților. Pentru a compensa "
+"întârzierile neprevăzute din lanțul de aprovizionare, produsele vor fi "
+"programate pentru aprovizionare și livrare cu numărul respectiv de zile "
+"înaintea datei promise."
 
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_sale_order_line__qty_delivered_method
@@ -555,7 +560,7 @@ msgstr "Livrat parțial"
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_res_config_settings__default_picking_policy
 msgid "Picking Policy"
-msgstr "Politica de ridicare"
+msgstr "Politica de transfer"
 
 #. module: sale_stock
 #: model:ir.model,name:sale_stock.model_product_template
@@ -602,7 +607,7 @@ msgstr ""
 #. module: sale_stock
 #: model:ir.model,name:sale_stock.model_stock_reference
 msgid "Reference between stock documents"
-msgstr ""
+msgstr "Referință între documentele de stoc"
 
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_sale_order__stock_reference_ids
@@ -630,7 +635,7 @@ msgstr "Rezervat"
 #. module: sale_stock
 #: model:ir.model,name:sale_stock.model_stock_return_picking
 msgid "Return Picking"
-msgstr "Retur Ridicare"
+msgstr "Transfer de retur"
 
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.sale_order_portal_content_inherit_sale_stock
@@ -652,7 +657,7 @@ msgstr "Linie vânzare"
 #: code:addons/sale_stock/static/src/stock_valuation/stock_valuation_report.js:0
 #: model_terms:ir.ui.view,arch_db:sale_stock.stock_production_lot_view_form
 msgid "Sale Orders"
-msgstr "Comenzi de Vanzari"
+msgstr "Comenzi de vânzări"
 
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_stock_lot__sale_order_count
@@ -739,7 +744,7 @@ msgstr "Politică de livrare"
 #. module: sale_stock
 #: model_terms:ir.ui.view,arch_db:sale_stock.portal_my_orders
 msgid "Shipping Status"
-msgstr ""
+msgstr "Stare livrare"
 
 #. module: sale_stock
 #: model:ir.model.fields.selection,name:sale_stock.selection__sale_order__delivery_status__started
@@ -771,7 +776,7 @@ msgstr "Regulă stoc"
 #. module: sale_stock
 #: model:ir.model,name:sale_stock.model_stock_rules_report
 msgid "Stock Rules report"
-msgstr "Stock Rules Report"
+msgstr "Raportul regulilor de stoc"
 
 #. module: sale_stock
 #: model:ir.model,name:sale_stock.model_report_stock_report_stock_rule
@@ -844,6 +849,7 @@ msgstr "Transferuri"
 #: model:ir.model.fields,help:sale_stock.field_sale_order__late_availability
 msgid "True if any related picking has late availability"
 msgstr ""
+"Adevărat dacă disponibilitatea oricărui transfer asociat este întârziată"
 
 #. module: sale_stock
 #: model:ir.model,name:sale_stock.model_res_users
@@ -929,7 +935,16 @@ msgstr "prelucrate în loc de"
 #. odoo-javascript
 #: code:addons/sale_stock/static/src/xml/delay_alert.xml:0
 msgid "will be late."
-msgstr "va intarzia."
+msgstr "va întârzia."
+
+#~ msgid ""
+#~ "Blue: Not Delivered/Started\n"
+#~ "            Orange: Partially Delivered\n"
+#~ "            Green: Fully Delivered"
+#~ msgstr ""
+#~ "Albastru: Nelivrat/Început\n"
+#~ "            Portocaliu: Livrat parțial\n"
+#~ "            Verde: Livrat complet"
 
 #~ msgid "Stock Valuation"
 #~ msgstr "Evaluare stoc"

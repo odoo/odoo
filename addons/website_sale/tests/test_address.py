@@ -771,3 +771,13 @@ class TestCheckoutAddress(WebsiteSaleCommon):
             de_fp.country_id,
             "The fiscal position should be based on the shipping address",
         )
+
+    def test_shop_address_without_params_edits_cart_customer(self):
+        so = self._create_so()
+        website = self.website.with_user(self.public_user).with_context({})
+        with MockRequest(website.env, website=website, sale_order_id=so.id) as req:
+            rendering_values = {}
+            req.render = lambda template, values: rendering_values.update(values) or ''
+            self.WebsiteSaleController.shop_address()
+        self.assertEqual(rendering_values['partner_id'], self.partner.id)
+        self.assertEqual(rendering_values['address_type'], 'billing')

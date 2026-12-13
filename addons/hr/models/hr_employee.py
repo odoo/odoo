@@ -1454,13 +1454,6 @@ We can redirect you to the public employee list."""
             self._remove_work_contact_id(user, vals.get('company_id'))
         if 'work_permit_expiration_date' in vals:
             vals['work_permit_scheduled_activity'] = False
-        if vals.get('tz'):
-            users_to_update = self.env['res.users']
-            for employee in self:
-                if employee.user_id and employee.company_id == employee.user_id.company_id and vals['tz'] != employee.user_id.tz:
-                    users_to_update |= employee.user_id
-            if users_to_update:
-                users_to_update.write({'tz': vals['tz']})
         if vals.get('departure_description'):
             for employee in self:
                 employee.message_post(body=_(
@@ -1470,6 +1463,13 @@ We can redirect you to the public employee list."""
         new_vals = vals.copy()
         version_vals = {val: new_vals.pop(val) for val in vals if val in self._fields and self._fields[val].inherited}
         res = super().write(new_vals)
+        if vals.get('tz'):
+            users_to_update = self.env['res.users']
+            for employee in self:
+                if employee.user_id and employee.company_id == employee.user_id.company_id and vals['tz'] != employee.user_id.tz:
+                    users_to_update |= employee.user_id
+            if users_to_update:
+                users_to_update.sudo().write({'tz': vals['tz']})
         if 'work_contact_id' in vals:
             account_ids = self.bank_account_ids.ids
             if account_ids:

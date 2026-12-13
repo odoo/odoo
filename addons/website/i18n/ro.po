@@ -20,7 +20,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-13 17:36+0000\n"
-"PO-Revision-Date: 2026-11-20 09:36+0000\n"
+"PO-Revision-Date: 2026-12-03 08:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-19/website/"
 "ro/>\n"
@@ -188,8 +188,8 @@ msgid ""
 "custom page."
 msgstr ""
 "\"URL către\" nu poate fi setat ca \"/\". Pentru a modifica conținutul "
-"paginii de pornire, utilizați câmpul \"URL pagină de pornire\" din setările "
-"site-ului sau proprietățile paginii de pe orice pagină personalizată."
+"paginii de pornire, utilizați câmpul \"URL pagina de pornire\" din setările "
+"site-ului sau proprietățile paginii de pe orice pagina personalizată."
 
 #. module: website
 #. odoo-python
@@ -318,7 +318,7 @@ msgstr "'. Afișare rezultate pentru '"
 #. odoo-javascript
 #: code:addons/website/static/src/snippets/s_searchbar/search_bar.js:0
 msgid "(%(count)s found)"
-msgstr ""
+msgstr "(%(count)s rezultate găsite)"
 
 #. module: website
 #. odoo-javascript
@@ -599,7 +599,7 @@ msgstr "400 m"
 #: model:ir.model.fields.selection,name:website.selection__website_rewrite__redirect_type__404
 #: model_terms:ir.ui.view,arch_db:website.view_rewrite_search
 msgid "404 Not Found"
-msgstr "404 Nu a fost gasit"
+msgstr "404 Nu a fost găsit"
 
 #. module: website
 #. odoo-javascript
@@ -867,44 +867,47 @@ msgstr "<b>Adăugați</b> imaginea selectată."
 #. odoo-javascript
 #: code:addons/website/static/src/js/tours/tour_utils.js:0
 msgid "<b>Click Edit</b> dropdown"
-msgstr "<b>Click Editare</b> derulant"
+msgstr "<b>Faceți clic pe Editare</b> din meniul derulant"
 
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/js/tours/tour_utils.js:0
 msgid "<b>Click Edit</b> to start designing your homepage."
-msgstr "<b>Clic Edit</b> pentru a începe proiectarea paginii de start."
+msgstr ""
+"<b>Faceți clic pe Editare</b> pentru a începe să proiectați pagina "
+"principală."
 
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/js/tours/tour_utils.js:0
 msgid "<b>Click on a snippet</b> to access its options menu."
 msgstr ""
-"<b>Click pe un snippet</b> pentru a accesa opțiunile din meniul acestuia."
+"<b>Faceți clic pe un fragment de conținut</b> pentru a accesa meniul de "
+"opțiuni."
 
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/js/tours/tour_utils.js:0
 msgid "<b>Click on a text</b> to start editing it."
-msgstr "<b>Click pe un text</b> pentru a începe editarea."
+msgstr "<b>Faceți clic pe un text</b> pentru a începe să-l editați."
 
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/js/tours/tour_utils.js:0
 msgid "<b>Click</b> on this column to access its options."
-msgstr "<b>Click</b> pe coloana sa pentru a-i accesa opțiunile."
+msgstr "<b>Faceți clic</b> pe această coloană pentru a-i accesa opțiunile."
 
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/js/tours/tour_utils.js:0
 msgid "<b>Click</b> on this header to configure it."
-msgstr "<b>Click</b> pe acest antet pentru a-l configura."
+msgstr "<b>Faceți clic</b> pe acest antet pentru a-l configura."
 
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/js/tours/tour_utils.js:0
 msgid "<b>Click</b> on this option to change the %s of the block."
-msgstr "<b>Click</b> pe această opțiune pentru a schimba %s al blocului."
+msgstr "<b>Faceți clic</b> pe această opțiune pentru a modifica %s pentru bloc."
 
 #. module: website
 #. odoo-javascript
@@ -935,7 +938,8 @@ msgstr "<b>Conceput</b> pentru companii"
 #. odoo-javascript
 #: code:addons/website/static/src/js/tours/tour_utils.js:0
 msgid "<b>Double click on an image</b> to change it with one of your choice."
-msgstr "<b>Faceți dublu click pe o imagine</b> pentru a o schimba."
+msgstr ""
+"<b>Faceți dublu clic pe o imagine</b> pentru a o înlocui cu una la alegere."
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.template_footer_descriptive
@@ -2472,7 +2476,7 @@ msgstr ""
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_website_form
 msgid "<span class=\"s_website_form_label_content\">Your Company</span>"
-msgstr "<span class=\"s_website_form_label_content\">Compania Ta</span>"
+msgstr "<span class=\"s_website_form_label_content\">Compania dvs.</span>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_website_form
@@ -2480,7 +2484,7 @@ msgid ""
 "<span class=\"s_website_form_label_content\">Your Email</span>\n"
 "                                <span class=\"s_website_form_mark\"> *</span>"
 msgstr ""
-"<span class=\"s_website_form_label_content\">Email-ul tău</span>\n"
+"<span class=\"s_website_form_label_content\">Adresa dvs. de e-mail</span>\n"
 "                                <span class=\"s_website_form_mark\"> *</span>"
 
 #. module: website
@@ -2489,7 +2493,7 @@ msgid ""
 "<span class=\"s_website_form_label_content\">Your Name</span>\n"
 "                                <span class=\"s_website_form_mark\"> *</span>"
 msgstr ""
-"<span class=\"s_website_form_label_content\">Numele tău</span>\n"
+"<span class=\"s_website_form_label_content\">Numele dvs.</span>\n"
 "                                <span class=\"s_website_form_mark\"> *</span>"
 
 #. module: website
@@ -2498,7 +2502,7 @@ msgid ""
 "<span class=\"s_website_form_label_content\">Your Question</span>\n"
 "                                <span class=\"s_website_form_mark\"> *</span>"
 msgstr ""
-"<span class=\"s_website_form_label_content\">Întrebarea ta</span>\n"
+"<span class=\"s_website_form_label_content\">Întrebarea dvs.</span>\n"
 "                                <span class=\"s_website_form_mark\"> *</span>"
 
 #. module: website
@@ -2782,7 +2786,7 @@ msgstr "<u>info@yourcompany.example.com</u>"
 #. odoo-javascript
 #: code:addons/website/static/src/components/website_loader/website_loader.xml:0
 msgid "A"
-msgstr ""
+msgstr "A"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.res_config_settings_view_form
@@ -3297,7 +3301,7 @@ msgstr "Adăugare Element Meniu"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/timeline_list_option.xml:0
 msgid "Add Milestone"
-msgstr "Adaugă etapă"
+msgstr "Adaugă reper"
 
 #. module: website
 #. odoo-javascript
@@ -3782,7 +3786,7 @@ msgstr "Permis pentru utilizare în formulare"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.res_config_settings_view_form
 msgid "Allows your visitors to chat with you"
-msgstr "Permite vizitatorilor să discute cu dvs."
+msgstr "Permite vizitatorilor să discute cu dumneavoastră"
 
 #. module: website
 #. odoo-javascript
@@ -3970,8 +3974,8 @@ msgstr "Aplicați evidențierea"
 msgid ""
 "Apply the font-family of your paragraph or headings from your Theme settings"
 msgstr ""
-"Aplicați familia de fonturi a paragrafelor sau titlurilor din setările temei "
-"dvs."
+"Aplicați familia de fonturi a paragrafelor sau a titlurilor din setările "
+"temei dumneavoastră"
 
 #. module: website
 #. odoo-javascript
@@ -4161,7 +4165,7 @@ msgstr "Disponibil pe Website"
 #. odoo-javascript
 #: code:addons/website/static/src/components/website_loader/website_loader.xml:0
 msgid "B"
-msgstr ""
+msgstr "B"
 
 #. module: website
 #. odoo-javascript
@@ -4693,7 +4697,7 @@ msgstr "Implicit, domeniile următoarelor servicii sunt deja blocate:"
 #: code:addons/website/static/src/components/dialog/seo.xml:0
 #: code:addons/website/static/src/components/website_loader/website_loader.xml:0
 msgid "C"
-msgstr ""
+msgstr "C"
 
 #. module: website
 #: model:ir.model.fields,field_description:website.field_res_config_settings__cdn_url
@@ -5233,7 +5237,7 @@ msgstr "Meniuri subordonate"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_menus_logos
 msgid "Children"
-msgstr "Subordonati"
+msgstr "Submeniuri"
 
 #. module: website
 #. odoo-javascript
@@ -5315,10 +5319,10 @@ msgid ""
 "elements right on the page, streamlining your workflow and maintaining "
 "control over your content."
 msgstr ""
-"Faceți clic și modificați conținutul direct din interfața site-ului, evitând "
-"procesele complexe din backend. Acest instrument permite actualizări rapide "
-"ale textului, imaginilor și elementelor direct pe pagină, simplificând "
-"fluxul de lucru și menținând controlul asupra conținutului."
+"Faceți clic și modificați conținutul direct în interfața site-ului, fără să "
+"apelați la procese complexe în zona de administrare. Instrumentul vă permite "
+"să actualizați rapid textele, imaginile și celelalte elemente de pe pagină, "
+"simplificând fluxul de lucru și păstrând controlul asupra conținutului."
 
 #. module: website
 #. odoo-javascript
@@ -5376,13 +5380,13 @@ msgstr "Faceți clic pe număr pentru a-l adapta scopului dvs."
 #. odoo-javascript
 #: code:addons/website/static/src/components/dialog/seo.xml:0
 msgid "Click to choose more images"
-msgstr "Click aici pentru a alege mai multe imagini"
+msgstr "Faceți clic pentru a alege mai multe imagini"
 
 #. module: website
 #. odoo-javascript
 #: code:addons/website/static/src/client_actions/configurator/configurator.xml:0
 msgid "Click to select"
-msgstr "Click pentru a selecta"
+msgstr "Faceți clic pentru a selecta"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.new_page_template_about_personal_s_numbers
@@ -5465,7 +5469,7 @@ msgstr "Banner colecție"
 #: code:addons/website/static/src/builder/plugins/options/cover_properties_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/social_media_option.xml:0
 msgid "Color"
-msgstr "Color"
+msgstr "Culoare"
 
 #. module: website
 #. odoo-javascript
@@ -5488,7 +5492,7 @@ msgid ""
 "icons to customize the blocks."
 msgstr ""
 "Blocurile de culori sunt un mod simplu și eficient de a <b>pentru a vă "
-"prezenta și evidenția conținutul</b>. Alegeți o imagine sau o culoare pentru "
+"prezența și evidenția conținutul</b>. Alegeți o imagine sau o culoare pentru "
 "fundal. Puteți chiar să redimensionați și să copiați blocurile pentru a crea "
 "propriul aspect. Adăugați imagini sau pictograme pentru a personaliza "
 "blocurile."
@@ -5507,7 +5511,7 @@ msgstr "Culori"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/layout_option/layout_option.xml:0
 msgid "Column"
-msgstr "Coloana"
+msgstr "Coloană"
 
 #. module: website
 #. odoo-javascript
@@ -5554,7 +5558,7 @@ msgstr "Companie"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/header/header_elements_option.xml:0
 msgid "Company Logo"
-msgstr "Siglă comanie"
+msgstr "Sigla companiei"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.snippets
@@ -5675,7 +5679,7 @@ msgstr ""
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.new_page_template_landing_s_features
 msgid "Consulting"
-msgstr "Consultanta"
+msgstr "Consultanță"
 
 #. module: website
 #. odoo-javascript
@@ -5931,7 +5935,7 @@ msgstr "Funcționalități de bază"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/website_builder.js:0
 msgid "Corrupted content"
-msgstr "Conținut corupt"
+msgstr "Conținut deteriorat"
 
 #. module: website
 #. odoo-javascript
@@ -6281,7 +6285,7 @@ msgstr "Personalizare Show"
 #: code:addons/website/static/src/builder/plugins/options/countdown_option.xml:0
 #: code:addons/website/static/src/components/dialog/seo.xml:0
 msgid "D"
-msgstr ""
+msgstr "D"
 
 #. module: website
 #. odoo-javascript
@@ -6449,7 +6453,7 @@ msgstr "Bifă implicită"
 #. module: website
 #: model:ir.model.fields,field_description:website.field_res_config_settings__website_default_lang_id
 msgid "Default language"
-msgstr "Limba implicita"
+msgstr "Limba implicită"
 
 #. module: website
 #: model:ir.model.fields,field_description:website.field_res_config_settings__website_default_lang_code
@@ -6502,8 +6506,8 @@ msgid ""
 "message. Click on the picture to change its <em>rounded corner</em> style."
 msgstr ""
 "Ștergeți imaginea de mai sus sau înlocuiți-o cu o imagine care ilustrează "
-"mesajul dumneavoastră. Faceți clic pe imagine pentru a-i schimba <em>colț "
-"rotunjit</em>stil."
+"mesajul dvs. Faceți clic pe imagine pentru a-i schimba stilul <em>colțurilor "
+"rotunjite</em>."
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_pricelist_cafe
@@ -6796,7 +6800,7 @@ msgstr "Descoperă toate caracteristicile"
 #: model_terms:ir.ui.view,arch_db:website.s_cover
 #: model_terms:ir.ui.view,arch_db:website.s_split_intro
 msgid "Discover more"
-msgstr "Descopera mai mult"
+msgstr "Descoperă mai mult"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_media_list
@@ -7090,8 +7094,8 @@ msgid ""
 "Do you need specific information? Our specialists will help you with "
 "pleasure."
 msgstr ""
-"Aveți nevoie de informații specifice? Specialistii noștri vă vor ajuta cu "
-"placere."
+"Aveți nevoie de informații specifice? Specialiștii noștri vă vor ajuta cu "
+"plăcere."
 
 #. module: website
 #. odoo-javascript
@@ -7174,7 +7178,7 @@ msgstr "Puncte"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_features_grid
 msgid "Double click an icon to replace it with one of your choice."
-msgstr "Dublu click pe o pictogramă pentru a o înlocui cu una la alegere."
+msgstr "Faceți dublu clic pe o pictogramă pentru a o înlocui cu una la alegere."
 
 #. module: website
 #. odoo-javascript
@@ -7290,7 +7294,7 @@ msgstr "Fragment dinamic"
 #: model:ir.model.fields,help:website.field_res_config_settings__website_homepage_url
 #: model:ir.model.fields,help:website.field_website__homepage_url
 msgid "E.g. /contactus or /shop"
-msgstr "Ex. /contacteaza-ne sau /magazin"
+msgstr "Ex. /contactează-ne sau /magazin"
 
 #. module: website
 #: model:ir.model.fields,help:website.field_res_config_settings__website_domain
@@ -7533,8 +7537,8 @@ msgstr ""
 "Îmbunătățiți spațiul dvs. de locuit cu mobilier care îmbină estetica modernă "
 "și farmecul clasic, creat pentru a aduce atât confort, cât și stil casei "
 "dvs.\n"
-"                        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/"
-"><br/><br/><br/><br/>"
+"                        <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>"
+"<br/><br/><br/><br/><br/>"
 
 #. module: website
 #. odoo-javascript
@@ -7638,7 +7642,8 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/carousel_slides_option.xml:0
 msgid "Enable to make the slide clickable"
-msgstr "Activați pentru a face slide-ul clicabil"
+msgstr ""
+"Activați această opțiune pentru a permite accesarea diapozitivului prin clic"
 
 #. module: website
 #. odoo-javascript
@@ -7691,7 +7696,8 @@ msgstr ""
 #: code:addons/website/static/src/builder/plugins/theme/theme_advanced_option.xml:0
 msgid "Enter code that will be added into every page of your site"
 msgstr ""
-"Introduceți codul care va fi adăugat în fiecare pagină a site-ului dvs."
+"Introduceți codul care va fi adăugat pe fiecare pagină a site-ului "
+"dumneavoastră"
 
 #. module: website
 #. odoo-javascript
@@ -8390,7 +8396,7 @@ msgstr "Găsiți cum am putut ajuta și stabilite soluții adaptate nevoilor lor
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_big_icons_subtitles
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_images_subtitles
 msgid "Find the perfect solution for you"
-msgstr "Găsiți soluția perfectă pentru dvs."
+msgstr "Găsiți soluția perfectă pentru dumneavoastră"
 
 #. module: website
 #: model:ir.model.fields,field_description:website.field_website_visitor__create_date
@@ -8648,12 +8654,11 @@ msgid ""
 "                                marketing, and customer experience "
 "strategies."
 msgstr ""
-"Fundator și principal vizionar, Tony este forța motrice din spatele "
-"companiei. El îi place\n"
-"                                să țină mâinile pline participând la "
-"dezvoltarea software-ului,\n"
-"                                strategiile de marketing și experiența "
-"clienților."
+"Fondator și vizionar principal, Tony este motorul companiei. Îi place\n"
+"                                să se implice activ în dezvoltarea software-"
+"ului,\n"
+"                                în strategiile de marketing și în "
+"îmbunătățirea experienței clienților."
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.new_page_template_team_0_s_three_columns
@@ -8662,9 +8667,9 @@ msgid ""
 "He loves to keep his hands full by participating in the development of the "
 "software, marketing, and customer experience strategies."
 msgstr ""
-"Fondator și vizionar principal, Tony este forța motrice din spatele "
-"companiei. Îi place să fie implicat în dezvoltarea software-ului, "
-"strategiile de marketing și experiența clienților."
+"Fondator și vizionar principal, Tony este motorul companiei. Îi place să se "
+"implice activ în dezvoltarea software-ului, în strategiile de marketing și "
+"în îmbunătățirea experienței clienților."
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.new_page_template_team_s_media_list
@@ -9061,7 +9066,7 @@ msgid ""
 "Google Maps configuration has changed. Please reload the page for changes to "
 "take effect."
 msgstr ""
-"Configurația Google Maps s-a schimbat. Reîncarcă pagina pentru ca "
+"Configurația Google Maps s-a modificat. Reîncărcați pagina pentru ca "
 "modificările să intre în vigoare."
 
 #. module: website
@@ -9514,8 +9519,8 @@ msgstr ""
 #: code:addons/website/static/src/components/dialog/edit_menu.xml:0
 msgid "Hint: Type '/' to search an existing page and '#' to link to an anchor."
 msgstr ""
-"Sugestie: Tastați '/' pentru a căuta o pagină existentă și '#' pentru a face "
-"legătura cu o ancoră"
+"Sugestie: tastați '/' pentru a căuta o pagină existentă și '#' pentru a crea "
+"o legătură către o ancoră."
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.template_footer_mega_cards
@@ -9813,9 +9818,8 @@ msgid ""
 "If this error is caused by a change of yours in the templates, you have the "
 "possibility to reset the template to its <strong>factory settings</strong>."
 msgstr ""
-"Dacă această eroare este cauzată de o modificare a dvs. în șabloane, aveți "
-"posibilitatea să resetați șablonul la <strong>la setările din fabrică</"
-"strong>."
+"Dacă eroarea este cauzată de o modificare făcută de dumneavoastră în "
+"șabloane, puteți reseta șablonul la <strong>setările din fabrică</strong>."
 
 #. module: website
 #: model:ir.model.fields,help:website.field_website_controller_page__group_ids
@@ -9825,9 +9829,8 @@ msgid ""
 "If this field is empty, the view applies to all users. Otherwise, the view "
 "applies to the users of those groups only."
 msgstr ""
-"Daca acest camp este necompletat, vizualizarea se aplica tuturor "
-"utilizatorilor. Altfel, vizualizarea se aplica doar utilizatorilor acelor "
-"grupuri."
+"Dacă acest câmp este gol, vizualizarea se aplică tuturor utilizatorilor. În "
+"caz contrar, se aplică numai utilizatorilor din grupurile respective."
 
 #. module: website
 #: model:ir.model.fields,help:website.field_website_controller_page__active
@@ -9996,7 +9999,7 @@ msgstr "Meniu imagine"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/media_list_item_option.xml:0
 msgid "Image Size"
-msgstr "Marimea imaginii"
+msgstr "Mărimea imaginii"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.snippets
@@ -10154,12 +10157,12 @@ msgstr "Pagina de informații"
 #. module: website
 #: model:website.configurator.feature,description:website.feature_page_about_us
 msgid "Info and stats about your company"
-msgstr "Informații și statistici despre compania dvs."
+msgstr "Informații și statistici despre compania dumneavoastră"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.show_website_info
 msgid "Information about the"
-msgstr "Informatie despre"
+msgstr "Informații despre"
 
 #. module: website
 #: model:ir.model.fields,field_description:website.field_theme_ir_ui_view__inherit_id
@@ -10400,7 +10403,7 @@ msgstr "Instalare \"%s\""
 #. odoo-javascript
 #: code:addons/website/static/src/components/website_loader/website_loader.js:0
 msgid "Installing your %s."
-msgstr "Se instalează %s tău."
+msgstr "Se instalează %s."
 
 #. module: website
 #. odoo-javascript
@@ -10412,7 +10415,7 @@ msgstr "Se instalează funcționalitățile tale"
 #. odoo-javascript
 #: code:addons/website/static/src/components/website_loader/website_loader.js:0
 msgid "Integrating your %s."
-msgstr "Integrarea %s tău."
+msgstr "Se integrează %s."
 
 #. module: website
 #. odoo-javascript
@@ -10831,7 +10834,7 @@ msgstr "Locuri de munca"
 #: model_terms:ir.ui.view,arch_db:website.s_cta_card
 #: model_terms:ir.ui.view,arch_db:website.s_cta_mockups
 msgid "Join us and make your company a better place."
-msgstr "Alătură-te nouă și fă compania ta un loc mai bun"
+msgstr "Alăturați-vă echipei noastre și contribuiți la îmbunătățirea companiei."
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_cta_box
@@ -10880,7 +10883,7 @@ msgstr "Cheie"
 #: model_terms:ir.ui.view,arch_db:website.s_masonry_block_images_template
 #: model_terms:ir.ui.view,arch_db:website.s_masonry_block_reversed_template
 msgid "Key <br class=\"d-none d-lg-inline\"/>Milestone"
-msgstr "Etapă <br class=\"d-none d-lg-inline\"/>cheie"
+msgstr "Reper <br class=\"d-none d-lg-inline\"/>important"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.snippets
@@ -10905,7 +10908,7 @@ msgstr "Indicatori cheie ai<br/>realizărilor companiei"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_masonry_block_alternation_image_text_template
 msgid "Key Milestone"
-msgstr "Etapă cheie"
+msgstr "Reper important"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.snippets
@@ -11553,7 +11556,7 @@ msgstr "Meniul Principal"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/carousel_slides_option.xml:0
 msgid "Make it clickable"
-msgstr "Fă-l clicabil"
+msgstr "Permiteți accesarea prin clic"
 
 #. module: website
 #. odoo-javascript
@@ -11810,7 +11813,7 @@ msgstr "Element de meniu mega"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_menus_logos
 msgid "Men"
-msgstr "Bărbaț"
+msgstr "Bărbați"
 
 #. module: website
 #: model:ir.model,name:website.model_ir_ui_menu
@@ -12138,10 +12141,10 @@ msgid ""
 "them an SMS, or call them right away while they are browsing your website."
 msgstr ""
 "Monitorizați-vă vizitatorii în timp ce aceștia navighează pe site-ul dvs. "
-"web cu aplicația Odoo Social. Interacționați cu ei cu singur clic folosind o "
-"solicitare de chat live sau o notificare push. Dacă au completat unul dintre "
-"formularele dvs., le puteți trimite un SMS sau îi puteți suna imediat în "
-"timp ce navighează pe site-ul dvs. web."
+"web cu aplicația Odoo Social. Interacționați cu ei cu un singur clic "
+"folosind o solicitare de chat live sau o notificare push. Dacă au completat "
+"unul dintre formularele dvs., le puteți trimite un SMS sau îi puteți suna "
+"imediat în timp ce navighează pe site-ul dvs. web."
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_odoo_menu
@@ -12427,7 +12430,7 @@ msgstr "Client nou"
 #. module: website
 #: model:website.configurator.feature,name:website.feature_module_news
 msgid "News"
-msgstr "Stiri"
+msgstr "Știri"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.external_snippets
@@ -12573,7 +12576,7 @@ msgstr "Nu sunt rezultate pentru '"
 #. odoo-javascript
 #: code:addons/website/static/src/snippets/s_searchbar/000.xml:0
 msgid "No results found. Please try another search."
-msgstr "Nici un rezultat gasit. Încercați o altă căutare."
+msgstr "Niciun rezultat găsit. Încercați o altă căutare."
 
 #. module: website
 #. odoo-javascript
@@ -12585,7 +12588,7 @@ msgstr "Fără titlu"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/translation_tab/customize_translation_tab_plugin.js:0
 msgid "No translatable content found in the current webpage."
-msgstr "Nu a fost găsit conținut traductibil în pagina web curentă."
+msgstr "Nu a fost găsit conținut traductibil în pagină web curentă."
 
 #. module: website
 #. odoo-javascript
@@ -12597,7 +12600,7 @@ msgstr "Nicio avertizare privind imaginile"
 #. odoo-javascript
 #: code:addons/website/static/src/components/dialog/page_properties.xml:0
 msgid "No, keep it"
-msgstr "Nu, o păstrez."
+msgstr "Nu, păstrați-o"
 
 #. module: website
 #. odoo-javascript
@@ -12638,9 +12641,9 @@ msgid ""
 "Not only can you search for royalty-free illustrations, their colors are "
 "also converted so that they always fit your Theme."
 msgstr ""
-"Nu numai că puteți căuta ilustrații fără drepturi de autor, culorile lor "
-"sunt de asemenea convertite astfel încât să se potrivească întotdeauna cu "
-"Tema"
+"Pe lângă faptul că puteți căuta ilustrații fără drepturi de autor, culorile "
+"acestora sunt convertite astfel încât să se potrivească întotdeauna cu tema "
+"dvs."
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.website_pages_view_search
@@ -14365,7 +14368,7 @@ msgstr "Radar"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/form/form_option.xml:0
 msgid "Radio"
-msgstr "Radio"
+msgstr "Buton radio"
 
 #. module: website
 #. odoo-javascript
@@ -14645,7 +14648,7 @@ msgstr "Eliminați mai întâi un cuvânt cheie"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/image_gallery_option.xml:0
 msgid "Remove all"
-msgstr "Inlătură tot"
+msgstr "Înlătură tot"
 
 #. module: website
 #. odoo-javascript
@@ -14760,7 +14763,7 @@ msgstr "Resurse"
 #. odoo-javascript
 #: code:addons/website/static/src/xml/website.cookies_bar.xml:0
 msgid "Respecting your privacy is our priority."
-msgstr "Respectarea confidențialitați este prioritatea noastră."
+msgstr "Respectarea confidențialității este prioritatea noastră."
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.template_footer_mega
@@ -15240,7 +15243,7 @@ msgstr "Meniu Secundar"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_timeline_images
 msgid "Second Milestone"
-msgstr "Al doilea punct de referință"
+msgstr "Al doilea reper"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_tabs_images
@@ -15808,7 +15811,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/dynamic_snippet_carousel_option.xml:0
 msgid "Single"
-msgstr "Necasatorit(a)"
+msgstr "Necăsătorit(ă)"
 
 #. module: website
 #: model:ir.ui.menu,name:website.menu_site
@@ -16186,7 +16189,7 @@ msgstr "Start Acum"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_banner
 msgid "Start Now <span class=\"fa fa-angle-right ms-2\"/>"
-msgstr ""
+msgstr "Începe acum <span class=\"fa fa-angle-right ms-2\"/>"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_card_offset
@@ -16255,8 +16258,7 @@ msgstr "Localizator Magazine"
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_carousel
 msgid "Storytelling is powerful.<br/> It draws readers in and engages them."
-msgstr ""
-"Povestea este puternică.<br/>Atrage cititorii și îi angajează/activează."
+msgstr "Arta povestirii are putere.<br/> Atrage cititorii și îi captivează."
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.new_page_template_services_s_image_text
@@ -16284,7 +16286,7 @@ msgstr "Meniu întins"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/progress_bar_option.xml:0
 msgid "Striped"
-msgstr "Dungat"
+msgstr "Cu dungi"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.snippets
@@ -16420,7 +16422,7 @@ msgstr "Schimbă Tema"
 #. odoo-javascript
 #: code:addons/website/static/src/components/dialog/seo.xml:0
 msgid "T"
-msgstr ""
+msgstr "T"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_mega_menu_menus_logos
@@ -16597,6 +16599,7 @@ msgid ""
 "Template does not exist or has been deleted: %(error)s (website: %"
 "(website_id)s)"
 msgstr ""
+"Șablonul nu există sau a fost șters: %(error)s (site web: %(website_id)s)"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.qweb_500
@@ -16613,7 +16616,7 @@ msgstr "Șablonul nu a fost găsit: „%(error)s” (site web: %(website_id)s)"
 #: model_terms:ir.ui.view,arch_db:website.template_footer_mega
 #: model_terms:ir.ui.view,arch_db:website.template_footer_mega_columns
 msgid "Terms and Conditions"
-msgstr "Terms and Conditions"
+msgstr "Termeni și condiții"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.template_footer_mega_cards
@@ -16835,8 +16838,8 @@ msgstr "Formularul a fost trimis cu succes."
 #: model:ir.model.fields,help:website.field_ir_cron__website_url
 msgid "The full URL to access the server action through the website."
 msgstr ""
-"URL-ul complet pentru a accesa acțiunea serverului prin intermediul site-"
-"ului web"
+"Adresa URL completă pentru a accesa acțiunea serverului prin intermediul "
+"site-ului web."
 
 #. module: website
 #: model:ir.model.fields,help:website.field_res_partner__website_absolute_url
@@ -16875,7 +16878,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website/static/src/client_actions/website_preview/new_content_systray_item.js:0
 msgid "The installation of an App is already in progress."
-msgstr "Instalarea unei aplicații este deja în curs"
+msgstr "Instalarea unei aplicații este deja în curs."
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_features_wave
@@ -17046,7 +17049,8 @@ msgstr "În prezent nu există pagini pentru acest website."
 #: code:addons/website/models/website_visitor.py:0
 msgid "There are no contact and/or no email linked to this visitor."
 msgstr ""
-"Nu există niciun contact și / sau niciun e-mail legat de acest vizitator."
+"Nu este asociat acestui vizitator niciun contact și/sau nicio adresă de e-"
+"mail."
 
 #. module: website
 #. odoo-javascript
@@ -17138,6 +17142,9 @@ msgid ""
 "This field is mandatory for this action. You cannot remove it. Try hiding it "
 "with the 'Visibility Rule' option instead and add it a default value."
 msgstr ""
+"Acest câmp este obligatoriu pentru această acțiune. Nu îl poți șterge. "
+"Încearcă să îl ascunzi folosind opțiunea „Regulă de vizibilitate” și adaugă-"
+"i o valoare implicită."
 
 #. module: website
 #: model:ir.model.fields,help:website.field_website_controller_page__arch_base
@@ -17149,8 +17156,8 @@ msgstr "Acest câmp este același cu câmpul `arch` fără traduceri"
 #: model:ir.model.fields,help:website.field_res_config_settings__website_default_lang_code
 msgid "This field is used to set/get locales for user"
 msgstr ""
-"Acest camp este folosit pentru a seta/obține setări regionale pentru "
-"utilizator"
+"Acest câmp este utilizat pentru a configura și a obține setările regionale "
+"ale utilizatorului"
 
 #. module: website
 #. odoo-javascript
@@ -17192,9 +17199,9 @@ msgid ""
 "                                                                         Useful "
 "to (soft) reset a broken view."
 msgstr ""
-"Acest câmp va salva `arch_db` curent înainte de a scrie pe el.\n"
-"                                                                         Util "
-"pentru a reseta (soft) o vizualizare incorectă"
+"Acest câmp salvează structura `arch_db` curentă înainte de a o modifica.\n"
+"                                                                         "
+"Este util pentru a reseta parțial o vizualizare defectă."
 
 #. module: website
 #. odoo-javascript
@@ -17545,8 +17552,8 @@ msgid ""
 "menu *Action*."
 msgstr ""
 "Pentru a trimite invitații în modul B2B, deschideți un contact sau selectați "
-"mai multe din vizualizarea listelor și faceți clic pe opțiunea „Portal Acces "
-"Management” din meniul derulant * Action"
+"mai multe contacte în vizualizarea de tip listă, apoi faceți clic pe "
+"opțiunea „Gestionarea accesului la portal” din meniul derulant „Acțiune”."
 
 #. module: website
 #. odoo-javascript
@@ -17723,7 +17730,7 @@ msgstr ""
 #: code:addons/website/static/src/builder/plugins/options/accordion_option.xml:0
 #: code:addons/website/static/src/builder/plugins/options/image_gallery_option.xml:0
 msgid "Transition"
-msgstr "Tranzitie"
+msgstr "Tranziție"
 
 #. module: website
 #. odoo-javascript
@@ -17772,7 +17779,7 @@ msgstr "Traducere în"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/translation_tab/translate_webpage_option.xml:0
 msgid "Translate your content (yellow part) with AI"
-msgstr "Tradu-ți conținutul (partea galbenă) cu AI"
+msgstr "Tradu cu AI conținutul selectat (zona galbenă)"
 
 #. module: website
 #. odoo-javascript
@@ -17809,7 +17816,7 @@ msgstr "Informații despre traducere"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/animate_option.xml:0
 msgid "Trigger"
-msgstr "Declansati"
+msgstr "Declanșați"
 
 #. module: website
 #: model:ir.model.fields,help:website.field_website__configurator_done
@@ -17867,18 +17874,18 @@ msgid ""
 "automatically be redirected to /garden)\n"
 "    "
 msgstr ""
-"Tipul de redirect/Redenumire:\n"
+"Tipul de redirecționare/rescriere:\n"
 "\n"
-"        301 Mutat permanent: Browser-ul va păstra în cache noua adresă URL.\n"
-"        302 Mutat temporar: Browser-ul nu va păstra în cache noua adresă URL "
-"și va cere din nou următoarea dată noua adresă URL.\n"
-"        404 Nu a fost găsit: Dacă doriți să eliminați o pagină/controler "
-"specific (de exemplu, Ecommerce este instalat, dar nu doriți /magazin pe un "
-"anumit site web)\n"
-"        308 Redirecționare / Redenumire: Dacă doriți să redenumiți un "
-"controler cu o nouă adresă URL. (Ex: /magazin -> /gradina - Ambele adrese "
-"URL vor fi accesibile, dar /magazin va fi redirecționat automat la /"
-"gradina)\n"
+"        301 Mutare permanentă: Browserul va păstra în cache noua adresă "
+"URL.\n"
+"        302 Mutare temporară: Browserul nu va păstra în cache noua adresă "
+"URL și o va solicita din nou la următoarea accesare.\n"
+"        404 Resursă negăsită: Dacă doriți să eliminați o anumită pagină/un "
+"anumit controler (de exemplu, aplicația Comerț electronic este instalată, "
+"dar nu doriți ruta /magazin pe un anumit site web)\n"
+"        308 Redirecționare/rescriere: Dacă doriți să redenumiți un controler "
+"folosind o adresă URL nouă. (Ex.: /magazin -> /gradina; ambele adrese URL "
+"vor fi accesibile, dar /magazin va redirecționa automat către /gradina)\n"
 "    "
 
 #. module: website
@@ -18165,7 +18172,7 @@ msgid ""
 "Use this snippet to presents your content in a slideshow-like format. Don't "
 "write about products or services here, write about solutions."
 msgstr ""
-"Utilizați acest fragment pentru a vă prezenta conținutul într-un format "
+"Utilizați acest fragment pentru a vă prezența conținutul într-un format "
 "asemănător prezentării de diapozitive. Nu scrieți despre produse sau "
 "servicii aici, scrieți despre soluții."
 
@@ -18232,12 +18239,12 @@ msgid ""
 "relevant ads when you visit other websites that display ads or to improve "
 "reporting on ad campaign performance."
 msgstr ""
-"Folosit pentru a face publicitatea mai atrăgătoare pentru utilizatori și mai "
-"valoroasă pentru editori și agenții de publicitate,\n"
-"                                                cum ar fi furnizarea de "
-"anunțuri mai relevante atunci când vizitați alte site-uri web care afișează "
-"anunțuri sau pentru a îmbunătăți raportarea cu privire la performanțele de "
-"campanie publicitare."
+"Utilizat pentru a spori atractivitatea anunțurilor pentru utilizatori și "
+"valoarea acestora pentru editori și agenții de publicitate,\n"
+"                                                de exemplu, prin afișarea "
+"unor anunțuri mai relevante când vizitați alte site-uri care afișează "
+"reclame sau prin îmbunătățirea raportărilor privind performanța campaniilor "
+"publicitare."
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.footer_custom
@@ -18815,8 +18822,8 @@ msgid ""
 "We offer cutting-edge products and services to tackle modern challenges. "
 "Leveraging the latest technology, we help you achieve your goals."
 msgstr ""
-"Oferim produse și servicii de ultimă generație pentru a face față "
-"provocărilor moderne. Folosind cele mai noi tehnologii, vă ajutăm să vă "
+"Oferim produse și servicii de ultimă generație pentru a răspunde "
+"provocărilor moderne. Cu ajutorul celor mai noi tehnologii, vă ajutăm să vă "
 "atingeți obiectivele."
 
 #. module: website
@@ -18885,7 +18892,7 @@ msgstr ""
 #: code:addons/website/static/src/xml/website.cookies_bar.xml:0
 msgid "We use cookies to provide you a better user experience on this website."
 msgstr ""
-"Utilizăm cookie-uri pentru a vă oferi o experiență mai bună a utilizatorului"
+"Folosim cookie-uri pentru a vă oferi o experiență mai bună pe acest site."
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.contactus_thanks_ir_ui_view
@@ -19516,7 +19523,7 @@ msgstr "Scrie ceva..."
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/announcement_scroll_option.xml:0
 msgid "Write your text"
-msgstr "Scrieți textul dvs."
+msgstr "Scrieți textul dumneavoastră"
 
 #. module: website
 #. odoo-javascript
@@ -19533,7 +19540,7 @@ msgstr "Scrieți textul dvs."
 #: model_terms:ir.ui.view,arch_db:website.template_footer_headline
 #: model_terms:ir.ui.view,arch_db:website.template_footer_links
 msgid "X"
-msgstr ""
+msgstr "X"
 
 #. module: website
 #: model:ir.model.fields,field_description:website.field_website__social_twitter
@@ -19545,7 +19552,7 @@ msgstr "Cont X"
 #: code:addons/website/static/src/builder/plugins/theme/theme_button_option.xml:0
 #: code:addons/website/static/src/builder/plugins/theme/theme_tab.xml:0
 msgid "Y"
-msgstr ""
+msgstr "Y"
 
 #. module: website
 #. odoo-javascript
@@ -19611,8 +19618,7 @@ msgstr ""
 msgid ""
 "You cannot delete default website %s. Try to change its settings instead"
 msgstr ""
-"Nu puteți șterge site-ul web implicit %s. Încercați să modificați setările "
-"acestuia."
+"Nu puteți șterge site-ul web implicit %s. Încercați să-i modificați setările"
 
 #. module: website
 #. odoo-python
@@ -19744,7 +19750,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website/static/src/js/send_mail_form.js:0
 msgid "Your Email"
-msgstr "Email dvs."
+msgstr "E-mailul dumneavoastră"
 
 #. module: website
 #. odoo-javascript
@@ -19785,14 +19791,14 @@ msgstr "Călătoria ta începe aici,"
 #. odoo-javascript
 #: code:addons/website/static/src/js/send_mail_form.js:0
 msgid "Your Name"
-msgstr "Nume dvs."
+msgstr "Numele dumneavoastră"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_floating_blocks
 msgid ""
 "Your New <br class=\"d-none d-lg-inline\"/>\n"
 "                                        Workspace"
-msgstr "Noul tău spațiu de lucru „ <br class=\"d-none d-lg-inline\"/>”"
+msgstr "Noul tău<br class=\"d-none d-lg-inline\"/>spațiu de lucru"
 
 #. module: website
 #. odoo-javascript
@@ -19804,7 +19810,7 @@ msgstr "Întrebarea ta"
 #. odoo-javascript
 #: code:addons/website/static/src/builder/plugins/options/carousel_slides_option.xml:0
 msgid "Your URL"
-msgstr "URL-ul dvs."
+msgstr "URL-ul dumneavoastră"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.new_page_template_landing_s_features
@@ -19860,12 +19866,12 @@ msgstr "Descrierea paginii dvs. trebuie să aibă între 50 și 160 de caractere
 #: model_terms:ir.ui.view,arch_db:website.list_hybrid
 #: model_terms:ir.ui.view,arch_db:website.list_website_public_pages
 msgid "Your search '"
-msgstr "Cautarea ta '"
+msgstr "Căutarea ta „"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.s_title
 msgid "Your section title"
-msgstr "Titlul secțiunii dvs."
+msgstr "Titlul secțiunii dumneavoastră"
 
 #. module: website
 #: model:ir.model.fields,field_description:website.field_website__social_youtube
@@ -20072,7 +20078,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website/static/src/components/views/theme_preview.xml:0
 msgid "close"
-msgstr "inchideți"
+msgstr "Închideți"
 
 #. module: website
 #. odoo-javascript
@@ -20797,8 +20803,8 @@ msgid ""
 "instance of Odoo, the <a class=\"o_translate_inline\" target=\"_blank\" "
 "href=\"https://www.odoo.com\">Open Source ERP</a>."
 msgstr ""
-"instanță a Odoo, ERP-ul open source „ <a class=\"o_translate_inline\" "
-"target=\"_blank\" href=\"https://www.odoo.com\">”</a>."
+"instanță a Odoo, <a class=\"o_translate_inline\" target=\"_blank\" "
+"href=\"https://www.odoo.com\">ERP-ul cu sursă deschisă</a>."
 
 #. module: website
 #. odoo-python
@@ -21147,7 +21153,7 @@ msgstr ""
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.snippets
 msgid "social media, ig, feed"
-msgstr "social media, ig, feed"
+msgstr "rețele sociale, IG, flux"
 
 #. module: website
 #: model_terms:ir.ui.view,arch_db:website.snippets
@@ -21156,7 +21162,7 @@ msgid ""
 "performance, achievements, benchmarks, milestones, indicators, data, "
 "measurements, reports, trends, results"
 msgstr ""
-"statistici, statistici, KPI, metrici, tablou de bord, analize, aspecte "
+"statistici, date statistice, KPI, metrici, tablou de bord, analize, aspecte "
 "importante, cifre, performanță, realizări, repere, indicatori, date, "
 "măsurători, rapoarte, tendințe, rezultate"
 
@@ -21167,7 +21173,7 @@ msgid ""
 "performance, achievements, benchmarks, milestones, indicators, data, "
 "measurements, reports, trends, results, analytics, summaries, summary"
 msgstr ""
-"statistici, statistici, KPI, metrici, tablou de bord, analize, aspecte "
+"statistici, date statistice, KPI, metrici, tablou de bord, analize, aspecte "
 "importante, cifre, performanță, realizări, repere, indicatori, date, "
 "măsurători, rapoarte, tendințe, rezultate, analize, rezumate, rezumat"
 

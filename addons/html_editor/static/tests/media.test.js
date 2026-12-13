@@ -5,10 +5,12 @@ import { animationFrame, Deferred, tick } from "@odoo/hoot-mock";
 import {
     contains,
     makeMockEnv,
+    mockService,
     mountWithCleanup,
     onRpc,
     patchWithCleanup,
 } from "@web/../tests/web_test_helpers";
+import { session } from "@web/session";
 import { cleanHints } from "./_helpers/dispatch";
 import { base64Img, setupEditor, testEditor } from "./_helpers/editor";
 import { getContent } from "./_helpers/selection";
@@ -538,4 +540,17 @@ test("should show a loader and disable the button while uploading from URL", asy
 
     uploadDeferred.resolve();
     await waitForNone(".o_we_url_loading");
+});
+
+test("file larger than 3/4 of the max upload size is not uploaded", async () => {
+    patchWithCleanup(session, { max_file_upload_size: 4 });
+    mockService("notification", { add: (message) => expect.step(message) });
+    onRpc("/html_editor/attachment/add_data", () => expect.step("add_data"));
+    const env = await makeMockEnv();
+    // The 4 byte file is 8 bytes in base64, over the 4 byte limit.
+    const file = new File(["test"], "test.txt", { type: "text/plain" });
+    await env.services.upload.uploadFiles([file], {});
+    expect.verifySteps([
+        "The selected file (4B) is larger than the maximum allowed file size (3B).",
+    ]);
 });

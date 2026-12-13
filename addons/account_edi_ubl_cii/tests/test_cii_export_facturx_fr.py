@@ -185,6 +185,7 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
         self._assert_invoice_ubl_file(invoice, 'test_invoice_negative_price_unit')
 
     def test_invoice_partner_info(self):
+        self.ensure_installed("l10n_fr")
         self.partner_fr.write({
             'company_registry': '123456789',
             'phone': '+33 499 12 34 56',
@@ -262,6 +263,7 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
                     self.assertEqual(buyer.findtext('{*}DefinedTradeContact/{*}PersonName'), self.partner_fr.name)
 
     def test_invoice_partner_siret(self):
+        self.ensure_installed("l10n_fr")
         self.partner_fr.write({
             'company_registry': '93062183400322',
         })
@@ -279,6 +281,30 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
 
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_partner_siret')
+
+    def test_invoice_partner_siret_chorus_pro(self):
+        self.ensure_installed("l10n_fr")
+        self.partner_fr.write({
+            'company_registry': '12345678900012',
+        })
+        self.partner_fr.write({
+            'peppol_eas': '0009',
+            'peppol_endpoint': '11000201100044',
+        })
+        self.company.write({
+            'company_registry': '98765432100012',
+        })
+
+        invoice = self._create_invoice_one_line(
+            product_id=self.product,
+            tax_ids=self.tax_20,
+            partner_id=self.partner_fr,
+            partner_bank_id=self.recipient_bank,
+            post=True,
+        )
+
+        self._generate_invoice_ubl_file(invoice)
+        self._assert_invoice_ubl_file(invoice, 'test_invoice_partner_siret_chorus_pro')
 
     def test_invoice_tax_included(self):
         tax_20_incl = self.percent_tax(20, price_include_override='tax_included')
@@ -495,6 +521,7 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
         self._assert_invoice_ubl_file(invoice, 'test_invoice_cash_rounding_biggest_tax')
 
     def test_invoice_deferred_dates(self):
+        self.ensure_installed('account_accountant')
         invoice = self._create_invoice(
             partner_id=self.partner_fr,
             partner_bank_id=self.recipient_bank,
@@ -525,6 +552,7 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
         ActualDeliverySupplyChainEvent, so the delivery date is not exported and the XML is the same as in
         test_invoice_deferred_dates.
         """
+        self.ensure_installed('account_accountant')
         invoice = self._create_invoice(
             partner_id=self.partner_fr,
             partner_bank_id=self.recipient_bank,
@@ -555,6 +583,7 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
         """ Only the first line has a start and an end date: the header has no BillingSpecifiedPeriod, and
         ActualDeliverySupplyChainEvent holds the invoice date (20260101). The first line keeps its own period.
         """
+        self.ensure_installed('account_accountant')
         invoice = self._create_invoice(
             partner_id=self.partner_fr,
             partner_bank_id=self.recipient_bank,
@@ -578,6 +607,7 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
         """ Only the first line has a start and an end date: the header has no BillingSpecifiedPeriod, and
         ActualDeliverySupplyChainEvent holds the delivery date (20260115). The first line keeps its own period.
         """
+        self.ensure_installed('account_accountant')
         invoice = self._create_invoice(
             partner_id=self.partner_fr,
             partner_bank_id=self.recipient_bank,
@@ -723,3 +753,53 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
 
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_tax_withholding')
+
+    def test_invoice_export_sections_as_invoice_lines(self):
+        """When a section has collapse_composition=True, its lines are collapsed per tax group."""
+        tax_10 = self.percent_tax(10.0)
+        product_1 = self._create_product(lst_price=100, name="product_1")
+        product_2 = self._create_product(lst_price=200, name="product_2")
+        product_3 = self._create_product(lst_price=300, name="product_3")
+        product_4 = self._create_product(lst_price=500, name="product_4")
+
+        invoice = self._create_invoice(
+            partner_id=self.partner_fr,
+            partner_bank_id=self.recipient_bank,
+            invoice_line_ids=[
+                # Not collapsed: product line is exported as-is.
+                self._prepare_invoice_line(name="Section 2", display_type='line_section', collapse_composition=False, price_unit=0.0),
+                self._prepare_invoice_line(product_id=product_4, tax_ids=[self.tax_20.id]),
+                # Collapsed: exported once per tax group (10% and 20%).
+                self._prepare_invoice_line(name="Section 1", display_type='line_section', collapse_composition=True, price_unit=0.0),
+                self._prepare_invoice_line(product_id=product_1, tax_ids=[tax_10.id]),
+                self._prepare_invoice_line(product_id=product_2, tax_ids=[tax_10.id]),
+                self._prepare_invoice_line(product_id=product_3, tax_ids=[self.tax_20.id]),
+            ],
+            post=True,
+        )
+
+        xml_bytes, errors = self.env['account.edi.xml.cii']._export_invoice(invoice)
+        self.assertFalse(errors)
+        xml_tree = etree.fromstring(xml_bytes)
+
+        line_items = xml_tree.findall('./{*}SupplyChainTradeTransaction/{*}IncludedSupplyChainTradeLineItem')
+        self.assertEqual(len(line_items), 3)
+
+        exported_lines = [
+            (
+                item.findtext('./{*}SpecifiedTradeProduct/{*}Name'),
+                float(item.findtext('./{*}SpecifiedLineTradeSettlement/{*}SpecifiedTradeSettlementLineMonetarySummation/{*}LineTotalAmount')),
+                float(item.findtext('./{*}SpecifiedLineTradeSettlement/{*}ApplicableTradeTax/{*}RateApplicablePercent')),
+            )
+            for item in line_items
+        ]
+        self.assertEqual(exported_lines, [
+            (product_4.display_name, 500.0, 20.0),
+            ("Section 1", 300.0, 10.0),
+            ("Section 1", 300.0, 20.0),
+        ])
+
+        summation = xml_tree.find('./{*}SupplyChainTradeTransaction/{*}ApplicableHeaderTradeSettlement/{*}SpecifiedTradeSettlementHeaderMonetarySummation')
+        self.assertEqual(float(summation.findtext('./{*}TaxBasisTotalAmount')), invoice.amount_untaxed)
+        self.assertEqual(float(summation.findtext('./{*}TaxTotalAmount')), invoice.amount_tax)
+        self.assertEqual(float(summation.findtext('./{*}GrandTotalAmount')), invoice.amount_total)

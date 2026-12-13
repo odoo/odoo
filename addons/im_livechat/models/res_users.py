@@ -62,8 +62,6 @@ class ResUsers(models.Model):
     @property
     def SELF_WRITEABLE_FIELDS(self):
         return super().SELF_WRITEABLE_FIELDS + [
-            "livechat_expertise_ids",
-            "livechat_lang_ids",
             "livechat_username",
         ]
 
@@ -131,6 +129,14 @@ class ResUsers(models.Model):
             user.has_access_livechat = user.has_group('im_livechat.im_livechat_group_user')
 
     def write(self, vals):
+        if self == self.env.user and (
+            livechat_settings_vals := {
+                fname: vals.pop(fname)
+                for fname in ("livechat_expertise_ids", "livechat_lang_ids")
+                if fname in vals
+            }
+        ):
+            self.env["res.users.settings"]._find_or_create_for_user(self).sudo(False).write(livechat_settings_vals)
         if vals.get("group_ids"):
             operator_group = self.env.ref("im_livechat.im_livechat_group_user")
             if operator_group in self.all_group_ids:

@@ -642,7 +642,7 @@ class AccountJournal(models.Model):
 
             dashboard_data[journal.id].update({
                 'number_to_check': number_to_check,
-                'to_check_balance': currency.format(sum_to_check),
+                'to_check_balance': currency.format(sum_to_check * (1 if journal.type == 'sale' else -1)),
                 'title': _('Bills to pay') if journal.type == 'purchase' else _('Invoices owed to you'),
                 'number_draft': number_draft,
                 'number_waiting': number_waiting,

@@ -60,8 +60,11 @@ registry.category("web_tour.tours").add("parent_child_menu", {
         },
         {
             content: "Click on Save Button",
-            trigger: ".o_form_button_save",
+            trigger: "body:has(.o_form_dirty) .o_form_button_save",
             run: "click",
+        },
+        {
+            trigger: "body:not(:has(.o_form_dirty))",
         },
         {
             content: "Check the Parent's URL",

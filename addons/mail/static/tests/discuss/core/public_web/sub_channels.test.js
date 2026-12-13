@@ -4,11 +4,12 @@ import {
     defineMailModels,
     insertText,
     onRpcAfter,
+    onRpcBefore,
     openDiscuss,
     start,
     startServer,
 } from "@mail/../tests/mail_test_helpers";
-import { describe, test } from "@odoo/hoot";
+import { describe, expect, test } from "@odoo/hoot";
 import { Deferred, mockDate, animationFrame } from "@odoo/hoot-mock";
 import {
     asyncStep,
@@ -274,6 +275,52 @@ test("threads panel lists sub thread created by another user", async () => {
     await contains(
         ".o-mail-SubChannelList .o-mail-SubChannelPreview:eq(0):has(span:text('Hello world'))"
     );
+});
+
+test("threads panel lists sub thread of a message not loaded yet", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Bob" });
+    const userId = pyEnv["res.users"].create({ name: "Bob", partner_id: partnerId });
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId }),
+            Command.create({ partner_id: partnerId }),
+        ],
+        name: "General",
+    });
+    const messageId = pyEnv["mail.message"].create({
+        author_id: partnerId,
+        body: "<p>Hello world</p>",
+        model: "discuss.channel",
+        res_id: channelId,
+    });
+    pyEnv["mail.message"].create({
+        author_id: partnerId,
+        body: "<p>Newer message</p>",
+        model: "discuss.channel",
+        res_id: channelId,
+    });
+    const messagesDef = new Deferred();
+    onRpcBefore("/discuss/channel/messages", async () => await messagesDef);
+    onRpcAfter("/discuss/channel/sub_channel/fetch", () => asyncStep("sub_channel/fetch"));
+    await start();
+    await openDiscuss(channelId);
+    await contains(".o-discuss-ChannelMemberList"); // wait for auto-open of this panel
+    await click("button[title='Threads']");
+    await waitForSteps(["sub_channel/fetch"]);
+    await withUser(userId, () =>
+        rpc("/discuss/channel/sub_channel/create", {
+            from_message_id: messageId,
+            parent_channel_id: channelId,
+        })
+    );
+    await contains(".o-mail-SubChannelList .o-mail-SubChannelPreview");
+    expect(".o-mail-Message").toHaveCount(0);
+    await contains(
+        ".o-mail-SubChannelList .o-mail-SubChannelPreview-lastMessage:text('Bob: Hello world')"
+    );
+    messagesDef.resolve();
+    await contains(".o-mail-Message", { count: 2 });
 });
 
 test("create sub thread from existing message (slow network)", async () => {

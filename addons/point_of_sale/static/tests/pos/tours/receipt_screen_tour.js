@@ -25,7 +25,7 @@ registry.category("web_tour.tours").add("ReceiptScreenTour", {
             Dialog.confirm("Continue with limited functionality"),
             ProductScreen.addOrderline("Letter Tray", "10", "5"),
             ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("Partner Full"),
+            ProductScreen.clickCustomer("Partner Full", { searchMore: false }),
             ProductScreen.clickPayButton(),
             PaymentScreen.clickPaymentMethod("Bank"),
             PaymentScreen.validateButtonIsHighlighted(true),
@@ -268,6 +268,7 @@ registry.category("web_tour.tours").add("test_auto_validate_force_done", {
                 trigger: ".send_force_done",
                 run: "click",
             },
+            Dialog.confirm("Validate", ".btn-secondary"),
             ReceiptScreen.receiptIsThere(),
         ].flat(),
 });

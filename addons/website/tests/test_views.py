@@ -283,6 +283,13 @@ class TestViewSaving(TestViewSavingCommon):
 
         self.eq(result, h.DIV("Wheee"))
 
+    def test_replace_arch_keeps_zws_empty_inline_attribute(self):
+        replacement = h.DIV({'data-oe-zws-empty-inline': ''})
+
+        result = self.view_id.replace_arch_section(None, replacement)
+
+        self.eq(result, replacement)
+
     def test_replace_arch_2(self):
         replacement = h.DIV(h.P("Wheee"))
 

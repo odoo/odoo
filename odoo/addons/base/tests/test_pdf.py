@@ -127,6 +127,14 @@ class TestPdf(TransactionCase):
         self.assertEqual(pdf_info['/Creator'], 'Odoo')
         reader_buffer.close()
 
+    def test_fill_form_fields_page_without_fields(self):
+        pdf_writer = pdf.PdfFileWriter()
+        pdf_writer.appendPagesFromReader(self.minimal_pdf_reader)
+        self.assertFalse(pdf_writer.getPage(0).get('/Annots'))
+
+        with self.assertNoLogs(level='WARNING'):
+            pdf.fill_form_fields_pdf(pdf_writer, {'field': 'value'})
+
     def tearDown(self):
         super().tearDown()
         self.minimal_reader_buffer.close()
@@ -188,3 +196,51 @@ class TestPdf(TransactionCase):
 
         pdf_writer.convert_to_pdfa()
         self.assertTrue(pdf_writer.is_pdfa)
+
+    def test_unhashable_link_destination(self):
+        """ Test writing a PDF containing link annotations with unhashable
+        dictionary destinations. """
+        page = self.minimal_pdf_reader.pages[0]
+        page[pdf.NameObject('/Annots')] = pdf.ArrayObject([
+            pdf.DictionaryObject({
+                pdf.NameObject('/Subtype'): pdf.NameObject('/Link'),
+                pdf.NameObject('/Dest'): pdf.ArrayObject([
+                    pdf.DictionaryObject({pdf.NameObject('/Type'): pdf.NameObject('/Page')}),
+                    pdf.NameObject('/Fit'),
+                ]),
+            })
+        ])
+        pdf_writer = pdf.PdfFileWriter()
+        pdf_writer.addPage(page)
+
+        with io.BytesIO() as out:
+            pdf_writer.write(out)
+            result_reader = pdf.PdfFileReader(io.BytesIO(out.getvalue()))
+            self.assertEqual(len(result_reader.pages), 1)
+
+    @mute_logger('odoo.tools.pdf')
+    def test_is_pdfa_detection(self):
+        """
+        A PDF written by pypdf (e.g. one record split from a multi-record report) starts with
+        "%PDF-1.x" followed by a 4 bytes binary comment line: it must not be mistaken for a PDF/A,
+        otherwise the PDF/A conversion (Factur-X, ZATCA) is skipped.
+        """
+        def roundtrip(writer):
+            out = io.BytesIO()
+            writer.write(out)
+            reader = pdf.OdooPdfFileReader(io.BytesIO(out.getvalue()), strict=False)
+            cloned_writer = pdf.OdooPdfFileWriter()
+            cloned_writer.cloneReaderDocumentRoot(reader)
+            return cloned_writer
+
+        split_writer = pdf.PdfFileWriter()
+        split_writer.addPage(self.minimal_pdf_reader.getPage(0))
+        cloned_writer = roundtrip(split_writer)
+        self.assertFalse(cloned_writer.is_pdfa)
+
+        cloned_writer.convert_to_pdfa()
+        cloned_writer.add_file_metadata(b'<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">'
+                                        b'<rdf:Description xmlns:pdfaid="http://www.aiim.org/pdfa/ns/id/"><pdfaid:part>3</pdfaid:part>'
+                                        b'<pdfaid:conformance>B</pdfaid:conformance></rdf:Description></rdf:RDF></x:xmpmeta>')
+        pdfa_writer = roundtrip(cloned_writer)
+        self.assertTrue(pdfa_writer.is_pdfa)

@@ -113,6 +113,7 @@ class MailMail(models.Model):
             mail.mail_message_id_int = mail.mail_message_id.id
 
     @api.depends('attachment_ids')
+    @api.depends_context("uid")
     def _compute_restricted_attachments(self):
         """We might not have access to all the attachments of the emails.
         Compute the attachments we have access to,

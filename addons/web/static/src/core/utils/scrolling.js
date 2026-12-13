@@ -1,3 +1,8 @@
+// Allows to disable scroll animations globally, useful for testing
+export const config = {
+    disabled: false,
+};
+
 export function isScrollableX(el) {
     if (el.scrollWidth > el.clientWidth && el.clientWidth > 0) {
         return couldBeScrollableX(el);
@@ -76,7 +81,8 @@ export function closestScrollableY(el) {
  * @param {number} [options.offset] applies a vertical offset
  */
 export function scrollTo(element, options = {}) {
-    const { behavior = "auto", isAnchor = false, offset = 0 } = options;
+    const { isAnchor = false, offset = 0 } = options;
+    const behavior = config.disabled ? "instant" : options.behavior || "auto";
     const scrollable = closestScrollableY(options.scrollable || element.parentElement);
     if (!scrollable) {
         return;

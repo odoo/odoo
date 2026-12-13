@@ -4,7 +4,7 @@ from datetime import timedelta
 from odoo import exceptions, fields
 from odoo.exceptions import UserError
 from odoo.fields import Command
-from odoo.tests import Form, HttpCase, freeze_time, tagged
+from odoo.tests import Form, HttpCase, freeze_time, new_test_user, tagged
 from odoo.tools import float_compare, float_repr, float_round
 
 from odoo.addons.mrp.tests.common import TestMrpCommon
@@ -1935,7 +1935,7 @@ class TestBoM(TestMrpCommon):
             'product_qty': 1.0,
             'bom_line_ids': [Command.create({'product_id': p.id, 'product_qty': 1}) for p in [component_1, component_2]],
             'operation_ids': [
-                Command.create({'name': 'OP1', 'workcenter_id': self.workcenter_1.id, 'time_cycle': 10, 'sequence': 1}),
+                Command.create({'name': 'OP1', 'workcenter_id': self.workcenter_1.id, 'time_cycle': 10, 'sequence': 1, 'cost_mode': 'estimated'}),
                 Command.create({'name': 'OP2', 'workcenter_id': self.workcenter_1.id, 'time_cycle': 15, 'sequence': 2}),
             ],
         })
@@ -1969,6 +1969,8 @@ class TestBoM(TestMrpCommon):
             {'operation_id': bom.operation_ids[2].id, 'workorder_id': mo_1.workorder_ids[2].id},
             {'operation_id': bom.operation_ids[0].id, 'workorder_id': mo_1.workorder_ids[0].id},
         ])
+        self.assertEqual(mo_1.workorder_ids[0].cost_mode, 'estimated',
+            "The recreated workorder should keep the cost mode of its operation.")
 
         # Modifies the BoM's operations again.
         bom_form = Form(bom)
@@ -3004,6 +3006,21 @@ class TestBoM(TestMrpCommon):
         # Delete all existing operations, the copy operations buttons shouldn't be visible if there is none.
         self.env['mrp.routing.workcenter'].search([]).unlink()
         self.assertFalse(self.bom_1.show_copy_operations_button, "The copy operations button should be visible even if the current BoM is empty.")
+
+    def test_archive_product_without_bom_access(self):
+        """ A user who may edit products but not read the BoMs can archive them: the BoMs
+        of an archived product follow it, and archiving a component still warns that it is
+        used in an active BoM. """
+        user = new_test_user(self.env, login='product_editor', groups='base.group_user,base.group_system')
+        for component in (self.product_2.product_tmpl_id, self.product_1):
+            res = component.with_user(user).action_archive()
+            self.assertFalse(component.active)
+            self.assertEqual(res['params']['type'], 'warning')
+
+        self.product_4.product_tmpl_id.with_user(user).action_archive()
+        self.product_5.with_user(user).action_archive()
+        self.assertFalse(self.bom_1.active)
+        self.assertFalse(self.bom_2.active)
 
 
 @tagged('-at_install', 'post_install')

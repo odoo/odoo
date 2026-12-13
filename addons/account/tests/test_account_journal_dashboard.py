@@ -404,3 +404,28 @@ class TestAccountJournalDashboard(TestAccountJournalDashboardCommon):
 
         dashboard_data = journal._get_journal_dashboard_data_batched()[journal.id]
         self.assertEqual(dashboard_data['to_check_balance'], journal.currency_id.format(150))
+
+    def test_to_check_purchase_journal(self):
+        """Vendor bills marked To Review must appear as positive on the dashboard, like To Pay and Late."""
+        journal = self.company_data['default_journal_purchase']
+        currency = journal.currency_id or self.env.company.currency_id
+        bill = self.env['account.move'].create({
+            'move_type': 'in_invoice',
+            'journal_id': journal.id,
+            'partner_id': self.partner_a.id,
+            'invoice_date': '2026-01-01',
+            'invoice_line_ids': [
+                Command.create({
+                    'product_id': self.product_a.id,
+                    'quantity': 1,
+                    'price_unit': 800,
+                    'tax_ids': [],
+                })
+            ],
+        })
+        bill.action_post()
+        bill.checked = False
+
+        dashboard_data = journal._get_journal_dashboard_data_batched()[journal.id]
+        self.assertEqual(dashboard_data['number_to_check'], 1)
+        self.assertEqual(dashboard_data['to_check_balance'], currency.format(800))
