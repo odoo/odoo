@@ -34,14 +34,18 @@ then implement models, rules, workflows, native views, integration, meaningful
 tests and documentation. Do not mark a capability complete because its module
 name appears in the planned dependency graph.
 
-## MG-SP07 active implementation
+## MG-SP07 verified common-code delivery
 
-In Progress: native mg_port_agency and mg_maritime_documents added to the actual
-18-addon suite. Targeted workflows include independent appointment/PDA/FDA
-approval, original native bill/payment references and immutable accounting
-review; retained voyage port-service facts; configured document issue, actual
-QWeb PDF, one shipment projection and preserved correction/cancellation history.
-Next gates: complete closure clean/upgrade/mixed regression, native new-form
-checks, physical competing appointment/issue/revision races, released-source
-preservation and actual EN/AR desktop/mobile workflows. No phase beyond SP07
-is reclassified by these implementation steps.
+Verified within [documented scope](docs/sp07_verification.md): independent
+appointment/PDA/FDA approvals, existing native financial references and immutable
+review, filed port facts, configured PDF authority and canonical private artifacts.
+Clean/upgrade393/393 and mixed424/424, four physical races, exact SP06 source
+preservation, bilingual desktop/mobile workflows and seven CI workflows passed.
+Broader treasury settlement, legal template catalogs, digital Sign, official FAL,
+Enterprise/Odoo.sh and owner UAT remain pending. PR10 was owner-merged; source-bound evidence is retained.
+
+## Next: MG-SP08
+
+In Progress in an isolated feature worktree. Pure laytime calculation has13 standalone tests. A targeted native25-method
+run passed; frozen-source full-suite clean/upgrade gates are in progress.
+Do not treat this as a verified or complete commercial claims phase.

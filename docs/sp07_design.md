@@ -1,6 +1,6 @@
 # MG-SP07 · Ports, agency and controlled maritime documents
 
-Status: In Progress. This is an implementation contract, not installation evidence.
+Status: Verified for the stated common-code slice; see [executed evidence](sp07_verification.md). Broader legal templates, treasury, Enterprise/Odoo.sh and owner UAT remain pending.
 The owner merged PR9 as1b864228b38c9b18151ea06e2fedbceb49cc448e and subsequently
 merged upstream Odoo19 as6e90cf7ccdc26623fbbe9b0894df340c31d502f3. The latter
 changes2571 upstream files and no custom addon/script/project document. SP07

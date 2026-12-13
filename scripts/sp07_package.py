@@ -36,6 +36,10 @@ def evidence(modules):
         if not proof.get('passed') or proof.get('custom_source_sha256') != expected or proof.get('custom_source_sha256_before') != expected:
             raise RuntimeError('Missing, failed or obsolete native evidence: ' + name)
     preserve = values['sp07-preservation.json']
+    race = values['sp07-concurrency.json']
+    if not all(race.get(key, {}).get('passed') for key in
+               ('evidence_submission', 'appointment', 'document_lineage', 'document_issuance')):
+        raise RuntimeError('All four physical concurrency cases must pass.')
     if not preserve.get('passed') or preserve.get('target_custom_source_sha256') != expected:
         raise RuntimeError('Released-source preservation does not bind current addon bytes.')
     mixed = values['sp07-mixed-validation.json']
@@ -92,6 +96,7 @@ def main():
         if item and not item.decode().split('/')[-1].startswith('sp07-'):
             include(ROOT / item.decode())
     if args.evidence:
+        include(ROOT / 'docs/evidence/sp07-ci-result.json')
         for name, path in PROOFS.items():
             include(path, 'docs/evidence/' + name)
         for key in ('desktop-en', 'desktop-ar', 'mobile-en', 'mobile-ar'):

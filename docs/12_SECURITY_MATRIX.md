@@ -179,3 +179,8 @@ Frozen agency evidence and issued document bytes cannot be edited/deleted or
 shared by public/token access. Archived sources remain searchable only within
 original company/vessel scope. A private source-query hook extends archived
 file access without sudo or a public-context authorization switch.
+
+
+## MG-SP08 native statement controls
+
+Laytime Analyst operates only accessible actual voyage/fixture sources; Commercial Claims Review is required for both actual and represented approver. Standard source roles are independently required. Global company/full-source/captured-vessel rules intersect case, children, immutable results, approvals and source metadata audit. No unsigned uploads can be bound as contractual evidence. Reviewed statements cannot reset or mutate; reasoned revisions preserve originals.

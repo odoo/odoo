@@ -2,7 +2,7 @@
 
 The maritime project entry point is [MG_MMS_README.md](MG_MMS_README.md).
 Current development: MG-SP07 port agency and controlled maritime documents over
-the owner-merged SP06 baseline. Native release verification is in progress.
+the owner-merged SP06 baseline. The common-code release slice is Verified; see [SP07 evidence](docs/sp07_verification.md).
 Current phase verification and target-platform gates are tracked in [implementation status](docs/26_IMPLEMENTATION_STATUS.md). Target: Odoo19 Enterprise / Odoo.sh;
 actual runtime and verification limits are documented explicitly.
 The upstream Odoo README below is preserved.

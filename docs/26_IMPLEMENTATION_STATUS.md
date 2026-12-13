@@ -1,9 +1,8 @@
 # 26 · MG-MMS implementation status
 
-Controlling brief: 2026-12-02. Current work is **MG-SP07 — In Progress**, retaining owner-merged SP05 and SP06.
-The18-addon maritime suite now includes port agency and controlled documents.
-Targeted native tests have run, but complete SP07 release gates are pending; see
-`sp07_design.md`. Earlier evidence below remains bound to its named source.
+Controlling brief: 2026-12-02. The stated **MG-SP07 common-code slice is Verified**.
+MG-SP08 development continues separately. SP05 and SP06 owner merges are retained.
+See [SP07 verification](sp07_verification.md) for source-bound evidence and limits.
 Statuses apply to the stated capability, not to every requirement bearing the
 same module name. No status is Accepted without business-owner UAT.
 
@@ -46,13 +45,13 @@ supply financial policy, budget balances, bank execution or statutory waivers.
 
 ## Beyond this delivery
 
-MG-SP05–MG-SP20 remain Not Implemented for their complete phase criteria; the current SP04 slice and remaining commercial scope are recorded below.
+The complete MG-SP08–MG-SP20 phase criteria remain pending. Delivered subsets of earlier phases are recorded below.
 Existing code supplies reusable subsets (vessels, voyages, shipment references,
 approval and audit) and is documented as such. A rootmenu or pre-existing form
 does not make a later phase complete.
 
-- Chartering, responsibility matrix, estimates/scenarios, laytime/claims: Not Implemented.
-- Complete port agency, General Cargo allocations/tally and document issuance: Not Implemented.
+- Delivered chartering, responsibility and estimation slices are documented below; laytime/claims are In Progress in the isolated SP08 branch.
+- General Cargo and SP07 port/document common-code slices are Verified within their documented limits.
 - ROB/stock-linked bunkers, PMS scheduling, hull and drydock: Not Implemented.
 - Full crew, QHSE, versioned statutory applicability, insurance/environment: Not Implemented.
 - Maritime-only financial closing, budgets, treasury/intercompany: Not Implemented.
@@ -344,5 +343,35 @@ is zero; these are test observations, not production transactions or accounting.
 Per-voyage aggregate planning does not implement time-phased hold reuse or
 operational re-stow optimization. Controlled legal documents/PDA/FDA, laytime,
 bunker valuation, scheduled PMS, complete maritime finance/close and encrypted
-offline capture remain later tracked capabilities. See document28. MG-SP07 is
-the next planned slice; no placeholder port/document addon is installed.
+offline capture remain later tracked capabilities. See document28. MG-SP07 adds the verified port/document slice documented below.
+
+
+## MG-SP07 · Ports, agency and controlled documents · 2026-12-13
+
+The stated common-code slice is **Verified**. Application commit
+`6b67390131a38c7ec403f10661394dcf91ff4e81`;18-addon SHA256
+`4b4c78c170bb1f1ca32117744ccb097fe5d653e94556ec3e8761cdb1f36cd0a6`.
+All application gates used identical bytes; subsequent evidence/document changes
+retain this fingerprint. PR10 was owner-merged asa601dc7cc53. No merge was performed by the development agent.
+
+| Gate | Status | Executed evidence |
+|---|---|---|
+| SP07-NATIVE | Verified |18-addon clean393 / upgrade393;23-addon compatibility clean424 / upgrade424; zero failures/errors locally and in GitHub Actions |
+| SP07-RACE | Verified |Four physical PostgreSQL races: submission/evidence, competing appointment, document revision and issuance; one winning source/artifact, authorized fresh retry |
+| SP07-PRESERVE | Verified |Actual released SP06 installation,300 verified Git blobs; native old workflows upgraded preserving IDs, approvals, clocks and private bytes without fabricating new financial/document facts |
+| SP07-UI | Verified |Four EN/AR desktop/mobile workflows,16 native forms, independent approval/accounting review/issuance, four genuine stored PDF downloads; zero browser errors |
+| SP07-CI | Verified |Seven workflows passed on the application commit; SP07 run49164754827 includes both profiles, four races and released-source preservation |
+| SP07-EE | Blocked |Licensed Enterprise source and Odoo.sh staging access absent |
+| SP07-UAT | Blocked |No owner UAT acceptance or production release approval recorded |
+
+The workflow associates existing posted whole supplier bills and registered
+payments with an approved FDA and immutable independent accounting review.
+It does not certify bank execution or implement global treasury settlement.
+Controlled documents use configured dated issuing authority and independently
+approved content; canonical private PDFs and replacement/cancellation history
+are retained. One reviewed-content template is implemented, not a catalog of
+jurisdiction-specific legal forms, digital signatures or a legal eBL network.
+Official FAL exchange and partial invoice allocation are Not Implemented.
+Native stock/financial counts did not increase during browser execution.
+[Full evidence index](sp07_verification.md). MG-SP08 is In Progress separately;
+its calculation tests do not establish completion of the claims phase.

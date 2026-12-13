@@ -2,10 +2,10 @@
 
 ## Current physical policy
 
-SP07 In Progress expands the actual maritime closure to18 addons by adding
+SP07 Verified common-code slice expands the actual maritime closure to18 addons by adding
 mg_maritime_documents → mg_port_agency → mg_general_cargo. No circular edge or
 Enterprise dependency is introduced. The generated docs/dependencies.mmd is the
-current manifest graph. The following foundation description records SP06.
+current manifest graph. SP08 adds mg_laytime_claims over documents and composes19 addons; full new-profile verification is In Progress. The following foundation description records SP06.
 
 The manifest is authoritative. mg_maritime_suite composes mg_maritime_core, mg_maritime_governance, mg_maritime_dashboard, mg_maritime_security, mg_maritime_audit, mg_vessel_management and mg_general_cargo (which brings mg_voyage_control, mg_voyage_estimation and mg_chartering). Core extends retained mg_logistics_core, mg_logistics_approval, mg_vessel and mg_voyage. Voyage already depends on vessel, approval and mg_shipment. Shared/domain anchors never depend back on maritime wrappers. Governance/dashboard depend on core; security/audit depend on governance, never the reverse. Shared approval owns immutable requests/decisions and exposure locks; the governance extension owns policy versions/delegation.
 
@@ -25,9 +25,9 @@ Future rows are design boundaries, not installed empty packages.
 | M06 | Estimation | mg_voyage_estimation → mg_chartering; SP04 Verified for the stated SP04 common-code slice |
 | M07 | Voyage | Retained mg_voyage → vessel/shipment/approval; mg_voyage_control → mg_voyage_estimation adds the active SP05 bridge |
 | M08 | General Cargo | mg_general_cargo → mg_voyage_control + native stock; SP06 stated common-code slice Verified; evidence in document26 |
-| M09 | Ports | mg_port_agency → mg_general_cargo + native account/purchase; SP07 In Progress |
+| M09 | Ports | mg_port_agency → mg_general_cargo + native account/purchase; SP07 verified common-code subset |
 | M10 | Documents | mg_maritime_documents → mg_port_agency; native QWeb/attachments and retained shipment-document projection; optional Sign/Documents blocked |
-| M11 | Laytime/claims | Future mg_laytime_claims → chartering/ports; explicit recognition |
+| M11 | Laytime/claims | In Progress mg_laytime_claims → mg_maritime_documents → ports/cargo/chartering; no accounting recognition from calculation |
 | M12 | Bunker | Future mg_bunker → voyage/Stock/Purchase/governance |
 | M13 | PMS | Future mg_marine_pms → vessel/Maintenance/Stock/Purchase/governance |
 | M14 | Hull | Future mg_hull_integrity → PMS |

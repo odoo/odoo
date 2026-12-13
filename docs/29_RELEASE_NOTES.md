@@ -173,3 +173,11 @@ cancellation history with one canonical shipment attachment. The maritime
 manifest closure is18 addons; retained mixed closure is23. Arabic catalogs cover
 501 distinct SP07 terms from native export. No production/Enterprise/Odoo.sh or
 owner UAT acceptance is implied. Final source-bound verification is pending.
+
+
+## MG-SP07 verified common-code delivery
+
+Application6b673901 retains the18-addon native closure. Clean/upgrade393/393,
+compatibility424/424, four physical races, actual SP06 preservation, bilingual
+native PDF workflows and seven GitHub workflows passed on identical bytes.
+See [verification](sp07_verification.md). No Enterprise/Odoo.sh, owner UAT or production release is implied.
