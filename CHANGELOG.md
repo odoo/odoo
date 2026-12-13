@@ -5,7 +5,7 @@
 - Added exact interval/calendar/exception counting, reversible pools, distinct
   demurrage/despatch, notional expiry audit and immutable calculation versions.
 - Added original-source security, manager/beneficiary separation, native forms
-  and217 Arabic translations. Targeted native25-method run passed; complete
+  and219 Arabic translations. Targeted native27-method run passed; complete
   frozen-profile installation/upgrade gates are in progress.
 - Full claim dispute/recognition/settlement lifecycle remains Not Implemented.
 

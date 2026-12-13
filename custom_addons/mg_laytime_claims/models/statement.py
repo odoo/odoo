@@ -144,6 +144,9 @@ class LaytimeCase(models.Model):
                 raise ValidationError(_('Select an existing source voyage.'))
             voyage = self.env['mg.voyage'].browse(identifier).exists()
             voyage.check_access('write'); voyage.lock_for_update()
+            # Serialize creating the first contractual anchor with a stale
+            # concurrent voyage rebinding, not only other case calculations.
+            voyage._mg_touch_operations()
             fixture = voyage.fixture_id
             fixture.check_access('read')
             if not voyage or voyage.state == 'cancelled' or not fixture or fixture.state != 'fixed' or not fixture.fixed_at:
@@ -374,6 +377,8 @@ class OperationLine(models.Model):
                 target.check_access('read')
                 if not target:
                     raise ValidationError(_('Select an existing filed source record.'))
+                if name == 'port_call_id':
+                    target._mg_touch_agency()
 
     @api.constrains('port_call_id', 'nor_event_id', 'start_event_id', 'end_event_id', 'allowed_hours', 'case_id')
     def _check_sources(self):

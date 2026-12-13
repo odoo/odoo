@@ -170,3 +170,18 @@ class TestLaytimeStatement(VoyageFixture, TransactionCase):
         with self.assertRaises(ValidationError), self.cr.savepoint():
             row.write({'nor_event_id': row.start_event_id.id})
         with self.assertRaises(ValidationError), self.cr.savepoint(): row.write({'allowed_hours': float('inf')})
+
+    def test_voyage_source_cannot_rebind_around_permanent_statement(self):
+        statement = self._statement()
+        with self.assertRaises(UserError):
+            statement.voyage_id.write({'fixture_id': False})
+        statement.write({'active': False})
+        with self.assertRaises(UserError):
+            statement.voyage_id.write({'fixture_id': False})
+        self.assertEqual(statement.voyage_id.fixture_id, statement.fixture_id)
+
+    def test_retained_port_plan_cannot_rebind_around_source_events(self):
+        statement = self._statement()
+        with self.assertRaises(UserError):
+            statement.operation_ids.port_call_id.write({'port_id': self.destination.id})
+        self.assertEqual(statement.operation_ids.port_call_id.port_id, self.origin)

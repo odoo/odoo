@@ -1,11 +1,45 @@
 """Global original-source scope; calculated statements accept no unsigned uploads."""
 from odoo import api, models, _
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.fields import Domain
 
 SOURCE = 'mg.laytime.case'
 PROTECTED = {SOURCE, 'mg.laytime.operation', 'mg.laytime.calendar.window',
     'mg.laytime.exception', 'mg.laytime.result'}
+
+
+class Voyage(models.Model):
+    _inherit = 'mg.voyage'
+
+    def write(self, vals):
+        if {'fixture_id', 'vessel_id', 'company_id'} & vals.keys():
+            self.check_access('write'); self.lock_for_update()
+            changed = self.filtered(lambda record: any(name in vals and vals[name] != record[name].id
+                for name in ('fixture_id', 'vessel_id', 'company_id')))
+            # Existence-only historical dependency metadata; no inaccessible
+            # statement terms or identities are returned to the caller.
+            if changed and self.env[SOURCE].sudo().with_context(active_test=False, prefetch_fields=False).search_count([
+                    ('voyage_id', 'in', changed.ids)], limit=1):
+                raise UserError(_('Preserve the commercial source and vessel of a voyage with contractual laytime history.'))
+        return super().write(vals)
+
+
+class PortCall(models.Model):
+    _inherit = 'mg.voyage.port.call'
+
+    def write(self, vals):
+        if {'port_id', 'voyage_id', 'company_id'} & vals.keys():
+            self.check_access('write')
+            # Match first-operation creation: voyage integrity row before port
+            # row, so source rebinding cannot invert the lock order.
+            self.voyage_id._mg_touch_operations()
+            self.lock_for_update()
+            changed = self.filtered(lambda record: any(name in vals and vals[name] != record[name].id
+                for name in ('port_id', 'voyage_id', 'company_id')))
+            if changed and self.env['mg.laytime.operation'].sudo().with_context(prefetch_fields=False).search_count([
+                    ('port_call_id', 'in', changed.ids)], limit=1):
+                raise UserError(_('Preserve port and voyage identities referenced by contractual laytime history.'))
+        return super().write(vals)
 
 
 class Users(models.Model):

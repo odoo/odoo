@@ -69,7 +69,21 @@ remain pending. Never present reviewed calculation as a recognized receivable.
 
 The deterministic engine has13 independent standalone examples, including phase
 exceptions, fractional expiry, reversible/non-reversible allowance, weekend
-all-time-saved, DST and invalid rates/clocks. A targeted native run passed25 methods (13 arithmetic and12 ORM), including a real activated agreement/fixed fixture, independent review, native new Form, source guards, immutable revisions and no accounting/stock writes. Translation and suite composition were subsequently added; complete frozen-source clean/upgrade runs are in progress.
+all-time-saved, DST and invalid rates/clocks. A targeted native run passed27 methods (13 arithmetic and14 ORM), including a real activated agreement/fixed fixture, independent review, native new Form, source guards, immutable revisions and no accounting/stock writes. Translation and suite composition were subsequently added; complete frozen-source clean/upgrade runs are in progress.
 Full clean/upgrade, security/JSON-2/import, physical races, prior-source upgrade,
 bilingual browser and Enterprise/Odoo.sh gates remain explicitly pending until
 executed. Owner UAT remains Blocked; full SP08 is not Verified.
+
+
+## Source-anchor hardening
+
+Creating the first statement touches the voyage integrity revision, and binding
+the first operation touches voyage then port integrity rows. Voyage contract/
+vessel and port/voyage identities cannot rebind around any historical statement,
+including archives. Two narrow existence-only elevated queries inspect dependency
+metadata after original source authorization; no hidden terms/IDs are returned.
+The lock order is voyage before port. Native regressions cover both source paths.
+Arabic PO output preserves original Odoo model/XML references and explicit code
+line numbers; generic Babel serialization discarded those references and was
+rejected by actual native loading/browser checks. Corrected source is frozen
+for fresh complete-profile runs; earlier interrupted profiles are not evidence.
