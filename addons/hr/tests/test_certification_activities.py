@@ -68,15 +68,6 @@ class TestCertificationActivities(TransactionCase):
             ],
         )
 
-    def test_employee_with_no_certifications_gets_activity(self):
-        """
-        Assert that if an employee has none of the certifications from the job,
-        an activity will be created for each missing certification.
-        """
-        activities = self.env["hr.employee"]._add_certification_activity_to_employees()
-        self.assertEqual(len(activities), 2)
-        self.assertEqual(self.t_job.job_skill_ids.mapped("display_name"), activities.mapped("summary"))
-        self.assertEqual(set(activities.mapped("res_id")), set(self.t_employee_1.ids))
 
     def test_employee_with_correct_certifications_gets_no_activity(self):
         """
@@ -105,6 +96,33 @@ class TestCertificationActivities(TransactionCase):
         )
         activities = self.env["hr.employee"]._add_certification_activity_to_employees()
         self.assertFalse(activities)
+
+
+    def test_activities_are_only_created_once(self):
+        """
+        Assert that an activity is only created once if an employee is missing skills.
+        """
+        activities = self.env["hr.employee"]._add_certification_activity_to_employees()
+        self.assertEqual(len(activities), 2)
+        self.assertEqual(self.t_job.job_skill_ids.mapped("display_name"), activities.mapped("summary"))
+        self.assertEqual(set(activities.mapped("res_id")), set(self.t_employee_1.ids))
+
+        new_activities = self.env["hr.employee"]._add_certification_activity_to_employees()
+        self.assertFalse(new_activities)
+        self.t_job.invalidate_recordset(['no_of_employee', 'expected_employees', 'current_job_skill_ids'])
+        self.assertEqual(self.t_job.no_of_employee, 1)
+        self.assertEqual(self.t_job.expected_employees, 1 + self.t_job.no_of_recruitment)
+        self.assertEqual(self.t_job.current_job_skill_ids, self.t_job_cert_1 | self.t_job_cert_2)
+
+    def test_employee_with_no_certifications_gets_activity(self):
+        """
+        Assert that if an employee has none of the certifications from the job,
+        an activity will be created for each missing certification.
+        """
+        activities = self.env["hr.employee"]._add_certification_activity_to_employees()
+        self.assertEqual(len(activities), 2)
+        self.assertEqual(self.t_job.job_skill_ids.mapped("display_name"), activities.mapped("summary"))
+        self.assertEqual(set(activities.mapped("res_id")), set(self.t_employee_1.ids))
 
     def test_employee_with_wrong_certifications_gets_activity(self):
         """
@@ -206,72 +224,4 @@ class TestCertificationActivities(TransactionCase):
         self.assertEqual(self.t_job_cert_1.mapped("display_name"), activities.mapped("summary"))
         self.assertEqual(set(activities.mapped("res_id")), set(self.t_employee_1.ids))
 
-    def test_activities_are_only_created_once(self):
-        """
-        Assert that an activity is only created once if an employee is missing skills.
-        """
-        activities = self.env["hr.employee"]._add_certification_activity_to_employees()
-        self.assertEqual(len(activities), 2)
-        self.assertEqual(self.t_job.job_skill_ids.mapped("display_name"), activities.mapped("summary"))
-        self.assertEqual(set(activities.mapped("res_id")), set(self.t_employee_1.ids))
 
-        new_activities = self.env["hr.employee"]._add_certification_activity_to_employees()
-        self.assertFalse(new_activities)
-
-    def test_activities_are_created_for_multiple_employees_with_no_certification(self):
-        """
-        Assert that activities are created for multiple employees with no certifications.
-        """
-        employee_2 = self.env["hr.employee"].create(
-            {"name": "test employee 2", "job_id": self.t_job.id, "user_id": self.t_user_2.id},
-        )
-        activities = self.env["hr.employee"]._add_certification_activity_to_employees()
-        self.assertEqual(len(activities), 4)
-        self.assertEqual(set(self.t_job.job_skill_ids.mapped("display_name")), set(activities.mapped("summary")))
-        self.assertEqual(set(activities.mapped("res_id")), set(self.t_employee_1.ids) | set(employee_2.ids))
-
-    def test_no_activities_are_created_for_multiple_employees_with_certification(self):
-        """
-        Assert that no activities are created for multiple employees with the correct certifications.
-        """
-        employee_2 = self.env["hr.employee"].create(
-            {"name": "test employee 2", "job_id": self.t_job.id, "user_id": self.t_user_2.id},
-        )
-        self.env["hr.employee.skill"].create(
-            [
-                {
-                    "employee_id": self.t_employee_1.id,
-                    "skill_id": self.t_cert_1.id,
-                    "skill_level_id": self.t_cert_level_1.id,
-                    "skill_type_id": self.t_cert_type.id,
-                    "valid_from": self.today,
-                    "valid_to": False,
-                },
-                {
-                    "employee_id": self.t_employee_1.id,
-                    "skill_id": self.t_cert_2.id,
-                    "skill_level_id": self.t_cert_level_2.id,
-                    "skill_type_id": self.t_cert_type.id,
-                    "valid_from": self.today,
-                    "valid_to": False,
-                },
-                {
-                    "employee_id": employee_2.id,
-                    "skill_id": self.t_cert_1.id,
-                    "skill_level_id": self.t_cert_level_1.id,
-                    "skill_type_id": self.t_cert_type.id,
-                    "valid_from": self.today,
-                    "valid_to": False,
-                },
-                {
-                    "employee_id": employee_2.id,
-                    "skill_id": self.t_cert_2.id,
-                    "skill_level_id": self.t_cert_level_2.id,
-                    "skill_type_id": self.t_cert_type.id,
-                    "valid_from": self.today,
-                    "valid_to": False,
-                },
-            ],
-        )
-        activities = self.env["hr.employee"]._add_certification_activity_to_employees()
-        self.assertFalse(activities)

@@ -1,15 +1,26 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo.addons.mail.tests.common import mail_new_test_user
+from odoo import Command
+from odoo.addons.mail.tests.common import MailCase, mail_new_test_user
 from odoo.tests import common
+
+_SETUP_NO_MAIL_CONTEXT = {
+    'mail_create_nolog': True,
+    'mail_create_nosubscribe': True,
+    'mail_notrack': True,
+    'tracking_disable': True,
+}
 
 
 class TestHrCommon(common.TransactionCase):
+    _keep_mail_tracking = False
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        if not cls._keep_mail_tracking and not issubclass(cls, MailCase):
+            cls.env = cls.env(context=dict(cls.env.context, **_SETUP_NO_MAIL_CONTEXT))
 
         cls.env.company.resource_calendar_id = cls.env['resource.calendar'].create({
             'attendance_ids': [
@@ -25,21 +36,31 @@ class TestHrCommon(common.TransactionCase):
             'name': 'Standard 40h/week',
         })
 
-        cls.res_users_hr_officer = mail_new_test_user(
-            cls.env,
-            email='hro@example.com',
-            login='hro',
-            groups='base.group_user,hr.group_hr_user,base.group_partner_manager',
-            name='HR Officer',
-        )
-
-        cls.res_users_hr_manager = mail_new_test_user(
-            cls.env,
-            email='manager@example.com',
-            login='manager',
-            groups='base.group_user,hr.group_hr_manager,base.group_partner_manager',
-            name='HR Admin',
-        )
+        group_user = cls.env.ref('base.group_user').id
+        group_partner_mgr = cls.env.ref('base.group_partner_manager').id
+        group_hr_user = cls.env.ref('hr.group_hr_user').id
+        group_hr_mgr = cls.env.ref('hr.group_hr_manager').id
+        cls.res_users_hr_officer, cls.res_users_hr_manager = cls.env['res.users'].sudo().with_context(
+            mail_create_nolog=True,
+            mail_create_nosubscribe=True,
+            mail_notrack=True,
+            no_reset_password=True,
+        ).create([
+            {
+                'name': 'HR Officer',
+                'login': 'hro',
+                'password': 'hroxxxxx',
+                'email': 'hro@example.com',
+                'group_ids': [Command.set([group_user, group_hr_user, group_partner_mgr])],
+            },
+            {
+                'name': 'HR Admin',
+                'login': 'manager',
+                'password': 'managerx',
+                'email': 'manager@example.com',
+                'group_ids': [Command.set([group_user, group_hr_mgr, group_partner_mgr])],
+            },
+        ])
 
         cls.work_location = cls.env['hr.work.location'].create({
             'name': "Office 1",

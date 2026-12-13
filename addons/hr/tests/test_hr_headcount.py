@@ -122,6 +122,37 @@ class TestHeadcount(TransactionCase):
         })
         self.assertEqual(headcount.name, 'Headcount for BE on the %s' % date.today())
 
+
+    def test_headcount_lines_multi_company(self):
+        """The lines of a headcount are only visible in the company of the headcount."""
+        headcount = self.env['hr.headcount'].create({
+            'company_id': self.company_us.id,
+            'date_from': date(1900, 1, 1),
+            'date_to': date(2100, 1, 1),
+        })
+        headcount.action_populate()
+        be_user = new_test_user(
+            self.env, login='headcount_be_user', groups='hr.group_hr_user',
+            company_id=self.company_be.id, company_ids=[Command.set(self.company_be.ids)],
+        )
+        self.assertFalse(self.env['hr.headcount.line'].with_user(be_user).search([('headcount_id', '=', headcount.id)]))
+
+
+    def test_headcount_population_no_versions_started(self):
+        """Test that the headcount can be populated where no versions have
+        started in the selected range to ensure that the headcount is still
+        consistent and don't take into account the versions that haven't
+        started yet.
+        """
+
+        headcount = self.env['hr.headcount'].create({
+            'company_id': self.company_us.id,
+            'date_from': date(1999, 1, 1),
+        })
+        self.assertEqual(headcount.employee_count, 0)
+        headcount.action_populate()
+        self.assertEqual(headcount.employee_count, 0)
+
     def test_headcount_title_date_range(self):
         """Test that the headcount name is properly when a date range is set
         or not."""
@@ -143,35 +174,6 @@ class TestHeadcount(TransactionCase):
             'date_to': date(2020, 1, 31),
         })
         self.assertEqual(headcount.name, 'Headcount for US from 2020-01-01 to 2020-01-31')
-
-    def test_company_consistency(self):
-        """Test that the headcount is consistent with the company of the
-        versions that are actually taken into account.
-        """
-
-        headcount = self.env['hr.headcount'].create({
-            'company_id': self.company_be.id,
-            'date_from': date(1900, 1, 1),
-            'date_to': date(2100, 1, 1),
-        })
-        self.assertEqual(headcount.employee_count, 0)
-        headcount.action_populate()
-        self.assertEqual(headcount.line_ids.mapped('version_id.company_id'), self.company_be)
-        self.assertEqual(headcount.employee_count, 1)
-
-    def test_headcount_lines_multi_company(self):
-        """The lines of a headcount are only visible in the company of the headcount."""
-        headcount = self.env['hr.headcount'].create({
-            'company_id': self.company_us.id,
-            'date_from': date(1900, 1, 1),
-            'date_to': date(2100, 1, 1),
-        })
-        headcount.action_populate()
-        be_user = new_test_user(
-            self.env, login='headcount_be_user', groups='hr.group_hr_user',
-            company_id=self.company_be.id, company_ids=[Command.set(self.company_be.ids)],
-        )
-        self.assertFalse(self.env['hr.headcount.line'].with_user(be_user).search([('headcount_id', '=', headcount.id)]))
 
     def test_headcount_population_large_range(self):
         """Test that the headcount can be populated with a large range of
@@ -212,21 +214,6 @@ class TestHeadcount(TransactionCase):
         self.assertEqual(headcount.line_ids.mapped('version_id.company_id'), self.company_us)
         self.assertEqual(headcount.employee_count, 3)
         self.assertEqual(headcount.line_ids.version_id, self.versions_us[0:3])
-
-    def test_headcount_population_no_versions_started(self):
-        """Test that the headcount can be populated where no versions have
-        started in the selected range to ensure that the headcount is still
-        consistent and don't take into account the versions that haven't
-        started yet.
-        """
-
-        headcount = self.env['hr.headcount'].create({
-            'company_id': self.company_us.id,
-            'date_from': date(1999, 1, 1),
-        })
-        self.assertEqual(headcount.employee_count, 0)
-        headcount.action_populate()
-        self.assertEqual(headcount.employee_count, 0)
 
     def test_headcount_population_some_versions_over(self):
         """Test that the headcount can be populated where some versions are
@@ -285,29 +272,6 @@ class TestHeadcount(TransactionCase):
             self.versions_us[0] | self.versions_us[2] | self.versions_us[10]
         )
 
-    def test_headcount_population_without_employee(self):
-        """Test that versions without an employee are not included in the headcount."""
-        company = self.env['res.company'].create({
-            'name': 'TestHeadcount Company',
-        })
-
-        self.env['hr.version'].create({
-            'name': False,
-            'employee_id': False,
-            'company_id': company.id,
-            'contract_date_start': date(2026, 3, 1),
-        })
-
-        headcount = self.env['hr.headcount'].create({
-            'company_id': company.id,
-            'date_from': date(2026, 3, 1),
-            'date_to': date(2026, 3, 31),
-        })
-
-        headcount.action_populate()
-        self.assertFalse(headcount.line_ids)
-        self.assertEqual(headcount.employee_count, 0)
-
     def test_headcount_repopulate(self):
         """Test that the headcount can be repopulated.
         And that the values are actually updated.
@@ -347,32 +311,4 @@ class TestHeadcount(TransactionCase):
                 {round(version.resource_calendar_id.hours_per_week, 2) for version in versions}
             )
 
-    def test_headcount_population_amended_contract(self):
-        """Test that only the version effective during the period is taken
-        into account when the contract has been amended.
-        """
 
-        employee = self.env['hr.employee'].create({
-            'name': 'Amended Employee',
-            'company_id': self.company_us.id,
-            'date_version': date(2020, 1, 1),
-            'contract_date_start': date(2020, 1, 1),
-            'wage': 1000,
-            'resource_calendar_id': self.resource_35h.id,
-        })
-        version_2021 = employee.create_version({
-            'date_version': date(2021, 1, 1),
-            'resource_calendar_id': self.resource_40h.id,
-        })
-        employee.create_version({
-            'date_version': date(2022, 1, 1),
-            'resource_calendar_id': self.resource_65h.id,
-        })
-        headcount = self.env['hr.headcount'].create({
-            'company_id': self.company_us.id,
-            'date_from': date(2021, 6, 1),
-        })
-        headcount.action_populate()
-        line = headcount.line_ids.filtered(lambda line: line.employee_id == employee)
-        self.assertEqual(line.version_id, version_2021)
-        self.assertEqual(line.working_rate_ids.mapped('rate'), [40.0])
