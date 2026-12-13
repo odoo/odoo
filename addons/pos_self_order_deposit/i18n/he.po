@@ -1,0 +1,104 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pos_self_order_deposit
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server saas~20.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
+"PO-Revision-Date: 2026-12-04 17:38+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pos_self_order_deposit
+#: model:ir.module.module,description:base.module_pos_self_order_deposit
+msgid ""
+"\n"
+"\n"
+"This module adds deposit support to POS Self-Ordering:\n"
+"- Displays deposit prices on product cards, in the cart, and in order history.\n"
+"- Automatically adds deposit lines when products are added to the cart.\n"
+msgstr ""
+
+#. module: pos_self_order_deposit
+#. odoo-python
+#: code:addons/pos_self_order_deposit/models/product_template.py:0
+msgid ""
+"'%(product)s' is available in Self Order, so its deposit '%(deposit)s' needs"
+" to be available too, since it is added automatically."
+msgstr ""
+
+#. module: pos_self_order_deposit
+#: model:ir.module.module,summary:base.module_pos_self_order_deposit
+msgid "Add deposit lines to the self order cart"
+msgstr ""
+
+#. module: pos_self_order_deposit
+#. odoo-javascript
+#: code:addons/pos_self_order_deposit/static/src/app/pages/cart_page/cart_page.xml:0
+#: code:addons/pos_self_order_deposit/static/src/app/pages/order_history_page/order_history_page.xml:0
+msgid "Deposits:"
+msgstr ""
+
+#. module: pos_self_order_deposit
+#: model:ir.model.fields,field_description:pos_self_order_deposit.field_pos_config__display_name
+#: model:ir.model.fields,field_description:pos_self_order_deposit.field_pos_order__display_name
+#: model:ir.model.fields,field_description:pos_self_order_deposit.field_product_template__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pos_self_order_deposit
+#: model:ir.model.fields,field_description:pos_self_order_deposit.field_pos_config__id
+#: model:ir.model.fields,field_description:pos_self_order_deposit.field_pos_order__id
+#: model:ir.model.fields,field_description:pos_self_order_deposit.field_product_template__id
+msgid "ID"
+msgstr ""
+
+#. module: pos_self_order_deposit
+#. odoo-python
+#: code:addons/pos_self_order_deposit/models/pos_order.py:0
+msgid "Invalid deposit line"
+msgstr ""
+
+#. module: pos_self_order_deposit
+#: model:ir.module.module,shortdesc:base.module_pos_self_order_deposit
+msgid "POS Self Order - Deposit"
+msgstr ""
+
+#. module: pos_self_order_deposit
+#: model:ir.model,name:pos_self_order_deposit.model_pos_config
+msgid "Point of Sale Configuration"
+msgstr ""
+
+#. module: pos_self_order_deposit
+#: model:ir.model,name:pos_self_order_deposit.model_pos_order
+msgid "Point of Sale Order"
+msgstr ""
+
+#. module: pos_self_order_deposit
+#: model:ir.model,name:pos_self_order_deposit.model_product_template
+msgid "Product"
+msgstr ""
+
+#. module: pos_self_order_deposit
+#. odoo-python
+#: code:addons/pos_self_order_deposit/models/product_template.py:0
+msgid ""
+"You cannot disable Available in Self Order because this product is used as a deposit for the following products:\n"
+" - %(products)s"
+msgstr ""
+
+#. module: pos_self_order_deposit
+#. odoo-javascript
+#: code:addons/pos_self_order_deposit/static/src/app/components/attribute_selection/attribute_selection.xml:0
+#: code:addons/pos_self_order_deposit/static/src/app/components/product_card/product_card.xml:0
+#: code:addons/pos_self_order_deposit/static/src/app/pages/cart_page/cart_page.xml:0
+#: code:addons/pos_self_order_deposit/static/src/app/pages/combo_page/combo_page.xml:0
+#: code:addons/pos_self_order_deposit/static/src/app/pages/order_history_page/order_history_page.xml:0
+msgid "excl. deposit"
+msgstr ""
