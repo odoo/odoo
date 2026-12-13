@@ -1,0 +1,1113 @@
+# Arabic translations for MG-MMS 19 Ports and Documents.
+# Copyright (C) 2026 MAJESTIC GLOBAL SHIPPING
+# This file is distributed under the same license as the MG-MMS 19 Ports and Documents project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: MG-MMS 19 Ports and Documents 19.0.7.0.0\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-13 00:00+0000\n"
+"PO-Revision-Date: 2026-12-13 00:00+0000\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=0 && "
+"n%100<=2 ? 4 : 5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.10.3\n"
+
+#. module: mg_maritime_documents
+#: model_terms:ir.ui.view,arch_db:mg_maritime_documents.document_form
+msgid "<span class=\"o_mg_cargo_eyebrow\">MAJESTIC GLOBAL · CONTROLLED DOCUMENTS</span>"
+msgstr "<span class=\"o_mg_cargo_eyebrow\">ماجيستك جلوبال · المستندات الخاضعة للرقابة</span>"
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/security.py:69
+msgid "A controlled artifact must contain stored PDF bytes."
+msgstr "يجب أن يحتوي الملف الخاضع للرقابة على بيانات PDF محفوظة."
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/security.py:63
+msgid "A controlled artifact needs a saved document."
+msgstr "يتطلب الملف الخاضع للرقابة مستندًا محفوظًا."
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/shipment.py:23
+msgid "A controlled shipment projection requires the active issuance action."
+msgstr "يتطلب ربط مستند الشحنة إجراء الإصدار الجاري."
+
+#. module: mg_maritime_documents
+#: model:ir.model.constraint,message:mg_maritime_documents.constraint_mg_shipment_document_controlled_unique
+msgid "A controlled version has one shipment document projection."
+msgstr "لكل إصدار خاضع للرقابة سجل واحد في مستندات الشحنة."
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:225
+msgid "A document beneficiary or related contact cannot approve its document."
+msgstr "لا يجوز للمستفيد من المستند أو جهة اتصاله المرتبطة اعتماد مستنده."
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:292
+msgid "A document manager may prepare a successor to a still-issued version."
+msgstr "يجوز لمدير المستندات إعداد إصدار لاحق لمستند ما زال ساري الإصدار."
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:312
+msgid "A document manager must record the cancellation reason."
+msgstr "يجب على مدير المستندات تسجيل سبب الإلغاء."
+
+#. module: mg_maritime_documents
+#: model:ir.model.constraint,message:mg_maritime_documents.constraint_mg_maritime_document_successor_unique
+msgid "A document version has only one direct successor."
+msgstr "لكل إصدار مستند إصدار لاحق مباشر واحد فقط."
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:267
+msgid "A real native PDF renderer is required before issuing a document."
+msgstr "يلزم محرك PDF أصلي فعلي قبل إصدار المستند."
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__message_needaction
+msgid "Action Needed"
+msgstr "يتطلب إجراءً"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__active
+msgid "Active"
+msgstr "نشط"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__activity_ids
+msgid "Activities"
+msgstr "الأنشطة"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "تمييز استثناء النشاط"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__activity_state
+msgid "Activity State"
+msgstr "حالة النشاط"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "أيقونة نوع النشاط"
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:141
+msgid "All captured document vessels must belong to its legal entity."
+msgstr "يجب أن تنتمي جميع السفن المحفوظة في نطاق المستند إلى كيانه القانوني."
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__amount
+msgid "Amount"
+msgstr "مبلغ"
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/report.py:30
+msgid "An independent configured issuer is required."
+msgstr "يلزم مُصدر مستقل ومهيأ."
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__approval_budget_reference
+msgid "Approval Budget Reference"
+msgstr "مرجع الموازنة للاعتماد"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__approval_content_revision
+msgid "Approval Content Revision"
+msgstr "رقم مراجعة محتوى الاعتماد"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__approval_deadline
+msgid "Approval Deadline"
+msgstr "الموعد النهائي للاعتماد"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__approval_department_id
+msgid "Approval Department"
+msgstr "إدارة الاعتماد"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__approval_emergency_reason
+msgid "Approval Emergency Reason"
+msgstr "سبب طلب اعتماد الطوارئ"
+
+#. module: mg_maritime_documents
+#: model_terms:ir.ui.view,arch_db:mg_maritime_documents.document_form
+msgid "Approval Evidence"
+msgstr "أدلة الاعتماد"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__approval_policy_id
+msgid "Approval Policy"
+msgstr "سياسة الاعتماد"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__approval_quorum
+msgid "Approval Quorum"
+msgstr "نصاب الاعتماد"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__approval_request_id
+msgid "Approval Request"
+msgstr "طلب الاعتماد"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__approval_resume_state
+msgid "Approval Resume State"
+msgstr "الحالة التشغيلية المحفوظة لإعادة الاعتماد"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__approval_revision
+msgid "Approval Revision"
+msgstr "إصدار الاعتماد"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__approval_risk_level
+msgid "Approval Risk Level"
+msgstr "مستوى مخاطر الاعتماد"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__approval_approver_ids
+msgid "Approval Route"
+msgstr "مسار الاعتماد"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__approval_sequential
+msgid "Approval Sequential"
+msgstr "اعتماد متسلسل"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__approval_snapshot
+msgid "Approval Snapshot"
+msgstr "النسخة الثابتة للاعتماد"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__approval_snapshot_hash
+msgid "Approval Snapshot Hash"
+msgstr "بصمة النسخة الثابتة للاعتماد"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__approval_valid
+msgid "Approval Valid"
+msgstr "الاعتماد ساري"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__approval_vote_user_ids
+msgid "Approval Vote User"
+msgstr "المستخدم المعتمِد"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__approval_voyage_id
+msgid "Approval Voyage"
+msgstr "رحلة الاعتماد"
+
+#. module: mg_maritime_documents
+#: model_terms:ir.ui.view,arch_db:mg_maritime_documents.document_form
+msgid "Approve"
+msgstr "اعتماد"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__approval_voter_ids
+msgid "Approved By"
+msgstr "اعتمد بواسطة"
+
+#. module: mg_maritime_documents
+#: model_terms:ir.ui.view,arch_db:mg_maritime_documents.document_form
+msgid "Approved Content"
+msgstr "المحتوى المعتمد"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields.selection,name:mg_maritime_documents.selection__mg_maritime_document__document_language__ar_001
+msgid "Arabic"
+msgstr "العربية"
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:319
+msgid "Archive controlled document versions instead of deleting their history."
+msgstr "أرشف إصدارات المستندات الخاضعة للرقابة بدلًا من حذف سجلها."
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__artifact_id
+msgid "Artifact"
+msgstr "الملف الصادر"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__artifact_sha256
+msgid "Artifact Sha256"
+msgstr "بصمة SHA256 للملف"
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/security.py:56
+#: code:addons/mg_maritime_documents/models/security.py:59
+#: code:addons/mg_maritime_documents/models/security.py:83
+msgid "Artifact freeze provenance is server controlled."
+msgstr "يتحكم الخادم في بيانات تجميد الملف الصادر."
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__message_attachment_count
+msgid "Attachment Count"
+msgstr "عدد المرفقات"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document_type__authority_reference
+msgid "Authority Reference"
+msgstr "مرجع صلاحية الإصدار"
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:40
+msgid "Authority expiry cannot precede its effective start."
+msgstr "لا يجوز أن يسبق انتهاء صلاحية الإصدار تاريخ بدء سريانها."
+
+#. module: mg_maritime_documents
+#: model:ir.model.constraint,message:mg_maritime_documents.constraint_mg_maritime_document_type_version_positive
+msgid "Authority version must be positive."
+msgstr "يجب أن يكون رقم إصدار الصلاحية موجبًا."
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document_type__issuer_ids
+msgid "Authorized Issuers"
+msgstr "المُصدرون المخولون"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields.selection,name:mg_maritime_documents.selection__mg_maritime_document_type__kind__bl
+msgid "Bill of Lading"
+msgstr "بوليصة الشحن"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields.selection,name:mg_maritime_documents.selection__mg_maritime_document_type__kind__booking
+msgid "Booking Note"
+msgstr "مذكرة الحجز"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields.selection,name:mg_maritime_documents.selection__mg_maritime_document_type__kind__bunker
+msgid "Bunker Delivery Note"
+msgstr "مذكرة تسليم الوقود"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__cancellation_note
+msgid "Cancellation Note"
+msgstr "ملاحظة الإلغاء"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__cancelled_at
+msgid "Cancelled At"
+msgstr "وقت الإلغاء"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__cancelled_by_id
+msgid "Cancelled By"
+msgstr "ألغاه"
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:180
+msgid "Cancelled and replaced versions are immutable archive records."
+msgstr "الإصدارات الملغاة والمستبدلة سجلات أرشيفية غير قابلة للتعديل."
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__captured_vessel_ids
+msgid "Captured Vessel"
+msgstr "السفينة المحفوظة في النطاق"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields.selection,name:mg_maritime_documents.selection__mg_maritime_document_type__kind__manifest
+msgid "Cargo Manifest"
+msgstr "بيان الحمولة"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields.selection,name:mg_maritime_documents.selection__mg_maritime_document_type__kind__survey
+msgid "Cargo Survey Report"
+msgstr "تقرير معاينة البضائع"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields.selection,name:mg_maritime_documents.selection__mg_maritime_document_type__kind__origin
+msgid "Certificate of Origin"
+msgstr "شهادة المنشأ"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields.selection,name:mg_maritime_documents.selection__mg_maritime_document_type__kind__charter
+msgid "Charter Party"
+msgstr "مشارطة الإيجار البحري"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document_type__code
+msgid "Code"
+msgstr "رمز"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__company_id
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document_type__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:166
+msgid "Configure document numbering before creating a document."
+msgstr "هيئ ترقيم المستندات قبل إنشاء المستند."
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:38
+msgid "Configure explicit issuing authority and internal authorized issuers."
+msgstr "هيئ صلاحية إصدار صريحة ومُصدرين داخليين مخولين."
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__content
+msgid "Content"
+msgstr "المحتوى"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_shipment_document__controlled_document_id
+msgid "Controlled Document"
+msgstr "المستند الخاضع للرقابة"
+
+#. module: mg_maritime_documents
+#: model:ir.ui.menu,name:mg_maritime_documents.menu_document_records
+msgid "Controlled Documents"
+msgstr "المستندات الخاضعة للرقابة"
+
+#. module: mg_maritime_documents
+#: model:ir.actions.report,name:mg_maritime_documents.action_document_pdf
+#: model_terms:ir.ui.view,arch_db:mg_maritime_documents.document_form
+msgid "Controlled Maritime Document"
+msgstr "مستند بحري خاضع للرقابة"
+
+#. module: mg_maritime_documents
+#: model:ir.model,name:mg_maritime_documents.model_mg_maritime_document
+msgid "Controlled Maritime Document Version"
+msgstr "إصدار مستند بحري خاضع للرقابة"
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/security.py:67
+#: code:addons/mg_maritime_documents/models/security.py:88
+msgid "Controlled artifacts are created only by native issuance."
+msgstr "تُنشأ الملفات الخاضعة للرقابة من إجراء الإصدار الأصلي فقط."
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/shipment.py:45
+msgid "Controlled shipment projections are permanent."
+msgstr "سجلات ربط الشحنات الخاضعة للرقابة دائمة."
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:237
+msgid "Create a new approved version instead of resetting sealed document terms."
+msgstr "أنشئ إصدارًا معتمدًا جديدًا بدلًا من إعادة شروط المستند المجمدة إلى مسودة."
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:51
+msgid "Create another authority version instead of rewriting submitted document authority."
+msgstr "أنشئ إصدار صلاحية آخر بدلًا من إعادة كتابة صلاحية مستند مقدم للاعتماد."
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__create_uid
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document_type__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__create_date
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document_type__create_date
+msgid "Created on"
+msgstr "تاريخ الإنشاء"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__currency_id
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document_type__currency_id
+msgid "Currency"
+msgstr "العملة"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields.selection,name:mg_maritime_documents.selection__mg_maritime_document_type__kind__damage
+msgid "Damage Report"
+msgstr "تقرير الأضرار"
+
+#. module: mg_maritime_documents
+#: model:ir.model,name:mg_maritime_documents.model_mg_maritime_document_type
+msgid "Dated Maritime Issuing Authority Version"
+msgstr "إصدار مؤرخ لصلاحية إصدار المستندات البحرية"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields.selection,name:mg_maritime_documents.selection__mg_maritime_document_type__kind__delivery
+msgid "Delivery Order"
+msgstr "إذن التسليم"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_ir_actions_report__display_name
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__display_name
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document_type__display_name
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_shipment_document__display_name
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_report_mg_maritime_documents_document_pdf__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__document_language
+msgid "Document Language"
+msgstr "لغة المستند"
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:219
+msgid "Document approval requires the document manager role."
+msgstr "يتطلب اعتماد المستند دور مدير المستندات."
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:161
+msgid "Document company must match its vessel."
+msgstr "يجب أن تطابق شركة المستند شركة سفينته."
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:174
+msgid "Document identities, sources and issued artifacts are permanent."
+msgstr "هويات المستند ومصادره وملفاته الصادرة دائمة."
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:151
+msgid "Document numbering is generated by the server."
+msgstr "ينشئ الخادم ترقيم المستندات."
+
+#. module: mg_maritime_documents
+#: model:ir.model.constraint,message:mg_maritime_documents.constraint_mg_maritime_document_revision_positive
+msgid "Document revision must be positive."
+msgstr "يجب أن يكون رقم إصدار المستند موجبًا."
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:108
+msgid "Document sources must belong to one legal entity."
+msgstr "يجب أن تنتمي مصادر المستند إلى كيان قانوني واحد."
+
+#. module: mg_maritime_documents
+#: model:ir.model.constraint,message:mg_maritime_documents.constraint_mg_maritime_document_reference_revision_unique
+msgid "Document versions must be unique."
+msgstr "يجب أن تكون إصدارات المستندات فريدة."
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:149
+msgid "Document versions, artifacts and issue provenance are server controlled."
+msgstr "يتحكم الخادم في إصدارات المستندات وملفاتها وبيانات إصدارها."
+
+#. module: mg_maritime_documents
+#: model_terms:ir.ui.view,arch_db:mg_maritime_documents.document_form
+msgid "Download Issued Artifact"
+msgstr "تنزيل الملف الصادر"
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/report.py:26
+msgid "Download the stored issued artifact; fresh rendering is restricted to native issuance."
+msgstr "نزّل الملف الصادر المحفوظ؛ يقتصر إنشاء ملف جديد على إجراء الإصدار الأصلي."
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document_type__effective_from
+msgid "Effective From"
+msgstr "نافذة من"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document_type__effective_until
+msgid "Effective Until"
+msgstr "نافذة حتى"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields.selection,name:mg_maritime_documents.selection__mg_maritime_document__document_language__en_us
+msgid "English"
+msgstr "الإنجليزية"
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:295
+msgid "Explain why this issued document needs a new version."
+msgstr "اشرح سبب حاجة المستند الصادر إلى إصدار جديد."
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields.selection,name:mg_maritime_documents.selection__mg_maritime_document_type__kind__recap
+msgid "Fixture Recap"
+msgstr "ملخص التثبيت التجاري"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__message_follower_ids
+msgid "Followers"
+msgstr "المتابعون"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "المتابعون من جهات الاتصال"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,help:mg_maritime_documents.field_mg_maritime_document__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "أيقونة من Font Awesome، مثل fa-tasks"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__has_message
+msgid "Has Message"
+msgstr "توجد رسالة"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_ir_actions_report__id
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__id
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document_type__id
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_shipment_document__id
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_report_mg_maritime_documents_document_pdf__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__activity_exception_icon
+msgid "Icon"
+msgstr "الأيقونة"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,help:mg_maritime_documents.field_mg_maritime_document__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "أيقونة تشير إلى نشاط استثنائي."
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,help:mg_maritime_documents.field_mg_maritime_document__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "عند تفعيل هذا الخيار، تتطلب الرسائل الجديدة انتباهك."
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,help:mg_maritime_documents.field_mg_maritime_document__message_has_error
+#: model:ir.model.fields,help:mg_maritime_documents.field_mg_maritime_document__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "عند تفعيل هذا الخيار، توجد رسائل تعذر تسليمها."
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__message_is_follower
+msgid "Is Follower"
+msgstr "متابع"
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:253
+msgid "Issuance requires a configured independent issuer and an approved unissued version."
+msgstr "يتطلب الإصدار مُصدرًا مستقلًا مهيأً وإصدارًا معتمدًا لم يُصدر بعد."
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__issue_payload
+msgid "Issue Payload"
+msgstr "بيانات الإصدار المحفوظة"
+
+#. module: mg_maritime_documents
+#: model_terms:ir.ui.view,arch_db:mg_maritime_documents.document_form
+msgid "Issue Stored PDF"
+msgstr "إصدار PDF محفوظ"
+
+#. module: mg_maritime_documents
+#: model_terms:ir.ui.view,arch_db:mg_maritime_documents.document_form
+msgid "Issue and Version History"
+msgstr "سجل الإصدار والتعديلات"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields.selection,name:mg_maritime_documents.selection__mg_maritime_document__state__issued
+msgid "Issued"
+msgstr "صادر"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__issued_at
+msgid "Issued At"
+msgstr "وقت الإصدار"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__issued_by_id
+msgid "Issued By"
+msgstr "أصدره"
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/security.py:98
+msgid "Issued document artifacts cannot be deleted."
+msgstr "لا يمكن حذف ملفات المستندات الصادرة."
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/security.py:92
+msgid "Issued document bytes and bindings are permanent."
+msgstr "بيانات المستند الصادر وروابطه دائمة."
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:43
+msgid "Issuers must be internal document managers authorized for this company."
+msgstr "يجب أن يكون المُصدرون مديري مستندات داخليين مخولين للشركة."
+
+#. module: mg_maritime_documents
+#: model:ir.ui.menu,name:mg_maritime_documents.menu_document_authority
+msgid "Issuing Authority"
+msgstr "صلاحية الإصدار"
+
+#. module: mg_maritime_documents
+#: model:ir.actions.act_window,name:mg_maritime_documents.action_authority
+msgid "Issuing Authority Versions"
+msgstr "إصدارات صلاحية الإصدار"
+
+#. module: mg_maritime_documents
+#: model:ir.model.constraint,message:mg_maritime_documents.constraint_mg_maritime_document_type_version_unique
+msgid "Issuing authority versions must be unique."
+msgstr "يجب أن تكون إصدارات صلاحية الإصدار فريدة."
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document_type__kind
+msgid "Kind"
+msgstr "الفئة"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__write_uid
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document_type__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__write_date
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document_type__write_date
+msgid "Last Updated on"
+msgstr "تاريخ آخر تحديث"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields.selection,name:mg_maritime_documents.selection__mg_maritime_document_type__kind__loi
+msgid "Letter of Indemnity"
+msgstr "خطاب التعويض"
+
+#. module: mg_maritime_documents
+#: model:ir.actions.act_window,name:mg_maritime_documents.action_documents
+msgid "Maritime Controlled Documents"
+msgstr "المستندات البحرية الخاضعة للرقابة"
+
+#. module: mg_maritime_documents
+#: model:res.groups,name:mg_maritime_documents.group_document_manager
+msgid "Maritime Document Approval and Issue"
+msgstr "اعتماد المستندات البحرية وإصدارها"
+
+#. module: mg_maritime_documents
+#: model:res.groups,name:mg_maritime_documents.group_document_user
+msgid "Maritime Document Preparation"
+msgstr "إعداد المستندات البحرية"
+
+#. module: mg_maritime_documents
+#: model:ir.ui.menu,name:mg_maritime_documents.menu_documents
+msgid "Maritime Documents"
+msgstr "المستندات البحرية"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields.selection,name:mg_maritime_documents.selection__mg_maritime_document_type__kind__mate
+msgid "Mate’s Receipt"
+msgstr "إيصال ضابط السفينة"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__message_has_error
+msgid "Message Delivery error"
+msgstr "خطأ في تسليم الرسالة"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__message_ids
+msgid "Messages"
+msgstr "الرسائل"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_ir_attachment__mg_controlled_frozen
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_product_document__mg_controlled_frozen
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_quotation_document__mg_controlled_frozen
+msgid "Mg Controlled Frozen"
+msgstr "ملف خاضع للرقابة مجمد"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "الموعد النهائي لنشاطي"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__name
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document_type__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "حدث التقويم للنشاط التالي"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "الموعد النهائي للنشاط التالي"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__activity_summary
+msgid "Next Activity Summary"
+msgstr "ملخص النشاط التالي"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__activity_type_id
+msgid "Next Activity Type"
+msgstr "نوع النشاط التالي"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__next_revision_note
+msgid "Next Revision Note"
+msgstr "ملاحظة الإصدار التالي"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields.selection,name:mg_maritime_documents.selection__mg_maritime_document_type__kind__nor
+msgid "Notice of Readiness"
+msgstr "إشعار الجاهزية"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__message_needaction_counter
+msgid "Number of Actions"
+msgstr "عدد الإجراءات"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__message_has_error_counter
+msgid "Number of errors"
+msgstr "عدد الأخطاء"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,help:mg_maritime_documents.field_mg_maritime_document__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "عدد الرسائل التي تتطلب إجراءً"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,help:mg_maritime_documents.field_mg_maritime_document__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "عدد الرسائل التي تعذر تسليمها"
+
+#. module: mg_maritime_documents
+#: model:ir.model,name:mg_maritime_documents.model_report_mg_maritime_documents_document_pdf
+msgid "One-time Native Controlled Document Renderer"
+msgstr "محرك الإصدار الأصلي لمرة واحدة للمستندات الخاضعة للرقابة"
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:257
+msgid "Only a still-issued predecessor can be replaced."
+msgstr "لا يمكن استبدال إلا الإصدار السابق الذي ما زال ساريًا."
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/security.py:76
+msgid "Only the active issuance action may freeze its artifact."
+msgstr "يقتصر تجميد الملف على إجراء الإصدار الجاري."
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields.selection,name:mg_maritime_documents.selection__mg_maritime_document_type__kind__other
+msgid "Other"
+msgstr "غير ذلك"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__partner_id
+msgid "Partner"
+msgstr "الشريك"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__port_call_id
+msgid "Port Call"
+msgstr "زيارة الميناء"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields.selection,name:mg_maritime_documents.selection__mg_maritime_document_type__kind__clearance
+msgid "Port Clearance"
+msgstr "تصريح مغادرة الميناء"
+
+#. module: mg_maritime_documents
+#: model_terms:ir.ui.view,arch_db:mg_maritime_documents.document_form
+msgid "Prepare New Version"
+msgstr "إعداد إصدار جديد"
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:178
+msgid "Preserve approved document terms and create a new version."
+msgstr "احتفظ بشروط المستند المعتمدة وأنشئ إصدارًا جديدًا."
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__previous_id
+msgid "Previous"
+msgstr "السابق"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields.selection,name:mg_maritime_documents.selection__mg_maritime_document_type__kind__protest
+msgid "Protest Letter"
+msgstr "خطاب احتجاج"
+
+#. module: mg_maritime_documents
+#: model_terms:ir.ui.view,arch_db:mg_maritime_documents.document_form
+msgid "Record Cancellation"
+msgstr "تسجيل الإلغاء"
+
+#. module: mg_maritime_documents
+#: model_terms:ir.ui.view,arch_db:mg_maritime_documents.document_form
+msgid "Reject"
+msgstr "رفض"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__rendering
+msgid "Rendering"
+msgstr "إنشاء الملف"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields.selection,name:mg_maritime_documents.selection__mg_maritime_document__state__replaced
+msgid "Replaced"
+msgstr "مستبدل"
+
+#. module: mg_maritime_documents
+#: model:ir.model,name:mg_maritime_documents.model_ir_actions_report
+msgid "Report Action"
+msgstr "إجراء التقرير"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__activity_user_id
+msgid "Responsible User"
+msgstr "المستخدم المسؤول"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__revision
+msgid "Revision"
+msgstr "رقم المراجعة"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__revision_reason
+msgid "Revision Reason"
+msgstr "سبب الإصدار"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "خطأ في تسليم الرسالة النصية"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,help:mg_maritime_documents.field_mg_maritime_document__approval_budget_reference
+msgid "Scope identifier only. A budget balance/control engine belongs to the treasury phase."
+msgstr "معرّف نطاق فقط؛ رصيد الموازنة ومحرك الرقابة عليها ضمن مرحلة الخزينة."
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields.selection,name:mg_maritime_documents.selection__mg_maritime_document_type__kind__waybill
+msgid "Sea Waybill"
+msgstr "سند شحن بحري"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__sealed
+msgid "Sealed"
+msgstr "مجمد"
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:155
+#: code:addons/mg_maritime_documents/models/document.py:158
+msgid "Select an existing vessel."
+msgstr "اختر سفينة موجودة."
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__shipment_id
+msgid "Shipment"
+msgstr "الشحنة"
+
+#. module: mg_maritime_documents
+#: model:ir.model,name:mg_maritime_documents.model_mg_shipment_document
+msgid "Shipment Document Revision"
+msgstr "إصدار مستند الشحنة"
+
+#. module: mg_maritime_documents
+#: model_terms:ir.ui.view,arch_db:mg_maritime_documents.document_pdf
+msgid "Shipment:"
+msgstr "الشحنة:"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields.selection,name:mg_maritime_documents.selection__mg_maritime_document_type__kind__instructions
+msgid "Shipping Instructions"
+msgstr "تعليمات الشحن"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__state
+msgid "State"
+msgstr "الحالة"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields.selection,name:mg_maritime_documents.selection__mg_maritime_document_type__kind__sof
+msgid "Statement of Facts"
+msgstr "بيان الوقائع"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,help:mg_maritime_documents.field_mg_maritime_document__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"الحالة بحسب الأنشطة\n"
+"متأخر: انقضى تاريخ الاستحقاق\n"
+"اليوم: موعد النشاط اليوم\n"
+"مخطط: أنشطة مستقبلية."
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields.selection,name:mg_maritime_documents.selection__mg_maritime_document_type__kind__stowage
+msgid "Stowage Plan"
+msgstr "خطة التستيف"
+
+#. module: mg_maritime_documents
+#: model_terms:ir.ui.view,arch_db:mg_maritime_documents.document_form
+msgid "Submit for Approval"
+msgstr "إرسال للاعتماد"
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:114
+msgid "Supply the complete document title and content for review."
+msgstr "أدخل عنوان المستند ومحتواه الكامل للمراجعة."
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields.selection,name:mg_maritime_documents.selection__mg_maritime_document_type__kind__tally
+msgid "Tally Sheet"
+msgstr "كشف حصر البضائع"
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/security.py:78
+msgid "The artifact must retain the exact controlled source."
+msgstr "يجب أن يحتفظ الملف بمصدره الخاضع للرقابة المحدد."
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:215
+msgid "The configured issuing authority is outside its effective dates."
+msgstr "صلاحية الإصدار المهيأة خارج فترة سريانها."
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:222
+msgid "The represented approver must hold document approval authority."
+msgstr "يجب أن يحمل المعتمد المُمثل صلاحية اعتماد المستندات."
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/shipment.py:16
+msgid "The shipment projection is created only by controlled issuance."
+msgstr "يُنشأ ربط مستند الشحنة من إجراء الإصدار الخاضع للرقابة فقط."
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/shipment.py:41
+msgid "The shipment projection must use the single private controlled source artifact."
+msgstr "يجب أن يستخدم ربط مستند الشحنة الملف الخاص الوحيد للمصدر الخاضع للرقابة."
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:112
+msgid "The source port call must belong to this voyage."
+msgstr "يجب أن تنتمي زيارة الميناء المصدر إلى هذه الرحلة."
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:110
+msgid "The source voyage must use this vessel."
+msgstr "يجب أن تستخدم رحلة المصدر هذه السفينة."
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:286
+msgid "The stored issued artifact is missing or its checksum changed."
+msgstr "الملف الصادر المحفوظ مفقود أو تغيرت بصمته."
+
+#. module: mg_maritime_documents
+#. odoo-python
+#: code:addons/mg_maritime_documents/models/document.py:297
+msgid "This document already has a successor version."
+msgstr "لهذا المستند إصدار لاحق بالفعل."
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__title
+msgid "Title"
+msgstr "العنوان"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__type_id
+msgid "Type"
+msgstr "النوع"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,help:mg_maritime_documents.field_mg_maritime_document__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "نوع النشاط الاستثنائي في السجل."
+
+#. module: mg_maritime_documents
+#: model_terms:ir.ui.view,arch_db:mg_maritime_documents.document_pdf
+msgid "UTC"
+msgstr "التوقيت العالمي المنسق"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document_type__version
+msgid "Version"
+msgstr "الإصدار"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__vessel_id
+msgid "Vessel"
+msgstr "السفينة"
+
+#. module: mg_maritime_documents
+#: model_terms:ir.ui.view,arch_db:mg_maritime_documents.document_pdf
+msgid "Vessel:"
+msgstr "السفينة:"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__voyage_id
+msgid "Voyage"
+msgstr "الرحلة"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,field_description:mg_maritime_documents.field_mg_maritime_document__website_message_ids
+msgid "Website Messages"
+msgstr "رسائل الموقع الإلكتروني"
+
+#. module: mg_maritime_documents
+#: model:ir.model.fields,help:mg_maritime_documents.field_mg_maritime_document__website_message_ids
+msgid "Website communication history"
+msgstr "سجل التواصل عبر الموقع الإلكتروني"
+
+#. module: mg_maritime_documents
+#: model_terms:ir.ui.view,arch_db:mg_maritime_documents.document_pdf
+msgid "· Authority version"
+msgstr "· إصدار الصلاحية"
+
+#. module: mg_maritime_documents
+#: model_terms:ir.ui.view,arch_db:mg_maritime_documents.document_pdf
+msgid "· Revision"
+msgstr "· الإصدار"
+
+#. module: mg_maritime_documents
+#: model_terms:ir.ui.view,arch_db:mg_maritime_documents.document_pdf
+msgid "· Voyage:"
+msgstr "· الرحلة:"
+

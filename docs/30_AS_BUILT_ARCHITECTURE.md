@@ -1,10 +1,12 @@
-# Source / As-Built Architecture — MG-SP00 through MG-SP06
+# Source / As-Built Architecture — MG-SP07 In Progress
 
 **Brief:** maritime-only MG-MMS19, 2026-12-02. **Repository:** public fork
 `yalnajjar2/odoo1`. **Current feature branch:**
-`feature/mg-mms19-sp06-general-cargo`, retaining the SP00–SP05 feature history. SP06 native verification is pending in document26.
+`feature/mg-mms19-sp07-port-agency-documents`, based on owner-merged SP06 and
+current target6e90cf7ccdc26623fbbe9b0894df340c31d502f3. SP07 is In Progress.
 **Vendor source:** actual Community19 at
-`aa255c890a231708f4b16a467edf9a8235b0020a`. Work does not deploy production.
+`6e90cf7ccdc26623fbbe9b0894df340c31d502f3` includes the owner upstream merge.
+Custom development does not modify vendor/core files or deploy production.
 
 ## Preserved domain identities
 
@@ -12,7 +14,9 @@ Earlier logistics addons remain on disk and retain their records. `mg.vessel`,
 `mg.voyage`, `mg.shipment`, `mg.location`, shared policy/audit/history and analytic
 links remain the same models/tables/IDs. New maritime wrappers use `_inherit`
 and add necessary specialized models. Legacy land/container/land-dependent
-accounting bundles remain outside the sixteen-addon maritime manifest profile.
+accounting bundles remain outside the18-addon SP07 maritime manifest profile. The16-addon description
+below records the retained SP06 baseline; SP07 adds the two modules described in
+`sp07_design.md`.
 
 | Physical addon | Delivered responsibility |
 |---|---|

@@ -22,3 +22,4 @@ subprocess.run([
     str(target / "bin/python"), "-m", "pip", "install", "--no-cache-dir",
     "-r", str(requirements), f"psycopg2-binary=={psycopg_version}",
 ], check=True)
+subprocess.run([sys.executable, str(root / 'scripts/runtime_pdf_setup.py')], check=True)

@@ -162,3 +162,14 @@ b0c2618214359ab052043ac6d062a12fa6ff7859; five domain workflows377/377 and
 foundation62/62. See document26 and sp06_verification.md for exact fingerprints,
 run URLs and the scoped acceptance boundary. Enterprise/Odoo.sh, owner UAT,
 time-phased re-stow and later domain capabilities are not accepted by this slice.
+
+## 19.0.7.0.0 — SP07 In Progress
+
+Adds native port appointments, PDA/FDA sources, immutable independent accounting
+review and native bill/payment drilldown. Reuses port calls, locations and voyage
+events for filed NOR/SOF/service facts. Adds configured maritime document
+authority versions, independent issuance, real QWeb PDFs and retained version/
+cancellation history with one canonical shipment attachment. The maritime
+manifest closure is18 addons; retained mixed closure is23. Arabic catalogs cover
+501 distinct SP07 terms from native export. No production/Enterprise/Odoo.sh or
+owner UAT acceptance is implied. Final source-bound verification is pending.

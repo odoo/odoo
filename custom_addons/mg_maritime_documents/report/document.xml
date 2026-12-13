@@ -1,0 +1,41 @@
+<odoo>
+  <template id="artifact_layout">
+    <html><head><meta charset="utf-8"/><style>
+      body { color:#102A43; font-family:'DejaVu Sans',sans-serif; font-size:12pt; margin:20px; }
+      .brand {color:#087E95; font-size:10pt; letter-spacing:1px;}
+      h1 {border-bottom:3px solid #C6A36A; padding-bottom:12px;}
+      .content {white-space:pre-wrap; line-height:1.6; padding:20px 0;}
+      .meta {color:#334155; font-size:10pt; padding:6px 0;}
+      .foot {border-top:1px solid #C6A36A; padding-top:10px; font-size:9pt;}
+    </style></head><body><t t-out="body"/></body></html>
+  </template>
+  <record id="action_document_pdf" model="ir.actions.report">
+    <field name="name">Controlled Maritime Document</field><field name="model">mg.maritime.document</field>
+    <field name="report_type">qweb-pdf</field><field name="report_name">mg_maritime_documents.document_pdf</field>
+    <field name="report_file">mg_maritime_documents.document_pdf</field>
+  </record>
+  <template id="document_pdf">
+    <html><head><meta charset="utf-8"/><style>
+      body { color:#102A43; font-family: sans-serif; font-size:12pt; }
+      .brand {color:#087E95; font-size:10pt; letter-spacing:1px;}
+      h1 {border-bottom:3px solid #C6A36A; padding-bottom:12px;}
+      .content {white-space:pre-wrap; line-height:1.6; padding:20px 0;}
+      .meta {color:#334155; font-size:10pt; padding:6px 0;}
+      .foot {border-top:1px solid #C6A36A; padding-top:10px; font-size:9pt;}
+    </style></head><body><main>
+      <t t-foreach="docs" t-as="doc"><div class="article" t-att-data-oe-model="doc._name" t-att-data-oe-id="doc.id" t-att-dir="'rtl' if doc.issue_payload['document_language'] == 'ar_001' else 'ltr'">
+        <t t-set="p" t-value="doc.issue_payload"/>
+        <div class="brand" t-out="p['company_identity']['name']"/>
+        <h1 t-out="p['title']"/>
+        <div class="meta"><span t-out="p['name']"/> · Revision <span t-out="p['revision']"/></div>
+        <div class="meta">Vessel: <span t-out="p['source_labels']['vessel']"/> · Voyage: <span t-out="p['source_labels']['voyage'] or '—'"/></div>
+        <div class="meta">Shipment: <span t-out="p['source_labels']['shipment'] or '—'"/></div>
+        <div class="content" t-out="p['content']"/>
+        <div class="foot"><span t-out="p['authority']['name']"/> · Authority version <span t-out="p['authority']['version']"/><br/>
+          <span t-out="p['authority']['reference']"/><br/>
+          <span t-out="p['issue_actor_name']"/> · <span t-out="p['issue_time_utc']"/> UTC
+        </div>
+      </div></t>
+    </main></body></html>
+  </template>
+</odoo>

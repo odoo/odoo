@@ -146,3 +146,20 @@ bound to their authorized allocation. Certified stability/stress/lashing and
 specialist dangerous-goods approval remain external authorities. Legal document
 issuance and complete financial cargo profitability belong to later tracked
 phases; no test result promotes those capabilities to Verified or Accepted.
+
+## MG-SP07 implementation boundary
+
+SP07 is In Progress until its complete native release gates are recorded. The
+controlled document catalog classifies all required maritime kinds, but uses
+one approved-content QWeb template; jurisdiction-specific typed legal forms
+and official port/FAL exchanges are Not Implemented. Enterprise Documents/Sign
+are Blocked pending licensed source/access. No digital signature, negotiable
+eBL, official clearance or provider integration is claimed. Port-service facts
+append observations; automatic legal laytime interpretation is SP08.
+
+Agency finance uses whole-bill/payment references only. Partial allocations,
+refund/credit-note settlement amendments, global treasury authorization, budget
+control and full voyage financial closing are Not Implemented here. A closed
+case is an internal reviewed association, not bank execution or a second ledger.
+New retained source facts and files must be included in native DB plus matching
+filestore backup/restore rehearsal before release acceptance.

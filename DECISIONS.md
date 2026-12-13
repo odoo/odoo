@@ -197,3 +197,33 @@ CI fetches the current tree and the one exact released baseline commit, rather
 than the complete upstream Odoo history. The baseline commit/tree/blob guards
 remain mandatory. Browser scripts use the actual Odoo19 OWL SelectMenu and
 exercise native new-form saves rather than silently substituting API creation.
+
+## ADR25 · Port agency references remain distinct from the native ledger
+
+Reuse mg.voyage.port.call, mg.location and mg.voyage.event. New agency
+appointment/PDA/FDA models are versioned approval sources, with shared parent
+revisions and complete source/captured-vessel scope. Estimate/claim amounts and
+registered-payment references never create a second expense, bank confirmation
+or available-budget balance. Independent accounting review captures accessible
+posted native bills and registered native payments, and detects subsequent
+changes before case close. Whole-invoice/payment association has a database
+unique constraint; partial allocation and global treasury control are later
+financial slices. Operational port facts can be reported without financial
+approval, retain actual and native recording clocks, and cannot be overwritten.
+
+## ADR26 · Controlled maritime versions preserve one original PDF artifact
+
+A specialized controlled document is necessary for vessel/voyage/port/shipment
+sources and configured issuing-authority versions. Retain mg.shipment.document
+as an immutable projection to the same attachment when a shipment applies;
+legacy uploaded documents keep their original validation. Never duplicate bytes
+to bypass an attachment constraint. A configured issuer differs from the maker;
+approval freezes content. Native QWeb/wkhtmltopdf creates the real PDF once,
+using captured approved data and a self-contained report layout. Exact report
+identity selects that layout; public context cannot grant issuance or rendering.
+Downloads return stored bytes, and revisions/cancellation retain predecessor
+files. A PDF supplies no negotiable eBL or digital-signature claim.
+
+The native renderer is a pinned, checksum-verified public wkhtmltopdf package in
+the disposable development runtime. No binary, vendor patch or system install
+is committed. Enterprise/Odoo.sh verify their provided runtime separately.

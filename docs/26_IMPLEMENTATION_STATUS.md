@@ -1,6 +1,9 @@
 # 26 · MG-MMS implementation status
 
-Controlling brief: 2026-12-02. Current delivery scope is **MG-SP05**, retaining the verified MG-SP00 / MG-SP01 / MG-SP02 / MG-SP03 / MG-SP04 baseline.
+Controlling brief: 2026-12-02. Current work is **MG-SP07 — In Progress**, retaining owner-merged SP05 and SP06.
+The18-addon maritime suite now includes port agency and controlled documents.
+Targeted native tests have run, but complete SP07 release gates are pending; see
+`sp07_design.md`. Earlier evidence below remains bound to its named source.
 Statuses apply to the stated capability, not to every requirement bearing the
 same module name. No status is Accepted without business-owner UAT.
 

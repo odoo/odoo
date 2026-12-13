@@ -33,3 +33,15 @@ For each future slice, first refine its requirement IDs in `docs/requirements.js
 then implement models, rules, workflows, native views, integration, meaningful
 tests and documentation. Do not mark a capability complete because its module
 name appears in the planned dependency graph.
+
+## MG-SP07 active implementation
+
+In Progress: native mg_port_agency and mg_maritime_documents added to the actual
+18-addon suite. Targeted workflows include independent appointment/PDA/FDA
+approval, original native bill/payment references and immutable accounting
+review; retained voyage port-service facts; configured document issue, actual
+QWeb PDF, one shipment projection and preserved correction/cancellation history.
+Next gates: complete closure clean/upgrade/mixed regression, native new-form
+checks, physical competing appointment/issue/revision races, released-source
+preservation and actual EN/AR desktop/mobile workflows. No phase beyond SP07
+is reclassified by these implementation steps.

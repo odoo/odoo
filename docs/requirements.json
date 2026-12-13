@@ -1171,12 +1171,18 @@
       "title": "Agency appointment and port event workflow",
       "phase": "MG-SP07",
       "module": "mg_port_agency",
-      "model": "planned port call / SOF",
+      "model": "mg.voyage.port.call / mg.voyage.event / mg.port.agency.appointment",
       "business_rule": "Appointment/arrival/clearance/NOR/SOF/pilot/tug/berth/handling/services reference voyage and agent.",
       "acceptance": "Event time order and actor/evidence are reviewable without pretending official port exchange.",
-      "test_ids": [],
-      "status": "Not Implemented",
-      "evidence": []
+      "test_ids": [
+        "TestAgency.test_appointment_approval_and_activation",
+        "TestAgency.test_port_service_fact_uses_retained_event_without_financial_approval",
+        "TestAgency.test_nor_fact_and_service_time_order"
+      ],
+      "status": "In Progress",
+      "evidence": [
+        "docs/sp07_design.md"
+      ]
     },
     {
       "id": "MG-REQ-15-003",
@@ -1184,12 +1190,19 @@
       "title": "PDA FDA advances and reconciliation",
       "phase": "MG-SP07",
       "module": "mg_port_agency",
-      "model": "planned agency account / standard purchase/move/payment",
+      "model": "mg.port.pda / mg.port.fda / native account.move and account.payment",
       "business_rule": "Estimate→review→approval→advance→service→final→variance→settlement links agent/vessel/voyage/port with standard finance.",
       "acceptance": "PDA/FDA versions explain differences, prevent duplicate recognized cost and retain advance reconciliation.",
-      "test_ids": [],
-      "status": "Not Implemented",
-      "evidence": []
+      "test_ids": [
+        "TestAgency.test_native_bill_review_and_case_closure",
+        "TestAgency.test_registered_advance_retains_native_facts_without_bank_claim",
+        "TestAgency.test_whole_native_bill_cannot_be_counted_in_two_claims",
+        "TestAgency.test_independent_finance_cannot_review_hidden_native_bill"
+      ],
+      "status": "In Progress",
+      "evidence": [
+        "docs/sp07_design.md"
+      ]
     },
     {
       "id": "MG-REQ-15-004",
@@ -1236,12 +1249,18 @@
       "title": "Controlled maritime document lifecycle",
       "phase": "MG-SP07",
       "module": "mg_maritime_documents",
-      "model": "planned document version",
+      "model": "mg.maritime.document / mg.maritime.document.type",
       "business_rule": "Number/version/draft/approval/authority/sign/amend/cancel/replace/archive preserve issuer and source evidence.",
       "acceptance": "Unauthorized legal issuance fails; new revision preserves original and replacement/cancellation lineage.",
-      "test_ids": [],
-      "status": "Not Implemented",
-      "evidence": []
+      "test_ids": [
+        "TestControlledDocuments.test_independent_successor_replaces_old_version",
+        "TestControlledDocuments.test_cancellation_preserves_original_artifact",
+        "TestControlledDocuments.test_maker_and_unconfigured_issuer_denied"
+      ],
+      "status": "In Progress",
+      "evidence": [
+        "docs/sp07_design.md"
+      ]
     },
     {
       "id": "MG-REQ-17-002",
@@ -1249,12 +1268,18 @@
       "title": "Maritime document catalog and QWeb",
       "phase": "MG-SP07",
       "module": "mg_maritime_documents",
-      "model": "planned QWeb reports / attachments",
+      "model": "native QWeb / ir.attachment / mg.shipment.document projection",
       "business_rule": "Charter/recap/booking/instructions/BL/waybill/manifest/mate/NOR/SOF/tally/survey/stowage/order/LOI/protest/damage/clearance/BDN/origin templates honor jurisdiction/authority.",
       "acceptance": "Generated PDF uses approved data/version/private access; PDF is not claimed electronic negotiable BL.",
-      "test_ids": [],
-      "status": "Not Implemented",
-      "evidence": []
+      "test_ids": [
+        "TestControlledDocuments.test_native_pdf_and_single_shipment_artifact",
+        "TestControlledDocuments.test_direct_native_report_cannot_rerender_issued_document",
+        "TestControlledDocuments.test_arabic_pdf_keeps_approved_unicode_and_language"
+      ],
+      "status": "In Progress",
+      "evidence": [
+        "docs/sp07_design.md"
+      ]
     },
     {
       "id": "MG-REQ-18-001",

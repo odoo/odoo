@@ -52,3 +52,18 @@ Tally business fields are `occurred_at`, `event_type` (loading/discharging), fin
 Public `action_file()` performs source-authorized filing in an open operational lifecycle. `action_create_correction(reason)` returns a native form action for a new draft; `action_correction()` opens the reason dialog. Clients cannot set previous_id or revision themselves. Corrections keep allocation/kind/event time and replace only the effective filed head upon filing. Unlike the SP05 report ingest endpoint, no cargo-tally UUID retry or offline-delivery acknowledgement is claimed. Read permitted state and handle failed/contested transactions explicitly rather than manufacturing another effect. Stored attachments require a saved draft and the original private source authority.
 
 Both cargo observation types optionally accept same-voyage/company port_call_id provenance. Native web_save may send attachment_ids=[] on a new form; this exact no-op is accepted. Nonempty attachment creation commands remain rejected until the source has a saved, authorized identity.
+
+## SP07 native public actions
+
+All actions run under the authenticated Odoo actor's ACL, company and full
+source/vessel rules. Appointment action_submit/action_approve/action_activate,
+PDA/FDA approvals, FDA action_record_accounting_review/action_close and document
+action_issue/action_new_revision/action_cancel/action_download are typed ORM
+methods. Raw state, policy-routing voyage, authority snapshots, file bindings,
+issue clocks and creator writes cannot substitute for these methods.
+
+The configured Odoo19 JSON-2 gateway is the future external transport; native
+web-client /web/dataset calls in browser tests are ordinary Odoo UI traffic,
+not a separately implemented provider API. There is no new external controller,
+provider credential or claimed bank/eBL integration in this slice. Private
+underscore helpers are internal and must never become RPC authorization flags.

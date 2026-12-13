@@ -115,7 +115,11 @@ class TestCargoTally(CargoFixture, TransactionCase):
         discharge = self._tally(cargo, event_type='discharging', weight_tonnes=30, package_count=6)
         with self.assertRaises(ValidationError), self.cr.savepoint():
             discharge.action_file()
-        load = self._tally(cargo, weight_tonnes=25, package_count=5)
+        # Keep the load event within the clock already known by the earlier
+        # received discharge. Creating it with a later wall clock must not
+        # require rewriting that discharge beyond its immutable receipt time.
+        load = self._tally(cargo, weight_tonnes=25, package_count=5,
+                           occurred_at=discharge.occurred_at)
         load.action_file()
         with self.assertRaises(ValidationError), self.cr.savepoint():
             discharge.action_file()

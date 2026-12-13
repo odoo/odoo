@@ -35,6 +35,15 @@ class Attachment(models.Model):
         """Server-private extension point for higher-level maritime domains."""
         return MARITIME_MODELS
 
+    @api.model
+    def _mg_visible_attachment_parents(self, model_name):
+        """Original-actor source query; extensions may include archived evidence.
+
+        Keep ACL and global company/vessel rules. This never elevates file bytes
+        or makes a public context flag an authorization mechanism.
+        """
+        return self.env[model_name]._search(Domain.TRUE)
+
     def _mg_maritime_source_map(self):
         # The native attachment implementation similarly reads SECURITY_FIELDS
         # under elevation before checking the original actor's parent access.
@@ -73,7 +82,7 @@ class Attachment(models.Model):
                     continue
                 model = self.env[model_name]
                 if model.has_access('read'):
-                    visible = model._search(Domain.TRUE)
+                    visible = self._mg_visible_attachment_parents(model_name)
                     alternatives.append(Domain('res_model', '=', model_name) & Domain('res_id', 'in', visible))
                 if model_name in ('maintenance.equipment', 'maintenance.request'):
                     field = 'mg_vessel_id' if model_name == 'maintenance.equipment' else 'equipment_id.mg_vessel_id'
