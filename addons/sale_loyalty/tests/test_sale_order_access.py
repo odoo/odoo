@@ -34,6 +34,7 @@ class TestSaleOrderInvoicingUserAccess(TestSaleCouponCommon):
 
     def test_gift_card_count_not_readable_by_invoicing_user(self):
         order = self._order_with_gift_cards(quantity=2)
+        order.action_confirm()
         # Start with a clean cache so the read below goes through the
         # invoicing user's own access rights instead of reusing a value
         # cached under another user.

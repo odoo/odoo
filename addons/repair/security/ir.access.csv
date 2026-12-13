@@ -5,3 +5,5 @@ access_repair_tag_user,Repair Tags user,repair.tags,stock.group_stock_user,crud,
 access_repair_service_line,Repair Service Line,repair.service.line,stock.group_stock_user,crud,
 access_repair_consumption_warning,Repair Consumption Warning,repair.consumption.warning,stock.group_stock_user,crud,
 access_repair_consumption_warning_line,Repair Consumption Warning Line,repair.consumption.warning.line,stock.group_stock_user,cru,
+sale_order_repair_rule,Repair User Orders,sale.order,stock.group_stock_user,ru,"[('repair_order_ids', '!=', False)]"
+sale_order_line_repair_rule,Repair User Order Lines,sale.order.line,stock.group_stock_user,ru,"[('order_id.repair_order_ids', '!=', False)]"

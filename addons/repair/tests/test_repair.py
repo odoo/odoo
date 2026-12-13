@@ -1110,6 +1110,30 @@ class TestRepair(TestRepairCommon):
         self.assertEqual(so_part_line.product_uom_qty, 0)
         self.assertEqual(so_service_line.product_uom_qty, 0)
 
+    def test_stock_user_edit_quoted_repair_order(self):
+        """A user with only Inventory User rights must be able to open the quotation of a
+        repair order and to edit its parts and services, which updates the quotation."""
+        stock_user = self.env['res.users'].create({
+            'name': 'Stock User',
+            'login': 'repair_stock_user',
+            'group_ids': [Command.set([self.env.ref('stock.group_stock_user').id])],
+        })
+        repair_order = self._create_repair_order_with_moves_and_services()
+        repair_order.action_create_sale_order()
+        sale_order = repair_order.sale_order_id
+        so_part_line = sale_order.order_line.filtered(lambda l: l.product_id == self.product_product_11)
+        so_service_line = sale_order.order_line.filtered(lambda l: l.product_id == self.product_order_repair)
+
+        sale_order.with_user(stock_user).read(['name'])
+        sale_order.order_line.with_user(stock_user).read(['product_uom_qty'])
+
+        repair_order = repair_order.with_user(stock_user)
+        repair_order.move_ids.write({'product_uom_qty': 3.0})
+        repair_order.repair_service_line_ids.write({'quantity': 4.0})
+
+        self.assertEqual(so_part_line.product_uom_qty, 3.0)
+        self.assertEqual(so_service_line.product_uom_qty, 4.0)
+
     def test_warranty_sets_repair_service_sale_order_line_price_to_zero(self):
         repair_order = self._create_repair_order_with_moves_and_services()
         repair_order.action_create_sale_order()

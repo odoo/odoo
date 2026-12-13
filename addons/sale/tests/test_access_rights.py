@@ -114,6 +114,25 @@ class TestAccessRights(SaleCommon, MailCommon):
             composer.action_send_and_print()
 
     @mute_logger('odoo.addons.base.models.ir_access')
+    def test_access_sales_person_invoicing(self):
+        """Test the access rights of a salesperson restricted to their own documents
+        who also has invoicing rights."""
+        self.sale_user2.group_ids += self.env.ref("account.group_account_invoice")
+        SaleOrder = self.env["sale.order"].with_user(self.sale_user2)
+        so_as_salesperson = SaleOrder.browse(self.sale_order.id)
+
+        # Salesperson can't see the quotation of another salesperson
+        self.assertNotIn(self.sale_order, SaleOrder.search([]))
+        with self.assertRaises(AccessError):
+            so_as_salesperson.read()
+
+        # Salesperson can see the confirmed SO of another salesperson, as it can be invoiced
+        self.sale_order.action_confirm()
+        self.assertIn(self.sale_order, SaleOrder.search([]))
+        so_as_salesperson.read()
+        so_as_salesperson.order_line.read()
+
+    @mute_logger('odoo.addons.base.models.ir_access')
     def test_access_portal_user(self):
         """Test portal user's access rights."""
         SaleOrder = self.env["sale.order"].with_user(self.user_portal)
