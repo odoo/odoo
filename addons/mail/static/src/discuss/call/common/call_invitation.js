@@ -9,8 +9,9 @@ import {
 import { getCallActionComponent } from "@mail/discuss/call/common/call_action_list";
 import { CallPreview } from "@mail/discuss/call/common/call_preview";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
+import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 
-import { Component, computed, proxy, signal, types, useProps } from "@odoo/owl";
+import { Component, computed, proxy, signal, types } from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
@@ -26,8 +27,8 @@ export class CallInvitation extends Component {
         this.getCallActionComponent = getCallActionComponent;
         this.rtc = useService("discuss.rtc");
         this.store = useService("mail.store");
-        this.props = useProps({
-            channel: types.instanceOf(this.store["discuss.channel"]),
+        this.props = usePropsPlus({
+            channel: propStatic(types.instanceOf(this.store["discuss.channel"])),
         });
         this.state = proxy({
             activateCamera: 0,

@@ -7,19 +7,10 @@ import { CountryFlag } from "@mail/core/common/country_flag";
 import { MessageHighlightPlugin } from "@mail/core/common/message_highlight_plugin";
 import { RenameThreadPlugin } from "@mail/core/common/rename_thread_plugin";
 import { useThreadActions } from "@mail/core/common/thread_actions";
-import { useHover } from "@mail/utils/common/hooks";
+import { propStatic, useHover, usePropsPlus } from "@mail/utils/common/hooks";
 import { isEventHandled } from "@web/core/utils/misc";
 
-import {
-    Component,
-    computed,
-    providePlugins,
-    proxy,
-    signal,
-    t,
-    useProps,
-    usePlugin,
-} from "@odoo/owl";
+import { Component, computed, providePlugins, proxy, signal, t, usePlugin } from "@odoo/owl";
 
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { localization } from "@web/core/l10n/localization";
@@ -53,8 +44,8 @@ export class ChatWindow extends Component {
         super.setup(...arguments);
         this.ancestors = useAncestors({ inChatWindow: true });
         this.store = useService("mail.store");
-        this.props = useProps({
-            chatWindow: t.instanceOf(this.store.ChatWindow),
+        this.props = usePropsPlus({
+            chatWindow: propStatic(t.instanceOf(this.store.ChatWindow)),
             right: t.number().optional(),
         });
         providePlugins([RenameThreadPlugin]);

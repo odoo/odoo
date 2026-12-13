@@ -22,7 +22,7 @@
                         </div>
                     </div>
                     <div class="o-discuss-CallInvitation-cameraPreview" t-att-class="{'o-opened': this.state.showCameraPreview}">
-                        <CallPreview activateCamera="this.state.activateCamera" activateMicrophone="this.state.activateMicrophone" onSettingsChanged="(settings) => this.onCallSettingsChanged(settings)"/>
+                        <CallPreview activateCamera.signal="this.state.activateCamera" activateMicrophone.signal="this.state.activateMicrophone" onSettingsChanged="(settings) => this.onCallSettingsChanged(settings)"/>
                     </div>
                 </div>
             </div>
