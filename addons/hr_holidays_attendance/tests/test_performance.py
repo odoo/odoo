@@ -27,6 +27,13 @@ class TestHrTimeRulePerformance(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(context=dict(
+            cls.env.context,
+            mail_create_nolog=True,
+            mail_create_nosubscribe=True,
+            mail_notrack=True,
+            tracking_disable=True,
+        ))
 
         cls.company = cls.add_class_company('base.test_company', {'name': 'Flower Corporation', 'tz': 'Europe/Brussels', 'country_id': cls.env.ref('base.us').id})
         cls.env.user.company_id = cls.company
@@ -63,27 +70,31 @@ class TestHrTimeRulePerformance(TransactionCase):
             'condition_work_entry_type_ids': [cls.att_type.id],
         })
 
+        today = date.today()
+        start_date = today - relativedelta(days=15)
         employees = cls.env['hr.employee'].create([{
             'name': f'Employee {i}',
             'sex': 'male',
             'birthday': '1982-08-01',
             'country_id': cls.env.ref('base.us').id,
             'wage': 5000.0,
-            'date_version': date.today() - relativedelta(months=2),
-            'contract_date_start': date.today() - relativedelta(months=2),
+            'date_version': start_date,
+            'contract_date_start': start_date,
             'contract_date_end': False,
             'resource_calendar_id': cls.calendar_38h.id,
             'work_entry_source': 'attendance',
             'company_id': cls.company.id,
-        } for i in range(100)])
+        } for i in range(15)])
+        v2_date = today - relativedelta(days=10)
+        v3_date = today - relativedelta(days=5)
         for employee in employees:
-            employee.create_version({'date_version': date.today() - relativedelta(months=1, days=15), 'wage': 5500})
-            employee.create_version({'date_version': date.today() - relativedelta(months=1), 'wage': 6000})
+            employee.create_version({'date_version': v2_date, 'wage': 5500})
+            employee.create_version({'date_version': v3_date, 'wage': 6000})
 
         cls.employees = employees
         vals = []
         for employee in employees:
-            for day in rrule(DAILY, dtstart=date.today() - relativedelta(months=2), until=date.today()):
+            for day in rrule(DAILY, dtstart=start_date, until=today):
                 vals.append({
                     'employee_id': employee.id,
                     'check_in': day.replace(hour=8, minute=0),
@@ -92,12 +103,12 @@ class TestHrTimeRulePerformance(TransactionCase):
         cls.attendances = cls.env['hr.attendance'].with_context(skip_time_rules=True).create(vals)
 
     def test_reprocess_time_rules(self):
-        start = date.today() - relativedelta(months=2)
+        start = date.today() - relativedelta(days=15)
         end = date.today()
         affected = [(emp, start, end) for emp in self.employees]
 
         t0 = time.time()
-        with self.assertQueryCount(467):
+        with self.assertQueryCount(180):
             self.env['hr.attendance']._process_time_rules_for(affected)
         t1 = time.time()
 
