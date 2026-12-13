@@ -142,3 +142,34 @@ versions do not create a parallel price list, exchange-rate table or ledger.
 | Report correction / planning capture wizards | Transient source-authorized dialogs, not persistent transaction substitutes. |
 
 All new operation/evidence links use native company consistency and restricted deletion. `mg.voyage.cargo` remains canonical; no `mg.voyage.cargo.allocation` shadow table is introduced.
+
+## MG-SP06 General Cargo source schema — In Progress
+
+| Model / fields | Source and integrity contract |
+|---|---|
+| `mg.shipment`: `maritime_cargo` | Explicit General Cargo/Breakbulk opt-in, False for retained records; does not invent loading or ownership. |
+| Shipment parties/terms | Existing customer/shipper/consignee plus `notify_party_id`, optional `fixture_id`, `freight_basis`, `freight_terms`, `customs_reference`, `stowage_plan_reference`; no parallel contacts or commercial invoice generator. |
+| Shipment cargo links | `cargo_allocation_ids`, `maritime_allocation_count`, `maritime_planning_locked`; retained `mg.voyage.cargo` source identity and commitment-aware planned-term lock. |
+| `mg.shipment.line` | Existing `product_id`, `quantity`, `uom_id`, `gross_weight` in kg, `volume` in m³ and hazardous/UN fields; additive `net_weight_kg`, native `package_type_id`, `package_count`, metre dimensions, `stowage_factor`, `handling_instructions`, `dg_class`, `condition_notes`, `package_ids`. |
+| `mg.cargo.package` | Required source line, derived shipment/company, line-unique `reference`, positive `piece_count`, gross/netkg, volumem³, metre dimensions and marks. Private carried-cargo detail; no native stock ownership/valuation operation. |
+| `mg.voyage.cargo` | Existing planned `weight_tonnes`/`volume_m3`; additive `shipment_line_id`, same-vessel `hold_id`/`hatch_id`, `planned_package_count` and `stowage_reference`. Source-line and hold limits aggregate within one voyage. |
+| Allocation operational projection | `has_filed_tally`, loaded/discharged/onboard weight tonnes and package counts from actor-accessible effective filed tally heads. These are nonstored cargo observations, not financial or inventory balances. |
+| `mg.cargo.tally` | Retained allocation source; event_type loading/discharging, `occurred_at`, positive finite `weight_tonnes`, nonnegative integral `package_count`, remarks, draft/filed and immutable revision/predecessor/reason. |
+| `mg.cargo.survey` | Allocation-bound condition/damage/shortage/securing; reference, required findings description, optional native surveyor, nonnegative affected tonnes/packages; same protected filing/correction evidence boundary. |
+| Observation clocks/evidence | Source-derived company/vessel/voyage/shipment; server name/receipt/filing actor/time; factual creation `recorded_at`; `filed_evidence`, JSON snapshot and SHA256. No client-supplied state/authority/lineage. |
+| Tally/survey correction wizards | Transient source-specific dialog with required reason. Typed action creates a new draft; old filed facts/bytes remain permanent. |
+
+One tonne equals 1000 kg. Package records carry total mass/volume for that detail, not a price or implicit stock-unit conversion. File/model presence is not verification: document26 records final native acceptance and the installed field registry is authoritative.
+
+### SP06 captured scope and native observation creation
+
+`mg.approval.request.mg_cargo_scope_vessel_ids` and the voyage evidence mixin's
+same-named M2M store the vessel scope captured by their private typed factories.
+They remain immutable when a current shipment/fixture is detached. Empty rows
+from before SP06 stay unknown; no retrospective vessel scope is invented.
+Tally/survey optional `port_call_id` binds only a same-voyage/company call and
+preserves stated provenance in correction snapshots. Native creation
+`recorded_at` is the concrete model's `create_date`; server `received_at` and
+name remain required in the ORM, while form validation defers generation to
+that protected factory. An exact empty `attachment_ids` list is a native UI
+no-op; nonempty creation commands are rejected until the source is saved.

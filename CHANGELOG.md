@@ -53,3 +53,9 @@ Added native Voyage Control Center bridge, independent passage/port execution, p
 SP05 local evidence:281 clean /281 upgrade /311 mixed methods,0/0; actual released-source preservation, physical-backend races and36 bilingual responsive forms passed. Review: https://github.com/yalnajjar2/odoo1/pull/8. Remote CI and Enterprise/UAT boundaries are recorded in document26.
 
 SP05 remote CI: all five workflows passed; four cumulative workflows311/311 and foundation62/62. The historical SP04 validator accepts additive maritime bridges while retaining required-module and forbidden-profile guards. Final proof details in document26.
+
+## 19.0.6.0.0 — MG-SP06 general cargo · verified common-code slice
+
+Additive native cargo/package/hold planning, immutable chronological load/discharge and survey evidence, reasoned corrections and private stored files. Whole-source company/vessel scope protects current and captured history. Customer cargo creates no owned stock or financial ledger; operational completion does not infer shipment delivery or financial close. Native new-form identity/receipt fields are generated on the protected server path. Final-source installation, upgrade, mixed-profile, preservation, concurrency and bilingual workflow evidence are recorded in document26. Enterprise/Odoo.sh and owner UAT remain separate gates.
+
+SP06 final proof:346 clean/346 upgrade/377 mixed local methods,0/0; source preservation, four PostgreSQL races,24 bilingual forms/8 dialogs/2 Kanban and six remote workflows passed on the frozen application bytes. No Enterprise/Odoo.sh, owner UAT or production release is implied.

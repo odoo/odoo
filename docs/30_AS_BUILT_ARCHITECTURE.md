@@ -1,8 +1,8 @@
-# As-Built Architecture — MG-SP00 through MG-SP04
+# Source / As-Built Architecture — MG-SP00 through MG-SP06
 
 **Brief:** maritime-only MG-MMS19, 2026-12-02. **Repository:** public fork
 `yalnajjar2/odoo1`. **Current feature branch:**
-`feature/mg-mms19-sp04-chartering-estimation`, retaining the SP00–SP03 feature history.
+`feature/mg-mms19-sp06-general-cargo`, retaining the SP00–SP05 feature history. SP06 native verification is pending in document26.
 **Vendor source:** actual Community19 at
 `aa255c890a231708f4b16a467edf9a8235b0020a`. Work does not deploy production.
 
@@ -12,7 +12,7 @@ Earlier logistics addons remain on disk and retain their records. `mg.vessel`,
 `mg.voyage`, `mg.shipment`, `mg.location`, shared policy/audit/history and analytic
 links remain the same models/tables/IDs. New maritime wrappers use `_inherit`
 and add necessary specialized models. Legacy land/container/land-dependent
-accounting bundles remain outside the fifteen-addon maritime closure.
+accounting bundles remain outside the sixteen-addon maritime manifest profile.
 
 | Physical addon | Delivered responsibility |
 |---|---|
@@ -30,7 +30,8 @@ accounting bundles remain outside the fifteen-addon maritime closure.
 | `mg_chartering` | Native CRM/Sales fixture binding, independent approval, guarded fixing and native invoicing boundary; SP04 Verified for the stated SP04 common-code slice |
 | `mg_voyage_estimation` | Commercial studies, captured FX, TCE policies, versioned forecasts/scenarios and accessible posted analytic actuals; SP04 Verified for the stated SP04 common-code slice |
 | `mg_voyage_control` | SP05 voyage/leg/port execution, versioned daily reports and immutable operational/planning evidence; local common-code verification in document26 |
-| `mg_maritime_suite` | Installation composition of these implemented domains; no placeholder capability modules |
+| `mg_general_cargo` | SP06 shipment/line/package, retained hold allocation, filed tally/survey lineage and complete cargo-source scope; source implementation under native verification |
+| `mg_maritime_suite` | Installation composition of these domains; no future placeholder capability modules |
 
 Actual manifests and the installed registry are authoritative. The generated
 [dependency graph](08_MODULE_DEPENDENCIES.md), [dictionary](09_DATA_DICTIONARY.md)
@@ -165,3 +166,24 @@ this provisional implementation label in [status](26_IMPLEMENTATION_STATUS.md).
 Planned terms → shared approval snapshot; typed actual/report changes → separate locked operations revision; configured readiness → immutable facts/hash; approved study → immutable versioned planning evidence; administrative review → immutable close/reopen evidence. Report draft → filed bytes/facts → reasoned linked correction. UUID replay authorizes the source before returning the existing identity. Global company/vessel/current-parent scope applies, and planning retains the original source-estimate scope.
 
 Native view/actions use scoped maritime design tokens and real records. The package adds no independent ledger, fuel balance, provider service or offline database. Current verification is the root-coordinated release record in document26; later-domain and target-platform acceptance remain explicit requirements.
+
+## MG-SP06 cargo source and effective facts
+
+The sixteenth custom addon, `mg_general_cargo`, extends retained shipment/line/voyage-allocation identities and existing vessel holds/hatches. Native stock package type is a reference master, not permission to record customer-carried cargo as company inventory. New physical-package detail remains attached to a source line; planned allocation weights are tonnes while source/package weights are kg.
+
+Plan edits lock connected voyage first, then shipment/vessel sources, and preserve committed material terms. Typed tally/survey facts use the operational revision. Filed observation snapshots and private binary bindings are immutable; a reasoned successor remains draft until filing. Effective tally projections select filed correction-chain heads only, replacing one old contribution exactly once. They introduce no stock quant, valuation, journal entry or settlement.
+
+Global complete-source visibility joins company, voyage/vessel, shipment and optional commercial scope without recursive domain expansion. A shared A+B shipment cannot disclose its combined terms or observation/file history to an A-only actor. Source helper metadata elevation never supplies hidden quantities or file bytes. The manifest-derived 16-addon graph is acyclic; installation/upgrade, security, preservation, races and bilingual workflow outcomes remain separate root evidence. Future port/document/claims/technical/finance/integration modules remain tracked capability boundaries, not delivered empty addons.
+
+SP06 compatibility hardening captures whole-cargo vessel scope on new approval
+and evidence histories, retains archived assigned assets in authorization,
+serializes both ends of source rebinding and validates chronological tally
+prefixes. Native web_save creates new observations through protected server
+identity/receipt generation and accepts only an empty evidence-list no-op.
+The final native browser rehearsal passed24 EN/AR desktop/mobile forms,
+8 correction dialogs and2 actual-record Kanban views, plus real independent
+approval, private evidence upload/download/freeze, loading correction,
+discharge creation and operational completion. Four physical PostgreSQL races
+passed against the same final16-addon hash. Full installation/upgrade,
+mixed-profile and preservation results remain in document26; those gates are
+not inferred from the browser evidence.

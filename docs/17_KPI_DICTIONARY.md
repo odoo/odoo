@@ -90,3 +90,16 @@ Actuals can be restricted or unconfigured. Accessible results are not a claim th
 SP05 adds auditable inputs rather than the eight SP18 dashboards. A port call's observed turnaround is `actual_departure − actual_arrival`; incomplete calls have no completed duration. Passage elapsed time uses its actual endpoints. Reports expose observed fuel, distance and ROB with source clocks and explicit position presence. A report observation is not verified bunker consumption or a reconciled stock balance.
 
 No fleet-day utilization, standardized fuel-efficiency, accounting closing-time or budget-variance KPI is declared implemented merely because these fields exist. Corrections must use the latest filed lineage while preserving prior versions; aggregating every filed revision would double count the same observation. Financial close time must not use administrative close history as a substitute. Future KPI implementations must state verified source selection, version, period and missing-data policy and receive their own tests.
+
+## MG-SP06 cargo operational projections
+
+These are per-allocation operational quantity projections, not the full cargo-profitability or delivery-performance dashboards. Status remains subject to final native proof in document26.
+
+| Measure | Formula/source | Period, exclusions and owner |
+|---|---|---|
+| Recorded loaded tonnes/packages | Sum loading observations among effective filed heads | All accessible filed events for one allocation; draft/superseded revisions excluded; Cargo operations |
+| Recorded discharged tonnes/packages | Sum discharging observations among effective filed heads | Same source scope; cannot exceed effective loading; Cargo operations |
+| Recorded onboard tonnes/packages | Effective loaded − effective discharged | Operational observations only, not stock ownership/valuation or certified ROB; Cargo operations |
+| Filed-fact availability | Whether any effective filed tally exists | Distinguishes absence of filed observations from a positive operational quantity; Cargo operations |
+
+A draft correction does not change any projection. On replacement filing, subtract the old effective head and add the new one exactly once. Do not sum line kg, allocation tonnes and repeated sequential-voyage quantities as one fleet quantity. Shipping performance, shortage/claim economics, financial cargo profitability and aggregated throughput require separately specified period/denominator/source rules in later reporting phases.

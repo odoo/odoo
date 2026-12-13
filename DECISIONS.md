@@ -152,3 +152,48 @@ A higher-level mg_voyage_control depends on commercial estimation without adding
 ## ADR20 · Execution and report facts do not manufacture financial completion
 
 Actual vessel exclusivity is checked independently of planned reservations. Executed identity cannot return to draft. Filed reports and bytes are permanent with linked correction revisions and source-authorized UUID replay. Readiness is configured administrative evidence; planning baselines consume approved estimates and administrative close captures review. None creates a financial budget balance, journal entry, technical certification or offline client.
+
+## ADR21 · General cargo remains customer property
+
+The additive mg_general_cargo bridge inherits existing shipment, shipment-line,
+voyage-cargo, hold and hatch identities. Native stock.package.type classifies
+packages; cargo registration creates no stock ownership, quants or accounting.
+Source weights use kilograms, allocations and observations use metric tonnes.
+Managed cargo requires explicit technical source limits and stowage references.
+Zero package capacity is zero; unclassified legacy records are not backfilled
+with fabricated technical plans or actual observations.
+
+## ADR22 · Cargo observations are immutable chronological evidence
+
+Planned allocation quantities remain separate from effective filed tally heads.
+Corrections append linked drafts and replace effective facts only when filed.
+Every chronological prefix must have a nonnegative on-board balance; events at
+the same stated timestamp aggregate without inventing order from database IDs.
+Known tally facts guard operational completion even on an unclassified legacy
+allocation. This does not mark the shipment delivered or create financial close.
+
+## ADR23 · Whole cargo scope follows current and captured authority
+
+Shipment confidentiality covers every participating vessel and contractual
+source. The finite domain uses pre-cargo voyage rules to prevent recursion.
+Approval and readiness history capture their vessel scope when created, so
+later detachment cannot expose historical multi-vessel terms. Existing history
+is not assigned invented captured scope. Archived assigned assets stay in the
+authorization set. Source rebinding locks and revises both old and new shipment
+rows; independent PostgreSQL races must verify repeatable-read protection.
+Native system callers retain their existing ORM authority, while ordinary users
+retain operational role and company/vessel checks. Unrelated native attachments
+retain their standard behavior.
+
+## ADR24 · Verification binds actual source boundaries
+
+Released-source preservation extracts and hashes the exact reviewed SP05 Git
+blobs before installing that isolated baseline. It binds the current target
+fingerprint immediately before loading target addons and checks the same bytes
+through upgrade and verification. X2many IDs compare as membership sets to
+avoid native cache insertion order being mistaken for a migration change;
+scalar values, clocks, approval JSON/hashes and file bytes remain exact.
+CI fetches the current tree and the one exact released baseline commit, rather
+than the complete upstream Odoo history. The baseline commit/tree/blob guards
+remain mandatory. Browser scripts use the actual Odoo19 OWL SelectMenu and
+exercise native new-form saves rather than silently substituting API creation.

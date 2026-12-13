@@ -279,3 +279,67 @@ Final CI commit: `35f2b23188355747dbb73a0d744f43df86b1f06b`. The earlier impleme
 The user reported the older SP05 request conflicting with19.0. A real merge at target52d73ea5c9532529ca629e1a073db3ac3f8abf75 identified55 unmerged paths. The resolution retains the target's canonical15-addon bridge, removes the competing unmerged foundational implementation and adapts its useful native posted-GL close/reopen regression. MG-SP06 is excluded. The canonical maritime implementation fingerprint remains unchanged; fresh mixed validation and GitHub state are recorded in [the resolution note](sp05_pr6_resolution.md) and [structured evidence](evidence/sp05-pr6-resolution.json).
 
 Fresh PR6 repair validation:312 clean-install and312 upgrade methods,0/0, across20 custom addons andall18 test-bearing modules. The15-addon runtime code remains identical to the completed SP05 implementation; the additional method strengthens the optional legacy accounting-profile closing guard. [Actual repair validation](evidence/sp05-pr6-validation.json).
+
+## MG-SP06 · General Cargo · 2026-12-13
+
+The stated operational common-code slice is **Verified** locally and in actual
+GitHub Actions. No owner UAT is Accepted; licensed Enterprise/Odoo.sh and
+production release remain independent gates.
+
+Continues from the repaired PR6, owner-merged as
+`fa77dbf3aea3be4d1a9ae73b7b70287406239034`. The additive
+`mg_general_cargo` bridge reuses shipment, line, voyage allocation, hold and
+hatch identities. Customer-carried packages and observations create no owned
+inventory, valuation, parallel ledger or inferred shipment delivery.
+
+| Gate | Status | Executed evidence |
+|---|---|---|
+| SP06-DOMAIN | Verified | Explicit managed cargo, kg/tonne conversion, bounded source/package/hold planning, technical references and protected committed terms |
+| SP06-FACTS | Verified | Immutable chronological load/discharge and survey facts, effective filed correction heads, native creation/receipt/filing clocks and preserved stored bytes |
+| SP06-SCOPE | Verified | Whole-source company/vessel/fixture scope, archived assigned assets, captured historical scope, private files and source-authorized native/import/JSON-2 paths |
+| SP06-INSTALL | Verified |16-addon clean installation346 methods,0 failures/0 errors; all14 test-bearing modules executed |
+| SP06-UPGRADE | Verified |All16 addons upgraded;346 methods,0/0, same frozen source |
+| SP06-COMPAT | Verified |Both-suite21-addon local upgrade/regression377 methods,0/0, all19 test-bearing modules; remote clean and upgrade377/377 |
+| SP06-RACE | Verified |Four distinct physical PostgreSQL races: allocation capacity, stale destination after rebinding, loading bounds and one correction lineage |
+| SP06-PRESERVE | Verified |Exact released SP05 source274 verified blobs/15-addon baseline; old-source installation and real workflows upgraded with IDs/authority/clocks/snapshots/bytes preserved and no fabricated cargo/financial facts |
+| SP06-UI | Verified |24 EN/AR desktop/mobile native forms,8 correction dialogs,2 real-record Kanban views; actual independent approval,76-byte private upload/download/freeze, correction, new discharge and operational completion; zero page errors |
+| SP06-CI | Verified |Six workflows passed onb0c2618214359ab052043ac6d062a12fa6ff7859; SP02–SP06 each377 clean/377 upgrade, foundation62/62; SP06 additionally passed physical races and released-source preservation |
+| SP06-EE/UAT | Blocked |Licensed Enterprise/Odoo.sh, owner acceptance and independently approved production release remain separate gates |
+
+Application commit: `b0c2618214359ab052043ac6d062a12fa6ff7859`.
+Canonical16-addon fingerprint:
+`97c59c4afde92f648649c931687451c48ba16daf6d21a87c742363005e09ad22`.
+Full21-addon regression fingerprint:
+`59b1dc31d7d895170f4d68b6f6be9f75a6e02856b4fa845930f42ba88355a1a4`.
+The actual released-SP05 baseline was35f2b23188355747dbb73a0d744f43df86b1f06b,
+treeee836d7bdd8efff9665fdb7ca4a2ec53167e10fd. Every final local proof binds
+the same frozen16-addon source; mixed regression additionally binds all legacy
+addons. Later documentation and CI checkout optimization retain those bytes.
+
+[Draft PR#9](https://github.com/yalnajjar2/odoo1/pull/9) targets19.0 without
+modifying the default branch or production databases. Review:
+[SP06 verification](sp06_verification.md), [validation](evidence/sp06-validation.json),
+[mixed regression](evidence/sp06-mixed-result.json),
+[physical races](evidence/sp06-concurrency.json),
+[released-source preservation](evidence/sp06-preservation.json),
+[native browser workflow](evidence/sp06-ui.json),
+[actual remote CI](evidence/sp06-ci-result.json).
+
+Native creation rehearsal found and corrected generated identity/receipt fields
+blocking unsaved forms, and native empty evidence collections being rejected.
+Server-required values remain protected; only an exact empty collection is a
+create no-op and attachment commands remain rejected. The dedicated regression
+is included among65 cargo methods. Prior345/376-method source results are not
+substituted for these final gates.
+
+Browser cleanup archived synthetic accounts/policy/company/assets and removed
+private credentials/actions. Native stock and financial counts stayed unchanged
+at zero. Screenshots remain local gitignored review artifacts. Planning totals
+remain10 tonnes/10 packages while effective loading/discharge are9/9 and onboard
+is zero; these are test observations, not production transactions or accounting.
+
+Per-voyage aggregate planning does not implement time-phased hold reuse or
+operational re-stow optimization. Controlled legal documents/PDA/FDA, laytime,
+bunker valuation, scheduled PMS, complete maritime finance/close and encrypted
+offline capture remain later tracked capabilities. See document28. MG-SP07 is
+the next planned slice; no placeholder port/document addon is installed.

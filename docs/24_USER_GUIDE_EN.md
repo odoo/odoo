@@ -220,3 +220,13 @@ Start/complete sea passages and arrive/depart port calls from their individual r
 Prepare a vessel-report draft with its actual event time, type and readings. Explicitly mark whether coordinates are an observed position; unknown position is not a measured0/0. Save the draft before adding private stored binary evidence. File to freeze facts/files. For a correction, open the correction action on the latest filed revision, give a reason and complete the new linked draft; the original remains intact. Files also lock at financial handover.
 
 Managers may capture an approved-estimate budget basis or forecast with a reason. Each version retains its source, currency and values; this does not reserve money or post accounting. Fuel/ROB readings are observations, not reconciled stock or recognized costs. Administrative review/close evidence does not certify complete financial closing or statutory readiness. This slice has no offline client.
+
+## MG-SP06 General Cargo and holds
+
+Use the existing shipment/line/voyage-allocation identities. Select customer, shipper, consignee and notify party from native contacts, and commodity/product, units and package type from native Odoo masters. Physical packages describe customer-carried cargo; creating them does not make the goods company-owned inventory.
+
+Record line/package mass in kilograms and voyage allocation/tally mass in metric tonnes: 1 tonne = 1000 kg. Volumes use m³, dimensions metres and package counts integral pieces. Select the same vessel's hold/hatch and explicit stowage evidence. Do not exceed the source line or configured hold limits. Complete the native shipment routing requirements before planning. Configured capacities do not replace approved stability/stress software or the master's decision.
+
+Save a loading/discharging observation as draft before uploading private binary evidence. Filing preserves its facts, actor/time and bytes. Discharged weight and packages cannot exceed effective loading. Correct a filed observation through a reasoned successor: the old head remains effective while its correction is draft, and a filed replacement substitutes its quantities without deleting history. Never reset a filed observation or rewrite its source binding.
+
+Condition/damage/shortage/securing observations are evidence, not claim recognition, settlement or technical certification. Shared cargo requires complete vessel/commercial scope; an ID or file URL does not grant access. Financial handover/closure freezes new operational/file changes. Actual runtime verification and owner acceptance are recorded separately in document26.

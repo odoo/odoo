@@ -84,3 +84,11 @@ Preserve existing voyage/leg/cargo/event/report IDs and native XML IDs. New voya
 The report uniqueness definition becomes voyage/type/event-time/revision, while company/UUID and correction-successor constraints apply to new identity/history. Run duplicate/integrity preflight on a restored staging database and resolve approved data issues without deleting source records. An unchanged legacy voyage with absent new optional commercial terms retains its genuine existing material approval payload; new terms require ordinary reapproval.
 
 Run the genuine released-SP04 source preservation harness before staging promotion; verify live approval, activated agreement, fixed fixture/approved study, native private bytes and legacy report facts survive. Runtime evidence is recorded separately. Legal-entity changes are not a migration shortcut: a created voyage's company is permanent. Use a separately reviewed migration for real legal transfers rather than rewriting history.
+
+## MG-SP05 → MG-SP06 additive cargo upgrade
+
+Retain `mg.shipment`, `mg.shipment.line`, `mg.voyage.cargo`, vessel hold/hatch/crane and native product/partner/unit/package-type identities. A maritime opt-in defaults False for existing shipments. Do not derive a new source line/hold/stowage reference, package count, loading tally, survey or technical approval from an old shipment-level allocation. Existing kg and tonne fields retain their units; the upgrade must not multiply persisted weights in place.
+
+Rehearse against the actual released-SP05 source and compare existing executing voyage approvals/requests/decisions, leg/port actuals, filed report clocks and evidence bytes, immutable planning/readiness/close history and stable external IDs. New SP06 tables/fields must appear through native module installation/upgrade while legacy facts stay unchanged. Resolve genuine preflight inconsistencies through a reviewed mapping; do not delete or renumber records to satisfy a new constraint.
+
+A future production conversion to explicit managed cargo requires owner-approved source mapping and real technical data. It is not authorized by this disposable fixture rehearsal. Preserve the database and filestore together for rollback; no new local draft, secret or production file belongs in Git.

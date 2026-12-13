@@ -96,3 +96,11 @@ remain separate requirements. See [dictionary](09_DATA_DICTIONARY.md),
 Daily fuel/ROB figures are reported observations: they create no `stock.move`, valued inventory entry or fuel expense. `mg.voyage.budget` and `mg.voyage.forecast` capture approved SP04 commercial study values with original currency/authority; neither maintains a reservation, commitment, available-budget balance or accounting actual. Shared planning and execution revisions are transaction-control counters, not financial postings.
 
 `mg.voyage.close` is immutable administrative review evidence. The maritime-only suite does not claim invoice/accrual/agent advance/bunker/claim completeness or recognized Voyage P&L. When separately installed, the retained legacy accounting bridge keeps its own existing close guards. Native Accounting/Analytic remains authoritative; full maritime dimensions and financial close are SP15, budget/treasury lifecycle SP16.
+
+## MG-SP06 carried-cargo accounting boundary
+
+General Cargo quantities describe goods carried for a customer. Creating a shipment line, physical-package record, allocation, loading/discharging tally or survey does not create company-owned stock, a stock valuation layer, a customer receivable or a journal entry. Native company inventory for fuel, spare parts and stores remains separate. Cargo damage/shortage evidence does not recognize or settle a commercial/insurance claim.
+
+Source weights in kilograms are converted explicitly to allocation/tally metric tonnes for operational checks. This conversion is not a financial unit-price, tax or currency conversion. Effective loading less discharge is an operational cargo quantity; it is not the general ledger or an independent inventory-valuation balance. Future invoice/cost/claim recognition must link these source identities to standard Accounting without adding operational quantities as expenses or revenues again.
+
+The commercial fixture and native Sales order remain the sole delivered billing path. Cargo filing/correction must not manufacture financial approval, alter an approved original study or recalculate posted accounting. Full cargo profitability and approved damage-claim recognition remain later financial/claims phases.

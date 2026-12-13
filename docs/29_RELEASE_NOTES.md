@@ -146,3 +146,19 @@ This note describes source changes. Executed outcomes, source/artifact hashes an
 SP05 local verification:281 clean/281 upgrade/311 mixed methods,0/0; actual preservation/concurrency and36 bilingual responsive native forms passed. Remote CI and final review evidence: document26.
 
 SP05 final CI: five workflows passed on35f2b23188355747dbb73a0d744f43df86b1f06b; SP02–SP05 each311/311, foundation62/62,0/0, source hashes and physical races matched local evidence.
+
+## 19.0.6.0.0 — MG-SP06 general cargo common-code slice
+
+Adds native cargo/package/hold planning, immutable chronological loading,
+discharging and survey evidence, reasoned corrections, captured source scope
+and private stored files over existing operational identities. Customer cargo
+creates no owned inventory or parallel financial ledger. New observations use
+protected server identity/receipt generation and native form saves.
+
+Actual final outcomes:346 clean/346 upgrade/377 mixed local methods,0/0;
+released-source preservation, four physical races and24 bilingual native forms,
+8 correction dialogs and2 Kanban views passed. Six remote workflows passed on
+b0c2618214359ab052043ac6d062a12fa6ff7859; five domain workflows377/377 and
+foundation62/62. See document26 and sp06_verification.md for exact fingerprints,
+run URLs and the scoped acceptance boundary. Enterprise/Odoo.sh, owner UAT,
+time-phased re-stow and later domain capabilities are not accepted by this slice.

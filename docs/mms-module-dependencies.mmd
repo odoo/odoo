@@ -6,6 +6,7 @@ flowchart LR
     mail --> mg_logistics_core
     maintenance --> mg_vessel
     mg_chartering --> mg_voyage_estimation
+    mg_general_cargo --> mg_maritime_suite
     mg_logistics_approval --> mg_maritime_core
     mg_logistics_approval --> mg_maritime_governance
     mg_logistics_approval --> mg_voyage
@@ -30,10 +31,11 @@ flowchart LR
     mg_vessel_management --> mg_chartering
     mg_vessel_management --> mg_maritime_suite
     mg_voyage --> mg_maritime_core
-    mg_voyage_control --> mg_maritime_suite
+    mg_voyage_control --> mg_general_cargo
     mg_voyage_estimation --> mg_voyage_control
     product --> mg_shipment
     sale_crm --> mg_chartering
     sale_management --> mg_chartering
+    stock --> mg_general_cargo
     stock --> mg_vessel
     web --> mg_maritime_dashboard

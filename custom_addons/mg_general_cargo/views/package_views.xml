@@ -1,0 +1,203 @@
+<odoo>
+    <record id="cargo_line_form" model="ir.ui.view">
+        <field name="name">mg.shipment.line.general.cargo.form</field>
+        <field name="model">mg.shipment.line</field>
+        <field name="arch" type="xml">
+            <form string="General Cargo Line" class="o_mg_cargo_control">
+                <sheet>
+                    <field name="maritime_planning_locked" invisible="1"/>
+                    <div class="o_mg_cargo_heading">
+                        <span class="o_mg_cargo_eyebrow">MAJESTIC GLOBAL · CARGO LINE</span>
+                        <h1>
+                            <field name="name" readonly="maritime_planning_locked"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Cargo Identity">
+                            <field name="shipment_id" readonly="id or maritime_planning_locked"/>
+                            <field name="company_id" readonly="1"/>
+                            <field name="product_id" readonly="maritime_planning_locked"/>
+                            <field name="quantity" readonly="maritime_planning_locked"/>
+                            <field name="uom_id" readonly="maritime_planning_locked"/>
+                            <field name="package_type_id" readonly="maritime_planning_locked"/>
+                            <field name="package_count" readonly="maritime_planning_locked"/>
+                        </group>
+                        <group string="Weight, Volume and Dimensions">
+                            <field name="gross_weight" string="Gross Weight (kg)" readonly="maritime_planning_locked"/>
+                            <field name="net_weight_kg" readonly="maritime_planning_locked"/>
+                            <field name="volume" string="Volume (m³)" readonly="maritime_planning_locked"/>
+                            <field name="length_m" readonly="maritime_planning_locked"/>
+                            <field name="width_m" readonly="maritime_planning_locked"/>
+                            <field name="height_m" readonly="maritime_planning_locked"/>
+                            <field name="stowage_factor" readonly="maritime_planning_locked"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Cargo Packages">
+                            <field name="package_ids" context="{'default_shipment_line_id': id}" invisible="not id" readonly="maritime_planning_locked">
+                                <list editable="bottom" open_form_view="1">
+                                    <field name="maritime_planning_locked" column_invisible="True"/>
+                                    <field name="reference" readonly="maritime_planning_locked"/>
+                                    <field name="piece_count" readonly="maritime_planning_locked"/>
+                                    <field name="gross_weight_kg" readonly="maritime_planning_locked"/>
+                                    <field name="net_weight_kg" optional="show" readonly="maritime_planning_locked"/>
+                                    <field name="volume_m3" readonly="maritime_planning_locked"/>
+                                    <field name="length_m" optional="hide" readonly="maritime_planning_locked"/>
+                                    <field name="width_m" optional="hide" readonly="maritime_planning_locked"/>
+                                    <field name="height_m" optional="hide" readonly="maritime_planning_locked"/>
+                                    <field name="marks" optional="hide" readonly="maritime_planning_locked"/>
+                                </list>
+                            </field>
+                            <div class="o_mg_cargo_note">Save the cargo line before registering its packages. Package weights are recorded in kilograms; voyage allocation weights are recorded in metric tonnes.</div>
+                        </page>
+                        <page string="Handling and Condition">
+                            <group>
+                                <field name="handling_instructions" readonly="maritime_planning_locked"/>
+                                <field name="condition_notes" readonly="maritime_planning_locked"/>
+                            </group>
+                            <group string="Dangerous Goods References">
+                                <field name="hazardous" readonly="maritime_planning_locked"/>
+                                <field name="un_number" invisible="not hazardous" readonly="maritime_planning_locked"/>
+                                <field name="dg_class" invisible="not hazardous" readonly="maritime_planning_locked"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="cargo_line_list" model="ir.ui.view">
+        <field name="name">mg.shipment.line.general.cargo.list</field>
+        <field name="model">mg.shipment.line</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="shipment_id"/>
+                <field name="name"/>
+                <field name="product_id" optional="show"/>
+                <field name="quantity"/>
+                <field name="uom_id"/>
+                <field name="package_count"/>
+                <field name="gross_weight" string="Gross Weight (kg)"/>
+                <field name="net_weight_kg" optional="show"/>
+                <field name="volume" string="Volume (m³)"/>
+                <field name="hazardous" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="cargo_line_search" model="ir.ui.view">
+        <field name="name">mg.shipment.line.general.cargo.search</field>
+        <field name="model">mg.shipment.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="shipment_id"/>
+                <field name="product_id"/>
+                <filter name="dangerous_goods" string="Dangerous Goods" domain="[('hazardous','=',True)]"/>
+                <group>
+                    <filter name="by_shipment" string="Shipment" context="{'group_by':'shipment_id'}"/>
+                    <filter name="by_product" string="Commodity" context="{'group_by':'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_cargo_lines" model="ir.actions.act_window">
+        <field name="name">General Cargo Lines</field>
+        <field name="res_model">mg.shipment.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="cargo_line_list"/>
+        <field name="search_view_id" ref="cargo_line_search"/>
+        <field name="domain">[('shipment_id.maritime_cargo','=',True)]</field>
+    </record>
+    <record id="cargo_line_action_list" model="ir.actions.act_window.view">
+        <field name="sequence">10</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="cargo_line_list"/>
+        <field name="act_window_id" ref="action_cargo_lines"/>
+    </record>
+    <record id="cargo_line_action_form" model="ir.actions.act_window.view">
+        <field name="sequence">20</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="cargo_line_form"/>
+        <field name="act_window_id" ref="action_cargo_lines"/>
+    </record>
+    <record id="cargo_package_form" model="ir.ui.view">
+        <field name="name">mg.cargo.package.form</field>
+        <field name="model">mg.cargo.package</field>
+        <field name="arch" type="xml">
+            <form string="Cargo Package" class="o_mg_cargo_control">
+                <sheet>
+                    <field name="maritime_planning_locked" invisible="1"/>
+                    <div class="o_mg_cargo_heading">
+                        <span class="o_mg_cargo_eyebrow">MAJESTIC GLOBAL · PACKAGE REGISTER</span>
+                        <h1>
+                            <field name="reference" readonly="maritime_planning_locked"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Cargo Binding">
+                            <field name="shipment_line_id" readonly="(id or maritime_planning_locked) or maritime_planning_locked"/>
+                            <field name="shipment_id" readonly="1"/>
+                            <field name="company_id" readonly="1"/>
+                            <field name="piece_count" readonly="maritime_planning_locked"/>
+                        </group>
+                        <group string="Recorded Package Dimensions">
+                            <field name="gross_weight_kg" readonly="maritime_planning_locked"/>
+                            <field name="net_weight_kg" readonly="maritime_planning_locked"/>
+                            <field name="volume_m3" readonly="maritime_planning_locked"/>
+                            <field name="length_m" readonly="maritime_planning_locked"/>
+                            <field name="width_m" readonly="maritime_planning_locked"/>
+                            <field name="height_m" readonly="maritime_planning_locked"/>
+                        </group>
+                    </group>
+                    <group string="Marks and Identification">
+                        <field name="marks" nolabel="1" readonly="maritime_planning_locked"/>
+                    </group>
+                    <div class="o_mg_cargo_note">This package belongs to customer transport cargo. Registering it does not create a company-owned stock package or inventory valuation.</div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="cargo_package_list" model="ir.ui.view">
+        <field name="name">mg.cargo.package.list</field>
+        <field name="model">mg.cargo.package</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="reference"/>
+                <field name="shipment_id"/>
+                <field name="shipment_line_id"/>
+                <field name="piece_count"/>
+                <field name="gross_weight_kg"/>
+                <field name="net_weight_kg" optional="show"/>
+                <field name="volume_m3"/>
+                <field name="length_m" optional="hide"/>
+                <field name="width_m" optional="hide"/>
+                <field name="height_m" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="cargo_package_search" model="ir.ui.view">
+        <field name="name">mg.cargo.package.search</field>
+        <field name="model">mg.cargo.package</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="reference"/>
+                <field name="shipment_id"/>
+                <field name="shipment_line_id"/>
+                <group>
+                    <filter name="by_shipment" string="Shipment" context="{'group_by':'shipment_id'}"/>
+                    <filter name="by_line" string="Cargo Line" context="{'group_by':'shipment_line_id'}"/>
+                    <filter name="by_company" string="Company" context="{'group_by':'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_cargo_packages" model="ir.actions.act_window">
+        <field name="name">Cargo Package Register</field>
+        <field name="res_model">mg.cargo.package</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="cargo_package_list"/>
+        <field name="search_view_id" ref="cargo_package_search"/>
+    </record>
+</odoo>

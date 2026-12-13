@@ -12,7 +12,7 @@ need owner setup.
 
 ## Business capability
 
-This cumulative release implements the MG-SP00/SP01 foundation, SP02 governance/security, SP03 vessel agreements and the stated SP04 chartering/estimation slice. It preserves earlier models
+This cumulative release implements the MG-SP00/SP01 foundation, SP02 governance/security, SP03 vessel agreements the stated SP04 chartering/estimation slice and SP05 operational voyage/report slice. It preserves earlier models
 but does not claim parity with Veson, DNV or AMOS. Benchmark research supplies
 public functional patterns only; no proprietary code/design has been copied.
 
@@ -128,3 +128,21 @@ New reports/corrections and attachment edits stop at financial handover/closure;
 ### SP05 observed presentation limits
 
 The retained native report model has no human display-name field, so breadcrumbs may show its technical model/ID; the form heading is localized. The inherited voyage statusbar follows native selection order, placing the appended Planned label after Approved even though guarded workflow actions require planning before submission. These presentation items do not change state-transition authorization and remain UX followups.
+
+## MG-SP06 cargo scope and pending acceptance
+
+The stated General Cargo operational common-code slice is Verified by actual native install/upgrade, mixed-profile, security, preservation, concurrency, bilingual workflow and six CI results. This is not complete-product or owner acceptance.
+
+Physical-package, planned hold-allocation and effective tally quantities describe customer-carried cargo. They are not company inventory ownership, a certified stability/stress/lashing calculation, a claim recognition engine or a second financial/stock ledger. Technical master limits are configured references; unknown/zero limits do not imply unlimited certified capacity. Legacy shipments are not automatically converted to explicit managed cargo or assigned invented package/hold/actual observations.
+
+Complete document issuance/eBL, PDA/FDA/agency settlement, laytime, insurance claims recognition, bunker valuation, scheduled PMS, full maritime costing/close and encrypted offline capture remain their later tracked phases. Native Enterprise/Odoo.sh, actual providers and owner UAT remain separate gates.
+
+### Remaining cargo capabilities
+
+Time-phased hold reuse across sequential port calls and operational re-stow
+optimization are **Not Implemented**. Current planning applies source/hold/ship
+limits to aggregate allocations within one voyage; actual observations remain
+bound to their authorized allocation. Certified stability/stress/lashing and
+specialist dangerous-goods approval remain external authorities. Legal document
+issuance and complete financial cargo profitability belong to later tracked
+phases; no test result promotes those capabilities to Verified or Accepted.
