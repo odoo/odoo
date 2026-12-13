@@ -172,8 +172,20 @@ def main():
         '--db_user', os.environ.get('MG_DB_USER', 'mg_test'), '-d', database])
     with Registry(database).cursor() as cr:
         admin = api.Environment(cr, SUPERUSER_ID, {'tracking_disable': True, 'no_reset_password': True})
+        def normalise_relations(records):
+            # X2many IDs represent membership. Native pre-commit caches may
+            # retain insertion order while a fresh registry uses model _order.
+            # Actual clocks, payload strings and scalar values stay exact.
+            for model, rows in records.items():
+                relation_names = {name for name in FIELDS[model]
+                    if admin[model]._fields[name].type in ('one2many', 'many2many')}
+                for row in rows:
+                    for name in relation_names:
+                        row[name] = sorted(row[name])
+            return records
         def capture(refs):
-            return {model: json.loads(json.dumps(admin[model].browse(ids).read(FIELDS[model]), default=str)) for model, ids in refs.items()}
+            return normalise_relations({model: json.loads(json.dumps(
+                admin[model].browse(ids).read(FIELDS[model]), default=str)) for model, ids in refs.items()})
         if args.mode == 'seed':
             if 'mg.voyage.port.call' not in admin or 'mg.cargo.tally' in admin:
                 raise RuntimeError('Seed must use genuine SP05 models before SP06 cargo facts.')
@@ -271,7 +283,16 @@ def main():
             print(json.dumps({'database': database, 'seeded_genuine_sp05_workflows': True})); return 0
         state = json.loads(args.state.read_text())
         if state['database'] != database: raise RuntimeError('Preserved source snapshot belongs to another database.')
-        if capture(state['refs']) != state['before']:
+        state['before'] = normalise_relations(state['before'])
+        after = capture(state['refs'])
+        if after != state['before']:
+            differences = [{'model': model, 'id': old['id'], 'field': key,
+                'before': old[key], 'after': new.get(key)}
+                for model in state['before']
+                for old, new in zip(state['before'][model], after[model])
+                for key in old if old[key] != new.get(key)]
+            (ROOT / '.runtime/sp06-preservation-diff.json').write_text(
+                json.dumps(differences, indent=2) + '\n')
             raise AssertionError('Source IDs, physical clocks, authority, snapshots or private metadata changed across upgrade.')
         voyage = admin['mg.voyage'].browse(state['voyage_id']); report = admin['mg.voyage.noon.report'].browse(state['report_id'])
         attachment = admin['ir.attachment'].browse(state['attachment_id']); voyage._require_approved()

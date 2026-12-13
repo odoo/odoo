@@ -297,7 +297,9 @@ try {
         await page.locator('.o_list_view').waitFor({timeout:30000});
         await page.locator('.o_list_button_add:visible').first().click();
         await page.locator('.o_mg_cargo_heading').waitFor();
-        await page.locator('[name="event_type"] select').selectOption('discharging');
+        // Odoo19 renders SelectionField with its native OWL SelectMenu.
+        await page.locator('[name="event_type"] .o_select_menu_toggler').first().click();
+        await page.locator('.o_field_selection_menu').getByText('Discharging',{exact:true}).click();
         await page.locator('[name="weight_tonnes"] input').fill('9');
         await page.locator('[name="weight_tonnes"] input').press('Tab');
         await page.locator('[name="package_count"] input').fill('9');
@@ -358,7 +360,10 @@ try {
     } finally {await context.close();}
     result.passed=true;
 } catch(error) {
-    result.error={name:error.name,message:error.message};throw error;
+    result.error={name:error.name,message:error.message};
+    const page=browser.contexts().at(-1)?.pages().at(-1);
+    if(page)await screenshot(page,'failed-workflow-state').catch(()=>{});
+    throw error;
 } finally {
     try {
         result.custom_source_sha256=await sourceFingerprint(fixture.custom_modules);
