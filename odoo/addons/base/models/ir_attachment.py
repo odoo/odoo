@@ -400,7 +400,7 @@ class IrAttachment(models.Model):
 
         _logger.info("filestore gc %d checked, %d removed", checked, removed)
 
-    @api.depends('store_fname', 'db_datas', 'name')
+    @api.depends('store_fname', 'db_datas')
     def _compute_raw(self):
         for attach in self:
             if attach.store_fname:
@@ -960,6 +960,8 @@ class IrAttachment(models.Model):
         if binary_fields_changed:
             self._invalidate_binary_fields()
         res = super().write(vals)
+        if 'name' in vals and 'raw' not in vals:
+            self.invalidate_recordset(['raw'])
         if binary_fields_changed:
             self._invalidate_binary_fields()
         if 'url' in vals or 'type' in vals:
