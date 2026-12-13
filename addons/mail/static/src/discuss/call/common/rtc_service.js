@@ -1255,7 +1255,7 @@ export class Rtc extends Record {
             toRaw(session)._raw,
             param2
         );
-        if (!this.logs) {
+        if (!this.logs?.entriesBySessionId) {
             return;
         }
         let sessionEntry = this.logs.entriesBySessionId[session.id];

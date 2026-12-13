@@ -1790,3 +1790,45 @@ test("camera turns on without blur when the blur model fails", async () => {
     await waitFor("button[title='Stop camera']");
     await expect.waitForSteps(["warn: Blur model unavailable", "blur model closed"]);
 });
+
+async function startCallAndGetRtc() {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const env = await start();
+    await openDiscuss(channelId);
+    await click("[title='Start Call']");
+    await contains(".o-discuss-Call");
+    return env.services["discuss.rtc"];
+}
+
+test("rtc log does not throw when the log structure is missing", async () => {
+    const rtc = await startCallAndGetRtc();
+    rtc.store.settings.logRtc = true;
+    rtc.logs = {}; // class default, no entriesBySessionId
+    expect(() => rtc.log(rtc.localSession, "test entry")).not.toThrow();
+});
+
+test("rtc disconnect does not throw when the log structure is missing", async () => {
+    const rtc = await startCallAndGetRtc();
+    rtc.store.settings.logRtc = true;
+    rtc.logs = {};
+    expect(() => rtc.disconnect(rtc.localSession)).not.toThrow();
+});
+
+test("closed SFU state reaches the p2p fallback when the log structure is missing", async () => {
+    const rtc = await startCallAndGetRtc();
+    rtc.SFU_CLIENT_STATE = {
+        AUTHENTICATED: "authenticated",
+        CONNECTED: "connected",
+        CLOSED: "closed",
+    };
+    patchWithCleanup(rtc, {
+        _downgradeConnection() {
+            expect.step("downgrade to p2p");
+        },
+    });
+    rtc.store.settings.logRtc = true;
+    rtc.logs = {};
+    await rtc._handleSfuClientStateChange({ detail: { state: "closed", cause: "test" } });
+    await expect.waitForSteps(["downgrade to p2p"]);
+});
