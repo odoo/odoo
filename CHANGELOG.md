@@ -1,3 +1,14 @@
+## 2026-12-13 · MG-SP08 first counting slice — In Progress
+
+- Reused actual fixed charter/voyage and immutable filed port facts for native
+  independently reviewed contractual laytime statements.
+- Added exact interval/calendar/exception counting, reversible pools, distinct
+  demurrage/despatch, notional expiry audit and immutable calculation versions.
+- Added original-source security, manager/beneficiary separation, native forms
+  and217 Arabic translations. Targeted native25-method run passed; complete
+  frozen-profile installation/upgrade gates are in progress.
+- Full claim dispute/recognition/settlement lifecycle remains Not Implemented.
+
 ## 2026-12-13 · MG-SP07 verified common-code slice
 
 - Added source-bound agency appointment/PDA/FDA approvals and independent review

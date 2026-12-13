@@ -105,7 +105,7 @@ The user requested repairing PR6 against19.0 before continuing SP06. The target 
 SP07 common code is Verified on application6b673901;18-addon fingerprint4b4c78c1.
 See docs/sp07_verification.md for exact hashes,393/424 clean/upgrade methods,
 four physical races, actual SP06 preservation and bilingual native PDF workflows.
-PR10 awaits owner review; no production merge is authorized by this status.
+PR10 was owner-merged asa601dc7cc53. SP07 evidence docs are retained as a forward change; no production deployment is authorized by this status.
 Keep source-bound evidence current. Preserve native accounting as authoritative;
 registered payment is not bank execution and private PDF is not legal eBL.
 
@@ -114,3 +114,13 @@ Reuse immutable filed port events and real fixed fixtures. Explicit contractual
 calendars/rates/notice/exceptions are mandatory; no seeded financial or legal
 policy. Calculations alone never create or recognize claims in Accounting.
 Do not classify SP08 as Verified before actual native security/workflow tests.
+
+
+## Active MG-SP08 invariants
+
+Develop mg_laytime_claims on the isolated feature branch. Keep SP07 source
+fingerprint/evidence historical; never relabel it as validation of SP08 changes.
+Use actual fixed fixtures and immutable filed port events. Contract terms must
+be explicitly confirmed; preserve exact interval calculations and notional
+expiry audit. Native approved statements are not recognized claims/invoices.
+Full commercial dispute/recognition/settlement lifecycle remains pending.

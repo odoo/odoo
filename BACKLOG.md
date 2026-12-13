@@ -42,10 +42,10 @@ review, filed port facts, configured PDF authority and canonical private artifac
 Clean/upgrade393/393 and mixed424/424, four physical races, exact SP06 source
 preservation, bilingual desktop/mobile workflows and seven CI workflows passed.
 Broader treasury settlement, legal template catalogs, digital Sign, official FAL,
-Enterprise/Odoo.sh and owner UAT remain pending. PR10 awaits owner review.
+Enterprise/Odoo.sh and owner UAT remain pending. PR10 was owner-merged; source-bound evidence is retained.
 
 ## Next: MG-SP08
 
-In Progress in an isolated feature worktree. Pure laytime calculation has11
-standalone tests; native statement/security/UI integration is being developed.
+In Progress in an isolated feature worktree. Pure laytime calculation has13 standalone tests. A targeted native25-method
+run passed; frozen-source full-suite clean/upgrade gates are in progress.
 Do not treat this as a verified or complete commercial claims phase.

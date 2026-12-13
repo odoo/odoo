@@ -352,7 +352,7 @@ The stated common-code slice is **Verified**. Application commit
 `6b67390131a38c7ec403f10661394dcf91ff4e81`;18-addon SHA256
 `4b4c78c170bb1f1ca32117744ccb097fe5d653e94556ec3e8761cdb1f36cd0a6`.
 All application gates used identical bytes; subsequent evidence/document changes
-retain this fingerprint. PR10 targets19.0; no default branch merge was performed.
+retain this fingerprint. PR10 was owner-merged asa601dc7cc53. No merge was performed by the development agent.
 
 | Gate | Status | Executed evidence |
 |---|---|---|

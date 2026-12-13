@@ -67,3 +67,8 @@ web-client /web/dataset calls in browser tests are ordinary Odoo UI traffic,
 not a separately implemented provider API. There is no new external controller,
 provider credential or claimed bank/eBL integration in this slice. Private
 underscore helpers are internal and must never become RPC authorization flags.
+
+
+## MG-SP08 typed calculation API
+
+On mg.laytime.case, action_calculate() requires original write authorization and an unsealed draft/rejected source with explicit confirmed contractual inputs. It returns the immutable result form action. Standard action_submit/action_approve/action_reject use the existing shared versioned authority engine. action_new_revision(reason) requires an authorized manager and sealed source. Public raw state/result/source/audit writes are rejected; underscore factories are private. No recognition, invoice or settlement API is delivered by this subset.

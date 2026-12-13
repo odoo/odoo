@@ -120,3 +120,8 @@ allocation, budget reservation, recognized voyage P&L or bank execution. Those
 remain later slices and are not inferred from an association or operational
 review. Foreign-currency financial approval requires an actual dated native FX
 rate; implicit fallback1:1 is rejected and the conversion input is captured.
+
+
+## MG-SP08 calculation boundary
+
+Laytime calculation and independent review never create or post native accounting, inventory or payment records. Gross authority exposure is calculated demurrage+despatch; it is neither net claim nor ledger. Full agreed-claim recognition and settlement bridge is Not Implemented.

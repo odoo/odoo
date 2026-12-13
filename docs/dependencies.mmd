@@ -4,6 +4,7 @@ flowchart TD
   mg_container["mg_container"]
   mg_general_cargo["mg_general_cargo"]
   mg_land_transport["mg_land_transport"]
+  mg_laytime_claims["mg_laytime_claims"]
   mg_logistics_accounting["mg_logistics_accounting"]
   mg_logistics_approval["mg_logistics_approval"]
   mg_logistics_core["mg_logistics_core"]
@@ -28,6 +29,7 @@ flowchart TD
   mg_voyage_control --> mg_general_cargo
   mg_logistics_approval --> mg_land_transport
   mg_shipment --> mg_land_transport
+  mg_maritime_documents --> mg_laytime_claims
   mg_shipment --> mg_logistics_accounting
   mg_voyage --> mg_logistics_accounting
   mg_land_transport --> mg_logistics_accounting
@@ -60,6 +62,7 @@ flowchart TD
   mg_vessel_management --> mg_maritime_suite
   mg_general_cargo --> mg_maritime_suite
   mg_maritime_documents --> mg_maritime_suite
+  mg_laytime_claims --> mg_maritime_suite
   mg_general_cargo --> mg_port_agency
   mg_logistics_core --> mg_shipment
   mg_logistics_core --> mg_vessel
