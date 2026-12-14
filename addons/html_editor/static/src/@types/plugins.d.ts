@@ -14,7 +14,7 @@ declare module "plugins" {
     import { DomReferenceMapPlugin, serializable_descendants_processors } from "@html_editor/core/dom_reference_map_plugin";
     import { DynamicFieldHistoryChanges } from "@html_editor/backend/dynamic_field/dynamic_field_plugin";
     import { can_format_content_predicates, format_specs, redundant_format_selectors, is_format_class_predicates, before_format_handlers, formattable_node_providers, FormatPlugin, can_remove_format_predicates, is_node_in_same_block_segment_predicates, on_all_formats_removed_handlers, on_format_applied_handlers, on_format_requested_handlers, on_collapsed_formats_removed_handlers } from "@html_editor/core/format_plugin";
-    import { HistoryPlugin, on_apply_history_commit_handlers, on_revert_history_commit_handlers, on_committed_to_history_handlers, on_will_reset_history_handlers, on_history_commit_redone_handlers, on_history_commit_undone_handlers, on_savepoint_restored_handlers, on_will_rebase_history_handlers, on_history_rebased_handlers, on_will_replay_history_handlers, on_history_replayed_handlers, on_remote_history_commit_applied_handlers, on_will_preview_handlers, on_history_reset_handlers, on_will_discard_staged_changes_handlers, on_will_collect_history_draft_handlers, is_history_commit_reversible_predicates, history_changes_properties, history_state_properties, replay_history_data_overrides, stage_history_data_overrides, HistoryHistoryState } from "@html_editor/core/history_plugin";
+    import { HistoryPlugin, on_apply_history_commit_handlers, on_revert_history_commit_handlers, on_committed_to_history_handlers, on_will_reset_history_handlers, on_history_commit_redone_handlers, on_history_commit_undone_handlers, on_savepoint_restored_handlers, on_will_rebase_history_handlers, on_history_rebased_handlers, on_will_replay_history_handlers, on_history_replayed_handlers, on_remote_history_commit_applied_handlers, on_will_preview_handlers, on_history_reset_handlers, on_will_discard_staged_changes_handlers, on_will_collect_history_draft_handlers, is_history_commit_reversible_predicates, history_changes_properties, history_state_properties, apply_history_data_overrides, revert_history_data_overrides, stage_history_data_overrides, HistoryHistoryState } from "@html_editor/core/history_plugin";
     import { on_beforeinput_handlers, on_input_handlers } from "@html_editor/core/input_plugin";
     import { on_will_break_line_handlers, insert_line_break_element_overrides, LineBreakPlugin } from "@html_editor/core/line_break_plugin";
     import { OverlayPlugin } from "@html_editor/core/overlay_plugin";
@@ -227,7 +227,8 @@ declare module "plugins" {
         insert_line_break_element_overrides: insert_line_break_element_overrides;
         paste_text_overrides: paste_text_overrides;
         paste_url_overrides: paste_url_overrides;
-        replay_history_data_overrides: replay_history_data_overrides;
+        apply_history_data_overrides: apply_history_data_overrides;
+        revert_history_data_overrides: revert_history_data_overrides;
         stage_history_data_overrides: stage_history_data_overrides;
         set_attribute_overrides: set_attribute_overrides;
         shift_tab_overrides: shift_tab_overrides;

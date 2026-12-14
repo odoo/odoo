@@ -49,13 +49,6 @@ export class PopupOptionPlugin extends Plugin {
                     ),
             },
         },
-        replay_history_data_overrides: (id, data, { shouldRevert, isRecorded }) => {
-            if (id === "popup_visibility" && shouldRevert && isRecorded) {
-                // Apply and stage the change with the value flipped.
-                this.dependencies.history.stage(id, { ...data, value: !data.value });
-                return true;
-            }
-        },
         dropzone_selectors: {
             selector: ".s_popup",
             exclude: "#website_cookies_bar",

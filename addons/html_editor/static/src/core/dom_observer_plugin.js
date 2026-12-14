@@ -167,12 +167,19 @@ export class DomObserverPlugin extends Plugin {
             }
         },
         // The commits created by replays hold what replaying the mutations did
-        // rather than a copy of them (see `replayMutations`), so that redoing
+        // rather than a copy of them (see `replayMutations`), reversed where
+        // the commit reverts them (see `stageMutations`), so that redoing
         // restores the content as it was right before the undo, including
         // collaborators' changes.
-        replay_history_data_overrides: (id, mutation, { shouldRevert, isRecorded }) => {
+        apply_history_data_overrides: (id, mutation, { isRecorded }) => {
             if (id === "mutations") {
-                this.replayMutations([mutation], { shouldRevert, isRecorded });
+                this.replayMutations([mutation], { shouldRevert: false, isRecorded });
+                return true;
+            }
+        },
+        revert_history_data_overrides: (id, mutation, { isRecorded }) => {
+            if (id === "mutations") {
+                this.replayMutations([mutation], { shouldRevert: true, isRecorded });
                 return true;
             }
         },
@@ -223,9 +230,9 @@ export class DomObserverPlugin extends Plugin {
         },
 
         // Replay
-        on_will_replay_history_handlers: ({ isRecorded }) => {
+        on_will_replay_history_handlers: ({ isRecorded, shouldRevert }) => {
             this.stageMutations();
-            this.replays.push({ isRecorded });
+            this.replays.push({ isRecorded, shouldRevert });
         },
         on_history_replayed_handlers: () => {
             // Process the replayed mutations, which are only staged if the
@@ -256,7 +263,7 @@ export class DomObserverPlugin extends Plugin {
         this.ignoreMutationsIds = new Set();
         /**
          * The replays of history changes in progress, innermost last.
-         * @type { { isRecorded: boolean }[] }
+         * @type { { isRecorded: boolean, isReverted: boolean }[] }
          */
         this.replays = [];
         /** The number of `withoutAnnouncing` calls in progress. */
@@ -345,6 +352,14 @@ export class DomObserverPlugin extends Plugin {
     }
 
     /**
+     * Is true if the commit created by the innermost replay of history changes
+     * in progress reverts what is staged during it, false otherwise.
+     */
+    get isReplayReverted() {
+        return !!this.replays.at(-1)?.isReverted;
+    }
+
+    /**
      * Any node that was added to the DOM without a mutation record in a commit
      * (typically due to {@link ignore}) is considered an unobserved node.
      *
@@ -376,8 +391,10 @@ export class DomObserverPlugin extends Plugin {
     /**
      * Process the given native mutation records (or take the observer's current
      * records by default) and stage them, unless the history replays what they
-     * record, as it holds it already. Then announce them to plugins if they are
-     * new changes (see `shouldAnnounceMutations`).
+     * record, as it holds it already. Stage them reversed if the commit created
+     * by the replay reverts them (see `isReplayReverted`), so that reverting
+     * them does the same. Then announce them to plugins if they are new changes
+     * (see `shouldAnnounceMutations`).
      *
      * Note: this is meant to handle new mutations from the observer. The only
      * reason it accepts mutations as argument is for the observer's callback to
@@ -392,7 +409,10 @@ export class DomObserverPlugin extends Plugin {
         if (!serializedMutations.length || (this.replays.length && !this.isReplayRecorded)) {
             return [];
         }
-        this.dependencies.history.stage("mutations", serializedMutations, { isApplied: true });
+        const stagedMutations = this.isReplayReverted
+            ? serializedMutations.map((mutation) => this.reverseMutation(mutation))
+            : serializedMutations;
+        this.dependencies.history.stage("mutations", stagedMutations, { isApplied: true });
         if (this.shouldAnnounceMutations()) {
             // The changes made by the handlers respond to the announced ones,
             // rather than being new.
@@ -450,8 +470,14 @@ export class DomObserverPlugin extends Plugin {
         ].includes(type);
         if (isReplayedCommit) {
             // The state restored by reverting a commit is already normalized,
-            // and what remains to stage after the replay is not new either.
-            this.withoutAnnouncing(() => this.stageMutations());
+            // and what remains to stage after the replay is not new either:
+            // stage it as part of the replay (which an undo commit reverts).
+            this.replays.push({ isRecorded: true, isReverted: type === HISTORY_COMMIT_TYPES.UNDO });
+            try {
+                this.stageMutations();
+            } finally {
+                this.replays.pop();
+            }
             return;
         }
         this.stageMutations();
@@ -487,7 +513,7 @@ export class DomObserverPlugin extends Plugin {
     replayMutations(mutations, { shouldRevert, isRecorded }) {
         // Process what the replay changed so far, which isn't recorded.
         this.stageMutations();
-        this.replays.push({ isRecorded });
+        this.replays.push({ isRecorded, shouldRevert });
         try {
             const options = { ensureNewMutations: isRecorded };
             if (shouldRevert) {
@@ -1148,28 +1174,26 @@ export class DomObserverPlugin extends Plugin {
 
     /**
      * Return the mutations that revert the given ones: the reverse of each of
-     * them, last first. Reversing a mutation toggles `isReversed`, so that
-     * reversing it twice gives it back.
+     * them, last first.
      *
      * @param { SerializedMutation[] } mutations
      * @returns { SerializedMutation[] }
      */
     reverseMutations(mutations) {
-        return mutations
-            .map(({ isReversed, ...mutation }) => {
-                const reversedMutation = this.reverseMutation(mutation);
-                return isReversed ? reversedMutation : { ...reversedMutation, isReversed: true };
-            })
-            .toReversed();
+        return mutations.map((mutation) => this.reverseMutation(mutation)).toReversed();
     }
 
     /**
-     * Return the mutation that reverts the given one.
+     * Return the mutation that reverts the given one. Reversing a mutation
+     * toggles `isReversed`, so that reversing it twice gives it back.
      *
      * @param { SerializedMutation } mutation
      * @returns { SerializedMutation }
      */
-    reverseMutation(mutation) {
+    reverseMutation({ isReversed, ...mutation }) {
+        if (!isReversed) {
+            mutation.isReversed = true;
+        }
         switch (mutation.type) {
             case EDITOR_MUTATION_TYPES.CHARACTER_DATA:
             case EDITOR_MUTATION_TYPES.CLASS_LIST:

@@ -47,16 +47,6 @@ export class VisibilityOptionPlugin extends Plugin {
                 },
             },
         },
-        replay_history_data_overrides: (id, data, { shouldRevert, isRecorded }) => {
-            if (id === "device_visibility" && shouldRevert && isRecorded) {
-                // Apply and stage the change with the `removeOnApply` flag flipped.
-                this.dependencies.history.stage(id, {
-                    ...data,
-                    removeOnApply: !data.removeOnApply,
-                });
-                return true;
-            }
-        },
         builder_actions: {
             ForceVisibleAction,
             ToggleDeviceVisibilityAction,
