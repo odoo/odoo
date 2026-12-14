@@ -288,15 +288,15 @@ class ResSession(models.Model):
 
     def _compute_session_info(self):
         session_map = {}
-        for session_identifier, device_line_ids in self.env['res.device']._read_group(
+        for session_identifier, user, device_ids in self.env['res.device']._read_group(
             domain=[('session_identifier', 'in', self.mapped('session_identifier'))],
-            groupby=['session_identifier'],
+            groupby=['session_identifier', 'user_id'],
             aggregates=['id:recordset'],
         ):
-            session_map[session_identifier] = device_line_ids.sorted('last_activity', reverse=True)
+            session_map[session_identifier, user.id] = device_ids.sorted('last_activity', reverse=True)
 
         for session in self:
-            device_ids = session_map[session.session_identifier]
+            device_ids = session_map[session.session_identifier, session.user_id.id]
             session.device_ids = device_ids
 
             # If a `res.session` record exists, there is at least one `res.device` record
