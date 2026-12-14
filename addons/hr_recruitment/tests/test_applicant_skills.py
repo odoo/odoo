@@ -5,6 +5,8 @@ from dateutil.relativedelta import relativedelta
 from odoo import fields
 from odoo.tests import Form, TransactionCase, tagged
 
+from odoo.addons.base.tests.common import DISABLED_MAIL_CREATE_CONTEXT
+
 
 @tagged("recruitment")
 @tagged('at_install', '-post_install')  # LEGACY at_install, fails post install
@@ -12,12 +14,11 @@ class TestApplicantSkills(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CREATE_CONTEXT))
         cls.today = fields.Date.context_today(cls.env.user)
 
-        cls.company_a, cls.company_b = cls.env['res.company'].create([
-            {'name': 'Company A'},
-            {'name': 'Company B'},
-        ])
+        cls.company_a = cls.add_class_company('base.test_company', {'name': 'Company A'})
+        cls.company_b = cls.add_class_company('base.test_company_template', {'name': 'Company B'})
         cls.t_job = cls.env["hr.job"].create({
             "name": "Test Job",
             "company_id": cls.company_a.id,
