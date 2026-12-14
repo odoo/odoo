@@ -323,6 +323,11 @@ class Cart(PaymentPortal):
         payment_form_values = CustomerPortal._get_payment_values(
             self, order, website_id=request.website.id, is_express_checkout=True
         )
+        uses_locations = (
+            order.carrier_id and
+            (order.carrier_id.delivery_type == 'in_store' or
+            hasattr(self.carrier_id, f'{order.carrier_id.delivery_type}_use_locations'))
+        )
         payment_form_values.update({
             'payment_access_token': payment_form_values.pop('access_token'),  # Rename the key.
             # Do not include delivery related lines
@@ -334,7 +339,7 @@ class Cart(PaymentPortal):
             'express_checkout_route': WebsiteSale._express_checkout_route,
             'landing_route': '/shop/payment/validate',
             'payment_method_unknown_id': request.env.ref('payment.payment_method_unknown').id,
-            'shipping_info_required': order._has_deliverable_products(),
+            'shipping_info_required': order._has_deliverable_products() and not uses_locations,
             # Todo: remove in master
             'delivery_amount': payment_utils.to_minor_currency_units(
                 order.amount_total - order._compute_amount_total_without_delivery(),
