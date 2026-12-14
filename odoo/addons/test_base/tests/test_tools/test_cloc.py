@@ -2,39 +2,6 @@
 from odoo.tests import TransactionCase, tagged
 from odoo.tools import cloc
 
-XML_TEST = """<!-- Comment -->
-<?xml version="1.0" encoding="UTF-8"?>
-<odoo>
-    <node>Line</node>
-    <!-- Comment -->
-    <node>Line</node>
-    <!-- Comment
-        Multi
-    Line -->
-    <![CDATA[
-        Line
-    ]]>
-    <![CDATA[
-        <!-- comment in CDATA -->
-        cdata Line
-    yes6]]>
-    <![CDATA[<!-- not a comment-->]]>
-    <![CDATA[<!-- not a comment
-     but counted as is
-    -->]]>
-    <!-- <![CDATA[ This is a valid comment ]]> -->
-    <!-- <![CDATA[ Multi line
-    comment]]> -->
-    <record id="my_id" model="model">
-        <field name="name">name</field>
-    </record>
-    <![CDATA[ <!-- no a comment]]>
-    <node>not a comment but found as is</node>
-    <!-- comment -->
-    <node>After closed comment back to normal</node>
-</odoo>
-"""
-
 PY_TEST_NO_RETURN = '''line = 1
 line = 2'''
 
@@ -74,55 +41,6 @@ function() {
     regex = /\/*h/;
     legit_code_counted = 1;
     regex2 = /.*/;
-}
-'''
-
-CSS_TEST = '''
-/*
-  Comment
-*/
-
-p {
-  text-align: center;
-  color: red;
-  text-overflow: ' /* ';
-}
-
-
-#content, #footer, #supplement {
-   position: absolute;
-   left: 510px;
-   width: 200px;
-   text-overflow: ' */ ';
-}
-'''
-
-SCSS_TEST = '''
-/*
-  Comment
-*/
-
-// Standalone list views
-.o_content > .o_list_view > .table-responsive > .table {
-    // List views always have the table-sm class, maybe we should remove
-    // it (and consider it does not exist) and change the default table paddings
-    @include o-list-view-full-width-padding($base-x: $table-cell-padding-x-sm, $base-y: $table-cell-padding-y-sm, $ratio: 2);
-    &:not(.o_list_table_grouped) {
-        @include media-breakpoint-up(xl) {
-            @include o-list-view-full-width-padding($base-x: $table-cell-padding-x-sm, $base-y: $table-cell-padding-y-sm, $ratio: 2.5);
-        }
-    }
-
-    .o_optional_columns_dropdown_toggle {
-        padding: 8px 10px;
-    }
-}
-
-#content, #footer, #supplement {
-   text-overflow: '/*';
-   left: 510px;
-   width: 200px;
-   text-overflow: '*/';
 }
 '''
 
@@ -237,18 +155,12 @@ class TestClocParser(TransactionCase):
 
     def test_parser(self):
         cl = cloc.Cloc()
-        xml_count = cl.parse_xml(XML_TEST)
-        self.assertEqual(xml_count, (18, 31))
         py_count = cl.parse_py(PY_TEST_NO_RETURN)
         self.assertEqual(py_count, (2, 2))
         py_count = cl.parse_py(PY_TEST)
         self.assertEqual(py_count, (7, 16))
         js_count = cl.parse_js(JS_TEST)
         self.assertEqual(js_count, (10, 17))
-        css_count = cl.parse_css(CSS_TEST)
-        self.assertEqual(css_count, (11, 17))
-        scss_count = cl.parse_scss(SCSS_TEST)
-        self.assertEqual(scss_count, (17, 26))
 
 
 @tagged('post_install', '-at_install')

@@ -9,7 +9,7 @@ import odoo.modules
 from odoo import api
 from odoo.tools import SQL
 
-VERSION = 1
+VERSION = 2
 DEFAULT_EXCLUDE = [
     "__manifest__.py",
     "__openerp__.py",
@@ -23,7 +23,7 @@ DEFAULT_EXCLUDE = [
 STANDARD_MODULES = ['web', 'web_enterprise', 'test_themes', 'base']
 MAX_FILE_SIZE = 25 * 2**20 # 25 MB
 MAX_LINE_SIZE = 100000
-VALID_EXTENSION = ['.py', '.js', '.xml', '.css', '.scss']
+VALID_EXTENSION = ['.py', '.js']
 
 
 class Cloc(object):
@@ -38,15 +38,6 @@ class Cloc(object):
     #------------------------------------------------------
     # Parse
     #------------------------------------------------------
-    def parse_xml(self, s):
-        s = s.strip() + "\n"
-        # Unbalanced xml comments inside a CDATA are not supported, and xml
-        # comments inside a CDATA will (wrongly) be considered as comment
-        total = s.count("\n")
-        s = re.sub("(<!--.*?-->)", "", s, flags=re.DOTALL)
-        s = re.sub(r"\s*\n\s*", r"\n", s).lstrip()
-        return s.count("\n"), total
-
     def parse_py(self, s):
         try:
             s = s.strip() + "\n"
@@ -81,23 +72,12 @@ class Cloc(object):
     def parse_js(self, s):
         return self.parse_c_like(s, r'//.*?$|(?<!\\)/\*.*?\*/|\'(\\.|[^\\\'])*\'|"(\\.|[^\\"])*"')
 
-    def parse_scss(self, s):
-        return self.parse_c_like(s, r'//.*?$|/\*.*?\*/|\'(?:\\.|[^\\\'])*\'|"(?:\\.|[^\\"])*"')
-
-    def parse_css(self, s):
-        return self.parse_c_like(s, r'/\*.*?\*/|\'(?:\\.|[^\\\'])*\'|"(?:\\.|[^\\"])*"')
-
     def parse(self, s, ext):
         if ext == '.py':
             return self.parse_py(s)
-        elif ext == '.js':
+        if ext == '.js':
             return self.parse_js(s)
-        elif ext == '.xml':
-            return self.parse_xml(s)
-        elif ext == '.css':
-            return self.parse_css(s)
-        elif ext == '.scss':
-            return self.parse_scss(s)
+        return 0, 0
 
     #------------------------------------------------------
     # Enumeration
@@ -233,34 +213,13 @@ class Cloc(object):
         if not env['ir.module.module']._fields.get('imported'):
             return
 
-        # Count qweb view only from imported module and not studio
-        query = """
-            SELECT view.id, min(mod.name), array_agg(data.module)
-              FROM ir_ui_view view
-        INNER JOIN ir_model_data data ON view.id = data.res_id AND data.model = 'ir.ui.view'
-         LEFT JOIN ir_module_module mod ON mod.name = data.module AND mod.imported = True
-             WHERE view.type = 'qweb' AND data.module != 'studio_customization'
-          GROUP BY view.id
-            HAVING count(mod.name) > 0
-        """
-        env.cr.execute(query)
-        custom_views = {r[0]: (r[1], r[2]) for r in env.cr.fetchall()}
-        for view in env['ir.ui.view'].browse(custom_views.keys()):
-            module_name = custom_views[view.id][0]
-            self.book(
-                module_name,
-                ("ir.ui.view", view.id, view.name),
-                self.parse_xml(view.arch_base),
-                '__cloc_exclude__' in custom_views[view.id][1]
-            )
-
-        # Count js, xml, css/scss file from imported module
+        # Count js file from imported module
         query = r"""
             SELECT attach.id, min(mod.name), array_agg(data.module)
               FROM ir_attachment attach
         INNER JOIN ir_model_data data ON attach.id = data.res_id AND data.model = 'ir.attachment'
          LEFT JOIN ir_module_module mod ON mod.name = data.module AND mod.imported = True
-             WHERE attach.name ~ '.*\.(js|xml|css|scss)$'
+             WHERE attach.name ~ '.*\.js$'
           GROUP BY attach.id
             HAVING count(mod.name) > 0
         """
@@ -304,12 +263,9 @@ class Cloc(object):
     def report(self, verbose=False, width=None):
         def format_item(item, module):
             if isinstance(item, tuple):
-                if item[0] == "ir.ui.view":
-                    return f"{module}/views/{item[2]}.xml"
-                elif item[0] == "ir.attachment":
+                if item[0] == "ir.attachment":
                     return item[2]
-                else:
-                    return f"{item[0]}/{item[1]}: {item[2]}"
+                return f"{item[0]}/{item[1]}: {item[2]}"
             return item
         # Prepare format
         if not width:
