@@ -51,14 +51,14 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
             'city': 'Charleroi',
             'country_id': cls.env.ref('base.be').id,
             'peppol_eas': '0208',
-            'peppol_endpoint': '3141592654',
+            'peppol_endpoint': '0314159265',
         }, {
             'name': 'Molly',
             'city': 'Namur',
             'email': 'Namur@company.com',
             'country_id': cls.env.ref('base.be').id,
             'peppol_eas': '0208',
-            'peppol_endpoint': '2718281828',
+            'peppol_endpoint': '0271828182',
         }, {
             'name': 'SupplierOfficialName Ltd',
             'vat': 'GB123456782',
@@ -105,7 +105,7 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
         move.invoice_line_ids[0].product_id = product_a
         move.action_post()
 
-        with mock_lookup_success('0208:2718281828'):
+        with mock_lookup_success('0208:0271828182'):
             wizard = self.create_send_and_print(move, sending_methods=['peppol'])
         self.assertEqual(wizard.invoice_edi_format, 'ubl_bis3')
 
@@ -113,12 +113,12 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
             wizard.action_send_and_print()
         self.assertEqual(self._get_mail_message(move).preview, 'The invoice has been sent to the Peppol Access Point. The following attachments were sent with the XML:')
 
-    @mock_lookup_success('0208:2718281828')
+    @mock_lookup_success('0208:0271828182')
     def test_attachment_placeholders(self):
         move = self.create_move(self.valid_partner)
         move.action_post()
 
-        with mock_lookup_success('0208:2718281828'):
+        with mock_lookup_success('0208:0271828182'):
             wizard = self.create_send_and_print(move, default=True)
         self.assertEqual(wizard.invoice_edi_format, 'ubl_bis3')
 
@@ -148,8 +148,8 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
 
         with self.mock_mail_gateway(), self.mock_mail_app():
             with (
-                mock_lookup_not_found('0208:3141592654'),
-                mock_lookup_not_found('9925:be3141592654'),
+                mock_lookup_not_found('0208:0314159265'),
+                mock_lookup_not_found('9925:be0314159265'),
             ):
                 wizard = self.create_send_and_print(move, default=True)
             self.flush_tracking()
@@ -175,8 +175,8 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
         move = self.create_move(self.valid_partner)
         move.action_post()
         with (
-            mock_lookup_success('0208:2718281828', services=[]),
-            mock_lookup_not_found('9925:be2718281828'),
+            mock_lookup_success('0208:0271828182', services=[]),
+            mock_lookup_not_found('9925:be0271828182'),
         ):
             wizard = self.create_send_and_print(move, sending_methods=['peppol'])  # Peppol not checked by default, force it
 
@@ -190,8 +190,8 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
         move.action_post()
         self.invalid_partner.peppol_endpoint = False
         with (
-            mock_lookup_not_found('0208:3141592654'),
-            mock_lookup_not_found('9925:be3141592654'),
+            mock_lookup_not_found('0208:0314159265'),
+            mock_lookup_not_found('9925:be0314159265'),
         ):
             wizard = self.create_send_and_print(move, default=True)
         self.assertFalse(wizard.sending_methods and 'peppol' in wizard.sending_methods)  # by default peppol is not selected for non-valid partners
@@ -205,7 +205,7 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
         move = self.create_move(self.valid_partner)
         move.action_post()
 
-        with mock_lookup_success('0208:2718281828'):
+        with mock_lookup_success('0208:0271828182'):
             wizard = self.create_send_and_print(move, default=True)
 
         self.assertEqual(wizard.invoice_edi_format, 'ubl_bis3')
@@ -224,7 +224,7 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
 
         # we can't send the ubl document again unless we regenerate the pdf
         move.invoice_pdf_report_id.unlink()
-        with mock_lookup_success('0208:2718281828'):
+        with mock_lookup_success('0208:0271828182'):
             wizard = self.create_send_and_print(move, default=True)
         self.assertEqual(wizard.invoice_edi_format, 'ubl_bis3')
         self.assertTrue(wizard.sending_methods and 'peppol' in wizard.sending_methods)
@@ -243,7 +243,7 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
         move = self.create_move(self.valid_partner)
         move.action_post()
 
-        with mock_lookup_success('0208:2718281828'):
+        with mock_lookup_success('0208:0271828182'):
             wizard = self.create_send_and_print(move, default=True)
         self.assertEqual(wizard.invoice_edi_format, 'ubl_bis3')
         self.assertTrue(wizard.sending_methods and 'peppol' in wizard.sending_methods)
@@ -266,7 +266,7 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
 
         move = self.create_move(self.valid_partner)
         move.action_post()
-        with mock_lookup_success('0208:2718281828'):
+        with mock_lookup_success('0208:0271828182'):
             wizard = self.create_send_and_print(move, default=True)
         self.assertTrue('peppol' not in wizard.sending_method_checkboxes)
 
@@ -393,17 +393,17 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
                 'peppol_endpoint': '0477472701',
             }])
 
-        new_partner.peppol_endpoint = '3141592654'
+        new_partner.peppol_endpoint = '0314159265'
         with (
-            mock_lookup_not_found('0208:3141592654'),
-            mock_lookup_not_found('9925:be3141592654'),
+            mock_lookup_not_found('0208:0314159265'),
+            mock_lookup_not_found('9925:be0314159265'),
         ):
             new_partner.button_account_peppol_check_partner_endpoint()
         self.assertRecordValues(
             new_partner, [{
                 'peppol_verification_state': 'not_valid',
                 'peppol_eas': '0208',
-                'peppol_endpoint': '3141592654',
+                'peppol_endpoint': '0314159265',
             }])
 
         # the participant exists on the network but cannot receive XRechnung
@@ -426,8 +426,8 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
     def test_peppol_send_multi_async(self):
         company_2 = self.setup_other_company()['company']
         company_2.write({
-            'peppol_eas': '0230',
-            'peppol_endpoint': 'C2584563200',
+            'peppol_eas': '0208',
+            'peppol_endpoint': '0258456320',
             'country_id': self.env.ref('base.be').id,
         })
         with mock_lookup_success('0208:0477472701'):
@@ -541,7 +541,7 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
 
         move = self.create_move(self.valid_partner)
         move.action_post()
-        with mock_lookup_success('0208:2718281828'):
+        with mock_lookup_success('0208:0271828182'):
             wizard = self.create_send_and_print(move, default=True)
         self.assertTrue(wizard.sending_methods and 'peppol' in wizard.sending_methods)
         self.assertEqual(wizard.invoice_edi_format, 'ubl_bis3')
@@ -561,7 +561,7 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
         move_2 = self.create_move(self.valid_partner)
         moves = (move_1 + move_2)
         moves.action_post()
-        with mock_lookup_success('0208:2718281828'):
+        with mock_lookup_success('0208:0271828182'):
             wizard = self.create_send_and_print(moves, default=True)
         self.assertEqual(wizard.summary_data, {
             'email': {'count': 2, 'label': 'by Email'},
@@ -588,7 +588,7 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
         move_2 = self.create_move(self.valid_partner)
         moves = (move_1 + move_2)
         moves.action_post()
-        with mock_lookup_success('0208:2718281828'):
+        with mock_lookup_success('0208:0271828182'):
             wizard = self.create_send_and_print(moves, default=True)
         self.assertEqual(wizard.summary_data, {'peppol': {'count': 2, 'label': 'by Peppol'}})
         wizard.action_send_and_print()
@@ -614,7 +614,7 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
         move_2 = self.create_move(self.valid_partner)
         (move_1 + move_2).action_post()
 
-        with mock_lookup_success('0208:2718281828'):
+        with mock_lookup_success('0208:0271828182'):
             wizard = self.create_send_and_print(move_1 + move_2)
         wizard.action_send_and_print()
         with (
@@ -647,7 +647,7 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
             },
         ])
         self.cr.precommit.run()  # load the COA
-        with mock_lookup_success('0208:2718281828'):
+        with mock_lookup_success('0208:0271828182'):
             self.valid_partner.button_account_peppol_check_partner_endpoint()
         self.env['account_edi_proxy_client.user'].create([
             {
@@ -681,7 +681,7 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
         with self.with_user(branch_user.login):
             spoiled_move = self.create_move(self.valid_partner, company=branch_spoiled)
             spoiled_move.action_post()
-            with mock_lookup_success('0208:2718281828'):
+            with mock_lookup_success('0208:0271828182'):
                 spoiled_move.action_send_and_print()
                 wizard = self.env['account.move.send.wizard']\
                     .with_context(active_model='account.move', active_ids=spoiled_move.ids)\
@@ -702,7 +702,7 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
         # Branch uses peppol configuration independent of their parent
         independent_move = self.create_move(self.valid_partner, company=branch_independent)
         independent_move.action_post()
-        with mock_lookup_success('0208:2718281828'):
+        with mock_lookup_success('0208:0271828182'):
             wizard = self.create_send_and_print(independent_move, sending_methods=['peppol'])
 
         with mock_send_document():
@@ -767,7 +767,7 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
         self.assertTrue(vendor_bill._is_exportable_as_self_invoice())
 
         # Create and configure the send wizard
-        with mock_lookup_success('0208:2718281828'):
+        with mock_lookup_success('0208:0271828182'):
             wizard = self.create_send_and_print(vendor_bill, default=True)
         self.assertEqual(wizard.invoice_edi_format, 'ubl_bis3')
         self.assertTrue(wizard.sending_methods and 'peppol' in wizard.sending_methods)
@@ -816,7 +816,7 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
 
         # Verify the bill is exportable as self-invoice
         self.assertTrue(vendor_bill._is_exportable_as_self_invoice())
-        with mock_lookup_success('0208:2718281828') as (mocked_lookup, _mocked_service_groups):
+        with mock_lookup_success('0208:0271828182') as (mocked_lookup, _mocked_service_groups):
             # Test that the constraint 'not_sale_document' is removed for self-billed invoices
             wizard = self.create_send_and_print(vendor_bill, default=True)
             response_module_installed = self.env['ir.module.module']._get('account_peppol_response').state == 'installed'
@@ -948,12 +948,12 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
         """
         move = self.create_move(self.valid_partner)
         move.action_post()
-        with mock_lookup_not_found('0208:2718281828'), mock_lookup_not_found('9925:be2718281828'):
+        with mock_lookup_not_found('0208:0271828182'), mock_lookup_not_found('9925:be0271828182'):
             wizard_email = self.create_send_and_print(move, sending_methods=['email'])
         wizard_email.action_send_and_print()
         self.assertTrue(move.invoice_pdf_report_id, "PDF should be generated after sending by email")
 
-        with mock_lookup_success('0208:2718281828'):
+        with mock_lookup_success('0208:0271828182'):
             wizard_peppol = self.create_send_and_print(move, sending_methods=['peppol'])
         self.assertEqual(wizard_peppol.invoice_edi_format, 'ubl_bis3')
         with mock_send_document(messages=[{'message_uuid': self.MESSAGE_UUID}]):
