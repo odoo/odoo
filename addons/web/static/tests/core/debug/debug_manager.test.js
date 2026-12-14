@@ -342,6 +342,28 @@ describe("DebugMenu", () => {
         expect(".o_breadcrumb .active").toHaveText("Partners");
     });
 
+    test("can edit the banner and help views of a view", async () => {
+        serverState.debug = "1";
+
+        webModels.ResPartner._views.list = `<list banner_id="31" help_id="32"><field name="id"/></list>`;
+        webModels.IrUiView._records.push({ id: 31, name: "Banner View" });
+        webModels.IrUiView._views.form = `<form><field name="id"/></form>`;
+
+        defineWebModels();
+        await mountWithCleanup(WebClient);
+        await getService("action").doAction({
+            name: "Partners",
+            res_model: "res.partner",
+            type: "ir.actions.act_window",
+            views: [[false, "list"]],
+        });
+        await contains(".o_debug_manager button").click();
+        expect(".dropdown-menu .dropdown-item:contains('View: Help')").toHaveCount(1);
+        await contains(".dropdown-menu .dropdown-item:contains('View: Banner')").click();
+        expect(".o_breadcrumb .active").toHaveText("Banner View");
+        expect(".o_field_widget[name=id]").toHaveText("31");
+    });
+
     test("can edit a search view", async () => {
         serverState.debug = "1";
 
