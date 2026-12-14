@@ -67,6 +67,7 @@ class WebsiteSaleGMCCommon(ProductVariantsCommon, WebsiteSaleCommon):
             name="EUR",
             currency_id=cls.eur_currency.id,
             selectable=True,
+            country_group_ids=cls.env.ref('base.europe').ids,
         )
 
     def update_items(self, feed=None):

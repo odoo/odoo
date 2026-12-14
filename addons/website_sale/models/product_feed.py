@@ -163,6 +163,11 @@ class ProductFeed(models.Model):
         # the website default pricelist.
         if self.pricelist_id:
             request.pricelist = self.pricelist_id
+            # When applicable, also add a fiscal position matching the pricelist
+            if country := next(iter(self.pricelist_id.country_group_ids.country_ids), None):
+                request.fiscal_position = self.env['account.fiscal.position']._get_fiscal_position(
+                    self.env['res.partner'].new({'country_id': country.id}),
+                )
 
         homepage_url = self.website_id.homepage_url or '/'
         website_homepage = self.website_id._get_website_pages(

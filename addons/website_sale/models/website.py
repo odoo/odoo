@@ -613,7 +613,11 @@ class Website(models.Model):
         if not self.env['res.groups']._is_feature_enabled('product.group_product_pricelist'):
             return ProductPricelist  # Skip pricelist computation if pricelists are disabled.
 
-        country_code = self._get_geoip_country_code()
+        country_code = False
+        if request and not self.env["ir.http"].is_a_bot():
+            # Crawler agents should always see the default prices, otherwise, prices crawled from
+            # the US would be indexed for european customers.
+            country_code = self._get_geoip_country_code()
         website = self.with_company(self.company_id)
 
         partner_sudo = website.env.user.partner_id
@@ -761,10 +765,13 @@ class Website(models.Model):
         partner_sudo = self.env.user.partner_id
 
         # If the current user is the website public user, the fiscal position
-        # is computed according to geolocation.
-        if request and request.geoip.country_code and self.partner_id.id == partner_sudo.id:
-            country = self.env['res.country'].search(
-                [('code', '=', request.geoip.country_code)],
+        # is computed according to geolocation (unless they're a bot).
+        country_code = False
+        if not self.env['ir.http'].is_a_bot():
+            country_code = self._get_geoip_country_code()
+        if country_code and self.partner_id.id == partner_sudo.id:
+            country = self.env["res.country"].search(
+                [("code", "=", country_code)],
                 limit=1,
             )
             partner_geoip = self.env['res.partner'].sudo().new({'country_id': country.id})
