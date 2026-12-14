@@ -274,3 +274,25 @@ Use native partners/products/units/package types and the existing vessel hold/ha
 Assign complete company and vessel scope for shared cargo. A shipment linked to A and B cannot be exposed as a complete source to an A-only operator; additional accounting/sales/operations roles must not relax the global restriction. File upload/download requires the original source authority and private binding. Source IDs and native menu visibility are not authority.
 
 Filing protects observations and stored bytes. Operational corrections append a reasoned successor; do not reset a filed tally/survey into draft or edit its predecessor. Keep physical package and planned allocation changes inside their allowed planning state. Confirm readiness from the actual configured technical data, then record operational loading/discharging facts through typed actions. Cargo evidence does not execute payment, recognize a claim or certify statutory readiness. Financial handover/closure remains a boundary for new observations/file changes.
+
+
+## MG-SP08 reviewed calculation setup
+
+Install the19-addon maritime suite and grant Laytime Analyst or Commercial
+Claims Review as appropriate, together with original charter/voyage access.
+Company and full-vessel rules still apply to accumulated roles. Configure an
+actual dated mg.laytime.case approval policy with independently authorized
+reviewers and the company's approved delegation limits; no operative policy,
+rate, financial threshold or regulatory calendar is seeded by installation.
+
+Operators must use a genuinely fixed charter source and immutable filed port
+facts. The statement currency/counterparty come from that source. Set an
+explicit IANA working-calendar timezone and DST boundary policy when the
+contract uses weekly windows. Timezone choice is independent of the user's
+screen timezone. Enter actual agreed rates, allowances, notice and exceptions.
+A foreign-currency financial review requires a dated native exchange rate.
+
+Reviewed versions and calculation snapshots are permanent; use reasoned new
+versions and archival. Unsigned uploads cannot be rebound as calculation
+source evidence. Calculation/approval does not create or recognize an invoice,
+payment or inventory transaction. Full claims lifecycle remains pending.

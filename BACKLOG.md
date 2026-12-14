@@ -47,7 +47,7 @@ Enterprise/Odoo.sh and owner UAT remain pending. PR10 was owner-merged; source-b
 ## Next: MG-SP08
 
 In Progress in an isolated feature worktree. Pure laytime calculation has13 standalone tests. A targeted native27-method
-run passed; frozen-source full-suite clean420/upgrade420 and mixed451/451 passed, together with five physical races and four bilingual native browser scenarios. Prior-source preservation and followup CI are being finalized.
+run passed; frozen-source full-suite clean420/upgrade420 and mixed451/451 passed, together with five physical races and four bilingual native browser scenarios. Prior-source preservation passed from334 checked SP07 blobs and a real issued PDF; all eight followup CI workflows passed.
 Do not treat this as a verified or complete commercial claims phase.
 
 

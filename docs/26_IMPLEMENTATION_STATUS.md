@@ -381,7 +381,7 @@ its calculation tests do not establish completion of the claims phase.
 
 The whole phase remains **In Progress**. The following executed gates cover the
 stated counting/review subset; full dispute/agreement/recognition/settlement is
-Not Implemented. Source preservation passed; followup remote verification is being finalized.
+Not Implemented. Source preservation passed; followup remote verification passed on identical application bytes.
 
 Application commit `bbc4cacbccae856bd419c3c948807233a9d21db7`.
 19-addon SHA256 `faec1186c58a6744ccb225889f6876cbbdea036ff011e3cbb13afe17d1f2a361`.
@@ -395,7 +395,7 @@ Application commit `bbc4cacbccae856bd419c3c948807233a9d21db7`.
 | SP08-RACE | Verified |Five physical races: canonical calculation, submitted child, one successor, first voyage anchor and first port anchor; [race proof](evidence/sp08-concurrency.json) |
 | SP08-UI | Verified |Four native EN/AR desktop/mobile calculation/result/independent-review workflows,0 page errors,0 native stock/finance transactions; [UI proof](evidence/sp08-ui.json) |
 | SP08-PRESERVE | Verified |334 checked SP07 Git blobs, real approved appointment/PDA and issued PDF; IDs, hashes, bytes and shipment projection retained after upgrade; [preservation proof](evidence/sp08-preservation.json) |
-| SP08-CI | In Progress |Owner merged initial PR11 while development continued; subsequent source/translation hardening requires its own review and CI |
+| SP08-CI | Verified |Eight GitHub workflows passed on58a3f1fb; SP08 run49392762363 repeated420/420,451/451, five physical races and real SP07 PDF preservation; [remote evidence](evidence/sp08-ci-result.json) |
 | SP08-CLAIMS | Not Implemented |Complete commercial dispute/agreement/accounting recognition/settlement lifecycle, time-bar escalation and additional claim subtypes |
 | SP08-EE/UAT | Blocked |Licensed Enterprise/Odoo.sh and owner UAT absent |
 
@@ -404,3 +404,10 @@ It does not include the subsequent source-anchor/Arabic fixes. The development
 agent did not merge either PR. The followup branch retains the owner merge;
 no application IDs or old source history were recreated. New review branch:
 `feature/mg-mms19-sp08-hardening-verification`.
+
+
+Followup [PR12](https://github.com/yalnajjar2/odoo1/pull/12) targets the actual
+owner-merged19.0 baseline and is mergeable without conflicts. Eight remote CI
+workflows passed on58a3f1fb6fffe3cf4a8d5b1a9aedb9e264aac369. Later documentation
+updates retain identical application/validation code; no production merge or
+release is performed by the agent. The whole claims phase remains In Progress.

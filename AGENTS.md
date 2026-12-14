@@ -136,3 +136,11 @@ passed451/451. Five physical races and four native bilingual browser scenarios
 passed; fixture accounts/company were archived and credentials removed. Exact
 hashes and boundary are in document26. Complete prior-SP07 PDF preservation and
 followup CI/review; full claims lifecycle remains pending. Do not start from scratch.
+
+
+SP08 followup PR12 has no merge conflicts; eight remote workflows passed on
+58a3f1fb (SP08 run49392762363 repeats420/420,451/451, five races and334-blob
+prior-source/PDF preservation). Evidence is in docs/evidence/sp08-ci-result.json.
+Keep the complete SP08 phase In Progress: remaining claims dispute/agreement,
+recognition/settlement and time-bar scope are not implemented. The19-addon
+package covers only the explicitly Verified reviewed-calculation subset.

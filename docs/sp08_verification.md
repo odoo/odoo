@@ -61,6 +61,12 @@ gaps and extra shifts are not automatically counted; notice hours are elapsed.
 PR11 was owner-merged at initialfb300430 before the followup fixes. The current
 followup adds source anchoring and working native Arabic translation references;
 those fixes require their own review. No merge/deployment is performed by the
-agent. Remote CI status must be read back separately and is not inferred from
-local passes. See [design](sp08_design.md), [status](26_IMPLEMENTATION_STATUS.md)
+agent. Actual remote CI was read back: all eight workflows passed on
+`58a3f1fb6fffe3cf4a8d5b1a9aedb9e264aac369`. SP08 run49392762363 independently
+repeated420/420 maritime,451/451 mixed, five physical races and real SP07 PDF
+preservation. [Downloaded-job evidence](evidence/sp08-ci-result.json) binds the
+same application fingerprints. Documentation-only followups retain those bytes. See [design](sp08_design.md), [status](26_IMPLEMENTATION_STATUS.md)
 and [limitations](28_KNOWN_LIMITATIONS.md).
+
+
+Review [PR12](https://github.com/yalnajjar2/odoo1/pull/12). No owner acceptance or production deployment is inferred.

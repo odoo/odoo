@@ -230,3 +230,21 @@ Record line/package mass in kilograms and voyage allocation/tally mass in metric
 Save a loading/discharging observation as draft before uploading private binary evidence. Filing preserves its facts, actor/time and bytes. Discharged weight and packages cannot exceed effective loading. Correct a filed observation through a reasoned successor: the old head remains effective while its correction is draft, and a filed replacement substitutes its quantities without deleting history. Never reset a filed observation or rewrite its source binding.
 
 Condition/damage/shortage/securing observations are evidence, not claim recognition, settlement or technical certification. Shared cargo requires complete vessel/commercial scope; an ID or file URL does not grant access. Financial handover/closure freezes new operational/file changes. Actual runtime verification and owner acceptance are recorded separately in document26.
+
+
+## Reviewed contractual laytime — MG-SP08 subset
+
+1. Open Laytime & Commercial Claims with access to the actual company, vessels, voyage and charter source.
+2. Create a statement for a voyage bound to a genuinely fixed fixture. Reference/company/customer/currency are generated or source-derived.
+3. Enter the actual contract clause, commencement, notice, calendar, allowances, pooling and agreed rates; explicitly confirm the terms.
+4. Bind loading/discharging operations to their actual port call and immutable filed NOR/start/completion events. Record acceptance/reference when the contract requires it.
+5. Enter local calendar windows and referenced exceptions, priorities, counted factors and phase applicability. No universal holiday/legal calendar is assumed.
+6. All-Time-Saved despatch requires a sufficient future notional-expiry horizon. Review the retained intervals and counting rules through expiry.
+7. Calculate Reviewed Terms and inspect input/output hashes, counted intervals and separate demurrage/despatch amounts.
+8. Submit for independent review. An independently authorized reviewer approves under the configured company policy.
+9. Preserve approved versions. Explain a correction, prepare a new version, recalculate and obtain independent review again.
+
+Calculation/review does not recognize income or create invoices, payments or
+stock movements. The complete dispute/recognition/settlement claim lifecycle
+is not delivered by this subset. Linguistic/editorial and owner acceptance
+remain separate gates.
