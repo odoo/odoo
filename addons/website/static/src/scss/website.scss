@@ -198,19 +198,7 @@ $o-theme-navbar-fixed-logo-height: $nav-link-height !default;
     background-image: url("#{str-slice(o-website-value('body-image'), 1)}");
     background-attachment: fixed;
     @if o-website-value('body-image-type') == 'pattern' {
-        $pattern-width: o-website-value('body-image-pattern-width');
-        $pattern-height: o-website-value('body-image-pattern-height');
-        $pattern-size: auto;
-
-        @if $pattern-width and $pattern-height {
-            $pattern-size: $pattern-width $pattern-height;
-        } @else if $pattern-width {
-            $pattern-size: $pattern-width;
-        } @else if $pattern-height {
-            $pattern-size: auto $pattern-height;
-        }
-
-        background-size: $pattern-size;
+        background-size: var(--body-image-pattern-width, auto) var(--body-image-pattern-height, auto);
         background-repeat: repeat;
     } @else {
         background-size: cover;
@@ -750,9 +738,9 @@ $-header-nav-link-height: $nav-link-height;
     /* With default values, this makes it slightly bigger than standard
        navbar-brand, which is what we want */
     header .navbar-brand {
-        font-size: $o-theme-navbar-logo-height / $line-height-base;
+        font-size: calc(var(--logo-height) / #{$line-height-base});
 
-        $-logo-padding-y: max(0, $-header-nav-link-height - $o-theme-navbar-logo-height) / 2;
+        $-logo-padding-y: #{"max(0px, calc((#{$-header-nav-link-height} - var(--logo-height)) / 2))"};
         &, &.logo {
             padding-top: $-logo-padding-y;
             padding-bottom: $-logo-padding-y;
@@ -870,7 +858,8 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Texts */
 p {
-    margin-top: $paragraph-margin-top;
+    margin-top: var(--paragraph-margin-top);
+    margin-bottom: var(--paragraph-margin-bottom);
 }
 
 font[style*='background']:not(.text-gradient),
@@ -2154,7 +2143,7 @@ header {
         } @else if o-website-value('menu-shadow-class') == 'shadow-lg' {
             box-shadow: var(--box-shadow-lg) !important;
         } @else if o-website-value('menu-shadow-class') == 'o-shadow-custom' {
-            box-shadow: o-website-value('menu-box-shadow-style') !important;
+            box-shadow: var(--menu-box-shadow-style) !important;
         }
 
 
@@ -2194,7 +2183,7 @@ header {
                - The website layout template when different than 'full'
                We need to combine both using `calc`. The `border` solution does
                not work on Safari. */
-            $padding-size: o-website-value('sidebar-width');
+            $padding-size: var(--sidebar-width);
             $-hamburger-right: o-website-value("hamburger-position") == "right";
             @if o-website-value('layout') != 'full' {
                 $padding-size: calc(#{$grid-gutter-width} * 2 + #{$padding-size});
@@ -2206,7 +2195,7 @@ header {
             }
 
             > header {
-                --Offcanvas-horizontal-width: #{o-website-value('sidebar-width')};
+                --Offcanvas-horizontal-width: var(--sidebar-width);
 
                 @if $-hamburger-right {
                     inset: 0 0 0 auto;
@@ -2216,7 +2205,7 @@ header {
                 position: fixed;
                 z-index: var(--o-bs-zindex-fixed);
                 display: flex;
-                width: o-website-value('sidebar-width');
+                width: var(--sidebar-width);
                 transform: none !important;
 
                 .navbar {

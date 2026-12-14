@@ -315,7 +315,7 @@ $o-btn-outline-border-width-defaults: () !default;
     } @else if o-website-value('btn-#{$color}-outline') {
         $o-btn-outline-defaults: append($o-btn-outline-defaults, $color);
         $o-btn-outline-border-width-defaults: map-merge($o-btn-outline-border-width-defaults, (
-            $color: o-website-value('btn-#{$color}-outline-border-width'),
+            $color: var(--btn-#{$color}-outline-border-width, #{o-website-value('btn-#{$color}-outline-border-width')}),
         ));
     }
 }

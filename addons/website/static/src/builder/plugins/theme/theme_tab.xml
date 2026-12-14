@@ -78,7 +78,7 @@
             </BuilderSelect>
             <BuilderButton icon="'my_location'" title.translate="Background Position" preview="false" action="'bodyBgPositionOverlay'"/>
         </BuilderRow>
-        <BuilderContext t-if="this.isActiveItem('body_bg_repeat_opt')" action="'customizeWebsiteVariable'">
+        <BuilderContext t-if="this.isActiveItem('body_bg_repeat_opt')" action="'customizeWebsiteVariable'" preview="true">
             <BuilderRow label.translate="Width" level="2">
                 <BuilderNumberInput actionParam="'body-image-pattern-width'" placeholder.translate="auto" unit="'px'" min="1" default="null"/>
             </BuilderRow>
@@ -114,7 +114,7 @@
             <!-- "×": \u00D7\u2000 -->
             <BuilderNumberInput action="'customizeWebsiteVariable'" actionParam="'body-line-height'" default="null" unit="'✕'" saveUnit="''" preview="true"/>
         </BuilderRow>
-        <BuilderRow label.translate="Margins" action="'customizeWebsiteVariable'">
+        <BuilderRow label.translate="Margins" action="'customizeWebsiteVariable'" preview="true">
             <BuilderNumberInput title.translate="Top" actionParam="'paragraph-margin-top'" unit="'px'" saveUnit="'px'"/>
             <BuilderNumberInput title.translate="Bottom" actionParam="'paragraph-margin-bottom'" unit="'px'" saveUnit="'px'"/>
         </BuilderRow>

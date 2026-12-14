@@ -57,6 +57,15 @@ const LIVE_VARIABLES = new Set([
         )
     ),
     "portal-card-gap",
+    "paragraph-margin-top",
+    "paragraph-margin-bottom",
+    "body-image-pattern-width",
+    "body-image-pattern-height",
+    "btn-primary-outline-border-width",
+    "btn-secondary-outline-border-width",
+    "sidebar-width",
+    "logo-height",
+    "menu-box-shadow-style",
 ]);
 
 /**
