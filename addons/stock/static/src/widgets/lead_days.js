@@ -1,12 +1,6 @@
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
-import { Component, t, useProps, usePlugin } from "@odoo/owl";
-import { standardFieldProps } from "@web/views/fields/standard_field_props";
-import { ORM } from "@web/core/orm_plugin";
-
-// --------------------------------------------------------------------------
-// Lead Days
-// --------------------------------------------------------------------------
+import { Component, t, useProps } from "@odoo/owl";
 
 export class LeadDaysWidget extends Component {
     static template = "stock.leadDaysWidget";
@@ -32,39 +26,3 @@ export const leadDaysWidget = {
     supportedTypes: ["char"],
 };
 registry.category("fields").add("lead_days_widget", leadDaysWidget);
-
-// --------------------------------------------------------------------------
-// Update Button
-// --------------------------------------------------------------------------
-
-export class UpdateButton extends Component {
-    static template = "stock.updateButton";
-
-    props = useProps(standardFieldProps);
-
-    setup() {
-        super.setup();
-        this.orm = usePlugin(ORM);
-    }
-
-    async updateDailyDemand(ev) {
-        if (this.props.record.data.based_on != "custom") {
-            const daily = await this.orm.call("stock.replenishment.info", "get_daily_demand", [
-                this.props.record.resId,
-                this.props.record.data.based_on,
-                this.props.record.data.percent_factor,
-            ]);
-            this.props.record.update({
-                daily_demand: daily,
-            });
-            this.props.record.update({
-                based_on: this.props.record.data.based_on,
-            });
-        }
-    }
-}
-
-export const updateButton = {
-    component: UpdateButton,
-};
-registry.category("fields").add("update_demand_button", updateButton);
