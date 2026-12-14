@@ -2224,6 +2224,124 @@ class TestPointOfSaleFlow(TestPointOfSaleCommon):
         product = product_form.save()
         self.assertFalse(product.combo_ids)
 
+    def _create_paid_order_for_payment_change(self, amount_total=100, amount_return=0):
+        self.pos_config.open_ui()
+        session = self.pos_config.current_session_id
+        session.set_opening_control(0, '')
+        order_data = {
+            'amount_paid': amount_total,
+            'amount_return': amount_return,
+            'amount_tax': 0,
+            'amount_total': amount_total,
+            'date_order': fields.Datetime.to_string(fields.Datetime.now()),
+            'pricelist_id': self.pos_config.pricelist_id.id,
+            'lines': [Command.create({
+                'product_id': self.product3.id,
+                'price_unit': amount_total,
+                'price_subtotal': amount_total,
+                'price_subtotal_incl': amount_total,
+                'tax_ids': [Command.clear()],
+                'qty': 1,
+            })],
+            'name': 'Order payment correction',
+            'partner_id': False,
+            'session_id': session.id,
+            'sequence_number': 1,
+            'payment_ids': [Command.create({
+                'amount': amount_total + amount_return,
+                'payment_method_id': self.bank_payment_method.id,
+            })],
+            'uuid': 'payment-correction-order',
+            'user_id': self.env.uid,
+            'last_order_preparation_change': '{}',
+        }
+        order_id = self.PosOrder.sync_from_ui([order_data])['pos.order'][0]['id']
+        order = self.PosOrder.browse(order_id)
+        self.assertRecordValues(order, [{'state': 'paid', 'nb_print': 0, 'partner_id': False}])
+        self.assertEqual(session.state, 'opened')
+        return order
+
+    def test_saved_order_payment_change_requires_customer(self):
+        order = self._create_paid_order_for_payment_change()
+        payment = order.payment_ids
+        self.assertEqual(self.credit_payment_method.type, 'pay_later')
+        self.assertTrue(self.credit_payment_method.split_transactions)
+        payment_update = Command.update(payment.id, {'payment_method_id': self.credit_payment_method.id})
+
+        with self.assertRaises(UserError), self.cr.savepoint():
+            order.write({'payment_ids': [payment_update]})
+
+        payment.invalidate_recordset()
+        order.invalidate_recordset()
+        self.assertRecordValues(payment, [{'amount': 100, 'payment_method_id': self.bank_payment_method.id}])
+        self.assertRecordValues(order, [{'state': 'paid', 'partner_id': False, 'amount_paid': 100}])
+
+        order.write({'partner_id': self.partner1.id, 'payment_ids': [payment_update]})
+        self.env.flush_all()
+        payment.invalidate_recordset()
+        order.invalidate_recordset()
+        self.assertRecordValues(payment, [{'amount': 100, 'payment_method_id': self.credit_payment_method.id}])
+        self.assertRecordValues(order, [{'state': 'paid', 'partner_id': self.partner1.id, 'amount_paid': 100}])
+
+        session = order.session_id
+        session.post_closing_cash_details(0)
+        session.action_pos_session_closing_control()
+        self.assertEqual(session.state, 'closed')
+        receivable_lines = session.move_id.line_ids.filtered(
+            lambda line: line.account_id == self.partner1.property_account_receivable_id
+            and line.partner_id == self.partner1
+        )
+        self.assertRecordValues(receivable_lines, [{'balance': 100, 'amount_residual': 100}])
+        self.assertFalse(session.bank_payment_ids)
+
+    def test_identified_bank_payment_customer_edits(self):
+        identified_bank = self.bank_payment_method.copy({'split_transactions': True})
+        self.pos_config.payment_method_ids |= identified_bank
+        order = self._create_paid_order_for_payment_change()
+        payment = order.payment_ids
+        with self.assertRaises(UserError):
+            payment.payment_method_id = identified_bank
+
+        order.partner_id = self.partner1
+        payment.payment_method_id = identified_bank
+        with self.assertRaises(UserError):
+            order.partner_id = False
+
+        order.write({
+            'partner_id': False,
+            'payment_ids': [Command.update(payment.id, {'payment_method_id': self.bank_payment_method.id})],
+        })
+        self.assertFalse(order.partner_id)
+        self.assertEqual(payment.payment_method_id, self.bank_payment_method)
+
+    def test_saved_order_payment_change_with_cash_change(self):
+        order = self._create_paid_order_for_payment_change(amount_total=2856, amount_return=44)
+        cash_method = order.session_id.payment_method_ids.filtered('is_cash_count')[:1]
+        bank_payment = order.payment_ids.filtered(lambda payment: not payment.is_change)
+        change_payment = order.payment_ids.filtered('is_change')
+        self.assertRecordValues(bank_payment, [{'amount': 2900, 'payment_method_id': self.bank_payment_method.id}])
+        self.assertRecordValues(change_payment, [{
+            'amount': -44, 'payment_method_id': cash_method.id, 'is_change': True,
+        }])
+
+        order.write({'payment_ids': [Command.update(bank_payment.id, {
+            'payment_method_id': cash_method.id,
+        })]})
+        self.env.flush_all()
+        bank_payment.invalidate_recordset()
+        change_payment.invalidate_recordset()
+        self.assertRecordValues(bank_payment, [{'amount': 2900, 'payment_method_id': cash_method.id}])
+        self.assertRecordValues(change_payment, [{'amount': -44, 'is_change': True}])
+        self.assertEqual(order.amount_paid, 2856)
+
+        session = order.session_id
+        session.post_closing_cash_details(2856)
+        session.action_pos_session_closing_control()
+        self.assertEqual(session.state, 'closed')
+        self.assertEqual(sum(session.statement_line_ids.mapped('amount')), 2856)
+        self.assertEqual(session.cash_register_balance_end_real, 2856)
+        self.assertFalse(session.bank_payment_ids)
+
     def test_change_is_deducted_from_cash(self):
         self.pos_config.open_ui()
         pos_session = self.pos_config.current_session_id
