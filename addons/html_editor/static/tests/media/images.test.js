@@ -20,6 +20,7 @@ import { delay } from "@web/core/utils/concurrency";
 import { ImageCrop } from "@html_editor/main/media/image_crop";
 import { ImageSelector } from "@html_editor/main/media/media_dialog/image_selector";
 
+test.tags("desktop");
 test("Can replace an image", async () => {
     onRpc("ir.attachment", "search_read", () => [
         {
@@ -45,6 +46,7 @@ test("Can replace an image", async () => {
     expect("img[src='/web/static/img/logo2.png']").toHaveCount(1);
 });
 
+test.tags("desktop");
 test("Replace an image with link by a document should remove the link", async () => {
     onRpc("/web/dataset/call_kw/ir.attachment/search_read", () => [
         {
@@ -73,6 +75,7 @@ test("Replace an image with link by a document should remove the link", async ()
     expect("p a[href='http://test.com']").toHaveCount(0);
 });
 
+test.tags("desktop");
 test("Replace an image by icon should remove invalid classes", async () => {
     onRpc("ir.attachment", "search_read", () => []);
     await setupEditor(`<p><img class="img-fluid w-100" src="/web/static/img/logo.png"></p>`);
@@ -94,7 +97,7 @@ test("Replace an image by icon should remove invalid classes", async () => {
     expect("p > span[data-icon='mail']").not.toHaveClass("w-100");
 });
 
-test.tags("focus required");
+test.tags("desktop", "focus required");
 test("Selection is collapsed after the image after replacing it", async () => {
     onRpc("ir.attachment", "search_read", () => [
         {
@@ -119,6 +122,7 @@ test("Selection is collapsed after the image after replacing it", async () => {
     expect(getContent(el).replace(/<img.*?>/, "<img>")).toBe("<p>abc<img>[]def</p>");
 });
 
+test.tags("desktop");
 test("should not preserve image styles when replacing an image with an icon", async () => {
     onRpc("ir.attachment", "search_read", () => []);
     const { el } = await setupEditor(
@@ -140,6 +144,7 @@ test("should not preserve image styles when replacing an image with an icon", as
     );
 });
 
+test.tags("desktop");
 test("should not preserve image shape classes when replacing an image with an icon", async () => {
     onRpc("ir.attachment", "search_read", () => []);
     const { el } = await setupEditor(
@@ -160,7 +165,7 @@ test("should not preserve image shape classes when replacing an image with an ic
     );
 });
 
-test.tags("focus required");
+test.tags("desktop", "focus required");
 test("Can insert an image, and selection should be collapsed after it", async () => {
     onRpc("ir.attachment", "search_read", () => [
         {
@@ -200,6 +205,7 @@ test("press escape to close media dialog", async () => {
 });
 
 describe("Powerbox search keywords", () => {
+    test.tags("desktop");
     test("Image and Icon are keywords for the Media command", async () => {
         const { editor } = await setupEditor("<p>[]<br></p>");
         await insertText(editor, "/");
@@ -215,8 +221,8 @@ describe("Powerbox search keywords", () => {
     });
 });
 
+describe.tags("desktop");
 describe("(non-)editable media", () => {
-    describe.tags("desktop");
     describe("toolbar", () => {
         test("toolbar should open when clicking on an image in an editable context", async () => {
             const { editor } = await setupEditor(
@@ -338,6 +344,7 @@ describe("(non-)editable media", () => {
     });
 });
 
+test.tags("desktop");
 test("cropper should not open for external image", async () => {
     onRpc("/html_editor/get_image_info", () => ({
         original: false,
@@ -353,6 +360,7 @@ test("cropper should not open for external image", async () => {
     expect("img.o_we_cropper_img").toHaveCount(0);
 });
 
+test.tags("desktop");
 test("Image cropper disappear on backspace", async () => {
     const base64Image =
         "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAIAQMAAAD+wSzIAAAABlBMVEX///+/v7+jQ3Y5AAAADklEQVQI12P4AIX8EAgALgAD/aNpbtEAAAAASUVORK5CYII=";
@@ -387,6 +395,7 @@ test("Image cropper disappear on backspace", async () => {
     expect("img.o_we_cropper_img").toHaveCount(0);
 });
 
+test.tags("desktop");
 test("double-click on image in Media Dialog executes onClickAttachment only once", async () => {
     onRpc("ir.attachment", "search_read", () => [
         {
@@ -416,6 +425,7 @@ test("double-click on image in Media Dialog executes onClickAttachment only once
     expect(executionCount).toBe(1);
 });
 
+test.tags("desktop");
 test("should show a loader and disable the button while uploading from URL", async () => {
     onRpc("ir.attachment", "search_read", () => []);
     const uploadPromise = Promise.withResolvers();
@@ -442,6 +452,7 @@ test("should show a loader and disable the button while uploading from URL", asy
     await waitForNone(".o_we_url_loading");
 });
 
+test.tags("desktop");
 test("file larger than 3/4 of the max upload size is not uploaded", async () => {
     patchWithCleanup(session, { max_file_upload_size: 4 });
     mockService("notification", { add: (message) => expect.step(message) });

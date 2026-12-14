@@ -26,6 +26,7 @@ import { EDITOR_MUTATION_TYPES } from "@html_editor/core/dom_observer_plugin";
 
 const styleH1Bold = `h1 { font-weight: bold; }`;
 
+test.tags("desktop");
 test("should make a few characters bold", async () => {
     await testEditor({
         contentBefore: "<p>ab[cde]fg</p>",
@@ -34,6 +35,7 @@ test("should make a few characters bold", async () => {
     });
 });
 
+test.tags("desktop");
 test("should make a few characters not bold", async () => {
     await testEditor({
         contentBefore: `<p><strong>ab[cde]fg</strong></p>`,
@@ -42,6 +44,7 @@ test("should make a few characters not bold", async () => {
     });
 });
 
+test.tags("desktop");
 test("should make two paragraphs bold", async () => {
     await testEditor({
         contentBefore: "<p>[abc</p><p>def]</p>",
@@ -50,6 +53,7 @@ test("should make two paragraphs bold", async () => {
     });
 });
 
+test.tags("desktop");
 test("should make two paragraphs not bold", async () => {
     await testEditor({
         contentBefore: `<p><strong>[abc</strong></p><p><strong>def]</strong></p>`,
@@ -58,6 +62,7 @@ test("should make two paragraphs not bold", async () => {
     });
 });
 
+test.tags("desktop");
 test("should make qweb tag bold (1)", async () => {
     await testEditor({
         contentBefore: `<div><p t-out="'Test'" contenteditable="false">Test</p></div>`,
@@ -70,6 +75,7 @@ test("should make qweb tag bold (1)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should make qweb tag bold (2)", async () => {
     await testEditor({
         contentBefore: `<div><p t-field="record.name" contenteditable="false">Test</p></div>`,
@@ -82,6 +88,7 @@ test("should make qweb tag bold (2)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should make qweb tag bold with one commit that only changes its style", async () => {
     const { editor, el } = await setupEditor(
         `<div><p t-out="'Test'" contenteditable="false">Test</p></div>`,
@@ -104,6 +111,7 @@ test("should make qweb tag bold with one commit that only changes its style", as
     expect(lastCommit.data.mutations[0].value).toBe("font-weight: bolder;");
 });
 
+test.tags("desktop");
 test("should make dynamic field bold after selecting it with a single click", async () => {
     const { editor, el } = await setupEditor(
         `<div><p t-out="'Test'" data-oe-expression-readable="Test" contenteditable="false">Test</p></div>`,
@@ -121,6 +129,7 @@ test("should make dynamic field bold after selecting it with a single click", as
     );
 });
 
+test.tags("desktop");
 test("bold is active when the selection wraps a bold qweb node", async () => {
     await setupEditor(`<p>[<strong t-out="'Test'" contenteditable="false">Test</strong>]</p>`, {
         config: { includePlugins: [QWebPlugin] },
@@ -129,6 +138,7 @@ test("bold is active when the selection wraps a bold qweb node", async () => {
     await expectElementCount('.o-we-toolbar [name="bold"].active', 1);
 });
 
+test.tags("desktop");
 test("bold is inactive when the selection contains a non-bold qweb node", async () => {
     await setupEditor(
         `<p>[<span t-out="'Test'" contenteditable="false">Test</span><strong>Y]</strong></p>`,
@@ -161,6 +171,7 @@ test("should make a whole heading not bold after a triple click (heading is cons
     expect(getContent(el)).toBe(`<h1 style="font-weight: normal;">[ab]</h1><p>cd</p>`);
 });
 
+test.tags("desktop");
 test("should make a selection starting with bold text fully bold", async () => {
     await testEditor({
         contentBefore: `<p><strong>[ab</strong></p><p>c]d</p>`,
@@ -169,6 +180,7 @@ test("should make a selection starting with bold text fully bold", async () => {
     });
 });
 
+test.tags("desktop");
 test("should make a selection with bold text in the middle fully bold", async () => {
     await testEditor({
         contentBefore: `<p>[a<strong>b</strong></p><p><strong>c</strong>d]e</p>`,
@@ -177,6 +189,7 @@ test("should make a selection with bold text in the middle fully bold", async ()
     });
 });
 
+test.tags("desktop");
 test("should make a selection ending with bold text fully bold", async () => {
     await testEditor({
         styleContent: styleH1Bold,
@@ -186,6 +199,7 @@ test("should make a selection ending with bold text fully bold", async () => {
     });
 });
 
+describe.tags("desktop");
 describe("Redundant bold tags", () => {
     test(`should remove a strong tag that was redundant while performing the command.`, async () => {
         await testEditor({
@@ -212,6 +226,7 @@ describe("Redundant bold tags", () => {
     });
 });
 
+test.tags("desktop");
 test("should remove a bold tag that was redondant with different tags while performing the command", async () => {
     await testEditor({
         contentBefore: unformat(`<p>
@@ -234,6 +249,7 @@ test("should remove a bold tag that was redondant with different tags while perf
     });
 });
 
+test.tags("desktop");
 test("should not format non-editable text (bold)", async () => {
     await testEditor({
         contentBefore: '<p>[a</p><p contenteditable="false">b</p><p>c]</p>',
@@ -242,6 +258,7 @@ test("should not format non-editable text (bold)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should make a few characters bold inside table (bold)", async () => {
     await testEditor({
         contentBefore: unformat(`
@@ -290,6 +307,7 @@ test("should make a few characters bold inside table (bold)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should make two paragraphs (separated with whitespace) bold", async () => {
     await testEditor({
         contentBefore: `
@@ -304,6 +322,7 @@ test("should make two paragraphs (separated with whitespace) bold", async () => 
     });
 });
 
+test.tags("desktop");
 test("should make two paragraphs (separated with whitespace) not bold", async () => {
     await testEditor({
         contentBefore: `
@@ -318,6 +337,7 @@ test("should make two paragraphs (separated with whitespace) not bold", async ()
     });
 });
 
+test.tags("desktop");
 test("should make two paragraphs (separated with whitespace) bold, then not bold", async () => {
     await testEditor({
         contentBefore: `
@@ -389,6 +409,7 @@ test("should type in bold", async () => {
     expect(getContent(el)).toBe(`<p>ab<strong>xy</strong>z[]cd</p>`);
 });
 
+test.tags("desktop");
 test("should type a space after toggling bold off", async () => {
     const { editor, el } = await setupEditor("<p>ab[]cd</p>");
 
@@ -425,6 +446,7 @@ test("create bold with shortcut + selected with arrow", async () => {
 });
 
 const styleContentBold = `.boldClass { font-weight: bold; }`;
+describe.tags("desktop");
 describe("inside container or inline with class already bold", () => {
     test("should force the font-weight to normal with an inline with class", async () => {
         await testEditor({
@@ -473,6 +495,7 @@ describe("inside container or inline with class already bold", () => {
 });
 
 describe("inside container font-weight: 500 and strong being strong-weight: 500", () => {
+    test.tags("desktop");
     test("should remove the redundant strong style and add span with a bolder font-weight", async () => {
         await testEditor({
             styleContent: `h1, strong {font-weight: 500;}`,
@@ -544,6 +567,7 @@ test("should not add history commit for bold on collapsed selection", async () =
     expect(getContent(el)).toBe(`<p>abcd[]</p>`);
 });
 
+test.tags("desktop");
 test("Should properly apply bold format if closest element is bold but not closest block", async () => {
     const { el } = await setupEditor(
         unformat(`
@@ -588,6 +612,7 @@ test("Should properly apply bold format if closest element is bold but not close
     );
 });
 
+test.tags("desktop");
 test("should not apply bold to selection placeholder nodes", async () => {
     const { el } = await setupEditor(
         unformat(`
@@ -631,6 +656,7 @@ test("should not apply bold to selection placeholder nodes", async () => {
     );
 });
 
+test.tags("desktop");
 test("should not apply bold formatting for partial selection inside contenteditable false", async () => {
     const { editor, el } = await setupEditor(`<p contenteditable="false">T[e]st</p>`);
     bold(editor);
@@ -640,6 +666,7 @@ test("should not apply bold formatting for partial selection inside contentedita
     expect(queryOne(`p[contenteditable="false"]`).childNodes.length).toBe(1);
 });
 
+test.tags("desktop");
 test("should toggle bold around non editable", async () => {
     const { el, editor } = await setupEditor(`<p>[a</p><p contenteditable="false">b</p><p>c]</p>`);
     bold(editor);
@@ -650,6 +677,7 @@ test("should toggle bold around non editable", async () => {
     expect(getContent(el)).toBe(`<p>[a</p><p contenteditable="false">b</p><p>c]</p>`);
 });
 
+test.tags("desktop");
 test("should toggle bold across indented list items", async () => {
     const { el, editor } = await setupEditor(`<ul>
         <li><strong>A[B</strong></li>
@@ -667,6 +695,7 @@ test("should toggle bold across indented list items", async () => {
     </ul>`);
 });
 
+test.tags("desktop");
 test("should toggle bold across nested spans", async () => {
     const { el, editor } = await setupEditor(`<p><span><span>[A</span> </span></p><p>B]</p>`);
     bold(editor);
@@ -677,6 +706,7 @@ test("should toggle bold across nested spans", async () => {
     expect(getContent(el)).toBe(`<p><span><span>[A</span> </span></p><p>B]</p>`);
 });
 
+test.tags("desktop");
 test("should toggle bold across sibling strongs with intervening space", async () => {
     const { el, editor } = await setupEditor(`<p><strong>[A</strong> <strong>B]</strong></p>`);
     bold(editor);
@@ -685,6 +715,7 @@ test("should toggle bold across sibling strongs with intervening space", async (
     expect(getContent(el)).toBe(`<p><strong>[A B]</strong></p>`);
 });
 
+test.tags("desktop");
 test("toggle bold across <strong>s with intervening unformatted word applies bold", async () => {
     await testEditor({
         contentBefore: `<p><strong>[AB</strong> CD <strong>EF]</strong></p>`,
@@ -693,6 +724,7 @@ test("toggle bold across <strong>s with intervening unformatted word applies bol
     });
 });
 
+test.tags("desktop");
 test("toggle bold on a selection that is only a formatted space", async () => {
     await testEditor({
         contentBefore: `<p>A<strong>[ ]</strong>B</p>`,
@@ -701,6 +733,7 @@ test("toggle bold on a selection that is only a formatted space", async () => {
     });
 });
 
+test.tags("desktop");
 test("bold on list item should not make its nested list items bold", async () => {
     await testEditor({
         contentBefore: "<ul><li><p>[A]</p><ul><li>B</li></ul></li></ul>",
@@ -710,6 +743,7 @@ test("bold on list item should not make its nested list items bold", async () =>
     });
 });
 
+test.tags("desktop");
 test("removing bold on list item should remove neutral style from its nested list", async () => {
     await testEditor({
         contentBefore:
@@ -719,6 +753,7 @@ test("removing bold on list item should remove neutral style from its nested lis
     });
 });
 
+test.tags("desktop");
 test("should apply the style inside the link (1)", async () => {
     const { el, editor } = await setupEditor(`<p><a href="test">[abc]</a></p>`, {
         styleContent: `a {font-weight: bolder}`,
@@ -733,6 +768,7 @@ test("should apply the style inside the link (1)", async () => {
     );
 });
 
+test.tags("desktop");
 test("should apply the style inside the link (2)", async () => {
     const { el, editor } = await setupEditor(`<p>a[a<a href="test">bb</a>c]c</p>`, {
         styleContent: `a {font-weight: bolder}`,
@@ -747,6 +783,7 @@ test("should apply the style inside the link (2)", async () => {
     );
 });
 
+test.tags("desktop");
 test("should apply the style inside the link (3)", async () => {
     const { el, editor } = await setupEditor(`<p>aa[<a href="test">bb</a>]cc</p>`, {
         styleContent: `a {font-weight: normal}`,
@@ -759,6 +796,7 @@ test("should apply the style inside the link (3)", async () => {
     expect(getContent(el)).toBe(`<p>aa[\ufeff<a href="test">\ufeffbb\ufeff</a>\ufeff]cc</p>`);
 });
 
+test.tags("desktop");
 test("should apply the style inside the link (4)", async () => {
     const { el, editor } = await setupEditor(`<p>a[a<a href="test">bb</a>c]c</p>`, {
         styleContent: `a {font-weight: normal}`,
@@ -771,6 +809,7 @@ test("should apply the style inside the link (4)", async () => {
     expect(getContent(el)).toBe(`<p>a[a\ufeff<a href="test">\ufeffbb\ufeff</a>\ufeffc]c</p>`);
 });
 
+test.tags("desktop");
 test("should apply the style inside the link (5)", async () => {
     const { el, editor } = await setupEditor(
         `<p><strong>a[a</strong><a href="test">bb</a><strong>c]c</strong></p>`,
@@ -788,6 +827,7 @@ test("should apply the style inside the link (5)", async () => {
     );
 });
 
+test.tags("desktop");
 test("should unbold a link made bold by an important css rule", async () => {
     const { el, editor } = await setupEditor(`<p><a href="test">[abc]</a></p>`, {
         styleContent: `a {font-weight: bold !important}`,

@@ -25,6 +25,9 @@ import {
 import { MAIN_EMBEDDINGS } from "@html_editor/others/embedded_components/embedding_sets";
 import { getContent } from "../_helpers/selection";
 import { contains } from "../../../../web/static/tests/_framework/dom_test_helpers";
+
+describe.current.tags("desktop");
+
 const NO_EMBEDDED_COMPONENTS_CONFIG = {
     includePlugins: NO_EMBEDDED_COMPONENTS_FALLBACK_PLUGINS,
 };

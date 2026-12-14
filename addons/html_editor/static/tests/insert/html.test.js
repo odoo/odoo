@@ -8,6 +8,8 @@ import { cleanHints } from "../_helpers/dispatch";
 import { Plugin } from "@html_editor/plugin";
 import { isTextNode } from "@html_editor/utils/dom_info";
 
+describe.current.tags("desktop");
+
 function span(text) {
     const span = document.createElement("span");
     span.textContent = text;

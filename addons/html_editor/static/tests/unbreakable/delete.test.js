@@ -3,6 +3,8 @@ import { testEditor } from "../_helpers/editor";
 import { deleteBackward, deleteForward } from "../_helpers/user_actions";
 import { unformat } from "../_helpers/format";
 
+describe.current.tags("desktop");
+
 describe("backward", () => {
     describe("selection collapsed", () => {
         describe("start empty", () => {

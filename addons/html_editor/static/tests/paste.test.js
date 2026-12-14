@@ -25,6 +25,8 @@ import { iconClasses } from "@html_editor/utils/dom_info";
 import { Plugin } from "@html_editor/plugin";
 import { closestElement } from "@html_editor/utils/dom_traversal";
 
+describe.current.tags("desktop");
+
 function isInline(node) {
     return ["I", "B", "U", "S", "EM", "STRONG", "IMG", "BR", "A", "FONT"].includes(node);
 }

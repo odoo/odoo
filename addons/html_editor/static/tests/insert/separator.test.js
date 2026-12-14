@@ -6,6 +6,8 @@ import { simulateArrowKeyPress } from "../_helpers/user_actions";
 import { animationFrame, keyDown, keyUp, press, click, tick } from "@odoo/hoot-dom";
 import { unformat } from "../_helpers/format";
 
+describe.current.tags("desktop");
+
 async function insertSeparator(editor) {
     execCommand(editor, "insertSeparator");
 }

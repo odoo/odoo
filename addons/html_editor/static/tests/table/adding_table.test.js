@@ -560,6 +560,7 @@ test("should not navigate table cells when powerbox is open", async () => {
     );
 });
 
+describe.tags("desktop");
 describe("availability", () => {
     test("table should be available from span inside editable", async () => {
         const { editor } = await setupEditor("<p><span>ab[]</span></p>");

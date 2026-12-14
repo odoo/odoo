@@ -8,6 +8,8 @@ import { LinkPlugin } from "@html_editor/main/link/link_plugin";
 import { ColorPlugin } from "@html_editor/main/font/color_plugin";
 import { FeffPlugin } from "@html_editor/main/feff_plugin";
 
+describe.current.tags("desktop");
+
 function findAdjacentPosition(editor, direction) {
     const deletePlugin = editor.plugins.find((p) => p.constructor.id === "delete");
     const selection = editor.document.getSelection();

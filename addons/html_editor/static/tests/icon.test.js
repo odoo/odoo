@@ -10,6 +10,8 @@ import { execCommand } from "./_helpers/userCommands";
 import { unformat } from "./_helpers/format";
 import { expandToolbar } from "./_helpers/toolbar";
 
+describe.current.tags("desktop");
+
 async function setupIcon(icon = "local_bar", extraClass = "") {
     extraClass = (icon.startsWith("fa-") ? extraClass : `oi ${extraClass}`).trim();
     const attr =
@@ -295,7 +297,6 @@ describe("selection", () => {
         );
     });
 
-    test.tags("desktop");
     test("triple clicking an icon selects the whole paragraph", async () => {
         const { el } = await setupEditor(
             `<p>abc<span class="oi" data-icon="local_bar"></span>def</p>`

@@ -3,11 +3,13 @@ import { setupEditor } from "./_helpers/editor";
 import { setSelection } from "./_helpers/selection";
 import { deleteBackward, insertText } from "./_helpers/user_actions";
 import { expectElementCount } from "./_helpers/ui_expectations";
-import { expect, test } from "@odoo/hoot";
+import { describe, expect, test } from "@odoo/hoot";
 import { contains } from "@web/../tests/web_test_helpers";
 import { nodeSize } from "@html_editor/utils/position";
 import { EMBEDDED_COMPONENT_PLUGINS } from "@html_editor/plugin_sets";
 import { MAIN_EMBEDDINGS } from "@html_editor/others/embedded_components/embedding_sets";
+
+describe.current.tags("desktop");
 
 const configWithEmbeddedTableOfContent = {
     includePlugins: EMBEDDED_COMPONENT_PLUGINS,

@@ -12,6 +12,8 @@ import {
 } from "../_helpers/syntax_highlighting";
 import { MAIN_EMBEDDINGS } from "@html_editor/others/embedded_components/embedding_sets";
 
+describe.current.tags("desktop");
+
 /**
  * content of the "deleteForward" sub suite in editor.test.js
  */
@@ -1519,7 +1521,6 @@ describe("Selection not collapsed", () => {
         expect(getContent(el)).toBe("<h1><u>x[]</u></h1><h2>2</h2>");
     });
 
-    test.tags("desktop");
     test("should delete a heading (triple click delete) (1)", async () => {
         const { editor, el } = await setupEditor("<h1>abc</h1><p>def</p>", {});
         await tripleClick(el.querySelector("h1"));
@@ -1529,7 +1530,6 @@ describe("Selection not collapsed", () => {
             '<h1 o-we-hint-text="Heading 1" class="o-we-hint">[]<br></h1><p>def</p>'
         );
     });
-    test.tags("desktop");
     test("should delete a heading (triple click delete) (2)", async () => {
         const { editor, el } = await setupEditor("<h1>abc</h1><p><br></p><p>def</p>", {});
         await tripleClick(el.querySelector("h1"));

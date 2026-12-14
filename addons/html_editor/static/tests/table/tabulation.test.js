@@ -5,6 +5,7 @@ import { unformat } from "../_helpers/format";
 
 describe("move selection with tab/shift+tab", () => {
     describe("tab", () => {
+        test.tags("desktop");
         test("should move cursor to the next th", async () => {
             await testEditor({
                 contentBefore: unformat(`
@@ -32,6 +33,7 @@ describe("move selection with tab/shift+tab", () => {
                 `),
             });
         });
+        test.tags("desktop");
         test("should move cursor to the next td", async () => {
             await testEditor({
                 contentBefore: unformat(`
@@ -59,6 +61,7 @@ describe("move selection with tab/shift+tab", () => {
                 `),
             });
         });
+        test.tags("desktop");
         test("should move cursor to the end of next cell", async () => {
             await testEditor({
                 contentBefore: unformat(`
@@ -144,6 +147,7 @@ describe("move selection with tab/shift+tab", () => {
                 `),
             });
         });
+        test.tags("desktop");
         test("should move cursor to the end of next cell in the row below", async () => {
             await testEditor({
                 contentBefore: unformat(`
@@ -177,6 +181,7 @@ describe("move selection with tab/shift+tab", () => {
                 `),
             });
         });
+        test.tags("desktop");
         test("move cursor to end of next cell when selection is inside table", async () => {
             await testEditor({
                 contentBefore: unformat(`
@@ -215,6 +220,7 @@ describe("move selection with tab/shift+tab", () => {
             });
         });
     });
+    describe.tags("desktop");
     describe("shift+tab", () => {
         test("should move cursor to the end of previous cell", async () => {
             await testEditor({

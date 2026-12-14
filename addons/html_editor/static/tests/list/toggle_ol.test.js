@@ -4,6 +4,8 @@ import { testEditor } from "../_helpers/editor";
 import { unformat } from "../_helpers/format";
 import { toggleOrderedList } from "../_helpers/user_actions";
 
+describe.current.tags("desktop");
+
 describe("Range collapsed", () => {
     describe("Insert", () => {
         test("should turn an empty paragraph into a list", async () => {

@@ -1,4 +1,4 @@
-import { expect, test } from "@odoo/hoot";
+import { describe, expect, test } from "@odoo/hoot";
 import { testEditor } from "./_helpers/editor";
 import { unformat } from "./_helpers/format";
 import { animationFrame, press, tick } from "@odoo/hoot-dom";
@@ -14,6 +14,8 @@ import { isTableCell } from "@html_editor/utils/dom_info";
 import { parseHTML } from "@html_editor/utils/html";
 import { isBlock } from "@html_editor/utils/blocks";
 import { Plugin } from "@html_editor/plugin";
+
+describe.current.tags("desktop");
 
 const pressArrowKey = async (editor, key) => {
     const selection = editor.shared.selection.getSelectionData().deepEditableSelection;

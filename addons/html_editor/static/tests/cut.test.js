@@ -3,6 +3,8 @@ import { press } from "@odoo/hoot-dom";
 import { setupEditor, testEditor } from "./_helpers/editor";
 import { undo } from "./_helpers/user_actions";
 
+describe.current.tags("desktop");
+
 function cut(editor) {
     const clipboardData = new DataTransfer();
     const cutEvent = new ClipboardEvent("cut", { clipboardData });

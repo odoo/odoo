@@ -4,6 +4,7 @@ import { unformat } from "../_helpers/format";
 import { clickCheckbox, pasteHtml } from "../_helpers/user_actions";
 import { click, manuallyDispatchProgrammaticEvent } from "@odoo/hoot-dom";
 
+test.tags("desktop");
 test("should do nothing if do not click on the checkbox", async () => {
     await testEditor({
         contentBefore: unformat(`
@@ -39,6 +40,7 @@ test("should check a simple item", async () => {
     });
 });
 
+test.tags("desktop");
 test("should uncheck a simple item", async () => {
     await testEditor({
         contentBefore: unformat(`
@@ -56,6 +58,7 @@ test("should uncheck a simple item", async () => {
     });
 });
 
+test.tags("desktop");
 test("should check an empty item", async () => {
     await testEditor({
         contentBefore: unformat(`
@@ -73,6 +76,7 @@ test("should check an empty item", async () => {
     });
 });
 
+test.tags("desktop");
 test("should uncheck an empty item", async () => {
     await testEditor({
         contentBefore: unformat(`
@@ -90,6 +94,7 @@ test("should uncheck an empty item", async () => {
     });
 });
 
+test.tags("desktop");
 test("tripleclick on checkbox should not select the list content", async () => {
     await testEditor({
         contentBefore: unformat(`
@@ -122,6 +127,7 @@ test("tripleclick on checkbox should not select the list content", async () => {
     });
 });
 
+test.tags("desktop");
 test("should check a nested item and the previous checklist item used as title", async () => {
     await testEditor({
         contentBefore: unformat(`
@@ -150,6 +156,7 @@ test("should check a nested item and the previous checklist item used as title",
     });
 });
 
+test.tags("desktop");
 test("should uncheck a nested item and the previous checklist item used as title", async () => {
     await testEditor({
         contentBefore: unformat(`
@@ -178,6 +185,7 @@ test("should uncheck a nested item and the previous checklist item used as title
     });
 });
 
+test.tags("desktop");
 test("should check a nested item and the wrapper wrapper title", async () => {
     await testEditor({
         contentBefore: unformat(`
@@ -214,6 +222,7 @@ test("should check a nested item and the wrapper wrapper title", async () => {
     });
 });
 
+test.tags("desktop");
 test("should uncheck a nested item and the wrapper wrapper title", async () => {
     await testEditor({
         contentBefore: unformat(`
@@ -251,6 +260,7 @@ test("should uncheck a nested item and the wrapper wrapper title", async () => {
 });
 
 // @todo @phoenix: this test's contentAfter does not match its description.
+test.tags("desktop");
 test("should check all nested checklist item", async () => {
     await testEditor({
         contentBefore: unformat(`
@@ -296,6 +306,7 @@ test("should check all nested checklist item", async () => {
 });
 
 // @todo @phoenix: this test's contentAfter does not match its description.
+test.tags("desktop");
 test("should uncheck all nested checklist item", async () => {
     await testEditor({
         contentBefore: unformat(`
@@ -340,6 +351,7 @@ test("should uncheck all nested checklist item", async () => {
     });
 });
 
+test.tags("desktop");
 test("should check all nested checklist item and update wrapper title", async () => {
     await testEditor({
         contentBefore: unformat(`
@@ -376,6 +388,7 @@ test("should check all nested checklist item and update wrapper title", async ()
     });
 });
 
+test.tags("desktop");
 test("should uncheck all nested checklist items and update wrapper title", async () => {
     await testEditor({
         contentBefore: unformat(`
@@ -412,6 +425,7 @@ test("should uncheck all nested checklist items and update wrapper title", async
     });
 });
 
+test.tags("desktop");
 test("should preserve list type on paste", async () => {
     await testEditor({
         contentBefore: unformat(`<div>[]</div>`),

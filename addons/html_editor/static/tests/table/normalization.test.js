@@ -2,6 +2,8 @@ import { describe, test } from "@odoo/hoot";
 import { testEditor } from "../_helpers/editor";
 import { unformat } from "../_helpers/format";
 
+describe.current.tags("desktop");
+
 describe("column width normalization", () => {
     test("should leave the table unchanged when no cell widths are present", async () => {
         await testEditor({

@@ -10,6 +10,8 @@ import { getContent, setSelection } from "../_helpers/selection";
 
 import { expectElementCount } from "../_helpers/ui_expectations";
 
+describe.current.tags("desktop");
+
 describe("edit directly in editable", () => {
     describe("range collapsed", () => {
         test("should not change the url when a link is not edited (1)", async () => {
@@ -272,7 +274,6 @@ describe("edit links from templates", () => {
     });
 });
 
-describe.tags("desktop");
 describe("format links", () => {
     test("click on link, the link popover should load the current format correctly", async () => {
         await setupEditor(

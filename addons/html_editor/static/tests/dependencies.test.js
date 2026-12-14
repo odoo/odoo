@@ -12,6 +12,8 @@ import { SearchPowerboxPlugin } from "@html_editor/main/powerbox/search_powerbox
 import { CollaborationSelectionPlugin } from "@html_editor/others/collaboration/collaboration_selection_plugin";
 import { describe, expect, test } from "@odoo/hoot";
 
+describe.current.tags("desktop");
+
 describe("Implicit plugin dependencies", () => {
     test("input as an implicit dependency", async () => {
         for (const P of [

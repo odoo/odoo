@@ -33,6 +33,7 @@ import { MAIN_EMBEDDINGS } from "@html_editor/others/embedded_components/embeddi
  * content of the "deleteBackward" sub suite in editor.test.js
  */
 
+describe.tags("desktop");
 describe("Selection collapsed", () => {
     describe("Basic", () => {
         test("should do nothing (1)", async () => {
@@ -1755,6 +1756,7 @@ describe("Selection collapsed", () => {
 });
 
 describe("Selection not collapsed", () => {
+    test.tags("desktop");
     test("ZWS : should keep inline block (1)", async () => {
         await testEditor({
             contentBefore: '<div><p>ab <span class="style">[c]</span> d</p></div>',
@@ -1770,6 +1772,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("ZWS : should keep inline block (2)", async () => {
         await testEditor({
             contentBefore: '<div><p>ab <span class="style">[c]</span> d</p></div>',
@@ -1785,6 +1788,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("ZWS : should keep inline block (3)", async () => {
         await testEditor({
             contentBefore: "<div><p>ab <span>[c]</span> d</p></div>",
@@ -1799,6 +1803,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("ZWS : should keep inline block (4)", async () => {
         await testEditor({
             contentBefore: '<div><p>ab<span class="style">[c]</span>d</p></div>',
@@ -1814,6 +1819,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("ZWS : should keep inline block (5)", async () => {
         await testEditor({
             contentBefore: '<div><p>ab <span class="style">[cde]</span> f</p></div>',
@@ -1829,6 +1835,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should convert space to nbsp", async () => {
         await testEditor({
             contentBefore: "<div>a<span> [b]</span></div>",
@@ -1840,6 +1847,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should merge node correctly (1)", async () => {
         await testEditor({
             contentBefore: '<div>a<span class="a">b[c</span><p>d]e</p>f<br>g</div>',
@@ -1851,6 +1859,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should merge node correctly (2)", async () => {
         await testEditor({
             contentBefore: '<div>a<p>b[c</p><span class="a">d]e</span>f<p>xxx</p></div>',
@@ -1859,6 +1868,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should delete part of the text within a paragraph", async () => {
         // Forward selection
         await testEditor({
@@ -1868,6 +1878,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should delete across two paragraphs", async () => {
         await testEditor({
             contentBefore: "<p>ab[cd</p><p>ef]gh</p>",
@@ -1876,6 +1887,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should delete part of the text across two paragraphs", async () => {
         await testEditor({
             contentBefore: "<div>a<p>b[c</p><p>d]e</p>f</div>",
@@ -1884,6 +1896,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should delete all the text in a paragraph", async () => {
         await testEditor({
             contentBefore: "<p>[abc]</p>",
@@ -1892,6 +1905,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should delete a complex selection accross format nodes and multiple paragraphs (1)", async () => {
         await testEditor({
             contentBefore: "<p><b>ab[cd</b></p><p><b>ef<br>gh</b>ij<i>kl]</i>mn</p>",
@@ -1900,6 +1914,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should delete a complex selection accross format nodes and multiple paragraphs (2)", async () => {
         await testEditor({
             contentBefore: "<p><b>ab[cd</b></p><p><b>ef<br>gh</b>ij<i>k]l</i>mn</p>",
@@ -1908,6 +1923,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should delete all contents of a complex DOM with format nodes and multiple paragraphs", async () => {
         await testEditor({
             contentBefore: "<p><b>[abcd</b></p><p><b>ef<br>gh</b>ij<i>kl</i>mn]</p>",
@@ -1916,6 +1932,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should delete a selection accross a heading1 and a paragraph", async () => {
         await testEditor({
             contentBefore: "<h1>ab [cd</h1><p>ef]gh</p>",
@@ -1924,6 +1941,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should delete a selection from the beginning of a heading1 with a format to the middle of a paragraph (1)", async () => {
         await testEditor({
             contentBefore: "<h1><b>[abcd</b></h1><p>ef]gh1</p>",
@@ -1932,6 +1950,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should delete a selection from the beginning of a heading1 with a format to the middle of a paragraph (2)", async () => {
         await testEditor({
             contentBefore: "<h1>[<b>abcd</b></h1><p>ef]gh2</p>",
@@ -1962,6 +1981,7 @@ describe("Selection not collapsed", () => {
         );
     });
 
+    test.tags("desktop");
     test("should delete last character of paragraph and merge the two p elements (1)", async () => {
         await testEditor({
             contentBefore: "<p>ab[c</p><p>]def</p>",
@@ -1970,6 +1990,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should delete last character of paragraph and merge the two p elements (2)", async () => {
         await testEditor({
             contentBefore: "<p>ab[c</p><p>]<br></p><p>def</p>",
@@ -1978,6 +1999,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should delete first character of paragraph, as well as selected paragraph break", async () => {
         await testEditor({
             contentBefore: "<p>abc[</p><p>d]ef</p>",
@@ -1986,6 +2008,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should remove a fully selected table", async () => {
         await testEditor({
             contentBefore: unformat(
@@ -2001,6 +2024,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should remove a fully selected nested table", async () => {
         await testEditor({
             contentBefore: unformat(
@@ -2023,6 +2047,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should delete nothing when in an empty table cell", async () => {
         await testEditor({
             contentBefore:
@@ -2033,6 +2058,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should delete nothing when in an empty paragraph in a table cell", async () => {
         await testEditor({
             contentBefore:
@@ -2043,6 +2069,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should only remove the text content of cells in a partly selected table", async () => {
         await testEditor({
             contentBefore: unformat(
@@ -2063,6 +2090,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should remove a row in a partly selected table", async () => {
         await testEditor({
             contentBefore: unformat(
@@ -2080,6 +2108,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should remove a column in a partly selected table", async () => {
         await testEditor({
             contentBefore: unformat(
@@ -2098,6 +2127,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should remove some text and a table (even if the table is partly selected)", async () => {
         await testEditor({
             contentBefore: unformat(
@@ -2116,6 +2146,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should remove a table and some text (even if the table is partly selected)", async () => {
         await testEditor({
             contentBefore: unformat(
@@ -2134,6 +2165,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should remove some text, a table and some more text", async () => {
         await testEditor({
             contentBefore: unformat(
@@ -2149,6 +2181,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should remove a selection of several tables", async () => {
         await testEditor({
             contentBefore: unformat(
@@ -2170,6 +2203,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should remove a selection including several tables", async () => {
         await testEditor({
             contentBefore: unformat(
@@ -2195,6 +2229,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should remove everything, including several tables", async () => {
         await testEditor({
             contentBefore: unformat(
@@ -2220,6 +2255,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should do nothing with selection before table and start of middle cell", async () => {
         await testEditor({
             contentBefore: unformat(
@@ -2241,6 +2277,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should empty an inline unremovable but remain in it", async () => {
         await testEditor({
             contentBefore: '<p>ab<b class="oe_unremovable">[cd]</b>ef</p>',
@@ -2251,6 +2288,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should convert empty blockquote into base container regardless of its position in editable (1)", async () => {
         await testEditor({
             contentBefore: `<blockquote><br>[]</blockquote>`,
@@ -2260,6 +2298,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should convert empty blockquote into base container regardless of its position in editable (2)", async () => {
         await testEditor({
             contentBefore: `<div><br></div><blockquote><br>[]</blockquote>`,
@@ -2269,6 +2308,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should not remove blockquote when it contains content on Backspace", async () => {
         await testEditor({
             contentBefore: `<blockquote><img>[]</blockquote>`,
@@ -2277,6 +2317,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should delete if first element and append in paragraph (1)", async () => {
         await testEditor({
             contentBefore: `<h1><br>[]</h1>`,
@@ -2285,6 +2326,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should delete if first element and append in paragraph (2)", async () => {
         await testEditor({
             contentBefore: `<h4><br>[]</h4>`,
@@ -2293,6 +2335,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should not delete the block and appends a paragraph if the element has textContent (1)", async () => {
         await testEditor({
             contentBefore: `<h1>[]abc</h1>`,
@@ -2301,6 +2344,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should not delete the block and appends a paragraph if the element has textContent (2)", async () => {
         await testEditor({
             contentBefore: `<h1><font style="background-color: rgb(255, 0, 0);">[]abc</font></h1>`,
@@ -2309,6 +2353,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should not delete the block and appends a paragraph if the element has textContent (3)", async () => {
         await testEditor({
             contentBefore: `<table><tbody><tr><td><h1>[]ab</h1></td><td>cd</td><td>ef</td></tr><tr><td><br></td><td><br></td><td><br></td></tr></tbody></table>`,
@@ -2317,6 +2362,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should not delete styling nodes if not selected", async () => {
         // deleteBackward selection
         await testEditor({
@@ -2329,6 +2375,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should delete styling nodes when delete if empty with space around inline (backward)", async () => {
         // deleteBackward selection
         await testEditor({
@@ -2340,6 +2387,7 @@ describe("Selection not collapsed", () => {
             contentAfter: "<p>ab[] ef</p>",
         });
     });
+    test.tags("desktop");
     test("should delete styling nodes when delete if empty (backward)", async () => {
         await testEditor({
             contentBefore: '<p>uv<span class="style-class">[wx]</span>yz</p>',
@@ -2351,6 +2399,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    test.tags("desktop");
     test("should transform the last space of a container to an &nbsp; after removing the last word through deleteRange", async () => {
         await testEditor({
             contentBefore: `<p>a [b]</p>`,
@@ -2361,6 +2410,7 @@ describe("Selection not collapsed", () => {
         });
     });
 
+    describe.tags("desktop");
     describe("Nested editable zone (inside contenteditable=false element)", () => {
         test("should extend the range to fully include contenteditable=false that are partially selected at the end of the range", async () => {
             await testEditor({
@@ -2737,6 +2787,7 @@ describe("Selection not collapsed", () => {
     });
 });
 
+test.tags("desktop");
 test("should remove character before unremovable", async () => {
     await testEditor({
         contentBefore: `<p>a<span class="oe_unremovable">[]x</span>b</p>`,
@@ -2745,6 +2796,7 @@ test("should remove character before unremovable", async () => {
     });
 });
 
+test.tags("desktop");
 test("should remove character before unremovable (2)", async () => {
     await testEditor({
         contentBefore: `<p>aa<span class="oe_unremovable">[]x</span>b</p>`,
@@ -2753,6 +2805,7 @@ test("should remove character before unremovable (2)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should preserve formatting element wrapping an empty unremovable element", async () => {
     const { editor, el } = await setupEditor(
         '<p>ab<b><span class="oe_unremovable">[cd]</span></b>ef</p>'

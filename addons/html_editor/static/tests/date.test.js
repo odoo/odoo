@@ -41,6 +41,7 @@ beforeEach(() => {
 });
 
 describe("date command", () => {
+    test.tags("desktop");
     test('"/today" command inserts the current date', async () => {
         const { editor } = await setupEditor("<p>[]<br></p>", {
             config: configWithEmbeddings,
@@ -54,6 +55,7 @@ describe("date command", () => {
         expect('[data-embedded="date"]').toHaveStyle({ fontSize: "13px", color: "rgb(0, 0, 0)" });
     });
 
+    test.tags("desktop");
     test("should inherit formatting when inserting a date in a list", async () => {
         const { el, editor } = await setupEditor(
             '<ul><li style="color: rgb(255, 0, 0)" class="h3-fs">abc[]</li></ul>',
@@ -74,6 +76,7 @@ describe("date command", () => {
         expect(date).toHaveStyle({ color: "rgb(255, 0, 0)" });
     });
 
+    test.tags("desktop");
     test("should inherit formatting when inserting a date inside a formatted span", async () => {
         const { el, editor } = await setupEditor(
             '<p><span style="font-size: 24px; color: rgb(255, 0, 0);">abc[]def</span></p>',
@@ -151,6 +154,7 @@ describe("date command", () => {
         await expectElementCount(".o_time_picker", 0);
         expect('[data-embedded="date"] span').toHaveText("3:00 PM");
     });
+    test.tags("desktop");
     test('"/date" command opens a date picker', async () => {
         const { editor } = await setupEditor("<p>[]<br></p>", {
             config: configWithEmbeddings,
@@ -239,6 +243,7 @@ describe("date command", () => {
         expect('[data-embedded="date"]').toHaveCount(1);
         expect('[data-embedded="date"] span').toHaveText("Apr 7, 2026, 10:30 AM");
     });
+    test.tags("desktop");
     test("date should get updated according to the timezone", async () => {
         const { editor } = await setupEditor("<p>[]<br></p>", {
             config: configWithEmbeddings,
@@ -266,6 +271,7 @@ describe("date command", () => {
         expect('[data-embedded="date"]').toHaveCount(1);
         expect('[data-embedded="date"] span').toHaveText("Apr 5, 2026, 12:30 PM");
     });
+    test.tags("desktop");
     test("Embedded date component should work in readonly mode", async () => {
         class Test extends models.Model {
             name = fields.Char();
@@ -297,6 +303,7 @@ describe("date command", () => {
             `<span>April 5, 2026</span>`
         );
     });
+    test.tags("desktop");
     test("should navigate correctly around embedded date components", async () => {
         const dateUTC = DateTime.now().toUTC().toISO();
         const { el, editor } = await setupEditor(
@@ -330,6 +337,7 @@ describe("date command", () => {
             `<p>abc</p><p>\uFEFF${embeddedDate}\uFEFF</p><p>def\uFEFF${embeddedDate}[]\uFEFF</p>`
         );
     });
+    test.tags("desktop");
     test("editable should not be focused when opening datepicker", async () => {
         const { el, editor } = await setupEditor("<p>[]<br></p>", {
             config: configWithEmbeddings,
@@ -340,6 +348,7 @@ describe("date command", () => {
         await expectElementCount(".o_datetime_picker", 1);
         expect(document.activeElement).not.toBe(el);
     });
+    describe.tags("desktop");
     describe("formattings", () => {
         const dateUTC = DateTime.now().toUTC().toISO();
         test("should be able to apply and remove formattings on date nodes", async () => {

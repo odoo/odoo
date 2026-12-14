@@ -27,6 +27,8 @@ import { getIframeInput } from "./_helpers/iframe_input";
 import { undo } from "./_helpers/user_actions";
 import { DEFAULT_GRADIENT_COLORS } from "@html_editor/components/color_picker/tabs/gradient/color_picker_gradient_tab";
 
+describe.current.tags("desktop");
+
 test("can set foreground color", async () => {
     const { el } = await setupEditor("<p>[test]</p>");
 
@@ -318,7 +320,6 @@ test("text gradients used in the editor are shown in gradient picker", async () 
     expect(usedGradientButtons[2]).toHaveClass("selected");
 });
 
-test.tags("desktop");
 test("preview and apply used gradient in gradient picker", async () => {
     const { editor } = await setupEditor(
         `<p>
@@ -811,7 +812,6 @@ test("can reset a background gradient on partial selection when background gradi
     );
 });
 
-test.tags("desktop");
 test("selected text color is shown in the toolbar and update when hovering", async () => {
     await setupEditor(
         `<p>
@@ -940,7 +940,6 @@ test("selected background color is shown in the toolbar and update when clicking
     expect("i[data-icon='colors']").toHaveStyle({ borderBottomColor: "rgb(255, 0, 255)" });
 });
 
-test.tags("desktop");
 test("colorpicker should stay open when hovering colors in an empty unbreakable node", async () => {
     const { el } = await setupEditor(`<p>a</p><div class="oe_unbreakable">[<br></div><p>]b</p>`);
     await expectElementCount(".o-we-toolbar", 1);
@@ -1111,7 +1110,6 @@ test("should be able to select farthest-corner option in radial gradient", async
     expect("button[title='Extend to the farthest corner']").toHaveClass("active");
 });
 
-test.tags("desktop");
 test("should be able to show preview when hovering radial type button", async () => {
     const gradientBefore = `radial-gradient(circle closest-side at 25% 25%, rgb(223, 124, 196) 0%, rgb(108, 53, 130) 100%)`;
     const gradientAfter = `radial-gradient(circle farthest-side at 25% 25%, rgb(223, 124, 196) 0%, rgb(108, 53, 130) 100%)`;
@@ -1212,7 +1210,6 @@ test("custom tab color navigation using keys", async () => {
     expect(getContent(el)).toBe(`<p><font class="text-black">[test]</font></p>`);
 });
 
-describe.tags("desktop");
 describe("keyboard navigation", () => {
     test("update saturation and brightness picker with keys", async () => {
         await setupEditor(
@@ -1419,7 +1416,6 @@ describe("keyboard navigation", () => {
     });
 });
 
-describe.tags("desktop");
 describe("color preview", () => {
     test("preview color should work and be reverted", async () => {
         await setupEditor("<p>[test]</p>");
@@ -2008,7 +2004,6 @@ test("Should not close the color picker on icon color change", async () => {
     expectElementCount('[data-color="o-color-2"]', 1);
 });
 
-test.tags("desktop");
 test("should move focus to next element when pressing Tab after selecting custom gradient", async () => {
     await setupEditor(`<p>This is a [test].</p>`);
     await expectElementCount(".o-we-toolbar", 1);
@@ -2029,7 +2024,6 @@ test("should move focus to next element when pressing Tab after selecting custom
     expect(queryAll(".o_type_row button")[0]).toBeFocused();
 });
 
-test.tags("desktop");
 test("should close the color picker and return focus to the toolbar color button on escape", async () => {
     const { el } = await setupEditor(`<p>[test]</p>`);
     await expectElementCount(".o-we-toolbar", 1);
@@ -2047,7 +2041,6 @@ test("should close the color picker and return focus to the toolbar color button
     expect(getContent(el)).toBe(`<p>[test]</p>`);
 });
 
-test.tags("desktop");
 test("should close the color picker and return focus to the editable on selecting a color", async () => {
     const { el } = await setupEditor(`<p>[test]</p>`);
     await expectElementCount(".o-we-toolbar", 1);

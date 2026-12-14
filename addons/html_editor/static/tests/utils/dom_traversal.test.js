@@ -16,6 +16,8 @@ import { insertTestHtml } from "../_helpers/editor";
 import { unformat } from "../_helpers/format";
 import { isTextNode, isVisible, isVisibleTextNode } from "@html_editor/utils/dom_info";
 
+describe.current.tags("desktop");
+
 describe("closestElement", () => {
     test("should find the closest element to a text node", () => {
         const [div] = insertTestHtml("<div><p>abc</p></div>");

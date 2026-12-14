@@ -35,6 +35,7 @@ function getFontSizeItem(size) {
     return queryOne(`.o_font_size_selector_menu .dropdown-item:contains('${size}')`);
 }
 
+test.tags("desktop");
 test("should change the font size of a few characters", async () => {
     await testEditor({
         contentBefore: "<p>ab[cde]fg</p>",
@@ -43,6 +44,7 @@ test("should change the font size of a few characters", async () => {
     });
 });
 
+test.tags("desktop");
 test("should change the font size the qweb tag", async () => {
     await testEditor({
         contentBefore: `<div><p t-out="'Test'" contenteditable="false">Test</p></div>`,
@@ -67,6 +69,7 @@ test("should change the font size of a whole heading after a triple click", asyn
     });
 });
 
+test.tags("desktop");
 test("Should show the default font display name", async () => {
     await setupEditor(`
         <ul>
@@ -86,6 +89,7 @@ test("Should show the default font display name", async () => {
     expect(fontSizeInputEl.value).toBe("14");
 });
 
+test.tags("desktop");
 test("should change the font-size for a character in an inline that has a font-size", async () => {
     await testEditor({
         contentBefore: `<p>a<span style="font-size: 10px;">b[c]d</span>e</p>`,
@@ -100,6 +104,7 @@ test("should change the font-size for a character in an inline that has a font-s
     });
 });
 
+test.tags("desktop");
 test("should change the font-size of a character with multiples inline ancestors having a font-size", async () => {
     await testEditor({
         contentBefore: unformat(`<p>
@@ -128,6 +133,7 @@ test("should change the font-size of a character with multiples inline ancestors
     });
 });
 
+test.tags("desktop");
 test("should remove a redundant font-size", async () => {
     await testEditor({
         contentBefore: '<p style="font-size: 10px">b<span style="font-size: 10px;">[c]</span>d</p>',
@@ -136,6 +142,7 @@ test("should remove a redundant font-size", async () => {
     });
 });
 
+test.tags("desktop");
 test("should not format non-editable text (setFontSize)", async () => {
     await testEditor({
         contentBefore: '<p>a[b</p><p contenteditable="false">c</p><p>d]e</p>',
@@ -148,6 +155,7 @@ test("should not format non-editable text (setFontSize)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should add font size in selected table cells", async () => {
     await testEditor({
         contentBefore:
@@ -158,6 +166,7 @@ test("should add font size in selected table cells", async () => {
     });
 });
 
+test.tags("desktop");
 test("should add font size in all table cells", async () => {
     await testEditor({
         contentBefore:
@@ -168,6 +177,7 @@ test("should add font size in all table cells", async () => {
     });
 });
 
+test.tags("desktop");
 test("should add font size in selected table cells with h1 as first child", async () => {
     await testEditor({
         contentBefore:
@@ -178,6 +188,7 @@ test("should add font size in selected table cells with h1 as first child", asyn
     });
 });
 
+test.tags("desktop");
 test("should apply font size in unsplittable span with class", async () => {
     await testEditor({
         contentBefore: `<h1><span class="oe_unbreakable">some [text]</span></h1>`,
@@ -186,6 +197,7 @@ test("should apply font size in unsplittable span with class", async () => {
     });
 });
 
+test.tags("desktop");
 test("should apply font size in unsplittable span without class", async () => {
     class AddUnsplittableRulePlugin extends Plugin {
         static id = "addUnsplittableRule";
@@ -201,6 +213,7 @@ test("should apply font size in unsplittable span without class", async () => {
     });
 });
 
+test.tags("desktop");
 test("should add style to a span parent of an inline", async () => {
     await testEditor({
         contentBefore: `<p>a<span style="background-color: black;"><strong>[bc]</strong></span>d</p>`,
@@ -209,6 +222,7 @@ test("should add style to a span parent of an inline", async () => {
     });
 });
 
+test.tags("desktop");
 test("should apply font size on top of `u` and `s` tags", async () => {
     await testEditor({
         contentBefore: `<p>a<u>[b]</u>c</p>`,
@@ -217,6 +231,7 @@ test("should apply font size on top of `u` and `s` tags", async () => {
     });
 });
 
+test.tags("desktop");
 test("should apply font size on topmost `u` or `s` tags if multiple applied", async () => {
     await testEditor({
         contentBefore: `<p>a<s><u>[b]</u></s>c</p>`,
@@ -225,6 +240,7 @@ test("should apply font size on topmost `u` or `s` tags if multiple applied", as
     });
 });
 
+test.tags("desktop");
 test("should add style to br except line-break br", async () => {
     const { editor, el } = await setupEditor("<p>[]abc<br><br></p>");
     await press(["ctrl", "a"]);
@@ -232,6 +248,7 @@ test("should add style to br except line-break br", async () => {
     expect(getContent(el)).toBe(`<p><span style="font-size: 36px;">[abc</span><br>]<br></p>`);
 });
 
+test.tags("desktop");
 test("should update the font size currectly if already has one", async () => {
     await testEditor({
         contentBefore: '<h2 style="font-size: 14px;">[abcdefg]</h2>',
@@ -241,6 +258,7 @@ test("should update the font size currectly if already has one", async () => {
     });
 });
 
+test.tags("desktop");
 test("should add style to br except line-break br (2)", async () => {
     const { editor, el } = await setupEditor("<p>[]abc<br><br><br></p>");
     await press(["ctrl", "a"]);
@@ -250,6 +268,7 @@ test("should add style to br except line-break br (2)", async () => {
     );
 });
 
+test.tags("desktop");
 test("should update the font class if the parent already has one", async () => {
     await testEditor({
         contentBefore: '<h2 class="h4-fs">[abcdefg]</h2>',
@@ -258,6 +277,7 @@ test("should update the font class if the parent already has one", async () => {
     });
 });
 
+test.tags("desktop");
 test("should preserve a heading typography span in its matching heading", async () => {
     await testEditor({
         contentBefore: '<h4><span class="h4">a[b]c</span></h4>',
@@ -266,6 +286,7 @@ test("should preserve a heading typography span in its matching heading", async 
     });
 });
 
+test.tags("desktop");
 test("should replace a default heading typography class with another default class", async () => {
     await testEditor({
         contentBefore: '<p><span class="h4">a[b]c</span></p>',
@@ -275,6 +296,7 @@ test("should replace a default heading typography class with another default cla
     });
 });
 
+test.tags("desktop");
 test("should split an inline default font size class", async () => {
     await testEditor({
         contentBefore: '<p><span class="o_default_font_size">a[b]c</span></p>',
@@ -284,6 +306,7 @@ test("should split an inline default font size class", async () => {
     });
 });
 
+test.tags("desktop");
 test("should apply font size on space", async () => {
     await testEditor({
         contentBefore: `<div><p>a[ ]b</p></div>`,
@@ -292,6 +315,7 @@ test("should apply font size on space", async () => {
     });
 });
 
+test.tags("desktop");
 test("should apply font size on non breaking space", async () => {
     await testEditor({
         contentBefore: `<div><p>a[&nbsp;]b</p></div>`,
@@ -300,6 +324,7 @@ test("should apply font size on non breaking space", async () => {
     });
 });
 
+test.tags("desktop");
 test("change font size on a collapsed cursor inside an existing size", async () => {
     const { editor, el } = await setupEditor(`<p><span style="font-size: 14px;">ab[]cd</span></p>`);
     setFontSize("36px")(editor);
@@ -309,6 +334,7 @@ test("change font size on a collapsed cursor inside an existing size", async () 
     );
 });
 
+test.tags("desktop");
 test("changing font size twice on a collapsed cursor before typing keeps the last size", async () => {
     const { editor, el } = await setupEditor(`<p>ab[]cd</p>`);
     // Pick 36px, then change to 24px without typing in between.
@@ -318,6 +344,7 @@ test("changing font size twice on a collapsed cursor before typing keeps the las
     expect(getContent(el)).toBe(`<p>ab<span style="font-size: 24px;">x[]</span>cd</p>`);
 });
 
+test.tags("desktop");
 test("should format inside of content editable boundary (setFontSize)", async () => {
     await testEditor({
         contentBefore:
@@ -328,6 +355,7 @@ test("should format inside of content editable boundary (setFontSize)", async ()
     });
 });
 
+test.tags("desktop");
 test("should apply the font size inside a fully selected unsplittable element", async () => {
     await testEditor({
         contentBefore: '<p>a<span class="oe_unbreakable">[bc]</span>d</p>',
@@ -337,6 +365,7 @@ test("should apply the font size inside a fully selected unsplittable element", 
     });
 });
 
+test.tags("desktop");
 test("should set exact font size along with responsive one", async () => {
     const { el } = await setupEditor("<p>[abc]</p>");
     await waitFor('[name="font_size"]');

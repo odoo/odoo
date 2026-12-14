@@ -14,6 +14,9 @@ import {
     NO_EMBEDDED_COMPONENTS_FALLBACK_PLUGINS,
 } from "@html_editor/plugin_sets";
 import { MAIN_EMBEDDINGS } from "@html_editor/others/embedded_components/embedding_sets";
+
+describe.current.tags("desktop");
+
 const NO_EMBEDDED_COMPONENTS_CONFIG = {
     includePlugins: NO_EMBEDDED_COMPONENTS_FALLBACK_PLUGINS,
 };

@@ -1,5 +1,7 @@
 import { convertNumericToUnit, getHtmlStyle } from "@html_editor/utils/formatting";
-import { expect, test } from "@odoo/hoot";
+import { describe, expect, test } from "@odoo/hoot";
+
+describe.current.tags("desktop");
 
 test("Convert with maximum float precision", () => {
     // The conversion might give a result off by exactly `Number.EPSILON`.

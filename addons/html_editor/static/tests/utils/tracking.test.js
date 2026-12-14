@@ -1,6 +1,8 @@
 import { describe, expect, test } from "@odoo/hoot";
 import { trackOccurrences, trackOccurrencesPair } from "@html_editor/utils/tracking";
 
+describe.current.tags("desktop");
+
 describe("trackOccurrences", () => {
     test("should return true only the first occurrence of each key", () => {
         const isFirstOccurrence = trackOccurrences();

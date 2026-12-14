@@ -15,6 +15,7 @@ import { CustomColorPicker } from "@html_editor/components/color_picker/custom_c
 import { registry } from "@web/core/registry";
 import { getIframeInput } from "./_helpers/iframe_input";
 
+test.tags("desktop");
 test("basic rendering", async () => {
     await mountWithCleanup(ColorPicker, {
         props: {
@@ -35,6 +36,7 @@ test("basic rendering", async () => {
     );
 });
 
+test.tags("desktop");
 test("basic rendering with selected color", async () => {
     await mountWithCleanup(ColorPicker, {
         props: {
@@ -54,6 +56,7 @@ test("basic rendering with selected color", async () => {
     ).toHaveCount(1);
 });
 
+test.tags("desktop");
 test("keyboard navigation", async () => {
     await mountWithCleanup(ColorPicker, {
         props: {
@@ -197,6 +200,7 @@ test("should trigger color preview callbacks only once when hovering button havi
     expect(pointerOutCounter).toBe(1);
 });
 
+test.tags("desktop");
 test("colorpicker inside the builder are linked to the builder theme colors", async () => {
     await mountWithCleanup(ColorPicker, {
         props: {
@@ -231,6 +235,7 @@ test("colorpicker inside the builder are linked to the builder theme colors", as
     expect(getButtonColor("button[data-color='o-color-2']")).toBe("rgb(0, 255, 0)");
 });
 
+test.tags("desktop");
 test("colorpicker outside the builder are not linked to the builder theme colors", async () => {
     await mountWithCleanup(ColorPicker, {
         props: {
@@ -264,6 +269,7 @@ test("colorpicker outside the builder are not linked to the builder theme colors
     expect(getButtonColor("button[data-color='o-color-2']")).toBe("rgb(45, 49, 66)");
 });
 
+test.tags("desktop");
 test("custom color picker sets default color as selected", async () => {
     await mountWithCleanup(CustomColorPicker, {
         props: {
@@ -277,6 +283,7 @@ test("custom color picker sets default color as selected", async () => {
     expect(hexInputEl).toHaveValue("#FF0000");
 });
 
+test.tags("desktop");
 test("should preserve color slider when picking max lightness color", async () => {
     class TestColorPicker extends Component {
         static template = xml`
@@ -312,6 +319,7 @@ test("should preserve color slider when picking max lightness color", async () =
     expect(colorPickerArea).toHaveStyle({ backgroundColor: "rgb(255, 255, 0)" });
 });
 
+test.tags("desktop");
 test("custom color picker change color on click in hue slider", async () => {
     await mountWithCleanup(CustomColorPicker, { props: { selectedColor: "#FF0000" } });
     const hexInputEl = await getIframeInput(
@@ -328,6 +336,7 @@ class ExtraTab extends Component {
     static template = xml`<p>Color picker extra tab</p>`;
 }
 
+test.tags("desktop");
 test("can register an extra tab", async () => {
     registry.category("color_picker_tabs").add("html_editor.extra", {
         id: "extra",
@@ -352,6 +361,7 @@ test("can register an extra tab", async () => {
     registry.category("color_picker_tabs").remove("html_editor.extra");
 });
 
+test.tags("desktop");
 test("should mark default color as selected when it is selected", async () => {
     defineStyle(`
         :root {
@@ -370,6 +380,7 @@ test("should mark default color as selected when it is selected", async () => {
     expect(".o_color_button[data-color='900']").toHaveClass("selected");
 });
 
+test.tags("desktop");
 test("icon-only buttons specify aria-label and hide their icon", async () => {
     await mountWithCleanup(ColorPicker, {
         props: {

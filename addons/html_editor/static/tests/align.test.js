@@ -13,6 +13,8 @@ import { expandToolbar } from "./_helpers/toolbar";
 import { getContent } from "./_helpers/selection";
 import { animationFrame, press } from "@odoo/hoot-dom";
 
+describe.current.tags("desktop");
+
 async function openAlignDropdown() {
     await expandToolbar();
     await click(".btn[name='text_align']");
@@ -708,7 +710,6 @@ describe("override !important class", () => {
 });
 
 describe("Align preview with mouse hover", () => {
-    test.tags("desktop");
     test("should preview different alignments on hover, revert on mouse leave, and commit on click", async () => {
         const { el } = await setupEditor("<p>a[bc]d</p>");
         await openAlignDropdown();
@@ -739,7 +740,6 @@ describe("Align preview with mouse hover", () => {
         expect(getContent(el)).toBe(`<p style="text-align: center;">a[bc]d</p>`);
     });
 
-    test.tags("desktop");
     test("should revert preview when mouse leaves without applying align style (existing align)", async () => {
         const { el } = await setupEditor('<p style="text-align: center;">a[bc]d</p>');
         await openAlignDropdown();
@@ -758,7 +758,6 @@ describe("Align preview with mouse hover", () => {
 });
 
 describe("Align preview with keyboard", () => {
-    test.tags("desktop");
     test("should preview different alignments while navigating with keyboard and revert on Escape", async () => {
         const { el } = await setupEditor("<p>a[bc]d</p>");
         await openAlignDropdown();
@@ -793,7 +792,6 @@ describe("Align preview with keyboard", () => {
         expect(getContent(el)).toBe(`<p>a[bc]d</p>`);
     });
 
-    test.tags("desktop");
     test("should revert preview when Escape closes the dropdown (existing align)", async () => {
         const { el } = await setupEditor('<p style="text-align: center;">a[bc]d</p>');
         await openAlignDropdown();
@@ -815,7 +813,6 @@ describe("Align preview with keyboard", () => {
 });
 
 describe("Align preview with mixed interactions", () => {
-    test.tags("desktop");
     test("should update preview when switching from hover to keyboard navigation, and revert on Escape", async () => {
         const { el } = await setupEditor('<p style="text-align: center;">a[bc]d</p>');
         await openAlignDropdown();

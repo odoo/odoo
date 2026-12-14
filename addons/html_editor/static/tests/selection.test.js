@@ -20,6 +20,7 @@ import { withSequence } from "@html_editor/utils/resource";
 import { SelectionPlugin } from "@html_editor/core/selection_plugin";
 import { callbacksForCursorUpdate } from "@html_editor/utils/selection";
 
+test.tags("desktop");
 test("getEditableSelection should work, even if getSelection returns null", async () => {
     const { editor } = await setupEditor("<p>a[b]</p>");
     let selection = editor.shared.selection.getEditableSelection();
@@ -36,6 +37,7 @@ test("getEditableSelection should work, even if getSelection returns null", asyn
     expect(selection.endOffset).toBe(2);
 });
 
+test.tags("desktop");
 test("plugins should be notified when ranges are removed", async () => {
     let count = 0;
     class TestPlugin extends Plugin {
@@ -101,15 +103,18 @@ test("correct selection after triple click in multi-line block (2)", async () =>
     expect(getContent(el)).toBe("<p>block1</p><p>[block2<br>block2]</p><p>block3</p>");
 });
 
+test.tags("desktop");
 test("fix selection P in the beggining being a direct child of the editable p after selection", async () => {
     const { el } = await setupEditor("<div>a</div>[]<p>b</p>");
     expect(getContent(el)).toBe(`<div class="o-paragraph">a</div><p>[]b</p>`);
 });
+test.tags("desktop");
 test("fix selection P in the beginning being a direct child of the editable p before selection", async () => {
     const { el } = await setupEditor("<p>a</p>[]<div>b</div>");
     expect(getContent(el)).toBe(`<p>a</p><div class="o-paragraph">[]b</div>`);
 });
 
+describe.tags("desktop");
 describe("documentSelectionIsInEditable", () => {
     test("documentSelectionIsInEditable should be true", async () => {
         const { editor } = await setupEditor("<p>a[]b</p>");
@@ -135,6 +140,7 @@ describe("documentSelectionIsInEditable", () => {
     });
 });
 
+test.tags("desktop");
 test("getSelectionData should validate the offsets of activeSelection", async () => {
     const { editor } = await setupEditor("<p>a[b]</p>");
     let selection = editor.shared.selection.getEditableSelection();
@@ -158,6 +164,7 @@ test("getSelectionData should validate the offsets of activeSelection", async ()
     expect(selection.anchorOffset).toBe(0);
 });
 
+test.tags("desktop");
 test("setEditableSelection should not crash if getSelection returns null", async () => {
     const { editor } = await setupEditor("<p>a[b]</p>");
     let selection = editor.shared.selection.getEditableSelection();
@@ -243,6 +250,7 @@ test("active selection shouldn't change when document selection is inconsistent 
     expect(selection.anchorOffset).toBe(0);
 });
 
+test.tags("desktop");
 test("modifySelection should not crash if getSelection returns null", async () => {
     const { editor } = await setupEditor("<p>a[b]</p>");
     let selection = editor.shared.selection.getEditableSelection();
@@ -261,6 +269,7 @@ test("modifySelection should not crash if getSelection returns null", async () =
     expect(selection.endOffset).toBe(2);
 });
 
+test.tags("desktop");
 test("setSelection should not set the selection outside the editable", async () => {
     const { editor, el } = await setupEditor("<p>a[b]</p>");
     editor.document.getSelection().setPosition(document.body);
@@ -271,6 +280,7 @@ test("setSelection should not set the selection outside the editable", async () 
     expect(el.contains(selection.anchorNode)).toBe(true);
 });
 
+test.tags("desktop");
 test("press 'ctrl+a' in 'oe_structure' child should only select his content", async () => {
     const { el } = await setupEditor(`<div class="oe_structure"><p>a[]b</p><p>cd</p></div>`);
     await press(["ctrl", "a"]);
@@ -281,6 +291,7 @@ test("press 'ctrl+a' in 'oe_structure' child should only select his content", as
     );
 });
 
+test.tags("desktop");
 test("press 'ctrl+a' in 'contenteditable' should only select his content", async () => {
     const { el } = await setupEditor(
         `<div contenteditable="false"><p contenteditable="true">a[]b</p><p contenteditable="true">cd</p></div>`
@@ -291,6 +302,7 @@ test("press 'ctrl+a' in 'contenteditable' should only select his content", async
     );
 });
 
+test.tags("desktop");
 test("press 'ctrl+a' with 'contenteditable=false' at start should anchors selection in editable", async () => {
     const { el } = await setupEditor(
         unformat(`
@@ -314,7 +326,7 @@ test("press 'ctrl+a' with 'contenteditable=false' at start should anchors select
     );
 });
 
-test.tags("focus required");
+test.tags("desktop", "focus required");
 test("should focus the nearest editable ancestor when selection is inside a non-editable", async () => {
     const { editor } = await setupEditor(
         `<div contenteditable="false"><p contenteditable="true">[test]</p></div>`
@@ -331,6 +343,7 @@ test("should focus the nearest editable ancestor when selection is inside a non-
     expect(p).toBeFocused();
 });
 
+test.tags("desktop");
 test("restore a selection when you are not in the editable shouldn't move the focus", async () => {
     class TestInput extends Component {
         static template = xml`<input t-ref="this.inputRef" t-att-value="'eee'" class="test"/>`;
@@ -387,6 +400,7 @@ test("restore a selection when you are not in the editable shouldn't move the fo
     expect("input.test").toBeFocused();
 });
 
+test.tags("desktop");
 test("preserveSelection's restore should always set the selection, even if it's the same as the current one", async () => {
     /**
      * There seems to be a bug in Chrome that renders the selection in a
@@ -412,6 +426,7 @@ test("preserveSelection's restore should always set the selection, even if it's 
     expect.verifySteps(["setBaseAndExtent"]);
 });
 
+describe.tags("desktop");
 describe("getTargetedNodes", () => {
     const nameNodes = (nodes) =>
         nodes.map((node) => (node.nodeType === Node.TEXT_NODE ? node.textContent : node.nodeName));
@@ -860,6 +875,7 @@ describe("getTargetedNodes", () => {
     });
 });
 
+describe.tags("desktop");
 describe("selection setters", () => {
     function getProcessSelection(selection) {
         const { anchorNode, anchorOffset, focusNode, focusOffset } = selection;
@@ -1329,6 +1345,7 @@ test("should not autoscroll if selection is partially visible in viewport", asyn
 });
 
 describe("crash fixes", () => {
+    test.tags("desktop");
     test("Should survive disconnected anchor", async () => {
         class TestPlugin extends Plugin {
             static id = "test";
@@ -1347,6 +1364,7 @@ describe("crash fixes", () => {
     });
 });
 
+describe.tags("desktop");
 describe("Preserve selection", () => {
     const isSameCursor = (cursor1, cursor2) =>
         cursor1.anchor.node === cursor2.anchor.node &&
@@ -1434,6 +1452,7 @@ describe("Preserve selection", () => {
 });
 
 describe("Focus changes", () => {
+    test.tags("desktop");
     test("Should not lose selection on focus change from the command palette", async () => {
         const { el } = await setupEditor("<p>ab[]cd</p>");
         await press(["ctrl", "k"]);
@@ -1444,6 +1463,7 @@ describe("Focus changes", () => {
     });
 });
 
+describe.tags("desktop");
 describe("Shadow DOM", () => {
     const { getSelection: getShadowRootSelection } = ShadowRoot.prototype;
 

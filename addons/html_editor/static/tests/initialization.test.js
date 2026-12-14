@@ -5,6 +5,8 @@ import { deleteBackward } from "./_helpers/user_actions";
 import { FORMATTABLE_TAGS } from "@html_editor/utils/formatting";
 import { QWebPlugin } from "@html_editor/others/qweb_plugin";
 
+describe.current.tags("desktop");
+
 /**
  * content of the "init" sub suite in editor.test.js
  */

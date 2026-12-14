@@ -11,6 +11,8 @@ import { isBlock } from "@html_editor/utils/blocks";
 import { onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { QWebPlugin } from "@html_editor/others/qweb_plugin";
 
+describe.current.tags("desktop");
+
 test("should pad a link with ZWNBSPs and add visual indication", async () => {
     await testEditor({
         contentBefore: '<p>a<a href="http://test.test/">b</a>c</p>',
@@ -415,7 +417,6 @@ test("Should highlight link if editable focused", async () => {
     );
 });
 
-describe.tags("desktop");
 describe("should position the cursor outside the link", () => {
     test("clicking at the end of block after a link", async () => {
         const { el } = await setupEditor('<p><a href="#/">test</a></p>');

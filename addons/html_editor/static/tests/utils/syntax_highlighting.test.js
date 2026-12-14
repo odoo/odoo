@@ -2,6 +2,8 @@ import { getPreValue } from "@html_editor/others/embedded_components/core/syntax
 import { describe, expect, test } from "@odoo/hoot";
 import { insertTestHtml } from "../_helpers/editor";
 
+describe.current.tags("desktop");
+
 describe("getPreValue", () => {
     test("preserves multiple consecutive br as multiple newlines", () => {
         const [pre] = insertTestHtml("<pre>abc<br><br>def</pre>");

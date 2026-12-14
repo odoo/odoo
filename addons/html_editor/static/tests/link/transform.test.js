@@ -43,6 +43,7 @@ describe("transform on space", () => {
             contentAfter: '<p><a href="http://test.com">http://test.com</a>&nbsp;[]</p>',
         });
     });
+    test.tags("desktop");
     test("should transform url after space around the strikethrough", async () => {
         await testEditor({
             contentBefore: "<p><s>a http://test.com[] b</s></p>",
@@ -85,6 +86,7 @@ describe("transform on space", () => {
         expect(cleanLinkArtifacts(getContent(el))).toBe("<p>www.odoo&nbsp;[]</p>");
     });
 
+    test.tags("desktop");
     test("typing uppercase URL + space should convert to link", async () => {
         const { editor, el } = await setupEditor("<p>[]</p>");
         await insertText(editor, "http://ODOO.COM");
@@ -103,6 +105,7 @@ describe("transform on space", () => {
             contentAfter: '<p><a href="http://test.com">http://test.com</a>.&nbsp;[]</p>',
         });
     });
+    test.tags("desktop");
     test("should transform url followed by punctuation characters after space (2)", async () => {
         await testEditor({
             contentBefore: "<p>test.com...[]</p>",
@@ -110,6 +113,7 @@ describe("transform on space", () => {
             contentAfter: '<p><a href="https://test.com">test.com</a>...&nbsp;[]</p>',
         });
     });
+    test.tags("desktop");
     test("should transform url followed by punctuation characters after space (3)", async () => {
         await testEditor({
             contentBefore: "<p>test.com,[]</p>",
@@ -117,6 +121,7 @@ describe("transform on space", () => {
             contentAfter: '<p><a href="https://test.com">test.com</a>,&nbsp;[]</p>',
         });
     });
+    test.tags("desktop");
     test("should transform url followed by punctuation characters after space (4)", async () => {
         await testEditor({
             contentBefore: "<p>test.com,hello[]</p>",
@@ -124,6 +129,7 @@ describe("transform on space", () => {
             contentAfter: '<p><a href="https://test.com">test.com</a>,hello&nbsp;[]</p>',
         });
     });
+    test.tags("desktop");
     test("should transform url followed by punctuation characters after space (5)", async () => {
         await testEditor({
             contentBefore: "<p>http://test.com[]</p>",
@@ -140,6 +146,7 @@ describe("transform on space", () => {
             contentAfter: '<p><a href="http://test.com">http://test.com</a>&nbsp;[]</p>',
         });
     });
+    test.tags("desktop");
     test("transform text url into link and undo it", async () => {
         const { el, editor } = await setupEditor(`<p>[]</p>`);
         await insertText(editor, "www.abc.jpg");
@@ -156,6 +163,7 @@ describe("transform on space", () => {
         expect(cleanLinkArtifacts(getContent(el))).toBe("<p>www.abc.jpg[]</p>");
     });
 
+    test.tags("desktop");
     test("should show replace URL button if link is created by transformation", async () => {
         onRpc("/html_editor/link_preview_external", () => ({
             og_description:
@@ -194,6 +202,7 @@ describe("transform on enter and shift+enter", () => {
         });
     });
 
+    test.tags("desktop");
     test("should transform url after shift+enter", async () => {
         await testEditor({
             contentBefore: "<p>a http://test.com b http://test.com[] c http://test.com d</p>",
@@ -209,6 +218,7 @@ describe("transform on enter and shift+enter", () => {
     });
 });
 
+describe.tags("desktop");
 describe("should not transform url", () => {
     test("should transform an email to url after space", async () => {
         await testEditor({

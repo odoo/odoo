@@ -1,7 +1,9 @@
-import { expect, test } from "@odoo/hoot";
+import { describe, expect, test } from "@odoo/hoot";
 import { setupEditor } from "./_helpers/editor";
 import { Plugin } from "@html_editor/plugin";
 import { selectElements } from "@html_editor/utils/dom_traversal";
+
+describe.current.tags("desktop");
 
 test("set o_editable_media class on contenteditable false media elements", async () => {
     class TestPlugin extends Plugin {

@@ -11,6 +11,8 @@ import {
 import { describe, expect, test } from "@odoo/hoot";
 import { insertTestHtml } from "../_helpers/editor";
 
+describe.current.tags("desktop");
+
 describe("leftPos", () => {
     test("should return the left position of a lonely text node", () => {
         const [p] = insertTestHtml("<p>a</p>");

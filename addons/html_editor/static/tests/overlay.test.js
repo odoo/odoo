@@ -21,6 +21,8 @@ import { Wysiwyg } from "@html_editor/wysiwyg";
 import { insertText } from "./_helpers/user_actions";
 import { getScrollContainer } from "@html_editor/core/overlay";
 
+describe.current.tags("desktop");
+
 class Test extends models.Model {
     name = fields.Char();
     txt = fields.Html();
@@ -44,7 +46,6 @@ class Test extends models.Model {
 
 defineModels([Test]);
 
-test.tags("desktop");
 test("Toolbar should not overflow scroll container", async () => {
     const top = (elementOrRange) => elementOrRange.getBoundingClientRect().top;
     const bottom = (elementOrRange) => elementOrRange.getBoundingClientRect().bottom;
@@ -104,7 +105,6 @@ test("Toolbar should not overflow scroll container", async () => {
     expect(toolbar).toBeVisible();
 });
 
-test.tags("desktop");
 test("Toolbar should be visible after scroll bar is added", async () => {
     await mountView({
         type: "form",
@@ -132,7 +132,6 @@ test("Toolbar should be visible after scroll bar is added", async () => {
     expect(toolbar).toBeVisible();
 });
 
-test.tags("desktop");
 test("Toolbar should not overflow scroll container at the bottom", async () => {
     await mountView({
         type: "form",
@@ -164,7 +163,6 @@ test("Toolbar should not overflow scroll container at the bottom", async () => {
     expect(toolbar).not.toBeVisible();
 });
 
-test.tags("desktop");
 test("Toolbar visibility should be updated when editable is resized", async () => {
     await mountView({
         type: "form",
@@ -208,7 +206,6 @@ describe("powerbox", () => {
         })
     );
 
-    test.tags("desktop");
     test("Powerbox should be visible in a editable with small height", async () => {
         await mountView({
             type: "form",
@@ -230,7 +227,6 @@ describe("powerbox", () => {
         expect(powerbox).toBeVisible();
     });
 
-    test.tags("desktop");
     test("Powerbox should be visible in a editable with small height (2)", async () => {
         await mountView({
             type: "form",
@@ -254,7 +250,6 @@ describe("powerbox", () => {
     });
 });
 
-test.tags("desktop");
 test("Table column control should always be displayed on top of the table", async () => {
     const top = (el) => el.getBoundingClientRect().top;
     const bottom = (el) => el.getBoundingClientRect().bottom;
@@ -290,7 +285,6 @@ test("Table column control should always be displayed on top of the table", asyn
     expect(bottom(columnControl)).toBe(top(table));
 });
 
-test.tags("desktop");
 test("Table menu should close on scroll", async () => {
     await mountView({
         type: "form",
@@ -321,7 +315,6 @@ test("Table menu should close on scroll", async () => {
     expect(".o-dropdown--menu").not.toHaveCount();
 });
 
-test.tags("desktop");
 test("Table menu should only show on contenteditable true tables", async () => {
     await mountView({
         type: "form",

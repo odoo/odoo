@@ -2,6 +2,8 @@ import { describe, expect, test } from "@odoo/hoot";
 import { unformat } from "../_helpers/format";
 import { base64Img } from "../_helpers/editor";
 
+describe.current.tags("desktop");
+
 describe("unformat", () => {
     test("should trim space between a tag name and an attribute", () => {
         expect(

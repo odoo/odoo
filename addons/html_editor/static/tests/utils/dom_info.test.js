@@ -13,6 +13,8 @@ import { insertTestHtml } from "../_helpers/editor";
 import { unformat } from "../_helpers/format";
 import { isBlock } from "../../src/utils/blocks";
 
+describe.current.tags("desktop");
+
 const base64Img =
     "data:image/png;base64, iVBORw0KGgoAAAANSUhEUgAAAAUA\n        AAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO\n            9TXL0Y4OHwAAAABJRU5ErkJggg==";
 

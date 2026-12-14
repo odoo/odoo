@@ -4,6 +4,8 @@ import { press } from "@odoo/hoot-dom";
 import { getContent } from "../_helpers/selection";
 import { execCommand } from "../_helpers/userCommands";
 
+describe.current.tags("desktop");
+
 describe("delete backward", () => {
     test("should register a history commit (collapsed selection)", async () => {
         const { el, editor } = await setupEditor("<p>ab[]cd</p>");

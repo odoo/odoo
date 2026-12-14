@@ -5,6 +5,8 @@ import { describe, expect, test } from "@odoo/hoot";
 import { setupEditor } from "../_helpers/editor";
 import { splitTextNode } from "@html_editor/utils/dom";
 
+describe.current.tags("desktop");
+
 describe("getState", () => {
     test("should recognize invisible space to the right", async () => {
         // We'll be looking to the right while standing at `a[] `.

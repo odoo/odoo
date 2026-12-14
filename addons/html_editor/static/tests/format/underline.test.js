@@ -15,6 +15,7 @@ import {
 import { unformat } from "../_helpers/format";
 import { QWebPlugin } from "@html_editor/others/qweb_plugin";
 
+test.tags("desktop");
 test("should make a few characters underline", async () => {
     await testEditor({
         contentBefore: `<p>ab[cde]fg</p>`,
@@ -23,6 +24,7 @@ test("should make a few characters underline", async () => {
     });
 });
 
+test.tags("desktop");
 test("should make a few characters not underline", async () => {
     await testEditor({
         contentBefore: `<p><u>ab[cde]fg</u></p>`,
@@ -31,6 +33,7 @@ test("should make a few characters not underline", async () => {
     });
 });
 
+test.tags("desktop");
 test("should make two paragraphs underline", async () => {
     await testEditor({
         contentBefore: "<p>[abc</p><p>def]</p>",
@@ -39,6 +42,7 @@ test("should make two paragraphs underline", async () => {
     });
 });
 
+test.tags("desktop");
 test("should make two paragraphs not underline", async () => {
     await testEditor({
         contentBefore: `<p><u>[abc</u></p><p><u>def]</u></p>`,
@@ -47,6 +51,7 @@ test("should make two paragraphs not underline", async () => {
     });
 });
 
+test.tags("desktop");
 test("should make qweb tag underline", async () => {
     await testEditor({
         contentBefore: `<div><p t-out="'Test'" contenteditable="false">Test</p></div>`,
@@ -79,6 +84,7 @@ test("should make a whole heading not underline after a triple click", async () 
     expect(getContent(el)).toBe(`<h1>[ab]</h1><p>cd</p>`);
 });
 
+test.tags("desktop");
 test("should make a selection starting with underline text fully underline", async () => {
     await testEditor({
         contentBefore: `<p><u>[ab</u></p><p>c]d</p>`,
@@ -87,6 +93,7 @@ test("should make a selection starting with underline text fully underline", asy
     });
 });
 
+test.tags("desktop");
 test("should make a selection with underline text in the middle fully underline", async () => {
     await testEditor({
         contentBefore: `<p>[a<u>b</u></p><p><u>c</u>d]e</p>`,
@@ -95,6 +102,7 @@ test("should make a selection with underline text in the middle fully underline"
     });
 });
 
+test.tags("desktop");
 test("should make a selection ending with underline text fully underline", async () => {
     await testEditor({
         // @phoenix content adapted to make it valid html
@@ -104,6 +112,7 @@ test("should make a selection ending with underline text fully underline", async
     });
 });
 
+test.tags("desktop");
 test("should make two paragraphs (separated with whitespace) underline", async () => {
     await testEditor({
         contentBefore: `
@@ -118,6 +127,7 @@ test("should make two paragraphs (separated with whitespace) underline", async (
     });
 });
 
+test.tags("desktop");
 test("should make two paragraphs (separated with whitespace) not underline", async () => {
     await testEditor({
         contentBefore: `
@@ -132,6 +142,7 @@ test("should make two paragraphs (separated with whitespace) not underline", asy
     });
 });
 
+test.tags("desktop");
 test("should make two paragraphs (separated with whitespace) underline, then not underline", async () => {
     await testEditor({
         contentBefore: `
@@ -153,6 +164,7 @@ test("should make two paragraphs (separated with whitespace) underline, then not
     });
 });
 
+test.tags("desktop");
 test("should not format non-editable text (underline)", async () => {
     await testEditor({
         contentBefore: '<p>[a</p><p contenteditable="false">b</p><p>c]</p>',
@@ -161,6 +173,7 @@ test("should not format non-editable text (underline)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should make a few characters underline inside table (underline)", async () => {
     await testEditor({
         contentBefore: unformat(`
@@ -234,6 +247,7 @@ describe("with strikeThrough", () => {
         });
     });
 
+    test.tags("desktop");
     test("should remove underline, write, restore underline, write, remove underline again, write (collapsed, strikeThrough)", async () => {
         await testEditor({
             contentBefore: `<p>ab<u><s>cd[]ef</s></u></p>`,
@@ -252,6 +266,7 @@ describe("with strikeThrough", () => {
         });
     });
 
+    test.tags("desktop");
     test("should remove only underline decoration on a span", async () => {
         await testEditor({
             contentBefore: `<p><span style="text-decoration: underline line-through;">[a]</span></p>`,
@@ -338,6 +353,7 @@ describe("with italic", () => {
         });
     });
 
+    test.tags("desktop");
     test("should remove underline, write, restore underline, write, remove underline again, write (collapsed, italic)", async () => {
         await testEditor({
             contentBefore: `<p>ab<u><em>cd[]ef</em></u></p>`,
@@ -389,6 +405,7 @@ test("should not add history commit for underline on collapsed selection", async
     expect(getContent(el)).toBe(`<p>abcd[]</p>`);
 });
 
+test.tags("desktop");
 test("should remove underline on list item with heading", async () => {
     await testEditor({
         contentBefore: "<ul><li><h1><u>[test]</u></h1></li></ul>",
@@ -397,6 +414,7 @@ test("should remove underline on list item with heading", async () => {
     });
 });
 
+test.tags("desktop");
 test("should not apply the style on the link itself because it can't be neutralized locally", async () => {
     const { el, editor } = await setupEditor(`<p><a href="test">[abc]</a></p>`);
     underline(editor);

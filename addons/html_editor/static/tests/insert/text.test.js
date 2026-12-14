@@ -6,6 +6,8 @@ import { execCommand } from "../_helpers/userCommands";
 import { press } from "@odoo/hoot-dom";
 import { unformat } from "../_helpers/format";
 
+describe.current.tags("desktop");
+
 describe("collapsed selection", () => {
     test("should insert a char into an empty span without removing the zws", async () => {
         await testEditor({

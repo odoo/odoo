@@ -35,6 +35,7 @@ function commandNames() {
     return queryAllTexts(".o-we-command-name");
 }
 
+test.tags("desktop");
 test("should open the Powerbox on type `/`", async () => {
     const { el, editor } = await setupEditor("<p>ab[]</p>");
     await expectElementCount(".o-we-powerbox", 0);
@@ -44,6 +45,7 @@ test("should open the Powerbox on type `/`", async () => {
     await expectElementCount(".o-we-powerbox", 1);
 });
 
+test.tags("desktop");
 test("should not open powerbox inside code block", async () => {
     const { editor } = await setupEditor(`<pre>abc[]</pre>`);
     await insertText(editor, "/");
@@ -74,6 +76,7 @@ test("in iframe, mobile: should open the Powerbox on type `/`", async () => {
     await expectElementCount(".o-we-powerbox", 1);
 });
 
+test.tags("desktop");
 test("should correctly hint in iframes", async () => {
     const { el } = await setupEditor("<p>[]<br></p>", { props: { iframe: true } });
     expect(getContent(el)).toBe(
@@ -81,6 +84,7 @@ test("should correctly hint in iframes", async () => {
     );
 });
 
+test.tags("desktop");
 test("should open the Powerbox on type `/`, but in an empty paragraph", async () => {
     const { el, editor } = await setupEditor("<p>[]<br></p>");
     await expectElementCount(".o-we-powerbox", 0);
@@ -93,6 +97,7 @@ test("should open the Powerbox on type `/`, but in an empty paragraph", async ()
     await expectElementCount(".o-we-powerbox", 1);
 });
 
+describe.tags("desktop");
 describe("search", () => {
     test("should filter the Powerbox contents with term", async () => {
         const { el, editor } = await setupEditor("<p>ab[]</p>");
@@ -505,6 +510,7 @@ describe("search", () => {
     });
 });
 
+test.tags("desktop");
 test("should execute command and remove term and hot character on Enter", async () => {
     const { el, editor } = await setupEditor("<p>ab[]</p>");
     await insertText(editor, "/head");
@@ -519,6 +525,7 @@ test("should execute command and remove term and hot character on Enter", async 
     await expectElementCount(".o-we-powerbox", 0);
 });
 
+test.tags("desktop");
 test("should execute command and remove term and hot character on Tab", async () => {
     const { el, editor } = await setupEditor("<p>ab[]</p>");
     await insertText(editor, "/head");
@@ -527,6 +534,7 @@ test("should execute command and remove term and hot character on Tab", async ()
     expect(getContent(el)).toBe("<h1>ab[]</h1>");
 });
 
+test.tags("desktop");
 test.todo("should close the powerbox if keyup event is called on other block", async () => {
     // ged: not sure i understand the goal of this test
     const { editor } = await setupEditor("<p>ab</p><p>c[]d</p>");
@@ -574,6 +582,7 @@ test("should insert a 3x3 table on type `/table` in mobile view", async () => {
     );
 });
 
+test.tags("desktop");
 test("should toggle list on empty paragraph", async () => {
     const { el, editor } = await setupEditor("<p>[]<br></p>");
 
@@ -594,6 +603,7 @@ test("should toggle list on empty paragraph", async () => {
     await expectElementCount(".o-we-powerbox", 0);
 });
 
+test.tags("desktop");
 test("should display the correct shorthand label for the corresponding command", async () => {
     class TestPlugin extends Plugin {
         static id = "test";
@@ -628,6 +638,7 @@ test("should display the correct shorthand label for the corresponding command",
     expect(".o-we-powerbox .o-we-command-shorthand").toHaveText("$");
 });
 
+test.tags("desktop");
 test("should display shorthand label for each powerbox command having a shorthand", async () => {
     const { editor } = await setupEditor(`<p>[]</p>`);
     await expectElementCount(".o-we-powerbox", 0);
@@ -678,6 +689,7 @@ class NoOpPlugin extends Plugin {
     };
 }
 
+test.tags("desktop");
 test("should restore state before /command insertion when command is executed (1)", async () => {
     const { el, editor } = await setupEditor("<p>abc[]</p>", {
         config: { includePlugins: [NoOpPlugin] },
@@ -691,6 +703,7 @@ test("should restore state before /command insertion when command is executed (1
     expect(getContent(el)).toBe("<p>abc[]</p>");
 });
 
+test.tags("desktop");
 test("should restore state before /command insertion when command is executed (2)", async () => {
     const { el, editor } = await setupEditor("<p>[]<br></p>", {
         config: { includePlugins: [NoOpPlugin] },
@@ -713,6 +726,7 @@ test("should restore state before /command insertion when command is executed (2
     );
 });
 
+test.tags("desktop");
 test("should discard /command insertion from history when command is executed", async () => {
     const { el, editor } = await setupEditor("<p>[]<br></p>");
 
@@ -755,6 +769,7 @@ test("should discard /command insertion from history when command is executed", 
     );
 });
 
+test.tags("desktop");
 test("should adapt the search of the powerbox when undo/redo", async () => {
     const { editor, el } = await setupEditor("<p>ab[]</p>");
     await insertText(editor, "/heading");
@@ -773,6 +788,7 @@ test("should adapt the search of the powerbox when undo/redo", async () => {
     expect(commandNames(el)).toEqual(["Heading 1"]);
 });
 
+test.tags("desktop");
 test("should open the Powerbox on type `/` in DIV", async () => {
     const { editor } = await setupEditor(`<div>ab<br><br>[]</div>`);
     await expectElementCount(".o-we-powerbox", 0);
@@ -782,6 +798,7 @@ test("should open the Powerbox on type `/` in DIV", async () => {
     await expectElementCount(".o-we-powerbox", 1);
 });
 
+test.tags("desktop");
 test("press 'arrowdown' to navigate", async () => {
     const { editor, el } = await setupEditor("<p>ab[]</p>");
     await insertText(editor, "/head");
@@ -802,6 +819,7 @@ test("press 'arrowdown' to navigate", async () => {
     expect(".active .o-we-command-name").toHaveText("Heading 1");
 });
 
+test.tags("desktop");
 test("press 'arrowup' to navigate", async () => {
     const { editor, el } = await setupEditor("<p>ab[]</p>");
     await insertText(editor, "/head");
@@ -822,6 +840,7 @@ test("press 'arrowup' to navigate", async () => {
     expect(".active .o-we-command-name").toHaveText("Heading 1");
 });
 
+test.tags("desktop");
 test("press 'arrowleft' should close PowerBox", async () => {
     const { editor } = await setupEditor("<p>ab[]c</p>");
     await insertText(editor, "/head");
@@ -833,6 +852,7 @@ test("press 'arrowleft' should close PowerBox", async () => {
     await expectElementCount(".o-we-powerbox", 0);
 });
 
+test.tags("desktop");
 test("press 'arrowright' should close PowerBox", async () => {
     const { editor } = await setupEditor("<p>ab[]c</p>");
     await insertText(editor, "/head");
@@ -886,6 +906,7 @@ test("select command with 'mouseenter' after scroll -- doc in iframe", async () 
     expect(".active .o-we-command-name").toHaveText("Text");
 });
 
+test.tags("desktop");
 test("click on a command", async () => {
     const { editor, el } = await setupEditor("<p>ab[]</p>");
     await insertText(editor, "/head");
@@ -897,6 +918,7 @@ test("click on a command", async () => {
     expect(getContent(el)).toBe("<h3>ab[]</h3>");
 });
 
+test.tags("desktop");
 test("create a new <p> with press 'Enter' then apply a powerbox command", async () => {
     const { editor, el } = await setupEditor("<p>ab[]cd</p>");
     // Event trigger when you press "Enter" => create a new paragraph
@@ -910,6 +932,7 @@ test("create a new <p> with press 'Enter' then apply a powerbox command", async 
 });
 
 // @todo @phoenix Need a fix in hoot duplicate error are throw
+test.tags("desktop");
 test.todo("add plugins with the same powerboxCategory should crash", async () => {
     expect.errors(1);
     class Plugin1 extends Plugin {

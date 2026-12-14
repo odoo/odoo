@@ -51,6 +51,8 @@ import { getContent, setSelection } from "./_helpers/selection";
 import { expectElementCount } from "./_helpers/ui_expectations";
 import { commit, deleteBackward, deleteForward, redo, undo } from "./_helpers/user_actions";
 
+describe.current.tags("desktop");
+
 function getConfig(components) {
     return {
         includePlugins: [EmbeddedComponentPlugin],

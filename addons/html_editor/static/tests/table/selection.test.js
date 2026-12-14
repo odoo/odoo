@@ -29,6 +29,7 @@ function expectContentToBe(el, html) {
 }
 
 describe("custom selection", () => {
+    test.tags("desktop");
     test("should indicate selected cells with blue background", async () => {
         const { el } = await setupEditor(
             unformat(`
@@ -514,6 +515,7 @@ describe("ctrl/cmd+click multi-cell selection", () => {
     });
 });
 
+describe.tags("desktop");
 describe("select a full table on cross over", () => {
     describe("select", () => {
         test("should select some characters and a table", async () => {
@@ -1004,6 +1006,7 @@ describe("select a full table on cross over", () => {
     });
 });
 
+describe.tags("desktop");
 describe("select columns on cross over", () => {
     describe("select", () => {
         test("should select two columns", async () => {
@@ -1305,7 +1308,6 @@ describe("select columns on cross over", () => {
     });
 
     describe("reset size", () => {
-        test.tags("desktop");
         test("should remove any height or width of the table and bring it back to it original form", async () => {
             await testEditor({
                 contentBefore:
@@ -1360,7 +1362,6 @@ describe("select columns on cross over", () => {
             });
         });
 
-        test.tags("desktop");
         test("should remove any height or width of the table without loosing the style of the element inside it.", async () => {
             await testEditor({
                 contentBefore:
@@ -1435,7 +1436,6 @@ describe("select columns on cross over", () => {
             });
         });
 
-        test.tags("desktop");
         test("should remove any height or width of the table without removig the style of the table.", async () => {
             await testEditor({
                 contentBefore:
@@ -1711,6 +1711,7 @@ describe("select columns on cross over", () => {
     });
 });
 
+describe.tags("desktop");
 describe("move cursor with arrow keys", () => {
     describe("arrowup", () => {
         test("should move cursor to the cell above", async () => {
@@ -2361,6 +2362,7 @@ describe("move cursor with arrow keys", () => {
     });
 });
 
+describe.tags("desktop");
 describe("symmetrical selection", () => {
     test("select cells symmetrically when pressing shift + arrow key", async () => {
         const { el } = await setupEditor(
@@ -2862,6 +2864,7 @@ describe("symmetrical selection", () => {
     });
 });
 
+describe.tags("desktop");
 describe("single cell selection", () => {
     test("should select single empty cell on double click", async () => {
         const { el } = await setupEditor(
@@ -3124,6 +3127,7 @@ describe("single cell selection", () => {
     });
 });
 
+describe.tags("desktop");
 describe("deselecting table", () => {
     test("deselect table using keyboard if it is fully selected", async () => {
         const { el } = await setupEditor(
@@ -3225,6 +3229,7 @@ describe("deselecting table", () => {
     });
 });
 
+describe.tags("desktop");
 describe("keyboard navigation with multiline", () => {
     describe("move", () => {
         test("should reach above cell when pressing up from text's first line", async () => {

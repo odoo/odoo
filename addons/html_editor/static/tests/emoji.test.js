@@ -23,6 +23,7 @@ test("add an emoji with powerbox", async () => {
     expect(getContent(el)).toBe("<p>ab😀[]</p>");
 });
 
+test.tags("desktop");
 test("click on emoji command to open emoji picker", async () => {
     const { el, editor } = await setupEditor("<p>ab[]</p>");
     await expectElementCount(".o-EmojiPicker", 0);
@@ -51,6 +52,7 @@ test("undo an emoji", async () => {
     expect(getContent(el)).toBe("<p>abtest[]</p>");
 });
 
+test.tags("desktop");
 test("close emoji picker with escape", async () => {
     const { el, editor } = await setupEditor("<p>ab[]</p>");
     expect(getContent(el)).toBe("<p>ab[]</p>");
@@ -88,6 +90,7 @@ test("should not reapply emoji conversion after undoing it with backspace on mob
     expect(getContent(el)).toBe("<p>:p[]</p>");
 });
 
+describe.tags("desktop");
 describe("Emoji list picker", () => {
     test("should open emoji list picker on typing : followed by two chars", async () => {
         const { editor } = await setupEditor("<p>[]<br></p>");
@@ -151,6 +154,7 @@ describe("Emoji list picker", () => {
     });
 });
 
+describe.tags("desktop");
 describe("Emoji shortcuts", () => {
     test("should not open the powerbox when an emoji shortcut replaces '/'", async () => {
         const { el, editor } = await setupEditor("<p>[]</p>");

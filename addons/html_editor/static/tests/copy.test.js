@@ -5,6 +5,8 @@ import { getContent } from "./_helpers/selection";
 import { unformat } from "./_helpers/format";
 import { SelectionPlaceholderPlugin } from "@html_editor/main/selection_placeholder_plugin";
 
+describe.current.tags("desktop");
+
 describe("range collapsed", () => {
     test("should ignore copying an empty selection with empty clipboardData", async () => {
         await setupEditor("<p>[]</p>");

@@ -21,6 +21,7 @@ function insertTable(editor, cols, rows) {
     execCommand(editor, "insertTable", { cols, rows });
 }
 
+describe.tags("desktop");
 describe("insertTable", () => {
     test("creates correct rows and columns", async () => {
         const { el, editor } = await setupEditor("<p>hello[]</p>", {});
@@ -90,6 +91,7 @@ describe("insertTable", () => {
     });
 });
 
+test.tags("desktop");
 test("can color cells", async () => {
     await setupEditor(`
         <table>
@@ -123,6 +125,7 @@ test("can color cells", async () => {
     expect(cells[2]).not.toHaveStyle({ "background-color": "rgba(107, 173, 222, 0.6)" });
 });
 
+test.tags("desktop");
 test("solid color tab should be opened by default if selected cell has color from solid tab", async () => {
     await setupEditor(`
         <table class="table table-bordered o_table">
@@ -146,6 +149,7 @@ test("solid color tab should be opened by default if selected cell has color fro
     expect(".o_font_color_selector .o_color_button[data-color='#FF0000']").toHaveClass("selected");
 });
 
+test.tags("desktop");
 test("remove text from single selected cell", async () => {
     const { editor } = await setupEditor(`
         <table class="table table-bordered o_table">
@@ -179,6 +183,7 @@ test("remove text from single selected cell", async () => {
     );
 });
 
+describe.tags("desktop");
 describe("selected cell color in toolbar", () => {
     test("cell's selected color should be shown in toolbar (1)", async () => {
         await setupEditor(`
@@ -339,6 +344,7 @@ describe("selected cell color in toolbar", () => {
     });
 });
 
+describe.tags("desktop");
 describe("normalize table structure", () => {
     test("should create a tbody when it's missing", async () => {
         const { el, editor } = await setupEditor(
@@ -525,6 +531,7 @@ describe("normalize table structure", () => {
     });
 });
 
+describe.tags("desktop");
 describe("Table merge/unmerge button visibility", () => {
     test("shouldn't show merge button in toolbar when selection spans multiple rows and columns", async () => {
         const { el } = await setupEditor(
@@ -814,6 +821,7 @@ describe("Table merge/unmerge button visibility", () => {
 });
 
 describe("Merge column cells", () => {
+    test.tags("desktop");
     test("merges selected cells in a single row into one with colspan", async () => {
         const { el } = await setupEditor(
             unformat(`
@@ -875,6 +883,7 @@ describe("Merge column cells", () => {
         );
     });
 
+    test.tags("desktop");
     test("merges selected filled cells by combining their content into one cell with colspan", async () => {
         const { el } = await setupEditor(
             unformat(`
@@ -982,6 +991,7 @@ describe("Merge column cells", () => {
 });
 
 describe("Merge row cells", () => {
+    test.tags("desktop");
     test("merges selected cells vertically in a column by applying rowspan", async () => {
         const { el } = await setupEditor(
             unformat(`
@@ -1044,6 +1054,7 @@ describe("Merge row cells", () => {
         );
     });
 
+    test.tags("desktop");
     test("merges filled cells vertically by combining their content into one cell with rowspan", async () => {
         const { el } = await setupEditor(
             unformat(`
@@ -1106,6 +1117,7 @@ describe("Merge row cells", () => {
         );
     });
 
+    test.tags("desktop");
     test("does not display merge cell option when selecting multiple cells from different tables", async () => {
         const { el } = await setupEditor(
             unformat(`
@@ -1208,6 +1220,7 @@ describe("Merge row cells", () => {
     });
 });
 
+describe.tags("desktop");
 describe("unmerge cells option", () => {
     test("unmerge merged row cells via toolbar", async () => {
         const { el } = await setupEditor(

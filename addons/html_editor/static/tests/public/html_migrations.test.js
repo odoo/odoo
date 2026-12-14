@@ -6,6 +6,8 @@ import { patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { registry } from "@web/core/registry";
 import { setupMigrateFunctions } from "@html_editor/../tests/public/html_migrations_test_utils";
 
+describe.current.tags("desktop");
+
 setupInteractionWhiteList("html_editor.html_migrations");
 
 describe.current.tags("interaction_dev");

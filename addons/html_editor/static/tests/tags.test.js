@@ -6,6 +6,8 @@ import { insertSpace, insertText, tripleClick, undo } from "./_helpers/user_acti
 import { animationFrame } from "@odoo/hoot-mock";
 import { defineStyle } from "@web/../tests/web_test_helpers";
 
+describe.current.tags("desktop");
+
 function setTag(tagName) {
     return (editor) => editor.shared.dom.setBlock({ tagName });
 }
@@ -76,7 +78,6 @@ describe("to paragraph", () => {
         });
     });
 
-    test.tags("desktop");
     test("should turn a heading 1 into a paragraph after a triple click", async () => {
         await testEditor({
             contentBefore: "<h1>ab</h1><h2>cd</h2>",
@@ -322,7 +323,6 @@ describe("to heading 1", () => {
         });
     });
 
-    test.tags("desktop");
     test("should turn the paragraph into a heading 1 (after triple click)", async () => {
         await testEditor({
             contentBefore: "<p>ab</p><p>cd</p>",
@@ -350,7 +350,6 @@ describe("to heading 1", () => {
         });
     });
 
-    test.tags("desktop");
     test("should turn a paragraph into a heading 1 after a triple click", async () => {
         await testEditor({
             contentBefore: "<p>ab</p><h2>cd</h2>",
@@ -521,7 +520,6 @@ describe("to heading 2", () => {
         });
     });
 
-    test.tags("desktop");
     test("should turn a paragraph into a heading 2 after a triple click", async () => {
         const { el, editor } = await setupEditor("<p>ab</p><h1>cd</h1>");
         await tripleClick(el.querySelector("p"));
@@ -646,7 +644,6 @@ describe("to heading 3", () => {
         });
     });
 
-    test.tags("desktop");
     test("should turn a paragraph into a heading 3 after a triple click", async () => {
         await testEditor({
             contentBefore: "<p>ab</p><h1>cd</h1>",
@@ -915,7 +912,6 @@ describe("to blockquote", () => {
         });
     });
 
-    test.tags("desktop");
     test("should turn a heading 1 into a blockquote after a triple click", async () => {
         await testEditor({
             contentBefore: "<h1>ab</h1><h2>cd</h2>",
@@ -1005,7 +1001,6 @@ describe("to blockquote", () => {
         expect(getContent(el)).toBe("<h1>abcd</h1>");
     });
 
-    test.tags("desktop");
     test("triple click with setTag should only switch the tag on the selected line", async () => {
         const { editor, el } = await setupEditor("<p>ab[]cd</p><p>Plop</p>");
         await tripleClick(queryFirst("div p"));
@@ -1015,7 +1010,6 @@ describe("to blockquote", () => {
         expect(getContent(el)).toBe("<h1>[abcd]</h1><p>Plop</p>");
     });
 
-    test.tags("desktop");
     test("6 click with setTag should only switch the tag on the selected line", async () => {
         const { editor, el } = await setupEditor("<p>ab[]cd</p><p>Plop</p>");
         const anchorNode = queryFirst("div p");

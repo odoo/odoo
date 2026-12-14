@@ -7,6 +7,8 @@ import { expectElementCount } from "./_helpers/ui_expectations";
 import { htmlJoin } from "@web/core/utils/html";
 import { markup } from "@odoo/owl";
 
+describe.current.tags("desktop");
+
 describe("Wysiwyg Component", () => {
     test("Wysiwyg component can be instantiated", async () => {
         const { el } = await setupWysiwyg();
@@ -37,7 +39,6 @@ describe("Wysiwyg Component", () => {
         expect(":iframe .test.odoo-editor-editable").toHaveCount(1);
     });
 
-    test.tags("desktop");
     test("wysiwyg in iframe: toolbar should be well positioned", async () => {
         const CLOSE_ENOUGH = 10;
         const { el } = await setupWysiwyg({

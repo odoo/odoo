@@ -9,6 +9,8 @@ import {
     patchWithCleanup,
 } from "@web/../tests/web_test_helpers";
 
+describe.current.tags("desktop");
+
 const VERSIONS = htmlEditorVersions();
 const CURRENT_VERSION = VERSIONS.at(-1);
 

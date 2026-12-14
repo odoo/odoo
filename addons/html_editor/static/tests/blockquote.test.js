@@ -4,6 +4,8 @@ import { setupEditor, testEditor } from "./_helpers/editor";
 import { getContent } from "./_helpers/selection";
 import { insertText, splitBlock } from "./_helpers/user_actions";
 
+describe.current.tags("desktop");
+
 async function simulateEnter(editor) {
     press("enter");
     await manuallyDispatchProgrammaticEvent(editor.editable, "beforeinput", {

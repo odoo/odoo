@@ -4,6 +4,8 @@ import { testEditor } from "../_helpers/editor";
 import { unformat } from "../_helpers/format";
 import { toggleUnorderedList } from "../_helpers/user_actions";
 
+describe.current.tags("desktop");
+
 describe("Range collapsed", () => {
     describe("Insert", () => {
         test("should turn an empty paragraph into a list", async () => {
@@ -326,7 +328,6 @@ describe("Range collapsed", () => {
                     '<ul><li style="font-size: 18px;"><b><font style="color: rgb(255, 0, 0);">a</font></b><i><font style="color: rgb(255, 0, 0);">a</font></i></li></ul>',
             });
         });
-        test.tags("desktop");
         test("should preserve selection when creating a list", async () => {
             await testEditor({
                 contentBefore: unformat(`

@@ -1,5 +1,7 @@
-import { test } from "@odoo/hoot";
+import { describe, test } from "@odoo/hoot";
 import { testEditor } from "./_helpers/editor";
+
+describe.current.tags("desktop");
 
 test("should remove comment node inside editable content during sanitize (1)", async () => {
     await testEditor({

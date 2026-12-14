@@ -1,6 +1,8 @@
-import { test } from "@odoo/hoot";
+import { describe, test } from "@odoo/hoot";
 import { testEditor } from "./_helpers/editor";
 import { unformat } from "./_helpers/format";
+
+describe.current.tags("desktop");
 
 test("data-last-history-steps gets renamed to data-last-history-commits on start", async () => {
     const contentBefore = unformat(`

@@ -1,7 +1,9 @@
-import { expect, test } from "@odoo/hoot";
+import { describe, expect, test } from "@odoo/hoot";
 import { markup } from "@odoo/owl";
 import { setupEditor, testEditor } from "./_helpers/editor";
 import { fixInvalidHTML } from "@html_editor/utils/sanitize";
+
+describe.current.tags("desktop");
 
 const Markup = markup().constructor;
 

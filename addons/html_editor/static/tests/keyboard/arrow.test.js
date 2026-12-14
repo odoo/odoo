@@ -6,6 +6,8 @@ import { simulateArrowKeyPress } from "../_helpers/user_actions";
 import { getContent, setSelection } from "../_helpers/selection";
 import { unformat } from "../_helpers/format";
 
+describe.current.tags("desktop");
+
 const keyPress = (keys) => async (editor) => {
     await simulateArrowKeyPress(editor, keys);
     // Allow onselectionchange handler to run.

@@ -4,6 +4,8 @@ import { unformat } from "../_helpers/format";
 import { splitBlock, keydownTab, undo, tripleClick } from "../_helpers/user_actions";
 import { getContent } from "../_helpers/selection";
 
+describe.current.tags("desktop");
+
 describe("Checklist", () => {
     test("should indent a checklist (1)", async () => {
         await testEditor({
@@ -1182,7 +1184,6 @@ describe("with selection", () => {
         });
     });
 
-    test.tags("desktop");
     test("should only indent elements with selected content (mix lists - triple click)", async () => {
         await testEditor({
             contentBefore: unformat(`

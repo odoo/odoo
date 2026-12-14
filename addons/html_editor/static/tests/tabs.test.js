@@ -9,6 +9,8 @@ import {
     keydownTab,
 } from "./_helpers/user_actions";
 
+describe.current.tags("desktop");
+
 describe("insert tabulation", () => {
     test("should insert a tab character", async () => {
         const expectedTabWidth = TAB_WIDTH - getCharWidth("p", "a");

@@ -14,6 +14,8 @@ import { unformat } from "../_helpers/format";
 import { queryOne } from "@odoo/hoot-dom";
 import { QWebPlugin } from "@html_editor/others/qweb_plugin";
 
+describe.current.tags("desktop");
+
 describe("splitAroundUntil", () => {
     test("should split a slice of text from its inline ancestry (1)", async () => {
         const { editor, el } = await setupEditor("<p>a<font>b<span>cde</span>f</font>g</p>");

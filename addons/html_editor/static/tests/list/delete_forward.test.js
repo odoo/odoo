@@ -3,6 +3,8 @@ import { testEditor } from "../_helpers/editor";
 import { unformat } from "../_helpers/format";
 import { deleteForward } from "../_helpers/user_actions";
 
+describe.current.tags("desktop");
+
 describe("Selection collapsed", () => {
     describe("Basic", () => {
         test("should do nothing (1)", async () => {

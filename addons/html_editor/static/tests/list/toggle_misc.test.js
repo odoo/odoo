@@ -6,6 +6,8 @@ import { expandToolbar } from "../_helpers/toolbar";
 import { getContent } from "../_helpers/selection";
 import { press, queryOne } from "@odoo/hoot-dom";
 
+describe.current.tags("desktop");
+
 async function openListDropdown() {
     await expandToolbar();
     await waitFor(".btn[name='list_selector']");
@@ -464,7 +466,6 @@ describe("availability", () => {
 });
 
 describe("List type preview with mouse hover", () => {
-    test.tags("desktop");
     test("should preview different list types on hover, revert on mouse leave, and commit on click", async () => {
         const { el } = await setupEditor("<p>a[bc]d</p>");
         await openListDropdown();
@@ -494,7 +495,6 @@ describe("List type preview with mouse hover", () => {
         expect(getContent(el)).toBe(`<ul><li>a[bc]d</li></ul>`);
     });
 
-    test.tags("desktop");
     test("should preview different list types on hover when a list is already applied", async () => {
         const { el } = await setupEditor("<ol><li>a[bc]d</li></ol>");
         await openListDropdown();
@@ -514,7 +514,6 @@ describe("List type preview with mouse hover", () => {
 });
 
 describe("List type preview with keyboard", () => {
-    test.tags("desktop");
     test("should preview different list types while navigating with keyboard and revert on Escape", async () => {
         const { el } = await setupEditor("<p>a[bc]d</p>");
         await openListDropdown();
@@ -539,7 +538,6 @@ describe("List type preview with keyboard", () => {
         expect(getContent(el)).toBe(`<p>a[bc]d</p>`);
     });
 
-    test.tags("desktop");
     test("should revert preview when Escape closes the dropdown (existing list)", async () => {
         const { el } = await setupEditor("<ul><li>a[bc]d</li></ul>");
         await openListDropdown();
@@ -557,7 +555,6 @@ describe("List type preview with keyboard", () => {
 });
 
 describe("List type preview with mixed interactions", () => {
-    test.tags("desktop");
     test("should update preview when switching from hover to keyboard navigation, and revert on Escape", async () => {
         const { el } = await setupEditor("<ol><li>a[bc]d</li></ol>");
         await openListDropdown();

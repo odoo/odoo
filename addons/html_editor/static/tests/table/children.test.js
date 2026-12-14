@@ -6,6 +6,8 @@ import { unformat } from "../_helpers/format";
 import { undo } from "../_helpers/user_actions";
 import { getContent } from "../_helpers/selection";
 
+describe.current.tags("desktop");
+
 function addRow(position, rowsToAdd = 1) {
     return (editor) => {
         const selection = editor.shared.selection.getEditableSelection();
