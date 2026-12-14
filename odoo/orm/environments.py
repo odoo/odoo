@@ -40,19 +40,64 @@ MAX_FIXPOINT_ITERATIONS = 10
 ENVS_SIZE = 20  # used as a reference size in a transaction's environments
 
 
+class AccessRule:
+    """ A permission or restriction on the records of a model matching a domain
+    for some operations, like an ``ir.access`` record, given by the code.
+
+    Rules are immutable, as they are part of access scopes; their domain must
+    not share mutable values with the caller (see ``ir.access._get_scope_rules``).
+    """
+    __slots__ = ('_hash', '_key', 'domain', 'model_name', 'operations')
+
+    model_name: str
+    operations: str  # a key of CRUD_SELECTION, like 'cru'
+    domain: typing.Any  # Domain
+
+    def __init__(self, model_name: str, operations: str, domain):
+        # domains are not hashable, but access scopes must be: rules are compared
+        # on a key computed once, as scopes are hashed on every access check
+        key = (model_name, operations, str(domain))
+        for name, value in (
+            ('model_name', model_name), ('operations', operations), ('domain', domain),
+            ('_key', key), ('_hash', hash(key)),
+        ):
+            object.__setattr__(self, name, value)
+
+    def __setattr__(self, name, value):
+        raise AttributeError(f"{type(self).__name__} is immutable")
+
+    def __delattr__(self, name):
+        raise AttributeError(f"{type(self).__name__} is immutable")
+
+    def __hash__(self):
+        return self._hash
+
+    def __eq__(self, other):
+        return isinstance(other, AccessRule) and self._key == other._key
+
+    def __repr__(self):
+        return f"AccessRule({self.model_name!r}, {self.operations!r}, {self.domain!r})"
+
+
 class AccessScope(typing.NamedTuple):
     """ The adjustments of the access rights of the user of an environment.
 
-    They are made by methods like :meth:`~odoo.models.BaseModel.with_group`,
-    and are not part of the context, which comes from the clients.  They are
-    immutable and hashable, as they are part of the keys of the access caches.
+    They are made by the methods :meth:`~odoo.models.BaseModel.with_group`,
+    :meth:`~odoo.models.BaseModel.with_permission` and
+    :meth:`~odoo.models.BaseModel.with_restriction`, and are not part of the
+    context, which comes from the clients.  They are immutable and hashable, as
+    they are part of the keys of the access caches.
     """
     # the effective groups of the user, fixed by with_group(), even if they
     # equal its own groups; None if the groups are not scoped
     group_ids: tuple[int, ...] | None = None
+    # access rules OR-ed with the permissions of the user
+    permissions: tuple[AccessRule, ...] = ()
+    # access rules AND-ed with the restrictions of the user
+    restrictions: tuple[AccessRule, ...] = ()
 
     def __bool__(self):
-        return self.group_ids is not None
+        return self.group_ids is not None or bool(self.permissions or self.restrictions)
 
 
 NO_ACCESS_SCOPE = AccessScope()

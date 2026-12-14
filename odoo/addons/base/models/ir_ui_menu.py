@@ -66,7 +66,7 @@ class IrUiMenu(models.Model):
             return False
 
     @api.model
-    @api.ormcache('frozenset(self.env.user._get_group_ids())', 'debug')
+    @api.ormcache('frozenset(self.env.user._get_group_ids())', 'self.env.access_scope', 'debug')
     def _visible_menu_ids(self, debug=False):
         """ Return the ids of the menu items visible to the user. """
         group_ids = set(self.env.user._get_group_ids())

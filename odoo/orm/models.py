@@ -3648,6 +3648,15 @@ class BaseModel(metaclass=MetaModel):
                 else:
                     restrictions.append(domain)
 
+        # access rules of the environment, see with_permission() and with_restriction()
+        scope = self.env.access_scope
+        for rules, domains in ((scope.permissions, permissions), (scope.restrictions, restrictions)):
+            domains.extend(
+                rule.domain
+                for rule in rules
+                if rule.model_name == self._name and rule.operations in operations
+            )
+
         return Domain.OR(permissions) & Domain.AND(restrictions)
 
     def _make_access_error_message(self, operation: str, domain: Domain) -> AccessError:
@@ -5678,14 +5687,16 @@ class BaseModel(metaclass=MetaModel):
         superuser is always in superuser mode.)
 
         :param reset_scope: what to do with the access scope of the environment
-            (see :meth:`with_group`):
+            (see :meth:`with_group`, :meth:`with_permission` and
+            :meth:`with_restriction`):
 
             * ``None`` (default): keep it when the user does not change, and
               reset it when it does;
             * ``True``: reset it, even when the user does not change;
             * ``False``: keep it; the user must not change.
         :raise ValueError: if ``reset_scope`` is ``False`` and the user changes,
-            as the effective groups of a user must not be given to another one
+            as the access scope of a user (effective groups, permissions and
+            restrictions) must not be given to another one
         """
         if not user:
             return self
@@ -5729,6 +5740,67 @@ class BaseModel(metaclass=MetaModel):
         base_group_ids = () if exclusive else self.env.user._get_group_ids()
         group_ids = self.env['res.groups']._get_scope_group_ids(groups, base_group_ids)
         return self.with_env(self.env(access_scope=self.env.access_scope._replace(group_ids=group_ids)))
+
+    @api.private
+    def with_permission(self, rules: Iterable[tuple[str, str, DomainType]]) -> Self:
+        """ Return a new version of this recordset where the current user has the
+        given permissions on top of its own ones, as if it had a group with them.
+
+        :param rules: triples ``(model_name, operations, domain)``: the user may
+            perform ``operations``, a subset of ``'crud'`` (create, read, update,
+            delete), on the records of the model that match ``domain``, which
+            is a list or a :class:`~odoo.fields.Domain`, not a string
+        :raise ValueError: if a model, the operations or a domain is not valid
+        :raise TypeError: if a domain is a string
+
+        Like the permissions of the groups, they are OR-ed together, and the
+        restrictions still apply to them (e.g. the multi-company rules): this
+        grants access rights more precisely than :meth:`sudo`.  They are part
+        of the access scope, kept and reset by :meth:`with_user` like the groups
+        of :meth:`with_group`.  They have no effect under the superuser, which
+        is always in superuser mode.
+        """
+        rules = self.env['ir.access']._get_scope_rules(rules)
+        scope = self.env.access_scope
+        permissions = scope.permissions + tuple(rule for rule in rules if rule not in scope.permissions)
+        return self.with_env(self.env(access_scope=scope._replace(permissions=permissions)))
+
+    @api.private
+    def with_restriction(self, rules: Iterable[tuple[str, str, DomainType]]) -> Self:
+        """ Return a new version of this recordset where the access rights of the
+        current user are limited by the given restrictions, on top of its own ones.
+
+        :param rules: triples ``(model_name, operations, domain)``: the user may
+            only perform ``operations``, a subset of ``'crud'`` (create, read,
+            update, delete), on the records of the model that match ``domain``,
+            which is a list or a :class:`~odoo.fields.Domain`, not a string; e.g.
+            ``('res.partner', 'cud', Domain.FALSE)`` makes partners read-only
+        :raise ValueError: if a model, the operations or a domain is not valid,
+            or if a domain is always true (``[]`` restricts nothing; use
+            ``Domain.FALSE`` or ``[(0, '=', 1)]`` to allow no records)
+        :raise TypeError: if a domain is a string
+
+        Like the restrictions of ``ir.access``, they are AND-ed together and
+        with the permissions, so that they limit the permissions given by
+        :meth:`with_group` and :meth:`with_permission` too.  They are part of
+        the access scope, kept and reset by :meth:`with_user` like the groups of
+        :meth:`with_group`.
+
+        The superuser is always in superuser mode, which bypasses access rights:
+        restrictions do not limit it.
+        """
+        if self.env.uid == SUPERUSER_ID:
+            _logger.warning("with_restriction() does not limit the access rights of the superuser")
+        rules = self.env['ir.access']._get_scope_rules(rules)
+        for rule in rules:
+            if rule.domain.is_true():
+                raise ValueError(
+                    f"Invalid restriction on {rule.model_name!r}: domain {rule.domain} matches all records, "
+                    "use Domain.FALSE or [(0, '=', 1)] to allow no records",
+                )
+        scope = self.env.access_scope
+        restrictions = scope.restrictions + tuple(rule for rule in rules if rule not in scope.restrictions)
+        return self.with_env(self.env(access_scope=scope._replace(restrictions=restrictions)))
 
     @api.private
     def with_company(self, company: BaseModel | IdType) -> Self:
