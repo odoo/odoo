@@ -256,14 +256,33 @@ class IrUiView(models.Model):
         return result
 
     def _create_website_specific_pages_for_view(self, new_view, website):
+        Page = self.env['website.page']
         for page in self.page_ids:
+            # If the shared parent page was already copied for this website, the
+            # new page follows that copy, found by URL (renaming the copy
+            # changes its key, not its URL), unless that copy was moved under
+            # this page: following it would create a cycle.
+            parent = page.parent_id
+            if parent and not parent.website_id:
+                parent_copy = Page.search([
+                    ('url', '=', parent.url),
+                    ('website_id', '=', website.id),
+                ], limit=1)
+                if parent_copy and page not in parent_copy.parent_ids:
+                    parent = parent_copy
+
             # create new pages for this view
             new_page = page.copy({
                 'view_id': new_view.id,
                 'is_published': page.is_published,
                 'publish_on': page.publish_on,
+                'parent_id': parent.id,
             })
             page.menu_ids.filtered(lambda m: m.website_id.id == website.id).page_id = new_page.id
+            Page.search([
+                ('parent_id', '=', page.id),
+                ('website_id', '=', website.id),
+            ]).parent_id = new_page
 
     def get_view_hierarchy(self):
         self.ensure_one()
