@@ -44,6 +44,8 @@ export class AddPageConfirmDialog extends Component {
         close: t.function(),
         createPage: t.function(),
         name: t.string(),
+        // The title is given by the caller, e.g. the menu the page is for.
+        nameReadonly: t.boolean().optional(false),
         pageUrl: t.string().optional(),
         sectionsArch: t.string(),
         templateId: t.string(),
@@ -59,7 +61,10 @@ export class AddPageConfirmDialog extends Component {
         useAutofocus({ ref: this.autofocusRef });
 
         this.state = proxy({
-            addMenu: true,
+            // A forced URL (404 page, Edit Menu) never gets a new menu: Edit
+            // Menu already has one, and the 404 flow lets the user add one
+            // afterwards.
+            addMenu: !this.props.pageUrl,
             name: this.props.name,
             sectionsArch: this.props.sectionsArch,
             templateId: this.props.templateId,
@@ -537,56 +542,82 @@ export class AddPageDialog extends Component {
         this.lastTabName = name;
     }
 
-    // Remove any leading slash, plus and hyphen marks. Also convert the page
-    // title to title case.
+    /**
+     * Turns a URL path into a page title, e.g. "/my-new+page" -> "My New Page".
+     * Only meant for URLs: titles written by people are kept as they are.
+     *
+     * @param {string} url
+     * @returns {string}
+     */
     normalizePageTitle(url) {
-        return (
-            url
-                .replace(/^\//, "")
-                .replace(/\+/g, " ")
-                .replace(/-/g, " ")
-                .replace(/(?<!\.)\b\w/g, (char) => char.toUpperCase()) || _t("New Page")
-        );
+        const title = url
+            .replace(/^\/+|\/+$/g, "")
+            .replace(/[\s+_-]+/g, " ")
+            .replace(
+                /(^|[\s/])(\p{L})/gu,
+                (_match, separator, letter) => separator + letter.toUpperCase()
+            )
+            .trim();
+        return title || _t("New Page");
+    }
+
+    /**
+     * @param {string} [name] the name of the chosen template, if any
+     * @returns {string} the title of the page to create
+     */
+    getPageTitle(name) {
+        if (this.props.pageTitle) {
+            // E.g. the name of the menu the page is created for.
+            return this.props.pageTitle;
+        }
+        if (this.props.forcedURL) {
+            return this.normalizePageTitle(this.props.forcedURL);
+        }
+        return name || this.lastTabName || _t("New Page");
+    }
+
+    /**
+     * Whether to let the user review the page before creating it. Overrides
+     * may base their decision on the chosen sections.
+     *
+     * @param {string} [sectionsArch]
+     * @returns {boolean}
+     */
+    shouldConfirm(sectionsArch) {
+        // A forced URL (e.g. from the 404 page button) creates the page
+        // directly, without a menu: the user can still add one afterwards.
+        return !this.props.forcedURL;
     }
 
     async addPage(sectionsArch, name, templateId) {
-        if (this.props.forcedURL) {
-            // We also skip the possibility to choose to add in menu in that
-            // case (e.g. in creation from 404 page button). The user can still
-            // create its menu afterwards if needed.
+        const pageTitle = this.getPageTitle(name);
+        if (this.shouldConfirm(sectionsArch)) {
+            this.openAddPageConfirmDialog(sectionsArch, pageTitle, templateId);
+        } else {
             await this.createPage(
                 sectionsArch,
-                this.props.forcedURL,
+                this.props.forcedURL || pageTitle,
                 false,
-                this.props.pageTitle || name || this.normalizePageTitle(this.props.forcedURL)
+                pageTitle
             );
-        } else {
-            this.openAddPageConfirmDialog(sectionsArch, name || this.lastTabName, templateId);
         }
     }
 
-    getDialogParams(sectionsArch, pageTitle, templateId, pageUrl) {
-        return {
+    openAddPageConfirmDialog(sectionsArch, name, templateId) {
+        this.dialogs.add(AddPageConfirmDialog, {
             createPage: (...args) => this.createPage(...args),
-            name: pageTitle,
-            pageUrl,
+            name,
+            nameReadonly: !!this.props.pageTitle,
+            pageUrl: this.props.forcedURL,
             sectionsArch: sectionsArch || "",
             templateId: templateId || "",
-        };
+        });
     }
 
-    openAddPageConfirmDialog(sectionsArch, name, templateId, pageUrl) {
-        const pageTitle = this.normalizePageTitle(name);
-        this.dialogs.add(
-            AddPageConfirmDialog,
-            this.getDialogParams(sectionsArch, pageTitle, templateId, pageUrl)
-        );
-    }
-
-    async createPage(sectionsArch, pageUrl, addMenu = false, pageTitle = "") {
+    async createPage(sectionsArch, pageUrl = "", addMenu = false, pageTitle = "") {
         // Remove any leading slash.
-        pageUrl = pageUrl.replace(/^\/*/, "") || _t("New Page");
-        const data = await this.http.post(`/website/add/${encodeURIComponent(pageUrl)}`, {
+        const path = pageUrl.replace(/^\/*/, "") || _t("New Page");
+        const data = await this.http.post(`/website/add/${encodeURIComponent(path)}`, {
             // Needed to be passed as a (falsy) string because false would be
             // converted to 'false' with a POST.
             sections_arch: sectionsArch || "",
@@ -594,7 +625,7 @@ export class AddPageDialog extends Component {
 
             website_id: this.props.websiteId,
             csrf_token: odoo.csrf_token,
-            page_title: pageTitle,
+            page_title: pageTitle.replace(/^\/*/, ""),
         });
         if (data.view_id) {
             this.action.doAction({

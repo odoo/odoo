@@ -174,8 +174,8 @@ export class MenuRow extends Component {
         this.props.delete(this.props.menu.fields["id"]);
     }
 
-    createPage(options) {
-        this.props.createPage(this.props.menu.fields["id"], options);
+    createPage() {
+        this.props.createPage(this.props.menu.fields["id"]);
     }
 }
 
