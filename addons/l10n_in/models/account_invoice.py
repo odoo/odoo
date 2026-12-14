@@ -126,6 +126,7 @@ class AccountMove(models.Model):
 
     @api.depends('l10n_in_state_id', 'l10n_in_gst_treatment')
     def _compute_fiscal_position_id(self):
+        """ Choose the GST fiscal position based on the Place of Supply instead of the partner address. """
         foreign_country = self.env['res.country'].new({'name': 'Not India', 'code': '!!'})
         foreign_state = self.env['res.country.state'].new({'country_id': foreign_country})
 
@@ -183,6 +184,7 @@ class AccountMove(models.Model):
 
     @api.onchange('name')
     def _onchange_name_warning(self):
+        """ Warn when the invoice number does not follow GST Rule 46(b). """
         if (
             self.country_code == 'IN'
             and self.company_id.l10n_in_gst_registration_type
@@ -406,13 +408,14 @@ class AccountMove(models.Model):
         return self.with_company(self.company_id).partner_id.action_l10n_in_verify_gstin_status()
 
     def _get_name_invoice_report(self):
+        """ Use the GST invoice layout for Indian moves. """
         self.ensure_one()
         if self.country_code == 'IN':
             return 'l10n_in.l10n_in_report_invoice_document_inherit'
         return super()._get_name_invoice_report()
 
     def _post(self, soft=True):
-        """Use journal type to define document type because not miss state in any entry including POS entry"""
+        """ Validate mandatory GST data and store the partner GSTIN on Indian sale documents. """
         posted = super()._post(soft)
         gst_treatment_name_mapping = {k: v for k, v in
                              self._fields['l10n_in_gst_treatment']._description_selection(self.env)}
@@ -455,6 +458,7 @@ class AccountMove(models.Model):
         return False
 
     def _generate_qr_code(self, silent_errors=False):
+        """ Print a UPI payment QR code when the company has a UPI ID. """
         self.ensure_one()
         if (
             self.company_id.l10n_in_upi_id
@@ -596,6 +600,7 @@ class AccountMove(models.Model):
         )
 
     def _get_sync_stack(self, container):
+        """ Recompute the GSTR section of the lines after they are synchronized. """
         stack, update_containers = super()._get_sync_stack(container)
         if all(move.country_code != 'IN' for move in self):
             return stack, update_containers
@@ -612,6 +617,7 @@ class AccountMove(models.Model):
         moves.line_ids._set_l10n_in_gstr_section(tax_tags_dict)
 
     def _get_base_document_title(self):
+        """ Use the GST document titles (Tax Invoice, Bill of Supply, etc.). """
         self.ensure_one()
 
         if (
