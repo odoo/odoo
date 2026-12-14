@@ -202,15 +202,15 @@
                     <div class="information_block" t-if="o and o._name=='account.move'" t-attf-class="information_block #{'snailmail' if env.context.get('snailmail_layout') else ''}">
                         <table>
                             <tr t-if="o.name">
-                                <td>Invoice No.</td>
+                                <td>No.</td>
                                 <td><t t-out="o.name"/></td>
                             </tr>
                             <tr t-if="o.invoice_date">
-                                <td>Invoice Date</td>
+                                <td>Date</td>
                                 <td><t t-out="o.invoice_date" t-options="{'widget': 'date', 'format': 'dd.MM.yyyy'}"/></td>
                             </tr>
                             <tr t-if="o.invoice_date_due">
-                                <td>Invoice Due Date</td>
+                                <td>Due Date</td>
                                 <td><t t-out="o.invoice_date_due" t-options="{'widget': 'date', 'format': 'dd.MM.yyyy'}"/></td>
                             </tr>
                             <tr t-if="o.delivery_date">
