@@ -13,6 +13,11 @@ from odoo.addons.google_account.models.google_service import TIMEOUT
 
 _logger = logging.getLogger(__name__)
 
+BATCH_URL = "/batch/calendar/v3"
+# Google accepts up to 1000 calls per batch but recommends to keep batches small:
+# https://developers.google.com/workspace/calendar/api/guides/batch
+MAX_BATCH_SIZE = 50
+
 
 def requires_auth_token(func):
     def wrapped(self, *args, **kwargs):
@@ -150,15 +155,51 @@ class GoogleCalendarService:
 
         return items, data, status
 
+    @staticmethod
+    def _insert_request(values, calendar, send_updates=True, need_video_call=True):
+        if not values.get('id'):
+            values['id'] = uuid4().hex
+        return {
+            'method': 'POST',
+            'url': "/calendar/v3/calendars/%s/events?conferenceDataVersion=%d&sendUpdates=%s" % (
+                calendar, 1 if need_video_call else 0, "all" if send_updates else "none"),
+            'body': values,
+        }
+
+    @staticmethod
+    def _patch_request(event_id, values, calendar, send_updates=True):
+        return {
+            'method': 'PATCH',
+            'url': "/calendar/v3/calendars/%s/events/%s?sendUpdates=%s&conferenceDataVersion=1" % (
+                calendar, event_id, "all" if send_updates else "none"),
+            'body': values,
+        }
+
+    @staticmethod
+    def _move_request(event_id, source_calendar, destination_calendar, send_updates):
+        return {
+            'method': 'POST',
+            'url': "/calendar/v3/calendars/%s/events/%s/move?sendUpdates=%s&destination=%s" % (
+                source_calendar, event_id, "all" if send_updates else "none", destination_calendar),
+            'body': None,
+        }
+
+    @staticmethod
+    def _delete_request(event_id, calendar, single_events=False):
+        url = "/calendar/v3/calendars/%s/events/%s?sendUpdates=all" % (calendar, event_id)
+        # Delete all events from recurrence in a single request to Google and triggering a single mail.
+        # The 'singleEvents' parameter is a trick that tells Google API to delete all recurrent events individually,
+        # making the deletion be handled entirely on their side, and then we archive the events in Odoo.
+        if single_events:
+            url += "&singleEvents=true"
+        return {'method': 'DELETE', 'url': url, 'body': None}
+
     @requires_auth_token
     def insert(self, values, calendar, token=None, timeout=TIMEOUT, need_video_call=True):
         send_updates = self.google_service.env.context.get('send_updates', True)
-        url = ("/calendar/v3/calendars/%s/events?conferenceDataVersion=%d&sendUpdates=%s" %
-               (calendar, 1 if need_video_call else 0, "all" if send_updates else "none"))
+        request = self._insert_request(values, calendar, send_updates, need_video_call)
         headers = {'Content-type': 'application/json', 'Authorization': 'Bearer %s' % token}
-        if not values.get('id'):
-            values['id'] = uuid4().hex
-        _dummy, google_values, _dummy = self.google_service._do_request(url, json.dumps(values), headers, method='POST', timeout=timeout)
+        _dummy, google_values, _dummy = self.google_service._do_request(request['url'], json.dumps(request['body']), headers, method='POST', timeout=timeout)
         return google_values
 
     @requires_auth_token
@@ -167,36 +208,57 @@ class GoogleCalendarService:
         # 'Note that each patch request consumes three quota units; prefer using a get followed by an update.'
         # https://developers.google.com/workspace/calendar/api/v3/reference/events/patch
         send_updates = self.google_service.env.context.get('send_updates', True)
-        url = ("/calendar/v3/calendars/%s/events/%s?sendUpdates=%s&conferenceDataVersion=1" %
-               (calendar, event_id, "all" if send_updates else "none"))
+        request = self._patch_request(event_id, values, calendar, send_updates)
         headers = {'Content-type': 'application/json', 'Authorization': 'Bearer %s' % token}
-        self.google_service._do_request(url, json.dumps(values), headers, method='PATCH', timeout=timeout)
+        self.google_service._do_request(request['url'], json.dumps(request['body']), headers, method='PATCH', timeout=timeout)
 
     @requires_auth_token
     def move(self, event_id, source_calendar, destination_calendar, send_updates, token=None, timeout=TIMEOUT):
-        url = ("/calendar/v3/calendars/%s/events/%s/move?sendUpdates=%s&destination=%s" %
-               (source_calendar, event_id, "all" if send_updates else "none", destination_calendar))
+        request = self._move_request(event_id, source_calendar, destination_calendar, send_updates)
         headers = {'Content-type': 'application/json', 'Authorization': 'Bearer %s' % token}
-        return self.google_service._do_request(url, headers=headers, method='POST', timeout=timeout)
+        return self.google_service._do_request(request['url'], headers=headers, method='POST', timeout=timeout)
 
     @requires_auth_token
     def delete(self, event_id, calendar, token=None, timeout=TIMEOUT):
-        url = "/calendar/v3/calendars/%s/events/%s?sendUpdates=all" % (calendar, event_id)
+        is_recurrence = self.google_service.env.context.get('is_recurrence', True)
+        request = self._delete_request(event_id, calendar, single_events=is_recurrence)
         headers = {'Content-type': 'application/json'}
         params = {'access_token': token}
-        # Delete all events from recurrence in a single request to Google and triggering a single mail.
-        # The 'singleEvents' parameter is a trick that tells Google API to delete all recurrent events individually,
-        # making the deletion be handled entirely on their side, and then we archive the events in Odoo.
-        is_recurrence = self.google_service.env.context.get('is_recurrence', True)
-        if is_recurrence:
-            params['singleEvents'] = 'true'
         try:
-            self.google_service._do_request(url, params, headers=headers, method='DELETE', timeout=timeout)
+            self.google_service._do_request(request['url'], params, headers=headers, method='DELETE', timeout=timeout)
         except requests.HTTPError as e:
             # For some unknown reason Google can also return a 403 response when the event is already cancelled.
             if e.response.status_code not in (410, 403):
                 raise
             _logger.info("Google event %s was already deleted", event_id)
+
+    @requires_auth_token
+    def batch(self, calls, token=None, timeout=TIMEOUT):
+        """Send several Calendar API calls in as few HTTP requests as possible.
+
+        https://developers.google.com/workspace/calendar/api/guides/batch
+
+        :param calls: list of dicts with the keys:
+            - 'method': HTTP method of the call ('GET', 'POST', 'PATCH', 'PUT' or 'DELETE')
+            - 'url': path of the call, query string included,
+              e.g. "/calendar/v3/calendars/primary/events/<id>?sendUpdates=all"
+            - 'body' (optional): body of the call sent as JSON
+        :param token: Authentication token. It is sent on the outer request and applies to every call.
+        :returns: list of (status, data) tuples, in the same order as ``calls``. ``status`` is the
+            HTTP status of each individual call (None if Google did not answer for it) and ``data``
+            its decoded JSON body (False if empty). Errors of individual calls are NOT raised: each
+            caller must check the status of its own call.
+        :raises requests.HTTPError: if a batch request as a whole fails. Calls of the previous
+            chunks (see MAX_BATCH_SIZE) have already been applied by Google in that case.
+
+        Google does not guarantee the execution order of the calls within a batch. Calls that depend
+        on each other (e.g. moving then patching the same event) must be sent in separate batches.
+        """
+        headers = {'Authorization': 'Bearer %s' % token}
+        results = []
+        for i in range(0, len(calls), MAX_BATCH_SIZE):
+            results += self.google_service._do_batch_request(BATCH_URL, calls[i:i + MAX_BATCH_SIZE], headers=headers, timeout=timeout)
+        return results
 
     #################################
     ##  MANAGE CONNEXION TO GMAIL  ##
