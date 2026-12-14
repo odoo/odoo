@@ -3,7 +3,7 @@ import { formatFloat } from "@web/views/fields/formatters";
 import { Component, markup, signal, t, useProps, usePlugin } from "@odoo/owl";
 import { ORM } from "@web/core/orm_plugin";
 import { ActionPlugin } from "@web/webclient/actions/action_plugin";
-import { LeadDaysWidget } from "@stock/widgets/json_widget";
+import { LeadDaysWidget } from "@stock/widgets/lead_days";
 import { usePopover } from "@web/core/popover/popover_hook";
 
 export class ForecastedHeader extends Component {
