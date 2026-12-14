@@ -2304,3 +2304,74 @@ class TestSaleProject(TestSaleProjectCommon):
             [sale_order.amount_total, sale_order.amount_total],
             "Both projects must include the SO total as each is linked to at least one order line.",
         )
+
+    def test_sale_report_and_sale_order_items_project_resolved_per_sol(self):
+        """
+        Ensure that the sale report and the project's sale order items attribute
+        each sales order line to its respective project when multiple service
+        products on the same SO create tasks in different global projects.
+        """
+        project_a, project_b = self.env['project.project'].create([
+            {'name': 'Project A', 'allow_billable': True, 'partner_id': self.partner.id},
+            {'name': 'Project B', 'allow_billable': True, 'partner_id': self.partner.id},
+        ])
+        product_a, product_b = self.env['product.product'].create([
+            {
+                'name': 'Service Product A',
+                'type': 'service',
+                'service_tracking': 'task_global_project',
+                'project_id': project_a.id,
+            },
+            {
+                'name': 'Service Product B',
+                'type': 'service',
+                'service_tracking': 'task_global_project',
+                'project_id': project_b.id,
+            },
+        ])
+        sale_order = self.env['sale.order'].create({
+            'partner_id': self.partner.id,
+            'order_line': [
+                Command.create({
+                    'product_id': product_a.id,
+                    'product_uom_qty': 5,
+                    'price_unit': 100,
+                }),
+                Command.create({
+                    'product_id': product_b.id,
+                    'product_uom_qty': 10,
+                    'price_unit': 150,
+                }),
+            ],
+        })
+        sale_order.action_confirm()
+
+        # Verify that sol.project_id is indeed empty and tasks are generated in respective projects
+        line_a = sale_order.order_line.filtered(lambda l: l.product_id == product_a)
+        line_b = sale_order.order_line.filtered(lambda l: l.product_id == product_b)
+        self.assertEqual(sale_order.project_id, project_a)
+        self.assertFalse(line_a.project_id)
+        self.assertFalse(line_b.project_id)
+        self.assertEqual(line_a.task_id.project_id, project_a)
+        self.assertEqual(line_b.task_id.project_id, project_b)
+
+        # Verify sale report lines are partitioned into their respective projects
+        SaleReport = self.env['sale.report']
+        report_lines_project_a = SaleReport.search([('project_id', '=', project_a.id)])
+        report_lines_project_b = SaleReport.search([('project_id', '=', project_b.id)])
+
+        self.assertEqual(len(report_lines_project_a), 1)
+        self.assertEqual(report_lines_project_a.product_id, product_a)
+
+        self.assertEqual(len(report_lines_project_b), 1)
+        self.assertEqual(report_lines_project_b.product_id, product_b)
+
+        # Sale order items for a single project (form view stat button)
+        self.assertEqual(project_a._get_sale_order_items(), line_a)
+        self.assertEqual(project_b._get_sale_order_items(), line_b)
+        self.assertEqual(project_a.action_view_sols()['res_id'], line_a.id)
+
+        # Batch (list view): lines are grouped by the project resolved in the query
+        projects = project_a | project_b
+        projects.invalidate_recordset(['sale_order_line_count'])
+        self.assertEqual(projects.mapped('sale_order_line_count'), [1, 1])
