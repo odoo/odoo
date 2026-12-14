@@ -1,4 +1,4 @@
-import { useLayoutEffect } from "@web/owl2/utils";
+import { useEffect } from "@odoo/owl";
 import { CharField, charField } from "@web/views/fields/char/char_field";
 import { registry } from "@web/core/registry";
 
@@ -6,14 +6,9 @@ class DescriptionPageField extends CharField {
     static template = "survey.DescriptionPageField";
     setup() {
         super.setup();
-        useLayoutEffect(
-            (input) => {
-                if (input) {
-                    input.classList.add("col");
-                }
-            },
-            () => [this.input()]
-        );
+        useEffect(() => {
+            this.input()?.classList.add("col");
+        });
     }
     onExternalBtnClick() {
         this.env.openRecord(this.props.record);
