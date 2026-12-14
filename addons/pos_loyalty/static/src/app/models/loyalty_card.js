@@ -19,7 +19,7 @@ export class LoyaltyCard extends Base {
             return false;
         }
 
-        return DateTime.fromISO(this.expiration_date).endOf("day") < DateTime.now();
+        return this.expiration_date.endOf("day") < DateTime.now();
     }
 }
 
