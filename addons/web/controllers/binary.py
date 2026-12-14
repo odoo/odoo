@@ -89,6 +89,10 @@ class Binary(Controller):
         assert isinstance(assets_params, dict)
         debug_assets = unique == 'debug'
         stream = None
+        content_encoding = None
+        if filename.endswith('.br'):
+            # brotli copies are only served through the url of their bundle
+            raise request.not_found()
 
         if unique in ('any', '%'):
             unique = ANY_UNIQUE
@@ -105,7 +109,7 @@ class Binary(Controller):
             ]
             attachment = env['ir.attachment'].sudo().search(domain, limit=1)
             if attachment:
-                stream = env['ir.binary']._get_stream_from(attachment, 'raw', filename)
+                stream, content_encoding = self._get_asset_stream(env, attachment, filename)
         if stream is None:
             # try to generate one
             if env.cr.readonly:
@@ -148,7 +152,7 @@ class Binary(Controller):
                     elif binary and bundle.binaries:
                         attachment = bundle.bin(extension)
                     if attachment:
-                        stream = rw_env['ir.binary']._get_stream_from(attachment, 'raw', filename)
+                        stream, content_encoding = self._get_asset_stream(rw_env, attachment, filename)
                 except ValueError as e:
                     _logger.warning("Parsing asset bundle %s has failed: %s", filename, e)
                     raise request.not_found() from e
@@ -161,7 +165,33 @@ class Binary(Controller):
         if nocache:
             send_file_kwargs['max_age'] = None
 
-        return stream.get_response(**send_file_kwargs)
+        response = stream.get_response(**send_file_kwargs)
+        if not debug_assets:
+            response.headers.add('Vary', 'Accept-Encoding')
+        if content_encoding:
+            response.headers['Content-Encoding'] = content_encoding
+        return response
+
+    def _get_asset_stream(self, env, attachment, filename):
+        """Return the stream of an asset bundle attachment and its content
+        encoding: its brotli copy (see ``AssetsBundle._save_brotli_attachment``)
+        if it exists and the browser accepts brotli, else the attachment itself.
+        """
+        if request.httprequest.accept_encodings['br'] > 0:
+            brotli_attachment = env['ir.attachment'].sudo().search([
+                ('url', '=', attachment.url + '.br'),
+                ('public', '=', True),
+                ('res_model', '=', 'ir.ui.view'),
+                ('res_id', '=', 0),
+                ('create_uid', '=', api.SUPERUSER_ID),
+            ], limit=1)
+            if brotli_attachment:
+                stream = env['ir.binary']._get_stream_from(brotli_attachment, 'raw', filename)
+                if stream.type == 'path' and odoo.tools.config['x_sendfile']:
+                    # the proxy would serve the file without its Content-Encoding
+                    stream.data, stream.type = stream.read(), 'data'
+                return stream, 'br'
+        return env['ir.binary']._get_stream_from(attachment, 'raw', filename), None
 
     @route([
         '/web/image',
