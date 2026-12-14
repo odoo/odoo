@@ -1,9 +1,11 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import json
+from datetime import datetime
 
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests.common import users, HttpCase, tagged
 from odoo.addons.website.tools import MockRequest
+from odoo.addons.website_blog.controllers.main import WebsiteBlog
 from odoo.addons.website_blog.tests.common import TestWebsiteBlogCommon
 from odoo.addons.mail.controllers.thread import ThreadController
 
@@ -114,6 +116,20 @@ class TestWebsiteBlogFlow(TestWebsiteBlogCommon):
         self.test_blog_post.content = "<h2>Test Content</h2>"
 
         self.assertEqual(self.test_blog_post.teaser, "Test Content...")
+
+    def test_website_blog_nav_list_timezone(self):
+        """ The archive months must be computed and labelled in the visitor's
+        timezone, and their date range must be expressed in UTC. """
+        # 2024-03-01 02:00 UTC is still February 29 in New York (UTC-5)
+        self.test_blog_post.published_date = datetime(2024, 3, 1, 2, 0)
+        with MockRequest(self.env, context={'tz': 'America/New_York'}):
+            nav_list = WebsiteBlog().nav_list(self.test_blog)
+        self.assertEqual(dict(nav_list), {'2024': [{
+            'date_begin': '2024-02-01 05:00:00',
+            'date_end': '2024-03-01 05:00:00',
+            'month': 'February',
+            'year': '2024',
+        }]})
 
 
 @tagged('-at_install', 'post_install')
