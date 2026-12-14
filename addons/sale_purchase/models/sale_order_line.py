@@ -45,7 +45,7 @@ class SaleOrderLine(models.Model):
         # Do not generate purchase when expense SO line since the product is already delivered
         lines.filtered(
             lambda line: line.state == 'sale' and not line.is_expense
-        )._purchase_service_generation()
+        ).sudo()._purchase_service_generation()
         return lines
 
     def write(self, values):
