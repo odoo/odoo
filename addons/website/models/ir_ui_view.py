@@ -257,6 +257,10 @@ class IrUiView(models.Model):
                 'is_published': page.is_published,
             })
             page.menu_ids.filtered(lambda m: m.website_id.id == website.id).page_id = new_page.id
+            self.env['website.page'].search([
+                ('parent_id', '=', page.id),
+                ('website_id', '=', website.id),
+            ]).parent_id = new_page
 
     def get_view_hierarchy(self):
         self.ensure_one()
