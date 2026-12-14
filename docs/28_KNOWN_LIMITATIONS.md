@@ -163,3 +163,16 @@ control and full voyage financial closing are Not Implemented here. A closed
 case is an internal reviewed association, not bank execution or a second ledger.
 New retained source facts and files must be included in native DB plus matching
 filestore backup/restore rehearsal before release acceptance.
+
+
+## MG-SP08 verified counting subset and remaining claims scope
+
+Full claim submission/dispute/agreement/recognition/settlement, time-bar
+escalation, deadfreight/off-hire/cargo/bunker dispute subtypes and financial
+recognition bridge remain Not Implemented. The delivered subset is an
+independently reviewed contractual calculation, not recognized receivables.
+One loading/discharging interval per port is supported; inter-port gaps and
+extra shifts are not implicitly counted. Notice hours are elapsed hours.
+Shared inherited workflow status labels may still appear in English in Arabic
+views; linguistic/editorial UAT and full Enterprise UI acceptance are pending.
+No owner UAT, Enterprise/Odoo.sh or production release is inferred.

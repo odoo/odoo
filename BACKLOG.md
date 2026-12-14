@@ -46,6 +46,12 @@ Enterprise/Odoo.sh and owner UAT remain pending. PR10 was owner-merged; source-b
 
 ## Next: MG-SP08
 
-In Progress in an isolated feature worktree. Pure laytime calculation has13 standalone tests. A targeted native25-method
-run passed; frozen-source full-suite clean/upgrade gates are in progress.
+In Progress in an isolated feature worktree. Pure laytime calculation has13 standalone tests. A targeted native27-method
+run passed; frozen-source full-suite clean420/upgrade420 and mixed451/451 passed, together with five physical races and four bilingual native browser scenarios. Prior-source preservation and followup CI are being finalized.
 Do not treat this as a verified or complete commercial claims phase.
+
+
+Next remaining SP08 work: full commercial claim submission/dispute/agreement,
+explicit authorized native accounting recognition and settlement links, time-bar
+escalation and non-laytime claim subtypes. Preserve reviewed counting snapshots;
+calculated amounts must never become an implicit ledger or automatic invoice.

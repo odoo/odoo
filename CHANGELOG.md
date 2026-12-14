@@ -1,3 +1,14 @@
+## 2026-12-14 · MG-SP08 source hardening and verified calculation subset
+
+- Prevented rebinding voyage contract/vessel and port/voyage identities around
+  active or archived laytime history; serialized the first source binding.
+- Preserved native model/XML/code references in Arabic PO files; actual native
+  importer and EN/AR desktop/mobile workflows passed.
+- Verified420/420 maritime and451/451 mixed clean/upgrade methods, five physical
+  races and exact SP07 source/PDF preservation from334 checked Git blobs.
+- Added source-bound evidence and deterministic19-addon delivery packaging.
+- Full commercial claim lifecycle and Enterprise/Odoo.sh/owner UAT remain pending.
+
 ## 2026-12-13 · MG-SP08 first counting slice — In Progress
 
 - Reused actual fixed charter/voyage and immutable filed port facts for native
@@ -5,7 +16,7 @@
 - Added exact interval/calendar/exception counting, reversible pools, distinct
   demurrage/despatch, notional expiry audit and immutable calculation versions.
 - Added original-source security, manager/beneficiary separation, native forms
-  and217 Arabic translations. Targeted native25-method run passed; complete
+  and219 Arabic translations. Targeted native27-method run passed; complete
   frozen-profile installation/upgrade gates are in progress.
 - Full claim dispute/recognition/settlement lifecycle remains Not Implemented.
 

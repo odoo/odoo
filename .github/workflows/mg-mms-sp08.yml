@@ -53,6 +53,9 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 1
+      - name: Fetch exact released SP07 source
+        if: matrix.profile == 'maritime'
+        run: git fetch --no-tags --depth=1 origin a601dc7cc53c9413161aab9c1cb1a0c2eb089abf
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -63,10 +66,25 @@ jobs:
           python3 scripts/runtime_setup.py
       - name: Native closure installation and upgrade
         run: .venv/bin/python scripts/sp08_validate.py --database mg_mms_sp08_test_ci_${{ matrix.profile }} --profile ${{ matrix.profile }}
+      - name: Prepare synthetic ordinary-actor source fixture
+        if: matrix.profile == 'maritime'
+        run: .venv/bin/python scripts/sp08_ui_seed.py --database mg_mms_sp08_test_ci_maritime --output .runtime/sp08-ci-fixture
+      - name: Five physical calculation and source-anchor races
+        if: matrix.profile == 'maritime'
+        run: .venv/bin/python scripts/sp08_concurrency.py
+      - name: Retire synthetic source fixture and credentials
+        if: always() && matrix.profile == 'maritime'
+        run: |
+          if test -f .runtime/sp08-ui-fixture.json; then
+            .venv/bin/python scripts/sp08_ui_seed.py --cleanup --database mg_mms_sp08_test_ci_maritime --output .runtime/sp08-ci-fixture
+          fi
+      - name: Preserve real SP07 approvals and canonical issued PDF
+        if: matrix.profile == 'maritime'
+        run: .venv/bin/python scripts/sp08_preservation.py --database mg_mms_sp08_preservation_test_ci
       - name: Record acceptance boundary
         run: |
           echo 'Actual Odoo19 Community common-code installation/upgrade with native laytime and retained operational tests.' >> "$GITHUB_STEP_SUMMARY"
-          echo 'Full claim dispute/recognition/settlement, physical SP08 races, browser acceptance and Enterprise/Odoo.sh remain separate gates.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Full claim dispute/recognition/settlement, browser acceptance and Enterprise/Odoo.sh remain separate gates.' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -75,4 +93,8 @@ jobs:
             .runtime/sp08-${{ matrix.profile }}-validation.json
             .runtime/sp08-${{ matrix.profile }}-install.log
             .runtime/sp08-${{ matrix.profile }}-upgrade.log
+            .runtime/sp08-concurrency.json
+            .runtime/sp08-preservation.json
+            .runtime/sp08-preservation-sp07-install.log
+            .runtime/sp08-preservation-sp08-upgrade.log
           retention-days: 14
