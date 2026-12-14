@@ -55,30 +55,21 @@ class AccountEdiXmlUbl_21Zatca(models.AbstractModel):
             for base_line in vals['base_lines']
             if not base_line['record']._l10n_sa_is_gift_card_or_ewallet_line()
         ]
-        # Filter out prepayment lines of final invoices
-        if not invoice._is_downpayment():
-            vals['base_lines'] = [
-                base_line
-                for base_line in vals['base_lines']
-                if not base_line['record']._get_downpayment_lines()
-            ]
-
-        # Get downpayment moves' base lines
-        if not invoice._is_downpayment():
-            prepayment_moves = invoice.line_ids._get_downpayment_lines().move_id.filtered(lambda m: m.move_type == 'out_invoice')
-            if non_reversed := prepayment_moves.filtered(lambda m: m.payment_state != 'reversed'):
-                prepayment_moves = non_reversed
-        else:
-            prepayment_moves = self.env['account.move']
-
+        # Move the prepayment lines of final invoices out of the base lines, grouped by downpayment move:
+        # the final invoice may deduct only part of a downpayment, so its own lines give the prepaid amounts
         prepayment_moves_base_lines = {}
-        for prepayment_move in prepayment_moves:
-            prepayment_move_base_lines, _dummy = prepayment_move._get_rounded_base_and_tax_lines()
-            prepayment_moves_base_lines[prepayment_move] = [
-                base_line
-                for base_line in prepayment_move_base_lines
-                if not base_line['record']._l10n_sa_is_gift_card_or_ewallet_line()
-            ]
+        if not invoice._is_downpayment():
+            base_lines = []
+            for base_line in vals['base_lines']:
+                if downpayment_lines := base_line['record']._get_downpayment_lines():
+                    prepayment_moves = downpayment_lines.move_id.filtered(lambda m: m.move_type == 'out_invoice')
+                    if non_reversed := prepayment_moves.filtered(lambda m: m.payment_state != 'reversed'):
+                        prepayment_moves = non_reversed
+                    if prepayment_moves:
+                        prepayment_moves_base_lines.setdefault(prepayment_moves[:1], []).append(base_line)
+                else:
+                    base_lines.append(base_line)
+            vals['base_lines'] = base_lines
 
         vals['prepayment_moves_base_lines'] = prepayment_moves_base_lines
 
@@ -348,7 +339,7 @@ class AccountEdiXmlUbl_21Zatca(models.AbstractModel):
         prepaid_amount = 0.0
         AccountTax = self.env['account.tax']
         for prepayment_move_base_lines in vals['prepayment_moves_base_lines'].values():
-            # Compute prepayment moves' totals
+            # The prepayment lines of the final invoice are negative
             prepayment_moves_base_lines_aggregated_tax_details = AccountTax._aggregate_base_lines_tax_details(
                 prepayment_move_base_lines,
                 vals['total_grouping_function'],
@@ -356,7 +347,7 @@ class AccountEdiXmlUbl_21Zatca(models.AbstractModel):
             prepayment_moves_total_aggregated_tax_details = AccountTax._aggregate_base_lines_aggregated_values(prepayment_moves_base_lines_aggregated_tax_details)
             for grouping_key, values in prepayment_moves_total_aggregated_tax_details.items():
                 if grouping_key:
-                    prepaid_amount += values['base_amount_currency'] + values['tax_amount_currency']
+                    prepaid_amount -= values['base_amount_currency'] + values['tax_amount_currency']
 
         # AllowanceTotalAmount is always present even if 0.0
         monetary_total_node['cbc:AllowanceTotalAmount'] = {
@@ -562,11 +553,11 @@ class AccountEdiXmlUbl_21Zatca(models.AbstractModel):
             'cac:TaxSubtotal': [
                 {
                     'cbc:TaxableAmount': {
-                        '_text': self.format_float(values['base_amount_currency'], vals['currency_dp']),
+                        '_text': self.format_float(-values['base_amount_currency'], vals['currency_dp']),
                         'currencyID': vals['currency_name'],
                     },
                     'cbc:TaxAmount': {
-                        '_text': self.format_float(values['tax_amount_currency'], vals['currency_dp']),
+                        '_text': self.format_float(-values['tax_amount_currency'], vals['currency_dp']),
                         'currencyID': vals['currency_name'],
                     },
                     'cbc:Percent': {'_text': grouping_key['amount']},
