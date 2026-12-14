@@ -13,15 +13,23 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
     def _on_sources_collected(self, sources):
         """Reverse prior allocation credits before the batch is re-evaluated.
 
-        - child outputs and sources are reversed so the pipeline can recompute from scratch.
-        - in-place outputs (time_rule_id set, no source pointer) keep their credit
-          because the evaluation will not reclassify them.
+        - sources are reversed so the pipeline can recompute from scratch.
+        - outputs (time_rule_id set) keep their credit because the evaluation does not
+          redo it, unless their type is a condition of an allocating rule without output
+          type, which credits them again on each evaluation.
 
         :param sources: records of the source model
         """
         reversed_ids = self.env.context.get('time_rule_reversed_ids')
-        source_field = sources._time_rule_source_field
-        to_reverse = set(sources.filtered(lambda s: not s.time_rule_id or s[source_field]).ids)
+        kept = sources.filtered('time_rule_id')
+        if kept:
+            recredited_types = self.env['hr.time.rule'].sudo().search([
+                ('work_entry_type_id', '=', False),
+                ('allocation_type_id', '!=', False),
+                ('leave_compensation_rate', '>', 0),
+            ]).condition_work_entry_type_ids
+            kept = kept.filtered(lambda s: s.work_entry_type_id not in recredited_types)
+        to_reverse = set((sources - kept).ids)
         if reversed_ids is not None:
             to_reverse -= reversed_ids
             reversed_ids |= to_reverse
