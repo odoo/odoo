@@ -157,7 +157,9 @@ class ResPartner(models.Model):
             if override := partner.routing_identifier_override:
                 partner.routing_scheme, partner.routing_endpoint = partner._split_routing_identifier(override, raise_error=False)
             elif partner.vat or partner.additional_identifiers:
-                identifier_vals = partner._get_preferred_routing_identifier_vals(force_recompute=True)
+                identifier_vals = partner.with_context(
+                    skip_current_routing_identifier=True,
+                )._get_preferred_routing_identifier_vals(force_recompute=True)
                 partner.routing_scheme = identifier_vals.get('scheme') or False
                 partner.routing_endpoint = identifier_vals.get('value') or False
             else:
@@ -198,7 +200,30 @@ class ResPartner(models.Model):
 
     def write(self, vals):
         self._clean_routing_endpoint(vals, partners=self)
-        return super().write(vals)
+        previous_country_codes = {partner.id: partner.country_code for partner in self} if 'country_id' in vals else {}
+        res = super().write(vals)
+        if previous_country_codes and 'additional_identifiers' not in vals:
+            self._remove_previous_country_identifiers(previous_country_codes)
+        return res
+
+    def _remove_previous_country_identifiers(self, previous_country_codes):
+        """ Drop the routable identifiers (with an EAS) of the previous country, they would take over the
+        routing identifier. Contacts are skipped, their identifiers are synced from their commercial partner.
+        """
+        metadata = self._get_all_additional_identifiers_metadata()
+        for partner in self.filtered(lambda p: not p.parent_id and p.additional_identifiers):
+            old_code, new_code = previous_country_codes[partner.id], partner.country_code
+            if not old_code or old_code == new_code:
+                continue
+            identifiers = {
+                key: value for key, value in partner.additional_identifiers.items()
+                if not (meta := metadata.get(key, {})).get('scheme')
+                or not (countries := meta.get('countries'))
+                or old_code not in countries
+                or new_code in countries
+            }
+            if identifiers != partner.additional_identifiers:
+                partner.additional_identifiers = identifiers
 
     def _split_routing_identifier(self, identifier, raise_error=True):
         if not identifier:
@@ -258,8 +283,10 @@ class ResPartner(models.Model):
     def _get_all_identifiers(self, enrich=False):
         # EXTENDS 'account'
         all_identifiers = super()._get_all_identifiers(enrich)
+        if not enrich or self.env.context.get('skip_current_routing_identifier'):
+            return all_identifiers
         metadata = self.routing_scheme and self.routing_endpoint and self._get_all_identifiers_metadata_by_scheme().get(self.routing_scheme)
-        if enrich and metadata and metadata['key'] not in all_identifiers:
+        if metadata and metadata['key'] not in all_identifiers:
             all_identifiers[metadata['key']] = self.routing_endpoint
         return all_identifiers
 
