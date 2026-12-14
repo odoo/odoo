@@ -1026,6 +1026,33 @@ class TestCreatePicking(ProductVariantsCommon):
         # Update the quantity to 10 to trigger the discount
         self.assertEqual(self.product_id_1.standard_price, 450.0)
 
+    def test_new_po_line_follows_picking_destination(self):
+        """ When the destination location of the receipt is changed, a product
+        added afterwards on the PO must generate a move going to the new
+        destination location of the receipt. """
+        po = self.env['purchase.order'].create(self.po_vals)
+        po.button_confirm()
+        receipt = po.picking_ids
+        self.assertEqual(len(receipt), 1)
+
+        new_location = self.env['stock.location'].create({
+            'name': 'Shelf 1',
+            'location_id': receipt.location_dest_id.id,
+        })
+        receipt.location_dest_id = new_location
+        self.assertEqual(receipt.move_ids.location_dest_id, new_location)
+
+        po.order_line = [Command.create({
+            'product_id': self.product_id_2.id,
+            'product_qty': 3.0,
+            'price_unit': 100.0,
+        })]
+        self.assertEqual(po.picking_ids, receipt, 'No new receipt should be created')
+        new_move = po.order_line.filtered(lambda l: l.product_id == self.product_id_2).move_ids
+        self.assertEqual(len(new_move), 1)
+        self.assertEqual(new_move.picking_id, receipt)
+        self.assertEqual(new_move.location_dest_id, new_location)
+
     def test_duplicate_move_description(self):
         """ Ensure the vendor reference appears only once in the description. """
 
