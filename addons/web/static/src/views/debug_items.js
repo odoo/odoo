@@ -70,6 +70,31 @@ export function editView({ accessRights, component }) {
 
 debugRegistry.category("view").add("editView", editView);
 
+function editSubView(attribute, description, sequence) {
+    return ({ accessRights, component }) => {
+        const actionService = useService("action");
+        const viewId = component.env.config.viewArch?.getAttribute(attribute);
+        if (!accessRights.canEditView || !viewId) {
+            return null;
+        }
+        return {
+            type: "item",
+            description,
+            callback: () => {
+                editModelDebug(actionService, description, "ir.ui.view", parseInt(viewId));
+            },
+            sequence,
+            section: "ui",
+        };
+    };
+}
+
+debugRegistry
+    .category("view")
+    .add("editBannerView", editSubView("banner_id", _t("View: Banner"), 241));
+debugRegistry.category("view").add("editHelpView", editSubView("help_id", _t("View: Help"), 242));
+debugRegistry.category("view").add("editCardView", editSubView("card_id", _t("View: Card"), 243));
+
 //------------------------------------------------------------------------------
 // Edit SearchView
 //------------------------------------------------------------------------------
