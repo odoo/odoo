@@ -4,7 +4,8 @@ import { localization } from "@web/core/l10n/localization";
 import { _t } from "@web/core/l10n/translation";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
+import { useOwnedDialogs, useService } from "@web/core/utils/hooks";
+import { SelectCreateDialog } from "@web/views/view_dialogs/select_create_dialog";
 import { formatMonetary } from "@web/views/fields/formatters";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 
@@ -39,6 +40,7 @@ export class AccountPaymentField extends Component {
         this.popover = usePopover(AccountPaymentPopOver, { position });
         this.orm = useService("orm");
         this.action = useService("action");
+        this.addDialog = useOwnedDialogs();
     }
 
     getInfo() {
@@ -67,6 +69,7 @@ export class AccountPaymentField extends Component {
             outstanding: info.outstanding,
             title: info.title,
             moveId: info.move_id,
+            hasMoreLines: info.has_more_lines
         };
     }
 
@@ -76,6 +79,33 @@ export class AccountPaymentField extends Component {
             ...line,
             _onRemoveMoveReconcile: this.removeMoveReconcile.bind(this),
             _onOpenMove: this.openMove.bind(this),
+        });
+    }
+
+    async onLoadMoreClick(moveId) {
+        const { title, domain, context } = await this.orm.call(
+            this.props.record.resModel,
+            "get_outstanding_payments_dialog_data",
+            [moveId],
+            {}
+        );
+        this.addDialog(SelectCreateDialog, {
+            resModel: "account.move.line",
+            title,
+            domain,
+            context,
+            noCreate: true,
+            multiSelect: true,
+            onSelected: async (resIds) => {
+                await this.props.record.save();
+                await this.orm.call(
+                    this.props.record.resModel,
+                    "js_assign_outstanding_line",
+                    [moveId, resIds],
+                    {}
+                );
+                await this.props.record.model.root.load();
+            },
         });
     }
 

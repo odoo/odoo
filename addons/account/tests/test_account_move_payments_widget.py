@@ -420,8 +420,26 @@ class TestAccountMovePaymentsWidget(AccountTestInvoicingCommon):
         self.assert_invoice_outstanding_to_reconcile_widget(in_invoices[1], {in_refund[1].id: 1000.0})
         self.assert_invoice_outstanding_to_reconcile_widget(out_invoices[2], {})
         self.assert_invoice_outstanding_to_reconcile_widget(in_invoices[2], {})
-        self.assert_invoice_outstanding_to_reconcile_widget(out_invoices[3], {**expected_amounts, out_refund[0].id: 2500.0, out_refund[1].id: 1000.0})
-        self.assert_invoice_outstanding_to_reconcile_widget(in_invoices[3], {**expected_amounts, in_refund[0].id: 2500.0, in_refund[1].id: 1000.0})
+
+        for invoice, refunds in (
+            (out_invoices[3], out_refund),
+            (in_invoices[3], in_refund),
+        ):
+            all_expected = {
+                **expected_amounts,
+                refunds[0].id: 2500.0,
+                refunds[1].id: 1000.0,
+            }
+            invoice.invalidate_recordset(['invoice_outstanding_credits_debits_widget'])
+            widget_vals = invoice.invoice_outstanding_credits_debits_widget
+            self.assertTrue(widget_vals['has_more_lines'])
+            self.assertEqual(len(widget_vals['content']), 5)
+            displayed = {vals['move_id']: vals['amount'] for vals in widget_vals['content']}
+            self.assertLessEqual(displayed.items(), all_expected.items())
+
+            dialog_data = invoice.get_outstanding_payments_dialog_data()
+            dialog_lines = self.env['account.move.line'].search(dialog_data['domain'])
+            self.assertEqual(set(dialog_lines.move_id.ids), set(all_expected.keys()))
 
     def test_remove_outstanding_partial_keeps_other_matches(self):
         """ Removing one entry from the payments widget must only undo the reconciliation between the invoice
