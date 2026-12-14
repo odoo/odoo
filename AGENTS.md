@@ -136,3 +136,20 @@ passed451/451. Five physical races and four native bilingual browser scenarios
 passed; fixture accounts/company were archived and credentials removed. Exact
 hashes and boundary are in document26. Complete prior-SP07 PDF preservation and
 followup CI/review; full claims lifecycle remains pending. Do not start from scratch.
+
+
+SP08 followup PR12 has no merge conflicts; eight remote workflows passed on
+58a3f1fb (SP08 run49392762363 repeats420/420,451/451, five races and334-blob
+prior-source/PDF preservation). Evidence is in docs/evidence/sp08-ci-result.json.
+Keep the complete SP08 phase In Progress: remaining claims dispute/agreement,
+recognition/settlement and time-bar scope are not implemented. The19-addon
+package covers only the explicitly Verified reviewed-calculation subset.
+
+
+PR12 was merged into19.0 as46cffd83719 after the eight green workflows. The
+agent did not execute the merge. Documentation/remote-CI evidence continues on
+docs/mg-mms19-sp08-delivery-evidence, preserving identical app sourcefaec1186.
+Next implementation must continue the remaining SP08 claims lifecycle from this
+base; do not relabel the complete phase as finished or jump over financial
+recognition/settlement requirements. The current package is the reviewed
+calculation subset with explicit phase_status In Progress.
