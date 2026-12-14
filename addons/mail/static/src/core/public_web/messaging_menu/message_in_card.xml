@@ -3,7 +3,8 @@
 
 <t t-name="mail.MessageInCard">
     <article class="o-mail-MessageInCard d-flex flex-column gap-2 p-3 border rounded-4 bg-view" t-att-data-unread="this.props.message.needaction">
-        <div t-if="this.props.message.thread or this.props.message.needaction or this.hasActions()" class="d-flex align-items-baseline gap-2 min-w-0">
+        <div t-if="this.props.message.thread or this.props.message.needaction or this.hasActions()" class="d-flex align-items-baseline gap-2 min-w-0 text-nowrap">
+            <Priority t-if="this.props.message.thread?.priority" thread="this.props.message.thread"/>
             <a t-if="this.props.message.thread" href="#" class="text-truncate" t-custom-click.prevent="(ev, isMiddleClick) => this.props.onOpen(this.props.message, { isMiddleClick })" t-out="this.props.message.thread.displayName"/>
             <div class="d-flex align-items-center gap-1 ms-auto flex-shrink-0 align-self-center">
                 <button t-if="this.props.message.needaction" class="btn btn-sm btn-secondary" t-on-click="() => this.props.message.setDone()">
