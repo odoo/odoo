@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 
 from odoo import Command, fields
 from odoo.addons.hr_attendance.controllers.main import HrAttendance
+from odoo.addons.base.tests.common import DISABLED_MAIL_CREATE_CONTEXT
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import Form, new_test_user
 from odoo.tests.common import HttpCase, tagged, TransactionCase, freeze_time
@@ -24,6 +25,8 @@ class TestHrAttendance(HttpCase, TransactionCase):
     @classmethod
     def setUpClass(cls):
         super(TestHrAttendance, cls).setUpClass()
+        # the chatter of the attendances is only checked by the tests enabling it back
+        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CREATE_CONTEXT))
         cls.env.company.country_id = cls.env.ref('base.us')
         cls.user = new_test_user(cls.env, login='fru', groups='base.group_user')
         cls.user_no_pin = new_test_user(cls.env, login='gru', groups='base.group_user')
@@ -1365,6 +1368,7 @@ class TestAttendanceValidation(TransactionCase):
 
     def test_check_in_out_log_gives_the_device(self):
         """The chatter message of a check-in or check-out gives the browser and the IP address on a second line."""
+        self.env = self.env(context=dict(self.env.context, mail_create_nolog=False))
         attendance = self.env['hr.attendance'].create({
             'employee_id': self.employee.id,
             'check_in': datetime(2024, 1, 1, 8, 0),
