@@ -326,8 +326,6 @@ class ProductProduct(models.Model):
         for product in self:
             if product.variant_image_ids:
                 first_product_image = product.variant_image_ids.sorted("sequence")[0]
-                if first_product_image.video_url:
-                    continue
                 if product.image_variant_1920.content == first_product_image.image_1920.content:
                     continue
                 product.with_context(

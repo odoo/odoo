@@ -853,13 +853,13 @@ class WebsiteSale(payment_portal.PaymentPortal):
             vals = {"video_url": video_url, "image_1920": image_1920 or False}
         elif attachment_id:
             attachment = self.env["ir.attachment"].browse(int(attachment_id))
+            if not attachment.exists():
+                raise NotFound
             vals = {
                 "video_url": False,
                 "image_1920": attachment.raw
                 or self.env["ir.qweb.field.image"].load_remote_url(attachment.url),
             }
-        else:
-            vals = {"video_url": False, "image_1920": False}
 
         image.write(vals)
 

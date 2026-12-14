@@ -495,8 +495,6 @@ class ProductTemplate(models.Model):
         for template in self:
             if template.product_template_image_ids:
                 first_product_image = template.product_template_image_ids.sorted("sequence")[0]
-                if first_product_image.video_url:
-                    continue
                 if template.image_1920.content == first_product_image.image_1920.content:
                     continue
                 template.with_context(
@@ -2094,12 +2092,9 @@ class ProductTemplate(models.Model):
             website = self.env.website or self.env["website"].browse(
                 self.env.context.get("host_id")
             )
-            if (
-                self.env.user._is_public()
-                or not website.with_context(website_id=website.id).is_view_active(
-                    "website_sale.product_comment"
-                )
-            ):
+            if self.env.user._is_public() or not website.with_context(
+                website_id=website.id
+            ).is_view_active("website_sale.product_comment"):
                 return [(Domain.TRUE, "write")]
         return super()._mail_get_operation_for_mail_message_operation(message_operation)
 

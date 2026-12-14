@@ -415,21 +415,17 @@ class TestProductVideoUpload(HttpCase):
     def test_upload_video_without_main_image(self):
         """A video can be uploaded even without an existing main image: it becomes the
         carousel's first (and only) slide, and the product's own main image field is left
-        untouched."""
+        untouched. On the shop page, where videos are never rendered as a tile's static
+        image, the video's own thumbnail must be used instead."""
         self.assertFalse(self.product.image_1920)
         self._upload_video()
         video_image = self.product.product_template_image_ids[0]
-        all_images = self.product._get_images()
-        static_image_holder = (
-            all_images.filtered(
-                lambda image: image._name != "product.image" or not image.video_url
-            )[:1]
-            or all_images[:1]
-        )
 
         self.assertEqual(video_image.video_url, self.video_data["embed_url"])
         self.assertFalse(self.product.image_1920)
-        self.assertEqual(static_image_holder, video_image)
+
+        response = self.url_open("/shop", params={"search": self.product.name})
+        self.assertIn(f"/web/image/product.image/{video_image.id}/image_1024", response.text)
 
     def test_video_upload_invalid(self):
         # Try to upload invalid video data (e.g., empty src)
