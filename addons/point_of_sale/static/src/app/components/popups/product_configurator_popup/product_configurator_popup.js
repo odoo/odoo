@@ -220,7 +220,7 @@ export class ProductConfiguratorPopup extends Component {
 
     isArchivedCombination() {
         const selectedValuesIds = this.selectedValues
-            .filter((value) => value.attribute_id.create_variant === "always")
+            .filter((value) => value.attribute_id.create_variant !== "no_variant")
             .map(({ id }) => id);
         return (
             selectedValuesIds.length > 0 &&
