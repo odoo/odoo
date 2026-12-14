@@ -69,6 +69,7 @@ class IrActionsServer(models.Model):
         ui_domain="[('model_id', '=', model_id)]",
         compute='_compute_template_id',
         ondelete='set null', readonly=False, store=True,
+        precompute=True,
     )
 
     mail_post_autofollow = fields.Boolean(
@@ -86,14 +87,14 @@ class IrActionsServer(models.Model):
     activity_plan_id = fields.Many2one(
         'mail.activity.plan', string='Activity Plan',
         ui_domain="['|', ('res_model', '=', False), ('res_model', '=', model_name)]",
-        compute='_compute_activity_plan_id', readonly=False, store=True)
+        compute='_compute_activity_plan_id', readonly=False, store=True, precompute=True)
     activity_plan_has_user_on_demand = fields.Boolean(related="activity_plan_id.has_user_on_demand")
     # Next Activity: activity-based
     activity_type_id = fields.Many2one(
         'mail.activity.type', string='Activity Type',
         ui_domain="['|', ('res_model', '=', False), ('res_model', '=', model_name)]",
         related=False, compute='_compute_activity_type_id', search=False,
-        readonly=False, store=True,
+        readonly=False, store=True, precompute=True,
         ondelete='restrict')
     activity_summary = fields.Char('Summary', related=False, readonly=False, store=True)
     activity_note = fields.Html('Note', readonly=False, store=True)

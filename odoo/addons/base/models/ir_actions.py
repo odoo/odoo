@@ -608,8 +608,8 @@ class IrActionsServer(models.Model):
                 return field_name
         return ''
 
-    name = fields.Char(compute='_compute_name', store=True, readonly=False)
-    automated_name = fields.Char(compute='_compute_name', store=True)
+    name = fields.Char(compute='_compute_name', store=True, readonly=False, precompute=True)
+    automated_name = fields.Char(compute='_compute_name', store=True, precompute=True)
     type = fields.Char(default='ir.actions.server')
     usage = fields.Selection([
         ('ir_actions_server', 'Server Action'),
@@ -659,6 +659,7 @@ class IrActionsServer(models.Model):
         'ir.model', string='Record to Create',
         compute='_compute_crud_relations', inverse='_set_crud_model_id',
         readonly=False, store=True,
+        precompute=True,
         help="Specify which kind of record should be created. Set this field only to specify a different model than the base model.")
     crud_model_name = fields.Char(related='crud_model_id.model', string='Target Model Name', readonly=True)
     link_field_id = fields.Many2one(
@@ -667,11 +668,11 @@ class IrActionsServer(models.Model):
     group_ids = fields.Many2many('res.groups', 'ir_act_server_group_rel',
                                  'act_id', 'gid', string='Allowed Groups', help='Groups that can execute the server action. Leave empty to allow everybody.')
 
-    update_field_id = fields.Many2one('ir.model.fields', string='Field to Update', ondelete='cascade', compute='_compute_crud_relations', store=True, readonly=False)
+    update_field_id = fields.Many2one('ir.model.fields', string='Field to Update', ondelete='cascade', compute='_compute_crud_relations', store=True, readonly=False, precompute=True)
     update_field_name = fields.Char(related='update_field_id.name')
-    update_property = fields.Char(string='Property to Update', compute='_compute_crud_relations', store=True, readonly=False)
+    update_property = fields.Char(string='Property to Update', compute='_compute_crud_relations', store=True, readonly=False, precompute=True)
     update_path = fields.Char(string='Field to Update Path', help="Path to the field to update, e.g. 'partner_id.name'", default=_default_update_path)
-    update_related_model_id = fields.Many2one('ir.model', compute='_compute_crud_relations', readonly=False, store=True)
+    update_related_model_id = fields.Many2one('ir.model', compute='_compute_crud_relations', readonly=False, store=True, precompute=True)
     update_field_type = fields.Selection(related='update_field_id.ttype', readonly=True)
     update_m2m_operation = fields.Selection([
         ('add', 'Adding'),

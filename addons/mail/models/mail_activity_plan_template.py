@@ -46,7 +46,7 @@ class MailActivityPlanTemplate(models.Model):
         ('other', 'Specific User'),
         ('role', 'Role'),
     ], default='on_demand', string='Assignment', required=True,
-        compute="_compute_responsible_type", store=True, readonly=False)
+        compute="_compute_responsible_type", store=True, readonly=False, precompute=True)
     responsible_id = fields.Many2one(
         'res.users',
         'Assigned to',
