@@ -29,6 +29,27 @@ class TestDiscussMessagingMenu(MailCommon, HttpCase):
         self.assertEqual(counter_ids_by_tab["chat"], group.ids)
 
     @users("employee")
+    def test_messaging_menu_initialize_counters_in_call_channels(self):
+        self.authenticate(self.env.user.login, self.env.user.login)
+        Channel = self.env["discuss.channel"].with_user(self.user_admin)
+        in_call, quiet, other_call = Channel.create(
+            [{"name": name, "channel_type": "channel"} for name in ("in call", "quiet", "other call")],
+        )
+        (in_call | quiet)._add_members(users=self.env.user)
+        in_call.self_member_id._rtc_join_call()
+        other_call._add_members(users=self.user_employee_c2)._rtc_join_call()
+        data = self.make_jsonrpc_request(
+            "/mail/store",
+            {"fetch_params": [[
+                "/mail/messaging_menu/initialize_counters",
+                {"filter_id_by_tab_id_by_record_type": {"discuss.channel": {"channel": None}}},
+            ]]},
+        )
+        test_ids = set((in_call | quiet | other_call).ids)
+        loaded_ids = {channel["id"] for channel in data["discuss.channel"]}
+        self.assertEqual(loaded_ids & test_ids, set(in_call.ids))
+
+    @users("employee")
     def test_messaging_menu_chat_tab_null_last_interest_dt_last(self):
         self.authenticate(self.env.user.login, self.env.user.login)
         partners = self.env["res.partner"].create(

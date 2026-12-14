@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+<t t-inherit="mail.MessagingMenu-navigation" t-inherit-mode="extension">
+    <xpath expr="//button[hasclass('o-mail-MessagingMenu-tab')]" position="inside">
+        <span t-if="tab.callChannel" class="o-mail-MessagingMenu-tabCallIndicator o-discuss-inCallIcon rounded-circle d-flex align-items-center justify-content-center position-absolute lh-1" t-att-class="tab.callChannel.callIndicatorAttClass" title="Ongoing call">
+            <i class="oi oi-fw" t-att-data-icon="tab.callChannel.callIndicatorIcon"/>
+        </span>
+    </xpath>
+</t>
+
+</templates>

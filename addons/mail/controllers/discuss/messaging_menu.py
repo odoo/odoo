@@ -131,6 +131,23 @@ class DiscussMessagingMenuController(WebclientController):
         )
         domain_by_tab_id = self.get_menu_counter_domain_by_tab_id(filter_id_by_tab_id)
         self._add_menu_tab_counters_to_store(store, important_channels, domain_by_tab_id)
+        # sudo: discuss.channel.rtc.session - can read the calls of the user's pinned channels to
+        # show them on their tab before it loads, the channels are then searched with their ACL.
+        in_call_channel_ids = self.env["discuss.channel.rtc.session"].sudo().search_fetch(
+            [
+                (
+                    "channel_id.channel_member_ids",
+                    "any",
+                    [("is_self", "=", True), ("is_pinned", "=", True)],
+                ),
+            ],
+            ["channel_id"],
+        ).channel_id.ids
+        if in_call_channel_ids:
+            request.update_context(
+                channels=self.env.context["channels"]
+                | self.env["discuss.channel"].search_fetch(Domain("id", "in", in_call_channel_ids)),
+            )
 
     @store_handler("/mail/messaging_menu/discuss.channel/load_more", audience="everyone")
     def store_messaging_menu_discuss_channel_load_more(
