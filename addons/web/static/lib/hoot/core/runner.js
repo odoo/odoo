@@ -151,11 +151,14 @@ const $now = performance.now.bind(performance);
 //-----------------------------------------------------------------------------
 
 /**
+ * Jobs are kept until the end of the run: finished ones share a single aborted
+ * controller instead of keeping their own.
+ *
  * @param {Job} job
  */
 function abortJob(job) {
-    job._controller ||= new AbortController();
-    job._controller.abort();
+    job._controller?.abort();
+    job._controller = abortedController;
 }
 
 /**
@@ -313,6 +316,8 @@ const RESIZE_OBSERVER_MESSAGE = "ResizeObserver loop completed with undelivered 
  * times out.
  */
 const WAIT_TIMEOUT_RATIO = 2 / 3;
+const abortedController = new AbortController();
+abortedController.abort();
 const handledErrors = new WeakSet();
 /** @type {string | null} */
 let lastPresetWarn = null;
