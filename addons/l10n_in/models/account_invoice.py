@@ -1,4 +1,3 @@
-import logging
 import copy
 import re
 
@@ -21,7 +20,6 @@ EDI_CANCEL_REASON = {
 # GSTR sections of the supplies for which the recipient raises a self invoice under RCM,
 # and of the credit and debit notes on them
 SELF_INVOICE_GSTR_SECTIONS = ('purchase_b2c_rcm', 'purchase_cdnur_rcm', 'purchase_imp_services')
-_logger = logging.getLogger(__name__)
 
 
 class AccountMove(models.Model):
@@ -68,14 +66,9 @@ class AccountMove(models.Model):
     l10n_in_journal_type = fields.Selection(string="Journal Type", related='journal_id.type')
     l10n_in_warning = fields.Json(compute="_compute_l10n_in_warning")
     l10n_in_is_gst_registered_enabled = fields.Boolean(compute="_compute_l10n_in_is_gst_registered_enabled")
-    l10n_in_tds_deduction = fields.Selection(related='commercial_partner_id.l10n_in_pan_entity_id.tds_deduction', string="TDS Deduction")
 
     # self - invoice related field
     l10n_in_is_self_invoice = fields.Boolean(related='journal_id.l10n_in_self_invoice')
-
-    # withholding related fields
-    l10n_in_tds_feature_enabled = fields.Boolean(related='company_id.l10n_in_tds_feature')
-    l10n_in_tcs_feature_enabled = fields.Boolean(related='company_id.l10n_in_tcs_feature')
 
     # gstin_status related field
     l10n_in_partner_gstin_status = fields.Boolean(
@@ -214,7 +207,6 @@ class AccountMove(models.Model):
         'company_id.l10n_in_hsn_code_digit',
         'invoice_line_ids.tax_ids',
         'commercial_partner_id.l10n_in_pan_entity_id',
-        'invoice_line_ids.price_total',
         'l10n_in_is_self_invoice',
         'invoice_line_ids.l10n_in_gstr_section',
     )
