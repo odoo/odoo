@@ -32,7 +32,7 @@
                     </div>
                 </t>
                 <t t-elif="model.syncStatus.google_calendar == 'sync_paused' or model.syncStatus.microsoft_calendar =='sync_paused'">
-                    <button class="btn text-nowrap" t-on-click="model.syncStatus.google_calendar == 'sync_paused' ? onUnpauseGoogleSynchronization : onUnpauseMicrosoftSynchronization">
+                    <button t-if="isSystemUser" class="btn text-nowrap" t-on-click="model.syncStatus.google_calendar == 'sync_paused' ? onUnpauseGoogleSynchronization : onUnpauseMicrosoftSynchronization">
                         <div>
                             <i id="pause_symbol" class='fa fa-pause px-1 o_text_orange o_calendar_pause'/>
                             <i id="stop_symbol" class='fa fa-square px-1 o_text_red o_calendar_stop'/>
@@ -40,6 +40,7 @@
                             <span id="stop_text" class="o_text_red o_calendar_stop">Stop synchro</span>
                         </div>
                     </button>
+                    <span t-else="" class="text-nowrap o_text_orange"><i class="fa fa-pause px-1"/>Synchro is paused</span>
                 </t>
             </div>
         </xpath>
