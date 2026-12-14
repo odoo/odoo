@@ -3,7 +3,16 @@ import { isScrollableY, scrollTo } from "@web/core/utils/scrolling";
 import { useDebounced } from "@web/core/utils/timing";
 import { getActiveHotkey } from "@web/core/hotkeys/hotkey_utils";
 import { usePosition } from "@web/core/position/position_hook";
-import { Component, proxy, signal, t, useListener, useOnChange, useProps, useScope } from "@odoo/owl";
+import {
+    Component,
+    proxy,
+    signal,
+    t,
+    useListener,
+    useOnChange,
+    useProps,
+    useScope,
+} from "@odoo/owl";
 import { mergeClasses } from "@web/core/utils/classname";
 
 export const autoCompleteProps = {
@@ -333,9 +342,13 @@ export class AutoComplete extends Component {
             return;
         }
         // If selectOnBlur is true, we select the first element
-        // of the autocomplete suggestions list, if this element exists
+        // of the autocomplete suggestions list, if this element exists.
+        // While the search for the typed value is pending, the options still
+        // belong to the previous search: selecting one would replace what the
+        // user typed by an unrelated suggestion.
         if (
             this.inEdition &&
+            !this.loadingPromise &&
             this.props.selectOnBlur &&
             !this.isOptionSelected &&
             this.sources[0]
