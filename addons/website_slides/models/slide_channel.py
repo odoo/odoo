@@ -1082,7 +1082,7 @@ class SlideChannel(models.Model):
         mapping = {
             'name': {'name': 'name', 'type': 'text', 'match': True},
             'website_url': {'name': 'website_url', 'type': 'text', 'truncate': False},
-            'search_item_metadata': {'name': 'total_time', 'type': 'text'},
+            'search_item_metadata': {'name': 'search_item_metadata', 'type': 'text'},
             'image_url': {'name': 'image_url', 'type': 'html'},
             'tags': {'name': 'tag_ids', 'type': 'tags', 'match': True},
             'description': {'name': 'description_short', 'type': 'text', 'html': True, 'match': True},
@@ -1103,8 +1103,7 @@ class SlideChannel(models.Model):
         for channel, data in zip(self, results_data):
             data['tag_ids'] = channel.tag_ids.read(['name'])
             data['image_url'] = '/web/image/slide.channel/%s/image_128' % data['id']
-            if data['total_time']:
-                data['total_time'] = format_duration(data['total_time'])
+            data['search_item_metadata'] = format_duration(data['total_time']) if data['total_time'] else ''
         return results_data
 
     def _get_placeholder_filename(self, field):
