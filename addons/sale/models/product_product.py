@@ -98,6 +98,12 @@ class ProductProduct(models.Model):
                 }
             }
 
+    @api.onchange("name")
+    def _onchange_name(self):
+        # The name is the template's: renaming a variant renames all variants of the template
+        if self._origin and self.name != self._origin.name:
+            return self._origin.product_tmpl_id._get_name_change_warning()
+
     def _search_previously_bought_by_customer(self, operator, value):  # noqa: ARG002
         if operator != "in":
             return NotImplemented

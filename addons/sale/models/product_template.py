@@ -203,6 +203,29 @@ class ProductTemplate(models.Model):
             }
         return res
 
+    @api.onchange("name")
+    def _onchange_name(self):
+        if self._origin and self.name != self._origin.name:
+            return self._origin._get_name_change_warning()
+
+    def _get_name_change_warning(self):
+        """Warn that renaming the product also renames it on its confirmed sales orders, as the
+        label of their lines is computed from the product name."""
+        self.ensure_one()
+        variant_ids = self.with_context(active_test=False).product_variant_ids.ids
+        confirmed_line_domain = [("product_id", "in", variant_ids), ("state", "=", "sale")]
+        if self.env["sale.order.line"].sudo().search_count(confirmed_line_domain, limit=1):
+            return {
+                "warning": {
+                    "title": self.env._("Warning"),
+                    "message": self.env._(
+                        "This product is used in confirmed sales orders. Its new name will also"
+                        " appear on those orders."
+                    ),
+                }
+            }
+        return None
+
     @api.depends("type")
     def _compute_service_type(self):
         self.filtered(lambda t: t.type == "consu" or not t.service_type).service_type = "manual"
