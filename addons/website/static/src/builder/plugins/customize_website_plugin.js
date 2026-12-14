@@ -4,6 +4,7 @@ import {
     getBgImageURLFromEl,
 } from "@html_builder/utils/utils_css";
 import { Plugin, shared } from "@html_editor/plugin";
+import { beforeAfterHistoryProperty } from "@html_editor/core/history_plugin";
 import { getCSSVariableValue, getHtmlStyle } from "@html_editor/utils/formatting";
 import { parseHTML } from "@html_editor/utils/html";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
@@ -88,28 +89,18 @@ export class CustomizeWebsitePlugin extends Plugin {
     /** @type {import("plugins").WebsiteResources} */
     resources = {
         history_changes_properties: {
-            website_custom_value: {
-                apply: (data) => this.replayCustomValue(data, data.after),
-                revert: (data) => this.replayCustomValue(data, data.before),
-            },
-            body_background: {
-                apply: ({ after }) =>
-                    this.dependencies.builderActions
-                        .getAction("toggleBodyBgImage")
-                        .applyConfigWithLoader(after),
-                revert: ({ before }) =>
-                    this.dependencies.builderActions
-                        .getAction("toggleBodyBgImage")
-                        .applyConfigWithLoader(before),
-            },
-            body_background_position: {
-                apply: ({ nodeId, after }) => this.replayBackgroundPosition(nodeId, after),
-                revert: ({ nodeId, before }) => this.replayBackgroundPosition(nodeId, before),
-            },
-            views_on_save: {
-                apply: ({ after }) => this.restoreViewsOnSave(after),
-                revert: ({ before }) => this.restoreViewsOnSave(before),
-            },
+            website_custom_value: beforeAfterHistoryProperty((value, data) =>
+                this.replayCustomValue(data, value)
+            ),
+            body_background: beforeAfterHistoryProperty((value) =>
+                this.dependencies.builderActions
+                    .getAction("toggleBodyBgImage")
+                    .applyConfigWithLoader(value)
+            ),
+            body_background_position: beforeAfterHistoryProperty((value, { nodeId }) =>
+                this.replayBackgroundPosition(nodeId, value)
+            ),
+            views_on_save: beforeAfterHistoryProperty((value) => this.restoreViewsOnSave(value)),
         },
         builder_actions: {
             CustomizeWebsiteVariableAction,

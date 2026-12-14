@@ -1,4 +1,5 @@
 import { Plugin, shared } from "@html_editor/plugin";
+import { beforeAfterHistoryProperty } from "@html_editor/core/history_plugin";
 import { registry } from "@web/core/registry";
 
 /**
@@ -17,14 +18,9 @@ export class ValueHistoryPlugin extends Plugin {
 
     resources = {
         history_changes_properties: {
-            form_value: {
-                apply: ({ nodeId, after }) => {
-                    this.dependencies.domReferenceMap.getNodeById(nodeId).value = after;
-                },
-                revert: ({ nodeId, before }) => {
-                    this.dependencies.domReferenceMap.getNodeById(nodeId).value = before;
-                },
-            },
+            form_value: beforeAfterHistoryProperty((value, { nodeId }) => {
+                this.dependencies.domReferenceMap.getNodeById(nodeId).value = value;
+            }),
         },
     };
 

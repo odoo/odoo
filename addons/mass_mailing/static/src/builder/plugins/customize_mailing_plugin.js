@@ -1,5 +1,6 @@
 import { BuilderAction } from "@html_builder/core/builder_action";
 import { Plugin, shared } from "@html_editor/plugin";
+import { beforeAfterHistoryProperty } from "@html_editor/core/history_plugin";
 import { registry } from "@web/core/registry";
 import { memoize } from "@web/core/utils/functions";
 import {
@@ -37,10 +38,9 @@ export class CustomizeMailingPlugin extends Plugin {
 
     resources = {
         history_changes_properties: {
-            mailing_variable: {
-                apply: ({ variable, after }) => this.setVariable(variable, after),
-                revert: ({ variable, before }) => this.setVariable(variable, before),
-            },
+            mailing_variable: beforeAfterHistoryProperty((value, { variable }) =>
+                this.setVariable(variable, value)
+            ),
         },
         builder_actions: {
             CustomizeMailingVariable,

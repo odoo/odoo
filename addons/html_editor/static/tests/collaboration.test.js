@@ -43,6 +43,7 @@ import {
     deleteForward,
     ensureDistinctHistoryCommit,
     redo,
+    splitBlock,
     undo,
 } from "./_helpers/user_actions";
 import { execCommand } from "./_helpers/userCommands";
@@ -193,6 +194,80 @@ test("should not revert the commit of another peer", async () => {
                 message: "error with peer c2",
             });
         },
+    });
+});
+describe("undo and redo with changes of a collaborator", () => {
+    const getParagraphTexts = (editor) =>
+        [...editor.editable.querySelectorAll("p")].map((p) => p.textContent);
+    const expectParagraphTexts = (peerInfos, texts) => {
+        for (const { peerId, editor } of Object.values(peerInfos)) {
+            expect(getParagraphTexts(editor)).toEqual(texts, {
+                message: `error with peer ${peerId}`,
+            });
+        }
+    };
+
+    test("redo restores the text that a collaborator added after the undone change", async () => {
+        const peerInfos = await setupMultiEditor({
+            peerIds: ["c1", "c2"],
+            contentBefore: "<p>x[c1}{c1][c2}{c2]</p>",
+        });
+        const [e1, e2] = [peerInfos.c1.editor, peerInfos.c2.editor];
+        const appendText = (editor, text) => {
+            editor.editable.querySelector("p").firstChild.textContent += text;
+            editor.shared.history.commit();
+        };
+
+        // c1 adds "a" to the text node, then c2 adds "b" to the same one.
+        appendText(e1, "a");
+        mergePeersCommits(peerInfos);
+        appendText(e2, "b");
+        mergePeersCommits(peerInfos);
+        expectParagraphTexts(peerInfos, ["xab"]);
+
+        // Undoing "a" sets the text back to what it was before it: "b" goes too.
+        undo(e1);
+        mergePeersCommits(peerInfos);
+        expectParagraphTexts(peerInfos, ["x"]);
+
+        // Redoing it restores the text as it was right before the undo.
+        redo(e1);
+        mergePeersCommits(peerInfos);
+        expectParagraphTexts(peerInfos, ["xab"]);
+    });
+    test("redo restores what a collaborator typed in the block that the undo removed", async () => {
+        const peerInfos = await setupMultiEditor({
+            peerIds: ["c1", "c2"],
+            contentBefore: "<p>x[c1}{c1][c2}{c2]</p>",
+        });
+        const [e1, e2] = [peerInfos.c1.editor, peerInfos.c2.editor];
+
+        // c1 adds a paragraph, then c2 types in it.
+        splitBlock(e1);
+        mergePeersCommits(peerInfos);
+        const newParagraph = e2.editable.querySelectorAll("p")[1];
+        e2.shared.selection.setSelection({ anchorNode: newParagraph, anchorOffset: 0 });
+        insert(e2, "hello");
+        mergePeersCommits(peerInfos);
+        expectParagraphTexts(peerInfos, ["x", "hello"]);
+
+        // Undoing the new paragraph removes it, with what c2 typed in it.
+        undo(e1);
+        mergePeersCommits(peerInfos);
+        expectParagraphTexts(peerInfos, ["x"]);
+        const snapshotAfterUndo = e1.shared.history.createSnapshotCommit();
+
+        // Redoing it restores the paragraph as it was right before the undo.
+        redo(e1);
+        mergePeersCommits(peerInfos);
+        expectParagraphTexts(peerInfos, ["x", "hello"]);
+
+        // The peers still hold the removed paragraph, which redoing inserts
+        // back. A peer that starts from the state after the undo, like one
+        // joining then, rebuilds it from the redo commit.
+        const redoCommit = e1.shared.history.getCommits().at(-1);
+        e2.shared.history.reset(JSON.parse(JSON.stringify([snapshotAfterUndo, redoCommit])));
+        expect(getParagraphTexts(e2)).toEqual(["x", "hello"]);
     });
 });
 describe("collaborative makeSavePoint", () => {

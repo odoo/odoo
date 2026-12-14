@@ -1,4 +1,5 @@
 import { Plugin, shared } from "@html_editor/plugin";
+import { beforeAfterHistoryProperty } from "@html_editor/core/history_plugin";
 import { registry } from "@web/core/registry";
 import { StyleAction } from "@html_builder/core/core_builder_action_plugin";
 import { BuilderAction } from "@html_builder/core/builder_action";
@@ -20,16 +21,10 @@ export class PortalOptionPlugin extends Plugin {
     /** @type {import("plugins").WebsiteResources} */
     resources = {
         history_changes_properties: {
-            portal_cards: {
-                apply: ({ after }) => this.setPortalCards(after),
-                revert: ({ before }) => this.setPortalCards(before),
-            },
-            portal_gap: {
-                apply: ({ after }) =>
-                    this.document.documentElement.style.setProperty("--portal-card-gap", after),
-                revert: ({ before }) =>
-                    this.document.documentElement.style.setProperty("--portal-card-gap", before),
-            },
+            portal_cards: beforeAfterHistoryProperty((value) => this.setPortalCards(value)),
+            portal_gap: beforeAfterHistoryProperty((value) =>
+                this.document.documentElement.style.setProperty("--portal-card-gap", value)
+            ),
         },
         builder_actions: {
             SetStylePortalCardAction,

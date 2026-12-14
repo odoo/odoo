@@ -17,7 +17,7 @@ import {
 } from "./_helpers/user_actions";
 import { execCommand } from "./_helpers/userCommands";
 import { nodeToTree } from "@html_editor/core/dom_reference_map_plugin";
-import { HISTORY_COMMIT_TYPES } from "@html_editor/core/history_plugin";
+import { beforeAfterHistoryProperty, HISTORY_COMMIT_TYPES } from "@html_editor/core/history_plugin";
 import { withSequence } from "@html_editor/utils/resource";
 import { NATIVE_MUTATION_TYPES } from "../src/core/dom_observer_plugin";
 import { patchWithCleanup } from "@web/../tests/web_test_helpers";
@@ -628,7 +628,7 @@ describe("makeSavePoint", () => {
         const { type, changes } = editor.shared.history.getCommits().at(-1);
         expect(type).toBe(HISTORY_COMMIT_TYPES.RESTORE);
         expect(
-            changes.mutations.flat().some(({ attributeName }) => attributeName === "data-restored")
+            changes.mutations.some(({ attributeName }) => attributeName === "data-restored")
         ).toBe(true);
     });
 });
@@ -655,9 +655,7 @@ describe("makePreviewableOperation", () => {
             const { changes, state } = editor.shared.history.getCommits().at(-1);
             expect(state.selection.anchorOffset).toBe(3);
             expect(state.selection.focusOffset).toBe(3);
-            const changedAttributes = changes.mutations
-                .flat()
-                .map((mutation) => mutation.attributeName);
+            const changedAttributes = changes.mutations.map((mutation) => mutation.attributeName);
             expect(changedAttributes.includes("data-pending")).toBe(true);
             expect(changedAttributes.includes("data-preview")).toBe(true);
 
@@ -846,7 +844,7 @@ describe("shortcut", () => {
         editor.shared.history.commit();
 
         const { mutations } = editor.shared.history.getCommits().at(-1).changes;
-        const newMutations = mutations.flat().filter(({ isAutomatic }) => !isAutomatic);
+        const newMutations = mutations.filter(({ isAutomatic }) => !isAutomatic);
         expect(newMutations.length).toBeGreaterThan(0);
         // The commit holds copies of the announced mutations.
         for (const mutation of newMutations) {
@@ -906,8 +904,15 @@ describe("history data", () => {
         apply: (label) => expect.step(`apply ${id} ${label}`),
         revert: (label) => expect.step(`revert ${id} ${label}`),
     });
+    // The data of a basic changes property sets a value: it holds the value
+    // before and after the change.
     const makeBasicChangesProperties = (...ids) =>
-        Object.fromEntries(ids.map((id) => [id, makeBasicHandlers(id)]));
+        Object.fromEntries(
+            ids.map((id) => [
+                id,
+                beforeAfterHistoryProperty((value) => expect.step(`${id} = ${value}`)),
+            ])
+        );
     const makeBasicStateProperties = (...ids) =>
         ids.map((id) => ({ id, ...makeBasicHandlers(id) }));
     const emptyP = "<p>[]<br></p>";
@@ -915,10 +920,12 @@ describe("history data", () => {
         content = emptyP,
         changes = {},
         state = [],
+        overrides = [],
     }) {
         const resources = {
             history_changes_properties: changes,
             history_state_properties: state,
+            replay_history_data_overrides: overrides,
         };
         const { editor, el, plugins } = await setupEditor(content, { config: { resources } });
         return { editor, el, plugins, history: editor.shared.history };
@@ -941,12 +948,12 @@ describe("history data", () => {
         expect(history.getStaged("state1")).toBe(1);
 
         // Make a change.
-        history.stage("changes1", 2);
-        expect.verifySteps(["apply changes1 2"]);
+        history.stage("changes1", { before: 1, after: 2 });
+        expect.verifySteps(["changes1 = 2"]);
 
         // Commit the change and the state changed earlier.
         const { changes, state } = history.commit();
-        expect(changes.changes1).toEqual([2]);
+        expect(changes.changes1).toEqual([{ before: 1, after: 2 }]);
         expect("changes2" in changes).toBe(false);
         expect(state.state1).toBe(1);
         expect("state2" in state).toBe(false);
@@ -971,14 +978,14 @@ describe("history data", () => {
         });
         history = editor.shared.history;
 
-        history.stage("changes1", 1);
-        expect.verifySteps(["apply changes1 1"]);
+        history.stage("changes1", { before: 0, after: 1 });
+        expect.verifySteps(["changes1 = 1"]);
 
         const commit = history.commit();
         expect(commit.state.state1).toBe("standard commit");
 
         history.undo();
-        expect.verifySteps(["revert changes1 1", "revert state1 standard commit"]);
+        expect.verifySteps(["changes1 = 0", "revert state1 standard commit"]);
         expect(history.getCommits().at(-1).state.state1).toBe("undo commit");
     });
 
@@ -989,9 +996,11 @@ describe("history data", () => {
         });
 
         // Apply and stage a change without committing.
-        history.stage("changes1", 1);
-        expect.verifySteps(["apply changes1 1"], { message: "The change was applied." });
-        expect(history.getStaged("changes1")).toEqual([1], { message: "The change was staged." });
+        history.stage("changes1", { before: 0, after: 1 });
+        expect.verifySteps(["changes1 = 1"], { message: "The change was applied." });
+        expect(history.getStaged("changes1")).toEqual([{ before: 0, after: 1 }], {
+            message: "The change was staged.",
+        });
 
         // Stage state without committing.
         history.stage("state1", 2);
@@ -999,7 +1008,7 @@ describe("history data", () => {
 
         // Stash the uncommitted changes to discard them.
         history.stash();
-        expect.verifySteps(["revert changes1 1"], { message: "The change was reverted." });
+        expect.verifySteps(["changes1 = 0"], { message: "The change was reverted." });
         expect(history.getStaged("changes1")).toBe(undefined, { message: "The data was reset." });
         expect(history.getStaged("state1")).toBe(2, { message: "The state was preserved." });
     });
@@ -1009,45 +1018,112 @@ describe("history data", () => {
             changes: makeBasicChangesProperties("changes1"),
         });
 
-        history.stage("changes1", 1);
-        expect.verifySteps(["apply changes1 1"]);
+        history.stage("changes1", { before: 0, after: 1 });
+        expect.verifySteps(["changes1 = 1"]);
 
         // Stage data that is already applied: it isn't applied again.
-        history.stage("changes1", 2, { isApplied: true });
+        history.stage("changes1", { before: 1, after: 2 }, { isApplied: true });
         expect.verifySteps([]);
-        expect(history.getStaged("changes1")).toEqual([1, 2], {
+        const stagedData = [
+            { before: 0, after: 1 },
+            { before: 1, after: 2 },
+        ];
+        expect(history.getStaged("changes1")).toEqual(stagedData, {
             message: "The data was added to the data staged before.",
         });
 
         // The commit holds both, so undo reverts both, last first.
-        expect(history.commit().changes.changes1).toEqual([1, 2]);
+        expect(history.commit().changes.changes1).toEqual(stagedData);
         history.undo();
-        expect.verifySteps(["revert changes1 2", "revert changes1 1"]);
+        expect.verifySteps(["changes1 = 1", "changes1 = 0"]);
     });
 
-    test("an undo commit holds the commit it reverts apart from its changes", async () => {
+    test("undo and redo commits hold the data they replay, swapped where they revert it", async () => {
         const { history } = await setupEditorWithHistoryProperties({
             changes: makeBasicChangesProperties("changes1"),
         });
-        history.stage("changes1", 1);
+        history.stage("changes1", { before: 0, after: 1 });
+        history.stage("changes1", { before: 1, after: 2 });
         history.commit();
-        expect.verifySteps(["apply changes1 1"]);
+        expect.verifySteps(["changes1 = 1", "changes1 = 2"]);
 
+        // The undo commit holds the reverted data with its values swapped, last
+        // first, so that applying it does the same as the undo.
         history.undo();
-        expect.verifySteps(["revert changes1 1"]);
-        const undoCommit = history.getCommits().at(-1);
-        expect(undoCommit.changes).toEqual({});
-        expect(undoCommit.reverted_commits).toEqual([{ changes: { changes1: [1] } }]);
+        expect.verifySteps(["changes1 = 1", "changes1 = 0"]);
+        expect(history.getCommits().at(-1).changes).toEqual({
+            changes1: [
+                { before: 2, after: 1 },
+                { before: 1, after: 0 },
+            ],
+        });
 
-        // The redo commit holds the changes of the commit again.
+        // The redo commit reverts the undo commit: it holds the data of the
+        // undone commit again.
         history.redo();
-        expect.verifySteps(["apply changes1 1"]);
-        expect(history.getCommits().at(-1).changes.changes1).toEqual([1]);
+        expect.verifySteps(["changes1 = 1", "changes1 = 2"]);
+        expect(history.getCommits().at(-1).changes).toEqual({
+            changes1: [
+                { before: 0, after: 1 },
+                { before: 1, after: 2 },
+            ],
+        });
 
-        // Resetting the history goes through the commits.
+        // Resetting the history applies the commits.
         const commits = JSON.parse(JSON.stringify(history.getCommits()));
         history.reset(commits);
-        expect.verifySteps(["apply changes1 1", "revert changes1 1", "apply changes1 1"]);
+        expect.verifySteps([
+            "changes1 = 1",
+            "changes1 = 2",
+            "changes1 = 1",
+            "changes1 = 0",
+            "changes1 = 1",
+            "changes1 = 2",
+        ]);
+    });
+
+    test("reverting data without before and after values can't be recorded", async () => {
+        const { history } = await setupEditorWithHistoryProperties({
+            changes: { changes1: { apply: () => {}, revert: () => {} } },
+        });
+        history.stage("changes1", 1);
+        history.commit();
+        expect(() => history.undo()).toThrow(/"changes1" can't be recorded/);
+    });
+
+    test("a plugin can record reverting data without before and after values", async () => {
+        const apply = ({ value }) => expect.step(`changes1 = ${value}`);
+        const { history } = await setupEditorWithHistoryProperties({
+            changes: { changes1: { apply, revert: ({ value }) => apply({ value: !value }) } },
+            // Record reverting the data as applying the opposite value
+            // (staging it applies it).
+            overrides: (id, data, { shouldRevert, isRecorded }) => {
+                if (id === "changes1" && shouldRevert && isRecorded) {
+                    history.stage(id, { value: !data.value });
+                    return true;
+                }
+            },
+        });
+        history.stage("changes1", { value: true });
+        expect.verifySteps(["changes1 = true"]);
+        history.commit();
+
+        // The plugin records the undo.
+        history.undo();
+        expect.verifySteps(["changes1 = false"]);
+        expect(history.getCommits().at(-1).changes.changes1).toEqual([{ value: false }]);
+
+        // And the redo, which reverts the undo commit.
+        history.redo();
+        expect.verifySteps(["changes1 = true"]);
+        expect(history.getCommits().at(-1).changes.changes1).toEqual([{ value: true }]);
+
+        // The history replays the data itself where the replay isn't recorded,
+        // such as when discarding staged data.
+        history.stage("changes1", { value: false });
+        expect.verifySteps(["changes1 = false"]);
+        history.stash();
+        expect.verifySteps(["changes1 = true"]);
     });
 
     test("undo and redo call state hooks, which can stage the state of their commit", async () => {
@@ -1067,29 +1143,29 @@ describe("history data", () => {
 
         // Commit a change, with state.
         history.stage("state1", "A");
-        history.stage("changes1", 1);
-        expect.verifySteps(["apply changes1 1"]);
+        history.stage("changes1", { before: 0, after: 1 });
+        expect.verifySteps(["changes1 = 1"]);
         history.commit();
 
         // Commit another change, without state.
-        history.stage("changes1", 2);
-        expect.verifySteps(["apply changes1 2"]);
+        history.stage("changes1", { before: 1, after: 2 });
+        expect.verifySteps(["changes1 = 2"]);
         history.commit();
 
         // Undo the change without state.
         history.undo();
-        expect.verifySteps(["revert changes1 2"]);
+        expect.verifySteps(["changes1 = 1"]);
 
         // Undo the change with state.
         history.undo();
-        expect.verifySteps(["revert changes1 1", "revert state1 A"]);
+        expect.verifySteps(["changes1 = 0", "revert state1 A"]);
         // Reverting the state staged a new state, which is included in the
         // "undo" commit.
         expect(history.getCommits().at(-1).state.state1).toBe("staged while reverting");
 
         // Redo the undo commit -> revert the state that was committed with it.
         history.redo();
-        expect.verifySteps(["apply changes1 1", "revert state1 staged while reverting"]);
+        expect.verifySteps(["changes1 = 1", "revert state1 staged while reverting"]);
     });
 
     test("restoring a save point brings the draft back", async () => {
@@ -1100,23 +1176,23 @@ describe("history data", () => {
 
         // Make a change and stage state, without committing.
         history.stage("state1", "A");
-        history.stage("changes1", 1);
-        expect.verifySteps(["apply changes1 1"]);
+        history.stage("changes1", { before: 0, after: 1 });
+        expect.verifySteps(["changes1 = 1"]);
 
         const restore = history.makeSavePoint();
 
         // Make another change and stage state1 again, along with state2 this time.
         history.stage("state1", "B");
         history.stage("state2", "X");
-        history.stage("changes1", 2);
-        expect.verifySteps(["apply changes1 2"]);
+        history.stage("changes1", { before: 1, after: 2 });
+        expect.verifySteps(["changes1 = 2"]);
 
         // Restore to the save point: all staged changes are discarded, then
         // applied again up to the savepoint.
         restore();
-        expect.verifySteps(["revert changes1 2", "revert changes1 1", "apply changes1 1"]);
+        expect.verifySteps(["changes1 = 1", "changes1 = 0", "changes1 = 1"]);
 
-        expect(history.getStaged("changes1")).toEqual([1], {
+        expect(history.getStaged("changes1")).toEqual([{ before: 0, after: 1 }], {
             message: "The staged data is what was applied.",
         });
         // Metadata is staged back.
@@ -1145,32 +1221,20 @@ describe("history data", () => {
 
         // Apply the properties out of sequence.
         for (const id of ["30", "default", "0", "10"]) {
-            history.stage(id, id);
-            expect.verifySteps([`apply ${id} ${id}`]);
+            history.stage(id, { before: null, after: id });
+            expect.verifySteps([`${id} = ${id}`]);
         }
-        history.stage("default", "default2");
-        expect.verifySteps(["apply default default2"]);
+        history.stage("default", { before: "default", after: "default2" });
+        expect.verifySteps(["default = default2"]);
 
         history.stash();
         expect.verifySteps(
-            [
-                "revert 0 0",
-                "revert default default2",
-                "revert default default",
-                "revert 10 10",
-                "revert 30 30",
-            ],
+            ["0 = null", "default = default", "default = null", "10 = null", "30 = null"],
             { message: "Properties were reverted in order (and operation order reversed)." }
         );
         history.unstash();
         expect.verifySteps(
-            [
-                "apply 0 0",
-                "apply default default",
-                "apply default default2",
-                "apply 10 10",
-                "apply 30 30",
-            ],
+            ["0 = 0", "default = default", "default = default2", "10 = 10", "30 = 30"],
             { message: "Properties were reapplied in order." }
         );
     });
@@ -1183,14 +1247,14 @@ describe("history data", () => {
 
         history.stage("state1", "A");
         history.stage("state2", "X");
-        history.stage("changes1", 1);
-        expect.verifySteps(["apply changes1 1"]);
+        history.stage("changes1", { before: 0, after: 1 });
+        expect.verifySteps(["changes1 = 1"]);
         const { state } = history.commit();
         expect(state.state1).toBe("A");
         expect(state.state2).toBe("X");
 
         history.undo();
-        expect.verifySteps(["revert changes1 1", "revert state2 X"]);
+        expect.verifySteps(["changes1 = 0", "revert state2 X"]);
     });
 
     test("unknown data is rejected", async () => {
@@ -1237,10 +1301,10 @@ describe("history data", () => {
         expect.verifySteps(["The data staged for history property state1 can't be serialized."]);
         expect(history.getStaged("state1")).toBe(p);
 
-        history.stage("changes1", p);
+        history.stage("changes1", { before: null, after: p });
         expect.verifySteps([
             "The data staged for history property changes1 can't be serialized.",
-            "apply changes1 [object HTMLParagraphElement]",
+            "changes1 = [object HTMLParagraphElement]",
         ]);
     });
 
@@ -1248,17 +1312,15 @@ describe("history data", () => {
         const TEST_VALUE_ID = "test_value";
         async function setupEditorWithValueHistoryTesting(content = "<p>[]<br></p>") {
             let value = 0;
-            const [apply, revert] = ["apply", "revert"].map(
-                (action) =>
-                    ({ before, after, label = "" }) => {
-                        expect.step(`${action} ${label}`.trim());
-                        value = action === "apply" ? after : before;
-                        return action;
-                    }
-            );
             const { el, editor } = await setupEditorWithHistoryProperties({
                 content,
-                changes: { [TEST_VALUE_ID]: { apply, revert } },
+                changes: {
+                    [TEST_VALUE_ID]: beforeAfterHistoryProperty((newValue, { label }) => {
+                        value = newValue;
+                        expect.step(`${label || "value"} = ${value}`);
+                        return value;
+                    }),
+                },
             });
             const setValue = (after, label = "") =>
                 editor.shared.history.stage(TEST_VALUE_ID, { before: value, after, label });
@@ -1273,25 +1335,25 @@ describe("history data", () => {
             // 0 -> 1.
             value.set(1);
             expect(value.get()).toBe(1);
-            expect.verifySteps(["apply"]);
+            expect.verifySteps(["value = 1"]);
             editor.shared.history.commit();
 
-            // Call the revert function: 1 -> 0.
+            // Revert it: 1 -> 0.
             undo(editor);
             expect(value.get()).toBe(0);
             expect(getContent(el)).toBe(`<p>a[]c</p>`);
-            expect.verifySteps(["revert"]);
+            expect.verifySteps(["value = 0"]);
 
-            // Call the apply function: 0 -> 1.
+            // Apply it again: 0 -> 1.
             redo(editor);
             expect(value.get()).toBe(1);
-            expect.verifySteps(["apply"]);
+            expect.verifySteps(["value = 1"]);
 
-            // Call the revert function: 1 -> 0.
+            // Revert it again: 1 -> 0.
             undo(editor);
             expect(value.get()).toBe(0);
             expect(getContent(el)).toBe(`<p>a[]c</p>`);
-            expect.verifySteps(["revert"]);
+            expect.verifySteps(["value = 0"]);
 
             // Revert the mutation.
             undo(editor);
@@ -1305,62 +1367,62 @@ describe("history data", () => {
             // 0 -> 1.
             value.set(1, "A");
             expect(value.get()).toBe(1);
-            expect.verifySteps(["apply A"]);
+            expect.verifySteps(["A = 1"]);
 
             // 1 -> 2.
             value.set(2, "B");
             expect(value.get()).toBe(2);
-            expect.verifySteps(["apply B"]);
+            expect.verifySteps(["B = 2"]);
             editor.shared.history.commit();
 
-            // Call the second then first revert functions: 2 -> 1 -> 0.
+            // Revert the second then the first: 2 -> 1 -> 0.
             undo(editor);
             expect(value.get()).toBe(0);
-            expect.verifySteps(["revert B", "revert A"]);
+            expect.verifySteps(["B = 1", "A = 0"]);
 
-            // Call the first then second apply functions: 0 -> 1 -> 2.
+            // Apply the first then the second: 0 -> 1 -> 2.
             redo(editor);
             expect(value.get()).toBe(2);
-            expect.verifySteps(["apply A", "apply B"]);
+            expect.verifySteps(["A = 1", "B = 2"]);
 
-            // Call the second then first revert functions again: 2 -> 1 -> 0.
+            // Revert the second then the first again: 2 -> 1 -> 0.
             undo(editor);
             expect(value.get()).toBe(0);
-            expect.verifySteps(["revert B", "revert A"]);
+            expect.verifySteps(["B = 1", "A = 0"]);
         });
         test("stash and unstash staged custom operations in order", async () => {
             const { editor, value } = await setupEditorWithValueHistoryTesting();
             // 0 -> 1.
             value.set(1, "A");
             expect(value.get()).toBe(1);
-            expect.verifySteps(["apply A"]);
+            expect.verifySteps(["A = 1"]);
 
             // 1 -> 2.
             value.set(2, "B");
             expect(value.get()).toBe(2);
-            expect.verifySteps(["apply B"]);
+            expect.verifySteps(["B = 2"]);
 
-            // Call the second then first revert functions: 2 -> 1 -> 0.
+            // Revert the second then the first: 2 -> 1 -> 0.
             editor.shared.history.stash();
             expect(value.get()).toBe(0);
             expect(editor.shared.history.canRedo()).toBe(false);
-            expect.verifySteps(["revert B", "revert A"]);
+            expect.verifySteps(["B = 1", "A = 0"]);
 
-            // Call the first then second apply functions: 0 -> 1 -> 2.
+            // Apply the first then the second: 0 -> 1 -> 2.
             editor.shared.history.unstash();
             expect(value.get()).toBe(2);
             expect(editor.shared.history.canUndo()).toBe(false);
-            expect.verifySteps(["apply A", "apply B"]);
+            expect.verifySteps(["A = 1", "B = 2"]);
 
-            // Call the second then first revert functions: 2 -> 1 -> 0.
+            // Revert the second then the first: 2 -> 1 -> 0.
             editor.shared.history.stash();
             expect(value.get()).toBe(0);
-            expect.verifySteps(["revert B", "revert A"]);
+            expect.verifySteps(["B = 1", "A = 0"]);
 
-            // Call the first then second apply functions: 0 -> 1 -> 2.
+            // Apply the first then the second: 0 -> 1 -> 2.
             editor.shared.history.unstash();
             expect(value.get()).toBe(2);
-            expect.verifySteps(["apply A", "apply B"]);
+            expect.verifySteps(["A = 1", "B = 2"]);
 
             // Once committed, stashing only affects staged changes.
             editor.shared.history.commit();
@@ -1370,27 +1432,27 @@ describe("history data", () => {
             expect(value.get()).toBe(2);
             expect.verifySteps([]);
 
-            // Call the second then first revert functions: 2 -> 1 -> 0.
+            // Revert the second then the first: 2 -> 1 -> 0.
             undo(editor);
             expect(value.get()).toBe(0);
-            expect.verifySteps(["revert B", "revert A"]);
+            expect.verifySteps(["B = 1", "A = 0"]);
 
-            // Call the first then second apply functions: 0 -> 1 -> 2.
+            // Apply the first then the second: 0 -> 1 -> 2.
             redo(editor);
             expect(value.get()).toBe(2);
-            expect.verifySteps(["apply A", "apply B"]);
+            expect.verifySteps(["A = 1", "B = 2"]);
         });
         test("save points restore staged custom operations", async () => {
             const { editor, value } = await setupEditorWithValueHistoryTesting();
             // 0 -> 1.
             value.set(1, "A");
-            expect.verifySteps(["apply A"]);
+            expect.verifySteps(["A = 1"]);
 
             const restore = editor.shared.history.makeSavePoint();
 
             // 1 -> 2.
             value.set(2, "B");
-            expect.verifySteps(["apply B"]);
+            expect.verifySteps(["B = 2"]);
 
             editor.shared.history.commit();
 
@@ -1399,36 +1461,37 @@ describe("history data", () => {
             expect(value.get()).toBe(1);
             expect.verifySteps([
                 // The staged changes first are reverted.
-                "revert B",
-                "revert A",
+                "B = 1",
+                "A = 0",
                 // Then we apply changes up to the save point.
-                "apply A",
+                "A = 1",
             ]);
 
             // Stash the uncommitted changes -> restore initial value: 1 -> 0.
             editor.shared.history.stash();
             expect(value.get()).toBe(0);
-            expect.verifySteps(["revert A"]);
+            expect.verifySteps(["A = 0"]);
 
             // Unstash back to save point and no further: 0 -> 1.
             editor.shared.history.unstash();
             expect(value.get()).toBe(1);
-            expect.verifySteps(["apply A"]);
+            expect.verifySteps(["A = 1"]);
         });
         test("staged operations run once per history operation", async () => {
             const { editor, value } = await setupEditorWithValueHistoryTesting();
             const result = value.set(1);
-            // The original operation was applied.
-            expect(result).toBe("apply");
-            expect.verifySteps(["apply"]);
+            // The original operation was applied, and staging returned what
+            // applying it returned.
+            expect(result).toBe(1);
+            expect.verifySteps(["value = 1"]);
 
             // Stashing reverts it.
             editor.shared.history.stash();
-            expect.verifySteps(["revert"]);
+            expect.verifySteps(["value = 0"]);
 
             // Unstashing re-applies it.
             editor.shared.history.unstash();
-            expect.verifySteps(["apply"]);
+            expect.verifySteps(["value = 1"]);
 
             // Committing doesn't re-apply anything.
             editor.shared.history.commit();
@@ -1436,36 +1499,31 @@ describe("history data", () => {
 
             // Undoing reverts the committed operation.
             undo(editor);
-            expect.verifySteps(["revert"]);
+            expect.verifySteps(["value = 0"]);
 
             // Redoing re-applies the committed operation.
             redo(editor);
-            expect.verifySteps(["apply"]);
+            expect.verifySteps(["value = 1"]);
 
             // Undoing again reverts the committed operation again.
             undo(editor);
-            expect.verifySteps(["revert"]);
+            expect.verifySteps(["value = 0"]);
 
             // Redoing again re-applies the committed operation again.
             redo(editor);
-            expect.verifySteps(["apply"]);
+            expect.verifySteps(["value = 1"]);
         });
         test("operations are replayed after the DOM mutations of their commit", async () => {
             let paragraph;
-            const version = {
-                apply: () => {
-                    expect(paragraph.isConnected).toBe(true, {
-                        message: "Redo adds the paragraph again before applying the operation.",
-                    });
-                    expect.step("apply");
-                },
-                revert: () => {
-                    expect(paragraph.isConnected).toBe(false, {
-                        message: "Undo removes the paragraph before reverting the operation.",
-                    });
-                    expect.step("revert");
-                },
-            };
+            // The data holds whether the operation is applied.
+            const version = beforeAfterHistoryProperty((isApplied) => {
+                expect(paragraph.isConnected).toBe(isApplied, {
+                    message: isApplied
+                        ? "Redo adds the paragraph again before applying the operation."
+                        : "Undo removes the paragraph before reverting the operation.",
+                });
+                expect.step(isApplied ? "apply" : "revert");
+            });
             const { editor, el } = await setupEditorWithHistoryProperties({
                 content: `<p>[]a</p>`,
                 changes: { version },
@@ -1475,7 +1533,7 @@ describe("history data", () => {
             // In the same commit, add a paragraph and apply an operation that
             // depends on it.
             el.append(paragraph);
-            editor.shared.history.stage("version", {});
+            editor.shared.history.stage("version", { before: false, after: true });
             expect.verifySteps(["apply"]);
             editor.shared.history.commit();
 
@@ -1491,7 +1549,7 @@ describe("history data", () => {
 
             // Stage a change.
             editor.shared.history.stage(TEST_VALUE_ID, data);
-            expect.verifySteps(["apply"]);
+            expect.verifySteps(["value = 1"]);
 
             // Change the original data object after staging, then
             data.after = 99;
@@ -1512,19 +1570,19 @@ describe("history data", () => {
             value.set(1);
             history.commit();
             const commits = JSON.parse(JSON.stringify(history.getCommits()));
-            expect.verifySteps(["apply"]);
+            expect.verifySteps(["value = 1"]);
 
             history.reset(commits);
             expect(value.get()).toBe(1);
-            expect.verifySteps(["apply"]);
+            expect.verifySteps(["value = 1"]);
 
             undo(editor);
             expect(value.get()).toBe(0);
-            expect.verifySteps(["revert"]);
+            expect.verifySteps(["value = 0"]);
 
             redo(editor);
             expect(value.get()).toBe(1);
-            expect.verifySteps(["apply"]);
+            expect.verifySteps(["value = 1"]);
         });
         test("undo and redo commits hold the changes of the commit they reverse", async () => {
             const { editor, value } = await setupEditorWithValueHistoryTesting();
@@ -1533,33 +1591,30 @@ describe("history data", () => {
             // 0 -> 1.
             value.set(1);
             const commit = history.commit();
-            expect.verifySteps(["apply"]);
+            expect.verifySteps(["value = 1"]);
 
             // 1 -> 0 -> 1 -> 0.
             undo(editor);
             redo(editor);
             undo(editor);
-            expect.verifySteps(["revert", "apply", "revert"]);
+            expect.verifySteps(["value = 0", "value = 1", "value = 0"]);
             expect(value.get()).toBe(0);
             const [undoCommit, redoCommit, lastUndoCommit] = history.getCommits().slice(-3);
-            for (const { reverted_commits } of [undoCommit, lastUndoCommit]) {
-                expect(reverted_commits.map(({ changes }) => changes[TEST_VALUE_ID])).toEqual([
-                    commit.changes[TEST_VALUE_ID],
-                ]);
+            for (const { changes } of [undoCommit, lastUndoCommit]) {
+                expect(changes[TEST_VALUE_ID]).toEqual([{ before: 1, after: 0, label: "" }]);
             }
             expect(redoCommit.changes[TEST_VALUE_ID]).toEqual(commit.changes[TEST_VALUE_ID]);
 
-            // Resetting the history goes through the commits they replay:
-            // 0 -> 1 -> 0 -> 1 -> 0.
+            // Resetting the history applies the commits: 0 -> 1 -> 0 -> 1 -> 0.
             const commits = JSON.parse(JSON.stringify(history.getCommits())); // Commits were serialized/unserialized.
             history.reset(commits);
-            expect.verifySteps(["apply", "revert", "apply", "revert"]);
+            expect.verifySteps(["value = 1", "value = 0", "value = 1", "value = 0"]);
             expect(value.get()).toBe(0);
 
             // Redo the last undo commit: 0 -> 1.
             redo(editor);
             expect(value.get()).toBe(1);
-            expect.verifySteps(["apply"]);
+            expect.verifySteps(["value = 1"]);
         });
         test("restore commits replay the changes of the commits they revert", async () => {
             const { editor, value } = await setupEditorWithValueHistoryTesting();
@@ -1569,32 +1624,29 @@ describe("history data", () => {
 
             // 0 -> 1.
             value.set(1, "A");
-            const commitA = history.commit();
-            expect.verifySteps(["apply A"]);
+            history.commit();
+            expect.verifySteps(["A = 1"]);
 
             // 1 -> 2.
             value.set(2, "B");
-            const commitB = history.commit();
-            expect.verifySteps(["apply B"]);
+            history.commit();
+            expect.verifySteps(["B = 2"]);
 
             // 2 -> 1 -> 0.
             restore();
-            expect.verifySteps(["revert B", "revert A"]);
+            expect.verifySteps(["B = 1", "A = 0"]);
             expect(value.get()).toBe(0);
             const restoreCommit = history.getCommits().at(-1);
             expect(restoreCommit.type).toBe(HISTORY_COMMIT_TYPES.RESTORE);
-            expect(restoreCommit.reverted_commits).toEqual(
-                [commitB, commitA].map(({ changes }) => ({
-                    changes: { [TEST_VALUE_ID]: changes[TEST_VALUE_ID] },
-                }))
-            );
-            expect(restoreCommit.reapplied_commits).toEqual([]);
+            expect(restoreCommit.changes[TEST_VALUE_ID]).toEqual([
+                { before: 2, after: 1, label: "B" },
+                { before: 1, after: 0, label: "A" },
+            ]);
 
-            // Resetting the history goes through the commits they replay:
-            // 0 -> 1 -> 2 -> 1 -> 0.
+            // Resetting the history applies the commits: 0 -> 1 -> 2 -> 1 -> 0.
             const commits = JSON.parse(JSON.stringify(history.getCommits())); // Commits were serialized/unserialized.
             history.reset(commits);
-            expect.verifySteps(["apply A", "apply B", "revert B", "revert A"]);
+            expect.verifySteps(["A = 1", "B = 2", "B = 1", "A = 0"]);
             expect(value.get()).toBe(0);
         });
         test("restore commits replay the commits they revert in the direction of their type", async () => {
@@ -1603,15 +1655,16 @@ describe("history data", () => {
             const restore = editor.shared.history.makeSavePoint();
             value.set(1, "A");
             editor.shared.history.commit();
-            expect.verifySteps(["apply A"]);
+            expect.verifySteps(["A = 1"]);
 
             undo(editor);
-            expect.verifySteps(["revert A"]);
+            expect.verifySteps(["A = 0"]);
 
             restore(); // Restore before undo and before the commit it undid.
 
-            // Revert "revert A", then revert "apply A".
-            expect.verifySteps(["apply A", "revert A"]);
+            // Revert the undo (A back to 1), then the commit it undid (A back
+            // to 0).
+            expect.verifySteps(["A = 1", "A = 0"]);
             expect(value.get()).toBe(0);
         });
     });
@@ -1908,8 +1961,8 @@ describe("unobserved mutations", () => {
             expect(getContent(editor.editable)).toBe("<p>p1</p><p>p2</p>");
             // Only p1 should be present in the snapshot commit
             const snapshotCommit = editor.shared.history.createSnapshotCommit();
-            expect(snapshotCommit.changes.mutations.flat().length).toBe(1);
-            const childNodeId = snapshotCommit.changes.mutations.flat()[0].nodeId;
+            expect(snapshotCommit.changes.mutations.length).toBe(1);
+            const childNodeId = snapshotCommit.changes.mutations[0].nodeId;
             const domReferenceMapPlugin = plugins.get("domReferenceMap");
             expect(domReferenceMapPlugin.getNodeById(childNodeId)).toBe(p1);
         });
@@ -1923,8 +1976,8 @@ describe("unobserved mutations", () => {
             expect(getContent(editor.editable)).toBe("<p>test<span>unobserved</span></p>");
             // Only p and its text node should be present in the snapshot commit
             const snapshotCommit = editor.shared.history.createSnapshotCommit();
-            expect(snapshotCommit.changes.mutations.flat().length).toBe(1);
-            const serializedNode = snapshotCommit.changes.mutations.flat()[0].serializedNode;
+            expect(snapshotCommit.changes.mutations.length).toBe(1);
+            const serializedNode = snapshotCommit.changes.mutations[0].serializedNode;
             expect(serializedNode.tagName).toBe("P");
             const pChildren = serializedNode.children;
             expect(pChildren.length).toBe(1);
@@ -2109,9 +2162,7 @@ describe("normalization on undo/redo", () => {
             const commits = editor.shared.history.getCommits();
             const { headers, changes } = commits.at(-1);
             const relatedCommit = commits.findLast(({ id }) => id === headers.related_commit_id);
-            expect(changes.mutations.flat()).toHaveLength(
-                relatedCommit.changes.mutations.flat().length
-            );
+            expect(changes.mutations).toHaveLength(relatedCommit.changes.mutations.length);
         };
         undo(editor);
         expectSameSizeAsRelatedCommit();

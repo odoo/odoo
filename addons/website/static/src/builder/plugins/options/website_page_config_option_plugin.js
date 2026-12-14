@@ -1,4 +1,5 @@
 import { Plugin, shared } from "@html_editor/plugin";
+import { beforeAfterHistoryProperty } from "@html_editor/core/history_plugin";
 import { registry } from "@web/core/registry";
 import { rgbaToHex } from "@web/core/utils/colors";
 import { BuilderAction } from "@html_builder/core/builder_action";
@@ -26,10 +27,9 @@ export class WebsitePageConfigOptionPlugin extends Plugin {
     /** @type {import("plugins").WebsiteResources} */
     resources = {
         history_changes_properties: {
-            page_visibility: {
-                apply: ({ target, after }) => this.applyHistoryVisibility(target, after),
-                revert: ({ target, before }) => this.applyHistoryVisibility(target, before),
-            },
+            page_visibility: beforeAfterHistoryProperty((value, { target }) =>
+                this.applyHistoryVisibility(target, value)
+            ),
         },
         builder_actions: {
             SetWebsiteHeaderVisibilityAction,

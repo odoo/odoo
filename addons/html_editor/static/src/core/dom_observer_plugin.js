@@ -108,7 +108,7 @@ export const EDITOR_MUTATION_TYPES = /** @type {const} */ ({
  *
  * @typedef { ((node: Node, attributeName: string, attributeValue: string) => boolean)[] } set_attribute_overrides
  *
- * @typedef { ((value: string, params: { mutation: NativeMutation<"attributes">, ensureMutations?: boolean, wasReversed?: boolean }) => string)[] } attributes_mutation_value_processors
+ * @typedef { ((value: string, params: { mutation: NativeMutation<"attributes">, ensureNewMutations?: boolean, wasReversed?: boolean }) => string)[] } attributes_mutation_value_processors
  *
  * @typedef { ((mutation: NativeMutation) => boolean | undefined)[] } is_mutation_savable_predicates
  * @typedef { ((mutation: EditorMutation<"classList">) => boolean | undefined)[] } is_classlist_mutation_savable_predicates
@@ -116,7 +116,9 @@ export const EDITOR_MUTATION_TYPES = /** @type {const} */ ({
 
 /**
  * @typedef { Object } DomObserverHistoryChanges
- * @property { SerializedMutation[] } mutations
+ * @property { SerializedMutation } mutations one mutation per item: the
+ *     observer stages them by batch, then `stage_history_data_overrides`
+ *     flattens the final staged data.
  */
 
 export class DomObserverPlugin extends Plugin {
@@ -130,23 +132,13 @@ export class DomObserverPlugin extends Plugin {
     ]);
     /** @type {import("plugins").EditorResources} */
     resources = {
-        // Applied before the other data, which can depend on the DOM. The
-        // commits created by replays hold what replaying the mutations did
-        // rather than a copy of them (see `replayMutations`), so that redoing
-        // restores the content as it was right before the undo, including
-        // collaborators' changes.
+        // Applied before the other data, which can depend on the DOM.
         history_changes_properties: withSequence(0, {
             mutations: {
-                apply: (mutations) =>
-                    this.replayMutations((ensureNewMutations) =>
-                        this.applyMutations(mutations, { ensureNewMutations })
-                    ),
-                revert: (mutations) =>
-                    this.replayMutations((ensureNewMutations) =>
-                        this.revertMutations(mutations, { ensureNewMutations })
-                    ),
+                apply: (mutation) => this.applyMutations([mutation]),
+                revert: (mutation) => this.revertMutations([mutation]),
                 // Add the observed nodes of the editable to an empty one.
-                takeSnapshot: () => [
+                takeSnapshot: () =>
                     childNodes(this.editable)
                         .filter((node) => this.dependencies.domReferenceMap.hasNode(node))
                         .map((node) => ({
@@ -158,9 +150,32 @@ export class DomObserverPlugin extends Plugin {
                             ),
                             nextNodeId: null,
                         })),
-                ],
             },
         }),
+        /**
+         * The mutations are staged by batch (see `stageMutations`): stage each
+         * of them as an item. Staging a mutation comes back here, but as it
+         * isn't a batch, the history stages it.
+         */
+        stage_history_data_overrides: (id, data, { isApplied }) => {
+            const isBatchOfMutations = id === "mutations" && Array.isArray(data);
+            if (isBatchOfMutations) {
+                for (const mutation of data) {
+                    this.dependencies.history.stage(id, mutation, { isApplied });
+                }
+                return true;
+            }
+        },
+        // The commits created by replays hold what replaying the mutations did
+        // rather than a copy of them (see `replayMutations`), so that redoing
+        // restores the content as it was right before the undo, including
+        // collaborators' changes.
+        replay_history_data_overrides: (id, mutation, { shouldRevert, isRecorded }) => {
+            if (id === "mutations") {
+                this.replayMutations([mutation], { shouldRevert, isRecorded });
+                return true;
+            }
+        },
 
         // Handlers
         // --------
@@ -174,7 +189,7 @@ export class DomObserverPlugin extends Plugin {
         ],
         on_will_reset_history_handlers: this.reset.bind(this),
         on_committed_to_history_handlers: (commit) => {
-            this.triggerContentUpdated(commit.changes.mutations?.flat() ?? []);
+            this.triggerContentUpdated(commit.changes.mutations ?? []);
         },
         // Stage and announce the changes made before normalizing, apart from
         // the changes of the normalization: they are automatic, so they are
@@ -203,8 +218,7 @@ export class DomObserverPlugin extends Plugin {
         },
         on_remote_history_commit_applied_handlers: (newCommit) => {
             const root =
-                this.getMutationsCommonAncestor(newCommit.changes.mutations?.flat() || []) ||
-                this.editable;
+                this.getMutationsCommonAncestor(newCommit.changes.mutations || []) || this.editable;
             this.dependencies.dom.normalize(root);
         },
 
@@ -356,7 +370,7 @@ export class DomObserverPlugin extends Plugin {
      * @returns { SerializedMutation[] }
      */
     get mutations() {
-        return this.dependencies.history.getStaged("mutations")?.flat() ?? [];
+        return [...(this.dependencies.history.getStaged("mutations") ?? [])];
     }
 
     /**
@@ -456,22 +470,31 @@ export class DomObserverPlugin extends Plugin {
     }
 
     /**
-     * Replay mutations that the history holds. The history replays the data of
-     * its properties in a replay that isn't recorded, so that what replaying
-     * the data of the other properties changes in the DOM isn't recorded as
-     * mutations. What replaying the mutations changes is recorded if an
-     * enclosing replay is: the commit it creates holds it instead of a copy of
-     * the mutations.
+     * Apply or revert mutations that the history holds. The history replays the
+     * data of its properties in a replay that isn't recorded, so that what
+     * replaying the data of the other properties changes in the DOM isn't
+     * recorded as mutations. What replaying the mutations changes is recorded
+     * if the enclosing replay is: the commit it creates holds it instead of a
+     * copy of the mutations.
      *
-     * @param { (ensureNewMutations: boolean) => void } replay
+     * @param { SerializedMutation[] } mutations
+     * @param { Object } options
+     * @param { boolean } options.shouldRevert whether to revert the mutations
+     *                                         rather than apply them
+     * @param { boolean } options.isRecorded whether the enclosing replay is
+     *                                       recorded
      */
-    replayMutations(replay) {
-        const isRecorded = this.replays.some(({ isRecorded }) => isRecorded);
+    replayMutations(mutations, { shouldRevert, isRecorded }) {
         // Process what the replay changed so far, which isn't recorded.
         this.stageMutations();
         this.replays.push({ isRecorded });
         try {
-            replay(isRecorded);
+            const options = { ensureNewMutations: isRecorded };
+            if (shouldRevert) {
+                this.revertMutations(mutations, options);
+            } else {
+                this.applyMutations(mutations, options);
+            }
         } finally {
             this.stageMutations();
             this.replays.pop();

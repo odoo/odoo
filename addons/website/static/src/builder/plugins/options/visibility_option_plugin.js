@@ -26,7 +26,7 @@ export const DEVICE_VISIBILITY_OPTION_SELECTOR = "section .row > div";
 
 export class VisibilityOptionPlugin extends Plugin {
     static id = "visibilityOption";
-    static dependencies = ["visibility", "websiteBridge", "domReferenceMap"];
+    static dependencies = ["visibility", "websiteBridge", "domReferenceMap", "history"];
     /** @type {import("plugins").WebsiteResources} */
     resources = {
         history_changes_properties: {
@@ -46,6 +46,16 @@ export class VisibilityOptionPlugin extends Plugin {
                     }
                 },
             },
+        },
+        replay_history_data_overrides: (id, data, { shouldRevert, isRecorded }) => {
+            if (id === "device_visibility" && shouldRevert && isRecorded) {
+                // Apply and stage the change with the `removeOnApply` flag flipped.
+                this.dependencies.history.stage(id, {
+                    ...data,
+                    removeOnApply: !data.removeOnApply,
+                });
+                return true;
+            }
         },
         builder_actions: {
             ForceVisibleAction,

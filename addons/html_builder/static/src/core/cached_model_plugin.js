@@ -1,4 +1,5 @@
 import { Plugin, shared } from "@html_editor/plugin";
+import { beforeAfterHistoryProperty } from "@html_editor/core/history_plugin";
 import { Cache } from "@web/core/utils/cache";
 import { ModelEdit } from "./cached_model_utils";
 
@@ -20,12 +21,9 @@ export class CachedModelPlugin extends Plugin {
     /** @type {import("plugins").BuilderResources} */
     resources = {
         history_changes_properties: {
-            cached_model: {
-                apply: ({ model, recordId, field, after }) =>
-                    this.useModelEdit({ model, recordId }).set(field, after),
-                revert: ({ model, recordId, field, before }) =>
-                    this.useModelEdit({ model, recordId }).set(field, before),
-            },
+            cached_model: beforeAfterHistoryProperty((value, { model, recordId, field }) =>
+                this.useModelEdit({ model, recordId }).set(field, value)
+            ),
         },
         on_ready_to_save_document_handlers: this.savePendingRecords.bind(this),
     };

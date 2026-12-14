@@ -6,6 +6,7 @@ import { _t } from "@web/core/l10n/translation";
 import { FieldSelectorPopover } from "@html_editor/backend/dynamic_field/field_selector_popover";
 import { QWebPlugin } from "@html_editor/others/qweb_plugin";
 import { Plugin } from "@html_editor/plugin";
+import { beforeAfterHistoryProperty } from "@html_editor/core/history_plugin";
 
 const QWEB_T_OUT = ["t-field", "t-out", "t-esc"];
 const DUMMY_CONTENT_ATTRS = ["data-oe-demo", "data-oe-expression-readable"];
@@ -14,8 +15,9 @@ const DUMMY_CONTENT_ATTRS = ["data-oe-demo", "data-oe-expression-readable"];
  * @typedef { Object } DynamicFieldHistoryChanges
  * @property {{
  *     nodeId: import("@html_editor/core/dom_reference_map_plugin").NodeId,
- *     previousText: string,
- * }} dynamic_field_label
+ *     before: string,
+ *     after: string,
+ * }} dynamic_field_label the text of the field before and after editing its label
  */
 export class DynamicFieldPlugin extends Plugin {
     static id = "dynamicField";
@@ -32,14 +34,11 @@ export class DynamicFieldPlugin extends Plugin {
     /** @type {import("plugins").EditorResources} */
     resources = {
         history_changes_properties: {
-            dynamic_field_label: {
-                apply: ({ nodeId }) =>
-                    this.applyEditedField(this.dependencies.domReferenceMap.getNodeById(nodeId)),
-                revert: ({ nodeId, previousText }) => {
-                    this.dependencies.domReferenceMap.getNodeById(nodeId).textContent =
-                        previousText;
-                },
-            },
+            dynamic_field_label: beforeAfterHistoryProperty((text, { nodeId }) => {
+                const target = this.dependencies.domReferenceMap.getNodeById(nodeId);
+                target.textContent = text;
+                this.trigger("on_dynamic_field_edit_applied_handlers", target);
+            }),
         },
         toolbar_groups: withSequence(9, { id: "dynamic_field" }),
         toolbar_items: [
@@ -188,10 +187,13 @@ export class DynamicFieldPlugin extends Plugin {
 
                     if (label !== initialLabel) {
                         target.setAttribute("data-oe-demo", label);
-                        const prevText = target.textContent;
+                        // Rebuild its placeholder from its attributes, aside.
+                        const rebuiltTarget = target.cloneNode();
+                        this.normalizeQwebPlaceholders(rebuiltTarget);
                         this.dependencies.history.stage("dynamic_field_label", {
                             nodeId: this.dependencies.domReferenceMap.register(target),
-                            previousText: prevText,
+                            before: target.textContent,
+                            after: rebuiltTarget.textContent,
                         });
                     }
 
@@ -201,18 +203,6 @@ export class DynamicFieldPlugin extends Plugin {
                 },
             },
         });
-    }
-
-    /**
-     * Rebuild the edited field's placeholder and notify its consumers.
-     *
-     * @param {HTMLElement} target
-     * @returns {void}
-     */
-    applyEditedField(target) {
-        target.textContent = "";
-        this.normalizeQwebPlaceholders(target);
-        this.trigger("on_dynamic_field_edit_applied_handlers", target);
     }
 
     async insertField() {
