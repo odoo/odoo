@@ -27,7 +27,7 @@ export class TextTruncateTooltipPlugin extends Plugin {
             if (textEl && textEl.dataset.textTruncateTooltipChecked === undefined) {
                 const tooltipEl = textEl.closest("[data-tooltip]") || textEl;
                 textEl.dataset.textTruncateTooltipChecked = "true";
-                if (textEl.offsetWidth < textEl.scrollWidth) {
+                if (textEl.clientWidth < textEl.scrollWidth) {
                     const baseTooltip = tooltipEl.dataset.tooltip || "";
                     const text = textEl.textContent.trim();
                     tooltipEl.dataset.tooltip = baseTooltip
