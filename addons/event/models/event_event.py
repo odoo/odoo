@@ -831,6 +831,7 @@ class EventEvent(models.Model):
         today_tz = fields.Datetime.now().replace(tzinfo=UTC).astimezone(ZoneInfo(self.date_tz))
         event_date_tz = datetime.replace(tzinfo=UTC).astimezone(ZoneInfo(self.date_tz))
         diff = (event_date_tz.date() - today_tz.date())
+        next_month = today_tz + relativedelta(months=+1)
         if diff.days <= 0:
             return _('today')
         if diff.days == 1:
@@ -839,7 +840,7 @@ class EventEvent(models.Model):
             return _('in %d days', diff.days)
         if (diff.days < 14):
             return _('next week')
-        if event_date_tz.month == (today_tz + relativedelta(months=+1)).month:
+        if (event_date_tz.year, event_date_tz.month) == (next_month.year, next_month.month):
             return _('next month')
         return _('on %(date)s', date=format_date(self.env, datetime, lang_code=lang_code, date_format='medium'))
 
