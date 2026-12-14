@@ -737,6 +737,20 @@ class WithContext(HttpCase):
             self.assertEqual(langs['es_ES']['hreflang'], 'es-es')
             self.assertEqual(langs['es_419']['hreflang'], 'es')
 
+    def test_get_frontend_not_cached_across_request_types(self):
+        website = self.env['website'].get_current_website() or self.env['website'].browse(1)
+        lang_fr = self.env['res.lang']._activate_lang('fr_FR')
+        website.language_ids |= lang_fr
+        ResLang = self.env['res.lang'].with_context(website_id=website.id)
+        ResLang.env.registry.clear_cache()
+        # a non-frontend request must not poison the languages of the frontend ones
+        with MockRequest(self.env, website=website) as request:
+            request.is_frontend = False
+            self.assertNotIn('hreflang', next(iter(ResLang._get_frontend().values())))
+        with MockRequest(self.env, website=website) as request:
+            request.is_frontend = True
+            self.assertEqual(ResLang._get_frontend()['fr_FR']['hreflang'], 'fr')
+
     def test_07_not_authorized(self):
         # Create page that requires specific user role.
         specific_page = self.page.copy({'website_id': self.env['website'].get_current_website().id})
