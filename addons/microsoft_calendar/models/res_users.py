@@ -7,7 +7,7 @@ from odoo.addons.microsoft_calendar.models.microsoft_sync import microsoft_calen
 from datetime import datetime, timedelta
 
 from odoo import api, fields, models, _, Command
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.loglevels import exception_to_unicode
 from odoo.addons.microsoft_account.models import microsoft_service
 from odoo.addons.microsoft_calendar.utils.microsoft_calendar import InvalidSyncToken
@@ -145,9 +145,15 @@ class ResUsers(models.Model):
         self.env['calendar.event']._restart_microsoft_sync()
 
     def unpause_microsoft_synchronization(self):
+        # Database-wide setting
+        if not self.env.is_system():
+            raise AccessError(_("Only administrators can pause or resume the synchronization."))
         self.env['ir.config_parameter'].sudo().set_bool("microsoft_calendar_sync_paused", False)
 
     def pause_microsoft_synchronization(self):
+        # Database-wide setting
+        if not self.env.is_system():
+            raise AccessError(_("Only administrators can pause or resume the synchronization."))
         self.env['ir.config_parameter'].sudo().set_bool("microsoft_calendar_sync_paused", True)
 
     @api.model
