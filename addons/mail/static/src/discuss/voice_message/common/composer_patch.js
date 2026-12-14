@@ -1,20 +1,22 @@
 import { Composer } from "@mail/core/common/composer";
-import { useOnChange } from "@odoo/owl";
+import { onWillUnmount, signal, useOnChange } from "@odoo/owl";
 import { patch } from "@web/core/utils/patch";
+import { getSpeechRecognition, VoiceDictation } from "./voice_dictation";
 import { useVoiceRecorder, VoiceRecorder } from "./voice_recorder";
 
 patch(Composer, {
-    components: { ...Composer.components, VoiceRecorder },
+    components: { ...Composer.components, VoiceDictation, VoiceRecorder },
 });
 
 patch(Composer.prototype, {
     setup() {
+        this.dictationDraft = signal(null);
         super.setup();
         // AI chats replace `voiceRecorder` with their own.
         this.composerRecorder = useVoiceRecorder(
             {
                 onRecordReady: (file) => {
-                    if (this.props.composer().targetThread) {
+                    if (!this.isDictating() && this.props.composer().targetThread) {
                         return this.attachmentUploader.uploadFile(file, { voice: true });
                     }
                 },
@@ -22,6 +24,12 @@ patch(Composer.prototype, {
             { rootRef: this.rootRef }
         );
         this.voiceRecorder = this.composerRecorder;
+        // Registered last to run first: the handler of the recorder keeps the recording.
+        onWillUnmount(() => {
+            if (this.isDictating()) {
+                this.composerRecorder.cancelRecording();
+            }
+        });
         useOnChange(
             () => [this.isVoiceBusy()],
             (isBusy) => {
@@ -41,8 +49,30 @@ patch(Composer.prototype, {
             { initialRun: false }
         );
     },
+    canDictate() {
+        return getSpeechRecognition() && this.voiceRecorder === this.composerRecorder;
+    },
+    isDictating() {
+        return this.dictationDraft() !== null;
+    },
     isVoiceBusy() {
-        return this.composerRecorder?.recording;
+        return this.isDictating() || this.composerRecorder?.recording;
+    },
+    onDictationEnd(text) {
+        this.dictationDraft.set(null);
+        if (!text) {
+            return;
+        }
+        const { mail_composer } = this.editor.shared;
+        mail_composer?.updateEditableState();
+        if (!this.editor.editable?.isContentEditable) {
+            this.props.composer().appendText(text);
+            this.saveContent();
+            return;
+        }
+        const { after } = mail_composer.getTextAroundCursor();
+        const spaceAfter = /^[^\s.,;:!?)\]}]/.test(after) ? " " : "";
+        mail_composer.insert(text + spaceAfter, { replaceSelection: false, spaceBefore: true });
     },
     get areAllActionsDisabled() {
         return this.isVoiceBusy() || super.areAllActionsDisabled;
@@ -50,6 +80,10 @@ patch(Composer.prototype, {
     get composerActionsParams() {
         return {
             ...super.composerActionsParams,
+            canDictate: () => this.canDictate(),
+            isVoiceBusy: () => this.isVoiceBusy(),
+            startDictation: () =>
+                this.dictationDraft.set(this.editor.shared.mail_composer.getTextAroundCursor()),
             voiceRecorder: () => this.voiceRecorder,
         };
     },
@@ -59,16 +93,19 @@ patch(Composer.prototype, {
     getCoreMainAttClass() {
         return {
             ...super.getCoreMainAttClass(),
-            "o-recording": this.isVoiceBusy(),
+            "o-dictating position-relative": this.isDictating(),
+            "o-recording": this.isVoiceBusy() && !this.isDictating(),
         };
     },
     get isSendButtonDisabled() {
         return this.isVoiceBusy() || super.isSendButtonDisabled;
     },
     async editMessage() {
-        if (this.isVoiceBusy()) {
-            return this.composerRecorder.onClick();
+        if (!this.isVoiceBusy()) {
+            return super.editMessage();
         }
-        return super.editMessage();
+        if (this.composerRecorder.recording) {
+            this.composerRecorder.onClick();
+        }
     },
 });

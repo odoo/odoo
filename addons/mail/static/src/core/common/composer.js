@@ -307,7 +307,12 @@ export class Composer extends Component {
             const hasOpenPanel =
                 this.composerActions.panelAction ||
                 this.composerActions.actions.some((action) => action.overlayState.isOpen);
-            if (!hasFocus && !hasOpenPanel && !this.moreAction()?.isActive) {
+            if (
+                !this.isEditorDisabled &&
+                !hasFocus &&
+                !hasOpenPanel &&
+                !this.moreAction()?.isActive
+            ) {
                 this.editor?.shared.mail_composer.cancelSelection();
             }
         });

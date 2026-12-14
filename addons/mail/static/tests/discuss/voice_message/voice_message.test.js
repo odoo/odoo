@@ -1,5 +1,7 @@
+import { pasteText } from "@html_editor/../tests/_helpers/user_actions";
 import {
     defineMailModels,
+    mockSpeechRecognition,
     mockVoiceRecording,
     onRpcBefore,
     openDiscuss,
@@ -9,12 +11,19 @@ import {
     start,
     startServer,
 } from "@mail/../tests/mail_test_helpers";
-import { insertTextInComposer } from "@mail/../tests/mail_test_helpers_composer";
 import {
+    containsTextInComposer,
+    getEditorFromComposerEl,
+    insertTextInComposer,
+    setSelectionInComposer,
+} from "@mail/../tests/mail_test_helpers_composer";
+import {
+    advanceTime,
     animationFrame,
     beforeEach,
     describe,
     expect,
+    freezeTime,
     keyDown,
     keyUp,
     mockDate,
@@ -25,9 +34,13 @@ import {
     waitForNone,
     waitUntil,
 } from "@odoo/hoot";
-import { Command, contains, serverState } from "@web/../tests/web_test_helpers";
+import { Command, contains, getService, serverState } from "@web/../tests/web_test_helpers";
 
 import { Composer } from "@mail/core/common/composer";
+import {
+    LAST_WORDS_TIMEOUT,
+    SILENCE_TIMEOUT,
+} from "@mail/discuss/voice_message/common/voice_dictation";
 import { loadLamejs } from "@mail/discuss/voice_message/common/voice_message_service";
 import { VoicePlayer } from "@mail/discuss/voice_message/common/voice_player";
 import { useVoiceRecorder } from "@mail/discuss/voice_message/common/voice_recorder";
@@ -61,6 +74,11 @@ async function clickVoiceMessage(parent = "") {
 async function startVoiceRecording(parent) {
     await clickVoiceMessage(parent);
     await waitFor(".o-mail-VoiceRecorder:count(1)");
+}
+
+async function startDictation(parent = "") {
+    await contains(`${parent} .o-mail-Composer button[title='Dictate']:count(1)`).click();
+    await waitFor(".o-mail-VoiceDictation-tab button:enabled:count(1)");
 }
 
 test("make voice message in chat", async () => {
@@ -150,8 +168,9 @@ test("recording locks the composer until it is stopped or discarded", async () =
     expect.verifySteps(["upload"]);
 });
 
-test("recording in an edited message is kept on save", async () => {
+test("saving an edited message waits for the dictated words", async () => {
     mockVoiceRecording();
+    const speech = mockSpeechRecognition();
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     pyEnv["mail.message"].create({
@@ -166,10 +185,13 @@ test("recording in an edited message is kept on save", async () => {
     await contains(".o-mail-Message").hover();
     await contains(".o-mail-Message [title='Expand']").click();
     await contains(".o-dropdown-item:contains('Edit'):count(1)").click();
-    await startVoiceRecording(".o-mail-Message");
+    freezeTime();
+    await startDictation(".o-mail-Message");
     await contains(".o-mail-Message button:text('save')").click();
-    await waitFor(".o-mail-Message.o-editing .o-mail-VoicePlayer:count(1)");
-    expect.verifySteps(["upload"]);
+    await contains(".o-mail-Message button:text('save')").click(); // the last words are not in yet
+    speech.say(["there"]);
+    await advanceTime(LAST_WORDS_TIMEOUT);
+    await waitFor(".o-mail-Message .o-mail-Composer-html:text('Hello there'):count(1)");
 });
 
 test("a recorder that is closed or fails while starting releases the microphone", async () => {
@@ -275,8 +297,99 @@ test("can change voice message playback speed and replay it once it ends", async
     await waitFor(".o-mail-VoicePlayer button[title='Pause']:count(1)");
 });
 
-test("a composer that records with another recorder keeps its editor", async () => {
+test("dictation inserts the spoken words at the cursor", async () => {
+    const { audio } = mockVoiceRecording();
+    const speech = mockSpeechRecognition();
+    await openChatWindows("General");
+    await insertTextInComposer(".o-mail-Composer", "Hi,there");
+    await setSelectionInComposer(".o-mail-Composer", { start: 3, end: 3 });
+    await animationFrame(); // wait synced with model selection
+    await contains(".o-mail-Composer button[title='Add Emojis']:count(1)").click();
+    await waitFor(".o-EmojiPicker:count(1)");
+    await startDictation();
+    await waitForNone(".o-EmojiPicker");
+    speech.say([], ["one"]);
+    speech.end();
+    speech.say(["two"], ["three"]);
+    getService("mail.store").settings.useAdvancedComposer = true;
+    await contains(".o-mail-VoiceDictation-text:text('Hi, one two three there'):count(1)").click();
+    await press("Enter");
+    speech.end();
+    pasteText(getEditorFromComposerEl(".o-mail-Composer"), "https://www.odoo.com");
+    await startDictation();
+    speech.say(["four"]);
+    await contains(".o-mail-Thread:count(1)").click();
+    mockDate("2023-07-31 13:01:01");
+    audio.audioProcessor.process([[new Float32Array(128)]]);
+    await waitFor(".o_notification:contains('limited to 1 minute'):count(1)");
+    speech.end();
+    await containsTextInComposer(
+        ".o-mail-Composer",
+        "Hi, one two three \uFEFF\uFEFFhttps://www.odoo.com\uFEFF\uFEFF four there"
+    );
+    await startDictation();
+    speech.say(["five"]);
+    await contains(".o-mail-ChatWindow-header [title='Fold']:count(1)").click();
+    await contains(".o-mail-ChatBubble:count(1)").click();
+    await waitFor(".o-mail-Composer-html:contains('there five'):count(1)");
+});
+
+test("dictation keeps the spoken words or switches to a voice message when it fails", async () => {
     mockVoiceRecording();
+    const speech = mockSpeechRecognition();
+    patchWorkletLoading(() => Promise.reject(new Error("unavailable")));
+    await openChatWindows("General");
+    await contains(".o-mail-Composer button[title='Dictate']:count(1)").click();
+    await waitFor(".o_notification:contains('The microphone could not be used.'):count(1)");
+    speech.end();
+    let resolveWorkletLoaded;
+    patchWorkletLoading(() => {
+        expect.step("load worklet");
+        return new Promise((resolve) => (resolveWorkletLoaded = resolve));
+    });
+    await contains(".o-mail-Composer button[title='Dictate']:count(1)").click();
+    await expect.waitForSteps(["load worklet"]);
+    speech.say(["never mind"]);
+    await press("Escape");
+    resolveWorkletLoaded();
+    await contains(".o-mail-Composer button[title='Dictate']:count(1)").click();
+    await expect.waitForSteps(["load worklet"]);
+    speech.fail("network");
+    resolveWorkletLoaded();
+    await waitFor(".o_notification:contains('Keep speaking to record a voice message.'):count(1)");
+    await waitFor(".o-mail-VoiceRecorder:count(1)");
+    await press("Escape");
+    patchWorkletLoading(() => {});
+    freezeTime();
+    await startDictation();
+    await advanceTime(SILENCE_TIMEOUT);
+    await waitFor(".o_notification:contains('heard no words'):count(1)");
+    speech.say(["too late"]);
+    speech.end();
+    await startDictation();
+    await advanceTime(SILENCE_TIMEOUT - 1);
+    speech.say(["one"]);
+    await advanceTime(SILENCE_TIMEOUT - 1);
+    speech.fail("network");
+    await waitFor(".o_notification:contains('could not be reached.'):count(1)");
+    await startDictation();
+    await press("Enter");
+    speech.fail("network");
+    await startDictation();
+    speech.say(["two"]);
+    await contains(".o-mail-VoiceDictation-tab button:count(1)").click();
+    await press("Enter");
+    await expect.waitForSteps(["upload"]);
+    await containsTextInComposer(".o-mail-Composer", "one");
+    await contains(".o-mail-Composer button[title='Dictate']:count(1)").click();
+    await waitFor(".o-mail-VoiceDictation:count(1)");
+    speech.fail("network");
+    await waitForNone(".o-mail-VoiceDictation, .o-mail-VoiceRecorder");
+});
+
+test("a composer that records with another recorder keeps its action and its editor", async () => {
+    mockVoiceRecording();
+    mockSpeechRecognition();
     patch(Composer.prototype, {
         setup() {
             super.setup();

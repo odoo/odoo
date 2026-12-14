@@ -47,7 +47,7 @@
     mask-image: linear-gradient(to left, transparent 1rem, black 3rem) /*rtl:linear-gradient(to right, transparent 1rem, black 3rem)*/;
 }
 
-.o-mail-Composer .o-mail-Composer-coreMain.o-recording .o-mail-Composer-mainActions button:disabled {
+.o-mail-Composer .o-mail-Composer-coreMain:is(.o-dictating, .o-recording) .o-mail-Composer-mainActions button:disabled {
     opacity: var(--btn-disabled-opacity);
 }
 

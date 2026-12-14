@@ -119,6 +119,8 @@ class SilentAudioContext extends AudioContext {
     }
 }
 
+const ActualSpeechRecognition = window.SpeechRecognition;
+
 before(prepareRegistriesWithCleanup);
 // The records keep the store of the last test in a static
 after(() => (Record.store = undefined));
@@ -641,6 +643,9 @@ function preventActualMediaUsage() {
     if (window.AudioContext === AudioContext) {
         // not already mocked by the test, e.g. with `patchVoiceMessageAudio`
         patch(window, { AudioContext: SilentAudioContext });
+    }
+    if (window.SpeechRecognition === ActualSpeechRecognition) {
+        patch(window, { SpeechRecognition: undefined, webkitSpeechRecognition: undefined });
     }
 }
 
@@ -1305,6 +1310,34 @@ export function mockVoiceRecording(options) {
     patch(patchable, { makeFile: () => file });
     patchVoicePlayerFile("/mail/static/src/audio/call-invitation.mp3");
     return { audio: patchVoiceMessageAudio(), media: mockGetMedia(options) };
+}
+
+export function mockSpeechRecognition() {
+    let session;
+    patch(window, {
+        SpeechRecognition: class {
+            constructor() {
+                session = this;
+            }
+            abort() {}
+            start() {}
+            stop() {}
+        },
+    });
+    const toResults = (transcripts, isFinal) =>
+        transcripts.map((transcript) => Object.assign([{ transcript }], { isFinal }));
+    return {
+        end: () => session.onend(),
+        fail(error) {
+            session.onerror({ error });
+            session.onend();
+        },
+        say(finals, pending = []) {
+            session.onresult({
+                results: [...toResults(finals, true), ...toResults(pending, false)],
+            });
+        },
+    };
 }
 
 export function mockPermissionsPrompt() {
