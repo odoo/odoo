@@ -15,7 +15,6 @@ IGNORE_MODEL_NAMES_DISPLAY_NAME = {
     'test_orm.attachment',
     'payment.link.wizard',
     'account.multicurrency.revaluation.wizard',
-    'account_followup.manual_reminder',
     'product.fetch.image.wizard',
 }
 
