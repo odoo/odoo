@@ -472,7 +472,7 @@ def human_size(sz: float | str) -> str | typing.Literal[False]:
     if isinstance(sz, str):
         sz=len(sz)
     s, i = float(sz), 0
-    while s >= 1024 and i < len(units)-1:
+    while round(s, 2) >= 1024 and i < len(units) - 1:
         s /= 1024
         i += 1
     return "%0.2f %s" % (s, units[i])
