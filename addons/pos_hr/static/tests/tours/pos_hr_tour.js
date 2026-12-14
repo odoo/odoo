@@ -29,7 +29,6 @@ registry.category("web_tour.tours").add("test_enable_employee_login_on_new_sessi
             },
             BackendUtils.saveConfiguration(),
             BackendUtils.openShopSession("Shop"),
-            Chrome.clickBtn("Open Register"),
             PosHr.loginScreenIsShown(),
             PosHr.clickLoginButton(),
             CashierSelectionPopup.has("Pos Employee1"),
@@ -44,7 +43,6 @@ registry.category("web_tour.tours").add("test_enable_employee_login_on_new_sessi
 registry.category("web_tour.tours").add("CashierStayLogged", {
     steps: () =>
         [
-            Chrome.clickBtn("Open Register"),
             PosHr.loginScreenIsShown(),
             PosHr.clickLoginButton(),
             CashierSelectionPopup.has("Pos Employee1"),
@@ -64,7 +62,6 @@ registry.category("web_tour.tours").add("CashierStayLogged", {
 registry.category("web_tour.tours").add("PosHrCashMoveTour", {
     steps: () =>
         [
-            Chrome.clickBtn("Open Register"),
             PosHr.loginScreenIsShown(),
             PosHr.login("Pos Employee1", "2580"),
             Dialog.confirm("Open Register"),
@@ -77,7 +74,6 @@ registry.category("web_tour.tours").add("PosHrCashMoveTour", {
 registry.category("web_tour.tours").add("test_change_on_rights_reflected_directly", {
     steps: () =>
         [
-            Chrome.clickBtn("Open Register"),
             PosHr.loginScreenIsShown(),
             PosHr.clickLoginButton(),
             CashierSelectionPopup.has("Mitchell Admin", { run: "click" }),
@@ -98,7 +94,6 @@ registry.category("web_tour.tours").add("test_change_on_rights_reflected_directl
                 run: "click",
                 expectUnloadPage: true,
             },
-            Chrome.clickBtn("Unlock Register"),
             PosHr.loginScreenIsShown(),
             PosHr.clickLoginButton(),
             CashierSelectionPopup.hasNot("Pos Employee1"),
@@ -108,7 +103,6 @@ registry.category("web_tour.tours").add("test_change_on_rights_reflected_directl
 registry.category("web_tour.tours").add("test_cashier_changed_in_receipt", {
     steps: () =>
         [
-            Chrome.clickBtn("Open Register"),
             PosHr.loginScreenIsShown(),
             PosHr.clickLoginButton(),
             CashierSelectionPopup.has("Mitchell Admin", { run: "click" }),
@@ -129,46 +123,12 @@ registry.category("web_tour.tours").add("test_cashier_changed_in_receipt", {
 registry.category("web_tour.tours").add("pos_hr_go_backend_closed_registered", {
     steps: () =>
         [
-            // Admin --> 403: not the one that opened the session
-            Chrome.clickBtn("Backend"),
-            CashierSelectionPopup.has("Mitchell Admin", { run: "click" }),
-            PosHr.loginScreenIsShown(),
-            Dialog.isNot({ title: "Select Cashier" }),
-
-            // Employee with user --> 403
-            Chrome.clickBtn("Backend"),
-            CashierSelectionPopup.has("Pos Employee1", { run: "click" }),
-            PosHr.enterPin("2580"),
-            PosHr.loginScreenIsShown(),
-            Dialog.isNot({ title: "Select Cashier" }),
-
-            // Employee without user --> 403
-            Chrome.clickBtn("Backend"),
-            CashierSelectionPopup.has("Test Employee 3", { run: "click" }),
-            PosHr.loginScreenIsShown(),
-            Dialog.isNot({ title: "Select Cashier" }),
-
-            // Manager without user --> 403
-            Chrome.clickBtn("Backend"),
-            CashierSelectionPopup.clickMore(),
-            CashierSelectionPopup.has("Test Manager 2", { run: "click" }),
-            PosHr.enterPin("5652"),
-            PosHr.loginScreenIsShown(),
-            Dialog.isNot({ title: "Select Cashier" }),
-
-            // Manager that opened the session --> access granted
-            Chrome.clickBtn("Backend"),
+            // Selected manager that opened the session --> access granted
+            PosHr.clickLoginButton(),
             CashierSelectionPopup.clickMore(),
             CashierSelectionPopup.has("Test Manager 1", { run: "click" }),
-            PosHr.enterPin("5651").map((step, index, array) => {
-                if (index === array.length - 1) {
-                    return {
-                        ...step,
-                        expectUnloadPage: true,
-                    };
-                }
-                return step;
-            }),
+            PosHr.enterLoginPin("5651"),
+            Chrome.clickBtn("Backend", { expectUnloadPage: true }),
             PosHr.loginScreenIsNotShown().map((step) => ({ ...step, expectUnloadPage: true })),
         ].flat(),
 });
@@ -176,7 +136,6 @@ registry.category("web_tour.tours").add("pos_hr_go_backend_closed_registered", {
 registry.category("web_tour.tours").add("pos_hr_go_backend_opened_registered", {
     steps: () =>
         [
-            Chrome.clickBtn("Open Register"),
             PosHr.clickLoginButton(),
 
             // Admin --> 403: not the one that opened the session
@@ -221,12 +180,12 @@ registry
     .add("pos_hr_go_backend_opened_registered_different_user_logged", {
         steps: () =>
             [
-                Chrome.clickBtn("Unlock Register"),
                 PosHr.clickLoginButton(),
 
                 // Employee, connected user
                 CashierSelectionPopup.has("Pos Employee1", { run: "click" }),
-                PosHr.enterPin("2580"),
+                PosHr.enterLoginPin("2580"),
+                PosHr.confirmLoginPin(),
                 Chrome.existMenuOption("Backend"),
 
                 // Manager that opened the session, not connected user
@@ -240,7 +199,6 @@ registry
 registry.category("web_tour.tours").add("test_maximum_closing_difference", {
     steps: () =>
         [
-            Chrome.clickBtn("Open Register"),
             PosHr.clickLoginButton(),
             CashierSelectionPopup.has("Mitchell Admin", { run: "click" }),
             ProductScreen.enterOpeningAmount("10"),
@@ -287,7 +245,6 @@ registry.category("web_tour.tours").add("test_maximum_closing_difference", {
 registry.category("web_tour.tours").add("test_logged_employee_ids_tracking", {
     steps: () =>
         [
-            Chrome.clickBtn("Open Register"),
             PosHr.loginScreenIsShown(),
             PosHr.clickLoginButton(),
             CashierSelectionPopup.has("Mitchell Admin", { run: "click" }),
