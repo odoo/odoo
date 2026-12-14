@@ -5342,6 +5342,40 @@ class TestAccountMoveOutInvoiceOnchanges(AccountTestInvoicingCommon):
             'label': 'product_a',
         }])
 
+    def test_posted_line_description_keeps_product_name(self):
+        """Posted lines store the product name in their description, so it isn't affected by
+        later changes to the product.
+        """
+        self.product_a.write({'default_code': 'PA', 'description_sale': 'Sale description'})
+        self.product_b.description_sale = False
+        invoice = self.init_invoice('out_invoice', products=self.product_a + self.product_b)
+        self.assertRecordValues(invoice.invoice_line_ids, [
+            {'name': 'Sale description', 'label': '[PA] product_a\nSale description'},
+            {'name': False, 'label': 'product_b'},
+        ])
+
+        posted_lines_values = [
+            {
+                'name': '[PA] product_a\nSale description',
+                'label': '[PA] product_a\nSale description',
+            },
+            {'name': 'product_b', 'label': 'product_b'},
+        ]
+        invoice.action_post()
+        self.assertRecordValues(invoice.invoice_line_ids, posted_lines_values)
+        self.assertEqual(
+            invoice.invoice_line_ids.with_context(display_default_code=False).mapped('label'),
+            ['product_a\nSale description', 'product_b'],
+            "The stored product name shouldn't be repeated in a label without internal reference",
+        )
+
+        invoice.button_draft()
+        invoice.action_post()
+        self.assertRecordValues(invoice.invoice_line_ids, posted_lines_values)
+
+        self.product_a.name = 'renamed_product_a'
+        self.assertEqual(invoice.invoice_line_ids[0].name, '[PA] product_a\nSale description')
+
     def test_out_invoice_fiscal_position_branch_taxes(self):
         """Price should be recomputed when tax inclusion changes via fiscal position"""
         # Create price-included taxes

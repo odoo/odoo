@@ -1,5 +1,5 @@
 import { describe, expect, test } from "@odoo/hoot";
-import { setInputFiles } from "@odoo/hoot-dom";
+import { queryAllTexts, setInputFiles } from "@odoo/hoot-dom";
 import {
     contains,
     defineModels,
@@ -70,7 +70,32 @@ class AccountPaymentTermLine extends models.Model {
     ];
 }
 
-defineModels([AccountPaymentTerm, AccountPaymentTermLine, Partner]);
+class Product extends models.Model {
+    name = fields.Char();
+
+    _records = [{ id: 1, name: "[PA] Product A" }];
+}
+
+class InvoiceLine extends models.Model {
+    _name = "invoice_line";
+
+    product_id = fields.Many2one({ relation: "product" });
+    name = fields.Text();
+    label = fields.Text();
+
+    _records = [
+        // Posted line, description holding the product name
+        { id: 1, product_id: 1, name: "[PA] Product A\nDesc", label: "[PA] Product A\nDesc" },
+        // Draft line, description without the product name
+        { id: 2, product_id: 1, name: "Desc", label: "[PA] Product A\nDesc" },
+        // Posted line of a product renamed afterwards
+        { id: 3, product_id: 1, name: "Old Name\nDesc", label: "[PA] Product A\nOld Name\nDesc" },
+        // Line without product
+        { id: 4, name: "[PA] Product A\nDesc", label: "[PA] Product A\nDesc" },
+    ];
+}
+
+defineModels([AccountPaymentTerm, AccountPaymentTermLine, InvoiceLine, Partner, Product]);
 defineMailModels();
 
 describe("AccountFileUploader", () => {
@@ -184,5 +209,27 @@ describe("PaymentTermsLineWidget", () => {
         await contains(".o_data_row .o_data_cell").click();
         // make sure the new record is still there
         expect(".o_data_row").toHaveCount(4);
+    });
+});
+
+describe("AccountDescriptionText", () => {
+    test("description hides the product name it holds", async () => {
+        await mountView({
+            type: "list",
+            resModel: "invoice_line",
+            arch: `
+                <list>
+                    <field name="product_id"/>
+                    <field name="name" widget="account_description_text"/>
+                </list>
+            `,
+        });
+
+        expect(queryAllTexts(".o_data_cell[name=name]", { inline: true })).toEqual([
+            "Desc",
+            "Desc",
+            "Old Name Desc",
+            "[PA] Product A Desc",
+        ]);
     });
 });

@@ -233,7 +233,7 @@ class AccountEdiXmlUBL20(models.AbstractModel):
         for base_line in base_lines:
             # Allow retrieving the invoice line from the base_line.
             base_line['_invoice_line'] = base_line['record']
-            line_name = base_line['record'] and base_line['record'].name
+            line_name = base_line.get('name', base_line['record'] and base_line['record'].name)
             base_line['_line_name'] = line_name and line_name.replace('\n', ' ')
 
             # Allow retrieving some custom values coming from manipulations of base lines.

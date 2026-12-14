@@ -535,11 +535,12 @@ class AccountEdiXmlUBLMyInvoisMY(models.AbstractModel):
     def _add_myinvois_document_line_item_nodes(self, line_node, vals):
         self._add_document_line_item_nodes(line_node, vals)
 
-        record = vals['base_line']['record']
-        if record and record.name:
-            line_name = record.name and record.name.replace('\n', ' ')
+        base_line = vals['base_line']
+        record = base_line['record']
+        if record and (description := base_line.get('name', record.name)):
+            line_name = description.replace('\n', ' ')
         else:
-            line_name = vals['base_line'].get('line_name', '')
+            line_name = base_line.get('line_name', '')
         if line_name:
             line_node['cac:Item']['cbc:Description']['_text'] = line_name
             if not line_node['cac:Item']['cbc:Name']['_text']:

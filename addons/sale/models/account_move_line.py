@@ -240,7 +240,7 @@ class AccountMoveLine(models.Model):
 
         return {
             "order_id": order.id,
-            "name": self.name,
+            "name": self._get_description(),
             "sequence": last_sequence,
             "price_unit": price,
             "tax_ids": [x.id for x in taxes],

@@ -6,8 +6,9 @@
             <t t-set="line" t-value="base_line['record']"/>
             <DatiBeniServizi>
                 <Descrizione>
-                    <t t-out="format_alphanumeric(line.name, 1000)"/>
-                    <t t-if="not line.name" t-out="'NO NAME'"/>
+                    <t t-set="line_description" t-value="line._get_description()"/>
+                    <t t-out="format_alphanumeric(line_description, 1000)"/>
+                    <t t-if="not line_description" t-out="'NO NAME'"/>
                 </Descrizione>
                 <Importo t-out="format_monetary(line.price_total, currency)"/>
                 <DatiIVA>

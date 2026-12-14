@@ -1697,7 +1697,7 @@ class AccountMove(models.Model):
             'rate': self._get_product_base_line_currency_rate(product_line),
             'sign': sign,
             'special_mode': False if is_invoice else 'total_excluded',
-            'name': product_line.name,
+            'name': product_line._get_description(),
         }
 
         computation_key = (product_line.extra_tax_data or {}).get('computation_key', '')
@@ -6378,6 +6378,10 @@ class AccountMove(models.Model):
             lock_dates = move._get_violated_lock_dates(move.date, affects_tax_report)
             if lock_dates:
                 move.date = move._get_accounting_date(move._get_accounting_date_source(), affects_tax_report, lock_dates=lock_dates)
+
+        # Done before creating the analytic lines so they get the same description.
+        invoices_to_post = to_post.filtered(lambda move: move.is_invoice(include_receipts=True))
+        invoices_to_post.invoice_line_ids._store_product_name_in_description()
 
         # Create the analytic lines in batch is faster as it leads to less cache invalidation.
         to_post.line_ids._create_analytic_lines()

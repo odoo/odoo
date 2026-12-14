@@ -700,17 +700,48 @@ class AccountMoveLine(models.Model):
                 line.label = line.name
                 continue
 
-            product_with_context = line.product_id.with_context(
+            description = line._get_description()
+            product_name = line.product_id.with_context(
                 lang=line.move_id._get_lang(),
                 display_default_code=self.env.context.get("display_default_code", True),
+            ).display_name
+            line.label = f"{product_name}\n{description}" if description else product_name
+
+    def _get_description(self):
+        """Return the description of the line, without the product name it holds once posted.
+
+        Use it when the product name is already displayed separately, e.g. in EDI documents.
+        """
+        self.ensure_one()
+        if not self.product_id or not self.name:
+            return self.name
+
+        # The product name is always stored with its internal reference.
+        product = self.product_id.with_context(
+            lang=self.move_id._get_lang(),
+            display_default_code=True,
+        )
+        first_line, _sep, other_lines = self.name.partition("\n")
+        if first_line == product.display_name:
+            return other_lines or False
+        return self.name
+
+    def _store_product_name_in_description(self):
+        """Store the product name in the description of product lines.
+
+        The label of a line is computed from the current product name, which can be changed at any
+        time. Posted entries must permanently hold the description they display, so the label is
+        stored in the description when posting.
+        """
+        lines = self.with_context(display_default_code=True).filtered(
+            lambda line: (
+                line.display_type == 'product'
+                and line.product_id
+                and line.label != line.name
             )
-            if not line.name:
-                line.label = product_with_context.display_name
-            elif line.name.splitlines()[0] == product_with_context.display_name:
-                # If description already holds the product name, use it as label
-                line.label = line.name
-            else:
-                line.label = product_with_context.display_name + "\n" + line.name
+        )
+        for label, lines_with_label in lines.grouped('label').items():
+            lines_with_label.name = label
 
     def _inverse_label(self):
         for line in self:

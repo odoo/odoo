@@ -601,7 +601,7 @@ class L10nInEwaybill(models.Model):
         line_details = {
             'productName': line.product_id.name[:100] if line.product_id else "",
             'hsnCode': extract_digits(line.l10n_in_hsn_code),
-            'productDesc': line.name[:100] if line.name else "",
+            'productDesc': (line._get_description() or "")[:100],
             'quantity': line.quantity,
             'qtyUnit': line.product_uom_id.l10n_in_code and line.product_uom_id.l10n_in_code.split('-')[0] or 'OTH',
             'taxableAmount': round_value(line.balance * sign),

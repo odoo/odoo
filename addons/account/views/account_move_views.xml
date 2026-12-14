@@ -1330,7 +1330,7 @@
                                                 placeholder="Enter a description"
                                                 decoration-it="display_type == 'product' and product_id"
                                                 optional="show"
-                                                widget="text"
+                                                widget="account_description_text"
                                             />
                                             <field
                                                 name="label"
@@ -1478,7 +1478,7 @@
                                                 <label for="name" string="Section" invisible="display_type != 'line_section'"/>
                                                 <label for="name" string="Subsection" invisible="display_type != 'line_subsection'"/>
                                                 <label for="name" string="Note" invisible="display_type != 'line_note'"/>
-                                                <field name="name" widget="text" nolabel="1"/>
+                                                <field name="name" widget="account_description_text" nolabel="1"/>
                                                 <field name="quantity"/>
                                                 <field name="product_uom_id" groups="uom.group_uom" widget="many2one_uom"/>
                                                 <field name="price_unit"/>
