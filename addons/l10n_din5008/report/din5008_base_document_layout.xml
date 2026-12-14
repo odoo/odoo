@@ -6,11 +6,11 @@
                 <div class="information_block" t-if="company and company._name=='base.document.layout'">
                     <table>
                         <tr>
-                            <td>Invoice No.:</td>
+                            <td>No.:</td>
                             <td>INV/<t t-out="company.l10n_din5008_invoice_date.year"/>/12345</td>
                         </tr>
                         <tr>
-                            <td>Invoice Date:</td>
+                            <td>Date:</td>
                             <td><t t-out="company.l10n_din5008_invoice_date" t-options="{'widget': 'date', 'format': 'dd.MM.yyyy'}"/></td>
                         </tr>
                         <tr>
