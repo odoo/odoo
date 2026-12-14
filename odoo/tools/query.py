@@ -89,8 +89,13 @@ class Query:
         self._tables[alias] = table if table is not None else SQL.identifier(alias)
         self._ids = self._ids and None
 
-    def add_join(self, kind: str, alias: str, table: str | SQL | None, condition: SQL):
-        """ Add a join clause with the given alias, table and condition. """
+    def add_join(self, kind: str, alias: str, table: str | SQL | None, condition: SQL, *, first: bool = False):
+        """ Add a join clause with the given alias, table and condition.
+
+        :param first: put the join before the other joins of the query; its
+            condition may then only refer to the tables of the query, not to
+            the aliases of other joins
+        """
         sql_kind = _SQL_JOINS.get(kind.upper())
         assert sql_kind is not None, f"Invalid JOIN type {kind!r}"
         assert alias not in self._tables, f"Alias {alias!r} already used"
@@ -101,7 +106,10 @@ class Query:
         if alias in self._joins:
             assert self._joins[alias] == (sql_kind, table, condition)
         else:
-            self._joins[alias] = (sql_kind, table, condition)
+            if first:
+                self._joins = {alias: (sql_kind, table, condition), **self._joins}
+            else:
+                self._joins[alias] = (sql_kind, table, condition)
             self._ids = self._ids and None
 
     def add_where(self, where_clause: str | SQL, where_params=()):

@@ -1398,12 +1398,14 @@ class Many2many(_RelationalMulti):
         except AccessError as e:
             raise AccessError(records.env._("Failed to read field %s", self) + '\n' + str(e)) from e
 
-        # join with many2many relation table
+        # join with many2many relation table; the join comes first: it keeps
+        # the lines of the records only, and PostgreSQL does not reorder the
+        # joins beyond join_collapse_limit, like the joins of record rules
         sql_id1 = SQL.identifier(self.relation, self.column1)
         sql_id2 = SQL.identifier(self.relation, self.column2)
         query.add_join('JOIN', self.relation, None, SQL(
             "%s = %s", sql_id2, SQL.identifier(comodel._table, 'id'),
-        ))
+        ), first=True)
         query.add_where(SQL("%s IN %s", sql_id1, tuple(records.ids)))
 
         # retrieve pairs (record, line) and group by record

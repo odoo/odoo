@@ -487,6 +487,42 @@ class TestSearchRelated(TransactionCase):
         """]):
             model.search([('foo_name', '=', 'a')])
 
+    def test_read_many2many_joins_relation_first(self):
+        """ The relation table comes before the joins of the record rules of
+        the comodel: PostgreSQL does not reorder joins beyond
+        join_collapse_limit, and would read the whole comodel table first. """
+        self.env['ir.rule'].create({
+            'name': 'related_foo_bar',
+            'model_id': self.env['ir.model']._get('test_orm.related_foo').id,
+            'domain_force': "[('bar_id.name', '!=', 'secret')]",
+        })
+        bar = self.env['test_orm.related_bar'].create({'name': 'public'})
+        foo = self.env['test_orm.related_foo'].create({'name': 'foo', 'bar_id': bar.id})
+        record = self.env['test_orm.related'].create({'foo_ids': [Command.link(foo.id)]})
+        record = record.with_user(self.env.ref('base.user_admin'))
+        # warmup
+        record.invalidate_recordset()
+        record.foo_ids
+        record.invalidate_recordset()
+
+        with self.assertQueries(["""
+            SELECT "test_orm_related_test_orm_related_foo_rel"."test_orm_related_id",
+                   "test_orm_related_test_orm_related_foo_rel"."test_orm_related_foo_id"
+            FROM "test_orm_related_foo"
+            JOIN "test_orm_related_test_orm_related_foo_rel"
+                ON ("test_orm_related_test_orm_related_foo_rel"."test_orm_related_foo_id" = "test_orm_related_foo"."id")
+            LEFT JOIN "test_orm_related_bar" AS "test_orm_related_foo__bar_id"
+                ON ("test_orm_related_foo"."bar_id" = "test_orm_related_foo__bar_id"."id")
+            WHERE ((
+                "test_orm_related_foo"."bar_id" IS NOT NULL
+                AND "test_orm_related_foo__bar_id"."id" IS NOT NULL
+                AND ("test_orm_related_foo__bar_id"."name" NOT IN %s OR "test_orm_related_foo__bar_id"."name" IS NULL)
+            ) AND "test_orm_related_foo"."id" < %s)
+            AND "test_orm_related_test_orm_related_foo_rel"."test_orm_related_id" IN %s
+            ORDER BY "test_orm_related_foo"."id"
+        """]):
+            self.assertEqual(record.foo_ids, foo)
+
     def test_related_many2one(self):
         model = self.env['test_orm.related'].with_user(self.env.ref('base.user_admin'))
 
