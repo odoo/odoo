@@ -406,8 +406,8 @@ no application IDs or old source history were recreated. New review branch:
 `feature/mg-mms19-sp08-hardening-verification`.
 
 
-Followup [PR12](https://github.com/yalnajjar2/odoo1/pull/12) targets the actual
-owner-merged19.0 baseline and is mergeable without conflicts. Eight remote CI
+Followup [PR12](https://github.com/yalnajjar2/odoo1/pull/12) was merged into19.0
+as46cffd83719. The development agent did not execute that merge. Eight remote CI
 workflows passed on58a3f1fb6fffe3cf4a8d5b1a9aedb9e264aac369. Later documentation
 updates retain identical application/validation code; no production merge or
 release is performed by the agent. The whole claims phase remains In Progress.

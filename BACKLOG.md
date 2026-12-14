@@ -55,3 +55,9 @@ Next remaining SP08 work: full commercial claim submission/dispute/agreement,
 explicit authorized native accounting recognition and settlement links, time-bar
 escalation and non-laytime claim subtypes. Preserve reviewed counting snapshots;
 calculated amounts must never become an implicit ledger or automatic invoice.
+
+
+Before the full claims financial slice, expose the inherited department/risk/
+budget review context in native statement forms and retain explicit governance
+context when preparing revised versions. This additional UI/context coverage
+is outside the currently verified calculation acceptance.

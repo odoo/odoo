@@ -70,3 +70,5 @@ and [limitations](28_KNOWN_LIMITATIONS.md).
 
 
 Review [PR12](https://github.com/yalnajjar2/odoo1/pull/12). No owner acceptance or production deployment is inferred.
+
+PR12 was merged into19.0 as46cffd83719. This is a source merge, not Enterprise/Odoo.sh or production deployment acceptance.

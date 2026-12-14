@@ -144,3 +144,12 @@ prior-source/PDF preservation). Evidence is in docs/evidence/sp08-ci-result.json
 Keep the complete SP08 phase In Progress: remaining claims dispute/agreement,
 recognition/settlement and time-bar scope are not implemented. The19-addon
 package covers only the explicitly Verified reviewed-calculation subset.
+
+
+PR12 was merged into19.0 as46cffd83719 after the eight green workflows. The
+agent did not execute the merge. Documentation/remote-CI evidence continues on
+docs/mg-mms19-sp08-delivery-evidence, preserving identical app sourcefaec1186.
+Next implementation must continue the remaining SP08 claims lifecycle from this
+base; do not relabel the complete phase as finished or jump over financial
+recognition/settlement requirements. The current package is the reviewed
+calculation subset with explicit phase_status In Progress.
