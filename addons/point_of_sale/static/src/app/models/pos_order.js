@@ -1008,11 +1008,10 @@ export class PosOrder extends Base {
         );
 
         if (newPartner) {
-            newPartnerFiscalPosition = newPartner.property_account_position_id
-                ? this.models["account.fiscal.position"].find(
-                      (position) => position.id === newPartner.property_account_position_id?.id
-                  )
-                : defaultFiscalPosition;
+            const partnerFiscalPosition = this.config.fiscal_position_ids.find(
+                (position) => position.id === newPartner.property_account_position_id?.id
+            );
+            newPartnerFiscalPosition = partnerFiscalPosition || defaultFiscalPosition;
             newPartnerPricelist =
                 this.config.available_pricelist_ids.find(
                     (pricelist) => pricelist.id === newPartner.property_product_pricelist?.id
