@@ -930,7 +930,9 @@ class TestMultistepManufacturingWarehouse(TestMrpCommon):
 
     def test_update_mo_from_bom_forecast(self):
         self.warehouse_1.manufacture_steps = 'pbm_sam'
-        self.env['stock.quant']._update_available_quantity(self.product_2, self.warehouse_1.lot_stock_id, 10)
+        # product_2 is in Units, its BoM line in Dozens
+        self.bom_1.bom_line_ids[0].uom_id = self.uom_dozen
+        self.env['stock.quant']._update_available_quantity(self.product_2, self.warehouse_1.lot_stock_id, 48)
         self.env['stock.quant']._update_available_quantity(self.product_3, self.warehouse_1.lot_stock_id, 20)
         mo = self.env['mrp.production'].create({
             'bom_id': self.bom_1.id,
@@ -938,7 +940,7 @@ class TestMultistepManufacturingWarehouse(TestMrpCommon):
         })
         mo.action_confirm()
         self.assertEqual(self.product_1.virtual_available, -4)
-        self.assertEqual(self.product_2.virtual_available, 8)
+        self.assertEqual(self.product_2.virtual_available, 24)
         rr = self.env['stock.warehouse.orderpoint'].create({
             'name': 'John Cutter RR',
             'product_id': self.product_1.id,
@@ -956,11 +958,11 @@ class TestMultistepManufacturingWarehouse(TestMrpCommon):
         mo.action_update_bom()
         self.assertEqual(rr.qty_forecast, 0)
         self.assertEqual(self.product_1.virtual_available, 0)
-        self.assertEqual(self.product_2.virtual_available, 7)
+        self.assertEqual(self.product_2.virtual_available, 12)
         self.assertEqual(self.product_3.virtual_available, 15)
         pre_prod_pick = mo.picking_ids.filtered(lambda p: p.picking_type_id == mo.warehouse_id.pbm_type_id)
         self.assertRecordValues(pre_prod_pick.move_ids, [
-            {'product_id': self.product_2.id, 'product_uom_qty': 3, 'product_qty_available': 10},
+            {'product_id': self.product_2.id, 'product_uom_qty': 3, 'product_qty_available': 48},
             {'product_id': self.product_1.id, 'product_uom_qty': 0, 'product_qty_available': 0},
             {'product_id': self.product_3.id, 'product_uom_qty': 5, 'product_qty_available': 20},
         ])
