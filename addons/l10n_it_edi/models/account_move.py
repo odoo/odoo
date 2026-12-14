@@ -1154,11 +1154,12 @@ class AccountMove(models.Model):
             ('amount_type', '=', 'percent'),
         ] + (extra_domain or [])
 
-        # We suppose we're importing a file that comes in as a customer invoice where the sale tax will be 0%.
+        # When importing a vendor bill, the supplier issued it with a 0% sale tax.
         # To retrieve the correct purchase tax, we examine the sale tax's l10n_it_exempt_reason.
         # We determine whether the l10n_it_exempt_reason is specific to reverse charge.
+        # On a customer invoice, the 0% sale tax itself is the one we look for.
         reversed_tax_tag = self._l10n_it_edi_exempt_reason_tag_mapping().get(l10n_it_exempt_reason, '')
-        if not reversed_tax_tag:
+        if self.is_sale_document() or not reversed_tax_tag:
             # Normal VAT taxes have a known percentage and generally have all positive repartition lines
             domain += [('amount', '=', percentage), ('l10n_it_exempt_reason', '=', l10n_it_exempt_reason)]
             taxes = self.env['account.tax'].search(domain).filtered(
