@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from odoo import Command
 from odoo.tests import tagged, Form, HttpCase
 
 @tagged('-at_install', 'post_install')
@@ -34,10 +35,44 @@ class SkillsTestUI(HttpCase):
         self.start_tour("/odoo", 'hr_skills_tour', login='admin')
 
     def test_ui2(self):
+        # Exercise the onchange that enforces a single default_level when toggling boolean_toggle_load
+        skill_type_draft = self.env['hr.skill.type'].new({
+            'name': 'Cooking Skill',
+            'skill_ids': [Command.create({'name': 'Macaroon'})],
+            'skill_level_ids': [
+                Command.create({'name': 'Beginner', 'default_level': True, 'technical_is_new_default': True}),
+            ],
+        })
+        skill_type_draft._onchange_skill_level_ids()
+        self.assertEqual(skill_type_draft.skill_level_ids.filtered('default_level').mapped('name'), ['Beginner'])
 
-        self.start_tour("/odoo", 'hr_skills_type_tour', login='admin')
-        skill_type_id = self.env['hr.skill.type'].search([('name', '=', 'Cooking Skill')]).id
-        self.assertTrue(self.env['hr.skill.level'].search([
-            ('default_level', '=', True),
-            ('skill_type_id', '=', skill_type_id)
-        ]).name, "Intermediate")
+        for level_name in ('Intermediate', 'Expert'):
+            skill_type_draft.skill_level_ids |= self.env['hr.skill.level'].new({
+                'name': level_name,
+                'default_level': True,
+                'technical_is_new_default': True,
+            })
+            skill_type_draft._onchange_skill_level_ids()
+            self.assertEqual(skill_type_draft.skill_level_ids.filtered('default_level').mapped('name'), [level_name])
+
+        beginner_draft, intermediate_draft, _expert_draft = skill_type_draft.skill_level_ids
+        for level_draft in (beginner_draft, intermediate_draft):
+            level_draft.update({'default_level': True, 'technical_is_new_default': True})
+            skill_type_draft._onchange_skill_level_ids()
+            self.assertEqual(skill_type_draft.skill_level_ids.filtered('default_level'), level_draft)
+        self.assertFalse(intermediate_draft.technical_is_new_default)
+
+        # saved skill type: a single default level, the last one set
+        with Form(self.env['hr.skill.type']) as skill_type_form:
+            skill_type_form.name = 'Cooking Skill'
+            with skill_type_form.skill_ids.new() as skill:
+                skill.name = 'Macaroon'
+            for level_name in ('Beginner', 'Intermediate', 'Expert'):
+                with skill_type_form.skill_level_ids.new() as level:
+                    level.name = level_name
+                    level.default_level = True
+        skill_type = skill_type_form.save()
+        levels = skill_type.skill_level_ids.grouped('name')
+        levels['Beginner'].default_level = True
+        levels['Intermediate'].default_level = True
+        self.assertEqual(skill_type.skill_level_ids.filtered('default_level').name, "Intermediate")
