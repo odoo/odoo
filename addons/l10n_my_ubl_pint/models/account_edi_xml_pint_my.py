@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import models, _
+from odoo.tools.misc import str2bool
 
 
 class AccountEdiXmlPint_My(models.AbstractModel):
@@ -19,6 +20,14 @@ class AccountEdiXmlPint_My(models.AbstractModel):
     def _get_customization_id(self, process_type='billing'):
         if process_type == 'billing':
             return 'urn:peppol:pint:billing-1@my-1'
+
+    def _export_invoice(self, invoice):
+        # EXTENDS account.edi.xml.ubl_bis3
+        # Use the export built on the PINT layer (account.edi.ubl_pint_my) by default,
+        # unless the 'l10n_my_ubl_pint.use_pint' param is set to False (BIS 3 based export).
+        if str2bool(self.env['ir.config_parameter'].sudo().get_param('l10n_my_ubl_pint.use_pint', True), default=True):
+            return self.env['account.edi.ubl_pint_my']._export_invoice(invoice)
+        return super()._export_invoice(invoice)
 
     # -------------------------------------------------------------------------
     # EXPORT: Templates
