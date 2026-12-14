@@ -554,6 +554,30 @@ test("receive a message that is not linked to thread", async () => {
     await contains(".o-mail-MessageInCard:has(:text('needaction message'))");
 });
 
+test("notification card shows the priority of its document", async () => {
+    const pyEnv = await startServer();
+    pyEnv["res.users"].write(serverState.userId, { notification_type: "inbox" });
+    const fakeId = pyEnv["res.fake"].create({ name: "Urgent request", priority: "2" });
+    const messageId = pyEnv["mail.message"].create({
+        body: "not empty",
+        model: "res.fake",
+        needaction: true,
+        res_id: fakeId,
+    });
+    pyEnv["mail.notification"].create({
+        mail_message_id: messageId,
+        notification_status: "sent",
+        notification_type: "inbox",
+        res_partner_id: serverState.partnerId,
+    });
+    await start();
+    await openDiscuss(MENU_ACTIVE_IDS.NOTIFICATION);
+    await contains(
+        ".o-mail-MessageInCard:has(:text('Urgent request')) [title='High priority'] .o-mail-priority-star",
+        { count: 2 }
+    );
+});
+
 test("basic rendering: sidebar", async () => {
     const pyEnv = await startServer();
     pyEnv["res.users"].write(serverState.userId, { notification_type: "inbox" });
