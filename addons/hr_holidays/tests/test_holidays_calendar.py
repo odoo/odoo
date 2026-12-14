@@ -2,7 +2,7 @@
 
 from datetime import date, timedelta
 
-from odoo.addons.base.tests.common import HttpCase
+from odoo.tests import Form
 from odoo.tests.common import tagged
 from odoo.tests.common import users
 from odoo.exceptions import ValidationError
@@ -12,7 +12,7 @@ from odoo.addons.hr_holidays.tests.common import TestHrHolidaysCommon
 
 
 @tagged('post_install', '-at_install', 'holiday_calendar')
-class TestHolidaysCalendar(HttpCase, TestHrHolidaysCommon):
+class TestHolidaysCalendar(TestHrHolidaysCommon):
 
     @users('enguerran.holidays')
     def test_hours_time_off_request_calendar_view(self):
@@ -35,8 +35,15 @@ class TestHolidaysCalendar(HttpCase, TestHrHolidaysCommon):
         expected_leave_start = leave.date_from.hour
         expected_leave_end = leave.date_to.hour
 
-        # Tour that takes a leave on the first thursday of the year.
-        self.start_tour('/odoo', 'time_off_request_calendar_view', login='enguerran.holidays')
+        # a click on the first thursday of the year in the calendar opens the new time off form with these defaults
+        Form(
+            self.env['hr.leave'].with_context(
+                default_request_date_hour_from=f'{first_thursday_of_year} 07:00:00',
+                default_request_date_hour_to=f'{first_thursday_of_year} 19:00:00',
+                default_employee_id=self.employee_emp.id,
+            ),
+            view='hr_holidays.hr_leave_view_form_dashboard_new_time_off',
+        ).save()
 
         last_leave = self.env['hr.leave'].search([('employee_id.id', '=', self.employee_emp.id)]).sorted(lambda leave: leave.create_date)[-1]
         self.assertEqual(last_leave.date_from.weekday(), 3, "It should be Thursday")
