@@ -84,6 +84,9 @@ class MailTrackMixin(models.AbstractModel):
         fnames = set(field_names)
         if not self or not fnames:
             return None
+        # no field that can be tracked is written: avoid reading the properties definitions
+        if fnames.isdisjoint(frozenset().union(*self._track_get_field_names_model())):
+            return None
         tracked_fnames = self._track_get_fields().intersection(fnames)
         if not tracked_fnames:
             return None
@@ -205,7 +208,16 @@ class MailTrackMixin(models.AbstractModel):
         return records_su, initial_values, trackings
 
     def _track_get_fields(self) -> set[str]:
-        """ Return the set of tracked fields names for the current model. """
+        """ Return the names of the fields tracked for at least one record of
+        ``self``. Properties fields are tracked depending on the definition of
+        each record: they are included when one record of ``self`` has a
+        definition with a tracked property, and never on an empty recordset.
+
+        Call it on the records to track: the result is enough to know which
+        values to save and compare, as only tracked properties are logged.
+        To get the fields tracked by a given record, e.g. to use them as its
+        changes, call it on that record only.
+        """
         model_fnames, properties_fnames = self._track_get_field_names_model()
         tracked_fnames = set(model_fnames)
 
