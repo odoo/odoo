@@ -129,7 +129,7 @@ class TestPeppolMessageResponse(TestPeppolMessage):
         all_peppol_responses = self.env['account.peppol.response'].search([])
         self.assertEqual(len(all_peppol_responses), 1)
 
-    @mock_lookup_success('0208:2718281828')
+    @mock_lookup_success('0208:0271828182')
     def test_check_partner_endpoint_unchanged_documents(self):
         """ Test that we don't write on a partner or its contacts if the supported documents haven't changed. """
         self.valid_partner.button_account_peppol_check_partner_endpoint()

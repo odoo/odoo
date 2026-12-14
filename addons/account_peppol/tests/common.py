@@ -225,7 +225,7 @@ def mock_send_response(messages: list[dict] | None = None):
 def mock_documents_retrieval(messages=None, identifier=None):
     if messages is None:
         messages = [
-            {'uuid': '11111111-1111-4111-8111-111111111111', 'direction': 'incoming', 'filename': 'incoming_invoice', 'state': 'done', 'sender': '0208:2718281828'},
+            {'uuid': '11111111-1111-4111-8111-111111111111', 'direction': 'incoming', 'filename': 'incoming_invoice', 'state': 'done', 'sender': '0208:0271828182'},
         ]
 
     all_documents_json = {
@@ -238,7 +238,7 @@ def mock_documents_retrieval(messages=None, identifier=None):
                     'state': message.get('state', 'done'),
                     'direction': message.get('direction', 'incoming'),
                     'document_type': message.get('document_type', 'Invoice'),
-                    'sender': message.get('sender', '0208:2718281828'),
+                    'sender': message.get('sender', '0208:0271828182'),
                     'receiver': '0208:0477472701',
                     'timestamp': '2022-12-30',
                     'error': 'Test error' if message.get('state') == 'error' else False,
