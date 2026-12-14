@@ -171,3 +171,17 @@ class TestPartnerRoutingFields(AccountTestInvoicingCommon):
             (partner.routing_scheme, partner.routing_endpoint, partner.routing_identifier),
             ('9925', 'BE0505665156', '9925:BE0505665156')
         )
+
+    def test_routing_endpoint_be_enterprise_number(self):
+        # [IBR-113] (PINT 1.1.4) / [PEPPOL-COMMON-R043]: a Belgian enterprise number starts with 0 or 1.
+        partner = self.env['res.partner'].create({
+            'name': "BE partner",
+            'country_id': self.env.ref('base.be').id,
+            'routing_identifier': '0208:0477472701',
+        })
+        partner.routing_identifier = '0208:1477472722'
+        self.assertEqual(partner.routing_endpoint, '1477472722')
+        # 2477472743 has a valid checksum, only its first digit is wrong.
+        for wrong_endpoint in ('2477472743', '047747270', '04774727011'):
+            with self.subTest(endpoint=wrong_endpoint), self.assertRaises(ValidationError):
+                partner.routing_identifier = f'0208:{wrong_endpoint}'
