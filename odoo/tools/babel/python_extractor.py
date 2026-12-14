@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import ast
 import tokenize
-from tokenize import COMMENT, NAME, OP, STRING, generate_tokens
+from tokenize import COMMENT, NAME, NL, OP, STRING, generate_tokens
 from typing import TYPE_CHECKING
 
 from babel.util import parse_encoding, parse_future_flags
@@ -215,6 +215,8 @@ def extract_python(
             last_name = value
             if function_stack and not function_stack[-1]['message_lineno']:
                 function_stack[-1]['message_lineno'] = lineno
+        elif token not in (NL, COMMENT):
+            last_name = None
 
         if current_fstring_start is not None and token not in {FSTRING_START, FSTRING_MIDDLE}:
             # In Python 3.12, tokens other than FSTRING_* mean the f-string is dynamic,
