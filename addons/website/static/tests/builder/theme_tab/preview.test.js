@@ -398,14 +398,19 @@ const PREVIEWED_VALUES = [
     { option: "body-line-height", value: "2", element: "p", property: "line-height", expected: "32px" },
     { option: "paragraph-margin-top", value: "20", element: "p", property: "margin-top", expected: "20px" },
     { option: "paragraph-margin-bottom", value: "30", element: "p", property: "margin-bottom", expected: "30px" },
+    { option: "headings-margin-top", value: "20", element: "h2", property: "margin-top", expected: "20px" },
+    { option: "headings-margin-bottom", value: "30", element: "h1", property: "margin-bottom", expected: "30px" },
+    { option: "btn-padding-x", value: "20", element: ".btn", property: "padding-left", expected: "20px" },
+    { option: "btn-border-radius", value: "10", element: ".btn", property: "border-top-left-radius", expected: "10px" },
 ];
 
 for (const { option, value, picker, element, property, expected } of PREVIEWED_VALUES) {
     test(`theme tab: ${option} is previewed live on the page`, async () => {
         mockThemeRpcs();
-        await setupWebsiteBuilder(`<p>Text</p><div class="shadow">Shadow</div>`, {
-            loadIframeBundles: true,
-        });
+        await setupWebsiteBuilder(
+            `<h1>Title</h1><h2>Subtitle</h2><p>Text</p><a class="btn btn-primary">Button</a><div class="shadow">Shadow</div>`,
+            { loadIframeBundles: true }
+        );
         await contains("#theme-tab").click();
         expect(`:iframe ${element}`).not.toHaveStyle({ [property]: expected });
 

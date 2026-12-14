@@ -47,6 +47,20 @@ const PALETTE_RESET_GRADIENTS = [
     "breadcrumb-gradient",
     ...[1, 2, 3, 4, 5].map((i) => `o-cc${i}-bg-gradient`),
 ];
+// The live values Bootstrap compiles: website's re-declared rules read them as
+// `--o-bs-<name>`, as web prints them (see `o-after-bootstrap`).
+const BOOTSTRAP_LIVE_VARIABLES = [
+    "headings-line-height",
+    "headings-margin-bottom",
+    "headings-font-weight",
+    "display-font-weight",
+    "lead-font-weight",
+    "font-weight-bolder",
+    "btn-font-weight",
+    ...["", "-sm", "-lg"].flatMap((size) =>
+        ["padding-y", "padding-x", "border-radius"].map((part) => `btn-${part}${size}`)
+    ),
+];
 // The values the page's CSS reads through `var(--<name>)` whatever the
 // compile: set inline on the page's root, they are previewed at once.
 const LIVE_VARIABLES = new Set([
@@ -66,6 +80,12 @@ const LIVE_VARIABLES = new Set([
     "sidebar-width",
     "logo-height",
     "menu-box-shadow-style",
+    "headings-margin-top",
+    ...["h2", "h3", "h4", "h5", "h6"].flatMap((level) =>
+        ["line-height", "margin-top", "margin-bottom"].map((part) => `${level}-${part}`)
+    ),
+    ...[1, 2, 3, 4].map((level) => `display-${level}-line-height`),
+    ...BOOTSTRAP_LIVE_VARIABLES,
 ]);
 
 /**
@@ -437,10 +457,15 @@ export class CustomizeWebsitePlugin extends Plugin {
     setLiveValues(document) {
         const style = document.documentElement.style;
         for (const name of LIVE_VARIABLES) {
-            if (name in this.liveValues) {
-                style.setProperty(`--${name}`, this.liveValues[name]);
-            } else {
-                style.removeProperty(`--${name}`);
+            const properties = BOOTSTRAP_LIVE_VARIABLES.includes(name)
+                ? [`--${name}`, `--o-bs-${name}`]
+                : [`--${name}`];
+            for (const property of properties) {
+                if (name in this.liveValues) {
+                    style.setProperty(property, this.liveValues[name]);
+                } else {
+                    style.removeProperty(property);
+                }
             }
         }
     }
