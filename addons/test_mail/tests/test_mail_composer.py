@@ -3467,20 +3467,27 @@ class TestComposerResultsMass(TestMailComposer):
         invalid_records = self.env[self.test_record._name].create([
             {'name': f'Test {customer.email}', 'customer_id': customer.id}
             for customer in invalid_partners
-        ])
+        ] + [{'name': 'Test no recipient'}])
         composer = self.env['mail.compose.message'].with_context(self._get_web_context(invalid_records)).create({})
         with self.mock_mail_gateway(mail_unlink_sent=False):
             composer._action_send_mail()
 
-        self.assertEqual(len(self._new_mails), 2, 'Should have created 1 mail.mail per record')
-        self.assertEqual(self._new_mails.mapped('state'), ['exception', 'exception'], 'All emails should be errors')
+        self.assertEqual(len(self._new_mails), 3, 'Should have created 1 mail.mail per record')
+        self.assertEqual(self._new_mails.mapped('state'), ['exception'] * 3, 'All emails should be errors')
+        notifications = self._new_mails.notification_ids
+        self.assertEqual(notifications.mapped('notification_status'), ['exception'] * 3)
         self.assertEqual(
-            self._new_mails.notification_ids.mapped('notification_status'), ['exception', 'exception'],
+            notifications.mapped('failure_type'), ['mail_email_invalid', 'mail_email_missing', 'mail_email_missing'],
+            'One email should fail because invalid, the others because missing'
         )
-        self.assertEqual(
-            self._new_mails.notification_ids.mapped('failure_type'), ['mail_email_invalid', 'mail_email_missing'],
-            'One email should fail because missing, the other because invalid'
-        )
+
+        # retry: still failing, notification of email without any recipient has
+        # no partner nor email, only its failure keeps it valid
+        self._new_mails.sudo().action_retry()
+        with self.mock_mail_gateway(mail_unlink_sent=False):
+            self.env['mail.mail'].sudo().process_email_queue()
+        self.assertEqual(notifications.mapped('notification_status'), ['exception'] * 3)
+        self.assertEqual(notifications[2].failure_type, 'mail_email_missing')
 
         composer = self.env['mail.compose.message'].with_context(self._get_web_context(invalid_records)).create({
             'auto_delete': True,
@@ -3488,8 +3495,8 @@ class TestComposerResultsMass(TestMailComposer):
         })
         with self.mock_mail_gateway(mail_unlink_sent=False):
             composer._action_send_mail()
-        self.assertEqual(len(self._new_mails), 2)
-        self.assertEqual(self._new_mails.mapped('state'), ['cancel', 'cancel'])
+        self.assertEqual(len(self._new_mails), 3)
+        self.assertEqual(self._new_mails.mapped('state'), ['cancel'] * 3)
         self.assertFalse(self._new_mails.notification_ids)
 
     @users('employee')
