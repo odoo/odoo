@@ -13,13 +13,13 @@ import logging
 import os
 import re
 from datetime import datetime, UTC
+from urllib.parse import parse_qsl, urlsplit
 from zoneinfo import ZoneInfo
 
 import babel
 import requests
 from lxml import etree, html
 from PIL import Image as I
-from werkzeug import urls
 
 from odoo import _, api, models, fields
 from odoo.exceptions import UserError, ValidationError
@@ -369,10 +369,10 @@ class IrQwebFieldImage(models.AbstractModel):
             return False
         url = element.find('img').get('src')
 
-        url_object = urls.url_parse(url)
+        url_object = urlsplit(url)
         if url_object.path.startswith('/web/image'):
             fragments = url_object.path.split('/')
-            query = url_object.decode_query()
+            query = dict(reversed(parse_qsl(url_object.query, keep_blank_values=True)))
             url_id = fragments[3].split('-')[0]
             # ir.attachment image urls: /web/image/<id>[-<checksum>][/...]
             if url_id.isdigit():
@@ -395,7 +395,7 @@ class IrQwebFieldImage(models.AbstractModel):
         return self.load_remote_url(url)
 
     def load_local_url(self, url):
-        match = self.local_url_re.match(urls.url_parse(url).path)
+        match = self.local_url_re.match(urlsplit(url).path)
         rest = match.group('rest')
 
         path = os.path.join(

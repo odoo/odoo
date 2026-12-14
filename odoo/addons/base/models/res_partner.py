@@ -13,8 +13,8 @@ from stdnum import luhn
 from stdnum.exceptions import InvalidChecksum, InvalidFormat
 from stdnum.eu import vat as eu_vat
 from stdnum.util import clean
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
-from werkzeug import urls
 
 from odoo import api, fields, models, tools, _, Command
 from odoo.exceptions import RedirectWarning, UserError, ValidationError
@@ -957,11 +957,14 @@ class ResPartner(models.Model):
             parent._update_address(addr_vals)
 
     def _clean_website(self, website):
-        url = urls.url_parse(website)
+        url = urlsplit(website)
+        if url.scheme and url.path.isdecimal() and not (url.netloc or url.query or url.fragment):
+            # ``host:port``, not a scheme
+            url = urlsplit(f'//{website}')
         if not url.scheme:
             if not url.netloc:
-                url = url.replace(netloc=url.path, path='')
-            website = url.replace(scheme='http').to_url()
+                url = url._replace(netloc=url.path, path='')
+            website = url._replace(scheme='http').geturl()
         return website
 
     @api.depends('vat')

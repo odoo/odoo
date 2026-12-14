@@ -2,9 +2,9 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from unittest.mock import patch
-from urllib.parse import parse_qsl
+from urllib.parse import parse_qsl, urlsplit
 
-from werkzeug.urls import url_parse, url_encode
+from werkzeug.urls import url_encode
 
 from odoo.addons.auth_signup.models.res_partner import ResPartner
 from odoo.addons.mail.tests.common import MailCommon
@@ -72,7 +72,7 @@ class TestPortalControllers(TestPortal):
 
         notify_url = next(gdata['button_access']['url'] for gname, _gfunc, gdata in groups if gname == 'portal_customer')
         for url in notify_url, share_url:
-            params = dict(parse_qsl(url_parse(url).query))
+            params = dict(parse_qsl(urlsplit(url).query))
             self.assertEqual(params['model'], record_notoken._name)
             self.assertEqual(params['res_id'], str(record_notoken.id))
             # signup params depend on auth_signup_uninvited
@@ -234,17 +234,17 @@ class TestPortalFlow(MailCommon, HttpCase):
         else:
             raise AssertionError('Record access URL not found')
         # build altered access_token URL for testing security
-        parsed_url = url_parse(cls.record_portal_url_auth)
+        parsed_url = urlsplit(cls.record_portal_url_auth)
         query_params = dict(reversed(parse_qsl(parsed_url.query, keep_blank_values=True)))
         cls.record_portal_hash = query_params['hash']
-        cls.record_portal_url_auth_wrong_token = parsed_url.replace(
+        cls.record_portal_url_auth_wrong_token = parsed_url._replace(
             query=url_encode({
                 **query_params,
                 'access_token': query_params['access_token'].translate(
                     str.maketrans('0123456789abcdef', '9876543210fedcba')
                 )
             }, sort=True)
-        ).to_url()
+        ).geturl()
 
         # prepare result URLs on self to ease tests
         # ------------------------------------------------------------
@@ -277,7 +277,7 @@ class TestPortalFlow(MailCommon, HttpCase):
             self.record_portal_url_auth, self.record_portal_url_auth_wrong_token,
         ):
             with self.subTest(url=url):
-                parsed = url_parse(url)
+                parsed = urlsplit(url)
                 self.assertEqual(parsed.path, '/mail/view')
                 params = dict(reversed(parse_qsl(parsed.query, keep_blank_values=True)))
                 url_params.append(params)
@@ -446,7 +446,7 @@ class TestPortalFlow(MailCommon, HttpCase):
                 '/mail/view?model=%s&res_id=%s' % (model, res_id),
                 timeout=15
             )
-            path = url_parse(response.url).path
+            path = urlsplit(response.url).path
             self.assertEqual(
                 path, '/web/login',
                 'Failed with %s - %s' % (model, res_id)
@@ -509,7 +509,7 @@ class TestPortalFlow(MailCommon, HttpCase):
             for lang_code, expected_url_prefix in lang_url_prefix_list:
                 self.customer.lang = lang_code
                 res = self.url_open(self.record_portal_url_auth)
-                self.assertEqual(url_parse(res.url).path,
+                self.assertEqual(urlsplit(res.url).path,
                                  f"{expected_url_prefix}/my/test_portal/{self.record_portal.id}")
                 self.opener.cookies.clear()
             # Logged: redirect to the backend if the user has access to the record otherwise to the portal page.
@@ -519,7 +519,7 @@ class TestPortalFlow(MailCommon, HttpCase):
                     with self.subTest(user=user.name, lang_code=lang_code):
                         self.customer.lang = lang_code
                         res = self.url_open(self.record_portal_url_auth)
-                        url_path = url_parse(res.url).path
+                        url_path = urlsplit(res.url).path
                         if has_record_backend_access:
                             self.assertEqual(url_path, f'/odoo/mail.test.portal/{self.record_portal.id}')
                         else:

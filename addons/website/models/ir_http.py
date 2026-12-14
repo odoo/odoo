@@ -17,7 +17,7 @@ from odoo.http import request
 from odoo.tools.json import scriptsafe as json_scriptsafe
 from odoo.tools.safe_eval import safe_eval
 from odoo.addons.http_routing.models import ir_http
-from odoo.addons.portal.controllers.portal import _build_url_w_params
+from odoo.tools.urls import query_update
 
 logger = logging.getLogger(__name__)
 
@@ -362,7 +362,7 @@ class IrHttp(models.AbstractModel):
                 # rewrite the url to add or fix the slug
                 redirect_to = request.env['ir.http']._url_localized(redirect_to, request.lang.code)
             return request.redirect(
-                _build_url_w_params(redirect_to, request.params),
+                query_update(redirect_to, request.params),
                 code=redirect.redirect_type,
                 local=False,  # safe because only designers can specify redirects
             )

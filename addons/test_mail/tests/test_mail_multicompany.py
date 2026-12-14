@@ -3,7 +3,7 @@
 import socket
 
 from itertools import product
-from werkzeug.urls import url_parse
+from urllib.parse import urlsplit
 
 from odoo.addons.bus.tests.common import BusResult
 from odoo.addons.mail.tests.common import MailCommon, mail_new_test_user
@@ -359,7 +359,7 @@ class TestMultiCompanyControllers(TestMailMCCommon, HttpCase):
                 self.assertEqual(response.status_code, 200)
 
                 if not login:
-                    path = url_parse(response.url).path
+                    path = urlsplit(response.url).path
                     self.assertEqual(path, '/web/login')
                     self.assertNotIn('cids', response.request._cookies)
                 else:
@@ -370,7 +370,7 @@ class TestMultiCompanyControllers(TestMailMCCommon, HttpCase):
                         # Logged into company main, try accessing record in other
                         # company -> _redirect_to_record should redirect to
                         # messaging as the user doesn't have any access
-                        parsed_url = url_parse(response.url)
+                        parsed_url = urlsplit(response.url)
                         self.assertEqual(parsed_url.path, '/odoo/action-mail.action_discuss')
                     else:
                         # Logged into company main, try accessing record in same

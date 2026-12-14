@@ -2,7 +2,9 @@
 
 import json
 
-from werkzeug.urls import url_encode, url_parse
+from urllib.parse import urlsplit
+
+from werkzeug.urls import url_encode
 
 from odoo import api, fields, models
 from odoo.exceptions import RedirectWarning, UserError, ValidationError
@@ -252,7 +254,7 @@ class PaymentProvider(models.Model):
         """
         self.ensure_one()
 
-        web_domain = url_parse(self.get_base_url()).netloc
+        web_domain = urlsplit(self.get_base_url()).netloc
         response_content = self._send_api_request(
             "POST", "apple_pay/domains", data={"domain_name": web_domain}
         )

@@ -11,7 +11,7 @@ import time
 import email.utils
 from collections.abc import Buffer
 from email.utils import getaddresses as orig_getaddresses
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlsplit
 from typing import Literal
 import html as htmllib
 
@@ -27,7 +27,6 @@ from lxml.html import (
     defs,
     html_parser,
 )
-from werkzeug import urls
 
 from odoo.tools import misc
 
@@ -529,7 +528,7 @@ HTML_NEWLINES_REGEX = re.compile('<(div|p|br|tr)[^>]*>|\n')
 
 
 def validate_url(url):
-    if urls.url_parse(url).scheme not in ('http', 'https', 'ftp', 'ftps'):
+    if urlsplit(url).scheme not in ('http', 'https', 'ftp', 'ftps'):
         return 'http://' + url
 
     return url

@@ -6,6 +6,8 @@ import logging
 
 import json
 import requests
+from urllib.parse import urlsplit
+
 from werkzeug import urls
 
 from odoo import api, fields, models, _
@@ -118,8 +120,8 @@ class GoogleService(models.AbstractModel):
         if headers is None:
             headers = {}
 
-        assert urls.url_parse(preuri + uri).host in [
-            urls.url_parse(url).host for url in (GOOGLE_TOKEN_ENDPOINT, GOOGLE_API_BASE_URL)
+        assert urlsplit(preuri + uri).hostname in [
+            urlsplit(url).hostname for url in (GOOGLE_TOKEN_ENDPOINT, GOOGLE_API_BASE_URL)
         ]
 
         # Remove client_secret key from logs

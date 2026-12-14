@@ -18,7 +18,7 @@ from werkzeug.datastructures import (
     MultiDict,
 )
 from werkzeug.exceptions import NotFound
-from werkzeug.urls import URL, url_encode, url_parse
+from werkzeug.urls import url_encode
 from werkzeug.utils import redirect
 
 from odoo.tools import consteq, json_default
@@ -353,13 +353,9 @@ class Request:
         """
         return NotFound(description)
 
-    def redirect(self, location: URL | str, code: int = 303, local: bool = True) -> Response:
-        # compatibility, Werkzeug support URL as location
-        if isinstance(location, URL):
-            location = location.to_url()
+    def redirect(self, location: str, code: int = 303, local: bool = True) -> Response:
         if local:
-            location = url_parse(location).replace(scheme='', netloc='').to_url().lstrip('/\\')
-            location = '/' + urlsplit(location).geturl().lstrip('/\\')
+            location = '/' + urlsplit(location)._replace(scheme='', netloc='').geturl().lstrip('/\\')
         if self.db:
             return self.env['ir.http']._redirect(location, code)
         return redirect(location, code, Response=Response)

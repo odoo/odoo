@@ -5,7 +5,6 @@ import uuid
 from datetime import UTC
 
 from dateutil.relativedelta import relativedelta
-from werkzeug.urls import url_encode, url_parse
 
 from odoo import SUPERUSER_ID, api, fields, models
 from odoo.exceptions import ValidationError
@@ -185,10 +184,7 @@ class ProductFeed(models.Model):
 
         def format_product_link(url_):
             if self.pricelist_id:
-                parsed_url = url_parse(url_)
-                query = parsed_url.decode_query()
-                query["pricelist"] = self.pricelist_id.id
-                url_ = parsed_url._replace(query=url_encode(query)).to_url()
+                url_ = urls.query_update(url_, {"pricelist": self.pricelist_id.id})
             return urls.urljoin(
                 base_url, self.env["ir.http"]._url_lang(url_, lang_code=self.lang_id.code)
             )
