@@ -33,8 +33,8 @@ export function useInputField(params) {
     let isDirty = false;
 
     /**
-     * The last value that has been commited to the model.
-     * Not changed in case of invalid field value.
+     * The last value that has been commited to the model, or flagged as invalid (so that it
+     * isn't flagged again, e.g. by beforeLeave after a discard).
      */
     let lastSetValue = null;
 
@@ -63,6 +63,7 @@ export function useInputField(params) {
         props.record.model.bus.trigger("FIELD_IS_DIRTY", isDirty);
         if (!props.record.isValid) {
             props.record.resetFieldValidity(fieldName);
+            lastSetValue = null;
         }
     }
 
@@ -79,6 +80,7 @@ export function useInputField(params) {
                 try {
                     val = params.parse(val);
                 } catch {
+                    lastSetValue = getEl().value;
                     props.record.setInvalidField(fieldName);
                     isInvalid = true;
                 }
@@ -174,6 +176,7 @@ export function useInputField(params) {
                     if (urgent) {
                         return;
                     } else {
+                        lastSetValue = el.value;
                         props.record.setInvalidField(fieldName);
                     }
                 }
