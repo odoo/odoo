@@ -14,6 +14,7 @@ from odoo import fields
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests.common import BaseCase, TransactionCase, tagged
 from odoo.tools import sql
+from odoo.tools.babel import extract_python
 from odoo.tools.translate import (
     ParsedTranslation,
     StoredTranslations,
@@ -498,6 +499,23 @@ class TranslationToolsTestCase(BaseCase):
 
         with self.assertLogs('odoo.tools.translate', 'WARNING'):
             self.assertEqual(get_label(), "Settings")
+
+    def test_extract_python_bracket_after_term(self):
+        """Check that a bracket following a translated term is not extracted as a translation call."""
+        source = b"""\
+foo = {
+    'name': _("Foo"),
+    'domain': [('bar', '=', baz)],
+}
+foo = _lt("Foo") + (bar, baz)
+foo = [('bar', _("Bar")), ('baz', _("Baz"))]
+"""
+        terms = [
+            message
+            for _lineno, _funcname, message, _comments
+            in extract_python(io.BytesIO(source), {'_': None, '_lt': None}, [], {})
+        ]
+        self.assertEqual(terms, ['Foo', 'Foo', 'Bar', 'Baz'])
 
 
 @tagged('at_install', '-post_install')  # LEGACY at_install
