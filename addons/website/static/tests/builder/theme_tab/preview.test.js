@@ -340,6 +340,28 @@ test("theme tab: a live value is previewed on hover", async () => {
     expect.verifySteps([]);
 });
 
+test("theme tab: a value others derive from is set inline and compiled", async () => {
+    mockThemeRpcs();
+    await setupWebsiteBuilder("");
+    await contains("#theme-tab").click();
+
+    await contains(numberInput("font-size-base")).edit("8");
+    expect(getInlineValue("font-size-base")).toBe("0.5rem");
+    expect(getInlineValue("o-bs-font-size-base")).toBe("0.5rem");
+    await expect.waitForSteps([FONT_SIZE_PREVIEW]);
+});
+
+test("theme tab: a value others derive from is only set inline while typing", async () => {
+    mockThemeRpcs();
+    await setupWebsiteBuilder("");
+    await contains("#theme-tab").click();
+
+    await contains(numberInput("font-size-base")).fill("8", { confirm: false });
+    expect(getInlineValue("font-size-base")).toBe("0.5rem");
+    await animationFrame();
+    expect.verifySteps([]);
+});
+
 test("theme tab: a step with live and compiled values compiles only the others", async () => {
     mockThemeRpcs();
     const { getEditor } = await setupWebsiteBuilder("");

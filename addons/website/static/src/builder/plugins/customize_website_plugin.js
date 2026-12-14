@@ -47,6 +47,22 @@ const PALETTE_RESET_GRADIENTS = [
     "breadcrumb-gradient",
     ...[1, 2, 3, 4, 5].map((i) => `o-cc${i}-bg-gradient`),
 ];
+// The live values that other compiled values derive from (sizes computed from
+// the base font size, modules' rules): set inline at once, which is close, and
+// compiled too, which gives the rest about a second later.
+const COMPILED_LIVE_VARIABLES = new Set([
+    "font-size-base",
+    ...[1, 2, 3, 4, 5, 6].map((level) => `h${level}-font-size`),
+    ...[1, 2, 3, 4].map((level) => `display-${level}-font-size`),
+    ...["", "-sm", "-lg"].flatMap((size) => [
+        `btn-font-size${size}`,
+        ...["padding-y", "padding-x", "font-size", "border-radius"].map(
+            (part) => `input-${part}${size}`
+        ),
+    ]),
+    "input-border-width",
+    ...["top", "right", "bottom", "left"].map((side) => `input-border-${side}-width`),
+]);
 // The live values Bootstrap compiles: website's re-declared rules read them as
 // `--o-bs-<name>`, as web prints them (see `o-after-bootstrap`).
 const BOOTSTRAP_LIVE_VARIABLES = [
@@ -60,6 +76,7 @@ const BOOTSTRAP_LIVE_VARIABLES = [
     ...["", "-sm", "-lg"].flatMap((size) =>
         ["padding-y", "padding-x", "border-radius"].map((part) => `btn-${part}${size}`)
     ),
+    ...COMPILED_LIVE_VARIABLES,
 ];
 // The values the page's CSS reads through `var(--<name>)` whatever the
 // compile: set inline on the page's root, they are previewed at once.
@@ -272,12 +289,14 @@ export class CustomizeWebsitePlugin extends Plugin {
      * @param {string} [nullValue="null"]
      * @param {boolean} [clean=false] whether to reset the variables instead
      * @param {boolean} [reloadBundles=true]
+     * @param {boolean} [isPreviewing=false] see `previewValues`
      */
     async customizeWebsiteVariables(
         variables = {},
         nullValue = "null",
         clean = false,
-        reloadBundles = true
+        reloadBundles = true,
+        isPreviewing = false
     ) {
         if (!Object.keys(variables).length) {
             return;
@@ -285,7 +304,13 @@ export class CustomizeWebsitePlugin extends Plugin {
         if (clean) {
             variables = Object.fromEntries(Object.keys(variables).map((name) => [name, nullValue]));
         }
-        await this.previewValues(USER_VALUES_URL, variables, nullValue, reloadBundles);
+        await this.previewValues(
+            USER_VALUES_URL,
+            variables,
+            nullValue,
+            reloadBundles,
+            isPreviewing
+        );
     }
     /**
      * Sets values as pending, written in a file on save, as one history step.
@@ -295,8 +320,17 @@ export class CustomizeWebsitePlugin extends Plugin {
      * @param {string} [nullValue="null"] what an empty value is written as
      * @param {boolean} [reloadBundles=true] whether to update the page's CSS
      *        now (see `updatePreviewCSS`), else a later call does
+     * @param {boolean} [isPreviewing=false] whether it's a preview (hover,
+     *        typing), which only sets the live values inline: the change
+     *        itself compiles what it needs
      */
-    async previewValues(file, values, nullValue = "null", reloadBundles = true) {
+    async previewValues(
+        file,
+        values,
+        nullValue = "null",
+        reloadBundles = true,
+        isPreviewing = false
+    ) {
         const state = {};
         for (const [name, value] of Object.entries(values)) {
             state[name] = {
@@ -305,7 +339,7 @@ export class CustomizeWebsitePlugin extends Plugin {
                 live: areLiveValues({ [name]: value }, nullValue),
             };
         }
-        const needsCompile = this.previewStep(state);
+        const needsCompile = this.previewStep(state, !isPreviewing);
         if (reloadBundles && needsCompile) {
             await this.updatePreviewCSS();
         }
@@ -315,10 +349,11 @@ export class CustomizeWebsitePlugin extends Plugin {
      * next values again, and update the page's CSS.
      *
      * @param {PreviewState} state
+     * @param {boolean} [compile=true] whether the step may compile
      * @returns {boolean} whether the compiled values change, so that the
      *          page's CSS must be compiled again
      */
-    previewStep(state) {
+    previewStep(state, compile = true) {
         const previous = {};
         for (const [name, { file }] of Object.entries(state)) {
             previous[name] = {
@@ -327,9 +362,14 @@ export class CustomizeWebsitePlugin extends Plugin {
                 live: name in this.liveValues,
             };
         }
-        const needsCompile = [state, previous].some((stepState) =>
-            Object.values(stepState).some(({ pending, live }) => pending !== undefined && !live)
-        );
+        const needsCompile =
+            compile &&
+            [state, previous].some((stepState) =>
+                Object.entries(stepState).some(
+                    ([name, { pending, live }]) =>
+                        pending !== undefined && (!live || COMPILED_LIVE_VARIABLES.has(name))
+                )
+            );
         // The change itself: its caller updates the page's CSS.
         let isStaged = false;
         const setState = (stepState) => {
@@ -478,10 +518,13 @@ export class CustomizeWebsitePlugin extends Plugin {
      */
     async updatePreviewCSS() {
         // The live values are left out: the page has them inline, which wins
-        // over the compiled CSS, so that none can be left over in it.
+        // over the compiled CSS, so that none can be left over in it. Those
+        // that others derive from are compiled too.
         const valuesByUrl = {};
         for (const [url, values] of Object.entries(this.getPendingValuesByUrl())) {
-            const compiled = Object.entries(values).filter(([name]) => !(name in this.liveValues));
+            const compiled = Object.entries(values).filter(
+                ([name]) => !(name in this.liveValues) || COMPILED_LIVE_VARIABLES.has(name)
+            );
             if (compiled.length) {
                 valuesByUrl[url] = Object.fromEntries(compiled);
             }
@@ -1249,7 +1292,13 @@ export class CustomizeWebsiteVariableAction extends BuilderAction {
         if (isPreviewing && !areLiveValues(variables, nullValue)) {
             return;
         }
-        await this.dependencies.customizeWebsite.customizeWebsiteVariables(variables, nullValue);
+        await this.dependencies.customizeWebsite.customizeWebsiteVariables(
+            variables,
+            nullValue,
+            false,
+            true,
+            isPreviewing
+        );
     }
 }
 
