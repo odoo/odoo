@@ -1732,6 +1732,7 @@ class PropertiesCase(TestPropertiesMixin):
     def test_properties_inherits_existing_parent(self):
         """ Creating a record inheriting from an existing parent keeps the
         property values of the parent. """
+        self.assertFalse(self.env['test_orm.emailmessage']._fields['attributes'].precompute)
         values = self.message_1.read(['attributes'])[0]['attributes']
         self.assertTrue(any(prop['value'] for prop in values))
         self.env['test_orm.emailmessage'].create({'message': self.message_1.id})
