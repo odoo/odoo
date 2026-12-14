@@ -1,0 +1,12 @@
+.o-mail-MessagingMenu-tabCallIndicator {
+    top: 0;
+    left: calc(50% - 2rem);
+    font-size: 0.7rem;
+    padding: 2px;
+}
+
+.o-mail-MessagingMenu-tab:not(.active):has(.o-mail-MessagingMenu-tabCallIndicator) .o-mail-MessagingMenu-tabIcon {
+    outline: $border-width solid rgba($o-action, var(--mail-MessagingMenu-tabCallBorderedOpacity, .2));
+    outline-offset: -$border-width;
+    background-color: mix(mix($white, $gray-100, 15%), $o-action, 97.5%);
+}
