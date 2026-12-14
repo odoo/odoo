@@ -297,3 +297,30 @@ test("pills: excluded value remains selectable and resolves to a valid combinati
 test("color: excluded value remains selectable and resolves to a valid combination", async () => {
     await setupAndAssertExcludedValuesConfigurator("color", "title");
 });
+
+test("Archived variant without the dynamic attribute does not block the combination", async () => {
+    const store = await setupPosEnv();
+    // "Leather Belt" with a "size" line (S/M) and a `dynamic` "Engraving" line. The
+    // "S" variant from before "Engraving" was added is archived, so is "M, Standard".
+    const productTemplate = store.models["product.template"].get(60);
+    productTemplate.update({
+        attribute_line_ids: store.models["product.template.attribute.line"].readMany([5, 6]),
+    });
+    store.models["product.product"].get(61).delete();
+    productTemplate._archived_combinations = [[8], [9, 10]];
+    store.addNewOrder();
+
+    await mountWithCleanup(ProductConfiguratorPopup, {
+        props: {
+            productTemplate: productTemplate,
+            getPayload: () => {},
+            close: () => {},
+        },
+    });
+    expect(".modal .alert-warning").toHaveCount(0);
+    expect(".modal-footer .btn-primary").not.toHaveClass("disabled");
+
+    await contains("input[id='7_9']").click(); // size "M"
+    expect(".modal .alert-warning").toHaveCount(1);
+    expect(".modal-footer .btn-primary").toHaveClass("disabled");
+});
