@@ -1,6 +1,6 @@
 /** @odoo-module */
 
-import { after, defineTags, describe, expect, test } from "@odoo/hoot";
+import { after, defineTags, describe, expect, getCurrent, test } from "@odoo/hoot";
 import { Component, onMounted, xml } from "@odoo/owl";
 import { mountForTest, parseUrl } from "../local_helpers";
 
@@ -145,5 +145,26 @@ describe(parseUrl(import.meta.url), () => {
         expect.verifySteps(["[Owl] Unhandled error. Destroying the root component"]);
 
         await prom; // crash and end the test
+    });
+
+    // ! WARNING: the following 3 tests need to be run sequentially to work.
+    /** @type {import("../../core/test").Test[]} */
+    const finishedTests = [];
+    test("finished jobs share the same aborted signal: with signal", () => {
+        const currentTest = getCurrent().test;
+        finishedTests.push(currentTest);
+
+        expect(currentTest.abortSignal.aborted).toBe(false);
+    });
+    test("finished jobs share the same aborted signal: without signal", () => {
+        finishedTests.push(getCurrent().test);
+
+        expect(finishedTests).toHaveLength(2);
+    });
+    test("finished jobs share the same aborted signal: check", () => {
+        const [withSignal, withoutSignal] = finishedTests;
+
+        expect(withSignal.abortSignal.aborted).toBe(true);
+        expect(withoutSignal.abortSignal).toBe(withSignal.abortSignal);
     });
 });
