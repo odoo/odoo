@@ -109,6 +109,34 @@ class TestGroupbyWeek(common.TransactionCase):
             "Grouping by datetime:week should be identical to date:week",
         )
 
+    def test_portugal(self):
+        """ pt_PT - first day of the week = Monday, but not in babel """
+        self.set_context(lang='pt_PT', tz='Europe/Lisbon')
+        self.assertEqual(
+            babel.Locale.parse("pt_PT").first_week_day,
+            6,
+        )
+        self.env['res.lang']._activate_lang('pt_PT')
+        groups = self.Model.read_group(
+            [('id', 'in', self.records.ids)], fields=['date'], groupby=['date:week'])
+        self.assertDictEqual(
+            {week['date:week']: week['date_count'] for week in groups},
+            self.per_locale["fr_BE"],
+            "Week groups should be ISO weeks when the first day of the week is Monday"
+        )
+
+        # verify grouping on datetime is identical to grouping on date
+        groups = self.Model.read_group(
+            [('id', 'in', self.records.ids)],
+            fields=['datetime'],
+            groupby=['datetime:week'],
+        )
+        self.assertDictEqual(
+            {week['datetime:week']: week['datetime_count'] for week in groups},
+            self.per_locale['fr_BE'],
+            "Grouping by datetime:week should be identical to date:week",
+        )
+
     def test_syria(self):
         """ ar_SY - first day of the week = Saturday """
         self.set_context(lang='ar_SY', tz='Asia/Damascus')

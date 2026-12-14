@@ -2657,6 +2657,7 @@ class BaseModel(metaclass=MetaModel):
                             year, week = date_utils.weeknumber(
                                 babel.Locale.parse(locale),
                                 value,  # provide date or datetime without UTC conversion
+                                first_week_day=int(get_lang(self.env).week_start) - 1,
                             )
                             label = f"W{week} {year:04}"
 
@@ -2777,20 +2778,28 @@ class BaseModel(metaclass=MetaModel):
                     # the value is the first day of the week (based on local)
                     start = row[group].strftime(db_format)
                     end = (row[group] + datetime.timedelta(days=7)).strftime(db_format)
+                    lang = get_lang(self.env)
+                    year, week = date_utils.weeknumber(
+                        babel.Locale.parse(lang.code),
+                        row[group],
+                        first_week_day=int(lang.week_start) - 1,
+                    )
+                    label = f"W{week} {year:04}"
                 else:
                     start = (date_utils.start_of(row[group], func)).strftime(db_format)
                     end = (date_utils.end_of(row[group], func) + datetime.timedelta(minutes=1)).strftime(db_format)
+                    label = babel.dates.format_date(
+                        row[group],
+                        format=READ_GROUP_DISPLAY_FORMAT[func],
+                        locale=get_lang(self.env).code
+                    )
 
                 row['__domain'] = expression.AND([
                     row['__domain'],
                     [(fullname, '>=', start), (fullname, '<', end)],
                 ])
                 row['__range'] = {group: {'from': start, 'to': end}}
-                row[group] = babel.dates.format_date(
-                    row[group],
-                    format=READ_GROUP_DISPLAY_FORMAT[func],
-                    locale=get_lang(self.env).code
-                )
+                row[group] = label
         else:
             for row in rows_dict:
                 row['__domain'] = expression.AND([row['__domain'], [(fullname, '=', row[fullname])]])

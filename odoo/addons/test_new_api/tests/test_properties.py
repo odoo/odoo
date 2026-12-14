@@ -2530,6 +2530,18 @@ class PropertiesGroupByCase(TestPropertiesMixin):
             self.assertEqual(start.weekday(), 2, "First day of the week must be Wednesday")
             self.assertEqual(end.weekday(), 2, "First day of the week must be Wednesday")
 
+        # first day of the week is Monday, but not in babel: ISO weeks
+        self.env['res.lang']._activate_lang('pt_PT')
+        self.message_5.attributes = {'mydate': '2027-01-01'}
+        result = Model.with_context(lang='pt_PT').read_group(
+            domain=[],
+            fields=[],
+            groupby=['attributes.mydate:week'],
+            orderby='attributes.mydate DESC',
+        )
+        self.assertEqual(result[1]['attributes.mydate:week'], 'W53 2026')
+        self.assertEqual(Model.search(result[1]['__domain']), self.message_5)
+
     @mute_logger('odoo.fields')
     def test_properties_field_read_group_date_year(self, date_type='date'):
         self._properties_field_read_group_date_prepare()
