@@ -515,6 +515,12 @@ class ProjectProject(models.Model):
             'displayLoadMore': display_load_more,
         }
 
+    def _get_other_projects_sale_items(self, sale_orders):
+        return self.env['project.task'].sudo().search([
+            ('sale_line_id.order_id', 'in', sale_orders.ids),
+            ('project_id', 'not in', [*self.ids, False]),
+        ]).sale_line_id
+
     def _get_sale_items_domain(self, additional_domain=None):
         sale_items = self.sudo()._get_sale_order_items()
         domain = [
@@ -523,7 +529,11 @@ class ProjectProject(models.Model):
             ('state', '=', 'sale'),
             ('display_type', '=', False),
             '|',
-                ('project_id', 'in', [*self.ids, False]),
+                '|',
+                    ('project_id', 'in', self.ids),
+                    '&',
+                        ('project_id', '=', False),
+                        ('id', 'not in', self._get_other_projects_sale_items(sale_items.order_id).ids),
                 ('id', 'in', sale_items.ids),
         ]
         if additional_domain:
@@ -796,7 +806,9 @@ class ProjectProject(models.Model):
             '|',
                 '|',
                     ('project_id', 'in', self.ids),
-                    ('project_id', '=', False),
+                    '&',
+                        ('project_id', '=', False),
+                        ('id', 'not in', self._get_other_projects_sale_items(sale_items.order_id).ids),
                 ('id', 'in', sale_items.ids),
         ]
         revenue_items_from_sol = self._get_revenues_items_from_sol(
