@@ -141,7 +141,6 @@ BWRAP=(
   --unshare-all
   --share-net
   --die-with-parent
-  --new-session
   --hostname dev-sandbox
   # Odoo: filestore and PostgreSQL socket, passwd necessary for PostgreSQL auth
   --bind-try "$HOME/.local/share/Odoo" "$HOME/.local/share/Odoo"
@@ -164,6 +163,12 @@ BWRAP=(
   # Chrome: shared memory for rendering
   # --tmpfs /dev/shm
 )
+
+# Block TIOCSTI injection (CVE-2017-5226)
+if [[ "$(cat /proc/sys/dev/tty/legacy_tiocsti 2>/dev/null)" != 0 ]]; then
+  BWRAP+=(--new-session)
+  echo "WARNING: Using --new-session as TIOCSTI is allowed. Terminal resizes will not work." >&2
+fi
 
 # Bind Opencode config and cache directories
 for path in "${OPENCODE_DIRS[@]}"; do
