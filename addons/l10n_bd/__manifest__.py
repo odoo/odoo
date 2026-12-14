@@ -15,14 +15,19 @@ Activates:
 
 - Chart of accounts
 - Taxes
+- Mushak 6.3 tax invoice
 """,
     'depends': [
         'account',
+        'account_edi_ubl_cii',
         'l10n_account_withholding_tax',
     ],
     'auto_install': ['account'],
     'data': [
         'data/account.account.tag.csv',
+        'report/account_move_reports.xml',
+        'report/account_move_templates.xml',
+        'views/account_move_views.xml',
         'views/menu_items.xml',
     ],
     'demo': [

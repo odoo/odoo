@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Credit notes and receipts are in the domain because the partner and journal only offer reports valid for all
+         customer documents: the Mushak prints the standard invoice for them -->
+    <record id="action_report_mushak" model="ir.actions.report">
+        <field name="name">Mushak 6.3</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">l10n_bd.report_mushak</field>
+        <field name="paperformat_id" ref="base.paperformat_euro"/>
+        <field name="domain">[('country_code', '=', 'BD'), ('move_type', 'in', ('out_invoice', 'out_refund', 'out_receipt'))]</field>
+        <field name="is_invoice_report">True</field>
+        <field name="print_report_name">(object._get_report_base_filename())</field>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+        <field name="group_ids" eval="[Command.link(ref('account.group_account_invoice')), Command.link(ref('account.group_account_readonly'))]"/>
+    </record>
+</odoo>
