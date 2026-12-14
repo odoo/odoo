@@ -27,7 +27,7 @@ const response_from_adyen_on_pos_webhook = (orderUuid, session, ServiceID) => ({
             PaymentReceipt: [],
             PaymentResult: {
                 AmountsResp: {
-                    AuthorizedAmount: 1.04,
+                    AuthorizedAmount: 1.98,
                     Currency: "USD",
                 },
                 CustomerLanguage: "en",
