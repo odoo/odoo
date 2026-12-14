@@ -17,14 +17,11 @@ class TestGstrSection(L10nInTestInvoicingCommon):
 
         cls.partner_b.l10n_in_gst_treatment = "regular"
         cls.partner_foreign.l10n_in_gst_treatment = 'overseas'
-        cls.sez_partner = cls.partner_a.copy({"l10n_in_gst_treatment": "special_economic_zone"})
         cls.large_unregistered_partner = cls.partner_a.copy({"state_id": cls.state_in_mh.id, "vat": None, "l10n_in_gst_treatment": "unregistered"})
 
         ChartTemplate = cls.env['account.chart.template']
         cls.nil_rated_tax = ChartTemplate.ref('nil_rated_sale')
         cls.igst_lut_sale_28_sez = ChartTemplate.ref('igst_sale_28_sez_lut')
-        cls.igst_rc_sale_18 = ChartTemplate.ref('igst_sale_18_rc')
-        cls.igst_exp_sale_18 = ChartTemplate.ref('igst_sale_18_exp')
 
     def test_gstr_sections(self):
         def assert_line_sections(lines, expected_sections):
@@ -64,7 +61,7 @@ class TestGstrSection(L10nInTestInvoicingCommon):
             'no_tag': 'sale_out_of_scope',
         })
 
-        sez_credit_note = self._create_credit_note(inv=sez_invoice)
+        sez_credit_note = self._create_credit_note(inv=sez_invoice, credit_note_date=TEST_DATE)
         assert_line_sections(sez_credit_note.line_ids, {
             'with_gst_tag': 'sale_cdnr_sez_wop',
             'nil_rated': 'sale_nil_rated',
@@ -74,7 +71,7 @@ class TestGstrSection(L10nInTestInvoicingCommon):
         # Export with payment
         exp_invoice = self._init_inv(
             partner=self.partner_foreign,
-            taxes=self.igst_exp_sale_18,
+            taxes=self.igst_sale_18_exp,
             line_vals={'price_unit': 3000, 'quantity': 1},
             invoice_date=TEST_DATE,
         )
@@ -83,7 +80,7 @@ class TestGstrSection(L10nInTestInvoicingCommon):
             'no_tag': 'sale_out_of_scope',
         })
 
-        exp_credit_note = self._create_credit_note(inv=exp_invoice)
+        exp_credit_note = self._create_credit_note(inv=exp_invoice, credit_note_date=TEST_DATE)
         assert_line_sections(exp_credit_note.line_ids, {
             'with_gst_tag': 'sale_cdnur_exp_wp',
             'no_tag': 'sale_out_of_scope',
@@ -92,7 +89,7 @@ class TestGstrSection(L10nInTestInvoicingCommon):
         # B2B RCM
         b2b_rcm_invoice = self._init_inv(
             partner=self.partner_b,
-            taxes=self.igst_rc_sale_18,
+            taxes=self.igst_sale_18_rcm,
             line_vals={'price_unit': 1000, 'quantity': 1},
             invoice_date=TEST_DATE,
         )
@@ -101,7 +98,7 @@ class TestGstrSection(L10nInTestInvoicingCommon):
             'no_tag': 'sale_out_of_scope',
         })
 
-        b2b_rcm_credit_note = self._create_credit_note(inv=b2b_rcm_invoice)
+        b2b_rcm_credit_note = self._create_credit_note(inv=b2b_rcm_invoice, credit_note_date=TEST_DATE)
         assert_line_sections(b2b_rcm_credit_note.line_ids, {
             'with_gst_tag': 'sale_cdnr_rcm',
             'no_tag': 'sale_out_of_scope',
@@ -119,7 +116,7 @@ class TestGstrSection(L10nInTestInvoicingCommon):
             'no_tag': 'sale_out_of_scope',
         })
 
-        b2cl_credit_note = self._create_credit_note(inv=b2cl_invoice, line_vals={'quantity': 0.5})
+        b2cl_credit_note = self._create_credit_note(inv=b2cl_invoice, credit_note_date=TEST_DATE, line_vals={'quantity': 0.5})
         assert_line_sections(b2cl_credit_note.line_ids, {
             'with_gst_tag': 'sale_cdnur_b2cl',
             'no_tag': 'sale_out_of_scope',

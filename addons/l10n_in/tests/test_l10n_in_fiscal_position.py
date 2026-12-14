@@ -57,7 +57,7 @@ class TestFiscal(L10nInTestInvoicingCommon):
         company.write({'state_id': self.default_company.state_id.id})
         self._assert_in_intra_state_fiscal_with_company(company)
         # Change State Again
-        company.write({'state_id': self.env.ref('base.state_in_ap')})
+        company.write({'state_id': self.env.ref('base.state_in_ap').id})
         self._assert_in_intra_state_fiscal_with_company(company)
 
     def test_l10n_in_auto_apply_fiscal_invoices(self):
@@ -136,11 +136,11 @@ class TestFiscal(L10nInTestInvoicingCommon):
             )
             # Intra State
             out_invoice.write({
-                'l10n_in_state_id': self.env.ref('base.state_in_gj').id,
+                'l10n_in_state_id': self.state_in_gj.id,
             })
             self.assertEqual(
                 out_invoice.fiscal_position_id,
-                self.env['account.chart.template'].ref('fiscal_position_in_intra_state')
+                self.fp_in_intra_state
             )
             # Outside India (Export/SEZ)
             out_invoice.write({
@@ -148,7 +148,7 @@ class TestFiscal(L10nInTestInvoicingCommon):
             })
             self.assertEqual(
                 out_invoice.fiscal_position_id,
-                self.env['account.chart.template'].ref('fiscal_position_in_export')
+                self.fp_in_export
             )
 
     def test_l10n_in_fiscal_in_vendor_bills(self):
@@ -157,7 +157,6 @@ class TestFiscal(L10nInTestInvoicingCommon):
         '''
 
         with self._set_env_company(self.default_company):
-            template = self.env['account.chart.template']
             company_state = self.env.company.state_id
             other_state = self.env['res.country.state'].search([
                 ('id', '!=', company_state.id),
@@ -177,7 +176,7 @@ class TestFiscal(L10nInTestInvoicingCommon):
                 vendor_bill.write({'l10n_in_state_id': other_state.id})
                 self.assertEqual(
                     vendor_bill.fiscal_position_id,
-                    template.ref('fiscal_position_in_intra_state')
+                    self.fp_in_intra_state
                 )
 
             # Sub-test: Inter-State
@@ -193,7 +192,7 @@ class TestFiscal(L10nInTestInvoicingCommon):
                 vendor_bill.write({'l10n_in_state_id': other_state.id})
                 self.assertEqual(
                     vendor_bill.fiscal_position_id,
-                    template.ref('fiscal_position_in_inter_state')
+                    self.fp_in_inter_state
                 )
 
             # Sub-test: Export/SEZ (Outside India)
@@ -207,7 +206,7 @@ class TestFiscal(L10nInTestInvoicingCommon):
                 vendor_bill.write({'l10n_in_state_id': self.env.ref('l10n_in.state_in_oc').id})  # Other Country State
                 self.assertEqual(
                     vendor_bill.fiscal_position_id,
-                    template.ref('fiscal_position_in_export')
+                    self.fp_in_export
                 )
                 # Here fpos should Inter-State. But due to `l10n_in_gst_treatment` it will be Export/SEZ
                 self.partner_a.write({'state_id': other_state.id})
@@ -218,7 +217,7 @@ class TestFiscal(L10nInTestInvoicingCommon):
                 })
                 self.assertEqual(
                     vendor_bill.fiscal_position_id,
-                    template.ref('fiscal_position_in_sez')
+                    self.fp_in_sez
                 )
 
             # Sub-test: Manual Partner Fiscal Check
@@ -226,7 +225,7 @@ class TestFiscal(L10nInTestInvoicingCommon):
                 # Here fpos should be Intra-State. But due to `property_account_position_id` it will be Export/SEZ
                 self.partner_a.write({
                     'state_id': company_state.id,  # Intra-State Partner
-                    'property_account_position_id': template.ref('fiscal_position_in_export').id
+                    'property_account_position_id': self.fp_in_export.id
                 })
                 self._assert_invoice_fiscal_position(
                     fiscal_position_ref='fiscal_position_in_export',
@@ -241,9 +240,8 @@ class TestFiscal(L10nInTestInvoicingCommon):
         company = self.default_company
 
         company.write({'vat': False})
-        self.assertFalse(company.vat)
         company.action_l10n_in_update_state_as_per_gstin()
-        self.assertEqual(company.partner_id.state_id, self.env.ref('base.state_in_gj'))
+        self.assertEqual(company.partner_id.state_id, self.state_in_gj)
 
         company.write({'vat': '36AABCT1332L011'})
         company.action_l10n_in_update_state_as_per_gstin()

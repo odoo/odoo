@@ -11,6 +11,7 @@ from datetime import date
 @tagged('post_install_l10n', 'post_install', '-at_install')
 class TestGSTStatusFeature(TransactionCase):
     def setUp(self):
+        super().setUp()
         self.partner1 = self.env["res.partner"].create(
             {"name": "Active GSTIN", "vat": "36AAACM4154G1ZO"}
         )
@@ -22,15 +23,6 @@ class TestGSTStatusFeature(TransactionCase):
         )
         self.partner4 = self.env["res.partner"].create(
             {"name": "No Records GSTIN", "vat": "19AACCT6304M1DB"}
-        )
-        self.partner5 = self.env["res.partner"].create(
-            {
-                "name": "Partner Vat Reset",
-                "vat": "36AAACM4154G1ZO",
-                "country_id": self.env.ref('base.in').id,
-                "l10n_in_gstin_verified_status": "active",
-                "l10n_in_gstin_verified_date": "2024-06-01",
-            }
         )
         self.mock_responses = {
             "active": {
