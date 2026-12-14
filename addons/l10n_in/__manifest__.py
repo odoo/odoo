@@ -57,7 +57,7 @@ Sheet, now only Vertical format has been permitted Which is Supported By Odoo.
         'views/account_tax_views.xml',
         'views/uom_uom_views.xml',
         'views/base_document_layout_views.xml',
-        'wizard/account_paymnet_register_views.xml',
+        'wizard/account_payment_register_views.xml',
         'wizard/account_move_reversal.xml',
         'security/ir.access.csv',
     ],

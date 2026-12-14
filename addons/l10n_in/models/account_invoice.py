@@ -299,13 +299,7 @@ class AccountMove(models.Model):
                 and move.state == 'posted'
                 and move.move_type != 'entry'
                 and move.payment_state not in ['paid', 'reversed']
-                and move.l10n_in_gst_treatment in [
-                    'regular',
-                    'composition',
-                    'special_economic_zone',
-                    'deemed_export',
-                    'uin_holders'
-                ]
+                and move.l10n_in_gst_treatment in self._l10n_in_get_b2b_gst_treatments()
             )
 
     @api.depends('partner_id')
@@ -436,12 +430,7 @@ class AccountMove(models.Model):
             move.l10n_in_gstin = move.partner_id.vat
             if (
                 not move.l10n_in_gstin
-                and move.l10n_in_gst_treatment in [
-                    'regular',
-                    'composition',
-                    'special_economic_zone',
-                    'deemed_export'
-                ]
+                and move.l10n_in_gst_treatment in self._l10n_in_get_b2b_gst_treatments()
             ):
                 raise ValidationError(_(
                     "Partner %(partner_name)s (%(partner_id)s) GSTIN is required under GST Treatment %(name)s",
@@ -497,8 +486,9 @@ class AccountMove(models.Model):
         return False
 
     # ------Utils------
-    @api.model
     def _l10n_in_prepare_tax_details(self):
+        self.ensure_one()
+
         def l10n_in_grouping_key_generator(base_line, tax_data):
             invl = base_line['record']
             tax = tax_data['tax']
