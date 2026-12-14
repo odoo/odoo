@@ -327,6 +327,10 @@
                                 </field>
                             </page>
                             <page name="personal_information" string="Personal" groups="hr.group_hr_user">
+                                <div class="d-flex justify-content-end">
+                                    <button name="action_request_personal_info_review" type="object" class="btn btn-secondary"
+                                        string="Request Review" help="Ask the employee to check their personal information in My Profile"/>
+                                </div>
                                 <group>
                                     <group string="Private Contact">
                                         <field name="private_email" placeholder="e.g. myprivateemail@example.com" string="Email"/>

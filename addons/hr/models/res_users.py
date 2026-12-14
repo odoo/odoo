@@ -7,6 +7,7 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError
 from odoo.fields import Command, Domain
+from odoo.tools import format_date
 from odoo.tools.misc import clean_context
 from odoo.addons.mail.tools.discuss import Store
 
@@ -258,11 +259,29 @@ class ResUsers(models.Model):
             )
         return ('', [])
 
+    def _get_personal_info_version_fields(self):
+        """Return the employee-related ``res.users`` fields whose changes create a version starting today.
+
+        These fields are stored on ``hr.version``: writing them on the user
+        does not change the past, see :meth:`hr.employee._write_version_values_from_today`.
+        The other employee-related fields are written directly on the employee.
+
+        :rtype: list[str]
+        """
+        return [
+            'private_street', 'private_street2', 'private_city', 'private_state_id', 'private_zip',
+            'private_country_id', 'km_home_work',
+        ]
+
     def write(self, vals):
         """Write on users and synchronize their employees in the current company.
 
         Writing employee-related fields (see :func:`related_employee_field`)
         notifies the partners given by :meth:`_get_personal_info_partner_ids_to_notify`.
+        The fields of :meth:`_get_personal_info_version_fields` are written
+        from today on, in a version starting today (see
+        :meth:`hr.employee._write_version_values_from_today`); the notification
+        then gives the start date of the new version.
         The fields of :meth:`_get_employee_fields_to_sync` are then written (in
         sudo) on the users' employees of the current company.
         """
@@ -276,11 +295,34 @@ class ResUsers(models.Model):
             if field_name in vals
             if callable(field.compute) and hasattr(field.compute, 'employee_field_name')
         }
+        version_field_names = [fname for fname in self._get_personal_info_version_fields() if fname in vals]
+        version_values = {}
+        if version_field_names:
+            for fname in version_field_names:
+                self.check_field_access(self._fields[fname], 'write')
+            vals = dict(vals)
+            version_values = {
+                self._fields[fname].compute.employee_field_name: vals.pop(fname)
+                for fname in version_field_names
+            }
 
         employee_domain = [
             *self.env['hr.employee']._check_company_domain(self.env.company),
             ('user_id', 'in', self.ids),
         ]
+        result = super().write(vals)
+
+        new_versions = {}
+        if version_values:
+            for user in self:
+                if user == self.env.user:
+                    employee = user.sudo().employee_id.with_prefetch()
+                else:
+                    employee = user.employee_id
+                if employee:
+                    new_versions[employee.id] = employee._write_version_values_from_today(version_values)
+            self.invalidate_recordset(version_field_names)
+
         if hr_fields:
             employees = self.env['hr.employee'].sudo().search(employee_domain)
             get_field = self.env['ir.model.fields']._get
@@ -290,16 +332,21 @@ class ResUsers(models.Model):
             for employee in employees:
                 reason_message, partner_ids = self._get_personal_info_partner_ids_to_notify(employee)
                 if partner_ids:
+                    new_version = new_versions.get(employee.id)
+                    version_message = Markup("<p>%s</p>") % _(
+                        "A new version starting on %s was created.",
+                        format_date(self.env, new_version.date_version),
+                    ) if new_version else ''
                     employee.message_notify(
-                        body=Markup("<p>%s</p><p>%s</p><ul>%s</ul><p><em>%s</em></p>") % (
+                        body=Markup("<p>%s</p><p>%s</p><ul>%s</ul>%s<p><em>%s</em></p>") % (
                             _('Personal information update.'),
                             _("The following fields were modified by %s", employee.name),
                             field_names,
+                            version_message,
                             reason_message,
                         ),
                         partner_ids=partner_ids,
                     )
-        result = super().write(vals)
 
         employee_values = {}
         for fname in [f for f in self._get_employee_fields_to_sync() if f in vals]:
@@ -320,6 +367,16 @@ class ResUsers(models.Model):
                 if employees:
                     employees.write(employee_values)
         return result
+
+    @api.model
+    def action_open_my_profile(self):
+        """Return the action opening My Profile (the preferences of the current user) as the main page.
+
+        Used by the ``/odoo/my-profile`` link of the personal information review e-mail.
+        """
+        action = self.action_get()
+        action.update(res_id=self.env.uid, target='current')
+        return action
 
     def _write_employee_skills(self, commands):
         """ Write the skill commands on the employee of the user. Users without access to
