@@ -659,13 +659,14 @@ class MailMail(models.Model):
                     'mail_message_id': mail.mail_message_id.id,
                     'recipient_ids': recipient_ids[:to_keep],
                 })
-                mail.write({
+                # sudo: as user, links to inaccessible recipients would be kept, sending to them twice
+                mail.sudo().write({
                     'recipient_ids': recipient_ids[to_keep:],
                     'email_cc': False,
                     'email_to': False,
                 })
                 mail_server.owner_limit_count += to_keep or 1
-                notifs.filtered(lambda n: n.mail_mail_id == mail and n.res_partner_id in recipient_ids[:to_keep]).mail_mail_id = new_mail
+                notifs.filtered(lambda n: n.mail_mail_id == mail and n.res_partner_id.id in recipient_ids[:to_keep]).mail_mail_id = new_mail
                 to_send |= new_mail
                 to_delay |= mail
             else:
