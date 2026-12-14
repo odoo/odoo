@@ -30,6 +30,9 @@ from odoo.tools.partner_identifier_validation import (
     it_cuc_validate,
     at_en_validate,
     at_steuernummer_validate,
+    pl_bdo_validate,
+    pl_krs_validate,
+    pl_regon_validate,
 )
 
 from odoo.addons.base.models.res_country import (
@@ -876,6 +879,33 @@ ADDITIONAL_IDENTIFIERS_METADATA = {
         'category': 'CN',
         'validation_function': pk_cn_validate,
         'countries': ['PK'],
+    },
+    'PL_KRS': {
+        'sequence': 1000,
+        'label': _lt('KRS'),
+        'category': 'EN',
+        'help': _lt('National Court Register number (Krajowy Rejestr Sądowy)'),
+        'placeholder': '0000216571',
+        'validation_function': pl_krs_validate,
+        'countries': ['PL'],
+    },
+    'PL_REGON': {
+        'sequence': 1000,
+        'label': _lt('REGON'),
+        'category': 'EN',
+        'help': _lt('Statistical business identifier issued by the Central Statistical Office (GUS)'),
+        'placeholder': '634608854',
+        'validation_function': pl_regon_validate,
+        'countries': ['PL'],
+    },
+    'PL_BDO': {
+        'sequence': 1000,
+        'label': _lt('BDO'),
+        'category': 'EN',
+        'help': _lt('Registration number in the national waste and packaging database (Baza Danych o Odpadach)'),
+        'placeholder': '000520356',
+        'validation_function': pl_bdo_validate,
+        'countries': ['PL'],
     },
     'PT_EN': {
         'label': _lt('Company ID'),
