@@ -19,6 +19,19 @@ class ResPartner(models.Model):
             ("pickup_delivery_method_id", "=", False)
         ])
 
+    def address_get(self, adr_pref=None):
+        """Override to never return a pickup point address as the default delivery address, as it
+        is specific to the order it was selected on."""
+        result = super().address_get(adr_pref)
+        delivery = self.browse(result.get("delivery"))
+        if delivery.pickup_delivery_method_id:
+            result["delivery"] = self.search([
+                ("id", "child_of", delivery.commercial_partner_id.id),
+                ("type", "=", "delivery"),
+                ("pickup_delivery_method_id", "=", False),
+            ], limit=1).id or result["contact"]
+        return result
+
     @api.model
     def _address_from_json(self, json_location_data, parent_id, pickup_delivery_method_id=False):
         """Search for an existing address with the same data as the one in json_location_data
