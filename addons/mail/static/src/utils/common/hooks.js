@@ -39,41 +39,6 @@ export function useMaybePlugin(pluginType) {
     return undefined;
 }
 
-/**
- * @param {() => HTMLElement} target
- * @param {string} eventName
- * @param {Function} handler
- * @param {boolean|AddEventListenerOptions} [eventParams]
- */
-export function useLazyExternalListener(target, eventName, handler, eventParams) {
-    let t;
-    onMounted(() => {
-        t = target();
-        if (!t) {
-            return;
-        }
-        t.addEventListener(eventName, handler, eventParams);
-    });
-    onPatched(() => {
-        const t2 = target();
-        if (t !== t2) {
-            if (t) {
-                t.removeEventListener(eventName, handler, eventParams);
-            }
-            if (t2) {
-                t2.addEventListener(eventName, handler, eventParams);
-            }
-            t = t2;
-        }
-    });
-    onWillUnmount(() => {
-        if (!t) {
-            return;
-        }
-        t.removeEventListener(eventName, handler, eventParams);
-    });
-}
-
 export function onExternalClick(ref, cb) {
     let downTarget, upTarget;
     let targetDocument = document;
@@ -642,8 +607,8 @@ export function useLongPress(ref, { action, predicate = () => true } = {}) {
     function isTouchTargetInside(ev) {
         return ref()?.contains(ev.target);
     }
-    useLazyExternalListener(
-        () => window,
+    useListener(
+        window,
         "touchstart",
         (ev) => {
             if (!isTouchTargetInside(ev) || !predicate()) {
@@ -659,8 +624,8 @@ export function useLongPress(ref, { action, predicate = () => true } = {}) {
         },
         true
     );
-    useLazyExternalListener(
-        () => window,
+    useListener(
+        window,
         "touchmove",
         (ev) => {
             if (!isTouchTargetInside(ev) || !timer) {
@@ -675,8 +640,8 @@ export function useLongPress(ref, { action, predicate = () => true } = {}) {
         },
         true
     );
-    useLazyExternalListener(
-        () => window,
+    useListener(
+        window,
         "touchend",
         (ev) => {
             if (isTouchTargetInside(ev)) {
@@ -685,8 +650,8 @@ export function useLongPress(ref, { action, predicate = () => true } = {}) {
         },
         true
     );
-    useLazyExternalListener(
-        () => window,
+    useListener(
+        window,
         "touchcancel",
         (ev) => {
             if (isTouchTargetInside(ev)) {
