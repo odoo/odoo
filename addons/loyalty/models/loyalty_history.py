@@ -55,7 +55,11 @@ class LoyaltyHistory(models.Model):
     expiration_date = fields.Date(readonly=True, index=True)
 
     order_model = fields.Char(readonly=True)
-    order_id = fields.Many2oneReference(model_field="order_model", readonly=True, ondelete=lambda self, model: self._order_id_ondelete(model))
+    order_id = fields.Many2oneReference(
+        model_field="order_model",
+        readonly=True,
+        ondelete=lambda self, model: self._order_id_ondelete(model),
+    )
     # TODO replace order_id with sale_order_id and pos_order_id
 
     _issued_or_used = models.Constraint(
@@ -67,9 +71,9 @@ class LoyaltyHistory(models.Model):
         "A history line cannot award or consume a negative amount of points.",
     )
 
-    def _order_id_ondelete(self, model):
+    def _order_id_ondelete(self, _model):
         # to be overwritten in sub-modules
-        return 'ignore'
+        return "ignore"
 
     # === CRUD METHODS === #
 
@@ -174,13 +178,13 @@ class LoyaltyHistory(models.Model):
         :rtype: tuple
         """
         awards = self.search(
-            [
-                ("card_id", "in", cards.ids),
-                ("issued", ">", 0),
-                "|",
-                ("expiration_date", "=", False),
-                ("expiration_date", ">=", fields.Date.today()),
-            ],
+            Domain.AND([
+                [("card_id", "in", cards.ids), ("issued", ">", 0)],
+                Domain.OR([
+                    [("expiration_date", "=", False)],
+                    [("expiration_date", ">=", fields.Date.today())],
+                ]),
+            ]),
             order=FIFO_ORDER,
         )
         drawn_per_award = dict(

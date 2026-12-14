@@ -819,25 +819,25 @@ class SaleOrder(models.Model):
         """
         self.ensure_one()
         today = self._get_confirmed_tx_create_date()
-        return [
-            ("active", "=", True),
-            *self._get_programs_sale_ok_domain(prefix),
+        return Domain.AND([
+            [("active", "=", True)],
+            self._get_programs_sale_ok_domain(prefix),
             # TODO(loti): why only direct parent and not the whole chain? Or can there only be 1
             # level of nesting?
-            *self.env["loyalty.program"]._check_company_domain([
+            self.env["loyalty.program"]._check_company_domain([
                 self.company_id.id,
                 self.company_id.parent_id.id,
             ]),
-            "|",
-            (f"{prefix}pricelist_ids", "=", False),
-            (f"{prefix}pricelist_ids", "in", [self.pricelist_id.id]),
-            "|",
-            (f"{prefix}date_from", "=", False),
-            (f"{prefix}date_from", "<=", today),
-            "|",
-            (f"{prefix}date_to", "=", False),
-            (f"{prefix}date_to", ">=", today),
-        ]
+            Domain.OR([
+                [(f"{prefix}pricelist_ids", "=", False)],
+                [(f"{prefix}pricelist_ids", "in", [self.pricelist_id.id])],
+            ]),
+            Domain.OR([
+                [(f"{prefix}date_from", "=", False)],
+                [(f"{prefix}date_from", "<=", today)],
+            ]),
+            Domain.OR([[(f"{prefix}date_to", "=", False)], [(f"{prefix}date_to", ">=", today)]]),
+        ])
 
     def _get_program_domain(self):
         """Return the base domain that all programs have to comply to."""
@@ -1162,19 +1162,22 @@ class SaleOrder(models.Model):
         global_discount_reward = self._get_applied_global_discount()
         # Only "product" rewards can be made unclaimable by an inactive product; moved here from
         # `loyalty.reward._get_active_products_domain()` since this was its only caller.
-        active_products_domain = [
-            "|",
-            ("reward_type", "!=", "product"),
-            "&",
-            ("reward_type", "=", "product"),
-            "|",
-            "&",
-            ("reward_product_tag_id", "=", False),
-            ("reward_product_id.active", "=", True),
-            "&",
-            ("reward_product_tag_id", "!=", False),
-            ("reward_product_ids.active", "=", True),
-        ]
+        active_products_domain = Domain.OR([
+            [("reward_type", "!=", "product")],
+            Domain.AND([
+                [("reward_type", "=", "product")],
+                Domain.OR([
+                    Domain.AND([
+                        [("reward_product_tag_id", "=", False)],
+                        [("reward_product_id.active", "=", True)],
+                    ]),
+                    Domain.AND([
+                        [("reward_product_tag_id", "!=", False)],
+                        [("reward_product_ids.active", "=", True)],
+                    ]),
+                ]),
+            ]),
+        ])
 
         # Only evaluate discountable amount if needed
         discountable = lazy(lambda: self._discountable_amount(global_discount_reward))
@@ -1310,16 +1313,22 @@ class SaleOrder(models.Model):
         self.ensure_one()
         # Automatically load in eWallet and loyalty cards coupons with previously received points
         if self._allow_nominative_programs():
-            loyalty_cards = self.env["loyalty.card"].search([
-                ("id", "not in", self.applied_coupon_ids.ids),
-                ("partner_id", "=", self.partner_id.id),
-                ("points", ">", 0),
-                "|",
-                ("program_id.program_type", "=", "ewallet"),
-                "&",
-                ("program_id.program_type", "=", "loyalty"),
-                ("program_id.applies_on", "!=", "current"),
-            ])
+            loyalty_cards = self.env["loyalty.card"].search(
+                Domain.AND([
+                    [
+                        ("id", "not in", self.applied_coupon_ids.ids),
+                        ("partner_id", "=", self.partner_id.id),
+                        ("points", ">", 0),
+                    ],
+                    Domain.OR([
+                        [("program_id.program_type", "=", "ewallet")],
+                        Domain.AND([
+                            [("program_id.program_type", "=", "loyalty")],
+                            [("program_id.applies_on", "!=", "current")],
+                        ]),
+                    ]),
+                ])
+            )
             if loyalty_cards:
                 self.applied_coupon_ids += loyalty_cards
         # Programs that are applied to the order and count points

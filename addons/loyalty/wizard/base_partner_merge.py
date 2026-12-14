@@ -1,4 +1,5 @@
 from odoo import models
+from odoo.fields import Domain
 
 
 class BasePartnerMergeAutomaticWizard(models.TransientModel):
@@ -18,14 +19,16 @@ class BasePartnerMergeAutomaticWizard(models.TransientModel):
         LoyaltyCard = self.env["loyalty.card"].sudo()
         cards_per_program = dict(
             LoyaltyCard._read_group(
-                domain=[
-                    ("partner_id", "in", src_partners.ids),
-                    "|",
-                    ("program_id.applies_on", "=", "both"),
-                    "&",
-                    ("program_id.program_type", "in", ("ewallet", "loyalty")),
-                    ("program_id.applies_on", "=", "future"),
-                ],
+                domain=Domain.AND([
+                    [("partner_id", "in", src_partners.ids)],
+                    Domain.OR([
+                        [("program_id.applies_on", "=", "both")],
+                        Domain.AND([
+                            [("program_id.program_type", "in", ("ewallet", "loyalty"))],
+                            [("program_id.applies_on", "=", "future")],
+                        ]),
+                    ]),
+                ]),
                 groupby=["program_id"],
                 aggregates=["id:recordset"],
             )

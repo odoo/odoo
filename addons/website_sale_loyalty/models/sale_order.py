@@ -235,22 +235,27 @@ class SaleOrder(models.Model):
     def _get_claimable_and_showable_rewards(self):
         self.ensure_one()
         res = self._get_claimable_rewards()
-        loyalty_cards = self.env["loyalty.card"].search([
-            ("partner_id", "=", self.partner_id.id),
-            ("program_id", "any", self._get_program_domain()),
-            "|",
-            ("program_id.trigger", "=", "with_code"),
-            "&",
-            ("program_id.trigger", "=", "auto"),
-            ("program_id.applies_on", "=", "future"),
-            "|",
-            ("expiration_date", "=", False),
-            ("expiration_date", ">=", fields.Date.context_today(self)),
-            # Future programs only count points already on the card
-            "|",
-            ("program_id.applies_on", "!=", "future"),
-            ("points", ">", 0),
-        ])
+        loyalty_cards = self.env["loyalty.card"].search(
+            Domain.AND([
+                [
+                    ("partner_id", "=", self.partner_id.id),
+                    ("program_id", "any", self._get_program_domain()),
+                ],
+                Domain.OR([
+                    [("program_id.trigger", "=", "with_code")],
+                    Domain.AND([
+                        [("program_id.trigger", "=", "auto")],
+                        [("program_id.applies_on", "=", "future")],
+                    ]),
+                ]),
+                Domain.OR([
+                    [("expiration_date", "=", False)],
+                    [("expiration_date", ">=", fields.Date.context_today(self))],
+                ]),
+                # Future programs only count points already on the card
+                Domain.OR([[("program_id.applies_on", "!=", "future")], [("points", ">", 0)]]),
+            ])
+        )
         total_is_zero = self.currency_id.is_zero(self.amount_total)
         global_discount_reward = self._get_applied_global_discount()
         discountable = lazy(lambda: self._discountable_amount(global_discount_reward))

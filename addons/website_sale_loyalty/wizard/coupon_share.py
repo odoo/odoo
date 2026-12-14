@@ -4,6 +4,7 @@ from werkzeug.urls import url_encode
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.fields import Domain
 
 
 class CouponShare(models.TransientModel):
@@ -28,13 +29,11 @@ class CouponShare(models.TransientModel):
     program_id = fields.Many2one(
         "loyalty.program",
         required=True,
-        domain=[
-            "|",
-            ("program_type", "=", "coupons"),  # All coupons programs
-            "|",
-            ("trigger", "=", "with_code"),  # All programs that require a code
-            ("rule_ids.code", "!=", False),  # All programs that can not trigger without a code
-        ],
+        domain=Domain.OR([
+            [("program_type", "=", "coupons")],  # All coupons programs
+            [("trigger", "=", "with_code")],  # All programs that require a code
+            [("rule_ids.code", "!=", False)],  # All programs that can not trigger without a code
+        ]),
     )
     program_website_id = fields.Many2one(
         "website", string="Program Website", related="program_id.website_id"

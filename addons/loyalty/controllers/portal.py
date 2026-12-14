@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import fields
+from odoo.fields import Domain
 from odoo.http import request, route
 
 from odoo.addons.portal.controllers.portal import CustomerPortal
@@ -17,14 +18,23 @@ class CustomerPortalLoyalty(CustomerPortal):
                 .env["loyalty.card"]
                 .sudo()
                 ._read_group(
-                    domain=[
-                        ("partner_id", "=", self.env.user.partner_id.id),
-                        ("program_id.active", "=", True),
-                        ("program_id.program_type", "in", ["loyalty", "ewallet"]),
-                        "|",
-                        ("expiration_date", ">=", fields.Date.context_today(request.env.user)),
-                        ("expiration_date", "=", False),
-                    ],
+                    domain=Domain.AND([
+                        [
+                            ("partner_id", "=", self.env.user.partner_id.id),
+                            ("program_id.active", "=", True),
+                            ("program_id.program_type", "in", ["loyalty", "ewallet"]),
+                        ],
+                        Domain.OR([
+                            [
+                                (
+                                    "expiration_date",
+                                    ">=",
+                                    fields.Date.context_today(request.env.user),
+                                )
+                            ],
+                            [("expiration_date", "=", False)],
+                        ]),
+                    ]),
                     groupby=["program_id"],
                     aggregates=["id:recordset"],
                 )

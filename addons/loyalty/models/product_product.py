@@ -2,6 +2,7 @@
 
 from odoo import api, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.fields import Domain
 
 
 class ProductProduct(models.Model):
@@ -21,12 +22,13 @@ class ProductProduct(models.Model):
                 .env["loyalty.reward"]
                 .sudo()
                 .search(
-                    [
-                        ("active", "=", True),
-                        "|",
-                        ("discount_line_product_id", "in", self.ids),
-                        ("discount_product_ids", "in", self.ids),
-                    ],
+                    Domain.AND([
+                        [("active", "=", True)],
+                        Domain.OR([
+                            [("discount_line_product_id", "in", self.ids)],
+                            [("discount_product_ids", "in", self.ids)],
+                        ]),
+                    ]),
                     limit=1,
                 )
             )

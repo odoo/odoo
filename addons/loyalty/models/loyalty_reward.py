@@ -228,13 +228,13 @@ class LoyaltyReward(models.Model):
     def _search_reward_product_ids(self, operator, value):
         if operator != "in":
             return NotImplemented
-        return [
-            "&",
-            ("reward_type", "=", "product"),
-            "|",
-            ("reward_product_id", operator, value),
-            ("reward_product_tag_id.product_ids", operator, value),
-        ]
+        return Domain.AND([
+            [("reward_type", "=", "product")],
+            Domain.OR([
+                [("reward_product_id", operator, value)],
+                [("reward_product_tag_id.product_ids", operator, value)],
+            ]),
+        ])
 
     @api.depends(
         "reward_type",
