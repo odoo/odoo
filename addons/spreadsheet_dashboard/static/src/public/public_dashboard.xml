@@ -3,21 +3,26 @@
 
     <t t-name="spreadsheet_dashboard.PublicDashboard">
         <div class="o-public-dashboard h-100 d-flex flex-fill flex-row-reverse overflow-hidden">
-            <div t-if="this.showFilterButton"
+            <button t-if="this.showFilterButton"
+                type="button"
                 t-on-click="this.toggleGlobalFilters"
-                class="o-public-spreadsheet-filter-button position-absolute bg-white fw-bold my-0 mx-3 p-2 fs-6 rounded">
+                class="o-public-spreadsheet-filter-button border rounded shadow-sm position-absolute d-flex align-items-center fw-medium mx-3 px-2 py-1">
                 <t t-call="o-spreadsheet-Icon.GLOBAL_FILTERS"/>
-                <span class="ps-1">Show Filters</span>
-            </div>
-            <div class="o-public-spreadsheet-filters d-flex flex-column flex-nowrap overflow-y-scroll p-3" t-if="this.state.isFilterShown">
-                <div class="o-public-spreadsheet-filters-title d-flex justify-content-between align-items-center">
-                    <h3 class="m-0">Filters</h3>
-                    <div class="o-public-spreadsheet-filters-close-button text-center bg-white" t-on-click="this.toggleGlobalFilters">x</div>
+                <span class="px-1">Filters</span>
+                <span class="badge rounded-pill bg-primary ms-1" t-out="this.globalFilters.length"/>
+            </button>
+            <div class="o-public-spreadsheet-filters d-flex flex-column bg-white border-start" t-if="this.state.isFilterShown">
+                <div class="o-public-spreadsheet-filters-title d-flex justify-content-between align-items-center border-bottom p-2">
+                    <h3 class="m-0 ms-2 fw-medium">Filters</h3>
+                    <button type="button" class="o-public-spreadsheet-filters-close-button border-0 rounded text-reset" title="Close" aria-label="Close" t-on-click="this.toggleGlobalFilters">✕</button>
                 </div>
-                <div class="o-public-spreadsheet-filter" t-foreach="this.globalFilters" t-as="filter"
-    t-key="filter.id">
-                    <div class="o-public-spreadsheet-filter-label fw-bolder"><t t-out="filter.label"/></div>
-                    <div><t t-out="filter.value"/></div>
+                <div class="overflow-y-auto px-3 py-2">
+                    <div class="small text-muted fst-italic pb-2">Applied when the dashboard was frozen.</div>
+                    <div t-foreach="this.globalFilters" t-as="filter" t-key="filter.id"
+                        class="o-public-spreadsheet-filter py-2" t-att-class="{ 'border-top': !filter_first }">
+                        <div class="o-public-spreadsheet-filter-label small text-muted"><t t-out="filter.label"/></div>
+                        <div class="text-break text-body"><t t-out="filter.value"/></div>
+                    </div>
                 </div>
             </div>
             <Spreadsheet model="this.model"/>
