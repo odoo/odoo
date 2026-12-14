@@ -1,5 +1,6 @@
 import {
     defineMailModels,
+    mockSpeechRecognition,
     mockVoiceRecording,
     onRpcBefore,
     openDiscuss,
@@ -10,8 +11,12 @@ import {
     startServer,
     startVoiceRecording,
 } from "@mail/../tests/mail_test_helpers";
-import { insertTextInComposer } from "@mail/../tests/mail_test_helpers_composer";
 import {
+    insertTextInComposer,
+    setSelectionInComposer,
+} from "@mail/../tests/mail_test_helpers_composer";
+import {
+    advanceTime,
     animationFrame,
     describe,
     expect,
@@ -21,6 +26,7 @@ import {
     test,
     waitFor,
     waitForNone,
+    waitUntil,
 } from "@odoo/hoot";
 import { Command, contains, serverState } from "@web/../tests/web_test_helpers";
 
@@ -299,4 +305,145 @@ test("the composer is unlocked when the recorder fails to start", async () => {
     await waitFor(".o_notification:contains('The microphone could not be used.'):count(1)");
     await waitForNone(".o-mail-VoiceRecorder");
     await waitFor(".o-mail-Composer-html[contenteditable='true']:count(1)");
+});
+
+async function setupDictation(speechOptions) {
+    const { audio } = mockVoiceRecording();
+    patchVoicePlayerFile("/mail/static/src/audio/call-invitation.mp3");
+    const speech = mockSpeechRecognition(speechOptions);
+    onRpcBefore("/mail/attachment/upload", () => expect.step("upload"));
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    setupChatHub({ opened: [channelId] });
+    await start();
+    return { audio, speech };
+}
+
+test("dictation inserts the spoken words at the cursor, and ignores a previous dictation", async () => {
+    const { speech } = await setupDictation();
+    await insertTextInComposer(".o-mail-Composer", "Hi,there");
+    await setSelectionInComposer(".o-mail-Composer", { start: 3, end: 3 });
+    await contains(".o-mail-Composer button[title='Dictate']:count(1)").click();
+    await waitFor(".o-mail-VoiceDictation-tab button:enabled:count(1)");
+    const firstSession = speech.getSession();
+    speech.say(["Hello"], "world");
+    await waitFor(".o-mail-VoiceDictation:text('Hi, Hello world there'):count(1)");
+    await contains(".o-mail-VoiceDictation-actions button[title='Done (Enter)']:count(1)").click();
+    await waitFor(".o-mail-Composer-html:text('Hi, Hello world there'):count(1)");
+    await contains(".o-mail-Composer button[title='Dictate']:count(1)").click();
+    await waitFor(".o-mail-VoiceDictation-tab button:enabled:count(1)");
+    speech.say(["again"]);
+    speech.say(["late"], "", firstSession);
+    await contains(".o-mail-VoiceDictation-actions button[title='Done (Enter)']:count(1)").click();
+    await waitFor(".o-mail-Composer-html:text('Hi, Hello world again there'):count(1)");
+    await animationFrame();
+    expect(".o-mail-Composer .o-mail-VoicePlayer").toHaveCount(0);
+    expect.verifySteps([]);
+    await contains(".o-mail-Composer button[title='More Actions']:count(1)").click();
+    await waitFor(".dropdown-item:contains('Attach Files'):count(1)");
+    expect(".dropdown-item:contains('Voice Message')").toHaveCount(0);
+});
+
+test("Escape and closing the chat window discard the dictation", async () => {
+    await setupDictation();
+    await contains(".o-mail-Composer button[title='Dictate']:count(1)").click();
+    await waitFor(".o-mail-VoiceDictation-tab button:enabled:count(1)");
+    await press("Escape");
+    await waitForNone(".o-mail-VoiceDictation");
+    await contains(".o-mail-Composer button[title='Dictate']:count(1)").click();
+    await waitFor(".o-mail-VoiceDictation-tab button:enabled:count(1)");
+    queryOne(".o-mail-VoiceDictation-tab button").focus();
+    await press("Escape");
+    await waitForNone(".o-mail-VoiceDictation");
+    await animationFrame();
+    expect(".o-mail-ChatWindow").toHaveCount(1);
+    await contains(".o-mail-Composer button[title='Dictate']:count(1)").click();
+    await waitFor(".o-mail-VoiceDictation-tab button:enabled:count(1)");
+    await contains("[title*='Close Chat Window']:count(1)").click();
+    await waitForNone(".o-mail-ChatWindow");
+    await animationFrame();
+    expect.verifySteps([]);
+});
+
+test("dictation can switch to a voice message, the only one of the composer", async () => {
+    const { audio, speech } = await setupDictation();
+    await contains(".o-mail-Composer button[title='Dictate']:count(1)").click();
+    await waitFor(".o-mail-VoiceDictation-tab button:enabled:count(1)");
+    speech.say(["Hello"]);
+    await contains(
+        ".o-mail-VoiceDictation-tab button:text('Switch to voice message'):count(1)"
+    ).click();
+    await waitFor(".o-mail-VoiceRecorder button[title='Stop Recording']:enabled:count(1)");
+    expect.verifySteps([]);
+    await press("Enter");
+    await expect.waitForSteps(["upload"]);
+    await waitFor(".o-mail-Composer .o-mail-VoicePlayer:count(1)");
+    expect(".o-mail-Composer-html").toHaveText("");
+    const firstProcessor = audio.audioProcessor;
+    await contains(".o-mail-Composer button[title='Dictate']:count(1)").click();
+    await waitUntil(() => audio.audioProcessor !== firstProcessor);
+    await animationFrame();
+    expect(
+        ".o-mail-VoiceDictation-tab button:text('Switch to voice message'):disabled"
+    ).toHaveCount(1);
+    speech.fail("network");
+    await waitFor(".o_notification:contains('could not be reached'):count(1)");
+    await animationFrame();
+    expect(".o-mail-Composer .o-mail-VoicePlayer").toHaveCount(1);
+    expect.verifySteps([]);
+});
+
+test("a speech failure switches to a voice message, unless the microphone fails", async () => {
+    const { speech } = await setupDictation();
+    await contains(".o-mail-Composer button[title='Dictate']:count(1)").click();
+    await waitFor(".o-mail-VoiceDictation-tab button:enabled:count(1)");
+    speech.fail("not-allowed");
+    await waitForNone(".o-mail-VoiceDictation");
+    await animationFrame();
+    expect(".o_notification").toHaveCount(0);
+    await contains(".o-mail-Composer button[title='Dictate']:count(1)").click();
+    await waitFor(".o-mail-VoiceDictation-tab button:enabled:count(1)");
+    speech.fail("network");
+    await waitFor(".o_notification:contains('Keep speaking to record a voice message.'):count(1)");
+    await waitFor(".o-mail-VoiceRecorder button[title='Stop Recording']:enabled:count(1)");
+    await press("Enter");
+    await expect.waitForSteps(["upload"]);
+    await waitFor(".o-mail-Composer .o-mail-VoicePlayer:count(1)");
+    patch(window, {
+        AudioContext: class extends window.AudioContext {
+            audioWorklet = { addModule: () => Promise.reject(new Error("unavailable")) };
+        },
+    });
+    await contains(".o-mail-Composer button[title='Dictate']:count(1)").click();
+    await waitFor(".o_notification:contains('The microphone could not be used.'):count(1)");
+    await waitForNone(".o-mail-VoiceDictation");
+    await waitFor(".o-mail-Composer-html[contenteditable='true']:count(1)");
+});
+
+test("dictation drops the recording when the speech service does not answer", async () => {
+    await setupDictation({ endsOnStop: false });
+    await contains(".o-mail-Composer button[title='Dictate']:count(1)").click();
+    await waitFor(".o-mail-VoiceDictation-tab button:enabled:count(1)");
+    await contains(".o-mail-VoiceDictation-actions button[title='Done (Enter)']:count(1)").click();
+    await advanceTime(3000);
+    await waitFor(".o_notification:contains('did not answer'):count(1)");
+    await waitForNone(".o-mail-VoiceDictation");
+    await animationFrame();
+    expect(".o-mail-Composer .o-mail-VoicePlayer").toHaveCount(0);
+    expect.verifySteps([]);
+});
+
+test("dictation stops when no words are heard, and can be started again", async () => {
+    await setupDictation();
+    await contains(".o-mail-Composer button[title='Dictate']:count(1)").click();
+    await waitFor(".o-mail-VoiceDictation-tab button:enabled:count(1)");
+    await advanceTime(30000);
+    await contains(
+        ".o_notification:contains('Dictation stopped') button:text('Try again'):count(1)"
+    ).click();
+    await waitFor(".o-mail-VoiceDictation-tab button:enabled:count(1)");
+    await press("Escape");
+    await waitForNone(".o-mail-VoiceDictation");
+    await animationFrame();
+    expect.verifySteps([]);
 });

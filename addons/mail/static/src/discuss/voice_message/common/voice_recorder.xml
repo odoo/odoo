@@ -6,19 +6,22 @@
                 <i class="oi oi-fw" data-icon="delete" role="img" aria-hidden="true"/>
             </button>
             <i class="o-mail-VoiceRecorder-dot oi oi-filled text-danger" data-icon="circle" role="img" aria-label="Recording in progress" title="Recording in progress"/>
-            <small class="o-mail-VoiceRecorder-elapsed flex-shrink-0" t-att-class="{ 'text-danger': this.props.state.limitWarning }">
-                <t t-out="this.props.state.elapsed"/>
-                <t t-if="this.props.state.limitWarning"> / <t t-out="this.props.state.limit"/></t>
-            </small>
-            <div class="o-mail-VoiceRecorder-visualizer d-flex align-items-center justify-content-end min-w-0 overflow-hidden">
-                <div class="o-mail-VoiceRecorder-bars d-flex align-items-center flex-shrink-0" t-key="this.props.state.volumeLevelsOffset">
-                    <span t-foreach="this.props.state.volumeLevels" t-as="volumeLevel" t-key="volumeLevel_index" class="o-mail-VoiceRecorder-bar rounded-pill" t-att-class="this.props.state.limitWarning ? 'bg-danger' : 'bg-900'" t-attf-style="--VoiceRecorder__bar-level: {{ volumeLevel }};"/>
-                </div>
-            </div>
+            <t t-call="mail.VoiceRecorder.levels" recorder="this.props.state" barClass="this.props.state.limitWarning ? 'bg-danger' : 'bg-900'" elapsedClass="this.props.state.limitWarning ? 'text-danger' : ''"/>
             <button class="btn btn-primary o_btn_circle my-0 text-bg-primary" t-ref="this.stopRef" t-att-disabled="this.props.state.isActionPending" t-on-click="this.props.state.onClick" t-att-title="this.title" t-att-aria-label="this.title">
                 <i class="oi oi-fw oi-filled" data-icon="stop" role="img" aria-hidden="true"/>
             </button>
         </div>
     </t>
 
+    <t t-name="mail.VoiceRecorder.levels">
+        <small class="o-mail-VoiceRecorder-elapsed flex-shrink-0" t-att-class="elapsedClass">
+            <t t-out="recorder.elapsed"/>
+            <t t-if="recorder.limitWarning"> / <t t-out="recorder.limit"/></t>
+        </small>
+        <div class="o-mail-VoiceRecorder-visualizer d-flex align-items-center justify-content-end min-w-0 overflow-hidden">
+            <div class="o-mail-VoiceRecorder-bars d-flex align-items-center flex-shrink-0" t-key="recorder.volumeLevelsOffset">
+                <span t-foreach="recorder.volumeLevels" t-as="volumeLevel" t-key="volumeLevel_index" class="o-mail-VoiceRecorder-bar rounded-pill" t-att-class="barClass" t-attf-style="--VoiceRecorder__bar-level: {{ volumeLevel }};"/>
+            </div>
+        </div>
+    </t>
 </templates>
