@@ -503,7 +503,7 @@ test("change background size", async () => {
     await contains(heightInput).edit("0");
     await animationFrame();
     expect(heightInput).toHaveValue(1, { message: "minimum value is 1" });
-    expect(section).toHaveStyle("background-size: 100px 1px");
+    expect(section).toHaveStyle("background-size: 100px 1px, cover", { inline: true });
 
     await contains(heightInput).edit("");
     expect(heightInput).toHaveValue(NaN);
@@ -512,7 +512,7 @@ test("change background size", async () => {
     await contains(widthInput).edit("");
     expect(widthInput).toHaveValue(NaN, { message: "height input should stay empty" });
     expect(heightInput).toHaveValue(NaN, { message: "height input should stay empty" });
-    expect(section).toHaveStyle("background-size: auto");
+    expect(section).toHaveStyle("background-size: auto, cover", { inline: true });
 
     await contains(widthInput).edit("0");
     await animationFrame();
