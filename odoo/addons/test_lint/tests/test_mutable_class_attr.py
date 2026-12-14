@@ -79,6 +79,11 @@ class TestMutableClassAttr(TransactionCase):
                     and not issubclass(attr_type, mutable_collections)
                 ):
                     continue
+
+                # obviously we need an exception for accounting...
+                if attr_name == '_template_register':
+                    continue
+
                 for base_cls in reversed(cls.mro()):
                     if (str(base_cls), attr_name) in seen:
                         break

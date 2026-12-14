@@ -1027,7 +1027,7 @@ class TestCowViewSaving(TestViewSavingCommon, HttpCase):
         views = View.with_context(**self.website_ctx).get_related_views('_website_sale.products')
         self.assertEqual(views, products + products_item + add_to_wishlist_cow + products_list_view, "The generic wishlist view should have been replaced by the COW one.")
 
-    def test_cow_inherit_children_order(self):
+    def test_cow_inherit_children___order(self):
         """ COW method should loop on inherit_children_ids in correct order
             when copying them on the new specific tree.
             Correct order is the same as the one when applying view arch:
@@ -1042,7 +1042,7 @@ class TestCowViewSaving(TestViewSavingCommon, HttpCase):
         # Next line should not crash, COW loop on inherit_children_ids should be sorted correctly
         self.base_view.with_context(**self.website_ctx).write({'name': 'Product (W1)'})
 
-    def test_write_order_vs_cow_inherit_children_order(self):
+    def test_write_order_vs_cow_inherit_children___order(self):
         """ When both a specific inheriting view and a non-specific base view
             are written simultaneously, the specific inheriting base view
             must be updated even though its id will change during the COW of
@@ -1057,7 +1057,7 @@ class TestCowViewSaving(TestViewSavingCommon, HttpCase):
         self.assertTrue(specific_view.id != new_specific_view.id, "Should have a new id")
         self.assertFalse(new_specific_view.active, "Should have been deactivated")
 
-    def test_write_order_vs_cow_inherit_children_order_alt(self):
+    def test_write_order_vs_cow_inherit_children___order_alt(self):
         """ Same as the previous test, but requesting the update in the
             opposite order.
         """
