@@ -3,7 +3,7 @@
 from odoo import fields, models, api, _
 from odoo.exceptions import ValidationError
 from odoo.fields import Domain
-from odoo.tools import babel_locale_parse
+from odoo.tools import babel_locale_parse, get_lang
 from odoo.tools.date_utils import weeknumber
 import pytz
 from datetime import datetime, time
@@ -195,6 +195,7 @@ class ResourceResource(models.Model):
         leave_record = leave[2].filtered('holiday_id')
         holiday_id = leave_record.holiday_id
         tz = pytz.timezone(self.tz or self.env.user.tz)
+        week_start_day = int(get_lang(self.env).week_start) - 1
 
         if holiday_id.request_unit_half:
             # Half day leaves are limited to half a day within a single day
@@ -207,7 +208,7 @@ class ResourceResource(models.Model):
                 # only days inside the original period
                 if leave_day >= start_day and leave_day <= end_day:
                     resource_hours_per_day[self.id][leave_day] -= holiday_id.number_of_hours
-                week = weeknumber(babel_locale_parse(locale), leave_day)
+                week = weeknumber(babel_locale_parse(locale), leave_day, week_start_day)
                 resource_hours_per_week[self.id][week] -= holiday_id.number_of_hours
         elif holiday_id.request_unit_hours:
             # Custom leaves are limited to a specific number of hours within a single day
@@ -220,7 +221,7 @@ class ResourceResource(models.Model):
                 # only days inside the original period
                 if leave_day >= start_day and leave_day <= end_day:
                     resource_hours_per_day[self.id][leave_day] -= holiday_id.number_of_hours
-                week = weeknumber(babel_locale_parse(locale), leave_day)
+                week = weeknumber(babel_locale_parse(locale), leave_day, week_start_day)
                 resource_hours_per_week[self.id][week] -= holiday_id.number_of_hours
         else:
             super()._format_leave(leave, resource_hours_per_day, resource_hours_per_week, ranges_to_remove, start_day, end_day, locale)

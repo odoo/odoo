@@ -734,6 +734,7 @@ class TestFormattedReadGroup(common.TransactionCase):
 
         tz_by_lang = {
             'fr_BE': 'Europe/Brussels',
+            'pt_PT': 'Europe/Lisbon',
             'ar_SY': 'Asia/Damascus',
             'en_US': 'America/New_York',
         }
@@ -750,6 +751,10 @@ class TestFormattedReadGroup(common.TransactionCase):
         self.assertEqual(
             babel.Locale.parse('fr_BE').first_week_day,
             0,
+        )
+        self.assertEqual(
+            babel.Locale.parse('pt_PT').first_week_day,
+            6,
         )
         self.assertEqual(
             babel.Locale.parse('ar_SY').first_week_day,
@@ -848,6 +853,8 @@ class TestFormattedReadGroup(common.TransactionCase):
                 },
             ],
         }
+        # first day of the week is Monday, but not in babel: same as ISO
+        excepted_results['pt_PT'] = excepted_results['fr_BE']
 
         for timezone_key, excepted in excepted_results.items():
             with self.subTest(f'groupby absolute week with {timezone_key=}'):
