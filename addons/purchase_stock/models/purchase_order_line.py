@@ -307,11 +307,19 @@ class PurchaseOrderLine(models.Model):
     def _prepare_stock_move_vals(self, picking, price_unit, product_uom_qty, product_uom):
         self.ensure_one()
         self._check_orderpoint_picking_type()
+<<<<<<< d32fde9c20bc65829abb4bf241cb8777c90a9c7f
         if not self.order_id.reference_ids:
             self.order_id.reference_ids = self.order_id.reference_ids.create(self.order_id._prepare_reference_vals())
         if not self.order_id.partner_id.property_stock_supplier.id:
             raise UserError(_("You must set a Vendor Location for partner %(partner_name)s", partner_name=self.partner_id.name))
         location_dest = picking.location_dest_id if picking else self.env['stock.location'].browse(self.order_id._get_destination_location())
+||||||| adcfdd19a8da3b62fca29608f3fbf2079e6c74ea
+        product = self.product_id.with_context(lang=self.order_id.dest_address_id.lang or self.env.user.lang)
+        location_dest = self.env['stock.location'].browse(self.order_id._get_destination_location())
+=======
+        product = self.product_id.with_context(lang=self.order_id.dest_address_id.lang or self.env.user.lang)
+        location_dest = picking.location_dest_id if picking else self.env['stock.location'].browse(self.order_id._get_destination_location())
+>>>>>>> 0f61cb9f41c6497ba2941c79561502a2ad4815e3
         location_final = self.location_final_id or self.order_id._get_final_location_record()
         if location_final and location_final._child_of(location_dest):
             location_dest = location_final
