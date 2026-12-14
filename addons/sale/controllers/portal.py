@@ -162,11 +162,18 @@ class CustomerPortal(payment_portal.PaymentPortal):
         ):
             # If a public/portal user accesses the order which is in draft or sent state with the
             # access token. Log a note on the chatter.
-            today = fields.Date.today().isoformat()
-            session_obj_date = request.session.get('view_quote_%s' % order_sudo.id)
-            if session_obj_date != today:
-                # store the date as a string in the session to allow serialization
-                request.session['view_quote_%s' % order_sudo.id] = today
+            mt_order_viewed = order_sudo.env.ref('sale.mt_order_viewed')
+            mt_order_sent = order_sudo.env.ref('sale.mt_order_sent')
+            last_relevant_message = order_sudo.env['mail.message'].search([
+                ('res_id', '=', order_sudo.id),
+                ('model', '=', order_sudo._name),
+                '|',
+                ('subtype_id', 'in', [mt_order_viewed.id, mt_order_sent.id]),
+                '&',
+                ('notification_ids.notification_type', '=', 'email'),
+                ('notification_ids.res_partner_id', '=', order_sudo.partner_id.id),
+            ], limit=1)
+            if last_relevant_message.subtype_id != mt_order_viewed:
                 # The "Quotation viewed by customer" log note is an information
                 # dedicated to the salesman and shouldn't be translated in the customer/website lgg
                 context = {'lang': order_sudo.user_id.partner_id.lang or order_sudo.company_id.partner_id.lang}
