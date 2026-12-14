@@ -23,8 +23,8 @@ import {
 
 defineWebsiteModels();
 
-// The preview of a paragraph margin of 8px (see `mockThemeRpcs`).
-const MARGIN_PREVIEW = 'preview user_values.scss {"paragraph-margin-top":"8px"}';
+// The preview of a base font size of 8px (see `mockThemeRpcs`).
+const FONT_SIZE_PREVIEW = 'preview user_values.scss {"font-size-base":"0.5rem"}';
 
 // The preview CSS answers, in order (each a CSS or its promise).
 function mockPreviewCSS(...responses) {
@@ -50,21 +50,21 @@ test("theme tab: a value is previewed, undone, redone and written on save", asyn
     await setupWebsiteBuilder("");
     await contains("#theme-tab").click();
 
-    await contains(numberInput("paragraph-margin-top")).edit("8");
-    await expect.waitForSteps([MARGIN_PREVIEW]);
-    expect(getPreviewedValue("paragraph-margin-top")).toBe("8px");
+    await contains(numberInput("font-size-base")).edit("8");
+    await expect.waitForSteps([FONT_SIZE_PREVIEW]);
+    expect(getPreviewedValue("font-size-base")).toBe("0.5rem");
 
     // Nothing pending anymore: the saved CSS is back, nothing to compile.
     await contains(".o_hb_snippets_top_actions button[data-icon='undo']").click();
-    expect(getPreviewedValue("paragraph-margin-top")).toBe("");
+    expect(getPreviewedValue("font-size-base")).toBe("");
     expect(":iframe style.o_theme_preview_css").toHaveCount(0);
 
     await contains(".o_hb_snippets_top_actions button[data-icon='redo']").click();
-    await expect.waitForSteps([MARGIN_PREVIEW]);
-    expect(getPreviewedValue("paragraph-margin-top")).toBe("8px");
+    await expect.waitForSteps([FONT_SIZE_PREVIEW]);
+    expect(getPreviewedValue("font-size-base")).toBe("0.5rem");
 
     await saveWebsite();
-    expect.verifySteps([`${USER_VALUES} {"paragraph-margin-top":"8px"}`]);
+    expect.verifySteps([`${USER_VALUES} {"font-size-base":"0.5rem"}`]);
 });
 
 test("theme tab: the preview CSS replaces the frontend bundle's", async () => {
@@ -74,8 +74,8 @@ test("theme tab: the preview CSS replaces the frontend bundle's", async () => {
     const linkSelector = ":iframe link[href*='web.assets_frontend']";
     expect(linkSelector).toHaveCount(1);
 
-    await contains(numberInput("paragraph-margin-top")).edit("8");
-    await expect.waitForSteps([MARGIN_PREVIEW]);
+    await contains(numberInput("font-size-base")).edit("8");
+    await expect.waitForSteps([FONT_SIZE_PREVIEW]);
     expect(queryFirst(linkSelector).sheet.disabled).toBe(true);
     // In the bundle's place, before the stylesheets that come after it.
     expect(queryFirst(linkSelector).nextElementSibling).toHaveClass("o_theme_preview_css");
@@ -87,17 +87,17 @@ test("theme tab: the preview CSS replaces the frontend bundle's", async () => {
 
 test("theme tab: the latest preview CSS wins", async () => {
     const firstCSS = Promise.withResolvers();
-    mockPreviewCSS(firstCSS.promise, ":root { --paragraph-margin-top: 12px; }");
+    mockPreviewCSS(firstCSS.promise, ":root { --font-size-base: 0.75rem; }");
     const { getEditor } = await setupWebsiteBuilder("");
     const { customizeWebsiteVariables } = getEditor().shared.customizeWebsite;
 
-    const firstChange = customizeWebsiteVariables({ "paragraph-margin-top": "8px" });
-    await customizeWebsiteVariables({ "paragraph-margin-top": "12px" });
-    expect(getPreviewedValue("paragraph-margin-top")).toBe("12px");
+    const firstChange = customizeWebsiteVariables({ "font-size-base": "0.5rem" });
+    await customizeWebsiteVariables({ "font-size-base": "0.75rem" });
+    expect(getPreviewedValue("font-size-base")).toBe("0.75rem");
     // The first CSS comes back last: dropped.
-    firstCSS.resolve(":root { --paragraph-margin-top: 8px; }");
+    firstCSS.resolve(":root { --font-size-base: 0.5rem; }");
     await firstChange;
-    expect(getPreviewedValue("paragraph-margin-top")).toBe("12px");
+    expect(getPreviewedValue("font-size-base")).toBe("0.75rem");
 });
 
 test("theme tab: undo blocks the UI while the preview compiles", async () => {
@@ -105,8 +105,8 @@ test("theme tab: undo blocks the UI while the preview compiles", async () => {
     mockPreviewCSS(":root {}", ":root {}", undoCSS.promise);
     await setupWebsiteBuilder("", { loadIframeBundles: true });
     await contains("#theme-tab").click();
-    await contains(numberInput("paragraph-margin-top")).edit("8");
-    await contains(numberInput("paragraph-margin-top")).edit("12");
+    await contains(numberInput("font-size-base")).edit("8");
+    await contains(numberInput("font-size-base")).edit("12");
 
     await contains(".o_hb_snippets_top_actions button[data-icon='undo']").click();
     await advanceTime(500); // the loading effect's delay
@@ -122,26 +122,26 @@ test("theme tab: the snippets' previews show the pending values", async () => {
     mockThemeRpcs();
     await setupWebsiteBuilderWithDummySnippet();
     await contains("#theme-tab").click();
-    await contains(numberInput("paragraph-margin-top")).edit("8");
-    await expect.waitForSteps([MARGIN_PREVIEW]);
+    await contains(numberInput("font-size-base")).edit("8");
+    await expect.waitForSteps([FONT_SIZE_PREVIEW]);
 
     await contains("#blocks-tab").click();
     await contains("[data-snippet-group='a'] .o_snippet_thumbnail_area").click();
     await waitForSnippetDialog();
-    expect(getPreviewedValue("paragraph-margin-top", ".o_add_snippet_dialog")).toBe("8px");
+    expect(getPreviewedValue("font-size-base", ".o_add_snippet_dialog")).toBe("0.5rem");
 });
 
 test("theme tab: the colors preview shows the pending values", async () => {
     mockThemeRpcs();
     await setupWebsiteBuilder("");
     await contains("#theme-tab").click();
-    await contains(numberInput("paragraph-margin-top")).edit("8");
-    await expect.waitForSteps([MARGIN_PREVIEW]);
+    await contains(numberInput("font-size-base")).edit("8");
+    await expect.waitForSteps([FONT_SIZE_PREVIEW]);
 
     await contains(".o_hb_theme_color_slider_btn").click();
     await contains(".o_theme_tab button[title='Colors preview']").click();
     await waitFor(".o_theme_colors_preview_dialog :iframe style.o_theme_preview_css");
-    expect(getPreviewedValue("paragraph-margin-top", ".o_theme_colors_preview_dialog")).toBe("8px");
+    expect(getPreviewedValue("font-size-base", ".o_theme_colors_preview_dialog")).toBe("0.5rem");
 });
 
 test("theme tab: the Add a page previews show the pending values", async () => {
@@ -151,13 +151,13 @@ test("theme tab: the Add a page previews show the pending values", async () => {
     ]);
     await setupWebsiteBuilder("");
     await contains("#theme-tab").click();
-    await contains(numberInput("paragraph-margin-top")).edit("8");
-    await expect.waitForSteps([MARGIN_PREVIEW]);
+    await contains(numberInput("font-size-base")).edit("8");
+    await expect.waitForSteps([FONT_SIZE_PREVIEW]);
 
     // As from the Edit Menu dialog, for a menu item without a page.
     getService("dialog").add(AddPageDialog, { websiteId: 1 });
     await waitFor(".o_page_template :iframe style.o_theme_preview_css");
-    expect(getPreviewedValue("paragraph-margin-top", ".o_page_template")).toBe("8px");
+    expect(getPreviewedValue("font-size-base", ".o_page_template")).toBe("0.5rem");
 });
 
 test("theme tab: the pending values stay on top of a bundle reload", async () => {
@@ -170,14 +170,14 @@ test("theme tab: the pending values stay on top of a bundle reload", async () =>
         font_urls: [],
     }));
     await contains("#theme-tab").click();
-    await contains(numberInput("paragraph-margin-top")).edit("8");
-    await expect.waitForSteps([MARGIN_PREVIEW]);
+    await contains(numberInput("font-size-base")).edit("8");
+    await expect.waitForSteps([FONT_SIZE_PREVIEW]);
 
     // As after a write outside the editor (e.g. by the AI website builder).
     await getEditor().shared.customizeWebsite.reloadBundles();
-    expect.verifySteps([MARGIN_PREVIEW]);
+    expect.verifySteps([FONT_SIZE_PREVIEW]);
     expect(queryAll(linkSelector).map((el) => el.sheet.disabled)).toEqual([true]);
-    expect(getPreviewedValue("paragraph-margin-top")).toBe("8px");
+    expect(getPreviewedValue("font-size-base")).toBe("0.5rem");
 });
 
 test("theme tab: the weights of a font only pending are available", async () => {
@@ -207,8 +207,8 @@ test("theme tab: discard writes nothing", async () => {
     await setupWebsiteBuilder("");
     await contains("#theme-tab").click();
 
-    await contains(numberInput("paragraph-margin-top")).edit("8");
-    await expect.waitForSteps([MARGIN_PREVIEW]);
+    await contains(numberInput("font-size-base")).edit("8");
+    await expect.waitForSteps([FONT_SIZE_PREVIEW]);
     await contains(".o_hb_snippets_top_actions [data-action='cancel']").click();
     await contains(".modal-content button.btn-primary").click();
     await waitForNone(".o_hb_snippets_top_actions");
@@ -223,11 +223,11 @@ test("theme tab: a view switch saves the pending values", async () => {
     await setupWebsiteBuilder("");
     await contains("#theme-tab").click();
 
-    await contains(numberInput("paragraph-margin-top")).edit("8");
-    await expect.waitForSteps([MARGIN_PREVIEW]);
+    await contains(numberInput("font-size-base")).edit("8");
+    await expect.waitForSteps([FONT_SIZE_PREVIEW]);
     // Saved and reloaded, without compiling a preview first.
     await contains("[data-label='Show Header'] input[type='checkbox']").click();
-    await expect.waitForSteps(["views written", `${USER_VALUES} {"paragraph-margin-top":"8px"}`]);
+    await expect.waitForSteps(["views written", `${USER_VALUES} {"font-size-base":"0.5rem"}`]);
 });
 
 // A live value: set inline on the page's root, without a compile.
@@ -287,10 +287,10 @@ test("theme tab: a step with live and compiled values compiles only the others",
 
     await editor.shared.customizeWebsite.customizeWebsiteVariables({
         "body-line-height": "2",
-        "paragraph-margin-top": "8px",
+        "font-size-base": "0.5rem",
     });
     editor.shared.history.commit();
-    expect.verifySteps([MARGIN_PREVIEW]);
+    expect.verifySteps([FONT_SIZE_PREVIEW]);
     expect(getInlineValue("body-line-height")).toBe("2");
 
     // Nothing compiled is pending anymore: no compile.
@@ -298,7 +298,7 @@ test("theme tab: a step with live and compiled values compiles only the others",
     await animationFrame();
     expect(getInlineValue("body-line-height")).toBe("");
     redo(editor);
-    await expect.waitForSteps([MARGIN_PREVIEW]);
+    await expect.waitForSteps([FONT_SIZE_PREVIEW]);
     expect(getInlineValue("body-line-height")).toBe("2");
 });
 
@@ -336,6 +336,8 @@ const PREVIEWED_VALUES = [
     { option: "box-shadow-offset-x", value: "20", element: ".shadow", property: "box-shadow", expected: "rgba(0, 0, 0, 0.12) 20px 4px 16px 0px" },
     { option: "box-shadow-color", value: "#FF0000", picker: "Normal", element: ".shadow", property: "box-shadow", expected: "rgb(255, 0, 0) 0px 4px 16px 0px" },
     { option: "body-line-height", value: "2", element: "p", property: "line-height", expected: "32px" },
+    { option: "paragraph-margin-top", value: "20", element: "p", property: "margin-top", expected: "20px" },
+    { option: "paragraph-margin-bottom", value: "30", element: "p", property: "margin-bottom", expected: "30px" },
 ];
 
 for (const { option, value, picker, element, property, expected } of PREVIEWED_VALUES) {
