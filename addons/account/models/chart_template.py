@@ -1403,7 +1403,12 @@ class AccountChartTemplate(models.AbstractModel):
         return res
 
     def _load_pre_defined_data(self, spec):
-        for company in self.env['res.company'].search([('chart_template', '!=', False)], order="parent_path"):
+        available_template_codes = list(self._get_chart_template_mapping())
+        companies = self.env['res.company'].search(
+            [('chart_template', 'in', available_template_codes)],
+            order="parent_path",
+        )
+        for company in companies:
             ChartTemplate = self.with_company(company)
             pre_defined_data = {
                 model: {
