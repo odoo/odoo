@@ -19,7 +19,7 @@ _logger = logging.getLogger(__name__)
 PLUGIN_REDIRECT_URLS = {
     'https://download.odoo.com/plugins/outlook/taskpane.html',
     'https://download.odoo.com/plugins/v15/outlook/taskpane.html',
-    'https://script.google.com/macros/d/1wAzxJBkBYbIs_P2K76RpoBGovgjNNfSoRASf7660wgkxwYa89WZmh2gS/usercallback',
+    'https://script.google.com/macros/d/1qrtSeXY8oSvkxZu7-QSAs3OyEg-3-SlYrHF7T0NtxzIAJhMgRbkOAtIg/usercallback',
 }
 
 
