@@ -7,7 +7,6 @@ from stdnum.be import vat as be_vat
 from stdnum.ch import uid as ch_uid
 from stdnum.dk import cvr as dk_cvr
 from stdnum.ee import registrikood as ee_en
-from stdnum.fi import ytunnus as fi_en
 from stdnum.fr import siret as fr_siret, siren as fr_siren
 from stdnum.gb import vat as gb_vat
 from stdnum.hr import oib as hr_oib
@@ -24,6 +23,7 @@ from odoo.tools.partner_identifier_validation import (
     NON_DIGIT_RE,
     ae_tin_validate,
     bd_tin_validate,
+    fi_en_validate,
     hr_mb_validate,
     in_tan_validate,
     nl_kvk_validate,
@@ -656,7 +656,7 @@ ADDITIONAL_IDENTIFIERS_METADATA = {
         'help': _lt('Business ID (Y-tunnus).'),
         'placeholder': '8763054-9',
         'category': 'EN',
-        'validation_function': fi_en.validate,
+        'validation_function': fi_en_validate,
         'countries': ['FI', 'AX'],
     },
     'FR_CTC': {
