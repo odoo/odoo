@@ -150,6 +150,21 @@ registry.category("web_tour.tours").add("SearchMoreCustomer", {
         ].flat(),
 });
 
+registry.category("web_tour.tours").add("test_search_more_customer_fiscal_position_not_allowed", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            Dialog.confirm("Open Register"),
+            ProductScreen.clickDisplayedProduct("Taxed Product"),
+            ProductScreen.totalAmountIs("110.00"),
+            ProductScreen.clickPartnerButton(),
+            ProductScreen.inputCustomerSearchbar("1111"),
+            Utils.selectButton("Search more"),
+            ProductScreen.clickCustomer("BPartner"),
+            ProductScreen.totalAmountIs("110.00"),
+        ].flat(),
+});
+
 registry.category("web_tour.tours").add("test_tracking_number_closing_session", {
     steps: () =>
         [

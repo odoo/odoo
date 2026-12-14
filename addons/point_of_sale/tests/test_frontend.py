@@ -1804,6 +1804,35 @@ class TestUi(TestPointOfSaleHttpCommon):
             self.main_pos_config.with_user(self.pos_user).open_ui()
             self.start_tour(f"/pos/ui?config_id={self.main_pos_config.id}", 'SearchMoreCustomer', login="pos_user")
 
+    def test_search_more_customer_fiscal_position_not_allowed(self):
+        tax_10, tax_20 = self.env['account.tax'].create([
+            {'name': 'Tax 10%', 'amount': 10, 'amount_type': 'percent'},
+            {'name': 'Tax 20%', 'amount': 20, 'amount_type': 'percent'},
+        ])
+        fiscal_position = self.env['account.fiscal.position'].create({
+            'name': 'Not Allowed FP',
+            'tax_ids': [Command.create({'tax_src_id': tax_10.id, 'tax_dest_id': tax_20.id})],
+        })
+        partner_test_a = self.env['res.partner'].create({'name': 'APartner'})
+        self.env['res.partner'].create({
+            'name': 'BPartner',
+            'zip': 1111,
+            'property_account_position_id': fiscal_position.id,
+        })
+        self.env['product.product'].create({
+            'name': 'Taxed Product',
+            'list_price': 100,
+            'taxes_id': [Command.set(tax_10.ids)],
+            'available_in_pos': True,
+        })
+
+        def mocked_get_limited_partners_loading(self):
+            return [(partner_test_a.id,)]
+
+        with patch.object(PosConfig, 'get_limited_partners_loading', mocked_get_limited_partners_loading):
+            self.main_pos_config.with_user(self.pos_user).open_ui()
+            self.start_tour(f"/pos/ui?config_id={self.main_pos_config.id}", 'test_search_more_customer_fiscal_position_not_allowed', login="pos_user")
+
     def test_tracking_number_closing_session(self):
         self.main_pos_config.with_user(self.pos_user).open_ui()
         self.start_tour(f"/pos/ui?config_id={self.main_pos_config.id}", 'test_tracking_number_closing_session', login="pos_user")
