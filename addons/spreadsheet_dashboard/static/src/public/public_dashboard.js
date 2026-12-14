@@ -7,6 +7,9 @@ import { Model, Spreadsheet } from "@odoo/o-spreadsheet";
 
 import { registry } from "@web/core/registry";
 import { DebugModePlugin } from "@web/core/debug_mode_plugin";
+import { _t } from "@web/core/l10n/translation";
+
+const VISIBLE_VALUES_LIMIT = 5;
 
 export class PublicDashboard extends Component {
     static template = "spreadsheet_dashboard.PublicDashboard";
@@ -23,6 +26,7 @@ export class PublicDashboard extends Component {
         this.http = useService("http");
         this.state = proxy({
             isFilterShown: false,
+            expandedFilterIds: [],
         });
         onWillStart(async () => {
             await this.createModel();
@@ -37,7 +41,7 @@ export class PublicDashboard extends Component {
         if (!this.data.globalFilters || this.data.globalFilters.length === 0) {
             return [];
         }
-        return this.data.globalFilters.filter((filter) => filter.value !== "");
+        return this.data.globalFilters.filter((filter) => filter.facet || filter.value);
     }
 
     async createModel() {
@@ -60,6 +64,22 @@ export class PublicDashboard extends Component {
 
     toggleGlobalFilters() {
         this.state.isFilterShown = !this.state.isFilterShown;
+    }
+
+    getVisibleValues(filter) {
+        const values = filter.facet.values;
+        if (this.state.expandedFilterIds.includes(filter.id)) {
+            return values;
+        }
+        return values.slice(0, VISIBLE_VALUES_LIMIT);
+    }
+
+    getShowMoreLabel(count) {
+        return _t("Show %(count)s more", { count });
+    }
+
+    showAllValues(filterId) {
+        this.state.expandedFilterIds.push(filterId);
     }
 }
 

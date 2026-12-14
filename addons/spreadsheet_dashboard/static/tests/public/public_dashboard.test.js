@@ -3,7 +3,7 @@ import { defineSpreadsheetModels } from "@spreadsheet/../tests/helpers/data";
 import { animationFrame, expect, getFixture, test } from "@odoo/hoot";
 
 import { THIS_YEAR_GLOBAL_FILTER } from "@spreadsheet/../tests/helpers/global_filter";
-import { addGlobalFilter } from "@spreadsheet/../tests/helpers/commands";
+import { addGlobalFilter, setGlobalFilterValue } from "@spreadsheet/../tests/helpers/commands";
 import { freezeOdooData } from "@spreadsheet/helpers/model";
 import { createModelWithDataSource } from "@spreadsheet/../tests/helpers/model";
 import { PublicDashboard } from "../../src/public/public_dashboard";
@@ -72,4 +72,22 @@ test("click close button in filter panel will close the panel", async function (
     await contains(".o-public-spreadsheet-filters-close-button").click();
     expect(fixture.querySelector(".o-public-spreadsheet-filter-button")).toBeVisible();
     expect(fixture.querySelector(".o-public-spreadsheet-filters")).toBe(null);
+});
+
+test("a filter shows its first five values until show more is clicked", async function () {
+    const { model } = await createModelWithDataSource();
+    await addGlobalFilter(model, { id: "42", type: "text", label: "Text Filter" });
+    await setGlobalFilterValue(model, {
+        id: "42",
+        value: { operator: "in", strings: ["a", "b", "c", "d", "e", "f", "g"] },
+    });
+    data = await freezeOdooData(model);
+    await mountPublicDashboard("dashboardDataUrl");
+    await contains(".o-public-spreadsheet-filter-button").click();
+    expect(".o-public-spreadsheet-filter li").toHaveCount(5);
+    expect(".o_spreadsheet_dashboard_show_more").toHaveText("Show 2 more");
+
+    await contains(".o_spreadsheet_dashboard_show_more").click();
+    expect(".o-public-spreadsheet-filter li").toHaveCount(7);
+    expect(".o_spreadsheet_dashboard_show_more").toHaveCount(0);
 });

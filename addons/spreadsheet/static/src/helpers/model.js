@@ -4,6 +4,7 @@ import { parse, helpers, iterateAstNodes } from "@odoo/o-spreadsheet";
 import { isLoadingError } from "@spreadsheet/o_spreadsheet/errors";
 import { OdooSpreadsheetModel } from "@spreadsheet/model";
 import { OdooDataProvider } from "@spreadsheet/data_sources/odoo_data_provider";
+import { getFacetInfo, isEmptyFilterValue } from "@spreadsheet/global_filters/helpers";
 
 const { formatValue, isDefined, toCartesian, addStylesToWorkbookData, toXC } = helpers;
 import {
@@ -175,7 +176,7 @@ export async function freezeOdooData(model) {
         );
     }
     data.lists = {};
-    exportGlobalFiltersToSheet(model, data);
+    await exportGlobalFiltersToSheet(model, data);
     return data;
 }
 
@@ -189,20 +190,28 @@ function toFrozenContent(evaluatedCell) {
 
 /**
  * @param {OdooSpreadsheetModel} model
- * @returns {object}
+ * @returns {Promise<void>}
  */
-function exportGlobalFiltersToSheet(model, data) {
+async function exportGlobalFiltersToSheet(model, data) {
     model.getters.exportSheetWithActiveFilters(data);
     const locale = model.getters.getLocale();
-    for (const filter of data.globalFilters) {
-        const content = model.getters.getFilterDisplayValue(filter);
-        filter["value"] = content
-            .flat()
-            .filter(isDefined)
-            .map(({ value, format }) => formatValue(value, { format, locale }))
-            .filter((formattedValue) => formattedValue !== "")
-            .join(", ");
-    }
+    const env = model.config.custom.env;
+    const promises = data.globalFilters.map(async (filter) => {
+        const filterValue = model.getters.getGlobalFilterValue(filter.id);
+        if (filter.type === "date" || isEmptyFilterValue(filter, filterValue)) {
+            const content = model.getters.getFilterDisplayValue(filter);
+            filter["value"] = content
+                .flat()
+                .filter(isDefined)
+                .map(({ value, format }) => formatValue(value, { format, locale }))
+                .filter((formattedValue) => formattedValue !== "")
+                .join(", ");
+            return;
+        }
+        const { operator, values } = await getFacetInfo(env, filter, filterValue, model.getters);
+        filter["facet"] = { operator: String(operator), values: values.map(String) };
+    });
+    await Promise.all(promises);
 }
 
 /**

@@ -229,6 +229,54 @@ test("global filters and their display value are exported", async function () {
     expect(data.globalFilters[0].value).toBe(`1/1/${year}, 12/31/${year}`);
 });
 
+test("relational filters are exported with their record names", async function () {
+    const { model } = await createModelWithDataSource();
+    await addGlobalFilter(model, {
+        id: "42",
+        type: "relation",
+        label: "Product",
+        modelName: "product",
+    });
+    await setGlobalFilterValue(model, {
+        id: "42",
+        value: { operator: "in", ids: [37, 41] },
+    });
+    let data = await freezeOdooData(model);
+    expect(data.globalFilters[0].facet).toEqual({ operator: "", values: ["xphone", "xpad"] });
+
+    await setGlobalFilterValue(model, {
+        id: "42",
+        value: { operator: "not in", ids: [37] },
+    });
+    data = await freezeOdooData(model);
+    expect(data.globalFilters[0].facet).toEqual({ operator: "not", values: ["xphone"] });
+});
+
+test("other non-date filters are exported with readable values", async function () {
+    const { model } = await createModelWithDataSource();
+    const filters = [
+        [
+            { type: "selection", resModel: "res.currency", selectionField: "position" },
+            { operator: "in", selectionValues: ["after"] },
+        ],
+        [{ type: "text" }, { operator: "ilike", strings: ["hello"] }],
+        [{ type: "boolean" }, { operator: "set" }],
+        [{ type: "numeric" }, { operator: "between", minimumValue: 1, maximumValue: 10 }],
+    ];
+    for (const [index, [filter, value]] of filters.entries()) {
+        const id = String(index);
+        await addGlobalFilter(model, { id, label: filter.type, ...filter });
+        await setGlobalFilterValue(model, { id, value });
+    }
+    const data = await freezeOdooData(model);
+    expect(data.globalFilters.map((filter) => filter.facet)).toEqual([
+        { operator: "", values: ["A"] },
+        { operator: "contains", values: ["hello"] },
+        { operator: "", values: ["is set"] },
+        { operator: "between", values: ["1 and 10"] },
+    ]);
+});
+
 test("from/to global filters are exported", async function () {
     const { model } = await createModelWithDataSource();
     await addGlobalFilter(model, {
