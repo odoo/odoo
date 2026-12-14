@@ -1233,11 +1233,28 @@ class ResUsers(models.Model):
         # for new record don't fill the ormcache
         return group_id in (self._get_group_ids() if self.id else self.all_group_ids._origin._ids)
 
-    @api.ormcache('self.id')
     def _get_group_ids(self):
-        """ Return ``self``'s group ids (as a tuple)."""
+        """ Return ``self``'s group ids (as a tuple), adjusted by the access
+        scope of the environment (see :meth:`~odoo.models.BaseModel.with_group`).
+        """
         self.ensure_one()
-        # `with_context({})` because this method is decorated with `@ormcache('self._ids')`,
+        if self.id == self.env.uid and (group_ids := self.env.access_scope.group_ids) is not None:
+            return group_ids
+        return self._get_own_group_ids()
+
+    @api.ormcache('self.id')
+    def _get_own_group_ids(self):
+        """ Return ``self``'s group ids (as a tuple), as given by its membership.
+
+        .. warning::
+
+            This method must only be called by the framework, do not use it.
+            It ignores the access scope of the environment (see
+            :meth:`~odoo.models.BaseModel.with_group`): use :meth:`_get_group_ids`
+            or :meth:`has_group` instead.
+        """
+        self.ensure_one()
+        # `with_context({})` because this method is decorated with `@ormcache('self.id')`,
         # it cannot depend on the context (e.g. `active_test`, `lang`, ...)
         return self.with_context({}).all_group_ids._ids
 
@@ -1284,7 +1301,11 @@ class ResUsers(models.Model):
     def _is_regular(self):
         """ An internal user that is not a light one. """
         self.ensure_one()
-        return self.sudo().role in ('regular_user', 'group_system')
+        # every non-light group implies `base.group_user_regular`, see `res.groups._apply_group_regular`
+        user = self.sudo()
+        return user._has_group('base.group_user') and (
+            user._has_group('base.group_system') or user._has_group('base.group_user_regular')
+        )
 
     def _is_portal(self):
         self.ensure_one()
@@ -1682,7 +1703,9 @@ class ResUsersApikeys(models.Model):
             return
         if not date:
             raise ValidationError(_("The API key must have an expiration date"))
-        max_duration = max(group.api_key_duration for group in self.env.user.all_group_ids) or 1.0
+        # the effective groups of the user, like _is_system() (see with_group())
+        groups = self.env['res.groups'].browse(self.env.user._get_group_ids())
+        max_duration = max((group.api_key_duration for group in groups), default=0) or 1.0
         if date > datetime.datetime.now() + datetime.timedelta(days=max_duration):
             raise ValidationError(_("You cannot exceed %(duration)s days.", duration=max_duration))
         if date <= datetime.datetime.now():
@@ -1878,7 +1901,9 @@ class ResUsersApikeysDescription(models.TransientModel):
         persistent_duration = ('0', 'Never')  # Magic value to detect an infinite duration
         if self.env.su or self.env.user._is_system():
             return durations + [persistent_duration]
-        max_duration = max(group.api_key_duration for group in self.env.user.all_group_ids) or 1.0
+        # same groups as res.users.apikeys._check_expiration_date()
+        groups = self.env['res.groups'].browse(self.env.user._get_group_ids())
+        max_duration = max((group.api_key_duration for group in groups), default=0) or 1.0
         return list(filter(
             lambda duration: int(duration[0]) <= max_duration, durations
         ))

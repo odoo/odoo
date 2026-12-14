@@ -53,6 +53,33 @@ ACCESS_ERROR_MESSAGE = {
 }
 
 
+class ScopedUser:
+    """ The user as seen by access domains when the access scope of the
+    environment adjusts its groups: ``all_group_ids`` are the effective groups
+    (see :meth:`~odoo.models.BaseModel.with_group`), the rest is the record.
+
+    ``group_ids`` are the effective groups as well, so that domains written on
+    the direct groups of the user do not see its real membership.
+
+    Only attribute access is delegated to the record: special methods (``==``,
+    ``user[...]``, ``int(user)``, ``iter(user)``, ...) are not, and
+    ``isinstance(user, BaseModel)`` is false, so domains must use attributes
+    like ``user.id`` and not the user itself.
+    """
+    __slots__ = ('_user', 'all_group_ids', 'group_ids')
+
+    def __init__(self, user):
+        self._user = user
+        self.all_group_ids = user.env['res.groups'].browse(user._get_group_ids())
+        self.group_ids = self.all_group_ids
+
+    def __getattr__(self, name):
+        return getattr(self._user, name)
+
+    def __repr__(self):
+        return f"ScopedUser({self._user!r})"
+
+
 class AccessInfo(typing.NamedTuple):
     """ The data of an ir.access record for a given model, for caching purpose. """
     id: int
@@ -315,8 +342,12 @@ class IrAccess(models.Model):
         """
         # use an empty context for 'user' to make the domain evaluation
         # independent from the context
+        user = self.env.user.with_context({})
+        if user and self.env.access_scope.group_ids is not None:
+            # domains read the groups of the user: give them the effective ones
+            user = ScopedUser(user)
         return {
-            'user': self.env.user.with_context({}),
+            'user': user,
             'time': time,
             'company_ids': self.env.companies.ids,
             'company_id': self.env.company.id,
@@ -330,6 +361,11 @@ class IrAccess(models.Model):
             document_kind=self.env['ir.model']._get(model_name).name or model_name,
             document_model=model_name,
         )
+
+        if self.env.access_scope:
+            # the details would describe the user, not the scope (see with_group())
+            scope_info = self.env._("This operation is not allowed by the access scope of the current session.")
+            return AccessError(f"{operation_error}\n\n{scope_info}")
 
         groups = self._get_groups_with_access(model_name, operation)
         if groups:
@@ -429,6 +465,11 @@ class IrAccess(models.Model):
             "- %(description)s (%(model)s)",
             description=model_description, model=model_name,
         )
+
+        if self.env.access_scope:
+            # the details would describe the user, not the scope (see with_group())
+            scope_info = self.env._("This operation is not allowed by the access scope of the current session.")
+            return AccessError(f"{operation_error}\n{failing_model}\n\n{scope_info}")
 
         resolution_info = self.env._(
             "If you really, really need access, perhaps you can win over your "

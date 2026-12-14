@@ -592,6 +592,42 @@ class ResGroups(models.Model):
         return SetDefinitions(data)
 
     @api.model
+    def _get_scope_group_ids(self, groups, base_group_ids=()) -> tuple[int, ...]:
+        """ Return the sorted ids of ``base_group_ids`` and of the given groups
+        with the groups they imply, for :meth:`~odoo.models.BaseModel.with_group`.
+
+        :param groups: iterable of external ids, ids or ``res.groups`` records
+        :raise TypeError: if a group is not an external id, an id or a record
+        :raise ValueError: if a group does not exist, or if the result has
+            several user types
+        """
+        definitions = self._get_group_definitions()
+        group_ids = set()
+        for group in groups:
+            if isinstance(group, models.BaseModel):
+                if group._name != self._name:
+                    raise TypeError(f"Expected groups, got {group}")
+                refs = group._ids
+            elif isinstance(group, str) or (isinstance(group, int) and not isinstance(group, bool)):
+                refs = [group]
+            else:
+                raise TypeError(f"Expected a group external id, id or record, got {group!r}")
+            for ref in refs:
+                if ref == '*':
+                    # the universal set of SetDefinitions is not a group
+                    raise ValueError(f"Unknown group {ref!r}")
+                group_id = definitions.get_id(ref)
+                if group_id is None:
+                    raise ValueError(f"Unknown group {ref!r}")
+                group_ids.add(group_id)
+        group_ids.update(definitions.get_superset_ids(group_ids))
+        group_ids.update(base_group_ids)
+        if len(group_ids.intersection(self._get_user_type_groups()._ids)) > 1:
+            msg = "A user cannot have more than one user type (e.g. internal and portal)"
+            raise ValueError(msg)
+        return tuple(sorted(group_ids))
+
+    @api.model
     def _is_feature_enabled(self, group_reference):
         return self.env['res.users'].sudo().browse(api.SUPERUSER_ID)._has_group(group_reference)
 
