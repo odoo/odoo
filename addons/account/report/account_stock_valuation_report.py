@@ -76,7 +76,10 @@ class StockValuationReport(models.AbstractModel):
             'value': 0,
             'lines': [],
         }
-        stock_valuation_account_vals = company.with_context(inventory_data=inventory_data)._get_stock_valuation_account_vals(date, initial_aml_vals_list)
+        stock_valuation_account_vals = company.with_context(
+            inventory_data=inventory_data,
+            accounting_data=accounting_data,
+        )._get_stock_valuation_account_vals(date, initial_aml_vals_list)
         stock_variation["value"] = sum(
             vals["balance"] for vals in stock_valuation_account_vals
             if vals["account_id"] in valuation_account_ids
