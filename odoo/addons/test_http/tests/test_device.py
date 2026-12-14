@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from freezegun import freeze_time
 
-from odoo import Command
+from odoo import Command, SUPERUSER_ID
 from odoo.http._facade import HTTPRequest
 from odoo.http.requestlib import Request
 from odoo.http.session import (
@@ -806,3 +806,44 @@ class TestDevice(TestHttpBase):
             ip=TEST_IP, headers={'User-Agent': UA_DEVICE_2}, allow_redirects=False,
         )
         self.assertEqual(res_2.status_code, 200, 'Second device must be trusted')
+
+    def test_ensure_session_information_after_become_superuser(self):
+        # Scenario:
+        # ---------
+        # - admin is detected on device D at time T0: new log (admin, sid S, D)
+        # - admin uses "Become Superuser" (`/web/become`): `session.uid` is switched
+        #   in place, the session is not rotated, the session identifier S is kept
+        # - device D is detected at time T1 > T0 + `DEVICE_ACTIVITY_UPDATE_FREQUENCY`:
+        #   new log (superuser, sid S, D)
+        # - the user reads the sessions of admin from device D
+        #
+        # There is now one `res.device` per user for the same session identifier,
+        # ip address and user agent, and both of them are current devices.
+        # The information of a `res.session` must only come from its own user's devices.
+        headers = {'User-Agent': USER_AGENT_linux_chrome}
+        self.authenticate(self.user_admin.login, self.user_admin.login)
+        self.hit('2024-01-01 08:00:00', '/test_http/greeting-user?readonly=0', headers=headers)
+        self.hit('2024-01-01 08:01:00', '/web/become', headers=headers, allow_redirects=False)
+        self.hit('2024-01-01 09:01:00', '/test_http/greeting-user?readonly=0', headers=headers)
+
+        sessions, _devices, logs = self.get_devices()
+        self.assertEqual(len(set(logs.mapped('session_identifier'))), 1, "A single browser session")
+        self.assertCountEqual(logs.mapped('user_id'), [self.user_admin.id, SUPERUSER_ID])
+        self.assertEqual(len(sessions), 2, "One `res.session` per user for the same session identifier")
+
+        with freeze_time('2024-01-01 09:02:00'):
+            res = self.url_open(url='/web/dataset/call_kw',
+                json={
+                    'params': {
+                        'model': 'res.users',
+                        'method': 'web_read',
+                        'args': [self.user_admin.ids],
+                        'kwargs': {'specification': {'session_ids': {'fields': {'user_agent': {}}}}},
+                    },
+                },
+                headers=headers,
+            )
+        result = res.json()
+        self.assertNotIn('error', result, result.get('error', {}).get('data', {}).get('message'))
+        [admin_session] = result['result'][0]['session_ids']
+        self.assertEqual(admin_session['user_agent'], USER_AGENT_linux_chrome)
