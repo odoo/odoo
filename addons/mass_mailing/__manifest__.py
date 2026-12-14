@@ -160,6 +160,7 @@
             'mass_mailing/static/src/views/mailing_preview_form_view.xml',
             'mass_mailing/static/src/views/format_utils.js',
             'mass_mailing/static/src/views/fields/**/*',
+            'mass_mailing/static/src/views/widgets/**/*',
             'mass_mailing/static/src/views/mailing_filter*/**/*.js',
             'mass_mailing/static/src/editor/**/*',
             'mass_mailing/static/src/fields/**/*',
