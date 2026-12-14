@@ -62,6 +62,9 @@ class AccountEdiXmlUBLPINTMY(models.AbstractModel):
         tax_scheme_vals_list = super()._get_partner_party_tax_scheme_vals_list(partner, role)
         # See https://docs.peppol.eu/poac/my/pint-my/bis/#_seller_tax_identifier
         tax_scheme_vals_list[0]['company_id'] = partner.sst_registration_number or 'NA'
+        # [ibr-sr-70] The SST registration number is the TAX identifier (ibt-031/ibt-048), under the 'VAT' scheme,
+        # since the TIN already takes the only other tax scheme allowed for the seller (ibt-032).
+        tax_scheme_vals_list[0]['tax_scheme_vals'] = {'id': 'VAT'}
         if role == 'supplier':
             # TIN
             gst_tax_scheme = tax_scheme_vals_list[0].copy()
@@ -176,10 +179,12 @@ class AccountEdiXmlUBLPINTMY(models.AbstractModel):
         commercial_partner = partner.commercial_partner_id
 
         if commercial_partner.country_code == 'MY':
+            # [ibr-sr-70] The SST registration number is the TAX identifier (ibt-031/ibt-048), under the 'VAT' scheme,
+            # since the TIN already takes the only other tax scheme allowed for the seller (ibt-032).
             vals['party_node']['cac:PartyTaxScheme'] = [{
                 'cbc:CompanyID': {'_text': commercial_partner.sst_registration_number or 'NA'},
                 'cac:TaxScheme': {
-                    'cbc:ID': {'_text': 'NOT_EU_VAT'},
+                    'cbc:ID': {'_text': 'VAT'},
                 },
             }]
 
@@ -217,5 +222,9 @@ class AccountEdiXmlUBLPINTMY(models.AbstractModel):
         # unless invoicing for a service.
         constraints.pop('tax_on_line', '')
         constraints.pop('cen_en16931_tax_line', '')
+
+        # The SST registration number is under the 'VAT' scheme but has no country code prefix (no BR-CO-09 in PINT).
+        constraints.pop('cen_en16931_supplier_vat_country_code', '')
+        constraints.pop('cen_en16931_customer_vat_country_code', '')
 
         return constraints
