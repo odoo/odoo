@@ -12,7 +12,7 @@
                             t-attf-class="{{ this.state.selectedDate === sqlDate ? 'btn-primary' : 'btn-secondary' }}"
                             t-att-class="{
                                 'd-flex flex-column align-items-center': !dateInfo.isTodayOrTomorrow,
-                                'o_colorlist_transparent': Object.values(preset.availabilities[sqlDate]).length === 0
+                                'o_colorlist_transparent': !preset.hasAvailableSlot(sqlDate, this.pos.getOrder())
                             }"
                             t-on-click="() => this.state.selectedDate = sqlDate"
                         >
@@ -37,6 +37,7 @@
                                     t-key="slot_index"
                                     class="btn preset-slot-button p-3"
                                     t-attf-class="{{this.getSlotColor(slot, preset)}}"
+                                    t-att-disabled="!preset.isSlotAvailable(slot, this.pos.getOrder())"
                                     t-on-click="() => this.confirm(slot, preset)">
                                         <span t-out="this.pos.getTime(slot.datetime)" />
                                 </button>
