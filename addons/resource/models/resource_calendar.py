@@ -389,35 +389,15 @@ class ResourceCalendar(models.Model):
         else:
             attendances_per_day = defaultdict(lambda: self.env['resource.calendar.attendance'])
 
-        # Generate once with utc as timezone
+        # Generate once with utc as timezone. The days having the same attendances (every week day of a fixed
+        # calendar) share their time slots: compute them once per set of attendances.
         base_result = []
+        time_slots_by_attendance_ids = {}
         for day, all_attendances in attendances_per_day.items():
-            # If all attendance lines are duration based, compute correct intervals
-            all_duration_based_attendances = all_attendances.filtered('duration_based')
-            attendances = all_attendances.filtered(domain)
-            if all(att.duration_based for att in attendances):
-                total_hours = sum(all_duration_based_attendances.mapped('duration_hours'))
-                hours_per_attendance = {}
-                current_hour_from = 12 - total_hours / 2
-                for att in all_duration_based_attendances:
-                    hours_per_attendance[att] = (current_hour_from, current_hour_from + att.duration_hours)
-                    current_hour_from += att.duration_hours
-                for att in attendances:
-                    hour_from, hour_to = hours_per_attendance[att]
-                    day_from = datetime.combine(day, float_to_time(hour_from))
-                    day_to = datetime.combine(day, float_to_time(hour_to))
-                    base_result.append((day_from, day_to, att))
-                continue
-
-            for attendance in attendances:
-                if attendance.duration_based:
-                    day_from = datetime.combine(day, float_to_time(12 - attendance.duration_hours / 2))
-                    day_to = datetime.combine(day, float_to_time(12 + attendance.duration_hours / 2))
-                    base_result.append((day_from, day_to, attendance))
-                else:
-                    day_from = datetime.combine(day, float_to_time(attendance.hour_from))
-                    day_to = datetime.combine(day, float_to_time(attendance.hour_to))
-                    base_result.append((day_from, day_to, attendance))
+            if all_attendances._ids not in time_slots_by_attendance_ids:
+                time_slots_by_attendance_ids[all_attendances._ids] = self._get_day_time_slots(all_attendances, domain)
+            for time_from, time_to, attendance in time_slots_by_attendance_ids[all_attendances._ids]:
+                base_result.append((datetime.combine(day, time_from), datetime.combine(day, time_to), attendance))
 
         # Copy the result localized once per necessary timezone
         # Strictly speaking comparing start_dt < time or start_dt.astimezone(tz) < time
@@ -1111,6 +1091,35 @@ class ResourceCalendar(models.Model):
             return True
         return bool(self.attendance_ids._filter_by_date(date, lambda a: a._is_work_period()))
 
+    def _get_day_time_slots(self, all_attendances, domain):
+        """ Return the ``(time_from, time_to, attendance)`` slots of a day having ``all_attendances``, for the
+        attendances matching ``domain``. Duration based attendances have no hours: when the day has only such
+        attendances, they are placed one after the other around noon, otherwise each one is centered on noon.
+
+        :rtype: list
+        """
+        all_duration_based_attendances = all_attendances.filtered('duration_based')
+        attendances = all_attendances.filtered(domain)
+        if all(attendance.duration_based for attendance in attendances):
+            total_hours = sum(all_duration_based_attendances.mapped('duration_hours'))
+            hours_per_attendance = {}
+            current_hour_from = 12 - total_hours / 2
+            for attendance in all_duration_based_attendances:
+                hours_per_attendance[attendance] = (current_hour_from, current_hour_from + attendance.duration_hours)
+                current_hour_from += attendance.duration_hours
+            return [
+                (float_to_time(hours_per_attendance[attendance][0]), float_to_time(hours_per_attendance[attendance][1]), attendance)
+                for attendance in attendances
+            ]
+        time_slots = []
+        for attendance in attendances:
+            if attendance.duration_based:
+                hour_from, hour_to = 12 - attendance.duration_hours / 2, 12 + attendance.duration_hours / 2
+            else:
+                hour_from, hour_to = attendance.hour_from, attendance.hour_to
+            time_slots.append((float_to_time(hour_from), float_to_time(hour_to), attendance))
+        return time_slots
+
     def _get_attendances_by_date(self, date_from, date_to, domain=None):
         """ Return the attendances of this calendar applying on each day of the period.
 
@@ -1150,7 +1159,19 @@ class ResourceCalendar(models.Model):
             ]),
             Domain('calendar_id', '=', self.id),
         ])
-        attendances = self.env["resource.calendar.attendance"].search_fetch(domain_to_fetch)
+        calendar_sudo = self.sudo()  # the attendances are searched without reading the calendar (multi-company rule)
+        if (
+            isinstance(self.id, int)
+            and calendar_sudo.calendar_type != 'variable'
+            and not any(attendance.date or attendance.recurrency for attendance in calendar_sudo.attendance_ids)
+        ):
+            # the attendances of a fixed calendar apply on their day of week, an undefined calendar has none:
+            # take them from the calendar instead of searching them by date
+            attendances = calendar_sudo.attendance_ids.with_env(self.env)
+            if domain is not None:
+                attendances = attendances.filtered_domain(domain)
+        else:
+            attendances = self.env["resource.calendar.attendance"].search_fetch(domain_to_fetch)
         recurrent_attendances = attendances.filtered("recurrency")
         ad_hoc_attendances = (attendances - recurrent_attendances).grouped(lambda a: a.date or a.dayofweek)
         # place each recurring attendance on its occurrences instead of testing it on every day
