@@ -2994,6 +2994,7 @@ class TestUi(TestPointOfSaleHttpCommon):
     def test_refund_does_not_decrease_points(self):
         """
         Tests that when refunding a product bought while spending points, it does not decrease the points a second time
+        and only the points won with the order are deducted
         """
         self.pos_user.group_ids |= self.quick_ref('product.group_product_manager')
         LoyaltyProgram = self.env['loyalty.program']
@@ -3032,7 +3033,8 @@ class TestUi(TestPointOfSaleHttpCommon):
         })
         self.main_pos_config.with_user(self.pos_user).open_ui()
         self.start_tour("/pos/ui?config_id=%d" % self.main_pos_config.id, 'test_refund_does_not_decrease_points', login="pos_user")
-        self.assertEqual(card.points, 30)
+        # 100 - 100 (spent) + 30 (won) - 30 (refund of won points)
+        self.assertEqual(card.points, 0)
 
     def test_loyalty_reward_with_variant(self):
         self.env['loyalty.program'].search([]).write({'active': False})
