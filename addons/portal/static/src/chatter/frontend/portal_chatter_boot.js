@@ -25,6 +25,10 @@ export class PortalChatterBoot extends Interaction {
     boot() {
         const root = document.createElement("div");
         root.setAttribute("id", "chatterRoot");
+        // Shown by the <slot> of the same name of the chatter, while staying in the page.
+        root.append(...this.el.querySelectorAll(":scope > [slot]"));
+        // Attached now to hide them until the chatter is mounted.
+        root.attachShadow({ mode: "open" });
         this.el.appendChild(root);
         loadChatter();
     }

@@ -714,6 +714,7 @@
             :pid : identifier of the partner signing the token
             :hide_header bool (optional) : hide the chatter header
             :display_rating bool (optional): render the chatter in its reviews layout (see `portal_rating`)
+        The body of the call can hold elements with the `slot` attribute, as direct children (see portal.Chatter).
 
         NOTE: for standard portal flows, _get_page_view_values should be used to properly setup the template parameters
     -->
@@ -729,6 +730,7 @@
             t-att-data-pager_step="message_per_page or 10"
             t-att-data-allow_composer="'0' if disable_composer else '1'"
             t-att-data-two_columns="'true' if two_columns else 'false'">
+            <t t-out="0"/>
         </div>
     </template>
 

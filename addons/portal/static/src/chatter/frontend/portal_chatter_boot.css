@@ -1,0 +1,20 @@
+/*
+ * Slotted elements inherit the backend typography of :host (shadow.scss), which also redefines
+ * --body-*: copy the page values here, on the parent of the host, where var() is resolved.
+ */
+.o_portal_chatter {
+    --PortalChatter-page-font-family: var(--body-font-family);
+    --PortalChatter-page-font-size: var(--body-font-size);
+    --PortalChatter-page-font-weight: var(--body-font-weight);
+    --PortalChatter-page-line-height: var(--body-line-height);
+    --PortalChatter-page-color: var(--body-color);
+}
+
+#chatterRoot > [slot] {
+    /* eslint-disable-next-line css/font-family-fallbacks -- the page font stack, fallbacks included */
+    font-family: var(--PortalChatter-page-font-family);
+    font-size: var(--PortalChatter-page-font-size);
+    font-weight: var(--PortalChatter-page-font-weight);
+    line-height: var(--PortalChatter-page-line-height);
+    color: var(--PortalChatter-page-color);
+}

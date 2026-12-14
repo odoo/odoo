@@ -219,11 +219,6 @@
                                     <t t-else="" t-call="website_slides.course_slides_cards"/>
                                 </div>
                                 <div t-if="channel.allow_comment" t-att-class="'tab-pane fade %s' % ('show active' if active_tab == 'review' else '')" id="review" role="tabpanel" aria-labelledby="review-tab">
-                                    <t t-call="portal_rating.rating_stars_static_popup_composer_button"
-                                        display_composer="channel.can_review"
-                                        default_message_id="last_message_id"
-                                        _link_btn_classes.f="btn-primary mx-3 mb-4 o_wslides_review_btn {{'d-none' if has_text_review else ''}}"
-                                        _text_classes.f="css_editable_mode_hidden"/>
                                     <t t-call="portal.message_thread"
                                         object="channel"
                                         hash="message_post_hash"
@@ -231,7 +226,15 @@
                                         hide_header="True"
                                         display_rating="True"
                                         disable_composer="True"
-                                        two_columns="True"/>
+                                        two_columns="True">
+                                        <div slot="messages_top">
+                                            <t t-call="portal_rating.rating_stars_static_popup_composer_button"
+                                                display_composer="channel.can_review"
+                                                default_message_id="last_message_id"
+                                                _link_btn_classes.f="btn-primary o_wslides_review_btn {{'d-none' if has_text_review else ''}}"
+                                                _text_classes.f="css_editable_mode_hidden"/>
+                                        </div>
+                                    </t>
                                 </div>
                             </div>
                         </div>
