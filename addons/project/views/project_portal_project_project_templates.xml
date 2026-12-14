@@ -2,17 +2,17 @@
 <odoo>
     <template id="portal_layout" name="Portal layout: project menu entry" inherit_id="portal.portal_breadcrumbs" priority="40">
         <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
-            <li t-if="page_name == 'project' or project" class="col-lg-2" t-attf-class="breadcrumb-item #{'active ' if not project else ''}">
+            <li t-if="page_name == 'project' or project" class="col-lg-2" t-attf-class="breadcrumb-item #{'active ' if not project else ''}" t-att-aria-current="'page' if not project else None">
                 <a t-if="project" t-attf-href="/my/projects">Projects</a>
                 <t t-else="">Projects</t>
             </li>
             <li t-if="page_name in ['project_task', 'project_subtasks', 'project_recurrent_tasks'] and project" class="breadcrumb-item active">
                 <a t-if="project" t-attf-href="/my/projects/{{ project.id }}?{{ keep_query() }}"><t t-out="project.name"/></a>
             </li>
-            <li t-elif="project" t-attf-class="breadcrumb-item #{'active ' if not project else ''} text-truncate col-8 col-lg-10">
+            <li t-elif="project" t-attf-class="breadcrumb-item #{'active ' if not project else ''} text-truncate col-8 col-lg-10" t-att-aria-current="'page' if not task else None">
                 <t t-out="project.name"/>
             </li>
-            <li t-if="page_name == 'task' or (task and not project)" t-attf-class="breadcrumb-item #{'active ' if not task else ''}">
+            <li t-if="page_name == 'task' or (task and not project)" t-attf-class="breadcrumb-item #{'active ' if not task else ''}" t-att-aria-current="'page' if not task else None">
                 <a t-if="task" t-attf-href="/my/tasks?{{ keep_query() }}">Tasks</a>
                 <t t-else="">Tasks</t>
             </li>
@@ -22,17 +22,17 @@
             <li t-elif="page_name == 'project_recurrent_tasks' and task and project" class="breadcrumb-item active text-truncate">
                 <a t-attf-href="/my/projects/{{ project.id }}/task/{{ task.id }}?{{ keep_query() }}"><t t-out="task.name"/></a>
             </li>
-            <li t-elif="task" class="breadcrumb-item active text-break">
+            <li t-elif="task" class="breadcrumb-item active text-break" t-att-aria-current="'page' if not subtask else None">
                 <span t-field="task.name"/>
             </li>
-            <li t-if="page_name == 'project_subtasks' or (task and subtask and project)" t-attf-class="breadcrumb-item text-truncate #{'active ' if not subtask else ''}">
+            <li t-if="page_name == 'project_subtasks' or (task and subtask and project)" t-attf-class="breadcrumb-item text-truncate #{'active ' if not subtask else ''}" t-att-aria-current="'page' if not subtask else None">
                 <a t-if="subtask" t-attf-href="/my/tasks/{{ task.id }}/subtasks?{{ keep_query() }}">Sub-tasks</a>
                 <t t-else="">Sub-tasks</t>
             </li>
-            <li t-elif="page_name == 'project_recurrent_tasks' and task and project" t-attf-class="breadcrumb-item text-truncate">
+            <li t-elif="page_name == 'project_recurrent_tasks' and task and project" t-attf-class="breadcrumb-item text-truncate" aria-current="page">
                 Recurrent tasks
             </li>
-            <li t-if="subtask" class="breadcrumb-item active text-break">
+            <li t-if="subtask" class="breadcrumb-item active text-break" aria-current="page">
                 <span t-field="subtask.name"/>
             </li>
         </xpath>
