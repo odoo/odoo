@@ -88,8 +88,24 @@ export function SET_FILTER_MATCHING_CONDITION(position, getters) {
 }
 
 export function SET_FILTER_MATCHING(position, env) {
+<<<<<<< 4d1bdf56ce516289b223a72e530b192ab89746e0
     const pivotId = env.model().getters.getPivotIdFromPosition(position);
     const domain = env.model().getters.getPivotCellFromPosition(position).domain;
     const filters = env.model().getters.getFiltersMatchingPivotArgs(pivotId, domain);
     env.model().dispatch("SET_MANY_GLOBAL_FILTER_VALUE", { filters });
+||||||| 96ef900ab291f630bd6439ddb421d61c72d522e9
+    const pivotId = env.model.getters.getPivotIdFromPosition(position);
+    const domain = env.model.getters.getPivotCellFromPosition(position).domain;
+    const filters = env.model.getters.getFiltersMatchingPivotArgs(pivotId, domain);
+    env.model.dispatch("SET_MANY_GLOBAL_FILTER_VALUE", { filters });
+=======
+    const pivotCell = env.model.getters.getPivotCellFromPosition(position);
+    if (pivotCell.type === "EMPTY") {
+        return false;
+    }
+    const pivotId = env.model.getters.getPivotIdFromPosition(position);
+    const domain = env.model.getters.getPivotCellFromPosition(position).domain;
+    const filters = env.model.getters.getFiltersMatchingPivotArgs(pivotId, domain);
+    env.model.dispatch("SET_MANY_GLOBAL_FILTER_VALUE", { filters });
+>>>>>>> c25ae9cb36bf0dcaec1b51ab41851166352b9b83
 }
