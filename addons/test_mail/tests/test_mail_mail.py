@@ -617,14 +617,9 @@ class TestMailMail(MailCommon):
                 self.assertEqual(mail.failure_reason, self.env['ir.mail_server'].NO_VALID_RECIPIENT)
                 self.assertEqual(mail.failure_type, 'mail_email_missing', 'Mail: missing email_to')
                 self.assertEqual(mail.state, 'exception')
-                if email_to == ' ':
-                    self.assertEqual(notification.failure_reason, self.env['ir.mail_server'].NO_VALID_RECIPIENT)
-                    self.assertEqual(notification.failure_type, 'mail_email_missing')
-                    self.assertEqual(notification.notification_status, 'exception')
-                else:
-                    self.assertFalse(notification.failure_reason, 'Mail: failure reason not propagated')
-                    self.assertEqual(notification.failure_type, False, 'Mail: missing email_to: notification is wrongly set as sent')
-                    self.assertEqual(notification.notification_status, 'sent', 'Mail: missing email_to: notification is wrongly set as sent')
+                self.assertEqual(notification.failure_reason, self.env['ir.mail_server'].NO_VALID_RECIPIENT)
+                self.assertEqual(notification.failure_type, 'mail_email_missing')
+                self.assertEqual(notification.notification_status, 'exception')
 
         # MailServer.send_email(): _prepare_email_message__: invalid To
         for email_to, failure_type in zip(
