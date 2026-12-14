@@ -3,7 +3,8 @@
 import logging
 
 
-from odoo import api, fields, models, Command
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError
 from odoo.addons.google_calendar.utils.google_calendar import GoogleCalendarService, InvalidSyncToken
 from odoo.addons.google_calendar.models.google_sync import google_calendar_token
 from odoo.addons.google_account.models import google_service
@@ -177,9 +178,15 @@ class ResUsers(models.Model):
         self.env['calendar.event']._restart_google_sync()
 
     def unpause_google_synchronization(self):
+        # Database-wide setting
+        if not self.env.is_system():
+            raise AccessError(_("Only administrators can pause or resume the synchronization."))
         self.env['ir.config_parameter'].sudo().set_bool("google_calendar_sync_paused", False)
 
     def pause_google_synchronization(self):
+        # Database-wide setting
+        if not self.env.is_system():
+            raise AccessError(_("Only administrators can pause or resume the synchronization."))
         self.env['ir.config_parameter'].sudo().set_bool("google_calendar_sync_paused", True)
 
     @api.model
