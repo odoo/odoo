@@ -87,6 +87,10 @@ export function SET_FILTER_MATCHING_CONDITION(position, getters) {
 }
 
 export function SET_FILTER_MATCHING(position, env) {
+    const pivotCell = env.model.getters.getPivotCellFromPosition(position);
+    if (pivotCell.type === "EMPTY") {
+        return false;
+    }
     const pivotId = env.model.getters.getPivotIdFromPosition(position);
     const domain = env.model.getters.getPivotCellFromPosition(position).domain;
     const filters = env.model.getters.getFiltersMatchingPivotArgs(pivotId, domain);
