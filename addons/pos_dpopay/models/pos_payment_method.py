@@ -11,6 +11,7 @@ from odoo.exceptions import UserError
 _logger = logging.getLogger(__name__)
 
 DPOPAY_DEFAULT_TIMEOUT = 60
+DPOPAY_TERMINAL_IDLE_TEXT = 'NO TXN / SYSTEM IDLE'
 
 
 class PosPaymentMethod(models.Model):
@@ -42,6 +43,24 @@ class PosPaymentMethod(models.Model):
         if endpoint == 'start-transaction':
             data['transactionType'] = self._get_dpopay_transaction_type()
         return self._execute_dpopay_api_request(data, endpoint)
+
+    def get_dpopay_terminal_status(self):
+        self.ensure_one()
+        response = self._execute_dpopay_api_request({}, 'get-status')
+        return {**response, 'ready': response.get('displayText') == DPOPAY_TERMINAL_IDLE_TEXT}
+
+    def action_dpopay_test_terminal(self):
+        self.ensure_one()
+        response = self.get_dpopay_terminal_status()
+        if error_message := response.get('errorMessage'):
+            raise UserError(error_message)
+        if not response['ready']:
+            raise UserError(_("DPO Pay terminal is not ready: %s", response.get('displayText')))
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {'message': _("Connected to DPO Pay. The terminal is ready."), 'type': 'success'},
+        }
 
     def _get_dpopay_base_url(self, is_token=False):
         self.ensure_one()
