@@ -5860,7 +5860,7 @@ class BaseModel(metaclass=MetaModel):
             return vals if isinstance(vals, BaseModel) else []
 
     @api.private
-    def filtered(self, func: str | Callable[[Self], bool] | Domain) -> Self:
+    def filtered(self, func: str | Callable[[Self], object] | Domain) -> Self:
         """Return the records in ``self`` satisfying ``func``.
 
         :param func: a function, Domain or a dot-separated sequence of field names
@@ -5885,7 +5885,7 @@ class BaseModel(metaclass=MetaModel):
         return self.__class__(self.env, ids, self._prefetch_ids)
 
     @api.private
-    def partitioned(self, *predicates: str | Callable[[Self], bool] | Domain | None) -> tuple[Self, ...]:
+    def partitioned(self, *predicates: str | Callable[[Self], object] | Domain | None) -> tuple[Self, ...]:
         """Split the records of ``self`` according to ``predicates``, returning
         ``len(predicates) + 1`` recordsets. Each record is put in the recordset
         of the first predicate it satisfies, or in the last recordset if it
@@ -5914,9 +5914,9 @@ class BaseModel(metaclass=MetaModel):
         cls, env, prefetch_ids = self.__class__, self.env, self._prefetch_ids
         return tuple(cls(env, tuple(ids), prefetch_ids) for ids in partitions)
 
-    def _get_predicate(self, func: str | Callable[[Self], bool] | Domain | None) -> Callable[[Self], bool]:
-        """Return a function mapping a single record to a ``bool`` from anything
-        accepted by :meth:`filtered`.
+    def _get_predicate(self, func: str | Callable[[Self], object] | Domain | None) -> Callable[[Self], object]:
+        """Return a function mapping a single record to a value tested for
+        truthiness, from anything accepted by :meth:`filtered`.
         """
         if not func:
             # align with filtered()
