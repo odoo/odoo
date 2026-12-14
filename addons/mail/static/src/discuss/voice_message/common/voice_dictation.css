@@ -1,0 +1,50 @@
+.o-mail-Composer-coreMain.o-dictating {
+    z-index: calc(var(--o-mail-NavigableList-zIndex) - 1); /* above the members who are typing */
+    filter: drop-shadow(0 0 var(--focus-ring-width) rgba(var(--primary-rgb), var(--focus-ring-opacity)));
+
+    .o-mail-Composer-dictationBorder {
+        clip-path: inset(-1px);
+    }
+
+    .o-mail-Composer-editor {
+        display: none;
+    }
+}
+
+.o-mail-Composer-dictationBorder {
+    margin: inherit;
+    border-radius: inherit;
+    clip-path: inset(0 100% 0 0) /*rtl:inset(0 0 0 100%)*/;
+}
+
+.o-mail-VoiceDictation-tab {
+    --VoiceDictation__tab-inset: calc(var(--o-mail-Composer-vPadding) + var(--o-bs-spacer-3));
+
+    bottom: calc(100% - var(--border-width));
+    left: var(--VoiceDictation__tab-inset);
+    max-width: calc(100% - 2 * var(--VoiceDictation__tab-inset));
+
+    &.o-closed {
+        transform: translateY(100%);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .o-mail-Composer-coreMain,
+    .o-mail-Composer-dictationBorder,
+    .o-mail-VoiceDictation-tab {
+        transition: var(--o-bs-transition-collapse);
+        transition-property: clip-path, filter, transform, visibility;
+    }
+}
+
+.o-mail-VoiceDictation-text {
+    max-height: calc(3 * var(--o-mail-Composer-lineSize) + 2 * var(--o-mail-Composer-vPadding));
+    padding-block: var(--o-mail-Composer-vPadding);
+    scroll-padding-block: var(--o-mail-Composer-vPadding);
+    line-height: var(--o-mail-Composer-lineHeight);
+}
+
+.o-mail-VoiceDictation-actions {
+    height: calc(var(--o-mail-Composer-lineSize) + 2 * var(--o-mail-Composer-vPadding));
+}

@@ -65,7 +65,8 @@
                                                 <path class="o-mail-Message-bubbleTailBg" fill="currentColor" d="M 2, 1 L 5, 7 V 1 z"/>
                                             </svg>
                                         </div>
-                                        <div class="position-relative overflow-x-auto overflow-y-hidden d-inline-block o-discuss-text-body" t-att-class="{
+                                        <div class="position-relative d-inline-block o-discuss-text-body" t-att-class="{
+                                            'overflow-x-auto overflow-y-hidden': !this.isEditing,
                                             'w-100': this.isEditing,
                                             'o-rounded-bubble': this.message.bubbleColor and this.props.squashed,
                                             'o-rounded-bottom-bubble': this.message.bubbleColor and !this.props.squashed,

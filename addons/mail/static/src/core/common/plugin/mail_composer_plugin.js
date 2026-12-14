@@ -47,7 +47,13 @@ export class MailComposerPlugin extends Plugin {
         "selection",
         "split",
     ];
-    static shared = shared(["cancelSelection", "insert", "setCursorEnd", "updateEditableState"]);
+    static shared = shared([
+        "cancelSelection",
+        "getTextAroundCursor",
+        "insert",
+        "setCursorEnd",
+        "updateEditableState",
+    ]);
     /** @type {HTMLLIElement|null} */
     listItemFromShorthand = null;
     resources = {
@@ -127,6 +133,31 @@ export class MailComposerPlugin extends Plugin {
         this.isSelectionCancelled = true;
     }
 
+    /** @returns {{ before: string, after: string }} plain text, with the selection in `after` */
+    getTextAroundCursor() {
+        const before = this.document.createRange();
+        before.selectNodeContents(this.editable);
+        const after = before.cloneRange();
+        if (this.isSelectionCancelled) {
+            after.collapse();
+        } else {
+            const { startContainer, startOffset } =
+                this.dependencies.selection.getEditableSelection();
+            before.setEnd(startContainer, startOffset);
+            after.setStart(startContainer, startOffset);
+        }
+        const getText = (range) => {
+            const root = this.editable.cloneNode();
+            root.append(range.cloneContents());
+            this.processThrough("clean_for_save_processors", root);
+            for (const el of root.querySelectorAll("br, div, li, p, pre")) {
+                el.after("\n");
+            }
+            return root.textContent;
+        };
+        return { before: getText(before), after: getText(after) };
+    }
+
     /**
      * Inserts content at the cursor, replacing the selection.
      *
@@ -147,10 +178,10 @@ export class MailComposerPlugin extends Plugin {
         } else if (!replaceSelection) {
             const { startContainer, startOffset } =
                 this.dependencies.selection.getEditableSelection();
-            this.dependencies.selection.setSelection({
-                anchorNode: startContainer,
-                anchorOffset: startOffset,
-            });
+            this.dependencies.selection.setSelection(
+                { anchorNode: startContainer, anchorOffset: startOffset },
+                { normalize: false } // otherwise it enters the link before the cursor
+            );
         }
         if (spaceBefore && !this.isCursorAfterSpace()) {
             this.dependencies.dom.insert(" ");
@@ -199,7 +230,7 @@ export class MailComposerPlugin extends Plugin {
         const range = this.document.createRange();
         range.setStart(closestBlock(node), 0);
         range.setEnd(node, offset);
-        const textBefore = range.toString().replaceAll("\u200B", "");
+        const textBefore = range.toString().replace(/[\u200B\uFEFF]/g, "");
         return !textBefore || /\s$/.test(textBefore);
     }
 
