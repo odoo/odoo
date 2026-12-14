@@ -5342,6 +5342,26 @@ class TestAccountMoveOutInvoiceOnchanges(AccountTestInvoicingCommon):
             'label': 'product_a',
         }])
 
+    def test_posted_line_label_keeps_product_name(self):
+        """The label of posted lines isn't affected by later changes to the product."""
+        self.product_a.write({'default_code': 'PA', 'description_sale': 'Sale description'})
+        invoice = self.init_invoice('out_invoice', products=self.product_a)
+        line = invoice.invoice_line_ids
+        self.assertRecordValues(line, [{
+            'name': 'Sale description',
+            'label': '[PA] product_a\nSale description',
+        }])
+        self.assertEqual(line._get_label(display_default_code=False), 'product_a\nSale description')
+
+        self.product_a.name = 'renamed_product_a'
+        line.name = 'New description'
+        self.assertEqual(line.label, '[PA] renamed_product_a\nNew description')
+
+        invoice.action_post()
+        self.product_a.name = 'product_a'
+        line.name = 'Posted description'
+        self.assertEqual(line.label, '[PA] renamed_product_a\nNew description')
+
     def test_out_invoice_fiscal_position_branch_taxes(self):
         """Price should be recomputed when tax inclusion changes via fiscal position"""
         # Create price-included taxes

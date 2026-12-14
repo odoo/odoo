@@ -309,8 +309,8 @@ class L10n_FrFecExportWizard(models.TransientModel):
                         TO_CHAR(COALESCE(%(move_alias)s.invoice_date, %(move_alias)s.date), 'YYYYMMDD') AS PieceDate,
                         REGEXP_REPLACE(replace(
                             CASE
-                                WHEN NULLIF(BTRIM(account_move_line.name, ' \t\n\r'), '') IS NOT NULL
-                                    THEN account_move_line.name
+                                WHEN NULLIF(BTRIM(account_move_line.label, ' \t\n\r'), '') IS NOT NULL
+                                    THEN account_move_line.label
                                 WHEN %(aa_type)s IN ('asset_receivable', 'liability_payable')
                                     THEN CONCAT_WS(' - ',
                                         NULLIF(%(partner_alias)s.name, ''),

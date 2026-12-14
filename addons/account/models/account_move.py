@@ -2807,15 +2807,19 @@ class AccountMove(models.Model):
 
     @api.onchange('payment_reference')
     def _inverse_payment_reference(self):
-        self.line_ids._conditional_add_to_compute('name', lambda line: (
-            line.display_type == 'payment_term'
-        ))
+        # The label depends on the name but isn't marked to compute along with it.
+        for fname in ('name', 'label'):
+            self.line_ids._conditional_add_to_compute(fname, lambda line: (
+                line.display_type == 'payment_term'
+            ))
 
     @api.onchange('invoice_payment_term_id')
     def _inverse_invoice_payment_term_id(self):
-        self.line_ids._conditional_add_to_compute('name', lambda l: (
-            l.display_type == 'payment_term'
-        ))
+        # The label depends on the name but isn't marked to compute along with it.
+        for fname in ('name', 'label'):
+            self.line_ids._conditional_add_to_compute(fname, lambda line: (
+                line.display_type == 'payment_term'
+            ))
 
     def _inverse_name(self):
         self._conditional_add_to_compute('payment_reference', lambda move: (

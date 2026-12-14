@@ -122,7 +122,11 @@ class AccountMoveLine(models.Model):
         compute='_compute_name', store=True, readonly=False, precompute=True,
         tracking=True,
     )
-    label = fields.Text(string="Label", compute="_compute_label", inverse="_inverse_label")
+    label = fields.Text(
+        string="Label",
+        compute="_compute_label", inverse="_inverse_label",
+        store=True, readonly=False, precompute=True,
+    )
     debit = fields.Monetary(
         string='Debit',
         compute='_compute_debit_credit', inverse='_inverse_debit', store=True, precompute=True,
@@ -692,25 +696,34 @@ class AccountMoveLine(models.Model):
             if not line.name or not line._origin or line._origin.name == get_name(line._origin) or line.product_id and line.product_id != line._origin.product_id:
                 line.name = get_name(line)
 
-    @api.depends_context("display_default_code")
-    @api.depends("product_id", "name")
+    @api.depends("product_id", "name", "move_id.partner_id")
     def _compute_label(self):
         for line in self:
-            if not line.product_id:
-                line.label = line.name
+            # Posted entries must permanently hold the label they display, regardless of later
+            # changes to the product.
+            if line.product_id and line.parent_state == "posted" and line.label:
                 continue
+            line.label = line._get_label()
 
-            product_with_context = line.product_id.with_context(
-                lang=line.move_id._get_lang(),
-                display_default_code=self.env.context.get("display_default_code", True),
-            )
-            if not line.name:
-                line.label = product_with_context.display_name
-            elif line.name.splitlines()[0] == product_with_context.display_name:
-                # If description already holds the product name, use it as label
-                line.label = line.name
-            else:
-                line.label = product_with_context.display_name + "\n" + line.name
+    def _get_label(self, display_default_code=True):
+        """Return the label of the line, built from the current product name and the description.
+
+        :param bool display_default_code: whether the product name includes its internal reference
+        """
+        self.ensure_one()
+        if not self.product_id:
+            return self.name
+
+        product_name = self.product_id.with_context(
+            lang=self.move_id._get_lang(),
+            display_default_code=display_default_code,
+        ).display_name
+        if not self.name:
+            return product_name
+        if self.name.splitlines()[0] == product_name:
+            # If description already holds the product name, use it as label
+            return self.name
+        return f"{product_name}\n{self.name}"
 
     def _inverse_label(self):
         for line in self:

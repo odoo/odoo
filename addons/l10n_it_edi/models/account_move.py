@@ -518,7 +518,7 @@ class AccountMove(models.Model):
             # Down payment lines:
             # If there was a down paid amount that has been deducted from this move,
             # we need to put a reference to the down payment invoice in the DatiFattureCollegate tag
-            description = (line.with_context(display_default_code=False).label or '').replace('\n', ' ')
+            description = (line._get_label(display_default_code=False) or '').replace('\n', ' ')
             if not is_downpayment and price_subtotal < 0:
                 downpayment_moves = line._get_downpayment_lines().move_id
                 if downpayment_moves:
