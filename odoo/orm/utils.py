@@ -121,19 +121,6 @@ def parse_field_expr(field_expr: str) -> tuple[str, str | None]:
     return field_expr, property_name
 
 
-def expand_ids(id0, ids):
-    """ Return an iterator of unique ids from the concatenation of ``[id0]`` and
-        ``ids``, and of the same kind (all real or all new).
-    """
-    yield id0
-    seen = {id0}
-    kind = bool(id0)
-    for id_ in ids:
-        if id_ not in seen and bool(id_) == kind:
-            yield id_
-            seen.add(id_)
-
-
 #
 # The value of records._prefetch_ids must be iterable
 #
@@ -208,6 +195,26 @@ class PrefetchUnion(Iterable):
 class Prefetch:
     relational = PrefetchRelational
     origin = PrefetchOrigin
+
+    @staticmethod
+    def expand_ids(records, prefetch=None):
+        """ Return an iterator of unique ids from the concatenation of ``ids``
+        and ``prefetch``, and of the same kind (all real or all new).
+        """
+        yield from records._ids
+        seen = set(records._ids)
+        kind = any(records._ids)
+        if prefetch is None:
+            prefetch = records._prefetch_ids
+        for id_ in prefetch:
+            if id_ not in seen and bool(id_) == kind:
+                yield id_
+                seen.add(id_)
+
+    @staticmethod
+    def iter(prefetch, env):
+        """ Return an iterator on the given prefetch object. """
+        return iter(prefetch)
 
     @staticmethod
     def union(*prefetches: Iterable) -> Iterable:

@@ -3579,7 +3579,7 @@ class BaseModel(metaclass=MetaModel):
         # access in batch.
         # We want to avoid rechecking *all* the prefetch every time we have an
         # inaccessible record.
-        ids_to_check = tuple(id_ for id_ in unique(itertools.chain(ids, self._prefetch_ids)) if not access.get(id_))
+        ids_to_check = tuple(id_ for id_ in Prefetch.expand_ids(self) if not access.get(id_))
         records = self.browse(ids_to_check).sudo().with_context(active_test=False)
 
         # Check access

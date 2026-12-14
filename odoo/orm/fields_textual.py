@@ -18,7 +18,7 @@ from odoo.tools.sql import pattern_to_translated_trigram_pattern, value_to_trans
 from odoo.tools.translate import StoredTranslations, ParsedTranslation, html_translate, mark_as_copy
 
 from .fields import Field, _logger
-from .utils import COLLECTION_TYPES, SQL_OPERATORS, RegistrySetupError, expand_ids, setup_warning
+from .utils import COLLECTION_TYPES, SQL_OPERATORS, Prefetch, RegistrySetupError, setup_warning
 
 if typing.TYPE_CHECKING:
     from collections.abc import Callable, Collection
@@ -235,7 +235,7 @@ class BaseString(Field[str | typing.Literal[False], dict[str, str] | str | Store
             return value.copy()
         complete_translations_types = (type(None), StoredTranslations)
         records_to_fetch = record.browse(
-            id_ for id_ in expand_ids(record.id, record._prefetch_ids)
+            id_ for id_ in Prefetch.expand_ids(record)
             if not isinstance(field_cache.get(id_, SENTINEL), complete_translations_types)
         )
         # refetch field values for all languages
