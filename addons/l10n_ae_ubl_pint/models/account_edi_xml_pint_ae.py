@@ -397,7 +397,6 @@ class AccountEdiXmlPintAe(models.AbstractModel):
         vals['document_node']['cac:DiscrepancyResponse'] = {
             'cbc:ResponseCode': {'_text': vals['invoice'].l10n_ae_credit_note_reason},
         }
-        self._ubl_add_billing_reference_nodes(vals)
         self._ubl_add_invoice_period_nodes(vals)  # No such hook in the base on 18.0.
         self._ubl_add_ae_buyer_customer_party_node(vals)
         self._ubl_add_ae_seller_supplier_party_node(vals)
