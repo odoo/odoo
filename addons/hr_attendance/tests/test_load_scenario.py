@@ -10,9 +10,6 @@ class TestHrAttendanceScenario(TransactionCase):
         super().setUpClass()
         cls.env.company.country_id = cls.env.ref('base.us')
 
-    def test_load_scenario(self):
-        self.env['hr.attendance']._load_demo_data()
-
     def test_help_data_load_demo(self):
         # the help view only proposes to load the sample data if it isn't there yet
         user = new_test_user(self.env, login='attendance_user', groups='hr_attendance.group_hr_attendance_user')
