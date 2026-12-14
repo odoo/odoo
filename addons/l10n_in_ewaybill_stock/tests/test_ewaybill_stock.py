@@ -175,8 +175,7 @@ class TestStockEwaybill(L10nInTestInvoicingCommon):
         L10n_in_sale_stock = self.env['ir.module.module'].sudo().search([('name', '=', 'l10n_in_sale_stock')])
         if not L10n_in_sale_stock or L10n_in_sale_stock.state != 'installed':
             self.skipTest("l10n_in_sale_stock is not installed")
-        igst_sale_18 = self.env['account.chart.template'].ref('igst_sale_18')
-        tax_included_igst_18 = igst_sale_18.copy({'price_include_override': 'tax_included'})
+        tax_included_igst_18 = self.igst_sale_18.copy({'price_include_override': 'tax_included'})
         sale_order = self.env['sale.order'].sudo().create({  # noqa: OLS03001
             'partner_id': self.partner_a.id,
             'order_line': [Command.create({
