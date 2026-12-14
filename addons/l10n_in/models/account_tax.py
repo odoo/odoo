@@ -53,6 +53,7 @@ class AccountTax(models.Model):
     # -------------------------------------------------------------------------
 
     def _prepare_base_line_for_taxes_computation(self, record, **kwargs):
+        """ Add the HSN code to the base line, used by the HSN summary. """
         # EXTENDS 'account'
         results = super()._prepare_base_line_for_taxes_computation(record, **kwargs)
         results['l10n_in_hsn_code'] = self._get_base_line_field_value_from_record(record, 'l10n_in_hsn_code', kwargs, False)
