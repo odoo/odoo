@@ -91,5 +91,6 @@ class TestPointOfSaleFlow(CommonPosTest):
         self.create_backend_pos_order(order_data)
 
         cash_details = session.get_closing_control_data()['default_cash_details']
-        self.assertEqual(cash_details['payment_amount'], 10)
-        self.assertEqual(sum(e['amount'] for e in cash_details['amount_per_employee']), 10)
+        self.assertEqual(cash_details['payment_amount'], 20)
+        self.assertEqual(sum(e['amount'] for e in cash_details['amount_per_employee']), 20)
+        self.assertEqual(cash_details['moves_per_employee'], [])
