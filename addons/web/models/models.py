@@ -1242,6 +1242,7 @@ class Base(models.AbstractModel):
                         year, week = date_utils.weeknumber(
                             babel.Locale.parse(locale),
                             value,  # provide date or datetime without UTC conversion
+                            first_week_day=int(get_lang(self.env).week_start) - 1,
                         )
                         label = f"W{week} {year:04}"
 
@@ -1349,15 +1350,21 @@ class Base(models.AbstractModel):
                     # the value is the first day of the week (based on local)
                     start = value.strftime(db_format)
                     end = (value + datetime.timedelta(days=7)).strftime(db_format)
+                    lang = get_lang(self.env)
+                    year, week = date_utils.weeknumber(
+                        babel.Locale.parse(lang.code),
+                        value,
+                        first_week_day=int(lang.week_start) - 1,
+                    )
+                    label = f"W{week} {year:04}"
                 else:
                     start = (date_utils.start_of(value, func)).strftime(db_format)
                     end = (date_utils.end_of(value, func) + datetime.timedelta(minutes=1)).strftime(db_format)
-
-                label = babel.dates.format_date(
-                    value,
-                    format=READ_GROUP_DISPLAY_FORMAT[func],
-                    locale=get_lang(self.env).code,
-                )
+                    label = babel.dates.format_date(
+                        value,
+                        format=READ_GROUP_DISPLAY_FORMAT[func],
+                        locale=get_lang(self.env).code,
+                    )
                 return (value.strftime(fmt), label), [(fullname, '>=', start), (fullname, '<', end)]
 
             return formatter_property_datetime
