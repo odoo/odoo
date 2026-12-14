@@ -36,7 +36,7 @@
                 buttonIconClass="'oi-filled'"
                 buttonTitle.translate="Reset to Default Font Family"/>
         </BuilderRow>
-        <BuilderRow label.translate="Padding" tooltip.translate="Vertical and Horizontal padding" action="'customizeWebsiteVariable'">
+        <BuilderRow label.translate="Padding" tooltip.translate="Vertical and Horizontal padding" action="'customizeWebsiteVariable'" preview="true">
             <BuilderNumberInput actionParam="'btn-padding-y'" unit="'px'" saveUnit="'rem'" tooltip.translate="Vertical padding" prefixIcon="'height'"/>
             <BuilderNumberInput actionParam="'btn-padding-x'" unit="'px'" saveUnit="'rem'" tooltip.translate="Horizontal padding" prefixIcon="'arrow_range'"/>
             <t t-set-slot="collapse">
@@ -66,7 +66,7 @@
             boldVariables="['btn-font-weight-bold']"
             fontVariable="'buttons-font'"
         />
-        <BuilderRow label.translate="Round Corners" action="'customizeWebsiteVariable'">
+        <BuilderRow label.translate="Round Corners" action="'customizeWebsiteVariable'" preview="true">
             <BuilderNumberInput actionParam="'btn-border-radius'" unit="'px'" saveUnit="'rem'"/>
             <t t-set-slot="collapse">
                 <BuilderRow label.translate="Small" level="1">
