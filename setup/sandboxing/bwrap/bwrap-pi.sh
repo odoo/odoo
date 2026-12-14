@@ -17,7 +17,8 @@
 #   - Odoo filestore (~/.local/share/Odoo)
 #
 # USAGE
-#   bwrap-pi.sh [--add-dir <path> ...] [pi args...]
+#   bwrap-pi.sh [--add-dir <path> ...] [--bind <src> <dest> ...]
+#               [--ro-bind <src> <dest> ...] [pi args...]
 #
 # OPTIONS
 #   --add-dir <path>
@@ -25,6 +26,16 @@
 #       pre-configured Odoo directories. pi does not support --add-dir
 #       natively, so these are only used for bwrap bind-mounts. All other
 #       arguments are forwarded to pi.
+#
+#   --bind <src> <dest>
+#   --ro-bind <src> <dest>
+#       Bind-mount <src> at <dest> inside the sandbox, read-write or
+#       read-only. These mounts come after all the others, so they replace a
+#       pre-configured mount on the same <dest>. For example, to use another
+#       PostgreSQL server than the host's, mount its socket directory over
+#       the default one:
+#         bwrap-pi.sh --bind ~/sandbox/postgresql /var/run/postgresql
+#       Not forwarded to pi.
 #
 # ENVIRONMENT
 #   ODOO_BASE          Path to the Odoo workspace (default: ~/src/odoo)
@@ -63,6 +74,9 @@
 #     /dev                         Device nodes (via --dev)
 #     /proc                        Process info (via --proc)
 #     /tmp                         Temporary files (tmpfs, cleared on exit)
+#
+#   Caller mounts (last, over any of the above on the same destination):
+#     <--bind, --ro-bind>          Extra mounts passed by the caller
 #
 # NAMESPACE ISOLATION
 #   Unshared: IPC, UTS, cgroup, PID
@@ -107,14 +121,23 @@ done
 # Odoo workspace
 ODOO_BASE="${ODOO_BASE:-$HOME/src/odoo}"
 
-# Collect allowed dirs from args; intercept --add-dir from args for bwrap binding
+# Collect allowed dirs and extra mounts from args; intercept --add-dir, --bind and
+# --ro-bind from args for bwrap binding
 ALLOW_DIRS=("$ODOO_BASE")
+EXTRA_BINDS=()
 PI_ARGS=()
 while [[ $# -gt 0 ]]; do
   if [[ "$1" == "--add-dir" ]]; then
     shift
     ALLOW_DIRS+=("$(cd "$1" && pwd)")
     shift
+  elif [[ "$1" == "--bind" || "$1" == "--ro-bind" ]]; then
+    if [[ $# -lt 3 ]]; then
+      echo "$1 requires <src> <dest>" >&2
+      exit 1
+    fi
+    EXTRA_BINDS+=("$1" "$(realpath "$2")" "$3")
+    shift 3
   else
     PI_ARGS+=("$1")
     shift
@@ -190,6 +213,10 @@ fi
 if [[ -z "${OPENROUTER_API_KEY:-}" ]]; then
   echo "Warning: OPENROUTER_API_KEY is not set" >&2
 fi
+
+# Caller mounts last: bwrap applies mounts in order, so they replace any mount above on
+# the same destination.
+BWRAP+=("${EXTRA_BINDS[@]}")
 
 echo "Running: bwrap ${BWRAP[@]} -- $PI_BIN ${PI_ARGS[@]}" >&2
 

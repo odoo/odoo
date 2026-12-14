@@ -151,6 +151,20 @@ Override the default path with the environment variable `ODOO_BASE` (e.g.
 Chrome, PostgreSQL, and the Odoo filestore are mounted opportunistically with
 `bind-try` and silently skipped when absent.
 
+To add a mount, or to replace one of the scripts' own mounts, pass
+`--bind <src> <dest>` (read-write) or `--ro-bind <src> <dest>` (read-only), as
+many times as needed. The scripts consume these options and do not forward them
+to the assistant. They are applied after all the other mounts, so a mount on the
+same destination replaces the default one. Unlike the `bind-try` mounts above,
+bwrap fails to start if `<src>` does not exist. For example, to give the
+assistant its own PostgreSQL server and Odoo data directory instead of the
+host's:
+
+```sh
+bwrap-claude.sh --bind ~/sandbox/postgresql /var/run/postgresql \
+                --bind ~/sandbox/odoo-data ~/.local/share/Odoo
+```
+
 ### bwrap-pi.sh
 
 Sandbox wrapper for the [pi coding agent](https://pi.dev/).
