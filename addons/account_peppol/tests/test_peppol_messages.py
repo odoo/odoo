@@ -56,14 +56,14 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
             'city': 'Charleroi',
             'country_id': cls.env.ref('base.be').id,
             'peppol_eas': '0208',
-            'peppol_endpoint': '3141592654',
+            'peppol_endpoint': '0314159265',
         }, {
             'name': 'Molly',
             'city': 'Namur',
             'email': 'Namur@company.com',
             'country_id': cls.env.ref('base.be').id,
             'peppol_eas': '0208',
-            'peppol_endpoint': '2718281828',
+            'peppol_endpoint': '0271828182',
         }])
 
         cls.env['res.partner.bank'].create({
@@ -124,7 +124,7 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
                     },
                 }
                 return response
-            if peppol_identifier == '0208:2718281828':
+            if peppol_identifier == '0208:0271828182':
                 response.status_code = 200
                 response.json = lambda: {
                     "result": {
@@ -489,13 +489,13 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
                 'peppol_endpoint': '0477472701',
             }])
 
-        new_partner.peppol_endpoint = '3141592654'
+        new_partner.peppol_endpoint = '0314159265'
         new_partner.button_account_peppol_check_partner_endpoint()
         self.assertRecordValues(
             new_partner, [{
                 'peppol_verification_state': 'not_valid',
                 'peppol_eas': '0208',
-                'peppol_endpoint': '3141592654',
+                'peppol_endpoint': '0314159265',
             }])
 
         # the participant exists on the network but cannot receive XRechnung
@@ -514,8 +514,8 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
     def test_peppol_send_multi_async(self):
         company_2 = self.setup_other_company()['company']
         company_2.write({
-            'peppol_eas': '0230',
-            'peppol_endpoint': 'C2584563200',
+            'peppol_eas': '0208',
+            'peppol_endpoint': '0258456320',
             'country_id': self.env.ref('base.be').id,
         })
 
