@@ -55,9 +55,7 @@
                             </div>
                             <div class="d-flex ms-auto align-items-center">
                                 <field name="kanban_state" widget="state_selection" groups="base.group_user"/>
-                                <div t-att-title="record.partner_id.value">
-                                    <field name="partner_id" widget="image" options="{'preview_image': 'avatar_128'}" class="o_avatar rounded ms-1"/>
-                                </div>
+                                <field name="speaker_partner_ids" widget="many2many_tags_avatar" class="ms-1"/>
                             </div>
                         </footer>
                     </t>
@@ -74,7 +72,7 @@
             <calendar date_start="date" date_stop="date_end" string="Event Tracks" color="location_id" event_limit="5">
                 <field name="location_id" filters="1"/>
                 <field name="event_id"/>
-                <field name="partner_id" avatar_field="avatar_128"/>
+                <field name="speaker_ids" widget="many2many_tags"/>
                 <field name="user_id" avatar_field="avatar_128"/>
             </calendar>
         </field>
@@ -87,10 +85,11 @@
             <search string="Event Tracks">
                 <field name="name"/>
                 <field name="tag_ids"/>
-                <field name="partner_id" string="Speaker" filter_domain="[
+                <field name="speaker_ids" string="Speaker" filter_domain="[
                     '|', '|', '|', '|',
-                    ('partner_id', 'ilike', self), ('partner_name', 'ilike', self),
-                    ('contact_email', 'ilike', self), ('partner_email', 'ilike', self), ('partner_company_name', 'ilike', self)]"/>
+                    ('speaker_ids.partner_id', 'ilike', self), ('speaker_ids.name', 'ilike', self),
+                    ('speaker_ids.contact_email', 'ilike', self), ('speaker_ids.email', 'ilike', self),
+                    ('speaker_ids.company_name', 'ilike', self)]"/>
                 <field name="location_id"/>
                 <field name="event_id"/>
                 <field name="stage_id"/>
@@ -170,29 +169,68 @@
                         </group>
                     </group>
                     <notebook>
-                        <page string="Speaker" name="speaker">
-                            <group string="Contact Details" class="display-flex justify-content-between">
-                                <group>
-                                    <field name="partner_id" context="{'default_phone': contact_phone, 'default_email': contact_email}"/>
-                                    <field name="contact_email" readonly="partner_id"/>
-                                    <field name="contact_phone" class="o_force_ltr" readonly="partner_id"/>
-                                </group>
-                            </group>
-                            <group string="Speaker Bio" class="display-flex justify-content-between">
-                                <group>
-                                    <field name="partner_name"/>
-                                    <field name="partner_email"/>
-                                    <field name="partner_phone" class="o_force_ltr"/>
-                                    <field name="partner_function"/>
-                                    <field name="partner_company_name"/>
-                                </group>
-                                <group>
-                                    <field name="image" nolabel="1" widget="image" class="oe_avatar"/>
-                                </group>
-                            </group>
-                            <group>
-                                <field name="partner_biography" string="Biography" placeholder='e.g. "John Doe was born in..."'/>
-                            </group>
+                        <page string="Speakers" name="speaker">
+                             <field name="speaker_ids" mode="kanban" string="Speaker">
+                                <kanban>
+                                    <field name="sequence" widget="handle"/>
+                                    <templates>
+                                        <t t-name="card" class="flex-row gap-2">
+                                            <main class="gap-2">
+                                                <field name="name" class="fw-bold"/>
+                                                <div>
+                                                    <div t-if="record.email.raw_value" class="text-truncate">
+                                                        <i class="oi oi-fw oi-filled me-1" data-icon="mail" title="Email"/>
+                                                        <field name="email"/>
+                                                    </div>
+                                                    <div t-if="record.phone.raw_value">
+                                                        <i class="oi oi-fw oi-filled me-1" data-icon="phone" title="Phone"/>
+                                                        <field name="phone"/>
+                                                    </div>
+                                                    <div t-if="record.function.raw_value">
+                                                        <i class="oi oi-fw oi-filled me-1" data-icon="work" title="Position"/>
+                                                        <field name="function"/>
+                                                    </div>
+                                                    <div t-if="record.company_name.raw_value">
+                                                        <i class="oi oi-fw oi-filled me-1" data-icon="apartment" title="Company"/>
+                                                        <field name="company_name"/>
+                                                    </div>
+                                                </div>
+                                            </main>
+                                            <aside>
+                                                <field name="avatar_128" class="o_card_image_fill w-100" widget="image" options="{'img_class': 'w-100 rounded border object-fit-contain'}"/>
+                                            </aside>
+                                        </t>
+                                    </templates>
+                                </kanban>
+                                <form string="Speaker">
+                                    <sheet>
+                                        <group string="Contact Details" class="display-flex justify-content-between">
+                                            <group>
+                                                <field name="partner_id" context="{'default_phone': contact_phone, 'default_email': contact_email}"/>
+                                                <field name="contact_email" readonly="partner_id"/>
+                                                <field name="contact_phone" class="o_force_ltr" readonly="partner_id"/>
+                                            </group>
+                                        </group>
+                                        <separator string="Speaker Bio"/>
+                                        <div class="d-flex flex-column flex-md-row align-items-center gap-3">
+                                            <field name="image_1920" widget="image" nolabel="1" options="{'preview_image': 'avatar_128', 'size': [100, 100], 'img_class': 'border rounded h-100 object-fit-contain'}"/>
+                                            <group class="w-100">
+                                                <label for="name"/>
+                                                <h3 class="mb-0">
+                                                    <field name="name" default_focus="1" required="1" placeholder="e.g. John Doe"/>
+                                                </h3>
+                                                <field name="email" widget="email"/>
+                                                <field name="phone" widget="phone" class="o_force_ltr"/>
+                                                <field name="function"/>
+                                                <field name="company_name"/>
+                                            </group>
+                                        </div>
+                                        <group>
+                                            <field name="biography" placeholder='e.g. "John Doe was born in..."'/>
+                                        </group>
+                                    </sheet>
+                                </form>
+                            </field>
                         </page>
                         <page string="Description" name="description">
                             <field name="description" placeholder='e.g. "This talk will be about..."'/>
@@ -229,10 +267,8 @@
         <field name="arch" type="xml">
             <list string="Event Track" multi_edit="1">
                 <field name="name"/>
-                <field name="partner_name" string="Speaker Name"/>
-                <field name="partner_id" optional="hide"/>
-                <field name="partner_email" optional="hide"/>
-                <field name="partner_phone" optional="hide"/>
+                <field name="speaker_ids" string="Speakers" widget="many2many_tags"/>
+                <field name="speaker_partner_ids" widget="many2many_tags_avatar" optional="hide"/>
                 <field name="event_id" column_invisible="context.get('default_event_id')"/>
                 <field name="wishlisted_by_default" optional="hide"/>
                 <field name="wishlist_visitor_count" optional="hide"/>

@@ -1,5 +1,6 @@
 from odoo.addons.mail.tests.common import MailCase
 from odoo.addons.website_event.tests.common import TestEventOnlineCommon
+from odoo.fields import Command
 from odoo.tests import tagged, users
 
 
@@ -15,34 +16,41 @@ class TestTrackMailFeatures(TestEventOnlineCommon, MailCase):
         })
         cls.tracks = cls.env['event.track'].with_user(cls.user_eventmanager).create([
             {
-                'contact_email': 'not.partner@test.example.com',
                 'event_id': cls.event_0.id,
                 'name': 'Email Ony',
+                'speaker_ids': [Command.create({'contact_email': 'not.partner@test.example.com'})],
             }, {
                 'event_id': cls.event_0.id,
                 'name': 'Partner',
-                'partner_id': cls.event_customer.id,
+                'speaker_ids': [Command.create({'partner_id': cls.event_customer.id})],
             }, {
-                'contact_email': '"Contact" <contact@test.example.com>',
                 'event_id': cls.event_0.id,
-                'name': 'Partner and contact',
-                'partner_id': cls.event_customer.id,
-            }, {
-                'contact_email': False,
-                'event_id': cls.event_0.id,
-                'name': 'Partner (no contact_email) and speaker email',
-                'partner_email': '"Speaker" <speaker@test.example.com>',
-                'partner_id': cls.event_customer.id,
+                'name': 'Partner and speaker email',
+                'speaker_ids': [
+                    Command.create({'partner_id': cls.event_customer.id}),
+                    Command.create({'email': '"Speaker" <speaker@test.example.com>', 'name': 'Speaker'}),
+                ],
             }, {
                 'event_id': cls.event_0.id,
                 'name': 'Partner (wrong email) and speaker email',
-                'partner_email': '"Speaker" <speaker@test.example.com>',
-                'partner_id': cls.event_customer_wrongemail.id,
+                'speaker_ids': [Command.create({
+                    'email': '"Speaker" <speaker@test.example.com>',
+                    'partner_id': cls.event_customer_wrongemail.id,
+                })],
             }, {
-                'contact_email': '"Contact" <contact@test.example.com>',
                 'event_id': cls.event_0.id,
                 'name': 'Speaker and contact emails (no partner)',
-                'partner_email': '"Speaker" <speaker@test.example.com>',
+                'speaker_ids': [Command.create({
+                    'contact_email': '"Contact" <contact@test.example.com>',
+                    'email': '"Speaker" <speaker@test.example.com>',
+                })],
+            }, {
+                'event_id': cls.event_0.id,
+                'name': 'Several speakers (no partner)',
+                'speaker_ids': [
+                    Command.create({'email': '"Speaker" <speaker@test.example.com>', 'name': 'Speaker'}),
+                    Command.create({'email': '"Other" <other@test.example.com>', 'name': 'Other'}),
+                ],
             },
         ])
 
@@ -56,29 +64,29 @@ class TestTrackMailFeatures(TestEventOnlineCommon, MailCase):
                 'email_cc': '', 'email_to': 'not.partner@test.example.com',
                 'partner_ids': [],
             },
-            # partner wins, being the contact
+            # partner wins, being the contact of the speaker
             self.tracks[1].id: {
                 'email_cc': '', 'email_to': '',
                 'partner_ids': self.event_customer.ids,
             },
-            # contact(_email) > partner_email (speaker info)
+            # partner of a speaker and email of the other speaker
             self.tracks[2].id: {
-                'email_cc': '', 'email_to': '',
-                'partner_ids': self.event_customer.ids,
-            },
-            # contact wins (whatever email)
-            self.tracks[3].id: {
-                'email_cc': '', 'email_to': '',
+                'email_cc': '', 'email_to': '"Speaker" <speaker@test.example.com>',
                 'partner_ids': self.event_customer.ids,
             },
             # wrong email -> fallback on valid speaker email
-            self.tracks[4].id: {
+            self.tracks[3].id: {
                 'email_cc': '', 'email_to': '"Speaker" <speaker@test.example.com>',
                 'partner_ids': [],
             },
             # no partner: contact then speaker
-            self.tracks[5].id: {
+            self.tracks[4].id: {
                 'email_cc': '', 'email_to': '"Contact" <contact@test.example.com>',
+                'partner_ids': [],
+            },
+            # no partner: every speaker
+            self.tracks[5].id: {
+                'email_cc': '', 'email_to': '"Speaker" <speaker@test.example.com>,"Other" <other@test.example.com>',
                 'partner_ids': [],
             },
         }
@@ -102,7 +110,7 @@ class TestTrackMailFeatures(TestEventOnlineCommon, MailCase):
                     'recipient_type': 'to',
                 },
             ],
-            # event with a partner, use it
+            # speaker with a partner, use it
             [
                 {
                     'create_values': {},
@@ -112,31 +120,16 @@ class TestTrackMailFeatures(TestEventOnlineCommon, MailCase):
                     'recipient_type': 'to',
                 },
             ],
-            # suggested take both partner and contact_email, as they are different
+            # partner of a speaker and email of the other speaker
             [
                 {
                     'create_values': {},
                     'email': self.event_customer.email_normalized,
                     'name': self.event_customer.name,
                     'partner_id': self.event_customer.id,
-                    'recipient_type': 'to',
-                }, {
-                    'create_values': {},
-                    'email': 'contact@test.example.com',
-                    'name': 'Contact',
-                    'partner_id': False,
                     'recipient_type': 'to',
                 },
-            ],
-            # contact wins (whatever email)
-            [
                 {
-                    'create_values': {},
-                    'email': self.event_customer.email_normalized,
-                    'name': self.event_customer.name,
-                    'partner_id': self.event_customer.id,
-                    'recipient_type': 'to',
-                }, {
                     'create_values': {},
                     'email': 'speaker@test.example.com',
                     'name': 'Speaker',
@@ -152,7 +145,8 @@ class TestTrackMailFeatures(TestEventOnlineCommon, MailCase):
                     'name': self.event_customer_wrongemail.name,
                     'partner_id': self.event_customer_wrongemail.id,
                     'recipient_type': 'to',
-                }, {
+                },
+                {
                     'create_values': {},
                     'email': 'speaker@test.example.com',
                     'name': 'Speaker',
@@ -166,6 +160,23 @@ class TestTrackMailFeatures(TestEventOnlineCommon, MailCase):
                     'create_values': {},
                     'email': 'contact@test.example.com',
                     'name': 'Contact',
+                    'partner_id': False,
+                    'recipient_type': 'to',
+                },
+            ],
+            # no partner: every speaker
+            [
+                {
+                    'create_values': {},
+                    'email': 'speaker@test.example.com',
+                    'name': 'Speaker',
+                    'partner_id': False,
+                    'recipient_type': 'to',
+                },
+                {
+                    'create_values': {},
+                    'email': 'other@test.example.com',
+                    'name': 'Other',
                     'partner_id': False,
                     'recipient_type': 'to',
                 },
