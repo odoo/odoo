@@ -44,6 +44,25 @@ export function toInterpolatedStringExpression(str) {
 }
 
 /**
+ * Returns the name of the attribute that an arch attribute sets, and the
+ * expression of its value: computed for `t-att-` and `t-attf-`, the string
+ * value otherwise. The name of the other Owl directives keeps its `t-` prefix.
+ *
+ * @param {string} name
+ * @param {string} value
+ * @returns {[string, string]}
+ */
+export function toAttributeExpression(name, value) {
+    if (name.startsWith("t-attf-")) {
+        return [name.slice(7), toInterpolatedStringExpression(value)];
+    }
+    if (name.startsWith("t-att-")) {
+        return [name.slice(6), `(${value})`];
+    }
+    return [name, JSON.stringify(value)];
+}
+
+/**
  * @param {Element} el
  * @param {string} attr
  * @param {string} string
