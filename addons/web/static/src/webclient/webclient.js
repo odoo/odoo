@@ -143,12 +143,14 @@ export class WebClient extends Component {
         }
     }
 
-    _loadDefaultApp() {
+    _loadDefaultApp(ev) {
         // Selects the first root menu if any
         const root = this.menuService.getMenu("root");
         const firstApp = root.children[0];
         if (firstApp) {
-            return this.menuService.selectMenu(firstApp);
+            return this.menuService.selectMenu(firstApp, {
+                keepDialogs: ev?.detail?.keepDialogs,
+            });
         }
     }
 

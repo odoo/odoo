@@ -225,7 +225,8 @@ export function useModelWithSampleData(ModelClass, params, options = {}) {
             // in-house error handling as we're out of willStart
             prom.catch((e) => {
                 if (e instanceof RPCError) {
-                    env.config.historyBack();
+                    // keep the error dialog open, it is shown while going back
+                    env.config.historyBack({ keepDialogs: true });
                 }
                 throw e;
             });

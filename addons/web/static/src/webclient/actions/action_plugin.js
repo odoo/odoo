@@ -961,12 +961,12 @@ export function useActionManager(router = _router) {
         controller.config.setEmbeddedActions = (embeddedActions) => {
             controller.embeddedActions = embeddedActions;
         };
-        controller.config.historyBack = () => {
+        controller.config.historyBack = ({ keepDialogs = false } = {}) => {
             const previousController = controllerStack[controllerStack.length - 2];
             if (previousController) {
-                restore(previousController.jsId);
+                _restore(previousController.jsId, { keepDialogs });
             } else {
-                bus.trigger("WEBCLIENT:LOAD_DEFAULT_APP");
+                bus.trigger("WEBCLIENT:LOAD_DEFAULT_APP", { keepDialogs });
             }
         };
         controller.config.isReloadingController = controller === controllerStack.at(-1);

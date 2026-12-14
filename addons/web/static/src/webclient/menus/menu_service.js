@@ -88,12 +88,13 @@ export const menuService = {
                 menusData.set(await fetchMenus(true));
                 env.bus.trigger("MENUS:APP-CHANGED");
             },
-            async selectMenu(menu) {
+            async selectMenu(menu, options = {}) {
                 menu = typeof menu === "number" ? getMenu(menu) : menu;
                 if (!menu.actionID) {
                     return;
                 }
                 await action.doAction(menu.actionID, {
+                    ...options,
                     clearBreadcrumbs: true,
                     onActionReady: () => {
                         setCurrentMenu(menu);
