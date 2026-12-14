@@ -2474,8 +2474,8 @@ class Base(models.AbstractModel):
             # apply field-specific onchange methods
             visited_onchanges = set()
             for field_name in todo:
-                record._apply_onchange_methods(field_name, result, visited_onchanges)
-                visited_onchanges.update(self._onchange_methods.get(field_name, ()))
+                record._apply_onchange_methods__(field_name, result, visited_onchanges)
+                visited_onchanges.update(self._onchange_methods__.get(field_name, ()))
                 done.add(field_name)
 
             if not env.context.get('recursive_onchanges', True):
