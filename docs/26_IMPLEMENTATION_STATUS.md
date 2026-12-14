@@ -1,7 +1,7 @@
 # 26 · MG-MMS implementation status
 
 Controlling brief: 2026-12-02. The stated **MG-SP07 common-code slice is Verified**.
-MG-SP08 development continues separately. SP05 and SP06 owner merges are retained.
+MG-SP08 reviewed laytime subset has passed native clean/upgrade, concurrency and bilingual browser gates. The full claims phase remains In Progress. SP05 and SP06 owner merges are retained.
 See [SP07 verification](sp07_verification.md) for source-bound evidence and limits.
 Statuses apply to the stated capability, not to every requirement bearing the
 same module name. No status is Accepted without business-owner UAT.
@@ -375,3 +375,32 @@ Official FAL exchange and partial invoice allocation are Not Implemented.
 Native stock/financial counts did not increase during browser execution.
 [Full evidence index](sp07_verification.md). MG-SP08 is In Progress separately;
 its calculation tests do not establish completion of the claims phase.
+
+
+## MG-SP08 · Reviewed contractual laytime subset · 2026-12-14
+
+The whole phase remains **In Progress**. The following executed gates cover the
+stated counting/review subset; full dispute/agreement/recognition/settlement is
+Not Implemented. Source preservation passed; followup remote verification is being finalized.
+
+Application commit `bbc4cacbccae856bd419c3c948807233a9d21db7`.
+19-addon SHA256 `faec1186c58a6744ccb225889f6876cbbdea036ff011e3cbb13afe17d1f2a361`.
+24-addon compatibility SHA256 `3737d431bada8ed1843c0deb0c49ed4e1b23b117b0388a559d96226b9e411785`.
+
+| Gate | Status | Actual outcome |
+|---|---|---|
+| SP08-COUNT | Verified |27 methods:13 independent interval/calendar/exception examples and14 native ORM source/review/security workflows |
+| SP08-INSTALL | Verified |19-addon clean420 and upgrade420,0 failures/errors; [native proof](evidence/sp08-maritime-validation.json) |
+| SP08-COMPAT | Verified |24-addon mixed clean451 and upgrade451,0 failures/errors; [compatibility proof](evidence/sp08-mixed-validation.json) |
+| SP08-RACE | Verified |Five physical races: canonical calculation, submitted child, one successor, first voyage anchor and first port anchor; [race proof](evidence/sp08-concurrency.json) |
+| SP08-UI | Verified |Four native EN/AR desktop/mobile calculation/result/independent-review workflows,0 page errors,0 native stock/finance transactions; [UI proof](evidence/sp08-ui.json) |
+| SP08-PRESERVE | Verified |334 checked SP07 Git blobs, real approved appointment/PDA and issued PDF; IDs, hashes, bytes and shipment projection retained after upgrade; [preservation proof](evidence/sp08-preservation.json) |
+| SP08-CI | In Progress |Owner merged initial PR11 while development continued; subsequent source/translation hardening requires its own review and CI |
+| SP08-CLAIMS | Not Implemented |Complete commercial dispute/agreement/accounting recognition/settlement lifecycle, time-bar escalation and additional claim subtypes |
+| SP08-EE/UAT | Blocked |Licensed Enterprise/Odoo.sh and owner UAT absent |
+
+PR11 was owner-merged asa8128d78d85 on its initial applicationfb300430.
+It does not include the subsequent source-anchor/Arabic fixes. The development
+agent did not merge either PR. The followup branch retains the owner merge;
+no application IDs or old source history were recreated. New review branch:
+`feature/mg-mms19-sp08-hardening-verification`.

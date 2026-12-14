@@ -229,3 +229,23 @@ erDiagram
 Existing voyage/port/shipment/vessel relations retain native IDs. The controlled
 projection does not copy file bytes. Company and full captured asset scope apply
 to each source, approval record, projection, report and file delivery.
+
+
+## MG-SP08 actual native relationships
+
+```mermaid
+erDiagram
+  MG_VOYAGE ||--o{ MG_LAYTIME_CASE : permanent_source
+  MG_CHARTER_FIXTURE ||--o{ MG_LAYTIME_CASE : derived_fixed_contract
+  MG_LAYTIME_CASE ||--o{ MG_LAYTIME_OPERATION : inputs
+  MG_VOYAGE_PORT_CALL ||--o{ MG_LAYTIME_OPERATION : permanent_port
+  MG_VOYAGE_EVENT ||--o{ MG_LAYTIME_OPERATION : filed_NOR_start_completion
+  MG_LAYTIME_CASE ||--o{ MG_LAYTIME_CALENDAR_WINDOW : explicit_calendar
+  MG_LAYTIME_CASE ||--o{ MG_LAYTIME_EXCEPTION : referenced_clause
+  MG_LAYTIME_CASE ||--o{ MG_LAYTIME_RESULT : immutable_snapshots
+  MG_LAYTIME_CASE ||--o| MG_LAYTIME_CASE : one_successor
+```
+
+The statement and result retain company/currency from their original source;
+source anchors cannot rebind around active or archived historical statements.
+There is no new ledger or invoice relation from calculation in this subset.

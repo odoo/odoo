@@ -9,7 +9,7 @@ No production or default branch writes are part of this development.
 
 M11 mg_laytime_claims depends on delivered M10 mg_maritime_documents, which
 brings ports, cargo and chartering. No reverse edge or external dependency.
-The suite now composes19 maritime addons. Fresh whole-suite/mixed clean and upgrade gates are running on frozen application bytes.
+The suite now composes19 maritime addons. Frozen whole-suite clean/upgrade420/420 and mixed451/451 gates passed.
 Existing mg.voyage, mg.charter.fixture and mg.voyage.event remain authoritative.
 
 | Native model | Meaning |
@@ -69,10 +69,8 @@ remain pending. Never present reviewed calculation as a recognized receivable.
 
 The deterministic engine has13 independent standalone examples, including phase
 exceptions, fractional expiry, reversible/non-reversible allowance, weekend
-all-time-saved, DST and invalid rates/clocks. A targeted native run passed27 methods (13 arithmetic and14 ORM), including a real activated agreement/fixed fixture, independent review, native new Form, source guards, immutable revisions and no accounting/stock writes. Translation and suite composition were subsequently added; complete frozen-source clean/upgrade runs are in progress.
-Full clean/upgrade, security/JSON-2/import, physical races, prior-source upgrade,
-bilingual browser and Enterprise/Odoo.sh gates remain explicitly pending until
-executed. Owner UAT remains Blocked; full SP08 is not Verified.
+all-time-saved, DST and invalid rates/clocks. A targeted native run passed27 methods (13 arithmetic and14 ORM), including a real activated agreement/fixed fixture, independent review, native new Form, source guards, immutable revisions and no accounting/stock writes. Translation and suite composition were subsequently added; complete frozen-source clean/upgrade420/420 and mixed451/451 runs subsequently passed.
+Five physical races, genuine released-SP07 upgrade and four bilingual native browser scenarios also passed on identical addon bytes. Dedicated JSON-2/import coverage beyond inherited controls and full Enterprise/Odoo.sh/owner UAT remain separate gates; full SP08 is not Verified. See [verification](sp08_verification.md).
 
 
 ## Source-anchor hardening

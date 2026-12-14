@@ -2307,6 +2307,54 @@
         "docs/sp07_verification.md",
         "docs/evidence/sp07-maritime-validation.json"
       ]
+    },
+    {
+      "id": "MG-REQ-16-003",
+      "section": 16,
+      "title": "Reviewed contractual laytime calculation subset",
+      "phase": "MG-SP08",
+      "module": "mg_laytime_claims",
+      "model": "mg.laytime.case / mg.laytime.operation / mg.laytime.calendar.window / mg.laytime.exception / mg.laytime.result",
+      "business_rule": "Actual fixed-fixture/voyage and immutable filed port facts bind explicit calendars, elapsed notice, exceptions and reversible pools; exact interval audit and independent review seal append-only versions.",
+      "acceptance": "Native calculation and independent review retain source/asset scope and immutable results; concurrency cannot duplicate a result/successor or rebind first anchors; no Accounting/Stock writes. Full dispute/recognition/settlement is excluded.",
+      "test_ids": [
+        "TestLaytimeEngine.test_continuous_allowance_and_demurrage_are_not_accounting_profit",
+        "TestLaytimeEngine.test_weather_exclusion_counts_only_under_its_contract_clause",
+        "TestLaytimeEngine.test_laytime_weather_does_not_implicitly_stop_demurrage",
+        "TestLaytimeEngine.test_explicit_demurrage_exception_stops_its_exact_period",
+        "TestLaytimeEngine.test_partial_counting_splits_the_actual_expiry_boundary",
+        "TestLaytimeEngine.test_reversible_pool_differs_from_independent_port_allowances",
+        "TestLaytimeEngine.test_all_time_saved_includes_weekend_only_with_complete_horizon",
+        "TestLaytimeEngine.test_calendar_uses_real_elapsed_utc_through_dst",
+        "TestLaytimeEngine.test_fractional_expiry_conserves_actual_elapsed_time",
+        "TestLaytimeEngine.test_dst_fold_choice_changes_only_explicit_local_boundary",
+        "TestLaytimeEngine.test_ambiguous_local_calendar_boundary_fails_without_choice",
+        "TestLaytimeEngine.test_overlapping_same_pool_and_ambiguous_exception_priority_fail",
+        "TestLaytimeEngine.test_financial_and_time_inputs_are_finite_explicit_and_aware",
+        "TestLaytimeStatement.test_actual_fixed_source_calculation_and_independent_review",
+        "TestLaytimeStatement.test_calculation_cannot_create_accounting_or_stock",
+        "TestLaytimeStatement.test_snapshots_are_immutable_and_recalculation_is_idempotent",
+        "TestLaytimeStatement.test_raw_state_and_derived_source_forgery_denied",
+        "TestLaytimeStatement.test_source_must_be_genuinely_fixed",
+        "TestLaytimeStatement.test_native_new_form_uses_generated_identity_and_actual_related_source",
+        "TestLaytimeStatement.test_missing_confirmation_or_current_calculation_fails_closed",
+        "TestLaytimeStatement.test_approved_inputs_cannot_be_changed_and_revision_keeps_original",
+        "TestLaytimeStatement.test_beneficiary_commercial_root_cannot_review",
+        "TestLaytimeStatement.test_whole_fixture_asset_scope_hides_result_and_request",
+        "TestLaytimeStatement.test_unsigned_upload_and_rebind_to_statement_denied",
+        "TestLaytimeStatement.test_source_operation_cannot_be_rebound_or_use_wrong_event_kind",
+        "TestLaytimeStatement.test_voyage_source_cannot_rebind_around_permanent_statement",
+        "TestLaytimeStatement.test_retained_port_plan_cannot_rebind_around_source_events"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/sp08_design.md",
+        "docs/sp08_verification.md",
+        "docs/evidence/sp08-maritime-validation.json",
+        "docs/evidence/sp08-concurrency.json",
+        "docs/evidence/sp08-ui.json",
+        "docs/evidence/sp08-preservation.json"
+      ]
     }
   ]
 }

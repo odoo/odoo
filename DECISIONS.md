@@ -235,3 +235,16 @@ Application6b673901 retains the18-addon native closure. Clean/upgrade393/393,
 compatibility424/424, four physical races, actual SP06 preservation, bilingual
 native PDF workflows and seven GitHub workflows passed on identical bytes.
 See [verification](docs/sp07_verification.md). No Enterprise/Odoo.sh, owner UAT or production release is implied.
+
+
+## ADR28 — Permanent laytime source anchors and explicit recognition boundary
+
+Reviewed contractual calculations retain actual fixed fixtures and filed port facts.
+First source bindings touch shared voyage/port integrity rows; original authorized
+source writes cannot bypass historical statements, including archives. Exact
+interval snapshots are independently sealed and revised without overwriting.
+Native420/420 maritime and451/451 mixed clean/upgrade methods, five physical
+races, released-SP07 PDF preservation and four bilingual browser workflows passed.
+No calculation recognizes income or creates Accounting/Stock transactions.
+Full claim dispute/agreement/recognition/settlement remains pending.
+See docs/sp08_verification.md for source hashes and evidence.

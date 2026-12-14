@@ -14,10 +14,14 @@ ROOT=Path(__file__).resolve().parents[1]
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cleanup',action='store_true')
+    parser.add_argument('--database',default='mg_mms_sp08_native_test')
+    parser.add_argument('--output',type=Path,default=ROOT/'.runtime/sp08-ui')
     args=parser.parse_args()
-    database='mg_mms_sp08_native_test'
+    database=args.database
+    if not database.startswith('mg_mms_sp08') or 'test' not in database:
+        parser.error('Use an isolated mg_mms_sp08*test* database.')
     private=ROOT/'.runtime/sp08-ui-fixture.json'
-    output=ROOT/'.runtime/sp08-ui';output.mkdir(exist_ok=True)
+    output=args.output;output.mkdir(parents=True,exist_ok=True)
     sys.path.insert(0,str(ROOT))
     import odoo.init
     from odoo import api,Command,fields,SUPERUSER_ID
@@ -35,13 +39,18 @@ def main():
                 env[model].search([('company_id','=',data['company'])]).write({'active':False})
             env['res.users'].browse([user['id'] for user in data['accounts']]).write({'active':False})
             env['res.company'].browse(data['company']).write({'active':False});cr.commit()
-            result=json.loads((output/'results.json').read_text())
-            result['cleanup']={'synthetic_entities_archived':True,'private_credentials_removed':True,
+            cleanup={'synthetic_entities_archived':True,'private_credentials_removed':True,
                 'native_counts_before_browser':data['initial_native_counts'],'native_counts_after_browser':counts,
                 'no_financial_or_stock_transactions':counts==data['initial_native_counts']}
-            result['passed']=result['passed'] and counts==data['initial_native_counts']
-            (output/'results.json').write_text(json.dumps(result,indent=2)+'\n');private.unlink()
-            assert result['cleanup']['no_financial_or_stock_transactions']
+            if (output/'results.json').exists():
+                result=json.loads((output/'results.json').read_text())
+                result['cleanup']=cleanup
+                result['passed']=result['passed'] and counts==data['initial_native_counts']
+                (output/'results.json').write_text(json.dumps(result,indent=2)+'\n')
+            # A CI physical-race fixture has no browser result. Retire it
+            # without manufacturing a successful UI report.
+            private.unlink()
+            assert cleanup['no_financial_or_stock_transactions']
             print('Synthetic UI entities archived; credentials removed; no finance/stock changes.');return
         if private.exists():raise RuntimeError('Clean the existing synthetic fixture first.')
         env['res.lang']._activate_lang('ar_001')

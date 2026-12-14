@@ -109,7 +109,7 @@ PR10 was owner-merged asa601dc7cc53. SP07 evidence docs are retained as a forwar
 Keep source-bound evidence current. Preserve native accounting as authoritative;
 registered payment is not bank execution and private PDF is not legal eBL.
 
-Next MG-SP08 is developed separately on feature/mg-mms19-sp08-laytime-claims.
+Next MG-SP08 is developed separately on feature/mg-mms19-sp08-hardening-verification.
 Reuse immutable filed port events and real fixed fixtures. Explicit contractual
 calendars/rates/notice/exceptions are mandatory; no seeded financial or legal
 policy. Calculations alone never create or recognize claims in Accounting.
@@ -124,3 +124,15 @@ Use actual fixed fixtures and immutable filed port events. Contract terms must
 be explicitly confirmed; preserve exact interval calculations and notional
 expiry audit. Native approved statements are not recognized claims/invoices.
 Full commercial dispute/recognition/settlement lifecycle remains pending.
+
+
+## SP08 resumable verification checkpoint
+
+Owner merged initial PR11 asa8128d78 while the draft was in progress. Followup
+sourcebbc4cacb contains original-source anchoring and actual native Arabic PO
+reference fixes. Do not substitute initialfb300430 for current source evidence.
+Frozen19-addon sourcefaec1186 passed420 clean/420 upgrade;24-addon mixed3737d431
+passed451/451. Five physical races and four native bilingual browser scenarios
+passed; fixture accounts/company were archived and credentials removed. Exact
+hashes and boundary are in document26. Complete prior-SP07 PDF preservation and
+followup CI/review; full claims lifecycle remains pending. Do not start from scratch.
