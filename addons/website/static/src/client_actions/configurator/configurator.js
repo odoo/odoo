@@ -36,6 +36,7 @@ import {
     replacePreviewIframeLogo,
     scalePreviewIframe,
 } from "@website/client_actions/configurator/preview_iframe";
+import { useGridNavigation } from "@web/core/navigation/grid_navigation";
 
 export const ROUTES = {
     descriptionScreen: 1,
@@ -651,6 +652,8 @@ export class PaletteSelectionScreen extends Component {
         skip: t.function(),
     });
     logoInputRef = signal.ref();
+    paletteSelectionGridRef = signal.ref();
+
     setup() {
         this.state = useStore();
         this.notification = useService("notification");
@@ -658,6 +661,9 @@ export class PaletteSelectionScreen extends Component {
         this.recommendationCancelled = false;
         this.typingTimeouts = [];
         this.fullRecommendation = undefined;
+
+        useGridNavigation({ target: this.paletteSelectionGridRef, cells: ".palette_card" });
+
         onWillDestroy(() => {
             // Stop pending characters from updating the shared state.
             this.recommendationCancelled = true;
