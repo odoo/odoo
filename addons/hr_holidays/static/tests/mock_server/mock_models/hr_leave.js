@@ -43,6 +43,8 @@ export class HrLeave extends models.Model {
     });
     can_cancel = fields.Boolean();
     can_reschedule = fields.Boolean();
+    request_duration = fields.Char();
+    validation_type = fields.Char();
     is_hatched = fields.Boolean();
     is_striked = fields.Boolean();
 }
