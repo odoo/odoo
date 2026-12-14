@@ -17,7 +17,7 @@ from lxml import etree, html
 from textwrap import shorten
 
 from odoo import api, fields, models, _, SUPERUSER_ID, modules
-from odoo.addons.account.tools import format_structured_reference_iso
+from odoo.addons.account.tools import MoveLineNameField, format_structured_reference_iso
 from odoo.exceptions import UserError, ValidationError, AccessError, RedirectWarning
 from odoo.fields import Command, Domain
 from odoo.tools.misc import clean_context
@@ -4945,7 +4945,12 @@ class AccountMove(models.Model):
         hash_version = self.env.context.get('hash_version', MAX_HASH_VERSION)
 
         def _getattrstring(obj, field_name):
-            field_value = obj[field_name]
+            field = obj._fields[field_name]
+            if isinstance(field, MoveLineNameField):
+                # Secure the product label as well, not only the description.
+                field_value = field.get_column_value(obj)
+            else:
+                field_value = obj[field_name]
             if obj._fields[field_name].type == 'many2one':
                 field_value = field_value.id
             if obj._fields[field_name].type == 'monetary' and hash_version >= 3:

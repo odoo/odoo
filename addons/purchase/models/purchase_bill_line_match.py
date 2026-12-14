@@ -125,6 +125,8 @@ class PurchaseBillLineMatch(models.Model):
 
     @api.model
     def _select_am_line(self):
+        # The product is displayed apart: only select the description of the line.
+        aml_name = self.env['account.move.line']._field_to_sql('aml', 'name')
         return SQL("""
             SELECT -aml.id,
                    NULL as pol_id,
@@ -145,13 +147,13 @@ class PurchaseBillLineMatch(models.Model):
                    aml.parent_state as state,
                    am.invoice_date as date,
                    COALESCE(am.name, 'Draft Bill') as reference,
-                   aml.name as description
+                   %s as description
               FROM account_move_line aml
          LEFT JOIN account_move am on aml.move_id = am.id
              WHERE aml.display_type = 'product'
                AND am.move_type in ('in_invoice', 'in_refund')
                AND aml.parent_state in ('draft', 'posted')
-        """)
+        """, self.env['account.move.line']._fields['name'].description_to_sql(aml_name))
 
     @property
     def _table_sql(self):

@@ -4,6 +4,7 @@ from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.tests import Form, tagged
 from odoo import fields, Command
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools import SQL
 
 from collections import defaultdict
 from unittest.mock import patch
@@ -5341,6 +5342,148 @@ class TestAccountMoveOutInvoiceOnchanges(AccountTestInvoicingCommon):
             'product_id': self.product_a.id,
             'label': 'product_a',
         }])
+
+    def test_line_stored_product_label(self):
+        """The label of the product is stored with the line when the product is set, so that the
+        line keeps displaying it when the product is renamed, without being part of its description.
+        """
+        self.product_a.write({'default_code': 'PA', 'description_sale': 'Sale description'})
+        self.product_b.description_sale = False
+        invoice = self.init_invoice('out_invoice', products=self.product_a + self.product_b)
+        lines = invoice.invoice_line_ids
+        self.assertRecordValues(lines, [
+            {'name': 'Sale description', 'label': '[PA] product_a\nSale description'},
+            {'name': False, 'label': 'product_b'},
+        ])
+        self.env.flush_all()
+        self.env.cr.execute(
+            "SELECT name FROM account_move_line WHERE id IN %s ORDER BY id",
+            [tuple(lines.ids)],
+        )
+        self.assertEqual(
+            [name for (name,) in self.env.cr.fetchall()],
+            ['[PA] \u2060product_a\n\u2063Sale description', 'product_b\n\u2063\u2064'],
+        )
+
+        # An empty description is told apart from a missing one
+        lines[1].name = ''
+        lines.invalidate_recordset(['name'])
+        self.assertRecordValues(lines[1], [{'name': '', 'label': 'product_b'}])
+        lines[1].name = False
+
+        self.product_a.write({'name': 'renamed_product_a', 'default_code': 'PA2'})
+        self.env.invalidate_all()
+        self.assertRecordValues(lines, [
+            {'name': 'Sale description', 'label': '[PA] product_a\nSale description'},
+            {'name': False, 'label': 'product_b'},
+        ])
+
+        # The description is written without the product label
+        lines[0].name = 'New description'
+        lines[1].label = 'product_b\nFrom label'
+        self.assertRecordValues(lines, [
+            {'name': 'New description', 'label': '[PA] product_a\nNew description'},
+            {'name': 'From label', 'label': 'product_b\nFrom label'},
+        ])
+        self.assertEqual(
+            lines.with_context(display_default_code=False).mapped('label'),
+            ['product_a\nNew description', 'product_b\nFrom label'],
+        )
+
+        # A label edited as plain text is kept as description
+        lines[0].label = 'Plain text'
+        lines.invalidate_recordset(['label'])
+        self.assertRecordValues(lines[0], [
+            {'name': 'Plain text', 'label': '[PA] product_a\nPlain text'},
+        ])
+        lines[0].label = '[PA] product_a\nNew description'
+
+        # Changing the product stores its current label
+        lines[1].product_id = self.product_a
+        self.assertRecordValues(lines[1], [
+            {'name': 'From label', 'label': '[PA2] renamed_product_a\nFrom label'},
+        ])
+
+        # The web client writes the product along with the label starting with its current name
+        lines[1].write({'product_id': self.product_b.id, 'label': 'product_b\nFrom label'})
+        lines.invalidate_recordset(['label'])
+        self.assertRecordValues(lines[1], [{'name': 'From label', 'label': 'product_b\nFrom label'}])
+        lines[1].write({'product_id': self.product_a.id, 'label': '[PA2] renamed_product_a\nFrom label'})
+        lines.invalidate_recordset(['label'])
+        self.assertRecordValues(lines[1], [
+            {'name': 'From label', 'label': '[PA2] renamed_product_a\nFrom label'},
+        ])
+
+        invoice.action_post()
+        self.assertRecordValues(lines, [
+            {
+                'name': 'New description',
+                'label': '[PA] product_a\nNew description',
+                'display_name': f'{invoice.name} [PA] product_a\nNew description',
+            },
+            {
+                'name': 'From label',
+                'label': '[PA2] renamed_product_a\nFrom label',
+                'display_name': f'{invoice.name} [PA2] renamed_product_a\nFrom label',
+            },
+        ])
+
+    def test_line_label_sql(self):
+        """The label computed in SQL matches the one computed in Python, including for the lines
+        created before the product label was stored with them.
+        """
+        self.product_a.write({'default_code': 'PA', 'description_sale': 'Sale description'})
+        self.product_b.description_sale = False
+        invoice = self.init_invoice('out_invoice', products=self.product_a + self.product_b)
+        invoice.write({'invoice_line_ids': [
+            Command.create({'product_id': self.product_b.id, 'name': 'product_b\nDetails', 'price_unit': 10.0}),
+            Command.create({'name': 'Free text', 'price_unit': 10.0}),
+            Command.create({'product_id': self.product_a.id, 'price_unit': 10.0}),
+            Command.create({'product_id': self.product_a.id, 'price_unit': 10.0}),
+            Command.create({'product_id': self.product_a.id, 'price_unit': 10.0}),
+        ]})
+        lines = invoice.invoice_line_ids.sorted('id')
+
+        # Lines without stored product label, as created before it was stored
+        self.env.flush_all()
+        for line, name in zip(lines[-3:], ['Legacy description', '[PA] product_a\nOld style', None]):
+            self.env.cr.execute("UPDATE account_move_line SET name = %s WHERE id = %s", [name, line.id])
+        self.env.invalidate_all()
+
+        def get_sql_labels(lines):
+            # As the reports do: the label only needs the alias of the lines, no query.
+            labels = dict(self.env.execute_query(SQL(
+                "SELECT id, %s FROM account_move_line WHERE id IN %s",
+                lines._field_to_sql('account_move_line', 'label'),
+                tuple(lines.ids),
+            )))
+            return [labels[line_id] for line_id in lines.ids]
+
+        expected_labels = {
+            True: [
+                '[PA] product_a\nSale description',
+                'product_b',
+                'product_b\nDetails',
+                'Free text',
+                '[PA] product_a\nLegacy description',
+                '[PA] product_a\nOld style',
+                '[PA] product_a',
+            ],
+            False: [
+                'product_a\nSale description',
+                'product_b',
+                'product_b\nDetails',
+                'Free text',
+                'product_a\nLegacy description',
+                'product_a\n[PA] product_a\nOld style',
+                'product_a',
+            ],
+        }
+        for display_default_code, labels in expected_labels.items():
+            with self.subTest(display_default_code=display_default_code):
+                context_lines = lines.with_context(display_default_code=display_default_code)
+                self.assertEqual(context_lines.mapped('label'), labels)
+                self.assertEqual(get_sql_labels(context_lines), labels)
 
     def test_out_invoice_fiscal_position_branch_taxes(self):
         """Price should be recomputed when tax inclusion changes via fiscal position"""

@@ -166,6 +166,36 @@ class TestAccountMoveInalterableHash(AccountTestInvoicingCommon):
         Model.write(first_chain_moves[-1], {'inalterable_hash': 'fake_hash'})
         self._verify_integrity(moves, f'Corrupted data on journal entry with id {first_chain_moves[-1].id}.*', prefix='INV/')
 
+    def test_account_move_hash_product_label(self):
+        """The product label stored with the lines is secured by the hash, and renaming the product
+        doesn't alter the entry.
+        """
+        self.company_data['default_journal_sale'].restrict_mode_hash_table = True
+        invoice = self.init_invoice('out_invoice', products=self.product_a, post=True)
+        self.assertRecordValues(invoice.invoice_line_ids, [{'name': False, 'label': 'product_a'}])
+        self._verify_integrity(invoice, "Entries are correctly hashed", invoice, invoice)
+
+        self.product_a.name = 'renamed_product_a'
+        self.env.invalidate_all()
+        self.assertRecordValues(invoice.invoice_line_ids, [{'name': False, 'label': 'product_a'}])
+        self._verify_integrity(invoice, "Entries are correctly hashed", invoice, invoice)
+
+        self.env['account.move.line']._fields['name'].set_product_label(invoice.invoice_line_ids, 'fake_product')
+        self.assertRecordValues(invoice.invoice_line_ids, [{'name': False, 'label': 'fake_product'}])
+        self._verify_integrity(invoice, f'Corrupted data on journal entry with id {invoice.id}.*')
+
+    def test_account_move_hash_without_product_label(self):
+        """The lines without stored product label keep the hash they had before it was stored."""
+        class NotMoveLineNameField:
+            pass
+
+        move = self.init_invoice('out_invoice', amounts=[100.0, 200.0])
+        move.invoice_line_ids[0].name = ''
+        move.invoice_line_ids[1].name = False
+        hashes = move._calculate_hashes('')
+        with patch('odoo.addons.account.models.account_move.MoveLineNameField', NotMoveLineNameField):
+            self.assertEqual(move._calculate_hashes(''), hashes)
+
     def test_account_move_hash_versioning_1(self):
         """We are updating the hash algorithm. We want to make sure that we do not break the integrity report.
         This test focuses on the case where the user has only moves with the old hash algorithm."""

@@ -13,6 +13,8 @@ from odoo.models import Query
 from odoo.tools import SQL, OrderedSet, float_compare, frozendict, groupby
 
 from odoo.addons.account.models.account_move import MAX_HASH_VERSION
+from odoo.addons.account.tools import MoveLineNameField
+from odoo.addons.account.tools.move_line_name import DEFAULT_CODE_MARKER, PRODUCT_LABEL_SEPARATOR
 from odoo.addons.web.controllers.utils import clean_action
 
 _logger = logging.getLogger(__name__)
@@ -117,12 +119,16 @@ class AccountMoveLine(models.Model):
     account_code = fields.Char(related='account_id.code') # Used for easy configuration of consolidation in the reports
     # TODO: move the search method on the `account_id` field when it's possible to add a search on a stored field
     search_account_id = fields.Many2one('account.account', search='_search_account_id', store=False)
-    name = fields.Text(
+    name = MoveLineNameField(
         string='Description',
         compute='_compute_name', store=True, readonly=False, precompute=True,
         tracking=True,
     )
-    label = fields.Text(string="Label", compute="_compute_label", inverse="_inverse_label")
+    label = fields.Text(
+        string="Label",
+        compute="_compute_label", inverse="_inverse_label",
+        compute_sql="_compute_sql_label", compute_sudo=False,
+    )
     debit = fields.Monetary(
         string='Debit',
         compute='_compute_debit_credit', inverse='_inverse_debit', store=True, precompute=True,
@@ -700,27 +706,113 @@ class AccountMoveLine(models.Model):
                 line.label = line.name
                 continue
 
-            product_with_context = line.product_id.with_context(
-                lang=line.move_id._get_lang(),
-                display_default_code=self.env.context.get("display_default_code", True),
-            )
+            product_name = line._get_stored_product_label() or line._get_product_display_name()
             if not line.name:
-                line.label = product_with_context.display_name
-            elif line.name.splitlines()[0] == product_with_context.display_name:
+                line.label = product_name
+            elif line.name.splitlines()[0] == product_name:
                 # If description already holds the product name, use it as label
                 line.label = line.name
             else:
-                line.label = product_with_context.display_name + "\n" + line.name
+                line.label = product_name + "\n" + line.name
 
     def _inverse_label(self):
         for line in self:
             if line.product_id and line.label:
-                lang_line = line.with_context(lang=line.move_id._get_lang())
-                line.name = lang_line.label.removeprefix(
-                    lang_line.product_id.display_name
-                ).removeprefix("\n")
+                # The label starts with the product name, unless it was edited as plain text. The
+                # stored product label is still the one of the previous product if the product is
+                # written along with the label: the current product name is accepted as well.
+                first_line, _sep, description = line.label.partition("\n")
+                if first_line in (line._get_stored_product_label(), line._get_product_display_name()):
+                    line.name = description
+                else:
+                    line.name = line.label
             else:
                 line.name = line.label
+
+    def _get_product_display_name(self):
+        self.ensure_one()
+        return self.product_id.with_context(
+            lang=self.move_id._get_lang(),
+            display_default_code=self.env.context.get("display_default_code", True),
+        ).display_name
+
+    def _get_stored_product_label(self):
+        """Return the product label stored with the line, displayed instead of the current name of
+        its product, or None if it hasn't any. Like the product name, it holds the internal reference
+        of the product unless `display_default_code` is False in the context.
+        """
+        self.ensure_one()
+        line = self._origin
+        if not line or line.product_id != self.product_id:
+            return None
+        if not (product_label := self._fields['name'].get_product_label(line)):
+            return None
+        default_code, _marker, product_name = product_label.rpartition(DEFAULT_CODE_MARKER)
+        if self.env.context.get("display_default_code", True):
+            return default_code + product_name
+        return product_name
+
+    def _compute_sql_label(self, table):
+        """SQL counterpart of `_compute_label`, for the queries displaying the label of the lines.
+
+        The lines without stored product label were created before it was stored: their product
+        name is approximated by the internal reference and the name of the product template, in the
+        language of the user, or by the first line of their description if it holds the name of a
+        variant of the product.
+        """
+        display_default_code = self.env.context.get('display_default_code', True)
+        column = table.name
+        description = self._fields['name'].description_to_sql(column)
+
+        # Lines with a stored product label, see `_get_stored_product_label`.
+        stored_label = SQL("split_part(%s, %s, 1)", column, PRODUCT_LABEL_SEPARATOR)
+        if display_default_code:
+            stored_label = SQL("replace(%s, %s, '')", stored_label, DEFAULT_CODE_MARKER)
+        else:
+            # Without marker, strpos() is 0 and the whole product label is kept.
+            stored_label = SQL("substr(%s, strpos(%s, %s) + 1)", stored_label, stored_label, DEFAULT_CODE_MARKER)
+
+        # Lines without stored product label. A subquery rather than joins, so that the label only
+        # needs the alias of the lines.
+        product_name = SQL("(%s)", self.env['product.template'].sudo()._field_to_sql('label_product_template', 'name'))
+        if display_default_code:
+            default_code = self.env['product.product'].sudo()._field_to_sql('label_product', 'default_code')
+            product_name = SQL("COALESCE('[' || NULLIF(%s, '') || '] ', '') || %s", default_code, product_name)
+        approximated_label = SQL(
+            """(
+                SELECT CASE WHEN starts_with(%(first_line)s, %(product_name)s || ' (') THEN %(first_line)s ELSE %(product_name)s END
+                  FROM product_product AS label_product
+                  JOIN product_template AS label_product_template ON label_product_template.id = label_product.product_tmpl_id
+                 WHERE label_product.id = %(product_id)s
+            )""",
+            first_line=SQL("split_part(%s, %s, 1)", description, "\n"),
+            product_name=product_name,
+            product_id=table.product_id,
+        )
+
+        return SQL(
+            """CASE WHEN %(product_id)s IS NULL
+            THEN %(column)s
+            ELSE (
+                SELECT CASE WHEN split_part(description, '\n', 1) = product_label THEN description
+                            ELSE CONCAT_WS('\n', product_label, description)
+                        END
+                  FROM (
+                         SELECT CASE WHEN strpos(%(column)s, %(separator)s) > 0
+                                     THEN %(stored_label)s
+                                     ELSE %(approximated_label)s
+                                 END AS product_label,
+                                %(description)s AS description
+                       ) AS label_parts
+                 )
+            END""",
+            product_id=table.product_id,
+            column=column,
+            separator=PRODUCT_LABEL_SEPARATOR,
+            stored_label=stored_label,
+            approximated_label=approximated_label,
+            description=description,
+        )
 
     def _compute_account_id(self):
         term_lines = self.filtered(lambda line: line.display_type == 'payment_term')
@@ -1778,6 +1870,16 @@ class AccountMoveLine(models.Model):
 
     @api.onchange('product_id')
     def _inverse_product_id(self):
+        # Store the current label of the product with the lines, see `MoveLineNameField`.
+        for line in self.filtered(lambda line: not line.move_id.inalterable_hash):
+            product = line.product_id.with_context(lang=line.move_id._get_lang())
+            product_label = product.with_context(display_default_code=True).display_name
+            product_name = product.with_context(display_default_code=False).display_name
+            if product_label != product_name and product_label.endswith(product_name):
+                # Mark the end of the internal reference, to display the label without it.
+                product_label = product_label.removesuffix(product_name) + DEFAULT_CODE_MARKER + product_name
+            self._fields['name'].set_product_label(line, product_label or None)
+
         if self.product_id or not self.account_id:
             self._conditional_add_to_compute('account_id', lambda line: (
                 line.display_type == 'product' and line.move_id.is_invoice(True)
@@ -2434,10 +2536,10 @@ class AccountMoveLine(models.Model):
         name = ' '.join(names)
         return name or _('Draft Entry')
 
-    @api.depends('move_id', 'ref', 'product_id')
+    @api.depends('move_id', 'ref', 'label')
     def _compute_display_name(self):
         for line in self:
-            line.display_name = line._format_aml_name(line.name or line.product_id.display_name, line.ref, line.move_id.name)
+            line.display_name = line._format_aml_name(line.label, line.ref, line.move_id.name)
 
     @api.depends('account_id', 'company_id', 'move_id', 'product_id', 'display_type', 'analytic_distribution')
     def _compute_has_invalid_analytics(self):
