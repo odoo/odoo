@@ -5,6 +5,8 @@ from datetime import datetime
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase, new_test_user
 
+from odoo.addons.base.tests.common import DISABLED_MAIL_CREATE_CONTEXT
+
 
 @tagged('-at_install', 'post_install', 'work_entry_pipeline', 'time_rule_pipeline')
 class TestTimeRuleAllocationLog(TransactionCase):
@@ -13,6 +15,7 @@ class TestTimeRuleAllocationLog(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CREATE_CONTEXT))
 
         cls.env.company.country_id = cls.env.ref('base.us')
         cls.calendar = cls.env['resource.calendar'].create({

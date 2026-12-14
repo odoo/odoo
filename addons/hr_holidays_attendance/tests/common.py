@@ -4,12 +4,15 @@ from dateutil.relativedelta import relativedelta
 from odoo.fields import Date
 from odoo.tests import TransactionCase
 
+from odoo.addons.base.tests.common import DISABLED_MAIL_CREATE_CONTEXT
+
 
 class HrWorkEntryAttendanceCommon(TransactionCase):
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CREATE_CONTEXT))
         cls.env.company.country_id = cls.env.ref('base.us')
         cls.env.company.tz = "Europe/Brussels"
         cls.env.company.resource_calendar_id = cls.env['resource.calendar'].create({

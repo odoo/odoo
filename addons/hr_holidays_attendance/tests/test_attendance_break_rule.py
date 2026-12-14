@@ -5,6 +5,8 @@ from datetime import date, datetime
 from odoo import Command
 from odoo.tests import TransactionCase, tagged
 
+from odoo.addons.base.tests.common import DISABLED_MAIL_CREATE_CONTEXT
+
 
 @tagged('post_install', '-at_install')
 class TestAttendanceBreakRuleTimeOff(TransactionCase):
@@ -13,6 +15,7 @@ class TestAttendanceBreakRuleTimeOff(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CREATE_CONTEXT))
         cls.env['hr.time.rule'].search([]).write({'active': False})
         cls.employee = cls.env['hr.employee'].create({
             'name': 'Flexible Employee',
