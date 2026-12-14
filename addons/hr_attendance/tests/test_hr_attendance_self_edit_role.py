@@ -11,8 +11,15 @@ class TestHrAttendanceSelfEdit(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(context=dict(
+            cls.env.context,
+            mail_create_nolog=True,
+            mail_create_nosubscribe=True,
+            mail_notrack=True,
+            tracking_disable=True,
+        ))
         cls.env.company.country_id = cls.env.ref('base.us').id
-        cls.company = cls.env['res.company'].create({
+        cls.company = cls.add_class_company('base.test_company', {
             'name': 'SweatChipChop Inc.',
             'country_id': cls.env.ref('base.us').id,
         })
@@ -67,8 +74,10 @@ class TestHrAttendanceSelfEdit(TransactionCase):
             })
 
 
+
 @tagged('post_install', '-at_install')
 class TestHrAttendanceSelfEditViews(TransactionCase):
+
 
     @classmethod
     def setUpClass(cls):

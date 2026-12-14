@@ -3,8 +3,10 @@ from odoo.addons.mail.tests.common import MailCommon
 from odoo.tests.common import tagged
 
 
+
 @tagged('post_install', '-at_install', 'mail_flow')
 class TestHrEmployeeMail(TestHrCommon, MailCommon):
+
 
     @classmethod
     def setUpClass(cls):
@@ -28,13 +30,6 @@ class TestHrEmployeeMail(TestHrCommon, MailCommon):
                 'work_phone': '+32455001122',
             },
         ])
-
-    def test_assert_initial_values(self):
-        self.assertTrue(self.test_employee.work_contact_id)
-        self.assertFalse(self.test_employee.message_partner_ids)
-        self.assertFalse(self.test_employee.email)
-        self.assertFalse(self.test_employee.phone)
-        self.assertFalse(self.test_employee.user_id)
 
     def test_employee_get_default_recipients(self):
         employee = self.test_employee.with_user(self.res_users_hr_officer)

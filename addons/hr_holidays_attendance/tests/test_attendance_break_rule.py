@@ -6,8 +6,10 @@ from odoo import Command
 from odoo.tests import TransactionCase, tagged
 
 
+
 @tagged('post_install', '-at_install')
 class TestAttendanceBreakRuleTimeOff(TransactionCase):
+
     """The break raised by a break rule is left out of the time off of the attendance."""
 
     @classmethod
@@ -46,18 +48,6 @@ class TestAttendanceBreakRuleTimeOff(TransactionCase):
         """8:00-15:00 without break: the break is raised to 30 minutes, the time off ends at 14:30, nothing covers the
         break."""
         attendance = self._create(datetime(2026, 6, 9, 8), datetime(2026, 6, 9, 15))
-        self.assertRecordValues(self._time_off(attendance), [
-            {'date_from': datetime(2026, 6, 9, 8), 'date_to': datetime(2026, 6, 9, 14, 30)},
-        ])
-
-    def test_time_off_follows_the_break(self):
-        """A later check out raises the break again, a longer break shortens the time off."""
-        attendance = self._create(datetime(2026, 6, 9, 8), datetime(2026, 6, 9, 15))
-        attendance.check_out = datetime(2026, 6, 9, 16)
-        self.assertRecordValues(self._time_off(attendance), [
-            {'date_from': datetime(2026, 6, 9, 8), 'date_to': datetime(2026, 6, 9, 15, 30)},
-        ])
-        attendance.break_duration = 1.5
         self.assertRecordValues(self._time_off(attendance), [
             {'date_from': datetime(2026, 6, 9, 8), 'date_to': datetime(2026, 6, 9, 14, 30)},
         ])

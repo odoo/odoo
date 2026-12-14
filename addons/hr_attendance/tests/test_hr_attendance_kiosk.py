@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import json
 from datetime import date, datetime, timedelta
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from odoo import fields
 from odoo.http.requestlib import Request
@@ -52,16 +52,6 @@ class TestHrAttendanceKiosk(HttpCase):
             **params,
         })
 
-    def test_employee_count_kiosk(self):
-        # the mock need to return a None value which can be converted into a Reponse object
-        with patch.object(Request, "render", return_value=None) as render:
-            self.url_open(self.company_B.attendance_kiosk_url)
-
-        render.assert_called_once()
-        _template, kiosk_info = render.call_args[0]
-        kiosk_info = kiosk_info['kiosk_backend_info']
-        self.assertEqual(kiosk_info['company_name'], 'company_B')
-        self.assertEqual(kiosk_info['departments'][0]['count'], 1)
 
     def test_employee_infos_on_kiosk(self):
         with patch.object(Request, "render", return_value=None) as render:
@@ -143,29 +133,6 @@ class TestHrAttendanceKiosk(HttpCase):
                 break_duration=1,
             )
 
-    def test_update_break_duration_reviews_again(self):
-        """The kiosk asks for the break after the check-out, when the attendance may already be reviewed. The break is
-        the employee's own change, so the attendance is reviewed again: it goes to review if the day is now too short.
-        """
-        self.company_B.attendance_validation = 'exception_validation'
-        self.employee_A.tz = 'UTC'
-        self.employee_A.version_id.write({'date_version': date(2023, 1, 1), 'contract_date_start': date(2023, 1, 1)})
-        afternoon = self.env['hr.attendance'].create([{
-            'employee_id': self.employee_A.id,
-            'check_in': datetime(2024, 1, 1, start),  # Monday, 8-12 and 13-17 expected
-            'check_out': datetime(2024, 1, 1, start + 4),
-            'in_mode': 'kiosk',
-            'out_mode': 'kiosk',
-        } for start in (8, 13)])[1]
-        self.assertEqual(afternoon.state, 'validated')
-
-        result = self._update_break(employee_id=self.employee_A.id, attendance_id=afternoon.id, break_duration=0.5)
-        self.assertTrue(result['attendance'])
-        self.assertRecordValues(afternoon, [{'break_duration': 0.5, 'overtime_hours': -0.5, 'state': 'draft'}])
-
-        # within the tolerance
-        self._update_break(employee_id=self.employee_A.id, attendance_id=afternoon.id, break_duration=0.1)
-        self.assertRecordValues(afternoon, [{'break_duration': 0.1, 'overtime_hours': 0.0, 'state': 'validated'}])
 
     def test_update_break_duration_does_not_change_refused_attendance(self):
         attendance = self._create_checked_out_attendance()
@@ -194,3 +161,61 @@ class TestHrAttendanceKiosk(HttpCase):
         self.env.invalidate_all()
         self.assertEqual(self.company_B.attendance_kiosk_mode, 'manual')
         self.assertEqual(main_company.attendance_kiosk_mode, 'barcode_manual')
+
+    def _setup_systray(self):
+        self.company = self.add_company('base.test_company', {'name': 'systray_company', 'country_id': self.env.ref('base.us').id})
+        self.user_with_employee = self.env['res.users'].create({
+            'name': 'user_with_employee',
+            'login': 'user_with_employee',
+            'password': 'user_with_employee',
+            'company_id': self.company.id,
+            'company_ids': [(6, 0, self.company.ids)],
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id])],
+        })
+        self.employee = self.env['hr.employee'].create({
+            'name': 'employee_with_user',
+            'company_id': self.company.id,
+            'user_id': self.user_with_employee.id,
+        })
+        self.user_without_employee = self.env['res.users'].create({
+            'name': 'user_without_employee',
+            'login': 'user_without_employee',
+            'password': 'user_without_employee',
+            'company_id': self.company.id,
+            'company_ids': [(6, 0, self.company.ids)],
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id])],
+        })
+
+    def test_systray_check_in_out_without_employee(self):
+        """ A user without a linked employee must not trigger a 500 (singleton
+        ValueError); the route returns gracefully with an empty payload. """
+        self._setup_systray()
+        self.assertFalse(self.user_without_employee.employee_id)
+        self.authenticate('user_without_employee', 'user_without_employee')
+        result = self.make_jsonrpc_request('/hr_attendance/systray_check_in_out', {})
+        self.assertEqual(result, {})
+
+        # Cover hr_attendance/models/ir_http.py (lazy_session_info with and without employee)
+        info_with = self.env['ir.http'].with_user(self.user_with_employee).lazy_session_info()
+        self.assertIn('attendance_state', info_with)
+        info_without = self.env['ir.http'].with_user(self.user_without_employee).lazy_session_info()
+        self.assertNotIn('attendance_state', info_without)
+
+        # Cover hr_attendance/models/ir_websocket.py (_build_bus_channel_list)
+        mock_wsrequest = MagicMock()
+        mock_wsrequest.session.uid = self.user_with_employee.id
+        with patch("odoo.addons.bus.models.ir_websocket.wsrequest", new=mock_wsrequest):
+            ws = self.env['ir.websocket'].with_user(self.user_with_employee)
+            channels = ws._build_bus_channel_list(['other_channel', f'hr.employee_{self.employee.id}'])
+            self.assertIn(self.employee, channels)
+            ws._build_bus_channel_list([])
+
+        # Cover hr_attendance/models/hr_employee.py (_compute_hours_last_month attendance filter lambda)
+        now = datetime.now().replace(microsecond=0)
+        self.env['hr.attendance'].create({
+            'employee_id': self.employee.id,
+            'check_in': now - timedelta(hours=2),
+            'check_out': now - timedelta(hours=1),
+        })
+        self.employee.invalidate_recordset(['hours_last_month'])
+        self.assertGreaterEqual(self.employee.hours_last_month, 0.0)

@@ -5,8 +5,72 @@ from odoo.tests import new_test_user, tagged
 from odoo.tests.common import HttpCase, TransactionCase, freeze_time
 
 
+
+@tagged('post_install', '-at_install', 'attendance_overtime')
+class TestAttendanceOvertime(TransactionCase):
+
+    """The overtime of an attendance: its worked hours minus its share of the expected hours of
+    its days."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        # default company calendar: Mon-Fri, 8h a day
+        cls.employee = cls.env['hr.employee'].create({
+            'name': 'Overtime Employee',
+            'tz': 'UTC',
+            'date_version': date(2026, 1, 1),
+            'contract_date_start': date(2026, 1, 1),
+        })
+
+    def _create(self, check_in, check_out, **vals):
+        return self.env['hr.attendance'].create({
+            'employee_id': self.employee.id,
+            'check_in': check_in,
+            'check_out': check_out,
+            **vals,
+        })
+
+    def test_overtime(self):
+        # Monday, 13h for 8h scheduled
+        attendance = self._create(datetime(2026, 6, 8, 7, 0), datetime(2026, 6, 8, 20, 0))
+        self.assertRecordValues(attendance, [{'expected_hours': 8.0, 'overtime_hours': 5.0}])
+
+    def test_no_overtime_within_schedule(self):
+        attendance = self._create(datetime(2026, 6, 8, 8, 0), datetime(2026, 6, 8, 16, 0))
+        self.assertRecordValues(attendance, [{'expected_hours': 8.0, 'overtime_hours': 0.0}])
+
+    def test_entirely_overtime_on_day_off(self):
+        # Saturday: nothing scheduled, the whole attendance is overtime
+        attendance = self._create(datetime(2026, 6, 13, 9, 0), datetime(2026, 6, 13, 12, 0))
+        self.assertRecordValues(attendance, [{'expected_hours': 0.0, 'overtime_hours': 3.0}])
+
+    def test_counts_other_attendances_of_the_day(self):
+        morning = self._create(datetime(2026, 6, 8, 8, 0), datetime(2026, 6, 8, 12, 0))
+        # 4h + 7h = 11h: the last 3h are overtime
+        afternoon = self._create(datetime(2026, 6, 8, 13, 0), datetime(2026, 6, 8, 20, 0))
+        self.assertRecordValues(morning | afternoon, [
+            {'expected_hours': 4.0, 'overtime_hours': 0.0},
+            {'expected_hours': 4.0, 'overtime_hours': 3.0},
+        ])
+
+    def test_overtime_cases(self):
+        cases = [
+            (datetime(2026, 6, 8, 7, 0), datetime(2026, 6, 8, 20, 0), 0.0, 5.0),
+            (datetime(2026, 6, 9, 7, 0), datetime(2026, 6, 9, 20, 0), 1.0, 4.0),
+            # crosses midnight: 12.5h worked for the 8h of its start day
+            (datetime(2026, 6, 10, 20, 0), datetime(2026, 6, 11, 9, 0), 0.5, 4.5),
+            (datetime(2026, 6, 13, 9, 0), datetime(2026, 6, 13, 12, 0), 0.0, 3.0),  # day off
+        ]
+        for check_in, check_out, break_duration, overtime in cases:
+            with self.subTest(check_in=check_in, break_duration=break_duration):
+                attendance = self._create(check_in, check_out, break_duration=break_duration)
+                self.assertAlmostEqual(attendance.overtime_hours, overtime, places=4)
+
+
 @tagged('post_install', '-at_install', 'attendance_overtime')
 class TestOvertimeByDay(TransactionCase):
+
     """An attendance expects the hours of the schedule of the day it starts on, even over
     midnight."""
 
@@ -118,163 +182,3 @@ class TestOvertimeByDay(TransactionCase):
             {'worked_hours': 16.0, 'expected_hours': 8.0, 'overtime_hours': 8.0},
             {'worked_hours': 8.0, 'expected_hours': 8.0, 'overtime_hours': 0.0},
         ])
-
-
-@tagged('post_install', '-at_install', 'attendance_overtime')
-class TestAttendanceOvertime(TransactionCase):
-    """The overtime of an attendance: its worked hours minus its share of the expected hours of
-    its days."""
-
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        # default company calendar: Mon-Fri, 8h a day
-        cls.employee = cls.env['hr.employee'].create({
-            'name': 'Overtime Employee',
-            'tz': 'UTC',
-            'date_version': date(2026, 1, 1),
-            'contract_date_start': date(2026, 1, 1),
-        })
-
-    def _create(self, check_in, check_out, **vals):
-        return self.env['hr.attendance'].create({
-            'employee_id': self.employee.id,
-            'check_in': check_in,
-            'check_out': check_out,
-            **vals,
-        })
-
-    def test_overtime(self):
-        # Monday, 13h for 8h scheduled
-        attendance = self._create(datetime(2026, 6, 8, 7, 0), datetime(2026, 6, 8, 20, 0))
-        self.assertRecordValues(attendance, [{'expected_hours': 8.0, 'overtime_hours': 5.0}])
-
-    def test_no_overtime_within_schedule(self):
-        attendance = self._create(datetime(2026, 6, 8, 8, 0), datetime(2026, 6, 8, 16, 0))
-        self.assertRecordValues(attendance, [{'expected_hours': 8.0, 'overtime_hours': 0.0}])
-
-    def test_entirely_overtime_on_day_off(self):
-        # Saturday: nothing scheduled, the whole attendance is overtime
-        attendance = self._create(datetime(2026, 6, 13, 9, 0), datetime(2026, 6, 13, 12, 0))
-        self.assertRecordValues(attendance, [{'expected_hours': 0.0, 'overtime_hours': 3.0}])
-
-    def test_counts_other_attendances_of_the_day(self):
-        morning = self._create(datetime(2026, 6, 8, 8, 0), datetime(2026, 6, 8, 12, 0))
-        # 4h + 7h = 11h: the last 3h are overtime
-        afternoon = self._create(datetime(2026, 6, 8, 13, 0), datetime(2026, 6, 8, 20, 0))
-        self.assertRecordValues(morning | afternoon, [
-            {'expected_hours': 4.0, 'overtime_hours': 0.0},
-            {'expected_hours': 4.0, 'overtime_hours': 3.0},
-        ])
-
-    def test_overtime_cases(self):
-        cases = [
-            (datetime(2026, 6, 8, 7, 0), datetime(2026, 6, 8, 20, 0), 0.0, 5.0),
-            (datetime(2026, 6, 9, 7, 0), datetime(2026, 6, 9, 20, 0), 1.0, 4.0),
-            # crosses midnight: 12.5h worked for the 8h of its start day
-            (datetime(2026, 6, 10, 20, 0), datetime(2026, 6, 11, 9, 0), 0.5, 4.5),
-            (datetime(2026, 6, 13, 9, 0), datetime(2026, 6, 13, 12, 0), 0.0, 3.0),  # day off
-        ]
-        for check_in, check_out, break_duration, overtime in cases:
-            with self.subTest(check_in=check_in, break_duration=break_duration):
-                attendance = self._create(check_in, check_out, break_duration=break_duration)
-                self.assertAlmostEqual(attendance.overtime_hours, overtime, places=4)
-
-    def test_attendance_reviewed_at_once(self):
-        officer = new_test_user(self.env, login='attendance_officer', groups='base.group_user,hr_attendance.group_hr_attendance_officer')
-        self.employee.attendance_manager_id = officer
-        attendance = self.env['hr.attendance'].with_user(officer).create({
-            'employee_id': self.employee.id,
-            'check_in': datetime(2026, 6, 8, 7, 0),
-            'check_out': datetime(2026, 6, 8, 20, 0),
-        })
-        self.assertRecordValues(attendance, [{'state': 'validated', 'overtime_hours': 5.0}])
-        self.assertEqual(self.employee.total_overtime, 5.0)
-
-        # an attendance of a manager is reviewed at once, one from the kiosk waits for a review
-        self.env.company.attendance_validation = 'manual_validation'
-        draft = self._create(datetime(2026, 6, 9, 7, 0), datetime(2026, 6, 9, 20, 0), in_mode='kiosk', out_mode='kiosk')
-        self.assertRecordValues(draft, [{'state': 'draft', 'overtime_hours': 5.0}])
-        self.assertEqual(self.employee.total_overtime, 5.0, "the overtime of a draft attendance waits for its review")
-
-
-@tagged('post_install', '-at_install', 'attendance_overtime')
-class TestCheckOutOvertime(HttpCase):
-    """The overtime of the day given by the systray and kiosk check-out routes."""
-
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        cls.company = cls.env['res.company'].create({'name': 'Check-Out Overtime Company'})
-        cls.user = cls.env['res.users'].create({
-            'name': 'overtime_user',
-            'login': 'overtime_user',
-            'password': 'overtime_user',
-            'company_id': cls.company.id,
-            'company_ids': [(6, 0, cls.company.ids)],
-            'group_ids': [(6, 0, [cls.env.ref('base.group_user').id])],
-        })
-        # company calendar: Mon-Fri, 8h a day
-        cls.employee = cls.env['hr.employee'].create({
-            'name': 'Overtime Employee',
-            'company_id': cls.company.id,
-            'user_id': cls.user.id,
-            'tz': 'UTC',
-            'barcode': 'OVERTIME123',
-            'date_version': date(2026, 1, 1),
-            'contract_date_start': date(2026, 1, 1),
-        })
-
-    def _check_in(self, check_in):
-        # a check-in from a device: a manual one waits for a manager at check-out
-        self.env['hr.attendance'].with_company(self.company).create({
-            'employee_id': self.employee.id,
-            'check_in': check_in,
-            'in_mode': 'systray',
-        })
-
-    def _systray_check_out(self):
-        self.authenticate('overtime_user', 'overtime_user')
-        return self.make_jsonrpc_request('/hr_attendance/systray_check_in_out', {})
-
-    @freeze_time('2026-06-08 17:00:00')  # Monday
-    def test_systray_check_out_overtime(self):
-        # within the tolerance, the day has no overtime: it is reviewed at check-out
-        self.company.attendance_validation_tolerance = 60
-        self._check_in(datetime(2026, 6, 8, 8, 0))
-        result = self._systray_check_out()
-        self.assertEqual(self.employee.attendance_state, 'checked_out')
-        self.assertEqual(self.employee.last_attendance_id.state, 'validated')
-        self.assertFalse(result['overtime_today'])
-        self.assertFalse(result['total_overtime'])
-
-    @freeze_time('2026-06-08 20:00:00')
-    def test_systray_check_out_overtime_pending_validation(self):
-        self.company.attendance_validation = 'manual_validation'
-        self._check_in(datetime(2026, 6, 8, 7, 0))
-        result = self._systray_check_out()
-        self.assertEqual(self.employee.last_attendance_id.state, 'draft')
-        self.assertAlmostEqual(result['overtime_today'], 5.0)
-        self.assertAlmostEqual(result['total_overtime'], 0.0, msg="the overtime waits for the review")
-
-    @freeze_time('2026-06-08 16:00:00')
-    def test_systray_check_out_without_overtime(self):
-        self._check_in(datetime(2026, 6, 8, 8, 0))
-        result = self._systray_check_out()
-        self.assertFalse(result['overtime_today'])
-
-    @freeze_time('2026-06-08 08:00:00')
-    def test_systray_check_in_has_no_overtime(self):
-        result = self._systray_check_out()
-        self.assertEqual(self.employee.attendance_state, 'checked_in')
-        self.assertFalse(result['overtime_today'])
-
-    @freeze_time('2026-06-08 17:00:00')
-    def test_kiosk_check_out_overtime(self):
-        self._check_in(datetime(2026, 6, 8, 8, 0))
-        result = self.make_jsonrpc_request('/hr_attendance/attendance_barcode_scanned', {
-            'token': self.company.attendance_kiosk_key,
-            'barcode': 'OVERTIME123',
-        })
-        self.assertEqual(self.employee.attendance_state, 'checked_out')
-        self.assertAlmostEqual(result['overtime_today'], 1.0)

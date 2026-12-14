@@ -356,7 +356,7 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
         :param str rule_operator: ``'exceed'`` or ``'less_than'`` to only process that operator
         :param str rule_week_start: only process the weekly rules with this ``week_start``
         """
-        if not affected:
+        if not affected or not self.env['hr.time.rule']._has_active_time_rules():
             return
 
         rules = self.env['hr.time.rule'].sudo().search([
@@ -420,6 +420,8 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
         :meth:`_get_source_extra_fields_domain` are ignored. See
         :meth:`_trigger_time_rules_for_affected` for which rules run.
         """
+        if not self or not self.env['hr.time.rule']._has_active_time_rules():
+            return
         domain = [
             (self._time_rule_span_start_field, '!=', False),
             (self._time_rule_span_end_field, '!=', False),
@@ -453,7 +455,7 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
 
         :param list affected: ``(employee, date_from, date_to)`` tuples
         """
-        if not affected:
+        if not affected or not self.env['hr.time.rule']._has_active_time_rules():
             return
         today = date.today()
 
@@ -476,14 +478,15 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
         end_dates = [_to_local_date(e, dt) for e, _df, dt in affected]
         past_day = [a for a, end in zip(affected, end_dates) if end < today]
         today_list = [a for a, end in zip(affected, end_dates) if end >= today]
-        past_week = [a for a, end in zip(affected, end_dates) if end < latest_week_start]
         # shared set so _on_sources_collected reverses each source at most once
         ctx = self.with_context(time_rule_reversed_ids=set())
         ctx._process_time_rules_for(past_day, rule_period='day')
         ctx._process_time_rules_for(today_list, rule_period='day', rule_operator='exceed')
         # weekly undertime is cron-only: triggering it on every record write would create
         # spurious outputs while the user is still entering a past week's data.
-        ctx._process_time_rules_for(past_week, rule_period='week', rule_operator='exceed')
+        if week_rules:
+            past_week = [a for a, end in zip(affected, end_dates) if end < latest_week_start]
+            ctx._process_time_rules_for(past_week, rule_period='week', rule_operator='exceed')
 
     def write(self, vals):
         assert 'employee_id' in self._fields
