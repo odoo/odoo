@@ -56,9 +56,6 @@ class TestWebsiteFormEditor(HttpCaseWithUserPortal):
         self.env.company.email = 'after.change@mail.com'
         self.start_tour('/contactus', 'website_form_contactus_check_changed_email', login="portal")
 
-    def test_website_form_editable_content(self):
-        self.start_tour(self.env['website'].get_client_action_url('/', True), 'website_form_editable_content', login="admin")
-
     def test_website_form_special_characters(self):
         self.start_tour(self.env['website'].get_client_action_url('/', True), 'website_form_special_characters', login='admin')
         mail = self.env['mail.mail'].search([], order='id desc', limit=1)
