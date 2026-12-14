@@ -7,8 +7,6 @@ from odoo.sql_db import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 
 from odoo.addons.mail.tools.discuss import Store
 
-UPDATE_PRESENCE_DELAY = 60
-DISCONNECTION_TIMER = UPDATE_PRESENCE_DELAY + 5
 AWAY_TIMER = 1800  # 30 minutes
 PRESENCE_OUTDATED_TIMER = 12 * 60 * 60  # 12 hours
 
