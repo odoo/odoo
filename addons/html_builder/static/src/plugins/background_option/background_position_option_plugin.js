@@ -41,7 +41,9 @@ export class BackgroundPositionOptionPlugin extends Plugin {
                 ? iframeEl.getBoundingClientRect()
                 : editingElement.getBoundingClientRect();
 
-        if (editingElStyle.backgroundSize === "cover") {
+        // Only consider the image layer (1st) when multiple layers exist
+        const bgSize = editingElStyle.backgroundSize.split(",")[0].trim();
+        if (bgSize === "cover") {
             const renderRatio = Math.max(
                 bgRect.width / naturalWidth,
                 bgRect.height / naturalHeight
@@ -53,7 +55,7 @@ export class BackgroundPositionOptionPlugin extends Plugin {
             };
         }
 
-        let [width, height] = editingElStyle.backgroundSize.split(" ");
+        let [width, height] = bgSize.split(" ");
         if (width === "auto" && (height === "auto" || !height)) {
             return {
                 x: bgRect.width - naturalWidth,
