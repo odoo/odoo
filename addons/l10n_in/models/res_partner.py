@@ -240,7 +240,12 @@ class ResPartner(models.Model):
 
     @api.model
     def _l10n_in_get_partner_vals_by_vat(self, vat):
+        # partner_autocomplete is auto installed but is not a dependency
+        if not hasattr(self, 'enrich_by_gst'):
+            return {}
         partner_data = self.enrich_by_gst(vat)
+        if not partner_data.get('name'):
+            return {}
         for fname in list(partner_data.keys()):
             if fname not in self.env['res.partner']._fields:
                 partner_data.pop(fname, None)
