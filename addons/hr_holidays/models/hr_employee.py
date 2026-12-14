@@ -39,6 +39,7 @@ class HrEmployee(models.Model):
                                        groups="hr.group_hr_user")
     show_leaves = fields.Boolean('Able to see Remaining Time Off', compute='_compute_show_leaves')
     is_absent = fields.Boolean('Absent Today', compute='_compute_leave_status', search='_search_absent_employee')
+    is_on_public_holiday = fields.Boolean(compute='_compute_leave_status')
     allocation_display = fields.Char(compute='_compute_allocation_remaining_display')
     allocation_remaining_display = fields.Char(compute='_compute_allocation_remaining_display')
     hr_icon_display = fields.Selection(selection_add=[
@@ -233,7 +234,13 @@ class HrEmployee(models.Model):
         }
 
         employees_not_on_leave = self - holidays.employee_id
-        if employees_not_on_leave:
+        absent_employees = self.browse([
+            emp_id for emp_id, emp_holidays in holidays_by_employee_id.items()
+            if any(h.work_entry_type_id.count_as == 'absence' for h in emp_holidays)
+        ])
+        public_holiday_employee_ids = set()
+        employees_not_absent = self - absent_employees
+        if employees_not_absent:
             # sudo: resource.calendar.leaves - accessing public holidays is allowed for all users
             leave_end_by_company_and_calendar = {
                 (company.id, calendar.id): date_to
@@ -241,7 +248,7 @@ class HrEmployee(models.Model):
                     [
                         ('resource_id', '=', False),
                         ('count_as', '=', 'absence'),
-                        ('company_id', 'in', employees_not_on_leave.company_id.ids),
+                        ('company_id', 'in', employees_not_absent.company_id.ids),
                         ('date_from', '<=', now),
                         ('date_to', '>=', now),
                     ],
@@ -250,7 +257,7 @@ class HrEmployee(models.Model):
                 )
             }
             if leave_end_by_company_and_calendar:
-                for employee in employees_not_on_leave:
+                for employee in employees_not_absent:
                     calendar = employee.resource_calendar_id or employee.company_id.resource_calendar_id
                     leave_ends = [
                         leave_end_by_company_and_calendar[key]
@@ -258,7 +265,9 @@ class HrEmployee(models.Model):
                         if key in leave_end_by_company_and_calendar
                     ]
                     if leave_ends:
-                        leave_end_by_employee_id[employee.id] = max(leave_ends)
+                        public_holiday_employee_ids.add(employee.id)
+                        if employee in employees_not_on_leave:
+                            leave_end_by_employee_id[employee.id] = max(leave_ends)
 
         employees_not_on_leave.update({
             'leave_date_from': False,
@@ -278,7 +287,10 @@ class HrEmployee(models.Model):
                 continue
             employee.leave_date_from = min(emp_holidays.mapped('date_from')).date()
             employee.current_leave_state = emp_holidays[0].state
-            employee.is_absent = any(e_h.work_entry_type_id.count_as == 'absence' for e_h in emp_holidays)
+            employee.is_absent = employee in absent_employees
+
+        for employee in self:
+            employee.is_on_public_holiday = employee.id in public_holiday_employee_ids
 
     def _compute_show_leaves(self):
         show_leaves = self.env.user.has_group('hr_holidays.group_hr_holidays_user')
@@ -818,6 +830,8 @@ class HrEmployee(models.Model):
     def _store_im_status_fields(self, res: Store.FieldList):
         super()._store_im_status_fields(res)
         res.attr("leave_date_to", version=False)
+        res.attr("is_absent", version=False)
+        res.attr("is_on_public_holiday", version=False)
 
     def _get_hours_for_date(self, target_date, day_period=None, count_non_working_days=False):
         """Return the local hours a working day of the employee starts and ends at.

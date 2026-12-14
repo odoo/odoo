@@ -11,6 +11,8 @@ const hrEmployeePatch = {
     setup() {
         super.setup();
         this.leave_date_to = fields.Date();
+        this.is_absent = fields.Attr(false);
+        this.is_on_public_holiday = fields.Attr(false);
     },
     /** @returns {string} */
     get outOfOfficeDateEndText() {
