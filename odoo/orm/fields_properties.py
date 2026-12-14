@@ -88,6 +88,12 @@ class Properties(Field['Property', dict]):
         'separator',
     )
 
+    def _get_attrs(self, model_class, name):
+        attrs = super()._get_attrs(model_class, name)
+        if not attrs.get('store', True):
+            attrs['precompute'] = False
+        return attrs
+
     def _setup_attrs__(self, model_class, name):
         super()._setup_attrs__(model_class, name)
         self._setup_definition_attrs(model_class)
