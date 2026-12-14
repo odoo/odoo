@@ -173,6 +173,7 @@ export class TaxTotalsComponent extends Component {
             role: "menu",
         });
         this.hasCashRoundingAccess = false;
+        this.canCreateCashRounding = false;
 
         onWillStart(async () => {
             this.hasCashRoundingAccess =
@@ -198,16 +199,21 @@ export class TaxTotalsComponent extends Component {
         );
     }
 
+    get cashRoundingFieldName() {
+        return "invoice_cash_rounding_id";
+    }
+
     isCashRoundingSelected(cashRoundingId) {
         return (
-            cashRoundingId && cashRoundingId === this.props.record.data.invoice_cash_rounding_id.id
+            cashRoundingId &&
+            cashRoundingId === this.props.record.data[this.cashRoundingFieldName].id
         );
     }
 
     setCashRounding(cashRoundingId) {
         this.cashRoundingDropdown.close();
         this.props.record.update({
-            ["invoice_cash_rounding_id"]: {
+            [this.cashRoundingFieldName]: {
                 id: this.isCashRoundingSelected(cashRoundingId) ? false : cashRoundingId,
             },
         });
@@ -220,11 +226,15 @@ export class TaxTotalsComponent extends Component {
             return;
         }
 
-        const { total_length, records } = await this.orm.call(
-            "account.move",
-            "get_cash_roundings",
-            [this.props.record.data.id]
-        );
+        const recordData = this.props.record.data;
+        const [{ total_length, records }, canCreateCashRounding] = await Promise.all([
+            this.orm.call("account.cash.rounding", "get_dropdown_values", [], {
+                company_id: recordData.company_id?.id || false,
+                selected_id: recordData[this.cashRoundingFieldName].id || false,
+            }),
+            user.checkAccessRight("account.cash.rounding", "create"),
+        ]);
+        this.canCreateCashRounding = canCreateCashRounding;
         const items = [
             {
                 id: "title",
@@ -251,12 +261,14 @@ export class TaxTotalsComponent extends Component {
                 onSelected: () => this.openCashRoundingListView(),
             });
         }
-        items.push({
-            id: "new_rounding",
-            label: _t("Create and edit"),
-            class: "o_cash_rounding_dropdown_action",
-            onSelected: () => this.openCashRoundingFormView(),
-        });
+        if (this.canCreateCashRounding) {
+            items.push({
+                id: "new_rounding",
+                label: _t("Create and edit"),
+                class: "o_cash_rounding_dropdown_action",
+                onSelected: () => this.openCashRoundingFormView(),
+            });
+        }
         this.cashRoundingDropdown.open(target, { items, slots: {} });
     }
 
@@ -273,6 +285,7 @@ export class TaxTotalsComponent extends Component {
             resModel: "account.cash.rounding",
             title: _t("Select Rounding Method"),
             multiSelect: false,
+            noCreate: !this.canCreateCashRounding,
             onSelected: (resIds) => this.setCashRounding(resIds[0]),
         });
     }
