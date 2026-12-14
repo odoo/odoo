@@ -306,10 +306,8 @@ class TestEmployeeCompanyChangeCommon(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.company_a, cls.company_b = cls.env['res.company'].create([
-            {'name': 'Company A', 'tz': 'Europe/Brussels'},
-            {'name': 'Company B', 'tz': 'America/New_York'},
-        ])
+        cls.company_a = cls.add_class_company('base.test_company_template', {'name': 'Company A', 'tz': 'Europe/Brussels'})
+        cls.company_b = cls.add_class_company('base.test_company_template2', {'name': 'Company B', 'tz': 'America/New_York'})
         cls.calendar_b = cls.env['resource.calendar'].create({
             'name': 'Company B Calendar',
             'company_id': cls.company_b.id,
