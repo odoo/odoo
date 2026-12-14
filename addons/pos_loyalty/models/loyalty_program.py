@@ -76,18 +76,17 @@ class LoyaltyProgram(models.Model):
                 program.pos_config_ids = False
 
     def _compute_pos_order_count(self):
+        # the order of a line always exists (required, cascade): count its id from the lines alone
         query = """
-            SELECT program.id, SUM(orders_count)
-            FROM loyalty_program program
-                JOIN loyalty_reward reward ON reward.program_id = program.id
+            SELECT reward.program_id AS id, SUM(orders_count)
+            FROM loyalty_reward reward
                 JOIN LATERAL (
-                    SELECT COUNT(DISTINCT orders.id) AS orders_count
-                    FROM pos_order orders
-                        JOIN pos_order_line order_lines ON order_lines.order_id = orders.id
+                    SELECT COUNT(DISTINCT order_lines.order_id) AS orders_count
+                    FROM pos_order_line order_lines
                         WHERE order_lines.reward_id = reward.id
                 ) agg ON TRUE
-                WHERE program.id = ANY(%s)
-                    GROUP BY program.id
+                WHERE reward.program_id = ANY(%s)
+                    GROUP BY reward.program_id
                 """
         self.env.cr.execute(query, (self.ids,))
         res = self.env.cr.dictfetchall()
