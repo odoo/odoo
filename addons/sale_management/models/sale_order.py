@@ -69,7 +69,7 @@ class SaleOrder(models.Model):
     def _compute_journal_id(self):
         super()._compute_journal_id()
         for order in self.filtered('sale_order_template_id'):
-            order.journal_id = order.sale_order_template_id.journal_id
+            order.journal_id = order.sale_order_template_id.with_company(order.company_id).journal_id
 
     #=== ONCHANGE METHODS ===#
 
