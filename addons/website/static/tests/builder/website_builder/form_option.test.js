@@ -276,6 +276,32 @@ test("undo redo add form field", async () => {
     expect(":iframe span.s_website_form_label_content").toHaveCount(0);
 });
 
+test("content put in a form is editable, its fields are not", async () => {
+    const { getEditor } = await setupWebsiteBuilderWithSnippet(["s_website_form"]);
+    const dragUtils = await contains("#snippet_content [name='Alert'] .o_snippet_thumbnail").drag();
+    await dragUtils.moveTo(":iframe .s_website_form_rows > .oe_drop_zone");
+    await dragUtils.drop(getDragHelper());
+    await waitForEndOfOperation();
+
+    expect(":iframe form").toHaveAttribute("contenteditable", "false");
+    expect(":iframe .s_website_form_input").toHaveProperty("isContentEditable", false);
+    expect(":iframe .s_website_form_submit").toHaveProperty("isContentEditable", false);
+    expect(":iframe .s_website_form_label_content").toHaveProperty("isContentEditable", true);
+    expect(":iframe .s_website_form_send").toHaveProperty("isContentEditable", true);
+    const alertText = queryOne(":iframe .s_alert_content p");
+    expect(alertText).toHaveProperty("isContentEditable", true, {
+        message: "Content put in the form should be editable",
+    });
+
+    setSelectionOnNodeContent(alertText);
+    getEditor().document.execCommand("insertText", false, "ABC");
+    expect(alertText).toHaveText("ABC");
+
+    await contains(":iframe .s_alert").click();
+    await contains(".overlay .oe_snippet_remove").click();
+    expect(":iframe .s_website_form_inner_content").toHaveCount(0);
+});
+
 test("empty placeholder selection input for selection field", async () => {
     onRpc("get_authorized_fields", () => ({}));
     const { getEditor } = await setupWebsiteBuilder(
