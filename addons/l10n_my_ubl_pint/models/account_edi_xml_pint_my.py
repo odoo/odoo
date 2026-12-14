@@ -16,6 +16,14 @@ class AccountEdiXmlPint_My(models.AbstractModel):
         # EXTENDS account_edi_ubl_cii
         return f"{invoice.name.replace('/', '_')}_pint_my.xml"
 
+    def _export_invoice(self, invoice):
+        # EXTENDS account.edi.xml.ubl_bis3
+        # Use the export built on the PINT layer (account.edi.ubl_pint_my) by default,
+        # unless the 'l10n_my_ubl_pint.use_pint' param is set to False (BIS 3 based export).
+        if self.env['ir.config_parameter'].sudo().get_bool('l10n_my_ubl_pint.use_pint', True):
+            return self.env['account.edi.ubl_pint_my']._export_invoice(invoice)
+        return super()._export_invoice(invoice)
+
     # -------------------------------------------------------------------------
     # EXPORT: Templates
     # -------------------------------------------------------------------------
