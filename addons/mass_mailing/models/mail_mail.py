@@ -2,7 +2,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import re
-import werkzeug.urls
+from urllib.parse import urlsplit
 
 from odoo import api, fields, models, tools
 
@@ -48,7 +48,7 @@ class MailMail(models.Model):
                 href = match[0]
                 url = match[1]
 
-                parsed = werkzeug.urls.url_parse(url, scheme='http')
+                parsed = urlsplit(url, scheme='http')
 
                 if parsed.scheme.startswith('http') and parsed.path.startswith('/r/'):
                     new_href = href.replace(url, f"{url}/m/{traces_sudo[0].id}")

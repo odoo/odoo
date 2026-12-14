@@ -5,7 +5,7 @@ from odoo.tests import HttpCase, tagged
 from odoo.tools import mute_logger
 
 from unittest.mock import patch
-from werkzeug.urls import url_parse
+from urllib.parse import urlsplit
 
 from odoo.addons.website.tests.common import set_url_code
 
@@ -487,7 +487,7 @@ class TestRedirectPortal(HttpCase):
         """Check that the customer is redirected to a page in their language."""
         self._setup_website_customer_lang('en_US')
         res = self.url_open(self.record_access_url)
-        self.assertEqual(url_parse(res.url).path, f'/my/website_test_portal/{self.record_portal.id}')
+        self.assertEqual(urlsplit(res.url).path, f'/my/website_test_portal/{self.record_portal.id}')
 
         for lang_code in ('fr_FR', 'es_ES'):
             with self.subTest(lang_code=lang_code):
@@ -496,13 +496,13 @@ class TestRedirectPortal(HttpCase):
                 self.website.language_ids -= lang
                 self.opener.cookies.clear()
                 res = self.url_open(self.record_access_url)
-                self.assertEqual(url_parse(res.url).path, f'/my/website_test_portal/{self.record_portal.id}')
+                self.assertEqual(urlsplit(res.url).path, f'/my/website_test_portal/{self.record_portal.id}')
                 # Language enabled in the current website: redirection to customer language
                 self.website.language_ids += lang
                 self.opener.cookies.clear()
                 res = self.url_open(self.record_access_url)
                 # Using url_code: it's short/full depending on active lang (e.g. "fr_FR" if fr_BE was active before)
-                self.assertEqual(url_parse(res.url).path,
+                self.assertEqual(urlsplit(res.url).path,
                                  f'/{lang.url_code}/my/website_test_portal/{self.record_portal.id}')
 
     @mute_logger('odoo.addons.base.models.ir_model')
@@ -513,7 +513,7 @@ class TestRedirectPortal(HttpCase):
         self.website.language_ids -= lang_fr_be
         res = self.url_open(self.record_access_url)
         self.assertEqual(res.status_code, 200)
-        self.assertEqual(url_parse(res.url).path, f'/{lang_fr.url_code}/my/website_test_portal/{self.record_portal.id}')
+        self.assertEqual(urlsplit(res.url).path, f'/{lang_fr.url_code}/my/website_test_portal/{self.record_portal.id}')
 
     def _setup_website_customer_lang(self, lang_code):
         """ Activate language for the website and set it to the customer. """

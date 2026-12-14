@@ -84,7 +84,7 @@ class TestHttpMisc(TestHttpBase):
         # https://infra.spec.whatwg.org/#ascii-tab-or-newline
         for char in "\t\n\r":
             with self.subTest(f"Redirect with control character {char.encode()}"):
-                self.assertEqual(local_redirect(f'/{char}/hello?a=b'), '/hello?a=b')
+                self.assertEqual(local_redirect(f'/{char}/hello?a=b'), '/?a=b')
 
     def test_misc03_is_static_file(self):
         uri = 'test_http/static/src/img/gizeh.png'

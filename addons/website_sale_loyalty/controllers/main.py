@@ -1,9 +1,9 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from werkzeug.urls import url_encode, url_parse
 
 from odoo.exceptions import UserError
 from odoo.http import request, route
+from odoo.tools.urls import query_update
 
 from odoo.addons.website_sale.controllers import main
 
@@ -35,10 +35,8 @@ class WebsiteSale(main.WebsiteSale):
 
     @route(["/coupon/<string:code>"], type="http", auth="public", website=True, sitemap=False)
     def activate_coupon(self, code, r="/shop", **_kwargs):
-        url_parts = url_parse(r)
-        url_query = url_parts.decode_query()
-        url_query.pop("coupon_error", False)  # trust only Odoo error message
-        url_query.pop("coupon_error_type", False)
+        # trust only Odoo error message
+        url_query = {"coupon_error": None, "coupon_error_type": None}
         code = code.strip()
 
         request.session["pending_coupon_code"] = code
@@ -53,8 +51,7 @@ class WebsiteSale(main.WebsiteSale):
                 "The coupon will be automatically applied when you add something in your cart."
             )
             url_query["coupon_error_type"] = "warning"
-        redirect = url_parts.replace(query=url_encode(url_query))
-        return request.redirect(redirect.to_url())
+        return request.redirect(query_update(r, url_query))
 
     @route("/shop/claimreward", type="http", auth="public", website=True, sitemap=False)
     def claim_reward(self, reward_id, code=None, **post):

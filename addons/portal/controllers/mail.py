@@ -1,9 +1,8 @@
-from werkzeug import urls
-
 from odoo import http
 from odoo.exceptions import AccessError
 from odoo.http import request
 from odoo.tools import consteq
+from odoo.tools.urls import query_update, query_set
 from odoo.addons.mail.controllers import mail
 from odoo.addons.portal.utils import validate_thread_with_hash_pid
 
@@ -49,10 +48,10 @@ class MailController(mail.MailController):
                         hash = kwargs.get('hash')
                         url = record_action['url']
                         if pid and hash:
-                            url = urls.url_parse(url)
-                            url_params = url.decode_query()
-                            url_params.update([("pid", pid), ("hash", hash)])
-                            url = url.replace(query=urls.url_encode(url_params, sort=True)).to_url()
+                            url = query_update(
+                                url, {'pid': pid, 'hash': hash},
+                                lambda query, params: sorted(query_set(query, params)),
+                            )
                             if (isinstance(record_sudo, request.env.registry['mail.thread'])
                                     and validate_thread_with_hash_pid(record_sudo, hash, pid)):
                                 url = request.env['ir.http']._portal_localize_url_for_partner(url, pid)

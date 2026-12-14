@@ -1,12 +1,14 @@
 import re
+import typing
 import urllib.parse
+from collections.abc import Callable, Mapping, Sequence
 
 # IDNA2008. Beware of the standard library ``str.encode('idna')``: it is
 # IDNA2003 and encodes e.g. ``faß.de`` to ``fass.de``, not ``xn--fa-hia.de``.
 import idna
 from urllib3.util import parse_url
 
-__all__ = ['idna_encode', 'urljoin']
+__all__ = ['idna_encode', 'query_update', 'urljoin']
 
 
 def _contains_dot_segments(path: str | bytes) -> bool:
@@ -130,3 +132,71 @@ def urljoin(base: str, extra: str) -> str:
         raise ValueError("Dot segments are not allowed")
 
     return urllib.parse.urlunsplit((b_scheme, b_netloc, path, e_query, e_fragment))
+
+
+Query = list[tuple[str, str]]
+QueryUpdate = Mapping[str, object] | Sequence[tuple[str, object]]
+
+
+def query_set(query: Query, params: Mapping[str, typing.Any] | None) -> Query:
+    """:func:`query_update` callback setting each of ``params`` in the query,
+    the default.
+
+    If a key already exists in the query, remove all the corresponding values.
+    """
+    if not params:
+        return query
+
+    result = [(key, value) for key, value in query if key not in params]
+    result.extend((key, value) for key, value in params.items() if value is not None)
+    return result
+
+
+@typing.overload
+def query_update[T](url: str, params: T, update: Callable[[Query, T], QueryUpdate]) -> str:
+    ...
+
+
+@typing.overload
+def query_update[T](url: urllib.parse.SplitResult, params: T, update: Callable[[Query, T], QueryUpdate]) -> urllib.parse.SplitResult:
+    ...
+
+
+def query_update(
+        url: str | urllib.parse.SplitResult,
+        params: typing.Any = None,
+        update: Callable[[Query, typing.Any], QueryUpdate] = query_set,
+) -> str | urllib.parse.SplitResult:
+    """Updates the query parameters of a URL provided as a string or
+    ``urlsplit`` result, returning the new URL as the same type.
+
+    By default, given a ``params`` mapping removes every existing occurrence
+    of ``params.keys()`` and adds the ``params.entries()`` to the query *unless
+    the value is ``None``* (this means mapping to ``None`` can be used to remove
+    select entries from the original query).
+
+    An ``update`` callback can be provided for a different behavior, it takes
+    a query list (as returned by :func:`urllib.parse.parse_qsl`) as well as
+    whatever ``params`` were provided, and should return either a query mapping
+    or list.
+
+    The query list parameter is the decoded query from the original url, and
+    the return value will be urlencoded and replace the entire query.
+
+    .. warning:: keys can be duplicated in the input, and values can be empty
+        (``parse_qsl(..., keep_blank_values=True)``) as that is the most
+        semantics-preserving parsing methods, meaning ``query_update(url, {})``
+        should be a no-op.
+    """
+    if isinstance(url, urllib.parse.SplitResult):
+        return _update(url, params, update)
+    return _update(urllib.parse.urlsplit(url), params, update).geturl()
+
+
+def _update(
+        url: urllib.parse.SplitResult,
+        params: typing.Any,
+        update: Callable[[Query, typing.Any], QueryUpdate],
+) -> urllib.parse.SplitResult:
+    query = urllib.parse.parse_qsl(url.query, keep_blank_values=True)
+    return url._replace(query=urllib.parse.urlencode(update(query, params), doseq=True))

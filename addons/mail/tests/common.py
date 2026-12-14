@@ -5,7 +5,6 @@ import json
 import re
 import logging
 import time
-import werkzeug
 
 from ast import literal_eval
 from contextlib import contextmanager
@@ -15,7 +14,7 @@ from lxml import html
 from markupsafe import Markup
 from random import randint
 from unittest.mock import patch
-from urllib.parse import urlparse, urlencode, parse_qsl
+from urllib.parse import urlparse, urlencode, urlsplit, parse_qsl
 
 from odoo import tools
 from odoo.addons.base.models.ir_mail_server import IrMail_Server
@@ -471,7 +470,7 @@ class MockEmail(common.BaseCase, MockSmtplibCase):
         if (res):
             _, link_url, _, _ = res[0]
             if '/r/' in link_url:  # shortened link, like 'http://localhost:8069/r/LBG/m/53'
-                parsed_url = werkzeug.urls.url_parse(link_url)
+                parsed_url = urlsplit(link_url)
                 path_items = parsed_url.path.split('/')
                 _, trace_id = path_items[2], int(path_items[4])
                 return trace_id
