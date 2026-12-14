@@ -89,6 +89,18 @@ class _Relational[C](Field[BaseModel, C]):
             raise RegistrySetupError(f"Field {self} with unknown comodel_name {self.comodel_name or '???'!r}")
         if isinstance(self.domain, str):
             setup_warning(self, "string is not accepted as domain, use ui_domain")
+        if self.ui_domain is None and (related_field := self.related_field):
+            # copy the ui_domain for related and inherited fields
+            def validated(domain):
+                if isinstance(domain, str) and not self.inherited:
+                    # string domains are expressions that are not valid for self's model
+                    return None
+                return domain
+            domain = related_field.ui_domain
+            if callable(domain):
+                self.ui_domain = lambda recs: validated(domain(recs.env[related_field.model_name]))
+            else:
+                self.ui_domain = validated(domain)
         if self.check_company:
             comodel_cls = model.pool[self.comodel_name]
             if (
@@ -124,19 +136,6 @@ class _Relational[C](Field[BaseModel, C]):
         if callable(domain):
             return lambda recs: domain(recs.env[self.model_name])
         return domain
-
-    @property
-    def _related_ui_domain(self) -> str | DomainType | Callable[[BaseModel], DomainType] | None:
-        def validated(domain):
-            if isinstance(domain, str) and not self.inherited:
-                # string domains are expressions that are not valid for self's model
-                return None
-            return domain
-        domain = self.ui_domain
-        if callable(domain):
-            return lambda recs: validated(domain(recs.env[self.model_name]))
-        else:
-            return validated(domain)
 
     _related_comodel_name = property(attrgetter('comodel_name'))
     _related_context = property(attrgetter('context'))
