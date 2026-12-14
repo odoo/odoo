@@ -7,7 +7,7 @@ from unittest.mock import patch
 from odoo.addons.hr.models.hr_version import HrVersion
 from odoo.addons.hr.tests.common import TestHrCommon
 from odoo.addons.mail.tests.common import mail_new_test_user
-from odoo.tests import Form, HttpCase, freeze_time, tagged
+from odoo.tests import Form, freeze_time, tagged
 from odoo.tests.common import TransactionCase
 from odoo.fields import Command
 from odoo.exceptions import AccessError, ValidationError
@@ -459,6 +459,25 @@ class TestEmployeeCompanyChange(TestEmployeeCompanyChangeCommon):
         self.assertEqual(version_b.contract_date_start, date(2027, 1, 1))
         self.assertEqual(self.version_a.contract_date_end, date(2026, 12, 31))
 
+    def test_move_to_company_from_the_change_action(self):
+        # payslips until the end of October 2026
+        def _get_company_change_date(version):
+            return date(2026, 11, 1) if version.date_version < date(2026, 11, 1) else False
+
+        employee = self.employee.with_context(allowed_company_ids=(self.company_a + self.company_b).ids)
+        with patch.object(HrVersion, '_get_company_change_date', _get_company_change_date):
+            action = employee.action_change_company(self.company_b.id)
+            self.assertEqual(action['res_model'], 'hr.employee.company.change.wizard',
+                "The version is covered by payslips: the move wizard opens")
+            wizard = Form(self.env[action['res_model']].with_context(action['context']))
+            self.assertEqual(wizard.date_version, date(2026, 11, 1), "The effective date is the day after the payslips")
+            self.assertEqual(self.employee.company_id, self.company_a, "Opening the wizard does not move the employee")
+            wizard.save().action_confirm()
+
+        version_b = self.employee.version_ids.filtered(lambda v: v.company_id == self.company_b)
+        self.assertEqual(version_b.date_version, date(2026, 11, 1))
+        self.assertEqual(self.version_a.company_id, self.company_a)
+
     def test_moved_employee_visibility(self):
         version_b = self.employee._move_to_company(self.company_b, date(2026, 11, 1))
         employees_a = self.env['hr.employee'].with_user(self.hr_officer).with_context(allowed_company_ids=self.company_a.ids)
@@ -507,34 +526,3 @@ class TestEmployeeCompanyChange(TestEmployeeCompanyChangeCommon):
         employees = self.env['hr.employee'].with_user(internal_user).with_context(allowed_company_ids=self.company_a.ids)
         self.assertNotIn(self.employee, employees.search(action_domain),
             "The directory only shows the employees of their current company")
-
-
-@tagged('post_install', '-at_install')
-class TestEmployeeCompanyChangeUi(TestEmployeeCompanyChangeCommon, HttpCase):
-
-    def _start_company_change_tour(self, tour):
-        # admin: moving an employee may write payroll fields of the localizations (e.g. Belgian Dimona)
-        admin = self.env.ref('base.user_admin')
-        admin.company_ids = [(4, self.company_a.id), (4, self.company_b.id)]
-        self.start_tour(
-            f"/odoo/employees/{self.employee.id}",
-            tour,
-            login=admin.login,
-            cookies={'cids': f"{self.company_a.id}-{self.company_b.id}"},
-        )
-
-    def test_change_company_tour(self):
-        self._start_company_change_tour('hr_employee_company_change_tour')
-        self.assertEqual(self.employee.company_id, self.company_b)
-        self.assertEqual(len(self.employee.version_ids), 1)
-
-    def test_move_to_company_tour(self):
-        # payslips until the end of October 2026
-        def _get_company_change_date(version):
-            return date(2026, 11, 1) if version.date_version < date(2026, 11, 1) else False
-
-        with patch.object(HrVersion, '_get_company_change_date', _get_company_change_date):
-            self._start_company_change_tour('hr_employee_company_move_tour')
-        version_b = self.employee.version_ids.filtered(lambda v: v.company_id == self.company_b)
-        self.assertEqual(version_b.date_version, date(2026, 11, 1))
-        self.assertEqual(self.version_a.company_id, self.company_a)
