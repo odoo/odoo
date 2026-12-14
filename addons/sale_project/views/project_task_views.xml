@@ -128,7 +128,7 @@
                 </button>
             </xpath>
             <xpath expr="//button[@name='action_project_task_burndown_chart_report']" position="after">
-                <button class="oe_stat_button" type="object" name="action_view_sols" icon="attach_money"
+                <button class="oe_stat_button" type="object" name="action_view_sols" icon="menu"
                     groups="sales_team.group_sale_salesman_all_leads" invisible="not display_sales_stat_buttons">
                     <field string="Sales Items" name="sale_order_line_count" widget="statinfo"/>
                 </button>
@@ -223,7 +223,7 @@
             </xpath>
             <xpath expr="//span[@id='start_rating_buttons']" position="before">
                 <button class="oe_stat_button"
-                        type="object" name="action_view_so" icon="attach_money"
+                        type="object" name="action_view_so" icon="shopping_cart"
                         invisible="not sale_order_id or has_template_ancestor or has_project_template"
                         groups="sales_team.group_sale_salesman">
                         <div class="o_stat_info">
@@ -369,7 +369,7 @@
                 </group>
             </xpath>
             <xpath expr="//button[@name='%(project.action_view_task_from_milestone)d']" position="before">
-                <button name="action_view_sale_order" type="object" class="oe_stat_button" icon="attach_money" invisible="not sale_line_id">
+                <button name="action_view_sale_order" type="object" class="oe_stat_button" icon="shopping_cart" invisible="not sale_line_id">
                     <div class="o_stat_info">
                         <span class="o_stat_text">Sales Order</span>
                     </div>
