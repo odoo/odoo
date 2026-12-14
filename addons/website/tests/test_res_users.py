@@ -131,3 +131,13 @@ class TestWebsiteResUsers(TransactionCase):
                 Command.link(self.env.ref('base.group_user').id),
                 Command.unlink(self.env.ref('base.group_portal').id),
             ]
+
+    def test_multi_website_group_sync(self):
+        default_website = self.env.ref('website.default_website')
+        self.assertTrue(self.env.user.has_group('website.group_multi_website'))
+
+        self.env['website'].search([('id', '!=', default_website.id)]).unlink()
+        self.assertFalse(self.env.user.has_group('website.group_multi_website'))
+
+        self.env['website'].create({'name': 'Test Website 3'})
+        self.assertTrue(self.env.user.has_group('website.group_multi_website'))
