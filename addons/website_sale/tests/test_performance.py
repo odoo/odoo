@@ -241,8 +241,6 @@ class TestWebsiteSalePerformanceWithPricelist(TestWebsiteSalePerformanceWithPric
     def _get_shop_page_queries(self):
         res = super()._get_shop_page_queries()
         res["product_pricelist_item"] += 1
-        # FIXME VFE find where this one is coming from
-        res["product_product"] += 1
         return res
 
     def test_shop_page_generation(self):

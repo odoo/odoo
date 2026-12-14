@@ -775,14 +775,14 @@ class ProductTemplate(models.Model):
             return {}
 
         currency = website.currency_id
-        pricelist_prices = pricelist_sudo._compute_price_rule(self, 1.0)
+        pricelist_prices = self._get_sales_prices_pricelist_prices(pricelist_sudo)
         comparison_prices_enabled = self.env["res.groups"]._is_feature_enabled(
             "website_sale.group_product_price_comparison"
         )
         uom_price_enabled = website.show_product_reference_price
         res = {}
         for template in self:
-            pricelist_price, pricelist_rule_id = pricelist_prices[template.id]
+            product, pricelist_price, pricelist_rule_id = pricelist_prices[template.id]
 
             product_taxes = template.sudo().taxes_id._filter_taxes_by_company()
             taxes = fiscal_position_sudo.map_tax(product_taxes)
@@ -804,7 +804,7 @@ class ProductTemplate(models.Model):
             )
             if pricelist_item_sudo._show_discount_on_shop():
                 pricelist_base_price = pricelist_item_sudo._compute_price_before_discount(
-                    product=template, quantity=1.0, uom=template._get_main_uom(), currency=currency
+                    product=product, quantity=1.0, uom=product._get_main_uom(), currency=currency
                 )
                 if currency.compare_amounts(pricelist_base_price, pricelist_price) == 1:
                     base_price = pricelist_base_price
@@ -822,16 +822,42 @@ class ProductTemplate(models.Model):
                 )
 
             if uom_price_enabled:
-                product_or_template = template.product_variant_id or template
-                price_per_base_uom = product_or_template._get_main_uom()._compute_price(
-                    price=template_price_vals["price_reduce"], to_unit=product_or_template.uom_id
+                price_per_base_uom = product._get_main_uom()._compute_price(
+                    price=template_price_vals["price_reduce"], to_unit=product.uom_id
                 )
-                template_price_vals["base_unit_price"] = product_or_template._get_base_unit_price(
+                template_price_vals["base_unit_price"] = product._get_base_unit_price(
                     price_per_base_uom
                 )
 
             res[template.id] = template_price_vals
 
+        return res
+
+    def _get_sales_prices_pricelist_prices(self, pricelist):
+        """Compute the shop pricelist price of each template.
+
+        Pricelist rules may target variants, so price the variant the product page opens on, or the
+        template if that variant does not exist.
+
+        :param pricelist: `product.pricelist` record, possibly empty
+        :return: {template_id: (priced variant or template, price, pricelist rule id)}
+        :rtype: dict
+        """
+        product_by_template = {}
+        for template in self:
+            variant_id = template._get_first_possible_variant_id()
+            product_by_template[template] = (
+                template.env["product.product"].browse(variant_id) if variant_id else template
+            )
+        variants = self.env["product.product"].concat(*(
+            product for product in product_by_template.values() if product.is_product_variant
+        ))
+        template_prices = pricelist._compute_price_rule(self - variants.product_tmpl_id, 1.0)
+        variant_prices = pricelist._compute_price_rule(variants, 1.0)
+        res = {}
+        for template, product in product_by_template.items():
+            prices = variant_prices if product.is_product_variant else template_prices
+            res[template.id] = (product, *prices[product.id])
         return res
 
     def _is_purchasable(self, product=None) -> bool:  # noqa: ARG002
@@ -1568,7 +1594,9 @@ class ProductTemplate(models.Model):
         website_domain = self.env.website.website_domain()
 
         for product, data in zip(self, results_data):
-            combination_info = product._get_combination_info(only_template=True)
+            combination_info = product._get_combination_info(
+                only_template=not product.has_configurable_attributes,
+            )
             values = product.attribute_line_ids.value_ids
             tags = product.product_tag_ids.filtered("visible_to_customers").read(["name"])
             categories = product.public_categ_ids.filtered_domain(website_domain).read(["name"])
