@@ -38,6 +38,44 @@ class TestSaleOrder(ClickAndCollectCommon):
         so.set_pickup_location(pickup_location_data)
         self.assertEqual(so.warehouse_id, self.warehouse)
 
+    def test_pickup_address_not_used_as_default_delivery_address(self):
+        """The pickup location address must only be used on the pickup order, not as the
+        customer's default delivery address on new sale orders."""
+        pickup_location_data = json.dumps({
+            "id": self.warehouse.id,
+            "name": "Test Pickup",
+            "street": "Test Street",
+            "city": "Test City",
+            "zip_code": "12345",
+            "country_code": "US",
+        })
+        so = self._create_in_store_delivery_order()
+        so.set_pickup_location(pickup_location_data)
+        pickup_address = so.partner_shipping_id
+        self.assertTrue(pickup_address.pickup_delivery_method_id)
+        self.assertEqual(pickup_address.parent_id, self.partner)
+
+        new_so = self.env["sale.order"].create({"partner_id": self.partner.id})
+        self.assertEqual(new_so.partner_shipping_id, self.partner)
+
+        # The closest delivery address is used: the contact's own one before its company's one.
+        company = self.env["res.partner"].create({"name": "Test Company", "is_company": True})
+        self.partner.parent_id = company
+        company_address = self.env["res.partner"].create({
+            **self.dummy_partner_address_values,
+            "name": "Depot",
+            "type": "delivery",
+            "parent_id": company.id,
+        })
+        self.assertEqual(self.partner.address_get(["delivery"])["delivery"], company_address.id)
+        contact_address = self.env["res.partner"].create({
+            **self.dummy_partner_address_values,
+            "name": "Work",
+            "type": "delivery",
+            "parent_id": self.partner.id,
+        })
+        self.assertEqual(self.partner.address_get(["delivery"])["delivery"], contact_address.id)
+
     @skip("To improve later to adapt for Click&Collect")
     def test_warehouse_is_not_reset_on_public_user_checkout(self):
         warehouse_2 = self._create_warehouse()
