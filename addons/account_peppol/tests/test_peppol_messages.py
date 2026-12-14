@@ -53,7 +53,7 @@ class TestPeppolMessageCommon(TestAccountMoveSendCommon):
             'country_id': cls.env.ref('base.be').id,
             'invoice_sending_method': 'peppol',
             'peppol_eas': '0208',
-            'peppol_endpoint': '3141592654',
+            'peppol_endpoint': '0314159265',
         }, {
             'name': 'Molly',
             'city': 'Namur',
@@ -61,7 +61,7 @@ class TestPeppolMessageCommon(TestAccountMoveSendCommon):
             'country_id': cls.env.ref('base.be').id,
             'invoice_sending_method': 'peppol',
             'peppol_eas': '0208',
-            'peppol_endpoint': '2718281828',
+            'peppol_endpoint': '0271828182',
         }])
 
         cls.env['res.partner.bank'].create({
@@ -122,11 +122,11 @@ class TestPeppolMessageCommon(TestAccountMoveSendCommon):
                     },
                 }
                 return response
-            if peppol_identifier.endswith('3141592654'):
+            if peppol_identifier.endswith('0314159265'):
                 response.status_code = 404
                 response.json = lambda: {"error": {"code": "NOT_FOUND", "message": "no naptr record", "retryable": False}}
                 return response
-            if peppol_identifier.endswith('2718281828'):
+            if peppol_identifier.endswith('0271828182'):
                 response.status_code = 200
                 response.json = lambda: {
                     "result": {
@@ -469,12 +469,12 @@ class TestPeppolMessage(TestPeppolMessageCommon):
                 'peppol_endpoint': '0477472701',
             }])
 
-        new_partner.peppol_endpoint = '3141592654'
+        new_partner.peppol_endpoint = '0314159265'
         self.assertRecordValues(
             new_partner, [{
                 'peppol_verification_state': 'not_valid',
                 'peppol_eas': '0208',
-                'peppol_endpoint': '3141592654',
+                'peppol_endpoint': '0314159265',
             }])
 
         # the participant exists on the network but cannot receive XRechnung

@@ -3,6 +3,7 @@
 from contextlib import contextmanager
 from unittest.mock import patch
 
+from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.addons.account_edi_ubl_cii.models.account_edi_common import EAS_MAPPING
@@ -109,3 +110,16 @@ class TestAccountUblCii(AccountTestInvoicingCommon):
             self.assertEqual(partner_au._get_suggested_ubl_cii_edi_format(), 'cii')  # AU matches 2 formats but 'cii' has a lower sequence
             self.assertEqual(partner_nz._get_suggested_ubl_cii_edi_format(), 'peppol')
             self.assertFalse(partner_be._get_suggested_ubl_cii_edi_format())
+
+    def test_peppol_endpoint_be_enterprise_number(self):
+        # [IBR-113] (PINT 1.1.4) / [PEPPOL-COMMON-R043]: a Belgian enterprise number starts with 0 or 1.
+        partner = self.env['res.partner'].create({
+            'name': "BE partner",
+            'country_id': self.env.ref('base.be').id,
+            'peppol_eas': '0208',
+            'peppol_endpoint': '0477472701',
+        })
+        partner.peppol_endpoint = '1477472701'
+        for wrong_endpoint in ('2477472701', '047747270', '04774727011'):
+            with self.subTest(endpoint=wrong_endpoint), self.assertRaises(ValidationError):
+                partner.peppol_endpoint = wrong_endpoint
