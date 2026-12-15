@@ -549,24 +549,23 @@ export class PosStore extends WithLazyGetterTrap {
             return;
         }
 
+        let dialogProps = {
+            title: _t("Closing Session"),
+            body: _t("The session is being closed by another user. Reload this page to continue."),
+        };
         try {
             const paidOrderNotSynced = this.models["pos.order"].filter(
                 (order) => order.state === "paid" && order.isUnsyncedPaid
             );
             this.addPendingOrder(paidOrderNotSynced.map((o) => o.id));
             await this.syncAllOrders({ throw: true });
-
-            this.dialog.add(AlertDialog, {
-                title: _t("Closing Session"),
-                body: _t("The session is being closed by another user. The page will be reloaded."),
-            });
         } catch {
-            this.dialog.add(AlertDialog, {
+            dialogProps = {
                 title: _t("Oh snap !"),
                 body: _t(
-                    "An error occurred while closing the session. But don't worry, unsynced orders will be available in the next session.\nThe page will now, be reloaded."
+                    "An error occurred while closing the session. But don't worry, unsynced orders will be available in the next session.\nReload this page to continue."
                 ),
-            });
+            };
         } finally {
             // All orders saved on the server should be cancelled by the device that closes
             // the session. If some orders are not cancelled, we need to cancel them here.
@@ -577,11 +576,14 @@ export class PosStore extends WithLazyGetterTrap {
                 }
             }
             this.session.state = "closed";
+            // Reloading every device at once makes them race to open the next session,
+            // so the reload is left to the user and happens however the dialog is closed.
+            this.dialog.add(
+                AlertDialog,
+                { ...dialogProps, confirmLabel: _t("Reload") },
+                { onClose: () => location.reload() }
+            );
         }
-
-        setTimeout(() => {
-            window.location.reload();
-        }, 3000);
     }
 
     checkPreviousLoggedCashier() {
