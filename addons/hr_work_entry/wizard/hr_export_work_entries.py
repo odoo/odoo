@@ -35,18 +35,26 @@ class HrExportWorkEntries(models.TransientModel):
     period_start = fields.Date('Period Start', compute='_compute_period_dates', store=True, readonly=False)
     period_stop = fields.Date('Period Stop', compute='_compute_period_dates', store=True, readonly=False)
 
-    @api.model
-    def default_get(self, fields):
-        res = super().default_get(fields)
-        active_employees = self.env.context.get('active_ids', None)
-        period_start, period_stop = self._get_default_period_dates(res)
-        lines = self._get_eligible_employee_lines(
-            active_employees,
-            period_start=period_start,
-            period_stop=period_stop,
-        )
-        res['eligible_employee_line_ids'] = lines
+    @api.model_create_multi
+    def create(self, vals_list):
+        exports = super().create(vals_list)
+        exports._update_eligible_employee_lines()
+        return exports
+
+    def write(self, vals):
+        res = super().write(vals)
+        if {'reference_year', 'reference_month', 'period_start', 'period_stop'} & set(vals):
+            self._update_eligible_employee_lines()
         return res
+
+    def _update_eligible_employee_lines(self):
+        """Rebuild the eligible employees from the exported period."""
+        for export in self:
+            export.eligible_employee_line_ids = export._get_eligible_employee_lines(
+                self.env.context.get('active_ids'),
+                period_start=export.period_start,
+                period_stop=export.period_stop,
+            )
 
     def _get_default_period_dates(self, default_values):
         reference_year = default_values.get('reference_year') or fields.Date.today().year
@@ -181,7 +189,7 @@ class HrExportEmployee(models.TransientModel):
     employee_id = fields.Many2one('hr.employee', required=True, ondelete='cascade', check_company=True)
     version_ids = fields.Many2many('hr.version', compute="_compute_version_ids", store=True, required=True, ondelete='cascade', readonly=False)
 
-    @api.depends('employee_id')
+    @api.depends('employee_id', 'export_id.period_start', 'export_id.period_stop')
     def _compute_version_ids(self):
         for export, lines in self.grouped('export_id').items():
             contracts_by_employee = export._get_contracts_by_employee(employee_ids=lines.employee_id.ids)

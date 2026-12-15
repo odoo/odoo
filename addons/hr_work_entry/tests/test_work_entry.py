@@ -4,6 +4,7 @@ from datetime import date, datetime, UTC
 from zoneinfo import ZoneInfo
 
 from dateutil.relativedelta import relativedelta
+from freezegun import freeze_time
 
 from odoo.tests.common import tagged
 from odoo.addons.hr_work_entry.tests.common import TestWorkEntryBase
@@ -543,3 +544,29 @@ class TestWorkEntry(TestWorkEntryBase):
         })
         self.assertIn(amendment, employee_line.version_ids)
         self.assertIn(self.richard_emp._get_version(date(2024, 6, 1)), employee_line.version_ids)
+
+    def test_export_work_entries_employees_of_the_selected_month(self):
+        """The employees eligible for the export are the ones employed during the
+        exported month, not the ones employed during the current month."""
+        with freeze_time('2026-12-15'):
+            leaver = self.env['hr.employee'].create({
+                'name': 'Leaver',
+                'wage': 5000.0,
+                'employee_type_id': self.env.ref('hr.contract_type_employee').id,
+                'date_version': date(2026, 1, 1),
+                'contract_date_start': date(2026, 1, 1),
+                'contract_date_end': date(2026, 9, 30),
+            })
+            export = self.env['hr.export.work.entries'].create({
+                'reference_year': 2026,
+                'reference_month': '9',
+            })
+            self.assertIn(
+                leaver, export.eligible_employee_line_ids.employee_id,
+                "An employee whose contract covers the exported month must be listed",
+            )
+            # Changing the month of an existing export must update the employees too
+            export.write({'reference_month': '12'})
+            self.assertNotIn(leaver, export.eligible_employee_line_ids.employee_id)
+            export.write({'reference_month': '9'})
+            self.assertIn(leaver, export.eligible_employee_line_ids.employee_id)
