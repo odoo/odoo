@@ -53,7 +53,7 @@ class ResDeviceLog(models.Model):
     mfa_method = fields.Char('Second Factor')
     mfa_detail = fields.Char('Second Factor Details')
 
-    _composite_idx = models.Index('(session_identifier, ip_address, user_agent, id) WHERE revoked IS NOT TRUE')
+    _composite_idx = models.Index('(user_id, session_identifier, ip_address, user_agent, id) WHERE revoked IS NOT TRUE')
     _revoked_idx = models.Index('(revoked) WHERE revoked IS NOT TRUE')
 
     @api.model
@@ -321,16 +321,20 @@ class ResSession(models.Model):
             session.is_current = session.session_identifier == session_identifier
 
     def _compute_session_info(self):
-        session_map = {}
-        for session_identifier, device_line_ids in self.env['res.device']._read_group(
-            domain=[('session_identifier', 'in', self.mapped('session_identifier'))],
-            groupby=['session_identifier'],
-            aggregates=['id:recordset'],
-        ):
-            session_map[session_identifier] = device_line_ids.sorted('last_activity', reverse=True)
+        devices = self.env['res.device'].search_fetch(
+            [
+                ('session_identifier', 'in', self.mapped('session_identifier')),
+                ('user_id', 'in', self.user_id.ids),
+            ],
+            ['session_identifier', 'user_id', 'ip_address', 'user_agent', 'country', 'city', 'first_activity'],
+            order='last_activity DESC, id DESC',
+        )
+        devices_by_session = devices.grouped(
+            lambda device: (device.user_id.id, device.session_identifier)
+        )
 
         for session in self:
-            device_ids = session_map[session.session_identifier]
+            device_ids = devices_by_session[session.user_id.id, session.session_identifier]
             session.device_ids = device_ids
 
             # If a `res.session` record exists, there is at least one `res.device` record
@@ -366,31 +370,33 @@ class ResSession(models.Model):
         #   most recent device, but the min of `first_activity` must be retrieve
         #   from all devices in the session.
         # - `id` is not aggregated, we can use the `id` of the underlying table
-        #   as an index (`res.device` --> `res.device.log`).
+        #   as an index.
         # - The aggregated fields will be computed (this is because the most
         #   recent log may not correspond to the current device, the latter to
         #   be used for a good user experience).
         return SQL("""
             SELECT
-                D1.id,
-                D1.session_identifier,
-                D1.user_id,
-                D1.auth_method,
-                D1.auth_detail,
-                D1.mfa_method,
-                D1.mfa_detail,
-                D1.last_activity,
-                D1.revoked
-            FROM res_device D1
+                L1.id,
+                L1.session_identifier,
+                L1.user_id,
+                L1.auth_method,
+                L1.auth_detail,
+                L1.mfa_method,
+                L1.mfa_detail,
+                L1.last_activity,
+                L1.revoked
+            FROM res_device_log L1
             WHERE
-                NOT ( EXISTS (
+                L1.revoked IS NOT TRUE
+                AND NOT ( EXISTS (
                     SELECT 1
                     FROM
-                        res_device D2
+                        res_device_log L2
                     WHERE
-                        D2.user_id = D1.user_id
-                        AND D2.session_identifier = D1.session_identifier
-                        AND D2.id > D1.id
+                        L2.user_id = L1.user_id
+                        AND L2.session_identifier = L1.session_identifier
+                        AND L2.id > L1.id
+                        AND L2.revoked IS NOT TRUE
                 ))
         """)
 
