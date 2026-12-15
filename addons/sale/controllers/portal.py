@@ -304,6 +304,8 @@ class PaymentPortal(payment_portal.PaymentPortal):
         except AccessError:
             raise ValidationError(_("The access token is invalid."))
 
+        self._validate_order_for_portal_payment(order_sudo)
+
         kwargs.update({
             'reference_prefix': None,  # Allow the reference to be computed based on the order
             'partner_id': order_sudo.partner_invoice_id.id,
@@ -315,6 +317,10 @@ class PaymentPortal(payment_portal.PaymentPortal):
         )
 
         return tx_sudo._get_processing_values()
+
+    def _validate_order_for_portal_payment(self, order_sudo):
+        """Hook for checking that the order can be paid from the customer portal."""
+        return
 
     # Payment overrides
 
