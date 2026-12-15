@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates>
     <t t-name="l10n_in.hsnAutoComplete">
+        <t t-if="this.props.readonly">
+            <span t-out="this.formattedValue"/>
+        </t>
         <AutoComplete
+            t-else=""
             value="this.props.record.data[this.props.name] || ''"
             sources="this.sources"
             input="this.inputRef"
