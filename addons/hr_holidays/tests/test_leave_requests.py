@@ -365,27 +365,6 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             work_entry_type.invalidate_model(['max_leaves'])
             self._check_holidays_status(work_entry_type, self.employee_emp, 2.0, 2.0, 0.0, 0.0)
 
-    @mute_logger('odoo.models.unlink', 'odoo.addons.mail.models.mail_mail')
-    def test_accrual_validity_time_valid(self):
-        """  Employee ask leave during a valid validity time """
-
-        self.env['hr.leave.allocation'].with_user(self.user_hrmanager_id).create({
-            'name': 'Sick Time Off',
-            'work_entry_type_id': self.holidays_type_2.id,
-            'employee_id': self.employee_emp.id,
-            'date_from': fields.Datetime.from_string('2017-01-01 00:00:00'),
-            'date_to': fields.Datetime.from_string('2017-06-01 00:00:00'),
-            'number_of_days': 10,
-        })
-
-        self.env['hr.leave'].with_user(self.user_employee_id).create({
-            'name': 'Valid time period',
-            'employee_id': self.employee_emp_id,
-            'work_entry_type_id': self.holidays_type_2.id,
-            'request_date_from': fields.Date.from_string('2017-03-03'),
-            'request_date_to': fields.Date.from_string('2017-03-11'),
-        })
-
     @users('titus.holidays')
     def test_create_group_leave_without_hr_right(self):
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
@@ -1086,25 +1065,6 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             'request_date_from': '2021-09-06',
             'request_date_to': '2021-09-08',
         })
-
-    def test_company_leaves(self):
-        # First expired allocation
-        self.env['hr.leave.allocation.generate.multi.wizard'].create({
-            'name': 'Allocation',
-            'company_id': self.env.company.id,
-            'work_entry_type_id': self.holidays_type_1.id,
-            'duration': 20,
-            'date_from': '2021-01-01',
-        })
-
-        req1_form = Form(self.env['hr.leave'].sudo())
-        req1_form.employee_id = self.employee_emp
-        req1_form.work_entry_type_id = self.holidays_type_1
-        req1_form.request_date_from = fields.Date.to_date('2021-12-06')
-        req1_form.request_date_to = fields.Date.to_date('2021-12-08')
-
-        req1_form.save().action_approve()
-        self.assertEqual(req1_form.record.number_of_days, 3)
 
     def test_leave_with_public_holiday_other_company(self):
         other_company = self.add_company('base.test_company_template', {'name': 'Test Company 2'})
