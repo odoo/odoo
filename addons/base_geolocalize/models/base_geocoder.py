@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import logging
+import math
 import time
 
 from odoo import api, fields, models, modules, tools, _
@@ -8,6 +9,8 @@ from odoo.http import request
 
 
 _logger = logging.getLogger(__name__)
+
+EARTH_RADIUS_KM = 6371
 
 
 def get_google_map_api_key(env):
@@ -43,6 +46,27 @@ class BaseGeocoder(models.AbstractModel):
         if not prov_id or not provider.exists():
             provider = self.env['base.geo_provider'].search([], limit=1)
         return provider
+
+    @api.model
+    def _get_distance(self, lat1, lon1, lat2, lon2):
+        """ Return the straight-line distance between two points, using the Haversine formula.
+
+        See https://en.wikipedia.org/wiki/Haversine_formula.
+
+        :param float lat1: The latitude of the first point, in degrees.
+        :param float lon1: The longitude of the first point, in degrees.
+        :param float lat2: The latitude of the second point, in degrees.
+        :param float lon2: The longitude of the second point, in degrees.
+        :return: The distance in km.
+        :rtype: float
+        """
+        dlat = math.radians(lat2 - lat1)
+        dlon = math.radians(lon2 - lon1)
+        arcsin = (
+            math.sin(dlat / 2) ** 2
+            + math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) * math.sin(dlon / 2) ** 2
+        )
+        return 2 * EARTH_RADIUS_KM * math.atan2(math.sqrt(arcsin), math.sqrt(1 - arcsin))
 
     @api.model
     def geo_query_address(self, street=None, zip=None, city=None, state=None, country=None):
