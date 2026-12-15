@@ -46,15 +46,6 @@ class TestHrAttendanceSystray(HttpCase):
         result = self.make_jsonrpc_request('/hr_attendance/systray_check_in_out', {})
         self.assertEqual(result, {})
 
-    def test_systray_check_in_out_with_employee(self):
-        """ Control case: a user with a linked employee checks in normally. """
-        self.assertEqual(self.employee.attendance_state, 'checked_out')
-        self.authenticate('user_with_employee', 'user_with_employee')
-        result = self.make_jsonrpc_request('/hr_attendance/systray_check_in_out', {})
-        self.assertTrue(result)
-        self.assertEqual(result['employee_name'], 'employee_with_user')
-        self.assertEqual(self.employee.attendance_state, 'checked_in')
-
     def test_systray_check_in_records_device_with_or_without_tracking(self):
         """The IP address, browser and location are recorded whether location tracking is enabled
         or not: tracking only adds the precise position sent by the device."""

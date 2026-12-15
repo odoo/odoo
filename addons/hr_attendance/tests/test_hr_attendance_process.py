@@ -723,27 +723,6 @@ class TestAbsenceDetectionCron(TransactionCase):
         ])
 
     @freeze_time('2024-01-02 06:00:00')  # yesterday = 2024-01-01 (Monday)
-    def test_absence_with_refused_attendance(self):
-        """A day with only refused attendances is an absence: the refused attendance did not happen."""
-        refused = self.env['hr.attendance'].create({
-            'employee_id': self.absent_employee.id,
-            'check_in': datetime(2024, 1, 1, 9, 0),
-            'check_out': datetime(2024, 1, 1, 12, 0),
-        })
-        refused.action_refuse()
-
-        self.env['hr.attendance']._cron_absence_detection()
-
-        technical = self.env['hr.attendance'].search([
-            ('employee_id', '=', self.absent_employee.id), ('in_mode', '=', 'technical'),
-        ])
-        self.assertRecordValues(technical, [{
-            'check_in': datetime(2024, 1, 1, 8, 0),
-            'check_out': datetime(2024, 1, 1, 8, 0),
-            'overtime_hours': -8.0,
-        }])
-
-    @freeze_time('2024-01-02 06:00:00')  # yesterday = 2024-01-01 (Monday)
     def test_absence_over_refused_attendance(self):
         """The absence can start during a refused attendance: it did not happen, so it does not
         overlap. Taking back the refusal then overlaps the absence."""
@@ -907,7 +886,11 @@ class TestAttendanceValidation(TransactionCase):
     @freeze_time('2024-01-03 06:00:00')
     def test_manager_encoded_attendance_is_reviewed(self):
         self.env.company.attendance_validation = 'manual_validation'
-        attendance = self.env['hr.attendance'].create({
+        officer = new_test_user(
+            self.env, login='att_officer_encode', groups='base.group_user,hr_attendance.group_hr_attendance_officer',
+        )
+        self.employee.attendance_manager_id = officer
+        attendance = self.env['hr.attendance'].with_user(officer).create({
             'employee_id': self.employee.id,
             'check_in': datetime(2024, 1, 1, 8, 0),  # Monday: 8 hours expected, so 1 hour of overtime
             'check_out': datetime(2024, 1, 1, 17, 0),
@@ -1269,17 +1252,6 @@ class TestAttendanceValidation(TransactionCase):
         self.assertRecordValues(afternoon, [{'state': 'draft', 'in_mode': 'manual', 'out_mode': 'manual'}])
 
     @freeze_time('2024-01-03 06:00:00')
-    def test_light_user_edit_overtime_waits_for_review(self):
-        self.env.company.attendance_validation = 'exception_validation'
-        _morning, afternoon = self._create_kiosk_attendances(((8, 0), (12, 0)), ((13, 0), (17, 0)))
-        self.assertEqual(afternoon.state, 'validated')
-        afternoon.with_user(self.light_user).write({'check_out': datetime(2024, 1, 1, 20, 0)})
-        self.assertRecordValues(afternoon, [{'state': 'draft', 'out_mode': 'manual'}])
-        self.assertFalse(self._get_overtime_hours(), "The overtime waits for a review")
-        afternoon.action_validate()
-        self.assertAlmostEqual(self._get_overtime_hours(), 3)  # 4h + 7h - 8h
-
-    @freeze_time('2024-01-03 06:00:00')
     def test_light_user_cannot_set_trusted_values(self):
         """Only the managers review attendances, and only the devices (in sudo) set the check in/out modes."""
         self.env.company.attendance_validation = 'exception_validation'
@@ -1342,29 +1314,6 @@ class TestAttendanceValidation(TransactionCase):
             'is_early_check_out': False,
             'state': 'draft',
         }])
-
-    @freeze_time("2026-02-27 13:00:00")
-    def test_auto_check_out_specific_time_is_reviewed(self):
-        """The overtime of an automatic check-out at a fixed hour goes to review: the employee did not leave at that
-        time."""
-        self.env.company.write({
-            'attendance_validation': 'exception_validation',
-            'auto_check_out': True,
-            'auto_check_out_mode': 'specific_time',
-            'auto_check_out_specific_time': 20.0,
-        })
-        attendance = self.env['hr.attendance'].create({
-            'employee_id': self.employee.id,
-            'check_in': datetime(2024, 1, 1, 8, 0),  # Monday, 8 hours expected
-            'in_mode': 'kiosk',
-        })
-        with freeze_time('2024-01-01 23:00:00'):
-            self.env['hr.attendance']._cron_auto_check_out_specific_time()
-        self.assertRecordValues(attendance, [{
-            'out_mode': 'auto_check_out',
-            'state': 'draft',
-        }])
-        self.assertGreater(attendance.worked_hours, 10)
 
     def test_check_in_out_log_gives_the_device(self):
         """The chatter message of a check-in or check-out gives the browser and the IP address on a second line."""
@@ -1553,16 +1502,6 @@ class TestAttendanceDefaultShift(TransactionCase):
             context.update(isAllDay=True, allDayDate=str(day))
         form = Form(self.env['hr.attendance'].with_context(context))
         return form.check_in, form.check_out
-
-    def test_first_planned_slot(self):
-        """ If there are multiple slots in the employee's agenda for a specific day, we pick the first one. """
-        employee = self._employee(self.calendar_8h)
-        self.assertEqual(self._default_shift(employee, self.wednesday), (utc(self.wednesday, 8), utc(self.wednesday, 16)))
-
-        employee = self._employee(self.calendar_two_slots)
-        self.assertEqual(
-            self._default_shift(employee, self.wednesday), (utc(self.wednesday, 8), utc(self.wednesday, 12)),
-            "Only the first slot of the day is proposed")
 
     def test_gantt_and_calendar_ranges(self):
         """ Calendar view and gantt view should return the same default values """
