@@ -9,6 +9,13 @@ from odoo.addons.mail.tools.store_handler import store_handler
 
 
 class DiscussMessagingMenuController(WebclientController):
+    def _get_self_pinned_channel_ids(self):
+        # sudo: discuss.channel.member - only the user's own members, for performance: the
+        # channels are then searched with their access rules.
+        return self.env["discuss.channel.member"].sudo().search_fetch(
+            [("is_self", "=", True), ("is_pinned", "=", True)], ["channel_id"],
+        ).channel_id.ids
+
     def _get_menu_tab_domain(self, tab_id):
         match tab_id:
             case "notification":
@@ -17,25 +24,18 @@ class DiscussMessagingMenuController(WebclientController):
                     "!=",
                     "discuss.channel",
                 )
+            case "all":
+                return Domain("id", "in", self._get_self_pinned_channel_ids())
             case "chat":
-                # sudo: discuss.channel.member - only the user's own members, for performance:
-                # the channels are then searched with their access rules.
-                pinned_channel_ids = self.env["discuss.channel.member"].sudo().search_fetch(
-                    [("is_self", "=", True), ("is_pinned", "=", True)],
-                ).channel_id.ids
                 return Domain(
                     [
                         ("channel_type", "in", ["chat", "group"]),
                         ("default_display_mode", "!=", "video_full_screen"),
-                        ("id", "in", pinned_channel_ids),
+                        ("id", "in", self._get_self_pinned_channel_ids()),
                     ],
                 )
             case "channel":
-                # sudo: discuss.channel.member - only the user's own members, for performance:
-                # the channels are then searched with their access rules.
-                channel_ids = self.env["discuss.channel.member"].sudo().search_fetch(
-                    [("is_self", "=", True), ("is_pinned", "=", True)],
-                ).channel_id.ids
+                channel_ids = self._get_self_pinned_channel_ids()
                 if self.env.user._is_internal():
                     # sudo: mail.message - only the user's own unread notifications (needaction = True)
                     groups = self.env["mail.message"].sudo()._read_group(
@@ -49,11 +49,6 @@ class DiscussMessagingMenuController(WebclientController):
                     channel_ids += [res_id for [res_id] in groups]
                 return Domain("channel_type", "=", "channel") & Domain("id", "in", channel_ids)
             case "meeting":
-                # sudo: discuss.channel.member - only the user's own members, for performance:
-                # the channels are then searched with their access rules.
-                pinned_channel_ids = self.env["discuss.channel.member"].sudo().search_fetch(
-                    [("is_self", "=", True), ("is_pinned", "=", True)],
-                ).channel_id.ids
                 is_video_full_screen = Domain(
                     "default_display_mode",
                     "=",
@@ -61,13 +56,15 @@ class DiscussMessagingMenuController(WebclientController):
                 ) | Domain("parent_channel_id.default_display_mode", "=", "video_full_screen")
                 return (
                     Domain("channel_type", "=", "group")
-                    & Domain("id", "in", pinned_channel_ids)
+                    & Domain("id", "in", self._get_self_pinned_channel_ids())
                     & is_video_full_screen
                 )
             case _:
                 return super()._get_menu_tab_domain(tab_id)
 
     def _get_menu_tab_filter_domain(self, tab_id, filter_id):
+        if tab_id == "all" and filter_id.startswith("all_hidden_types:"):
+            return Domain("channel_type", "not in", filter_id.split(":")[1].split(","))
         match (tab_id, filter_id):
             case ("chat", "chat_unread"):
                 return Domain("self_member_id.is_unread", "=", True)

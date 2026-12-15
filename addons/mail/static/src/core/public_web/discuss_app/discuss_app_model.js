@@ -30,7 +30,7 @@ export class DiscussApp extends Record {
             this.store.MessagingMenuUIState.get("discuss.sidebar") ??
             this.store.MessagingMenuUIState.insert({
                 id: "discuss.sidebar",
-                activeTab: this.store.inPublicPage ? MENU_TABS.CHANNEL : MENU_TABS.CHAT,
+                activeTab: this.store.inPublicPage ? MENU_TABS.CHANNEL : MENU_TABS.ALL,
             })
     );
     isActive = false;
