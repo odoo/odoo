@@ -65,11 +65,11 @@ const messagingMenuModelPatch = {
                         title: _t("No Livechat Session!"),
                         subtitle: _t("Engage with visitors to convert leads or offer services."),
                         action:
-                            this.store.env.services.action && !isInLivechatChannel
+                            this.store.action && !isInLivechatChannel
                                 ? {
                                       text: _t("Connect"),
                                       onClick: () =>
-                                          this.store.env.services.action.doAction(
+                                          this.store.action.doAction(
                                               "im_livechat.im_livechat_channel_action"
                                           ),
                                   }
@@ -92,7 +92,7 @@ const messagingMenuModelPatch = {
                             : []),
                     ],
                     actions:
-                        this.store.has_access_livechat && this.store.env.services.action
+                        this.store.has_access_livechat && this.store.action
                             ? [
                                   {
                                       id: "livechat_channels",
@@ -124,7 +124,7 @@ const messagingMenuModelPatch = {
         });
     },
     async openLivechatChannels() {
-        const actionService = this.store.env.services.action;
+        const actionService = this.store.action;
         const action = await actionService.loadAction("im_livechat.im_livechat_channel_action");
         actionService.doAction({
             ...action,

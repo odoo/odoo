@@ -1031,8 +1031,7 @@ services.add(StorePlugin);
  * -----------------------------------------------------------------------------
  */
 export const storeService = {
-    // "bus_service" only makes the store start after "action", which computes read once.
-    dependencies: ["bus_service", "discuss.upgrade"],
+    dependencies: ["discuss.upgrade"],
     /**
      * @returns {import("models").Store}
      */
