@@ -8,6 +8,10 @@
                 <span t-if="this.showPrice" t-out="this.price" class="o_product_catalog_price fw-bold me-4"/>
             </div>
             <span t-if="this.displayPriceByProductUoM" class="d-flex text-muted small" t-out="`${this.productUnitPrice}/${this.props.productUomDisplayName}`"/>
+            <span
+                t-if="this.props.baseUnitCount" class="d-flex text-muted small"
+                t-out="`${this.baseUnitPrice}/${this.props.baseUnitName}`"
+            />
         </Portal>
         <div
             t-if="this.props.readOnly and this.props.warning"
