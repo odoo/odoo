@@ -332,7 +332,6 @@ class TestLoyalty(TestSaleCouponCommon):
                 "name": "Coupon Program",
                 "program_type": "coupons",
                 "trigger": "with_code",
-                "applies_on": "both",
                 "reward_ids": [
                     Command.create({
                         "reward_type": "discount",
@@ -1441,7 +1440,6 @@ class TestLoyalty(TestSaleCouponCommon):
             "name": "Loyalty Program",
             "program_type": "promotion",
             "trigger": "auto",
-            "applies_on": "both",
             "rule_ids": [
                 Command.create({
                     "reward_point_mode": "unit",
@@ -1517,7 +1515,7 @@ class TestLoyalty(TestSaleCouponCommon):
         self.assertEqual(program.partner_ids, self.partner)
 
         other_order = self._create_so(
-            order_line=[Command.create({"product_id": self.product_a.id})],
+            order_line=[Command.create({"product_id": self.product_a.id})]
         )
         with self.assertRaises(ValidationError):
             self._apply_promo_code(other_order, "WELCOME")

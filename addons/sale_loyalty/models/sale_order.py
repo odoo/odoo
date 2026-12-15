@@ -1320,13 +1320,8 @@ class SaleOrder(models.Model):
                         ("partner_id", "=", self.partner_id.id),
                         ("points", ">", 0),
                     ],
-                    Domain.OR([
-                        [("program_id.program_type", "=", "ewallet")],
-                        Domain.AND([
-                            [("program_id.program_type", "=", "loyalty")],
-                            [("program_id.applies_on", "!=", "current")],
-                        ]),
-                    ]),
+                    [("program_id.program_type", "in", ("ewallet", "loyalty"))],
+                    [("program_id.applies_on", "!=", "current")],
                 ])
             )
             if loyalty_cards:

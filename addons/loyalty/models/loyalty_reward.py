@@ -101,9 +101,6 @@ class LoyaltyReward(models.Model):
     discount_product_tag_id = fields.Many2one(
         string="Discounted Prod. Tag", comodel_name="product.tag"
     )
-    all_discount_product_ids = fields.Many2many(
-        comodel_name="product.product", compute="_compute_all_discount_product_ids"
-    )  # TODO(loti): only used in POS.
     discount_max_amount = fields.Monetary(
         string="Max Discount",
         help="This is the max amount this reward may discount, leave to 0 for no limit.",
@@ -164,27 +161,6 @@ class LoyaltyReward(models.Model):
             domain &= Domain(ast.literal_eval(self.discount_product_domain))
         return domain
 
-    @api.depends(
-        "discount_product_ids",
-        "discount_product_category_id",
-        "discount_product_tag_id",
-        "discount_product_domain",
-    )
-    def _compute_all_discount_product_ids(self):
-        compute_all_discount_product = (
-            self
-            .env["ir.config_parameter"]
-            .sudo()
-            .get_bool("loyalty.compute_all_discount_product_ids", True)
-        )
-        for reward in self:
-            if compute_all_discount_product:
-                reward.all_discount_product_ids = self.env["product.product"].search(
-                    reward._get_discount_product_domain()
-                )
-            else:
-                reward.all_discount_product_ids = self.env["product.product"]
-
     @api.depends("reward_product_id", "reward_product_tag_id", "reward_type")
     def _compute_multi_product(self):
         for reward in self:
@@ -204,7 +180,10 @@ class LoyaltyReward(models.Model):
         "discount",
         "currency_id",
         "discount_applicability",
-        "all_discount_product_ids",
+        "discount_product_ids",
+        "discount_product_category_id",
+        "discount_product_tag_id",
+        "discount_product_domain",
     )
     def _compute_description(self):
         for reward in self:

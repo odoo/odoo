@@ -227,6 +227,16 @@ class LoyaltyProgram(models.Model):
         if any(not program.reward_ids for program in self):
             raise ValidationError(self.env._("A program must have at least one reward."))
 
+    @api.constrains("program_type", "applies_on")
+    def _check_applies_on_both(self):
+        if any(p.applies_on == "both" and p.program_type != "loyalty" for p in self):
+            raise ValidationError(
+                self.env._(
+                    "Points may only be used on both current and future orders for Loyalty"
+                    " Cards programs."
+                )
+            )
+
     def _compute_total_order_count(self):
         self.total_order_count = 0
 
@@ -279,10 +289,11 @@ class LoyaltyProgram(models.Model):
     @api.depends("program_type", "applies_on")
     def _compute_is_nominative(self):
         for program in self:
-            # TODO(loti): I don't get this condition. True if ewallet or loyalty card (future or
-            # both). I feel like we could write it in a more obvious way.
-            program.is_nominative = program.applies_on == "both" or (
-                program.program_type in ("ewallet", "loyalty") and program.applies_on == "future"
+            # eWallets and loyalty cards are tied to a specific customer, unless restricted to
+            # the current order only. `_check_applies_on_both` guarantees no other program type
+            # can apply on both current and future orders, so this covers every case.
+            program.is_nominative = (
+                program.program_type in ("ewallet", "loyalty") and program.applies_on != "current"
             )
 
     @api.depends("program_type")

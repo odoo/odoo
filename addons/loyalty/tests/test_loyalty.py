@@ -243,7 +243,7 @@ class TestLoyalty(TransactionCase):
         """
         program = self.env["loyalty.program"].create({
             "name": "Test Program",
-            "is_nominative": True,
+            "program_type": "loyalty",
             "applies_on": "both",
         })
 
