@@ -3604,6 +3604,164 @@ class TestMrpOrder(TestMrpCommon, MailCase):
 
         self.assertEqual(mo.move_raw_ids.quantity, 1.25)
 
+    def test_expected_scrap_on_components(self):
+        """
+        The expected scrap percentage of a BoM line increases the quantity to consume
+        of the component (10 units with 20% of scrap -> 12.5 units, of which 2.5 are scrap).
+        The expected scrap quantity of the move follows the quantity to produce of the MO, but
+        doesn't follow edits of the quantity to consume nor of the consumed quantity.
+        """
+        finished, component = self.env['product.product'].create([
+            {'name': 'Finished', 'is_storable': True},
+            {'name': 'Component', 'is_storable': True},
+        ])
+        bom = self.env['mrp.bom'].create({
+            'product_tmpl_id': finished.product_tmpl_id.id,
+            'product_qty': 1,
+            'bom_line_ids': [Command.create({
+                'product_id': component.id,
+                'product_qty': 10,
+                'expected_scrap_percentage': 20,
+            })],
+        })
+        self.assertEqual(bom.bom_line_ids.gross_product_qty, 12.5)
+
+        mo_form = Form(self.env['mrp.production'])
+        mo_form.bom_id = bom
+        mo = mo_form.save()
+        self.assertTrue(mo.has_scrap)
+        self.assertRecordValues(mo.move_raw_ids, [{'product_uom_qty': 12.5, 'scrap_qty': 2.5, 'without_scrap_qty': 10}])
+
+        with Form(mo) as mo_form:
+            mo_form.product_qty = 2
+        self.assertRecordValues(mo.move_raw_ids, [{'product_uom_qty': 25, 'scrap_qty': 5, 'without_scrap_qty': 20}])
+
+        mo.action_toggle_is_locked()
+        with Form(mo) as mo_form:
+            with mo_form.move_raw_ids.edit(0) as raw:
+                raw.product_uom_qty = 30
+        self.assertRecordValues(mo.move_raw_ids, [{'product_uom_qty': 30, 'scrap_qty': 5, 'without_scrap_qty': 25}])
+
+        # In draft, changing the scrap changes the quantity to consume by as much, twice in the same session too
+        with Form(mo) as mo_form:
+            with mo_form.move_raw_ids.edit(0) as raw:
+                raw.scrap_qty = 6
+                raw.scrap_qty = 4
+        self.assertRecordValues(mo.move_raw_ids, [{'product_uom_qty': 29, 'scrap_qty': 4, 'without_scrap_qty': 25}])
+
+        with Form(mo) as mo_form:
+            with mo_form.move_raw_ids.edit(0) as raw:
+                raw.quantity = 15
+        self.assertRecordValues(mo.move_raw_ids, [{'quantity': 15, 'scrap_qty': 4}])
+
+    def test_scrap_on_confirmed_components(self):
+        """
+        Once its MO is confirmed, the scrap of a component is the total of its scrap moves, and the quantity to
+        consume of the component changes by as much as its scrap. The expected scrap of the BoM is a draft scrap
+        move validated with the MO. When the quantity to produce changes, the quantity without scrap and the
+        scrap not scrapped yet follow it, the quantity already scrapped doesn't.
+        """
+        finished, component = self.env['product.product'].create([
+            {'name': 'Finished', 'is_storable': True},
+            {'name': 'Component', 'is_storable': True},
+        ])
+        self.env['stock.quant']._update_available_quantity(component, self.stock_location, 500)
+        bom = self.env['mrp.bom'].create({
+            'product_tmpl_id': finished.product_tmpl_id.id,
+            'product_qty': 1,
+            'bom_line_ids': [Command.create({
+                'product_id': component.id,
+                'product_qty': 10,
+                'expected_scrap_percentage': 20,
+            })],
+        })
+        mo_form = Form(self.env['mrp.production'])
+        mo_form.bom_id = bom
+        mo_form.product_qty = 4
+        mo = mo_form.save()
+        mo.action_confirm()
+        raw = mo.move_raw_ids
+        expected_scrap = raw.scrap_move_ids
+        self.assertRecordValues(raw, [{'product_uom_qty': 50, 'scrap_qty': 10, 'without_scrap_qty': 40}])
+        self.assertRecordValues(expected_scrap, [{'is_expected_scrap': True, 'product_uom_qty': 10, 'quantity': 10, 'state': 'draft'}])
+
+        def declare_scrap(quantity):
+            return self.env['stock.move'].create(dict(
+                raw._prepare_expected_scrap_move_vals(), is_expected_scrap=False, product_uom_qty=quantity, quantity=quantity))
+
+        # A scrap declared and validated right away
+        declared_scrap = declare_scrap(2)
+        declared_scrap._action_scrap()
+        self.assertEqual(declared_scrap.state, 'done')
+        self.assertRecordValues(raw, [{'product_uom_qty': 52, 'scrap_qty': 12, 'without_scrap_qty': 40}])
+
+        # Changing the expected scrap move changes the scrap and the quantity to consume
+        expected_scrap.write({'product_uom_qty': 12, 'quantity': 12})
+        self.assertRecordValues(raw, [{'product_uom_qty': 54, 'scrap_qty': 14, 'without_scrap_qty': 40}])
+
+        # A scrap cancelled before being validated
+        cancelled_scrap = declare_scrap(3)
+        self.assertRecordValues(raw, [{'product_uom_qty': 57, 'scrap_qty': 17, 'without_scrap_qty': 40}])
+        cancelled_scrap._action_cancel()
+        self.assertRecordValues(raw, [{'product_uom_qty': 54, 'scrap_qty': 14, 'without_scrap_qty': 40}])
+
+        # A scrap declared, to be validated with the MO
+        open_scrap = declare_scrap(4)
+        self.assertRecordValues(raw, [{'product_uom_qty': 58, 'scrap_qty': 18, 'without_scrap_qty': 40}])
+
+        # Doubling the quantity to produce doubles the expected scrap, not the other scraps
+        self.env['change.production.qty'].create({'mo_id': mo.id, 'product_qty': 8}).change_prod_qty()
+        self.assertRecordValues(raw, [{'product_uom_qty': 110, 'scrap_qty': 30, 'without_scrap_qty': 80}])
+        self.assertRecordValues(expected_scrap | open_scrap, [
+            {'product_uom_qty': 24, 'quantity': 24},
+            {'product_uom_qty': 4, 'quantity': 4},
+        ])
+
+        # Split 2 + 6: the expected scrap is split, the other scraps stay on the first MO
+        mo, backorder = mo._split_productions({mo: [2, 6]})
+        self.assertRecordValues(raw, [{'product_uom_qty': 32, 'scrap_qty': 12, 'without_scrap_qty': 20}])
+        self.assertRecordValues(raw.scrap_move_ids.sorted('id'), [
+            {'id': expected_scrap.id, 'quantity': 6},
+            {'id': declared_scrap.id, 'quantity': 2},
+            {'id': cancelled_scrap.id, 'quantity': 0},
+            {'id': open_scrap.id, 'quantity': 4},
+        ])
+        self.assertEqual((declared_scrap | cancelled_scrap).mapped('state'), ['done', 'cancel'])
+        backorder_raw = backorder.move_raw_ids
+        self.assertRecordValues(backorder_raw, [{'product_uom_qty': 78, 'scrap_qty': 18, 'without_scrap_qty': 60}])
+        self.assertRecordValues(backorder_raw.scrap_move_ids, [
+            {'is_expected_scrap': True, 'product_uom_qty': 18, 'quantity': 18, 'state': 'draft'},
+        ])
+
+        # The open scraps are validated with the MO, as they are
+        mo_form = Form(mo)
+        mo_form.qty_producing = 2
+        mo = mo_form.save()
+        mo.with_context(skip_consumption=True).button_mark_done()
+        self.assertEqual(mo.state, 'done')
+        self.assertRecordValues(expected_scrap | open_scrap, [
+            {'product_uom_qty': 6, 'quantity': 6, 'state': 'done'},
+            {'product_uom_qty': 4, 'quantity': 4, 'state': 'done'},
+        ])
+        self.assertEqual(len(component.stock_move_ids.filtered(lambda m: m.is_scrap)), 5, "no scrap move should be split")
+        self.assertEqual(raw.scrap_qty, 12)
+
+        # Update BoM: the expected scrap follows the new BoM
+        bom.bom_line_ids.expected_scrap_percentage = 50
+        backorder.action_update_bom()
+        self.assertRecordValues(backorder_raw, [{'product_uom_qty': 120, 'scrap_qty': 60, 'without_scrap_qty': 60}])
+        self.assertRecordValues(backorder_raw.scrap_move_ids, [{'is_expected_scrap': True, 'quantity': 60, 'state': 'draft'}])
+
+        # Cancelling the MO cancels its scrap, the component keeps it in case it's reset to draft
+        backorder.action_cancel()
+        self.assertRecordValues(backorder_raw.scrap_move_ids, [{'state': 'cancel'}])
+        self.assertRecordValues(backorder_raw, [{'state': 'cancel', 'product_uom_qty': 120, 'scrap_qty': 60}])
+        backorder.action_reset_to_draft()
+        self.assertFalse(backorder_raw.scrap_move_ids)
+        self.assertRecordValues(backorder_raw, [{'state': 'draft', 'product_uom_qty': 120, 'scrap_qty': 60, 'without_scrap_qty': 60}])
+        backorder.action_confirm()
+        self.assertRecordValues(backorder_raw.scrap_move_ids, [{'is_expected_scrap': True, 'quantity': 60, 'state': 'draft'}])
+
     def test_clear_finished_move(self):
         """ Test that the finished moves created by the compute are correctly
         erased after changing the finished product"""
