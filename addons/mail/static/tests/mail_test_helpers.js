@@ -1008,7 +1008,7 @@ export async function assertMessagingMenuFilter(filter, filteredNames, allNames)
     await click(`button:text('${filter}')`);
     await waitFor(`button.o-active:text('${filter}'):count(1)`);
     await assertItems(filteredNames);
-    await click("button:text('All')");
+    await click(".o-mail-MessagingMenu-filter:text('All')");
     await waitFor("button.o-active:text('All'):count(1)");
     await assertItems(allNames);
 }

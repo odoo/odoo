@@ -62,6 +62,12 @@ const messagingMenuTabPatch = {
     },
 
     /** @override */
+    get counterFilter() {
+        const menu = this.store.messagingMenu;
+        return menu?.allTab?.eq(this) ? menu.allTabTypesFilter : super.counterFilter;
+    },
+
+    /** @override */
     _computeCounter() {
         if (this.recordType !== "discuss.channel") {
             return super._computeCounter();

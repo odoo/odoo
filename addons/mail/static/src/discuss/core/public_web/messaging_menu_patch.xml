@@ -2,6 +2,29 @@
 <templates xml:space="preserve">
 
 <t t-inherit="mail.MessagingMenu" t-inherit-mode="extension">
+    <xpath expr="//DiscussSearch" position="after">
+        <IsolatedDropdown t-if="this.isAllTab" position="'bottom-end'" menuClass="'o-mail-MessagingMenu-dropdownMenu'">
+            <button class="o-mail-MessagingMenu-allTabTypeFilter btn btn-outline-secondary flex-shrink-0 position-relative rounded-circle" t-att-aria-label="this.allTabTypeFilterTitle" t-att-title="this.allTabTypeFilterTitle">
+                <i class="oi oi-filled" data-icon="filter_alt" role="img"/>
+                <span t-if="this.store.messagingMenu.allTabHiddenChannelTypes.length" class="position-absolute top-0 end-0 p-1 rounded-circle bg-success"/>
+            </button>
+            <t t-set-slot="content">
+                <t t-foreach="this.store.messagingMenu.allTabChannelTypes" t-as="type" t-key="type.id">
+                    <CheckboxItem
+                        class="{ 'o-mail-MessagingMenu-allTabType': true, selected: this.isAllTabTypeShown(type) }"
+                        checked="this.isAllTabTypeShown(type)"
+                        closingMode="'none'"
+                        onSelected="() => this.store.messagingMenu.toggleAllTabChannelType(type.id)"
+                    >
+                        <span class="d-flex align-items-center gap-2">
+                            <i class="oi oi-fw" t-att-class="type.iconClass" t-att-data-icon="type.icon" role="img" aria-hidden="true"/>
+                            <span class="text-truncate" t-out="type.label"/>
+                        </span>
+                    </CheckboxItem>
+                </t>
+            </t>
+        </IsolatedDropdown>
+    </xpath>
     <xpath expr="//MessagingMenuItem[@t-foreach='this.messages()']" position="after">
         <t t-foreach="this.channelSections()" t-as="section" t-key="section.id">
             <t t-if="section.showTitle">

@@ -99,7 +99,7 @@ test("record push: message already read in inbox", async () => {
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.NOTIFICATION);
     await contains(".o-mail-MessageInCard:has(:text('Unread message'))");
-    await click("button:text('All')");
+    await click(".o-mail-MessagingMenu-filter:text('All')");
     await contains(".o-mail-MessageInCard:has(:text('Read message'))");
     patch(parent.document, { hasFocus: () => false });
     patch(window.navigator.serviceWorker, {

@@ -565,7 +565,7 @@ test("sidebar: switching tab re-opens the last conversation of the tab", async (
         },
     ]);
     await start();
-    await openDiscuss();
+    await openDiscuss(MENU_ACTIVE_IDS.CHAT);
     await waitFor(".o-mail-MessagingMenu-tab[data-id=chat].active:count(1)");
     await waitFor(".o-mail-DiscussContent:text(No conversation selected.):count(1)");
     await click(".o-mail-NotificationItem:has(:text('Demo'))");
@@ -907,8 +907,8 @@ test("expanding the collapsed sidebar from another tab keeps the conversation op
 
 test("folding and unfolding the sidebar keeps its search without searching again", async () => {
     const pyEnv = await startServer();
-    // more than a page, so that searching asks the server
-    for (let id = 1; id <= 25; id++) {
+    // more than a page in both the all and channel tabs, so that searching asks the server
+    for (let id = 1; id <= 45; id++) {
         pyEnv["discuss.channel"].create({ name: `General ${id}`, channel_type: "channel" });
     }
     let searchCount = 0;

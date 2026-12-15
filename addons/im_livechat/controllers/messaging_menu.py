@@ -9,13 +9,8 @@ class LivechatMessagingMenuController(DiscussMessagingMenuController):
     def _get_menu_tab_domain(self, tab_id):
         if tab_id != "livechat":
             return super()._get_menu_tab_domain(tab_id)
-        # sudo: discuss.channel.member - only the user's own members, for performance: the
-        # channels are then searched with their access rules.
-        pinned_channel_ids = self.env["discuss.channel.member"].sudo().search_fetch(
-            [("is_self", "=", True), ("is_pinned", "=", True)],
-        ).channel_id.ids
         domain = Domain(
-            [("channel_type", "=", "livechat"), ("id", "in", pinned_channel_ids)],
+            [("channel_type", "=", "livechat"), ("id", "in", self._get_self_pinned_channel_ids())],
         )
         if self.env.user.has_group("im_livechat.im_livechat_group_user"):
             domain |= Domain("livechat_status", "=", "need_help")
