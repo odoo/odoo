@@ -12,7 +12,7 @@ import {
 
 import { browser } from "@web/core/browser/browser";
 import { router } from "@web/core/browser/router";
-import { loadEmoji } from "@web/core/emoji_picker/emoji_picker";
+import { loadEmoji, loader } from "@web/core/emoji_picker/emoji_picker";
 import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
 import { user } from "@web/core/user";
@@ -45,7 +45,8 @@ export class Message extends Record {
     call_history_ids = fields.Many("discuss.call.history");
     richBody = fields.Html("", {
         compute() {
-            if (!this.store.emojiLoader.loaded) {
+            // Only the read through the store is observed: skip it once the emojis are loaded
+            if (!loader.loaded && !this.store.emojiLoader.loaded) {
                 loadEmoji();
             }
             return decorateEmojis(this.body) ?? "";
@@ -53,7 +54,7 @@ export class Message extends Record {
     });
     richTranslationValue = fields.Html("", {
         compute() {
-            if (!this.store.emojiLoader.loaded) {
+            if (!loader.loaded && !this.store.emojiLoader.loaded) {
                 loadEmoji();
             }
             return decorateEmojis(this.translationValue) ?? "";
