@@ -32,8 +32,7 @@ class LoyaltyCard(models.Model):
         default=lambda self: self.env.context.get("active_id", None),
     )
     program_type = fields.Selection(related="program_id.program_type")
-    # TODO probably isn't useful to store this company_id anymore
-    company_id = fields.Many2one(related="program_id.company_id", store=True, precompute=True)
+    company_id = fields.Many2one(related="program_id.company_id")
     currency_id = fields.Many2one(related="program_id.currency_id")
     # Reserved for this partner if non-empty
     partner_id = fields.Many2one(comodel_name="res.partner", index=True)
@@ -179,13 +178,13 @@ class LoyaltyCard(models.Model):
         self.ensure_one()
         default_template = self._get_default_template()
         compose_form = self.env.ref("mail.email_compose_message_wizard_form", False)
-        ctx = dict(
-            default_model="loyalty.card",
-            default_res_ids=self.ids,
-            default_template_id=default_template and default_template.id,
-            default_composition_mode="comment",
-            force_email=True,
-        )
+        ctx = {
+            "default_model": "loyalty.card",
+            "default_res_ids": self.ids,
+            "default_template_id": default_template and default_template.id,
+            "default_composition_mode": "comment",
+            "force_email": True,
+        }
         return {
             "name": self.env._("Compose Email"),
             "type": "ir.actions.act_window",
@@ -205,7 +204,7 @@ class LoyaltyCard(models.Model):
         ):
             return []
         # Ideally one per program, but multiple is supported
-        create_comm_per_program = dict()
+        create_comm_per_program = {}
         for program in self.program_id:
             create_comm_per_program[program] = program.communication_plan_ids.filtered(
                 lambda c: c.trigger == "create"
@@ -237,7 +236,7 @@ class LoyaltyCard(models.Model):
         """
         if self.env.context.get("loyalty_no_mail", False):
             return
-        milestones_per_program = dict()
+        milestones_per_program = {}
         for program in self.program_id:
             milestones_per_program[program] = program.communication_plan_ids.filtered(
                 lambda c: c.trigger == "points_reach"

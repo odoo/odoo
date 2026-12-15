@@ -1,7 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import ast
-import json
 
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
@@ -97,7 +96,7 @@ class LoyaltyReward(models.Model):
         string="Discounted Products", comodel_name="product.product"
     )
     discount_product_category_id = fields.Many2one(
-        string="Discounted Prod. Categories", comodel_name="product.category"
+        string="Discounted Prod. Category", comodel_name="product.category"
     )
     discount_product_tag_id = fields.Many2one(
         string="Discounted Prod. Tag", comodel_name="product.tag"
@@ -105,9 +104,6 @@ class LoyaltyReward(models.Model):
     all_discount_product_ids = fields.Many2many(
         comodel_name="product.product", compute="_compute_all_discount_product_ids"
     )  # TODO(loti): only used in POS.
-    reward_product_domain = fields.Char(
-        compute="_compute_reward_product_domain", store=False
-    )  # TODO(loti): this is weird... Also only used in POS so shouldn't be declared here.
     discount_max_amount = fields.Monetary(
         string="Max Discount",
         help="This is the max amount this reward may discount, leave to 0 for no limit.",
@@ -134,13 +130,9 @@ class LoyaltyReward(models.Model):
         help="These are the products that can be claimed with this rule.",
         comodel_name="product.product",
         compute="_compute_multi_product",
-        search="_search_reward_product_ids",
     )  # TODO(loti): do we really need this field? Can't it be computed "on the go" (same as
-    # discount products and rule products). Where is the search used?
+    # discount products and rule products).
     reward_product_qty = fields.Integer(default=1)
-    reward_product_uom_id = fields.Many2one(
-        comodel_name="uom.uom", compute="_compute_reward_product_uom_id"
-    )  # TODO(loti): only used in POS...
 
     required_points = fields.Float(string="Points needed", default=1)
     point_name = fields.Char(related="program_id.portal_point_name", readonly=True)
@@ -158,11 +150,6 @@ class LoyaltyReward(models.Model):
         "The discount must be strictly positive.",
     )
 
-    @api.depends("reward_product_id.product_tmpl_id.uom_id", "reward_product_tag_id")
-    def _compute_reward_product_uom_id(self):
-        for reward in self:
-            reward.reward_product_uom_id = reward.reward_product_ids.product_tmpl_id.uom_id[:1]
-
     def _get_discount_product_domain(self):
         self.ensure_one()
         constrains = []
@@ -176,22 +163,6 @@ class LoyaltyReward(models.Model):
         if self.discount_product_domain and self.discount_product_domain != "[]":
             domain &= Domain(ast.literal_eval(self.discount_product_domain))
         return domain
-
-    @api.depends("discount_product_domain")
-    def _compute_reward_product_domain(self):
-        compute_all_discount_product = (
-            self
-            .env["ir.config_parameter"]
-            .sudo()
-            .get_bool("loyalty.compute_all_discount_product_ids", True)
-        )
-        for reward in self:
-            if compute_all_discount_product:
-                reward.reward_product_domain = "null"
-            else:
-                reward.reward_product_domain = json.dumps(
-                    list(reward._get_discount_product_domain())
-                )
 
     @api.depends(
         "discount_product_ids",
@@ -224,17 +195,6 @@ class LoyaltyReward(models.Model):
             reward.reward_product_ids = (reward.reward_type == "product" and products) or self.env[
                 "product.product"
             ]
-
-    def _search_reward_product_ids(self, operator, value):
-        if operator != "in":
-            return NotImplemented
-        return Domain.AND([
-            [("reward_type", "=", "product")],
-            Domain.OR([
-                [("reward_product_id", operator, value)],
-                [("reward_product_tag_id.product_ids", operator, value)],
-            ]),
-        ])
 
     @api.depends(
         "reward_type",
