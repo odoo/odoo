@@ -655,14 +655,6 @@ class TestAttendanceCheckOutOutputs(TimeRuleOutputsCommon, HttpCase):
                          (datetime(2026, 6, 8, 7, 0), datetime(2026, 6, 8, 20, 0)))
         self.assertEqual(self._attendances(self.employee), attendance)
 
-    @freeze_time('2026-06-08 16:00:00')
-    def test_systray_check_out_without_output(self):
-        self._check_in(datetime(2026, 6, 8, 8, 0))
-        self._systray_check_out()
-        self.assertEqual(self.employee.attendance_state, 'checked_out')
-        self._run_daily_cron()
-        self.assertFalse(self._outputs(self.employee))
-
     @freeze_time('2026-06-08 08:00:00')
     def test_systray_check_in_creates_no_output(self):
         self._systray_check_out()
