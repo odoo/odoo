@@ -352,11 +352,12 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
         if not affected:
             return
 
+        employees = self.env['hr.employee'].browse([employee.id for employee, _date_from, _date_to in affected])
         rules = self.env['hr.time.rule'].sudo().search([
             ('active', '=', True),
             '|',
                 ('company_id', '=', False),
-                ('company_id', 'in', self.env.companies.ids),
+                ('company_id', 'in', employees.sudo().company_id.ids),
         ])
         if not rules:
             return
@@ -450,12 +451,13 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
             return
         today = date.today()
 
+        employees = self.env['hr.employee'].browse([employee.id for employee, _date_from, _date_to in affected])
         # find the earliest active week-rule week-start to use as the current-week boundary;
         # using min across all rules ensures a record inside ANY rule's current week is deferred
         week_rules = self.env['hr.time.rule'].sudo().search([
             ('active', '=', True),
             ('quantity_period', '=', 'week'),
-            '|', ('company_id', '=', False), ('company_id', 'in', self.env.companies.ids),
+            '|', ('company_id', '=', False), ('company_id', 'in', employees.sudo().company_id.ids),
         ])
         if week_rules:
             week_starts = {int(r.week_start or '0') for r in week_rules}
