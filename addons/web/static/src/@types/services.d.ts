@@ -5,7 +5,7 @@ declare module "services" {
     import { datetimePickerService } from "@web/core/datetime/datetimepicker_plugin";
     import { dialogService } from "@web/core/dialog/dialog_plugin";
     import { effectService } from "@web/core/effects/effect_plugin";
-    import { fieldService } from "@web/core/field_service";
+    import { fieldService } from "@web/core/field_plugin";
     import { fileUploadService } from "@web/core/file_upload/file_upload_service";
     import { hotkeyService } from "@web/core/hotkeys/hotkey_plugin";
     import { nameService } from "@web/core/name_plugin";
