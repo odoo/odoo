@@ -23,7 +23,9 @@ class LoyaltyReward(models.Model):
             for (reward,) in self
             .env["sale.order.line"]
             .sudo()
-            ._read_group([("reward_id", "in", self.ids)], groupby=["reward_id"])
+            ._read_group(
+                domain=[("reward_id", "in", self.ids)], groupby=["reward_id"], aggregates=()
+            )
         )
         if in_use:
             in_use.action_archive()

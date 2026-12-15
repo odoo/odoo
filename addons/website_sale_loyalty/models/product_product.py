@@ -6,6 +6,15 @@ from odoo import models
 class ProductProduct(models.Model):
     _inherit = "product.product"
 
+    def _is_reward_discount_product(self):
+        # In sudo mode to allow eCommerce customers/public users to see the reward product
+        return bool(
+            self
+            .env["loyalty.reward"]
+            .sudo()
+            .search_count([("discount_line_product_id", "=", self.id)], limit=1)
+        )
+
     def _can_return_content(self, field_name=None, access_token=None):
         """Override of `orm` to give public users access to the unpublished product image.
 
@@ -17,21 +26,16 @@ class ProductProduct(models.Model):
         :return: Whether to allow the access to the image.
         :rtype: bool
         """
-        if field_name in ["image_%s" % size for size in [1920, 1024, 512, 256, 128]] and self.env[
-            "loyalty.reward"
-        ].sudo().search_count([("discount_line_product_id", "=", self.id)], limit=1):
+        if (
+            field_name in ["image_%s" % size for size in [1920, 1024, 512, 256, 128]]
+            and self._is_reward_discount_product()
+        ):
             return True
         return super()._can_return_content(field_name, access_token)
 
     def _get_product_placeholder_filename(self):
         """Override of `product` to set a default image for reward products."""
-        # In sudo mode to allow eCommerce customers to see the placeholder
-        if (
-            self
-            .env["loyalty.reward"]
-            .sudo()
-            .search_count([("discount_line_product_id", "=", self.id)], limit=1)
-        ):
+        if self._is_reward_discount_product():
             if (
                 self
                 .env["loyalty.reward"]

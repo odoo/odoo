@@ -18,36 +18,13 @@ class SaleOrder(models.Model):
         "loyalty.reward", relation="sale_order_disabled_auto_rewards_rel"
     )
 
-    # TODO(claude): fragile: this mutates the parent domain by scanning for a leaf whose first
-    # element happens to equal "sale_ok"/"program_id.sale_ok", replaces only the FIRST match found,
-    # and returns immediately. Works today because the base domain has exactly one such leaf, but
-    # it's a silent no-op (falls through to `return res` unchanged) if a future change to the base
-    # domain removes that leaf, and would silently ignore a second occurrence if one were added.
-    # No test currently exercises "base domain has no sale_ok leaf" or "has two".
-    def _get_program_domain(self):
-        res = super()._get_program_domain()
-        # Replace `sale_ok` leaf with `ecommerce_ok` if order is linked to a website
-        if self.website_id:
-            for idx, leaf in enumerate(res):
-                if leaf[0] != "sale_ok":
-                    continue
-                res[idx] = ("ecommerce_ok", "=", True)
-                return Domain.AND([res, [("website_id", "in", (self.website_id.id, False))]])
-        return res
-
-    def _get_trigger_domain(self):
-        res = super()._get_trigger_domain()
-        # Replace `sale_ok` leaf with `ecommerce_ok` if order is linked to a website
-        if self.website_id:
-            for idx, leaf in enumerate(res):
-                if leaf[0] != "program_id.sale_ok":
-                    continue
-                res[idx] = ("program_id.ecommerce_ok", "=", True)
-                return Domain.AND([
-                    res,
-                    [("program_id.website_id", "in", (self.website_id.id, False))],
-                ])
-        return res
+    def _get_programs_sale_ok_domain(self, prefix=""):
+        if not self.website_id:
+            return super()._get_programs_sale_ok_domain(prefix)
+        return [
+            (f"{prefix}ecommerce_ok", "=", True),
+            (f"{prefix}website_id", "in", (self.website_id.id, False)),
+        ]
 
     def _get_program_timezone(self):
         return self.website_id.salesperson_id.tz or super()._get_program_timezone()

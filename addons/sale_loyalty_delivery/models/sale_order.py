@@ -7,15 +7,22 @@ from odoo.fields import Command
 class SaleOrder(models.Model):
     _inherit = "sale.order"
 
+    def _has_pending_payment_program_points(self):
+        """Whether this order has any gift card / eWallet coupon with points left to spend."""
+        self.ensure_one()
+        return bool(
+            self.coupon_point_ids.filtered(
+                lambda pe: pe.points > 0 and pe.coupon_id.program_id.is_payment_program
+            ).coupon_id
+        )
+
     # delivery overrides
 
     def _compute_amount_total_without_delivery(self):
         res = super()._compute_amount_total_without_delivery()
         return res - sum(
             self.order_line.filtered(
-                lambda line: (
-                    line.coupon_id and line.coupon_id.program_type in ["ewallet", "gift_card"]
-                )
+                lambda line: line.coupon_id and line.coupon_id.program_id.is_payment_program
             ).mapped("price_unit")
         )
 
@@ -29,8 +36,7 @@ class SaleOrder(models.Model):
 
     def _get_reward_values_free_shipping(self, reward, coupon, **_kwargs):
         delivery_line = self.order_line.filtered(lambda line: line.is_delivery)[:1]
-        taxes = delivery_line.product_id.taxes_id._filter_taxes_by_company(self.company_id)
-        taxes = self.fiscal_position_id.map_tax(taxes)
+        taxes = self._get_mapped_product_taxes(delivery_line.product_id)
         max_discount = reward.discount_max_amount or float("inf")
         return [
             {
@@ -46,7 +52,7 @@ class SaleOrder(models.Model):
                 "order_id": self.id,
                 "sequence": max(
                     self.order_line.filtered(lambda x: not x.is_reward_line).mapped("sequence"),
-                    default=0,
+                    default=10,
                 )
                 + 1,
                 "tax_ids": [Command.clear()] + [Command.link(tax.id) for tax in taxes],

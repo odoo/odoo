@@ -97,13 +97,13 @@ class SaleOrder(models.Model):
 
     def _add_loyalty_history_lines(self):
         self.ensure_one()
-        points_per_coupon = defaultdict(partial(defaultdict, int))
+        point_breakdown_per_coupon = defaultdict(partial(defaultdict, int))
         for coupon_point in self.coupon_point_ids:
-            points_per_coupon[coupon_point.coupon_id]["issued"] = coupon_point.points
+            point_breakdown_per_coupon[coupon_point.coupon_id]["issued"] = coupon_point.points
         for line in self.order_line:
             if not line.coupon_id:
                 continue
-            points_per_coupon[line.coupon_id]["cost"] += line.points_cost
+            point_breakdown_per_coupon[line.coupon_id]["cost"] += line.points_cost
 
         base_values = {
             "order_id": self.id,
@@ -116,7 +116,7 @@ class SaleOrder(models.Model):
         for points_field, sign in (("issued", 1), ("cost", -1)):
             LoyaltyHistory.create([
                 line_values
-                for coupon, point_dict in points_per_coupon.items()
+                for coupon, point_dict in point_breakdown_per_coupon.items()
                 for line_values in LoyaltyHistory._get_history_lines_values(
                     coupon, base_values, sign * point_dict.get(points_field, 0.0)
                 )
@@ -166,6 +166,10 @@ class SaleOrder(models.Model):
         """Return the lines that have no effect on the minimum amount to reach."""
         self.ensure_one()
         return self.env["sale.order.line"]
+
+    def _get_threshold_lines(self):
+        """Return the order lines that count towards the minimum amount to reach."""
+        return self.order_line - self._get_no_effect_on_threshold_lines()
 
     def _get_loyalty_data(self):
         self.ensure_one()
@@ -230,17 +234,7 @@ class SaleOrder(models.Model):
             order._update_programs_and_rewards()
         has_claimable_rewards = len(self) == 1 and bool(self._get_claimable_rewards())
 
-        # Remove any coupon from 'current' program that don't claim any reward.
-        # This is to avoid ghost coupons that are lost forever.
-        # Claiming a reward for that program will require either an automated check or a manual
-        # input again.
-        reward_coupons = self.order_line.coupon_id
-        self.coupon_point_ids.filtered(
-            lambda pe: (
-                pe.coupon_id.program_id.applies_on == "current"
-                and pe.coupon_id not in reward_coupons
-            )
-        ).coupon_id.sudo().unlink()
+        self._unlink_unclaimed_current_program_coupons()
         # Validate there are enough points for the changes about to be applied to our coupons
         for coupon, change in (
             self.filtered(lambda s: s.state != "sale")._get_point_changes().items()
@@ -270,6 +264,20 @@ class SaleOrder(models.Model):
             }
         self._send_reward_coupon_mail()
         return res
+
+    def _unlink_unclaimed_current_program_coupons(self):
+        """Remove any coupon from a 'current' program that doesn't claim any reward.
+
+        This is to avoid ghost coupons that are lost forever. Claiming a reward for that program
+        will require either an automated check or a manual input again.
+        """
+        reward_coupons = self.order_line.coupon_id
+        self.coupon_point_ids.filtered(
+            lambda pe: (
+                pe.coupon_id.program_id.applies_on == "current"
+                and pe.coupon_id not in reward_coupons
+            )
+        ).coupon_id.sudo().unlink()
 
     def _action_cancel(self):
         previously_confirmed = self.filtered(lambda s: s.state == "sale")
@@ -350,6 +358,11 @@ class SaleOrder(models.Model):
         """Return the currently applied global discount reward or False."""
         return self._get_applied_global_discount_lines().reward_id
 
+    def _get_mapped_product_taxes(self, product):
+        return self.fiscal_position_id.map_tax(
+            product.taxes_id._filter_taxes_by_company(self.company_id)
+        )
+
     def _get_reward_values_product(self, reward, coupon, product=None, **_kwargs):
         """Return an array of dict containing the values required for the reward lines."""
         self.ensure_one()
@@ -359,9 +372,7 @@ class SaleOrder(models.Model):
         product = product or reward_products[:1]
         if not product or product not in reward_products:
             raise UserError(self.env._("Invalid product to claim."))
-        taxes = self.fiscal_position_id.map_tax(
-            product.taxes_id._filter_taxes_by_company(self.company_id)
-        )
+        taxes = self._get_mapped_product_taxes(product)
         cost = (
             self._get_real_points_for_coupon(coupon)
             if reward.clear_wallet
@@ -386,6 +397,9 @@ class SaleOrder(models.Model):
             }
         ]
 
+    def _get_non_fixed_taxes(self, taxes):
+        return taxes.filtered(lambda t: t.amount_type != "fixed")
+
     def _discountable_amount(self, rewards_to_ignore):
         """Compute the `discountable` amount for the current order, ignoring the provided rewards.
 
@@ -400,7 +414,7 @@ class SaleOrder(models.Model):
 
         discountable = 0
 
-        for line in self.order_line - self._get_no_effect_on_threshold_lines():
+        for line in self._get_threshold_lines():
             if rewards_to_ignore and line.reward_id in rewards_to_ignore:
                 # Ignore the existing reward line if it was already applied
                 continue
@@ -416,7 +430,7 @@ class SaleOrder(models.Model):
             )
             # To compute the discountable amount we get the subtotal and add
             # non-fixed tax totals. This way fixed taxes will not be discounted
-            taxes = line.tax_ids.filtered(lambda t: t.amount_type != "fixed")
+            taxes = self._get_non_fixed_taxes(line.tax_ids)
             discountable += tax_data["total_excluded"] + sum(
                 tax["amount"] for tax in tax_data["taxes"] if tax["id"] in taxes.ids
             )
@@ -464,8 +478,8 @@ class SaleOrder(models.Model):
                 # non-fixed tax totals. This way fixed taxes will not be discounted
                 # This does not apply to Gift Cards and e-Wallet, where the total
                 # order amount may be paid with the card balance
-                taxes = taxes.filtered(lambda t: t.amount_type != "fixed")
-                discountable_taxes = discountable_taxes.filtered(lambda t: t.amount_type != "fixed")
+                taxes = self._get_non_fixed_taxes(taxes)
+                discountable_taxes = self._get_non_fixed_taxes(discountable_taxes)
             base_line["discount_taxes"] = taxes
             base_line["discountable_taxes"] = discountable_taxes
             base_lines.append(base_line)
@@ -509,7 +523,7 @@ class SaleOrder(models.Model):
         cheapest_line_price_unit = False
         domain = reward._get_discount_product_domain()
         empty_domain = domain.is_true()
-        for line in self.order_line - self._get_no_effect_on_threshold_lines():
+        for line in self._get_threshold_lines():
             line_price_unit = self._get_order_line_price(line, "price_unit")
             if (
                 line.reward_id
@@ -539,7 +553,7 @@ class SaleOrder(models.Model):
         discountable_per_tax = defaultdict(int)
         for line in cheapest_line:
             discountable += line.price_total / line.product_uom_qty
-            taxes = line.tax_ids.filtered(lambda t: t.amount_type != "fixed")
+            taxes = self._get_non_fixed_taxes(line.tax_ids)
             discountable_per_tax[taxes] += line.price_unit * (1 - (line.discount or 0) / 100)
 
         return discountable, discountable_per_tax
@@ -550,7 +564,7 @@ class SaleOrder(models.Model):
         assert reward.discount_applicability == "specific"
 
         discountable_lines = self.env["sale.order.line"]
-        for line in self.order_line - self._get_no_effect_on_threshold_lines():
+        for line in self._get_threshold_lines():
             domain = reward._get_discount_product_domain()
             if (
                 not line.reward_id
@@ -576,7 +590,7 @@ class SaleOrder(models.Model):
             lambda line: bool(line.product_uom_qty and line.price_total)
         )
         discount_lines = defaultdict(lambda: self.env["sale.order.line"])
-        order_lines = self.order_line - self._get_no_effect_on_threshold_lines()
+        order_lines = self._get_threshold_lines()
         remaining_amount_per_line = defaultdict(int)
         for line in order_lines:
             if not line.product_uom_qty or not line.price_total:
@@ -612,36 +626,27 @@ class SaleOrder(models.Model):
                 # Fixed prices are per tax
                 discounted_amounts = defaultdict(
                     int,
-                    {
-                        sol.tax_ids.filtered(lambda t: t.amount_type != "fixed"): abs(
-                            sol.price_total
-                        )
-                        for sol in lines
-                    },
+                    {self._get_non_fixed_taxes(sol.tax_ids): abs(sol.price_total) for sol in lines},
                 )
                 for line in itertools.chain(non_common_lines, common_lines):
                     # For gift card and eWallet programs we have no tax, but we can consume the
                     # amount completely.
                     if lines.reward_id.program_id.is_payment_program:
                         discounted_amount = discounted_amounts[
-                            lines.tax_ids.filtered(lambda t: t.amount_type != "fixed")
+                            self._get_non_fixed_taxes(lines.tax_ids)
                         ]
                     else:
                         discounted_amount = discounted_amounts[
-                            line.tax_ids.filtered(lambda t: t.amount_type != "fixed")
+                            self._get_non_fixed_taxes(line.tax_ids)
                         ]
                     if discounted_amount == 0:
                         continue
                     remaining = remaining_amount_per_line[line]
                     consumed = min(remaining, discounted_amount)
                     if lines.reward_id.program_id.is_payment_program:
-                        discounted_amounts[
-                            lines.tax_ids.filtered(lambda t: t.amount_type != "fixed")
-                        ] -= consumed
+                        discounted_amounts[self._get_non_fixed_taxes(lines.tax_ids)] -= consumed
                     else:
-                        discounted_amounts[
-                            line.tax_ids.filtered(lambda t: t.amount_type != "fixed")
-                        ] -= consumed
+                        discounted_amounts[self._get_non_fixed_taxes(line.tax_ids)] -= consumed
                     remaining_amount_per_line[line] -= consumed
 
         discountable = 0
@@ -654,7 +659,7 @@ class SaleOrder(models.Model):
             # line_discountable is the same as in an 'order' discount
             # but first multiplied by a factor for the taxes to apply
             # and then multiplied by another factor coming from the discountable
-            taxes = line.tax_ids.filtered(lambda t: t.amount_type != "fixed")
+            taxes = self._get_non_fixed_taxes(line.tax_ids)
             discountable_per_tax[taxes] += line_discountable * (
                 remaining_amount_per_line[line] / line.price_total
             )
@@ -804,13 +809,19 @@ class SaleOrder(models.Model):
         # Returning .values() directly does not return a subscribable list
         return list(reward_dict.values())
 
-    def _get_program_domain(self):
-        """Return the base domain that all programs have to comply to."""
+    def _get_programs_sale_ok_domain(self, prefix=""):
+        """Return the domain clause enforcing that a program is available for sale."""
+        return [(f"{prefix}sale_ok", "=", True)]
+
+    def _get_programs_base_domain(self, prefix=""):
+        """Return the base domain that all programs (optionally accessed through `prefix`) must
+        comply to.
+        """
         self.ensure_one()
         today = self._get_confirmed_tx_create_date()
         return [
             ("active", "=", True),
-            ("sale_ok", "=", True),
+            *self._get_programs_sale_ok_domain(prefix),
             # TODO(loti): why only direct parent and not the whole chain? Or can there only be 1
             # level of nesting?
             *self.env["loyalty.program"]._check_company_domain([
@@ -818,37 +829,23 @@ class SaleOrder(models.Model):
                 self.company_id.parent_id.id,
             ]),
             "|",
-            ("pricelist_ids", "=", False),
-            ("pricelist_ids", "in", [self.pricelist_id.id]),
+            (f"{prefix}pricelist_ids", "=", False),
+            (f"{prefix}pricelist_ids", "in", [self.pricelist_id.id]),
             "|",
-            ("date_from", "=", False),
-            ("date_from", "<=", today),
+            (f"{prefix}date_from", "=", False),
+            (f"{prefix}date_from", "<=", today),
             "|",
-            ("date_to", "=", False),
-            ("date_to", ">=", today),
+            (f"{prefix}date_to", "=", False),
+            (f"{prefix}date_to", ">=", today),
         ]
+
+    def _get_program_domain(self):
+        """Return the base domain that all programs have to comply to."""
+        return self._get_programs_base_domain()
 
     def _get_trigger_domain(self):
         """Return the base domain that all triggers have to comply to."""
-        self.ensure_one()
-        today = self._get_confirmed_tx_create_date()
-        return [
-            ("active", "=", True),
-            ("program_id.sale_ok", "=", True),
-            *self.env["loyalty.program"]._check_company_domain([
-                self.company_id.id,
-                self.company_id.parent_id.id,
-            ]),
-            "|",
-            ("program_id.pricelist_ids", "=", False),
-            ("program_id.pricelist_ids", "in", [self.pricelist_id.id]),
-            "|",
-            ("program_id.date_from", "=", False),
-            ("program_id.date_from", "<=", today),
-            "|",
-            ("program_id.date_to", "=", False),
-            ("program_id.date_to", ">=", today),
-        ]
+        return self._get_programs_base_domain(prefix="program_id.")
 
     def _get_program_timezone(self):
         """Get the timezone to be used for loyalty date checking on the current order."""
@@ -1649,7 +1646,7 @@ class SaleOrder(models.Model):
         so_products_per_rule = programs._get_valid_products(self.order_line.product_id)
         lines_per_rule = defaultdict(lambda: self.env["sale.order.line"])
         # Skip lines that have no effect on the minimum amount to reach.
-        for line in self.order_line - self._get_no_effect_on_threshold_lines():
+        for line in self._get_threshold_lines():
             if line.combo_item_id:
                 continue
             is_discount = line.reward_id.reward_type == "discount"
@@ -1811,15 +1808,14 @@ class SaleOrder(models.Model):
                 # `rule_products` gets reassigned fresh at the top of every rule iteration
                 # anyway - but reusing the same name for a different value is confusing.
                 rule_products = so_products_per_rule.get(rule, [])
-                for line in self.order_line - self._get_no_effect_on_threshold_lines():
-                    if line.combo_item_id or line.reward_id.program_id.program_type in [
-                        "ewallet",
-                        # TODO(loti): ignore EW and GC because they're not really "free"
-                        # since you've already paid for them. They're more like payment
-                        # methods.
-                        "gift_card",
-                        program.program_type,
-                    ]:
+                for line in self._get_threshold_lines():
+                    reward_program = line.reward_id.program_id
+                    if line.combo_item_id or (
+                        # TODO(loti): ignore EW and GC because they're not really "free" since
+                        # you've already paid for them. They're more like payment methods.
+                        reward_program.is_payment_program
+                        or reward_program.program_type == program.program_type
+                    ):
                         continue
                     line_price_total = self._get_order_line_price(line, "price_total")
                     amount_paid += (

@@ -9,16 +9,22 @@ class SaleLoyaltyRewardWizard(models.TransientModel):
     _description = "Sale Loyalty - Reward Selection Wizard"
 
     order_id = fields.Many2one(
-        "sale.order", default=lambda self: self.env.context.get("active_id"), required=True
+        comodel_name="sale.order",
+        default=lambda self: self.env.context.get("active_id"),
+        required=True,
     )
 
-    reward_ids = fields.Many2many("loyalty.reward", compute="_compute_claimable_reward_ids")
-    selected_reward_id = fields.Many2one("loyalty.reward", ui_domain="[('id', 'in', reward_ids)]")
+    reward_ids = fields.Many2many(
+        comodel_name="loyalty.reward", compute="_compute_claimable_reward_ids"
+    )
+    selected_reward_id = fields.Many2one(
+        comodel_name="loyalty.reward", ui_domain="[('id', 'in', reward_ids)]"
+    )
     # In case of multi_product reward
     multi_product_reward = fields.Boolean(related="selected_reward_id.multi_product")
     reward_product_ids = fields.Many2many(related="selected_reward_id.reward_product_ids")
     selected_product_id = fields.Many2one(
-        "product.product",
+        comodel_name="product.product",
         ui_domain="[('id', 'in', reward_product_ids)]",
         compute="_compute_selected_product_id",
         readonly=False,
@@ -32,10 +38,7 @@ class SaleLoyaltyRewardWizard(models.TransientModel):
                 wizard.reward_ids = False
             else:
                 claimable_reward = wizard.order_id._get_claimable_rewards()
-                reward_ids = self.env["loyalty.reward"]
-                for rewards in claimable_reward.values():
-                    reward_ids |= rewards
-                wizard.reward_ids = reward_ids
+                wizard.reward_ids = self.env["loyalty.reward"].union(claimable_reward.values())
 
     @api.depends("reward_product_ids")
     def _compute_selected_product_id(self):
@@ -74,10 +77,4 @@ class SaleLoyaltyRewardWizard(models.TransientModel):
         self._unlink_unused_coupon_ids()
 
     def _unlink_unused_coupon_ids(self):
-        reward_coupons = self.order_id.order_line.coupon_id
-        self.order_id.coupon_point_ids.filtered(
-            lambda points: (
-                points.coupon_id.program_id.applies_on == "current"
-                and points.coupon_id not in reward_coupons
-            )
-        ).coupon_id.sudo().unlink()
+        self.order_id._unlink_unclaimed_current_program_coupons()

@@ -246,7 +246,7 @@ class LoyaltyProgram(models.Model):
 
     def _inverse_mail_template_id(self):
         for program in self:
-            if program.program_type not in ("gift_card", "ewallet"):
+            if not program.is_payment_program:
                 continue
             if not program.mail_template_id:
                 program.communication_plan_ids = [Command.clear()]
@@ -270,7 +270,7 @@ class LoyaltyProgram(models.Model):
     @api.depends("coupon_ids")
     def _compute_coupon_count(self):
         read_group_data = self.env["loyalty.card"]._read_group(
-            [("program_id", "in", self.ids)], ["program_id"], ["__count"]
+            domain=[("program_id", "in", self.ids)], groupby=["program_id"], aggregates=["__count"]
         )
         count_per_program = {program.id: count for program, count in read_group_data}
         for program in self:
@@ -458,8 +458,8 @@ class LoyaltyProgram(models.Model):
                         # TODO(claude): only 4 hex chars of entropy (~65536 combinations) for
                         # something explicitly meant to avoid a unique-constraint collision. Rule
                         # codes share a global uniqueness namespace with loyalty card codes too
-                        # (see loyalty.rule._constrains_code), so the collision surface is bigger
-                        # than just other promo_code programs.
+                        # (see loyalty.rule._constrains_code_no_coupon_collision), so the
+                        # collision surface is bigger than just other promo_code programs.
                         "code": "PROMO_CODE_"
                         + str(uuid4())[:4],  # We should try not to trigger any unicity constraint
                         "minimum_qty": 0,
@@ -539,10 +539,10 @@ class LoyaltyProgram(models.Model):
                     program_type_defaults[program_type]
                 )
 
-    @api.depends("currency_id", "program_type")
+    @api.depends("currency_id", "is_payment_program")
     def _compute_portal_point_name(self):
         for program in self:
-            if program.program_type not in ("ewallet", "gift_card"):
+            if not program.is_payment_program:
                 continue
             program.portal_point_name = program.currency_id.symbol or ""
 

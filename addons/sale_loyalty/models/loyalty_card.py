@@ -42,14 +42,15 @@ class LoyaltyCard(models.Model):
 
     def _compute_use_count(self):
         super()._compute_use_count()
-        read_group_res = self.env["sale.order.line"]._read_group(
-            [("coupon_id", "in", self.ids)], ["coupon_id"], ["__count"]
+        count_per_coupon = dict(
+            self.env["sale.order.line"]._read_group(
+                domain=[("coupon_id", "in", self.ids)],
+                groupby=["coupon_id"],
+                aggregates=["__count"],
+            )
         )
-        # NOTE(claude): this dict-then-map-back pattern is the standard idiom for aggregating a
-        # _read_group result per record of a recordset - didn't find a way to avoid it here.
-        count_per_coupon = {coupon.id: count for coupon, count in read_group_res}
         for card in self:
-            card.use_count += count_per_coupon.get(card.id, 0)
+            card.use_count += count_per_coupon.get(card, 0)
 
     def _has_source_order(self):
         return super()._has_source_order() or bool(self.order_id)

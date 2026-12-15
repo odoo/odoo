@@ -86,15 +86,22 @@ class SaleOrderLine(models.Model):
         self.update(vals)
         return self
 
+    def _coupon_history_pairs(self):
+        """Return the (order, coupon) pairs among `self` whose consumption history may need
+        recomputing: a line whose points_cost is 0 can't have changed its coupon's cost sum, so
+        it's never worth recomputing for.
+        """
+        return {
+            (line.order_id, line.coupon_id)
+            for line in self
+            if line.coupon_id and line.points_cost and line.state == "sale"
+        }
+
     @api.model_create_multi
     def create(self, vals_list):
         res = super().create(vals_list)
         # Rebuild the consumption history if the order is in a confirmed state
-        pairs = {
-            (line.order_id, line.coupon_id)
-            for line in res
-            if line.coupon_id and line.points_cost and line.state == "sale"
-        }
+        pairs = res._coupon_history_pairs()
         if pairs:
             self.env["sale.order"]._recompute_loyalty_history(pairs)
         return res
@@ -168,11 +175,7 @@ class SaleOrderLine(models.Model):
         # Give back the points if the order is confirmed, points are given back if the
         # order is canceled too, but in that case _action_cancel handles it directly by
         # deleting the whole order's history.
-        pairs = {
-            (line.order_id, line.coupon_id)
-            for line in related_lines
-            if line.coupon_id and line.state == "sale"
-        }
+        pairs = related_lines._coupon_history_pairs()
         res = super(SaleOrderLine, self | related_lines).unlink()
         if pairs:
             self.env["sale.order"]._recompute_loyalty_history(pairs)

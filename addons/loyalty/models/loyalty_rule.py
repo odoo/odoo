@@ -120,7 +120,7 @@ class LoyaltyRule(models.Model):
                 )
 
     @api.constrains("code", "active")
-    def _constrains_code(self):
+    def _constrains_code_unique(self):
         mapped_codes = self.filtered(lambda r: r.code and r.active).mapped("code")
         # Program code must be unique
         if len(mapped_codes) != len(set(mapped_codes)) or self.env["loyalty.rule"].search_count([
@@ -130,7 +130,11 @@ class LoyaltyRule(models.Model):
             ("active", "=", True),
         ]):
             raise ValidationError(self.env._("The promo code must be unique."))
+
+    @api.constrains("code", "active")
+    def _constrains_code_no_coupon_collision(self):
         # Prevent coupons and programs from sharing a code
+        mapped_codes = self.filtered(lambda r: r.code and r.active).mapped("code")
         if self.env["loyalty.card"].search_count([
             ("code", "in", mapped_codes),
             ("active", "=", True),
