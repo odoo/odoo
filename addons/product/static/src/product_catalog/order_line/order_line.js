@@ -20,6 +20,8 @@ export class ProductCatalogOrderLine extends Component {
         readOnly: t.boolean().optional(),
         warning: t.string().optional(),
         subtotal: t.number().optional(),
+        baseUnitCount: t.number().optional(),
+        baseUnitName: t.string().optional(),
     });
 
     portalTarget = signal(null);
@@ -64,6 +66,14 @@ export class ProductCatalogOrderLine extends Component {
         const { currencyId, digits } = this.env;
         const productUnitPrice = this.props.price * (this.props.productUomFactor || 1);
         return formatMonetary(productUnitPrice, { currencyId, digits });
+    }
+
+    get baseUnitPrice() {
+        const { currencyId, digits } = this.env;
+        const baseUnitPrice = (
+            this.props.price * (this.props.productUomFactor || 1) / this.props.baseUnitCount
+        );
+        return formatMonetary(baseUnitPrice, { currencyId, digits });
     }
 
     get quantity() {

@@ -652,6 +652,11 @@ class ProductProduct(models.Model):
         self.ensure_one()
         return self.base_unit_count and price / self.base_unit_count
 
+    def _has_reference_price(self):
+        """Return whether a price per reference unit is relevant for the product."""
+        self.ensure_one()
+        return bool(self.base_unit_count)
+
     @api.depends('lst_price', 'base_unit_count')
     def _compute_base_unit_price(self):
         for product in self:
