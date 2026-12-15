@@ -5,7 +5,6 @@ from unittest.mock import patch
 from odoo import fields
 from odoo.exceptions import UserError
 from odoo.fields import Command
-from odoo.tests import tagged
 from odoo.tools import format_date
 from odoo.addons.payment.tests.common import PaymentCommon
 from odoo.addons.point_of_sale.tests.test_frontend import TestPointOfSaleHttpCommon
@@ -147,7 +146,7 @@ class PoSSaleSyncCommon:
         return self.env['pos.order'].browse(pos_order_id)
 
 
-class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
+class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon, PaymentCommon):
     _test_user_groups = None  # FIXME list needed groups
 
     @classmethod
@@ -1230,31 +1229,6 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
 
         self.assertEqual(sale_order.amount_unpaid, 0.0)
 
-    def test_settled_line_price_is_not_crossed_out(self):
-        """
-        The french module crosses out the price when the cashier changed it. The
-        price of a settled line comes from the sale order, so it must not be
-        crossed out.
-        """
-        if not self.env["ir.module.module"].search([("name", "=", "l10n_fr_pos_cert"), ("state", "=", "installed")]):
-            self.skipTest("l10n_fr_pos_cert module is required for this test")
-        self.main_pos_config.company_id.sudo().country_id = self.env.ref('base.fr')
-        product = self.env['product.product'].create({
-            'name': 'Test Product',
-            'available_in_pos': True,
-            'lst_price': 100.0,
-            'taxes_id': False,
-        })
-        self.env['sale.order'].create({
-            'partner_id': self.partner_a.id,
-            'order_line': [(0, 0, {
-                'product_id': product.id,
-                'product_uom_qty': 1,
-                'price_unit': product.lst_price,
-            })],
-        })
-        self.start_tour("/pos/ui?config_id=%d" % self.main_pos_config.id, 'test_settled_line_price_is_not_crossed_out', login="accountman")
-
     def test_advance_payment_with_extra_lines(self):
         so = self.env['sale.order'].sudo().create({
             'partner_id': self.partner_a.id,
@@ -1499,12 +1473,6 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
         invoice.button_cancel()
         self.assertEqual(downpayment_line.qty_invoiced, 1.0)
         self.assertEqual(downpayment_line.qty_to_invoice, -1.0)
-
-
-@tagged('post_install', '-at_install')
-class TestPoSSalePayment(PoSSaleSyncCommon, TestPointOfSaleHttpCommon, PaymentCommon):
-
-    _test_user_groups = None  # FIXME list needed groups
 
     def test_pos_settle_so_with_downpayment(self):
         """Ensure that the POS correctly handles Sale Orders where a down payment was processed

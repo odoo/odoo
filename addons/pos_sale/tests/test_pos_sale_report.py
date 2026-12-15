@@ -3,22 +3,15 @@
 
 import odoo
 from odoo.addons.point_of_sale.tests.common import TestPoSCommon
-from odoo.addons.point_of_sale.tests.test_frontend import TestPointOfSaleHttpCommon
 
 
 @odoo.tests.tagged('post_install', '-at_install')
-class TestPoSSaleReport(TestPoSCommon, TestPointOfSaleHttpCommon):
+class TestPoSSaleReport(TestPoSCommon):
     _test_user_groups = None  # FIXME list needed groups
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.pos_user.write({
-            'group_ids': [
-                (4, cls.env.ref('sales_team.group_sale_salesman_all_leads').id),
-            ]
-        })
-
         cls.config = cls.basic_config
         cls.product0 = cls.create_product('Product 0', cls.categ_basic, 0.0, 0.0)
         cls.partner_1 = cls.env['res.partner'].create({'name': 'Test Partner 1'})

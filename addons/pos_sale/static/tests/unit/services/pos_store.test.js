@@ -7,6 +7,7 @@ import { Orderline } from "@point_of_sale/app/components/orderline/orderline";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 
 definePosModels();
+describe.current.tags("desktop");
 
 const createSaleOrderWithFixedTax = (store) => {
     const percentTax = store.models["account.tax"].create({
@@ -110,6 +111,12 @@ describe("onClickSaleOrder", () => {
         expect(currentOrder.lines[4].qty).toBe(2);
         expect(currentOrder.lines[4].price_unit).toBe(55);
         expect(currentOrder.lines[4].prices.total_excluded).toBe(110);
+
+        expect(currentOrder.lines.slice(2).map((line) => line.price_type)).toEqual([
+            "automatic",
+            "automatic",
+            "automatic",
+        ]);
     });
 
     test("dpPercentage → calls downPaymentSO", async () => {
