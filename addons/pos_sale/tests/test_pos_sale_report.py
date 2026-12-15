@@ -52,6 +52,28 @@ class TestPoSSaleReport(TestPoSCommon, TestPointOfSaleHttpCommon):
         self.assertEqual(reports[1].weight, 18)
         self.assertEqual(reports[1].volume, 24)
 
+    def test_the_report_reads_only_the_columns_a_query_reads(self):
+        # When both parts of the UNION ALL have the same column types, PostgreSQL computes in each
+        # part only the columns a query reads; a column cast at the end makes it compute every
+        # column of every PoS line.
+        report = self.env['sale.report']
+        self.env.cr.execute(
+            f"EXPLAIN (VERBOSE, FORMAT JSON) SELECT SUM(price_subtotal) FROM ({report._table_query}) AS sale_report"
+        )
+        plan = self.env.cr.fetchone()[0][0]['Plan']
+
+        def nodes(node):
+            yield node
+            for child in node.get('Plans', ()):
+                yield from nodes(child)
+
+        parts = [node for node in nodes(plan) if node['Node Type'] == 'Subquery Scan']
+        self.assertEqual(len(parts), 2)
+        for part in parts:
+            alias = part['Alias']
+            with self.subTest(part=alias):
+                self.assertEqual(part['Output'], [f'"{alias}".price_subtotal'])
+
     def test_refund_line_report_prices_sign(self):
         test_product = self.env['product.product'].create({
             'name': 'Test Product',
