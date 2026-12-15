@@ -7,7 +7,10 @@ class MrpProductionRecordList extends DynamicRecordList {
     }
 
     _resequence(originalList, resModel, movedIds, _targetId) {
-        this.movedResIds = originalList.filter((r) => movedIds.includes(r.id)).map((r) => r.resId);
+        const [groupBy] = this.model.root.groupBy;
+        if (!groupBy || groupBy.startsWith("date_start")) {
+            this.movedResIds = originalList.filter((r) => movedIds.includes(r.id)).map((r) => r.resId);
+        }
         return super._resequence(...arguments);
     }
 }

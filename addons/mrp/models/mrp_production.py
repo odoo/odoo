@@ -13,7 +13,8 @@ from odoo import api, fields, models, _
 from odoo.addons.web.controllers.utils import clean_action
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
-from odoo.tools import float_is_zero, SQL, format_datetime
+from odoo.models import READ_GROUP_TIME_GRANULARITY
+from odoo.tools import date_utils, float_is_zero, SQL, format_datetime, get_lang
 from odoo.tools.misc import OrderedSet, format_date, groupby as tools_groupby, topological_sort
 
 from odoo.addons.stock.models.stock_move import PROCUREMENT_PRIORITIES
@@ -57,6 +58,39 @@ class MrpProduction(models.Model):
             defaults['picking_type_id'] = picking_type_id
 
         return defaults
+
+    @api.model
+    def _read_group_expand_date_start(self, values, domain):
+        return values  # Needed to allow for _web_read_group_expand override
+
+    @api.model
+    def _web_read_group_expand(self, domain, groups, groupby_spec, aggregates, order):
+        """ Show some extra empty columns in the MO kanban view, to allow for drag and drop.
+        We will make sure to always display a column for the current time period, as well as the 4 next ones.
+        """
+        nb_columns = 5
+        groups = super()._web_read_group_expand(domain, groups, groupby_spec, aggregates, order)
+        field_name, __, granularity = groupby_spec.partition(':')
+        if field_name != 'date_start' or granularity not in ('day', 'week', 'month', 'quarter', 'year'):
+            return groups
+
+        today = fields.Date.context_today(self)
+        if granularity == 'week':
+            first_week_day = int(get_lang(self.env).week_start) - 1  # 0 = Monday
+            period_start = today - relativedelta(days=(today.weekday() - first_week_day) % 7)
+        else:
+            period_start = date_utils.start_of(today, granularity)
+        period_start = datetime.datetime.combine(period_start, datetime.time.min)
+        step = READ_GROUP_TIME_GRANULARITY[granularity]
+        existing = {group[0] for group in groups}
+        empty_aggregates = tuple(self._read_group_empty_value(spec) for spec in aggregates)
+        for i in range(nb_columns):
+            value = period_start + i * step
+            if value not in existing:
+                groups.append((value, *empty_aggregates))
+        reverse = f'{groupby_spec} desc' in order.lower()
+        dated = sorted((g for g in groups if g[0]), key=lambda g: g[0], reverse=reverse)
+        return dated + [g for g in groups if not g[0]]
 
     @api.model
     def _get_default_is_locked(self):
@@ -138,7 +172,7 @@ class MrpProduction(models.Model):
     date_start = fields.Datetime(
         'Start', copy=False, default=fields.Datetime.now,
         help="Date you plan to start production or date you actually started production.",
-        index=True, required=True, tracking=True)
+        index=True, required=True, tracking=True, group_expand='_read_group_expand_date_start')
     previous_date_start = fields.Datetime()
     date_finished = fields.Datetime(
         'End', copy=False,
