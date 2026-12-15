@@ -239,3 +239,37 @@ test("'All Notifications' checkbox toggles every subtype and reflects partial se
     await click(subtype(2));
     await contains(`${all}:checked:not(:indeterminate)`);
 });
+
+test("'Update All' is only offered on one's own subscription", async () => {
+    const pyEnv = await startServer();
+    const childSubtypeId = pyEnv["mail.message.subtype"].create({
+        name: "Child Subtype",
+        res_model: "res.partner",
+    });
+    pyEnv["mail.message.subtype"].create({
+        name: "Parent Subtype",
+        parent_id: childSubtypeId,
+        relation_field: "parent_id",
+        res_model: "res.partner",
+    });
+    const parentId = pyEnv["res.partner"].create({ name: "Parent" });
+    const [threadId, otherId] = pyEnv["res.partner"].create([
+        { name: "Thread", parent_id: parentId },
+        { name: "Other" },
+    ]);
+    pyEnv["mail.followers"].create([
+        { partner_id: serverState.partnerId, res_model: "res.partner", res_id: threadId },
+        { partner_id: otherId, res_model: "res.partner", res_id: threadId },
+    ]);
+    await start();
+    await openFormView("res.partner", threadId);
+    await click(".o-mail-Followers-button");
+    await click(".o-mail-FollowerList-unfollow [title='Edit Notification Preferences']");
+    await contains(".o-mail-FollowerSubtypeDialog a:text('Parent')");
+    await contains(".modal-footer button:text('Update All')");
+    await click(".o-mail-FollowerSubtypeDialog button:text('Discard')");
+    await click(".o-mail-Followers-button");
+    await click(".o-mail-Follower:has(:text('Other')) [title='Edit Notification Preferences']");
+    await contains(".o-mail-FollowerSubtypeDialog a:text('Parent')");
+    await contains(".modal-footer button:text('Update All')", { count: 0 });
+});
