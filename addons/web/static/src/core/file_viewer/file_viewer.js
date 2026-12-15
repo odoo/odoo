@@ -5,8 +5,10 @@ import {
     proxy,
     signal,
     t,
+    toRaw,
     useEffect,
     useListener,
+    useOnChange,
     useProps,
 } from "@odoo/owl";
 import { hasTouch } from "@web/core/browser/feature_detection";
@@ -21,6 +23,7 @@ const IMAGE_BUFFER_PADDING = 20;
  * @typedef {Object} File
  * @property {string} name
  * @property {string} downloadUrl
+ * @property {string} [checksum]
  * @property {boolean} [isImage]
  * @property {boolean} [isPdf]
  * @property {boolean} [isVideo]
@@ -30,7 +33,7 @@ const IMAGE_BUFFER_PADDING = 20;
  * @property {string} [mimetype]
  * @property {boolean} [isViewable]
  * @typedef {Object} Props
- * @property {Array<File>} files
+ * @property {File[] | import("@odoo/owl").Signal<File[]>} files
  * @property {number} startIndex
  * @property {function} close
  * @property {boolean} [modal]
@@ -40,7 +43,7 @@ export class FileViewer extends Component {
     static template = "web.FileViewer";
     static components = {};
     props = useProps({
-        files: t.any(),
+        files: t.or([t.array(t.object()), t.signal(t.array(t.object()))]),
         startIndex: t.any(),
         close: t.any().optional(),
         modal: t.any().optional(true),
@@ -92,7 +95,7 @@ export class FileViewer extends Component {
 
         this.state = proxy({
             index: this.props.startIndex,
-            file: this.props.files[this.props.startIndex],
+            file: this.getFiles()[this.props.startIndex],
             imageLoaded: false,
             scale: 1,
             angle: 0,
@@ -125,6 +128,52 @@ export class FileViewer extends Component {
             },
             { capture: true }
         );
+        if (typeof this.props.files === "function") {
+            this.followedFiles = this.getFiles().map((file) => toRaw(file));
+            useOnChange(
+                () => [this.props.files()],
+                (files) => this.followFiles(files),
+                { initialRun: false }
+            );
+        }
+    }
+
+    /** @returns {File[]} */
+    getFiles() {
+        return typeof this.props.files === "function" ? this.props.files() : this.props.files;
+    }
+
+    /** @param {File[]} files */
+    followFiles(files) {
+        if (files.length === 0) {
+            this.close();
+            return;
+        }
+        if (files.length === 1) {
+            // the counter is hidden: don't show stale text if it comes back
+            this.state.counterDraft = null;
+        }
+        const previousFiles = this.followedFiles;
+        const rawFiles = files.map((file) => toRaw(file));
+        this.followedFiles = rawFiles;
+        const index = rawFiles.indexOf(toRaw(this.state.file));
+        if (index !== -1) {
+            this.state.index = index;
+            return;
+        }
+        // in a list that groups copies, one that was not listed takes the place of the shown one
+        const { checksum } = this.state.file;
+        const newCopyIndex = files.findIndex(
+            (file) => checksum && file.checksum === checksum && !previousFiles.includes(toRaw(file))
+        );
+        if (newCopyIndex !== -1) {
+            this.activateFile(newCopyIndex);
+            return;
+        }
+        // the shown file left the list: show the first file after it that is still there
+        const laterFiles = previousFiles.slice(this.state.index + 1);
+        const nextFile = laterFiles.find((file) => rawFiles.includes(file));
+        this.activateFile(nextFile ? rawFiles.indexOf(nextFile) : files.length - 1);
     }
 
     onImageLoaded() {
@@ -149,22 +198,22 @@ export class FileViewer extends Component {
     }
 
     next() {
-        const last = this.props.files.length - 1;
+        const last = this.getFiles().length - 1;
         this.activateFile(this.state.index === last ? 0 : this.state.index + 1);
     }
 
     previous() {
-        const last = this.props.files.length - 1;
+        const last = this.getFiles().length - 1;
         this.activateFile(this.state.index === 0 ? last : this.state.index - 1);
     }
 
     activateFile(index) {
         this.state.index = index;
-        this.state.file = this.props.files[index];
+        this.state.file = this.getFiles()[index];
     }
 
     getCounterDigits() {
-        return String(this.props.files.length).length;
+        return String(this.getFiles().length).length;
     }
 
     getCounterValue() {
@@ -177,7 +226,7 @@ export class FileViewer extends Component {
         }
         const position = Number(this.state.counterDraft.trim());
         this.state.counterDraft = null;
-        const fileCount = this.props.files.length;
+        const fileCount = this.getFiles().length;
         if (Number.isInteger(position) && position >= 1 && position <= fileCount) {
             this.activateFile(position - 1);
         }

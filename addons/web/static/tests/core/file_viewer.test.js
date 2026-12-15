@@ -1,9 +1,12 @@
-import { expect, mockTouch, test, waitFor } from "@odoo/hoot";
+import { expect, mockTouch, test, waitFor, waitForNone } from "@odoo/hoot";
 import { click, press } from "@odoo/hoot-dom";
-import { contains, mountWithCleanup } from "@web/../tests/web_test_helpers";
+import { signal } from "@odoo/owl";
+import { contains, getService, mountWithCleanup } from "@web/../tests/web_test_helpers";
 
 import { FileModel } from "@web/core/file_viewer/file_model";
 import { FileViewer } from "@web/core/file_viewer/file_viewer";
+import { FileViewerPlugin } from "@web/core/file_viewer/file_viewer_plugin";
+import { MainComponentsContainer } from "@web/core/main_components_container";
 
 test("can delete an attachment from the file viewer", async () => {
     const attachment = Object.assign(new FileModel(), {
@@ -222,4 +225,50 @@ test("press outside the viewer drops the typed position on touch devices", async
     await click(document.body);
     await waitFor(".o-FileViewer-counterInput:value(1):count(1)");
     expect(".o-FileViewer-headerStart span:text('a.png')").toHaveCount(1);
+});
+
+test("viewer follows a files list given as a function", async () => {
+    const [a, b, c, d, e, f, g] = [..."abcdefg"].map((name, index) =>
+        makeImage({ id: index + 1, name: `${name}.png` })
+    );
+    d.checksum = g.checksum = "copy";
+    const archive = Object.assign(new FileModel(), {
+        id: 8,
+        name: "archive.zip",
+        mimetype: "application/zip",
+    });
+    const files = signal([a, archive, b, c, d, e, f, g]);
+    await mountWithCleanup(MainComponentsContainer);
+    getService(FileViewerPlugin)
+        .createFileViewer()
+        .open(d, () => files());
+    await waitFor(".o-FileViewer-counterInput:value(4):count(1)");
+    expect(".o-FileViewer-counterTotal").toHaveText("7");
+    expect(".o-FileViewer-headerStart span:text('d.png')").toHaveCount(1);
+
+    // another file leaves: the shown one stays
+    files.set([archive, b, c, d, e, f, g]);
+    await waitFor(".o-FileViewer-counterInput:value(3):count(1)");
+    expect(".o-FileViewer-counterTotal").toHaveText("6");
+    expect(".o-FileViewer-headerStart span:text('d.png')").toHaveCount(1);
+
+    // the shown file and the one after it leave: the next one left is shown, not the copy
+    files.set([archive, b, c, f, g]);
+    await waitFor(".o-FileViewer-headerStart span:text('f.png'):count(1)");
+    expect(".o-FileViewer-counterInput").toHaveValue("3");
+    expect(".o-FileViewer-counterTotal").toHaveText("4");
+
+    // no file is left after the shown one: the last one is shown
+    files.set([archive, b, c]);
+    await waitFor(".o-FileViewer-headerStart span:text('c.png'):count(1)");
+    expect(".o-FileViewer-counterInput").toHaveValue("2");
+    expect(".o-FileViewer-counterTotal").toHaveText("2");
+
+    // a single file is left: the counter is hidden
+    files.set([archive, b]);
+    await waitFor(".o-FileViewer-headerStart span:text('b.png'):count(1)");
+    expect(".o-FileViewer-counterInput").toHaveCount(0);
+
+    files.set([archive]);
+    await waitForNone(".o-FileViewer");
 });
