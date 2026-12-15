@@ -945,14 +945,17 @@ class AccountMoveLine(models.Model):
                 document_type = 'purchase'
             else:
                 document_type = 'other'
-            line.price_unit = line.product_id._get_tax_included_unit_price(
+            invoice_rate = line.move_id.is_invoice(include_receipts=True) and line.move_id.invoice_currency_rate
+            currency = line.move_id.company_currency_id if invoice_rate else line.move_id.currency_id
+            price_unit = line.product_id._get_tax_included_unit_price(
                 line.move_id.company_id,
-                line.move_id.currency_id,
+                currency,
                 line.move_id.date,
                 document_type,
                 fiscal_position=line.move_id.fiscal_position_id,
                 product_uom=line.product_uom_id,
             )
+            line.price_unit = price_unit * invoice_rate if invoice_rate else price_unit
 
     @api.depends('product_id', 'product_uom_id')
     def _compute_tax_ids(self):
