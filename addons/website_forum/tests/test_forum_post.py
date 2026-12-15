@@ -225,3 +225,44 @@ class TestForumPost(TestForumCommon):
         self.assertEqual(main_entity['suggestedAnswer'], [
             answer._prepare_reply_jsonld_vals() for answer in answers[2:5] | answers[6:8]
         ])
+
+    def test_list_answer_ids(self):
+        """The answers shown in question lists are the last 4 answers, not
+        written by the author of the question, as the template used to read
+        them from child_ids."""
+        Post = self.env['forum.post']
+        self.forum.mode = 'discussions'
+        self.user_employee.karma = KARMA['ans']
+        other_question, unanswered_question = Post.create([
+            {'name': 'Other question', 'forum_id': self.forum.id},
+            {'name': 'Unanswered question', 'forum_id': self.forum.id},
+        ])
+        now = fields.Datetime.now()
+        dates = [fields.Datetime.subtract(now, minutes=minutes) for minutes in (1, 2, 3, 3, 3, 4, 5)]
+        answers = Post.with_user(self.user_employee).create([{
+            'name': f'Answer {i}',
+            'forum_id': self.forum.id,
+            'parent_id': self.post.id,
+            'last_activity_date': date,
+        } for i, date in enumerate(dates)] + [{
+            'name': f'Other answer {i}',
+            'forum_id': self.forum.id,
+            'parent_id': other_question.id,
+        } for i in range(2)])
+        answers[5].sudo().is_correct = True
+        self.env['forum.post.vote'].create({
+            'post_id': answers[6].id, 'user_id': self.user_employee_2.id, 'vote': '1',
+        })
+        questions = self.post | other_question | unanswered_question
+        self.env.invalidate_all()
+        expected = [
+            question.child_ids.filtered(lambda a: a.create_uid != question.create_uid)[-4:]
+            for question in questions
+        ]
+        self.env.invalidate_all()
+
+        self.assertEqual(questions.mapped('list_answer_ids'), expected[0] | expected[1])
+        for question, question_expected in zip(questions, expected):
+            self.assertEqual(question.list_answer_ids, question_expected)
+        self.assertNotIn(self.answer, questions.list_answer_ids)
+        self.assertEqual(len(self.post.list_answer_ids), 4)

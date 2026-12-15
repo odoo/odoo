@@ -3,6 +3,7 @@
 import logging
 import math
 import re
+from collections import defaultdict
 from collections.abc import Iterable
 from datetime import datetime
 
@@ -86,6 +87,9 @@ class ForumPost(models.Model):
         'forum.post', 'parent_id', string='Post Answers',
         ui_domain="[('forum_id', '=', forum_id)]")
     child_count = fields.Integer('Answers', compute='_compute_child_count', store=True)
+    list_answer_ids = fields.Many2many(
+        'forum.post', string='Answers Shown in Lists', compute='_compute_list_answer_ids',
+        help="The last 4 answers in the default order, not written by the author of the question.")
     uid_has_answered = fields.Boolean('Has Answered', compute='_compute_uid_has_answered')
     has_validated_answer = fields.Boolean(
         'Is answered',
@@ -283,6 +287,42 @@ class ForumPost(models.Model):
     def _compute_child_count(self):
         for post in self:
             post.child_count = len(post.child_ids)
+
+    @api.depends(
+        'create_uid', 'child_ids.create_uid', 'child_ids.is_correct',
+        'child_ids.vote_count', 'child_ids.last_activity_date',
+    )
+    @api.depends_context('uid')
+    def _compute_list_answer_ids(self):
+        Post = self.env['forum.post']
+        Post.flush_model(['parent_id', 'create_uid', 'is_correct', 'vote_count', 'last_activity_date'])
+        query = Post._search([('parent_id', 'in', self.ids)])
+        table = query.table
+        query.add_where(SQL(
+            "%s IS DISTINCT FROM (SELECT question.create_uid FROM %s AS question WHERE question.id = %s)",
+            table.create_uid, SQL.identifier(Post._table), table.parent_id,
+        ))
+        # number the answers from the last one in the default order, the id
+        # breaking the ties
+        reverse_order = SQL(
+            "%s, %s DESC", Post._order_to_sql(table, Post._order, reverse=True), table.id,
+        )
+        rows = self.env.execute_query(SQL(
+            """ SELECT parent_id, id FROM (%s) AS answers
+                WHERE position <= 4
+                ORDER BY parent_id, position DESC """,
+            query.select(
+                SQL("%s AS parent_id", table.parent_id),
+                SQL("%s AS id", table.id),
+                SQL("ROW_NUMBER() OVER (PARTITION BY %s ORDER BY %s) AS position",
+                    table.parent_id, reverse_order),
+            ),
+        )) if not query.is_empty() else []
+        answer_ids = defaultdict(list)
+        for question_id, answer_id in rows:
+            answer_ids[question_id].append(answer_id)
+        for post in self:
+            post.list_answer_ids = Post.browse(answer_ids[post.id])
 
     @api.depends_context('uid')
     def _compute_uid_has_answered(self):

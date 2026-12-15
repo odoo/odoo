@@ -80,7 +80,7 @@
         </td>
         <td class="o_wforum_posters order-1 order-lg-2">
             <div class="position-relative z-1 d-flex flex-row-reverse">
-                <div class="d-none d-lg-flex flex-row-reverse" t-foreach="question.child_ids.filtered(lambda a: a.create_uid != question.create_uid)[-4:]" t-as="post_answer">
+                <div class="d-none d-lg-flex flex-row-reverse" t-foreach="question.list_answer_ids" t-as="post_answer">
                     <t t-if="post_answer.is_correct" t-set="_box_classes" t-valuef="z-1 order-1"/>
                     <t t-call="website_forum.author_box"
                         object="post_answer"
