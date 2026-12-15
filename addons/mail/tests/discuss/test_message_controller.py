@@ -413,3 +413,15 @@ class TestMessageController(HttpCaseWithUserDemo):
             files={"ufile": b""},
         )
         self.assertEqual(response.status_code, 200)
+
+    def test_channel_attachments(self):
+        group_chat = self.env["discuss.channel"].create({"channel_type": "group", "name": "Group chat"})
+        self.channel.add_members(self.user_demo.partner_id.ids)
+        attachment, _group_chat_attachment = self.env["ir.attachment"].create([
+            {"name": "File 1", "res_id": self.channel.id, "res_model": "discuss.channel"},
+            {"name": "File 2", "res_id": group_chat.id, "res_model": "discuss.channel"},
+        ])
+        self.authenticate("demo", "demo")
+        for channel_id in (self.channel.id, [self.channel.id, group_chat.id]):
+            res = self.make_jsonrpc_request("/discuss/channel/attachments", {"channel_id": channel_id})
+            self.assertEqual([data["id"] for data in res], attachment.ids)
