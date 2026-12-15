@@ -37,8 +37,20 @@ registry
             // Assert that the product configurator is opened when a product with configurable
             // `no_variant` PTALs is selected.
             comboConfiguratorTourUtils.selectComboItem("Product A1"),
+            // Assert that a custom value is discarded when another value is selected.
+            ...productConfiguratorTourUtils.selectAndSetCustomAttribute(
+                "Product A1", "No variant attribute", "B", "Discarded custom value"
+            ),
             productConfiguratorTourUtils.selectAttribute("Product A1", "No variant attribute", "A"),
             ...productConfiguratorTourUtils.saveConfigurator(),
+            {
+                content: "Assert that the discarded custom value isn't shown",
+                trigger: `
+                    .sale-combo-configurator-dialog
+                    .product-card:has(h6:contains("Product A1"))
+                    .text-muted > div:text("No variant attribute: A")
+                `,
+            },
             // Assert that the extra price of a combo item is applied correctly.
             comboConfiguratorTourUtils.assertPrice('90.00'),
             // Assert that the extra price of a `no_variant` PTAV is applied correctly.
