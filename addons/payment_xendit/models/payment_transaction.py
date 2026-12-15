@@ -109,19 +109,18 @@ class PaymentTransaction(models.Model):
         if self.provider_code != 'xendit':
             return res
 
-        payload = self._xendit_prepare_invoice_request_payload()
-        _logger.info("Sending session request for link creation:\n%s", pprint.pformat(payload))
-        session_data = self.provider_id._xendit_make_request('sessions', payload=payload)
-        _logger.info("Received session request response:\n%s", pprint.pformat(session_data))
+        if self.payment_method_code in const.PAYLATER_METHOD_CODES:
+            endpoint, payload = "v2/invoices", self._xendit_prepare_legacy_invoice_payload()
+        else:
+            endpoint, payload = "sessions", self._xendit_prepare_invoice_request_payload()
+        _logger.info("Sending %s request for link creation:\n%s", endpoint, pprint.pformat(payload))
+        data = self.provider_id._xendit_make_request(endpoint, payload=payload)
+        _logger.info("Received %s request response:\n%s", endpoint, pprint.pformat(data))
 
-        # Save the session id now rather than waiting for the webhook, so that a customer
+        # Save the session or invoice id now rather than waiting for the webhook, so that a customer
         # returning from checkout before the webhook arrives can still be checked against it.
-        self.provider_reference = session_data.get('payment_session_id') or session_data.get('id')
-
-        rendering_values = {
-            'api_url': session_data.get('payment_link_url')
-        }
-        return rendering_values
+        self.provider_reference = data.get("payment_session_id") or data.get("id")
+        return {"api_url": data.get("payment_link_url") or data.get("invoice_url")}
 
     def _xendit_sync_from_provider(self):
         """ Fetch the current status of the transaction from Xendit and process it.
@@ -141,6 +140,9 @@ class PaymentTransaction(models.Model):
         if self.operation == 'online_token':
             endpoint = f'v3/payment_requests/{self.provider_reference}'
             request_kwargs = {'api_version': '2024-11-11', 'method': 'GET'}
+        elif self.payment_method_code in const.PAYLATER_METHOD_CODES:
+            endpoint = f"v2/invoices/{self.provider_reference}"
+            request_kwargs = {"method": "GET"}
         else:
             endpoint = f'sessions/{self.provider_reference}'
             request_kwargs = {'method': 'GET'}
@@ -230,6 +232,63 @@ class PaymentTransaction(models.Model):
                     'card_on_file_type': 'CUSTOMER_UNSCHEDULED',
                 }
             }
+        return payload
+
+    def _xendit_prepare_legacy_invoice_payload(self):
+        """Create the payload for the legacy (v2) invoice request based on the transaction values.
+
+        Used for PayLater methods, which the Payment Sessions API doesn't support.
+
+        :return: The request payload.
+        :rtype: dict
+        """
+        redirect_url = self._xendit_get_return_url()
+        access_token = payment_utils.generate_access_token(self.id, self.amount)
+        success_url_params = urls.url_encode({
+            "tx_ref": self.reference,
+            "access_token": access_token,
+            "success": "true",
+        })
+        amount = self._xendit_get_rounded_amount()
+        payload = {
+            "external_id": self.reference,
+            "amount": amount,
+            "description": self.reference,
+            "customer": {"given_names": self.partner_name},
+            "success_redirect_url": f"{redirect_url}?{success_url_params}",
+            "failure_redirect_url": redirect_url,
+            "payment_methods": [
+                const.PAYMENT_METHODS_MAPPING.get(
+                    self.payment_method_code, self.payment_method_code.upper()
+                )
+            ],
+            "currency": self.currency_id.name,
+            "items": [
+                {
+                    "name": self.reference,
+                    "quantity": 1,
+                    "price": amount,
+                    "url": self.provider_id.get_base_url(),
+                }
+            ],
+        }
+        if self.partner_email:
+            payload["customer"]["email"] = self.partner_email
+        if phone := self.partner_id.phone:
+            payload["customer"]["mobile_number"] = phone
+        address_details = {}
+        if self.partner_city:
+            address_details["city"] = self.partner_city
+        if self.partner_country_id.name:
+            address_details["country"] = self.partner_country_id.name
+        if self.partner_zip:
+            address_details["postal_code"] = self.partner_zip
+        if self.partner_state_id.name:
+            address_details["state"] = self.partner_state_id.name
+        if self.partner_address:
+            address_details["street_line1"] = self.partner_address
+        if address_details:
+            payload["customer"]["addresses"] = [address_details]
         return payload
 
     def _send_payment_request(self):

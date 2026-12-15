@@ -109,6 +109,59 @@ class TestPaymentTransaction(PaymentHttpCommon, XenditCommon):
             'country': 'ID',
         })
 
+    def test_no_item_missing_from_paylater_request_payload(self):
+        """Test that the legacy invoice request values of a PayLater payment conform to the
+        transaction fields and include the items field required by PayLater."""
+        self.maxDiff = 10000  # Allow comparing large dicts.
+        self.reference = "tx1"
+        kredivo_pm = self.env.ref("payment.payment_method_kredivo").id
+        tx = self._create_transaction(flow="redirect", payment_method_id=kredivo_pm)
+        return_url = self._build_url(XenditController._return_url)
+        access_token = self._generate_test_access_token(tx.id, tx.amount)
+        success_url_params = url_encode({
+            "tx_ref": tx.reference,
+            "access_token": access_token,
+            "success": "true",
+        })
+
+        with patch(
+            "odoo.addons.payment.utils.generate_access_token", new=self._generate_test_access_token
+        ):
+            request_payload = tx._xendit_prepare_legacy_invoice_payload()
+        self.assertDictEqual(
+            request_payload,
+            {
+                "external_id": tx.reference,
+                "amount": tx.amount,
+                "description": tx.reference,
+                "customer": {
+                    "given_names": tx.partner_name,
+                    "email": tx.partner_email,
+                    "mobile_number": tx.partner_id.phone,
+                    "addresses": [
+                        {
+                            "city": tx.partner_city,
+                            "country": tx.partner_country_id.name,
+                            "postal_code": tx.partner_zip,
+                            "street_line1": tx.partner_address,
+                        }
+                    ],
+                },
+                "success_redirect_url": f"{return_url}?{success_url_params}",
+                "failure_redirect_url": return_url,
+                "payment_methods": ["KREDIVO"],
+                "currency": tx.currency_id.name,
+                "items": [
+                    {
+                        "name": tx.reference,
+                        "quantity": 1,
+                        "price": tx.amount,
+                        "url": tx.provider_id.get_base_url(),
+                    }
+                ],
+            },
+        )
+
     def test_card_session_payload_with_tokenization(self):
         """ Test that card session payload includes tokenization settings when tokenize is set. """
         card_pm = self.env.ref('payment.payment_method_card').id

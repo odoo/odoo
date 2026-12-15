@@ -29,6 +29,11 @@ CURRENCY_DECIMALS = {
     'VND': 0,
 }
 
+# The codes of the PayLater payment methods, which the Payment Sessions API doesn't support yet.
+# They are paid through the legacy (v2) Invoice API instead.
+# See https://archive.docs.xendit.co/paylater/integrations/xeninvoice
+PAYLATER_METHOD_CODES = {"akulaku", "billease", "kredivo"}
+
 # The codes of the payment methods to activate when Xendit is activated.
 DEFAULT_PAYMENT_METHOD_CODES = {
     # Primary payment methods.
