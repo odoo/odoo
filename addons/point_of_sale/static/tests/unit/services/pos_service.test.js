@@ -1,5 +1,5 @@
 import { test, expect, describe } from "@odoo/hoot";
-import { advanceTime } from "@odoo/hoot-mock";
+import { advanceTime, animationFrame } from "@odoo/hoot-mock";
 import { getFilledOrder, setupPosEnv, createPaymentLine } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
 import { ConnectionLostError, rpcBus } from "@web/core/network/rpc";
@@ -11,6 +11,13 @@ import { downloadFile } from "@web/core/network/download";
 import { prepareRoundingVals } from "../accounting/utils";
 import { getService, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { localization } from "@web/core/l10n/localization";
+<<<<<<< 9d058187d2be38dbcde2bc2a8571e12075dfcbe5
+||||||| 1bcd3d7dd296bb72b02d5f07f97d026e1feaeb6d
+import { patch } from "@web/core/utils/patch";
+=======
+import { location } from "@web/core/browser/browser";
+import { patch } from "@web/core/utils/patch";
+>>>>>>> 20f2f8c0432890ea2c30f14621b6b678af4e221a
 import { PosNumberBufferPlugin } from "@point_of_sale/app/plugins/pos_number_buffer_plugin";
 import { patch } from "@web/core/utils/patch";
 
@@ -1483,5 +1490,23 @@ describe("pos_store.js", () => {
             await expect(store.reloadData()).rejects.toThrow("stop before leaving the page");
             expect.verifySteps(["resetIndexedDB, synced: true"]);
         });
+    });
+
+    test("closingSessionNotification does not reload every device at once", async () => {
+        const store = await setupPosEnv();
+        patch(location, { reload: () => expect.step("reload") });
+
+        await store.closingSessionNotification({
+            device_identifier: "other-device",
+            session_id: store.session.id,
+        });
+        await advanceTime(5000);
+        expect.verifySteps([]);
+        expect(store.session.state).toBe("closed");
+
+        // Closing the dialog by any means, even from code like the screen saver, reloads
+        store.dialog.closeAll();
+        await animationFrame();
+        expect.verifySteps(["reload"]);
     });
 });
