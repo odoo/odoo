@@ -394,6 +394,7 @@ test("Save image with correct parameter", async () => {
         </div>`);
     await contains(".o-snippets-top-actions button:contains(Save)").click();
     await expect.waitForSteps(["modify_image"]);
+    await waitForNone(".o-snippets-top-actions");
 });
 
 test("Correct options appear when clicking on a gif image", async () => {
