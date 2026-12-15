@@ -776,9 +776,18 @@ class TestPersonalServer(MailCommon):
         # sent through employee personal server (split) and through default server
         mail_personal = self.env["mail.mail"].with_user(self.user_employee).sudo().create({
             'email_from': self.user_employee.email,
+            'is_notification': True,
             'recipient_cc_ids': partners[3:].ids,
             'recipient_ids': partners[:3].ids,
         })
+        notifications = self.env['mail.notification'].create([
+            {
+                'mail_mail_id': mail_personal.id,
+                'mail_message_id': mail_personal.mail_message_id.id,
+                'notification_type': 'email',
+                'res_partner_id': partner.id,
+            } for partner in partners
+        ])
         mail_default = self.env["mail.mail"].create({
             'recipient_ids': partners_restricted.ids,
         })
@@ -796,4 +805,8 @@ class TestPersonalServer(MailCommon):
         self.assertEqual(mail_personal_split.recipient_cc_ids, partners[3:5])
         self.assertEqual(mail_personal.recipient_cc_ids, partners[5:])
         self.assertFalse(mail_personal.recipient_ids)
+        for notification in notifications:
+            sent = notification.res_partner_id in partners[:5]
+            self.assertEqual(notification.mail_mail_id, mail_personal_split if sent else mail_personal)
+            self.assertEqual(notification.notification_status, 'sent' if sent else 'ready')
         self.assertEqual(len(self.emails), 7, 'Should send 5 emails on personal server (limit), 2 on default one')
