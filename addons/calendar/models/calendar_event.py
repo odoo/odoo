@@ -1221,7 +1221,7 @@ class CalendarEvent(models.Model):
         return result
 
     def _unlink_with_sync_and_recurrence_check(self, recurrence_choice=None):
-        if len(self) == 1 and self.recurrency and recurrence_choice:
+        if len(self) == 1 and self.recurrency and self.recurrence_id and recurrence_choice:
             if self.user_id._has_any_active_synchronization():
                 return self.action_mass_archive(recurrence_choice)
             return self.action_mass_deletion(recurrence_choice)

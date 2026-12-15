@@ -776,6 +776,25 @@ class TestUpdateRecurrentEvents(TestRecurrentEvents):
         self.assertFalse(self.recurrence.exists())
         self.assertFalse(self.events.exists())
 
+    def test_unlink_wizard_event_recurrent_without_recurrence(self):
+        """An event flagged as recurrent but without any recurrence record (for
+        instance an instance imported by a synchronization) must be handled as a
+        single event instead of raising or silently doing nothing."""
+        event = self.env['calendar.event'].create({
+            'name': 'Orphan recurrent event',
+            'start': datetime(2019, 10, 22, 1, 0),
+            'stop': datetime(2019, 10, 22, 2, 0),
+        })
+        event.write({'recurrency': True})
+        self.assertFalse(event.recurrence_id)
+        wizard = self.env['calendar.event.archive.or.unlink.wizard'].create({
+            'calendar_event_id': event.id,
+            'recurrence_choice': 'future_events',
+        })
+        self.assertFalse(wizard.recurrency, "No series choice should be offered without a recurrence")
+        wizard.action_unlink()
+        self.assertFalse(event.exists())
+
     def test_recurrence_update_all_first_archived(self):
         """Test to check the flow when a calendar event is
         created from a day that does not belong to the recurrence.

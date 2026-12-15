@@ -17,7 +17,7 @@ class CalendarEventArchiveOrUnlinkWizard(models.TransientModel):
         readonly=False,
         store=True,
     )
-    recurrency = fields.Boolean('Recurrent', related='calendar_event_id.recurrency')
+    recurrency = fields.Boolean('Recurrent', compute='_compute_recurrency')
     recurrence_choice = fields.Selection([
         ('self_only', 'This event'),
         ('future_events', 'This and following events'),
@@ -31,6 +31,12 @@ class CalendarEventArchiveOrUnlinkWizard(models.TransientModel):
         ('unlink', 'delete'),
     ], default='archive', required=True)
     template_id = fields.Many2one(compute='_compute_template_id')
+
+    @api.depends('calendar_event_id.recurrency', 'calendar_event_id.recurrence_id')
+    def _compute_recurrency(self):
+        for wizard in self:
+            # An event without a recurrence record has no series to apply a choice to.
+            wizard.recurrency = wizard.calendar_event_id.recurrency and bool(wizard.calendar_event_id.recurrence_id)
 
     @api.depends('calendar_event_id')
     def _compute_recipient_ids(self):
