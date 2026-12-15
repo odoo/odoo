@@ -83,7 +83,8 @@ class AccountReport(models.Model):
         compute="_compute_use_sections", store=True, readonly=False,
         help="Create a structured report with multiple sections for convenient navigation and simultaneous printing.",
     )
-    chart_template = fields.Selection(string="Chart of Accounts", selection=lambda self: self.env['account.chart.template']._select_chart_template())
+    chart_template = fields.Selection(string="Chart of Accounts", selection=lambda self: self.env['account.chart.template']._select_chart_template(get_all=True))
+    chart_template_hierarchy = fields.Json(string="Chart Template Hierarchy", compute='_compute_chart_template_hierarchy')
     country_id = fields.Many2one(string="Country", comodel_name='res.country')
     only_tax_exigible = fields.Boolean(
         string="Only Tax Exigible Lines",
@@ -93,7 +94,13 @@ class AccountReport(models.Model):
     )
     availability_condition = fields.Selection(
         string="Availability",
-        selection=[('country', "Country Matches"), ('coa', "Chart of Accounts Matches"), ('always', "Always"), ('consolidation', "Consolidation")],
+        selection=[
+            ('country', "Country Matches"),
+            ('coa', "Chart of Accounts Matches"),
+            ('coa_children', "Chart of Accounts Matches (Including Children)"),
+            ('always', "Always"),
+            ('consolidation', "Consolidation"),
+        ],
         compute='_compute_default_availability_condition', readonly=False, store=True,
     )
     load_more_limit = fields.Integer(string="Load More Limit", default=500)
@@ -257,6 +264,12 @@ class AccountReport(models.Model):
                 report.availability_condition = 'country'
             elif not report.availability_condition:
                 report.availability_condition = 'always'
+
+    def _compute_chart_template_hierarchy(self):
+        self.chart_template_hierarchy = {
+            code: template['parent']
+            for code, template in self.env['account.chart.template']._get_chart_template_mapping(get_all=True).items()
+        }
 
     @api.depends('section_report_ids')
     def _compute_use_sections(self):
