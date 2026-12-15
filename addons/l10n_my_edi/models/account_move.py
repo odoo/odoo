@@ -143,8 +143,6 @@ Customs form No. 1, 9, etc for Vendor Bills""",
 
     def button_request_cancel(self):
         # EXTENDS 'account'
-        super().button_request_cancel()
-
         if self._need_cancel_request() and self.l10n_my_edi_state in ['valid', 'rejected']:
             self._l10n_my_edi_check_can_update_status()
 
