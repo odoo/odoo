@@ -70,7 +70,8 @@ export class SubChannelList extends Component {
      * @type {ReturnType<typeof import("@mail/discuss/core/public_web/sub_channel_preview").subChannelPreviewOnClickType>["type"]}
      */
     async onClickSubChannel(ev, { channelAtRender }) {
-        channelAtRender.open({ focus: true });
+        const subChannel = await this.store["discuss.channel"].getOrFetch(channelAtRender.id);
+        subChannel?.open({ focus: true });
         this.props.close?.();
     }
 
