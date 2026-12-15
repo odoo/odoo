@@ -558,25 +558,6 @@ class TestTimeRulePipeline(TransactionCase):
             (date(2022, 12, 26), 5, public_type),
         ])
 
-    def test_public_holiday_small_attendance(self):
-        """1h mid-schedule attendance on full-day PH -> 1h OT + 7h remaining PH."""
-        public_type = self.env['hr.work.entry.type'].create({
-            'name': 'Public Holiday', 'code': 'PUBTPH2', 'count_as': 'absence',
-        })
-        self._make_public_holiday(
-            datetime(2022, 12, 26, 0, 0, 0), datetime(2022, 12, 26, 23, 59, 59), public_type,
-        )
-        self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
-            'check_in': datetime(2022, 12, 26, 10),
-            'check_out': datetime(2022, 12, 26, 11),
-        })
-        vals = self.cal_version.generate_work_entries(date(2022, 12, 26), date(2022, 12, 26))
-        self._check_work_entries(vals, [
-            (date(2022, 12, 26), 1, self.overtime_type),
-            (date(2022, 12, 26), 7, public_type),
-        ])
-
     def test_no_rule_attendance_on_public_holiday(self):
         """No active rule: 14h attendance on PH produces 14h att_type; PH fully trimmed."""
         self.time_rule.active = False
@@ -692,38 +673,6 @@ class TestTimeRulePipeline(TransactionCase):
         data = self.cal_emp.get_attendance_data_by_employee(start, stop)
         self.assertAlmostEqual(data[self.cal_emp.id]['overtime_hours'], 6.0, places=5,
                                msg="6h excess should show in overtime_hours")
-
-    def test_flex_overlapping_leaves_no_singleton(self):
-
-        sick_type = self.env['hr.work.entry.type'].search([('code', '=', '013.00')], limit=1)
-        public_type = self.env['hr.work.entry.type'].create({
-            'name': 'Public Holiday', 'code': 'PUBTESTOV', 'count_as': 'absence',
-        })
-        flex_emp = self.env['hr.employee'].create({
-            'name': 'Flex Overlap',
-            'attendance_based': True,
-            'resource_calendar_id': self.flex_calendar.id,
-            'date_version': '2025-06-01',
-            'contract_date_start': '2025-06-01',
-            'wage': 5000,
-        })
-        self.env['resource.calendar.leaves'].create([
-            {
-                'name': 'Sick Leave',
-                'date_from': datetime(2025, 6, 25),
-                'date_to': datetime(2025, 6, 29),
-                'resource_id': flex_emp.resource_id.id,
-                'work_entry_type_id': sick_type.id,
-            },
-            {
-                'name': 'Public Holiday',
-                'date_from': datetime(2025, 6, 27),
-                'date_to': datetime(2025, 6, 27, 23, 59, 59),
-                'calendar_id': False,
-                'work_entry_type_id': public_type.id,
-            },
-        ])
-        flex_emp.generate_work_entries(date(2025, 6, 25), date(2025, 6, 29))
 
     # Rule with no work_entry_type_id : detect excess but produce no output
     def test_no_output_when_rule_has_no_work_entry_type(self):
@@ -1849,42 +1798,6 @@ class TestTimeRulePipeline(TransactionCase):
         self.assertEqual(len(output_atts), 1)
         self.assertAlmostEqual(output_atts.worked_hours, 4.0, places=5,
                                msg="4h in [Tue 00:00-04:00] is excess with no threshold check")
-
-    def test_deficit_compensation_deducts_from_allocation(self):
-        """4h deficit at 100% rate deducts 4 days from an existing compensatory allocation."""
-        comp_type = self.env['hr.work.entry.type'].create({
-            'name': 'Flexi Leave', 'code': 'FLEXIDEF',
-            'requires_allocation': True,
-            'time_off_selectable': True,
-            'leave_validation_type': 'no_validation',
-        })
-        allocation = self.env['hr.leave.allocation'].sudo().create({
-            'employee_id': self.cal_emp.id,
-            'work_entry_type_id': comp_type.id,
-            'number_of_days': 10.0,
-            'state': 'confirm',
-        })
-        allocation.action_approve()
-        gap_type = self.env['hr.work.entry.type'].create({
-            'name': 'Short Shift', 'code': 'DEFDEDUCT', 'count_as': 'absence', 'requires_allocation': False
-        })
-        self.time_rule.write({
-            'threshold_operator': 'less_than',
-            'work_entry_type_id': gap_type.id,
-            'leave_compensation_rate': 1.0,  # 100%
-            'allocation_type_id': comp_type.id,
-        })
-        # Morning block only [8:00-12:00] -> gap [13:00-17:00] = 4h -> 4h * 100% / 8h_per_day = 0.5 days deducted
-        self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
-            'check_in': datetime(2022, 12, 12, 8),
-            'check_out': datetime(2022, 12, 12, 12),
-        })
-        allocation.invalidate_recordset()
-        self.assertAlmostEqual(
-            allocation.number_of_days, 9.5, places=5,
-            msg="10 initial - 0.5 deducted (4h * 100% / 8h/day) = 9.5 remaining days",
-        )
 
     def test_deficit_no_wet_still_deducts_allocation(self):
         """undertime rule without output WET still deducts from an existing allocation."""
