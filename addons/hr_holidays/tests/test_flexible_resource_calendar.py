@@ -532,3 +532,37 @@ class TestFlexibleResourceCalendar(TransactionCase):
 
         self.assertEqual((leave.request_hour_from, leave.request_hour_to), (8, 16))
         self.assertEqual(leave.number_of_hours, 8)
+
+    def test_day_of_any_type_in_hours_on_an_undefined_schedule(self):
+        """On an undefined schedule, the form asks a day of any type in its hours, the average day by
+        default, and its work entry counts them; several days stay in days."""
+        day_type = self.env['hr.work.entry.type'].create({
+            'name': 'Days',
+            'code': 'FLEXDAYS',
+            'count_as': 'absence',
+            'requires_allocation': False,
+            'request_unit': 'day',
+        })
+        fixed_employee = self.env['hr.employee'].create({'name': 'fixed employee', 'tz': 'UTC'})
+        form = Form(self.env['hr.leave'].with_context(
+            default_request_date_from=date(2025, 2, 4), default_request_date_to=date(2025, 2, 4)))
+        form.employee_id = fixed_employee
+        form.work_entry_type_id = day_type
+        self.assertEqual((form.request_duration, form.work_entry_type_request_unit), ('full', 'day'))
+        form.employee_id = self.flex_employee
+        self.assertEqual(
+            (form.request_duration, form.work_entry_type_request_unit, form.number_of_hours), ('specific', 'hour', 8))
+        form.number_of_hours = 3
+        leave = form.save()
+
+        self.assertEqual((leave.date_from, leave.date_to), (datetime(2025, 2, 4, 8), datetime(2025, 2, 4, 11)))
+        self.assertEqual((leave.number_of_hours, leave.state), (3, 'validate'))
+        work_entries = self.flex_employee.version_id.generate_work_entries(date(2025, 2, 4), date(2025, 2, 4))
+        self.assertEqual([(vals['work_entry_type_id'], vals['duration']) for vals in work_entries], [(day_type, 3)])
+
+        form = Form(self.env['hr.leave'].with_context(
+            default_request_date_from=date(2025, 2, 10), default_request_date_to=date(2025, 2, 12)))
+        form.employee_id = self.flex_employee
+        form.work_entry_type_id = day_type
+        self.assertEqual(
+            (form.request_duration, form.work_entry_type_request_unit, form.number_of_days), ('full', 'day', 3))
