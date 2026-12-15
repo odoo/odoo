@@ -120,6 +120,37 @@ test("view attachments", async () => {
     await waitFor(".o-FileViewer-header:has(:text('Blah.txt')):count(1)");
 });
 
+test("viewer shows another copy of a grouped file when the shown one is deleted", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({});
+    const resData = { mimetype: "text/plain", res_id: partnerId, res_model: "res.partner" };
+    const [, deletedId] = pyEnv["ir.attachment"].create([
+        { name: "A.txt", ...resData },
+        { checksum: "logo", name: "logo.txt", ...resData },
+        { checksum: "logo", name: "logo copy.txt", ...resData },
+        { name: "B.txt", ...resData },
+    ]);
+    await start();
+    await openFormView("res.partner", partnerId, {
+        arch: `
+            <form>
+                <sheet></sheet>
+                <chatter open_attachments="True"/>
+            </form>`,
+    });
+    // newest first, the oldest copy standing for its group: B, logo, A
+    await contains(".o-mail-AttachmentContainer[title='logo.txt']:count(1)").click();
+    await waitFor(".o-FileViewer-headerStart span:text('logo.txt'):count(1)");
+    expect(".o-FileViewer-counterInput").toHaveValue("2");
+    // simulates the deletion from another tab of the same user
+    const [partner] = pyEnv["res.partner"].read(serverState.partnerId);
+    pyEnv["ir.attachment"].unlink([deletedId]);
+    pyEnv["bus.bus"]._sendone(partner, "ir.attachment/delete", { id: deletedId });
+    await waitFor(".o-FileViewer-headerStart span:text('logo copy.txt'):count(1)");
+    expect(".o-FileViewer-counterInput").toHaveValue("2");
+    expect(".o-FileViewer-counterTotal").toHaveText("3");
+});
+
 test("scroll to attachment box when toggling on", async () => {
     patchUiSize({ size: SIZES.XXL });
     const pyEnv = await startServer();
