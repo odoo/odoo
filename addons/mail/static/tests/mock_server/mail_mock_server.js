@@ -807,23 +807,28 @@ async function read_subscription_data(request) {
         subtypeDomain.unshift("&", ["internal", "=", false]);
     }
     const subtypes = MailMessageSubtype.search(subtypeDomain);
+    const store = new Store()
+        .add(MailMessageSubtype.browse(subtypes), ["name", "parent_id"])
+        .add(MailFollowers.browse(follower_id), ["subtype_ids"]);
+    const Model = this.env[follower.res_model];
+    const record = Model.browse(follower.res_id);
+    const relationSubtype = MailMessageSubtype._filter([["parent_id", "!=", false]]).find(
+        (subtype) =>
+            MailMessageSubtype.browse(subtype.parent_id)[0].res_model === follower.res_model
+    );
+    let parentRecord;
+    if (relationSubtype?.relation_field) {
+        const parentModel = Model._fields[relationSubtype.relation_field].relation;
+        const parentId = record[0][relationSubtype.relation_field];
+        parentRecord = parentId && this.env[parentModel].browse(parentId);
+    }
+    store.add(parentRecord, "_store_model_name_fields", { as_thread: true });
+    store.add(record, "_store_model_name_fields", { as_thread: true });
     return {
-        store_data: new Store()
-            .add(MailMessageSubtype.browse(subtypes), ["name", "parent_id"])
-            .add(MailFollowers.browse(follower_id), ["subtype_ids"])
-            .add(
-                this.env[follower.res_model].browse(follower.res_id),
-                (r) => {
-                    r.attr(
-                        "modelName",
-                        () => this.env[follower.res_model]._description ?? follower.res_model
-                    );
-                    r.attr("display_name");
-                },
-                { as_thread: true }
-            )
-            .as_dict(),
+        store_data: store.as_dict(),
         subtype_ids: subtypes, // Not sorted for simplicity.
+        parent_id: parentRecord?.length ? parentRecord[0].id : null,
+        parent_model: parentRecord?.length ? parentRecord._name : null,
     };
 }
 
