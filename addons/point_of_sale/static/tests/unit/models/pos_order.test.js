@@ -218,6 +218,33 @@ test("removeOrderline", async () => {
     expect(order.general_customer_note).toBe("");
 });
 
+test("remove the last refund line releases its original line", async () => {
+    const store = await setupPosEnv();
+    const originalOrder = await getFilledOrder(store);
+    const originalLine = originalOrder.lines[0];
+    const refundOrder = await getFilledOrder(store);
+    const refundLine = refundOrder.lines[0];
+    refundOrder.is_refund = true;
+    refundOrder.refunded_order_id = originalOrder;
+    refundLine.refunded_orderline_id = originalLine;
+    originalOrder.uiState.lineToRefund[originalLine.uuid] = {
+        qty: 1,
+        destination_order_uuid: refundOrder.uuid,
+    };
+
+    refundOrder.removeOrderline(refundLine);
+
+    expect(originalOrder.uiState.lineToRefund[originalLine.uuid]).toBe(undefined);
+    expect(refundOrder.isRefund).toBe(true);
+
+    refundOrder.removeOrderline(refundOrder.lines[0]);
+
+    expect(refundOrder.lines).toHaveLength(0);
+    expect(refundOrder.isRefund).toBe(false);
+    expect(!refundOrder.refunded_order_id).toBe(true);
+    expect(refundOrder.isSaleDisallowed({ qty: 1 })).toBe(false);
+});
+
 test("addPaymentline", async () => {
     const store = await setupPosEnv();
     const order = await getFilledOrder(store);
