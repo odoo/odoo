@@ -345,6 +345,10 @@ class TestFrontend(TestFrontendCommon):
         self.assertEqual(len(order), 1)
         # Verify whether the two courses have different timestamps
         self.assertNotEqual(order.course_ids[0].fired_date, order.course_ids[1].fired_date)
+        # A later sync of a fired course without a date keeps the original one
+        fired_date = order.course_ids[0].fired_date
+        order.course_ids[0].write({'fired': True, 'fired_date': False})
+        self.assertEqual(order.course_ids[0].fired_date, fired_date)
 
     def test_user_on_residual_order(self):
         self.pos_config.write({'preparation_printer_ids': False})

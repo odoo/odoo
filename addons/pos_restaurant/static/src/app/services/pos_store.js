@@ -163,16 +163,17 @@ patch(PosStore.prototype, {
         }
     },
     async sendOrderInPreparationUpdateLastChange(order, opts = {}) {
+        const send = () => super.sendOrderInPreparationUpdateLastChange(order, opts);
         if (!opts.cancelled) {
             order.cleanCourses();
             const firstCourse = order.getFirstCourse();
             if (firstCourse && !firstCourse.fired) {
-                firstCourse.fired = true;
+                this.markCourseFired(firstCourse);
                 order.deselectCourse();
+                return await this.unfireCourseOnError(firstCourse, send);
             }
         }
-
-        return await super.sendOrderInPreparationUpdateLastChange(order, opts);
+        return await send();
     },
     handlePreparationOrder(destOrder, prepOrders) {
         for (const prepOrder of prepOrders) {
@@ -922,9 +923,22 @@ patch(PosStore.prototype, {
         order.serviceFeeLines.forEach((line) => (line.course_id = order.getLastCourse()));
         return course;
     },
+    async unfireCourseOnError(course, send) {
+        try {
+            return await send();
+        } catch (error) {
+            course.fired = false;
+            course.fired_date = undefined;
+            throw error;
+        }
+    },
+    markCourseFired(course) {
+        course.fired = true;
+        course.fired_date = luxon.DateTime.now();
+    },
     async fireCourse(course) {
         const order = course.order_id;
-        course.fired = true;
+        this.markCourseFired(course);
         order.deselectCourse();
         await this.printCourseTicket(course);
         return true;

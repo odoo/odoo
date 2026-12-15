@@ -68,12 +68,16 @@ describe("restaurant pos_store.js", () => {
     });
 
     test("fireCourse", async () => {
+        mockDate("2026-01-01 12:00:00");
         const store = await setupPosEnv();
         store.addNewOrder();
         const course = store.addCourse();
         store.printCourseTicket = async () => true;
         const result = await store.fireCourse(course);
         expect(course.fired).toBe(true);
+        expect(course.fired_date.toUTC().toFormat("yyyy-MM-dd HH:mm:ss")).toBe(
+            "2026-01-01 12:00:00"
+        );
         expect(result).toBe(true);
     });
 
@@ -713,13 +717,23 @@ describe("restaurant pos_store.js", () => {
     test("order has no pending line changes after sending", async () => {
         const store = await setupPosEnv();
         const order = store.addNewOrder();
+        const course = store.addCourse();
         const cola = store.models["product.template"].get(5);
-        await store.addLineToOrder({ product_tmpl_id: cola, qty: 1 }, order);
+        const line = await store.addLineToOrder({ product_tmpl_id: cola, qty: 1 }, order);
+        line.course_id = course;
+        course.line_ids = [line];
 
+        // Offline, nothing is sent, so the first course is not fired
+        store.data.network.offline = true;
+        await expect(store.sendOrderInPreparationUpdateLastChange(order)).rejects.toThrow();
+        expect(course.fired).toBe(false);
+        expect(course.fired_date).toBe(undefined);
+        expect(order.preparationChanges.quantity).toBe(1);
+
+        store.data.network.offline = false;
         await store.sendOrderInPreparationUpdateLastChange(order);
-        const changes = order.preparationChanges;
-
-        expect(changes.quantity).toBe(0);
+        expect(course.fired).toBe(true);
+        expect(order.preparationChanges.quantity).toBe(0);
     });
 
     test("firing first course highlights next", async () => {

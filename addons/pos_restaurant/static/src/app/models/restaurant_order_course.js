@@ -1,5 +1,6 @@
 import { registry } from "@web/core/registry";
 import { Base } from "@point_of_sale/app/models/related_models";
+import { formatDuration } from "@pos_restaurant/app/utils/time";
 
 export class RestaurantOrderCourse extends Base {
     static pythonModel = "restaurant.order.course";
@@ -15,6 +16,20 @@ export class RestaurantOrderCourse extends Base {
     }
     isReadyToFire() {
         return !this.fired && !this.isEmpty();
+    }
+
+    get latestFiredCourse() {
+        return this.order_id?.firedCourses.at(-1);
+    }
+
+    getDuration() {
+        if (!this.fired_date) {
+            return false;
+        }
+
+        const firedCourses = this.order_id.firedCourses;
+        const next = firedCourses[firedCourses.indexOf(this) + 1];
+        return formatDuration(this.fired_date, next?.fired_date);
     }
 }
 
