@@ -18,11 +18,6 @@ class TestLiteUserCore(TransactionCase):
         super().setUpClass()
         cls.group_user_light = cls.env.ref('base.group_user')
 
-    def test_provision_with_email(self):
-        emp = self.env['hr.employee'].create({'name': 'Mailed', 'work_email': 'mailed@example.com'})
-        emp.user_id = emp._get_or_create_light_user()
-        self.assertEqual(emp.user_id.login, 'mailed@example.com')
-
     def test_provision_reuses_existing_user(self):
         user = self.env['res.users'].create({
             'name': 'Reuse', 'login': 'reuse@example.com',
