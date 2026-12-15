@@ -1,5 +1,6 @@
 import { BuilderAction } from "@html_builder/core/builder_action";
 import { BaseOptionComponent } from "@html_builder/core/base_option_component";
+import { beforeAfterHistoryProperty } from "@html_editor/core/history_plugin";
 import { Plugin } from "@html_editor/plugin";
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
@@ -19,8 +20,9 @@ registry.category("website-options").add(PopupOption.id, PopupOption);
  * @typedef { Object } PopupOptionHistoryChanges
  * @property {{
  *     nodeId: import("@html_editor/core/dom_reference_map_plugin").NodeId,
- *     value: boolean,
- * }} popup_visibility
+ *     before: boolean,
+ *     after: boolean,
+ * }} popup_visibility whether the popup is visible before and after the change
  */
 
 export class PopupOptionPlugin extends Plugin {
@@ -36,18 +38,12 @@ export class PopupOptionPlugin extends Plugin {
     /** @type {import("plugins").WebsiteResources} */
     resources = {
         history_changes_properties: {
-            popup_visibility: {
-                apply: ({ nodeId, value }) =>
-                    this.dependencies.visibility.toggleTargetVisibility(
-                        this.dependencies.domReferenceMap.getNodeById(nodeId),
-                        value
-                    ),
-                revert: ({ nodeId, value }) =>
-                    this.dependencies.visibility.toggleTargetVisibility(
-                        this.dependencies.domReferenceMap.getNodeById(nodeId),
-                        !value
-                    ),
-            },
+            popup_visibility: beforeAfterHistoryProperty((isVisible, { nodeId }) =>
+                this.dependencies.visibility.toggleTargetVisibility(
+                    this.dependencies.domReferenceMap.getNodeById(nodeId),
+                    isVisible
+                )
+            ),
         },
         dropzone_selectors: {
             selector: ".s_popup",
@@ -93,7 +89,8 @@ export class PopupOptionPlugin extends Plugin {
             this.assignUniqueID(snippetEl);
             this.dependencies.history.stage("popup_visibility", {
                 nodeId: this.dependencies.domReferenceMap.register(snippetEl),
-                value: true,
+                before: false,
+                after: true,
             });
         }
     }
@@ -150,7 +147,8 @@ export class PopupOptionPlugin extends Plugin {
     onWillRemove(el) {
         this.dependencies.history.stage("popup_visibility", {
             nodeId: this.dependencies.domReferenceMap.register(el),
-            value: false,
+            before: true,
+            after: false,
         });
     }
 

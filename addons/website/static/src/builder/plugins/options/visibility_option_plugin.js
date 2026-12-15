@@ -1,4 +1,5 @@
 import { registry } from "@web/core/registry";
+import { beforeAfterHistoryProperty } from "@html_editor/core/history_plugin";
 import { Plugin } from "@html_editor/plugin";
 import { selectElements } from "@html_editor/utils/dom_traversal";
 import { pyToJsLocale } from "@web/core/l10n/utils";
@@ -20,8 +21,11 @@ export const DEVICE_VISIBILITY_OPTION_SELECTOR = "section .row > div";
  * @typedef { Object } VisibilityOptionHistoryChanges
  * @property {{
  *     nodeId: import("@html_editor/core/dom_reference_map_plugin").NodeId,
- *     removeOnApply: boolean,
- * }} device_visibility
+ *     before: boolean,
+ *     after: boolean,
+ * }} device_visibility whether going back to the state before the change, and
+ *     going to the state after it, removes the override that shows the element
+ *     while it is invisible
  */
 
 export class VisibilityOptionPlugin extends Plugin {
@@ -30,22 +34,13 @@ export class VisibilityOptionPlugin extends Plugin {
     /** @type {import("plugins").WebsiteResources} */
     resources = {
         history_changes_properties: {
-            device_visibility: {
-                apply: ({ nodeId, removeOnApply }) => {
-                    if (removeOnApply) {
-                        this.dependencies.domReferenceMap
-                            .getNodeById(nodeId)
-                            .classList.remove("o_snippet_override_invisible");
-                    }
-                },
-                revert: ({ nodeId, removeOnApply }) => {
-                    if (!removeOnApply) {
-                        this.dependencies.domReferenceMap
-                            .getNodeById(nodeId)
-                            .classList.remove("o_snippet_override_invisible");
-                    }
-                },
-            },
+            device_visibility: beforeAfterHistoryProperty((isOverrideRemoved, { nodeId }) => {
+                if (isOverrideRemoved) {
+                    this.dependencies.domReferenceMap
+                        .getNodeById(nodeId)
+                        .classList.remove("o_snippet_override_invisible");
+                }
+            }),
         },
         builder_actions: {
             ForceVisibleAction,
@@ -226,7 +221,8 @@ export class ToggleDeviceVisibilityAction extends BuilderAction {
         this.dependencies.visibility.onOptionVisibilityUpdate(editingElement, show);
         this.dependencies.history.stage("device_visibility", {
             nodeId: this.dependencies.domReferenceMap.register(editingElement),
-            removeOnApply: false,
+            before: true,
+            after: false,
         });
         this.trigger("on_visibility_toggled_handlers", editingElement);
     }
@@ -243,7 +239,8 @@ export class ToggleDeviceVisibilityAction extends BuilderAction {
         editingElement.classList.remove(`d-md-${display}`, `d-lg-${display}`);
         this.dependencies.history.stage("device_visibility", {
             nodeId: this.dependencies.domReferenceMap.register(editingElement),
-            removeOnApply: true,
+            before: false,
+            after: true,
         });
         this.trigger("on_visibility_toggled_handlers", editingElement);
     }

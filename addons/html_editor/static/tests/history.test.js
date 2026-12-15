@@ -631,7 +631,7 @@ describe("makeSavePoint", () => {
             changes.mutations.some(({ attributeName }) => attributeName === "data-restored")
         ).toBe(true);
 
-        // Applying the restore commit, which reverts its changes, makes it too.
+        // Applying the restore commit makes it too.
         const commits = JSON.parse(JSON.stringify(editor.shared.history.getCommits()));
         editor.shared.history.reset(commits);
         expect(el.querySelector("p").outerHTML).toBe('<p data-restored="true">a</p>');
@@ -925,10 +925,12 @@ describe("history data", () => {
         content = emptyP,
         changes = {},
         state = [],
+        revertOverrides = [],
     }) {
         const resources = {
             history_changes_properties: changes,
             history_state_properties: state,
+            revert_history_data_overrides: revertOverrides,
         };
         const { editor, el, plugins } = await setupEditor(content, { config: { resources } });
         return { editor, el, plugins, history: editor.shared.history };
@@ -1041,30 +1043,36 @@ describe("history data", () => {
         expect.verifySteps(["changes1 = 1", "changes1 = 0"]);
     });
 
-    test("undo and redo commits hold the data they replay", async () => {
+    test("undo and redo commits hold the data they replay, swapped where they revert it", async () => {
         const { history } = await setupEditorWithHistoryProperties({
             changes: makeBasicChangesProperties("changes1"),
         });
         history.stage("changes1", { before: 0, after: 1 });
         history.stage("changes1", { before: 1, after: 2 });
-        const { changes } = history.commit();
+        history.commit();
         expect.verifySteps(["changes1 = 1", "changes1 = 2"]);
 
-        // The undo commit holds the data it reverted, as it was committed:
-        // applying it reverts it, last first, as the undo did.
+        // The undo commit holds the reverted data with its values swapped, last
+        // first, so that applying it does the same as the undo.
         history.undo();
         expect.verifySteps(["changes1 = 1", "changes1 = 0"]);
-        const undoCommit = history.getCommits().at(-1);
-        expect(undoCommit.type).toBe(HISTORY_COMMIT_TYPES.UNDO);
-        expect(undoCommit.changes).toEqual(changes);
+        expect(history.getCommits().at(-1).changes).toEqual({
+            changes1: [
+                { before: 2, after: 1 },
+                { before: 1, after: 0 },
+            ],
+        });
 
-        // The redo commit reverts the undo commit: it holds the same data, which
-        // applying it applies.
+        // The redo commit reverts the undo commit: it holds the data of the
+        // undone commit again.
         history.redo();
         expect.verifySteps(["changes1 = 1", "changes1 = 2"]);
-        const redoCommit = history.getCommits().at(-1);
-        expect(redoCommit.type).toBe(HISTORY_COMMIT_TYPES.REDO);
-        expect(redoCommit.changes).toEqual(changes);
+        expect(history.getCommits().at(-1).changes).toEqual({
+            changes1: [
+                { before: 0, after: 1 },
+                { before: 1, after: 2 },
+            ],
+        });
 
         // Resetting the history applies the commits.
         const commits = JSON.parse(JSON.stringify(history.getCommits()));
@@ -1079,28 +1087,48 @@ describe("history data", () => {
         ]);
     });
 
-    test("undo and redo record data without before and after values", async () => {
+    test("reverting data without before and after values can't be recorded", async () => {
+        const { history } = await setupEditorWithHistoryProperties({
+            changes: { changes1: { apply: () => {}, revert: () => {} } },
+        });
+        history.stage("changes1", 1);
+        history.commit();
+        expect(() => history.undo()).toThrow(/"changes1" can't be recorded/);
+    });
+
+    test("a plugin can record reverting data without before and after values", async () => {
         const apply = ({ value }) => expect.step(`changes1 = ${value}`);
         const { history } = await setupEditorWithHistoryProperties({
             changes: { changes1: { apply, revert: ({ value }) => apply({ value: !value }) } },
+            // Record reverting the data as applying the opposite value
+            // (staging it applies it).
+            revertOverrides: (id, data, { isRecorded }) => {
+                if (id === "changes1" && isRecorded) {
+                    history.stage(id, { value: !data.value });
+                    return true;
+                }
+            },
         });
         history.stage("changes1", { value: true });
         expect.verifySteps(["changes1 = true"]);
         history.commit();
 
-        // The undo and redo commits hold the data they replay as it is.
+        // The plugin records the undo.
         history.undo();
         expect.verifySteps(["changes1 = false"]);
+        expect(history.getCommits().at(-1).changes.changes1).toEqual([{ value: false }]);
+
+        // And the redo, which reverts the undo commit.
         history.redo();
         expect.verifySteps(["changes1 = true"]);
-        for (const { changes } of history.getCommits().slice(-2)) {
-            expect(changes.changes1).toEqual([{ value: true }]);
-        }
+        expect(history.getCommits().at(-1).changes.changes1).toEqual([{ value: true }]);
 
-        // Resetting the history applies the undo commit by reverting its data.
-        const commits = JSON.parse(JSON.stringify(history.getCommits()));
-        history.reset(commits);
-        expect.verifySteps(["changes1 = true", "changes1 = false", "changes1 = true"]);
+        // The history replays the data itself where the replay isn't recorded,
+        // such as when discarding staged data.
+        history.stage("changes1", { value: false });
+        expect.verifySteps(["changes1 = false"]);
+        history.stash();
+        expect.verifySteps(["changes1 = true"]);
     });
 
     test("undo and redo call state hooks, which can stage the state of their commit", async () => {
@@ -1576,9 +1604,11 @@ describe("history data", () => {
             undo(editor);
             expect.verifySteps(["value = 0", "value = 1", "value = 0"]);
             expect(value.get()).toBe(0);
-            for (const { changes } of history.getCommits().slice(-3)) {
-                expect(changes[TEST_VALUE_ID]).toEqual(commit.changes[TEST_VALUE_ID]);
+            const [undoCommit, redoCommit, lastUndoCommit] = history.getCommits().slice(-3);
+            for (const { changes } of [undoCommit, lastUndoCommit]) {
+                expect(changes[TEST_VALUE_ID]).toEqual([{ before: 1, after: 0, label: "" }]);
             }
+            expect(redoCommit.changes[TEST_VALUE_ID]).toEqual(commit.changes[TEST_VALUE_ID]);
 
             // Resetting the history applies the commits: 0 -> 1 -> 0 -> 1 -> 0.
             const commits = JSON.parse(JSON.stringify(history.getCommits())); // Commits were serialized/unserialized.
@@ -1611,21 +1641,11 @@ describe("history data", () => {
             restore();
             expect.verifySteps(["B = 1", "A = 0"]);
             expect(value.get()).toBe(0);
-            // The restore commit holds an undo commit per commit it reverted,
-            // with the data it reverted. Its changes are theirs.
-            const [, commitA, commitB, restoreCommit] = history.getCommits();
+            const restoreCommit = history.getCommits().at(-1);
             expect(restoreCommit.type).toBe(HISTORY_COMMIT_TYPES.RESTORE);
-            expect(restoreCommit.commits.map(({ type }) => type)).toEqual([
-                HISTORY_COMMIT_TYPES.UNDO,
-                HISTORY_COMMIT_TYPES.UNDO,
-            ]);
-            expect(restoreCommit.commits.map(({ changes }) => changes[TEST_VALUE_ID])).toEqual([
-                commitB.changes[TEST_VALUE_ID],
-                commitA.changes[TEST_VALUE_ID],
-            ]);
             expect(restoreCommit.changes[TEST_VALUE_ID]).toEqual([
-                { before: 1, after: 2, label: "B" },
-                { before: 0, after: 1, label: "A" },
+                { before: 2, after: 1, label: "B" },
+                { before: 1, after: 0, label: "A" },
             ]);
 
             // Resetting the history applies the commits: 0 -> 1 -> 2 -> 1 -> 0.
@@ -1651,30 +1671,8 @@ describe("history data", () => {
             // to 0).
             expect.verifySteps(["A = 1", "A = 0"]);
             expect(value.get()).toBe(0);
-
-            // Reverting the undo redid it, and reverting the commit it undid
-            // undid it again: the restore commit holds a redo commit, then an
-            // undo commit, with the data of the commit.
-            const [, commit, undoCommit, restoreCommit] = editor.shared.history.getCommits();
-            expect(restoreCommit.type).toBe(HISTORY_COMMIT_TYPES.RESTORE);
-            expect(restoreCommit.commits.map(({ type }) => type)).toEqual([
-                HISTORY_COMMIT_TYPES.REDO,
-                HISTORY_COMMIT_TYPES.UNDO,
-            ]);
-            const commitData = commit.changes[TEST_VALUE_ID];
-            expect(undoCommit.changes[TEST_VALUE_ID]).toEqual(commitData);
-            for (const { changes } of restoreCommit.commits) {
-                expect(changes[TEST_VALUE_ID]).toEqual(commitData);
-            }
-            expect(restoreCommit.changes[TEST_VALUE_ID]).toEqual([...commitData, ...commitData]);
-
-            // Resetting the history applies the commits: 0 -> 1 -> 0 -> 1 -> 0.
-            const commits = JSON.parse(JSON.stringify(editor.shared.history.getCommits()));
-            editor.shared.history.reset(commits);
-            expect.verifySteps(["A = 1", "A = 0", "A = 1", "A = 0"]);
-            expect(value.get()).toBe(0);
         });
-        test("restore commits revert a restore commit as the commits it holds", async () => {
+        test("restore commits replay the restore commits they revert", async () => {
             const { editor, value } = await setupEditorWithValueHistoryTesting();
             const history = editor.shared.history;
 
@@ -1685,22 +1683,14 @@ describe("history data", () => {
             expect.verifySteps(["A = 1"]);
             undo(editor);
             expect.verifySteps(["A = 0"]);
-            restoreInner(); // Apply the undone data, then revert it.
+            restoreInner(); // Revert the undo, then the commit it undid.
             expect.verifySteps(["A = 1", "A = 0"]);
 
-            // Revert the commits that the inner restore commit holds, last
-            // first, then the undo and the commit it undid. The outer restore
-            // commit holds a commit for each.
+            // Revert the inner restore commit, then the undo and the commit it
+            // undid.
             restoreOuter();
             expect.verifySteps(["A = 1", "A = 0", "A = 1", "A = 0"]);
             expect(value.get()).toBe(0);
-            const restoreCommit = history.getCommits().at(-1);
-            expect(restoreCommit.commits.map(({ type }) => type)).toEqual([
-                HISTORY_COMMIT_TYPES.REDO,
-                HISTORY_COMMIT_TYPES.UNDO,
-                HISTORY_COMMIT_TYPES.REDO,
-                HISTORY_COMMIT_TYPES.UNDO,
-            ]);
 
             // Resetting the history applies the commits: 0 -> 1 -> 0, then
             // 1 -> 0 for the inner restore commit and 1 -> 0 -> 1 -> 0 for the
