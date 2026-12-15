@@ -86,7 +86,7 @@ export const EDITOR_MUTATION_TYPES = /** @type {const} */ ({
  * without losing references and to allow as JSON payload.
  *
  * @template { EditorMutationType } [T=EditorMutationType]
- * @typedef { { nodeId: NodeId, isAutomatic?: boolean, isReversed?: boolean }
+ * @typedef { { nodeId: NodeId, isAutomatic?: boolean }
  *   & Extract<|
  *       (Omit<EditorMutation<"attributes">, "target">)
  *     | (Omit<EditorMutation<"classList">, "target">)
@@ -1009,8 +1009,10 @@ export class DomObserverPlugin extends Plugin {
      * @param { Object } options
      * @param { boolean } options.ensureNewMutations whether to ensure new
      *        mutations are generated when applying the mutations
+     * @param { boolean } options.areReversed whether the mutations are the
+     *        reverse of other mutations
      */
-    applyMutations(mutations, { ensureNewMutations = false } = {}) {
+    applyMutations(mutations, { ensureNewMutations = false, areReversed = false } = {}) {
         if (ensureNewMutations) {
             this.fixClassListMutationsToEnsureNewMutations(mutations);
         }
@@ -1031,7 +1033,7 @@ export class DomObserverPlugin extends Plugin {
                     break;
                 }
                 case EDITOR_MUTATION_TYPES.ATTRIBUTES: {
-                    const options = { ensureNewMutations, wasReversed: !!mutation.isReversed };
+                    const options = { ensureNewMutations, wasReversed: areReversed };
                     this.applyAttributesMutation(mutation, options);
                     break;
                 }
@@ -1149,24 +1151,21 @@ export class DomObserverPlugin extends Plugin {
      *        new mutations are generated when applying the mutations
      */
     revertMutations(mutations, { ensureNewMutations = false } = {}) {
-        this.applyMutations(this.reverseMutations(mutations), { ensureNewMutations });
+        this.applyMutations(this.reverseMutations(mutations), {
+            ensureNewMutations,
+            areReversed: true,
+        });
     }
 
     /**
      * Return the mutations that revert the given ones: the reverse of each of
-     * them, last first. Reversing a mutation toggles `isReversed`, so that
-     * reversing it twice gives it back.
+     * them, last first.
      *
      * @param { SerializedMutation[] } mutations
      * @returns { SerializedMutation[] }
      */
     reverseMutations(mutations) {
-        return mutations
-            .map(({ isReversed, ...mutation }) => {
-                const reversedMutation = this.reverseMutation(mutation);
-                return isReversed ? reversedMutation : { ...reversedMutation, isReversed: true };
-            })
-            .toReversed();
+        return mutations.map((mutation) => this.reverseMutation(mutation)).toReversed();
     }
 
     /**
