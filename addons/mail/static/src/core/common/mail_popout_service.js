@@ -20,6 +20,12 @@ export const mailPopoutService = {
          */
         const popouts = new Map();
 
+        function destroyApp(popout) {
+            // Owl keeps every app until it is destroyed
+            popout.app?.destroy();
+            popout.app = null;
+        }
+
         /**
          * Reset the external window to its initial state:
          * - Reset the external window header from main window (for appropriate title and other meta data)
@@ -44,10 +50,7 @@ export const mailPopoutService = {
                 }
                 doc.body = doc.createElement("body");
             }
-            if (popout.app) {
-                popout.app.destroy();
-                popout.app = null;
-            }
+            destroyApp(popout);
         }
 
         /**
@@ -59,6 +62,7 @@ export const mailPopoutService = {
                 const popout = popouts.get(id);
                 await new Promise((r) => setTimeout(r, 1000));
                 if (popout.externalWindow?.closed) {
+                    destroyApp(popout);
                     const hooks = popout.hooks;
                     hooks?.afterPopoutClosed?.();
                     popout.externalWindow = null;
@@ -216,6 +220,15 @@ export const mailPopoutService = {
                  */
                 popout(component, props) {
                     return popout(id, component, props);
+                },
+
+                /**
+                 * Destroys the app of this popout instance and closes its window
+                 */
+                close() {
+                    const popout = popouts.get(id);
+                    destroyApp(popout);
+                    popout.externalWindow?.close();
                 },
 
                 /**
