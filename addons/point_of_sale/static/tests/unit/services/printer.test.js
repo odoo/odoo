@@ -1,5 +1,6 @@
 import { test, expect, getFixture } from "@odoo/hoot";
 import { getFilledOrder, setupPosEnv } from "../utils";
+import { renderOrderChangeReceipt } from "../receipt_utils";
 import { definePosModels } from "../data/generate_model_definitions";
 import { patchWithCleanup } from "@web/../tests/web_test_helpers";
 
@@ -47,6 +48,33 @@ test("Preparation ticket: order note behavior and change detection", async () =>
         expect(changes[0].extra_data.internal_note).toBe("Order Internal Note");
         expect(changes[0].changes.title).toBe("NOTE UPDATE");
     }
+});
+
+test("Preparation ticket: order note only prints on printers concerned by the order", async () => {
+    const store = await setupPosEnv();
+    const order = store.addNewOrder();
+    // Burger is not in any preparation printer category
+    await store.addLineToOrder(
+        { product_tmpl_id: store.models["product.template"].get(12), qty: 1 },
+        order
+    );
+    order.setInternalNote("No Dressing");
+    await store.sendOrderInPreparation(order, { byPassPrint: true });
+    expect(order.preparationChanges.internal_note).toBe(undefined);
+
+    // The note stays pending and goes with the next product, of category 1
+    await store.addLineToOrder(
+        { product_tmpl_id: store.models["product.template"].get(5), qty: 1 },
+        order
+    );
+    expect(order.preparationChanges.internal_note).toBe("No Dressing");
+    const { changes } = renderOrderChangeReceipt(store, order, {}, [1]);
+    expect(changes).toHaveLength(1);
+    expect(changes[0].extra_data.internal_note).toBe("No Dressing");
+    expect(renderOrderChangeReceipt(store, order, {}, [2]).changes).toHaveLength(0);
+    expect(renderOrderChangeReceipt(store, order, { forcePrint: true }, [2]).changes).toHaveLength(
+        1
+    );
 });
 
 const setupSinglePrinter = async () => {

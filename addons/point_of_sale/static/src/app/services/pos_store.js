@@ -2114,7 +2114,11 @@ export class PosStore extends WithLazyGetterTrap {
                     );
                 }
             }
-            order.updateLastOrderChange(opts);
+            // Keep order notes pending until they can be sent with a preparation product
+            order.updateLastOrderChange({
+                ...opts,
+                orderNotesSent: order.hasProductsInCategories(order.preparationCategories),
+            });
         } finally {
             this.syncingOrders.delete(order.uuid);
         }
