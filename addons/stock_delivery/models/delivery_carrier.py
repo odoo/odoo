@@ -28,6 +28,16 @@ class DeliveryCarrier(models.Model):
         'stock.route', 'stock_route_shipping', 'shipping_id', 'route_id', 'Routes',
         domain=[('shipping_selectable', '=', True)])
 
+    def _get_distance_origin_partner(self, source):
+        """Override of `delivery` to measure the distance from the source's warehouse."""
+        if source._name == 'sale.order':
+            warehouse = source.warehouse_id
+        elif source._name == 'stock.picking':
+            warehouse = source.picking_type_id.warehouse_id
+        else:
+            warehouse = self.env['stock.warehouse']
+        return warehouse.partner_id or super()._get_distance_origin_partner(source)
+
     # -------------------------- #
     # API for external providers #
     # -------------------------- #

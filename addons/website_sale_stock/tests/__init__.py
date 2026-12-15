@@ -4,6 +4,7 @@ from . import (
     test_website_sale_stock_abandoned_cart_email,
     test_website_sale_stock_checkout,
     test_website_sale_stock_configurators,
+    test_website_sale_stock_delivery_radius,
     test_website_sale_stock_gmc,
     test_website_sale_stock_location_selector,
     test_website_sale_stock_multilang,

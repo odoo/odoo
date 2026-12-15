@@ -21,6 +21,10 @@ class ResConfigSettings(models.TransientModel):
         ('0', 'Cubic Meters (m³)'),
         ('1', 'Cubic Feet (ft³)'),
     ], 'Volume unit of measure', config_parameter='product.volume_in_cubic_feet', default='0')
+    distance_unit = fields.Selection(
+        related='company_id.distance_unit',
+        readonly=False,
+    )
 
     @api.onchange('group_product_pricelist')
     def _onchange_group_sale_pricelist(self):
