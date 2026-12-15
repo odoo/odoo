@@ -468,6 +468,27 @@
                     </td>
                 </tr>
                 <t t-if="not tax_included" t-call="website_sale.order_tax_lines"/>
+                <!-- Rounding: always rendered, as its visibility changes with the delivery method -->
+                <t
+                    t-set="cash_rounding_amount"
+                    t-value="website_sale_order.tax_totals.get('cash_rounding_base_amount_currency')"
+                />
+                <tr
+                    name="o_order_cash_rounding"
+                    t-att-class="'' if cash_rounding_amount else 'd-none'"
+                >
+                    <td class="border-0 pb-2 ps-0 pt-0 text-muted" colspan="2">
+                        Rounding
+                    </td>
+                    <td class="text-end border-0 pb-2 pe-0 pt-0">
+                        <span
+                            t-out="cash_rounding_amount or 0.0"
+                            class="monetary_field"
+                            style="white-space: nowrap;"
+                            t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"
+                        />
+                    </td>
+                </tr>
                 <!-- Total -->
                 <tr name="o_order_total" class="border-top">
                     <td

@@ -102,3 +102,9 @@ class TestTaxesTaxTotalsSummarySale(TestTaxCommonSale, TestTaxesTaxTotalsSummary
             with self.subTest(test_index=test_index):
                 sale_order = self.convert_document_to_sale_order(document)
                 self.assert_sale_order_tax_totals_summary(sale_order, expected_values)
+
+    def test_cash_rounding_sale_orders(self):
+        for test_index, document, expected_values in self._test_cash_rounding():
+            with self.subTest(test_index=test_index):
+                sale_order = self.convert_document_to_sale_order(document)
+                self.assert_sale_order_tax_totals_summary(sale_order, expected_values)

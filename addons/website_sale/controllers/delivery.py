@@ -71,6 +71,7 @@ class Delivery(WebsiteSale):
         rendered_tax_lines = self.env.website._render_template(
             "website_sale.order_tax_lines", {"website_sale_order": order}
         )
+        cash_rounding_amount = order.tax_totals.get("cash_rounding_base_amount_currency")
         result = {
             "success": True,
             "is_free_delivery": not bool(order.amount_delivery),
@@ -82,6 +83,8 @@ class Delivery(WebsiteSale):
                 order.amount_untaxed, {"display_currency": currency}
             ),
             "amount_tax_lines": rendered_tax_lines,
+            "amount_cash_rounding": cash_rounding_amount
+            and Monetary.value_to_html(cash_rounding_amount, {"display_currency": currency}),
             "amount_total": Monetary.value_to_html(
                 order.amount_total, {"display_currency": currency}
             ),
