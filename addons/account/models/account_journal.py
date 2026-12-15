@@ -4,6 +4,7 @@ from urllib.parse import urlencode
 from odoo import api, Command, fields, models, _
 from odoo.exceptions import UserError, ValidationError
 from odoo.addons.base.models.res_partner_bank import sanitize_account_number
+from odoo.addons.mail.models.mail_alias import sanitize_alias_name
 from odoo.tools import email_normalize, email_normalize_all, groupby, urls, clean_context
 from odoo.tools.misc import hash_sign
 from odoo.fields import Domain
@@ -287,6 +288,7 @@ class AccountJournal(models.Model):
     incoming_einvoice_notification_email = fields.Char(  # no longer incoming-specific, rename in master
         string="Send Copy To",
         help="Email addresses that should receive invoices copy/return reminders. Separate entries with ';'.",
+        clean=lambda emails: ', '.join(email_normalize_all(emails)) or False,
     )
 
     _code_company_uniq = models.Constraint(
@@ -707,11 +709,6 @@ class AccountJournal(models.Model):
         # to remove in master
         pass
 
-    @api.onchange('incoming_einvoice_notification_email')
-    def _onchange_incoming_einvoice_notification_email(self):
-        for journal in self:
-            journal.incoming_einvoice_notification_email = ', '.join(email_normalize_all(journal.incoming_einvoice_notification_email or ''))
-
     @api.depends('type')
     def _compute_refund_sequence(self):
         for journal in self:
@@ -777,7 +774,7 @@ class AccountJournal(models.Model):
         if vals.get('alias_name') and 'type' not in vals:
             # will raise if writing name on more than 1 record, using self[0] is safe
             if (not self.env['mail.alias']._is_encodable(vals['alias_name']) or
-                not self.env['mail.alias']._sanitize_alias_name(vals['alias_name'])):
+                not sanitize_alias_name(vals['alias_name'])):
                 val_name = vals.get('name', self.name)
                 if isinstance(val_name, dict):
                     val_name = val_name.get(self.env.lang or 'en_US', self.name)
@@ -865,14 +862,14 @@ class AccountJournal(models.Model):
             (
                 string for string in (alias_name, name, code, jtype)
                 if (string and self.env['mail.alias']._is_encodable(string) and
-                    self.env['mail.alias']._sanitize_alias_name(string))
+                    sanitize_alias_name(string))
             ), False
         )
         if company != self.env.ref('base.main_company'):
-            company_identifier = self.env['mail.alias']._sanitize_alias_name(company.name) if self.env['mail.alias']._is_encodable(company.name) else company.id
+            company_identifier = sanitize_alias_name(company.name) if self.env['mail.alias']._is_encodable(company.name) else company.id
             if f'-{company_identifier}' not in alias_name:
                 alias_name = f"{alias_name}-{company_identifier}"
-        return self.env['mail.alias']._sanitize_alias_name(alias_name)
+        return sanitize_alias_name(alias_name)
 
     @api.model
     def _ensure_unique_alias(self, vals, company):
@@ -892,7 +889,7 @@ class AccountJournal(models.Model):
         if existing_alias:
             alias_name = f"{alias_name}-{vals.get('code')}"
 
-        return self.env['mail.alias']._sanitize_alias_name(alias_name)
+        return sanitize_alias_name(alias_name)
 
     @api.model
     def _get_next_journal_default_code(self, journal_type, company, cache=None, protected_codes=False):

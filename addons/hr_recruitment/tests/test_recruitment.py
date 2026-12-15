@@ -3,6 +3,7 @@
 from odoo import Command, fields
 from odoo.fields import Domain
 from odoo.addons.mail.tests.common import MailCase
+from odoo.addons.mail.models.mail_alias import sanitize_alias_name
 from odoo.tests import tagged, TransactionCase, Form
 
 
@@ -743,7 +744,7 @@ class TestRecruitment(MailCase, TransactionCase):
 
         source.create_and_get_alias()
         self.assertTrue(source.alias_id)
-        expected_alias_name = self.env['mail.alias']._sanitize_alias_name(
+        expected_alias_name = sanitize_alias_name(
             f"{source.job_id.name}+{source.source_id.name}"
         )
         self.assertEqual(source.alias_id.alias_name, expected_alias_name)

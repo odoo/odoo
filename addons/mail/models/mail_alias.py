@@ -16,6 +16,36 @@ atext = r"[a-zA-Z0-9!#$%&'*+\-/=?^_`{|}~]"
 dot_atom_text = re.compile(r"^%s+(\.%s+)*$" % (atext, atext))
 
 
+def sanitize_alias_name(name, is_email=False):
+    """ Cleans and sanitizes the alias name. In some cases we want the alias
+    to be a complete email instead of just a left-part (when sanitizing
+    default.from for example). In that case we extract the right part and
+    put it back after sanitizing the left part.
+
+    :param str name: the alias name to sanitize;
+    :param bool is_email: whether to keep a right part, otherwise only
+      left part is kept;
+
+    :returns: sanitized alias name
+    :rtype: str
+    """
+    sanitized_name = name.strip() if name else ''
+    if is_email:
+        right_part = sanitized_name.lower().partition('@')[2]
+    else:
+        right_part = False
+    if sanitized_name:
+        sanitized_name = remove_accents(sanitized_name).lower().split('@')[0]
+        # cannot start and end with dot
+        sanitized_name = re.sub(r'^\.+|\.+$|\.+(?=\.)', '', sanitized_name)
+        # subset of allowed characters
+        sanitized_name = re.sub(r'[^\w!#$%&\'*+\-/=?^_`{|}~.]+', '-', sanitized_name)
+        sanitized_name = sanitized_name.encode('ascii', errors='replace').decode()
+    if not sanitized_name.strip():
+        return False
+    return f'{sanitized_name}@{right_part}' if is_email and right_part else sanitized_name
+
+
 class MailAlias(models.Model):
     """A Mail Alias is a mapping of an email address with a given Odoo Document
        model. It is used by Odoo's mail gateway when processing incoming emails
@@ -254,7 +284,7 @@ class MailAlias(models.Model):
         """
         alias_names, alias_domains = [], []
         for vals in vals_list:
-            vals['alias_name'] = self._sanitize_alias_name(vals.get('alias_name'))
+            vals['alias_name'] = sanitize_alias_name(vals.get('alias_name'))
             alias_names.append(vals['alias_name'])
             vals['alias_domain_id'] = vals.get('alias_domain_id', self.env.company.alias_domain_id.id)
             alias_domains.append(self.env['mail.alias.domain'].browse(vals['alias_domain_id']))
@@ -271,7 +301,7 @@ class MailAlias(models.Model):
         """
         alias_names, alias_domains = [], []
         if 'alias_name' in vals:
-            vals['alias_name'] = self._sanitize_alias_name(vals['alias_name'])
+            vals['alias_name'] = sanitize_alias_name(vals['alias_name'])
         if vals.get('alias_name') and self.ids:
             alias_names = [vals['alias_name']] * len(self)
         elif 'alias_name' not in vals and 'alias_domain_id' in vals:
@@ -361,36 +391,6 @@ class MailAlias(models.Model):
                 allowed_domains=allowed_domains
             ))
         return ",".join(value)
-
-    @api.model
-    def _sanitize_alias_name(self, name, is_email=False):
-        """ Cleans and sanitizes the alias name. In some cases we want the alias
-        to be a complete email instead of just a left-part (when sanitizing
-        default.from for example). In that case we extract the right part and
-        put it back after sanitizing the left part.
-
-        :param str name: the alias name to sanitize;
-        :param bool is_email: whether to keep a right part, otherwise only
-          left part is kept;
-
-        :returns: sanitized alias name
-        :rtype: str
-        """
-        sanitized_name = name.strip() if name else ''
-        if is_email:
-            right_part = sanitized_name.lower().partition('@')[2]
-        else:
-            right_part = False
-        if sanitized_name:
-            sanitized_name = remove_accents(sanitized_name).lower().split('@')[0]
-            # cannot start and end with dot
-            sanitized_name = re.sub(r'^\.+|\.+$|\.+(?=\.)', '', sanitized_name)
-            # subset of allowed characters
-            sanitized_name = re.sub(r'[^\w!#$%&\'*+\-/=?^_`{|}~.]+', '-', sanitized_name)
-            sanitized_name = sanitized_name.encode('ascii', errors='replace').decode()
-        if not sanitized_name.strip():
-            return False
-        return f'{sanitized_name}@{right_part}' if is_email and right_part else sanitized_name
 
     @api.model
     def _is_encodable(self, alias_name, charset='ascii'):

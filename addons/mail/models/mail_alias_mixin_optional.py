@@ -5,6 +5,8 @@ import logging
 from odoo import api, fields, models
 from odoo.fields import Domain
 
+from odoo.addons.mail.models.mail_alias import sanitize_alias_name
+
 _logger = logging.getLogger(__name__)
 
 
@@ -66,7 +68,7 @@ class MailAliasMixinOptional(models.AbstractModel):
         alias_vals_list, record_vals_list = [], []
         for vals in vals_list:
             if vals.get('alias_name'):
-                vals['alias_name'] = self.env['mail.alias']._sanitize_alias_name(vals['alias_name'])
+                vals['alias_name'] = sanitize_alias_name(vals['alias_name'])
             if self._require_new_alias(vals):
                 company_id = vals.get(company_fname) or company_id_default
                 company = self.env['res.company'].with_prefetch(company_prefetch_ids).browse(company_id)
@@ -115,7 +117,7 @@ class MailAliasMixinOptional(models.AbstractModel):
             alias_create_values = [
                 dict(
                     record._alias_get_creation_values(),
-                    alias_name=self.env['mail.alias']._sanitize_alias_name(vals['alias_name']),
+                    alias_name=sanitize_alias_name(vals['alias_name']),
                 )
                 for record in self.filtered(lambda rec: not rec.alias_id)
             ]
