@@ -554,6 +554,14 @@ class TestAbsenceDetectionCron(TransactionCase):
         cls.env.company.attendance_work_entry_type_id = cls.att_type
 
         cls.env['hr.time.rule'].search([]).write({'active': False})
+        cls.undertime_rule = cls.env['hr.time.rule'].create({
+            'name': 'Daily Undertime',
+            'threshold_operator': 'less_than',
+            'calendar_source': 'employee',
+            'quantity_period': 'day',
+            'work_entry_type_id': cls.env['hr.work.entry.type'].create({'name': 'Undertime', 'code': 'UT_CRON_TEST'}).id,
+            'condition_work_entry_type_ids': [(4, cls.att_type.id)],
+        })
 
         cls.absent_employee = cls.env['hr.employee'].create({
             'name': 'Absent Employee',
@@ -566,6 +574,7 @@ class TestAbsenceDetectionCron(TransactionCase):
     @freeze_time('2024-01-02 06:00:00')  # yesterday = 2024-01-01 (Monday)
     def test_absence_no_rule_discards_technical(self):
         """Absent employee with no undertime rule: technical attendance is created then discarded."""
+        self.undertime_rule.active = False
         self.env['hr.attendance']._cron_absence_detection()
 
         atts = self.env['hr.attendance'].search([('employee_id', '=', self.absent_employee.id)])
@@ -575,18 +584,6 @@ class TestAbsenceDetectionCron(TransactionCase):
     @freeze_time('2024-01-02 06:00:00')  # yesterday = 2024-01-01 (Monday)
     def test_absence_undertime_rule_creates_output(self):
         """Absent employee with an undertime rule: full scheduled day becomes an undertime output."""
-        undertime_wet = self.env['hr.work.entry.type'].create({
-            'name': 'Undertime', 'code': 'UT_CRON_TEST',
-        })
-        self.env['hr.time.rule'].create({
-            'name': 'Daily Undertime',
-            'threshold_operator': 'less_than',
-            'calendar_source': 'employee',
-            'quantity_period': 'day',
-            'work_entry_type_id': undertime_wet.id,
-            'condition_work_entry_type_ids': [(4, self.att_type.id)],
-        })
-
         self.env['hr.attendance']._cron_absence_detection()
 
         tech_atts = self.env['hr.attendance'].search([
@@ -608,17 +605,6 @@ class TestAbsenceDetectionCron(TransactionCase):
     @freeze_time('2024-01-02 06:00:00')  # yesterday = 2024-01-01 (Monday)
     def test_undertime_output_ignores_refused_attendance(self):
         """A refused attendance does not prevent the undertime output from covering its span."""
-        undertime_wet = self.env['hr.work.entry.type'].create({
-            'name': 'Undertime', 'code': 'UT_REFUSED_TEST',
-        })
-        rule = self.env['hr.time.rule'].create({
-            'name': 'Daily Undertime',
-            'threshold_operator': 'less_than',
-            'calendar_source': 'employee',
-            'quantity_period': 'day',
-            'work_entry_type_id': undertime_wet.id,
-            'condition_work_entry_type_ids': [(4, self.att_type.id)],
-        })
         self.env['hr.attendance'].create({
             'employee_id': self.absent_employee.id,
             'check_in': datetime(2024, 1, 1, 8, 0),
@@ -632,7 +618,7 @@ class TestAbsenceDetectionCron(TransactionCase):
         })
         outputs = self.env['hr.attendance'].search([
             ('employee_id', '=', self.absent_employee.id),
-            ('time_rule_id', '=', rule.id),
+            ('time_rule_id', '=', self.undertime_rule.id),
         ], order='check_in')
         self.assertEqual(
             [(a.check_in, a.check_out) for a in outputs],
@@ -643,17 +629,6 @@ class TestAbsenceDetectionCron(TransactionCase):
     @freeze_time('2024-01-02 06:00:00')  # yesterday = 2024-01-01 (Monday)
     def test_absence_undertime_rule_timezones(self):
         """The absence is detected on the local day of the employee, whatever their timezone."""
-        undertime_wet = self.env['hr.work.entry.type'].create({
-            'name': 'Undertime', 'code': 'UT_CRON_TZ_TEST',
-        })
-        rule = self.env['hr.time.rule'].create({
-            'name': 'Daily Undertime',
-            'threshold_operator': 'less_than',
-            'calendar_source': 'employee',
-            'quantity_period': 'day',
-            'work_entry_type_id': undertime_wet.id,
-            'condition_work_entry_type_ids': [(4, self.att_type.id)],
-        })
         self.absent_employee.contract_date_end = '2023-12-31'
         for tz in ('Europe/Brussels', 'Asia/Tokyo', 'Pacific/Honolulu', 'UTC'):
             employee = self.env['hr.employee'].create({
@@ -666,7 +641,7 @@ class TestAbsenceDetectionCron(TransactionCase):
             self.env['hr.attendance']._cron_absence_detection()
             outputs = self.env['hr.attendance'].search([
                 ('employee_id', '=', employee.id),
-                ('time_rule_id', '=', rule.id),
+                ('time_rule_id', '=', self.undertime_rule.id),
             ])
             self.assertAlmostEqual(sum(outputs.mapped('worked_hours')), 8.0, places=2, msg=tz)
             self.assertEqual(set(outputs.mapped('date')), {date(2024, 1, 1)}, tz)
@@ -675,17 +650,6 @@ class TestAbsenceDetectionCron(TransactionCase):
     @freeze_time('2024-01-02 06:00:00')  # yesterday = 2024-01-01 (Monday)
     def test_absence_after_contract_end(self):
         """Employee whose contract ended before yesterday is not targeted by the cron."""
-        undertime_wet = self.env['hr.work.entry.type'].create({
-            'name': 'Undertime', 'code': 'UT_CRON_TEST',
-        })
-        self.env['hr.time.rule'].create({
-            'name': 'Daily Undertime',
-            'threshold_operator': 'less_than',
-            'calendar_source': 'employee',
-            'quantity_period': 'day',
-            'work_entry_type_id': undertime_wet.id,
-            'condition_work_entry_type_ids': [(4, self.att_type.id)],
-        })
         self.absent_employee.contract_date_end = '2023-12-31'
 
         self.env['hr.attendance']._cron_absence_detection()
@@ -722,7 +686,7 @@ class TestAbsenceDetectionCron(TransactionCase):
             'contract_date_start': '2020-01-01',
             'wage': 3000,
         } for tz in ('Europe/Brussels', 'Asia/Tokyo')])
-        attendances = self.env['hr.attendance'].create([{
+        self.env['hr.attendance'].create([{
             # Sunday 23:30 to Monday 00:30 in Europe/Brussels
             'employee_id': brussels_employee.id,
             'check_in': datetime(2023, 12, 31, 22, 30),
@@ -733,10 +697,44 @@ class TestAbsenceDetectionCron(TransactionCase):
             'check_in': datetime(2023, 12, 31, 14, 0),
             'check_out': datetime(2024, 1, 1, 16, 0),
         }])
+        before = (brussels_employee | tokyo_employee).attendance_ids
 
         self.env['hr.attendance']._cron_absence_detection()
 
-        self.assertEqual((brussels_employee | tokyo_employee).attendance_ids, attendances)
+        self.assertEqual((brussels_employee | tokyo_employee).attendance_ids, before)
+
+    @freeze_time('2024-01-02 06:00:00')  # yesterday = 2024-01-01 (Monday)
+    def test_absence_undertime_rule_of_employee_company(self):
+        """The rules of the employee's company apply, whatever the companies of the cron's environment."""
+        other_company = self.env['res.company'].create({
+            'name': 'Other Company',
+            'tz': 'UTC',
+            'absence_management': True,
+            'attendance_work_entry_type_id': self.att_type.id,
+        })
+        self.undertime_rule.company_id = other_company
+        employee = self.env['hr.employee'].create({
+            'name': 'Absent Employee Other Company',
+            'company_id': other_company.id,
+            'resource_calendar_id': other_company.resource_calendar_id.id,
+            'tz': 'UTC',
+            'date_version': '2020-01-01',
+            'contract_date_start': '2020-01-01',
+            'wage': 3000,
+        })
+
+        self.env['hr.attendance'].with_context(allowed_company_ids=self.env.company.ids)._cron_absence_detection()
+
+        tech_atts = self.env['hr.attendance'].search([
+            ('employee_id', '=', employee.id),
+            ('in_mode', '=', 'technical'),
+        ])
+        self.assertEqual(len(tech_atts), 1)
+        outputs = self.env['hr.attendance'].search([
+            ('employee_id', '=', employee.id),
+            ('time_rule_id', '=', self.undertime_rule.id),
+        ])
+        self.assertAlmostEqual(sum(outputs.mapped('worked_hours')), 8.0, places=2)
 
 
 @tagged('attendance_process')
