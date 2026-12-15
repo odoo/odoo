@@ -120,7 +120,15 @@ class StockMoveLine(models.Model):
         weight = self.env.context.get('weight')
         if not weight and self.carrier_id:
             weight = package._get_weight(self.picking_id[:1].id).get(package, 0.0)
-        if weight:
+        if weight and len(package) > 1:
+            # Split by package capacity: `weight` is the weight of a full package, the
+            # last package gets its base weight plus its share of the content weight.
+            full_quantity = max(self.mapped('quantity'))
+            for pack in package:
+                base_weight = pack.package_type_id.base_weight
+                quantity = sum(self.filtered(lambda ml: ml.result_package_id == pack).mapped('quantity'))
+                pack.shipping_weight = base_weight + (weight - base_weight) * quantity / full_quantity
+        elif weight:
             package.shipping_weight = weight
         return super()._post_put_in_pack_hook(package)
 
