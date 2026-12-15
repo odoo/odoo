@@ -1,0 +1,116 @@
+/* Like scrollbar-width, it is about the element itself, not what it contains. */
+@property --o-scrollbar {
+    syntax: "*";
+    inherits: false;
+}
+
+@property --o-scrollbar-size {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 12px;
+}
+
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+    :where(body.o_web_client, body.o_web_client *) {
+        --o-scrollbar: overlay;
+    }
+
+    body.o_web_client {
+        /* Over any scrollbar-width of the content: a native bar would show under the overlay one. */
+        &, & * {
+            scrollbar-width: none !important;
+        }
+
+        .scrollbar-width-none {
+            --o-scrollbar: none;
+        }
+    }
+}
+
+.o_overlay_scrollbar_layer {
+    position: fixed;
+    inset: 0;
+    z-index: 1090;
+    pointer-events: none;
+}
+
+.o_overlay_scrollbars {
+    position: absolute;
+    top: 0;
+    /* The bars are placed from the left, as measured, whatever the direction. */
+    /*rtl:ignore*/
+    left: 0;
+    opacity: 0;
+    transition: opacity var(--o-overlay-scrollbar-fade) ease-out;
+
+    &.o_visible {
+        opacity: 1;
+        transition-duration: 0ms;
+
+        > .o_overlay_scrollbar_track {
+            pointer-events: auto;
+        }
+    }
+}
+
+.o_overlay_scrollbar_track {
+    --o-overlay-scrollbar-thumb-width: var(--o-scrollbar-thumb-width, 4px);
+    --o-overlay-scrollbar-thumb-gap: min(2px, (var(--o-scrollbar-size) - var(--o-overlay-scrollbar-thumb-width)) / 2);
+
+    position: absolute;
+    /* A finger drags the thumb, as a mouse does, instead of panning. */
+    touch-action: none;
+    transition: background-color 150ms;
+
+    &:hover, &.o_dragging {
+        --o-overlay-scrollbar-thumb-width: var(--o-scrollbar-thumb-width-active, 8px);
+        background-color: var(--o-scrollbar-track-color-active, color-mix(in srgb, var(--o-overlay-scrollbar-color) 1%, transparent));
+    }
+}
+
+.o_overlay_scrollbar_x {
+    inset-inline: 0 var(--o-overlay-scrollbar-corner);
+    bottom: 0;
+    height: var(--o-scrollbar-size);
+}
+
+.o_overlay_scrollbar_y {
+    inset-block: 0 var(--o-overlay-scrollbar-corner);
+    inset-inline-end: 0;
+    width: var(--o-scrollbar-size);
+}
+
+.o_overlay_scrollbar_thumb {
+    --o-overlay-scrollbar-thumb-opacity: 45%;
+    --o-overlay-scrollbar-thumb-opacity-active: 65%;
+
+    position: absolute;
+    border-radius: 999px;
+    background-color: var(--o-scrollbar-thumb-color, color-mix(in srgb, var(--o-overlay-scrollbar-color) var(--o-overlay-scrollbar-thumb-opacity), transparent));
+    transition: background-color 150ms;
+    will-change: transform;
+
+    @media (prefers-contrast: more) {
+        --o-overlay-scrollbar-thumb-opacity: 80%;
+        --o-overlay-scrollbar-thumb-opacity-active: 100%;
+    }
+
+    .o_overlay_scrollbar_track:is(:hover, .o_dragging) > & {
+        background-color: var(--o-scrollbar-thumb-color-active, color-mix(in srgb, var(--o-overlay-scrollbar-color) var(--o-overlay-scrollbar-thumb-opacity-active), transparent));
+    }
+
+    .o_overlay_scrollbar_x > & {
+        /*rtl:ignore*/
+        left: 0;
+        bottom: var(--o-overlay-scrollbar-thumb-gap);
+        height: var(--o-overlay-scrollbar-thumb-width);
+        transition-property: background-color, height, bottom;
+    }
+
+    .o_overlay_scrollbar_y > & {
+        top: 0;
+        inset-inline-end: var(--o-overlay-scrollbar-thumb-gap);
+        width: var(--o-overlay-scrollbar-thumb-width);
+        transition-property: background-color, width, inset-inline-end;
+    }
+}

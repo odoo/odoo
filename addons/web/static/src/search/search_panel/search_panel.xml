@@ -60,8 +60,8 @@
 </t>
 
 <t t-name="web.SearchPanelContent">
-    <div class="o_search_panel pb-5 ps-3 overflow-auto position-relative"
-         t-attf-class="{{ this.env.searchModel.searchPanelInfo.className }} {{ this.env.searchModel.searchPanelInfo.foldable ? 'flex-grow-1' : 'flex-shrink-0 pe-3' }}"
+    <div class="o_search_panel pb-5 px-3 overflow-auto position-relative"
+         t-attf-class="{{ this.env.searchModel.searchPanelInfo.className }} {{ this.env.searchModel.searchPanelInfo.foldable ? 'flex-grow-1' : 'flex-shrink-0' }}"
          t-ref="this.root">
         <div t-if="!this.sections.length" class="o_search_panel_empty_state">
             <button class="btn mt-2 w-100 overflow-visible">

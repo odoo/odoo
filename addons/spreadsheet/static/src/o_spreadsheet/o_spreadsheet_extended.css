@@ -4,6 +4,16 @@
         color: #fff;
     }
 
+    /* Its scrollbars are the native ones of the strips it scrolls the grid with. */
+    .o-scrollbar {
+        --o-scrollbar: none;
+        scrollbar-width: auto !important;
+    }
+
+    .o-standalone-composer, .o-sheet-list {
+        --o-scrollbar: none;
+    }
+
     &,
     *,
     *:before,

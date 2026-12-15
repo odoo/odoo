@@ -16,6 +16,7 @@
         tab-size: inherit;
         white-space: pre;
         user-select: none;
+        --o-scrollbar: none;
         &::-webkit-scrollbar {
             /* Because we have two scrollbars on top of each others */
             /* we hide the pre one. */
@@ -35,6 +36,9 @@
         background: transparent;
         resize: none;
         white-space: pre;
+        /* Its text is transparent, which the overlay scrollbar would take for its color. */
+        --o-scrollbar-thumb-color: #888;
+        --o-scrollbar-thumb-color-active: color-mix(in srgb, var(--o-bs-body-color) 80%, transparent);
 
         &::placeholder {
             opacity: 0;
