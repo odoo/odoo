@@ -25,7 +25,7 @@ export const callPipService = {
         );
         function closePip() {
             state.active = false;
-            pipWindow?.close();
+            popout.close();
         }
         /**
          * @param {Object} [param0] native pip options
