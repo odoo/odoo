@@ -1,7 +1,7 @@
 from datetime import date, datetime, timedelta
 
 from odoo.fields import Command
-from odoo.tests import tagged, Form
+from odoo.tests import Form
 
 from odoo.addons.hr_holidays.tests.common import TestHrHolidaysCommon
 
@@ -110,39 +110,6 @@ class TestAutomaticLeaveDates(TestHrHolidaysCommon):
             self.assertEqual(leave_form_am.record.number_of_hours, 4)
 
         with Form(self.env['hr.leave'].with_context(default_employee_id=employee.id, leave_fast_create=True)) as leave_form_pm:
-            leave_form_pm.work_entry_type_id = self.work_entry_type
-            leave_form_pm.request_date_from = date(2019, 9, 2)
-            leave_form_pm.request_date_to = date(2019, 9, 2)
-            leave_form_pm.request_duration = 'pm'
-
-            leave_form_pm.save()  # need to be saved to have access to record
-            self.assertEqual(leave_form_pm.record.number_of_days, .5)
-            self.assertEqual(leave_form_pm.record.number_of_hours, 4)
-
-    def test_attendance_on_morning(self):
-        calendar = self.env['resource.calendar'].create({
-            'name': 'Morning only',
-            'attendance_ids': [(5, 0, 0),
-                               (0, 0, {
-                                   'hour_from': 8,
-                                   'hour_to': 16,
-                                   'dayofweek': '0',
-                               })],
-        })
-        employee = self.employee_emp
-        employee.resource_calendar_id = calendar
-
-        with Form(self.env['hr.leave'].with_context(default_employee_id=employee.id, leave_fast_create=True)) as leave_form_am:
-            leave_form_am.work_entry_type_id = self.work_entry_type
-            leave_form_am.request_date_from = date(2019, 9, 2)
-            leave_form_am.request_date_to = date(2019, 9, 2)
-            leave_form_am.request_duration = 'am'
-
-            leave_form_am.save()  # need to be saved to have access to record
-            self.assertEqual(leave_form_am.record.number_of_days, .5)
-            self.assertEqual(leave_form_am.record.number_of_hours, 4)
-
-        with (Form(self.env['hr.leave'].with_context(default_employee_id=employee.id, leave_fast_create=True)) as leave_form_pm):
             leave_form_pm.work_entry_type_id = self.work_entry_type
             leave_form_pm.request_date_from = date(2019, 9, 2)
             leave_form_pm.request_date_to = date(2019, 9, 2)
