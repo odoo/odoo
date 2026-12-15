@@ -947,6 +947,9 @@ class AccountMove(models.Model):
             row = {**item, 'rowType': LINE_DISCOUNTED if is_discounted else LINE_NORMAL, **_row_amounts(full_net, full_tax)}
             if line.quantity:
                 row['quantity'] = _decimal(line.quantity)
+                if self.currency_id != self.company_currency_id:
+                    # Odoo converts the rounded amount: the price converted from the invoice's can be more than 0.01 off it.
+                    full_price_net = full_net
                 row['price'] = _decimal(full_price_net / line.quantity)
             if line.product_uom_id.name:
                 row['unit'] = line.product_uom_id.name

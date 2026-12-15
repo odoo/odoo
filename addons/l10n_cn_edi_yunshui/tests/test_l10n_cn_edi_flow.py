@@ -136,6 +136,21 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
                 self.assertEqual(payload['invoiceAmount'], f"{invoice.amount_total_signed:.2f}")
                 self.assertAlmostEqual(sum(float(item['amount']) for item in payload['invoiceItems']), invoice.amount_total_signed, 2)
 
+    def test_foreign_currency_price_matches_the_cny_amount(self):
+        # 3022: the bureau refuses a row whose price x quantity is more than 0.01 off its amount.
+        usd = self.setup_other_currency('USD', rates=[('2019-01-01', 0.3)])
+        tax = self._sale_tax(13, price_include_override='tax_included')
+        invoice = self._invoice_of([{'price_unit': 600.0, 'tax_ids': tax.ids}, {'price_unit': 1800.0, 'tax_ids': tax.ids}])
+        invoice.currency_id = usd
+        invoice.action_post()
+
+        payload = invoice._l10n_cn_edi_prepare_issue_payload(invoice._l10n_cn_edi_get_document('fapiao'))
+
+        self.assertEqual(
+            [(item['price'], item['sumPrice']) for item in payload['invoiceItems']],
+            [("1769.9", "1769.90"), ("5309.73", "5309.73")],
+        )
+
     def test_values_too_long_for_the_bureau_are_not_issued(self):
         invoice = self._create_posted_invoice()
         invoice.partner_id.write({'name': "名" * 101, 'street': "路" * 141})
