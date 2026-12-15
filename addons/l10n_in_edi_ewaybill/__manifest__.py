@@ -10,15 +10,17 @@
     ],
     "description": """
 Indian - E-waybill
-====================================
-To submit E-waybill through API to the government.
-We use "Tera Software Limited" as GSP
+==================
+Generate e-way bills for the movement of goods from invoices, credit notes and vendor bills
+through a GST Suvidha Provider (GSP).
 
-Step 1: First you need to create an API username and password in the E-waybill portal.
-Step 2: Switch to company related to that GST number
-Step 3: Set that username and password in Odoo (Goto: Invoicing/Accounting -> Configration -> Settings -> Indian Electronic WayBill or find "E-waybill" in search bar)
-Step 4: Repeat steps 1,2,3 for all GSTIN you have in odoo. If you have a multi-company with the same GST number then perform step 1 for the first company only.
-    """,
+- Generate the e-way bill from the IRN when the invoice has one, otherwise directly.
+- Cancel the e-way bill on the portal.
+- Print the e-way bill number and validity date on the invoice PDF.
+
+Set the API credentials in Accounting > Configuration > Settings > Indian Integration > Indian Electronic Waybill.
+""",
+    "website": "https://www.odoo.com/documentation/18.0/applications/finance/fiscal_localizations/india.html#india-e-waybill",
     "data": [
         "security/ir.model.access.csv",
         "data/account_edi_data.xml",
