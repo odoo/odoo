@@ -486,106 +486,103 @@ class TestHrContractVersions(TransactionCase):
             contract_1_version[0] | contract_2_version[0]
         )
 
-    def test_2contract_3version_each_w_date_start(self):
-        # all versions of all contracts
-        contract_1_version, contract_2_version, _ = self.setup_2contract_3version_each()
-        self.assert_get_contract_versions(
-            date(2025, 3, 1),
-            None,
-            [contract_1_version, contract_2_version]
-        )
-        # the latest version of each contract
-        self.assert_get_contracts(
-            date(2025, 3, 1),
-            None,
-            True,
-            contract_1_version[-1] | contract_2_version[-1]
-        )
-        # the first before the start date, of each contract
-        self.assert_get_contracts(
-            date(2025, 3, 1),
-            None,
-            False,
-            contract_1_version[0] | contract_2_version[0]
-        )
-        # the first before the start date, of each contract
-        self.assert_get_contracts(
-            date(2025, 4, 1),
-            None,
-            False,
-            contract_1_version[1] | contract_2_version[0]
-        )
+        with self.subTest(period='date_start'):
+            # all versions of all contracts
+            self.assert_get_contract_versions(
+                date(2025, 3, 1),
+                None,
+                [contract_1_version, contract_2_version]
+            )
+            # the latest version of each contract
+            self.assert_get_contracts(
+                date(2025, 3, 1),
+                None,
+                True,
+                contract_1_version[-1] | contract_2_version[-1]
+            )
+            # the first before the start date, of each contract
+            self.assert_get_contracts(
+                date(2025, 3, 1),
+                None,
+                False,
+                contract_1_version[0] | contract_2_version[0]
+            )
+            # the first before the start date, of each contract
+            self.assert_get_contracts(
+                date(2025, 4, 1),
+                None,
+                False,
+                contract_1_version[1] | contract_2_version[0]
+            )
 
-    def test_2contract_3version_each_w_date_start_date_end(self):
-        # all versions of all contracts
-        contract_1_version, contract_2_version, _ = self.setup_2contract_3version_each()
-        self.assert_get_contract_versions(
-            date(2025, 5, 16),
-            date(2025, 6, 14),
-            []
-        )
-        # the first before the end date, of the contract active in the range
-        self.assert_get_contracts(
-            date(2025, 4, 15),
-            date(2025, 6, 15),
-            True,
-            [contract_1_version[-1], contract_2_version[1]]
-        )
-        # the first before the start date, of the contract active in the range
-        self.assert_get_contracts(
-            date(2025, 4, 15),
-            date(2025, 6, 15),
-            False,
-            [contract_1_version[1], contract_2_version[0]]
-        )
-        # the first before the end date, of the contract active in the range
-        self.assert_get_contracts(
-            date(2025, 6, 15),
-            date(2025, 7, 31),
-            True,
-            contract_2_version[-1]
-        )
-        # the first before the start date, of the contract active in the range
-        self.assert_get_contracts(
-            date(2025, 6, 15),
-            date(2025, 7, 31),
-            False,
-            contract_2_version[1]
-        )
+        with self.subTest(period='date_start and date_end'):
+            # all versions of all contracts
+            self.assert_get_contract_versions(
+                date(2025, 5, 16),
+                date(2025, 6, 14),
+                []
+            )
+            # the first before the end date, of the contract active in the range
+            self.assert_get_contracts(
+                date(2025, 4, 15),
+                date(2025, 6, 15),
+                True,
+                [contract_1_version[-1], contract_2_version[1]]
+            )
+            # the first before the start date, of the contract active in the range
+            self.assert_get_contracts(
+                date(2025, 4, 15),
+                date(2025, 6, 15),
+                False,
+                [contract_1_version[1], contract_2_version[0]]
+            )
+            # the first before the end date, of the contract active in the range
+            self.assert_get_contracts(
+                date(2025, 6, 15),
+                date(2025, 7, 31),
+                True,
+                contract_2_version[-1]
+            )
+            # the first before the start date, of the contract active in the range
+            self.assert_get_contracts(
+                date(2025, 6, 15),
+                date(2025, 7, 31),
+                False,
+                contract_2_version[1]
+            )
 
-    def test_2contract_3version_each_w_date_end(self):
-        # all versions of all contracts
-        contract_1_version, contract_2_version, _ = self.setup_2contract_3version_each()
-        self.assert_get_contract_versions(
-            None,
-            date(2025, 8, 31),
-            [contract_1_version, contract_2_version]
-        )
-        # the first before the end date, of each contract
-        self.assert_get_contracts(
-            None,
-            date(2025, 8, 31),
-            True,
-            contract_1_version[-1] | contract_2_version[-1]
-        )
-        # the first before the end date, of each contract
-        self.assert_get_contracts(
-            None,
-            date(2025, 7, 31),
-            True,
-            contract_1_version[-1] | contract_2_version[-1]
-        )
-        # the first before the end date, of each contract
-        self.assert_get_contracts(
-            None,
-            date(2025, 7, 30),
-            True,
-            contract_1_version[-1] | contract_2_version[-2]
-        )
-        # the latest version of each contract
-        self.assert_get_contracts(
-            None,
-            date(2025, 8, 31),
-            False,
-            contract_1_version[0] | contract_2_version[0]
-        )
+        with self.subTest(period='date_end'):
+            # all versions of all contracts
+            self.assert_get_contract_versions(
+                None,
+                date(2025, 8, 31),
+                [contract_1_version, contract_2_version]
+            )
+            # the first before the end date, of each contract
+            self.assert_get_contracts(
+                None,
+                date(2025, 8, 31),
+                True,
+                contract_1_version[-1] | contract_2_version[-1]
+            )
+            # the first before the end date, of each contract
+            self.assert_get_contracts(
+                None,
+                date(2025, 7, 31),
+                True,
+                contract_1_version[-1] | contract_2_version[-1]
+            )
+            # the first before the end date, of each contract
+            self.assert_get_contracts(
+                None,
+                date(2025, 7, 30),
+                True,
+                contract_1_version[-1] | contract_2_version[-2]
+            )
+            # the latest version of each contract
+            self.assert_get_contracts(
+                None,
+                date(2025, 8, 31),
+                False,
+                contract_1_version[0] | contract_2_version[0]
+            )
