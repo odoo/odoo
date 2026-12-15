@@ -173,6 +173,8 @@
                     <filter string="Frequent Expenses" name="type_expense" domain="[('account_type', '=', 'expense')]" invisible="True"/>
                     <filter string="Cost of revenue" name="type_expense_direct_cost" domain="[('account_type', '=', 'expense_direct_cost')]" invisible="True"/>
                     <separator/>
+                    <filter string="Non-Trade Accounts" name="nontradeacc" domain="[('non_trade', '=', True)]" invisible="True"/>
+                    <separator/>
                     <filter string="Account with Entries" name="used" domain="[('used', '=', True)]"/>
                     <filter string="Inactive Accounts" name="inactiveacc" domain="[('active', '=', False)]"/>
                     <separator/>
