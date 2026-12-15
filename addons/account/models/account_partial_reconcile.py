@@ -287,8 +287,8 @@ class AccountPartialReconcile(models.Model):
                 if not move_values:
                     continue
 
-                # No payment, no CABA
-                if not self.env['account.move.line'].is_payment((move + counterpart_move).line_ids):
+                # CABA move should only be considered if at least one of the moves is not an invoice.
+                if move.is_invoice(include_receipts=True) and counterpart_move.is_invoice(include_receipts=True):
                     continue
 
                 # Check the cash basis configuration only when at least one cash basis tax entry need to be created.
