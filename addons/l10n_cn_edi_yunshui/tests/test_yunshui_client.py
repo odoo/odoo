@@ -178,7 +178,7 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
         self.assertEqual(payload['invoiceItems'][0]['zzstsgl'], '按3%简易征收')
 
     def test_tax_rate_outside_the_spec_set_is_rejected(self):
-        for rate, accepted in ((0.0, True), (1.0, True), (13.0, True), (17.0, True), (2.0, False), (13.5, False)):
+        for rate, accepted in ((0.0, True), (1.0, True), (13.0, True), (17.0, True), (7.0, False), (13.5, False)):
             tax = self.env['account.tax'].create({
                 'name': f'VAT {rate}',
                 'amount_type': 'percent',

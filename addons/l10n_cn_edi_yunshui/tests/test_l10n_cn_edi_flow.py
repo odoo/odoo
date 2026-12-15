@@ -502,6 +502,40 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
             'invoice_line_ids': [Command.create({'product_id': self.product_a.id, **line}) for line in lines],
         })
 
+    def _reduced_tax_group(self, reduction, **vals):
+        # As l10n_cn's "3% R 2%" set up to give the legal amount on a tax-included price: the reduction first.
+        return self._sale_tax(0, name=f"VAT 3% reduced by {reduction}%", amount_type='group', children_tax_ids=[
+            Command.set((
+                self._sale_tax(
+                    -reduction, type_tax_use='none', amount_type='division', price_include_override='tax_included',
+                    include_base_amount=True, is_base_affected=False, sequence=1,
+                )
+                + self._sale_tax(3, type_tax_use='none', price_include_override='tax_included', include_base_amount=True, sequence=2)
+            ).ids),
+        ], **vals)
+
+    def test_reduced_tax_group_is_one_line_at_its_rate(self):
+        tax = self._reduced_tax_group(1, l10n_cn_reduced_tax_code='03')
+        invoice = self._invoice_of([{'price_unit': 103.0, 'tax_ids': tax.ids}])
+        invoice.action_post()
+
+        payload = invoice._l10n_cn_edi_prepare_issue_payload(invoice._l10n_cn_edi_get_document('fapiao'))
+
+        self.assertFalse(invoice._l10n_cn_edi_check_invoice())
+        self.assertEqual(payload['jazslxdm'], '03')
+        self.assertEqual(
+            [(item['taxRate'], item['sumPrice'], item['tax'], item['price']) for item in payload['invoiceItems']],
+            [('0.02', '101.00', '2.00', '101')],
+        )
+        # Discounted, the full-price row keeps the group's tax, and the discount row takes the rest.
+        invoice = self._invoice_of([{'price_unit': 103.0, 'discount': 10.0, 'tax_ids': tax.ids}])
+        invoice.action_post()
+
+        payload = invoice._l10n_cn_edi_prepare_issue_payload(invoice._l10n_cn_edi_get_document('fapiao'))
+
+        self.assertEqual([(item['sumPrice'], item['tax']) for item in payload['invoiceItems']], [('101.00', '2.00'), ('-10.10', '-0.20')])
+        self.assertEqual((payload['sumPrice'], payload['sumTax']), (f"{invoice.amount_untaxed:.2f}", f"{invoice.amount_tax:.2f}"))
+
     def test_lines_with_different_reduced_tax_codes_are_refused(self):
         invoice = self._invoice_of([
             {'price_unit': 100.0, 'tax_ids': self._sale_tax(5, l10n_cn_reduced_tax_code='05').ids},

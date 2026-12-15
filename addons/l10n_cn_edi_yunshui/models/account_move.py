@@ -37,7 +37,8 @@ _logger = logging.getLogger(__name__)
 
 # The bureau's 发票行性质 (line nature).
 LINE_NORMAL, LINE_DISCOUNT, LINE_DISCOUNTED = '0', '1', '2'
-TAX_RATES = {'0', '0.01', '0.03', '0.04', '0.05', '0.06', '0.09', '0.11', '0.13', '0.17'}
+# 0.015 and 0.02 are reduced rates (减按): not in the API's list, but Yunshui issues them.
+TAX_RATES = {'0', '0.01', '0.015', '0.02', '0.03', '0.04', '0.05', '0.06', '0.09', '0.11', '0.13', '0.17'}
 
 
 def _amount(value):
@@ -715,16 +716,15 @@ class AccountMove(models.Model):
         negative_lines = product_lines.filtered(lambda line: line.price_subtotal < 0)
         for line in product_lines:
             name = line.name or line.product_id.name
-            tax = line.tax_ids
-            if len(tax) > 1 or tax.filtered(lambda tax: tax.amount_type != 'percent'):
+            if line.tax_ids and not line.tax_ids._l10n_cn_edi_is_one_rate():
                 errors.append(self.env._("Only one percentage tax is supported per line for e-Fapiao: %(line)s", line=name))
                 continue
             if line in negative_lines:
                 continue
             if not line.l10n_cn_tax_category_id:
                 errors.append(self.env._("Missing Tax Category Code on line: %(line)s", line=name))
-            if tax._l10n_cn_edi_rate() not in TAX_RATES:
-                errors.append(self.env._("Yunshui does not accept a %(rate)s%% tax rate (line %(line)s).", rate=abs(tax.amount), line=name))
+            if (rate := line.tax_ids._l10n_cn_edi_rate()) not in TAX_RATES:
+                errors.append(self.env._("Yunshui does not accept a %(rate)s%% tax rate (line %(line)s).", rate=float(rate) * 100, line=name))
             if not line.price_unit:
                 errors.append(self.env._(
                     "Line %(line)s: a fapiao line needs a unit price. For a free gift (赠品), enter its price and a 100%% discount.",
@@ -935,6 +935,9 @@ class AccountMove(models.Model):
             if line.discount:
                 full_net = float_round(full_price_net, 2)
                 full_tax = float_round(full_net * float(rate), 2)
+                if line.tax_ids.amount_type == 'group':
+                    # A reduced rate's tax isn't the rate's: the group's own, on the full price.
+                    full_tax = float_round(sum(tax_data['raw_tax_amount'] for tax_data in full_price_line['tax_details']['taxes_data']), 2)
             discount_net, discount_tax = net - full_net, tax - full_tax
             for discount_base_line in base_line['discount_base_lines']:
                 share_net, share_tax = _net_and_tax(discount_base_line)
