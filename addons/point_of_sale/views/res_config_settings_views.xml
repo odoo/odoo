@@ -509,6 +509,21 @@
                                     <button name="open_payment_method_form" icon="east" type="object" string="Payment method" class="btn-link"
                                         context="{'selection': 'sumup', 'config_ids': [pos_config_id], 'provider_name': 'SumUp'}" invisible="not module_pos_sumup" />
                                 </setting>
+                                <setting id="pos_mollie_setting" title="The transactions are processed by Mollie. Set up your terminal on the related payment method." string="Mollie" help="Accept payments with a Mollie payment terminal" documentation="/applications/sales/point_of_sale/payment_methods/terminals/mollie.html">
+                                    <field name="module_pos_mollie"/>
+                                    <button name="open_payment_method_form" icon="east" type="object" string="Payment method" class="btn-link"
+                                        context="{'selection': 'mollie', 'config_ids': [pos_config_id], 'provider_name': 'Mollie'}" invisible="not module_pos_mollie" />
+                                </setting>
+                                <setting id="pos_safaricom_setting" title="The transactions are processed by Safaricom M-Pesa. Set your M-Pesa credentials on the related payment method." string="M-Pesa" help="Accept payments with Safaricom M-Pesa">
+                                    <field name="module_pos_safaricom"/>
+                                    <button name="open_payment_method_form" icon="east" type="object" string="Payment method" class="btn-link"
+                                        context="{'selection': 'safaricom', 'config_ids': [pos_config_id], 'provider_name': 'M-Pesa'}" invisible="not module_pos_safaricom" />
+                                </setting>
+                                <setting id="pos_worldline_setting" title="The transactions are processed by Worldline through the Worldline Terminal API. Set your Worldline credentials on the related payment method." string="Worldline API" help="Accept payments with a Worldline Terminal API compatible payment terminal" documentation="/applications/sales/point_of_sale/payment_methods/terminals/worldline_api.html">
+                                    <field name="module_pos_worldline"/>
+                                    <button name="open_payment_method_form" icon="east" type="object" string="Payment method" class="btn-link"
+                                        context="{'selection': 'worldline_api', 'config_ids': [pos_config_id], 'provider_name': 'Worldline API'}" invisible="not module_pos_worldline" />
+                                </setting>
                             </block>
 
                             <block title="Connected Devices" id="pos_connected_devices_section">
