@@ -44,4 +44,39 @@
             </span>
         </xpath>
     </t>
+
+    <t t-name="hr_holidays.TimeOffRequestCalendarYearPopover.body">
+        <!-- the dialog of small screens already names the day in its title -->
+        <div t-if="!this.uiService.isSmall" class="o_hr_holidays_popover_date fw-bold border-bottom pb-2 pe-4" t-out="this.dateHeading"/>
+        <div t-foreach="this.mandatoryDays" t-as="mandatoryDay" t-key="mandatoryDay.id" class="o_hr_holidays_popover_mandatory_day">
+            MD: <t t-out="mandatoryDay.title"/>
+        </div>
+        <t t-foreach="this.leaves" t-as="record" t-key="record.id">
+            <t t-call="{{ this.constructor.subTemplates.record }}"/>
+        </t>
+    </t>
+
+    <t t-name="hr_holidays.TimeOffRequestCalendarYearPopover.record">
+        <a href="#"
+           t-on-click.prevent="() => this.onRecordClick(record)"
+           t-attf-style="{{ this.getRecordStyle(record) }}"
+           t-attf-class="o_calendar_popover_link o_hr_holidays_popover_card d-flex flex-column gap-1 p-2 {{ this.getRecordClass(record) }} {{ record.isHatched ? 'o_event_hatched' : '' }}"
+           t-att-data-id="record.id">
+            <span class="d-flex align-items-center gap-2">
+                <t t-if="record.employee">
+                    <img class="o_avatar rounded object-fit-cover flex-shrink-0" width="24" height="24" alt=""
+                         t-att-src="record.employee.avatarUrl"/>
+                    <span class="o_hr_holidays_popover_employee text-truncate" t-out="record.employee.name"/>
+                </t>
+                <span t-else="" class="o_hr_holidays_popover_dates text-truncate" t-out="this.getDatesAndDuration(record)"/>
+                <span t-attf-class="badge rounded-pill px-2 py-1 ms-auto flex-shrink-0 {{
+                        record.rawRecord.state === 'validate' ? 'text-bg-success' :
+                        record.rawRecord.state === 'refuse' ? 'text-bg-danger' :
+                        'text-bg-warning'
+                    }}"
+                    t-out="record.stateLabel"/>
+            </span>
+            <span t-if="record.employee" class="o_hr_holidays_popover_dates" t-out="this.getDatesAndDuration(record)"/>
+        </a>
+    </t>
 </templates>
