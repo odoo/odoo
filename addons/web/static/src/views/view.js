@@ -125,6 +125,7 @@ export function getDefaultConfig() {
         disableSearchBarAutofocus: false,
         getDisplayName: () => displayName,
         historyBack: () => {},
+        onLoadError: () => {},
         pagerProps: {},
         setDisplayName: (newDisplayName) => {
             displayName = newDisplayName;
