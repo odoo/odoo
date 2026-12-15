@@ -1286,6 +1286,69 @@ Please change the quantity done or the rounding precision of your unit of measur
     def _assign_picking_post_process(self, new=False):
         pass
 
+    def _get_sibling_chained_picking(self):
+        """Open picking that already carries the chained move of this push.
+
+        Used when a multi-step receipt is larger than the downstream demand.
+        The demanded quantity is already chained; the surplus is pushed with the
+        receipt's procurement group and would otherwise become its own transfer.
+        """
+        self.ensure_one()
+        origins = self.move_orig_ids.filtered(lambda m: m.state != 'cancel' and m.picking_id)
+        if not origins:
+            return self.env['stock.picking']
+        open_states = ('draft', 'confirmed', 'waiting', 'partially_available', 'assigned')
+        siblings = (origins.picking_id.move_ids.move_dest_ids - self).filtered(
+            lambda m: m.state not in ('done', 'cancel')
+            and m.product_id == self.product_id
+            and m.location_id == self.location_id
+            and m.location_dest_id == self.location_dest_id
+            and m.picking_type_id == self.picking_type_id
+            and m.company_id == self.company_id
+            and m.picking_id
+            and m.picking_id != self.picking_id
+            and not m.picking_id.printed
+            and m.picking_id.state in open_states
+        )
+        if not siblings:
+            return self.env['stock.picking']
+        return siblings.sorted('id')[0].picking_id
+
+    def _assign_to_sibling_chained_picking(self):
+        """Put a surplus push move on the open chained picking.
+
+        Called after confirmation so ``_merge_moves`` does not fold the surplus
+        into the existing demand. Passing ``group_id`` keeps the push move's own
+        group: ``write`` would otherwise copy the picking group and the next
+        merge would combine the two lines.
+        """
+        abandoned = self.env['stock.picking']
+        for move in self:
+            if move.state in ('done', 'cancel') or not move.picking_id:
+                continue
+            if move.rule_id.action not in ('push', 'pull_push'):
+                continue
+            sibling = move._get_sibling_chained_picking()
+            if not sibling:
+                continue
+            abandoned |= move.picking_id
+            # Only an existing surplus with the same procurement group is a merge
+            # candidate. The chained demand keeps its own group and its quantity.
+            same_group = sibling.move_ids.filtered(
+                lambda m: m.state not in ('done', 'cancel', 'draft') and m.group_id == move.group_id
+            )
+            move.write({
+                'picking_id': sibling.id,
+                'group_id': move.group_id.id,
+            })
+            if move.move_line_ids:
+                move.move_line_ids.picking_id = sibling
+            if same_group:
+                move._merge_moves(merge_into=same_group)
+        empty_pickings = abandoned.filtered(lambda picking: not picking.move_ids and not picking.move_line_ids)
+        if empty_pickings:
+            empty_pickings.unlink()
+
     def _generate_serial_move_line_commands(self, field_data, location_dest_id=False, origin_move_line=None):
         """Return a list of commands to update the move lines (write on
         existing ones or create new ones).
@@ -1378,6 +1441,9 @@ Please change the quantity done or the rounding precision of your unit of measur
         :param: merge: According to this boolean, a newly confirmed move will be merged
         in another move of the same picking sharing its characteristics.
         """
+        # Only moves confirmed by this call may join an existing chained picking.
+        # Re-running the hook on an already confirmed move would relocate it.
+        moves_confirmed_now = self.filtered(lambda m: m.state == 'draft')
         # Use OrderedSet of id (instead of recordset + |= ) for performance
         move_create_proc, move_to_confirm, move_waiting = OrderedSet(), OrderedSet(), OrderedSet()
         to_assign = defaultdict(OrderedSet)
@@ -1455,6 +1521,7 @@ Please change the quantity done or the rounding precision of your unit of measur
             # Negative moves do not have any picking, so we should try to merge it with their siblings
             neg_push_moves._action_confirm(merge_into=neg_push_moves.move_orig_ids.move_dest_ids)
 
+        moves_confirmed_now.exists()._assign_to_sibling_chained_picking()
         return moves
 
     def _prepare_procurement_origin(self):

@@ -41,6 +41,7 @@ class TestReorderingRule(TransactionCase):
             - Increase the quantity on the RFQ, the extra quantity should follow the push rules
             - Increase the quantity on the PO, the extra quantity should follow the push rules
             - There should be one move supplier -> input and two moves input -> stock
+            - Both input -> stock moves stay on the open internal transfer
         """
         warehouse_1 = self.env['stock.warehouse'].search([('company_id', '=', self.env.user.id)], limit=1)
         warehouse_1.write({'reception_steps': 'two_steps'})
@@ -96,15 +97,16 @@ class TestReorderingRule(TransactionCase):
 
         self.assertEqual(purchase_order.picking_ids.move_ids.filtered(lambda m: m.product_id == self.product_01).product_qty, 12)
         next_picking = purchase_order.picking_ids.move_ids.move_dest_ids.picking_id
-        self.assertEqual(len(next_picking), 2)
-        self.assertEqual(next_picking[0].move_ids.filtered(lambda m: m.product_id == self.product_01).product_qty, 10)
-        self.assertEqual(next_picking[1].move_ids.filtered(lambda m: m.product_id == self.product_01).product_qty, 2)
+        self.assertEqual(len(next_picking), 1)
+        internal_moves = next_picking.move_ids.filtered(lambda m: m.product_id == self.product_01)
+        self.assertEqual(sorted(internal_moves.mapped('product_qty')), [2, 10])
 
-        # Increase the quantity on the PO
+        # Increase the quantity on the PO. The new surplus shares the purchase
+        # group, so it merges into the existing surplus line.
         purchase_order.order_line.product_qty = 15
         self.assertEqual(purchase_order.picking_ids.move_ids.product_qty, 15)
-        self.assertEqual(next_picking[0].move_ids.filtered(lambda m: m.product_id == self.product_01).product_qty, 10)
-        self.assertEqual(next_picking[1].move_ids.filtered(lambda m: m.product_id == self.product_01).product_qty, 5)
+        internal_moves = next_picking.move_ids.filtered(lambda m: m.product_id == self.product_01)
+        self.assertEqual(sorted(internal_moves.mapped('product_qty')), [5, 10])
 
     def test_reordering_rule_2(self):
         """
@@ -913,7 +915,9 @@ class TestReorderingRule(TransactionCase):
         Two-steps receipt. An orderpoint generates a move from Input to Stock
         with 4 x Product01 and a purchase order to fulfill the need of that SM.
         Then, the user increases and decreases the qty on the PO. The existing
-        SMs should be updated.
+        SMs should be updated. The surplus Input → Stock move is added to the
+        open internal transfer. It keeps the purchase order procurement group,
+        and the chained move keeps its own group, so the two demands stay apart.
         """
         warehouse = self.env['stock.warehouse'].search([('company_id', '=', self.env.company.id)], limit=1)
         warehouse.reception_steps = 'two_steps'
@@ -945,6 +949,13 @@ class TestReorderingRule(TransactionCase):
             {'location_id': supplier_location_id, 'location_dest_id': input_location_id, 'product_qty': 10},
             {'location_id': input_location_id, 'location_dest_id': stock_location_id, 'product_qty': 4},
         ])
+        internal_moves = moves.filtered(lambda m: m.location_id.id == input_location_id)
+        self.assertEqual(len(internal_moves), 2)
+        self.assertEqual(len(internal_moves.picking_id), 1)
+        move_by_qty = {m.product_uom_qty: m for m in internal_moves}
+        self.assertFalse(move_by_qty[4].group_id)
+        self.assertTrue(move_by_qty[6].group_id)
+        self.assertNotEqual(move_by_qty[4].group_id, move_by_qty[6].group_id)
 
         with Form(purchase) as form:
             with form.order_line.edit(0) as line:
