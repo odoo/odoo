@@ -346,16 +346,14 @@ class StockAllocationReport(models.AbstractModel):
         out_moves_to_merge = self.env['stock.move']
         out_moves_to_return = self.env['stock.move']
         outs_to_process = out_moves
-        freed_quantity = 0
         for src_move in src_moves:
             for out_move in outs_to_process:
                 if src_move not in out_move.move_orig_ids:
                     continue
-                freed_qty = out_move.product_uom_qty
-                freed_quantity += freed_qty
                 self._unallocate_moves(src_move, out_move)
                 out_moves_to_merge |= out_move
                 freed_src_moves += src_move
+        freed_quantity = sum(out_moves_to_merge.mapped('product_qty'))
 
         # Try to merge only free source moves.
         moves_to_merge = src_moves.filtered(lambda mv: not mv.move_dest_ids)
