@@ -134,6 +134,7 @@ export function getDefaultConfig() {
         disableSearchBarAutofocus: false,
         getDisplayName: () => displayName,
         historyBack: () => {},
+        onLoadError: () => {},
         setDisplayName: (newDisplayName) => {
             displayName = newDisplayName;
             // This is a hack to force the reactivity when a new displayName is set

@@ -1035,6 +1035,7 @@ export class ActionPlugin extends Plugin {
                 this.#bus.trigger("WEBCLIENT:LOAD_DEFAULT_APP");
             }
         };
+        controller.config.onLoadError = () => this.#recoverFromControllerError(controller);
         controller.config.isReloadingController = controller === this.#controllerStack.at(-1);
 
         const plugin = this;
@@ -1105,33 +1106,7 @@ export class ActionPlugin extends Plugin {
                     removeDialogFn?.();
                     return;
                 }
-                const index = plugin.#controllerStack.findIndex(
-                    (ct) => ct.jsId === controller.jsId
-                );
-                if (index > 0) {
-                    // The error occurred while rendering an existing controller,
-                    // so go back to the previous controller, of the current faulty one.
-                    // This occurs when clicking on a breadcrumbs.
-                    return plugin.#restore(plugin.#controllerStack[index - 1].jsId, {
-                        keepDialogs: true,
-                    });
-                }
-                if (index === 0) {
-                    // No previous controller to restore, so do nothing but display the error
-                    return;
-                }
-                const lastController = plugin.#controllerStack.at(-1);
-                if (lastController) {
-                    if (lastController.jsId !== controller.jsId) {
-                        // the error occurred while rendering a new controller,
-                        // so go back to the last non faulty controller
-                        // (the error will be shown anyway as the promise
-                        // has been rejected)
-                        return plugin.#restore(lastController.jsId, { keepDialogs: true });
-                    }
-                } else {
-                    plugin.#bus.trigger("ACTION_MANAGER:UPDATE", {});
-                }
+                return plugin.#recoverFromControllerError(controller);
             }
             onMounted() {
                 if (action.target === "new") {
@@ -1903,6 +1878,37 @@ export class ActionPlugin extends Plugin {
         await this.#updateUI(newController, { newWindow, index });
     }
 
+    /**
+     * Brings the action container back to an unbroken state after the given
+     * controller failed to render or to load its data.
+     *
+     * @param {Object} controller
+     */
+    #recoverFromControllerError(controller) {
+        const index = this.#controllerStack.findIndex((ct) => ct.jsId === controller.jsId);
+        if (index > 0) {
+            // The error occurred while rendering an existing controller,
+            // so go back to the previous controller, of the current faulty one.
+            // This occurs when clicking on a breadcrumbs.
+            return this.#restore(this.#controllerStack[index - 1].jsId, { keepDialogs: true });
+        }
+        if (index === 0) {
+            // No previous controller to restore, so do nothing but display the error
+            return;
+        }
+        const lastController = this.#controllerStack.at(-1);
+        if (lastController) {
+            if (lastController.jsId !== controller.jsId) {
+                // the error occurred while rendering a new controller,
+                // so go back to the last non faulty controller
+                // (the error will be shown anyway as the promise
+                // has been rejected)
+                return this.#restore(lastController.jsId, { keepDialogs: true });
+            }
+        } else {
+            this.#bus.trigger("ACTION_MANAGER:UPDATE", {});
+        }
+    }
 
     /**
      * @param {string} jsId
