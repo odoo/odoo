@@ -14,6 +14,24 @@
     height: var(--o-navbar-height);
 }
 
+.o-FileViewer-headerEnd {
+    min-width: max-content;
+}
+
+.o-FileViewer-headerStart, .o-FileViewer-headerEnd {
+    flex: 1 1 0;
+}
+
+.o-FileViewer-counter .o-FileViewer-counterInput {
+    box-sizing: content-box;
+    width: calc(var(--FileViewer__counter-digits, 1) * 1ch);
+    --border-color: color-mix(in srgb, currentColor 30%, transparent);
+
+    &:hover, &:focus {
+        --border-color: color-mix(in srgb, currentColor 60%, transparent);
+    }
+}
+
 .o-FileViewer-main {
     z-index: -1;
     padding: calc(var(--o-navbar-height) * 1.125) 0;
