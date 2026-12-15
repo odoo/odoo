@@ -70,10 +70,6 @@ class AccountMove(models.Model):
     # self - invoice related field
     l10n_in_is_self_invoice = fields.Boolean(related='journal_id.l10n_in_self_invoice')
 
-    # withholding related fields
-    l10n_in_tds_feature_enabled = fields.Boolean(related='company_id.l10n_in_tds_feature')
-    l10n_in_tcs_feature_enabled = fields.Boolean(related='company_id.l10n_in_tcs_feature')
-
     # gstin_status related field
     l10n_in_partner_gstin_status = fields.Boolean(
         string="GST Status",
@@ -228,7 +224,7 @@ class AccountMove(models.Model):
                 lambda line: line.display_type == 'product'
                 and any(tax.l10n_in_tax_type == 'tcs' for tax in line.tax_ids)
             )
-            if company.l10n_in_tcs_feature and not move.commercial_partner_id.l10n_in_pan_entity_id and invalid_tax_lines:
+            if not move.commercial_partner_id.l10n_in_pan_entity_id and invalid_tax_lines:
                 warnings['lower_tcs_tax'] = {
                     'message': _("As the Partner's PAN missing/invalid apply TCS at the higher rate."),
                     'action': invalid_tax_lines.with_context(tax_validation=True)._get_records_action(

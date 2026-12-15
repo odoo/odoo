@@ -82,6 +82,36 @@ class TestL10nInCompany(L10nInTestInvoicingCommon):
         in_company = self._create_company(country_code='IN')
         self.assertTrue(self.env['account.chart.template'].with_company(in_company).ref('cash_rounding_in_half_up', raise_if_not_found=False))
 
+    def test_l10n_in_tds_tcs_active_by_default(self):
+        """ The TDS/TCS reports and the most common TDS taxes are active by default, also on branches. """
+        company = self._create_company(country_code='IN')
+        company.child_ids = [Command.create({'name': 'IN Branch', 'country_id': self.country_in.id})]
+        ChartTemplate = self.env['account.chart.template'].with_company(company)
+        default_taxes = self.env['account.tax']
+        for tax in (
+            '2_us_393_1_1_i',  # Insurance commission
+            '10_us_393_1_1_i',  # Insurance commission
+            '2_us_393_1_1_ii',  # Commission/brokerage
+            '2_us_393_1_2_i',  # Rent
+            '2_us_393_1_2_ii_a',  # Rent of machinery/equipment
+            '10_us_393_1_2_ii_b',  # Rent of land/building/furniture
+            '1_us_393_1_6_i_a',  # Contractor (individual/HUF)
+            '2_us_393_1_6_i_b',  # Contractor (others)
+            '2_us_393_1_6_ii',  # Contractor (individual/HUF)
+            '2_us_393_1_6_iii_a',  # Technical services
+            '10_us_393_1_6_iii_b',  # Professional services
+        ):
+            default_taxes += ChartTemplate.ref(f'tds_{tax}') + ChartTemplate.ref(f'tds_sale_{tax}')
+        active_taxes = self.env['account.tax'].search([
+            ('company_id', '=', company.id),
+            ('l10n_in_tax_type', 'in', ('tds', 'tcs')),
+        ])
+        self.assertEqual(active_taxes, default_taxes)
+        for report_name in ('tds_report_it_act_25', 'tds_credit_report', 'tcs_report_it_act_25', 'tcs_credit_report'):
+            report = self.env.ref(f'l10n_in.{report_name}')
+            for comp in company + company.child_ids:
+                self.assertTrue(report.with_company(comp).active)
+
     def test_l10n_in_registration_type_activates_expected_taxes(self):
         company = self.default_company
 

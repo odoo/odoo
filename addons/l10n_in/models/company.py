@@ -36,21 +36,6 @@ class ResCompany(models.Model):
     l10n_in_pan_type = fields.Selection(related="l10n_in_pan_entity_id.type", string="PAN Type")
     l10n_in_gst_state_warning = fields.Char(related="partner_id.l10n_in_gst_state_warning")
 
-    # TDS/TCS settings
-    l10n_in_tds_feature = fields.Boolean(
-        string="TDS",
-        compute="_compute_l10n_in_parent_based_features",
-        inverse="_inverse_l10n_in_tds_feature",
-        recursive=True,
-        store=True,
-    )
-    l10n_in_tcs_feature = fields.Boolean(
-        string="TCS",
-        compute="_compute_l10n_in_parent_based_features",
-        inverse="_inverse_l10n_in_tcs_feature",
-        recursive=True,
-        store=True,
-    )
     l10n_in_withholding_journal_id = fields.Many2one(
         comodel_name='account.journal',
         string="TDS Journal",
@@ -100,25 +85,6 @@ class ResCompany(models.Model):
             company.display_qr_code = bool(company.l10n_in_upi_id)
         super(ResCompany, self - indian_companies)._compute_display_qr_code()
 
-    def _inverse_l10n_in_tds_feature(self):
-        for company in self:
-            company._l10n_in_set_tds_tcs_feature_active('tds', company.l10n_in_tds_feature)
-
-    def _inverse_l10n_in_tcs_feature(self):
-        for company in self:
-            company._l10n_in_set_tds_tcs_feature_active('tcs', company.l10n_in_tcs_feature)
-
-    def _l10n_in_set_tds_tcs_feature_active(self, feature, active):
-        self.ensure_one()
-        tax_group_ref, report_xmlids = {
-            'tds': ('tds_it_act_25_group', ('l10n_in.tds_report_it_act_25', 'l10n_in.tds_credit_report')),
-            'tcs': ('tcs_it_act_25_group', ('l10n_in.tcs_report_it_act_25', 'l10n_in.tcs_credit_report')),
-        }[feature]
-        self._activate_l10n_in_taxes([tax_group_ref], self, active)
-        reports = self.env['account.report'].browse([self.env.ref(xmlid).id for xmlid in report_xmlids])
-        for company in self.search([('id', 'child_of', self.id)]):
-            reports.with_company(company).active_selection = str(active)
-
     def _inverse_l10n_in_gst_registration_type(self):
         for company in self:
             if not (company.chart_template or '').startswith('in'):
@@ -144,22 +110,11 @@ class ResCompany(models.Model):
             if company.country_code == 'IN':
                 company.force_restrictive_audit_trail = company.root_id._existing_accounting()
 
-    @api.depends('parent_id.l10n_in_tds_feature', 'parent_id.l10n_in_tcs_feature', 'parent_id.l10n_in_gst_registration_type')
+    @api.depends('parent_id.l10n_in_gst_registration_type')
     def _compute_l10n_in_parent_based_features(self):
         for company in self:
             if company.parent_id:
-                company.l10n_in_tds_feature = company.parent_id.l10n_in_tds_feature
-                company.l10n_in_tcs_feature = company.parent_id.l10n_in_tcs_feature
                 company.l10n_in_gst_registration_type = company.parent_id.l10n_in_gst_registration_type
-
-    def _activate_l10n_in_taxes(self, group_refs, company, active=True):
-        tax_group_ids = self._get_l10n_in_tax_group_ids(group_refs, company)
-        if tax_group_ids:
-            taxes = self.env['account.tax'].with_company(company).with_context(active_test=False).search([
-                ('tax_group_id', 'in', tax_group_ids),
-                ('active', '!=', active),
-            ])
-            taxes.write({'active': active})
 
     @api.depends('has_vat')
     def _compute_l10n_in_hsn_code_digit(self):

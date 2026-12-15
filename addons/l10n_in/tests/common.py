@@ -35,8 +35,6 @@ class L10nInTestInvoicingCommon(AccountTestInvoicingCommon):
             'city': "Amreli",
             'zip': "365220",
             'l10n_in_gst_registration_type': 'regular',
-            'l10n_in_tds_feature': True,
-            'l10n_in_tcs_feature': True,
         })
         # Drop cached tax copies that still reflect the previous GST registration.
         cls.env['account.tax'].invalidate_model(['active'])
