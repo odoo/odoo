@@ -13,16 +13,18 @@ export class MassMailingSetupPlugin extends Plugin {
 
     setup() {
         const wrapperTd = this.editable.querySelector(".o_mail_wrapper_td");
-        wrapperTd?.classList.add("oe_empty");
+        wrapperTd?.classList.add("oe_empty", "oe_wrap");
         wrapperTd?.setAttribute("data-editor-message-default", true);
         wrapperTd?.setAttribute("data-editor-message", _t("Drag blocks here"));
+        wrapperTd?.setAttribute("data-editor-sub-message", _t("Choose a block in the sidebar"));
     }
 
     cleanForSave(root) {
         const wrapperTd = root.querySelector(".o_mail_wrapper_td.oe_empty");
-        wrapperTd?.classList.remove("oe_empty");
+        wrapperTd?.classList.remove("oe_empty", "oe_wrap");
         wrapperTd?.removeAttribute("data-editor-message-default");
         wrapperTd?.removeAttribute("data-editor-message");
+        wrapperTd?.removeAttribute("data-editor-sub-message");
         return root;
     }
 }

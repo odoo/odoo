@@ -344,6 +344,9 @@ export class DropZonePlugin extends Plugin {
                 dropzoneEl.setAttribute(messageAttribute, message);
             }
         }
+        const { editorMessage, editorMessageDefault } = parentEl.dataset;
+        dropzoneEl.dataset.addBlockMessage =
+            (!editorMessageDefault && editorMessage) || _t("Add a block");
 
         if (isVertical) {
             dropzoneEl.classList.add("oe_vertical");
