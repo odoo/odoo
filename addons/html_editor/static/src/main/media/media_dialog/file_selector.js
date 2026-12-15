@@ -1,4 +1,3 @@
-import { useLayoutEffect } from "@web/owl2/utils";
 import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
 import { useService } from "@web/core/utils/hooks";
@@ -8,7 +7,19 @@ import { KeepLast } from "@web/core/utils/concurrency";
 import { user } from "@web/core/user";
 import { useDebounced } from "@web/core/utils/timing";
 import { SearchMedia } from "./search_media";
-import { Component, onWillStart, proxy, signal, t, useListener, useProps, xml } from "@odoo/owl";
+import {
+    Component,
+    onMounted,
+    onPatched,
+    onWillStart,
+    proxy,
+    signal,
+    t,
+    useEffect,
+    useListener,
+    useProps,
+    xml,
+} from "@odoo/owl";
 
 export const IMAGE_MIMETYPES = [
     "image/jpg",
@@ -168,16 +179,9 @@ export class FileSelectorControlPanel extends Component {
         });
         this.debouncedValidateUrl = useDebounced(this.props.validateUrl, 500);
 
-        const urlInputRef = this.urlInputRef;
-
-        useLayoutEffect(
-            () => {
-                if (this.state.showUrlInput) {
-                    urlInputRef().focus();
-                }
-            },
-            () => [this.state.showUrlInput]
-        );
+        useEffect(() => {
+            this.urlInputRef()?.focus();
+        });
     }
 
     get showSearchServiceSelect() {
@@ -289,16 +293,20 @@ export class FileSelector extends Component {
             { passive: true }
         );
 
-        useLayoutEffect(
-            () => {
-                // Updating the scroll button each time the attachments change.
-                // Hiding the "Load more" button to prevent it from flickering.
-                this.loadMoreButtonRef().classList.add("o_hide_loading");
-                this.state.canScrollAttachments = false;
-                this.debouncedScrollUpdate();
-            },
-            () => [this.allAttachments.length]
-        );
+        let attachmentsCount;
+        const onAttachmentsChange = () => {
+            if (this.allAttachments.length === attachmentsCount) {
+                return;
+            }
+            attachmentsCount = this.allAttachments.length;
+            // Updating the scroll button each time the attachments change.
+            // Hiding the "Load more" button to prevent it from flickering.
+            this.loadMoreButtonRef().classList.add("o_hide_loading");
+            this.state.canScrollAttachments = false;
+            this.debouncedScrollUpdate();
+        };
+        onMounted(onAttachmentsChange);
+        onPatched(onAttachmentsChange);
     }
 
     get canLoadMore() {
