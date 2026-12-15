@@ -76,6 +76,12 @@ export class PopoutManager {
         return this.#id;
     }
 
+    #destroyRoot() {
+        // Owl keeps every root until it is destroyed
+        this.#root?.destroy();
+        this.#root = undefined;
+    }
+
     /**
      * Gets the external window of this manager.
      *
@@ -116,10 +122,15 @@ export class PopoutManager {
             }
             doc.body = doc.createElement("body");
         }
-        if (this.#root) {
-            this.#root.destroy();
-            this.#root = undefined;
-        }
+        this.#destroyRoot();
+    }
+
+    /**
+     * Destroys the root of this popout instance and closes its window
+     */
+    close() {
+        this.#destroyRoot();
+        this.#openedWindow?.close();
     }
 
     /**
@@ -130,6 +141,7 @@ export class PopoutManager {
         while (this.#openedWindow) {
             await new Promise((r) => setTimeout(r, POLL_CLOSE_WINDOW_TIMEOUT));
             if (this.#openedWindow?.closed) {
+                this.#destroyRoot();
                 this.#hooks.afterPopoutClosed?.();
                 this.#openedWindow = null;
             }
