@@ -3294,6 +3294,7 @@ class MailThread(models.AbstractModel):
                         new_partner_subtypes[partner_id] = set(sids) - set(all_int_ids)
                     else:
                         new_partner_subtypes[partner_id] = set(sids)
+        parent_partner_ids = set(new_partner_subtypes)
 
         notify_data = dict()
         res = self._message_auto_subscribe_followers(updated_values, def_ids)
@@ -3304,16 +3305,47 @@ class MailThread(models.AbstractModel):
                 lang = partner.lang if partner else None
                 notify_data.setdefault((template, lang), list()).append(partner_id)
 
-        self.env['mail.followers']._insert_followers(
-            self._name, self.ids,
-            list(new_partner_subtypes), subtypes=new_partner_subtypes,
-            check_existing=True, existing_policy=followers_existing_policy)
+        excluded_by_record = {}
+        if parent_partner_ids:
+            for record in self:
+                allowed_partner_ids = record._message_auto_subscribe_filter_parent_partners(list(parent_partner_ids))
+                excluded_by_record[record.id] = parent_partner_ids - set(allowed_partner_ids)
+
+        if any(excluded_by_record.values()):
+            for record in self:
+                partner_subtypes = {pid: sids for pid, sids in new_partner_subtypes.items() if pid not in excluded_by_record[record.id]}
+                self.env['mail.followers']._insert_followers(
+                    self._name, record.ids,
+                    list(partner_subtypes), subtypes=partner_subtypes,
+                    check_existing=True, existing_policy=followers_existing_policy)
+        else:
+            self.env['mail.followers']._insert_followers(
+                self._name, self.ids,
+                list(new_partner_subtypes), subtypes=new_partner_subtypes,
+                check_existing=True, existing_policy=followers_existing_policy)
 
         # notify people from auto subscription, for example like assignation
         for (template, lang), pids in notify_data.items():
             self.with_context(lang=lang)._message_auto_subscribe_notify(pids, template)
 
         return True
+
+    def _message_auto_subscribe_filter_parent_partners(self, partner_ids):
+        """ Hook to filter, for a single record, the partners subscribed from
+        the followers of its parent records. """
+        return partner_ids
+
+    def _filter_partners_with_read_access(self, partner_ids):
+        """ Keep partners having an active user that can read the record. """
+        self.ensure_one()
+        allowed_partner_ids = []
+        for partner in self.env['res.partner'].sudo().browse(partner_ids):
+            for user in partner.user_ids:
+                record = self.with_user(user).with_context(allowed_company_ids=user.company_ids.ids)
+                if record.check_access_rights('read', raise_exception=False) and record._filter_access_rules('read'):
+                    allowed_partner_ids.append(partner.id)
+                    break
+        return allowed_partner_ids
 
     # ------------------------------------------------------
     # DISCORDUSS API

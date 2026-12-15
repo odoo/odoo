@@ -838,3 +838,6 @@ class HolidaysAllocation(models.Model):
             self.check_access_rule('read')
             return super(HolidaysAllocation, self.sudo()).message_subscribe(partner_ids=partner_ids, subtype_ids=subtype_ids)
         return super(HolidaysAllocation, self).message_subscribe(partner_ids=partner_ids, subtype_ids=subtype_ids)
+
+    def _message_auto_subscribe_filter_parent_partners(self, partner_ids):
+        return self._filter_partners_with_read_access(partner_ids)

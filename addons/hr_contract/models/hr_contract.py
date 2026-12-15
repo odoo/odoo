@@ -311,6 +311,9 @@ class Contract(models.Model):
             return self.env.ref('hr_contract.mt_contract_close')
         return super(Contract, self)._track_subtype(init_values)
 
+    def _message_auto_subscribe_filter_parent_partners(self, partner_ids):
+        return self._filter_partners_with_read_access(partner_ids)
+
     def action_open_contract_form(self):
         self.ensure_one()
         action = self.env['ir.actions.actions']._for_xml_id('hr_contract.action_hr_contract')

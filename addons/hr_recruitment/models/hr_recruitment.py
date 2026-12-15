@@ -476,6 +476,9 @@ class Applicant(models.Model):
         interviewer_group = self.env.ref('hr_recruitment.group_hr_recruitment_interviewer').id
         return [recipient for recipient in recipients if interviewer_group not in recipient['groups']]
 
+    def _message_auto_subscribe_filter_parent_partners(self, partner_ids):
+        return self._filter_partners_with_read_access(partner_ids)
+
     def action_makeMeeting(self):
         """ This opens Meeting's calendar view to schedule meeting on current applicant
             @return: Dictionary value for created Meeting view
