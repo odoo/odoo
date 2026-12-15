@@ -869,11 +869,19 @@ class AccountMove(models.Model):
                 invoice_line for invoice_line in blue_lines
                 if (invoice_line.product_id, invoice_line.name) == (line.product_id, line.name)
             ]
-            # Of alike lines, the one at the same price, credited or not; a price cut takes the first one with something left.
-            invoice_line = next((
+            same_price = [
                 invoice_line for invoice_line in candidates
                 if (invoice_line.price_unit, invoice_line.discount) == (line.price_unit, line.discount)
-            ), next((invoice_line for invoice_line in candidates if blue_lines[invoice_line]), None))
+            ]
+            # Of alike lines at the same price, the first with enough left, else the first one, credited or not; a price
+            # cut takes the first one with something left. A global discount can leave alike lines 0.01 apart.
+            invoice_line = next(
+                (
+                    invoice_line for invoice_line in same_price
+                    if blue_lines[invoice_line] and currency.compare_amounts(-float(blue_lines[invoice_line]['je']), net) >= 0
+                ),
+                same_price[0] if same_price else next((invoice_line for invoice_line in candidates if blue_lines[invoice_line]), None),
+            )
             blue_line = blue_lines.pop(invoice_line, None)
             if not blue_line:
                 raise UserError(self.env._(

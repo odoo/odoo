@@ -837,6 +837,29 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
             [2],
         )
 
+    def test_red_form_credits_the_alike_line_with_enough_left(self):
+        tax = self._sale_tax(13, price_include_override='tax_included')
+        invoice = self._invoice_of([{'price_unit': 100.0, 'tax_ids': tax.ids}] * 3 + [{'price_unit': -15.0, 'tax_ids': tax.ids}])
+        invoice.action_post()
+        invoice.l10n_cn_edi_fapiao_no = '24442000000071309399'
+        # As the bureau prefills them: each line with its discount row, by the line's row number.
+        blue_lines = []
+        for row, item in enumerate(invoice._l10n_cn_edi_prepare_lines(), start=1):
+            if item['rowType'] == '1':
+                blue_lines[-1]['je'] = f"{float(blue_lines[-1]['je']) - float(item['sumPrice']):.2f}"
+                blue_lines[-1]['se'] = f"{float(blue_lines[-1]['se']) - float(item['tax']):.2f}"
+            else:
+                blue_lines.append({'xh': len(blue_lines) + 1, 'lzmxxh': row, 'je': f"-{item['sumPrice']}", 'se': f"-{item['tax']}", 'sl': '0.13'})
+        self.assertEqual([line['je'] for line in blue_lines], ['-84.07', '-84.08', '-84.08'])
+        credit_note = self._reverse(invoice)
+        credit_note.invoice_line_ids[1:3].unlink()
+        credit_note.invoice_line_ids[-1].price_unit = -5.0
+
+        self.assertEqual(
+            [(line['lzmxxh'], line['je'], line['se']) for line in credit_note._l10n_cn_edi_prepare_red_lines(blue_lines)],
+            [(3, '-84.08', '-10.92')],
+        )
+
     def test_second_partial_credit_note_is_allowed(self):
         invoice = self._create_posted_invoice(fapiao_no='24442000000071309399')
         first = self._reverse(invoice)
