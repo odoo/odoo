@@ -1,3 +1,5 @@
+import { usePlugin } from "@odoo/owl";
+import { OfflinePlugin } from "@web/core/offline/offline_plugin";
 import { Plugin } from "@html_editor/plugin";
 import { withSequence } from "@html_editor/utils/resource";
 import { getEmbeddedProps } from "@html_editor/others/embedded_component_utils";
@@ -83,6 +85,8 @@ export class SyntaxHighlightingPlugin extends Plugin {
         },
     };
 
+    offline = usePlugin(OfflinePlugin);
+
     setup() {
         this.addCodeBlocks();
         this.addDomListener(this.editable, "keydown", (ev) => {
@@ -159,6 +163,9 @@ export class SyntaxHighlightingPlugin extends Plugin {
      * @param {boolean} [preserveFocus = false]
      */
     addCodeBlocks(root = this.editable, preserveFocus = false) {
+        if (this.offline.isOffline()) {
+            return;
+        }
         const targetedNodes = this.dependencies.selection.getTargetedNodes();
         const nonEmbeddedPres = [...root.querySelectorAll("pre")].filter(
             (pre) => !pre.closest(CODE_BLOCK_SELECTOR)
