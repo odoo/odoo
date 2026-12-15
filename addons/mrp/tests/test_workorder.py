@@ -338,3 +338,16 @@ class TestWorkorder(TestMrpCommon):
         })
         self.assertEqual(mo.date_start, datetime(2024, 9, 4, 15, 0, 0))
         self.assertEqual(mo.date_finished, datetime(2024, 9, 4, 16, 0, 0))
+
+    def test_update_qty_produced_on_workorders_of_several_mos(self):
+        """Updating the produced quantity of work orders that belong to several
+        manufacturing orders at once must update each of them, not raise."""
+        mos = self.env['mrp.production'].create([
+            {'bom_id': self.bom_4.id},
+            {'bom_id': self.bom_4.id},
+        ])
+        mos.action_confirm()
+        workorders = mos.workorder_ids
+        self.assertEqual(len(workorders), 2)
+        workorders.write({'qty_produced': 1})
+        self.assertEqual(mos.mapped('qty_producing'), [1.0, 1.0])
