@@ -648,7 +648,7 @@ export class Message extends Component {
             // getProps(el) for readonly syntax highlighting reads the current host content
             // from the pre node. If call replaceChildren() first, that content is gone,
             // so value becomes empty and highlighting loses the original code text.
-            const props = getProps(el);
+            const props = { ...getProps(el), showCopyButton: false };
             const { root, mountPromise } = this.rootComponents.mount(
                 Component,
                 el,

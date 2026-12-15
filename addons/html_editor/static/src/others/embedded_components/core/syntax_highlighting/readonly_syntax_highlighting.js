@@ -1,30 +1,29 @@
-import { Component, onMounted, onWillStart, t, useProps, xml } from "@odoo/owl";
+import { Component, onMounted, onWillStart, signal, t, useProps } from "@odoo/owl";
 import { loadBundle } from "@web/core/assets";
 import { cookie } from "@web/core/browser/cookie";
+import { CopyButton } from "@web/core/copy_button/copy_button";
 import { DEFAULT_LANGUAGE_ID, getPreValue, highlightPre } from "./syntax_highlighting_utils";
 
 export class ReadonlySyntaxHighlightingComponent extends Component {
+    static template = "html_editor.ReadonlySyntaxHighlighting";
+    static components = { CopyButton };
+
     props = useProps({
         value: t.string(),
         languageId: t.string(),
         host: t.object(),
+        showCopyButton: t.boolean().optional(true),
     });
-    // The host is the `pre`. There's no need for a template but Owl requires it.
-    static template = xml`<span/>`;
 
     setup() {
+        this.codeRef = signal.ref();
         onWillStart(() =>
             loadBundle(
                 `html_editor.assets_prism${cookie.get("color_scheme") === "dark" ? "_dark" : ""}`,
                 { targetDoc: this.props.host.ownerDocument }
             )
         );
-        onMounted(() => {
-            const owlRoot = [...(this.props.host.children || [])].find(
-                (child) => child.nodeName === "OWL-ROOT"
-            );
-            highlightPre(owlRoot || this.props.host, this.props.value, this.props.languageId);
-        });
+        onMounted(() => highlightPre(this.codeRef(), this.props.value, this.props.languageId));
     }
 }
 

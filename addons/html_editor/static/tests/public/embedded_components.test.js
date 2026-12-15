@@ -1,5 +1,5 @@
 import { before, describe, expect, test } from "@odoo/hoot";
-import { animationFrame, queryOne } from "@odoo/hoot-dom";
+import { animationFrame, click, queryOne, waitFor } from "@odoo/hoot-dom";
 import { setupInteractionWhiteList, startInteractions } from "@web/../tests/public/helpers";
 import {
     EmbeddedComponentInteraction,
@@ -8,6 +8,9 @@ import {
 import { patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { EmbeddedWrapperMixin, embedding } from "@html_editor/../tests/_helpers/embedded_component";
 import { getEditableDescendants } from "@html_editor/others/embedded_component_utils";
+import { readonlySyntaxHighlightingEmbedding } from "@html_editor/others/embedded_components/core/syntax_highlighting/readonly_syntax_highlighting";
+import { patch } from "@web/core/utils/patch";
+import { expectElementCount } from "../_helpers/ui_expectations";
 
 setupInteractionWhiteList("html_editor.embedded_component");
 
@@ -102,4 +105,23 @@ describe("Mount and Destroy embedded components", () => {
             </div>`
         );
     });
+});
+
+test("A public code block shows its content and a button to copy it", async () => {
+    setupEmbeddedComponentsWhitelist([readonlySyntaxHighlightingEmbedding]);
+    patch(window.navigator.clipboard, {
+        async writeText(text) {
+            expect.step(text);
+        },
+    });
+
+    await startInteractions(
+        `<pre data-embedded="readonlySyntaxHighlighting" data-language-id="plaintext">a<br>b</pre>`
+    );
+    const copyButton = await waitFor(`pre .o_readonly_code_copy`);
+    await expectElementCount("pre .o_readonly_code", 1);
+    expect(`pre .o_readonly_code`).toHaveText("a\nb");
+
+    await click(copyButton);
+    expect.verifySteps(["a\nb"]);
 });
