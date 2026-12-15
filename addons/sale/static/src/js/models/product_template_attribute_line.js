@@ -29,7 +29,7 @@ export class ProductTemplateAttributeLine {
                 id: ptav.id,
                 name: ptav.name,
                 price_extra: ptav.price_extra,
-                custom_value: productConfiguratorPtal.customValue,
+                custom_value: ptav.is_custom ? productConfiguratorPtal.customValue : undefined,
             }));
         return new ProductTemplateAttributeLine({
             id: productConfiguratorPtal.id,
