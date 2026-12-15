@@ -33,7 +33,7 @@ test("can make DM chat in mobile", async () => {
     const partnerId = pyEnv["res.partner"].create({ name: "Gandalf" });
     pyEnv["res.users"].create({ partner_id: partnerId });
     await start();
-    await openDiscuss();
+    await openDiscuss(MENU_ACTIVE_IDS.CHAT);
     await click("button:text('Chat')");
     await click(".modal-title:text('New Chat')");
     await click(".o-discuss-ChannelInvitation-selectable:text('Gandalf')");

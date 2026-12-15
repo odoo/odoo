@@ -90,7 +90,8 @@ export class DiscussCoreCommon {
         }
         if (
             message.notificationType === "meeting_to_group_chat" &&
-            this.store.discuss.thread?.channel?.eq(channel)
+            this.store.discuss.thread?.channel?.eq(channel) &&
+            !channel.messagingMenuTabs?.some((t) => t.eq(this.store.discuss.sidebarState.activeTab))
         ) {
             this.store.discuss.sidebarState.activeTab = channel.primaryMessagingMenuTab;
         }
