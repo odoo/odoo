@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, test } from "@odoo/hoot";
-import { queryAll } from "@odoo/hoot-dom";
+import { queryAll, waitUntil } from "@odoo/hoot-dom";
 import { setupInteractionWhiteList, startInteractions } from "@web/../tests/public/helpers";
 import { onRpc } from "@web/../tests/web_test_helpers";
 import { registry } from "@web/core/registry";
 import { Interaction } from "@web/public/interaction";
+import { Events } from "@website_event/snippets/s_events/events";
+import { switchToEditMode } from "@website/../tests/helpers";
 
 class TestItem extends Interaction {
     static selector = ".s_test_item";
@@ -81,4 +83,62 @@ test("dynamic snippet loads items and displays them through template", async () 
     core.stopInteractions();
     // Make sure element interactions are stopped.
     expect(core.interactions).toHaveLength(0);
+});
+
+test("single record dynamic snippets are hidden outside editor", async () => {
+    // Only the events snippet is needed here; this also makes switchToEditMode
+    // find an edit builder for every white-listed interaction.
+    setupInteractionWhiteList("website_event.events");
+
+    onRpc("/website/snippet/filters", async (request) => {
+        const json = JSON.parse(new TextDecoder().decode(await request.arrayBuffer()));
+        expect(json.params.res_model).toBe("event.event");
+        expect(json.params.res_id).toBe(42);
+        expect.step("fetch event 42");
+        // The server flags unpublished records with data-publish="off" and an
+        // "Unpublished" badge, which the edit-mode overlay relies on.
+        return [
+            `<div class="position-relative" data-publish="off">
+                <small class="o_unpublished_badge badge bg-black-75">Unpublished</small>
+                <div class="s_test_item" data-test-param="event42">Event 42</div>
+            </div>`,
+        ];
+    });
+
+    // Single-record mode: one record and no data-filter-id.
+    const { core } = await startInteractions(
+        `
+        <section class="s_event_upcoming_snippet"
+            data-number-of-records="1"
+            data-template-key="website_event.dynamic_filter_template_event_event_single_aside"
+            data-snippet-model="event.event"
+            data-snippet-res-id="42">
+            <div class="dynamic_snippet_template"></div>
+        </section>
+    `,
+        { waitForStart: true, editMode: true }
+    );
+
+    // 1. Record 42 is accessed.
+    await switchToEditMode(core);
+    expect.verifySteps(["fetch event 42"]);
+
+    // 2. In edit mode the record is shown, with the "not published" overlay.
+    expect(".dynamic_snippet_template .s_test_item").toHaveCount(1);
+    expect(".dynamic_snippet_template [data-publish='off']").toHaveCount(1);
+    expect(".dynamic_snippet_template .o_unpublished_badge").toBeVisible();
+
+    // 3. Save: the editor is left and the page is shown to visitors. The
+    // record is fetched again. The snippet then has the two markers that the
+    // CSS rule in s_dynamic_snippet/000.scss uses to hide it outside the
+    // editor: data-snippet-res-id on the snippet and data-publish="off" on
+    // the record. The CSS itself is not loaded in unit tests, so a tour must
+    // check that the snippet is really hidden.
+    core.stopInteractions();
+    core.activate([Events]);
+    // Wait until the record is fetched and rendered again.
+    await waitUntil(() => queryAll(".dynamic_snippet_template .s_test_item").length);
+    expect.verifySteps(["fetch event 42"]);
+    expect(".s_event_upcoming_snippet").toHaveAttribute("data-snippet-res-id", "42");
+    expect(".dynamic_snippet_template [data-publish='off']").toHaveCount(1);
 });
