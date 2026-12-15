@@ -57,7 +57,7 @@ except ImportError:
 
 from odoo import api, sql_db
 from odoo.http.server import HTTPSocket
-from odoo.modules.registry import Registry
+from odoo.modules.registry import _REGISTRY_CACHES, Registry
 from odoo.orm.cache import log_ormcache_stats
 from odoo.release import nt_service_name
 from odoo.tools import OrderedSet, config, gc, osutil, profiler
@@ -1521,6 +1521,14 @@ def preload_registries(dbnames):
 
     if registry_idle_timeout := os.environ.get("ODOO_REGISTRY_MAX_IDLE_TIMEOUT"):
         Registry.idle_timeout = int(registry_idle_timeout)
+
+    for name, size in config['ormcache_sizes'].items():
+        if name not in _REGISTRY_CACHES:
+            _logger.warning("Unknown ormcache name in ormcache_sizes: %s", name)
+            continue
+        if size < 1:
+            raise ValueError(f"Invalid ormcache size {name}={size}")
+        _REGISTRY_CACHES[name] = size
 
     for dbname in dbnames:
         if os.environ.get('ODOO_PROFILE_PRELOAD'):
