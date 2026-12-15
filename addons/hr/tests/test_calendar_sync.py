@@ -45,6 +45,15 @@ class TestContractCalendars(TestHrCommon):
         cdd = self.employee.create_version(self.contract_cdd_values)
         self.assertEqual(self.employee.version_id.id, cdd.id, "The version of the employee should be updated to the last version.")
         self.assertEqual(self.employee.resource_calendar_id, cdd.resource_calendar_id, "The employee should have the calendar of its contract.")
+        self.assertEqual(self.employee.resource_calendar_id, self.calendar_35h)
+        self.assertEqual(self.employee.version_id.resource_calendar_id, self.calendar_35h)
+        self.assertEqual(self.employee.version_ids[0].resource_calendar_id, self.calendar_richard)
+
+        # resource_calendar_id cannot be desync between the employee and its current version
+        calendar_38h = self.env['resource.calendar'].create({'name': '38h calendar'})
+        self.employee.resource_calendar_id = calendar_38h
+        self.assertEqual(self.employee.version_id.resource_calendar_id, calendar_38h)
+        self.assertEqual(self.employee.version_ids[0].resource_calendar_id, self.calendar_richard)
 
     def test_set_fully_flexible_contract_should_change_resource_calendar(self):
         # Setting a running contract with a fully flexible calendar should set the employee's calendar accordingly
@@ -89,17 +98,6 @@ class TestContractCalendars(TestHrCommon):
         self.calendar_richard.transfer_leaves_to(self.calendar_35h, resources=None, from_date=Date.to_date('2015-11-21'))
 
         self.assertEqual(leave3.calendar_id, self.calendar_35h, "Global leave should be transfered")
-
-    def test_calendar_no_desync(self):
-        """ resource_calendar_id cannot be desync between employee and version last version """
-        self.employee.create_version(self.contract_cdd_values)
-        self.assertEqual(self.employee.resource_calendar_id, self.calendar_35h)
-        self.assertEqual(self.employee.version_id.resource_calendar_id, self.calendar_35h)
-        self.assertEqual(self.employee.version_ids[0].resource_calendar_id, self.calendar_richard)
-        calendar_38h = self.env['resource.calendar'].create({'name': '38h calendar'})
-        self.employee.resource_calendar_id = calendar_38h
-        self.assertEqual(self.employee.version_id.resource_calendar_id, calendar_38h)
-        self.assertEqual(self.employee.version_ids[0].resource_calendar_id, self.calendar_richard)
 
     def test_change_resource_calendar_on_version_change(self):
         # When a new version/contract becomes active, ensure that `resource_id.calendar_id` is updated to the new working schedule
