@@ -2,7 +2,8 @@
 <templates xml:space="preserve">
 
     <t t-name="project.BurndownChartView.Buttons" t-inherit="web.GraphView.Buttons" t-inherit-mode="primary">
-        <xpath expr="//button[@data-mode='pie']" position="replace">
+        <xpath expr="//t[@t-set='modes']" position="attributes">
+            <attribute name="t-value">['bar', 'line']</attribute>
         </xpath>
         <xpath expr="//div[@role='toolbar'][@name='toggleOrderToolbar']" position="replace">
         </xpath>

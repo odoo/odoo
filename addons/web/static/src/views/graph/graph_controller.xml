@@ -57,7 +57,10 @@
                 <span class="vr my-2 mx-2 text-600"/>
             </t>
             <t t-if="this.model.metaData.mode !== 'pie'">
-                <div class="btn-group o_switcher" role="toolbar" aria-label="Sort graph" name="toggleOrderToolbar">
+                <t t-set="orderIndex" t-value="['DESC', 'ASC'].indexOf(this.model.metaData.order)"/>
+                <div class="btn-group o_switcher" role="toolbar" aria-label="Sort graph" name="toggleOrderToolbar"
+                     t-att-style="`--SwitchButtons-count: 2;${orderIndex gte 0 ? ' --SwitchButtons-activeIndex: ' + orderIndex : ''}`"
+                >
                     <button class="oi btn btn-secondary o_graph_button o_sort_desc" data-icon="south" data-tooltip="Descending" aria-label="Descending"
                             t-on-click="() => this.toggleOrder('DESC')"
                             t-att-class="{ active: this.model.metaData.order === 'DESC' }"
@@ -69,16 +72,23 @@
                 </div>
                 <span class="vr my-2 mx-2 text-600"/>
             </t>
-            <div class="btn-group o_switcher" role="toolbar" aria-label="Change graph">
+            <t t-set="modes" t-value="['bar', 'line', 'pie']"/>
+            <t t-set="modeIndex" t-value="modes.indexOf(this.model.metaData.mode)"/>
+            <div class="btn-group o_switcher" role="toolbar" aria-label="Change graph"
+                 t-att-style="`--SwitchButtons-count: ${modes.length};${modeIndex gte 0 ? ' --SwitchButtons-activeIndex: ' + modeIndex : ''}`"
+            >
                 <button class="btn btn-secondary oi o_graph_button" data-icon="bar_chart" data-tooltip="Bar Chart" aria-label="Bar Chart" data-mode="bar"
+                        t-if="modes.includes('bar')"
                         t-on-click="() => this.onModeSelected('bar')"
                         t-att-class="{ active: this.model.metaData.mode === 'bar' }"
                 />
                 <button class="btn btn-secondary oi o_graph_button" data-icon="show_chart" data-tooltip="Line Chart" aria-label="Line Chart" data-mode="line"
+                        t-if="modes.includes('line')"
                         t-on-click="() => this.onModeSelected('line')"
                         t-att-class="{ active: this.model.metaData.mode === 'line' }"
                 />
                 <button class="btn btn-secondary oi o_graph_button" data-icon="pie_chart" data-tooltip="Pie Chart" aria-label="Pie Chart" data-mode="pie"
+                        t-if="modes.includes('pie')"
                         t-on-click="() => this.onModeSelected('pie')"
                         t-att-class="{ active: this.model.metaData.mode === 'pie' }"
                 />
