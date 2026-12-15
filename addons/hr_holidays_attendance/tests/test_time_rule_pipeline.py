@@ -1985,32 +1985,9 @@ class TestTimeRulePipeline(TransactionCase):
         ])
         return self._leaves_hours(atts)
 
-    def test_public_holiday_unlink_restores_overtime(self):
-        """Deleting a PH triggers re-evaluation and creates fresh 6h OT output."""
-        self.time_rule.apply_on_public_holidays = False
-        public_type = self.env['hr.work.entry.type'].create({
-            'name': 'Public Holiday', 'code': 'PHRESTORE', 'count_as': 'absence',
-        })
-        ph = self._make_public_holiday(
-            datetime(2022, 12, 12, 0, 0, 0), datetime(2022, 12, 12, 23, 59, 59), public_type,
-        )
-        self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
-            'check_in': datetime(2022, 12, 12, 6),
-            'check_out': datetime(2022, 12, 12, 20),
-        })
-        self.assertAlmostEqual(
-            self._ot_hours_on_day(self.cal_emp, date(2022, 12, 12)), 0.0, places=5,
-            msg="No OT while PH active and rule excludes PHs",
-        )
-        ph.unlink()
-        self.assertAlmostEqual(
-            self._ot_hours_on_day(self.cal_emp, date(2022, 12, 12)), 6.0, places=5,
-            msg="6h OT restored after PH deleted",
-        )
-
-    def test_public_holiday_write_date_shifts_overtime(self):
-        """Moving a PH between worked days moves the OT: removed on the PH day, restored on the other day."""
+    def test_public_holiday_write_date_and_unlink_shift_overtime(self):
+        """Moving a PH between worked days moves the OT: removed on the PH day, restored on the other day.
+        Deleting the PH restores the OT of its day."""
         self.time_rule.apply_on_public_holidays = False
         public_type = self.env['hr.work.entry.type'].create({
             'name': 'Public Holiday', 'code': 'PHSHIFT', 'count_as': 'absence',
@@ -2053,6 +2030,12 @@ class TestTimeRulePipeline(TransactionCase):
         self.assertAlmostEqual(
             self._ot_hours_on_day(self.cal_emp, date(2022, 12, 13)), 0.0, places=5,
             msg="Tue OT removed by the PH moved there",
+        )
+
+        ph.unlink()
+        self.assertAlmostEqual(
+            self._ot_hours_on_day(self.cal_emp, date(2022, 12, 13)), 6.0, places=5,
+            msg="6h OT restored after PH deleted",
         )
 
     def test_public_holiday_update_after_time_rule_output(self):
