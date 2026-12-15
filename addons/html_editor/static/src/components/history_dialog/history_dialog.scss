@@ -54,7 +54,14 @@
 .history-view-inner {
     min-height: 0;
 
-    [data-embedded] {
+    // The excluded ones only fold, switch tabs or copy the revision's own
+    // content, and never change any data. Blocking them hides part of it.
+    [data-embedded]:not(
+        [data-embedded="toggleBlock"],
+        [data-embedded="readonlySyntaxHighlighting"],
+        [data-embedded="foldableSection"],
+        [data-embedded="voice-transcription"]
+    ) {
         pointer-events: none;
     }
 
