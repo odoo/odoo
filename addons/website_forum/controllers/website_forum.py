@@ -308,6 +308,14 @@ class WebsiteForum(WebsiteProfile):
             if not qs or qs.lower() in loc:
                 yield {'loc': loc, 'lastmod': forum_post.write_date.date()}
 
+    def _get_answer_url(self, answer):
+        """Return the URL of the page of its question where the answer is shown,
+        scrolled to the answer."""
+        slug = request.env['ir.http']._slug
+        page = answer._get_answer_page(self._answer_per_page)
+        page_path = f'/page/{page}' if page > 1 else ''
+        return f'/forum/{slug(answer.forum_id)}/{slug(answer.parent_id)}{page_path}#answer-{answer.id}'
+
     def _prepare_question_template_vals(self, forum, post, question, page=1):
         values = self._prepare_user_values(forum=forum, searches=post)
         answers, answer_count = question._get_answers_page(page, self._answer_per_page)
@@ -347,9 +355,8 @@ class WebsiteForum(WebsiteProfile):
             raise werkzeug.exceptions.NotFound()
 
         if question.parent_id:
-            slug = request.env['ir.http']._slug
-            redirect_url = f"/forum/{slug(forum)}/{slug(question.parent_id)}#answer-{question.id}"
-            return request.redirect(redirect_url, 301)
+            # temporary redirect: the page of the answer changes with new answers and votes
+            return request.redirect(self._get_answer_url(question), 302)
         values = self._prepare_question_template_vals(forum, post, question, page=page)
 
         return request.render("website_forum.post_description_full", values)
@@ -666,7 +673,7 @@ class WebsiteForum(WebsiteProfile):
         post._mark_as_offensive(reason_id=int(kwargs.get('reason_id', False)))
         slug = request.env['ir.http']._slug
         if post.parent_id:
-            url = f'/forum/{slug(forum)}/{post.parent_id.id}/#answer-{post.id}'
+            url = self._get_answer_url(post)
         else:
             url = f'/forum/{slug(forum)}/{slug(post)}'
         return request.redirect(url)

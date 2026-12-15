@@ -1073,6 +1073,15 @@ class ForumPost(models.Model):
         answers = Post.search(domain, offset=(page - 1) * limit, limit=limit)
         return answers, Post.search_count(domain)
 
+    def _get_answer_page(self, limit=20):
+        """Return the number of the page of its question where this answer is
+        shown, 1 when it is not shown."""
+        self.ensure_one()
+        answer_ids = self.env['forum.post'].search(self.parent_id._get_answers_domain()).ids
+        if self.id not in answer_ids:
+            return 1
+        return answer_ids.index(self.id) // limit + 1
+
     def _get_uid_answer(self):
         """Return the first answer of the current user to this question, if any."""
         self.ensure_one()

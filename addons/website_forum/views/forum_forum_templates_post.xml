@@ -17,7 +17,7 @@
                 data-bs-toggle="tooltip"
                 class="oi oi-filled"
                 data-icon="notifications"/>
-            <a t-attf-href="/forum/#{slug(question.forum_id)}/#{slug(question)}#{ ('/#answer-%s' % answer.id) if answer else '' }"
+            <a t-att-href="answer.website_url if answer else '/forum/%s/%s' % (slug(question.forum_id), slug(question))"
                 t-attf-title="Read: #{question.name}"
                 t-attf-class="stretched-link text-body #{_link_classes}">
                 <span t-out="question.name" t-if="question.name"/>
@@ -390,7 +390,7 @@
                                 </a>
                             </div>
                             <a t-if="user_answer" class="btn btn-sm btn-primary"
-                                t-attf-href="#answer-#{user_answer.id}"
+                                t-att-href="'#answer-%s' % user_answer.id if user_answer in answers else user_answer.website_url"
                             >
                                 View my answer <i class="oi ms-1" data-icon="east" role="img" aria-hidden="true"/>
                             </a>

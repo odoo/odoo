@@ -256,3 +256,47 @@ class TestForumController(TestForumCommon, HttpCase):
         self.assertEqual(displayed, answers[:page_size])
         displayed, _root = self._get_displayed_answers(f'{question.website_url}/page/2')
         self.assertEqual(displayed, answers[page_size:])
+
+    def _assert_answer_redirect(self, answer, expected_path):
+        res = self.url_open(answer.website_url, allow_redirects=False)
+        self.assertEqual(res.status_code, 302)
+        self.assertTrue(res.headers['Location'].endswith(f'{expected_path}#answer-{answer.id}'),
+                        res.headers['Location'])
+
+    def test_answer_url_redirects_to_its_page(self):
+        self.forum_1.mode = 'discussions'
+        question = self.forum_post(self.env, self.user_admin, self.forum_1)
+        answers = self._create_answers(question, 45)
+
+        self._assert_answer_redirect(answers[0], question.website_url)
+        self._assert_answer_redirect(answers[19], question.website_url)
+        self._assert_answer_redirect(answers[20], f'{question.website_url}/page/2')
+        self._assert_answer_redirect(answers[44], f'{question.website_url}/page/3')
+
+    def test_answer_url_redirects_to_its_page_flagged(self):
+        """Flagged answers only count in the position of an answer for moderators."""
+        self.forum_1.mode = 'discussions'
+        question = self.forum_post(self.env, self.user_admin, self.forum_1)
+        answers = self._create_answers(question, 22)
+        answers[:3].state = 'flagged'
+
+        self._assert_answer_redirect(answers[21], question.website_url)
+        self.authenticate('admin', 'admin')
+        self._assert_answer_redirect(answers[21], f'{question.website_url}/page/2')
+
+    def test_view_my_answer_on_another_page(self):
+        self.forum_1.mode = 'discussions'
+        question = self.forum_post(self.env, self.user_employee_2, self.forum_1)
+        self._create_answers(question, WebsiteForum._answer_per_page)
+        admin_answer = self.env['forum.post'].with_user(self.user_admin).create({
+            'name': 'Admin answer',
+            'forum_id': self.forum_1.id,
+            'parent_id': question.id,
+            'last_activity_date': fields.Datetime.subtract(fields.Datetime.now(), days=1),
+        })
+
+        self.authenticate('admin', 'admin')
+        _displayed, root = self._get_displayed_answers(question.website_url)
+        self.assertEqual(root.xpath('//a[contains(., "View my answer")]/@href'), [admin_answer.website_url])
+        _displayed, root = self._get_displayed_answers(f'{question.website_url}/page/2')
+        self.assertEqual(root.xpath('//a[contains(., "View my answer")]/@href'), [f'#answer-{admin_answer.id}'])
