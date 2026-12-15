@@ -38,7 +38,7 @@
                 <button class="btn btn-primary" t-on-click="() => this.updateSubscription()">
                     Update
                 </button>
-                <button t-if="this.parentRecord" class="btn btn-secondary" t-on-click="this.onClickUpdateAll">
+                <button t-if="this.parentRecord and this.props.follower.eq(this.props.follower.thread.selfFollower)" class="btn btn-secondary" t-on-click="this.onClickUpdateAll">
                     Update All
                 </button>
                 <button class="btn btn-secondary" t-on-click="this.props.close">
