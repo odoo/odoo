@@ -76,7 +76,7 @@ test("Show looking for help in the sidebar", async () => {
         livechat_status: "in_progress",
     });
     await waitFor(".o-livechat-LivechatStatusSelection .o-inProgress.active:count(1)");
-    await click("button:text('All')");
+    await click(".o-mail-MessagingMenu-filter:text('All')");
     await waitFor(".o-mail-MessagingMenuItem:has(:text(bob)):count(1)");
 });
 

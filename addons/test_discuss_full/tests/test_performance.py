@@ -82,11 +82,15 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #           - fetch res_groups (group_public_id)
     _query_count_init_messaging = 32
     # Queries for _query_count_messaging_menu_channels (in order):
-    #   5: chat tab:
+    #   5: all tab:
     #       - fetch res_users (current persona, first occurrence)
     #       - search_fetch discuss_channel_member (pinned channel ids)
     #       - search discuss_channel JOIN member (is_member, first occurrence)
     #       2: load more (the priority domain first, then the rest):
+    #           - search_fetch discuss_channel
+    #   3: chat tab:
+    #       - search_fetch discuss_channel_member (pinned channel ids)
+    #       2: load more:
     #           - search_fetch discuss_channel
     #   4: channel tab:
     #       - search_fetch discuss_channel_member (pinned channel ids)
@@ -97,9 +101,8 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #       - search_fetch discuss_channel_member (pinned channel ids)
     #       2: load more:
     #           - search_fetch discuss_channel
-    #   4: livechat tab:
-    #       - search_fetch discuss_channel_member (pinned channel ids, tab domain)
-    #       - search_fetch discuss_channel_member (pinned channel ids, priority domain)
+    #   3: livechat tab:
+    #       - search_fetch discuss_channel_member (pinned channel ids)
     #       2: load more:
     #           - search_fetch discuss_channel
     #   1: read group member (prefetch _compute_self_member_id)
@@ -176,7 +179,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #       - search_fetch mail_call_artifact (_compute_recording_media)
     #       - search mail_message_schedule (last message of the needaction message)
     #       - search discuss_channel (linkedSubChannel of the needaction message)
-    _query_count_messaging_menu_channels = 80
+    _query_count_messaging_menu_channels = 82
     # Queries for _query_count_init_messaging_with_chat_hub (in order):
     #   2: _search_is_member (for current user, first occurrence)
     #       - fetch res_users
@@ -698,7 +701,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                         "/mail/messaging_menu/discuss.channel/load_more",
                         {"tab_id": tab_id, "limit": 20},
                     ]
-                    for tab_id in ("chat", "channel", "meeting", "livechat")
+                    for tab_id in ("all", "chat", "channel", "meeting", "livechat")
                 ],
             },
         )

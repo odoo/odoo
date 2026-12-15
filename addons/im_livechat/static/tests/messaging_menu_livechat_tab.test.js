@@ -163,7 +163,7 @@ test("live chat tab has an unread filter", async () => {
     await waitFor("button.o-active:text('Unread'):count(1)");
     await waitFor(".o-mail-NotificationItem:count(1)");
     await waitFor(".o-mail-NotificationItem:has(:text('Visitor #1')):count(1)");
-    await click("button:text('All')");
+    await click(".o-mail-MessagingMenu-filter:text('All')");
     await waitFor("button.o-active:text('All'):count(1)");
     await waitFor(".o-mail-NotificationItem:count(2)");
     await waitFor(".o-mail-NotificationItem:has(:text('Visitor #1')):count(1)");
@@ -174,8 +174,12 @@ test("light user's messaging menu only has the discuss tabs", async () => {
     serverState.isRegularUser = false;
     await start();
     await openMessagingMenu();
-    await waitFor(".o-mail-MessagingMenu-tab:count(3)");
+    await waitFor(".o-mail-MessagingMenu-tab:count(4)");
+    await waitFor(".o-mail-MessagingMenu-tab[data-id='all']:count(1)");
     await waitFor(".o-mail-MessagingMenu-tab[data-id='chat']:count(1)");
     await waitFor(".o-mail-MessagingMenu-tab[data-id='channel']:count(1)");
     await waitFor(".o-mail-MessagingMenu-tab[data-id='meeting']:count(1)");
+    await click(".o-mail-MessagingMenu-allTabTypeFilter");
+    await waitFor(".o-mail-MessagingMenu-allTabType:text(Channels):count(1)");
+    await waitFor(".o-mail-MessagingMenu-allTabType:count(3)");
 });

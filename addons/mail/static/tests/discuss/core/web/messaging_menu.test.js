@@ -52,7 +52,7 @@ test("can make DM chat in mobile", async () => {
     const partnerId = pyEnv["res.partner"].create({ name: "Gandalf" });
     pyEnv["res.users"].create({ partner_id: partnerId });
     await start();
-    await openDiscuss();
+    await openDiscuss(MENU_ACTIVE_IDS.CHAT);
     await contains("button:text('Chat'):count(1)").click();
     await contains(".modal-title:text('New Chat'):count(1)").click();
     await contains(".o-discuss-ChannelInvitation-selectable:text('Gandalf'):count(1)").click();
@@ -140,7 +140,7 @@ test("channel preview ignores transient message", async () => {
     await contains(
         ".o_menu_systray .dropdown-toggle:has(i[aria-label='Messages']):count(1)"
     ).click();
-    await waitFor(".o-mail-NotificationItem-text:text('Demo: test'):count(1)");
+    await waitFor(".o-mail-MessagingMenuInDropdown .o-mail-NotificationItem-text:text('Demo: test'):count(1)");
 });
 
 test("channel preview ignores messages from the past", async () => {
@@ -187,7 +187,7 @@ test("channel preview ignores messages from the past", async () => {
     await contains(
         ".o_menu_systray .dropdown-toggle:has(i[aria-label='Messages']):count(1)"
     ).click();
-    await waitFor(".o-mail-NotificationItem-text:text('You: last message'):count(1)");
+    await waitFor(".o-mail-MessagingMenuInDropdown .o-mail-NotificationItem-text:text('You: last message'):count(1)");
     withUser(serverState.userId, () =>
         rpc("/mail/message/post", {
             post_data: { body: "it's a good idea", message_type: "comment" },
@@ -195,7 +195,7 @@ test("channel preview ignores messages from the past", async () => {
             thread_model: "discuss.channel",
         })
     );
-    await waitFor(`.o-mail-NotificationItem-text:text("You: it's a good idea"):count(1)`);
+    await waitFor(`.o-mail-MessagingMenuInDropdown .o-mail-NotificationItem-text:text("You: it's a good idea"):count(1)`);
 });
 
 test("counter is taking into account non-fetched channels", async () => {
