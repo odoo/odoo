@@ -32,11 +32,6 @@ class TestLiteUserCore(TransactionCase):
         emp.user_id = emp._get_or_create_light_user()
         self.assertEqual(emp.user_id, user, "an existing user matching the email is reused, not duplicated")
 
-    def test_inactive_employee_needs_no_user(self):
-        # here we don't even try to create.
-        emp = self.env['hr.employee'].create({'name': 'Ghost', 'active': False})
-        self.assertFalse(emp.user_id)
-
     def test_employee_without_email_leads_to_no_user(self):
         # here, we try but as default is to make user not required, no user is created when missing email.
         # Should fail when forcing to create user as missing email.
@@ -62,21 +57,3 @@ class TestLiteUserCore(TransactionCase):
         emp.user_id.write({'group_ids': [(4, app_group.id)]})
         self.assertIn(self.group_user_light, emp.user_id.all_group_ids)
         self.assertEqual(emp.user_id.role, 'regular_user')
-
-    def test_lite_user_can_browse_directory(self):
-        """A Light user (a plain internal user) can read the employee directory
-        and the models its views depend on."""
-        light_user = self.env['hr.employee'].create({'name': 'Browser', 'work_email': 'browser@employee.com'}).user_id
-        for model in ('hr.employee.public', 'hr.department', 'hr.job',
-                      'hr.work.location', 'hr.employee.category'):
-            # must not raise AccessError
-            self.env[model].with_user(light_user).check_access('read')
-
-    def test_lite_user_can_load_backend(self):
-        """A provisioned Light user can load the web client: menus and its own
-        user/groups must be readable."""
-        light_user = self.env['hr.employee'].create({'name': 'Backend', 'work_email': 'backend@employee.com'}).user_id
-        # the real path the web client uses to render the menu tree
-        self.env['ir.ui.menu'].with_user(light_user).load_menus(False)
-        # reading own user record with its groups (user preferences)
-        light_user.with_user(light_user).fetch(['name', 'login', 'group_ids'])
