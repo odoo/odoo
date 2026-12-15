@@ -52,6 +52,7 @@ class BinaryController(Binary):
             ("id", "=", int(attachment_id)),
             ("res_id", "=", channel.id),
             ("res_model", "=", "discuss.channel"),
+            *channel._get_visible_attachments_domain(),
         ]
         # sudo: ir.attachment - searching for an attachment on a specific channel that the current user can access
         attachment_sudo = request.env["ir.attachment"].sudo().search(domain)
@@ -82,6 +83,7 @@ class BinaryController(Binary):
             ("id", "=", attachment_id),
             ("res_id", "=", channel.id),
             ("res_model", "=", "discuss.channel"),
+            *channel._get_visible_attachments_domain(),
         ]
         # sudo: ir.attachment - searching for an attachment on a specific channel that the current user can access
         attachment_sudo = request.env["ir.attachment"].sudo().search(domain, limit=1)

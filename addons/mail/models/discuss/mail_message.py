@@ -19,14 +19,25 @@ class MailMessage(models.Model):
     def _message_format_extras(self, format_reply):
         self.ensure_one()
         vals = super()._message_format_extras(format_reply)
-        if format_reply and self.model == "discuss.channel" and self.parent_id:
+        if (
+            format_reply
+            and self.model == "discuss.channel"
+            and self.parent_id
+            and (self.env.user._is_internal() or self.parent_id._filter_for_share_users())
+        ):
             vals["parentMessage"] = self.parent_id.message_format(format_reply=False)[0]
         return vals
+
+    def _filter_for_share_users(self):
+        return self.filtered_domain(self._get_search_domain_share())
 
     def _bus_notification_target(self):
         self.ensure_one()
         if self.model == "discuss.channel" and self.res_id:
-            return self.env["discuss.channel"].browse(self.res_id)
+            channel = self.env["discuss.channel"].browse(self.res_id)
+            if not self._filter_for_share_users():
+                return (channel, "internal_users")
+            return channel
         guest = self.env["mail.guest"]._get_guest_from_context()
         if self.env.user._is_public() and guest:
             return guest
