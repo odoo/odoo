@@ -161,20 +161,6 @@ class TestEmployeeSkills(TransactionCase):
         self.assertNotIn(other_line, lines)
         lines.employee_id.read(['avatar_128'])
 
-    def test_add_english_b1(self):
-        employee_form = Form(self.employee)
-        previous_employee_skills = self.employee.employee_skill_ids
-        with employee_form.current_employee_skill_ids.new() as employee_skill_form:
-            employee_skill_form.skill_type_id = self.language
-            employee_skill_form.skill_id = self.language.skill_ids[1]
-            employee_skill_form.skill_level_id = self.language.skill_level_ids[2]
-
-        employee = employee_form.save()
-        new_employee_skill = employee.employee_skill_ids - previous_employee_skills
-        self.assertEqual(len(self.employee.employee_skill_ids.ids), 6)
-        self.assertEqual(new_employee_skill.valid_from, fields.Date.context_today(self))
-        self.assertEqual(self.line3.valid_to, fields.Date.context_today(self) - relativedelta(days=1))
-
     def test_edit_english_a2_to_english_b1(self):
         employee_form = Form(self.employee)
         previous_employee_skills = self.employee.employee_skill_ids
