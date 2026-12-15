@@ -2000,6 +2000,15 @@ class DiscussChannel(models.Model):
                 version=False,
             )
 
+    def _store_channel_search_fields(self, res: Store.FieldList):
+        res.attr("avatar_cache_key", version=False)
+        res.attr("avatar_128_access_token", lambda c: c._get_avatar_128_access_token(), version=False)
+        res.attr("channel_type")
+        res.one("create_uid", [], predicate=lambda c: c.parent_channel_id)
+        res.one("group_public_id", [])
+        res.attr("name")
+        res.one("parent_channel_id", [])
+
     # User methods
 
     def action_view_recordings(self):

@@ -507,8 +507,6 @@ export class DiscussChannel extends models.ServerModel {
         const DiscussChannelMember = this.env["discuss.channel.member"];
         /** @type {import("mock_models").MailMessage} */
         const MailMessage = this.env["mail.message"];
-        /** @type {import("mock_models").MailNotification} */
-        const MailNotification = this.env["mail.notification"];
 
         const bus_last_id = BusBus.lastBusNotificationId;
         const isChannel = (channel) => channel.channel_type === "channel";
@@ -588,20 +586,9 @@ export class DiscussChannel extends models.ServerModel {
                 }
                 return Boolean(this._find_or_create_member_for_self(channel.id));
             });
-            res.attr("message_needaction_counter", (channel) => {
-                if (!this.env.user) {
-                    return 0;
-                }
-                const messages = MailMessage._filter([
-                    ["model", "=", "discuss.channel"],
-                    ["res_id", "=", channel.id],
-                ]);
-                return MailNotification._filter([
-                    ["res_partner_id", "=", this.env.user.partner_id],
-                    ["read_date", "=", false],
-                    ["mail_message_id", "in", messages.map((message) => message.id)],
-                ]).length;
-            });
+            res.attr("message_needaction_counter", (channel) =>
+                this._get_message_needaction_counter(channel)
+            );
             res.attr("message_needaction_counter_bus_id", bus_last_id);
             for (const channel of this) {
                 const member = this._find_or_create_member_for_self(channel.id);
@@ -626,6 +613,37 @@ export class DiscussChannel extends models.ServerModel {
                 { only_data: true }
             );
         }
+    }
+
+    _store_channel_search_fields(res) {
+        res.attr("avatar_cache_key");
+        res.attr("avatar_128_access_token", (c) => c.id);
+        res.attr("channel_type");
+        res.attr("create_uid", undefined, { predicate: (c) => c.parent_channel_id });
+        res.one("group_public_id", []);
+        res.attr("name");
+        res.one("parent_channel_id", []);
+    }
+
+    /** @param {Object} channel */
+    _get_message_needaction_counter(channel) {
+        /** @type {import("mock_models").MailMessage} */
+        const MailMessage = this.env["mail.message"];
+        /** @type {import("mock_models").MailNotification} */
+        const MailNotification = this.env["mail.notification"];
+
+        if (!this.env.user) {
+            return 0;
+        }
+        const messages = MailMessage._filter([
+            ["model", "=", "discuss.channel"],
+            ["res_id", "=", channel.id],
+        ]);
+        return MailNotification._filter([
+            ["res_partner_id", "=", this.env.user.partner_id],
+            ["read_date", "=", false],
+            ["mail_message_id", "in", messages.map((message) => message.id)],
+        ]).length;
     }
 
     _store_open_chat_window_fields(res) {

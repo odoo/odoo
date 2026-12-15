@@ -931,7 +931,7 @@ export const searchHelpers = {
 registerRoute("/discuss/search", search);
 /** @type {RouteCallback} */
 async function search(request) {
-    const { term, limit = 10 } = await parseRequestParams(request);
+    const { term, limit = 10, known_channel_ids = [] } = await parseRequestParams(request);
 
     /** @type {import("mock_models").DiscussChannel} */
     const DiscussChannel = this.env["discuss.channel"];
@@ -973,7 +973,33 @@ async function search(request) {
             channelIds.add(channelId);
         }
     }
-    store.add(DiscussChannel.browse(channelIds), "_store_channel_fields");
+    const knownChannelIds = new Set(known_channel_ids);
+    const fullChannelIds = [];
+    const slimChannelIds = [];
+    for (const channel of DiscussChannel.browse([...channelIds])) {
+        if (knownChannelIds.has(channel.id)) {
+            continue;
+        }
+        if (
+            channel.channel_type === "channel" &&
+            !DiscussChannel._find_or_create_member_for_self(channel.id) &&
+            !DiscussChannel._get_message_needaction_counter(channel)
+        ) {
+            slimChannelIds.push(channel.id);
+        } else {
+            fullChannelIds.push(channel.id);
+        }
+    }
+    const slimParentIds = new Set(
+        DiscussChannel.browse(slimChannelIds)
+            .map((channel) => channel.parent_channel_id)
+            .filter((id) => id && !channelIds.has(id) && !knownChannelIds.has(id))
+    );
+    store.add(DiscussChannel.browse(fullChannelIds), "_store_channel_fields");
+    store.add(
+        DiscussChannel.browse([...slimChannelIds, ...slimParentIds]),
+        "_store_channel_search_fields"
+    );
     const channelMemberIds = DiscussChannelMember.search([
         ["channel_id", "in", [...channelIds]],
         ["is_self", "=", true],
