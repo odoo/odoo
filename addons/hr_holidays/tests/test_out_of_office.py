@@ -29,6 +29,9 @@ class TestOutOfOffice(TestHrHolidaysCommon):
 
     @freeze_time('2024-06-06')
     def test_leave_ooo(self):
+        # leave_date_to is not stored and depends on the current time: drop the value
+        # cached at class setup, outside of the frozen time.
+        self.employee_hruser.invalidate_recordset(["leave_date_to"])
         self.assertFalse(self.employee_hruser.leave_date_to, 'user should not be on leave')
         # validate a leave from 2024-06-05 (Wednesday) to 2024-06-07 (Friday)
         first_leave = self.env['hr.leave'].create({
