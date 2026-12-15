@@ -433,7 +433,9 @@ class HrVersion(models.Model):
             return False
         work_entry_type = vals['work_entry_type_id']
         version = vals.get('version_id')
-        if work_entry_type.request_unit == 'hour' and version and version._is_flexible():
+        if version and version._is_flexible() and (
+                work_entry_type.request_unit == 'hour'
+                or 'hour' in vals['leave_ids'].mapped('work_entry_type_request_unit')):
             # the average day of a flexible schedule is no planning: the hours taken count
             return False
         return res or (work_entry_type.count_as == 'absence' or work_entry_type.request_unit != 'hour')
