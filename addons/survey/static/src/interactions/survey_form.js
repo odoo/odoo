@@ -349,7 +349,7 @@ export class SurveyForm extends Interaction {
 
     removeTimer() {
         if (this.timerEl) {
-            this.services["public.interactions"].stopInteractions(this.timerEl);
+            this.interactions.stopInteractions(this.timerEl);
             this.timerEl.remove();
         }
     }

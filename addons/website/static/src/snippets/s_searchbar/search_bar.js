@@ -124,7 +124,7 @@ export class SearchBar extends Interaction {
      */
     render(res) {
         if (this.menuEl) {
-            this.services["public.interactions"].stopInteractions(this.menuEl);
+            this.interactions.stopInteractions(this.menuEl);
         }
         const prevMenuEl = this.menuEl;
         if (res && this.limit) {
@@ -191,7 +191,7 @@ export class SearchBar extends Interaction {
 
     renderLoading() {
         if (this.menuEl) {
-            this.services["public.interactions"].stopInteractions(this.menuEl);
+            this.interactions.stopInteractions(this.menuEl);
         }
         const prevMenuEl = this.menuEl;
         this.menuEl = this.renderAt(

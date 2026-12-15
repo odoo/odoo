@@ -81,8 +81,8 @@ export class GallerySlider extends Interaction {
         // Stable fix after setting `data-vjs`. Restarting can't be done in the
         // setup.
         if (this.stopOnStart) {
-            this.services["public.interactions"].stopInteractions(this.el);
-            this.services["public.interactions"].startInteractions(this.el);
+            this.interactions.stopInteractions(this.el);
+            this.interactions.startInteractions(this.el);
         }
     }
 

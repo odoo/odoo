@@ -148,7 +148,7 @@ export class WebsiteEventTrackProposalForm extends Interaction {
                     // TODO we really should not remove the whole widget element
                     // like that + probably restore the widget before edit mode etc.
                     const parentEl = this.el.parentNode;
-                    this.services["public.interactions"].stopInteractions(this.el);
+                    this.interactions.stopInteractions(this.el);
                     this.el.replaceWith(renderToElement("event_track_proposal_success"));
                     scrollTo(parentEl, { extraOffset: 20, duration: 50 });
                     return;

@@ -38,7 +38,7 @@ export class EmbeddedComponentInteraction extends Interaction {
             return [ComponentClass, {}];
         }
         const host = this.el;
-        const interactionsService = this.services["public.interactions"];
+        const interactionsService = this.interactions;
         ComponentClass = class extends ComponentClass {
             setup() {
                 useSubEnv(subEnv);

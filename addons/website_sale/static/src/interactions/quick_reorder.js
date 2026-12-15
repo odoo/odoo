@@ -165,12 +165,12 @@ export class QuickReorder extends Interaction {
         // `updateCartNavBar` regenerates the cart lines and `updateQuickReorderSidebar` regenerates
         // the quick reorder products, so we need to stop and start interactions to make sure the
         // regenerated cart lines and reorder products are properly handled.
-        this.services['public.interactions'].stopInteractions(cart);
-        this.services['public.interactions'].stopInteractions(cartSummary);
+        this.interactions.stopInteractions(cart);
+        this.interactions.stopInteractions(cartSummary);
         wSaleUtils.updateCartNavBar(data);
         wSaleUtils.updateQuickReorderSidebar(data);
-        this.services['public.interactions'].startInteractions(cart);
-        this.services['public.interactions'].startInteractions(cartSummary);
+        this.interactions.startInteractions(cart);
+        this.interactions.startInteractions(cartSummary);
         for (const notification of data.notifications) {
             if (notification.type === 'warning') {
                 this.services.cart.showWarning(notification.data.warning_message);

@@ -40,7 +40,7 @@ export class EventTrackLocationDisplay extends Interaction {
             this.updateBackground(content.dataset.backgroundImageUrl);
             this.updateCurrentTime(content.dataset.currentTime);
             this.insert(content, currentContent, "beforebegin", false);
-            this.services["public.interactions"].stopInteractions(currentContent);
+            this.interactions.stopInteractions(currentContent);
             currentContent.remove();
             const wasOffline = this.failedRefreshes >= FAILED_REFRESH_THRESHOLD;
             this.failedRefreshes = 0;

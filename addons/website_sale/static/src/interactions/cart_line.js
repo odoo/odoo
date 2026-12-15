@@ -93,10 +93,10 @@ export class CartLine extends Interaction {
         // `updateCartNavBar` regenerates the cart lines and `updateQuickReorderSidebar` regenerates
         // the quick reorder products, so we need to stop and start interactions to make sure the
         // regenerated cart lines and reorder products are properly handled.
-        this.services['public.interactions'].stopInteractions(cart);
+        this.interactions.stopInteractions(cart);
         wSaleUtils.updateCartNavBar(data);
         wSaleUtils.updateQuickReorderSidebar(data);
-        this.services['public.interactions'].startInteractions(cart);
+        this.interactions.startInteractions(cart);
         this.services.cart.showWarning(data.warning);
         // Propagate the change to the express checkout forms.
         this.env.bus.trigger('cart_amount_changed', [data.amount, data.minor_amount]);

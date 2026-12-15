@@ -40,6 +40,7 @@ import { getTranslatedElements } from "./translated_elements_getter.hoot";
 import { BackgroundShapeOptionPlugin } from "@html_builder/plugins/background_option/background_shape_option_plugin";
 import { _t, translatedTerms, translationLoaded } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
+import { InteractionPlugin } from "@web/public/interaction_plugin";
 
 class Website extends models.Model {
     _name = "website";
@@ -119,7 +120,7 @@ function setupBuilderInteractionWhiteList(interactions) {
  * @param {string[]} interactions
  */
 async function startIframeInteractions(iframe, interactions) {
-    const core = getService("public.interactions");
+    const core = getService(InteractionPlugin);
     core.scope.onDestroy(() => core.stopInteractions());
     core.el = iframe.contentDocument.querySelector("#wrapwrap");
     core.activate(
@@ -177,7 +178,12 @@ export async function setupWebsiteBuilder(
     if (enableInteractions) {
         setupBuilderInteractionWhiteList(interactions);
         // Only activate interactions once the iframe content is available.
-        mockService("public.interactions", { Interactions: [] });
+        patch(InteractionPlugin.prototype, {
+            setup() {
+                super.setup();
+                this.Interactions = [];
+            },
+        });
     } else {
         registry.category("services").remove("website_edit");
     }
