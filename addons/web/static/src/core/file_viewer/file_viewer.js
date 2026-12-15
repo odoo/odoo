@@ -6,6 +6,7 @@ import {
     signal,
     t,
     useEffect,
+    useListener,
     useProps,
 } from "@odoo/owl";
 import { hasTouch } from "@web/core/browser/feature_detection";
@@ -70,6 +71,7 @@ export class FileViewer extends Component {
             }
         });
         this.hasTouch = hasTouch();
+        this.pressAppliesCounterDraft = false;
 
         this.isDragging = false;
         this.dragStartX = 0;
@@ -95,6 +97,8 @@ export class FileViewer extends Component {
             scale: 1,
             angle: 0,
             isIframeLoaded: false,
+            /** @type {string | null} text typed in the counter, not yet applied */
+            counterDraft: null,
         });
         this.ui = useService("ui");
         useEffect(() => {
@@ -105,6 +109,22 @@ export class FileViewer extends Component {
             }
         });
         useBackButton(() => this.close());
+        // on touch devices the blur applies the typed position before the click: drop it first
+        // when a button or anything outside the viewer is pressed, to act on the file shown
+        useListener(
+            window,
+            "pointerdown",
+            (ev) => {
+                // ev.target is the host when the viewer is in a shadow root
+                const path = ev.composedPath();
+                const isInViewer = path.includes(this.autofocusRef());
+                if (!isInViewer || path[0].closest("a, button")) {
+                    this.discardCounterDraft();
+                }
+                this.pressAppliesCounterDraft = this.hasTouch && this.state.counterDraft !== null;
+            },
+            { capture: true }
+        );
     }
 
     onImageLoaded() {
@@ -121,6 +141,13 @@ export class FileViewer extends Component {
         this.props.close && this.props.close();
     }
 
+    onClickBackdrop() {
+        // the tap that applies the typed position must leave the file it opens on screen
+        if (!this.pressAppliesCounterDraft) {
+            this.close();
+        }
+    }
+
     next() {
         const last = this.props.files.length - 1;
         this.activateFile(this.state.index === last ? 0 : this.state.index + 1);
@@ -134,6 +161,56 @@ export class FileViewer extends Component {
     activateFile(index) {
         this.state.index = index;
         this.state.file = this.props.files[index];
+    }
+
+    getCounterDigits() {
+        return String(this.props.files.length).length;
+    }
+
+    getCounterValue() {
+        return this.state.counterDraft ?? String(this.state.index + 1);
+    }
+
+    jumpToCounterDraft() {
+        if (this.state.counterDraft === null) {
+            return;
+        }
+        const position = Number(this.state.counterDraft.trim());
+        this.state.counterDraft = null;
+        const fileCount = this.props.files.length;
+        if (Number.isInteger(position) && position >= 1 && position <= fileCount) {
+            this.activateFile(position - 1);
+        }
+    }
+
+    discardCounterDraft() {
+        this.state.counterDraft = null;
+    }
+
+    onCounterBlur() {
+        // touch keypads have no Enter key: leaving the counter is how a position is applied
+        if (this.hasTouch) {
+            this.jumpToCounterDraft();
+        } else {
+            this.discardCounterDraft();
+        }
+    }
+
+    /** @param {KeyboardEvent} ev */
+    onCounterKeydown(ev) {
+        if (ev.key === "Tab") {
+            // applied before the blur, which discards what is typed
+            this.jumpToCounterDraft();
+            return;
+        }
+        if (ev.key === "Enter") {
+            this.jumpToCounterDraft();
+        } else if (ev.key === "Escape") {
+            this.discardCounterDraft();
+        } else {
+            return;
+        }
+        this.autofocusRef().focus();
     }
 
     onKeydown(ev) {
