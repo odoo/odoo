@@ -78,5 +78,8 @@ Sheet, now only Vertical format has been permitted Which is Supported By Odoo.
             'l10n_in/static/src/components/tests_shared_js_python/*',
             'l10n_in/static/src/helpers/*.js',
         ],
+        'web.assets_unit_tests': [
+            'l10n_in/static/tests/**/*',
+        ],
     },
 }
