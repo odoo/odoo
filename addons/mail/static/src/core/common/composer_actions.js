@@ -73,9 +73,12 @@ registerComposerAction("send-message", {
 });
 registerComposerAction("add-emoji", {
     actionPanelComponent: EmojiPicker,
-    actionPanelComponentProps: ({ action, owner }) => ({
+    actionPanelComponentProps: ({ action, composer, owner }) => ({
         onSelect: (emoji) => owner.addEmoji(emoji),
-        onClose: () => action.actionPanelClose(),
+        onClose: () => {
+            composer.autofocus++;
+            action.actionPanelClose();
+        },
         storeScroll: action.emojiStoreScroll,
     }),
     actionPanelName: _t("Emoji"),

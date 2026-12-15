@@ -296,14 +296,17 @@ test("Close composer suggestions in chat window with ESCAPE does not also close 
     await contains(".o-mail-ChatWindow");
 });
 
-test("Close emoji picker in chat window with ESCAPE does not also close the chat window", async () => {
+test.tags("focus required");
+test("Close emoji picker in chat window with ESCAPE focuses its composer, without closing the chat window", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "general" });
     setupChatHub({ opened: [channelId] });
     await start();
     await click("button[title='Add Emojis']");
+    await contains(".o-EmojiPicker input:focus");
     triggerHotkey("Escape");
     await contains(".o-EmojiPicker", { count: 0 });
+    await contains(".o-mail-ChatWindow .o-mail-Composer-input:focus");
     await contains(".o-mail-ChatWindow");
 });
 
