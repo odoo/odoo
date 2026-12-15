@@ -55,7 +55,7 @@ registerWebsitePreviewTour("website_media_dialog_external_library", {
     }, {
         content: "Choose the media library to only show its media",
         trigger: ".o_select_media_dialog .o_we_search_select",
-        run: "select Illustrations",
+        run: "select media-library",
     }, {
         content: "Double click on the first image",
         trigger: ".o_select_media_dialog img.o_we_attachment_highlight",

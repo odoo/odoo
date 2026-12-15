@@ -12,7 +12,7 @@ export function pickSelect(name) {
         {
             content: `picking select attribute with name ${name}`,
             trigger: `.modal .configurator_select:has(option:contains('${name}'))`,
-            run: `select ${name}`,
+            run: `selectByLabel ${name}`,
         },
     ];
 }
