@@ -2902,7 +2902,11 @@ class AccountMove(models.Model):
         a different country than the one allowed by the fiscal country or the fiscal position.
         This contrains ensure such account.move cannot be kept, as they could generate inconsistencies in the reports.
         """
-        self._compute_tax_country_id() # We need to ensure this field has been computed, as we use it in our check
+        # We need to ensure this field has been computed, as we use it in our check. Compute it as the ORM does, in
+        # cache only: outside of a computation, the assignment would write the entries (business logic, tracking,
+        # recomputations) in the middle of the computation that triggered this check.
+        with self.env.protecting([self._fields['tax_country_id']], self):
+            self._compute_tax_country_id()
         for record in self:
             amls = record.line_ids
             impacted_countries = amls.tax_ids.country_id | amls.tax_line_id.country_id
