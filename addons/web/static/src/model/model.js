@@ -236,7 +236,7 @@ export function useModelWithSampleData(ModelClass, params, options = {}) {
             // in-house error handling as we're out of willStart
             prom.catch((e) => {
                 if (e instanceof RPCError) {
-                    env.config.historyBack();
+                    env.config.onLoadError();
                 }
                 throw e;
             });
