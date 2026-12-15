@@ -286,8 +286,15 @@ class ForumPost(models.Model):
 
     @api.depends_context('uid')
     def _compute_uid_has_answered(self):
+        answered_ids = {
+            question.id
+            for [question] in self.env['forum.post']._read_group(
+                [('parent_id', 'in', self.ids), ('create_uid', '=', self.env.uid)],
+                ['parent_id'],
+            )
+        }
         for post in self:
-            post.uid_has_answered = post.env.uid in post.child_ids.create_uid.ids
+            post.uid_has_answered = post.id in answered_ids
 
     @api.depends('child_ids.is_correct')
     def _compute_has_validated_answer(self):
@@ -876,15 +883,10 @@ class ForumPost(models.Model):
         self.ensure_one()
         if self.parent_id:
             return {}
-        correct_post = None
-        suggested_posts = []
-        for child in self.child_ids.filtered(lambda post: post.state != 'flagged'):
-            if child.is_correct and not correct_post:
-                correct_post = child
-            elif not child.is_correct and len(suggested_posts) < 5:
-                suggested_posts.append(child)
-            if correct_post and len(suggested_posts) >= 5:
-                break
+        Post = self.env['forum.post']
+        domain = Domain('parent_id', '=', self.id) & Domain('state', '!=', 'flagged')
+        correct_post = Post.search(domain & Domain('is_correct', '=', True), limit=1)
+        suggested_posts = Post.search(domain & Domain('is_correct', '=', False), limit=5)
         if not correct_post and not suggested_posts:
             return {}
         main_entity = self._prepare_question_jsonld_vals()
@@ -913,7 +915,10 @@ class ForumPost(models.Model):
         }
         if date_modified := self._to_iso_datetime(self.write_date_content):
             vals['dateModified'] = date_modified
-        if replies := self.child_ids.filtered(lambda post: post.state != 'flagged')[:5]:
+        replies = self.env['forum.post'].search(
+            [('parent_id', '=', self.id), ('state', '!=', 'flagged')], limit=5,
+        )
+        if replies:
             vals['comment'] = [
                 reply._prepare_reply_jsonld_vals('Comment')
                 for reply in replies
@@ -1010,6 +1015,23 @@ class ForumPost(models.Model):
             data['tag_ids'] = post.tag_ids.read(['name'])
             data['image_url'] = self.env['website'].image_url(post.create_uid, 'avatar_128')
         return results_data
+
+    def _get_uid_answer(self):
+        """Return the first answer of the current user to this question, if any."""
+        self.ensure_one()
+        return self.env['forum.post'].search(
+            [('parent_id', '=', self.id), ('create_uid', '=', self.env.uid)], limit=1,
+        )
+
+    def _get_answer_author_ids(self):
+        """Return the ids of the users who answered this question."""
+        self.ensure_one()
+        return {
+            author.id
+            for [author] in self.env['forum.post']._read_group(
+                [('parent_id', '=', self.id)], ['create_uid'],
+            )
+        }
 
     def _get_related_posts(self, limit=5):
         """Return at most a list of {limit} posts related to the main post, based on tag

@@ -369,11 +369,8 @@ class WebsiteForum(WebsiteProfile):
     @http.route('/forum/<model("forum.forum"):forum>/question/<model("forum.post"):question>/edit_answer',
         type='http', auth="user", website=True)
     def question_edit_answer(self, forum, question, **kwargs):
-        for record in question.child_ids:
-            if record.create_uid.id == request.env.uid:
-                answer = record
-                break
-        else:
+        answer = question._get_uid_answer()
+        if not answer:
             raise werkzeug.exceptions.NotFound()
         slug = request.env['ir.http']._slug
         return request.redirect(f'/forum/{slug(forum)}/post/{slug(answer)}/edit')

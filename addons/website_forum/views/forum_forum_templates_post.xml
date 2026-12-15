@@ -241,6 +241,7 @@
             <div t-attf-class="d-flex align-items-center #{'mb-3' if not is_profile else ''}"><t t-call="website_forum.post_stats"/></div>
             <div class="d-grid">
                 <!-- Question Post -->
+                <t t-set="answer_author_ids" t-value="question._get_answer_author_ids()"/>
                 <t t-call="website_forum.post_display" post_id="question"/>
                 <!-- Answers -->
                 <section t-if="question.child_count">
@@ -376,7 +377,7 @@
                     </t>
                     <div class="d-flex align-items-center ms-auto">
                         <t t-if="post_id == question">
-                            <t t-set="user_answer" t-value="uid and post_id.child_ids.filtered(lambda a: a.create_uid.id == uid)"/>
+                            <t t-set="user_answer" t-value="uid and question.uid_has_answered and question._get_uid_answer()"/>
                             <div t-if="not user_answer and uid and question.can_answer and question.state == 'active' and question.active != False" class="d-flex ms-auto">
                                 <a t-attf-class="btn opacity-50 opacity-100-hover collapsed #{ 'karma_required text-muted' if not question.can_answer else '' }#{ 'disabled' if forum.has_pending_post else '' } text-decoration-none"
                                     t-att-data-karma="question.forum_id.karma_answer"
@@ -571,7 +572,7 @@
                             icon_class.f="text-muted"
                             classes.f="comment_delete"
                             karma="unlink_comment_required_karma if not can_unlink_comment and unlink_comment_required_karma else 0"/>
-                        <t t-if="comment.create_uid.id not in question.child_ids.create_uid.ids">
+                        <t t-if="comment.create_uid.id not in answer_author_ids">
                             <t t-call="website_forum.link_button"
                                 url.f="#{ comment_url }/convert_to_answer"
                                 label.translate="Convert to answer"

@@ -156,3 +156,44 @@ class TestForumController(TestForumCommon, HttpCase):
         self.assertNotIn(hidden_question.name, [item['name'] for item in items])
         for item in items:
             self.assertTrue(item['url'].startswith(f'{self.base_url()}/fr/forum/'))
+
+    def test_question_page_answer_authors(self):
+        """The question page tells apart the comments of the users who answered."""
+        self.forum_1.mode = 'discussions'
+        self.user_employee.karma = KARMA['ans']
+        question = self.forum_post(self.env, self.user_admin, self.forum_1)
+        Post = self.env['forum.post']
+        admin_answer = Post.with_user(self.user_admin).create({
+            'name': 'Admin answer', 'forum_id': self.forum_1.id, 'parent_id': question.id,
+        })
+        Post.with_user(self.user_employee).create({
+            'name': 'Employee answer', 'forum_id': self.forum_1.id, 'parent_id': question.id,
+        })
+        Comment = self.env['forum.post.comment']
+        answerer_comment = Comment.with_user(self.user_employee).create({
+            'post_id': question.id, 'body': 'Comment by an answerer',
+        })
+        other_comment = Comment.with_user(self.user_employee_2).create({
+            'post_id': question.id, 'body': 'Comment by someone else',
+        })
+
+        self.authenticate('admin', 'admin')
+        res = self.url_open(question.website_url)
+        self.assertEqual(res.status_code, 200)
+        root = html.fromstring(res.content)
+        convert_actions = root.xpath('//form[contains(@action, "/convert_to_answer")]/@action')
+        self.assertEqual(len(convert_actions), 1)
+        self.assertTrue(convert_actions[0].endswith(
+            f'/comment/{self.env["ir.http"]._slug(other_comment)}/convert_to_answer'))
+        self.assertNotIn(f'/comment/{self.env["ir.http"]._slug(answerer_comment)}/', convert_actions[0])
+        self.assertEqual(root.xpath('//a[contains(., "View my answer")]/@href'),
+                         [f'#answer-{admin_answer.id}'])
+
+        res = self.url_open(
+            f'/forum/{self.env["ir.http"]._slug(self.forum_1)}'
+            f'/question/{self.env["ir.http"]._slug(question)}/edit_answer',
+            allow_redirects=False,
+        )
+        self.assertEqual(res.status_code, 303)
+        self.assertTrue(res.headers['Location'].endswith(
+            f'/post/{self.env["ir.http"]._slug(admin_answer)}/edit'))
