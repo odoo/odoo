@@ -31,7 +31,7 @@
                     </div>
                     <div class="d-flex mt-4 gap-3">
                         <button class="btn btn-primary rounded-pill px-5 pe-auto" t-on-click.stop="() => this.rtc.setScreenTrackPaused(false)" aria-label="Show My Screen Anyway">Show My Screen Anyway</button>
-                        <button class="btn btn-secondary rounded-pill px-5 pe-auto" t-on-click.stop="() => this.rtc.toggleVideo('screen', false)" aria-label="Stop Presenting">Stop Presenting</button>
+                        <button class="btn btn-secondary rounded-pill px-5 pe-auto" t-on-click.stop="() => this.rtc.toggleVideo('screen', { force: false })" aria-label="Stop Presenting">Stop Presenting</button>
                     </div>
                 </div>
             </t>
