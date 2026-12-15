@@ -227,7 +227,9 @@ class HrLeave(models.Model):
     supported_attachment_ids_count = fields.Integer(compute='_compute_supported_attachment_ids')
     attachment_is_visible = fields.Boolean(compute='_compute_attachment_is_visible', compute_sudo=True)
     # UX fields
-    work_entry_type_request_unit = fields.Selection(related='work_entry_type_id.request_unit', readonly=True)
+    work_entry_type_request_unit = fields.Selection(
+        [('day', 'Full Day'), ('half_day', 'Half-Day'), ('hour', 'Custom Hours')],
+        compute='_compute_work_entry_type_request_unit', search='_search_work_entry_type_request_unit')
     work_entry_type_support_document = fields.Boolean(related="work_entry_type_id.support_document")
     # Interface fields used when not using hour-based computation
     # These are the fields that should be used to manipulate the start- and
@@ -363,6 +365,40 @@ class HrLeave(models.Model):
                     leave.allocation_display_warning = self.env._(
                         "Only %(remaining)s day(s) available", remaining=float_round(remaining, precision_digits=2))
 
+    @api.depends('work_entry_type_id.request_unit', 'employee_id', 'resource_calendar_id.calendar_type', 'request_duration')
+    def _compute_work_entry_type_request_unit(self):
+        for leave in self:
+            leave.work_entry_type_request_unit = self._get_request_unit(
+                leave.work_entry_type_id,
+                leave.resource_calendar_id if leave.employee_id else self.env['resource.calendar'],
+                leave.request_duration)
+
+    def _search_work_entry_type_request_unit(self, operator, value):
+        if operator not in ('in', 'not in'):
+            return NotImplemented
+        flexible = Domain('employee_id', '!=', False) & Domain('work_entry_type_id', '!=', False) \
+            & Domain('resource_calendar_id.calendar_type', '=', 'undefined') & Domain('request_duration', '=', 'specific')
+        domain = (flexible if 'hour' in value else Domain.FALSE) \
+            | (~flexible & Domain('work_entry_type_id.request_unit', 'in', value))
+        return ~domain if operator == 'not in' else domain
+
+    @api.model
+    def _get_request_unit(self, work_entry_type, calendar, request_duration):
+        """Return the unit a request of work_entry_type is made in on calendar.
+
+        If the schedule is undefined, the user will be prompted to enter the number
+        of hours, applied to selected working days of the employee; else the type's
+        request_unit.
+
+        :param hr.work.entry.type work_entry_type: type of the request
+        :param resource.calendar calendar: schedule of the employee (empty without employee)
+        :param str request_duration: request_duration of the request
+        :rtype: str
+        """
+        if work_entry_type and calendar.calendar_type == 'undefined' and request_duration == 'specific':
+            return 'hour'
+        return work_entry_type.request_unit
+
     @api.depends("work_entry_type_request_unit", "last_several_days")
     def _compute_allowed_request_durations(self):
         for leave in self:
@@ -379,7 +415,7 @@ class HrLeave(models.Model):
         self.ensure_one()
         if self.last_several_days:
             return ["full"]
-        return self.work_entry_type_id._get_allowed_request_durations()
+        return self.work_entry_type_id._get_allowed_request_durations(self.work_entry_type_request_unit)
 
     @api.onchange("work_entry_type_id", "work_entry_type_request_unit", "last_several_days")
     def _onchange_request_duration_unit(self):
