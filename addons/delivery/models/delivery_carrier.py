@@ -1,7 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import json
-import math
 import re
 
 import psycopg2
@@ -13,23 +12,8 @@ from odoo.tools.safe_eval import expr_eval
 
 from odoo.addons.base_geolocalize.models.base_geocoder import GeoCodingError
 
-_EARTH_RADIUS_KM = 6371
 _KM_PER_MILE = 1.60934
 _IMPERIAL_COUNTRY_CODES = {"US", "GB", "MM", "LR"}  # Countries measuring distances in miles
-
-
-def _haversine_distance(lat1, lon1, lat2, lon2):
-    """Compute the straight-line distance in km between two points given in degrees.
-
-    See https://en.wikipedia.org/wiki/Haversine_formula.
-    """
-    dlat = math.radians(lat2 - lat1)
-    dlon = math.radians(lon2 - lon1)
-    arcsin = (
-        math.sin(dlat / 2) ** 2
-        + math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) * math.sin(dlon / 2) ** 2
-    )
-    return 2 * _EARTH_RADIUS_KM * math.atan2(math.sqrt(arcsin), math.sqrt(1 - arcsin))
 
 
 class DeliveryCarrier(models.Model):
@@ -452,7 +436,9 @@ class DeliveryCarrier(models.Model):
         if not partner_coordinates or not origin_coordinates:
             return False  # The distance cannot be checked
 
-        distance_km = _haversine_distance(*partner_coordinates, *origin_coordinates)
+        distance_km = self.env["base.geocoder"]._get_distance(
+            *partner_coordinates, *origin_coordinates
+        )
         max_distance_km = (
             self.max_distance * _KM_PER_MILE if self.distance_unit == "mi" else self.max_distance
         )

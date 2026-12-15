@@ -1,5 +1,4 @@
 import base64
-import math
 
 from odoo import http
 from odoo.addons.google_address_autocomplete.controllers.google_address_autocomplete import AutoCompleteController
@@ -10,19 +9,6 @@ from odoo.service.model import call_kw
 from werkzeug.exceptions import Forbidden, NotFound, BadRequest, Unauthorized
 from odoo.exceptions import MissingError, UserError
 from odoo.tools import consteq
-
-
-def _haversine_distance(lat1, long1, lat2, long2):
-    """Compute the straight-line distance in km between two lat/long points."""
-    R = 6371  # earth's radius in km
-    dlat = math.radians(lat2 - lat1)
-    dlong = math.radians(long2 - long1)
-    arcsin = (
-        math.sin(dlat / 2) ** 2
-        + math.cos(math.radians(lat1)) * math.cos(math.radians(lat2))
-        * math.sin(dlong / 2) ** 2
-    )
-    return 2 * R * math.atan2(math.sqrt(arcsin), math.sqrt(1 - arcsin))
 
 
 class PosSelfOrderController(http.Controller):
@@ -216,7 +202,7 @@ class PosSelfOrderController(http.Controller):
             }
         if not preset.delivery_from_address:
             return None
-        distance_km = _haversine_distance(
+        distance_km = self.env['base.geocoder']._get_distance(
             partner.partner_latitude, partner.partner_longitude,
             preset.delivery_from_latitude, preset.delivery_from_longitude,
         )
