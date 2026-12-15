@@ -3,11 +3,14 @@ from ast import literal_eval
 from contextlib import closing
 from datetime import datetime, timedelta
 
+from psycopg2.errors import SerializationFailure
+
 from odoo import Command, fields
 from odoo.addons.mail.tests.common import mail_new_test_user
 from odoo.addons.stock.tests.common import TestStockCommon
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged, Form
+from odoo.tools import SQL
 
 
 class TestStockQuant(TestStockCommon):
@@ -1675,6 +1678,43 @@ class TestStockQuant(TestStockCommon):
         })
         with self.assertRaises(UserError):
             wizard_same_place.action_request_quants_relocation()
+
+    def test_lock_quants_concurrent_update(self):
+        """ A quant updated by a concurrent transaction since this one started
+        cannot be locked: a new quant takes the update instead, and the
+        transaction goes on.
+        """
+        Quant = self.env['stock.quant']
+        product_ok, product_conflict = self.env['product.product'].create([
+            {'name': 'Not updated concurrently', 'is_storable': True},
+            {'name': 'Updated concurrently', 'is_storable': True},
+        ])
+        Quant._update_available_quantity(product_ok, self.stock_location, 10.0)
+        Quant._update_available_quantity(product_conflict, self.stock_location, 10.0)
+        quant_ok = Quant._gather(product_ok, self.stock_location, strict=True)
+        quant_conflict = Quant._gather(product_conflict, self.stock_location, strict=True)
+        # forget the quant locks of the transaction, as if the quants were created by another one
+        self.env.cr.prerollback.data.pop('stock.quant.lock', None)
+
+        execute = self.env.cr.execute
+
+        def execute_with_conflict(query, params=None, log_exceptions=True):
+            if isinstance(query, SQL):
+                code, sql_params, _to_flush = query._sql_tuple
+                if 'SKIP LOCKED' in code and any(
+                    quant_conflict.id in param for param in sql_params if isinstance(param, (list, tuple))
+                ):
+                    raise SerializationFailure
+            return execute(query, params, log_exceptions)
+
+        self.patch(self.env.cr, 'execute', execute_with_conflict)
+        (quant_ok | quant_conflict)._lock_quants()
+        Quant._update_available_quantity(product_ok, self.stock_location, -3.0)
+        Quant._update_available_quantity(product_conflict, self.stock_location, -4.0)
+
+        self.assertEqual(quant_conflict.quantity, 10.0)
+        self.assertEqual(Quant._get_available_quantity(product_ok, self.stock_location), 7.0)
+        self.assertEqual(Quant._get_available_quantity(product_conflict, self.stock_location), 6.0)
 
 
 class TestStockQuantRemovalStrategy(TestStockCommon):

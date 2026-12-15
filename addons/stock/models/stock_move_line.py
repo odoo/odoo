@@ -398,24 +398,27 @@ class StockMoveLine(models.Model):
             else:
                 create_move(move_line)
 
-        move_to_recompute_state = set()
-        for move_line in mls:
-            if move_line.state == 'done':
-                continue
-            location = move_line.location_id
-            product = move_line.product_id
-            move = move_line.move_id
-            if move:
-                reservation = not move._should_bypass_reservation()
-            else:
-                reservation = product.is_storable and not location.should_bypass_reservation()
-            if move_line.quantity_product_uom and reservation:
-                self.env.context.get('reserved_quant', self.env['stock.quant'])._update_reserved_quantity(
-                    product, location, move_line.quantity_product_uom, lot_id=move_line.lot_id, package_id=move_line.package_id, owner_id=move_line.owner_id)
-
-                if move:
-                    move_to_recompute_state.add(move.id)
-        self.env['stock.move'].browse(move_to_recompute_state)._recompute_state()
+        mls_to_reserve = mls.filtered(lambda ml: (
+            ml.state != 'done'
+            and ml.quantity_product_uom
+            and (
+                not ml.move_id._should_bypass_reservation()
+                if ml.move_id
+                else ml.product_id.is_storable and not ml.location_id.should_bypass_reservation()
+            )
+        ))
+        if mls_to_reserve:
+            Quant = self.env.context.get('reserved_quant', self.env['stock.quant'])
+            quants_cache = self.env.context.get('quants_cache')
+            if quants_cache is None:
+                quants_cache = mls_to_reserve._get_quants_cache(mls_to_reserve.location_id, mls_to_reserve.package_id)
+            Quant = Quant.with_context(quants_cache=quants_cache)
+            for move_line in mls_to_reserve:
+                Quant._update_reserved_quantity(
+                    move_line.product_id, move_line.location_id, move_line.quantity_product_uom,
+                    lot_id=move_line.lot_id, package_id=move_line.package_id, owner_id=move_line.owner_id,
+                )
+            mls_to_reserve.move_id._recompute_state()
         self.env['stock.move'].browse(created_moves)._post_process_created_moves()
 
         for ml in mls:
@@ -690,17 +693,21 @@ class StockMoveLine(models.Model):
         # Now, we can actually move the quant.
         ml_ids_to_ignore = OrderedSet()
 
-        # The loop below gathers in strict mode, matching the lot, package and
-        # owner of each move line exactly: only those quants can ever be read
-        # from the cache, so restrict it to them.
-        packages = mls_todo.package_id | mls_todo.result_package_id
-        quants_cache = self.env['stock.quant']._get_quants_by_products_locations(
-            mls_todo.product_id, mls_todo.location_id | mls_todo.location_dest_id,
-            extra_domain=[
-                '|', ('lot_id', 'in', mls_todo.lot_id.ids), ('lot_id', '=', False),
-                '|', ('package_id', 'in', packages.ids), ('package_id', '=', False),
-                '|', ('owner_id', 'in', mls_todo.owner_id.ids), ('owner_id', '=', False),
-            ])
+        quants_cache = mls_todo._get_quants_cache(
+            mls_todo.location_id | mls_todo.location_dest_id,
+            mls_todo.package_id | mls_todo.result_package_id,
+        )
+        quant_keys = set()
+        for ml in mls_todo:
+            if ml.product_id.is_storable and not ml.uom_id.is_zero(ml.quantity_product_uom):
+                quant_keys.add((ml.product_id.id, ml.location_id.id, ml.lot_id.id, ml.package_id.id, ml.owner_id.id))
+                # untracked quants may compensate negative lot quants, see _synchronize_quant
+                quant_keys.add((ml.product_id.id, ml.location_id.id, False, ml.package_id.id, ml.owner_id.id))
+                quant_keys.add((ml.product_id.id, ml.location_dest_id.id, ml.lot_id.id, ml.result_package_id.id, ml.owner_id.id))
+        # sudo: stock.quant._update_available_quantity locks quants as sudo
+        self.env['stock.quant'].sudo().browse(
+            {quant.id for key in quant_keys for quant in quants_cache.get(key, ())}
+        )._lock_quants()
 
         # Prepare package history records before any actual move
         if not self.env.context.get('ignore_dest_packages'):
@@ -709,18 +716,29 @@ class StockMoveLine(models.Model):
                 self.env['stock.package.history'].create(package_history_vals)
 
         moves_to_check_pack = set()
+        reserved_pairs = None
         for ml in mls_todo.with_context(quants_cache=quants_cache):
             # if this move line is force assigned, unreserve elsewhere if needed
             ml._synchronize_quant(-ml.quantity_product_uom, ml.location_id, action="reserved")
             available_qty, in_date = ml._synchronize_quant(-ml.quantity_product_uom, ml.location_id)
             ml._synchronize_quant(ml.quantity_product_uom, ml.location_dest_id, package=ml.result_package_id, in_date=in_date)
-            if available_qty < 0:
-                moves_to_check = ml.with_context(quants_cache=None, bypass_entire_pack=True)._free_reservation(
-                    ml.product_id, ml.location_id,
-                    abs(available_qty), lot_id=ml.lot_id, package_id=ml.package_id,
-                    owner_id=ml.owner_id, ml_ids_to_ignore=ml_ids_to_ignore).ids
-                if moves_to_check:
-                    moves_to_check_pack.update(moves_to_check)
+            if available_qty < 0 and not ml.move_id._should_bypass_reservation(ml.location_id):
+                if reserved_pairs is None:
+                    reserved_pairs = set(self.env['stock.move.line']._read_group([
+                        ('state', 'not in', ['done', 'cancel']),
+                        ('product_id', 'in', mls_todo.product_id.ids),
+                        ('location_id', 'in', mls_todo.location_id.ids),
+                        ('quantity_product_uom', '>', 0.0),
+                        ('picked', '=', False),
+                    ], ['product_id', 'location_id']))
+                if (ml.product_id, ml.location_id) in reserved_pairs:
+                    moves_to_check = ml.with_context(quants_cache=None, bypass_entire_pack=True)._free_reservation(
+                        ml.product_id, ml.location_id,
+                        abs(available_qty), lot_id=ml.lot_id, package_id=ml.package_id,
+                        owner_id=ml.owner_id, ml_ids_to_ignore=ml_ids_to_ignore).ids
+                    if moves_to_check:
+                        moves_to_check_pack.update(moves_to_check)
+                        reserved_pairs = None
             ml_ids_to_ignore.add(ml.id)
 
             if ml.lot_id and ml.move_id.picking_id.picking_type_id.code == 'outgoing':
@@ -762,6 +780,22 @@ class StockMoveLine(models.Model):
                     'recalled_products_dict': recalled_products_dict,
                 }
             }
+
+    def _get_quants_cache(self, locations, packages):
+        """ Return the quants of the products of `self` in `locations` (excluding
+        their children), with the lot, package and owner of a line of `self` or
+        none, grouped as expected by `stock.quant._gather` for its `quants_cache`.
+        """
+        # sudo: stock.quant._gather searches quants as sudo
+        return self.env['stock.quant'].sudo()._get_quants_by_products_locations(
+            self.product_id, locations,
+            extra_domain=[
+                ('lot_id', 'in', [*self.lot_id.ids, False]),
+                ('package_id', 'in', [*packages.ids, False]),
+                ('owner_id', 'in', [*self.owner_id.ids, False]),
+            ],
+            strict=True,
+        )
 
     def _synchronize_quant(self, quantity, location, action="available", in_date=False, **quants_value):
         """ quantity should be express in product's UoM"""
