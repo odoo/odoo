@@ -273,6 +273,18 @@
             "point_of_sale/static/src/app/pos_app.css",
             "point_of_sale/static/src/app/screens/login_screen/login_screen.css",
             "point_of_sale/static/src/app/components/price_formatter/**/*",
+            "point_of_sale/static/src/app/components/tip_selector/**/*",
+            # Number popup of the tip screen, and its dependencies
+            "point_of_sale/static/src/app/components/numpad/**/*",
+            "point_of_sale/static/src/app/components/popups/number_popup/**/*",
+            "point_of_sale/static/src/app/plugins/pos_number_buffer_plugin.js",
+            "barcodes/static/src/barcode_plugin.js",
+            "mail/static/src/core/common/sound_effects_plugin.js",
+            "web/static/src/views/fields/parsers.js",
+            "web/static/src/model/relational_model/operation.js",
+            # Dialogs styled as in the PoS UI
+            "point_of_sale/static/src/app/components/dialog/dialog.css",
+            ('remove', 'web/static/src/core/dialog/dialog.css'),
             "point_of_sale/static/src/app/components/validation_animation/**/*",
             "point_of_sale/static/src/app/components/feedback_payment_summary/**/*",
             "point_of_sale/static/src/app/utils/pretty_console_log.js",
