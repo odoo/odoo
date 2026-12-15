@@ -3,9 +3,12 @@ import { useSearch } from "@mail/utils/common/hooks";
 
 import { computed, signal, useEffect } from "@odoo/owl";
 
+import { CheckboxItem } from "@web/core/dropdown/checkbox_item";
 import { _t } from "@web/core/l10n/translation";
 import { normalize } from "@web/core/l10n/utils";
 import { patch } from "@web/core/utils/patch";
+
+MessagingMenu.components = { ...MessagingMenu.components, CheckboxItem };
 
 /** @type {MessagingMenu} */
 const messagingMenuPatch = {
@@ -86,6 +89,22 @@ const messagingMenuPatch = {
     get isEmpty() {
         return super.isEmpty && !this.channels().length;
     },
+    get isAllTab() {
+        return this.activeTab().eq(this.store.messagingMenu.allTab);
+    },
+    get allTabTypeFilterTitle() {
+        return this.store.messagingMenu.allTabHiddenChannelTypes.length
+            ? _t("Channel types (filters active)")
+            : _t("Channel types");
+    },
+    /** @override */
+    get showNotificationHubExtras() {
+        return super.showNotificationHubExtras || (this.isAllTab && !this.state().searchTerm);
+    },
+    /** @param {{ id: string }} type */
+    isAllTabTypeShown(type) {
+        return !this.store.messagingMenu.allTabHiddenChannelTypes.includes(type.id);
+    },
     /** @param {{ id: string, channels: import("models").DiscussChannel[], visibleChannels: import("models").DiscussChannel[] }} section */
     getShowMoreChannelsText(section) {
         return _t("Show %(count)s more", {
@@ -109,6 +128,9 @@ const messagingMenuPatch = {
     },
     /** @param {import("models").DiscussChannel} channel */
     onClickChannel(channel) {
+        if (this.isAllTab) {
+            this.state().isAllTabPicked = true;
+        }
         channel.open({ focus: true, fromMessagingMenu: true, bypassCompact: true });
         this.close?.();
     },

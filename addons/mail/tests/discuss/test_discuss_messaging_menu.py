@@ -1,5 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from datetime import timedelta
+
 from odoo.addons.mail.tests.common import MailCommon
 from odoo.tests import HttpCase, tagged, users
 
@@ -81,3 +83,28 @@ class TestDiscussMessagingMenu(MailCommon, HttpCase):
             tab["id"]: tab["init_counter_ids"] for tab in data["MessagingMenuTab"]
         }
         self.assertEqual(set(counter_ids_by_tab["channel"]) & test_ids, set(tab_channels.ids))
+
+    @users("employee")
+    def test_messaging_menu_all_tab(self):
+        self.authenticate(self.env.user.login, self.env.user.login)
+        Channel = self.env["discuss.channel"].with_user(self.user_admin)
+        pinned, unpinned, other = Channel.create(
+            [{"name": name, "channel_type": "channel"} for name in ("pinned", "unpinned", "other")],
+        )
+        (pinned | unpinned)._add_members(users=self.env.user)
+        member = unpinned.sudo().channel_member_ids.filtered(
+            lambda m: m.partner_id == self.env.user.partner_id,
+        )
+        member.unpin_dt = member.last_interest_dt + timedelta(seconds=1)
+        self.assertFalse(member.is_pinned)
+        chat = Channel._get_or_create_chat(partners_to=self.env.user.partner_id.ids)
+        data = self.make_jsonrpc_request(
+            "/mail/store",
+            {"fetch_params": [[
+                "/mail/messaging_menu/discuss.channel/load_more",
+                {"tab_id": "all", "filter_ids": ["all_hidden_types:chat,group"], "limit": 30},
+            ]]},
+        )
+        test_ids = set((pinned | unpinned | other | chat).ids)
+        loaded_ids = {channel["id"] for channel in data["discuss.channel"]}
+        self.assertEqual(loaded_ids & test_ids, set(pinned.ids))

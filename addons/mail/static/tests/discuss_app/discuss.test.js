@@ -920,7 +920,7 @@ test("messages marked as read leave the unread filter but remain in the full inb
     await click("button:text('Mark all read')");
     await contains("button.active:has(:text('Notifications'))");
     await contains(".o-mail-MessagingMenuEmpty:has(:text('You\\'re all caught up!'))");
-    await click("button:text('All')");
+    await click(".o-mail-MessagingMenu-filter:text('All')");
     await contains(".o-mail-MessageInCard", { count: 2 });
 });
 
@@ -956,7 +956,7 @@ test("mark a single message as read removes it from the unread filter but keeps 
     await click(".o-mail-MessageInCard:has(:text('not empty 1')) button:text('Mark as read')");
     await contains(".o-mail-MessageInCard", { count: 1 });
     await contains(".o-mail-MessageInCard:has(:text('not empty 2'))");
-    await click("button:text('All')");
+    await click(".o-mail-MessagingMenu-filter:text('All')");
     await contains(".o-mail-MessageInCard", { count: 2 });
     await contains(".o-mail-MessageInCard:has(:text('not empty 1'))");
     await contains(".o-mail-MessageInCard:has(:text('not empty 2'))");
@@ -981,7 +981,7 @@ test("full inbox shows all messages after marking all as read and clearing the u
     await contains(".o-mail-MessageInCard", { count: 20 });
     await click("button:text('Mark all read')");
     await contains(".o-mail-MessagingMenuEmpty:has(:text('You\\'re all caught up!'))");
-    await click("button:text('All')");
+    await click(".o-mail-MessagingMenu-filter:text('All')");
     await scroll(".o-mail-MessagingMenu-tabContent", "bottom");
     await contains(".o-mail-MessageInCard", { count: 40 });
 });
@@ -1054,7 +1054,7 @@ test("notification cards:mark a message as read from its card", async () => {
         parent: [".o-mail-MessageInCard:has(:text('unread message'))"],
     });
     await contains(".o-mail-MessageInCard", { count: 0 });
-    await click("button:text('All')");
+    await click(".o-mail-MessagingMenu-filter:text('All')");
     await contains(".o-mail-MessageInCard:has(:text('unread message'))");
 });
 
@@ -2123,8 +2123,11 @@ test("failure on loading messages should display error", async () => {
     );
     await start();
     // Let all init RPCs settle so they are not in the same batch as the failing messages fetch.
-    await openDiscuss();
-    await waitStoreFetch("/mail/messaging_menu/discuss.channel/load_more");
+    await openDiscuss(MENU_ACTIVE_IDS.CHAT);
+    await waitStoreFetch([
+        "/mail/messaging_menu/discuss.channel/load_more",
+        "/mail/messaging_menu/discuss.channel/load_more",
+    ]);
     messageFetchShouldFail = true;
     await openDiscuss(chatId);
     await contains(".o-mail-Thread:has(:text('An error occurred while loading messages.'))");
@@ -2154,8 +2157,11 @@ test("failure on loading messages should prompt retry button", async () => {
     );
     await start();
     // Let all init RPCs settle so they are not in the same batch as the failing messages fetch.
-    await openDiscuss();
-    await waitStoreFetch("/mail/messaging_menu/discuss.channel/load_more");
+    await openDiscuss(MENU_ACTIVE_IDS.CHAT);
+    await waitStoreFetch([
+        "/mail/messaging_menu/discuss.channel/load_more",
+        "/mail/messaging_menu/discuss.channel/load_more",
+    ]);
     messageFetchShouldFail = true;
     await openDiscuss(chatId);
     await contains("button:text('Try again')");
@@ -2199,8 +2205,11 @@ test("Retry on failed initial load should load messages", async () => {
     );
     await start();
     // Let all init RPCs settle so they are not in the same batch as the failing messages fetch.
-    await openDiscuss();
-    await waitStoreFetch("/mail/messaging_menu/discuss.channel/load_more");
+    await openDiscuss(MENU_ACTIVE_IDS.CHAT);
+    await waitStoreFetch([
+        "/mail/messaging_menu/discuss.channel/load_more",
+        "/mail/messaging_menu/discuss.channel/load_more",
+    ]);
     messageFetchShouldFail = true;
     await openDiscuss(chatId);
     await contains("button:text('Try again')");
