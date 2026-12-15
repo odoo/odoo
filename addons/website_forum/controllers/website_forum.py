@@ -23,6 +23,7 @@ _logger = logging.getLogger(__name__)
 
 class WebsiteForum(WebsiteProfile):
     _post_per_page = 10
+    _answer_per_page = 20
     _user_per_page = 30
 
     def _prepare_user_values(self, **kwargs):
@@ -307,9 +308,17 @@ class WebsiteForum(WebsiteProfile):
             if not qs or qs.lower() in loc:
                 yield {'loc': loc, 'lastmod': forum_post.write_date.date()}
 
-    def _prepare_question_template_vals(self, forum, post, question):
+    def _prepare_question_template_vals(self, forum, post, question, page=1):
         values = self._prepare_user_values(forum=forum, searches=post)
+        answers, answer_count = question._get_answers_page(page, self._answer_per_page)
+        if page > 1 and not answers:
+            raise werkzeug.exceptions.NotFound()
+        slug = request.env['ir.http']._slug
         values.update({
+            'answers': answers,
+            'answer_pager': self.env.website.pager(
+                url=f'/forum/{slug(forum)}/{slug(question)}', total=answer_count,
+                page=page, step=self._answer_per_page),
             'main_object': question,
             'edit_in_backend': True,
             'question': question,
@@ -321,9 +330,10 @@ class WebsiteForum(WebsiteProfile):
         })
         return values
 
-    @http.route('/forum/<model("forum.forum"):forum>/<model("forum.post"):question>',
+    @http.route(['/forum/<model("forum.forum"):forum>/<model("forum.post"):question>',
+                 '/forum/<model("forum.forum"):forum>/<model("forum.post"):question>/page/<int:page>'],
                 type='http', auth="public", website=True, sitemap=sitemap_forum_post)
-    def question(self, forum, question, **post):
+    def question(self, forum, question, page=1, **post):
         if not forum.active:
             return request.render("website_forum.header", {'forum': forum})
 
@@ -340,7 +350,7 @@ class WebsiteForum(WebsiteProfile):
             slug = request.env['ir.http']._slug
             redirect_url = f"/forum/{slug(forum)}/{slug(question.parent_id)}#answer-{question.id}"
             return request.redirect(redirect_url, 301)
-        values = self._prepare_question_template_vals(forum, post, question)
+        values = self._prepare_question_template_vals(forum, post, question, page=page)
 
         return request.render("website_forum.post_description_full", values)
 

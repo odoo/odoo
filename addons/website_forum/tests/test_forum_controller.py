@@ -5,6 +5,7 @@ import json
 
 from lxml import html
 
+from odoo import fields
 from odoo.addons.http_routing.tests.common import MockRequest
 from odoo.addons.website.tests.common import set_url_code
 from odoo.addons.website_forum.controllers.website_forum import WebsiteForum
@@ -197,3 +198,61 @@ class TestForumController(TestForumCommon, HttpCase):
         self.assertEqual(res.status_code, 303)
         self.assertTrue(res.headers['Location'].endswith(
             f'/post/{self.env["ir.http"]._slug(admin_answer)}/edit'))
+
+    def _create_answers(self, question, count):
+        now = fields.Datetime.now()
+        return self.env['forum.post'].create([{
+            'name': f'Answer {i}',
+            'forum_id': question.forum_id.id,
+            'parent_id': question.id,
+            'last_activity_date': fields.Datetime.subtract(now, minutes=i + 1),
+        } for i in range(count)])
+
+    def _get_displayed_answers(self, url, expected_status=200):
+        res = self.url_open(url)
+        self.assertEqual(res.status_code, expected_status)
+        root = html.fromstring(res.content)
+        answer_ids = [int(anchor_id.removeprefix('answer-'))
+                      for anchor_id in root.xpath('//a[starts-with(@id, "answer-")]/@id')]
+        return self.env['forum.post'].browse(answer_ids), root
+
+    def test_question_page_answers_pagination(self):
+        self.forum_1.mode = 'discussions'
+        question = self.forum_post(self.env, self.user_admin, self.forum_1)
+        answers = self._create_answers(question, 45)
+        answers[30].is_correct = True
+        ordered_answers = answers[30] | answers[:30] | answers[31:]
+        page_size = WebsiteForum._answer_per_page
+
+        displayed, root = self._get_displayed_answers(question.website_url)
+        self.assertEqual(displayed, ordered_answers[:page_size])
+        self.assertIn(f'{question.website_url}/page/2', root.xpath('//ul[hasclass("pagination")]//a/@href'))
+
+        displayed, root = self._get_displayed_answers(f'{question.website_url}/page/2')
+        self.assertEqual(displayed, ordered_answers[page_size:2 * page_size])
+        self.assertEqual(root.xpath('//link[@rel="canonical"]/@href'),
+                         [f'{self.base_url()}{question.website_url}/page/2'])
+
+        displayed, _root = self._get_displayed_answers(f'{question.website_url}/page/3')
+        self.assertEqual(displayed, ordered_answers[2 * page_size:])
+
+        self._get_displayed_answers(f'{question.website_url}/page/4', expected_status=404)
+
+    def test_question_page_answers_pagination_flagged(self):
+        """Flagged answers are only shown, and counted in the pages, for moderators."""
+        self.forum_1.mode = 'discussions'
+        question = self.forum_post(self.env, self.user_admin, self.forum_1)
+        answers = self._create_answers(question, 22)
+        answers[:3].state = 'flagged'
+        page_size = WebsiteForum._answer_per_page
+
+        displayed, root = self._get_displayed_answers(question.website_url)
+        self.assertEqual(displayed, answers[3:3 + page_size])
+        self.assertFalse(root.xpath('//ul[hasclass("pagination")]'))
+        self._get_displayed_answers(f'{question.website_url}/page/2', expected_status=404)
+
+        self.authenticate('admin', 'admin')
+        displayed, _root = self._get_displayed_answers(question.website_url)
+        self.assertEqual(displayed, answers[:page_size])
+        displayed, _root = self._get_displayed_answers(f'{question.website_url}/page/2')
+        self.assertEqual(displayed, answers[page_size:])

@@ -245,10 +245,12 @@
                 <t t-call="website_forum.post_display" post_id="question"/>
                 <!-- Answers -->
                 <section t-if="question.child_count">
-                    <t t-foreach="question.child_ids" t-as="answer">
-                        <t t-if="answer.state != 'flagged' or (answer.state == 'flagged' and answer.can_moderate)" t-call="website_forum.post_display"
-                            post_id="answer"/>
+                    <t t-foreach="answers" t-as="answer">
+                        <t t-call="website_forum.post_display" post_id="answer"/>
                     </t>
+                    <div t-if="answer_pager['page_count'] > 1" class="d-flex justify-content-center mt-3">
+                        <t t-call="website.pager" pager="answer_pager"/>
+                    </div>
                 </section>
                 <section t-elif="uid and question.state == 'active' and not forum.has_pending_post and question.can_answer" class="alert alert-info mt-3 mb-0">
                     <h5>There are no answers yet</h5>

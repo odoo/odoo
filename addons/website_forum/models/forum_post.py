@@ -1016,6 +1016,23 @@ class ForumPost(models.Model):
             data['image_url'] = self.env['website'].image_url(post.create_uid, 'avatar_128')
         return results_data
 
+    def _get_answers_domain(self):
+        """Return the domain of the answers of this question shown to the
+        current user: flagged answers are only shown to moderators."""
+        self.ensure_one()
+        domain = Domain('parent_id', '=', self.id)
+        if not self.can_moderate:
+            domain &= Domain('state', '!=', 'flagged')
+        return domain
+
+    def _get_answers_page(self, page=1, limit=20):
+        """Return the answers of the given page of this question, and the
+        number of answers on all pages."""
+        domain = self._get_answers_domain()
+        Post = self.env['forum.post']
+        answers = Post.search(domain, offset=(page - 1) * limit, limit=limit)
+        return answers, Post.search_count(domain)
+
     def _get_uid_answer(self):
         """Return the first answer of the current user to this question, if any."""
         self.ensure_one()
