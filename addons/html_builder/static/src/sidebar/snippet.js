@@ -8,7 +8,6 @@ export class Snippet extends Component {
         snippetModel: t.object(),
         snippet: t.object(),
         onClickHandler: t.function(),
-        onSnippetKeydown: t.function(),
         disabledTooltip: t.string(),
     });
 

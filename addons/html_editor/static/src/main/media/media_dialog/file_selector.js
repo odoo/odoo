@@ -9,6 +9,7 @@ import { user } from "@web/core/user";
 import { useDebounced } from "@web/core/utils/timing";
 import { SearchMedia } from "./search_media";
 import { Component, onWillStart, proxy, signal, t, useListener, useProps, xml } from "@odoo/owl";
+import { useGridNavigation } from "@web/core/navigation/grid_navigation";
 
 export const IMAGE_MIMETYPES = [
     "image/jpg",
@@ -259,6 +260,12 @@ export class FileSelector extends Component {
         this.orm = useService("orm");
         this.uploadService = useService("upload");
         this.keepLast = new KeepLast();
+
+        useGridNavigation({
+            target: this.existingAttachmentsRef,
+            cells: ".o_existing_attachment_cell",
+            focusTarget: ".o_button_area",
+        });
 
         this.state = proxy({
             attachments: [],

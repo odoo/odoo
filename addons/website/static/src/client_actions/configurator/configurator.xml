@@ -303,7 +303,7 @@
                     </div>
                 </div>
                 <div class="flex-grow-1 pt-4">
-                    <div class="o_palette_selection_grid row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-3">
+                    <div class="o_palette_selection_grid row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-3" t-ref="this.paletteSelectionGridRef">
                         <t t-foreach="Object.values(this.state.palettes)" t-as="palette" t-key="palette.name">
                             <t t-set="isAiRecommended" t-value="this.state.aiRecommendedPalette === palette.name"/>
                             <div class="col">

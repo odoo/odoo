@@ -22,7 +22,7 @@
     <div t-ref="this.holderRef" class="o_page_template position-relative mx-auto mx-lg-3 placeholder-glow transition-base" t-att-class="{ 'mt-4': !this.props.firstRow }" t-att-data-configurator-page="this.props.template and this.props.template.is_from_configurator">
         <div t-ref="this.previewRef" class="o_page_template_preview border border-white bg-white rounded" t-out="0" inert="inert"/>
         <span class="placeholder position-absolute top-0 w-100 h-100 rounded" t-attf-style="animation-duration: #{this.props.animationDelay + 500}ms"/>
-        <button class="btn o_button_area position-absolute top-0 w-100 h-100 start-0 cursor-pointer rounded" t-on-click="this.select" t-on-keydown="this.props.onPageKeydown">
+        <button class="btn o_button_area position-absolute top-0 w-100 h-100 start-0 cursor-pointer rounded" t-on-click="this.select">
             <div t-if="this.props.template and this.props.template.name" class="position-absolute start-0 bottom-100 w-100 fw-bold lh-1 pb-1 pe-none text-center o_page_name" t-out="this.props.template.name"/>
         </button>
     </div>
@@ -55,7 +55,6 @@
                         <AddPageTemplatePreview template="template[1]" firstRow="template_first"
                             animationDelay="(column_index * 500) + (template_index * 350)"
                             isCustom="this.props.isCustom"
-                            onPageKeydown="this.onPageKeydown"
                         />
                     </t>
                     <t t-if="column[1].length === 0">

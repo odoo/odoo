@@ -1,6 +1,7 @@
 import { Interaction } from '@web/public/interaction';
 import { registry } from '@web/core/registry';
 import { hasTouch, isBrowserFirefox } from '@web/core/browser/feature_detection';
+import { useGridNavigation } from "@web/core/navigation/grid_navigation";
 import { redirect } from '@web/core/utils/urls';
 import { setElementContent } from "@web/core/utils/html";
 import { _t } from "@web/core/l10n/translation";
@@ -20,6 +21,8 @@ export class ShopPage extends Interaction {
             't-on-mouseup': this.onMouseUp,
             't-on-mousemove': this.onMouseMove,
             't-on-click': this.onMouseClick,
+            "t-on-keydown": (ev) => this.filmstripNavigator.onKeydown(ev),
+            "t-on-focusout": (ev) => this.filmstripNavigator.onFocusout(ev),
         },
         '.o_wsale_attribute_search_bar': { 't-on-input': this.searchAttributeValues },
         '.o_wsale_view_more_btn': { 't-on-click': this.onToggleViewMoreLabel },
@@ -30,6 +33,7 @@ export class ShopPage extends Interaction {
         this.filmStripIsDown = false;
         this.filmStripScrollLeft = 0;
         this.filmStripMoved = false;
+        this.filmstripNavigator = useGridNavigation({ cells: ".o_wsale_filmstrip_link" });
     }
 
     start() {
@@ -41,6 +45,9 @@ export class ShopPage extends Interaction {
             : false;
         if (isBrowserFirefox() || hasTouch() || !isFilmstripScrollable) {
             filmstripContainer?.classList.add('o_wsale_filmstrip_fancy_disabled');
+        }
+        if (filmstripWrapper) {
+            this.filmstripNavigator.updateDom(filmstripWrapper);
         }
     }
 
