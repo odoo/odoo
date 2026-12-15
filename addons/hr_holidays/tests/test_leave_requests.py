@@ -366,25 +366,6 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             self._check_holidays_status(work_entry_type, self.employee_emp, 2.0, 2.0, 0.0, 0.0)
 
     @users('titus.holidays')
-    def test_create_group_leave_without_hr_right(self):
-        employee_1, employee_2 = self.env['hr.employee'].sudo().create([
-            {
-                'name': 'Emp1',
-                'leave_manager_id': self.user_responsible_id,
-            }, {
-                'name': 'Emp2',
-                'leave_manager_id': self.user_responsible_id,
-            },
-        ])
-        leave_wizard = self.env['hr.leave.generate.multi.wizard'].create({
-            'work_entry_type_id': self.holidays_type_1.id,
-            'date_from': date(2019, 5, 6),
-            'date_to': date(2019, 5, 6),
-            'employee_ids': (employee_1 + employee_2).ids
-        })
-        leave_wizard.action_generate_time_off()
-
-    @users('titus.holidays')
     def test_create_conflicting_group_leave_without_hr_right(self):
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
             {

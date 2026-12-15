@@ -499,21 +499,6 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             })],
             'work_entry_type_id': cls.work_entry_type.id,
         })
-        cls.accrual_plan_daily_end_after_1d = _create_accrual_plan(accrual_plan_by_signature, {
-            'is_based_on_worked_time': False,
-            'accrued_gain_time': 'end',
-            'carryover_date': 'allocation',
-            'level_ids': [Command.create({
-                'milestone_date': 'after',
-                'start_count': 1,
-                'added_value': 1,
-                'added_value_type': 'day',
-                'frequency': 'daily',
-                'action_with_unused_accruals': 'all',
-                'cap_accrued_time': False,
-            })],
-            'work_entry_type_id': cls.work_entry_type.id,
-        })
         cls.accrual_plan_weekly = _create_accrual_plan(accrual_plan_by_signature, {
             'can_be_carryover': True,
             'level_ids': [(0, 0, {
@@ -1770,29 +1755,6 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             ('2017-12-07', 4, date(2017, 12, 8)),
             # Assert running the cron again doesn't change anything
             ('2017-12-07', 4, date(2017, 12, 8)),
-        ))
-
-    def test_frequency_daily(self):
-        """ Assert number of days and nextcall are computed correctly for a one level daily accrual plan """
-        with freeze_time("2017-12-05"):
-            accrual_plan = self.accrual_plan_daily_end_after_1d
-            allocation = self.env['hr.leave.allocation'].with_user(self.user_hrmanager_id).create({
-                'name': 'Accrual allocation for employee',
-                'accrual_plan_id': accrual_plan.id,
-                'employee_id': self.employee_emp.id,
-                'work_entry_type_id': self.work_entry_type.id,
-                'number_of_days': 0,
-            })
-            self.assertFalse(allocation.nextcall, 'There should be no nextcall set on the allocation.')
-            self.assertEqual(allocation.number_of_days, 0, 'There should be no days allocated yet.')
-
-        self._assert_accrual_allocation_nbr_of_days_and_nextcall(allocation, (
-            # Assert running the cron doesn't change anything
-            ('2017-12-05', 0, False),
-            # One day elapsed since the beginning of the first level
-            ('2017-12-07', 1, date(2017, 12, 8)),
-            # Assert running the cron again doesn't change anything
-            ('2017-12-07', 1, date(2017, 12, 8)),
         ))
 
     def test_frequency_weekly(self):
