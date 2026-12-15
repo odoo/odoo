@@ -394,6 +394,9 @@ class PaymentPortal(payment_portal.PaymentPortal):
             # As this override is also called if the flow is initiated from sale or website_sale, we
             # need not to override whatever value these modules could have already set
             if 'sale_order_ids' not in custom_create_values:  # We are in the payment module's flow
+                order_sudo = request.env['sale.order'].sudo().browse(int(sale_order_id)).exists()
+                if order_sudo:
+                    self._validate_order_for_portal_payment(order_sudo)
                 custom_create_values['sale_order_ids'] = [Command.set([int(sale_order_id)])]
 
         return super()._create_transaction(
