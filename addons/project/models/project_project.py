@@ -1183,8 +1183,41 @@ class ProjectProject(models.Model):
         if self.privacy_visibility not in ['invited_users', 'portal']:
             return False
         if self.env.user._is_portal():
-            return self.env['project.collaborator'].search([('project_id', '=', self.sudo().id), ('partner_id', '=', self.env.user.partner_id.id)])
+            return self.env['project.collaborator'].search([
+                ('project_id', '=', self.sudo().id),
+                '|',
+                    ('partner_id', 'parent_of', self.env.user.partner_id.id),
+                    ('partner_id', 'child_of', self.env.user.partner_id.id)])
         return self.env.user._is_internal()
+
+    def _get_user_collaborator(self):
+        """ Return the collaborator record that applies to the current user's partner.
+
+        Collaborators set on the user's partner or one of its ancestors take
+        precedence: among those, the most permissive access mode wins, so a
+        parent can grant its children a more permissive mode, but a child can
+        never override the mode configured on the user's partner (or its
+        ancestors) with a more permissive one.
+
+        Only when neither the user's partner nor its ancestors are collaborators
+        does a collaborator set on one of its descendants apply (again, the most
+        permissive one).
+        """
+        self.ensure_one()
+
+        user_partner = self.env.user.partner_id
+        Partner = self.env['res.partner'].sudo()
+        all_collaborators = self.sudo().collaborator_ids
+        access_modes = [mode for mode, _label in self.env['project.collaborator']._fields['access_mode'].selection]
+
+        ancestor_ids = Partner.search([('id', 'parent_of', user_partner.id)])
+        collaborators = all_collaborators.filtered(lambda c: c.partner_id in ancestor_ids)
+        if not collaborators:
+            descendant_ids = Partner.search([('id', 'child_of', user_partner.id)])
+            collaborators = all_collaborators.filtered(lambda c: c.partner_id in descendant_ids)
+        if not collaborators:
+            return self.env['project.collaborator']
+        return max(collaborators, key=lambda c: access_modes.index(c.access_mode))
 
     def _add_collaborators(self, partners, access_mode='advanced_edit'):
         self.ensure_one()
