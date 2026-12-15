@@ -19,6 +19,8 @@ class TestVNEDIPOSTour(TestVNEDI, TestPointOfSaleHttpCommon):
             'name': 'C25MNK',
             'invoice_template_code': cls.template,
         })
+        # Orders are invoiced by default in Vietnam, and SInvoice needs exactly one tax per line.
+        cls.small_shelf.taxes_id = cls.tax_sale_a
 
     @staticmethod
     def _mock_sinvoice_send_request(method, endpoint, json_data=None, params=None, headers=None):

@@ -43,14 +43,15 @@ class TestVNEDIPOS(TestVNEDI, TestPointOfSaleHttpCommon):
                             "product_id": self.product.product_variant_id.id,
                             "qty": 3,
                             "price_unit": 1.0,
+                            "tax_ids": [Command.set(self.tax_sale_a.ids)],
                             "price_subtotal": 3.0,
-                            "price_subtotal_incl": 3.0,
+                            "price_subtotal_incl": 3.3,
                         }
                     )
                 ],
                 "partner_id": self.walk_in_customer.id,
-                "amount_tax": 0.0,
-                "amount_total": 3.0,
+                "amount_tax": 0.3,
+                "amount_total": 3.3,
                 "amount_paid": 0.0,
                 "amount_return": 0.0,
             }

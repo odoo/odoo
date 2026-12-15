@@ -738,17 +738,47 @@ class TestVNEDI(AccountTestInvoicingCommon):
         self.assertEqual(itemInfo['taxAmount'], 100.03, "Tax amount should be correctly rounded to 2 decimals.")
 
     @freeze_time('2024-01-01')
-    def test_zero_percent_tax_is_not_sent_as_exemption(self):
-        """ A 0% tax is sent as 0, a VAT exemption tax as -2 (not subject to VAT). """
+    def test_tax_percentage_from_tax_group(self):
+        """ A 0% tax is sent as 0; the VAT exemption, KKKTT, KTGTT and KTPVDC taxes are sent with the SInvoice
+        code of their tax group, each in its own tax breakdown. """
         ChartTemplate = self.env['account.chart.template']
-        taxes = ChartTemplate.ref('tax_sale_vat0') + ChartTemplate.ref('tax_sale_vat_exemption')
-        invoice = self.init_invoice('out_invoice', amounts=[100.0, 200.0], post=False)
+        taxes = (
+            ChartTemplate.ref('tax_sale_vat0')
+            + ChartTemplate.ref('tax_sale_vat_exemption')
+            + ChartTemplate.ref('tax_unsaled_goods_and_services')
+            + ChartTemplate.ref('tax_sale_ktgtt')
+            + ChartTemplate.ref('tax_sale_ktpvdc')
+        )
+        invoice = self.init_invoice('out_invoice', amounts=[100.0, 200.0, 300.0, 400.0, 500.0], post=False)
         for line, tax in zip(invoice.invoice_line_ids, taxes):
             line.tax_ids = tax
         invoice.action_post()
         json_values = invoice._l10n_vn_edi_generate_invoice_json()
-        self.assertEqual([item['taxPercentage'] for item in json_values['itemInfo']], [0.0, -2])
-        self.assertEqual(sorted(breakdown['taxPercentage'] for breakdown in json_values['taxBreakdowns']), [-2, 0.0])
+        self.assertEqual([item['taxPercentage'] for item in json_values['itemInfo']], [0.0, -2, -1, -4, -5])
+        self.assertEqual(
+            sorted(breakdown['taxPercentage'] for breakdown in json_values['taxBreakdowns']),
+            [-5, -4, -2, -1, 0.0],
+        )
+
+    def test_check_invoice_configuration_taxes(self):
+        """ Sending is blocked when an invoice line has no tax or more than one tax. """
+        invoice = self.env['account.move'].create({
+            'move_type': 'out_invoice',
+            'partner_id': self.partner_a.id,
+            'invoice_date': '2024-01-01',
+            'invoice_line_ids': [
+                Command.create({'name': name, 'product_id': self.product_a.id, 'price_unit': 100.0, 'tax_ids': [Command.set(taxes.ids)]})
+                for name, taxes in (
+                    ('Line with one tax', self.tax_sale_a),
+                    ('Line without tax', self.env['account.tax']),
+                    ('Line with two taxes', self.tax_sale_a + self.tax_sale_b),
+                )
+            ],
+        })
+        self.assertIn(
+            'Each invoice line must have exactly one tax. Please check the following lines: Line without tax, Line with two taxes',
+            invoice._l10n_vn_edi_check_invoice_configuration(),
+        )
 
     def test_unzip_single_zip_response(self):
         invoice = self.init_invoice(
