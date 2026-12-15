@@ -15,9 +15,8 @@ export class PipPlugin extends Plugin {
     }
 
     close() {
-        this.#popout.reset();
         this.isActive.set(false);
-        this.#popout.externalWindow?.close();
+        this.#popout.close();
     }
 
     /**
