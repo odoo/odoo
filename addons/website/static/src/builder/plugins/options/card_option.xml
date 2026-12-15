@@ -19,7 +19,10 @@
         <card_option selector=".s_card" t-attf-exclude="div:is({{this.cardParentHandlers}}) > .s_card"/>
         <card_option
             t-att-selector="this.cardParentHandlers"
-            t-att-applyTo="this.cardDisableWidthApplyTo"
+            exclude=".s_card_slider_item"
+            t-att-applyTo="this.cardApplyTo"/>
+        <card_option selector=".s_card_slider_item"
+            t-att-applyTo="this.cardApplyTo"
             props='{ "disableWidth": true }'/>
     </xpath>
 </t>
