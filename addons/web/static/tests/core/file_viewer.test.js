@@ -1,6 +1,6 @@
-import { expect, test, waitFor } from "@odoo/hoot";
+import { expect, mockTouch, test, waitFor } from "@odoo/hoot";
 import { click, press } from "@odoo/hoot-dom";
-import { mountWithCleanup } from "@web/../tests/web_test_helpers";
+import { contains, mountWithCleanup } from "@web/../tests/web_test_helpers";
 
 import { FileModel } from "@web/core/file_viewer/file_model";
 import { FileViewer } from "@web/core/file_viewer/file_viewer";
@@ -28,14 +28,11 @@ test("can delete an attachment from the file viewer", async () => {
 });
 
 /**
+ * @param {{ id?: number, name?: string }} [values]
  * @returns {FileModel}
  */
-function makeImage() {
-    return Object.assign(new FileModel(), {
-        id: 1,
-        name: "test_image.png",
-        mimetype: "image/png",
-    });
+function makeImage({ id = 1, name = "test_image.png" } = {}) {
+    return Object.assign(new FileModel(), { id, name, mimetype: "image/png" });
 }
 
 const RESET_ZOOM_BUTTON =
@@ -138,4 +135,107 @@ test("keyboard shortcuts still work after the focused button is removed", async 
     await waitFor(".o-FileViewer-header:contains(test_image.png)");
     await press("Escape");
     expect.verifySteps(["close"]);
+});
+
+/**
+ * @param {string[]} names
+ * @param {number} startIndex
+ * @param {Object} [props]
+ */
+async function mountImageViewer(names, startIndex, props = {}) {
+    const files = names.map((name, index) => makeImage({ id: index + 1, name }));
+    await mountWithCleanup(FileViewer, { props: { files, startIndex, ...props } });
+    await waitFor(`.o-FileViewer-headerStart span:text('${names[startIndex]}'):count(1)`);
+}
+
+test("counter jumps to the typed position when it is valid", async () => {
+    await mountImageViewer(["a.png", "b.png", "c.png"], 0);
+    expect(".o-FileViewer-counterInput").toHaveValue("1");
+    expect(".o-FileViewer-counterTotal").toHaveText("3");
+    await contains(".o-FileViewer-counterInput:count(1)").edit("3");
+    await waitFor(".o-FileViewer-headerStart span:text('c.png'):count(1)");
+    expect(".o-FileViewer-counterInput").toHaveValue("3");
+    expect(".o-FileViewer").toBeFocused();
+
+    await contains(".o-FileViewer-counterInput:count(1)").edit("2", { confirm: "tab" });
+    await waitFor(".o-FileViewer-headerStart span:text('b.png'):count(1)");
+    expect(".o-FileViewer-counterInput").toHaveValue("2");
+
+    await contains(".o-FileViewer-counterInput:count(1)").edit("4");
+    await waitFor(".o-FileViewer-counterInput:value(2):count(1)");
+    expect(".o-FileViewer-headerStart span:text('b.png')").toHaveCount(1);
+});
+
+test("counter click selects the position already typed", async () => {
+    mockTouch(false);
+    await mountImageViewer(["a.png", "b.png", "c.png"], 0);
+    await contains(".o-FileViewer-counterInput:count(1)").edit("3", { confirm: false });
+    await contains(".o-FileViewer-counterInput:count(1)").click();
+    await press("2");
+    expect(".o-FileViewer-counterInput").toHaveValue("2");
+});
+
+test("counter escape keeps the current file", async () => {
+    await mountImageViewer(["a.png", "b.png", "c.png"], 1, {
+        close: () => expect.step("close"),
+    });
+    await contains(".o-FileViewer-counterInput:count(1)").edit("3", { confirm: false });
+    expect(".o-FileViewer-counterInput").toHaveValue("3");
+    await press("Escape");
+    await waitFor(".o-FileViewer-counterInput:value(2):count(1)");
+    expect(".o-FileViewer-headerStart span:text('b.png')").toHaveCount(1);
+    expect(".o-FileViewer").toBeFocused();
+    expect.verifySteps([]);
+
+    await press("Escape");
+    expect.verifySteps(["close"]);
+});
+
+test("backdrop click drops the typed position and closes the viewer without touch", async () => {
+    mockTouch(false);
+    await mountImageViewer(["a.png", "b.png", "c.png"], 0, {
+        close: () => expect.step("close"),
+    });
+    await contains(".o-FileViewer-counterInput:count(1)").edit("3", { confirm: false });
+    await contains(".o-FileViewer-main:count(1)").click();
+    expect.verifySteps(["close"]);
+    await waitFor(".o-FileViewer-counterInput:value(1):count(1)");
+    expect(".o-FileViewer-headerStart span:text('a.png')").toHaveCount(1);
+});
+
+test("backdrop tap applies the typed position, the next one closes on touch devices", async () => {
+    mockTouch(true);
+    await mountImageViewer(["a.png", "b.png", "c.png"], 0, {
+        close: () => expect.step("close"),
+    });
+    await contains(".o-FileViewer-counterInput:count(1)").edit("3", { confirm: false });
+    await contains(".o-FileViewer-main:count(1)").click();
+    await waitFor(".o-FileViewer-headerStart span:text('c.png'):count(1)");
+    expect(".o-FileViewer-counterInput").toHaveValue("3");
+    expect.verifySteps([]);
+
+    await contains(".o-FileViewer-main:count(1)").click();
+    expect.verifySteps(["close"]);
+});
+
+test("remove acts on the shown file after a position is typed on touch devices", async () => {
+    mockTouch(true);
+    await mountImageViewer(["a.png", "b.png", "c.png"], 0, {
+        canUnlink: () => true,
+        onUnlink: (file) => expect.step(`remove ${file.name}`),
+    });
+    await contains(".o-FileViewer-counterInput:count(1)").edit("3", { confirm: false });
+    await contains(".o-FileViewer-headerButton[title='Remove']:count(1)").click();
+    expect.verifySteps(["remove a.png"]);
+    await waitFor(".o-FileViewer-counterInput:value(1):count(1)");
+    expect(".o-FileViewer-headerStart span:text('a.png')").toHaveCount(1);
+});
+
+test("press outside the viewer drops the typed position on touch devices", async () => {
+    mockTouch(true);
+    await mountImageViewer(["a.png", "b.png", "c.png"], 0);
+    await contains(".o-FileViewer-counterInput:count(1)").edit("3", { confirm: false });
+    await click(document.body);
+    await waitFor(".o-FileViewer-counterInput:value(1):count(1)");
+    expect(".o-FileViewer-headerStart span:text('a.png')").toHaveCount(1);
 });
