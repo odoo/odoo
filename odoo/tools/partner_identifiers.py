@@ -878,6 +878,13 @@ ADDITIONAL_IDENTIFIERS_METADATA = {
         'validation_function': sg_en.validate,
         'countries': ['SG'],
     },
+    'SI_EN': {
+        'sequence': 10,
+        'label': _lt('Company ID'),
+        'help': _lt('Slovenian business registration number (matična številka).'),
+        'category': 'EN',
+        'countries': ['SI'],
+    },
     'SK_EN': {
         'sequence': 10,
         'label': _lt('Company ID'),
