@@ -35,24 +35,18 @@ export class FollowerSubtypeDialog extends Component {
         });
     }
 
+    /** @deprecated */
     get areAllSubtypesSelected() {
-        return this.subtypes().every((subtype) => subtype.in(this.props.follower.subtype_ids));
+        return false;
     }
 
+    /** @deprecated */
     get areSomeSubtypesSelected() {
-        return this.subtypes().some((subtype) => subtype.in(this.props.follower.subtype_ids));
+        return false;
     }
 
-    /** @param {Event} ev */
-    onChangeAllCheckbox(ev) {
-        for (const subtype of this.subtypes()) {
-            if (ev.target.checked) {
-                this.props.follower.subtype_ids.add(subtype);
-            } else {
-                this.props.follower.subtype_ids.delete(subtype);
-            }
-        }
-    }
+    /** @deprecated */
+    onChangeAllCheckbox() {}
 
     /**
      * @param {Event} ev
