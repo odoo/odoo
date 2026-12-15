@@ -1,7 +1,8 @@
-from odoo import Command, fields
-from odoo.tests.common import TransactionCase, tagged
 from datetime import timedelta
+
+from odoo import Command, fields
 from odoo.exceptions import ValidationError
+from odoo.tests.common import TransactionCase, tagged
 
 
 @tagged("-at_install", "post_install")
@@ -90,7 +91,6 @@ class TestAccountPaymentPromise(TransactionCase):
             10000,
             date_promised=fields.Date.today() - timedelta(days=3),
         )
-
         # full payment
         self._register_payment(invoice, 10000)
 

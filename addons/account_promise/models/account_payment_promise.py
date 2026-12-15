@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools.float_utils import float_compare
 
@@ -18,6 +18,13 @@ class AccountPaymentPromise(models.Model):
         relation="account_payment_promise_invoice_rel",
         column1="promise_id",
         column2="invoice_id",
+    )
+    payment_ids_at_promise = fields.Many2many(
+        "account.payment",
+        relation="account_payment_promise_payment_snapshot_rel",
+        column1="promise_id",
+        column2="payment_id",
+        copy=False,
     )
     amount = fields.Monetary(currency_field="currency_id", required=True)
     promised_amount_currency = fields.Monetary(
@@ -66,16 +73,15 @@ class AccountPaymentPromise(models.Model):
     grace_period = fields.Integer(
         default=lambda self: self.env.company.promise_grace_period,
     )
-    residual_at_promise = fields.Monetary(
-        string="Residual at Promise",
-        currency_field="currency_id",
-        readonly=True,
-        copy=False,
-    )
 
     @api.constrains("invoice_ids", "partner_id", "company_id")
     def _check_invoices(self):
         for record in self:
+            if any(invoice.move_type != "out_invoice" for invoice in record.invoice_ids):
+                raise ValidationError(
+                    self.env._("Payment promises can only be created for customer invoices."),
+                )
+
             if any(
                 invoice.company_id != record.company_id
                 for invoice in record.invoice_ids
@@ -108,6 +114,11 @@ class AccountPaymentPromise(models.Model):
 
             invoices = self.env["account.move"].browse(invoice_ids)
 
+            if any(invoice.move_type != "out_invoice" for invoice in invoices):
+                raise ValidationError(
+                    self.env._("Payment promises can only be created for customer invoices."),
+                )
+
             if any(invoice.state == "cancel" for invoice in invoices):
                 raise ValidationError(
                     self.env._("You cannot make a promise for the cancelled invoice"),
@@ -129,8 +140,10 @@ class AccountPaymentPromise(models.Model):
 
                 invoice_ids_in_batch.update(invoice_ids)
 
-            # Record the current amount for cron
-            vals["residual_at_promise"] = sum(invoices.mapped("amount_residual_signed"))
+            # Snapshot payments so only later payments count.
+            vals["payment_ids_at_promise"] = [
+                Command.set(invoices.mapped("matched_payment_ids").ids),
+            ]
 
         return super().create(vals_list)
 
@@ -154,8 +167,16 @@ class AccountPaymentPromise(models.Model):
                 record.state = "cancelled"
                 continue
 
-            currency_residual = sum(invoices.mapped("amount_residual_signed"))
-            total_paid_since_promise = record.residual_at_promise - currency_residual
+            payments = (
+                invoices.mapped("matched_payment_ids")
+                - record.payment_ids_at_promise
+            ).filtered(
+                lambda payment: payment.payment_type == "inbound"
+                and payment.state in ("in_process", "paid"),
+            )
+            total_paid_since_promise = sum(
+                payments.mapped("amount_company_currency_signed"),
+            )
             precision = record.currency_id.decimal_places or 2
 
             if (

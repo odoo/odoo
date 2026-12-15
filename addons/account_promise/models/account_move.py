@@ -1,4 +1,4 @@
-from odoo import api, models, fields
+from odoo import api, fields, models
 
 
 class AccountMove(models.Model):
@@ -42,7 +42,11 @@ class AccountMove(models.Model):
     )
     def _compute_has_open_promise(self):
         for move in self:
-            promise = move.payment_promise_ids.filtered(lambda p: p.state == "open")[:1]
+            promise = (
+                move.payment_promise_ids.filtered(lambda p: p.state == "open")[:1]
+                if move.move_type == "out_invoice"
+                else move.payment_promise_ids.browse()
+            )
 
             move.has_open_promise = bool(promise)
             move.promise_amount = promise.amount

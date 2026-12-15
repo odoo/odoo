@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="account.view_move_form"/>
         <field name="arch" type="xml">
             <xpath expr="//div[@name='button_box']" position="inside">
-                <button name="action_view_payment_promise" type="object" class="oe_stat_button gap-2" icon="fa-handshake-o" groups="account_promise.group_account_promise_user,account_promise.group_account_promise_accountant">
+                <button name="action_view_payment_promise" type="object" class="oe_stat_button gap-2" icon="fa-handshake-o" invisible="move_type != 'out_invoice'" groups="account_promise.group_account_promise_user,account_promise.group_account_promise_accountant">
                     <div class="o_field_widget o_stat_info">
                         <span class="o_stat_text">Promises</span>
                         <span class="o_stat_value">
@@ -17,13 +17,13 @@
             </xpath>
 
             <xpath expr="//header" position="inside">
-                <button name="%(action_account_payment_promise_wizard)d" type="action" string="Create Payment Promise" invisible="payment_state == 'paid' or has_open_promise or state != 'posted'" groups="account_promise.group_account_promise_user" />
+                <button name="%(action_account_payment_promise_wizard)d" type="action" string="Create Payment Promise" invisible="move_type != 'out_invoice' or payment_state == 'paid' or has_open_promise or state != 'posted'" groups="account_promise.group_account_promise_user" />
             </xpath>
 
             <xpath expr="//sheet" position="before">
                 <field name="has_open_promise" invisible="1" groups="account_promise.group_account_promise_user,account_promise.group_account_promise_accountant"/>
 
-                <div class="alert alert-info" role="alert" invisible="not has_open_promise" groups="account_promise.group_account_promise_user,account_promise.group_account_promise_accountant">
+                <div class="alert alert-info" role="alert" invisible="move_type != 'out_invoice' or not has_open_promise" groups="account_promise.group_account_promise_user,account_promise.group_account_promise_accountant">
                     Customer promised to pay
                     <field name="promise_amount" nolabel="1" class="oe_inline"/>
                     by

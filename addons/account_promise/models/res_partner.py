@@ -36,7 +36,7 @@ class ResPartner(models.Model):
         promises = self.env["account.payment.promise"]
 
         for partner in self:
-            promises = promises.search([("partner_id", "=", partner.id)])
+            promises = promises.search([("partner_id", "in", partner.ids)])
 
             partner.promise_count = len(promises)
 
@@ -66,3 +66,15 @@ class ResPartner(models.Model):
                 if broken_promises
                 else False
             )
+
+    def action_view_payment_promise(self):
+        self.ensure_one()
+
+        return {
+            "type": "ir.actions.act_window",
+            "name": "Promises",
+            "res_model": "account.payment.promise",
+            "view_mode": "list,form",
+            "domain": [("partner_id", "=", self.id)],
+            "target": "current",
+        }

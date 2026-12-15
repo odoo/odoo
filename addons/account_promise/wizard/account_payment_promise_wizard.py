@@ -1,4 +1,4 @@
-from odoo import api, Command, fields, models
+from odoo import Command, api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools.float_utils import float_compare
 
@@ -54,6 +54,16 @@ class AccountPaymentPromiseWizard(models.TransientModel):
     )
     def _check_amount(self):
         for record in self:
+            if any(
+                invoice.move_type != "out_invoice"
+                for invoice in record.invoice_ids
+            ):
+                raise ValidationError(
+                    self.env._(
+                        "Payment promises can only be created for customer invoices.",
+                    ),
+                )
+
             total_unpaid = sum(record.invoice_ids.mapped("amount_residual_signed"))
 
             if (
@@ -107,7 +117,9 @@ class AccountPaymentPromiseWizard(models.TransientModel):
             return res
 
         if invoice_ids:
-            invoices = self.env["account.move"].browse(invoice_ids)
+            invoices = self.env["account.move"].browse(invoice_ids).filtered(
+                lambda invoice: invoice.move_type == "out_invoice",
+            )
         if partner_id:
             invoices = self.env["account.move"].search(
                 [
@@ -142,6 +154,15 @@ class AccountPaymentPromiseWizard(models.TransientModel):
         return res
 
     def action_confirm(self):
+        if any(
+            invoice.move_type != "out_invoice"
+            for invoice in self.invoice_ids
+        ):
+            raise ValidationError(
+                self.env._(
+                    "Payment promises can only be created for customer invoices.",
+                ),
+            )
 
         # one promise at a time for one invoice for one particular customer
         existing_promise = self.env["account.payment.promise"].search_count(
