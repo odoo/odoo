@@ -66,3 +66,13 @@ class TestWebsiteRedirect(TransactionCase):
             pages = request.env.ref('base.default_website')._enumerate_pages()
             urls = [url['loc'] for url in pages]
             self.assertNotIn('/test', urls)
+
+    def test_is_url_from_exist_computes_without_request(self):
+        rewrite = self.env['website.rewrite'].create({
+            'name': 'Test Website Redirect',
+            'redirect_type': '301',
+            'url_from': '/old-page-no-request',
+            'url_to': '/',
+        })
+        rewrite.invalidate_recordset(['is_url_from_exist'])
+        self.assertFalse(rewrite.is_url_from_exist)

@@ -5,6 +5,7 @@ import werkzeug
 
 from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError
+from odoo.http import request
 
 import logging
 _logger = logging.getLogger(__name__)
@@ -82,7 +83,7 @@ class WebsiteRewrite(models.Model):
             if rewrite.url_from and rewrite.redirect_type in ['301', '302']:
                 url = rewrite.url_from.rstrip('/')
                 exists = self.env['website.page'].search_count([('url', '=', rewrite.url_from)], limit=1) > 0
-                if not exists:
+                if not exists and request:
                     try:
                         self.env['ir.http']._match(url)
                         exists = True
