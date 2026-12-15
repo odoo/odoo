@@ -23,6 +23,17 @@ class DeliveryCarrier(models.Model):
             partner = partner.parent_id
         return super()._match_address(partner)
 
+    def _get_distance_origin_partner(self, source):
+        """Override of `stock_delivery` to use the company address when the website has no
+        warehouse, as website orders then get an arbitrary default warehouse."""
+        if (
+            source._name == "sale.order"
+            and source.website_id
+            and not source.website_id.warehouse_id
+        ):
+            return source.company_id.partner_id
+        return super()._get_distance_origin_partner(source)
+
     def _get_pickup_locations(self, zip_code=None, country=None, **kwargs):
         """Return the pickup locations of the delivery method close to a given zip code.
 

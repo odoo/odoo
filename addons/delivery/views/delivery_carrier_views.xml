@@ -207,6 +207,15 @@
                                         force_save="1"
                                         options="{'no_create_edit': True}"
                                     />
+                                    <label for="max_distance" invisible="delivery_type != 'in_house'"/>
+                                    <div
+                                        name="max_distance_row"
+                                        class="o_row"
+                                        invisible="delivery_type != 'in_house'"
+                                    >
+                                        <field name="max_distance" class="oe_inline"/>
+                                        <field name="distance_unit"/>
+                                    </div>
                                     <field
                                         name="pricelist_ids"
                                         widget="many2many_tags"
