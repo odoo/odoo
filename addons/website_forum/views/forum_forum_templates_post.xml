@@ -244,7 +244,8 @@
                 <t t-set="answer_author_ids" t-value="question._get_answer_author_ids()"/>
                 <t t-call="website_forum.post_display" post_id="question"/>
                 <!-- Answers -->
-                <section t-if="question.child_count">
+                <section t-if="question.child_count" class="o_wforum_answers"
+                    t-att-data-forum-id="forum.id" t-att-data-question-id="question.id">
                     <t t-foreach="answers" t-as="answer">
                         <t t-call="website_forum.post_display" post_id="answer"/>
                     </t>

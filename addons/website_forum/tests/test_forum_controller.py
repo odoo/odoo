@@ -13,7 +13,7 @@ from odoo.tests import tagged
 
 from odoo.addons.website_forum.tests.common import KARMA, TestForumCommon
 from odoo.exceptions import AccessError
-from odoo.tests.common import HttpCase
+from odoo.tests.common import HttpCase, JsonRpcException
 from odoo.tools import mute_logger
 
 
@@ -300,3 +300,25 @@ class TestForumController(TestForumCommon, HttpCase):
         self.assertEqual(root.xpath('//a[contains(., "View my answer")]/@href'), [admin_answer.website_url])
         _displayed, root = self._get_displayed_answers(f'{question.website_url}/page/2')
         self.assertEqual(root.xpath('//a[contains(., "View my answer")]/@href'), [f'#answer-{admin_answer.id}'])
+
+    def test_answer_url_route(self):
+        self.forum_1.mode = 'discussions'
+        question, other_question = (
+            self.forum_post(self.env, self.user_admin, self.forum_1) for _i in range(2))
+        answers = self._create_answers(question, 45)
+        other_answer = self._create_answers(other_question, 1)
+        answers[44].state = 'flagged'
+        route = f'/forum/{self.forum_1.id}/{question.id}/answer_url'
+
+        self.assertEqual(self.make_jsonrpc_request(route, {'answer_id': answers[43].id}),
+                         f'{question.website_url}/page/3#answer-{answers[43].id}')
+        self.assertFalse(self.make_jsonrpc_request(route, {'answer_id': other_answer.id}))
+        self.assertFalse(self.make_jsonrpc_request(route, {'answer_id': answers[44].id}))
+
+        question.state = 'pending'
+        with self.assertRaises(JsonRpcException), mute_logger('odoo.http'):
+            self.make_jsonrpc_request(route, {'answer_id': answers[43].id})
+
+        self.authenticate('admin', 'admin')
+        self.assertEqual(self.make_jsonrpc_request(route, {'answer_id': answers[44].id}),
+                         f'{question.website_url}/page/3#answer-{answers[44].id}')

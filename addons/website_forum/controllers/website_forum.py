@@ -344,15 +344,7 @@ class WebsiteForum(WebsiteProfile):
     def question(self, forum, question, page=1, **post):
         if not forum.active:
             return request.render("website_forum.header", {'forum': forum})
-
-        # Hide posts from abusers (negative karma), except for moderators
-        if not question.can_view:
-            raise werkzeug.exceptions.NotFound()
-
-        # Hide pending posts from non-moderators and non-creator
-        user = request.env.user
-        if question.state == 'pending' and user.karma < forum.karma_post and question.create_uid != user:
-            raise werkzeug.exceptions.NotFound()
+        self._check_post_visible(forum, question)
 
         if question.parent_id:
             # temporary redirect: the page of the answer changes with new answers and votes
@@ -360,6 +352,31 @@ class WebsiteForum(WebsiteProfile):
         values = self._prepare_question_template_vals(forum, post, question, page=page)
 
         return request.render("website_forum.post_description_full", values)
+
+    def _check_post_visible(self, forum, post):
+        # Hide posts from abusers (negative karma), except for moderators
+        if not post.can_view:
+            raise werkzeug.exceptions.NotFound()
+
+        # Hide pending posts from non-moderators and non-creator
+        user = request.env.user
+        if post.state == 'pending' and user.karma < forum.karma_post and post.create_uid != user:
+            raise werkzeug.exceptions.NotFound()
+
+    @http.route('/forum/<model("forum.forum"):forum>/<model("forum.post"):question>/answer_url',
+                type='jsonrpc', auth="public", website=True)
+    def question_answer_url(self, forum, question, answer_id):
+        """Return the URL of the page of the question showing the answer, or
+        False when the user cannot see that answer of the question."""
+        if not forum.active:
+            raise werkzeug.exceptions.NotFound()
+        self._check_post_visible(forum, question)
+        answer = request.env['forum.post'].search(
+            question._get_answers_domain() & Domain('id', '=', int(answer_id)), limit=1,
+        )
+        if not answer:
+            return False
+        return request.env['ir.http']._url_for(self._get_answer_url(answer))
 
     @http.route('/forum/<model("forum.forum"):forum>/question/<model("forum.post"):question>/toggle_favourite',
         type='jsonrpc', auth="user", methods=['POST'], website=True)
