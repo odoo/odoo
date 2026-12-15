@@ -775,6 +775,32 @@ test("tooltip on toggler", async () => {
     expect(".o-tooltip").toHaveText("My tooltip");
 });
 
+test.tags("mobile");
+test("tooltip on toggler isn't shown after closing the bottom sheet", async () => {
+    class Parent extends Component {
+        static components = { Dropdown };
+        static template = xml`
+                <Dropdown>
+                    <button data-tooltip="My tooltip">Dropdown toggler</button>
+                    <t t-set-slot="content">
+                        Hello
+                    </t>
+                </Dropdown>
+            `;
+    }
+
+    await mountWithCleanup(Parent);
+    await click(DROPDOWN_TOGGLE);
+    await animationFrame();
+    expect(".o_bottom_sheet").toHaveCount(1);
+
+    await click(".o_bottom_sheet_backdrop");
+    await runAllTimers();
+    expect(".o_bottom_sheet").toHaveCount(0);
+    expect(DROPDOWN_TOGGLE).not.toBeFocused({ message: "the toggler isn't refocused" });
+    expect(".o-tooltip").toHaveCount(0);
+});
+
 test("date picker inside does not close when a click occurs in date picker", async () => {
     class Parent extends Component {
         static components = { DateTimeInput, Dropdown };

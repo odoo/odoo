@@ -392,7 +392,7 @@ export class Dropdown extends Component {
 
     closePopover() {
         this.popover.close();
-        if (this.props.focusToggleOnClosed && !this.group.isInGroup) {
+        if (this.props.focusToggleOnClosed && !this.isBottomSheet && !this.group.isInGroup) {
             this._focusedElBeforeOpen?.focus();
             this._focusedElBeforeOpen = undefined;
         }
