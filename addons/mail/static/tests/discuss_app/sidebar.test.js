@@ -20,6 +20,8 @@ import {
     containsTextInComposer,
     insertTextInComposer,
 } from "@mail/../tests/mail_test_helpers_composer";
+import { MessagingMenuUIState } from "@mail/core/public_web/messaging_menu/messaging_menu_ui_state_model";
+import { makeRecordFieldLocalId } from "@mail/model/misc";
 import { PEEK_DELAY } from "@mail/utils/common/hooks";
 import { toRawValue } from "@mail/utils/common/local_storage";
 import { describe, expect, mockTouch, test, waitFor } from "@odoo/hoot";
@@ -565,7 +567,7 @@ test("sidebar: switching tab re-opens the last conversation of the tab", async (
         },
     ]);
     await start();
-    await openDiscuss();
+    await openDiscuss(MENU_ACTIVE_IDS.CHAT);
     await waitFor(".o-mail-MessagingMenu-tab[data-id=chat].active:count(1)");
     await waitFor(".o-mail-DiscussContent:text(No conversation selected.):count(1)");
     await click(".o-mail-NotificationItem:has(:text('Demo'))");
@@ -903,12 +905,23 @@ test("expanding the collapsed sidebar from another tab keeps the conversation op
     await waitFor(".o-mail-DiscussApp-sidebar:count(1)");
     await waitFor(".o-mail-MessagingMenu-tab.active[data-id='chat']:count(1)");
     await waitFor(".o-mail-DiscussContent-threadName:value(General):count(1)");
+
+    await click(".o-mail-MessagingMenu-tab.active[data-id='chat']");
+    await waitFor(".o_resizable_panel_folded:count(1)");
+    await click(".o-mail-MessagingMenu-tab[data-id='all']");
+    await waitFor(".o-mail-MessagingMenu-tab.active[data-id='all']:count(1)");
+    await waitFor(".o-mail-DiscussContent-threadName:value(General):count(1)");
+    const isAllTabPickedKey = makeRecordFieldLocalId(
+        MessagingMenuUIState.localId("discuss.sidebar"),
+        "isAllTabPicked"
+    );
+    expect(localStorage.getItem(isAllTabPickedKey)).toBe(toRawValue(true));
 });
 
 test("folding and unfolding the sidebar keeps its search without searching again", async () => {
     const pyEnv = await startServer();
-    // more than a page, so that searching asks the server
-    for (let id = 1; id <= 25; id++) {
+    // more than a page in both the all and channel tabs, so that searching asks the server
+    for (let id = 1; id <= 45; id++) {
         pyEnv["discuss.channel"].create({ name: `General ${id}`, channel_type: "channel" });
     }
     let searchCount = 0;

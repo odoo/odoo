@@ -286,11 +286,7 @@ export class MessagingMenu extends Component {
      */
     onClickTab(tab) {
         if (this.props.folded()) {
-            if (this.store.discuss.thread) {
-                this.state().activeTab = tab;
-            } else {
-                this.state().selectTab(tab);
-            }
+            this.state().selectTab(tab, { keepThread: Boolean(this.store.discuss.thread) });
             this.props.onToggleSidebar();
         } else if (
             this.isCollapsible() &&

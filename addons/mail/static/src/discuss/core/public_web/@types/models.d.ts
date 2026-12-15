@@ -14,9 +14,16 @@ declare module "models" {
         primaryMessagingMenuTab: MessagingMenuTab;
     }
     export interface MessagingMenu {
+        allTab: MessagingMenuTab;
+        allTabChannelTypes: Readonly<{ id: DiscussChannel["channel_type"], label: string, icon: string, iconClass?: string }[]>;
+        allTabHiddenChannelTypes: DiscussChannel["channel_type"][];
+        allTabIncludesChannel: (channel: DiscussChannel) => boolean;
+        allTabShowsChannel: (channel?: DiscussChannel) => boolean;
+        allTabTypesFilter: MessagingMenuTabFilter | undefined;
         channelTab: MessagingMenuTab;
         chatTab: MessagingMenuTab;
         meetingTab: MessagingMenuTab;
+        toggleAllTabChannelType: (type: DiscussChannel["channel_type"]) => void;
     }
     export interface MessagingMenuTab {
         channels: DiscussChannel[];

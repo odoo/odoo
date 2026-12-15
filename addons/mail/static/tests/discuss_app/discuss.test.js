@@ -175,7 +175,9 @@ test("can active change thread from messaging menu", async () => {
     await waitFor(".o-mail-NotificationItem:has(:text('general')):count(1)");
     await waitFor(".o-mail-NotificationItem.o-active:has(:text('team')):count(1)");
     await contains(".o_main_navbar i[aria-label='Messages']:count(1)").click();
-    await contains(".o-mail-NotificationItem:has(:text('general')):count(1)").click();
+    await contains(
+        ".o-mail-MessagingMenuInDropdown .o-mail-NotificationItem:has(:text('general')):count(1)"
+    ).click();
     await waitFor(".o-mail-NotificationItem.o-active:has(:text('general')):count(1)");
     await waitFor(".o-mail-NotificationItem:has(:text('team')):count(1)");
 });
@@ -886,7 +888,7 @@ test("messages marked as read leave the unread filter but remain in the full inb
     await click("button:text('Mark all read')");
     await waitFor("button.active:has(:text('Notifications')):count(1)");
     await waitFor(`.o-mail-MessagingMenuEmpty:has(:text("You're all caught up!")):count(1)`);
-    await click("button:text('All')");
+    await click(".o-mail-MessagingMenu-filter:text('All')");
     await waitFor(".o-mail-MessageInCard:count(2)");
 });
 
@@ -922,7 +924,7 @@ test("mark a single message as read removes it from the unread filter but keeps 
     await click(".o-mail-MessageInCard:has(:text('not empty 1')) button:text('Mark as read')");
     await waitFor(".o-mail-MessageInCard:count(1)");
     await waitFor(".o-mail-MessageInCard:has(:text('not empty 2')):count(1)");
-    await click("button:text('All')");
+    await click(".o-mail-MessagingMenu-filter:text('All')");
     await waitFor(".o-mail-MessageInCard:count(2)");
     await waitFor(".o-mail-MessageInCard:has(:text('not empty 1')):count(1)");
     await waitFor(".o-mail-MessageInCard:has(:text('not empty 2')):count(1)");
@@ -947,7 +949,7 @@ test("full inbox shows all messages after marking all as read and clearing the u
     await waitFor(".o-mail-MessageInCard:count(20)");
     await click("button:text('Mark all read')");
     await waitFor(`.o-mail-MessagingMenuEmpty:has(:text("You're all caught up!")):count(1)`);
-    await click("button:text('All')");
+    await click(".o-mail-MessagingMenu-filter:text('All')");
     await scroll(".o-mail-MessagingMenu-tabContent", "bottom");
     await waitFor(".o-mail-MessageInCard:count(40)");
 });
@@ -1017,7 +1019,7 @@ test("notification cards:mark a message as read from its card", async () => {
     await openDiscuss(MENU_ACTIVE_IDS.NOTIFICATION);
     await click(".o-mail-MessageInCard:has(:text('unread message')) button:text('Mark as read')");
     await waitForNone(".o-mail-MessageInCard");
-    await click("button:text('All')");
+    await click(".o-mail-MessagingMenu-filter:text('All')");
     await waitFor(".o-mail-MessageInCard:has(:text('unread message')):count(1)");
 });
 
@@ -2107,8 +2109,11 @@ test("failure on loading messages should display error", async () => {
     );
     await start();
     // Let all init RPCs settle so they are not in the same batch as the failing messages fetch.
-    await openDiscuss();
-    await waitStoreFetch("/mail/messaging_menu/discuss.channel/load_more");
+    await openDiscuss(MENU_ACTIVE_IDS.CHAT);
+    await waitStoreFetch([
+        "/mail/messaging_menu/discuss.channel/load_more",
+        "/mail/messaging_menu/discuss.channel/load_more",
+    ]);
     messageFetchShouldFail = true;
     await openDiscuss(chatId);
     await waitFor(
@@ -2155,8 +2160,11 @@ test("Retry on failed initial load should load messages", async () => {
     );
     await start();
     // Let all init RPCs settle so they are not in the same batch as the failing messages fetch.
-    await openDiscuss();
-    await waitStoreFetch("/mail/messaging_menu/discuss.channel/load_more");
+    await openDiscuss(MENU_ACTIVE_IDS.CHAT);
+    await waitStoreFetch([
+        "/mail/messaging_menu/discuss.channel/load_more",
+        "/mail/messaging_menu/discuss.channel/load_more",
+    ]);
     messageFetchShouldFail = true;
     await openDiscuss(chatId);
     await waitFor("button:text('Try again'):count(1)");

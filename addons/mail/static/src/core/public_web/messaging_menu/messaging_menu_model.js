@@ -46,7 +46,7 @@ export class MessagingMenu extends Record {
                 }
                 filter_id_by_tab_id_by_record_type[tab.recordType] ??= {};
                 filter_id_by_tab_id_by_record_type[tab.recordType][tab.id] =
-                    tab.defaultFilter?.id ?? null;
+                    tab.counterFilter?.id ?? null;
             }
             return { filter_id_by_tab_id_by_record_type };
         })

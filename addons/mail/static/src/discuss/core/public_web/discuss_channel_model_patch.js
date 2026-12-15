@@ -26,12 +26,14 @@ const discussChannelPatch = {
                 );
             },
         });
-        this.primaryMessagingMenuTab = this.computed(
-            () =>
-                // A context specific tab only exists within its context: it wins over the
-                // app wide tab claiming the same channel.
-                this.messagingMenuTabs.find((t) => !t.appWide) ?? this.messagingMenuTabs[0]
-        );
+        this.primaryMessagingMenuTab = this.computed(() => {
+            const tabs = this.messagingMenuTabs.filter((t) =>
+                t.notEq(this.store.messagingMenu?.allTab)
+            );
+            // A context specific tab only exists within its context: it wins over the
+            // app wide tab claiming the same channel.
+            return tabs.find((t) => !t.appWide) ?? tabs[0];
+        });
         this.messagingMenuTabsWithCounter = fields.Many("MessagingMenuTab", {
             inverse: "channelsWithCounter",
             /** @this {import("models").DiscussChannel} */
@@ -47,10 +49,10 @@ const discussChannelPatch = {
                 this.self_member_id.message_unread_counter) ||
             this.message_needaction_counter
         ) {
-            // A tab's counter reflects its default filter (when it has one), so only
-            // count toward tabs whose default filter this channel matches.
+            // A tab's counter reflects its counter filter (when it has one), so only
+            // count toward tabs whose counter filter this channel matches.
             return this.messagingMenuTabs.filter(
-                (t) => !t.defaultFilter || t.defaultFilter.includesChannel?.(this)
+                (t) => !t.counterFilter || t.counterFilter.includesChannel?.(this)
             );
         }
     },

@@ -96,6 +96,8 @@ export class MessagingMenuUIState extends Record {
      * during programmatic thread-to-tab synchronization.
      *
      * @param {import("models").MessagingMenuTab} tab
+     * @param {Object} [options]
+     * @param {boolean} [options.keepThread] Whether the selected thread stays unchanged.
      */
     selectTab(tab) {
         this.activeTab = tab;

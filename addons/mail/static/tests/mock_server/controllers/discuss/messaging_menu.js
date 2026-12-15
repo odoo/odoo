@@ -26,6 +26,8 @@ export const messagingMenuHelpers = {
                     ["notification_ids.res_partner_id", "=", env.user?.partner_id],
                     ["model", "!=", "discuss.channel"],
                 ];
+            case "all":
+                return [["self_member_id.is_pinned", "=", true]];
             case "chat":
                 return [
                     ["channel_type", "in", ["chat", "group"]],
@@ -57,6 +59,9 @@ export const messagingMenuHelpers = {
         }
     },
     _get_menu_tab_filter_domain(env, tab_id, filter_id) {
+        if (tab_id === "all" && filter_id.startsWith("all_hidden_types:")) {
+            return [["channel_type", "not in", filter_id.split(":")[1].split(",")]];
+        }
         if (tab_id === "notification" && filter_id === "notification_unread") {
             return [["needaction", "=", true]];
         }
