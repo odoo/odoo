@@ -1893,9 +1893,7 @@ class MrpProduction(models.Model):
         self.is_planned = False
 
     def _get_consumption_issues(self):
-        """Compare the quantity consumed of the components to and the expected quantity based on:
-           - the BoM if assigned
-           - the 'To Consume' amount if no BoM assigned.
+        """Compare the quantity consumed of the components and the expected quantity based on the 'To Consume' amount.
         :return: list of tuples (mo, product, uom, move [opt], consumed_qty, expected_qty) where the
                  qtys are in the uom of the move and the consumption quantity do not match the original BoM
                  or expected_qty amount (for MOs with no BoM)
@@ -1905,9 +1903,6 @@ class MrpProduction(models.Model):
         if self.env.context.get('skip_consumption', False):
             return issues
         for order in self:
-            # Static recordset to be populated with the lines of the flattened BoM so we know which moves are expected
-            # and which ones are foreign.
-            all_lines = self.env['mrp.bom.line']
             # Dynamic recordset of orphan lines to be processed as we remove matched lines.
             missing_lines = self.env['mrp.bom.line']
             if self.env.context.get('close_production') or order.picking_type_id.create_backorder == 'never':
@@ -1915,45 +1910,9 @@ class MrpProduction(models.Model):
             else:
                 qty_producing = order.qty_producing
             bomless_factor = qty_producing / order.product_qty
-            if order.bom_id:
-                bom_factor = qty_producing / order.bom_id.uom_id._compute_quantity(order.bom_id.product_qty, order.uom_id, round=False)
-                bom_factors = defaultdict(lambda: bom_factor)
-                # Flatten the BoM lines into only the ones that are supposed to correspond to moves in the MO (ie those
-                # of the current MO's BoM and of the components that are kits), stash the BoMs' normalised factors (the
-                # values expected after layers of UoM conversions).
-                for bom, data in order.bom_id.explode(order.bom_id.product_id, order.product_qty)[0]:
-                    if bom.type == 'phantom' or bom == order.bom_id:
-                        bom_factors[bom.id] = bom_factor * data['qty'] / data['original_qty']
-                        all_lines |= bom.bom_line_ids.filtered(lambda line:
-                            line.child_bom_id.type != 'phantom'
-                            and not line._skip_bom_line(order.product_id)
-                            and line.product_id.type == "consu"
-                        )
-                missing_lines = all_lines - order.move_raw_ids.bom_line_id
+
             for move in order.move_raw_ids:
-                # If there's no BoM, we simply rely on the quantity specified by the user.
-                if not order.bom_id:
-                    expected_qty = bomless_factor * move.product_uom_qty
-                # The extra moves could be originally added by the BoM (but later removed and readded) or completely
-                # foreign. If it's the former, we need to try some heuristics to match them with BoM lines with no
-                # corresponding moves. For now, we simply check whether the move has the same UoM and product id as
-                # the missing BoM line.
-                elif move.bom_line_id not in all_lines:
-                    for line in missing_lines:
-                        if line.product_id != move.product_id:
-                            continue
-                        if self.env.user.has_group('uom.group_uom') and line.uom_id != move.uom_id:
-                            continue
-                        expected_qty = line.uom_id._compute_quantity(
-                            line.product_qty * bom_factors[line.bom_id.id], move.uom_id)
-                        missing_lines -= line
-                        break
-                    # If we fail to match the move with a BoM line, it's most likely foreign.
-                    else:
-                        expected_qty = 0
-                elif line := move.bom_line_id:
-                    expected_qty = line.uom_id._compute_quantity(
-                        line.product_qty * bom_factors[line.bom_id.id], move.uom_id)
+                expected_qty = bomless_factor * move.product_uom_qty
                 picked_qty = sum(ml.uom_id._compute_quantity(ml.quantity, move.uom_id, round=False)
                     for ml in move.move_line_ids if ml.picked or not move._should_bypass_set_qty_producing())
                 if move.uom_id.compare(picked_qty, expected_qty):
@@ -1961,7 +1920,7 @@ class MrpProduction(models.Model):
             # Once we've matched every orphaned BoM line we could match with orphaned moves, we consider
             # the leftover BoM lines missing.
             for line in missing_lines:
-                expected_qty = line.product_qty * (bom_factors[line.bom_id.id] if order.bom_id else bomless_factor)
+                expected_qty = line.product_qty * bomless_factor
                 issues.append((order, line.product_id, line.uom_id, False, 0, expected_qty))
         return issues
 
