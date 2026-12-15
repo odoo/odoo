@@ -1967,7 +1967,7 @@ class SaleOrderLine(models.Model):
                 if "product_id" in values and values["product_id"] != line.product_id.id:
                     # tracking is meaningless if the product is changed as well.
                     continue
-                msg += Markup("<li> %s: <br/>") % line.product_id.display_name
+                msg += Markup("<li> %s: <br/>") % (line.product_id.display_name or line.name)
                 msg += self.env._(
                     "Ordered Quantity: %(old_qty)s -> %(new_qty)s",
                     old_qty=formatLang(self.env, line.product_uom_qty, dp="Product Unit"),
