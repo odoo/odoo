@@ -104,12 +104,12 @@ class IrAttachment(models.Model):
         return super()._valid_field_parameter(field, name) or name == 'allow_sudo_search'
 
     def _compute_res_name(self):
-        for attachment in self:
-            if attachment.res_model and attachment.res_id:
-                record = self.env[attachment.res_model].browse(attachment.res_id)
-                attachment.res_name = record.display_name
-            else:
-                attachment.res_name = False
+        linked = self.filtered(lambda attachment: attachment.res_model and attachment.res_id)
+        for res_model, attachments in linked.grouped('res_model').items():
+            names = {record.id: record.display_name for record in self.env[res_model].browse(attachments.mapped('res_id'))}
+            for attachment in attachments:
+                attachment.res_name = names[attachment.res_id]
+        (self - linked).res_name = False
 
     @api.model
     def _storage(self):
