@@ -76,5 +76,12 @@ class AccountTax(models.Model):
         help="减按征税标识",
     )
 
+    def _l10n_cn_edi_is_one_rate(self):
+        """One percentage tax, or a group of one reduced by the others (减按)."""
+        taxes = self.flatten_taxes_hierarchy()
+        return len(self) == 1 and len(taxes.filtered(lambda tax: tax.amount >= 0)) == 1 and set(taxes.mapped('amount_type')) == {'percent'}
+
     def _l10n_cn_edi_rate(self):
-        return f"{abs(self.amount) / 100.0:.8f}".rstrip('0').rstrip('.')
+        # A reduced rate's group shows the rate it reduces to.
+        amount = sum(self.flatten_taxes_hierarchy().mapped('amount'))
+        return f"{abs(amount) / 100.0:.8f}".rstrip('0').rstrip('.')
