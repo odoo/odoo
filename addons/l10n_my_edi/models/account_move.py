@@ -135,8 +135,6 @@ class AccountMove(models.Model):
 
     def button_request_cancel(self):
         # EXTENDS 'account'
-        super().button_request_cancel()
-
         active_myinvois_document = self._get_active_myinvois_document()
         if self._need_cancel_request() and active_myinvois_document:
             return active_myinvois_document.action_cancel_submission()
