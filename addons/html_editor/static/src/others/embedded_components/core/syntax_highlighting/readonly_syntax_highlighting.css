@@ -1,0 +1,32 @@
+pre[data-embedded="readonlySyntaxHighlighting"] {
+    position: relative;
+
+    .o_readonly_code {
+        display: block;
+        overflow-x: auto;
+    }
+
+    .o_readonly_code_copy {
+        position: absolute;
+        top: 0.25rem;
+        right: 0.25rem;
+        background-color: var(--gray-100);
+        line-height: 1;
+        opacity: 0;
+    }
+
+    &:hover .o_readonly_code_copy,
+    .o_readonly_code_copy:focus-visible {
+        opacity: 1;
+    }
+
+    @media (hover: none) {
+        .o_readonly_code_copy {
+            opacity: 1;
+        }
+        .o_readonly_code {
+            /* Keep the first line of code clear of the copy button. */
+            padding-right: 0.5rem;
+        }
+    }
+}
