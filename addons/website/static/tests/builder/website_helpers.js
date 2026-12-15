@@ -211,7 +211,6 @@ export async function setupWebsiteBuilder(
             iframe.contentDocument.body.innerHTML = bodyHTML;
             if (loadIframeBundles && loadAssetsFrontendJS) {
                 await waitFor("body[is-ready=true]", {
-                    timeout: 1000,
                     root: iframe.contentDocument,
                 });
             } else {
