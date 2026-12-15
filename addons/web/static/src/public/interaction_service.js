@@ -205,6 +205,9 @@ class InteractionService {
         this.roots = roots;
         if (el === this.el) {
             this.isActive = false;
+            // Owl keeps every app until it is destroyed
+            this.owlApp?.destroy();
+            this.owlApp = null;
         }
         for (const [interaction, error] of errors) {
             throw new Error(`Could not destroy interaction ${interaction}`, error);
