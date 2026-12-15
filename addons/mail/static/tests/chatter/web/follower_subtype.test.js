@@ -4,7 +4,7 @@ import {
     start,
     startServer,
 } from "@mail/../tests/mail_test_helpers";
-import { describe, test, waitFor } from "@odoo/hoot";
+import { describe, test, waitFor, waitForNone } from "@odoo/hoot";
 import { contains, serverState } from "@web/../tests/web_test_helpers";
 
 describe.current.tags("desktop");
@@ -238,4 +238,42 @@ test("'All Notifications' checkbox toggles every subtype and reflects partial se
     // selecting the last one checks it
     await contains(subtype(2)).click();
     await waitFor(`${all}:checked:not(:indeterminate):count(1)`);
+});
+
+test("'Update All' is only offered on one's own subscription", async () => {
+    const pyEnv = await startServer();
+    const childSubtypeId = pyEnv["mail.message.subtype"].create({
+        name: "Child Subtype",
+        res_model: "res.partner",
+    });
+    pyEnv["mail.message.subtype"].create({
+        name: "Parent Subtype",
+        parent_id: childSubtypeId,
+        relation_field: "parent_id",
+        res_model: "res.partner",
+    });
+    const parentId = pyEnv["res.partner"].create({ name: "Parent" });
+    const [threadId, otherId] = pyEnv["res.partner"].create([
+        { name: "Thread", parent_id: parentId },
+        { name: "Other" },
+    ]);
+    pyEnv["mail.followers"].create([
+        { partner_id: serverState.partnerId, res_model: "res.partner", res_id: threadId },
+        { partner_id: otherId, res_model: "res.partner", res_id: threadId },
+    ]);
+    await start();
+    await openFormView("res.partner", threadId);
+    await contains(".o-mail-Followers-button:enabled:count(1)").click();
+    await contains(
+        ".o-mail-FollowerList-unfollow [title='Edit Notification Preferences']:count(1)"
+    ).click();
+    await waitFor(".o-mail-FollowerSubtypeDialog a:text('Parent'):count(1)");
+    await waitFor(".modal-footer button:text('Update All'):count(1)");
+    await contains(".o-mail-FollowerSubtypeDialog button:text('Discard'):count(1)").click();
+    await contains(".o-mail-Followers-button:enabled:count(1)").click();
+    await contains(
+        ".o-mail-Follower:has(:text('Other')) [title='Edit Notification Preferences']:count(1)"
+    ).click();
+    await waitFor(".o-mail-FollowerSubtypeDialog a:text('Parent'):count(1)");
+    await waitForNone(".modal-footer button:text('Update All')");
 });
