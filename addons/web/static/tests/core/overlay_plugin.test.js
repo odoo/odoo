@@ -209,3 +209,141 @@ test("add() does not leak as a reactive dependency into an unrelated caller's ef
 
     cleanup();
 });
+
+test("layer stays below the overlays until raised", async () => {
+    await mountWithCleanup(MainComponentsContainer);
+    class MyComp extends Component {
+        static template = xml`<div class="overlayed" t-att-class="this.props.className"/>`;
+        props = useProps();
+    }
+    const plugin = getService(OverlayPlugin);
+    const remove1 = plugin.add(MyComp, { className: "o1" });
+    const layer = plugin.addLayer();
+    await animationFrame();
+    expect(layer.zIndex()).toBe(undefined);
+    expect(".o-overlay-item:has(.o1)").not.toHaveAttribute("style");
+
+    layer.raise();
+    await animationFrame();
+    expect(layer.zIndex()).toBe("calc(var(--o-bs-zindex-modal) + 1)");
+    expect(".o-overlay-item:has(.o1)").not.toHaveAttribute("style");
+
+    const remove2 = plugin.add(MyComp, { className: "o2" });
+    await animationFrame();
+    expect(".o-overlay-item:has(.o2)").toHaveAttribute(
+        "style",
+        "z-index: calc(var(--o-bs-zindex-modal) + 2);"
+    );
+
+    remove1();
+    await animationFrame();
+    expect(layer.zIndex()).toBe(undefined);
+    expect(".o-overlay-item:has(.o2)").not.toHaveAttribute("style");
+    remove2();
+    layer.remove();
+});
+
+test("raised layer returns below the overlays once all those below it are closed", async () => {
+    await mountWithCleanup(MainComponentsContainer);
+    class MyComp extends Component {
+        static template = xml`<div/>`;
+    }
+    const plugin = getService(OverlayPlugin);
+    const remove1 = plugin.add(MyComp, {});
+    const remove2 = plugin.add(MyComp, {});
+    const layer = plugin.addLayer();
+    layer.raise();
+    expect(layer.zIndex()).toBe("calc(var(--o-bs-zindex-modal) + 1)");
+
+    remove2();
+    await animationFrame();
+    expect(layer.zIndex()).toBe("calc(var(--o-bs-zindex-modal) + 1)");
+
+    remove1();
+    await animationFrame();
+    expect(layer.zIndex()).toBe(undefined);
+
+    plugin.add(MyComp, {});
+    await animationFrame();
+    expect(layer.zIndex()).toBe(undefined);
+    layer.remove();
+});
+
+test("raising a layer without open overlays leaves it below the next ones", async () => {
+    await mountWithCleanup(MainComponentsContainer);
+    class MyComp extends Component {
+        static template = xml`<div class="overlayed"/>`;
+    }
+    const plugin = getService(OverlayPlugin);
+    const layer = plugin.addLayer();
+    layer.raise();
+    plugin.add(MyComp, {});
+    await animationFrame();
+    expect(layer.zIndex()).toBe(undefined);
+    expect(".o-overlay-item").not.toHaveAttribute("style");
+    layer.remove();
+});
+
+test("overlays with a higher sequence stay above a raised layer", async () => {
+    await mountWithCleanup(MainComponentsContainer);
+    class MyComp extends Component {
+        static template = xml`<div class="overlayed" t-att-class="this.props.className"/>`;
+        props = useProps();
+    }
+    const plugin = getService(OverlayPlugin);
+    plugin.add(MyComp, { className: "o1" });
+    plugin.add(MyComp, { className: "o2" }, { sequence: 60 });
+    const layer = plugin.addLayer();
+    layer.raise();
+    await animationFrame();
+    expect(layer.zIndex()).toBe("calc(var(--o-bs-zindex-modal) + 1)");
+    expect(".o-overlay-item:has(.o1)").not.toHaveAttribute("style");
+    expect(".o-overlay-item:has(.o2)").toHaveAttribute(
+        "style",
+        "z-index: calc(var(--o-bs-zindex-modal) + 2);"
+    );
+    layer.remove();
+});
+
+test("raised layers interleave with the overlays in the order they were raised", async () => {
+    await mountWithCleanup(MainComponentsContainer);
+    class MyComp extends Component {
+        static template = xml`<div class="overlayed" t-att-class="this.props.className"/>`;
+        props = useProps();
+    }
+    const plugin = getService(OverlayPlugin);
+    const layerA = plugin.addLayer();
+    const layerB = plugin.addLayer();
+    plugin.add(MyComp, { className: "o1" });
+    layerA.raise();
+    plugin.add(MyComp, { className: "o2" });
+    layerB.raise();
+    plugin.add(MyComp, { className: "o3" });
+    await animationFrame();
+    expect(".o-overlay-item:has(.o1)").not.toHaveAttribute("style");
+    expect(layerA.zIndex()).toBe("calc(var(--o-bs-zindex-modal) + 1)");
+    expect(".o-overlay-item:has(.o2)").toHaveAttribute(
+        "style",
+        "z-index: calc(var(--o-bs-zindex-modal) + 2);"
+    );
+    expect(layerB.zIndex()).toBe("calc(var(--o-bs-zindex-modal) + 3)");
+    expect(".o-overlay-item:has(.o3)").toHaveAttribute(
+        "style",
+        "z-index: calc(var(--o-bs-zindex-modal) + 4);"
+    );
+
+    layerA.raise();
+    await animationFrame();
+    expect(layerB.zIndex()).toBe("calc(var(--o-bs-zindex-modal) + 1)");
+    expect(".o-overlay-item:has(.o3)").toHaveAttribute(
+        "style",
+        "z-index: calc(var(--o-bs-zindex-modal) + 2);"
+    );
+    expect(layerA.zIndex()).toBe("calc(var(--o-bs-zindex-modal) + 3)");
+
+    layerB.remove();
+    await animationFrame();
+    expect(".o-overlay-item:has(.o3)").not.toHaveAttribute("style");
+    expect(layerA.zIndex()).toBe("calc(var(--o-bs-zindex-modal) + 1)");
+    layerA.remove();
+});
