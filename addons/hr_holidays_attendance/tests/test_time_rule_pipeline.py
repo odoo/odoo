@@ -928,6 +928,40 @@ class TestTimeRulePipeline(TransactionCase):
                                msg="The deficit covers the 8 expected hours of the day")
         self.assertEqual(outputs.work_entry_type_id, gap_type)
 
+    @freeze_time('2022-12-13 06:00:00')  # yesterday = 2022-12-12 (Monday)
+    def test_deficit_rule_absence_day_of_employee_company(self):
+        """The rules of the employee's company apply, whatever the companies of the absence cron's environment."""
+        gap_type = self.env['hr.work.entry.type'].create({
+            'name': 'Under Time', 'code': 'DEFTEST', 'count_as': 'absence', 'requires_allocation': False,
+        })
+        other_company = self.env['res.company'].create({
+            'name': 'Other Company',
+            'resource_calendar_id': self.calendar.copy({'company_id': False}).id,
+        })
+        self.time_rule.write({
+            'threshold_operator': 'less_than',
+            'work_entry_type_id': gap_type.id,
+            'company_id': other_company.id,
+        })
+        employee = self.env['hr.employee'].create({
+            'name': 'Absent Employee Other Company',
+            'company_id': other_company.id,
+            'tz': 'UTC',
+            'work_entry_source': 'attendance',
+            'date_version': '2020-01-01',
+            'contract_date_start': '2020-01-01',
+            'wage': 3000,
+        })
+
+        self.env['hr.attendance'].with_context(allowed_company_ids=self.env.company.ids)._cron_absence_detection()
+
+        self.assertEqual(employee.attendance_ids.mapped('in_mode'), ['technical'])
+        outputs = self.env['hr.leave'].search([
+            ('employee_id', '=', employee.id),
+            ('time_rule_id', '=', self.time_rule.id),
+        ])
+        self.assertAlmostEqual(self._leaves_hours(outputs), 8.0, places=5)
+
     def test_deficit_rule_flexible_with_hours_target(self):
         """A flexible schedule with hours targets expects its average day, without hours: 4h worked
         out of 7.6h, the 3.6h missing follow the check out, as on a schedule by duration."""
