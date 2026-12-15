@@ -13,7 +13,7 @@ from unittest.mock import patch
 
 from odoo.addons.base.tests.test_ir_cron import CronMixinCase
 from odoo.addons.mass_mailing.tests.common import MassMailCommon
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.sql_db import Cursor
 from odoo.tests import Form, HttpCase, users, tagged
 from odoo.tools import mute_logger
@@ -527,6 +527,70 @@ class TestMassMailValues(MassMailCommon):
 
         mail_thread_attachments = mailing._get_mail_thread_data_attachments()
         self.assertSetEqual(set(mail_thread_attachments.ids), {png_duplicate_of_svg_attachment.id, original_png_attachment.id})
+
+    @users('user_marketing')
+    def test_mailing_send_body_out_of_sync(self):
+        """ Sending or scheduling a mailing whose content to send ('body_html')
+        is not synchronized with the edited content ('body_arch') is refused,
+        e.g. 'body_arch' was saved but 'body_html' was not computed because
+        the page was closed during the conversion. """
+        partner = self.env['res.partner'].create({'name': 'Test Partner', 'email': 'test.partner@example.com'})
+        mailing_values = {
+            'subject': 'some subject',
+            'mailing_model_id': self.env['ir.model']._get('res.partner').id,
+            'mailing_domain': [('id', '=', partner.id)],
+            'schedule_date': datetime(2023, 2, 17, 11, 0),
+        }
+        out_of_sync_mailing = self.env['mailing.mailing'].create([{
+            **mailing_values,
+            'body_arch': '<p>Hello</p>',
+            'body_html': '',
+        }])
+        for action in (
+            out_of_sync_mailing.action_launch,
+            out_of_sync_mailing.action_schedule,
+            out_of_sync_mailing.action_put_in_queue,
+            out_of_sync_mailing.action_send_mail,
+        ):
+            with self.subTest(body_html=out_of_sync_mailing.body_html, action=action.__name__):
+                with self.assertRaisesRegex(UserError, 'has not been fully processed'):
+                    action()
+                self.assertEqual(out_of_sync_mailing.state, 'draft')
+
+        out_of_sync_mailing.body_html = '<p>Hello</p>'
+        out_of_sync_mailing.action_put_in_queue()
+        self.assertEqual(out_of_sync_mailing['state'], 'in_queue')
+
+    @users('user_marketing')
+    @mute_logger('odoo.addons.mail.models.mail_mail', 'odoo.addons.mass_mailing.models.mailing')
+    def test_process_mailing_queue_body_out_of_sync(self):
+        """ Mailings in queue whose content to send ('body_html') is not
+        synchronized with the edited content ('body_arch') are not sent by the
+        cron, they are put back in draft instead. """
+        partner = self.env['res.partner'].create({'name': 'Test Partner', 'email': 'test.partner@example.com'})
+        mailings = self.env['mailing.mailing'].create([{
+            'subject': 'some subject',
+            'mailing_model_id': self.env['ir.model']._get('res.partner').id,
+            'mailing_domain': [('id', '=', partner.id)],
+            'body_arch': '<p>Hello</p>',
+            'body_html': body_html,
+            'schedule_date': datetime(2023, 2, 17, 11, 0),
+        } for body_html in ('', '<p>Hello</p>')])
+        # bypass the checks done when scheduling (e.g. content saved out of
+        # sync after the mailing was scheduled)
+        mailings.write({'state': 'in_queue'})
+        with self.mock_mail_gateway(mail_unlink_sent=False), self.enter_registry_test_mode():
+            self.env.ref('mass_mailing.ir_cron_mass_mailing_queue').sudo().method_direct_trigger()
+
+        out_of_sync_mailing, valid_mailing = mailings[0], mailings[1]
+        self.assertEqual(out_of_sync_mailing.state, 'draft')
+        self.assertFalse(out_of_sync_mailing.mailing_trace_ids)
+        self.assertTrue(out_of_sync_mailing.message_ids.filtered(
+            lambda message: 'was not fully processed' in message.body)
+        )
+        self.assertEqual(valid_mailing.state, 'done')
+        self.assertEqual(len(valid_mailing.mailing_trace_ids), 1)
+        self.assertEqual(len(self._mails), 1)
 
     @users('user_marketing')
     @mute_logger('odoo.addons.mail.models.mail_mail')
