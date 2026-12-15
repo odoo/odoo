@@ -46,6 +46,12 @@ export const mailPopoutService = {
          */
         const popouts = new Map();
 
+        function destroyRoot(popout) {
+            // Owl keeps every root until it is destroyed
+            popout.root?.destroy();
+            delete popout.root;
+        }
+
         /**
          * Reset the external window to its initial state:
          * - Reset the external window header from main window (for appropriate title and other meta data)
@@ -70,10 +76,7 @@ export const mailPopoutService = {
                 }
                 doc.body = doc.createElement("body");
             }
-            if (popout.root) {
-                popout.root.destroy();
-                delete popout.root;
-            }
+            destroyRoot(popout);
         }
 
         /**
@@ -85,6 +88,7 @@ export const mailPopoutService = {
                 const popout = popouts.get(id);
                 await new Promise((r) => setTimeout(r, POLL_CLOSE_WINDOW_TIMEOUT));
                 if (popout.externalWindow?.closed) {
+                    destroyRoot(popout);
                     const hooks = popout.hooks;
                     hooks?.afterPopoutClosed?.();
                     popout.externalWindow = null;
@@ -239,6 +243,15 @@ export const mailPopoutService = {
                  */
                 popout(component, props) {
                     return popout(id, component, props);
+                },
+
+                /**
+                 * Destroys the root of this popout instance and closes its window
+                 */
+                close() {
+                    const popout = popouts.get(id);
+                    destroyRoot(popout);
+                    popout.externalWindow?.close();
                 },
 
                 /**
