@@ -26,19 +26,19 @@ class TestCustomSnippet(TransactionCase):
         ResLang._activate_lang(parseltongue.code)
         website = self.env.ref('base.default_website')
         website.language_ids = [Command.link(parseltongue.id)]
-        data_name_attr = "Custom Text Block Test Translations"
-        data_name_attr2 = "Custom Title Test Translations"
+        data_custom_name_attr = "Custom Text Block Test Translations"
+        data_custom_name_attr2 = "Custom Title Test Translations"
         # Note that `s_custom_snippet` is supposed to be added by the JS when
         # sending a snippet arch to the `save_snippet` python method.
         # Adding it here to mimick the real flow, but at this point it really is
         # just a regular snippet.
         snippet_arch = f"""
-            <section class="s_text_block s_custom_snippet" data-name="{data_name_attr}">
+            <section class="s_text_block s_custom_snippet" data-custom-name="{data_custom_name_attr}">
                 <div class="custom_snippet_website_1">English Text</div>
             </section>
         """
         snippet_arch2 = f"""
-            <section class="s_title s_custom_snippet" data-name="{data_name_attr2}">
+            <section class="s_title s_custom_snippet" data-custom-name="{data_custom_name_attr2}">
                 <h1 class="custom_snippet_website_1">English Title</h1>
             </section>
         """
@@ -71,13 +71,13 @@ class TestCustomSnippet(TransactionCase):
             field='arch',
             resId=view1.id,
         ).save_snippet(
-            name=data_name_attr,
+            name=data_custom_name_attr,
             arch=snippet_arch,
             thumbnail_url='/website/static/src/img/snippets_thumbs/thumb_snippets_text.svg',
             snippet_key='s_text_block',
             template_key='website.snippets'
         )
-        custom_snippet_view = View.search([('name', '=', data_name_attr)], limit=1)
+        custom_snippet_view = View.search([('name', '=', data_custom_name_attr)], limit=1)
         self.assertIn(
             'Texte Francais',
             custom_snippet_view.with_context(lang=parseltongue.code).arch)
@@ -90,13 +90,13 @@ class TestCustomSnippet(TransactionCase):
             field='arch',
             resId=view1.id,
         ).save_snippet(
-            name=data_name_attr2,
+            name=data_custom_name_attr2,
             arch=snippet_arch2,
             thumbnail_url='/website/static/src/img/snippets_thumbs/thumb_snippets_text.svg',
             snippet_key='s_text_block',
             template_key='website.snippets'
         )
-        custom_snippet_view = View.search([('name', '=', data_name_attr2)], limit=1)
+        custom_snippet_view = View.search([('name', '=', data_custom_name_attr2)], limit=1)
         self.assertIn(
             'Titre Francais',
             custom_snippet_view.with_context(lang=parseltongue.code).arch)
@@ -227,13 +227,13 @@ class TestCustomSnippet(TransactionCase):
         ResLang._activate_lang(parseltongue.code)
         website = self.env.ref('base.default_website')
         website.language_ids = [Command.link(parseltongue.id)]
-        data_name_attr = "Custom Text Block Test Translations"
+        data_custom_name_attr = "Custom Text Block Test Translations"
         # Note that `s_custom_snippet` is supposed to be added by the JS when
         # sending a snippet arch to the `save_snippet` python method.
         # Adding it here to mimick the real flow, but at this point it really is
         # just a regular snippet.
         snippet_arch = f"""
-            <section class="s_text_block s_custom_snippet" data-name="{data_name_attr}">
+            <section class="s_text_block s_custom_snippet" data-custom-name="{data_custom_name_attr}">
                 <div class="custom_snippet_website_1">English Text</div>
             </section>
         """
@@ -264,13 +264,13 @@ class TestCustomSnippet(TransactionCase):
             field='arch',
             resId=view1.id,
         ).save_snippet(
-            name=data_name_attr,
+            name=data_custom_name_attr,
             arch=snippet_arch,
             thumbnail_url='/website/static/src/img/snippets_thumbs/thumb_snippets_text.svg',
             snippet_key='s_text_block',
             template_key='website.snippets'
         )
-        custom_snippet_view = View.search([('name', '=', data_name_attr)], limit=1)
+        custom_snippet_view = View.search([('name', '=', data_custom_name_attr)], limit=1)
         self.assertIn(
             'Texte Francais',
             custom_snippet_view.with_context(lang=parseltongue.code).arch)
