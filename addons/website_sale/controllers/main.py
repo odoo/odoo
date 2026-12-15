@@ -1002,7 +1002,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
 
         return request.redirect(redirect_url or SHOP_PATH)
 
-    @route("/shop/pricelist", type="http", auth="public", website=True, sitemap=False)
+    @route("/shop/pricelist", type="http", auth="public", website=True, sitemap=False, always_on=True)
     def pricelist(self, promo, **post):
         redirect = post.get("r", "/shop/cart")
         if promo:
@@ -1788,7 +1788,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
 
         return rendering_values
 
-    @route("/shop/confirmation/link_order", type="http", auth="user", sitemap=False, always_on=True)
+    @route("/shop/confirmation/link_order", type="http", auth="user", website=True, sitemap=False, always_on=True)
     def shop_confirmation_link_order(self):
         if sale_order_id := request.session.get("sale_last_order_id"):
             order_sudo = self.env["sale.order"].sudo().browse(sale_order_id).exists()
@@ -1813,7 +1813,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
 
         return request.redirect("/my")
 
-    @route(["/shop/print"], type="http", auth="public", website=True, sitemap=False)
+    @route(["/shop/print"], type="http", auth="public", website=True, sitemap=False, always_on=True)
     def print_saleorder(self, **_kwargs):
         sale_order_id = request.session.get("sale_last_order_id")
         if sale_order_id:
@@ -1833,7 +1833,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
             return request.make_response(pdf, headers=pdfhttpheaders)
         return request.redirect(SHOP_PATH)
 
-    @route(["/shop/print/invoice"], type="http", auth="public", website=True, sitemap=False)
+    @route(["/shop/print/invoice"], type="http", auth="public", website=True, sitemap=False, always_on=True)
     def print_invoice(self, **_kwargs):
         sale_order_id = request.session.get("sale_last_order_id")
         if sale_order_id:

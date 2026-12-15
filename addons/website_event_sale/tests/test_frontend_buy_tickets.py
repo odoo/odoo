@@ -282,6 +282,9 @@ class TestCheckoutRoutesAlwaysOn(HttpCase):
             '/shop/address',
             '/shop/payment',
             '/shop/confirmation',
+            '/shop/pricelist?promo=',  # discount-code form on the cart page
+            '/shop/print',  # print buttons on the confirmation page
+            '/shop/print/invoice',
         )
         for route in dependant_routes:
             res = self.url_open(route, allow_redirects=False)
