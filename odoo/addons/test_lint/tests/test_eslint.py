@@ -56,7 +56,8 @@ class TestESLint(LintCase):
         if not flat_config:
             # eslint 8.57 switches to flat config when the cwd has an eslint.config.* file
             env = {**os.environ, 'ESLINT_USE_FLAT_CONFIG': 'false'}
-        cmd = [eslint, '--no-ignore', *options, '-c', config_path] + files_to_check
+        # only report errors, warnings are meant for editors
+        cmd = [eslint, '--no-ignore', '--quiet', *options, '-c', config_path] + files_to_check
         process = subprocess.run(cmd, capture_output=True, encoding="utf-8", check=False, cwd=cwd, env=env)
         self.assertEqual(process.returncode, 0, msg=f"""
 stdout: {process.stdout}
