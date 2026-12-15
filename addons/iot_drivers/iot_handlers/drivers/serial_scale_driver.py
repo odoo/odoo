@@ -65,6 +65,7 @@ class ScaleDriver(SerialDriver):
     def _read_weight(self) -> float:
         """Asks for a new weight from the scale, checks if it is valid
         and, if it is, makes it the current value."""
+        self._connection.reset_input_buffer()
         self._connection.write(self._protocol.measureCommand + self._protocol.commandTerminator)
         answer = self._get_raw_response(self._connection)
         match = re.search(self._protocol.measureRegexp, answer)
