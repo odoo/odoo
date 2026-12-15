@@ -28,7 +28,7 @@ class AccountMoveLine(models.Model):
             if account_move.state != 'posted':
                 continue
             account_move = account_move.with_company(account_move.company_id)
-            locked = bool(account_move.company_id._get_lock_date_violations(account_move.date, purchase=False))
+            locked = bool(account_move.inalterable_hash or account_move.company_id._get_lock_date_violations(account_move.date, purchase=False))
             vals_list = account_move.with_context(cogs_origin_line_id=cogs_origin.id, cogs_invoice_line_ids=lines.ids)._get_cogs_lines_vals()
             for vals in vals_list:
                 cogs_line = lines.filtered(
