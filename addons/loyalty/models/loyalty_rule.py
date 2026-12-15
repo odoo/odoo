@@ -66,16 +66,15 @@ class LoyaltyRule(models.Model):
 
     product_ids = fields.Many2many(string="Products", comodel_name="product.product")
     product_category_id = fields.Many2one(
-        string="Categories", comodel_name="product.category", check_company=True
+        string="Category", comodel_name="product.category", check_company=True
     )
     product_tag_id = fields.Many2one(string="Product Tag", comodel_name="product.tag")
 
     reward_point_amount = fields.Float(string="Reward", default=1)
-    # Only used for program_id.applies_on == 'future'
     reward_point_split = fields.Boolean(
         string="Split per unit",
         help="Whether to separate reward coupons per matched unit, only applies to 'future'"
-        " programs and trigger mode per money spent or unit paid...",
+        " programs and trigger mode per money spent or unit paid.",
         default=False,
     )
     reward_point_name = fields.Char(related="program_id.portal_point_name", readonly=True)
@@ -110,14 +109,21 @@ class LoyaltyRule(models.Model):
         allow this.
         """
         for rule in self:
-            # TODO(loti): use program_id.is_nominative instead? (not the same though). True if
-            # ewallet or loyalty card (both). Why not future loyalty cards?
-            if rule.reward_point_split and (
-                rule.program_id.applies_on == "both" or rule.program_id.program_type == "ewallet"
-            ):
-                raise ValidationError(
-                    rule.env._("Split per unit is not allowed for Loyalty and eWallet programs.")
-                )
+            if rule.reward_point_split:
+                if rule.program_type in ["loyalty", "ewallet"]:
+                    raise ValidationError(
+                        rule.env._(
+                            "Split per unit is not allowed for Loyalty and eWallet programs."
+                        )
+                    )
+                if rule.reward_point_mode == "order" or rule.program_id.applies_on != "future":
+                    raise ValidationError(
+                        rule.env._(
+                            "Split per unit is only allowed for rules that award points per"
+                            " money spent or per unit paid, and programs that apply on"
+                            " future orders."
+                        )
+                    )
 
     @api.constrains("code", "active")
     def _constrains_code_unique(self):

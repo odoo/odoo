@@ -21,13 +21,8 @@ class BasePartnerMergeAutomaticWizard(models.TransientModel):
             LoyaltyCard._read_group(
                 domain=Domain.AND([
                     [("partner_id", "in", src_partners.ids)],
-                    Domain.OR([
-                        [("program_id.applies_on", "=", "both")],
-                        Domain.AND([
-                            [("program_id.program_type", "in", ("ewallet", "loyalty"))],
-                            [("program_id.applies_on", "=", "future")],
-                        ]),
-                    ]),
+                    [("program_id.program_type", "in", ("ewallet", "loyalty"))],
+                    [("program_id.applies_on", "!=", "current")],
                 ]),
                 groupby=["program_id"],
                 aggregates=["id:recordset"],
