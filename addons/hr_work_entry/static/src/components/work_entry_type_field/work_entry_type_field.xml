@@ -10,6 +10,8 @@
             <t t-if="this.m2oProps.value !== false">
                 <t t-call="hr_work_entry.WorkEntryType" data="this.workEntryTypeData"/>
             </t>
+            <span t-elif="this.props.readonly and this.defaultName()" class="text-muted text-nowrap"
+                  t-out="this.defaultName()"/>
             <Many2One t-props="this.m2oProps" cssClass="'w-100'">
                 <t t-set-slot="autoCompleteItem" t-slot-scope="autoCompleteItemScope">
                     <div class="o_avatar_many2x_autocomplete d-flex align-items-center">
