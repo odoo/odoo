@@ -552,9 +552,16 @@ class TestAccountMoveSendCommon(AccountTestInvoicingCommon):
         cls.partner_a.email = "partner_a@tsointsoin"
         cls.partner_b.email = "partner_b@tsointsoin"
 
+    def _get_mail_attachments_widget_sent(self, mail_attachments_widget):
+        """ Filter out the attachments only proposed in the dropdown of the wizard ('skip'), as
+        other modules may add some.
+        """
+        return [values for values in mail_attachments_widget or [] if not values.get('skip')]
+
     def _assert_mail_attachments_widget(self, wizard, expected_values_list):
-        self.assertEqual(len(wizard.mail_attachments_widget), len(expected_values_list))
-        for values, expected_values in zip(wizard.mail_attachments_widget, expected_values_list):
+        mail_attachments_widget = self._get_mail_attachments_widget_sent(wizard.mail_attachments_widget)
+        self.assertEqual(len(mail_attachments_widget), len(expected_values_list))
+        for values, expected_values in zip(mail_attachments_widget, expected_values_list):
             try:
                 int(values['id'])
                 check_id_needed = True
@@ -1321,6 +1328,7 @@ class TestAccountMoveSend(TestAccountMoveSendCommon):
         self.assertFalse(invoice.invoice_pdf_report_file)
         wizard = self.create_send_and_print(invoice, sending_methods=[])
         self.assertFalse(wizard.sending_methods)
+        self.assertEqual(wizard.generated_document_checkboxes['pdf'], {'label': 'PDF', 'checked': True, 'readonly': True})
         wizard.action_send_and_print()
         self.assertTrue(invoice.is_move_sent)
         self.assertTrue(invoice.invoice_pdf_report_file)
@@ -1344,6 +1352,7 @@ class TestAccountMoveSend(TestAccountMoveSendCommon):
             'mail_attachments_widget': [{'id': 'placeholder_INV_2019_00001.pdf', 'name': 'INV_2019_00001.pdf', 'mimetype': 'application/pdf', 'placeholder': True}],
         }
         results = wizard._get_sending_settings()
+        results['mail_attachments_widget'] = self._get_mail_attachments_widget_sent(results['mail_attachments_widget'])
         self.assertDictEqual(results, expected_results)
 
     def test_pdf_report_id(self):
