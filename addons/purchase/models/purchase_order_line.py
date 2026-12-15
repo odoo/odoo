@@ -515,7 +515,6 @@ class PurchaseOrderLine(models.Model):
                             line.name = display_names[vendors.ids.index(line.selected_seller_id.id)] + line.name[len(display_name):]
                         break
 
-            supplier_taxes = line.product_id.supplier_taxes_id._filter_taxes_by_company(line.company_id)
             # If not seller, use the standard price. It needs a proper currency conversion.
             if not line.selected_seller_id:
                 unavailable_seller = line.product_id.seller_ids.filtered(
@@ -525,39 +524,10 @@ class PurchaseOrderLine(models.Model):
                     # the line has already one to avoid to override unit price set manually.
                     continue
                 line.discount = 0
-                po_line_uom = line.uom_id or line.product_id.uom_id
-                price_unit = line.env['account.tax']._fix_tax_included_price_company(
-                    line.product_id.uom_id._compute_price(line.product_id.standard_price, po_line_uom),
-                    supplier_taxes,
-                    line.tax_ids,
-                    line.company_id,
-                    document_tax_mode=line.document_tax_mode,
-                )
-                price_unit = line.product_id.cost_currency_id._convert(
-                    price_unit,
-                    line.currency_id,
-                    line.company_id,
-                    line.date_order or fields.Date.context_today(line),
-                    False
-                )
-                line._reset_price_unit(line.product_id._adapt_price_unit_to_document_tax_mode(
-                    price_unit,
-                    supplier_taxes,
-                    line.uom_id,
-                    line.document_tax_mode,
-                    ),
-                )
+                line._reset_price_unit(line._get_reset_price_unit())
 
             elif line.selected_seller_id:
-                price_unit = line.env['account.tax']._fix_tax_included_price_company(line.selected_seller_id.price, supplier_taxes, line.tax_ids, line.company_id, document_tax_mode=line.document_tax_mode) if line.selected_seller_id else 0.0
-                price_unit = line.selected_seller_id.currency_id._convert(price_unit, line.currency_id, line.company_id, line.date_order or fields.Date.context_today(line), False)
-                line._reset_price_unit(line.product_id._adapt_price_unit_to_document_tax_mode(
-                    line.selected_seller_id.uom_id._compute_price(price_unit, line.uom_id),
-                    supplier_taxes,
-                    line.uom_id,
-                    line.document_tax_mode,
-                    ),
-                )
+                line._reset_price_unit(line._get_reset_price_unit())
                 line.discount = line.selected_seller_id.discount or 0.0
 
     def _reset_price_unit(self, price_unit):
@@ -566,6 +536,50 @@ class PurchaseOrderLine(models.Model):
             'price_unit': price_unit,
             'technical_price_unit': price_unit,
         })
+
+    def _get_reset_price_unit(self):
+        self.ensure_one()
+        line = self
+        supplier_taxes = line.product_id.supplier_taxes_id._filter_taxes_by_company(line.company_id)
+        if not line.selected_seller_id:
+            po_line_uom = line.uom_id or line.product_id.uom_id
+            price_unit = line.env['account.tax']._fix_tax_included_price_company(
+                line.product_id.uom_id._compute_price(line.product_id.standard_price, po_line_uom),
+                supplier_taxes,
+                line.tax_ids,
+                line.company_id,
+                document_tax_mode=line.document_tax_mode,
+            )
+            price_unit = line.product_id.cost_currency_id._convert(
+                price_unit,
+                line.currency_id,
+                line.company_id,
+                line.date_order or fields.Date.context_today(line),
+                False
+            )
+            return line.product_id._adapt_price_unit_to_document_tax_mode(
+                price_unit,
+                supplier_taxes,
+                line.uom_id,
+                line.document_tax_mode,
+            )
+
+        price_unit = line.env['account.tax']._fix_tax_included_price_company(line.selected_seller_id.price, supplier_taxes, line.tax_ids, line.company_id, document_tax_mode=line.document_tax_mode) if line.selected_seller_id else 0.0
+        price_unit = line.selected_seller_id.currency_id._convert(price_unit, line.currency_id, line.company_id, line.date_order or fields.Date.context_today(line), False)
+        return line.product_id._adapt_price_unit_to_document_tax_mode(
+            line.selected_seller_id.uom_id._compute_price(price_unit, line.uom_id),
+            supplier_taxes,
+            line.uom_id,
+            line.document_tax_mode,
+        )
+
+    def _update_technical_price_unit_after_tax_mode_change(self):
+        """Re-align the technical price on the catalog price in the new tax mode, so that a kept
+        price differing from it is seen as manual and not converted by a later quantity change."""
+        for line in self:
+            if line.display_type or not line.product_id or line.is_downpayment:
+                continue
+            line.technical_price_unit = line._get_reset_price_unit()
 
     @api.depends('product_id')
     def _compute_translated_product_name(self):

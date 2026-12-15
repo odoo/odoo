@@ -470,6 +470,15 @@ class PurchaseOrder(models.Model):
     def write(self, vals):
         if vals.get('state') == 'purchase':
             self.filtered(lambda po: po.state != 'purchase')._check_approval_allowed()
+        if 'document_tax_mode' in vals:
+            # Switch the mode first, so the kept prices are flagged before any line change
+            vals = dict(vals)
+            tax_mode = vals.pop('document_tax_mode')
+            orders_to_switch = self.filtered(lambda po: po.document_tax_mode != tax_mode)
+            super().write({'document_tax_mode': tax_mode})
+            orders_to_switch.order_line._update_technical_price_unit_after_tax_mode_change()
+            if not vals:
+                return True
         return super().write(vals)
 
     @api.ondelete(at_uninstall=False)
@@ -545,6 +554,10 @@ class PurchaseOrder(models.Model):
             if not order.document_tax_mode:
                 company = order.company_id or self.env.company
                 order.document_tax_mode = company.account_price_include
+
+    @api.onchange('document_tax_mode')
+    def _onchange_document_tax_mode(self):
+        self.order_line._update_technical_price_unit_after_tax_mode_change()
 
     # ------------------------------------------------------------
     # MAIL.THREAD
