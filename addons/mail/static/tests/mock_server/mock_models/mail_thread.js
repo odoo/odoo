@@ -609,6 +609,11 @@ export class MailThread extends models.ServerModel {
         return false;
     }
 
+    _store_model_name_fields(res) {
+        res.attr("modelName", () => this.env[this._name]._description ?? this._name);
+        res.attr("display_name");
+    }
+
     _store_thread_fields(res, { request_list = [] } = {}) {
         /** @type {import("mock_models").IrAttachment} */
         const IrAttachment = this.env["ir.attachment"];
