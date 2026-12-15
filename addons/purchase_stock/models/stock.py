@@ -50,6 +50,12 @@ class StockPicking(models.Model):
             domain &= Domain('state', '=', 'purchase')
         return domain
 
+    @api.model
+    def _get_order_reference_date_field(self, model):
+        if model == 'purchase.order':
+            return 'date_order'
+        return super()._get_order_reference_date_field(model)
+
     def _get_order_reference(self):
         return self.purchase_id[:1] or super()._get_order_reference()
 

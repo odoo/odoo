@@ -2,12 +2,17 @@ import { Component, t, useProps } from "@odoo/owl";
 import { AutoComplete } from "@web/core/autocomplete/autocomplete";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
+import { useBus, useService } from "@web/core/utils/hooks";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 
 /**
- * Reference field listing at once the sales, purchase and manufacturing
- * orders (any model of the reference field selection), grouped by model.
+ * Source Document widget (char field) that also links the transfer to an order.
+ *
+ * - Free text can still be encoded: it is saved in the char field and unlinks
+ *   the order, if any.
+ * - The dropdown lists at once the sales, purchase and manufacturing orders
+ *   (the selection of the `referenceField` reference field), grouped by model.
+ *   Selecting one sets the char field to its name and the reference field to it.
  */
 export class OrderReferenceField extends Component {
     static template = "stock.OrderReferenceField";
@@ -15,11 +20,13 @@ export class OrderReferenceField extends Component {
     props = useProps({
         ...standardFieldProps,
         placeholder: t.string().optional(),
+        referenceField: t.string(),
     });
 
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
+        this.pendingText = undefined;
         this.sources = [
             {
                 placeholder: _t("Loading..."),
@@ -27,14 +34,18 @@ export class OrderReferenceField extends Component {
                 optionSlot: "option",
             },
         ];
+        const { bus } = this.props.record.model;
+        // Commit the typed text if the record is saved while the input still has the focus
+        useBus(bus, "NEED_LOCAL_CHANGES", ({ detail }) => detail.proms.push(this.commitText()));
+        useBus(bus, "WILL_SAVE_URGENTLY", () => this.commitText());
     }
 
-    get value() {
-        return this.props.record.data[this.props.name];
+    get text() {
+        return this.props.record.data[this.props.name] || "";
     }
 
-    get displayName() {
-        return this.value ? this.value.displayName : "";
+    get reference() {
+        return this.props.record.data[this.props.referenceField];
     }
 
     async loadOptions(request) {
@@ -58,31 +69,60 @@ export class OrderReferenceField extends Component {
             for (const record of group.records) {
                 options.push({
                     label: record.display_name,
-                    data: { partner: record.partner },
-                    onSelect: () => this.update(group.model, record),
+                    data: { partner: record.partner, date: record.date },
+                    onSelect: () => this.selectOrder(group.model, record),
                 });
             }
         }
         if (!options.length) {
-            options.push({ label: _t("No order found") });
+            options.push({ label: _t("No order found: the text is kept as is") });
         }
         return options;
     }
 
-    update(resModel, record) {
+    selectOrder(resModel, record) {
+        this.pendingText = undefined;
         this.props.record.update({
-            [this.props.name]: { resModel, resId: record.id, displayName: record.display_name },
+            [this.props.name]: record.display_name,
+            [this.props.referenceField]: {
+                resModel,
+                resId: record.id,
+                displayName: record.display_name,
+            },
         });
     }
 
-    onChange({ inputValue }) {
-        if (!inputValue) {
-            this.props.record.update({ [this.props.name]: false });
+    async setText(text) {
+        this.pendingText = undefined;
+        if (text === this.text) {
+            return;
+        }
+        // Free text: the transfer is not linked to an order anymore.
+        const changes = { [this.props.name]: text };
+        if (this.reference) {
+            changes[this.props.referenceField] = false;
+        }
+        await this.props.record.update(changes);
+    }
+
+    commitText() {
+        if (this.pendingText !== undefined) {
+            return this.setText(this.pendingText);
         }
     }
 
-    async openRecord() {
-        const { resModel, resId } = this.value;
+    onInput({ inputValue }) {
+        this.pendingText = inputValue;
+    }
+
+    onChange({ inputValue, isOptionSelected }) {
+        if (!isOptionSelected) {
+            this.setText(inputValue);
+        }
+    }
+
+    async openOrder() {
+        const { resModel, resId } = this.reference;
         if (!this.props.readonly && !(await this.props.record.save())) {
             return;
         }
@@ -98,9 +138,23 @@ export class OrderReferenceField extends Component {
 
 export const orderReferenceField = {
     component: OrderReferenceField,
-    displayName: _t("Order Reference"),
-    supportedTypes: ["reference"],
-    extractProps: ({ placeholder }) => ({ placeholder }),
+    displayName: _t("Source Document / Order"),
+    supportedOptions: [
+        {
+            label: _t("Order reference field"),
+            name: "reference_field",
+            type: "field",
+            availableTypes: ["reference"],
+        },
+    ],
+    supportedTypes: ["char"],
+    fieldDependencies: ({ options }) => [
+        { name: options.reference_field || "order_reference", type: "reference" },
+    ],
+    extractProps: ({ options, placeholder }) => ({
+        placeholder,
+        referenceField: options.reference_field || "order_reference",
+    }),
 };
 
 registry.category("fields").add("order_reference", orderReferenceField);

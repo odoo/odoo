@@ -42,6 +42,11 @@ class StockPicking(models.Model):
         return sorted(self._get_order_reference_models(), key=lambda model: model != preferred)
 
     @api.model
+    def _get_order_reference_date_field(self, model):
+        """ Date of the orders of `model`: the most recent orders are listed first. """
+        return 'create_date'
+
+    @api.model
     def _selection_order_reference(self):
         return [
             (model, self.env['ir.model']._get(model).name)
@@ -84,10 +89,11 @@ class StockPicking(models.Model):
 
     @api.model
     def search_order_references(self, name='', picking_type_code=False, partner_id=False, company_id=False, limit=7):
-        """ Called by the `order_reference` widget: search the orders of every
-        reference model at once.
+        """ Called by the `order_reference` widget (Source Document): search the
+        orders of every reference model at once. Orders of the transfer contact
+        come first, then the other ones, the most recent first in both cases.
 
-        :return: list of {'model', 'label', 'records': [{'id', 'display_name', 'partner'}]}
+        :return: list of {'model', 'label', 'records': [{'id', 'display_name', 'partner', 'date'}]}
         """
         res = []
         labels = dict(self._selection_order_reference())
@@ -98,13 +104,14 @@ class StockPicking(models.Model):
             domain = self._get_order_reference_domain(model, picking_type_code, partner_id, company_id)
             if name:
                 domain &= Domain('display_name', 'ilike', name)
+            date_field = self._get_order_reference_date_field(model)
+            order = f'{date_field} desc, id desc'
             records = Model.browse()
             if partner_id and 'partner_id' in Model._fields:
-                # Orders of the picking partner first
                 partner = self.env['res.partner'].browse(partner_id).commercial_partner_id
-                records = Model.search(domain & Domain('partner_id', 'child_of', partner.id), limit=limit)
+                records = Model.search(domain & Domain('partner_id', 'child_of', partner.id), order=order, limit=limit)
             if len(records) < limit:
-                records |= Model.search(domain & Domain('id', 'not in', records.ids), limit=limit - len(records))
+                records |= Model.search(domain & Domain('id', 'not in', records.ids), order=order, limit=limit - len(records))
             res.append({
                 'model': model,
                 'label': labels.get(model, model),
@@ -112,6 +119,7 @@ class StockPicking(models.Model):
                     'id': record.id,
                     'display_name': record.display_name,
                     'partner': 'partner_id' in record._fields and record.partner_id.display_name or '',
+                    'date': record[date_field] and fields.Date.to_string(fields.Datetime.context_timestamp(self, record[date_field])) or '',
                 } for record in records],
             })
         return res

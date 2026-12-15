@@ -239,6 +239,12 @@ class StockPickingOrderReference(models.Model):
             domain &= Domain('state', '!=', 'cancel')
         return domain
 
+    @api.model
+    def _get_order_reference_date_field(self, model):
+        if model == 'mrp.production':
+            return 'date_start'
+        return super()._get_order_reference_date_field(model)
+
     def _get_order_reference(self):
         return super()._get_order_reference() or self.sudo().move_ids.production_group_id.production_ids[:1].sudo(False)
 
