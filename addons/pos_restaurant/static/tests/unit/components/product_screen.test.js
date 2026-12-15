@@ -286,6 +286,36 @@ test("lines of a deleted course stay visible", async () => {
     expect(".orderline:contains('TEST 2')").toHaveCount(1);
 });
 
+test("Course timer: displays and updates durations only for fired courses", async () => {
+    const store = await setupPosEnv();
+    const order = store.addNewOrder();
+    const course1 = store.addCourse();
+    const course2 = store.addCourse();
+    const course3 = store.addCourse();
+
+    store.markCourseFired(course1);
+    await advanceTime(60.5 * 60_000); // course 1 lasts 1h00m30s
+    store.markCourseFired(course2);
+    await advanceTime(15 * 60_000);
+
+    await mountWithCleanup(ProductScreen, { props: { orderUuid: order.uuid } });
+    await waitFor(".order-course-name");
+
+    const getDurations = () =>
+        [...document.querySelectorAll(".order-course-name span.ms-auto:not(.text-bg-info)")].map(
+            (el) => el.textContent.trim()
+        );
+
+    expect(getDurations()).toEqual(["1h", "15'"]);
+
+    await advanceTime(60_000);
+    expect(getDurations()).toEqual(["1h", "16'"]);
+
+    store.markCourseFired(course3);
+    await advanceTime(60_000);
+    expect(getDurations()).toEqual(["1h", "16'", "1'"]);
+});
+
 test("set default preset for floating order", async () => {
     const store = await setupPosEnv();
     store.config.available_preset_ids = [1, 2, 3];

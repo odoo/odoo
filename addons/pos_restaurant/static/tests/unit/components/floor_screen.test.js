@@ -1,4 +1,4 @@
-import { test, expect, animationFrame } from "@odoo/hoot";
+import { test, expect, animationFrame, advanceTime } from "@odoo/hoot";
 import { queryOne, waitFor } from "@odoo/hoot-dom";
 import { Component, proxy, xml } from "@odoo/owl";
 import { patch } from "@web/core/utils/patch";
@@ -17,11 +17,19 @@ test("timer badge shows duration on floor screen table", async () => {
     const table = store.models["restaurant.table"].get(4);
     const order = store.addNewOrder({ table_id: table });
     order.create_date = DateTime.now().minus({ minutes: 15 });
+    const course1 = store.addCourse();
+    const course2 = store.addCourse();
     await mountWithCleanup(FloorScreen);
-    await waitFor(`.o_fp_table[data-table_id="${table.id}"] .table-timer-badge`);
-    expect(
-        queryOne(`.o_fp_table[data-table_id="${table.id}"] .table-timer-badge`).textContent.trim()
-    ).toBe("15'");
+    const badge = `.o_fp_table[data-table_id="${table.id}"] .table-timer-badge`;
+    await waitFor(badge);
+    expect(queryOne(badge).textContent.trim()).toBe("15'");
+
+    // Once fired, counts from the earliest fired course, not the first one
+    store.markCourseFired(course2);
+    await advanceTime(10 * 60_000);
+    store.markCourseFired(course1);
+    await advanceTime(60_000);
+    expect(queryOne(badge).textContent.trim()).toBe("11'");
 });
 
 test("floor plan unmounted before the background image is loaded", async () => {

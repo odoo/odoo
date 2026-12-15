@@ -1,4 +1,5 @@
-import { Component, useProps, t } from "@odoo/owl";
+import { Component, useProps, t, usePlugin } from "@odoo/owl";
+import { IntervalPlugin } from "@point_of_sale/app/plugins/interval_plugin";
 import { RestaurantOrderCourse } from "@pos_restaurant/app/models/restaurant_order_course";
 
 export class OrderCourse extends Component {
@@ -9,8 +10,18 @@ export class OrderCourse extends Component {
         slots: t.object().optional(),
     });
 
+    setup() {
+        super.setup();
+        this.interval = usePlugin(IntervalPlugin);
+        this.duration = this.interval.watch(() => this.course.getDuration(), 60_000);
+    }
+
     get course() {
         return this.props.course;
+    }
+
+    get isLive() {
+        return this.course.latestFiredCourse?.uuid === this.course.uuid;
     }
 
     get comboSortedLines() {

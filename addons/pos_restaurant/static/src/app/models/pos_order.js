@@ -154,6 +154,11 @@ patch(PosOrder.prototype, {
             return a.index - b.index;
         });
     },
+    get firedCourses() {
+        return this.course_ids
+            .filter((course) => course.fired_date)
+            .sort((a, b) => a.fired_date - b.fired_date);
+    },
     get isTippedAfterPayment() {
         if (
             this.state === "paid" &&
