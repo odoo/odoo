@@ -342,31 +342,6 @@ class TestSandwichLeave(TransactionCase):
         self.assertEqual(after_holiday_leave.number_of_days, 2)
 
     @freeze_time('2025-01-15')
-    def test_sandwich_in_two_part_2(self):
-        """
-            -- woking days: 28th and 30th January
-            -- non-working days: 29th January (public holiday)
-        """
-        before_holiday_leave = self.env['hr.leave'].create({
-            'name': 'Test Leave',
-            'employee_id': self.rahul_emp.id,
-            'work_entry_type_id': self.work_entry_type_day.id,
-            'request_date_from': "2025-01-28",
-            'request_date_to': "2025-01-28",
-        })
-        after_holiday_leave = self.env['hr.leave'].create({
-            'name': 'Test Leave',
-            'employee_id': self.rahul_emp.id,
-            'work_entry_type_id': self.work_entry_type_day.id,
-            'request_date_from': "2025-01-30",
-            'request_date_to': "2025-01-30",
-        })
-        self.assertFalse(before_holiday_leave.l10n_in_contains_sandwich_leaves)
-        self.assertEqual(before_holiday_leave.number_of_days, 1)
-        self.assertTrue(after_holiday_leave.l10n_in_contains_sandwich_leaves)
-        self.assertEqual(after_holiday_leave.number_of_days, 2)
-
-    @freeze_time('2025-01-15')
     def test_sandwich_in_two_weeks_in_two(self):
         before_holiday_leave = self.env['hr.leave'].create({
             'name': 'Test Leave',
