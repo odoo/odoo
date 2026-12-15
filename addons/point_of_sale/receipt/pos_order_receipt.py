@@ -409,7 +409,7 @@ class PosOrderReceipt(models.AbstractModel):
             if not has_prepa_category:
                 continue
 
-            quantity = orderline.prep_line_ids.quantity - orderline.prep_line_ids.cancelled
+            quantity = sum(prep_line.quantity - prep_line.cancelled for prep_line in orderline.prep_line_ids)
             if self.env.context.get('reprint_preparation_receipt'):
                 quantity = 0
 

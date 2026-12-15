@@ -16,7 +16,9 @@ async function mountConfirmationPage(mode) {
     store.selectedOrderUuid = order.uuid;
     store.calls = [];
     store.ticketPrinter.printOrderReceipt = async () => ({ successful: true });
-    store.ticketPrinter.printOrderChanges = async () => store.calls.push("printOrderChanges");
+    store.ticketPrinter.getOrderChangePrinters = (order) => [`printers of ${order.uuid}`];
+    store.ticketPrinter.printOrderChanges = async ({ order, printers }) =>
+        store.calls.push({ order: order.uuid, printers });
     const comp = await mountWithCleanup(ConfirmationPage, {
         props: { orderAccessToken: order.access_token, screenMode: "pay" },
     });
@@ -25,9 +27,10 @@ async function mountConfirmationPage(mode) {
 }
 
 describe("preparation tickets", () => {
-    test("kiosk prints them once the order is confirmed", async () => {
+    test("kiosk prints them once the order is confirmed, on its order change printers", async () => {
         const { store } = await mountConfirmationPage("kiosk");
-        expect(store.calls).toEqual(["printOrderChanges"]);
+        const orderUuid = store.selectedOrderUuid;
+        expect(store.calls).toEqual([{ order: orderUuid, printers: [`printers of ${orderUuid}`] }]);
     });
 
     test("mobile never prints them", async () => {

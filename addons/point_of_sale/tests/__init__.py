@@ -16,6 +16,7 @@ from . import test_pos_basic_config
 from . import test_pos_products_with_tax
 from . import test_pos_margin
 from . import test_pos_other_currency_config
+from . import test_pos_planned_preparation
 from . import test_report_pos_order
 from . import test_report_session
 from . import test_res_config_settings

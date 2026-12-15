@@ -106,7 +106,12 @@ export class ConfirmationPage extends Component {
         }
 
         const order = this.confirmedOrder;
-        await this.selfOrder.ticketPrinter.printOrderChanges({ order, webFallback: false });
+        const ticketPrinter = this.selfOrder.ticketPrinter;
+        await ticketPrinter.printOrderChanges({
+            order,
+            printers: ticketPrinter.getOrderChangePrinters(order),
+            webFallback: false,
+        });
     }
 
     async printOrder() {

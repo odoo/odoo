@@ -18,6 +18,24 @@ const { DateTime } = luxon;
 
 definePosModels();
 
+/**
+ * Prints each ticket as its data, through the given print, so the test reads what each
+ * printer got.
+ */
+function stubPrinting(store, { print, showPrinterErrorDialog = () => {} }) {
+    patchWithCleanup(store.ticketPrinter, {
+        async generateIframe(template, ticket) {
+            return ticket;
+        },
+        setIframeSizeFromPrinter() {},
+        async generateImage(ticket) {
+            return ticket;
+        },
+        print,
+        showPrinterErrorDialog,
+    });
+}
+
 describe("pos_store.js", () => {
     test("setTip", async () => {
         const store = await setupPosEnv();
@@ -97,15 +115,17 @@ describe("pos_store.js", () => {
 
         expect(order.hasChange).toBe(true);
 
-        let printCalled = false;
-        store.printChanges = async () => {
-            printCalled = true;
-            return true;
-        };
+        const printedOn = [];
+        stubPrinting(store, {
+            async print({ printer }) {
+                printedOn.push(printer.name);
+                return { successful: true };
+            },
+        });
 
         await store.sendOrderInPreparation(order);
 
-        expect(printCalled).toBe(false);
+        expect(printedOn).toEqual([]);
         expect(order.hasChange).toBe(false);
     });
 
@@ -127,14 +147,7 @@ describe("pos_store.js", () => {
         const printed = [];
         let barFailures = 1;
         let retry;
-        patchWithCleanup(store.ticketPrinter, {
-            async generateIframe(template, ticket) {
-                return ticket;
-            },
-            setIframeSizeFromPrinter() {},
-            async generateImage(ticket) {
-                return ticket;
-            },
+        stubPrinting(store, {
             async print({ printer, image }) {
                 if (printer === bar && barFailures-- > 0) {
                     return { successful: false, message: { body: "Bar is not reachable" } };
@@ -163,6 +176,105 @@ describe("pos_store.js", () => {
         expect(printed).toEqual(["Kitchen: 3 TEST", "Bar: 2 TEST 2"]);
     });
 
+    test("sendOrderInPreparation syncs a planned order, even when nothing is printed", async () => {
+        const store = await setupPosEnv();
+        const order = await getFilledOrder(store);
+        order.preset_id = store.models["pos.preset"].get(2); // Time slot preset, 20 minutes interval
+        patchWithCleanup(store, {
+            async syncAllOrders({ orders }) {
+                expect.step(orders.map((order) => order.uuid));
+            },
+        });
+
+        order.preset_time = DateTime.now().plus({ minutes: 15 });
+        await store.sendOrderInPreparation(order, { byPassPrint: true });
+        expect.verifySteps([]);
+
+        order.preset_time = DateTime.now().plus({ hours: 1 });
+        await store.sendOrderInPreparation(order, { byPassPrint: true });
+        expect.verifySteps([[order.uuid]]);
+    });
+
+    test("warn about the planned orders whose preparation time came", async () => {
+        const store = await setupPosEnv();
+        const notifications = [];
+        patchWithCleanup(store.notification, {
+            add(message, options) {
+                notifications.push({ message: message.toString(), buttons: options.buttons });
+                return () => expect.step(`closed: ${message}`);
+            },
+        });
+        patchWithCleanup(store.soundEffects, {
+            play(name, { loop }) {
+                expect.step(`play: ${name}${loop ? " (loop)" : ""}`);
+            },
+            stop(name) {
+                expect.step(`stop: ${name}`);
+            },
+        });
+        patchWithCleanup(store.data, {
+            async call(model, method, args) {
+                expect.step(`${model}.${method}(${args})`);
+            },
+        });
+        const openedScreens = [];
+        patchWithCleanup(store, {
+            navigate(screen, props) {
+                openedScreens.push({ screen, props });
+            },
+        });
+        const bob = {
+            id: 41,
+            uuid: "uuid-bob",
+            name: "Bob",
+            pos_reference: "Order 0001",
+            is_draft: true,
+        };
+        const twelve = {
+            id: 42,
+            uuid: "uuid-12",
+            name: "12",
+            pos_reference: "Order 0002",
+            is_draft: false,
+        };
+        const { method: onPlannedPreparationsDue } = store.data.channels.find(
+            ({ channel }) => channel === "PLANNED_PREPARATIONS_DUE"
+        );
+
+        onPlannedPreparationsDue({ orders: [bob, twelve] });
+        onPlannedPreparationsDue({ orders: [bob] });
+        expect.verifySteps(["play: order-receive-tone (loop)"]);
+        expect(notifications.map(({ message }) => message)).toEqual([
+            "Order Bob must be prepared now.",
+            "Order 12 must be prepared now.",
+        ]);
+
+        const openTicketScreen = (filter, { uuid, pos_reference }) => ({
+            screen: "TicketScreen",
+            props: {
+                stateOverride: {
+                    filter,
+                    search: { fieldName: "RECEIPT_NUMBER", searchTerm: pos_reference },
+                    selectedOrderUuid: uuid,
+                },
+            },
+        });
+        const [bobNotification, twelveNotification] = notifications;
+        bobNotification.buttons[0].onClick();
+        twelveNotification.buttons[0].onClick();
+        expect.verifySteps([
+            "stop: order-receive-tone",
+            "closed: Order Bob must be prepared now.",
+            "pos.order.snooze_notification(41)",
+            "closed: Order 12 must be prepared now.",
+            "pos.order.snooze_notification(42)",
+        ]);
+        expect(openedScreens).toEqual([
+            openTicketScreen("ACTIVE_ORDERS", bob),
+            openTicketScreen("SYNCED", twelve),
+        ]);
+    });
+
     test("reprintOrderChanges preserves the reprint data when retrying", async () => {
         const store = await setupPosEnv();
         const printer = store.models["pos.printer"].get(1);
@@ -175,14 +287,7 @@ describe("pos_store.js", () => {
         const printedLines = [];
         let printAttempts = 0;
         let retry;
-        patch(store.ticketPrinter, {
-            async generateIframe(template, ticket) {
-                return ticket;
-            },
-            setIframeSizeFromPrinter() {},
-            async generateImage(ticket) {
-                return ticket;
-            },
+        stubPrinting(store, {
             async print({ image }) {
                 printAttempts++;
                 printedLines.push(

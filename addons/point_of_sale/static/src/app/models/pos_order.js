@@ -134,6 +134,22 @@ export class PosOrder extends PosOrderAccounting {
         return this.formatDateOrTime("preset_time", "date");
     }
 
+    /**
+     * When the order must start being prepared: one slot interval before its time.
+     * Same as the python _get_preparation_time.
+     */
+    getPreparationTime() {
+        if (!this.preset_id?.use_timing || !this.preset_time?.isValid) {
+            return false;
+        }
+        return this.preset_time.minus({ minutes: this.preset_id.interval_time });
+    }
+
+    isPreparationPlanned() {
+        const preparationTime = this.getPreparationTime();
+        return Boolean(preparationTime && preparationTime > DateTime.now());
+    }
+
     get isFutureDate() {
         return this.preset_time?.startOf("day") > DateTime.now().startOf("day");
     }
