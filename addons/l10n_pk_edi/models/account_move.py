@@ -252,7 +252,7 @@ class AccountMove(models.Model):
 
             item_payload = {
                 'hsCode': self._l10n_pk_edi_format_hs_code(product.hs_code),
-                'productDescription': (line.name or product.display_name or '').replace('\n', ' ')[:200],
+                'productDescription': (line.label or '').replace('\n', ' ')[:200],
                 'rate': rate,
                 'uoM': uom_code_selection.get(line.product_uom_id.l10n_pk_edi_uom_code or FBR_UOM_CODE_OTHERS, "Others"),
                 'quantity': json_float_round(line.quantity, 4),

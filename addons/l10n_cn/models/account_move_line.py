@@ -125,7 +125,7 @@ class AccountMoveLine(models.Model):
 
             line_vals.append(
                 move._prepare_l10n_cn_output_vat_offset_line_vals(
-                    line.name,
+                    line.label,
                     line.l10n_cn_output_vat_offset_account_id,
                     balance=-total_balance if is_credit_note else total_balance,
                 ),
@@ -134,7 +134,7 @@ class AccountMoveLine(models.Model):
             for account, balance in account_balances.items():
                 line_vals.append(
                     move._prepare_l10n_cn_output_vat_offset_line_vals(
-                        line.name,
+                        line.label,
                         account,
                         balance=balance if is_credit_note else -balance,
                     ),

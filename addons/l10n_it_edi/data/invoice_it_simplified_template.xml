@@ -5,10 +5,7 @@
             <t t-set="it_values" t-value="base_line['it_values']"/>
             <t t-set="line" t-value="base_line['record']"/>
             <DatiBeniServizi>
-                <Descrizione>
-                    <t t-out="format_alphanumeric(line.name, 1000)"/>
-                    <t t-if="not line.name" t-out="'NO NAME'"/>
-                </Descrizione>
+                <Descrizione t-out="format_alphanumeric(it_values['descrizione'], 1000)"/>
                 <Importo t-out="format_monetary(line.price_total, currency)"/>
                 <DatiIVA>
                     <Imposta t-out="format_monetary(line.price_total - line.price_subtotal, currency)"/>

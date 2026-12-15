@@ -251,18 +251,18 @@ class AccountMove(models.Model):
                     if luxury_group and non_luxury_group and {luxury_group, non_luxury_group}.issubset(line_tax_groups):
                         err_messages.append(_(
                             "Invoice %(inv)s: line '%(line)s' contains both Luxury-Goods and Non-Luxury-Goods taxes.",
-                            inv=move.name or '', line=line.product_id.display_name or '')
+                            inv=move.name or '', line=line.label or '')
                         )
                     if non_luxury_group and stlg_group and {non_luxury_group, stlg_group}.issubset(line_tax_groups):
                         err_messages.append(_(
                             "Invoice %(inv)s: line '%(line)s' contains both Non-Luxury-Goods and STLG taxes.",
-                            inv=move.name or '', line=line.product_id.display_name or '')
+                            inv=move.name or '', line=line.label or '')
                         )
                     if stlg_group and stlg_group in line_tax_groups:
                         if not (luxury_group and luxury_group in line_tax_groups):
                             err_messages.append(_(
                                 "Invoice %(inv)s: line '%(line)s' has STLG tax but missing the required Luxury-Goods tax.",
-                                inv=move.name or '', line=line.product_id.display_name or '')
+                                inv=move.name or '', line=line.label or '')
                             )
                     for tax in line.tax_ids:
                         if ((hasattr(tax, 'amount') and float(tax.amount) == 0.0) or (tax.tax_group_id in {zero_group, exempt_group})):

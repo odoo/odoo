@@ -3666,7 +3666,7 @@ class AccountMove(models.Model):
                     'move_id': move.id,
                     'account_id': line.account_id.id,
                     'display_type': 'non_deductible_product',
-                    'name': line.name,
+                    'name': line.label,
                     'balance': -1 * non_deductible_base,
                     'amount_currency': -1 * non_deductible_base_currency,
                     'tax_ids': [Command.set(line.tax_ids.filtered(lambda tax: tax.amount_type != 'fixed').ids)],

@@ -1199,7 +1199,7 @@ class PosSession(models.Model):
             base_line = data['metadata'].get('base_line')
             balance = sign * base_line['tax_details']['total_excluded'] if base_line else 0.0
             reverse_move_lines.append(Command.create({
-                'name': _("Reversal of %s", vals['name']),
+                'name': _("Reversal of %s", vals['name']) if vals.get('name') else _("Reversal"),
                 'product_id': vals.get('product_id'),
                 'account_id': vals['account_id'],
                 'partner_id': original_move.commercial_partner_id.id,

@@ -52,7 +52,7 @@ class AccountAccruedOrdersWizard(models.TransientModel):
         label = _(
             '%(order)s - %(order_line)s; %(quantity_billed)s Billed, %(quantity_received)s Received at %(unit_price)s each',
             order=order.display_name,
-            order_line=ellipsis(order_line.name or product.name, 20),
+            order_line=ellipsis(order_line.label, 20),
             quantity_billed=quantity_billed,
             quantity_received=quantity_received,
             unit_price=formatLang(self.env, price_unit, currency_obj=order.currency_id),
@@ -71,7 +71,7 @@ class AccountAccruedOrdersWizard(models.TransientModel):
             product = order_line.product_id.with_company(order.company_id)
             if product.is_storable and product.valuation == 'real_time':
                 continue
-            order_line_label = ellipsis(order_line.name or product.name, 20)
+            order_line_label = ellipsis(order_line.label, 20)
             qty_to_bill, price_unit = self._get_purchase_accrual_qty_and_price_unit(order_line, accrual_entry_date)
             amount, amount_currency, label = self._get_purchase_accrual_amounts_and_label(order_line, qty_to_bill, price_unit)
 

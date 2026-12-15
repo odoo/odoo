@@ -41,7 +41,7 @@ class AccountAccruedOrdersWizard(models.TransientModel):
         return _(
             '%(order)s - %(order_line)s; %(quantity_invoiced)s Invoiced, %(quantity_delivered)s Delivered at %(unit_price)s each',
             order=order_line.order_id.display_name,
-            order_line=ellipsis(order_line.name or order_line.product_id.name, 20),
+            order_line=ellipsis(order_line.label, 20),
             quantity_invoiced=quantity_invoiced,
             quantity_delivered=quantity_delivered,
             unit_price=formatLang(self.env, price_unit, currency_obj=currency),

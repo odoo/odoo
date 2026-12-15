@@ -3745,7 +3745,7 @@ class AccountMoveLine(models.Model):
                 amount = -self.balance * distribution / 100.0
             distribution_on_each_plan[account.root_plan_id] = distribution_plan
             account_field_values[account.plan_id._column_name()] = account.id
-        default_name = self.name or (self.ref or '/' + ' -- ' + (self.partner_id and self.partner_id.name or '/'))
+        default_name = self.label or (self.ref or '/' + ' -- ' + (self.partner_id and self.partner_id.name or '/'))
         return {
             'name': default_name,
             'date': self.date,
