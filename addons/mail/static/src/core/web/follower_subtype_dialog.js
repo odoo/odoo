@@ -35,30 +35,11 @@ export class FollowerSubtypeDialog extends Component {
         });
     }
 
-    get areAllSubtypesSelected() {
-        return this.subtypes().every((subtype) => subtype.in(this.props.follower.subtype_ids));
-    }
-
-    get areSomeSubtypesSelected() {
-        return this.subtypes().some((subtype) => subtype.in(this.props.follower.subtype_ids));
-    }
-
     /** Name of the follower, followed by their email when set. */
     followerLabel() {
         const { displayName, partner_id } = this.props.follower;
         const email = partner_id.displayEmail;
         return email ? `${displayName} (${email})` : displayName;
-    }
-
-    /** @param {Event} ev */
-    onChangeAllCheckbox(ev) {
-        for (const subtype of this.subtypes()) {
-            if (ev.target.checked) {
-                this.props.follower.subtype_ids.add(subtype);
-            } else {
-                this.props.follower.subtype_ids.delete(subtype);
-            }
-        }
     }
 
     /**
