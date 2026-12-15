@@ -385,6 +385,39 @@ class TestTimeRuleAllocationLog(TransactionCase):
         alloc.invalidate_recordset()
         self.assertAlmostEqual(alloc.number_of_days, 3 / 8, places=5)
 
+    def test_day_undertime_cron_shared_type_without_output_type(self):
+        self._make_rule(work_entry_type_id=False)
+        self._make_deficit_rule(self.env['hr.work.entry.type'], work_entry_type_id=False)
+        alloc = self._make_deficit_allocation(days=2.0)
+
+        with freeze_time('2022-12-12 20:00:00'):
+            self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 19))
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 2 + 3 / 8, places=5)
+
+        with freeze_time('2022-12-13 01:00:00'):
+            self.env['hr.attendance']._cron_process_day_undertime_rules()
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 2 + 3 / 8, places=5)
+
+    def test_week_cron_keeps_daily_credit_without_output_type(self):
+        week_type = self.env['hr.work.entry.type'].create({'name': 'Week OT', 'code': 'WOTNOWET'})
+        self._make_rule(work_entry_type_id=False)
+        self._make_rule(
+            name='Week', working_hours_mode='week', expected_hours=60, calendar_source=False,
+            work_entry_type_id=week_type.id, leave_compensation_rate=0.0, allocation_type_id=False,
+        )
+
+        with freeze_time('2022-12-12 20:00:00'):
+            self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 19))
+        alloc = self._alloc()
+        self.assertAlmostEqual(alloc.number_of_days, 3 / 8, places=5)
+
+        with freeze_time('2022-12-19 01:00:00'):
+            self.env['hr.attendance']._cron_process_week_time_rules()
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 3 / 8, places=5)
+
     def test_rule_on_output_type_does_not_accumulate_credit(self):
         tag_type = self.env['hr.work.entry.type'].create({
             'name': 'Tag Comp', 'code': 'TAGCOMP',

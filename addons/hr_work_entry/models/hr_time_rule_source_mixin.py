@@ -296,10 +296,12 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
 
     @api.model
     def _cron_process_day_undertime_rules(self):
-        """Cron: evaluate the daily ``less_than`` (undertime) rules on yesterday's records.
+        """Cron: evaluate the daily rules on yesterday's records.
 
         Undertime of the current day cannot be known while the day runs, so it is not
-        evaluated on write. A day without any source record produces no deficit.
+        evaluated on write. A day without any source record produces no deficit. The
+        ``exceed`` rules run again too, as on a write of a past day, so that the results
+        they gave on these records are produced again.
         """
         assert 'employee_id' in self._fields
         yesterday = date.today() - timedelta(days=1)
@@ -309,7 +311,7 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
         if not sources:
             return
         affected = [(s.employee_id, s[s._time_rule_span_start_field], s[s._time_rule_span_end_field]) for s in sources]
-        self._process_time_rules_for(affected, rule_period='day', rule_operator='less_than')
+        self._process_time_rules_for(affected, rule_period='day')
 
     @api.model
     def _cron_process_week_time_rules(self):
