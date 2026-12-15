@@ -955,7 +955,7 @@ class ForumPost(models.Model):
     def _search_render_results(self, fetch_fields, mapping, icon, limit):
         results_data = super()._search_render_results(fetch_fields, mapping, icon, limit)
         for post, data in zip(self, results_data):
-            data['search_item_metadata'] = post.create_uid.name
+            data['created_by'] = post.create_uid.name
             data['tag_ids'] = post.tag_ids.read(['name'])
             data['image_url'] = self.env['website'].image_url(post.create_uid, 'avatar_128')
         return results_data
