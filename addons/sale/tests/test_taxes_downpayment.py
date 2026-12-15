@@ -1269,6 +1269,22 @@ class TestTaxesDownPaymentSale(TestTaxCommonSale, TestTaxesDownPayment):
             {'balance': 240.0},
         ])
 
+    def test_downpayment_fixed_amount_with_mixed_early_payment_discount(self):
+        """
+        Test that a fixed amount down payment invoice is of that amount when the payment term
+        always reduces the tax by its early payment discount
+        """
+        payment_term = self.env.ref('account.account_payment_term_30days_early_discount')
+        payment_term.early_pay_discount_computation = 'mixed'
+        so = self._create_sale_order_one_line(product_id=self.product_a, payment_term_id=payment_term)
+
+        dp_invoice = self._create_down_payment_invoice(so, 'fixed', 114.70)
+        self.assertRecordValues(dp_invoice, [{
+            'amount_untaxed': 100.0,
+            'amount_tax': 14.70,
+            'amount_total': 114.70,
+        }])
+
     def _test_unit_price_sync_in_down_payment_with_distributed_rounding(self, line_a_values, line_b_values, line_c_values):
         """
         Test that the unit price is based on the final subtotal when the subtotal is adapted
