@@ -424,3 +424,35 @@ class TestLotSerial(TestStockCommon):
         default_lot_sequence = self.env.ref('stock.sequence_production_lots')
         product_a.invalidate_recordset()
         self.assertEqual(product_a.lot_sequence_id, default_lot_sequence)
+
+    def test_autoprint_lot_labels_without_format(self):
+        """A picking type set to auto-print lot labels without any label format
+        must not break the validation of its pickings."""
+        self.env.user.group_ids |= self.env.ref('stock.group_production_lot')
+        self.picking_type_out.write({'auto_print_lot_labels': True, 'lot_label_format': False})
+        lot = self.env['stock.lot'].create({
+            'name': 'LOT-AUTOPRINT',
+            'product_id': self.productA.id,
+            'company_id': self.env.company.id,
+        })
+        picking = self.env['stock.picking'].create({
+            'picking_type_id': self.picking_type_out.id,
+            'location_id': self.stock_location.id,
+            'location_dest_id': self.customer_location.id,
+            'move_ids': [Command.create({
+                'product_id': self.productA.id,
+                'product_uom_qty': 1,
+                'location_id': self.stock_location.id,
+                'location_dest_id': self.customer_location.id,
+            })],
+        })
+        self.env['stock.move.line'].create({
+            'move_id': picking.move_ids.id,
+            'picking_id': picking.id,
+            'product_id': self.productA.id,
+            'quantity': 1,
+            'lot_id': lot.id,
+            'location_id': self.stock_location.id,
+            'location_dest_id': self.customer_location.id,
+        })
+        self.assertEqual(picking._get_autoprint_report_actions(), [])

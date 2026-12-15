@@ -1949,7 +1949,7 @@ class StockPicking(models.Model):
             if action:
                 report_actions.append(clean_action(action, self.env))
         if self.env.user.has_group('stock.group_production_lot'):
-            pickings_print_lot_label = self.filtered(lambda p: p.picking_type_id.auto_print_lot_labels and p.move_line_ids.lot_id)
+            pickings_print_lot_label = self.filtered(lambda p: p.picking_type_id.auto_print_lot_labels and p.picking_type_id.lot_label_format and p.move_line_ids.lot_id)
             pickings_by_print_formats = pickings_print_lot_label.grouped(lambda p: p.picking_type_id.lot_label_format)
             for print_format in pickings_print_lot_label.picking_type_id.mapped("lot_label_format"):
                 pickings = pickings_by_print_formats.get(print_format)
