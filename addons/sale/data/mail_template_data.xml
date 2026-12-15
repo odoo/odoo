@@ -345,6 +345,29 @@
                                     </tr>
                                 </table>
                             </t>
+                            <t
+                                t-set="cash_rounding_amount"
+                                t-value="object.tax_totals.get('cash_rounding_base_amount_currency')"
+                            />
+                            <table
+                                t-if="cash_rounding_amount"
+                                width="100%"
+                                style="max-width: 590px; font-size: 14px; border-spacing: 0px; white-space: nowrap;"
+                                role="presentation"
+                            >
+                                <tr>
+                                    <td style="width: 20%; padding-bottom: 8px;" align="left">
+                                        Rounding
+                                    </td>
+                                    <td
+                                        t-out="format_amount(cash_rounding_amount, object.currency_id) or ''"
+                                        style="width: 80%; padding-bottom: 8px;"
+                                        align="right"
+                                    >
+                                        $ 0.00
+                                    </td>
+                                </tr>
+                            </table>
                             <table width="100%" style="max-width: 590px; font-size: 14px; border-spacing: 0px; white-space: nowrap;" role="presentation">
                                 <tr>
                                     <td style="width: 20%; padding-top: 4px; border-top: 1px solid #343a40; opacity: 0.9;" align="left"><strong>Total</strong></td>

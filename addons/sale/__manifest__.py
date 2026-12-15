@@ -51,11 +51,7 @@ This module contains all the common features of Sales Management and eCommerce.
         "security/ir.access.csv",
         "data/sale_tutorial.xml",
     ],
-    "demo": [
-        "data/product_demo.xml",
-        "data/product_pricelist_demo.xml",
-        "data/sale_demo.xml",
-    ],
+    "demo": ["data/product_demo.xml", "data/product_pricelist_demo.xml", "data/sale_demo.xml"],
     "assets": {
         "web.assets_backend": [
             "sale/static/src/scss/sale_onboarding.css",
@@ -83,6 +79,7 @@ This module contains all the common features of Sales Management and eCommerce.
             "sale/static/src/js/sale_line_number/*",
             "sale/static/src/js/sale_order_line_field/*",
             "sale/static/src/js/section_line_record/*",
+            "sale/static/src/js/tax_totals/*",
             "sale/static/src/js/tours/sale.js",
             "sale/static/src/js/upload_rfq_cog_menu/*",
             "sale/static/src/js/sale_product_mixin.js",
