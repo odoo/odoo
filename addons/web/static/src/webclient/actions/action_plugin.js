@@ -969,6 +969,7 @@ export function useActionManager(router = _router) {
                 bus.trigger("WEBCLIENT:LOAD_DEFAULT_APP");
             }
         };
+        controller.config.onLoadError = () => _recoverFromControllerError(controller);
         controller.config.isReloadingController = controller === controllerStack.at(-1);
 
         class ControllerComponent extends Component {
@@ -1037,29 +1038,7 @@ export function useActionManager(router = _router) {
                     removeDialogFn?.();
                     return;
                 }
-                const index = controllerStack.findIndex((ct) => ct.jsId === controller.jsId);
-                if (index > 0) {
-                    // The error occurred while rendering an existing controller,
-                    // so go back to the previous controller, of the current faulty one.
-                    // This occurs when clicking on a breadcrumbs.
-                    return _restore(controllerStack[index - 1].jsId, { keepDialogs: true });
-                }
-                if (index === 0) {
-                    // No previous controller to restore, so do nothing but display the error
-                    return;
-                }
-                const lastController = controllerStack.at(-1);
-                if (lastController) {
-                    if (lastController.jsId !== controller.jsId) {
-                        // the error occurred while rendering a new controller,
-                        // so go back to the last non faulty controller
-                        // (the error will be shown anyway as the promise
-                        // has been rejected)
-                        return _restore(lastController.jsId, { keepDialogs: true });
-                    }
-                } else {
-                    bus.trigger("ACTION_MANAGER:UPDATE", {});
-                }
+                return _recoverFromControllerError(controller);
             }
             onMounted() {
                 if (action.target === "new") {
@@ -1799,6 +1778,38 @@ export function useActionManager(router = _router) {
             index = index > -1 ? index : controllerStack.length;
         }
         await _updateUI(newController, { newWindow, index });
+    }
+
+    /**
+     * Brings the action container back to an unbroken state after the given
+     * controller failed to render or to load its data.
+     *
+     * @param {Object} controller
+     */
+    function _recoverFromControllerError(controller) {
+        const index = controllerStack.findIndex((ct) => ct.jsId === controller.jsId);
+        if (index > 0) {
+            // The error occurred while rendering an existing controller,
+            // so go back to the previous controller, of the current faulty one.
+            // This occurs when clicking on a breadcrumbs.
+            return _restore(controllerStack[index - 1].jsId, { keepDialogs: true });
+        }
+        if (index === 0) {
+            // No previous controller to restore, so do nothing but display the error
+            return;
+        }
+        const lastController = controllerStack.at(-1);
+        if (lastController) {
+            if (lastController.jsId !== controller.jsId) {
+                // the error occurred while rendering a new controller,
+                // so go back to the last non faulty controller
+                // (the error will be shown anyway as the promise
+                // has been rejected)
+                return _restore(lastController.jsId, { keepDialogs: true });
+            }
+        } else {
+            bus.trigger("ACTION_MANAGER:UPDATE", {});
+        }
     }
 
     /**
