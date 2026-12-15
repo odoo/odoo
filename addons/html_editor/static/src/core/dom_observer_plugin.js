@@ -116,9 +116,7 @@ export const EDITOR_MUTATION_TYPES = /** @type {const} */ ({
 
 /**
  * @typedef { Object } DomObserverHistoryChanges
- * @property { SerializedMutation } mutations one mutation per item: the
- *     observer stages them by batch, then `stage_history_data_overrides`
- *     flattens the final staged data.
+ * @property { SerializedMutation } mutations
  */
 
 export class DomObserverPlugin extends Plugin {
@@ -152,20 +150,6 @@ export class DomObserverPlugin extends Plugin {
                         })),
             },
         }),
-        /**
-         * The mutations are staged by batch (see `stageMutations`): stage each
-         * of them as an item. Staging a mutation comes back here, but as it
-         * isn't a batch, the history stages it.
-         */
-        stage_history_data_overrides: (id, data, { isApplied }) => {
-            const isBatchOfMutations = id === "mutations" && Array.isArray(data);
-            if (isBatchOfMutations) {
-                for (const mutation of data) {
-                    this.dependencies.history.stage(id, mutation, { isApplied });
-                }
-                return true;
-            }
-        },
         // The commits created by replays hold what replaying the mutations did
         // rather than a copy of them (see `replayMutations`), so that redoing
         // restores the content as it was right before the undo, including
@@ -398,7 +382,9 @@ export class DomObserverPlugin extends Plugin {
         if (!serializedMutations.length || (this.replays.length && !this.isReplayRecorded)) {
             return [];
         }
-        this.dependencies.history.stage("mutations", serializedMutations, { isApplied: true });
+        for (const mutation of serializedMutations) {
+            this.dependencies.history.stage("mutations", mutation, { isApplied: true });
+        }
         if (this.shouldAnnounceMutations()) {
             // The changes made by the handlers respond to the announced ones,
             // rather than being new.

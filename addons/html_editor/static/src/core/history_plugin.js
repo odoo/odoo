@@ -85,12 +85,6 @@ import { _t } from "@web/core/l10n/translation";
  *
  * @typedef { ((
  *     id: HistoryChangesId,
- *     data: unknown,
- *     options: { isApplied: boolean }
- * ) => true | undefined)[] } stage_history_data_overrides
- *
- * @typedef { ((
- *     id: HistoryChangesId,
  *     data: HistoryChanges[HistoryChangesId],
  *     options: { isRecorded: boolean }
  * ) => true | undefined)[] } apply_history_data_overrides
@@ -381,9 +375,6 @@ export class HistoryPlugin extends Plugin {
      * @returns {unknown} the return value of the property's `apply` method, if called.
      */
     stage(id, data, { isApplied = false } = {}) {
-        if (this.delegateTo("stage_history_data_overrides", id, data, { isApplied })) {
-            return;
-        }
         const changesProperty = this.changesProperties.get(id);
         if (changesProperty || this.stateProperties.has(id)) {
             try {
