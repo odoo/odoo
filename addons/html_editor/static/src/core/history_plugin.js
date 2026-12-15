@@ -314,7 +314,7 @@ export class HistoryPlugin extends Plugin {
         // is truly accessible when executing the `onChange` callback. It is
         // useful for external components if they execute `can(Undo|Redo)`.
         const commit = this.createCommit(HISTORY_COMMIT_TYPES.STANDARD, {
-            is_batchable: false, // possibly overridden by `initialHeaders`
+            batchable: false, // possibly overridden by `initialHeaders`
             ...initialHeaders,
         });
         return this.appendCommit(commit);
@@ -734,7 +734,7 @@ export class HistoryPlugin extends Plugin {
             this.revertedCommits.add(reversedCommit.id);
             this.appendCommit(
                 this.createCommit(type, {
-                    is_batchable: reversedCommit.headers.is_batchable,
+                    batchable: reversedCommit.headers.batchable,
                     timestamp: reversedCommit.headers.timestamp,
                     related_commit_id: reversedCommit.id,
                 })
@@ -844,7 +844,7 @@ export class HistoryPlugin extends Plugin {
     canCommitsBeBatched(index1, index2) {
         const commit1 = this.commits[index1];
         const commit2 = this.commits[index2];
-        if (!commit1.headers.is_batchable || !commit2.headers.is_batchable) {
+        if (!commit1.headers.batchable || !commit2.headers.batchable) {
             return false;
         }
         // Keep only if close enough in time.
@@ -1145,7 +1145,7 @@ export class HistoryPlugin extends Plugin {
  * } & (
  *   T extends "savePoint" | "restore" | "stash"
  *     ? {}
- *     : { is_batchable: boolean }
+ *     : { batchable: boolean }
  * ) & (
  *   T extends "standard" | "stash" | "savePoint"
  *     ? {}
