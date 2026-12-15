@@ -124,6 +124,25 @@ describe("Emoji list picker", () => {
         await expectElementCount(".o-we-SuggestionList", 0);
     });
 
+    test("escape closing the emoji list picker does not reach the container of the editor", async () => {
+        const { el, editor } = await setupEditor("<p>[]<br></p>");
+        // a container handling escape itself, as a chat window closing on escape
+        el.parentElement.addEventListener("keydown", (ev) => {
+            if (ev.key === "Escape") {
+                ev.stopPropagation();
+                expect.step("container escape");
+            }
+        });
+        await insertText(editor, ":wave");
+        await expectElementCount(".o-we-SuggestionList", 1);
+        press("escape");
+        await expectElementCount(".o-we-SuggestionList", 0);
+        expect.verifySteps([]);
+        // without the list, escape reaches the container
+        press("escape");
+        expect.verifySteps(["container escape"]);
+    });
+
     test("should not open emoji list picker when a space is typed between ':' and the search term", async () => {
         const { editor } = await setupEditor("<p>[]<br></p>");
         await insertText(editor, ": t");
