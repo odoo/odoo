@@ -35,7 +35,7 @@ RED_FORM_ACTIVE_STATES = ('red_form_pending', 'red_form_confirmed')
 # How long after submission a provider may not know a fapiao yet.
 SUBMISSION_GRACE = timedelta(minutes=10)
 # How long after issuing Odoo keeps asking for a fapiao's XML and file links the provider didn't have yet.
-FILES_GRACE = timedelta(days=1)
+FILES_GRACE = timedelta(days=7)
 
 
 class L10nCnEdiDocument(models.Model):
