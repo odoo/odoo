@@ -2,9 +2,12 @@
 
 import io
 import json
+import logging
 
 from odoo import api, models
+from odoo.exceptions import UserError
 from odoo.tools import format_amount, format_date, format_datetime, pdf
+from odoo.tools.image import image_process
 from odoo.tools.pdf import (
     DictionaryObject,
     NameObject,
@@ -13,6 +16,10 @@ from odoo.tools.pdf import (
     PdfFileWriter,
     create_string_object,
 )
+
+_logger = logging.getLogger(__name__)
+
+IMAGE_DPI = 200
 
 
 class IrActionsReport(models.Model):
@@ -144,18 +151,29 @@ class IrActionsReport(models.Model):
         order.ensure_one()
         order_line and order_line.ensure_one()
 
+        images = {}
         for form_field in document.form_field_ids:
             if form_field.path:  # Dynamic field
-                field_value = self._get_value_from_path(form_field, order, order_line)
+                image = self._get_image_from_path(form_field, order, order_line)
+                if image is None:
+                    field_value = self._get_value_from_path(form_field, order, order_line)
+                else:  # Image field: drawn on the page, the text field is only emptied
+                    field_value = self._get_value_from_path(form_field, order, order_line)
+                    if image:
+                        images[prefix + form_field.name] = image
             else:  # Customizable field
                 field_value = self._get_custom_value_from_order(
                     document, form_field.name, order, order_line
                 )
             form_fields_values_mapping[prefix + form_field.name] = field_value
 
+        first_page_index = len(writer.pages)
         # Avoid useless update of the pdf when no form field and just add the pdf
         prefix = prefix if document.form_field_ids else None
         self._add_pages_to_writer(writer, document.raw, prefix)
+        if images:
+            pages = [writer.pages[i] for i in range(first_page_index, len(writer.pages))]
+            self._draw_images_on_pages(pages, images)
 
     @api.model
     def _get_value_from_path(self, form_field, order, order_line=None):
@@ -207,6 +225,88 @@ class IrActionsReport(models.Model):
                 yield formatted_value_
 
         return ", ".join(_get_formatted_value(self))
+
+    @api.model
+    def _get_image_from_path(self, form_field, order, order_line=None):
+        """Get the image by following the path indicated in the record form_field.
+
+        :param recordset form_field: sale.pdf.form.field that has a valid path.
+        :param recordset order: sale.order from where the value needs to be taken
+        :param recordset order_line: sale.order.line from where the value needs to be taken
+                                     (optional, only for product.document)
+        :return: None if the path does not end on a binary field. Otherwise the content of the
+                 first record reached, or empty bytes when it has no value or is not an image.
+        :rtype: bytes | None
+        """
+        *relations, field_name = form_field.path.split(".")
+        # Sudo to be able to follow the path set by the admin
+        records = (order_line or order).sudo().mapped(".".join(relations))
+        if records._fields[field_name].type != "binary":
+            return None
+        value = records[:1][field_name] if records else None
+        if not value or not value.mimetype.startswith("image/"):
+            return b""
+        return bytes(value)
+
+    @api.model
+    def _draw_images_on_pages(self, pages, images):
+        """Draw the images in the rectangle of the form fields of the same name, and hide them.
+
+        Widget appearances are rendered above the page content: the form fields are hidden so
+        that they do not cover the images.
+
+        :param list pages: the pages of the writer holding the form fields
+        :param dict images: the prefixed form field names - image content mapping
+        :return: None
+        """
+        from reportlab.lib.utils import ImageReader
+        from reportlab.pdfgen import canvas
+
+        for page in pages:
+            if not page.get("/Annots"):
+                continue
+            widgets = [
+                widget
+                for widget in (annot.get_object() for annot in page["/Annots"])
+                if widget.get("/T") in images
+            ]
+            if not widgets:
+                continue
+            overlay_buffer = io.BytesIO()
+            overlay = canvas.Canvas(
+                overlay_buffer, pagesize=(float(page.mediabox.width), float(page.mediabox.height))
+            )
+            has_image = False
+            for widget in widgets:
+                x1, y1, x2, y2 = (float(coordinate) for coordinate in widget["/Rect"])
+                width, height = abs(x2 - x1), abs(y2 - y1)
+                if not width or not height:
+                    continue
+                try:
+                    # Downsize to the printed size: reportlab then embeds a JPEG as is.
+                    image = image_process(
+                        images[widget["/T"]],
+                        size=(0, 0),
+                        verify_resolution=True,
+                    )
+                    overlay.drawImage(
+                        ImageReader(io.BytesIO(image)),
+                        min(x1, x2),
+                        min(y1, y2),
+                        width,
+                        height,
+                        preserveAspectRatio=True,
+                        anchor="c",
+                        mask="auto",
+                    )
+                except (UserError, OSError, ValueError):
+                    _logger.warning("Could not draw the image of the form field %s.", widget["/T"])
+                    continue
+                widget[NameObject("/F")] = NumberObject(widget.get("/F", 0) | 2)  # Hidden flag
+                has_image = True
+            if has_image:
+                overlay.save()
+                page.merge_page(PdfFileReader(overlay_buffer, strict=False).pages[0])
 
     @api.model
     def _get_custom_value_from_order(self, document, form_field_name, order, order_line):

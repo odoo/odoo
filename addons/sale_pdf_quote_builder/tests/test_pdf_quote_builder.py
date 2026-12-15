@@ -1,15 +1,20 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import io
 import json
 from functools import partial
 from unittest.mock import patch
 
+from PIL import Image
+from reportlab.pdfgen import canvas
 from werkzeug.datastructures import FileStorage
 
 from odoo.fields import Command
 from odoo.http import Response
 from odoo.tests import Form, HttpCase, tagged
+from odoo.tools.binary import BinaryBytes
 from odoo.tools.misc import file_open
+from odoo.tools.pdf import PdfFileReader
 
 from .files import forms_pdf, plain_pdf
 from odoo.addons.sale_management.tests.common import SaleManagementCommon
@@ -153,6 +158,195 @@ class TestPDFQuoteBuilder(SaleManagementCommon, HttpCase):
                 form_field, self.sale_order, sol_1
             )
             self.assertEqual(" ".join(result.split()), " ".join(expected[form_field.name].split()))
+
+    def _create_image(self, color, size=(4, 4), image_format="PNG"):
+        image_buffer = io.BytesIO()
+        Image.new("RGB", size, color=color).save(image_buffer, format=image_format)
+        return BinaryBytes(image_buffer.getvalue())
+
+    def _create_pdf_with_text_fields(self, field_names, default_value=""):
+        pdf_buffer = io.BytesIO()
+        pdf_canvas = canvas.Canvas(pdf_buffer)
+        for i, field_name in enumerate(field_names):
+            pdf_canvas.acroForm.textfield(
+                name=field_name, value=default_value, x=50, y=550 - i * 250, width=200, height=200
+            )
+        pdf_canvas.showPage()
+        pdf_canvas.save()
+        return pdf_buffer.getvalue()
+
+    def _create_product_document_with_image_field(self, path):
+        attachment = self.env["ir.attachment"].create({
+            "name": "Product Document with image",
+            "raw": self._create_pdf_with_text_fields(["product_image", "name"]),
+        })
+        document = self.env["product.document"].create({
+            "name": "Product Document with image",
+            "ir_attachment_id": attachment.id,
+            "attached_on_sale": "sale_order",
+            "res_model": "product.product",
+            "res_id": self.product.id,
+        })
+        document.form_field_ids.filtered(lambda ff: ff.name == "product_image").path = path
+        return document
+
+    def _render_quotation_pdf(self):
+        body_buffer = io.BytesIO()
+        canvas.Canvas(body_buffer).save()
+        Report = self.registry["ir.actions.report"]
+        # Skip wkhtmltopdf: only the documents added around the quotation body are checked.
+        with patch.object(
+            Report, "_run_pdf_engine", return_value=(body_buffer.getvalue(), self.sale_order.ids)
+        ):
+            content, _content_type = self.env["ir.actions.report"].with_context(
+                force_report_rendering=True
+            )._render_qweb_pdf("sale.action_report_saleorder", self.sale_order.ids)
+        return PdfFileReader(io.BytesIO(content), strict=False)
+
+    def _get_widgets_by_name(self, reader):
+        """Return the {field name: (page, widget)} of the form fields of the rendered PDF."""
+        return {
+            widget["/T"]: (page, widget)
+            for page in reader.pages
+            for widget in (annot.get_object() for annot in page.get("/Annots") or [])
+        }
+
+    def _get_page_images(self, page):
+        xobjects = page["/Resources"].get("/XObject") or {}
+        return [
+            xobject.get_object()
+            for xobject in xobjects.values()
+            if xobject.get_object()["/Subtype"] == "/Image"
+        ]
+
+    def test_get_image_from_path(self):
+        Report = self.env["ir.actions.report"]
+        sol_1 = self.sale_order.order_line[0]
+        sol_1.product_document_ids = self.product_document
+        new_form_field = partial(dict, document_type="product_document")
+        image_field, empty_image_field, pdf_field, char_field = self.env[
+            "sale.pdf.form.field"
+        ].create([
+            new_form_field(name="image_test", path="product_id.image_1024"),
+            new_form_field(name="empty_image_test", path="order_partner_id.image_1024"),
+            new_form_field(name="pdf_test", path="product_document_ids.raw"),
+            new_form_field(name="char_test", path="product_id.name"),
+        ])
+        sol_1.product_id.image_1920 = self._create_image("red")
+        self.sale_order.partner_id.image_1920 = False
+
+        image = Report._get_image_from_path(image_field, self.sale_order, sol_1)
+        with Image.open(io.BytesIO(image)) as pil_image:
+            self.assertEqual(pil_image.getpixel((0, 0)), (255, 0, 0))
+        self.assertEqual(Report._get_image_from_path(empty_image_field, self.sale_order, sol_1), b"")
+        self.assertEqual(
+            Report._get_image_from_path(pdf_field, self.sale_order, sol_1),
+            b"",
+            msg="A binary field which is not an image should not be drawn",
+        )
+        self.assertIsNone(Report._get_image_from_path(char_field, self.sale_order, sol_1))
+        self.assertIsInstance(
+            Report._get_value_from_path(image_field, self.sale_order, sol_1),
+            str,
+            msg="The text value of a form field should stay a string",
+        )
+
+    def test_image_field_drawn_in_product_document(self):
+        document = self._create_product_document_with_image_field("product_id.image_1920")
+        sol_1 = self.sale_order.order_line[0]
+        sol_1.product_document_ids = document
+        sol_1.product_id.image_1920 = self._create_image("red")
+
+        widgets = self._get_widgets_by_name(self._render_quotation_pdf())
+
+        prefix = f"sol_id_{sol_1.id}_product_document_id_{document.id}__"
+        page, image_widget = widgets[prefix + "product_image"]
+        images = self._get_page_images(page)
+        self.assertEqual(len(images), 1)
+        self.assertEqual(images[0].get_data()[:3], b"\xff\x00\x00", msg="The image should be red")
+        self.assertEqual(image_widget["/F"] & 2, 2, msg="The image form field should be hidden")
+        self.assertEqual(
+            widgets[prefix + "name"][1]["/V"],
+            self.sale_order.name,
+            msg="The text form fields of the same document should still be filled",
+        )
+
+    def test_image_fields_of_several_lines(self):
+        document = self._create_product_document_with_image_field("product_id.image_1920")
+        sol_1, sol_2 = self.sale_order.order_line
+        (sol_1 + sol_2).product_document_ids = document
+        sol_1.product_id.image_1920 = self._create_image("red")
+        sol_2.product_id.image_1920 = self._create_image("blue")
+
+        widgets = self._get_widgets_by_name(self._render_quotation_pdf())
+
+        for line, expected_pixel in ((sol_1, b"\xff\x00\x00"), (sol_2, b"\x00\x00\xff")):
+            page, _widget = widgets[
+                f"sol_id_{line.id}_product_document_id_{document.id}__product_image"
+            ]
+            images = self._get_page_images(page)
+            self.assertEqual(len(images), 1)
+            self.assertEqual(images[0].get_data()[:3], expected_pixel)
+
+    def test_large_image_is_downsized_in_pdf(self):
+        document = self._create_product_document_with_image_field("product_id.image_1920")
+        sol_1 = self.sale_order.order_line[0]
+        sol_1.product_document_ids = document
+        sol_1.product_id.image_1920 = self._create_image(
+            "red", size=(1920, 1920), image_format="JPEG"
+        )
+
+        widgets = self._get_widgets_by_name(self._render_quotation_pdf())
+
+        page, _widget = widgets[
+            f"sol_id_{sol_1.id}_product_document_id_{document.id}__product_image"
+        ]
+        image = self._get_page_images(page)[0]
+        max_size = round(200 * 200 / 72)  # Size of the form field at 200 DPI
+        self.assertLessEqual(image["/Width"], max_size)
+        self.assertLessEqual(image["/Height"], max_size)
+        self.assertIn("/DCTDecode", image["/Filter"], msg="A JPEG should be embedded as is")
+
+    def test_empty_image_field_clears_pdf_default_value(self):
+        attachment = self.env["ir.attachment"].create({
+            "name": "Header with logo",
+            "raw": self._create_pdf_with_text_fields(["partner_logo"], default_value="Logo here"),
+        })
+        header = self.env["quotation.document"].create({
+            "name": "Header with logo",
+            "ir_attachment_id": attachment.id,
+            "document_type": "header",
+        })
+        header.form_field_ids.filtered(lambda ff: ff.name == "partner_logo").path = (
+            "partner_id.image_1024"
+        )
+        self.sale_order.quotation_document_ids = header
+        self.sale_order.partner_id.image_1920 = False
+
+        widgets = self._get_widgets_by_name(self._render_quotation_pdf())
+
+        _page, widget = widgets[f"quotation_document_id_{header.id}__partner_logo"]
+        self.assertEqual(widget["/V"], "")
+        self.assertFalse(widget.get("/F", 0) & 2, msg="An empty image field should not be hidden")
+
+    def test_invalid_image_field_is_emptied(self):
+        document = self._create_product_document_with_image_field("product_id.image_1920")
+        sol_1 = self.sale_order.order_line[0]
+        sol_1.product_document_ids = document
+        sol_1.product_id.image_1920 = BinaryBytes(
+            b'<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"/>'
+        )
+
+        logger = "odoo.addons.sale_pdf_quote_builder.models.ir_actions_report"
+        with self.assertLogs(logger, "WARNING"):
+            widgets = self._get_widgets_by_name(self._render_quotation_pdf())
+
+        page, widget = widgets[
+            f"sol_id_{sol_1.id}_product_document_id_{document.id}__product_image"
+        ]
+        self.assertFalse(self._get_page_images(page))
+        self.assertEqual(widget["/V"], "")
+        self.assertFalse(widget.get("/F", 0) & 2)
 
     def test_product_document_dialog_params_access(self):
         sale_order_internal_user = self.sale_order.copy({"user_id": self.internal_user.id})
