@@ -299,11 +299,15 @@ test("isOrderDoneOrPaid", async () => {
 
 test("isOrderCancelled", async () => {
     const store = await setupPosEnv();
+    const order = await getFilledOrder(store);
     const screen = await mountWithCleanup(TicketScreen);
-    const order = store.addNewOrder();
 
     order.state = "cancel";
     expect(screen.isOrderCancelled(order)).toBe(true);
+    if (Utils.isMobile()) {
+        await Utils.ensureTicketPane("cart");
+        expect(".leftpane .back-button").toHaveCount(1);
+    }
 
     order.state = "paid";
     expect(screen.isOrderCancelled(order)).toBe(false);
