@@ -101,6 +101,7 @@ export async function insertPivotInSpreadsheet(model, pivotId, params) {
  * @param {boolean} [params.createMockApp]
  * @param {Array} [params.providedPlugins] owl plugins to provide
  * @param {Array} [params.owlPluginsConfig] config of the owl plugins
+ * @param {string} [params.pivotId]
  * @returns {Promise<{ model: OdooSpreadsheetModel, env: object, pivotId: string, getPlugin: (plugin: any) => any }>}
  */
 export async function createSpreadsheetWithPivot(params = {}) {
@@ -112,7 +113,7 @@ export async function createSpreadsheetWithPivot(params = {}) {
         owlPluginsConfig: params.owlPluginsConfig,
     });
     const arch = params.arch || getBasicPivotArch();
-    const pivotId = "PIVOT#1";
+    const pivotId = params.pivotId || "PIVOT#1";
     await insertPivotInSpreadsheet(model, pivotId, {
         arch,
         pivotType: params.pivotType,
