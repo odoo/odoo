@@ -54,7 +54,10 @@
 .history-view-inner {
     min-height: 0;
 
-    [data-embedded] {
+    // Embedded components could act on the current data. The ones that only
+    // reveal the revision's own content (fold, switch tabs, copy) enable
+    // pointer events again in their own stylesheet, hence `:where`.
+    :where([data-embedded]) {
         pointer-events: none;
     }
 
