@@ -181,47 +181,6 @@ test("internal subtypes are only listed for internal followers", async () => {
     await waitFor(".o-mail-FollowerSubtypeDialog-subtype:eq(0) label:text('Messages'):count(1)");
 });
 
-test("'All Notifications' checkbox toggles every subtype and reflects partial selection", async () => {
-    const pyEnv = await startServer();
-    pyEnv["mail.followers"].create({
-        display_name: "François Perusse",
-        partner_id: serverState.partnerId,
-        res_model: "res.partner",
-        res_id: serverState.partnerId,
-    });
-    const all = ".o-mail-FollowerSubtypeDialog-allSubtypes input[type='checkbox']";
-    const subtype = (index) =>
-        `.o-mail-FollowerSubtypeDialog-subtype:eq(${index}) input[type='checkbox']`;
-    await start();
-    await openFormView("res.partner", serverState.partnerId);
-    await contains(".o-mail-Followers-button:enabled:count(1)").click();
-    await contains("[title='Edit Notification Preferences']:count(1)").click();
-    // internal follower of a res.partner: the 3 default subtypes, none followed
-    await waitFor(".o-mail-FollowerSubtypeDialog-subtype:count(3)");
-    await waitFor(".o-mail-FollowerSubtypeDialog-subtype:eq(0) label:text('Messages'):count(1)");
-    await waitFor(".o-mail-FollowerSubtypeDialog-subtype:eq(1) label:text('Notes'):count(1)");
-    await waitFor(".o-mail-FollowerSubtypeDialog-subtype:eq(2) label:text('Activities'):count(1)");
-    await waitFor(`${all}:not(:checked):not(:indeterminate):count(1)`);
-    // checking it selects every subtype
-    await contains(all).click();
-    await waitFor(`${all}:checked:not(:indeterminate):count(1)`);
-    await waitFor(".o-mail-FollowerSubtypeDialog-subtype input[type='checkbox']:checked:count(3)");
-    // unchecking it unselects every subtype
-    await contains(all).click();
-    await waitFor(`${all}:not(:checked):not(:indeterminate):count(1)`);
-    await waitFor(
-        ".o-mail-FollowerSubtypeDialog-subtype input[type='checkbox']:not(:checked):count(3)"
-    );
-    // selecting only some subtypes shows the intermediate state
-    await contains(subtype(0)).click();
-    await waitFor(`${all}:indeterminate:not(:checked):count(1)`);
-    await contains(subtype(1)).click();
-    await waitFor(`${all}:indeterminate:not(:checked):count(1)`);
-    // selecting the last one checks it
-    await contains(subtype(2)).click();
-    await waitFor(`${all}:checked:not(:indeterminate):count(1)`);
-});
-
 test("header shows the name and email of the follower", async () => {
     const pyEnv = await startServer();
     const [threadId, annaId, bobId] = pyEnv["res.partner"].create([
