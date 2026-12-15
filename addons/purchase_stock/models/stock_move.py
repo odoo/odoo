@@ -47,6 +47,8 @@ class StockMove(models.Model):
         match any line get a new (0 ordered) line, whose received quantity is
         computed from the move.
         """
+        if not self:
+            return
         current_order = self.purchase_line_id.order_id
         if len(current_order) > 1 or current_order == purchase_order:
             return
@@ -54,12 +56,10 @@ class StockMove(models.Model):
             self.purchase_line_id = False
             return
         lines = purchase_order.order_line.filtered(lambda l: not l.display_type and l.product_id in self.product_id)
-        picking_types = self.picking_type_id
+        step_key = self[:1]._get_order_step_key()
 
         def get_remaining_qty(line):
-            other_moves = line.move_ids.filtered(
-                lambda m: m not in self and m.state != 'cancel' and m.picking_type_id in picking_types)
-            return line.product_uom_qty - sum(other_moves.mapped('product_qty'))
+            return line._get_remaining_qty_for_step(step_key, excluded_moves=self)
 
         matching = self._match_order_lines(lines, lambda l: l.uom_id, get_remaining_qty)
         for move in self:

@@ -77,9 +77,35 @@ class StockPicking(models.Model):
                 purchase_order._prepare_reference_vals())
         chain_references = self.move_ids.move_dest_ids.reference_ids
         self._remove_reference(self.reference_ids.filtered('purchase_ids') - references - chain_references)
+        if purchase_order and not self.move_ids:
+            # Empty transfer: fill it with what remains to be received on the order lines
+            self._copy_purchase_order_lines(purchase_order)
         if purchase_order:
             self._add_reference(references)
         self.move_ids._reassign_purchase_lines(purchase_order)
+
+    def _copy_purchase_order_lines(self, purchase_order):
+        """ Create a move per goods line of `purchase_order`, for the quantity
+        not covered yet at the step of the picking. """
+        self.ensure_one()
+        if not self.partner_id:
+            self.partner_id = purchase_order.partner_id
+        step_key = self._get_order_step_key()
+        vals_list = []
+        for line in purchase_order.order_line.filtered(lambda l: not l.display_type and l.product_id.type == 'consu'):
+            remaining = line._get_remaining_qty_for_step(step_key)
+            if line.product_id.uom_id.compare(remaining, 0) <= 0:
+                continue
+            vals = line._prepare_stock_move_vals(
+                self, line._get_stock_move_price_unit(),
+                line.product_id.uom_id._compute_quantity(remaining, line.uom_id), line.uom_id)
+            vals.update({
+                'location_id': self.location_id.id,
+                'location_dest_id': self.location_dest_id.id,
+                'picking_type_id': self.picking_type_id.id,
+            })
+            vals_list.append(vals)
+        return self.env['stock.move'].create(vals_list)
 
     def _get_related_account_moves(self):
         return self.move_ids.purchase_line_id.invoice_lines.move_id or super()._get_related_account_moves()

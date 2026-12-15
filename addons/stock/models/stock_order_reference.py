@@ -53,6 +53,27 @@ class StockPicking(models.Model):
             for model in self._get_order_reference_models()
         ]
 
+    @api.model
+    def _compute_order_step_key(self, location, location_dest, picking_type):
+        """ Identify the step of a flow, to know which part of an order line is
+        already covered at that step. In multi-steps flows, every move of the
+        chain shares the same order line (e.g. pick / pack / ship moves all have
+        the same sale_line_id), so the covered quantity must be computed per step:
+            - the step towards / from the partner (delivery, receipt, returns) is
+              identified by the partner location usage, whatever the operation
+              type used (a manual delivery covers what a cancelled one did not),
+            - the intermediate steps by their operation type.
+        """
+        if location_dest.usage in ('customer', 'supplier'):
+            return ('to', location_dest.usage)
+        if location.usage in ('customer', 'supplier'):
+            return ('from', location.usage)
+        return ('type', picking_type.id)
+
+    def _get_order_step_key(self):
+        self.ensure_one()
+        return self._compute_order_step_key(self.location_id, self.location_dest_id, self.picking_type_id)
+
     def _get_order_reference(self):
         """ Return the order (SO/PO/MO) currently linked to the picking. """
         self.ensure_one()
@@ -81,6 +102,8 @@ class StockPicking(models.Model):
             order = picking.order_reference
             if order and order == picking._get_order_reference():
                 continue
+            if order and not picking.origin:
+                picking.origin = order.display_name
             picking._link_order_reference(order or False)
 
     # ------------------------------------------------------------------
@@ -128,6 +151,20 @@ class StockPicking(models.Model):
 class StockMove(models.Model):
     _inherit = 'stock.move'
 
+    def _get_order_step_key(self):
+        self.ensure_one()
+        return self.env['stock.picking']._compute_order_step_key(
+            self.location_id, self.location_dest_id, self.picking_type_id or self.picking_id.picking_type_id)
+
+    def _get_order_covered_qty(self, step_key, excluded_moves=None):
+        """ Quantity (product uom) covered by the moves of `self` (the moves of
+        an order line) at the step `step_key`, ignoring `excluded_moves`.
+        Done moves count for their done quantity, the other ones for their demand.
+        """
+        excluded_moves = excluded_moves or self.browse()
+        moves = self.filtered(lambda m: m.state != 'cancel' and m not in excluded_moves and m._get_order_step_key() == step_key)
+        return sum(m.quantity_product_uom if m.state == 'done' else m.product_qty for m in moves)
+
     def _get_matching_packaging(self):
         """ Packaging (uom) the move is handled in: used to prioritize the matching. """
         self.ensure_one()
@@ -144,6 +181,11 @@ class StockMove(models.Model):
           4. other packaging, line not fully covered yet,
           5. same packaging,
           6. any line of the same product.
+        The covered quantity is computed per step (see `_get_order_step_key`).
+        Steps 5 and 6 link moves to lines already fully covered, even if the
+        delivered / received quantity then exceeds the ordered one: simpler
+        than splitting moves. Only moves whose product is not on the order
+        remain unmatched (and get a new line).
         Within a step, the line whose remaining quantity is the closest to the
         move quantity wins. A line can be matched with several moves.
 

@@ -217,6 +217,8 @@ class StockMove(models.Model):
         match any line get a new (0 ordered) line, whose delivered quantity is
         computed from the move.
         """
+        if not self:
+            return
         current_order = self.sale_line_id.order_id
         if len(current_order) > 1 or current_order == sale_order:
             return
@@ -224,15 +226,10 @@ class StockMove(models.Model):
             self.sale_line_id = False
             return
         lines = sale_order.order_line.filtered(lambda l: not l.display_type and l.product_id in self.product_id)
-        picking_types = self.picking_type_id
+        step_key = self[:1]._get_order_step_key()
 
         def get_remaining_qty(line):
-            # Quantity already covered by other moves of the same step (multi-steps
-            # moves of a chain all share the same sale line).
-            other_moves = line.move_ids.filtered(
-                lambda m: m not in self and m.state != 'cancel' and m.picking_type_id in picking_types)
-            return line.product_uom_id._compute_quantity(line.product_uom_qty, line.product_id.uom_id) \
-                - sum(other_moves.mapped('product_qty'))
+            return line._get_remaining_qty_for_step(step_key, excluded_moves=self)
 
         matching = self._match_order_lines(lines, lambda l: l.product_uom_id, get_remaining_qty)
         for move in self:
@@ -360,6 +357,9 @@ class StockPicking(models.Model):
             # Destination moves still link this picking to its original supply chain.
             chain_references = picking.move_ids.move_dest_ids.reference_ids
             picking._remove_reference(picking.reference_ids.filtered('sale_ids') - references - chain_references)
+            if sale_order and not picking.move_ids:
+                # Empty transfer: fill it with what remains to be done on the order lines
+                picking._copy_sale_order_lines(sale_order)
             if sale_order:
                 if not references:
                     references = self.env['stock.reference'].sudo().create({
@@ -368,6 +368,32 @@ class StockPicking(models.Model):
                     })
                 picking._add_reference(references)
             picking.move_ids._reassign_sale_lines(sale_order)
+
+    def _copy_sale_order_lines(self, sale_order):
+        """ Create a move per goods line of `sale_order`, for the quantity
+        not covered yet at the step of the picking. """
+        self.ensure_one()
+        if not self.partner_id:
+            self.partner_id = sale_order.partner_shipping_id
+        step_key = self._get_order_step_key()
+        vals_list = []
+        for line in sale_order.order_line.filtered(lambda l: not l.display_type and l.product_id.type == 'consu'):
+            remaining = line._get_remaining_qty_for_step(step_key)
+            if line.product_id.uom_id.compare(remaining, 0) <= 0:
+                continue
+            vals_list.append({
+                'picking_id': self.id,
+                'product_id': line.product_id.id,
+                'product_uom_qty': line.product_id.uom_id._compute_quantity(remaining, line.product_uom_id),
+                'uom_id': line.product_uom_id.id,
+                'location_id': self.location_id.id,
+                'location_dest_id': self.location_dest_id.id,
+                'partner_id': sale_order.partner_shipping_id.id,
+                'sale_line_id': line.id,
+                'warehouse_id': sale_order.warehouse_id.id,
+                'sequence': line.sequence,
+            })
+        return self.env['stock.move'].create(vals_list)
 
     def _action_done(self):
         res = super()._action_done()
