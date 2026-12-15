@@ -14,6 +14,8 @@ import {
     RPCError,
 } from "@web/core/network/rpc";
 import { _t } from "@web/core/l10n/translation";
+import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 import DeviceIdentifierSequence from "../utils/devices_identifier_sequence";
 import { logPosMessage } from "../utils/pretty_console_log";
 import { registerPythonTemplate } from "../utils/convert_python_template";
@@ -32,6 +34,23 @@ const HEARTBEAT_RETRY_INTERVAL = 3000;
 const HEARTBEAT_TIMEOUT = 10000;
 const HEARTBEAT_MAX_FAILED_ATTEMPTS = 3;
 
+/**
+ * Warn the cashier once that the PoS works offline, until the server is reachable again.
+ */
+export function showConnectionLostDialog(dialog, network) {
+    if (network.warningTriggered) {
+        return;
+    }
+    network.warningTriggered = true;
+    dialog.add(AlertDialog, {
+        title: _t("Connection Lost"),
+        body: _t(
+            "Until the connection is reestablished, Odoo Point of Sale will operate with limited functionality."
+        ),
+        confirmLabel: _t("Continue with limited functionality"),
+    });
+}
+
 export class PosDataPlugin extends Plugin {
     // Must stay above LocalizationPlugin (10) since loading records needs translations.
     static sequence = 20;
@@ -40,6 +59,7 @@ export class PosDataPlugin extends Plugin {
     bus = usePlugin(BusPlugin);
     orm = usePlugin(ORM);
     notification = usePlugin(NotificationPlugin);
+    dialog = usePlugin(DialogPlugin);
     syncInProgress = signal(false);
     dataLoadedFromCache = signal(false);
     localUnsyncedPaidOrderUuids = signal.Set(new Set()); // UUIDs of paid orders written to IndexedDB but not yet confirmed synced to the server.
@@ -65,6 +85,7 @@ export class PosDataPlugin extends Plugin {
         this.mutex = markRaw(new Mutex());
         this.indexedDBMutex = markRaw(new Mutex());
         this.opts = new DataServiceOptions();
+        this.restoreUnsyncData();
         this.debouncedSynchronizeLocalDataInIndexedDB = debounce(
             this.synchronizeLocalDataInIndexedDB.bind(this),
             300
@@ -222,6 +243,51 @@ export class PosDataPlugin extends Plugin {
 
     get databaseName() {
         return `point-of-sale-${odoo.pos_config_id}-${odoo.info?.db}`;
+    }
+
+    getUnsyncDataKey() {
+        // Same scope as the IndexedDB holding the records: config and database
+        return `pos.unsync_data.${this.databaseName}`;
+    }
+
+    saveUnsyncData() {
+        // DateTime does not survive JSON: stored as ISO
+        const queue = this.network.unsyncData.map((op) => ({ ...op, date: op.date.toISO() }));
+        try {
+            localStorage.setItem(this.getUnsyncDataKey(), JSON.stringify(queue));
+        } catch (error) {
+            // e.g. over quota: the queue only lives in memory until the next successful save
+            logPosMessage(
+                "DataService",
+                "saveUnsyncData",
+                "Could not persist the offline operations queue",
+                CONSOLE_COLOR,
+                [error],
+                true
+            );
+        }
+    }
+
+    restoreUnsyncData() {
+        try {
+            const queue = JSON.parse(localStorage.getItem(this.getUnsyncDataKey())) || [];
+            if (!Array.isArray(queue)) {
+                throw new Error("The stored offline operations queue is not an array");
+            }
+            this.network.unsyncData.push(
+                ...queue.map((op) => ({ ...op, date: DateTime.fromISO(op.date) }))
+            );
+        } catch (error) {
+            // A corrupted queue must never prevent the PoS from starting
+            logPosMessage(
+                "DataService",
+                "restoreUnsyncData",
+                "Ignored a corrupted offline operations queue",
+                CONSOLE_COLOR,
+                [error],
+                true
+            );
+        }
     }
 
     async resetIndexedDB() {
@@ -656,8 +722,11 @@ export class PosDataPlugin extends Plugin {
     handleLoadingDataError(error, localData) {
         if (error instanceof ConnectionLostError) {
             this.network.offline = true;
-            // Server unreachable, fallback silently on local data if there is any
+            // Server unreachable, start on the cached data if there is any. Warn now rather
+            // than on the first request failing later, e.g. the translations refreshed in the
+            // background.
             if (Object.values(localData).some((records) => records.length)) {
+                showConnectionLostDialog(this.dialog, this.network);
                 return localData;
             }
         }
@@ -963,6 +1032,7 @@ export class PosDataPlugin extends Plugin {
                     try: 1,
                     uuid: uuidv4(),
                 });
+                this.saveUnsyncData();
 
                 throwErr = false;
             }
@@ -1135,15 +1205,28 @@ export class PosDataPlugin extends Plugin {
         try {
             await this.mutex.exec(async () => {
                 while (this.network.unsyncData.length > 0) {
-                    const data = this.network.unsyncData[0];
-                    const result = await this.execute({ ...data.args[0], uuid: data.uuid });
-
-                    if (result) {
-                        this.network.unsyncData.shift();
-                    } else {
-                        this.network.unsyncData[0].try += 1;
-                        break;
+                    const operation = this.network.unsyncData[0];
+                    try {
+                        await this.execute({ ...operation.args[0], uuid: operation.uuid });
+                    } catch (error) {
+                        if (error instanceof ConnectionLostError) {
+                            // Still unreachable: keep the queue as is, the next heartbeat retries it
+                            operation.try += 1;
+                            this.saveUnsyncData();
+                            break;
+                        }
+                        // Rejected by the server (deleted record, access rights...): retrying won't help
+                        logPosMessage(
+                            "DataService",
+                            "syncData",
+                            `Dropped the offline ${operation.args[0].type} on ${operation.args[0].model}`,
+                            CONSOLE_COLOR,
+                            [error],
+                            true
+                        );
                     }
+                    this.network.unsyncData.shift();
+                    this.saveUnsyncData();
                 }
             });
         } finally {
