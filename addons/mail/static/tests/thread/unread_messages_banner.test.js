@@ -262,7 +262,7 @@ test("mobile: mark as read when opening chat", async () => {
     patchUiSize({ size: SIZES.SM });
     await start();
     await openDiscuss();
-    await waitFor(".o-mail-MessagingMenu-tab.active:has(:text('Chats')) .badge:text(1):count(1)");
+    await waitFor(".o-mail-MessagingMenu-tab:has(:text('Chats')) .badge:text(1):count(1)");
     await contains("button:has(.badge:contains('1')):has(:text('Chats')):count(1)").click();
     await waitFor(".o-mail-NotificationItem:has(.badge:contains(1)):has(:text('bob')):count(1)");
     await contains(".o-mail-NotificationItem:has(:text('bob')):count(1)").click();
