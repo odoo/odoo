@@ -387,8 +387,9 @@ export class PosOrder extends PosOrderAccounting {
         }
 
         for (const lineToRemove of linesToRemove) {
-            if (lineToRemove.refunded_orderline_id?.uuid in this.uiState.lineToRefund) {
-                delete this.uiState.lineToRefund[lineToRemove.refunded_orderline_id.uuid];
+            const refundedOrderline = lineToRemove.refunded_orderline_id;
+            if (refundedOrderline?.order_id) {
+                delete refundedOrderline.order_id.uiState.lineToRefund[refundedOrderline.uuid];
             }
 
             if (this.assertEditable()) {
@@ -397,6 +398,10 @@ export class PosOrder extends PosOrderAccounting {
         }
         if (!this.lines.length) {
             this.general_customer_note = ""; // reset general note on empty order
+            if (this.isRefund) {
+                this.is_refund = false;
+                this.refunded_order_id = false;
+            }
         }
         this.selectOrderline(this.getLastOrderline());
         return true;
