@@ -10,6 +10,8 @@ import { _t } from "@web/core/l10n/translation";
 import { user } from "@web/core/user";
 import { patch } from "@web/core/utils/patch";
 
+import "@mail/discuss/core/public_web/messaging_menu_model_patch";
+
 MENU_TABS.LIVECHAT = "livechat";
 
 /**
@@ -111,6 +113,20 @@ const messagingMenuModelPatch = {
             },
             eager: true,
         });
+    },
+    /** @override */
+    get allTabChannelTypes() {
+        if (!this.livechatTab) {
+            return super.allTabChannelTypes;
+        }
+        return [
+            ...super.allTabChannelTypes,
+            {
+                id: "livechat",
+                label: _t("Live chats"),
+                icon: "mode_comment",
+            },
+        ];
     },
 };
 patch(MessagingMenu.prototype, messagingMenuModelPatch);

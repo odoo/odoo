@@ -16,11 +16,15 @@ const threadPatch = {
         super.setAsDiscussThread(...arguments);
         const menu = this.store.messagingMenu;
         const sidebarState = this.store.discuss.sidebarState;
-        if (sidebarState.activeTab?.notEq(menu.bookmarkTab)) {
+        const keepsAllTab =
+            sidebarState.isAllTabPicked &&
+            sidebarState.activeTab?.eq(menu.allTab) &&
+            menu.allTabShowsChannel(this.channel);
+        if (sidebarState.activeTab?.notEq(menu.bookmarkTab) && !keepsAllTab) {
             const fallback = this.store.inPublicPage ? menu.channelTab : menu.chatTab;
             sidebarState.activeTab = this.channel?.primaryMessagingMenuTab ?? fallback;
         }
-        if (this.channel?.primaryMessagingMenuTab?.eq(sidebarState.activeTab)) {
+        if (keepsAllTab || this.channel?.primaryMessagingMenuTab?.eq(sidebarState.activeTab)) {
             sidebarState.activeTab.lastDiscussThread = this;
         }
     },

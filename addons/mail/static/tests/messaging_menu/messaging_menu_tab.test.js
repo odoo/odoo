@@ -18,8 +18,11 @@ import {
     MENU_TABS,
     MessagingMenu,
 } from "@mail/core/public_web/messaging_menu/messaging_menu_model";
+import { MessagingMenuUIState } from "@mail/core/public_web/messaging_menu/messaging_menu_ui_state_model";
 import { fields } from "@mail/model/export";
+import { makeRecordFieldLocalId } from "@mail/model/misc";
 import { messagingMenuHelpers } from "@mail/../tests/mock_server/controllers/discuss/messaging_menu";
+import { toRawValue } from "@mail/utils/common/local_storage";
 
 import { describe, expect, mockPermission, test } from "@odoo/hoot";
 import { rightClick, waitFor, waitUntil } from "@odoo/hoot-dom";
@@ -39,7 +42,7 @@ defineMailModels();
 
 test("chat tab displays message when empty", async () => {
     await start();
-    await openMessagingMenu();
+    await openMessagingMenu(MENU_ACTIVE_IDS.CHAT);
     await contains(".o-mail-MessagingMenuEmpty .fw-bold:text('No messages yet!')");
     await contains(
         ".o-mail-MessagingMenuEmpty :text('Chat with your coworkers on desktop or on mobile.')"
@@ -78,7 +81,7 @@ test("unread filter shows only unread chats", async () => {
         new_message_separator: bobChatMessageId + 1,
     });
     await start();
-    await openMessagingMenu();
+    await openMessagingMenu(MENU_ACTIVE_IDS.CHAT);
     await contains(".o-mail-MessagingMenuItem", { count: 2 });
     await contains(".o-mail-MessagingMenuItem:has(:text('Alice'))");
     await contains(".o-mail-MessagingMenuItem:has(:text('Bob'))");
@@ -86,7 +89,7 @@ test("unread filter shows only unread chats", async () => {
     await contains("button.o-active:text(Unread)");
     await contains(".o-mail-NotificationItem", { count: 1 });
     await contains(".o-mail-NotificationItem-name:text(Alice)");
-    await click("button:text(All)");
+    await click(".o-mail-MessagingMenu-filter:text(All)");
     await contains("button.o-active:text(All)");
     await contains(".o-mail-NotificationItem", { count: 2 });
     await contains(".o-mail-MessagingMenuItem:has(:text('Alice'))");
@@ -135,7 +138,7 @@ test("unread filter shows only unread channels", async () => {
     await contains("button.o-active:text(Unread)");
     await contains(".o-mail-NotificationItem", { count: 1 });
     await contains(".o-mail-NotificationItem-name:text(Alpha)");
-    await click("button:text(All)");
+    await click(".o-mail-MessagingMenu-filter:text(All)");
     await contains("button.o-active:text(All)");
     await contains(".o-mail-NotificationItem", { count: 2 });
     await contains(".o-mail-MessagingMenuItem:has(:text('Alpha'))");
@@ -164,7 +167,7 @@ test("group filter shows only group chats", async () => {
         },
     ]);
     await start();
-    await openMessagingMenu();
+    await openMessagingMenu(MENU_ACTIVE_IDS.CHAT);
     await contains(".o-mail-MessagingMenuItem", { count: 2 });
     await contains(".o-mail-MessagingMenuItem:has(:text('Alice'))");
     await contains(".o-mail-MessagingMenuItem:has(:text('Team'))");
@@ -172,7 +175,7 @@ test("group filter shows only group chats", async () => {
     await contains("button.o-active:text(Group)");
     await contains(".o-mail-NotificationItem", { count: 1 });
     await contains(".o-mail-NotificationItem-name:text(Team)");
-    await click("button:text(All)");
+    await click(".o-mail-MessagingMenu-filter:text(All)");
     await contains("button.o-active:text(All)");
     await contains(".o-mail-MessagingMenuItem", { count: 2 });
     await contains(".o-mail-MessagingMenuItem:has(:text('Alice'))");
@@ -204,7 +207,7 @@ test("thread filter shows only channel threads", async () => {
     await contains("button.o-active:text(Thread)");
     await contains(".o-mail-NotificationItem", { count: 1 });
     await contains(".o-mail-NotificationItem:has(:text('Bug thread'))");
-    await click("button:text(All)");
+    await click(".o-mail-MessagingMenu-filter:text(All)");
     await contains("button.o-active:text(All)");
     await contains(".o-mail-MessagingMenuItem", { count: 2 });
     await contains(".o-mail-MessagingMenuItem:has(:text('General'))");
@@ -270,7 +273,7 @@ test("plugin filter narrows a tab's content, ANDed with the chip filter", async 
     await start();
     await openMessagingMenu(MENU_ACTIVE_IDS.NOTIFICATION);
     await contains("button.o-active:text(Unread)");
-    await click("button:text(All)");
+    await click(".o-mail-MessagingMenu-filter:text(All)");
     await contains("button.o-active:text(All)");
     await contains(".o-mail-MessagingMenuItem", { count: 3 });
     getService("mail.store").messagingMenuSystrayState.setPluginFilter("test.author", {
@@ -291,7 +294,7 @@ test("create new chat from chat tab", async () => {
     const partnerId = pyEnv["res.partner"].create({ name: "TestPartner" });
     pyEnv["res.users"].create({ partner_id: partnerId });
     await start();
-    await openMessagingMenu();
+    await openMessagingMenu(MENU_ACTIVE_IDS.CHAT);
     await click("button:has([data-icon='add']):text(Chat)");
     await contains(".o-discuss-ChannelInvitation");
     await click(".o-discuss-ChannelInvitation-selectable:has(:text('TestPartner'))");
@@ -309,7 +312,7 @@ test("create new group chat from chat tab", async () => {
     pyEnv["res.users"].create({ partner_id: partner1Id });
     pyEnv["res.users"].create({ partner_id: partner2Id });
     await start();
-    await openMessagingMenu();
+    await openMessagingMenu(MENU_ACTIVE_IDS.CHAT);
     await click("button:has([data-icon='add']):text(Chat)");
     await contains(".o-discuss-ChannelInvitation");
     await click(".o-discuss-ChannelInvitation-selectable:has(:text('TestPartner1'))");
@@ -384,7 +387,7 @@ test("unread filter shows only unread meetings", async () => {
     await contains("button.o-active:text(Unread)");
     await contains(".o-mail-NotificationItem", { count: 1 });
     await contains(".o-mail-NotificationItem:has(:text('Standup'))");
-    await click("button:text(All)");
+    await click(".o-mail-MessagingMenu-filter:text(All)");
     await contains("button.o-active:text(All)");
     await contains(".o-mail-MessagingMenuItem", { count: 2 });
     await contains(".o-mail-MessagingMenuItem:has(:text('Standup'))");
@@ -480,6 +483,148 @@ test("tabs sort items by last_interest_dt", async () => {
     await contains(".o-mail-NotificationItem-name:eq(1):text(Beta)");
     await contains(".o-mail-NotificationItem-name:eq(2):has(:text(Sub))");
     await contains(".o-mail-NotificationItem-name:eq(3):text(Gamma)");
+});
+
+test("all tab lists the pinned channels of the user, sorted by last_interest_dt", async () => {
+    mockDate("2023-01-03 12:00:00");
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Demo" });
+    pyEnv["discuss.channel"].create([
+        {
+            name: "Unpinned",
+            channel_member_ids: [
+                Command.create({
+                    partner_id: serverState.partnerId,
+                    last_interest_dt: "2022-06-01 00:00:00",
+                    unpin_dt: "2022-12-01 00:00:00",
+                }),
+            ],
+            last_interest_dt: "2022-06-01 00:00:00",
+        },
+        {
+            name: "Pinned",
+            channel_member_ids: [
+                Command.create({
+                    partner_id: serverState.partnerId,
+                    last_interest_dt: "2022-01-01 00:00:00",
+                }),
+            ],
+            last_interest_dt: "2022-01-01 00:00:00",
+        },
+        {
+            channel_member_ids: [
+                Command.create({
+                    partner_id: serverState.partnerId,
+                    last_interest_dt: "2022-03-01 00:00:00",
+                }),
+                Command.create({ partner_id: partnerId }),
+            ],
+            channel_type: "chat",
+            last_interest_dt: "2022-03-01 00:00:00",
+        },
+        { name: "Not a member", channel_member_ids: [Command.create({ partner_id: partnerId })] },
+    ]);
+    await start();
+    await openDiscuss(MENU_ACTIVE_IDS.ALL);
+    await contains(".o-mail-MessagingMenuItem", { count: 2 });
+    await contains(".o-mail-MessagingMenuItem:eq(0):has(:text(Demo))");
+    await contains(".o-mail-MessagingMenuItem:eq(1):has(:text(Pinned))");
+    await click(".o-mail-NotificationItem:has(:text(Demo))");
+    await contains(".o-mail-DiscussContent-threadName[title='Demo']");
+    await contains(".o-mail-MessagingMenu-tab[data-id='all'].active");
+    await click(".o-mail-MessagingMenu-tab[data-id='channel']");
+    await contains(".o-mail-DiscussContent-threadName", { count: 0 });
+    await click(".o-mail-MessagingMenu-tab[data-id='all']");
+    await contains(".o-mail-DiscussContent-threadName[title='Demo']");
+});
+
+test("all tab hides the channel types unchecked in its filter", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Demo" });
+    const [generalId] = pyEnv["discuss.channel"].create([
+        { name: "General" },
+        {
+            channel_member_ids: [
+                Command.create({ partner_id: serverState.partnerId }),
+                Command.create({ partner_id: partnerId }),
+            ],
+            channel_type: "chat",
+        },
+    ]);
+    const hiddenTypesKey = makeRecordFieldLocalId(
+        MessagingMenu.localId(),
+        "allTabHiddenChannelTypes"
+    );
+    localStorage.setItem(hiddenTypesKey, toRawValue(["chat"]));
+    await start();
+    await openDiscuss();
+    await contains(".o-mail-MessagingMenu-tab[data-id='all'].active");
+    await contains(".o-mail-MessagingMenuItem", { count: 1 });
+    await contains(".o-mail-MessagingMenuItem:has(:text(General))");
+    await click(".o-mail-MessagingMenu-allTabTypeFilter");
+    await contains(".o-mail-MessagingMenu-allTabType[aria-checked=false]:text(Direct messages)");
+    await click(".o-mail-MessagingMenu-allTabType:text(Direct messages)");
+    await contains(".o-mail-MessagingMenuItem", { count: 2 });
+    await click(".o-mail-MessagingMenu-allTabType:text(Channels)");
+    await contains(".o-mail-MessagingMenuItem", { count: 1 });
+    await contains(".o-mail-MessagingMenuItem:has(:text(Demo))");
+    expect(localStorage.getItem(hiddenTypesKey)).toBe(toRawValue(["channel"]));
+    await click(".o-mail-NotificationItem:has(:text(Demo))");
+    await contains(".o-mail-DiscussContent-threadName[title='Demo']");
+    await contains(".o-mail-MessagingMenu-tab[data-id='all'].active");
+    // A conversation of a hidden type is not in the all tab: its own tab shows it.
+    await openDiscuss(generalId);
+    await contains(".o-mail-DiscussContent-threadName[title='General']");
+    await contains(".o-mail-MessagingMenu-tab[data-id='channel'].active");
+});
+
+test("all tab counter leaves out the channel types unchecked in its filter", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Demo" });
+    const chatId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId, message_unread_counter: 1 }),
+            Command.create({ partner_id: partnerId }),
+        ],
+        channel_type: "chat",
+    });
+    pyEnv["mail.message"].create({
+        author_id: partnerId,
+        body: "hello",
+        model: "discuss.channel",
+        res_id: chatId,
+    });
+    localStorage.setItem(
+        makeRecordFieldLocalId(MessagingMenu.localId(), "allTabHiddenChannelTypes"),
+        toRawValue(["chat"])
+    );
+    await start();
+    await openDiscuss();
+    await contains(".o-mail-MessagingMenu-tab[data-id='chat'] .badge:text(1)");
+    await contains(".o-mail-MessagingMenu-tab[data-id='all'] .badge", { count: 0 });
+    await click(".o-mail-MessagingMenu-allTabTypeFilter");
+    await click(".o-mail-MessagingMenu-allTabType:text(Direct messages)");
+    await contains(".o-mail-MessagingMenu-tab[data-id='all'] .badge:text(1)");
+});
+
+test("all tab stays active after a reload when the user works in it", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Demo" });
+    const chatId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId }),
+            Command.create({ partner_id: partnerId }),
+        ],
+        channel_type: "chat",
+    });
+    localStorage.setItem(
+        makeRecordFieldLocalId(MessagingMenuUIState.localId("discuss.sidebar"), "isAllTabPicked"),
+        toRawValue(true)
+    );
+    await start();
+    await openDiscuss(chatId);
+    await contains(".o-mail-DiscussContent-threadName[title='Demo']");
+    await contains(".o-mail-MessagingMenu-tab[data-id='all'].active");
 });
 
 test("favorite channels are displayed first", async () => {
@@ -686,7 +831,8 @@ test("marking unloaded message as read when notifications are handled by email",
     });
     await start();
     await openMessagingMenu();
-    await contains(".o-mail-MessagingMenu-tab", { count: 3 });
+    await contains(".o-mail-MessagingMenu-tab", { count: 4 });
+    await contains(".o-mail-MessagingMenu-tab:has(:text('All'))");
     await contains(".o-mail-MessagingMenu-tab:has(:text('Chats'))");
     await contains(".o-mail-MessagingMenu-tab:has(:text('Channels'))");
     await contains(".o-mail-MessagingMenu-tab:has(:text('Meetings'))");
@@ -719,14 +865,15 @@ test("bookmark tab is only shown when there are bookmarked messages", async () =
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-MessagingMenu-tab", { count: 3 });
+    await contains(".o-mail-MessagingMenu-tab", { count: 4 });
+    await contains(".o-mail-MessagingMenu-tab:has(:text('All'))");
     await contains(".o-mail-MessagingMenu-tab:has(:text('Chats'))");
     await contains(".o-mail-MessagingMenu-tab:has(:text('Channels'))");
     await contains(".o-mail-MessagingMenu-tab:has(:text('Meetings'))");
     await contains(".o-mail-Message");
     await rightClick(".o-mail-Message");
     await click(".o-dropdown-item:contains(Bookmark)");
-    await contains(".o-mail-MessagingMenu-tab", { count: 4 });
+    await contains(".o-mail-MessagingMenu-tab", { count: 5 });
     await contains(".o-mail-MessagingMenu-tab:has(:text('Bookmarks')):has(.badge:text(1))");
     await contains(".o-mail-MessagingMenu-tab:has(:text('Chats'))");
     await contains(".o-mail-MessagingMenu-tab:has(:text('Channels'))");
@@ -974,7 +1121,12 @@ test("tab added after boot fetches its own counter without re-fetching the other
         `store fetch: /mail/messaging_menu/initialize_counters - ${JSON.stringify({
             filter_id_by_tab_id_by_record_type: {
                 "mail.message": { bookmark: null, notification: "notification_unread" },
-                "discuss.channel": { chat: null, channel: null, meeting: "meeting_today" },
+                "discuss.channel": {
+                    all: null,
+                    chat: null,
+                    channel: null,
+                    meeting: "meeting_today",
+                },
             },
         })}`,
     ]);
