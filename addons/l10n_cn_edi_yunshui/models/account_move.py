@@ -205,8 +205,8 @@ class AccountMove(models.Model):
             alerts['l10n_cn_edi_credit_note_without_fapiao'] = {
                 'level': 'warning',
                 'message': self.env._(
-                    "This credit note isn't linked to an invoice with a fapiao, so no red fapiao will be issued. "
-                    "To reduce VAT, create it with Credit Note on the original invoice.",
+                    "No red fapiao will be issued: this credit note isn't linked to an invoice with an issued fapiao. "
+                    "If the sale has a fapiao, create the credit note from that invoice.",
                 ),
             }
         return alerts
