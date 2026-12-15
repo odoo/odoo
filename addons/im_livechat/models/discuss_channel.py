@@ -2,7 +2,6 @@
 
 import ast
 import json
-from collections import defaultdict
 from datetime import timedelta
 from zoneinfo import ZoneInfo
 
@@ -835,78 +834,17 @@ class DiscussChannel(models.Model):
         )
 
     @api.depends(
-        "create_date",
-        "livechat_channel_member_history_ids.guest_id",
         "livechat_channel_member_history_ids.livechat_member_type",
-        "livechat_channel_member_history_ids.partner_id",
-        "livechat_end_dt",
-        "message_ids",
+        "livechat_channel_member_history_ids.response_time_hour",
     )
     def _compute_livechat_response_time_hour(self):
-        message_dates_by_channel_id = defaultdict(list)
-        for channel_id, partner, guest, first_dt, last_dt in self.env["mail.message"]._read_group(
-            [("model", "=", self._name), ("res_id", "in", self.ids)],
-            ["res_id", "author_id", "author_guest_id"],
-            ["create_date:min", "create_date:max"],
-        ):
-            message_dates_by_channel_id[channel_id].append((partner, guest, first_dt, last_dt))
         for channel in self:
-            channel.livechat_response_time_hour = False
-            histories = channel.livechat_channel_member_history_ids
-            type_by_partner_id = {
-                h.partner_id.id: h.livechat_member_type for h in histories if h.partner_id
-            }
-            type_by_guest_id = {
-                h.guest_id.id: h.livechat_member_type for h in histories if h.guest_id
-            }
-            first_agent_dt = last_bot_dt = None
-            for partner, guest, first_dt, last_dt in message_dates_by_channel_id[channel.id]:
-                member_type = type_by_partner_id.get(partner.id) or type_by_guest_id.get(guest.id)
-                if member_type == "agent" and (first_agent_dt is None or first_dt < first_agent_dt):
-                    first_agent_dt = first_dt
-                elif member_type == "bot" and (last_bot_dt is None or last_dt > last_bot_dt):
-                    last_bot_dt = last_dt
-            if not first_agent_dt or not channel._livechat_first_history("agent").partner_id:
-                continue
-            if channel.livechat_end_dt and first_agent_dt > channel.livechat_end_dt:
-                continue
-            start_dt = (
-                last_bot_dt
-                if channel._livechat_first_history("bot").partner_id
-                else channel.create_date
-            )
-            if start_dt:
-                channel.livechat_response_time_hour = (
-                    first_agent_dt - start_dt
-                ).total_seconds() / 3600
+            channel.livechat_response_time_hour = channel._livechat_first_history(
+                "agent",
+            ).response_time_hour
 
     def _compute_sql_livechat_response_time_hour(self, table: TableSQL) -> SQL:
-        return SQL(
-            """(
-                SELECT CASE
-                           WHEN message_vals.first_agent_message_dt > %(end_dt)s THEN NULL
-                           WHEN %(agent_partner_id)s IS NOT NULL AND %(bot_partner_id)s IS NOT NULL
-                               THEN EXTRACT(EPOCH FROM message_vals.first_agent_message_dt - message_vals.last_bot_message_dt)
-                           WHEN %(agent_partner_id)s IS NOT NULL
-                               THEN EXTRACT(EPOCH FROM message_vals.first_agent_message_dt - %(create_date)s)
-                       END / 3600
-                  FROM (
-                        SELECT MIN(CASE WHEN H.livechat_member_type = 'agent' THEN M.create_date END) AS first_agent_message_dt,
-                               MAX(CASE WHEN H.livechat_member_type = 'bot' THEN M.create_date END) AS last_bot_message_dt
-                          FROM mail_message M
-                     LEFT JOIN im_livechat_channel_member_history H
-                            ON H.channel_id = %(channel_id)s
-                           AND (M.author_id = H.partner_id OR M.author_guest_id = H.guest_id)
-                         WHERE %(message_condition)s
-                       ) AS message_vals
-            )""",
-            agent_partner_id=self._livechat_first_history_sql(table, "agent", "partner_id"),
-            bot_partner_id=self._livechat_first_history_sql(table, "bot", "partner_id"),
-            channel_id=table.id,
-            create_date=table.create_date,
-            end_dt=table.livechat_end_dt,
-            message_condition=self._get_message_sql(SQL("M"), table.id),
-        )
+        return self._livechat_first_history_sql(table, "agent", "response_time_hour")
 
     @api.depends(
         "livechat_channel_member_history_ids.livechat_member_type",
@@ -1548,7 +1486,11 @@ class DiscussChannel(models.Model):
         if author_history:
             if message.message_type not in ("notification", "user_notification"):
                 author_history.message_count += 1
-        if author_history.livechat_member_type == "agent" and not author_history.response_time_hour:
+        if (
+            not self.livechat_end_dt
+            and author_history.livechat_member_type == "agent"
+            and not author_history.response_time_hour
+        ):
             author_history.response_time_hour = (
                 fields.Datetime.now() - author_history.create_date
             ).total_seconds() / 3600
