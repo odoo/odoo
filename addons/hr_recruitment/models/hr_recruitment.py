@@ -476,6 +476,33 @@ class Applicant(models.Model):
         interviewer_group = self.env.ref('hr_recruitment.group_hr_recruitment_interviewer').id
         return [recipient for recipient in recipients if interviewer_group not in recipient['groups']]
 
+    def _message_auto_subscribe(self, updated_values, followers_existing_policy='skip'):
+        if not updated_values.get('job_id'):
+            return super()._message_auto_subscribe(updated_values, followers_existing_policy=followers_existing_policy)
+
+        Followers = self.env['mail.followers'].sudo()
+        domain = [('res_model', '=', self._name), ('res_id', 'in', self.ids)]
+        existing_followers = Followers.search(domain)
+        result = super()._message_auto_subscribe(updated_values, followers_existing_policy=followers_existing_policy)
+
+        # Keep existing applicant followers; check only newly subscribed partners.
+        new_followers = Followers.search(domain) - existing_followers
+        to_remove = Followers
+        for follower in new_followers:
+            applicant = self.browse(follower.res_id)
+            if not any(applicant._user_can_read_applicant(user) for user in follower.partner_id.user_ids):
+                to_remove |= follower
+        to_remove.unlink()
+        return result
+
+    def _user_can_read_applicant(self, user):
+        """Check applicant access with the follower's own allowed companies."""
+        applicant = self.with_user(user).with_context(allowed_company_ids=user.company_ids.ids)
+        return (
+            applicant.check_access_rights('read', raise_exception=False)
+            and bool(applicant._filter_access_rules('read'))
+        )
+
     def action_makeMeeting(self):
         """ This opens Meeting's calendar view to schedule meeting on current applicant
             @return: Dictionary value for created Meeting view
