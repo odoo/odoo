@@ -71,28 +71,13 @@ class WebClient(WebclientController):
         channel = request.env["im_livechat.channel"].sudo().search([("id", "=", params)])
         if not channel:
             return
-        country_id = (
-            # sudo - res.country: accessing user country is allowed.
-            request.env["res.country"].sudo().search([("code", "=", code)]).id
-            if (code := request.geoip.country_code)
-            else None
-        )
         url = request.httprequest.headers.get("Referer")
-        if (
-            # sudo - im_livechat.channel.rule: getting channel's rule is allowed.
-            matching_rule := request.env["im_livechat.channel.rule"]
-            .sudo()
-            .match_rule(params, url, country_id)
-        ):
+        if matching_rule := channel._match_visitor_rule(url):
             matching_rule = matching_rule.with_context(
                 lang=request.env["chatbot.script"]._get_chatbot_language(),
             )
             res.one("livechat_rule", "_store_channel_rule_fields", value=matching_rule)
-        res.attr(
-            "livechat_available",
-            matching_rule.action != "hide_button"
-            and bool(matching_rule._is_bot_configured() or channel.available_operator_ids),
-        )
+        res.attr("livechat_available", channel._is_livechat_available_for_rule(matching_rule))
         res.attr(
             "can_download_transcript",
             bool(request.env.ref("im_livechat.action_report_livechat_conversation", False)),

@@ -297,11 +297,13 @@
             'website/static/src/services/google_maps_service.js',
             'website/static/src/utils/**/*',
             ('remove', 'website/static/src/interactions/**/*.edit.*'),
+            ('remove', 'website/static/src/interactions/**/*.preview.js'),
             # Multi-range is an opt-in feature.
             ('remove', 'website/static/src/interactions/multirange_input.js'),
             # Activated on-demand by website.ripple_effect_js.
             ('remove', 'website/static/src/interactions/ripple_effect.js'),
             ('remove', 'website/static/src/core/website_edit_service.js'),
+            ('remove', 'website/static/src/core/component_interaction_edit.js'),
             ('replace', 'web/static/src/public/public_root_instance.js', 'website/static/src/js/content/website_root_instance.js'),
             'website/static/src/services/frontend/offline_plugin.js',
             'website/static/src/snippets/**/*.js',
@@ -318,10 +320,13 @@
             'website/static/src/js/content/compatibility.js',
             'website/static/src/js/user_custom_javascript.js',
             'website/static/src/js/http_cookie.js',
-            'website/static/src/js/highlight_utils.js',
             'website/static/src/client_actions/website_preview/website_builder_action.editor.css',
             'website/static/src/components/user_switch.*',
             'website/static/src/components/location_selector/**/*',
+        ],
+        # Loaded by the text highlight interaction when the page has one.
+        'website.assets_text_highlight': [
+            'website/static/src/js/highlight_utils.js',
         ],
         'web.assets_frontend_minimal': [
             'website/static/src/utils/misc.js',
@@ -338,6 +343,8 @@
             'portal/static/src/scss/portal.edit.*',
             'google_recaptcha/static/src/xml/recaptcha.xml',
             'website/static/src/**/*.edit.*',
+            'website/static/src/interactions/**/*.preview.js',
+            'website/static/src/core/component_interaction_edit.js',
             'website/static/src/core/website_edit_service.js',
         ],
         'website.assets_inside_builder_iframe_tests': [

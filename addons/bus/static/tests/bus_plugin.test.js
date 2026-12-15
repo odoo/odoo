@@ -6,11 +6,8 @@ import {
     waitForChannels,
     waitNotifications,
 } from "@bus/../tests/bus_test_helpers";
-import {
-    WEBSOCKET_CLOSE_CODES,
-    WebsocketWorker,
-    WORKER_STATE,
-} from "@bus/workers/websocket_worker";
+import { WEBSOCKET_CLOSE_CODES, WebsocketWorker } from "@bus/workers/websocket_worker";
+import { WORKER_STATE } from "@bus/workers/worker_state";
 import { advanceTime, describe, expect, test } from "@odoo/hoot";
 import { manuallyDispatchProgrammaticEvent, runAllTimers } from "@odoo/hoot-dom";
 import { mockWebSocket } from "@odoo/hoot-mock";

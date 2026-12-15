@@ -1,5 +1,11 @@
 <odoo>
     <template id="totp_portal_hook" name="TOTP Portal hook" inherit_id="portal.portal_my_security">
+        <xpath expr="//t[@t-call='portal.portal_layout']" position="before">
+            <t t-set="head">
+                <t t-out="head"/>
+                <t t-call-assets="auth_totp_portal.assets_frontend" t-css="false" lazy_load="True"/>
+            </t>
+        </xpath>
         <xpath expr="//section[@name='portal_change_password']" position="after">
             <!--
                 portal users don't have access to non-qweb views anymore, so

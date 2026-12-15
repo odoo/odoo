@@ -68,7 +68,7 @@ Key Features
         'web.assets_web_dark': [
             'event/static/src/scss/*.dark.css',
         ],
-        'web.assets_frontend': [
+        'web_tour.frontend_tours': [
             'event/static/src/js/tours/**/*',
         ],
         'web.report_assets_common': [

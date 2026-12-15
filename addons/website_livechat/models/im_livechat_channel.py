@@ -6,6 +6,22 @@ from odoo import api, models
 class Im_LivechatChannel(models.Model):
     _inherit = 'im_livechat.channel'
 
+    def _has_visitor_session(self):
+        """A chat request sent by an operator is shown as soon as the live
+        chat is loaded (see `_link_visitor_to_livechat`)."""
+        if super()._has_visitor_session():
+            return True
+        visitor = self.env["ir.http"]._get_visitor_from_request()
+        # sudo - discuss.channel: checking the chat requests sent to the visitor is allowed.
+        return bool(visitor and self.env["discuss.channel"].sudo().search_count([
+            ("channel_type", "=", "livechat"),
+            ("livechat_visitor_id", "=", visitor.id),
+            ("livechat_channel_id", "=", self.id),
+            ("livechat_end_dt", "=", False),
+            ("has_message", "=", True),
+            ("is_pending_chat_request", "=", True),
+        ], limit=1))
+
     def _get_livechat_discuss_channel_vals(self, /, *, chatbot_script=None, agent=None, operator_partner, operator_model, **kwargs):
         discuss_channel_vals = super()._get_livechat_discuss_channel_vals(
             agent=agent,

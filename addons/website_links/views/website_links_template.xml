@@ -97,7 +97,10 @@
         </template>
 
         <template id="page_shorten_url" name="Link Tracker">
-            <t t-call="website.layout">
+            <t t-set="head">
+                <t t-call-assets="website_links.assets_frontend" t-css="false" lazy_load="True"/>
+            </t>
+            <t t-call="website.layout" head="head">
                 <t t-call="website_links.create_shorten_url"/>
             </t>
         </template>
