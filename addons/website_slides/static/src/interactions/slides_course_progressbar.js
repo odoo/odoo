@@ -114,6 +114,17 @@ export class WebsiteSlidesProgressBar extends Interaction {
     onSlideCompleted(slide = this.slide) {
         this.toggleCompletionButton(slide);
         this.updateProgressbar();
+        this.updateDoneCounts();
+    }
+
+    /**
+     * Recounts the done lessons shown next to the outline and its sections
+     */
+    updateDoneCounts() {
+        for (const countEl of this.el.querySelectorAll(".o_wslides_js_done_count")) {
+            const scopeEl = countEl.closest(".o_wslides_js_done_scope");
+            countEl.textContent = scopeEl.querySelectorAll(".o_wslides_slide_completed").length;
+        }
     }
 }
 

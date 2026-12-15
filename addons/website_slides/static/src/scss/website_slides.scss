@@ -736,93 +736,404 @@ $o-wslides-fs-side-width: 300px;
     margin-bottom: .75rem;
 }
 
-/* New lesson page (not fullscreens)
+/* Lesson page (not fullscreen)
    ************************************************** */
-.o_wslides_lesson_main {
-    .o_wslides_lesson_aside {
-        .o_wslides_background_image_aside_card {
-            min-width: 20%;
-            padding-top: 20%;
-            background-size: cover;
-            background-position: center;
-        }
+.o_wslides_background_image_aside_card {
+    min-width: 20%;
+    padding-top: 20%;
+    background-size: cover;
+    background-position: center;
+}
 
-        .o_wslides_lesson_aside_collapse.collapsed {
-            transform: rotate(90deg);
-        }
+.o_wslides_lesson_aside_list {
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-lg);
+}
 
-        .o_wslides_lesson_aside_list {
-            @media (min-width: 992px) {
-                top: -58px;
-            }
-        }
+.o_wslides_lesson_aside_collapse {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    padding: .875rem 1.25rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: start;
+}
 
-        .o_wslides_lesson_aside_list_links i {
-            padding-right: 10px;
-            &[data-icon="flag"] {
-                padding-right: 6px;
-            }
-        }
+.o_wslides_lesson_aside_collapse small {
+    display: block;
+    color: var(--secondary-color);
+}
 
-        .o_wslides_lesson_aside_list {
-            .o_wslides_lesson_aside_list_link {
-                color: var(--gray-600);
+.o_wslides_lesson_aside_collapse:not(.collapsed) {
+    border-bottom: 1px solid var(--border-color);
+}
 
-                &:hover, &:focus, &.focus {
-                    color: var(--o-bs-headings-color);
-                }
+.o_wslides_lesson_aside_collapse:not(.collapsed) .oi {
+    transform: rotate(180deg);
+}
 
-                &.active {
-                    box-shadow:inset 2px 0 var(--primary);
-                }
-            }
-            button {
-                padding-top: 0;
-                border-top: 0;
-            }
-            i {
-                line-height: unset;
-            }
-            .o_wslides_button_complete {
-                margin-left: 3px;
-            }
-            button.o_wslides_button_complete i {
-                color: var(--gray-600);
-            }
-            div.o_wslides_button_complete i {
-                color: var(--gray-400);
-            }
-        }
-    }
+.o_wslides_lesson_aside_head {
+    padding: 1.125rem 1.25rem 1rem;
+}
 
-    .o_wslides_lesson_content {
-        .o_wslides_lesson_nav {
-            .nav-link {
-                background-color: transparent;
-                border: 0;
-                border-bottom: 1px solid var(--o-border-color);
-                color: var(--gray-600);
+.o_wslides_lesson_aside_course {
+    display: block;
+    color: inherit;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+}
 
-                &.active {
-                    border-bottom: 1px solid var(--o-bs-success);
-                    color: var(--gray-800);
-                }
-            }
-        }
-    }
+.o_wslides_lesson_aside_count {
+    margin-top: .25rem;
+    color: var(--secondary-color);
+    font-size: .8125rem;
+}
 
-    .o_wslides_undone_button.disabled,
-    .o_wslides_done_button.disabled {
-        /* Show title attribute on disabled link */
-        color: white !important;
-        pointer-events: auto;
+.o_wslides_lesson_aside_head .o_wslides_channel_completion_progressbar,
+.o_wslides_lesson_aside_head .o_wslides_channel_completion_completed {
+    margin-top: .75rem;
+    color: var(--secondary-color);
+    font-size: .8125rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.o_wslides_lesson_aside_head .o_wslides_channel_completion_progressbar {
+    gap: .5rem;
+}
+
+.o_wslides_lesson_aside_head .progress {
+    flex: 1 0 100%;
+    height: 6px;
+}
+
+.o_wslides_lesson_outline_section_head {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .625rem 1.25rem;
+    border-top: 1px solid var(--border-color);
+    color: inherit;
+    font-size: .875rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.o_wslides_lesson_outline_section_head > span {
+    flex: 1 1 auto;
+}
+
+.o_wslides_lesson_outline_section_head small {
+    color: var(--secondary-color);
+    font-weight: 400;
+}
+
+.o_wslides_lesson_outline_section_head[aria-expanded="false"] .oi {
+    transform: rotate(-90deg);
+}
+
+.o_wslides_lesson_outline_item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: .625rem;
+    padding: .75rem 1.25rem;
+    border-top: 1px solid var(--border-color);
+    font-size: .875rem;
+    line-height: 1.35;
+}
+
+/* Keeps the hover and current-row fills inside the panel's rounded corners */
+.o_wslides_lesson_outline_section:last-child .o_wslides_lesson_outline_item:last-child {
+    border-end-start-radius: calc(var(--border-radius-lg) - 1px);
+    border-end-end-radius: calc(var(--border-radius-lg) - 1px);
+}
+
+.o_wslides_lesson_outline_item:has(a):hover {
+    background-color: color-mix(in srgb, currentColor 4%, transparent);
+}
+
+.o_wslides_lesson_outline_item.active {
+    background-color: color-mix(in srgb, var(--primary) 9%, transparent);
+    box-shadow: inset 3px 0 var(--primary);
+}
+
+.o_wslides_lesson_outline_item .o_wslides_sidebar_done_button,
+.o_wslides_lesson_outline_state {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: 1.25rem;
+    height: 1lh;
+    display: grid;
+    place-items: center;
+    color: var(--secondary-color);
+}
+
+.o_wslides_lesson_outline_item .o_wslides_button_complete {
+    padding: 0;
+    border: 0;
+    color: inherit;
+    line-height: 1;
+}
+
+.o_wslides_lesson_outline_item .o_wslides_button_complete:disabled {
+    opacity: 1;
+}
+
+.o_wslides_lesson_outline_link {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: .125rem;
+    color: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+/* The title link covers the row; the done button stays above it */
+a.o_wslides_lesson_outline_link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.o_wslides_lesson_outline_item.active .o_wslides_lesson_outline_name {
+    font-weight: 600;
+}
+
+.o_wslides_lesson_outline_meta,
+.o_wslides_lesson_meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .125rem 1em;
+    overflow: hidden;
+    color: var(--secondary-color);
+}
+
+.o_wslides_lesson_outline_meta {
+    font-size: .8125rem;
+}
+
+.o_wslides_lesson_outline_meta > *,
+.o_wslides_lesson_meta > * {
+    position: relative;
+}
+
+/* The dot sits in the gap, so the overflow clip hides it when its item starts a wrapped line */
+.o_wslides_lesson_outline_meta > * + *::before,
+.o_wslides_lesson_meta > * + *::before {
+    content: "·";
+    position: absolute;
+    inset-inline-start: -.625em;
+}
+
+.o_wslides_lesson_outline_meta .oi {
+    margin-inline-end: .125rem;
+    font-size: .875rem;
+}
+
+.o_wslides_lesson_crumb .breadcrumb {
+    padding: 0;
+    background: none;
+    font-size: .8125rem;
+}
+
+.o_wslides_lesson_crumb a {
+    color: inherit;
+}
+
+.o_wslides_lesson_title_row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: .375rem;
+}
+
+.o_wslides_lesson_title {
+    max-width: 36ch;
+    margin: 0;
+    font-weight: 600;
+}
+
+.o_wslides_lesson_tools {
+    display: flex;
+    flex: none;
+}
+
+.o_wslides_lesson_tools .btn {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border-radius: 50%;
+    color: inherit;
+}
+
+.o_wslides_lesson_tools .btn:hover {
+    background-color: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.o_wslides_lesson_tools .oi {
+    font-size: 1.125rem;
+}
+
+.o_wslides_lesson_meta {
+    margin: .375rem 0 1.5rem;
+    font-size: .875rem;
+}
+
+.o_wslides_lesson_meta .oi {
+    margin-inline-end: .375rem;
+}
+
+.o_wslides_lesson_meta a {
+    color: inherit;
+}
+
+.o_wslides_lesson_join {
+    margin-bottom: 1.5rem;
+}
+
+.o_wslides_lesson_media {
+    overflow: hidden;
+    border-radius: var(--border-radius-lg);
+    background-color: color-mix(in srgb, currentColor 4%, transparent);
+}
+
+/* Tall images scroll inside a frame as tall as the PDF viewer, not the whole page */
+.o_wslides_lesson_media_scroll {
+    max-height: 600px;
+    overflow: auto;
+}
+
+@media (max-height: 800px) {
+    .o_wslides_lesson_media_scroll {
+        max-height: 75vh;
     }
 }
 
-/* Enforce the height of the lesson header, so the DOM element size do not change
-   when the completion progressbar become visible / hidden */
-.o_wslides_lesson_header_container {
-    height: 80px;
+.o_wslides_lesson_media_scroll img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.o_wslides_lesson_tabs {
+    margin-top: 2.5rem;
+}
+
+.o_wslides_lesson_nav {
+    margin-bottom: 1rem;
+}
+
+.o_wslides_lesson_main #quiz_container:has(.o_wslides_js_lesson_quiz > *) {
+    margin-top: 2.5rem;
+}
+
+.o_wslides_lesson_resources {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1.25rem;
+    margin-top: 2rem;
+    font-size: .875rem;
+}
+
+.o_wslides_lesson_resources_label {
+    font-weight: 600;
+}
+
+.o_wslides_lesson_resources .oe_website_sale {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+.o_wslides_lesson_resources .oe_website_sale .btn {
+    --btn-padding-y: .25rem;
+    --btn-padding-x: .75rem;
+    --btn-font-size: .875rem;
+    max-width: max-content; /* beats the template's w-100 utility, which is !important */
+}
+
+.o_wslides_lesson_resources a {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    text-decoration: none;
+}
+
+.o_wslides_lesson_pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.o_wslides_lesson_pager_prev {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    color: var(--secondary-color);
+    font-size: .875rem;
+    text-decoration: none;
+}
+
+.o_wslides_lesson_pager_next {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.o_wslides_lesson_upnext {
+    min-width: 0;
+    font-size: .875rem;
+    line-height: 1.3;
+    text-align: end;
+}
+
+.o_wslides_lesson_upnext small {
+    display: block;
+    color: var(--secondary-color);
+    font-size: .75rem;
+}
+
+.o_wslides_lesson_upnext > span {
+    font-weight: 600;
+}
+
+.o_wslides_lesson_pager .btn {
+    flex: none;
+}
+
+/* Show the title attribute on a disabled link */
+.o_wslides_undone_button.disabled,
+.o_wslides_done_button.disabled {
+    pointer-events: auto;
+}
+
+@media (max-width: 767.98px) {
+    .o_wslides_lesson_title {
+        font-size: 1.375rem;
+    }
+
+    .o_wslides_lesson_upnext {
+        display: none;
+    }
 }
 
 .o_wslides_fs_sidebar_section {
