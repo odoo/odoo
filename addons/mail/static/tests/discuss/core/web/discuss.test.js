@@ -56,8 +56,8 @@ test("can create a new channel", async () => {
     await triggerHotkey("control+k");
     await insertText(".o_command_palette_search input[placeholder='Search conversations']", "abc");
     await expect.waitForSteps([
-        "store fetch: has_hidden_channels",
         `/discuss/search - {"term":"","known_channel_ids":[]}`,
+        "store fetch: has_hidden_channels",
         `/discuss/search - {"term":"abc","known_channel_ids":[]}`,
     ]);
     await contains(".o-mail-DiscussCommand-nameContainer:text('Create Channel'):count(1)").click();
@@ -164,8 +164,8 @@ test("can make a DM chat", async () => {
         ],
         {
             stepsBefore: [
-                "store fetch: has_hidden_channels",
                 '/discuss/search - {"term":"","known_channel_ids":[]}',
+                "store fetch: has_hidden_channels",
                 '/discuss/search - {"term":"mario","known_channel_ids":[]}',
             ],
         }
