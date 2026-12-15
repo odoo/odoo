@@ -102,8 +102,8 @@ export const EDITOR_MUTATION_TYPES = /** @type {const} */ ({
 
 /**
  * @typedef { ((root: HTMLElement) => void)[] } on_content_updated_handlers
- * @typedef { ((mutations: SerializedMutation[]) => void)[] } on_mutations_staged_handlers
  * @typedef { (() => void)[] } on_staged_mutations_normalized_handlers
+ * @typedef { ((mutations: SerializedMutation[]) => void)[] } on_mutations_staged_handlers
  * @typedef { ((mutations: NativeMutation[]) => void)[] } on_will_filter_mutations_handlers
  *
  * @typedef { ((node: Node, attributeName: string, attributeValue: string) => boolean)[] } set_attribute_overrides
