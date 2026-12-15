@@ -64,8 +64,9 @@ class GoogleEventSync(models.AbstractModel):
                         record._google_values(),
                         timeout=3
                     )
-                elif vals.get('is_draft') is False and record._should_be_synced():
-                    record.with_user(record._get_event_owner())._google_insert(
+                elif vals.get('is_draft') is False and (owner := record._get_event_owner()) \
+                        and owner._get_google_sync_status() == "sync_active" and record._should_be_synced():
+                    record.with_user(owner)._google_insert(
                         google_service,
                         record._get_google_calendar_path(),
                         record._google_values(),
@@ -125,13 +126,12 @@ class GoogleEventSync(models.AbstractModel):
 
         google_service = GoogleCalendarService(self.env['google.service'])
         for record in records:
-            if record._get_event_owner():
-                owner_sync_active = record._get_event_owner()._get_google_sync_status() == "sync_active"
-            else:
-                # If the event is created without an organizer or calendar, it can be synced by the current user
-                owner_sync_active = self.env.user._get_google_sync_status() == "sync_active"
-            if record.active and owner_sync_active and record._should_be_synced():
-                record.with_user(record._get_event_user())._google_insert(
+            # If the event is created without an organizer or calendar, it should not be synced.
+            # If it were, the current user would implicitly become the organizer, which is not usually what we want.
+            # Instead consider it should not be synced.
+            owner = record._get_event_owner()
+            if record.active and owner and owner._get_google_sync_status() == "sync_active" and record._should_be_synced():
+                record.with_user(owner)._google_insert(
                     google_service,
                     record._get_google_calendar_path(),
                     record._google_values(),

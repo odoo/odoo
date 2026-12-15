@@ -897,6 +897,33 @@ class TestSyncOdoo2Google(TestSyncOdoo2GoogleCommon):
             self.assertGoogleEventSendUpdates('none')
 
     @patch_api
+    def test_insert_with_owner_token(self):
+        """ Google makes whoever inserts an event its organizer: events are only inserted with
+        their owner's token, never with the token of the user creating or confirming them. """
+        values = {
+            'name': "Event",
+            'start': datetime(2020, 1, 15, 8, 0),
+            'stop': datetime(2020, 1, 15, 18, 0),
+            'partner_ids': [(4, self.partner_jean_luc.id), (4, self.attendee_user.partner_id.id)],
+        }
+        # Only the attendee user is connected to Google
+        with patch.object(ResUsers, '_get_google_calendar_token', lambda user: user == self.attendee_user and 'attendee-token'):
+            for organizer in (self.env['res.users'], self.organizer_user):
+                with self.subTest(organizer=organizer.name):
+                    event = self.env['calendar.event'].with_user(self.attendee_user).create({**values, 'user_id': organizer.id})
+                    self.assertGoogleEventNotInserted()
+                    draft_event = self.env['calendar.event'].with_user(self.attendee_user).create({
+                        **values, 'user_id': organizer.id, 'is_draft': True,
+                    })
+                    draft_event.with_user(self.attendee_user).action_confirm()
+                    self.assertGoogleEventNotInserted()
+                    event.with_user(self.attendee_user)._sync_odoo2google(self.google_service)
+                    self.assertGoogleEventNotInserted()
+
+            self.env['calendar.event'].with_user(self.attendee_user).create({**values, 'user_id': self.attendee_user.id})
+            self.assertGoogleEventInserted({'id': False, 'summary': 'Event'}, timeout=3)
+
+    @patch_api
     def test_allday_duplicated_first_event_in_recurrence(self):
         """ Ensure that when creating recurrence with 'all day' events the first event won't get duplicated in Google. """
         # Create 'all day' event: ensure that 'need_sync' is falsy after creation an API wasn't called.

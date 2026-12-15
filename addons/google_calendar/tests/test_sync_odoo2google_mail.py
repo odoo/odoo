@@ -134,7 +134,7 @@ class TestSyncOdoo2GoogleMail(TestTokenAccess, TestSyncGoogle, MailCommon):
         partner = self.env['res.partner'].create({'name': 'Jean-Luc', 'email': 'jean-luc@opoo.com'})
         for create_user, organizer, responsible, expect_mail, is_public in [
             (user_root, organizer1, organizer1, False, True), (user_root, None, user_root, True, True),
-            (organizer1, None, organizer1, False, False), (organizer1, organizer2, organizer1, False, True)]:
+            (organizer1, None, organizer1, True, False), (organizer1, organizer2, organizer2, True, True)]:
             with self.subTest(create_uid=create_user.name if create_user else None, user_id=organizer.name if organizer else None):
                 with self.mock_mail_gateway(), self.mock_google_sync(user_id=responsible):
                     self.env['calendar.event'].with_user(create_user).create({
@@ -156,4 +156,17 @@ class TestSyncOdoo2GoogleMail(TestTokenAccess, TestSyncGoogle, MailCommon):
                     }, timeout=3)
                 else:
                     self.assertGoogleEventNotInserted()
-                    self.assertMailMail(partner, 'sent', author=user_root.partner_id)
+                    self.assertMailMail(partner, 'sent', author=(organizer or create_user).partner_id)
+
+        # Events already in Google, e.g. organized outside of Odoo, are updated there by their attendees
+        with self.subTest(google_id='external_event'):
+            event = self.env['calendar.event'].create({
+                **event_values,
+                'google_id': 'external_event',
+                'need_sync': False,
+                'partner_ids': [(4, organizer1.partner_id.id)],
+                'user_id': False,
+            })
+            with self.mock_mail_gateway(), self.mock_google_sync(user_id=organizer1):
+                event.with_user(organizer1).partner_ids = [(4, partner.id)]
+            self.assertNotSentEmail()
