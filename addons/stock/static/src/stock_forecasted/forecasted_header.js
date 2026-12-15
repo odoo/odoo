@@ -31,7 +31,7 @@ export class ForecastedHeader extends Component {
     }
 
     openPopover() {
-        if (!this.popover.isOpen) {
+        if (!this.popover.isOpen()) {
             this.popover.open(this.leadTimeRef(), { leadTime: this.leadTime });
         }
     }
