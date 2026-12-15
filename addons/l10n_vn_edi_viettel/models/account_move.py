@@ -20,6 +20,13 @@ SINVOICE_ITEM_STUDIO_FIELDS = {
     'x_studio_sinvoice_batch_no': 'batchNo',
     'x_studio_sinvoice_exp_date': 'expDate',
 }
+# taxPercentage sent to SInvoice for the taxes of these groups, instead of their rate
+SINVOICE_TAX_GROUP_PERCENTAGES = {
+    'tax_group_KKKTT': -1,  # not declared and paid
+    'tax_group_exemption': -2,  # not subject to VAT
+    'tax_group_KTGTT': -4,
+    'tax_group_KTPVDC': -5,
+}
 
 
 class AccountMove(models.Model):
@@ -334,6 +341,12 @@ class AccountMove(models.Model):
             rate = vnd.with_context(date=self.invoice_date or self.date).rate
             if not vnd.active or rate == 1:
                 errors.append(_('Please make sure that the VND currency is enabled, and that the exchange rates are set.'))
+        product_lines = self.invoice_line_ids.filtered(lambda line: line.display_type == 'product')
+        if lines_with_wrong_taxes := product_lines.filtered(lambda line: len(line.tax_ids) != 1):
+            errors.append(_(
+                'Each invoice line must have exactly one tax. Please check the following lines: %s',
+                ', '.join(line.name or line.product_id.display_name or '' for line in lines_with_wrong_taxes),
+            ))
         return errors
 
     def _l10n_vn_edi_send_invoice(self, invoice_json_data):
@@ -529,12 +542,16 @@ class AccountMove(models.Model):
         }]
 
     def _l10n_vn_edi_get_tax_percentage(self, tax):
-        """ Return the taxPercentage sent to SInvoice for the given tax: -2 (not subject to VAT) for VAT exemption
-        taxes and lines without tax, else the tax rate (a 0% tax is sent as 0). """
+        """ Return the taxPercentage sent to SInvoice for the given tax: the SInvoice code of its tax group for the
+        special cases (see SINVOICE_TAX_GROUP_PERCENTAGES), -2 (not subject to VAT) for lines without tax, else the
+        tax rate (a 0% tax is sent as 0). """
         self.ensure_one()
-        exemption_tax_group = self.env['account.chart.template'].with_company(self.company_id).ref('tax_group_exemption', raise_if_not_found=False)
-        if not tax or tax.tax_group_id == exemption_tax_group:
+        if not tax:
             return -2
+        ChartTemplate = self.env['account.chart.template'].with_company(self.company_id)
+        for tax_group_xmlid, tax_percentage in SINVOICE_TAX_GROUP_PERCENTAGES.items():
+            if tax.tax_group_id == ChartTemplate.ref(tax_group_xmlid, raise_if_not_found=False):
+                return tax_percentage
         return tax.amount
 
     def _l10n_vn_edi_add_item_information(self, json_values):
@@ -560,9 +577,7 @@ class AccountMove(models.Model):
                 'quantity': line.quantity,
                 # This amount should be without discount applied.
                 'itemTotalAmountWithoutTax': line.currency_id.round(line.price_unit * line.quantity),
-                # In Vietnam a line will always have only one tax.
-                # Values are either: -2 (no tax), -1 (not declaring/paying taxes), 0,5,8,10 (the tax %)
-                # Most use cases will be -2 or a tax percentage, so we limit the support to these.
+                # In Vietnam a line always has exactly one tax (checked before sending).
                 'taxPercentage': self._l10n_vn_edi_get_tax_percentage(line.tax_ids[:1]),
                 'taxAmount': line.currency_id.round(line.price_total - line.price_subtotal),
                 'discount': line.discount,
