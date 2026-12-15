@@ -32,6 +32,32 @@ test("set card width", async () => {
     expect(":iframe .s_card").toHaveStyle({ maxWidth: "50%" });
 });
 
+test("set width and alignment of a card handled by its column", async () => {
+    await setupWebsiteBuilderWithSnippet("s_cards_soft");
+    await contains(":iframe .s_cards_soft .s_card").click();
+    await waitFor("[data-action-id='setCardWidth'] input");
+    expect("[data-action-id='setCardWidth'] input").toHaveValue(100);
+
+    await setInputRange("[data-action-id='setCardWidth'] input", 50);
+    await animationFrame();
+    expect(":iframe .s_cards_soft .s_card:first").toHaveStyle({ maxWidth: "50%" });
+
+    await contains(
+        "[data-label='Card Width'] + [data-label='Alignment'] button[title='Center']"
+    ).click();
+    expect(":iframe .s_cards_soft .s_card:first").toHaveClass("mx-auto");
+});
+
+test("card width option is not available on the cards of a carousel", async () => {
+    await setupWebsiteBuilderWithSnippet("s_carousel_cards");
+    await contains(":iframe .s_carousel_cards_item.active .s_carousel_cards_card").click();
+    await waitFor(
+        ".o_hb_options_container[data-container-title^='Slide'] > .o_hb_bg_options_container"
+    );
+    await animationFrame();
+    expect("[data-action-id='setCardWidth']").toHaveCount(0);
+});
+
 test("set card alignment", async () => {
     await setupWebsiteBuilderWithSnippet("s_card");
     await contains(":iframe .s_card").click();
