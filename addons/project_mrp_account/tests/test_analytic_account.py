@@ -172,8 +172,8 @@ class TestAnalyticAccount(TestMrpAnalyticAccount):
         self.assertEqual(mo.move_raw_ids.analytic_account_line_ids.amount, -50.0)
 
     def test_workcenter_different_analytic_account(self):
-        """Test when workcenter and MO are using the same analytic account, no
-        duplicated lines will be post.
+        """Test when workcenter and MO are using different analytic accounts,
+        both an MO and a WC analytic line are posted.
         """
         # Required for `workorder_ids` to be visible in the view
         self.env.user.group_ids += self.env.ref('mrp.group_mrp_routings')
@@ -198,6 +198,10 @@ class TestAnalyticAccount(TestMrpAnalyticAccount):
         self.assertEqual(mo.workorder_ids.mo_analytic_account_line_ids[self.analytic_plan._column_name()], self.analytic_account)
         self.assertEqual(mo.workorder_ids.wc_analytic_account_line_ids.amount, -10.0)
         self.assertEqual(mo.workorder_ids.wc_analytic_account_line_ids[analytic_plan._column_name()], wc_analytic_account)
+        self.assertRecordValues(mo.workorder_ids.mo_analytic_account_line_ids | mo.workorder_ids.wc_analytic_account_line_ids, [
+            {'name': f"[WC] {mo.name} - {self.workcenter.name}", 'ref': mo.name},
+            {'name': f"[WC] {mo.name} - {self.workcenter.name}", 'ref': mo.name},
+        ])
 
         # change duration to 120
         mo.workorder_ids[0].duration = 120.0

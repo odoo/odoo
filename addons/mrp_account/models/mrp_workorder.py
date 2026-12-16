@@ -28,7 +28,7 @@ class MrpWorkorder(models.Model):
     def _prepare_analytic_line_values(self, account_field_values, amount, unit_amount):
         self.ensure_one()
         values = {
-            'name': _("[WC] %s", self.display_name),
+            'name': _("[WC] %(production)s - %(workcenter)s", production=self.production_id.name, workcenter=self.workcenter_id.name),
             'amount': amount,
             **account_field_values,
             'unit_amount': unit_amount,
