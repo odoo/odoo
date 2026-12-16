@@ -1,4 +1,5 @@
 import { registry } from "@web/core/registry";
+import { beforeAfterHistoryProperty } from "@html_editor/core/history_plugin";
 import { Plugin } from "@html_editor/plugin";
 import { selectElements } from "@html_editor/utils/dom_traversal";
 import { pyToJsLocale } from "@web/core/l10n/utils";
@@ -16,11 +17,31 @@ import { BuilderAction } from "@html_builder/core/builder_action";
  * @typedef {((editingElement: HTMLElement) => void)[]} on_visibility_toggled_handlers
  */
 export const DEVICE_VISIBILITY_OPTION_SELECTOR = "section .row > div";
+/**
+ * @typedef { Object } VisibilityOptionHistoryChanges
+ * @property {{
+ *     nodeId: import("@html_editor/core/dom_reference_map_plugin").NodeId,
+ *     before: boolean,
+ *     after: boolean,
+ * }} device_visibility whether going back to the state before the change, and
+ *     going to the state after it, removes the override that shows the element
+ *     while it is invisible
+ */
+
 export class VisibilityOptionPlugin extends Plugin {
     static id = "visibilityOption";
-    static dependencies = ["visibility", "websiteBridge"];
+    static dependencies = ["visibility", "websiteBridge", "domReferenceMap", "history"];
     /** @type {import("plugins").WebsiteResources} */
     resources = {
+        history_changes_properties: {
+            device_visibility: beforeAfterHistoryProperty((isOverrideRemoved, { nodeId }) => {
+                if (isOverrideRemoved) {
+                    this.dependencies.domReferenceMap
+                        .getNodeById(nodeId)
+                        .classList.remove("o_snippet_override_invisible");
+                }
+            }),
+        },
         builder_actions: {
             ForceVisibleAction,
             ToggleDeviceVisibilityAction,
@@ -178,7 +199,7 @@ export class ForceVisibleAction extends BuilderAction {
 }
 export class ToggleDeviceVisibilityAction extends BuilderAction {
     static id = "toggleDeviceVisibility";
-    static dependencies = ["visibility", "history"];
+    static dependencies = ["visibility", "history", "domReferenceMap"];
 
     apply({ editingElement, params: { mainParam: visibility } }) {
         // Clean first as the widget is not part of a group
@@ -198,8 +219,10 @@ export class ToggleDeviceVisibilityAction extends BuilderAction {
         const isMobile = this.services.website.context.isMobile;
         const show = visibility !== (isMobile ? "no_mobile" : "no_desktop");
         this.dependencies.visibility.onOptionVisibilityUpdate(editingElement, show);
-        this.dependencies.history.stageCustomOperation({
-            revert: () => editingElement.classList.remove("o_snippet_override_invisible"),
+        this.dependencies.history.stage("device_visibility", {
+            nodeId: this.dependencies.domReferenceMap.register(editingElement),
+            before: true,
+            after: false,
         });
         this.trigger("on_visibility_toggled_handlers", editingElement);
     }
@@ -214,8 +237,10 @@ export class ToggleDeviceVisibilityAction extends BuilderAction {
         const style = getComputedStyle(editingElement);
         const display = style["display"];
         editingElement.classList.remove(`d-md-${display}`, `d-lg-${display}`);
-        this.dependencies.history.stageCustomOperation({
-            apply: () => editingElement.classList.remove("o_snippet_override_invisible"),
+        this.dependencies.history.stage("device_visibility", {
+            nodeId: this.dependencies.domReferenceMap.register(editingElement),
+            before: false,
+            after: true,
         });
         this.trigger("on_visibility_toggled_handlers", editingElement);
     }

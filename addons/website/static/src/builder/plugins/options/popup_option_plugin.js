@@ -1,5 +1,6 @@
 import { BuilderAction } from "@html_builder/core/builder_action";
 import { BaseOptionComponent } from "@html_builder/core/base_option_component";
+import { beforeAfterHistoryProperty } from "@html_editor/core/history_plugin";
 import { Plugin } from "@html_editor/plugin";
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
@@ -15,12 +16,35 @@ export class PopupOption extends BaseOptionComponent {
 
 registry.category("website-options").add(PopupOption.id, PopupOption);
 
+/**
+ * @typedef { Object } PopupOptionHistoryChanges
+ * @property {{
+ *     nodeId: import("@html_editor/core/dom_reference_map_plugin").NodeId,
+ *     before: boolean,
+ *     after: boolean,
+ * }} popup_visibility whether the popup is visible before and after the change
+ */
+
 export class PopupOptionPlugin extends Plugin {
     static id = "PopupOption";
-    static dependencies = ["anchor", "visibility", "popupVisibilityPlugin", "history"];
+    static dependencies = [
+        "anchor",
+        "visibility",
+        "popupVisibilityPlugin",
+        "history",
+        "domReferenceMap",
+    ];
 
     /** @type {import("plugins").WebsiteResources} */
     resources = {
+        history_changes_properties: {
+            popup_visibility: beforeAfterHistoryProperty((isVisible, { nodeId }) =>
+                this.dependencies.visibility.toggleTargetVisibility(
+                    this.dependencies.domReferenceMap.getNodeById(nodeId),
+                    isVisible
+                )
+            ),
+        },
         dropzone_selectors: {
             selector: ".s_popup",
             exclude: "#website_cookies_bar",
@@ -63,9 +87,10 @@ export class PopupOptionPlugin extends Plugin {
     onSnippetDropped({ snippetEl }) {
         if (snippetEl.matches(".s_popup")) {
             this.assignUniqueID(snippetEl);
-            this.dependencies.history.stageCustomOperation({
-                apply: () => this.dependencies.visibility.toggleTargetVisibility(snippetEl, true),
-                revert: () => this.dependencies.visibility.toggleTargetVisibility(snippetEl, false),
+            this.dependencies.history.stage("popup_visibility", {
+                nodeId: this.dependencies.domReferenceMap.register(snippetEl),
+                before: false,
+                after: true,
             });
         }
     }
@@ -120,9 +145,10 @@ export class PopupOptionPlugin extends Plugin {
     }
 
     onWillRemove(el) {
-        this.dependencies.history.stageCustomOperation({
-            apply: () => this.dependencies.visibility.toggleTargetVisibility(el, false),
-            revert: () => this.dependencies.visibility.toggleTargetVisibility(el, true),
+        this.dependencies.history.stage("popup_visibility", {
+            nodeId: this.dependencies.domReferenceMap.register(el),
+            before: true,
+            after: false,
         });
     }
 

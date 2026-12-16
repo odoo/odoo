@@ -1,5 +1,6 @@
 import { BuilderAction } from "@html_builder/core/builder_action";
 import { Plugin, shared } from "@html_editor/plugin";
+import { beforeAfterHistoryProperty } from "@html_editor/core/history_plugin";
 import { registry } from "@web/core/registry";
 import { memoize } from "@web/core/utils/functions";
 import {
@@ -21,12 +22,26 @@ export const PRIORITY_STYLES = {
 const PLUGIN_ID = "mass_mailing.CustomizeMailingPlugin";
 const ACTION_ID = "mass_mailing.CustomizeMailingVariable";
 
+/**
+ * @typedef { Object } CustomizeMailingHistoryChanges
+ * @property {{
+ *     variable: string,
+ *     before: string,
+ *     after: string,
+ * }} mailing_variable
+ */
+
 export class CustomizeMailingPlugin extends Plugin {
     static id = PLUGIN_ID;
     static dependencies = ["history"];
     static shared = shared(["getVariableValue", "setVariable"]);
 
     resources = {
+        history_changes_properties: {
+            mailing_variable: beforeAfterHistoryProperty((value, { variable }) =>
+                this.setVariable(variable, value)
+            ),
+        },
         builder_actions: {
             CustomizeMailingVariable,
         },
@@ -251,17 +266,19 @@ export class CustomizeMailingVariable extends BuilderAction {
     }
     apply({ params, value }) {
         const oldValue = this.getValue(...arguments);
-        this.dependencies.history.stageCustomOperation({
-            apply: () => this.dependencies[PLUGIN_ID].setVariable(params.variable, value),
-            revert: () => this.dependencies[PLUGIN_ID].setVariable(params.variable, oldValue),
+        this.dependencies.history.stage("mailing_variable", {
+            variable: params.variable,
+            before: oldValue,
+            after: value,
         });
     }
     clean({ params }) {
         const value = params.clean ?? "";
         const oldValue = this.getValue(...arguments);
-        this.dependencies.history.stageCustomOperation({
-            apply: () => this.dependencies[PLUGIN_ID].setVariable(params.variable, value),
-            revert: () => this.dependencies[PLUGIN_ID].setVariable(params.variable, oldValue),
+        this.dependencies.history.stage("mailing_variable", {
+            variable: params.variable,
+            before: oldValue,
+            after: value,
         });
     }
 }

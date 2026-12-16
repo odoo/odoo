@@ -1,13 +1,30 @@
 import { Plugin, shared } from "@html_editor/plugin";
+import { beforeAfterHistoryProperty } from "@html_editor/core/history_plugin";
 import { Cache } from "@web/core/utils/cache";
 import { ModelEdit } from "./cached_model_utils";
 
+/**
+ * @typedef { Object } CachedModelHistoryChanges
+ * @property {{
+ *     model: string,
+ *     recordId: number,
+ *     field: string,
+ *     before: any,
+ *     after: any,
+ * }} cached_model
+ */
+
 export class CachedModelPlugin extends Plugin {
     static id = "cachedModel";
-    static shared = shared(["ormRead", "ormSearchRead", "useModelEdit"]);
+    static shared = shared(["ormRead", "ormSearchRead", "useModelEdit", "setFieldValue"]);
     static dependencies = ["history"];
     /** @type {import("plugins").BuilderResources} */
     resources = {
+        history_changes_properties: {
+            cached_model: beforeAfterHistoryProperty((value, { model, recordId, field }) =>
+                this.useModelEdit({ model, recordId }).set(field, value)
+            ),
+        },
         on_ready_to_save_document_handlers: this.savePendingRecords.bind(this),
     };
     setup() {
@@ -20,7 +37,7 @@ export class CachedModelPlugin extends Plugin {
             JSON.stringify
         );
         this.modelEditCache = new Cache(
-            ({ model, recordId }) => new ModelEdit(this.dependencies.history, model, recordId),
+            ({ model, recordId }) => new ModelEdit(model, recordId),
             JSON.stringify
         );
     }
@@ -41,6 +58,26 @@ export class CachedModelPlugin extends Plugin {
         const modelEdit = this.modelEditCache.read({ model, recordId, field });
         // track el ?
         return modelEdit;
+    }
+    /**
+     * Set the value of a field of a record, as an undoable change.
+     *
+     * @param {Object} params
+     * @param {string} params.model
+     * @param {number} params.recordId
+     * @param {string} params.field
+     * @param {any} params.value
+     */
+    setFieldValue({ model, recordId, field, value }) {
+        this.dependencies.history.stage("cached_model", {
+            model,
+            recordId,
+            field,
+            before: this.useModelEdit({ model, recordId }).get(field),
+            // The value can come from reactive state, which cannot be cloned:
+            // keep the plain data that the record stores.
+            after: JSON.parse(JSON.stringify(value)),
+        });
     }
     async savePendingRecords() {
         const inventory = {}; // model => { recordId => { field => value } }
