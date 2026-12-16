@@ -412,17 +412,16 @@ class GoogleEventSync(models.AbstractModel):
         if calendar and not calendar.user_access_role in ['owner', 'writer']:
             return self.browse()
 
-        domain = self._get_sync_domain()
         if calendar.is_primary:
             # For the primary calendar, we want to sync all events attended by the user,
             # which do not already belong to one of their secondary calendars
-            domain &= Domain('calendar_id', '!=', False) & Domain(
+            domain = Domain('calendar_id', '!=', False) & Domain(
             'calendar_id',
                 'not in',
                 self.env.user.calendar_user_ids.filtered(lambda l: not (l.is_primary and l.access_role == 'owner')).calendar_id.ids
             )
         else:
-            domain &= Domain('calendar_id', '=', calendar.id)
+            domain = Domain('calendar_id', '=', calendar.id)
 
         if not full_sync:
             is_active_clause = Domain(self._active_name, '=', True) if self._active_name else Domain.TRUE
@@ -431,14 +430,30 @@ class GoogleEventSync(models.AbstractModel):
         # but it allows to run the first synchro within an acceptable time without timeout.
         # If there is a lot of event to synchronize to google the first time,
         # they will be synchronized eventually with the cron running few times a day
-        return self.with_context(active_test=False).search(domain, limit=200)
+        Model = self.with_context(active_test=False)
+        records = Model.browse()
+        for branch in self._get_sync_domains():
+            records |= Model.search(branch & domain, limit=200)
+        return records.sorted()[:200]
 
     def _check_any_records_to_sync(self):
         """ Returns True if there are pending records to be synchronized from Odoo to Google, False otherwise. """
         is_active_clause = Domain(self._active_name, '=', True) if self._active_name else Domain.TRUE
-        domain = self._get_sync_domain()
-        domain &= (Domain('google_id', '=', False) & is_active_clause) | Domain('need_sync', '=', True)
-        return self.search_count(domain, limit=1) > 0
+        domain = (Domain('google_id', '=', False) & is_active_clause) | Domain('need_sync', '=', True)
+        return any(self.search_count(branch & domain, limit=1) for branch in self._get_sync_domains())
+
+    def _get_sync_domain_branches(self):
+        """Get a list of domains to search for which the results can be combined to find all events that should be synced.
+
+        This should be preferred to _get_sync_domain, as the result can be more optimized.
+        """
+        return []
+
+    def _get_sync_domains(self):
+        """Get the relevant sync domains based on whether the original _get_sync_domain was overridden or not."""
+        sync_domain = self._get_sync_domain()
+        branches = self._get_sync_domain_branches()
+        return branches if branches and Domain.OR(branches) == sync_domain else [sync_domain]
 
     def _write_from_google(self, gevent, vals, calendar):
         self.write(vals)
