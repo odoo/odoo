@@ -195,3 +195,29 @@ class TestHrEmployeeTimeAnalysisReport(TestCommonTimesheet):
         lines = Report.with_context(allowed_company_ids=(company_a + company_b).ids).search(domain)
         self.assertEqual(lines.company_id, company_a + company_b,
                         "With both companies active, the report lines of both companies must be returned.")
+
+    def test_department_and_manager_from_current_employee_version(self):
+        """ The report must show the department and the manager currently set ON
+        THE EMPLOYEE, including for the days logged before they were set (and not the
+        values stored on the timesheets at the time they were logged).
+
+        Scenario:
+        1. Take an employee who logged timesheets on two different days.
+        2. Afterwards, set a department and a manager on this employee.
+        3. Read the report lines of this employee.
+        4. All the lines show this department and this manager.
+        """
+        department = self.env['hr.department'].create({'name': 'Department A'})
+        self.empl_employee.write({
+            'department_id': department.id,
+            'parent_id': self.empl_manager.id,
+        })
+        lines = self.env['hr.employee.time.analysis.report'].search([
+            ('employee_id', '=', self.empl_employee.id),
+            ('date', 'in', [self.day_1, self.day_2]),
+        ])
+        self.assertEqual(len(lines), 2, "The employee must have one report line per day.")
+        self.assertEqual(lines.department_id, department,
+                         "The report lines must show the current department of the employee.")
+        self.assertEqual(lines.manager_id, self.empl_manager,
+                         "The report lines must show the current manager of the employee.")

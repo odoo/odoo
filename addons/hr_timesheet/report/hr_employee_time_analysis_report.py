@@ -11,9 +11,13 @@ class HrEmployeeTimeAnalysisReport(models.Model):
     _order = 'date desc'
     _depends = {
         'account.analytic.line': ['employee_id', 'company_id', 'date', 'unit_amount', 'project_id'],
+        'hr.employee': ['current_version_id'],
+        'hr.version': ['department_id', 'parent_id'],
     }
 
     employee_id = fields.Many2one('hr.employee', string="Employee", readonly=True)
+    department_id = fields.Many2one('hr.department', string="Department", readonly=True)
+    manager_id = fields.Many2one('hr.employee', string="Manager", readonly=True)
     company_id = fields.Many2one('res.company', string="Company", readonly=True)
     date = fields.Date(string="Date", readonly=True)
     actual_time = fields.Float(string="Actual Time", readonly=True)
@@ -23,6 +27,8 @@ class HrEmployeeTimeAnalysisReport(models.Model):
         return SQL("""
             SELECT MIN(A.id) AS id,
                    A.employee_id AS employee_id,
+                   V.department_id AS department_id,
+                   V.parent_id AS manager_id,
                    A.company_id AS company_id,
                    A.date AS date,
                    SUM(A.unit_amount) AS actual_time
@@ -30,7 +36,11 @@ class HrEmployeeTimeAnalysisReport(models.Model):
 
     @api.model
     def _from(self):
-        return SQL("FROM account_analytic_line A")
+        return SQL("""
+            FROM account_analytic_line A
+            JOIN hr_employee E ON E.id = A.employee_id
+            LEFT JOIN hr_version V ON V.id = E.current_version_id
+        """)
 
     @api.model
     def _where(self):
@@ -41,7 +51,7 @@ class HrEmployeeTimeAnalysisReport(models.Model):
 
     @api.model
     def _group_by(self):
-        return SQL("GROUP BY A.employee_id, A.company_id, A.date")
+        return SQL("GROUP BY A.employee_id, A.company_id, V.department_id, V.parent_id, A.date")
 
     @api.model
     def _query(self):
