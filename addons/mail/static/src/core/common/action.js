@@ -669,7 +669,7 @@ export class UseActions {
     ActionClass = Action;
     /** @type {Readonly<Record<string, any>>} Named ancestors of the component, @see useAncestors */
     ancestors = {};
-    /** @type {Map<string, Action_T>} */
+    /** @type {Map<string|number, Action_T>} */
     moreActions = new Map();
     /** @type {Map<ActionGroupId, ActionGroupDescription>} */
     actionGroupDescriptions = new Map();
@@ -707,16 +707,18 @@ export class UseActions {
     /**
      * @typedef {Object} MoreActionSpecificDefinition
      * @property {Action_T[]|Array<Action_T[]>} actions
+     * @property {string|number} [id="more"] tells apart the more-actions of these actions, and
+     *   names this one `more-action:<id>`
      */
     /** @typedef {ActionDefinition<ActionParams_T, Action_T> & MoreActionSpecificDefinition} MoreActionDefinition */
     /**
+     * @param {Object} [actionsParams] the params given to the hook of these actions
      * @param {MoreActionDefinition} [data]
      * @returns {Action_T}
      */
-    more(actionsParams = {}, data = {}, id) {
+    more(actionsParams = {}, { id = "more", ...data } = {}) {
         let moreAction = this.moreActions.get(id);
         if (moreAction) {
-            moreAction = this.moreActions.get(id);
             moreAction.definition.actionsSignal.set(data.actions);
         } else {
             moreAction = new this.ActionClass({
@@ -735,7 +737,7 @@ export class UseActions {
                 },
                 store: this.store,
             });
-            this.moreActions.set(data.id, moreAction);
+            this.moreActions.set(id, moreAction);
         }
         return moreAction;
     }

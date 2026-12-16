@@ -221,8 +221,8 @@ class UseComposerActions extends UseActions {
     ActionClass = ComposerAction;
 
     /** Takes the same flat params as `useComposerActions`, which the composer gives to both. */
-    more({ composer, rootRef, ...componentParams } = {}, data, id) {
-        return super.more({ composer, componentParams, rootRef }, data, id);
+    more({ composer, rootRef, ...componentParams } = {}, data) {
+        return super.more({ composer, componentParams, rootRef }, data);
     }
 }
 

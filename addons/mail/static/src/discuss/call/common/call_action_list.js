@@ -316,15 +316,11 @@ export class CallActionList extends Component {
             if (!layoutActions.length) {
                 return null;
             }
-            return this.callActions.more(
-                this.callActionsParams,
-                {
-                    actions: [layoutActions],
-                    id: "call-layout",
-                    name: this.MORE,
-                },
-                "call-layout"
-            );
+            return this.callActions.more(this.callActionsParams, {
+                actions: [layoutActions],
+                id: "call-layout",
+                name: this.MORE,
+            });
         });
         this.actions = computedShallowEqual(
             () => {
@@ -347,14 +343,12 @@ export class CallActionList extends Component {
                     const newGroup = moreActions?.length
                         ? [
                               ...quickActions,
-                              this.callActions.more(
-                                  this.callActionsParams,
-                                  {
-                                      actions: moreActions,
-                                      name: this.MORE,
-                                  },
-                                  sequenceGroup
-                              ),
+                              this.callActions.more(this.callActionsParams, {
+                                  actions: moreActions,
+                                  // One "More" per group, so the group number tells them apart.
+                                  id: sequenceGroup,
+                                  name: this.MORE,
+                              }),
                           ]
                         : quickActions;
                     if (sequenceGroup >= 300 && disconnectGroupIndex === -1) {
@@ -436,15 +430,11 @@ export class CallActionList extends Component {
         moreGroups.push(...(this.props.extraMoreActionGroups ?? []));
         const moreGroup = moreGroups.length
             ? [
-                  this.callActions.more(
-                      this.callActionsParams,
-                      {
-                          actions: moreGroups,
-                          id: "compact-more",
-                          name: this.MORE,
-                      },
-                      "compact-more"
-                  ),
+                  this.callActions.more(this.callActionsParams, {
+                      actions: moreGroups,
+                      id: "compact-more",
+                      name: this.MORE,
+                  }),
               ]
             : [];
         return [...barGroups, moreGroup, joinLeave].filter((group) => group.length);
