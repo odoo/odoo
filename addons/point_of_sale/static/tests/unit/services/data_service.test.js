@@ -6,6 +6,8 @@ import { definePosModels } from "../data/generate_model_definitions";
 import { getTemplate } from "@web/core/templates";
 import { ConnectionLostError } from "@web/core/network/rpc";
 
+describe.current.tags("desktop");
+
 definePosModels();
 
 describe("data_service", () => {

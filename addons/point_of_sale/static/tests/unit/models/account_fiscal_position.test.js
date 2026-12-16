@@ -1,6 +1,8 @@
-import { expect, test } from "@odoo/hoot";
+import { expect, test, describe } from "@odoo/hoot";
 import { expectFormattedPrice, setupPosEnv } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
+
+describe.current.tags("desktop");
 
 definePosModels();
 

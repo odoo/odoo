@@ -4,6 +4,8 @@ import { contains, mountWithCleanup, onRpc } from "@web/../tests/web_test_helper
 import { PrintReceipt } from "@point_of_sale/backend/print_receipt/print_receipt";
 import { definePosModels } from "../data/generate_model_definitions";
 
+describe.current.tags("desktop");
+
 definePosModels();
 
 const PRINTER_URL = "https://0.0.0.0/cgi-bin/epos/service.cgi";

@@ -1,10 +1,12 @@
-import { expect, freezeTime, getFixture, mockDate, test } from "@odoo/hoot";
+import { expect, freezeTime, getFixture, mockDate, test, describe } from "@odoo/hoot";
 import { advanceTime, animationFrame } from "@odoo/hoot-mock";
 import { Component, usePlugin, xml } from "@odoo/owl";
 import { getService, getTestApp } from "@web/../tests/web_test_helpers";
 import { IntervalPlugin } from "@point_of_sale/app/plugins/interval_plugin";
 import { definePosModels } from "../data/generate_model_definitions";
 import { setupPosEnv } from "../utils";
+
+describe.current.tags("desktop");
 
 definePosModels();
 

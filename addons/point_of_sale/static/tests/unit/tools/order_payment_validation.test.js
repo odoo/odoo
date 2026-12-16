@@ -1,7 +1,9 @@
-import { expect, test, tick } from "@odoo/hoot";
+import { expect, test, tick, describe } from "@odoo/hoot";
 import OrderPaymentValidation from "@point_of_sale/app/utils/order_payment_validation";
 import { getFilledOrder, setupPosEnv } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
+
+describe.current.tags("desktop");
 
 definePosModels();
 
