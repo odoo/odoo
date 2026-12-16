@@ -128,6 +128,51 @@ class HrWorkEntryType(models.Model):
         'The maximum excess amount should be greater than 0. If you want to set 0, disable the negative cap instead.'
     )
     time_off_selectable = fields.Boolean(string="Selectable in Time Off", default=True, tracking=True)
+    # A pool is requested instead of its members, the real types its requests end up on
+    pool_id = fields.Many2one(
+        'hr.work.entry.type', string="Requested Through", index='btree_not_null', tracking=True, copy=False,
+        ui_domain="[('id', '!=', id), ('country_id', '=', country_id), ('pool_id', '=', False), "
+                  "('requires_allocation', '=', False), ('unit_of_measure', '=', 'day'), ('request_unit', '!=', 'hour'), "
+                  "('count_days_as', '=', 'working')]",
+        help="Employees request this other time type instead of the current one. Time Off Officers can still use both.")
+    pool_sequence = fields.Integer(
+        string="Order of Use", default=10, tracking=True,
+        help="Among the time types requested through the same one, the lowest number is used first.")
+    pool_member_ids = fields.One2many('hr.work.entry.type', 'pool_id', string="Time Types Used")
+
+    @api.constrains('pool_id', 'country_id', 'requires_allocation', 'unit_of_measure', 'request_unit', 'count_days_as')
+    def _check_pool(self):
+        # an archived member is checked too, as nothing checks it again when it is restored
+        types = self.with_context(active_test=False)
+        for pool in types.pool_id | types.filtered('pool_member_ids'):
+            if (
+                pool.pool_id or pool.requires_allocation or pool.unit_of_measure != 'day'
+                or pool.request_unit == 'hour' or pool.count_days_as == 'calendar'
+            ):
+                raise ValidationError(self.env._(
+                    "Other time types are requested through %(time_type)s: it must be counted in working days, be requested by "
+                    "full or half days, require no allocation and not be requested through another time type.", time_type=pool.name))
+            for member in pool.pool_member_ids:
+                if (
+                    member.country_id != pool.country_id or not member.requires_allocation
+                    or member.request_unit == 'hour' or member.count_days_as == 'calendar'
+                ):
+                    raise ValidationError(self.env._(
+                        "%(member)s cannot be requested through %(time_type)s: it must be of the same country, require an "
+                        "allocation, count the working days and be requested by full or half days.", member=member.name, time_type=pool.name))
+
+    @api.model
+    def _get_requestable_domain(self):
+        """Return the domain leaving out the types the current user has to request through their pool.
+
+        The time off officers can still use every type. The members of a pool that cannot be
+        requested (archived, or not selectable in time off) are kept for everyone.
+
+        :rtype: Domain
+        """
+        if self.env.user.has_group('hr_holidays.group_hr_holidays_user'):
+            return Domain.TRUE
+        return Domain('pool_id', 'not any', [('active', '=', True), ('time_off_selectable', '=', True)])
 
     @api.model
     def _search_valid(self, operator, value):
@@ -337,7 +382,7 @@ been taken for this time type. Changing it now would affect existing employee ba
         # This is a workaround to save the date value in context for next triggers
         # when context gets cleaned and 'default_' context keys gets removed
         target_date = self.env.context.get('leave_date_from') or self.env.context.get('default_date_from')
-        data_days = self.get_allocation_data(employee, target_date)[employee]
+        data_days = (self | self.pool_member_ids).get_allocation_data(employee, target_date)[employee]
         for work_entry_type in self:
             result = [item for item in data_days if item[3] == work_entry_type.id]
             work_entry_type_tuple = result[0] if result else ('', {})
@@ -346,6 +391,33 @@ been taken for this time type. Changing it now would affect existing employee ba
             work_entry_type.virtual_remaining_leaves = work_entry_type_tuple[1].get('virtual_remaining_leaves', 0)
             future_leaves = work_entry_type_tuple[1].get('future_accrual_leaves', 0)
             work_entry_type.display_virtual_remaining_leaves = work_entry_type.virtual_remaining_leaves - future_leaves
+        for pool in self.filtered('pool_member_ids'):
+            pool.virtual_remaining_leaves = pool._get_pool_remaining_days(
+                employee, target_date, {type_id: data for _, data, _, type_id in data_days})
+            pool.display_virtual_remaining_leaves = pool.virtual_remaining_leaves
+
+    def _get_pool_remaining_days(self, employee, target_date, data_by_type_id):
+        """Return the days that can still be requested through the pool.
+
+        Each member counts for what can be taken in its own unit: 1.3 day is 1 day for a member
+        requested by half days. The balances in hours are converted with the average day.
+
+        :param target_date: date of the balances, today by default
+        :param dict data_by_type_id: ``{type id: data}``, see :meth:`get_allocation_data`
+        :rtype: float
+        """
+        self.ensure_one()
+        target_date = fields.Date.to_date(target_date) or fields.Date.context_today(self)
+        # sudo: the schedule is on the version of the employee
+        hours_per_day = employee.sudo()._get_hours_per_day(target_date)
+        remaining_days = 0
+        for member in self.pool_member_ids:
+            remaining = data_by_type_id.get(member.id, {}).get('virtual_remaining_leaves', 0)
+            if member.unit_of_measure == 'hour':
+                remaining = float_round(remaining / hours_per_day, precision_digits=2) if hours_per_day else 0
+            remaining_days += float_round(
+                max(remaining, 0), precision_rounding=0.5 if member.request_unit == 'half_day' else 1, rounding_method='DOWN')
+        return remaining_days
 
     def _compute_allocation_count(self):
         today = fields.Date.to_string(date.today())
@@ -420,12 +492,13 @@ been taken for this time type. Changing it now would affect existing employee ba
     def requested_display_name(self):
         return self.env.context.get('work_entry_type_display_name', True) and self.env.context.get('employee_id')
 
-    @api.depends('time_off_selectable', 'requires_allocation', 'display_virtual_remaining_leaves', 'unit_of_measure')
+    @api.depends('time_off_selectable', 'requires_allocation', 'pool_member_ids', 'display_virtual_remaining_leaves', 'unit_of_measure')
     @api.depends_context('work_entry_type_display_name', 'employee_id')
     def _compute_remaining_leaves_label(self):
         for record in self:
             record.remaining_leaves_label = False
-            if not record.requested_display_name() or not (record.time_off_selectable and record.requires_allocation):
+            has_balance = record.requires_allocation or record.pool_member_ids
+            if not record.requested_display_name() or not (record.time_off_selectable and has_balance):
                 continue
             remaining_time = float_round(record.display_virtual_remaining_leaves, precision_digits=2) or 0.0
             if record.unit_of_measure == "hour":

@@ -51,11 +51,18 @@ class HrLeaveGenerateMultiWizard(models.TransientModel):
             Domain.TRUE
             if self.env.user.has_group('hr_holidays.group_hr_holidays_manager')
             else Domain('time_off_selectable', '=', True)
-        )
+        ) & self.env['hr.work.entry.type']._get_requestable_domain()
         for wizard in self:
             country = wizard.company_id.country_id or self.env.company.country_id
             wizard.allowed_work_entry_type_ids = self.env['hr.work.entry.type'].search(
                 selectable_domain & Domain('country_id', '=', country.id))
+
+    def _no_validation_needed(self):
+        self.ensure_one()
+        return (
+            self.env.user.has_group('hr_holidays.group_hr_holidays_user')
+            or self.work_entry_type_id.leave_validation_type == 'no_validation'
+        )
 
     def _prepare_employees_holiday_values(self, employees, date_from_tz, date_to_tz):
         self.ensure_one()
@@ -63,7 +70,8 @@ class HrLeaveGenerateMultiWizard(models.TransientModel):
             date_from_tz, date_to_tz,
             domain=[('count_as', '=', 'absence'), ('holiday_id', '=', False)],
         )
-        validated = self.env.user.has_group('hr_holidays.group_hr_holidays_user') or self.work_entry_type_id.leave_validation_type == 'no_validation'
+        # the requests of a pool are split when they are validated
+        validated = self._no_validation_needed() and not self.work_entry_type_id.pool_member_ids
         values = []
         for employee in employees:
             if work_days_data[employee.id]['days'] > 0:
@@ -137,7 +145,10 @@ class HrLeaveGenerateMultiWizard(models.TransientModel):
             leave_compute_date_from_to=True,
             multi_leave_request=True,
         ).create(vals_list)
-        leaves._validate_leave_request()
+        if not self.work_entry_type_id.pool_member_ids:
+            leaves._validate_leave_request()
+        elif self._no_validation_needed():
+            leaves = leaves._split_and_validate_pool_requests()
 
         return {
             'type': 'ir.actions.client',
