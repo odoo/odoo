@@ -269,6 +269,10 @@ class AccountChartTemplate(models.AbstractModel):
             install_demo = False
         data = self._pre_load_data(template_code, company, template_data, data)
         self._load_data(data)
+        if company.vat_disabled and not reload_template:
+            # The new taxes did not exist when vat_disabled was set: switch them now,
+            # before _post_load_data puts the default taxes on the products.
+            company._inverse_vat_disabled()
         self._post_load_data(template_code, company, template_data)
         self._load_translations(companies=company)
         self.env.cr.cache.pop('account_product_accounts', None)
