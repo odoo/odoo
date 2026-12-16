@@ -50,6 +50,8 @@ export class TextEffectPlugin extends Plugin {
                     previewTextEffect: this.previewTextEffect.bind(this),
                     revertTextEffect: this.revertTextEffect.bind(this),
                     getState: () => this.toolbarIconState,
+                    setTransparentSelection: (isTransparent) =>
+                        this.editable.classList.toggle("o_transparent_selection", isTransparent),
                     updateState: () => {
                         this.toolbarIconState.isActive = this.isTextEffectActive();
                         this.toolbarIconState.isDisabled = this.isTextEffectDisabled();
