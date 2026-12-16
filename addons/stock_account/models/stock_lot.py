@@ -28,7 +28,7 @@ class StockLot(models.Model):
         at_date = fields.Datetime.to_datetime(self.env.context.get('to_date'))
         total_value_by_lot_id = defaultdict(float)
         valued_quantity_by_lot_id = defaultdict(float)
-        for company in self.env.companies:
+        for company in self.env['res.company'].browse(set(self.env.companies.ids)):
             lots = self.with_company(company.id).with_context(allowed_company_ids=company.ids)
             lots = lots._with_valuation_context()
             avco_lots = lots.filtered(

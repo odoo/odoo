@@ -3930,6 +3930,89 @@ class TestStockValuation(TestStockValuationCommon):
         # Ensure that we didn't do 109 / 9 to compute the price
         self.assertEqual(product.standard_price, 1.0)
 
+        # Ensure a non-sudo valuation-context qty_available read does not poison sudo _update_standard_price
+        self.env.invalidate_all()
+        self.assertEqual(product.with_user(self.inventory_user)._with_valuation_context().qty_available, 9)
+        product.with_user(self.inventory_user)._update_standard_price()
+        self.assertEqual(product.standard_price, 1.0)
+
+    def test_fifo_standard_price_multicompany_and_duplicate_cids(self):
+        """Ensure outgoing FIFO moves neither leak other companies' stock value
+        nor multiply total_value when duplicate company IDs appear in allowed_company_ids.
+        """
+        product = self.product_fifo
+        self.other_company.currency_id = self.env.company.currency_id
+        product.with_company(self.other_company).categ_id.property_cost_method = 'fifo'
+
+        self._make_in_move(product, 2, unit_cost=10.0, company=self.env.company)
+        self._make_in_move(product, 5, unit_cost=1000.0, company=self.other_company)
+
+        multi_ctx_product = product.with_context(
+            allowed_company_ids=[self.env.company.id, self.env.company.id]
+        ).with_company(self.env.company)
+        self.assertEqual(multi_ctx_product.total_value, 20.0)
+
+        out_move = self.env['stock.move'].with_context(
+            allowed_company_ids=[self.env.company.id, self.env.company.id, self.other_company.id]
+        ).with_company(self.env.company).create({
+            'product_id': product.id,
+            'location_id': self.stock_location.id,
+            'location_dest_id': self.customer_location.id,
+            'product_uom_qty': 1.0,
+            'product_uom': product.uom_id.id,
+            'company_id': self.env.company.id,
+            'picked': True,
+        })
+        out_move._action_confirm()
+        out_move.quantity = 1.0
+        out_move.picked = True
+        out_move._action_done()
+
+        self.assertEqual(out_move.value, 10.0)
+        self.assertEqual(product.with_company(self.env.company).standard_price, 10.0)
+        self.assertEqual(product.with_company(self.other_company).standard_price, 1000.0)
+
+        lot_product = self.env['product.product'].create({
+            'name': 'FIFO Lot Product',
+            'is_storable': True,
+            'tracking': 'lot',
+            'lot_valuated': True,
+            'categ_id': product.categ_id.id,
+        })
+        lot = self.env['stock.lot'].create({
+            'name': 'LOT-DUP-CIDS',
+            'product_id': lot_product.id,
+            'company_id': False,
+        })
+        lot.with_company(self.env.company).standard_price = 10.0
+        supp_loc = self.env.ref('stock.stock_location_suppliers')
+        in_lot_move = self.env['stock.move'].with_company(self.env.company).create({
+            'product_id': lot_product.id,
+            'location_id': supp_loc.id,
+            'location_dest_id': self.stock_location.id,
+            'product_uom_qty': 2.0,
+            'product_uom': lot_product.uom_id.id,
+            'company_id': self.env.company.id,
+        })
+        in_lot_move._action_confirm()
+        in_lot_move.move_line_ids.unlink()
+        self.env['stock.move.line'].with_company(self.env.company).create({
+            'move_id': in_lot_move.id,
+            'product_id': lot_product.id,
+            'product_uom_id': lot_product.uom_id.id,
+            'quantity': 2.0,
+            'lot_id': lot.id,
+            'location_id': supp_loc.id,
+            'location_dest_id': self.stock_location.id,
+            'company_id': self.env.company.id,
+        })
+        in_lot_move.picked = True
+        in_lot_move._action_done()
+        multi_ctx_lot = lot.with_context(
+            allowed_company_ids=[self.env.company.id, self.env.company.id]
+        ).with_company(self.env.company)
+        self.assertEqual(multi_ctx_lot.total_value, 20.0)
+
     def test_report_includes_account_with_zero_qty_products_but_non_zero_balance(self):
         """
         Verify that the valuation report includes accounts that have non-zero
