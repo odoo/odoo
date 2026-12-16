@@ -66,6 +66,14 @@ class TestMrpAnalyticAccount(TransactionCase):
 
 
 class TestAnalyticAccount(TestMrpAnalyticAccount):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.analytic_plan_1, cls.analytic_plan_2 = cls.env['account.analytic.plan'].create([
+            {'name': 'Plan 1'},
+            {'name': 'Plan 2'},
+        ])
+
     def test_mo_analytic(self):
         """Test the amount on analytic line will change when consumed qty of the
         component changed.
@@ -132,7 +140,7 @@ class TestAnalyticAccount(TestMrpAnalyticAccount):
         # Required for `workorder_ids` to be visible in the view
         self.env.user.groups_id += self.env.ref('mrp.group_mrp_routings')
         # set wc analytic account to be different from the one on the bom
-        analytic_plan = self.env['account.analytic.plan'].create({'name': 'Plan Test'})
+        analytic_plan = self.analytic_plan_1
         wc_analytic_account = self.env['account.analytic.account'].create({'name': 'wc_analytic_account', 'plan_id': analytic_plan.id})
         self.workcenter.analytic_distribution = {str(wc_analytic_account.id): 100.0}
 
@@ -206,7 +214,7 @@ class TestAnalyticAccount(TestMrpAnalyticAccount):
         self.assertEqual(len(mo.move_raw_ids.analytic_account_line_ids), 1)
 
         # Create a new analytic account
-        analytic_plan = self.env['account.analytic.plan'].create({'name': 'Plan Test'})
+        analytic_plan = self.analytic_plan_1
         new_analytic_account = self.env['account.analytic.account'].create({'name': 'test_analytic_account_2', 'plan_id': analytic_plan.id})
         new_project = self.env['project.project'].create({
             'name': 'New Project',
@@ -330,12 +338,8 @@ class TestAnalyticAccount(TestMrpAnalyticAccount):
 
     def test_cross_analytics(self):
         """ Test cross analytics on the project linked to an MO."""
-        ap1 = self.env['account.analytic.plan'].create({
-            'name': 'Plan 1',
-        })
-        ap2 = self.env['account.analytic.plan'].create({
-            'name': 'Plan 2',
-        })
+        ap1 = self.analytic_plan_1
+        ap2 = self.analytic_plan_2
         ac1 = self.env['account.analytic.account'].create({
             'name': 'Account in Plan 1',
             'plan_id': ap1.id,
@@ -443,9 +447,7 @@ class TestAnalyticAccount(TestMrpAnalyticAccount):
         self.env.user.groups_id += self.env.ref('mrp.group_mrp_routings')
         self.applicability.business_domain = 'manufacturing_order'
         self.project[f'{self.analytic_plan._column_name()}'] = False  # Remove the AA from the mandatory plan of the project
-        new_analytic_plan = self.env['account.analytic.plan'].create({
-            'name': 'New Plan',
-        })
+        new_analytic_plan = self.analytic_plan_1
         new_analytic_account = self.env['account.analytic.account'].create({
             'name': 'New Analytic Account',
             'plan_id': new_analytic_plan.id,

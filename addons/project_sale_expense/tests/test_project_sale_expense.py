@@ -44,10 +44,10 @@ class TestSaleExpense(TestExpenseCommon, TestSaleCommon):
         # Set the expense policy to 'sales_price' to make the 'sale_order_id' field visible on the form view
         self.product_c.expense_policy = 'sales_price'
 
-        self.analytic_plan_2 = self.env['account.analytic.plan'].create({'name': 'Other Plan Test'})
+        project_plan, _other_plans = self.env['account.analytic.plan']._get_all_plans()
         self.analytic_account_3 = self.env['account.analytic.account'].create({
             'name': 'analytic_account_3',
-            'plan_id': self.analytic_plan_2.id,
+            'plan_id': project_plan.id,
         })
 
         # Project Will use another analytic plan than the product
