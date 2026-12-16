@@ -54,12 +54,19 @@ class ProductTemplateAttributeValue(models.Model):
 
     @api.model
     def _load_pos_data_domain(self, data):
-        ptav_ids = data['product.product'].product_template_variant_value_ids.ids + data['product.template.attribute.line'].product_template_value_ids.ids
+        products = data['product.product']
+        ptav_ids = list(data['product.template.attribute.line'].product_template_value_ids.ids)
+        if products:
+            domain = [('product_template_variant_value_ids', '!=', False)]
+            if len(products) <= 1000:
+                domain.append(('id', 'in', products.ids))
+            variants_with_values = self.env['product.product'].with_context(active_test=False).search(domain) & products
+            ptav_ids += variants_with_values.product_template_variant_value_ids.ids
 
         return [
             ('ptav_active', '=', True),
             ('attribute_id', 'in', data['product.attribute'].ids),
-            ('id', 'in', list(ptav_ids)),
+            ('id', 'in', ptav_ids),
         ]
 
     @api.model

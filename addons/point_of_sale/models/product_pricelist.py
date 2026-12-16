@@ -47,19 +47,35 @@ class ProductPricelistItem(models.Model):
     @api.model
     def _load_pos_data_domain(self, data):
         pricelist_ids = data['product.pricelist'].ids
-        product_tmpl_ids = data['product.product'].product_tmpl_id.ids
-        product_ids = data['product.product'].ids
-        product_categ = data['product.category'].ids
+        if not pricelist_ids:
+            return [('id', 'in', [])]
 
         now = fields.Datetime.now()
-        return [
+        candidates = self.search_fetch([
             ('pricelist_id', 'in', pricelist_ids),
-            '|', ('product_tmpl_id', '=', False), ('product_tmpl_id', 'in', product_tmpl_ids),
-            '|', ('product_id', '=', False), ('product_id', 'in', product_ids),
-            '|', ('categ_id', '=', False), ('categ_id', 'in', product_categ),
             '|', ('date_start', '=', False), ('date_start', '<=', now),
             '|', ('date_end', '=', False), ('date_end', '>', now),
-        ]
+        ], ['product_tmpl_id', 'product_id', 'categ_id'])
+        if not candidates:
+            return [('id', 'in', [])]
+
+        products = data['product.product']
+        product_ids = set(products._ids)
+        categ_ids = set(data['product.category']._ids)
+        rule_tmpl_ids = {item.product_tmpl_id.id for item in candidates if item.product_tmpl_id}
+        matched_tmpl_ids = set()
+        if rule_tmpl_ids:
+            matched_variants = self.env['product.product'].with_context(active_test=False).search_fetch(
+                [('product_tmpl_id', 'in', list(rule_tmpl_ids))], ['product_tmpl_id'],
+            ) & products
+            matched_tmpl_ids = {variant.product_tmpl_id.id for variant in matched_variants}
+
+        matching_items = candidates.filtered(
+            lambda item: (not item.product_tmpl_id or item.product_tmpl_id.id in matched_tmpl_ids)
+            and (not item.product_id or item.product_id.id in product_ids)
+            and (not item.categ_id or item.categ_id.id in categ_ids)
+        )
+        return [('id', 'in', matching_items.ids)]
 
     @api.model
     def _load_pos_data_dependencies(self):
