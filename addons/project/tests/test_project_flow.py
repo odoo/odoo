@@ -485,29 +485,33 @@ class TestProjectFlow(TestProjectCommon, MailCase):
         self.assertEqual(self.user_projectuser + self.user_projectmanager, task_2.user_ids)
         self.assertEqual(self.user_projectuser, task_3.user_ids)
 
-    def test_customer_can_access_public_project(self):
-        """Test that a customer is automatically added as a collaborator when the project is public."""
+    def test_customer_not_added_as_collaborator(self):
+        """ The customer of a project shared with portal users only gets access
+        when explicitly invited, never automatically. """
+        customer = self.user_portal.partner_id
         project = self.env['project.project'].create({
-            'name': 'Public Project',
+            'name': 'Portal Project',
             'privacy_visibility': 'portal',
-            'partner_id': self.partner_1.id,
+            'partner_id': customer.id,
+            'task_ids': [Command.create({'name': 'Portal Task'})],
         })
-
-        self.assertNotIn(
-            self.partner_1, project.message_partner_ids,
-            "Customer should no longer be automatically subscribed as a follower."
+        self.assertFalse(project.collaborator_ids, "The customer should not be added as collaborator on project creation.")
+        self.env.invalidate_all()
+        self.assertFalse(
+            self.env['project.task'].with_user(self.user_portal).search([('project_id', '=', project.id)]),
+            "The customer should not see the tasks of a project they were not invited to.",
         )
-
-        collaborator = project.collaborator_ids.filtered(lambda c: c.partner_id == self.partner_1)
-        self.assertTrue(
-            collaborator,
-            "Customer should be automatically added as a collaborator when visibility is set to 'portal'."
-        )
-
-        self.assertEqual(
-            collaborator.access_mode, 'view',
-            "The automatically created collaborator should have 'view' access mode by default."
-        )
+        project.partner_id = False
+        project.partner_id = customer
+        self.assertFalse(project.collaborator_ids, "The customer should not be added as collaborator when set on the project.")
+        self.project_pigs.partner_id = customer
+        for visibility in ('invited_users', 'portal'):
+            self.project_pigs.privacy_visibility = 'employees'
+            self.project_pigs.privacy_visibility = visibility
+            self.assertFalse(
+                self.project_pigs.collaborator_ids,
+                f"The customer should not be added as collaborator when switching the visibility to '{visibility}'.",
+            )
 
     def test_partner_follows_project_change_on_new_task(self):
         """ Selecting the project of a new task should set the customer to that

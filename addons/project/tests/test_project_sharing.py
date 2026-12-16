@@ -37,6 +37,7 @@ class TestProjectSharingCommon(TestProjectCommon):
             'alias_name': 'project+portal',
             'partner_id': cls.user_portal.partner_id.id,
             'type_ids': project_sharing_stages_vals_list,
+            'collaborator_ids': [Command.create({'partner_id': cls.user_portal.partner_id.id, 'access_mode': 'view'})],
         })
         cls.project_portal.message_subscribe(partner_ids=[cls.partner_portal.id])
 
