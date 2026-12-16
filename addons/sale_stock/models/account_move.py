@@ -3,7 +3,6 @@
 from collections import defaultdict
 
 from odoo import api, fields, models
-from odoo.tools.misc import formatLang
 
 
 class AccountMove(models.Model):
@@ -88,7 +87,7 @@ class AccountMove(models.Model):
             invoiced_qties[lot.product_id] -= invoiced_lot_qty
             res.append({
                 'product_name': lot.product_id.display_name,
-                'quantity': formatLang(self.env, invoiced_lot_qty, dp='Product Unit'),
+                'quantity': lot.uom_id.round(invoiced_lot_qty),
                 'uom_name': lot.uom_id.name,
                 'lot_name': lot.name,
                 # The lot id is needed by localizations to inherit the method and add custom fields on the invoice's report.

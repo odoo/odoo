@@ -261,6 +261,9 @@ class TestSaleStockInvoices(TestSaleCommon):
         A user invoice a tracked product with a smaller quantity than delivered.
         On the invoice, the quantity of the used lot should be the invoiced one.
         """
+        # Customer language with a decimal comma: the lot quantity must still print (2,5)
+        self.env['res.lang']._activate_lang('fr_FR')
+        self.partner_a.lang = 'fr_FR'
         display_lots = self.env.ref('stock_account.group_lot_on_invoice')
         display_uom = self.env.ref('uom.group_uom')
         self.env.user.write({'group_ids': [(4, display_lots.id), (4, display_uom.id)]})
@@ -280,13 +283,13 @@ class TestSaleStockInvoices(TestSaleCommon):
         invoice = so._create_invoices()
         with Form(invoice) as form:
             with form.invoice_line_ids.edit(0) as line:
-                line.quantity = 2
+                line.quantity = 2.5
         invoice.action_post()
 
         html = self.env['ir.actions.report']._render_qweb_html(
             'account.report_invoice_with_payments', invoice.ids)[0]
         text = html2plaintext(html)
-        self.assertRegex(text, r'Product By Lot\n2\s+Units\nLOT0001', "There should be a line that specifies 2 x LOT0001")
+        self.assertRegex(text, r'Product By Lot\n2,5\s+Units\nLOT0001', "There should be a line that specifies 2,5 x LOT0001")
 
     def test_invoice_before_delivery(self):
         """
