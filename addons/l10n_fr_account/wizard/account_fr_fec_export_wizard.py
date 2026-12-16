@@ -153,7 +153,7 @@ class L10n_FrFecExportWizard(models.TransientModel):
                     ('account_id.include_initial_balance', '=', True),
                     ('account_id.account_type', 'not in', ['asset_receivable', 'liability_payable']),
                 ])
-                account = query.table.account_id
+                account = query.table._sudo().account_id
                 query.groupby = account.id
                 query.having = SQL("SUM(account_move_line.balance) != 0")
                 sql_query = query.select(SQL(
@@ -224,8 +224,9 @@ class L10n_FrFecExportWizard(models.TransientModel):
                     ('account_id.include_initial_balance', '=', True),
                     ('account_id.account_type', 'in', ['asset_receivable', 'liability_payable']),
                 ])
-                account = query.table.account_id
-                partner = query.table.partner_id
+                table = query.table._sudo()
+                account = table.account_id
+                partner = table.partner_id
                 query.groupby = SQL("%s, %s", partner.id, account.id)
                 query.having = SQL("SUM(account_move_line.balance) != 0")
                 sql_query = query.select(SQL(
@@ -276,7 +277,8 @@ class L10n_FrFecExportWizard(models.TransientModel):
                     limit=query_limit + 1,
                     order='date, move_name, id',
                 )
-                account = query.table.account_id
+                table = query.table._sudo()
+                account = table.account_id
                 columns = SQL(
                     """
                         REGEXP_REPLACE(replace(%(journal_alias)s.code, '|', '/'), '[\\t\\r\\n]', ' ', 'g') AS JournalCode,
@@ -333,13 +335,13 @@ class L10n_FrFecExportWizard(models.TransientModel):
                         END AS Montantdevise,
                         CASE WHEN account_move_line.currency_id IS NULL THEN '' ELSE %(currency_alias)s.name END AS Idevise
                     """,
-                    currency_alias=query.table.currency_id.id._table,
-                    full_alias=query.table.full_reconcile_id.id._table,
-                    journal_alias=query.table.journal_id.id._table,
-                    move_alias=query.table.move_id.id._table,
-                    partner_alias=query.table.partner_id.id._table,
+                    currency_alias=table.currency_id.id._table,
+                    full_alias=table.full_reconcile_id.id._table,
+                    journal_alias=table.journal_id.id._table,
+                    move_alias=table.move_id.id._table,
+                    partner_alias=table.partner_id.id._table,
                     aa_type=account.account_type,
-                    aj_name=query.table.journal_id.name,
+                    aj_name=table.journal_id.name,
                     aa_code=account.code,
                     aa_name=account.name,
                 )
