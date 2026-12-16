@@ -15,8 +15,10 @@ export class ActionPanel extends Component {
     static components = { ResizablePanel };
     setup() {
         super.setup();
+        const { inActionPanel } = useAncestors();
+        this.isInline = Boolean(inActionPanel);
         this.ancestors = useAncestors({
-            inActionPanel: {
+            inActionPanel: inActionPanel ?? {
                 /** @param {import("@mail/core/common/action").PanelCloseOptions} [options] */
                 close: (options) => this.props.close?.(options),
             },

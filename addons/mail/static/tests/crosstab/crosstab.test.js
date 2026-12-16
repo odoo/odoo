@@ -16,7 +16,7 @@ import { describe, expect, setInputFiles, test } from "@odoo/hoot";
 import { press, waitFor, waitForNone } from "@odoo/hoot-dom";
 import { mockDate } from "@odoo/hoot-mock";
 
-import { Command, getService, serverState } from "@web/../tests/web_test_helpers";
+import { Command, contains, getService, serverState } from "@web/../tests/web_test_helpers";
 import { patch } from "@web/core/utils/patch";
 
 describe.current.tags("desktop");
@@ -48,7 +48,8 @@ test("Thread rename", async () => {
     const env2 = await start({ asTab: true, waitUntilSubscribe: false });
     await openDiscuss(channelId, { target: env1 });
     await openDiscuss(channelId, { target: env2 });
-    await insertText(`${env1.selector} .o-mail-DiscussContent-threadName:enabled`, "Sales", {
+    await contains(`${env1.selector} button[name='conversation-settings']:count(1)`).click();
+    await insertText(`${env1.selector} input.o-mail-ConversationSettings-name`, "Sales", {
         replace: true,
     });
     triggerHotkey("Enter");
@@ -67,12 +68,10 @@ test("Thread description update", async () => {
     const env2 = await start({ asTab: true, waitUntilSubscribe: false });
     await openDiscuss(channelId, { target: env1 });
     await openDiscuss(channelId, { target: env2 });
+    await contains(`${env1.selector} button[name='conversation-settings']:count(1)`).click();
     await insertText(
-        `${env1.selector} .o-mail-DiscussContent-threadDescription`,
-        "The very best channel",
-        {
-            replace: true,
-        }
+        `${env1.selector} textarea.o-mail-ConversationSettings-description`,
+        "The very best channel"
     );
     triggerHotkey("Enter");
     await waitFor(

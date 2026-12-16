@@ -3,6 +3,8 @@ import { describeThreadActionGroup, registerThreadAction } from "@mail/core/comm
 import { AttachmentPanel } from "@mail/discuss/core/common/attachment_panel";
 import { ChannelInvitation } from "@mail/discuss/core/common/channel_invitation";
 import { ChannelMemberList } from "@mail/discuss/core/common/channel_member_list";
+import { ConversationDetails } from "@mail/discuss/core/common/conversation_details";
+import { ConversationSettings } from "@mail/discuss/core/common/conversation_settings";
 import { DeleteThreadDialog } from "@mail/discuss/core/common/delete_thread_dialog";
 import { NotificationSettings } from "@mail/discuss/core/common/notification_settings";
 import { PinnedMessagesPanel } from "@mail/discuss/core/common/pinned_messages_panel";
@@ -11,6 +13,44 @@ import { _t } from "@web/core/l10n/translation";
 
 describeThreadActionGroup(10, { tags: ACTION_GROUP_TAGS.ACTION_PANELS });
 
+registerThreadAction("conversation-details", {
+    availableOffline: true,
+    condition: ({ ancestors, channel }) =>
+        channel && (ancestors.inDiscussContent || ancestors.inChatWindow),
+    icon: ({ ancestors }) => (ancestors.inDiscussContent ? "dock_to_left" : "info"),
+    iconClass: ({ action }) => (action.isActive ? "oi-filled" : ""),
+    name: _t("Details"),
+    panel: {
+        component: ConversationDetails,
+        onClose: ({ ancestors, channel, nextActiveAction, store }) => {
+            if (ancestors.inDiscussApp && !nextActiveAction) {
+                store.discuss[store.discuss.detailsPanelPreference(channel)] = false;
+            }
+        },
+        onOpen: ({ ancestors, channel, store }) => {
+            if (ancestors.inDiscussApp) {
+                store.discuss[store.discuss.detailsPanelPreference(channel)] = true;
+            }
+        },
+        props: ({ action, channel }) => ({ action, channel }),
+    },
+    sequence: 1,
+    sequenceGroup: 10,
+});
+registerThreadAction("conversation-settings", {
+    availableOffline: true,
+    condition: ({ ancestors, channel }) =>
+        channel && (ancestors.inDiscussContent || ancestors.inChatWindow),
+    icon: "settings",
+    name: _t("Settings"),
+    panel: {
+        component: ConversationSettings,
+        parentActionId: "conversation-details",
+        props: ({ action, channel }) => ({ action, channel }),
+    },
+    sequence: 10,
+    sequenceGroup: 30,
+});
 registerThreadAction("pinned-messages", {
     availableOffline: true,
     condition: ({ ancestors, channel }) => channel && !ancestors.inMessagingMenu,
@@ -18,6 +58,7 @@ registerThreadAction("pinned-messages", {
     name: ({ action }) => (action.isActive ? _t("Hide Pinned Messages") : _t("Pinned Messages")),
     panel: {
         component: PinnedMessagesPanel,
+        parentActionId: "conversation-details",
         props: ({ channel }) => ({ channel }),
     },
     sequence: 20,
@@ -98,6 +139,7 @@ registerThreadAction("notification-settings", {
         channel.channel_type == "channel" ? _t("Notification Settings") : _t("Mute Conversation"),
     panel: {
         component: NotificationSettings,
+        parentActionId: "conversation-settings",
         props: ({ channel }) => ({ channel }),
     },
     sequence: 10,
@@ -109,21 +151,29 @@ registerThreadAction("attachments", {
         channel?.hasAttachmentPanel && !ancestors.inMessagingMenu,
     icon: "attach_file",
     name: _t("Attachments"),
-    panel: { component: AttachmentPanel, props: ({ channel }) => ({ channel }) },
+    panel: {
+        component: AttachmentPanel,
+        parentActionId: "conversation-details",
+        props: ({ channel }) => ({ channel }),
+    },
     sequence: 10,
     sequenceGroup: 10,
 });
 registerThreadAction("invite-people", {
     condition: ({ ancestors, channel }) =>
-        channel && !ancestors.inPip && !(ancestors.inDiscussContent && channel?.hasMemberList),
+        channel &&
+        !ancestors.inPip &&
+        !(channel.hasMemberList && (ancestors.inDiscussContent || ancestors.inChatWindow)),
     icon: "person_add",
     name: _t("Invite People"),
     panel: {
         component: ChannelInvitation,
+        parentActionId: "conversation-details",
         props: ({ channel }) => ({ channel }),
     },
     sequence: 20,
-    sequenceGroup: ({ ancestors }) => (ancestors.inDiscussContent ? 10 : 20),
+    sequenceGroup: ({ ancestors }) =>
+        ancestors.inDiscussContent || ancestors.inChatWindow ? 5 : 20,
 });
 registerThreadAction("copy-invite-link", {
     condition: ({ ancestors, channel }) => ancestors.inPip && channel?.invitationLink,
@@ -143,20 +193,7 @@ registerThreadAction("member-list", {
     name: _t("Members"),
     panel: {
         component: ChannelMemberList,
-        onClose: ({ action, ancestors, nextActiveAction, store }) => {
-            if (
-                action.condition &&
-                ancestors.inDiscussApp &&
-                store.discuss?.shouldDisableMemberPanelAutoOpenFromClose(nextActiveAction)
-            ) {
-                store.discuss.isMemberPanelOpenByDefault = false;
-            }
-        },
-        onOpen: ({ ancestors, store }) => {
-            if (ancestors.inDiscussApp) {
-                store.discuss.isMemberPanelOpenByDefault = true;
-            }
-        },
+        parentActionId: "conversation-details",
         props: ({ channel }) => ({ channel }),
     },
     sequence: 30,

@@ -9,7 +9,7 @@
             icon="'search'"
         >
             <t t-set-slot="header">
-                <div class="mt-2">
+                <div t-att-class="{ 'mt-2': !this.ancestors.inActionPanel }">
                     <SearchMessageInput thread="this.props.thread"/>
                 </div>
             </t>

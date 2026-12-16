@@ -1,3 +1,4 @@
+import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { MessageSearchPlugin } from "@mail/core/common/message_search_plugin";
 import { Component, providePlugins, t, useOnChange, useProps } from "@odoo/owl";
 import { ActionPanel } from "@mail/discuss/core/common/action_panel";
@@ -12,6 +13,7 @@ export class SearchMessagesPanel extends Component {
 
     setup() {
         super.setup(...arguments);
+        this.ancestors = useAncestors();
         this.store = useService("mail.store");
         this.props = useProps({
             close: t.function([]).optional(),

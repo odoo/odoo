@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mail.ConversationSettings">
+        <t t-set="channel" t-value="this.props.channel"/>
+        <div class="o-mail-ConversationSettings d-flex flex-column gap-3 pe-1 pt-2">
+            <div class="d-flex align-items-center gap-3">
+                <div class="position-relative flex-shrink-0">
+                    <DiscussAvatar record="channel" size="56" imgRoundedClass="'rounded-3'"/>
+                    <FileUploader t-if="channel.isAvatarEditable" acceptedFileExtensions="'.bmp, .jpg, .jpeg, .png, .svg'" showUploadingText="false" onUploaded="({ data }) => channel.notifyAvatarToServer(data)">
+                        <t t-set-slot="toggler">
+                            <button type="button" class="o-mail-ConversationSettings-editAvatar btn btn-secondary position-absolute d-flex align-items-center justify-content-center p-0 border rounded-circle" title="Change Picture" aria-label="Change Picture">
+                                <i class="oi oi-filled oi-sm" data-icon="edit" role="img" aria-hidden="true"/>
+                            </button>
+                        </t>
+                    </FileUploader>
+                </div>
+                <label t-if="channel.isAllowedToRename" class="d-flex flex-column flex-grow-1 gap-1 min-w-0 text-muted">
+                    Name
+                    <input type="text" class="o-mail-ConversationSettings-name form-control rounded" t-model="this.name" t-on-keydown="(ev) => this.onKeydownField(ev, () => this.resetName())" t-on-blur="this.onBlurName"/>
+                </label>
+                <div t-else="" class="d-flex flex-column min-w-0">
+                    <h3 class="o-mail-ConversationSettings-name m-0 fs-4 fw-bold text-break" t-out="channel.displayName"/>
+                    <t t-set="partner" t-value="channel.channel_type === 'chat' ? channel.correspondent?.partner_id : undefined"/>
+                    <t t-if="partner">
+                        <span t-if="partner.statusSubtitle()" class="small text-truncate"><t t-call="mail.statusSubtitle" partner="partner"/></span>
+                        <span class="small text-muted" t-out="this.store.localTimeIn(partner.tz)"/>
+                        <a t-if="partner.displayEmail" class="small text-truncate" t-att-href="'mailto:' + partner.displayEmail" t-out="partner.displayEmail"/>
+                    </t>
+                </div>
+            </div>
+            <t t-if="channel.allowDescription">
+                <label t-if="channel.allowEditDescription" class="d-flex flex-column gap-1 min-w-0 text-muted">
+                    Description
+                    <textarea class="o-mail-ConversationSettings-description form-control" rows="3" placeholder="Add a description" t-model="this.description" t-on-keydown="(ev) => this.onKeydownField(ev, () => this.resetDescription())" t-on-blur="this.onBlurDescription"/>
+                </label>
+                <div t-elif="channel.description" class="o-mail-ConversationSettings-description text-prewrap text-break text-muted" t-out="channel.description"/>
+            </t>
+            <section t-if="this.hasNotificationSettings()" class="pt-3">
+                <h6 class="text-uppercase text-muted o-xsmaller opacity-75">Notifications</h6>
+                <NotificationSettings channel="channel"/>
+            </section>
+        </div>
+    </t>
+
+</templates>

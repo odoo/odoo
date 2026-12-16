@@ -10,10 +10,8 @@ import {
     UseActions,
 } from "@mail/core/common/action";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
-import { RenameThreadPlugin } from "@mail/core/common/rename_thread_plugin";
 import { SearchMessagesPanel } from "@mail/core/common/search_messages_panel";
 import { ChannelPanel } from "@mail/discuss/core/common/channel_panel";
-import { useMaybePlugin } from "@mail/utils/common/hooks";
 
 export const threadActionsRegistry = registry.category("mail.thread/actions");
 
@@ -54,15 +52,6 @@ registerThreadAction("fold-chat-window", {
     sequence: 99,
     sequenceQuick: 20,
 });
-registerThreadAction("rename-thread", {
-    condition: ({ action, channel }) => channel && channel.isAllowedToRename && action.editingName,
-    icon: "edit",
-    name: _t("Rename Thread"),
-    onSelected: ({ action }) => action.editingName.set(true),
-    sequence: 30,
-    sequenceGroup: 20,
-    setup: ({ action }) => (action.editingName = useMaybePlugin(RenameThreadPlugin)?.editingName),
-});
 registerThreadAction("close", {
     availableOffline: true,
     condition: ({ ancestors }) => ancestors.inChatWindow,
@@ -74,15 +63,16 @@ registerThreadAction("close", {
 });
 registerThreadAction("search-messages", {
     condition: ({ ancestors, channel }) => channel && !ancestors.inMessagingMenu,
-    hotkey: "f",
     icon: "search",
     name: ({ action }) => (action.isActive ? _t("Close Search") : _t("Search Messages")),
     panel: {
         component: SearchMessagesPanel,
+        parentActionId: "conversation-details",
         props: ({ thread }) => ({ thread }),
     },
     sequence: ({ ancestors }) => (ancestors.inDiscussContent ? 1 : 20),
-    sequenceGroup: ({ ancestors }) => (ancestors.inDiscussContent ? 10 : 20),
+    sequenceGroup: ({ ancestors }) =>
+        ancestors.inDiscussContent || ancestors.inChatWindow ? 5 : 20,
 });
 registerThreadAction("meeting-chat", {
     availableOffline: true,

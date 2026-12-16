@@ -18,7 +18,7 @@ import { animationFrame, expect, mockUserAgent, test } from "@odoo/hoot";
 import { insertTextInComposer } from "@mail/../tests/mail_test_helpers_composer";
 import { press, waitFor, waitForNone } from "@odoo/hoot-dom";
 import { tick } from "@odoo/hoot-mock";
-import { contains, serverState } from "@web/../tests/web_test_helpers";
+import { Command, contains, serverState } from "@web/../tests/web_test_helpers";
 
 defineMailModels();
 
@@ -37,9 +37,7 @@ test("Should open the search panel when search button is clicked", async () => {
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
     await openDiscuss(channelId);
-    await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
     await contains("[title='Search Messages']:count(1)").click();
-    await waitFor(`${actionPanel("Search Messages")}:count(1)`);
     await waitFor(".o-mail-ActionPanel-header .o-mail-SearchMessageInput:count(1)");
     await waitFor(".o-mail-SearchMessageInput .o-mail-SearchInput input:count(1)");
 });
@@ -59,8 +57,39 @@ test("Should open the search panel with hotkey 'f'", async () => {
     await start();
     await openDiscuss(channelId);
     await waitFor(".o-mail-Message:count(1)");
+    await contains("button[title='Details']:count(1)").click();
+    await waitForNone(actionPanel("Details"));
     await press("alt+f");
-    await waitFor(`${actionPanel("Search Messages")}:count(1)`);
+    await waitFor(".o-mail-SearchMessageInput input:focus:count(1)");
+    await press("Escape");
+    await waitFor(".o-mail-Composer-html:focus:count(1)");
+    await waitFor(`${actionPanel("Details")}:count(1)`);
+    await press("alt+f");
+    await waitFor(".o-mail-SearchMessageInput input:focus:count(1)");
+});
+
+test.tags("desktop");
+test("Escape in the search focuses the thread of a read-only channel", async () => {
+    const pyEnv = await startServer();
+    // not the default user, who is an admin and can post in read-only channels
+    const partnerId = pyEnv["res.partner"].create({ name: "Member User" });
+    pyEnv["res.users"].create({
+        login: "test_member",
+        partner_id: partnerId,
+        password: "test_member",
+    });
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [Command.create({ partner_id: partnerId })],
+        is_readonly: true,
+        name: "General",
+    });
+    await start({ authenticateAs: { login: "test_member", password: "test_member" } });
+    await openDiscuss(channelId);
+    await contains("[title='Search Messages']:count(1)").click();
+    await waitFor(".o-mail-SearchMessageInput input:focus:count(1)");
+    await press("Escape");
+    await waitFor(".o-mail-Thread:focus:count(1)");
+    await waitFor(`${actionPanel("Details")}:count(1)`);
 });
 
 test.tags("desktop");
@@ -85,10 +114,10 @@ test("Search a message", async () => {
         ".o-mail-SearchMessageInput .o-mail-SearchInput input",
         "message"
     );
-    await waitFor(`${actionPanel("Search Messages")} .o-mail-Message:count(1)`);
+    await waitFor(`${actionPanel("Details")} .o-mail-Message:count(1)`);
     expect(".o-mail-SearchMessageInput .o-mail-SearchInput input").toHaveValue("message");
     await contains("button[aria-label='Clear']:count(1)").click();
-    await waitFor(`${actionPanel("Search Messages")}:not(:has(.o-mail-Message)):count(1)`);
+    await waitFor(`${actionPanel("Details")}:not(:has(.o-mail-Message)):count(1)`);
     expect(".o-mail-SearchMessageInput .o-mail-SearchInput input").toHaveValue("");
 });
 
@@ -142,7 +171,7 @@ test("Searching messages shows spinner icon", async () => {
             },
         ],
     ]);
-    await waitFor(`${actionPanel("Search Messages")} .o-mail-Message:count(1)`);
+    await waitFor(`${actionPanel("Details")} .o-mail-Message:count(1)`);
     await waitFor(".o-mail-SearchMessageInput .o-mail-SearchInput:not(.o-searching):count(1)");
     await waitFor(
         ".o-mail-SearchMessageInput .o-mail-SearchInput i.oi[data-icon='search']:count(1)"
@@ -283,18 +312,6 @@ test("Clearing message input while a search is queued should not show its result
 });
 
 test.tags("desktop");
-test("Should close the search panel when search button is clicked again", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    await start();
-    await openDiscuss(channelId);
-    await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
-    await click("[title='Search Messages']");
-    await click("[title='Close Search']");
-    await waitFor(`${actionPanel("Search Messages")}:count(1)`);
-});
-
-test.tags("desktop");
 test("Search a message in 60 messages should return 30 message first", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
@@ -314,10 +331,10 @@ test("Search a message in 60 messages should return 30 message first", async () 
     await contains("[title='Search Messages']:count(1)").click();
     await waitFor(".o-mail-SearchMessageInput:count(1)");
     await insertText(".o-mail-SearchMessageInput .o-mail-SearchInput input", "message");
-    await waitFor(`${actionPanel("Search Messages")} .o-mail-Message:count(30)`);
+    await waitFor(`${actionPanel("Details")} .o-mail-Message:count(30)`);
     // give enough time to useVisible to potentially load more (unexpected) messages
     await tick();
-    await waitFor(`${actionPanel("Search Messages")} .o-mail-Message:count(30)`);
+    await waitFor(`${actionPanel("Details")} .o-mail-Message:count(30)`);
 });
 
 test.tags("desktop");
@@ -340,12 +357,12 @@ test("Scrolling to the bottom should load more searched message", async () => {
     await contains("[title='Search Messages']:count(1)").click();
     await waitFor(".o-mail-SearchMessageInput:count(1)");
     await insertText(".o-mail-SearchMessageInput .o-mail-SearchInput input", "message");
-    await waitFor(`${actionPanel("Search Messages")} .o-mail-Message:count(30)`);
-    await scroll(actionPanel("Search Messages"), "bottom");
-    await waitFor(`${actionPanel("Search Messages")} .o-mail-Message:count(60)`);
+    await waitFor(`${actionPanel("Details")} .o-mail-Message:count(30)`);
+    await scroll(".o-mail-ConversationDetails-tabPanel", "bottom");
+    await waitFor(`${actionPanel("Details")} .o-mail-Message:count(60)`);
     // give enough time to useVisible to potentially load more (unexpected) messages
     await tick();
-    await waitFor(`${actionPanel("Search Messages")} .o-mail-Message:count(60)`);
+    await waitFor(`${actionPanel("Details")} .o-mail-Message:count(60)`);
 });
 
 test.tags("desktop");
@@ -366,7 +383,7 @@ test("Search a message containing round brackets", async () => {
     await contains("button[title='Search Messages']:count(1)").click();
     await waitFor(".o-mail-SearchMessageInput:count(1)");
     await insertText(".o-mail-SearchMessageInput .o-mail-SearchInput input", "(message");
-    await waitFor(`${actionPanel("Search Messages")} .o-mail-Message:count(1)`);
+    await waitFor(`${actionPanel("Details")} .o-mail-Message:count(1)`);
 });
 
 test.tags("desktop");
@@ -384,7 +401,7 @@ test("Search a message containing single quotes", async () => {
     await contains("button[title='Search Messages']:count(1)").click();
     await waitFor(".o-mail-SearchMessageInput:count(1)");
     await insertText(".o-mail-SearchMessageInput .o-mail-SearchInput input", "can't");
-    await waitFor(`${actionPanel("Search Messages")} .o-mail-Message:count(1)`);
+    await waitFor(`${actionPanel("Details")} .o-mail-Message:count(1)`);
 });
 
 test.tags("mobile");
@@ -397,10 +414,11 @@ test("Close message search panel when navigating back on mobile", async () => {
     await openDiscuss(channelId);
     await waitFor(".o-mail-Composer-html:focus:count(1)");
     await contains(".o-mail-ChatWindow-moreActions:count(1)").click();
-    await contains("button:text('Search Messages'):count(1)").click();
-    await waitFor(`${actionPanel("Search Messages")}:count(1)`);
+    await contains("button:text('Details'):count(1)").click();
+    await contains("button[title='Search Messages']:count(1)").click();
+    await waitFor(".o-mail-SearchMessageInput:count(1)");
     history.back();
-    await waitForNone(actionPanel("Search Messages"));
+    await waitForNone(".o-mail-SearchMessageInput");
 });
 
 test.tags("desktop");

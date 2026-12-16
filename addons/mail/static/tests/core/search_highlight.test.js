@@ -175,9 +175,7 @@ test("Display multiple highlighted search in Discuss", async () => {
     await contains("button[title='Search Messages']:count(1)").click();
     await waitFor(".o-mail-SearchMessageInput:count(1)");
     await insertText(".o-mail-SearchMessageInput .o-mail-SearchInput input", "not empty");
-    await waitFor(
-        `${actionPanel("Search Messages")} .o-mail-Message span.${HIGHLIGHT_CLASS}:count(2)`
-    );
+    await waitFor(`${actionPanel("Details")} .o-mail-Message span.${HIGHLIGHT_CLASS}:count(2)`);
 });
 
 test("Search update keeps embedded code block rendering in Discuss", async () => {
@@ -198,21 +196,17 @@ test("Search update keeps embedded code block rendering in Discuss", async () =>
     await waitFor(".o-mail-SearchMessageInput:count(1)");
     await insertText(".o-mail-SearchMessageInput .o-mail-SearchInput input", "prefix");
     await waitFor(
-        `${actionPanel(
-            "Search Messages"
-        )} .o-mail-Message span.${HIGHLIGHT_CLASS}:text('prefix'):count(1)`
+        `${actionPanel("Details")} .o-mail-Message span.${HIGHLIGHT_CLASS}:text('prefix'):count(1)`
     );
     await waitFor(
-        `${actionPanel("Search Messages")} pre[data-embedded='readonlySyntaxHighlighting']:count(1)`
+        `${actionPanel("Details")} pre[data-embedded='readonlySyntaxHighlighting']:count(1)`
     );
     await insertText(".o-mail-SearchMessageInput .o-mail-SearchInput input", " suffix");
     await waitFor(
-        `${actionPanel(
-            "Search Messages"
-        )} .o-mail-Message span.${HIGHLIGHT_CLASS}:text('suffix'):count(1)`
+        `${actionPanel("Details")} .o-mail-Message span.${HIGHLIGHT_CLASS}:text('suffix'):count(1)`
     );
     await waitFor(
-        `${actionPanel("Search Messages")} pre[data-embedded='readonlySyntaxHighlighting']:count(1)`
+        `${actionPanel("Details")} pre[data-embedded='readonlySyntaxHighlighting']:count(1)`
     );
 });
 
@@ -242,10 +236,10 @@ test("Display highlighted search in threads panel", async () => {
     await openDiscuss(channelId);
     await contains("button[title='Threads']:count(1)").click();
     await waitFor(".o-mail-SubChannelPreview-name:text('Winter is coming'):count(1)");
-    await insertText(`${actionPanel("Threads")} .o-mail-SearchInput input`, "winter coming");
+    await insertText(`${actionPanel("Details")} .o-mail-SearchInput input`, "winter coming");
     await waitFor(`.o-mail-SubChannelPreview-name span.${HIGHLIGHT_CLASS}:text('Winter'):count(1)`);
     await waitFor(`.o-mail-SubChannelPreview-name span.${HIGHLIGHT_CLASS}:text('coming'):count(1)`);
-    await insertText(`${actionPanel("Threads")} .o-mail-SearchInput input`, "", { replace: true });
+    await insertText(`${actionPanel("Details")} .o-mail-SearchInput input`, "", { replace: true });
     await waitFor(".o-mail-SubChannelPreview-name:text('Winter is coming'):count(1)");
     await waitForNone(`.o-mail-SubChannelPreview-name span.${HIGHLIGHT_CLASS}`);
 });

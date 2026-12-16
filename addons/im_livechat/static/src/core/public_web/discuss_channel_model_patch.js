@@ -36,6 +36,10 @@ const discussChannelPatch = {
         );
     },
 
+    get defaultDetailsTabId() {
+        return this.channel_type === "livechat" ? "livechat-info" : super.defaultDetailsTabId;
+    },
+
     get inChathubOnNewMessage() {
         if (this.channel_type === "livechat") {
             return Boolean(this.channel.self_member_id);

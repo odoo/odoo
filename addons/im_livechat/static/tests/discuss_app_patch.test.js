@@ -150,7 +150,7 @@ test("Conversation description works in livechat", async () => {
     await openDiscuss(channelId);
     await waitFor(".o-mail-Composer-html:focus:count(1)");
     await waitFor(
-        "input.o-mail-DiscussContent-threadDescription:value(Yup, that customer again...):count(1)"
+        ".o-mail-DiscussContent-threadDescription:text(Yup, that customer again...):count(1)"
     );
 });
 

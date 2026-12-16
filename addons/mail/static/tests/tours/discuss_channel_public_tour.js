@@ -9,7 +9,7 @@ const editedMessageSelector = ".o-mail-Message:has(.o-mail-Message-body:contains
 let openedConversation;
 
 function getConversationName() {
-    return document.querySelector(".o-mail-DiscussContent-threadName")?.value;
+    return document.querySelector(".o-mail-DiscussContent-threadName")?.textContent;
 }
 
 registry.category("web_tour.tours").add("discuss_channel_public_tour.js", {
@@ -237,7 +237,7 @@ registry.category("web_tour.tours").add("discuss_channel_public_tour.js", {
             run: "edit text.txt",
         },
         {
-            trigger: `.o-mail-ActionPanel:has(.o-mail-ActionPanel-header:contains('Search Messages')) ${editedMessageSelector} .o-mail-AttachmentContainer:contains("text.txt")`,
+            trigger: `.o-mail-ActionPanel:has(.o-mail-ActionPanel-header:contains('Details')) ${editedMessageSelector} .o-mail-AttachmentContainer:contains("text.txt")`,
         },
     ],
 });

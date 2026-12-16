@@ -34,7 +34,7 @@ export class DiscussApp extends Record {
             })
     );
     isActive = false;
-    isMemberPanelOpenByDefault = this.localStorage(true);
+    isDetailsPanelOpenByDefault = this.localStorage(true);
     isSidebarCollapseEnabled = this.localStorage(false);
     lastActiveId = this.localStorage(undefined);
     /** Width shared by the panels on the side of the conversation. */
@@ -42,6 +42,15 @@ export class DiscussApp extends Record {
     thread = fields.One("mail.thread", { inverse: "discussAppAsThread" });
     hasRestoredThread = false;
     sidebarWidth = this.localStorage(SIDEBAR_WIDTH);
+
+    /**
+     * Name of the preference that tells whether the details of the channel are open by default.
+     *
+     * @param {import("models").DiscussChannel} channel
+     */
+    detailsPanelPreference(channel) {
+        return "isDetailsPanelOpenByDefault";
+    }
 
     /** Whether the sidebar offers to collapse: its toggle is in the tabs. */
     canCollapseSidebar() {
@@ -71,11 +80,6 @@ export class DiscussApp extends Record {
                 active_id: activeId,
             });
         }
-    }
-
-    /** @param {import("@mail/core/common/action").Action} [nextActiveAction] */
-    shouldDisableMemberPanelAutoOpenFromClose(nextActiveAction) {
-        return true;
     }
 }
 

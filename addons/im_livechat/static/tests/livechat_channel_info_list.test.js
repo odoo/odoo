@@ -358,19 +358,19 @@ test("info panel toggle state persists across chats", async () => {
     await openDiscuss(MENU_ACTIVE_IDS.LIVECHAT);
     await click(".o-mail-NotificationItem:has(:text('Visitor 1'))");
     await waitFor(`${actionPanel("Information")}:count(1)`);
-    await click("button[name='livechat-info']");
+    await click("button[title='Details']");
     await waitForNone(actionPanel("Information"));
     await click(".o-mail-NotificationItem:has(:text('Visitor 2'))");
     await waitFor(".o-mail-DiscussContent-threadName[title='Visitor 2']:count(1)");
     await waitForNone(actionPanel("Information"));
-    await click("button[name='livechat-info']");
+    await click("button[title='Details']");
     await waitFor(`${actionPanel("Information")}:count(1)`);
     await click(".o-mail-NotificationItem:has(:text('Visitor 1'))");
     await waitFor(".o-mail-DiscussContent-threadName[title='Visitor 1']:count(1)");
     await waitFor(`${actionPanel("Information")}:count(1)`);
 });
 
-test("auto-open of livechat info & members panels should combine", async () => {
+test("details open by default in live chats independently of channels", async () => {
     const pyEnv = await startServer();
     const guestId = pyEnv["mail.guest"].create({ name: "Visitor" });
     pyEnv["discuss.channel"].create([
@@ -393,32 +393,22 @@ test("auto-open of livechat info & members panels should combine", async () => {
     await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
     await click(".o-mail-NotificationItem:has(:text('General'))");
     await waitFor(`${actionPanel("Members")}:count(1)`);
+    await click("button[title='Details']");
+    await waitForNone(actionPanel("Members"));
     await click(".o-mail-MessagingMenu-tab[data-id='livechat']");
     await click(".o-mail-NotificationItem:has(:text('Visitor'))");
-    await waitForNone(actionPanel("Members"));
     await waitFor(`${actionPanel("Information")}:count(1)`);
-    await click("button[name='livechat-info']");
-    await waitForNone(actionPanel("Information"));
-    await waitForNone(actionPanel("Members"));
-    await click(".o-mail-MessagingMenu-tab[data-id='channel']");
-    await click(".o-mail-NotificationItem:has(:text('General'))");
-    await waitFor(`${actionPanel("Members")}:count(1)`);
-    await waitForNone(actionPanel("Information"));
-    await click("button[name='member-list']");
-    await waitForNone(actionPanel("Members"));
-    await waitForNone(actionPanel("Information"));
-    await click(".o-mail-MessagingMenu-tab[data-id='livechat']");
-    await click(".o-mail-NotificationItem:has(:text('Visitor'))");
-    await click("button[name='livechat-info']");
-    await waitFor(`${actionPanel("Information")}:count(1)`);
-    await waitForNone(actionPanel("Members"));
-    await click("button[name='member-list']");
-    await waitFor(`${actionPanel("Members")}:count(1)`);
+    await click("button[title='Details']");
     await waitForNone(actionPanel("Information"));
     await click(".o-mail-MessagingMenu-tab[data-id='channel']");
     await click(".o-mail-NotificationItem:has(:text('General'))");
+    await waitFor(".o-mail-DiscussContent-threadName[title='General']:count(1)");
+    await click("button[title='Details']");
     await waitFor(`${actionPanel("Members")}:count(1)`);
-    await waitForNone(actionPanel("Information"));
+    await click(".o-mail-MessagingMenu-tab[data-id='livechat']");
+    await click(".o-mail-NotificationItem:has(:text('Visitor'))");
+    await waitFor(".o-mail-DiscussContent-threadName[title='Visitor']:count(1)");
+    await waitForNone(".o-mail-ActionPanel");
 });
 
 test("Show recent conversations in channel info list", async () => {

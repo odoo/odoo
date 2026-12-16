@@ -184,20 +184,14 @@ async function load_attachments(request) {
     /** @type {import("mock_models").IrAttachment} */
     const IrAttachment = this.env["ir.attachment"];
 
-    const {
-        channel_id,
-        limit = 30,
-        older_attachment_id = null,
-    } = await parseRequestParams(request);
+    const { channel_id, limit = 30, before = null } = await parseRequestParams(request);
     const attachmentIds = IrAttachment.filter(
         ({ id, res_id, res_model }) =>
-            res_id === channel_id &&
-            res_model === "discuss.channel" &&
-            (!older_attachment_id || id < older_attachment_id)
+            res_id === channel_id && res_model === "discuss.channel" && (!before || id < before)
     )
-        .sort()
-        .slice(0, limit)
-        .map(({ id }) => id);
+        .map(({ id }) => id)
+        .sort((id1, id2) => id2 - id1)
+        .slice(0, limit);
     return {
         count: attachmentIds.length,
         store_data: new Store()
@@ -356,10 +350,13 @@ registerRoute("/discuss/channel/sub_channel/fetch", discuss_channel_sub_channel_
 async function discuss_channel_sub_channel_fetch(request) {
     /** @type {import("mock_models").DiscussChannel} */
     const DiscussChannel = this.env["discuss.channel"];
-    const { parent_channel_id, before, limit } = await parseRequestParams(request);
+    const { parent_channel_id, before, limit, search_term } = await parseRequestParams(request);
     const domain = [["parent_channel_id", "=", parent_channel_id]];
     if (before) {
         domain.push(["id", "<", before]);
+    }
+    if (search_term) {
+        domain.push(["name", "ilike", search_term]);
     }
     const subChannels = DiscussChannel.search(domain, makeKwArgs({ limit, order: "id DESC" }));
     const channels = DiscussChannel.browse(subChannels);

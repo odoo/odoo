@@ -36,6 +36,5 @@ export class NotificationSettings extends Component {
 
     setMute(minutes) {
         this.store.settings.setMuteDuration(minutes, this.props.channel);
-        this.props.close?.();
     }
 }

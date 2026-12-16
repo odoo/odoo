@@ -9,7 +9,7 @@
                 <div class="o-mail-DiscussContent-headerInfo d-flex flex-grow-1 min-w-0 o-pe-2_5 align-items-center" t-att-class="{ 'py-1': !this.hasHeaderSubline }">
                     <div class="o-mail-DiscussContent-threadAvatar position-relative align-self-center align-items-center bg-inherit" t-att-class="this.threadAvatarAttClass" t-ref="this.threadAvatarRef">
                         <DiscussAvatar record="this.thread" size="26"/>
-                        <FileUploader t-if="this.isThreadAvatarEditable" acceptedFileExtensions="'.bmp, .jpg, .jpeg, .png, .svg'" showUploadingText="false" multiUpload="false" onUploaded.bind="(data) => this.onFileUploaded(data)">
+                        <FileUploader t-if="this.thread.channel?.isAvatarEditable" acceptedFileExtensions="'.bmp, .jpg, .jpeg, .png, .svg'" showUploadingText="false" multiUpload="false" onUploaded.bind="(data) => this.onFileUploaded(data)">
                             <t t-set-slot="toggler">
                                 <a href="#" class="position-absolute z-1 h-100 w-100 rounded-2 start-0 bottom-0" title="Change Picture">
                                     <i class="oi oi-filled position-absolute top-50 start-50 oi-sm text-white" data-icon="edit"/>
@@ -23,28 +23,12 @@
                                 <span class="fw-bold cursor-pointer opacity-75 opacity-100-hover o-hover-text-underline text-truncate" t-out="this.thread.channel.parent_channel_id.displayName" t-att-title="this.thread.channel.parent_channel_id.displayName" t-on-click="() => this.thread?.channel?.parent_channel_id?.open({ focus: true })"/>
                                 <i class="oi o-xsmaller o-ms-0_5" data-icon="chevron_forward"/>
                             </div>
-                            <AutoresizeInput
-                                className="this.attClassObjectToString(this.threadNameAttClass)"
-                                enabled="!!this.thread.channel?.isAllowedToRename"
-                                inputClassName="'o-mail-DiscussContent-threadName'"
-                                onValidate.bind="this.renameThread"
-                                value="this.threadDisplayName"
-                            />
+                            <t t-tag="this.detailsAction() ? 'button' : 'span'" class="o-mail-DiscussContent-threadName text-reset text-start text-truncate mw-100 rounded-2 px-1" t-att-class="{ ...this.threadNameAttClass, 'o-mail-DiscussContent-headerInfoButton btn btn-link text-decoration-none': this.detailsAction() }" t-att-title="this.thread.displayName" t-on-click="() => this.openDetailsTab('conversation-settings')" t-out="this.thread.displayName"/>
                             <t t-if="this.correspondentStatusSubtitle()">
                                 <div class="flex-shrink-0 mx-1 py-2 border-start"/>
                                 <span class="o-mail-DiscussContent-statusSubtitle small px-1 py-0 my-auto flex-shrink-1 text-truncate" t-att-title="this.correspondentStatusSubtitle()"><t t-call="mail.statusSubtitle" partner="this.thread.channel.correspondent.partner_id"/></span>
                             </t>
-                            <t t-if="this.thread.channel?.allowDescription and (this.thread.channel?.allowEditDescription or this.thread.description)">
-                                <t t-set="autogrowDescriptionPlaceholder">Add a description</t>
-                                <AutoresizeInput
-                                    className="'o-mail-DiscussContent-threadDescriptionBox small ms-2'"
-                                    enabled="this.thread.channel?.allowEditDescription"
-                                    inputClassName="'o-mail-DiscussContent-threadDescription'"
-                                    onValidate.bind="this.updateThreadDescription"
-                                    placeholder="this.thread.channel?.allowEditDescription ? autogrowDescriptionPlaceholder : ''"
-                                    value="this.threadDescription"
-                                />
-                            </t>
+                            <t t-if="this.thread.channel?.allowDescription and this.thread.description" t-tag="this.detailsAction() ? 'button' : 'span'" class="o-mail-DiscussContent-threadDescription text-muted text-start text-truncate rounded-2 small px-1 py-0 ms-1 my-auto" t-att-class="{ 'o-mail-DiscussContent-headerInfoButton btn btn-link text-decoration-none': this.detailsAction() }" t-att-title="this.thread.description" t-on-click="() => this.openDetailsTab('conversation-settings')" t-out="this.thread.description"/>
                         </div>
                         <div t-if="this.showsChatLocalDateTime" class="o-mail-DiscussContent-localDateTime text-muted smaller ms-1" t-out="this.correspondentLocalDateTimeFormatted()"/>
                     </div>
@@ -53,8 +37,8 @@
                     <ActionList t-if="this.headerQuickActions().length" actions="this.headerQuickActions" inline="true" actionComponent.bind="this.getActionComponent" panelContainer.bind="this.getPanelContainer"/>
                     <ActionList t-if="this.headerActionsList().length" actions="this.headerActionsList" inline="true" groupClass="'gap-2'" actionComponent.bind="this.getHeaderActionComponent" panelContainer.bind="this.getPanelContainer"/>
                 </div>
-                <div t-if="this.showsActionPanelSwitcher()" class="o-mail-DiscussContent-panelActions position-absolute end-0 me-2 px-1 d-flex align-items-center d-print-none" t-ref="this.panelActionsRef">
-                    <ActionList actions="this.headerPanelActions" inline="true" groupClass="'o_switcher'" actionComponent.bind="this.getActionComponent" panelContainer.bind="this.getPanelContainer" switcher="true"/>
+                <div t-if="this.showsActionPanelSwitcher()" class="o-mail-DiscussContent-panelActions position-absolute end-0 me-2 ps-2 pe-1 d-flex align-items-center d-print-none" t-ref="this.panelActionsRef">
+                    <ActionList actions="this.headerPanelActions" inline="true" actionComponent.bind="this.getHeaderActionComponent" panelContainer.bind="this.getPanelContainer"/>
                 </div>
             </div>
             <div class="o-mail-DiscussContent-main d-flex overflow-hidden flex-grow-1" t-att-class="{ 'position-relative': this.ui.isSmall() }">
@@ -80,7 +64,7 @@
 </t>
 
 <t t-name="mail.DiscussContent-panel">
-    <div class="o-mail-DiscussContent-panelContainer d-print-none" t-att-class="{ 'w-100': this.ui.isSmall() }" t-attf-class="{{ stateClass or '' }}" t-ref="this.sidePanelRef">
+    <div class="o-mail-DiscussContent-panelContainer d-print-none" t-att-class="{ 'w-100': this.ui.isSmall() }" t-attf-class="{{ stateClass or '' }}" t-on-keydown="this.onKeydownPanel" t-ref="this.sidePanelRef">
         <t t-component="activePanel.component" t-props="activePanel.props"/>
     </div>
 </t>

@@ -1,3 +1,4 @@
+import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { NotificationItem } from "@mail/core/public_web/notification_item";
 import { SearchInput } from "@mail/core/common/search_input";
 import { ActionPanel } from "@mail/discuss/core/common/action_panel";
@@ -24,6 +25,7 @@ export class SubChannelList extends Component {
     loadMoreRef = signal.ref();
 
     setup() {
+        this.ancestors = useAncestors();
         this.store = useService("mail.store");
         this.offline = usePlugin(OfflinePlugin);
         // bound once so `onClickSubChannel` is a stable (static prop) handler
@@ -66,6 +68,14 @@ export class SubChannelList extends Component {
             : this.props.channel.sortedSubChannels;
     }
 
+    close() {
+        if (this.props.close) {
+            this.props.close();
+        } else if (this.ancestors.inChatWindow) {
+            this.ancestors.inActionPanel?.close();
+        }
+    }
+
     /**
      * @type {ReturnType<typeof import("@mail/discuss/core/public_web/sub_channel_preview").subChannelPreviewOnClickType>["type"]}
      */
@@ -76,6 +86,6 @@ export class SubChannelList extends Component {
     async onClickCreate() {
         await this.props.channel.createSubChannel({ name: this.search.searchTerm() });
         this.search.run({ skipFetch: true });
-        this.props.close?.();
+        this.close();
     }
 }

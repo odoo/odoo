@@ -25,6 +25,7 @@ declare module "models" {
         isCallDisplayedInChatWindow: Readonly<boolean>;
         isSelfInCall: Readonly<boolean>;
         lastSessionIds: Set<number>;
+        membersInCall: ChannelMember[];
         pin: (session: RtcSession) => void;
         pinnedRtcSession: RtcSession;
         pruneSpeakersTimeout: number|undefined;

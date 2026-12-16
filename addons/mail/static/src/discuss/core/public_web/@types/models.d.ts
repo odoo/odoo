@@ -11,7 +11,6 @@ declare module "models" {
         loadSubChannelsDone: boolean;
         messagingMenuTabs: MessagingMenuTab[];
         messagingMenuTabsWithCounter: MessagingMenuTab[];
-        notifyDescriptionToServer: (description: string) => Promise<unknown>;
         primaryMessagingMenuTab: MessagingMenuTab;
     }
     export interface DiscussApp {

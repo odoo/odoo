@@ -24,11 +24,4 @@ patch(DiscussApp.prototype, {
         this.panelActionIdOnExpand = panelAction?.id;
         this.sideChannel.setAsDiscussThread();
     },
-    shouldDisableMemberPanelAutoOpenFromClose(nextActiveAction) {
-        // The thread list is used to navigate: opening it keeps the member list opening by default.
-        if (nextActiveAction?.id === "show-threads") {
-            return false;
-        }
-        return super.shouldDisableMemberPanelAutoOpenFromClose(...arguments);
-    },
 });
