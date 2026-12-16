@@ -3,8 +3,10 @@
 
 from odoo import _, api, Command, fields, models
 from odoo.exceptions import ValidationError
-
+from odoo.tools.intervals import Intervals
+from datetime import datetime, time, UTC
 from dateutil.relativedelta import relativedelta
+from zoneinfo import ZoneInfo
 
 
 class ProjectTaskRecurrence(models.Model):
@@ -116,7 +118,74 @@ class ProjectTaskRecurrence(models.Model):
                 field: value and value + recurrence._get_recurrence_delta()
                 for field, value in fields_to_postpone.items()
             })
+
+            if task.recurrence_id and fields_to_postpone.get('date_deadline'):
+                copy_data = self._filter_non_working_employees(
+                    copy_data,
+                    self._get_original_task(recurrence),
+                    task,
+                    create_values.get('date_deadline'))
+
             copy_data.update(create_values)
             list_create_values.append(copy_data)
 
         return list_create_values
+
+    def _filter_non_working_employees(self, data, original_task, last_task, next_task_date_deadline):
+        '''
+        Filters out all users that should not be assigned to this particular recurrent task
+        and adds back in the users that should be assigned, if they weren't in the previous task.
+
+        :param data: the data used to create this recurrent task
+
+        :param original_task: the task that originally started the recurrence
+
+        :param last_task: the previous task that triggered the creation of this task
+
+        :param next_task_date_deadline: the deadline for this task
+
+        :return: the updated data with the correct users.
+        '''
+        last_unavailable, next_unavailable = self._get_unavailable_users(
+            original_task.user_ids | last_task.user_ids,
+            [last_task.date_deadline, next_task_date_deadline])
+
+        # add back unavailable users from last task, not the ones removed by hand
+        removed_users = (original_task.user_ids - last_task.user_ids) & last_unavailable
+        users_to_add = removed_users - next_unavailable
+
+        # filter out users
+        users_to_remove = last_task.user_ids & next_unavailable
+
+        data.setdefault('user_ids', [])
+        data['user_ids'] += [Command.link(user_id) for user_id in users_to_add.ids]
+        data['user_ids'] += [Command.unlink(user_id) for user_id in users_to_remove.ids]
+        return data
+
+    def _get_original_task(self, recurrence):
+        return recurrence.task_ids.sorted('id')[0]
+
+    def _get_unavailable_users(self, users, deadlines):
+        '''
+        Return, for each deadline, the users on time off or out of contract on its day, in their
+        timezone. Working schedules and public holidays are not taken into account.
+        '''
+        resources = users.sudo().resource_ids
+        if not resources:
+            return [self.env['res.users']] * len(deadlines)
+        # fetch everything once, with a day of margin to cover the day of each timezone
+        start = datetime.combine(min(deadlines).date(), time.min, tzinfo=UTC) - relativedelta(days=1)
+        end = datetime.combine(max(deadlines).date(), time.max, tzinfo=UTC) + relativedelta(days=1)
+        # time off of the resources, without the public holidays
+        leaves = self.env['resource.calendar'].sudo()._leave_intervals_batch(
+            start, end, resources._get_resources_per_tz(), [('count_as', '=', 'absence'), ('resource_id', '!=', False)])
+        # no calendar to a resource out of contract
+        calendars = resources._get_calendars_validity_within_period(start, end)
+
+        def is_unavailable(resource, deadline):
+            tz = ZoneInfo(resource.tz)
+            day = deadline.replace(tzinfo=UTC).astimezone(tz).date()
+            day = Intervals([(datetime.combine(day, time.min, tzinfo=tz), datetime.combine(day, time.max, tzinfo=tz), resource)])
+            return leaves[resource.id] & day or not any(validity & day for validity in calendars[resource.id].values())
+
+        return [resources.filtered(lambda r: is_unavailable(r, deadline)).user_id for deadline in deadlines]
