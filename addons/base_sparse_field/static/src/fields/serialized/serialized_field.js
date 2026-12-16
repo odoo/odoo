@@ -4,13 +4,13 @@ import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import { formatJson } from "@web/views/fields/formatters";
 import "@base_sparse_field/views/fields/field";
 
-import { Component } from "@odoo/owl";
+import { Component, useProps } from "@odoo/owl";
 
 export class SerializedField extends Component {
     static template = "base_sparse_field.SerializedField";
-    static props = {
+    props = useProps({
         ...standardFieldProps,
-    };
+    });
     get formattedValue() {
         return formatJson(this.props.record.data[this.props.name]);
     }
