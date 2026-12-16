@@ -1,12 +1,12 @@
 import { ScaleInterface } from "@point_of_sale/app/utils/scale/scale_interface";
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
-import { WebSerialScale } from "@iot_webserial/web_serial_scale";
+import { WEB_SERIAL_SCALES } from "@iot_webserial/web_serial_scale";
 import { openWebSerialDevice } from "@iot_webserial/web_serial_device";
 
 export class WebSerialScaleInterface extends ScaleInterface {
     async connectToScale() {
-        this.scale = await openWebSerialDevice(WebSerialScale);
+        this.scale = await openWebSerialDevice(...WEB_SERIAL_SCALES);
         return Boolean(this.scale);
     }
 
