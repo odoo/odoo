@@ -1160,6 +1160,13 @@ class TestFields(TransactionCaseWithUserDemo, TransactionExpressionCase):
         description = self.env['test_orm.mixed'].fields_get()['float_precision']
         self.assertEqual(description['digits'], (16, precision.digits))
 
+    def test_21_float_min_display_digits_override(self):
+        """ an override setting only min_display_digits keeps the base digits """
+        record = self.env['test_orm.mixed'].create({'float_min_display': 1.234, 'numeric_min_display': 1.23456})
+        self.assertEqual(record.float_min_display, 1.23)
+        # min_display_digits doesn't set digits: all digits are kept
+        self.assertEqual(record.numeric_min_display, 1.23456)
+
     def check_monetary(self, record, amount, currency, msg=None):
         # determine the possible roundings of amount
         ramount = currency.round(amount) if currency else amount
