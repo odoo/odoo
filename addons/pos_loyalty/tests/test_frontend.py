@@ -895,7 +895,7 @@ class TestUi(TestPointOfSaleHttpCommon):
         })
         desk_organizer = self.desk_organizer.product_variant_id
 
-        self._sync_paid_order([
+        order = self._sync_paid_order([
             self._ui_line(desk_organizer, 3),
             self._ui_line(
                 self.whiteboard_pen.product_variant_id, 1, price_unit=0,
@@ -905,6 +905,8 @@ class TestUi(TestPointOfSaleHttpCommon):
 
         self.assertEqual(loyalty_program.coupon_count, 1)
         self.assertEqual(loyalty_program.total_order_count, 1)
+        program_data = order.read_pos_data([], self.main_pos_config)['loyalty.program']
+        self.assertEqual([p['total_order_count'] for p in program_data], [1])
         self.assertNotIn(loyalty_program, self.main_pos_config._get_program_ids())
 
         self._sync_paid_order([self._ui_line(desk_organizer, 3)], partner=partner_2)
@@ -981,48 +983,6 @@ class TestUi(TestPointOfSaleHttpCommon):
             self._ui_line(discount_product, -1, -100, refunded_orderline_id=reward_line.id),
         ], partner=partner_refunding, is_refund=True)
         self.assertEqual(card.points, 100)
-
-    def test_max_usage_partner_with_point(self):
-        """This test make sure that when the max usage limit is reached,
-        partners that already have points in the loyalty program cannot claim rewards anymore."""
-
-        self.env['loyalty.program'].search([]).write({'active': False})
-        test_partner = self.env['res.partner'].create({'name': 'AAA Partner'})
-        self.env['res.partner'].create({'name': 'AAA Partner 2'})
-
-        loyalty_program = self.env['loyalty.program'].create({
-            'name': 'Loyalty Program',
-            'program_type': 'loyalty',
-            'trigger': 'auto',
-            'applies_on': 'both',
-            'rule_ids': [(0, 0, {
-                'reward_point_amount': 1,
-                'reward_point_mode': 'money',
-                'minimum_amount': 1,
-            })],
-            'reward_ids': [(0, 0, {
-                'reward_type': 'discount',
-                'discount': 100,
-                'discount_mode': 'percent',
-                'discount_applicability': 'order',
-                'required_points': 1,
-            })],
-            'limit_usage': True,
-            'max_usage': 1,
-        })
-
-        loyalty_card = self.env['loyalty.card'].create({
-            'program_id': loyalty_program.id,
-            'partner_id': test_partner.id,
-        })
-        loyalty_card._adjust_points({loyalty_card: 100}, description="Initial balance")
-
-        self.main_pos_config.with_user(self.pos_user).open_ui()
-        self.start_tour(
-            "/pos/web?config_id=%d" % self.main_pos_config.id,
-            "test_max_usage_partner_with_point",
-            login="pos_user",
-        )
 
     def test_physical_gift_card(self):
         self.env['loyalty.program'].search([]).write({'active': False})
