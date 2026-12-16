@@ -166,27 +166,22 @@ class StockPicking(models.Model):
     def search_order_references(self, name='', picking_type_id=False, location_id=False, location_dest_id=False,
                                 partner_id=False, company_id=False, limit=7):
         """ Called by the `order_reference` widget (Source Document): search the
-        orders of every reference model at once.
+        orders of every reference model at once, in a single list:
+          1. the orders of the transfer contact, the most relevant model first
+             (see `_get_order_reference_flow`), then the most recent,
+          2. then the other orders, in the same order.
 
-        - The orders of the transfer contact come first, in a single section
-          mixing the models (most relevant model first, then the most recent).
-        - Then the other orders, grouped by model, the most relevant model first
-          (see `_get_order_reference_flow`) and the most recent orders first.
-
-        :return: list of sections {'label', 'contact' (bool), 'records': [{'model', 'model_label',
-            'id', 'display_name', 'partner', 'date'}]}
+        :return: list of {'model', 'id', 'display_name', 'partner', 'date'}
         """
         picking_type = self.env['stock.picking.type'].browse(picking_type_id)
         location = self.env['stock.location'].browse(location_id)
         location_dest = self.env['stock.location'].browse(location_dest_id)
         partner = self.env['res.partner'].browse(partner_id).commercial_partner_id
-        labels = dict(self._selection_order_reference())
 
         def to_values(model, records):
             date_field = self._get_order_reference_date_field(model)
             return [{
                 'model': model,
-                'model_label': labels.get(model, model),
                 'id': record.id,
                 'display_name': record.display_name,
                 'partner': 'partner_id' in record._fields and record.partner_id.display_name or '',
@@ -194,7 +189,7 @@ class StockPicking(models.Model):
             } for record in records]
 
         contact_records = []
-        model_sections = []
+        other_records = []
         for model in self._get_order_reference_model_order(picking_type, location, location_dest):
             Model = self.env[model]
             if not Model.has_access('read'):
@@ -207,14 +202,11 @@ class StockPicking(models.Model):
             if partner and 'partner_id' in Model._fields:
                 contact_domain = Domain('partner_id', 'child_of', partner.id)
                 contact_records += to_values(model, Model.search(domain & contact_domain, order=order, limit=limit))
-                # The contact orders are only listed in the contact section
+                # The contact orders are only listed once, at the top
                 others_domain &= ~contact_domain
             others = Model.search(others_domain, order=order, limit=limit)
-            model_sections.append({'label': labels.get(model, model), 'records': to_values(model, others)})
-        res = []
-        if contact_records:
-            res.append({'label': self.env._("Orders of %s", partner.display_name), 'records': contact_records, 'contact': True})
-        return res + model_sections
+            other_records += to_values(model, others)
+        return contact_records + other_records
 
 
 class StockMove(models.Model):
