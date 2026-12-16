@@ -1,4 +1,5 @@
 import argparse
+import importlib.util
 import logging
 import os
 import re
@@ -115,6 +116,23 @@ class TestCommand(BaseCase):
         self.assertIn("usage: ", proc.stdout)
         self.assertIn("Rewrite the entire source code", proc.stdout)
         self.assertFalse(proc.stderr)
+
+    def test_upgrade_code_owl3_services_mapping(self):
+        from odoo.cli.upgrade_code import UPGRADE  # noqa: PLC0415
+        from odoo.modules.module import Manifest  # noqa: PLC0415
+        spec = importlib.util.spec_from_file_location('owl3-migration.py', UPGRADE / 'owl3-migration.py')
+        owl3_migration = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(owl3_migration)
+        for service, (plugin_class, import_path) in owl3_migration.SERVICES_MAPPING.items():
+            module, _, path = import_path.removeprefix('@').partition('/')
+            manifest = Manifest.for_addon(module, display_warning=False)
+            if not manifest:
+                continue  # not in the addons path, e.g. an enterprise module
+            with self.subTest(service=service):
+                js_file = Path(manifest.path, 'static', 'src', f'{path}.js')
+                self.assertTrue(js_file.is_file(), f"{import_path} does not exist")
+                exported = re.search(rf'export class {plugin_class}\b', js_file.read_text(encoding='utf-8'))
+                self.assertTrue(exported, f"{import_path} does not export {plugin_class}")
 
     def test_upgrade_code_migrations(self):
         from odoo import addons  # noqa: PLC0415
