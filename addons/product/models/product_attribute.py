@@ -155,13 +155,11 @@ class ProductAttribute(models.Model):
     @api.readonly
     def action_open_product_template_attribute_lines(self):
         self.ensure_one()
-        return {
-            'type': 'ir.actions.act_window',
-            'name': _("Products"),
-            'res_model': 'product.template.attribute.line',
-            'view_mode': 'list,form',
-            'domain': [('attribute_id', '=', self.id), ('product_tmpl_id.active', '=', True)],
-        }
+        action = self.env["ir.actions.act_window"]._for_xml_id(
+            "product.product_template_action_all"
+        )
+        action["context"] = {"search_default_attribute": 1}
+        return action
 
     # === TOOLING === #
 

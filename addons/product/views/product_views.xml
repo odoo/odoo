@@ -329,6 +329,12 @@
                 <filter string="Purchase" name="filter_to_purchase" domain="[('purchase_ok', '=', True)]"/>
                 <separator/>
                 <field string="Attributes" name="attribute_line_ids" groups="product.group_product_variant"/>
+                <filter
+                    string="Attribute"
+                    name="attribute"
+                    domain="[('attribute_line_ids.attribute_id', '=', context.get('active_id'))]"
+                    invisible="1"
+                />
                 <filter invisible="1" string="My Activities" name="filter_activities_my"
                     domain="[('activity_user_id', '=', uid)]"/>
                 <separator invisible="1"/>
