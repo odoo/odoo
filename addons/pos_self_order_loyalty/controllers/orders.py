@@ -144,7 +144,10 @@ class PosSelfOrderControllerLoyalty(PosSelfOrderController):
     def _get_or_create_partner_by_mail(self, pos_config, mail):
         # email_normalized also matches "Alice <Alice@Example.com>"; the oldest one wins
         # when several share the address, so a customer always gets the same account back
-        partner = pos_config.env['res.partner'].search([('email_normalized', '=', mail)], order='id', limit=1)
+        partner = pos_config.env['res.partner'].search([
+            ('email_normalized', '=', mail),
+            ('self_order_unverified', '=', False),
+        ], order='id', limit=1)
         if partner:
             return partner
         # The self-order user isn't allowed to create contacts, as in validate_partner
@@ -157,7 +160,10 @@ class PosSelfOrderControllerLoyalty(PosSelfOrderController):
     def _get_or_create_partner_by_phone(self, pos_config, phone):
         # phone_sanitized is the E.164 form of the partner's phone; the oldest one wins when
         # several share the number, so a customer always gets the same account back
-        partner = pos_config.env['res.partner'].search([('phone_sanitized', '=', phone)], order='id', limit=1)
+        partner = pos_config.env['res.partner'].search([
+            ('phone_sanitized', '=', phone),
+            ('self_order_unverified', '=', False),
+        ], order='id', limit=1)
         if partner:
             return partner
         return pos_config.env['res.partner'].sudo().create({
@@ -305,6 +311,9 @@ class PosSelfOrderControllerLoyalty(PosSelfOrderController):
         partner = POSOrder._get_self_partner_from_token(pos_config, partner_id)
         preset = pos_config.env['pos.preset'].browse(int(preset_id)).exists() if preset_id else pos_config.env['pos.preset']
         if not partner or preset.identification != 'address':
+            # The base form creates a contact with whatever email and phone it's given, even
+            # when the address is then refused: it must never be handed out by a code
+            request.update_context(default_self_order_unverified=True)
             return super().validate_partner(
                 access_token, name, phone, street, zip, city, country_id,
                 state_id=state_id, partner_id=partner_id, email=email, preset_id=preset_id,
@@ -338,14 +347,18 @@ class PosSelfOrderControllerLoyalty(PosSelfOrderController):
     def _set_self_delivery_address(self, partner, values):
         """The address of the customer `partner` matching `values`.
 
-        Their own contact gets it when it has no address yet. Otherwise it's one of their
-        delivery addresses, a new one if none matches.
+        Their own contact gets it when it has no address yet, unless the phone they entered
+        would be new on it. Otherwise it's one of their delivery addresses, a new one if none
+        matches.
+
+        The phone entered is never proven, unlike the identifier the customer identified with:
+        it's kept on a delivery address, which a self-order code never matches (see
+        _get_or_create_partner). On their own contact, the code sent to that phone would
+        give the customer's account to whoever owns it.
         """
         partner = partner.sudo()  # the self-order user isn't allowed to write contacts
-        if not partner.street and not partner.street2:
+        if not partner.street and not partner.street2 and (partner.phone or not values['phone']):
             contact_values = {key: values[key] for key in ('street', 'zip', 'city', 'country_id', 'state_id')}
-            if not partner.phone:
-                contact_values['phone'] = values['phone']
             if values['name'] and partner.name in (partner.email, partner.phone):
                 # named after what they identified with (see _get_or_create_partner)
                 contact_values['name'] = values['name']
@@ -354,7 +367,9 @@ class PosSelfOrderControllerLoyalty(PosSelfOrderController):
         for address in partner.env['pos.order']._get_self_delivery_addresses(partner):
             if self._is_same_self_address(address, values):
                 return address
-        return partner.env['res.partner'].create({**values, 'type': 'delivery', 'parent_id': partner.id})
+        return partner.env['res.partner'].create({
+            **values, 'type': 'delivery', 'parent_id': partner.id, 'self_order_unverified': True,
+        })
 
     def _is_same_self_address(self, address, values):
         # as portal's _are_same_addresses: unset on both sides counts as the same

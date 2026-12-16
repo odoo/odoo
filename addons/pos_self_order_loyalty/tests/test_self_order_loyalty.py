@@ -1075,14 +1075,31 @@ class TestSelfOrderLoyalty(MailCase, SelfOrderCommonTest):
 
     def test_first_address_is_written_on_the_customer(self):
         """A customer without an address gets the one they enter, no new contact is made."""
-        self.loyalty_partner.write({'name': 'customer@example.com', 'email': 'customer@example.com'})
+        self.loyalty_partner.write({
+            'name': 'customer@example.com', 'email': 'customer@example.com', 'phone': '+32 470 99 99 99',
+        })
         result = self._validate_address(**self._address_values())
         self.assertEqual([p['id'] for p in result['res.partner']], [self._signed(self.loyalty_partner)])
         self.assertRecordValues(self.loyalty_partner, [{
-            'street': 'Rue de la Gare 1', 'city': 'Brussels', 'phone': '+32 470 00 00 00',
+            'street': 'Rue de la Gare 1', 'city': 'Brussels',
+            'phone': '+32 470 99 99 99',  # the phone entered isn't proven, it never replaces theirs
             'name': 'Loyalty Customer',  # replaces the email it was named after
+            'self_order_unverified': False,
         }])
         self.assertFalse(self.loyalty_partner.child_ids)
+
+    def test_new_phone_is_kept_on_a_delivery_address(self):
+        """The phone a customer enters isn't proven: on their own contact, the code sent to it
+        would give their account to whoever owns that phone."""
+        self.loyalty_partner.email = 'customer@example.com'
+        result = self._validate_address(**self._address_values())
+        address = self.loyalty_partner.child_ids
+        self.assertRecordValues(address, [{
+            'type': 'delivery', 'street': 'Rue de la Gare 1', 'phone': '+32 470 00 00 00',
+            'self_order_unverified': True,
+        }])
+        self.assertEqual([p['id'] for p in result['res.partner']], [self._signed_address(address)])
+        self.assertRecordValues(self.loyalty_partner, [{'phone': False, 'street': False, 'self_order_unverified': False}])
 
     def test_new_address_is_a_delivery_contact_of_the_customer(self):
         self.loyalty_partner.street = 'Home Street 1'
@@ -1114,6 +1131,38 @@ class TestSelfOrderLoyalty(MailCase, SelfOrderCommonTest):
         own_address.action_archive()
         result = self._validate_address(delivery_partner_id=self._signed_address(own_address))
         self.assertEqual(result['error']['type'], 'address', "An archived address can't be chosen anymore")
+
+    def test_contact_from_the_delivery_form_is_never_given_by_a_code(self):
+        """Anyone can create a contact with any email and phone through the delivery form:
+        handed out by a code, it would be shared with whoever created it (e.g. the victim's
+        phone and the attacker's email, each identifying with their own)."""
+        form_result = self._jsonrpc('/pos-self-order/validate-partner', {
+            'preset_id': self.delivery_preset.id, **self._address_values(), 'email': 'victim@example.com',
+        })['result']
+        form_token = form_result['res.partner'][0]['id']
+        form_contact = self.env['pos.order']._get_self_partner_from_token(self.pos_config, form_token)
+        self.assertTrue(form_contact.self_order_unverified)
+
+        self._request_code('victim@example.com')
+        result = self._validate_code('victim@example.com', '111111')
+        victim = self._partners_with_email('victim@example.com') - form_contact
+        self.assertEqual(len(victim), 1, "The victim gets a contact of their own")
+        self.assertFalse(victim.self_order_unverified)
+        self.assertEqual([p['id'] for p in result['res.partner']], [self._signed(victim)])
+
+        self._create_loyalty_card(victim)
+        result = self._jsonrpc('/pos-self-order/get-identified-partner', {'partner_id': form_token})['result']
+        self.assertEqual(result['loyalty.card'], [], "The form's token doesn't reach the victim's cards")
+
+    def test_contact_from_the_delivery_form_is_marked_even_when_refused(self):
+        """The contact is created before its address is checked: a refused one exists all the same."""
+        self.env['ir.config_parameter'].sudo().set_str('google_address_autocomplete.google_places_api_key', 'key')
+        with patch.object(self.env.registry['res.partner'], 'geo_localize', lambda self: None):
+            result = self._jsonrpc('/pos-self-order/validate-partner', {
+                'preset_id': self.delivery_preset.id, **self._address_values(), 'email': 'victim@example.com',
+            })['result']
+        self.assertEqual(result['error']['type'], 'address')
+        self.assertTrue(self._partners_with_email('victim@example.com').self_order_unverified)
 
     def test_unidentified_customer_keeps_the_base_delivery_form(self):
         result = self._jsonrpc('/pos-self-order/validate-partner', {

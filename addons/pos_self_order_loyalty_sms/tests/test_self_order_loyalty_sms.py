@@ -72,6 +72,27 @@ class TestSelfOrderLoyaltySms(SMSCase, SelfOrderCommonTest):
         self.assertEqual([p['id'] for p in result['res.partner']], [self._signed(customer)])
         self.assertEqual(self.env['res.partner'].search([('phone_sanitized', '=', '+32470123456')]), customer)
 
+    def test_unproven_phones_never_identify(self):
+        """The phones typed in the self-order forms aren't proven: the contact or the delivery
+        address holding them would be shared with whoever typed them."""
+        attacker = self.env['res.partner'].create({'name': 'Attacker', 'email': 'attacker@example.com'})
+        squatted = (
+            # delivery form: the victim's phone with the attacker's email
+            self.env['res.partner'].with_context(default_self_order_unverified=True).create({
+                'name': 'Attacker', 'email': 'attacker@example.com', 'phone': '+32 470 12 34 56',
+            })
+            # delivery address of the identified attacker
+            | self.env['res.partner'].create({
+                'name': 'Victim', 'phone': '+32 470 12 34 56', 'type': 'delivery',
+                'parent_id': attacker.id, 'self_order_unverified': True,
+            })
+        )
+        self._request_code('0470123456')
+        result = self._validate_code('0470123456', '111111')
+        victim = self.env['res.partner'].search([('phone_sanitized', '=', '+32470123456')]) - squatted
+        self.assertEqual(len(victim), 1, "The victim gets a contact of their own")
+        self.assertEqual([p['id'] for p in result['res.partner']], [self._signed(victim)])
+
     def test_wrong_code_is_refused(self):
         self._request_code('0470123456')
         self.assertEqual(self._validate_code('0470123456', '222222')['res.partner'], [])
