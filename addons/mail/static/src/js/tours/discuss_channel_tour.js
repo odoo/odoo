@@ -52,7 +52,7 @@ registry.category("web_tour.tours").add("discuss_channel_tour", {
             run: "hover",
         },
         {
-            trigger: ".o-mail-Message[data-persistent] [name='more-action:undefined']",
+            trigger: ".o-mail-Message[data-persistent] [name='more-action:more']",
             content: _t("Click to view more actions on the message"),
             tooltipPosition: "top",
             run: "click",
