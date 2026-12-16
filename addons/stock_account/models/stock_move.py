@@ -768,7 +768,13 @@ class StockMove(models.Model):
             if not qty:
                 continue
             seller = move.product_id._select_seller(
+<<<<<<< de146646115e2b4eaa9836382c7b0b621e3bcfab
                 partner_id=move.partner_id, quantity=move.quantity, date=move.date, uom_id=move.uom_id)
+||||||| ffa16379df1468b4cefb80b76b0a9767f2a385b7
+                partner_id=move.partner_id, quantity=move.quantity, date=move.date, uom_id=move.product_uom)
+=======
+                partner_id=move.partner_id, quantity=move.quantity, date=fields.Date.context_today(move, move.date), uom_id=move.product_uom)
+>>>>>>> c994c5d20d4070d48d24aa50134bcb7e86cb8fa1
             if seller:
                 price_unit = seller.uom_id._compute_price(seller.price, move.product_id.uom_id)
                 if seller.currency_id != move.company_id.currency_id:
