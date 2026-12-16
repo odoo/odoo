@@ -1288,6 +1288,15 @@ class HrLeaveAllocation(models.Model):
     # Business methods
     ####################################################
 
+    @api.model
+    @api.readonly
+    def has_requestable_work_entry_type(self):
+        """Return whether the current user can request an allocation in the current company."""
+        if self.env.user.has_group('hr_holidays.group_hr_holidays_user'):
+            return True
+        domain = Domain(self._domain_work_entry_type_id()) & Domain('country_id', '=', self.env.company.country_id.id)
+        return bool(self.env['hr.work.entry.type'].search_count(domain, limit=1))
+
     def action_approve(self):
         """Approve the allocations: validate them, or give the first approval (``'validate1'``).
 

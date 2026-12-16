@@ -99,7 +99,7 @@
         <field name="model">hr.leave.allocation</field>
         <field name="priority">32</field>
         <field name="arch" type="xml">
-            <form string="Allocation Request" duplicate="false">
+            <form string="Allocation Request" duplicate="false" js_class="hr_leave_allocation_form">
                 <field name="can_approve" invisible="1"/> <!-- drives invisible of the Approve and Validate buttons -->
                 <field name="validation_type" invisible="1"/> <!-- drives invisible of the two state statusbars -->
                 <field name="lastcall" invisible="1"/> <!-- written by the _onchange_process_accrual_plans simulation, must be in the view to be saved -->
@@ -418,7 +418,7 @@
         <field name="name">hr.leave.allocation.view.kanban</field>
         <field name="model">hr.leave.allocation</field>
         <field name="arch" type="xml">
-            <kanban class="o_holidays_view_kanban o_kanban_list" sample="1">
+            <kanban class="o_holidays_view_kanban o_kanban_list" sample="1" js_class="hr_leave_allocation_kanban">
                 <header>
                     <button type="action"
                         name="%(hr_holidays.action_hr_leave_allocation_generate_multi_wizard)d"
