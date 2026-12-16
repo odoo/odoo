@@ -1,4 +1,4 @@
-import { EventBus, Plugin, signal, useListener, usePlugin } from "@odoo/owl";
+import { EventBus, Plugin, signal, useListener, usePlugin, useScope } from "@odoo/owl";
 import { browser } from "@web/core/browser/browser";
 import { registry } from "@web/core/registry";
 import { user } from "@web/core/user";
@@ -30,6 +30,7 @@ export class BusPlugin extends Plugin {
     #multiTab = usePlugin(MultiTabPlugin);
     #params = usePlugin(BusParametersPlugin);
     #workerService = usePlugin(WorkerPlugin);
+    #pluginManager = useScope().pluginManager;
     env = useEnv();
 
     /** @type {?Promise<void>} */
@@ -143,6 +144,11 @@ export class BusPlugin extends Plugin {
         if (!uid && uid !== undefined) {
             uid = false;
         }
+        // The worker relays the bus notifications to the tab as soon as it connects. Plugins are
+        // started in batches of increasing sequence: connect once they are all started, so that
+        // those started after the bus (e.g. the ones started after the legacy services) don't
+        // miss the notifications received in between.
+        await this.#pluginManager?.ready;
         const started = await this.#workerService.ensureWorkerStarted();
         if (!started) {
             console.warn(
