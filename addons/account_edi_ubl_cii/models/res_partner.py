@@ -109,6 +109,7 @@ class ResPartner(models.Model):
             ('9944', "Netherlands VAT"),
             ('0244', "Nigeria Tax Identification"),
             ('0192', "Norway Org.nr."),
+            ('0248', "Oman VAT Identification Number (VATIN)"),
             ('9945', "Poland VAT"),
             ('9946', "Portugal VAT"),
             ('9947', "Romania VAT"),
@@ -320,7 +321,7 @@ class ResPartner(models.Model):
 
     def _build_error_peppol_endpoint(self, eas, endpoint):
         """ This function contains all the rules regarding the peppol_endpoint."""
-        if eas == '0208' and not re.match(r"^\d{10}$", endpoint):
+        if eas == '0208' and not re.match(r"^[01]\d{9}$", endpoint):
             return _("The Peppol endpoint is not valid. The expected format is: 0239843188")
         if eas == '0009' and not siret.is_valid(endpoint):
             return _("The Peppol endpoint is not valid. The expected format is: 73282932000074")

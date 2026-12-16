@@ -86,6 +86,25 @@ test("clone of editable media inside not editable area should be editable", asyn
     expect(".options-container[data-container-title='Image']").toBeDisplayed();
 });
 
+test("a parent with an o_editable_* class does not make an element removable or clonable", async () => {
+    onRpc("/html_editor/get_image_info", () => ({}));
+    const { waitSidebarUpdated } = await setupHTMLBuilder(`
+        <section>
+            <div class="o_not_editable">
+                <div class="o_editable_stuff">
+                    <img class="o_editable_media" src="${dummyBase64Img}"/>
+                </div>
+            </div>
+        </section>
+    `);
+    await contains(":iframe img").click();
+    await waitSidebarUpdated();
+    const imageOptionsSelector = ".options-container[data-container-title='Image']";
+    expect(imageOptionsSelector).toBeDisplayed();
+    expect(`${imageOptionsSelector} .oe_snippet_clone`).toHaveCount(0);
+    expect(`${imageOptionsSelector} .oe_snippet_remove`).toHaveCount(0);
+});
+
 const setupEditable = async (contentEl) => {
     class TestPlugin extends Plugin {
         static id = "test";

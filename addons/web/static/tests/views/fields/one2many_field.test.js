@@ -8,13 +8,7 @@ import {
     queryFirst,
     queryOne,
 } from "@odoo/hoot-dom";
-import {
-    Deferred,
-    advanceTime,
-    animationFrame,
-    mockTimeZone,
-    runAllTimers,
-} from "@odoo/hoot-mock";
+import { Deferred, advanceTime, animationFrame, mockTimeZone, runAllTimers } from "@odoo/hoot-mock";
 
 import { onWillDestroy, onWillStart, reactive, useState, xml } from "@odoo/owl";
 import { getPickerCell } from "@web/../tests/core/datetime/datetime_test_helpers";
@@ -8058,7 +8052,9 @@ test("deleting lines on a slow connection does not send a virtual delete", async
         expect(commands.some(([cmd, id]) => cmd === 2 && typeof id === "string")).toBe(false, {
             message: "a virtual id must never be sent in a DELETE command",
         });
-        if(slowOnchange) expect.step("onchange");
+        if (slowOnchange) {
+            expect.step("onchange");
+        }
         return slowOnchange;
     });
     await mountView({
@@ -8849,6 +8845,46 @@ test("one2many with several pages, onchange return command update on unknown rec
 
     await contains(".o_field_widget[name=foo] input").edit("blip", { confirm: false });
     await clickSave();
+});
+
+test.tags("desktop");
+test("one2many with several pages sorted on a column, onchange updates a record of another page", async () => {
+    Turtle._records.push({ id: 4, turtle_foo: "zoe" });
+    Partner._records[0].turtles = [1, 2, 3, 4];
+    Partner._onChanges = {
+        foo: function (obj) {
+            obj.turtles = [[1, 4, { turtle_foo: "zoe updated" }]];
+        },
+    };
+    onRpc("web_save", ({ args }) => {
+        expect.step("web_save");
+        expect(args[1].turtles).toEqual([[1, 4, { turtle_foo: "zoe updated" }]]);
+    });
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        arch: `
+            <form>
+                <field name="foo"/>
+                <field name="turtles">
+                    <list editable="bottom" limit="2">
+                        <field name="turtle_description" column_invisible="1"/>
+                        <field name="turtle_foo" invisible="turtle_description"/>
+                    </list>
+                </field>
+            </form>`,
+        resId: 1,
+    });
+
+    // sorting loads the records that were never displayed with the sorted column only
+    await contains("table thead [data-name='turtle_foo'].o_column_sortable").click();
+    expect(queryAllTexts(".o_data_cell.o_list_char")).toEqual(["blip", "kawa"]);
+
+    await contains(".o_field_widget[name=foo] input").edit("new foo");
+    expect(queryAllTexts(".o_data_cell.o_list_char")).toEqual(["blip", "kawa"]);
+
+    await clickSave();
+    expect.verifySteps(["web_save"]);
 });
 
 test("new record, with one2many with more default values than limit", async () => {
@@ -13983,4 +14019,107 @@ test("duplicate records of a one2many (serializes date and datetime values)", as
 
     await clickSave();
     expect.verifySteps(["web_save"]);
+});
+
+test("add a line with a context depending on a pending onchange of the parent", async () => {
+    Partner._onChanges = {
+        foo(record) {
+            record.int_field = 14;
+        },
+    };
+    const def = Promise.withResolvers();
+    onRpc("partner", "onchange", async ({ args }) => {
+        if (args[2].includes("foo")) {
+            await def.promise;
+        }
+    });
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `
+            <form>
+                <field name="foo"/>
+                <field name="int_field"/>
+                <field name="turtles" context="{'default_turtle_int': int_field, 'default_turtle_foo': 'hard'}">
+                    <list editable="bottom">
+                        <control>
+                            <create string="Add soft" context="{'default_turtle_foo': 'soft'}"/>
+                        </control>
+                        <field name="turtle_int"/>
+                        <field name="turtle_foo"/>
+                    </list>
+                </field>
+            </form>`,
+    });
+    await contains("[name=foo] input").edit("trigger onchange");
+    await contains(".o_field_x2many_list_row_add a").click();
+    expect(".o_data_row.o_selected_row").toHaveCount(0);
+
+    def.resolve();
+    await animationFrame();
+    expect("[name=int_field] input").toHaveValue("14");
+    expect(".o_selected_row [name=turtle_int] input").toHaveValue("14");
+    expect(".o_selected_row [name=turtle_foo] input").toHaveValue("soft");
+});
+
+test("add a line in a dialog with a context depending on a pending onchange of the parent", async () => {
+    Partner._onChanges = {
+        foo(record) {
+            record.int_field = 14;
+        },
+    };
+    const def = Promise.withResolvers();
+    onRpc("partner", "onchange", async ({ args }) => {
+        if (args[2].includes("foo")) {
+            await def.promise;
+        }
+    });
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `
+            <form>
+                <field name="foo"/>
+                <field name="int_field"/>
+                <field name="turtles" context="{'default_turtle_int': int_field}">
+                    <list><field name="turtle_int"/></list>
+                    <form><field name="turtle_int"/></form>
+                </field>
+            </form>`,
+    });
+    await contains("[name=foo] input").edit("trigger onchange");
+    await contains(".o_field_x2many_list_row_add a").click();
+    expect(".o_dialog").toHaveCount(0);
+
+    def.resolve();
+    await animationFrame();
+    expect(".o_dialog [name=turtle_int] input").toHaveValue("14");
+});
+
+test("add a line in a one2many displayed twice with different contexts", async () => {
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `
+            <form>
+                <field name="turtles" context="{'default_turtle_int': 1}">
+                    <list editable="bottom"><field name="turtle_int"/></list>
+                </field>
+                <field name="turtles" context="{'default_turtle_int': 2}">
+                    <list editable="bottom"><field name="turtle_int"/></list>
+                </field>
+            </form>`,
+    });
+    await contains(".o_field_x2many_list_row_add a:eq(0)").click();
+    expect(
+        ".o_field_widget[name=turtles]:eq(0) .o_selected_row [name=turtle_int] input"
+    ).toHaveValue("1");
+
+    await contains(".o_field_x2many_list_row_add a:eq(1)").click();
+    expect(
+        ".o_field_widget[name=turtles]:eq(1) .o_selected_row [name=turtle_int] input"
+    ).toHaveValue("2");
 });

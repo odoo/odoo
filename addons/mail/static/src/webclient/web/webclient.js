@@ -1,4 +1,5 @@
 import { browser } from "@web/core/browser/browser";
+import { isIOS } from "@web/core/browser/feature_detection";
 import { useService } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
 import { WebClient } from "@web/webclient/webclient";
@@ -6,6 +7,19 @@ import { onWillDestroy } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 
 const USER_DEVICES_MODEL = "mail.push.device";
+
+/** The service worker can't tell an iPad from a Mac, so it reads this. */
+async function saveIsIOS() {
+    if (!/Macintosh/.test(browser.navigator.userAgent)) {
+        return;
+    }
+    try {
+        const store = new window.idbKeyval.Store("odoo-mail-push-db", "odoo-mail-push-store");
+        await window.idbKeyval.set("is_ios", isIOS(), store);
+    } catch {
+        // Private mode or blocked storage: the service worker then keeps the open window in Safari.
+    }
+}
 
 patch(WebClient.prototype, {
     /**
@@ -54,6 +68,7 @@ patch(WebClient.prototype, {
      * @return {Promise<void>}
      */
     async _subscribePush(numberTry = 1) {
+        saveIsIOS();
         await this.serviceWorkerActivatedDeferred;
         const pushManager = await this.pushManager();
         if (!pushManager) {

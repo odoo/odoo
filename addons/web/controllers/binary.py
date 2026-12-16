@@ -73,6 +73,7 @@ class Binary(http.Controller):
                        filename=None, filename_field='name', mimetype=None, unique=False,
                        download=False, access_token=None, nocache=False):
         download = str2bool(download)
+        mimetype = None  # TODO: remove me in master
         with replace_exceptions(UserError, by=request.not_found()):
             record = request.env['ir.binary']._find_record(xmlid, model, id and int(id), access_token, field=field)
             stream = request.env['ir.binary']._get_stream_from(record.with_context(download_attachments=download), field, filename, filename_field, mimetype)
@@ -89,7 +90,7 @@ class Binary(http.Controller):
         return stream.get_response(**send_file_kwargs)
 
     @http.route([
-        '/web/assets/<string:unique>/<string:filename>'], type='http', auth="public", readonly=True)
+        '/web/assets/<string:unique>/<string:filename>'], type='http', auth="public", readonly=True, save_session=False)
     def content_assets(self, filename=None, unique=ANY_UNIQUE, nocache=False, assets_params=None):
         env = request.env  # readonly
         assets_params = assets_params or {}
@@ -187,6 +188,7 @@ class Binary(http.Controller):
                       download=False, width=0, height=0, crop=False, access_token=None,
                       nocache=False):
         download = str2bool(download)
+        mimetype = None  # TODO: remove me in master
         try:
             record = request.env['ir.binary']._find_record(xmlid, model, id and int(id), access_token, field=field)
             stream = request.env['ir.binary']._get_image_stream_from(
