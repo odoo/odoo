@@ -5,13 +5,11 @@
         <div class="d-flex justify-content-center" t-att-class="{ 'modal modal-fullscreen': props.modal }">
             <div class="o-FileViewer flex-column align-items-center d-flex w-100 h-100" tabindex="0" t-ref="autofocus" t-on-keydown.stop="(ev) => this.onKeydown(ev)">
                 <div class="o-FileViewer-header position-absolute top-0 d-flex w-100" t-on-click.stop="">
-                    <div t-if="isViewable" class="d-flex align-items-center ms-4 me-2">
+                    <div class="d-flex align-items-center gap-2 ms-4 overflow-auto">
                         <i t-if="state.file.isImage" class="fa fa-picture-o" role="img" title="Image"/>
                         <i t-if="state.file.isPdf" class="fa fa-file-text" role="img" title="PDF file"/>
                         <i t-if="state.file.isText" class="fa fa-file-text" role="img" title="Text file"/>
                         <i t-if="state.file.isVideo" class="fa fa-video-camera" role="img" title="Video"/>
-                    </div>
-                    <div class="d-flex align-items-center ms-4 overflow-auto">
                         <span class="text-truncate" t-out="state.file.name"/>
                     </div>
                     <div class="flex-grow-1"/>
