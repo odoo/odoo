@@ -64,6 +64,8 @@ class L10nCnEdiDocument(models.Model):
         ('red_form_pending', 'Pending Confirmation'),
         ('red_form_confirmed', 'Confirmed'),
         ('failed', 'Failed'),
+        # Yunshui closed the request for good: the next one needs a new serial number.
+        ('closed', 'Failed'),
         ('cancelled', 'Cancelled'),
     ], default='draft', required=True)
     serial_no = fields.Char(
@@ -193,7 +195,7 @@ class L10nCnEdiDocument(models.Model):
             return None
         error = result.get('error') or self.env._("Unexpected response from the e-Fapiao provider.")
         # A dead order lets the next request use a new document, with a new serial number.
-        self.write({'state': 'cancelled' if result.get('new_serial') else 'failed', 'error_message': error})
+        self.write({'state': 'closed' if result.get('new_serial') else 'failed', 'error_message': error})
         move.l10n_cn_edi_state = 'failed'
         move.message_post(body=error)
         return error

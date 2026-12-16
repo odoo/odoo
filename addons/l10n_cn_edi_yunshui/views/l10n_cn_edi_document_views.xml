@@ -5,7 +5,7 @@
         <field name="model">l10n_cn_edi.document</field>
         <field name="arch" type="xml">
             <list string="E-Fapiao Documents" create="0" edit="0"
-                decoration-danger="state in ('failed', 'cancelled')"
+                decoration-danger="state in ('failed', 'closed', 'cancelled')"
                 decoration-success="state in ('issued', 'red_form_confirmed')"
                 decoration-warning="state in ('sent', 'red_form_pending')">
                 <field name="create_date" string="Created On"/>

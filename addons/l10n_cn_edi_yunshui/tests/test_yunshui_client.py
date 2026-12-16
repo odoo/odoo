@@ -261,7 +261,7 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
 
         self.env['account.move']._cron_l10n_cn_edi_poll_invoices()
         self.assertEqual(invoice.l10n_cn_edi_state, 'failed')
-        self.assertEqual(self._fapiao(invoice).state, 'cancelled')
+        self.assertEqual(self._fapiao(invoice).state, 'closed')
 
     def test_query_session_codes_are_not_failures(self):
         invoice = self._sent_invoice()

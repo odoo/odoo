@@ -291,7 +291,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         self.responses['issue'] = {'state': 'failed', 'error': "Buyer tax number is invalid", 'new_serial': True}
         self._issue(invoice)
         self.assertEqual(self._fapiao(invoice), first)
-        self.assertEqual(first.state, 'cancelled')
+        self.assertEqual(first.state, 'closed')
 
         self.responses['issue'] = UserError("offline")
         self._issue(invoice)

@@ -656,7 +656,7 @@ class AccountMove(models.Model):
         """
         self.ensure_one()
         sent = self.l10n_cn_edi_document_ids.filtered(lambda doc: doc.kind == kind and doc.serial_no).sorted('id', reverse=True)
-        if sent and sent[0].state != 'cancelled':
+        if sent and sent[0].state not in ('closed', 'cancelled'):
             return sent[0]
         return self.env['l10n_cn_edi.document'].create({
             'move_id': self.id,
