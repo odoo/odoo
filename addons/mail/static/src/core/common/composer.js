@@ -45,6 +45,7 @@ import {
 } from "@web/core/browser/feature_detection";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
+import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { useComposerActions } from "@mail/core/common/composer_actions";
 import { ActionList } from "@mail/core/common/action_list";
 import { closestElement, lastLeaf } from "@html_editor/utils/dom_traversal";
@@ -128,6 +129,15 @@ export class Composer extends Component {
         this.isIosPwa = isIOS() && isDisplayStandalone();
         this.store = useService("mail.store");
         this.composerActions = useComposerActions({ composer: () => this.props.composer });
+        this.moreActionsDropdown = useDropdownState();
+        this.moreActionsNavigationOptions = {
+            hotkeys: {
+                escape: () => {
+                    this.moreActionsDropdown.close();
+                    this.props.composer.autofocus++;
+                },
+            },
+        };
         this.EDIT_CLICK_TYPE = EDIT_CLICK_TYPE;
         this.OR_PRESS_SEND_KEYBIND = _t("or press %(send_keybind)s", {
             send_keybind: htmlJoin(
