@@ -127,16 +127,18 @@ class HandoffSocket(socket.socket):
 
     def close(self):
         on_finish, self.on_finish = self.on_finish, None
-        if on_finish:
-            on_finish()
-        super().close()
+        try:
+            if on_finish:
+                on_finish()
+        finally:
+            super().close()
 
 
-def handoff_reply(handoff_socket, roundtrip, start_time):
+def handoff_reply(handoff_socket, state, start_time):
     thread = threading.current_thread()
     handoff_socket.sendmsg([json.dumps({
-        'roundtrip': roundtrip,
-        'status': getattr(thread, 'status', None),
+        'state': state,
+        'http_status': getattr(thread, 'http_status', None),
         'query_count': getattr(thread, 'query_count', 0),
         'query_time': getattr(thread, 'query_time', 0),
         'perf_t0': getattr(thread, 'perf_t0', start_time),
@@ -145,32 +147,35 @@ def handoff_reply(handoff_socket, roundtrip, start_time):
 
 
 def serve_handoffs(handoff_socket, dispatch):
+    handoffs_logger = _logger.getChild('handoffs')
     payload_size_len = 4  # we use one integer to store the size of the payload
-    handoff_socket.sendmsg([b"started"])
-    while True:
-        try:
+    try:
+        handoff_socket.sendmsg([b"started"])
+        while True:
             msg, ancdata, _, _ = handoff_socket.recvmsg(64 * 1024, socket.CMSG_SPACE(4))  # one file descriptor
-        except OSError:
-            msg = b''
-        if not msg:
-            _logger.info("Proxy handoff socket closed, stop serving handoffs")
-            return
-        fd = None
-        try:
-            fd = struct.unpack('i', ancdata[0][2])[0]
-            payload_size = int.from_bytes(msg[:payload_size_len], 'big')
-            payload = json.loads(msg[payload_size_len:payload_size_len + payload_size]) if payload_size else {}
-            sock = HandoffSocket(fileno=fd)
-        except (IndexError, ValueError, OSError, struct.error):
-            _logger.exception("Invalid proxy handoff message: %r", msg[:1024 * 4])
-            if fd is not None:
-                os.close(fd)
-            continue
-        sock.setblocking(True)
-        sock.buffer = msg[payload_size_len + payload_size:]
-        if 'roundtrip' in payload:
-            sock.on_finish = functools.partial(handoff_reply, handoff_socket, payload['roundtrip'], time.time())
-        dispatch(sock, tuple(payload.get('address') or ('127.0.0.1', 0)))
+            if not msg:
+                handoffs_logger.info("Proxy handoff socket closed, stop serving handoffs")
+                return
+            fd = None
+            try:
+                fd = struct.unpack('i', ancdata[0][2])[0]
+                payload_size = int.from_bytes(msg[:payload_size_len], 'big')
+                payload = json.loads(msg[payload_size_len:payload_size_len + payload_size]) if payload_size else {}
+                sock = HandoffSocket(fileno=fd)
+            except (IndexError, ValueError, OSError, struct.error):
+                handoffs_logger.exception("Invalid proxy handoff message: %r", msg[:1024 * 4])
+                if fd is not None:
+                    os.close(fd)
+                continue
+            sock.setblocking(True)
+            sock.buffer = msg[payload_size_len + payload_size:]
+            if 'state' in payload:
+                sock.on_finish = functools.partial(handoff_reply, handoff_socket, payload['state'], time.time())
+            dispatch(sock, tuple(payload.get('address') or ('127.0.0.1', 0)))
+    except Exception:
+        handoffs_logger.critical("Proxy handoff receiver stopped unexpectedly", exc_info=True)
+    finally:
+        handoff_socket.close()
 
 
 #----------------------------------------------------------

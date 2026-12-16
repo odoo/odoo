@@ -2460,7 +2460,7 @@ class Application:
         current_thread.query_time = 0
         current_thread.perf_t0 = time.time()
         current_thread.perf_info_done = False
-        current_thread.status = None
+        current_thread.http_status = None
         if hasattr(current_thread, 'dbname'):
             del current_thread.dbname
         if hasattr(current_thread, 'uid'):
@@ -2478,7 +2478,7 @@ class Application:
         start_response_orig = start_response
 
         def start_response(status, headers):  # pylint:disable=E0102
-            current_thread.status = status
+            current_thread.http_status = status
             return start_response_orig(status, headers)
 
         with HTTPRequest(environ) as httprequest:
