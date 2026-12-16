@@ -71,8 +71,10 @@ class SaleOrder(models.Model):
         for sale_order in self:
             sale_order_transactions = sale_order.transaction_ids.filtered(lambda tx_move: tx_move.state in ('authorized', 'done'))
             online_payments_invoices = sale_order_transactions.mapped('invoice_ids')
-            invoice_lines = sale_order.order_line.invoice_lines.filtered(lambda l: l.parent_state in ('draft', 'posted') and l.move_id not in online_payments_invoices)
-            total_invoices_paid = sum(invoice_lines.mapped(lambda l: math.copysign(l.price_total, -l.balance)))
+            invoice_lines = sale_order.order_line.invoice_lines.filtered(lambda l: l.parent_state in ('draft', 'posted'))
+            online_invoice_lines = invoice_lines.filtered(lambda l: l.move_id in online_payments_invoices)
+            total_online_invoiced = sum(online_invoice_lines.mapped(lambda l: math.copysign(l.price_total, -l.balance)))
+            total_invoices_paid = sum((invoice_lines - online_invoice_lines).mapped(lambda l: math.copysign(l.price_total, -l.balance)))
             pos_order_lines = sale_order.order_line.filtered(lambda l: not l.display_type).mapped('pos_order_line_ids')
             pos_order_lines = pos_order_lines | pos_order_lines.mapped('refund_orderline_ids')
             total_pos_paid = sum(
@@ -80,6 +82,7 @@ class SaleOrder(models.Model):
                 for pol in pos_order_lines
             )
             total_amount_paid = sum(tx.amount for tx in sale_order_transactions if not tx.payment_method_id._is_postpaid())
+            total_invoices_paid += max(total_online_invoiced - total_amount_paid, 0.0)
             sale_order.amount_unpaid = max(sale_order.amount_total - total_invoices_paid - total_pos_paid - total_amount_paid, 0.0)
 
     @api.depends('order_line.pos_order_line_ids')
