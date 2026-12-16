@@ -75,6 +75,13 @@ export class TutorialPlugin extends Plugin {
      * a field step
      */
     #isUserInteracting = false;
+    /**
+     * The input the user focused or typed in, its field step being done once
+     * they leave it and its popovers (e.g. a date picker), so that the pointer
+     * stays on it meanwhile
+     * @type {Element | null}
+     */
+    #focusedInput = null;
     #lazySession = usePlugin(LazySessionPlugin);
     /**
      * The listeners of the user's interactions, added once some tutorials run
@@ -262,6 +269,7 @@ export class TutorialPlugin extends Plugin {
         const handlers = {
             click: (ev) => this.#onClick(ev),
             focusin: (ev) => this.#markFieldDoneBy(ev.target),
+            focusout: (ev) => this.#onFocusOut(ev),
             keydown: (ev) => this.#onKeyDown(ev),
             pointerdown: (ev) => this.#onPointerDown(ev),
         };
@@ -417,13 +425,45 @@ export class TutorialPlugin extends Plugin {
     }
 
     /**
-     * Marks as done the field steps the user focused or pressed
+     * Marks as done the field steps the user pressed (e.g. the button adding
+     * a line), and remembers the input they focused or typed in, its steps
+     * being done once they leave it
      * @param {EventTarget} target
      */
     #markFieldDoneBy(target) {
-        if (this.#isUserInteracting && target instanceof Element) {
+        if (!this.#isUserInteracting || !(target instanceof Element)) {
+            return;
+        }
+        if (target.matches(this.#domUtils.INPUT)) {
+            if (target === document.activeElement && !target.closest(".o_popover")) {
+                this.#focusedInput = target;
+            }
+        } else {
             this.#markDoneBy((step, root) => step.type === "field" && step.isDoneBy(root, target));
         }
+    }
+
+    /**
+     * Does the field steps of the input the user leaves, with its popovers
+     * (e.g. the time of a date picker); not for the pointer (its Next doing
+     * the step itself), nor when the window loses the focus (e.g. switching
+     * tabs), the input staying active
+     * @param {FocusEvent} ev
+     */
+    #onFocusOut(ev) {
+        const input = this.#focusedInput;
+        const isInField = (el) =>
+            el === input || Boolean(el?.closest(".o_popover, .o_tutorial_pointer"));
+        if (
+            !input ||
+            !isInField(ev.target) ||
+            isInField(ev.relatedTarget) ||
+            ev.target === document.activeElement
+        ) {
+            return;
+        }
+        this.#focusedInput = null;
+        this.#markDoneBy((step, root) => step.type === "field" && step.isDoneBy(root, input));
     }
 
     /**
