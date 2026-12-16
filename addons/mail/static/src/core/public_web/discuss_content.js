@@ -13,20 +13,22 @@ import {
 } from "@odoo/owl";
 
 import { useThreadActions } from "@mail/core/common/thread_actions";
-import { AutoresizeInput } from "@mail/core/common/autoresize_input";
 import { ActionList, CircleInlineAction } from "@mail/core/common/action_list";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { DiscussAvatar } from "@mail/core/common/discuss_avatar";
 import { Thread } from "@mail/core/common/thread";
 import { Composer } from "@mail/core/common/composer";
-import { attClassObjectToString } from "@mail/utils/common/format";
 
 import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { FileUploader } from "@web/views/fields/file_handler";
 import { useService } from "@web/core/utils/hooks";
+import { isEventHandled } from "@web/core/utils/misc";
 import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 import { computedShallowEqual } from "@mail/utils/common/signal";
 import { ACTION_GROUP_TAGS, PANEL_CONTAINER_TYPE } from "@mail/core/common/action";
+
+/** The narrowest the conversation can be with a panel beside it. Narrower, the panel is over it. */
+const MIN_CONVERSATION_WIDTH = 360;
 
 class DiscussContentCircleAction extends CircleInlineAction {
     get classObj() {
@@ -37,7 +39,6 @@ class DiscussContentCircleAction extends CircleInlineAction {
 export class DiscussContent extends Component {
     static components = {
         ActionList,
-        AutoresizeInput,
         DiscussAvatar,
         Thread,
         Composer,
@@ -49,6 +50,7 @@ export class DiscussContent extends Component {
         super.setup();
         this.ancestors = useAncestors({
             inDiscussContent: {
+                getPanelContainer: (params) => this.getPanelContainer(params),
                 panelWidth: () => untrack(() => this.store.discuss.panelWidth),
                 /** @param {number} width */
                 setPanelWidth: (width) => (this.store.discuss.panelWidth = width),
@@ -92,12 +94,31 @@ export class DiscussContent extends Component {
             groupedActions().filter(isPanelSwitcherAction)
         );
         this.state = proxy({ jumpThreadPresent: 0 });
-        this.attClassObjectToString = attClassObjectToString;
-        this.threadDisplayName = computed(() => this.thread?.displayName);
-        this.threadDescription = computed(() => this.thread?.description);
+        this.detailsAction = computed(() => this.threadActions.get("conversation-details"));
         useOnChange(
             () => [this.thread],
-            () => this.autoOpenPanel()
+            () => {
+                this.threadActions.resetPanels();
+                if (!this.ui.isSmall()) {
+                    this.autoOpenPanel();
+                }
+            }
+        );
+        this.contentWidth = signal(Infinity);
+        useEffect(() => {
+            const rootEl = this.rootRef();
+            if (!rootEl) {
+                return;
+            }
+            const observer = new ResizeObserver(() => this.contentWidth.set(rootEl.clientWidth));
+            observer.observe(rootEl);
+            return () => observer.disconnect();
+        });
+        /** Otherwise the panel is over the conversation, or in place of it on small screens. */
+        this.isPanelOnSide = computed(
+            () =>
+                !this.ui.isSmall() &&
+                this.contentWidth() - this.store.discuss.panelWidth >= MIN_CONVERSATION_WIDTH
         );
         /** The panel on the side, kept while it narrows once closed. */
         this.sidePanel = signal(undefined);
@@ -167,10 +188,29 @@ export class DiscussContent extends Component {
     }
 
     autoOpenPanel() {
-        const memberListAction = this.threadActions.get("member-list");
-        if (memberListAction && this.store.discuss.isMemberPanelOpenByDefault) {
-            memberListAction.openPanel();
+        if (this.store.discuss.isDetailsPanelOpenByDefault) {
+            this.detailsAction()?.openPanel();
         }
+    }
+
+    /**
+     * Escape closes the panel, unless it was for a popover opened from it or for a field in it.
+     *
+     * @param {KeyboardEvent} ev
+     */
+    onKeydownPanel(ev) {
+        const { actions, panelAction } = this.threadActions;
+        if (
+            ev.key !== "Escape" ||
+            actions.some((action) => action.overlayState.isOpen) ||
+            isEventHandled(ev, "NavigableList.close") ||
+            isEventHandled(ev, "Composer.discard")
+        ) {
+            return;
+        }
+        ev.stopPropagation();
+        panelAction?.closePanel();
+        panelAction?.actionRef()?.focus();
     }
 
     /** @type {import("@mail/core/common/action_list").GetActionComponent} */
@@ -191,10 +231,6 @@ export class DiscussContent extends Component {
      * @type {import("@mail/core/common/action_list").GetPanelContainer}
      */
     getPanelContainer({ action }) {
-        switch (action.id) {
-            case "notification-settings":
-                return { ...this.panelPopover, fixedPosition: true, position: "bottom-end" };
-        }
         if (action.definition.panel?.component.compact) {
             return this.panelPopover;
         }
@@ -257,19 +293,5 @@ export class DiscussContent extends Component {
 
     async onFileUploaded(file) {
         await this.thread.channel?.notifyAvatarToServer(file.data);
-    }
-
-    async renameThread(name) {
-        await this.thread.channel.rename(name);
-    }
-
-    async updateThreadDescription(description) {
-        const newDescription = description.trim();
-        if (!newDescription && !this.thread.channel.description) {
-            return;
-        }
-        if (newDescription !== this.thread.channel.description) {
-            await this.thread.channel.notifyDescriptionToServer(newDescription);
-        }
     }
 }

@@ -1,7 +1,7 @@
 import { attClassObjectToString } from "@mail/utils/common/format";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
-import { Component, signal, t, usePlugin } from "@odoo/owl";
+import { Component, onMounted, signal, t, usePlugin } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { ResizablePanel } from "@web/core/resizable_panel/resizable_panel";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
@@ -15,8 +15,11 @@ export class ActionPanel extends Component {
     static components = { ResizablePanel };
     setup() {
         super.setup();
+        const { inActionPanel } = useAncestors();
+        /** A panel shown in another one, e.g. as a tab of the details, is only its content. */
+        this.isInline = Boolean(inActionPanel);
         this.ancestors = useAncestors({
-            inActionPanel: {
+            inActionPanel: inActionPanel ?? {
                 /** @param {import("@mail/core/common/action").PanelCloseOptions} [options] */
                 close: (options) => this.props.close?.(options),
             },
@@ -42,6 +45,13 @@ export class ActionPanel extends Component {
             () => this.props.close(),
             () => this.props.close
         );
+        this.backButtonRef = signal.ref(HTMLButtonElement);
+        onMounted(() => {
+            // The panel replaced the one that had the focus, e.g. the details in a chat window.
+            if (document.activeElement === document.body) {
+                this.backButtonRef()?.focus();
+            }
+        });
     }
 
     get backButtonTitle() {

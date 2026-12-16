@@ -1,0 +1,62 @@
+/* Four lines, the border it has when it can be edited included. */
+.o-mail-ConversationDetails-description {
+    --lines-clamp: 4;
+    max-height: calc(4lh + 2 * var(--o-bs-input-border-width));
+}
+
+.o-mail-ConversationDetails-tab {
+    flex: 1;
+    min-height: 2.5rem;
+    color: var(--o-bs-text-muted);
+
+    &:hover,
+    &[aria-expanded="true"] {
+        color: var(--o-bs-body-color);
+    }
+
+    &[aria-expanded="true"] {
+        flex-grow: var(--selected-tab-weight);
+    }
+
+    &:focus-visible {
+        outline: var(--o-bs-border-width) solid var(--o-component-active-border, var(--o-action));
+        outline-offset: -2px;
+    }
+
+    @media (pointer: coarse) {
+        min-height: 44px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        transition: color 150ms ease-out, flex-grow 240ms cubic-bezier(0.2, 0, 0, 1);
+
+        > span {
+            transition: opacity 200ms 60ms ease-out;
+
+            @starting-style {
+                opacity: 0;
+            }
+        }
+    }
+}
+
+/* Slides between tabs to underline the selected one, a bit narrower than it. */
+.o-mail-ConversationDetails-tabIndicator {
+    --tab-unit: calc(100% / (var(--tab-count) + var(--selected-tab-weight) - 1));
+
+    bottom: -1px;
+    inset-inline-start: calc(var(--tab-unit) * var(--tab-index));
+    width: calc(var(--tab-unit) * var(--selected-tab-weight));
+    height: 2px;
+    background-color: var(--o-enterprise-action-color, var(--o-action));
+    transform: scaleX(0.6);
+
+    @media (prefers-reduced-motion: no-preference) {
+        transition: inset-inline-start 240ms cubic-bezier(0.2, 0, 0, 1);
+    }
+}
+
+/* Scrolls in the space left, or with the details when it would be too small, e.g. in a chat window. */
+.o-mail-ConversationDetails-tabPanel {
+    flex: 1 0 12rem;
+}

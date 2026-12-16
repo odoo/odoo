@@ -3093,7 +3093,7 @@ test("confirm before switching calls", async () => {
     await contains("[title='Start Call']:count(1)").click();
     await waitFor(".o-discuss-CallMenu-channelInfo:text('channel'):count(1)");
     await contains(".o-mail-NotificationItem-name:text('channel2'):count(1)").click();
-    await waitFor(".o-mail-AutoresizeInput[title='channel2']:count(1)");
+    await waitFor(".o-mail-DiscussContent-threadName[title='channel2']:count(1)");
     await contains("[title='Start Call']:count(1)").click();
     await waitFor(
         ".modal:has(:text('Switch to the other call? This will disconnect you from your ongoing call.')):count(1)"

@@ -119,6 +119,8 @@ class ActionPanelDialog extends Component {
  *   the name of the action
  * @property {(params: ActionParams_T) => void} [onOpen]
  * @property {(params: ActionParams_T & ActionPanelCloseSpecificParams<Action_T>) => void} [onClose]
+ * @property {string} [parentActionId] id of the action whose panel lists this one. While that action
+ *   is available, this one is only shown there, @see UseActions.partition
  */
 
 /**
@@ -270,7 +272,7 @@ export class Action {
      * @param {PanelContainer} [param0.container] Container picked by the place showing the action,
      *   when the action is selected there, @see PanelContainer
      * @param {boolean} [param0.keepPrevious] Whether the panel already shown in that panel should
-     *   be kept so that closing this one goes back to it.
+     *   be kept so that closing this one goes back to it, as the panel listing this one always is.
      */
     openPanel({ container = PANEL, keepPrevious } = {}) {
         if (container.type !== PANEL.type) {
@@ -280,19 +282,20 @@ export class Action {
             this.overlay.close = this._openOverlay(container);
             return;
         }
-        if (this.actions) {
-            const panelAction = this.actions.panelAction;
-            if (panelAction?.id === this.id) {
+        const actions = this.actions;
+        if (actions) {
+            if (actions.isPanelOpen(this)) {
+                // Kept under other panels: going back to it closes them.
+                while (actions.panelAction.id !== this.id) {
+                    actions.panelAction.closePanel({ nextActiveAction: this });
+                }
                 return;
             }
-            if (panelAction) {
-                if (keepPrevious) {
-                    this.actions.panelStack.push(panelAction);
-                } else {
-                    panelAction.closePanel({ nextActiveAction: this });
-                }
+            const { panelAction } = actions;
+            if (!keepPrevious && panelAction?.id !== this.definition.panel?.parentActionId) {
+                panelAction?.closePanel({ closeAll: true, nextActiveAction: this });
             }
-            this.actions.panelAction = this;
+            actions.panelStack = [...actions.openPanelActions, this];
         }
         this.definition.panel?.onOpen?.call(this, this.params);
     }
@@ -309,18 +312,20 @@ export class Action {
             this.overlayState.close();
             return;
         }
-        if (this.actions) {
-            if (closeAll) {
-                this.actions.panelStack = [];
-                this.actions.panelAction = null;
-            } else {
-                this.actions.panelAction = this.actions.panelStack.pop() ?? null;
+        const actions = this.actions;
+        if (actions) {
+            if (!actions.isPanelOpen(this)) {
+                return; // Closing it must not close the panel shown instead.
             }
+            actions.panelStack = actions.openPanelActions.filter(({ id }) => id !== this.id);
         }
         this.definition.panel?.onClose?.call(
             this,
             Object.assign(this.params, { nextActiveAction })
         );
+        if (closeAll) {
+            actions?.panelAction?.closePanel({ closeAll, nextActiveAction });
+        }
     }
 
     /**
@@ -677,13 +682,11 @@ export class UseActions {
     transformedActions;
     /** @type {import("models").Store} */
     store;
-    /** @type {Action_T[]} Actions whose panel closing the current one goes back to, @see panelAction */
-    panelStack = [];
     /**
-     * @type {Action_T|null} Action whose panel is shown in the panel of the component using the actions.
-     * @see PANEL
+     * @type {Action_T[]} Actions whose panel is open in the panel of the component using the actions,
+     *   the shown one last. Some may not be available anymore, @see openPanelActions
      */
-    panelAction = null;
+    panelStack = [];
 
     /**
      * @param {import("models").Store} store
@@ -755,9 +758,27 @@ export class UseActions {
         return this.actions.find((action) => action.id === id);
     }
 
+    /**
+     * A panel that is not available anymore, e.g. the notification settings of a live chat that
+     * ended, gives way to the one kept under it.
+     */
+    get openPanelActions() {
+        return this.panelStack.filter((action) => action.condition);
+    }
+
+    /** @returns {Action_T|null} whose panel is shown in the panel of the component, @see PANEL */
+    get panelAction() {
+        return this.openPanelActions.at(-1) ?? null;
+    }
+
     /** @returns {Panel|undefined} shown in the panel of the component, @see panelAction */
     get activePanel() {
-        return this.panelAction?.condition ? this.panelAction.getPanel() : undefined;
+        return this.panelAction?.getPanel();
+    }
+
+    /** @param {Action_T} action whose panel may be shown, or kept under the shown one */
+    isPanelOpen(action) {
+        return this.openPanelActions.some(({ id }) => id === action.id);
     }
 
     /** Closes the panel shown in the panel of the component, and those open in another container. */
@@ -766,9 +787,15 @@ export class UseActions {
         this.panelAction?.closePanel();
     }
 
+    /** Forgets the open panels: the user did not close them, so their `onClose` is not called. */
+    resetPanels() {
+        this.closeOverlays();
+        this.panelStack = [];
+    }
+
     /** Closes the panels open in another container than the panel of the component, @see PANEL */
     closeOverlays() {
-        for (const action of this.actions) {
+        for (const action of this.transformedActions) {
             if (action.overlayState.isOpen) {
                 action.closePanel();
             }
@@ -782,13 +809,19 @@ export class UseActions {
         return actions;
     }
 
-    /** @return {PartitionedActions<Action_T>} */
+    /**
+     * @return {PartitionedActions<Action_T>} without the actions listed by the panel of another one,
+     *   @see PanelDefinition parentActionId
+     */
     get partition() {
         return this.partitionComputed();
     }
 
     _computePartition() {
-        const actions = this.transformedActions.filter((action) => action.condition);
+        const actions = this.actions.filter(({ definition }) => {
+            const parentActionId = definition.panel?.parentActionId;
+            return !parentActionId || !this.get(parentActionId);
+        });
         const quick = actions
             .filter((a) => a.sequenceQuick)
             .sort((a1, a2) => a1.sequenceQuick - a2.sequenceQuick);

@@ -10,12 +10,10 @@ MEMBER_CATEGORIES.push(
         icon: "volume_up_f",
         headerClass: "text-success pt-0 o-discuss-ChannelMemberList-groupInCallHeader",
         groupClass: "o-mail-callBordered",
+        // The details already show them above their tabs.
+        condition: (ancestors) => !ancestors.inActionPanel,
         /** @param {import("models").DiscussChannel} channel */
-        getMembers: (channel) =>
-            channel.rtc_session_ids
-                .map((session) => session.channel_member_id)
-                .filter((member) => member && !member.in(channel.invited_member_ids))
-                .sort((m1, m2) => channel.store.sortMembers(m1, m2)),
+        getMembers: (channel) => channel.membersInCall,
     },
     {
         sequence: 8,

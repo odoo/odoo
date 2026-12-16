@@ -494,6 +494,13 @@ export class DiscussChannel extends Record {
     get membersThatCanSeen() {
         return this.sortedChannelMembers;
     }
+    /**
+     * Id of the action whose panel is the open tab of the details, null when no tab is open.
+     * Undefined until picked, @see ConversationDetails.selectedTab
+     *
+     * @type {string|null|undefined}
+     */
+    detailsTabId;
     /** @type {Number|undefined} */
     member_count;
     /** @type {string|undefined} combination of members frozen at the creation of a chat */
@@ -816,6 +823,18 @@ export class DiscussChannel extends Record {
             await this.store.orm.call("discuss.channel", "channel_rename", [[this.id]], {
                 name: newName,
             });
+        }
+    }
+
+    /** @param {string} description */
+    async updateDescription(description) {
+        const value = description.trim();
+        if (this.allowEditDescription && value !== (this.description || "")) {
+            this.description = value;
+            await this.store.orm.call("discuss.channel", "channel_change_description", [
+                [this.id],
+                value,
+            ]);
         }
     }
 

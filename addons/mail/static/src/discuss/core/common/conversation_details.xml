@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mail.ConversationDetails">
+        <t t-set="selectedTab" t-value="this.selectedTab()"/>
+        <t t-set="isDirectChat" t-value="this.props.channel.channel_type === 'chat'"/>
+        <t t-set="isChannel" t-value="this.props.channel.channel_type === 'channel'"/>
+        <t t-set="nameClass" t-value="'o-mail-ConversationDetails-name fw-bold lh-sm ' + (isChannel ? 'fs-3' : 'fs-2')"/>
+        <ActionPanel close="this.props.close" title.translate="Details">
+            <t t-set-slot="header-extra">
+                <ActionList actions="this.buttonActions" inline="true" panelContainer="this.ancestors.inDiscussContent?.getPanelContainer"/>
+            </t>
+            <div class="o-mail-ConversationDetails d-flex flex-column flex-grow-1 gap-1">
+                <div class="d-flex gap-2 px-2 pt-2 pb-3 text-start" t-att-class="{ 'align-items-center': isDirectChat, 'align-items-start': !isDirectChat }">
+                    <div class="flex-shrink-0 me-1 border rounded-3" t-att-class="{ 'mt-2': !isDirectChat }" aria-hidden="true"><DiscussAvatar record="this.props.channel" size="isChannel ? 92 : (isDirectChat ? 64 : 108)" imgRoundedClass="'rounded-3'"/></div>
+                    <div class="d-flex flex-column flex-grow-1 gap-1 min-w-0" t-att-class="{ 'pt-1': !isDirectChat, 'small': isChannel }">
+                        <ConversationDetailsField t-if="this.props.channel.isAllowedToRename" className="nameClass" label.translate="Name" onValidate="(name) => this.props.channel.rename(name)" value="this.name"/>
+                        <h3 t-else="" class="m-0 text-break" t-att-class="nameClass" t-out="this.name()"/>
+                        <t t-if="this.props.channel.allowDescription">
+                            <t t-set="canEditDescription" t-value="this.props.channel.allowEditDescription"/>
+                            <ConversationDetailsField t-if="this.isEditingDescription()" autofocus="true" className="'o-mail-ConversationDetails-description overflow-y-auto'" label.translate="Description" multiline="true" onDone="() => this.isEditingDescription.set(false)" onValidate="(description) => this.props.channel.updateDescription(description)" value="this.description"/>
+                            <button t-elif="canEditDescription" class="o-mail-ConversationDetails-description o-mail-ConversationDetailsField o-mail-ConversationDetailsField-box o_line_clamp text-prewrap text-break text-start text-muted rounded bg-transparent" t-att-class="{ 'fst-italic': !this.description() }" t-on-click="() => this.isEditingDescription.set(true)">
+                                <t t-if="this.description()" t-out="this.description()"/>
+                                <t t-else="">Add a description</t>
+                            </button>
+                            <div t-elif="this.description()" class="o-mail-ConversationDetails-description text-prewrap text-break text-muted o-scrollbar-thin overflow-y-auto" t-out="this.description()"/>
+                        </t>
+                        <t t-set="partner" t-value="isDirectChat ? this.props.channel.correspondent?.partner_id : undefined"/>
+                        <div t-if="partner" class="d-flex flex-column small min-w-0">
+                            <span t-if="partner.statusSubtitle()" class="text-truncate"><t t-call="mail.statusSubtitle" partner="partner"/></span>
+                            <span class="text-muted" t-out="this.store.localTimeIn(partner.tz)"/>
+                            <a t-if="partner.displayEmail" class="text-truncate" t-att-href="'mailto:' + partner.displayEmail" t-out="partner.displayEmail"/>
+                        </div>
+                    </div>
+                </div>
+                <t name="in-call"/>
+                <t t-set="tabActions" t-value="this.tabActions()"/>
+                <!-- With more tabs, there is only room to name the selected one. -->
+                <t t-set="areTabsNamed" t-value="tabActions.length &lt; 3"/>
+                <div t-if="tabActions.length" class="d-flex position-relative mx-2 mb-1 border-bottom" t-attf-style="--tab-count: {{ tabActions.length }}; --selected-tab-weight: {{ areTabsNamed ? 1 : 2.5 }};" role="group" aria-label="Conversation panels">
+                    <button t-foreach="tabActions" t-as="action" t-key="action.id" type="button" class="o-mail-ConversationDetails-tab d-flex align-items-center justify-content-center gap-1 min-w-0 p-0 border-0 rounded bg-transparent" t-att-name="action.id" t-att-title="action.name" t-att-aria-label="action.name" t-att-aria-expanded="action === selectedTab ? 'true' : 'false'" t-att-data-available-offline="action.availableOffline" t-on-click="() => this.onClickTab(action)">
+                        <i class="oi oi-fw flex-shrink-0" t-att-class="action.iconClass" t-att-data-icon="action.icon" role="img" aria-hidden="true"/>
+                        <span t-if="areTabsNamed or action === selectedTab" class="small text-truncate" t-out="action.name"/>
+                    </button>
+                    <span t-if="selectedTab" class="o-mail-ConversationDetails-tabIndicator position-absolute pe-none" t-attf-style="--tab-index: {{ tabActions.indexOf(selectedTab) }};" aria-hidden="true"/>
+                </div>
+                <div t-if="selectedTab" t-key="selectedTab.id" class="o-mail-ConversationDetails-tabPanel o-scrollbar-thin overflow-y-auto px-2 pt-2" role="region" tabindex="0" t-att-aria-label="selectedTab.name">
+                    <t t-component="selectedTab.definition.panel.component" t-props="selectedTab.definition.panel.props(selectedTab.params)"/>
+                </div>
+            </div>
+        </ActionPanel>
+    </t>
+
+</templates>

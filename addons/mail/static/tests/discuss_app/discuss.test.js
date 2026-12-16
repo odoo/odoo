@@ -37,7 +37,6 @@ import { Store } from "@mail/../tests/mock_server/store";
 import { describe, expect, test } from "@odoo/hoot";
 import {
     animationFrame,
-    manuallyDispatchProgrammaticEvent,
     press,
     queryOne,
     rightClick,
@@ -113,14 +112,14 @@ test("can change the thread name of #general", async () => {
     await start();
     await openDiscuss(channelId);
     await waitFor(".o-mail-Composer-html:focus:count(1)");
-    await waitFor("input.o-mail-DiscussContent-threadName:value(general):count(1)");
-    await insertText("input.o-mail-DiscussContent-threadName:enabled", "special", {
+    await waitFor(".o-mail-DiscussContent-threadName:text(general):count(1)");
+    await insertText("textarea.o-mail-ConversationDetails-name", "special", {
         replace: true,
     });
     triggerHotkey("Enter");
     await expect.waitForSteps(["/web/dataset/call_kw/discuss.channel/channel_rename"]);
     await waitFor(".o-mail-NotificationItem:has(:text('special')):count(1)");
-    await waitFor("input.o-mail-DiscussContent-threadName:value(special):count(1)");
+    await waitFor(".o-mail-DiscussContent-threadName:text(special):count(1)");
 });
 
 test.tags("focus required");
@@ -138,11 +137,11 @@ test("should log notification when channel/thread is renamed", async () => {
     onRpc("discuss.channel", "channel_rename", ({ route }) => expect.step(route));
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-DiscussContent-threadName:value(general):count(1)").click();
-    await insertText(".o-mail-DiscussContent-threadName:enabled", "special", { replace: true });
+    await waitFor(".o-mail-DiscussContent-threadName:text(general):count(1)");
+    await insertText("textarea.o-mail-ConversationDetails-name", "special", { replace: true });
     triggerHotkey("Enter");
     await expect.waitForSteps(["/web/dataset/call_kw/discuss.channel/channel_rename"]);
-    await waitFor(".o-mail-DiscussContent-threadName:value(special):count(1)");
+    await waitFor(".o-mail-DiscussContent-threadName:text(special):count(1)");
     await waitFor(
         ".o-mail-NotificationMessage:has(:text('" +
             `${serverState.partnerName} changed the channel name to special` +
@@ -150,13 +149,13 @@ test("should log notification when channel/thread is renamed", async () => {
     );
 
     await contains(".o-mail-NotificationItem:has(:text('test')):count(1)").click();
-    await contains(".o-mail-DiscussContent-threadName:value(test):count(1)").click();
-    await insertText(".o-mail-DiscussContent-threadName:enabled", "specialThread", {
+    await waitFor(".o-mail-DiscussContent-threadName:text(test):count(1)");
+    await insertText("textarea.o-mail-ConversationDetails-name", "specialThread", {
         replace: true,
     });
     triggerHotkey("Enter");
     await expect.waitForSteps(["/web/dataset/call_kw/discuss.channel/channel_rename"]);
-    await waitFor(".o-mail-DiscussContent-threadName:value(specialThread):count(1)");
+    await waitFor(".o-mail-DiscussContent-threadName:text(specialThread):count(1)");
     await waitFor(
         ".o-mail-NotificationMessage:has(:text('" +
             `${serverState.partnerName} changed the thread name to specialThread` +
@@ -194,20 +193,15 @@ test("can change the thread description of #general", async () => {
 
     await start();
     await openDiscuss(channelId);
-    await waitFor(".o-mail-Composer-html:focus:count(1)");
-    await waitFor(
-        "input.o-mail-DiscussContent-threadDescription:value(General announcements...):count(1)"
-    );
-    await insertText(
-        "input.o-mail-DiscussContent-threadDescription:enabled",
-        "I want a burger today!",
-        { replace: true }
-    );
+    await contains(
+        ".o-mail-ConversationDetails-description:text('General announcements...')"
+    ).click();
+    await insertText("textarea.o-mail-ConversationDetails-description", "I want a burger today!", {
+        replace: true,
+    });
     triggerHotkey("Enter");
     await expect.waitForSteps(["/web/dataset/call_kw/discuss.channel/channel_change_description"]);
-    await waitFor(
-        "input.o-mail-DiscussContent-threadDescription:value(I want a burger today!):count(1)"
-    );
+    await waitFor(".o-mail-ConversationDetails-description:text('I want a burger today!')");
 });
 
 test("Message following a notification should not be squashed", async () => {
@@ -647,16 +641,19 @@ test("basic top bar rendering", async () => {
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
     await contains(".o-mail-NotificationItem:has(:text('General')):count(1)").click();
-    await mailContains(".o-mail-DiscussContent-threadName", { value: "General" });
-    await waitFor(".o-mail-DiscussContent-header button:count(8)");
+    await mailContains(".o-mail-DiscussContent-threadName", { text: "General" });
+    await waitFor(".o-mail-DiscussContent-header button:count(5)"); // the channel name is one
     await waitFor(".o-mail-DiscussContent-header button[title='Start Video Call']:count(1)");
     await waitFor(".o-mail-DiscussContent-header button[title='Start Call']:count(1)");
-    await waitFor(".o-mail-DiscussContent-header button[title='Notification Settings']:count(1)");
     await waitFor(".o-mail-DiscussContent-header button[title='Search Messages']:count(1)");
-    await waitFor(".o-mail-DiscussContent-header button[title='Threads']:count(1)");
-    await waitFor(".o-mail-DiscussContent-header button[title='Attachments']:count(1)");
-    await waitFor(".o-mail-DiscussContent-header button[title='Pinned Messages']:count(1)");
-    await waitFor(".o-mail-DiscussContent-header button[title='Members']:count(1)");
+    await waitFor(".o-mail-DiscussContent-header button[title='Details']:count(1)");
+    const details = actionPanel("Details");
+    await waitFor(`${details} button[title='Invite People']:count(1)`);
+    await waitFor(`${details} button[title='Notification Settings']:count(1)`);
+    await waitFor(`${details} button[title='Members']:count(1)`);
+    await waitFor(`${details} button[title='Pinned Messages']:count(1)`);
+    await waitFor(`${details} button[title='Attachments']:count(1)`);
+    await waitFor(`${details} button[title='Threads']:count(1)`);
 });
 
 test("Can right-click on message to opens message actions dropdown", async () => {
@@ -766,10 +763,10 @@ test("Can right-click on message to opens message actions dropdown", async () =>
     expect(lastOnContextMenuEv.defaultPrevented).toBe(false);
     // Test Pinned Panel right-click doesn't show message actions
     await contains(".o-mail-NotificationItem:has(:text('General')):count(1)").click();
-    await waitFor(".o-mail-DiscussContent-threadName:value('General'):count(1)");
+    await waitFor(".o-mail-DiscussContent-threadName:text('General'):count(1)");
     await contains("button[title='Pinned Messages']:count(1)").click();
-    await waitFor(`${actionPanel("Pinned Messages")} .o-mail-Message:count(1)`);
-    await rightClick(`${actionPanel("Pinned Messages")} .o-mail-Message`);
+    await waitFor(`${actionPanel("Details")} .o-mail-Message:count(1)`);
+    await rightClick(`${actionPanel("Details")} .o-mail-Message`);
     await expect.waitForSteps(["Message.onContextMenu"]);
     await animationFrame();
     expect.verifySteps([]);
@@ -1498,7 +1495,7 @@ test("new message in tab title has precedence over action name", async () => {
     ]);
     await start();
     await openDiscuss(initialChannelId);
-    await mailContains(".o-mail-DiscussContent-threadName", { value: "General" }); // wait for action name being Inbox
+    await mailContains(".o-mail-DiscussContent-threadName", { text: "General" }); // wait for action name being Inbox
     await expect.waitForSteps(["General"]);
     // simulate receiving a new message in chat 1 with odoo out-of-focused
     await withUser(bobUserId, () =>
@@ -1803,7 +1800,7 @@ test("should auto-pin chat when receiving a new DM", async () => {
     await waitFor(".o-mail-MessagingMenuItem:has(:text('Demo')):count(1)");
 });
 
-test("'Invite People' button should be displayed in the topbar of chats", async () => {
+test("'Invite People' button should be displayed in the details of chats", async () => {
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({ name: "Marc Demo" });
     const channelId = pyEnv["discuss.channel"].create({
@@ -1932,7 +1929,7 @@ test("Do not trigger channel name server update when it is unchanged", async () 
 
     await start();
     await openDiscuss(channelId);
-    await insertText("input.o-mail-DiscussContent-threadName:enabled", "General", {
+    await insertText("textarea.o-mail-ConversationDetails-name", "General", {
         replace: true,
     });
     triggerHotkey("Enter");
@@ -1950,8 +1947,10 @@ test("Do not trigger channel description server update when channel has no descr
 
     await start();
     await openDiscuss(channelId);
-    await insertText("input.o-mail-DiscussContent-threadDescription", "");
+    await contains(".o-mail-ConversationDetails-description:text('Add a description')").click();
+    await waitFor("textarea.o-mail-ConversationDetails-description:focus");
     triggerHotkey("Enter");
+    await waitFor(".o-mail-ConversationDetails-description:text('Add a description')");
     await expect.waitForSteps([]);
 });
 
@@ -2466,9 +2465,23 @@ test("Escape key should focus the composer if it's not focused", async () => {
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
     await openDiscuss(channelId);
-    await contains("button[title='Pinned Messages']:count(1)").click();
+    await contains(".o-mail-DiscussContent-header button[title='Details']:count(1)").click();
     triggerHotkey("escape");
     await waitFor(".o-mail-Composer-html:focus:count(1)");
+});
+
+test.tags("focus required");
+test("Escape closes the popover opened from the details, not the details", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(channelId);
+    const details = actionPanel("Details");
+    await contains(`${details} button[name='notification-settings']:count(1)`).click();
+    await waitFor(".o_popover .o-discuss-NotificationSettings:count(1)");
+    await press("escape");
+    await waitForNone(".o_popover .o-discuss-NotificationSettings");
+    await waitFor(`${details}:count(1)`);
 });
 
 test("long message and side panel in a narrow content area", async () => {
@@ -2481,7 +2494,7 @@ test("long message and side panel in a narrow content area", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
+    await waitFor(`${actionPanel("Details")}:count(1)`); // wait for auto-open of this panel
     await waitFor(".o-mail-Message:count(1)");
     expect(queryOne(".o-mail-DiscussContent-panelContainer").offsetWidth).toBe(
         queryOne(".o-mail-ActionPanel-resizable").offsetWidth,
@@ -2505,7 +2518,7 @@ test("long description does not truncate the parent channel name", async () => {
     });
     await start();
     await openDiscuss(subChannelId);
-    await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
+    await waitFor(`${actionPanel("Details")}:count(1)`); // wait for auto-open of this panel
     await patchUiSize({ width: 1400 });
     await animationFrame();
     const parentName = queryOne(".o-mail-DiscussContent-header span[title='General']");
@@ -2517,7 +2530,7 @@ test("short description keeps the width of its text", async () => {
     const channelId = pyEnv["discuss.channel"].create({ name: "General", description: "Short" });
     await start();
     await openDiscuss(channelId);
-    await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
+    await waitFor(`${actionPanel("Details")}:count(1)`); // wait for auto-open of this panel
     await patchUiSize({ width: 1400 });
     await animationFrame();
     const description = queryOne(".o-mail-DiscussContent-threadDescription");
@@ -2528,47 +2541,28 @@ test("parent channel chevron does not cover the sub-channel name in a narrow hea
     const pyEnv = await startServer();
     const parentId = pyEnv["discuss.channel"].create({ name: "General" });
     const subChannelId = pyEnv["discuss.channel"].create({
-        name: "Troubleshooting of the warehouse scanners",
+        name: "Troubleshooting of the warehouse scanners. ".repeat(10),
         parent_channel_id: parentId,
     });
     await start();
     await openDiscuss(subChannelId);
-    await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
+    await waitFor(`${actionPanel("Details")}:count(1)`); // wait for auto-open of this panel
     await patchUiSize({ width: 900 });
     await animationFrame();
-    const getVisibleWidth = (selector) =>
+    const getVisibleRect = (selector) =>
         new Promise((resolve) => {
             const observer = new IntersectionObserver(([entry]) => {
                 observer.disconnect();
-                resolve(entry.intersectionRect.width);
+                resolve(entry.intersectionRect);
             });
             observer.observe(queryOne(selector));
         });
-    expect(
-        await getVisibleWidth(".o-mail-AutoresizeInput-box:has(.o-mail-DiscussContent-threadName)")
-    ).toBeGreaterThan(0);
-    expect(
-        await getVisibleWidth(".o-mail-DiscussContent-header [data-icon='chevron_forward']")
-    ).toBe(0);
-});
-
-test("leaving a truncated thread name shows its start again", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "Troubleshooting of the warehouse scanners and of the label printers",
-    });
-    await start();
-    await openDiscuss(channelId);
-    await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
-    await patchUiSize({ width: 900 });
-    await animationFrame();
-    await contains(".o-mail-DiscussContent-threadName").click();
-    await press("ArrowDown"); // caret at the end
-    const input = queryOne(".o-mail-DiscussContent-threadName");
-    expect(input.scrollLeft).toBeGreaterThan(0);
-    // The event alone: a real blur resets the scroll in Chrome, not in Firefox.
-    await manuallyDispatchProgrammaticEvent(input, "blur");
-    expect(input.scrollLeft).toBe(0);
+    const name = await getVisibleRect(".o-mail-DiscussContent-threadName");
+    const chevron = await getVisibleRect(
+        ".o-mail-DiscussContent-header [data-icon='chevron_forward']"
+    );
+    expect(name.width).toBeGreaterThan(0);
+    expect(chevron.right).toBeLessThan(name.left + 1);
 });
 
 test("Notification settings: basic rendering", async () => {
@@ -2579,7 +2573,7 @@ test("Notification settings: basic rendering", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
+    await waitFor(`${actionPanel("Details")}:count(1)`); // wait for auto-open of this panel
     await contains("[title='Notification Settings']:count(1)").click();
     await waitFor("button:text('All Messages'):count(1)");
     await waitFor("button:text('Mentions Only'):count(1)");
@@ -2642,7 +2636,7 @@ test("Notification settings: mute/unmute conversation works correctly", async ()
     });
     await start();
     await openDiscuss(channelId);
-    await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
+    await waitFor(`${actionPanel("Details")}:count(1)`); // wait for auto-open of this panel
     await click("[title='Notification Settings']");
     await hover("button:has(:text('Mute Conversation'))");
     await click(".o-dropdown-item:text('For 15 minutes')");
@@ -2743,7 +2737,7 @@ test("do not show control panel without breadcrumbs", async () => {
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
     await openDiscuss(channelId);
-    await mailContains(".o-mail-DiscussContent-threadName", { value: "General" });
+    await mailContains(".o-mail-DiscussContent-threadName", { text: "General" });
     await waitForNone(".o_control_panel");
     await openFormView("res.partner", serverState.partnerId);
     await openDiscuss();
@@ -2842,16 +2836,16 @@ test("Read-only channel info is only editable by channel admins", async () => {
         authenticateAs: { login: "test_member", password: "test_member" },
     });
     await openDiscuss(channelId);
-    await waitFor(".o-mail-DiscussContent-threadName:enabled:count(1)");
-    await waitFor(".o-mail-DiscussContent-threadDescription:enabled:count(1)");
+    await waitFor("textarea.o-mail-ConversationDetails-name:count(1)");
+    await waitFor("button.o-mail-ConversationDetails-description:count(1)");
     await waitFor(".o-mail-DiscussContent-header a[title='Change Picture']:count(1)");
     const memberId = pyEnv["discuss.channel.member"].search([
         ["channel_id", "=", channelId],
         ["partner_id", "=", memberPartnerId],
     ])[0];
     pyEnv["discuss.channel.member"].write([memberId], { channel_role: false });
-    await waitFor(".o-mail-DiscussContent-threadName:disabled:count(1)");
-    await waitFor(".o-mail-DiscussContent-threadDescription:disabled:count(1)");
+    await waitFor("h3.o-mail-ConversationDetails-name:count(1)");
+    await waitFor("div.o-mail-ConversationDetails-description:count(1)");
     await waitForNone(".o-mail-DiscussContent-header a[title='Change Picture']");
 });
 
@@ -2983,25 +2977,13 @@ test("Cannot call read-only channels", async () => {
     await start();
     await openDiscuss(channelId);
     await waitFor(
-        ".o-mail-DiscussContent-header .o-mail-ActionList-button[title='Notification Settings']:count(1)"
-    );
-    await waitFor(
         ".o-mail-DiscussContent-header .o-mail-ActionList-button[title='Search Messages']:count(1)"
     );
     await waitFor(
-        ".o-mail-DiscussContent-header .o-mail-ActionList-button[title='Pinned Messages']:count(1)"
+        ".o-mail-DiscussContent-header .o-mail-ActionList-button[title='Details']:count(1)"
     );
     await waitFor(
-        ".o-mail-DiscussContent-header .o-mail-ActionList-button[title='Threads']:count(1)"
-    );
-    await waitFor(
-        ".o-mail-DiscussContent-header .o-mail-ActionList-button[title='Attachments']:count(1)"
-    );
-    await waitFor(
-        ".o-mail-DiscussContent-header .o-mail-ActionList-button[title='Members']:count(1)"
-    );
-    await waitFor(
-        ".o-mail-DiscussContent-header .o-mail-ActionList .o-mail-ActionList-button:count(6)"
+        ".o-mail-DiscussContent-header .o-mail-ActionList .o-mail-ActionList-button:count(2)"
     );
 });
 

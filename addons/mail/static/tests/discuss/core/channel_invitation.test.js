@@ -42,7 +42,7 @@ test("Can invite people from member panel", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
+    await waitFor(`${actionPanel("Details")}:count(1)`); // wait for auto-open of this panel
     await contains("button[title='Add People']:count(1)").click();
 });
 
@@ -61,14 +61,16 @@ test("can invite users in channel from chat window", async () => {
     setupChatHub({ opened: [channelId] });
     await start();
     await contains("[title='Open Actions Menu']:count(1)").click();
-    await contains(".o-dropdown-item:text('Invite People'):count(1)").click();
-    const invitePanel = actionPanel('Invite people');
+    await contains(".o-dropdown-item:text('Details'):count(1)").click();
+    await contains(`${actionPanel("Details")} [title='Invite People']:count(1)`).click();
+    const invitePanel = actionPanel("Invite people");
     await waitFor(`${invitePanel}:count(1)`);
     await contains(
         ".o-discuss-ChannelInvitation-selectable:has(:text('TestPartner')):count(1)"
     ).click();
     await contains(`${invitePanel} button:text('Invite'):enabled:count(1)`).click();
     await waitForNone(invitePanel);
+    await contains(`${actionPanel("Details")} [title='Close panel']:count(1)`).click();
     const [{ date }] = pyEnv["mail.message"].search_read([["res_id", "=", channelId]]);
     const time = deserializeDateTime(date).toLocaleString(luxon.DateTime.TIME_SIMPLE, {
         locale: user.lang,
@@ -100,7 +102,7 @@ test("should be able to search for a new user to invite from an existing chat", 
     });
     await start();
     await openDiscuss(channelId);
-    await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
+    await waitFor(`${actionPanel("Details")}:count(1)`); // wait for auto-open of this panel
     await contains("button[title='Add People']:count(1)").click();
     await insertText(".o-discuss-ChannelInvitation-search", "TestPartner2");
     await waitFor(".o-discuss-ChannelInvitation-selectable:has(:text('TestPartner2')):count(1)");
@@ -128,7 +130,7 @@ test("Can quick unselect people from the channel invitation", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
+    await waitFor(`${actionPanel("Details")}:count(1)`); // wait for auto-open of this panel
     await click("button[title='Add People']");
     await click(".o-discuss-ChannelInvitation-selectable:has(:text('TestPartner2'))");
     await click(".o-discuss-ChannelInvitation-selectable:has(:text('TestPartner2')).o-selected");
@@ -162,7 +164,7 @@ test("Invitation form should display channel group restriction", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
+    await waitFor(`${actionPanel("Details")}:count(1)`); // wait for auto-open of this panel
     await contains("button[title='Add People']:count(1)").click();
     await mailContains(
         ".o-discuss-ChannelInvitation div:text('Access restricted to group \"testGroup\"')",
@@ -194,7 +196,7 @@ test("should be able to create a new group chat from an existing chat", async ()
     });
     await start();
     await openDiscuss(channelId);
-    await contains(".o-mail-DiscussContent-header button[title='Invite People']:count(1)").click();
+    await contains(`${actionPanel("Details")} button[title='Invite People']:count(1)`).click();
     await waitFor(`${actionPanel("Invite people")}:count(1)`);
     await insertText(".o-discuss-ChannelInvitation-search", "TestPartner2");
     await contains(
@@ -279,7 +281,7 @@ test("invite user to self chat opens DM chat with user", async () => {
     await waitFor(".o-mail-NotificationItem:has(:text('TestPartner and Mitchell Admin')):count(1)");
     await waitFor(".o-mail-NotificationItem:has(:text('TestGuest and Mitchell Admin')):count(1)");
     await waitFor(".o-mail-NotificationItem:has(:text('TestPartner')):count(1)");
-    await contains(".o-mail-DiscussContent-header button[title='Invite People']:count(1)").click();
+    await contains(`${actionPanel("Details")} button[title='Invite People']:count(1)`).click();
     await insertText(".o-discuss-ChannelInvitation-search", "TestPartner");
     await contains(
         ".o-discuss-ChannelInvitation-selectable:has(:text('TestPartner')):count(1)"
@@ -318,7 +320,7 @@ test("invite email from chat invites it to the new group chat", async () => {
     });
     await start();
     await openDiscuss(chatId);
-    await click(".o-mail-DiscussContent-header button[title='Invite People']");
+    await click(`${actionPanel("Details")} button[title='Invite People']`);
     await insertText(".o-discuss-ChannelInvitation-search", "john@test.com");
     await advanceTime(250); // search debounce
     await click(".o-discuss-ChannelInvitation-selectable:has(:text('john@test.com'))");
@@ -353,13 +355,13 @@ test("Create group chat transfers active call to new group chat", async () => {
     await contains(".o-discuss-QuickVoiceSettings button:text('Deafen'):count(1)").click();
     await waitFor(".o-discuss-CallActionList button[title='Undeafen']:count(1)");
 
-    await contains(".o-mail-DiscussContent-header button[title='Invite People']:count(1)").click();
+    await contains(`${actionPanel("Details")} button[title='Invite People']:count(1)`).click();
     await contains(".o-discuss-ChannelInvitation-selectable:text('TestPartner2'):count(1)").click();
     await contains(
         ".o-discuss-ChannelInvitation-invitationBox button:text('Create Group Chat'):enabled:count(1)"
     ).click();
     await waitFor(
-        ".o-mail-DiscussContent-threadName:value('Mitchell Admin, TestPartner1, and TestPartner2'):count(1)"
+        ".o-mail-DiscussContent-threadName:text('Mitchell Admin, TestPartner1, and TestPartner2'):count(1)"
     );
     await waitFor(".o-discuss-CallParticipantCard:count(1)");
     await waitFor(".o-discuss-CallActionList button[title='Turn camera off']:count(1)");
@@ -403,13 +405,13 @@ test("Create group chat does not transfer call when in another channel's call", 
 
     await openDiscuss(chatId);
     await waitFor(".o-mail-DiscussContent-header button[title='Join the Call']:count(1)");
-    await contains(".o-mail-DiscussContent-header button[title='Invite People']:count(1)").click();
+    await contains(`${actionPanel("Details")} button[title='Invite People']:count(1)`).click();
     await contains(".o-discuss-ChannelInvitation-selectable:text('TestPartner2'):count(1)").click();
     await contains(
         ".o-discuss-ChannelInvitation-invitationBox button:text('Create Group Chat'):enabled:count(1)"
     ).click();
     await waitFor(
-        ".o-mail-DiscussContent-threadName:value('Mitchell Admin, TestPartner1, and TestPartner2'):count(1)"
+        ".o-mail-DiscussContent-threadName:text('Mitchell Admin, TestPartner1, and TestPartner2'):count(1)"
     );
     await waitFor(".o-mail-DiscussContent-header button[title='Start Call']:count(1)");
 
@@ -443,13 +445,13 @@ test("Create group chat joins the call of the chat when not in a call", async ()
     await start();
     await openDiscuss(chatId);
     await waitFor(".o-mail-DiscussContent-header button[title='Join the Call']:count(1)");
-    await contains(".o-mail-DiscussContent-header button[title='Invite People']:count(1)").click();
+    await contains(`${actionPanel("Details")} button[title='Invite People']:count(1)`).click();
     await contains(".o-discuss-ChannelInvitation-selectable:text('TestPartner2'):count(1)").click();
     await contains(
         ".o-discuss-ChannelInvitation-invitationBox button:text('Create Group Chat'):enabled:count(1)"
     ).click();
     await waitFor(
-        ".o-mail-DiscussContent-threadName:value('Mitchell Admin, TestPartner1, and TestPartner2'):count(1)"
+        ".o-mail-DiscussContent-threadName:text('Mitchell Admin, TestPartner1, and TestPartner2'):count(1)"
     );
     await waitFor(".o-discuss-CallParticipantCard:count(1)");
 });
@@ -481,7 +483,7 @@ test("Create group chat from the meeting view stays in the meeting view", async 
         ".o-discuss-ChannelInvitation-invitationBox button:text('Create Group Chat'):enabled:count(1)"
     ).click();
     await waitFor(
-        ".o-mail-DiscussContent-threadName:value('Mitchell Admin, TestPartner1, and TestPartner2'):count(1)"
+        ".o-mail-DiscussContent-threadName:text('Mitchell Admin, TestPartner1, and TestPartner2'):count(1)"
     );
     await waitFor(".o-mail-Meeting .o-discuss-CallParticipantCard:count(1)");
 });
@@ -509,11 +511,11 @@ test("Go to conversation from self chat transfers active call to the existing ch
     await contains(".o-mail-DiscussContent-header button[title='Start Call']:count(1)").click();
     await waitFor(".o-discuss-CallParticipantCard:count(1)");
 
-    await contains(".o-mail-DiscussContent-header button[title='Invite People']:count(1)").click();
+    await contains(`${actionPanel("Details")} button[title='Invite People']:count(1)`).click();
     await contains(".o-discuss-ChannelInvitation-selectable:text('TestPartner'):count(1)").click();
     await contains(
         ".o-discuss-ChannelInvitation-invitationBox button:text('Go to conversation'):enabled:count(1)"
     ).click();
-    await waitFor(".o-mail-DiscussContent-threadName:value('TestPartner'):count(1)");
+    await waitFor(".o-mail-DiscussContent-threadName:text('TestPartner'):count(1)");
     await waitFor(".o-discuss-CallParticipantCard:count(1)");
 });

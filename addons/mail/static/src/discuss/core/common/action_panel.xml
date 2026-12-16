@@ -2,7 +2,11 @@
 <templates xml:space="preserve">
 
     <t t-name="mail.ActionPanel">
-        <ResizablePanel t-if="this.props.resizable and !this.ancestors.inChatWindow and !this.ancestors.inChatter and !this.ui.isSmall()" class="'o-mail-ActionPanel-resizable rounded-4 flex-shrink-0 h-100 bg-inherit'" handleSide="'start'" initialWidth="this.initialWidth" minWidth="this.minWidth" onResize="(width) => this.onResize(width)">
+        <div t-if="this.isInline" class="d-flex flex-column bg-inherit" t-ref="this.props.contentRef">
+            <t t-call-slot="header"/>
+            <t t-call-slot="default"/>
+        </div>
+        <ResizablePanel t-elif="this.props.resizable and !this.ancestors.inChatWindow and !this.ancestors.inChatter and !this.ui.isSmall()" class="'o-mail-ActionPanel-resizable rounded-4 flex-shrink-0 h-100 bg-inherit'" handleSide="'start'" initialWidth="this.initialWidth" minWidth="this.minWidth" onResize="(width) => this.onResize(width)">
             <div t-att-class="this.classNames">
                 <t t-call="mail.ActionPanel.content"/>
             </div>
@@ -12,10 +16,17 @@
         </div>
     </t>
 
+    <t t-name="mail.ActionPanel.emptyState">
+        <div class="d-flex flex-column align-items-center gap-1 px-2 py-3 text-center text-muted">
+            <i class="oi oi-fw fs-5" t-att-data-icon="icon" role="img" aria-hidden="true"/>
+            <span><t t-out="0"/></span>
+        </div>
+    </t>
+
     <t t-name="mail.ActionPanel.content">
         <div class="o-mail-ActionPanel-header position-sticky top-0 pt-2 pb-1 d-flex flex-column bg-inherit smaller" t-att-class="{ 'px-1 pb-1': this.ancestors.inChatWindow, 'px-2 pb-2': !this.ancestors.inChatWindow and !this.ancestors.inMeetingView, 'o-ps-2_5 pe-2': this.ancestors.inMeetingView }">
             <div class="o-mail-ActionPanel-headerRow d-flex align-items-center gap-1">
-                <button t-if="this.props.close and (this.ancestors.inChatWindow or this.ancestors.inMeetingView?.hasPreviousActionPanel)" class="btn p-1 opacity-75 opacity-100-hover" t-att-title="this.backButtonTitle" t-on-click.stop="() => this.props.close()" data-available-offline="">
+                <button t-if="this.props.close and (this.ancestors.inChatWindow or this.ancestors.inMeetingView?.hasPreviousActionPanel)" class="btn p-1 opacity-75 opacity-100-hover" t-att-title="this.backButtonTitle" t-on-click.stop="() => this.props.close()" t-ref="this.backButtonRef" data-available-offline="">
                     <i class="oi oi-fw" data-icon="west"/>
                 </button>
                 <i t-if="this.props.icon" class="oi oi-fw text-muted" t-att-class="this.props.iconClass" t-att-data-icon="this.props.icon"/>

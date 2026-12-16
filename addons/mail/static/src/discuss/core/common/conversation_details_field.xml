@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mail.ConversationDetailsField">
+        <!-- Only child of its box: useAutoresize gives the box the height of the textarea. -->
+        <div class="o-mail-ConversationDetailsField-box">
+            <textarea class="o-mail-ConversationDetailsField d-block w-100 m-0 rounded bg-transparent text-reset" t-att-class="this.props.className" rows="1" t-att-aria-label="this.props.label" t-model="this.value" t-on-keydown="this.onKeydown" t-on-blur="this.onBlur" t-ref="this.textareaRef"/>
+        </div>
+    </t>
+
+</templates>

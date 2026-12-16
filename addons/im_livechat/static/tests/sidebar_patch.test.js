@@ -408,7 +408,7 @@ test("leaving a live chat looking for help does not re-open it", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await waitFor(".o-mail-DiscussContent-threadName:value('Visitor #1'):count(1)");
+    await waitFor(".o-mail-DiscussContent-threadName:text('Visitor #1'):count(1)");
     await click(".o-mail-MessagingMenuItem:has(:text('Visitor #1')) [title='Chat Actions']");
     await click(".o-dropdown-item:contains('Leave Conversation')");
     await waitFor(".o-mail-DiscussContent:text(No conversation selected.):count(1)");

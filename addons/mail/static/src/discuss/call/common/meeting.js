@@ -56,7 +56,7 @@ export class Meeting extends Component {
                 {
                     openChat: () => this.threadActions.get("meeting-chat")?.openPanel(),
                 },
-                { hasPreviousActionPanel: () => this.threadActions.panelStack.length > 0 }
+                { hasPreviousActionPanel: () => this.threadActions.openPanelActions.length > 1 }
             ),
         });
         this.threadActions = useThreadActions({ thread: () => this.channel.thread });

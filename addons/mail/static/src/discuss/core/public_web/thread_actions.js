@@ -27,8 +27,9 @@ registerThreadAction("show-threads", {
     name: _t("Threads"),
     panel: {
         component: SubChannelList,
+        parentActionId: "conversation-details",
         props: ({ channel }) => ({ channel: channel.parent_channel_id || channel }),
     },
-    sequence: ({ ancestors }) => (ancestors.inChatWindow ? 40 : 5),
+    sequence: 40,
     sequenceGroup: 10,
 });

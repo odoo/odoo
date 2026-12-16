@@ -59,7 +59,12 @@ export class Discuss extends Component {
             window,
             "keydown",
             (ev) => {
-                if (getActiveHotkey(ev) === "escape" && !this.thread?.composer?.isFocused) {
+                // Escape in a panel closes it, @see DiscussContent.onKeydownPanel
+                if (
+                    getActiveHotkey(ev) === "escape" &&
+                    !this.thread?.composer?.isFocused &&
+                    !ev.target.closest?.(".o-mail-ActionPanel")
+                ) {
                     if (this.thread?.composer) {
                         this.thread.composer.autofocus++;
                     }

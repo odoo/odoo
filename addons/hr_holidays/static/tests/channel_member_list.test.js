@@ -44,6 +44,6 @@ test("on leave members are categorised correctly in online/offline", async () =>
     });
     await start();
     await openDiscuss(channelId);
-    await contains(`${actionPanel("Members")} h6`, { text: "Online - 4" });
-    await contains(`${actionPanel("Members")} h6`, { text: "Offline - 1" });
+    await contains(`${actionPanel("Details")} h6`, { text: "Online - 4" });
+    await contains(`${actionPanel("Details")} h6`, { text: "Offline - 1" });
 });

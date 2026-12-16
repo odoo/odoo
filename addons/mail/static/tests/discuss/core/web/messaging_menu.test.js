@@ -357,7 +357,7 @@ test("clicking on a channel waits for the prefetch, up to a cap when it is slow"
     await advanceTime(PREFETCH_MAX_WAIT - 1);
     await mailContains(".o-mail-DiscussContent-threadName", { count: 0 });
     await advanceTime(1);
-    await mailContains(".o-mail-DiscussContent-threadName", { value: "General" });
+    await mailContains(".o-mail-DiscussContent-threadName", { text: "General" });
     unfreezeTime();
     fetchDeferred.resolve();
     await mailContains(".o-mail-Message:has(:text('Message on channel'))");

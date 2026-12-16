@@ -26,7 +26,7 @@ import {
 describe.current.tags("desktop");
 defineMailModels();
 
-test("there should be a button to show member list in the thread view topbar initially", async () => {
+test("member list is open by default in the details, and toggled from its tab", async () => {
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({ name: "Demo" });
     const channelId = pyEnv["discuss.channel"].create({
@@ -39,27 +39,11 @@ test("there should be a button to show member list in the thread view topbar ini
     });
     await start();
     await openDiscuss(channelId);
-    await waitFor("[title='Members']:count(1)");
-});
-
-test("should show member list when clicking on member list button in thread view topbar", async () => {
-    const pyEnv = await startServer();
-    const partnerId = pyEnv["res.partner"].create({ name: "Demo" });
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "TestChannel",
-        channel_member_ids: [
-            Command.create({ partner_id: serverState.partnerId }),
-            Command.create({ partner_id: partnerId }),
-        ],
-        channel_type: "channel",
-    });
-    await start();
-    await openDiscuss(channelId);
-    await waitFor(`${actionPanel("Members")}:count(1)`); // open by default
+    await waitFor(`${actionPanel("Details")} .o-discuss-ChannelMember:count(2)`);
     await contains("[title='Members']:count(1)").click();
-    await waitForNone(actionPanel("Members"));
+    await waitForNone(".o-discuss-ChannelMember");
     await contains("[title='Members']:count(1)").click();
-    await waitFor(`${actionPanel("Members")}:count(1)`);
+    await waitFor(".o-discuss-ChannelMember:count(2)");
 });
 
 test("should have correct members in member list", async () => {
@@ -103,9 +87,9 @@ test("members should be correctly categorised into online/offline/others", async
     });
     await start();
     await openDiscuss(channelId);
-    await waitFor(`${actionPanel("Members")} h6:text('Online - 3'):count(1)`);
-    await waitFor(`${actionPanel("Members")} h6:text('Offline - 1'):count(1)`);
-    await waitFor(`${actionPanel("Members")} h6:text('Others - 1'):count(1)`);
+    await waitFor(`${actionPanel("Details")} h6:text('Online - 3'):count(1)`);
+    await waitFor(`${actionPanel("Details")} h6:text('Offline - 1'):count(1)`);
+    await waitFor(`${actionPanel("Details")} h6:text('Others - 1'):count(1)`);
 });
 
 test("chat with member should be opened after clicking on channel member", async () => {
@@ -126,7 +110,7 @@ test("chat with member should be opened after clicking on channel member", async
     await waitFor(".o-mail-avatar-card-name:text('Demo'):count(1)");
     await contains(".o-discuss-ChannelMember:has(:text('Demo')).o-active:count(1)").click();
     await contains(".o_avatar_card button:text('Send message'):count(1)").click();
-    await waitFor(".o-mail-AutoresizeInput[title='Demo']:count(1)");
+    await waitFor(".o-mail-DiscussContent-threadName[title='Demo']:count(1)");
 });
 
 test("Avatar card shows status message", async () => {
@@ -165,7 +149,7 @@ test("Avatar card shows local timezone", async () => {
     listenStoreFetch(["avatar_card"]);
     await start();
     await openDiscuss(channelId);
-    await waitFor(`${actionPanel("Members")}:count(1)`);
+    await waitFor(`${actionPanel("Details")}:count(1)`);
     // Case 1: correspondent tz !== self tz
     await contains(".o-discuss-ChannelMember:has(:text('Demo')):count(1)").click();
     await waitStoreFetch(["avatar_card"]);
@@ -207,7 +191,7 @@ test("should show a button to load more members if they are not all loaded", asy
     await start();
     await openDiscuss(channelId);
     pyEnv["discuss.channel"].write([channelId], { channel_member_ids });
-    await waitFor(`${actionPanel("Members")} button:text('Load more'):count(1)`);
+    await waitFor(`${actionPanel("Details")} button:text('Load more'):count(1)`);
 });
 
 test("Load more button should load more members", async () => {
@@ -225,7 +209,7 @@ test("Load more button should load more members", async () => {
     await start();
     await openDiscuss(channelId);
     await waitFor(".o-discuss-ChannelMember:count(101)");
-    await contains(`${actionPanel("Members")} [title='Load more']:count(1)`).click();
+    await contains(`${actionPanel("Details")} [title='Load more']:count(1)`).click();
     await waitFor(".o-discuss-ChannelMember:count(102)");
 });
 
@@ -236,13 +220,13 @@ test("Channel member count update after user joined", async () => {
     pyEnv["res.partner"].create({ name: "Harry", user_ids: [userId] });
     await start();
     await openDiscuss(channelId);
-    await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
-    await waitFor(`${actionPanel("Members")} h6:text('Online - 1'):count(1)`);
+    await waitFor(`${actionPanel("Details")}:count(1)`); // wait for auto-open of this panel
+    await waitFor(`${actionPanel("Details")} h6:text('Online - 1'):count(1)`);
     await contains("[title='Add People']:count(1)").click();
     await contains(".o-discuss-ChannelInvitation-selectable:has(:text('Harry')):count(1)").click();
     await contains(".o-discuss-ChannelInvitation button:text('Invite'):enabled:count(1)").click();
     await waitForNone(".o-discuss-ChannelInvitation");
-    await waitFor(`${actionPanel("Members")} h6:text('Online - 2'):count(1)`);
+    await waitFor(`${actionPanel("Details")} h6:text('Online - 2'):count(1)`);
     await waitFor(".o-discuss-ChannelMember:text('Harry'):count(1)");
 });
 
@@ -285,7 +269,7 @@ test("Can search member", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await waitFor(`${actionPanel("Members")}:count(1)`); // This is from auto-open of member list panel
+    await waitFor(`${actionPanel("Details")}:count(1)`); // This is from auto-open of member list panel
     await waitFor(".o-discuss-ChannelMember:count(3)");
     await insertText("input[placeholder='Search members']", "Alice");
     await waitFor(".o-discuss-ChannelMember:count(1)");
@@ -315,7 +299,7 @@ test("Search does not fetch when term is more specific after empty result", asyn
     listenStoreFetch("/discuss/channel/members", { logParams: ["/discuss/channel/members"] });
     await start();
     await openDiscuss(channelId);
-    await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
+    await waitFor(`${actionPanel("Details")} .o-discuss-ChannelMemberList-search`);
     await waitStoreFetch(
         `/discuss/channel/members - ${JSON.stringify({
             channel_id: channelId,
@@ -346,7 +330,7 @@ test("Search does not fetch when term is more specific after empty result", asyn
         })}`
     );
     await waitForNone(".o-discuss-ChannelMember");
-    await waitFor(`${actionPanel("Members")} span:text('No members found.'):count(1)`);
+    await waitFor(`${actionPanel("Details")} span:text('No members found.'):count(1)`);
     await insertText("input[placeholder='Search members']", "z");
     await animationFrame();
     expect.verifySteps([]); // no search 'azz'
@@ -410,14 +394,14 @@ test("Shows a hint to narrow member search when there's more than 100 matches", 
     });
     await start();
     await openDiscuss(channelId);
-    await waitFor(`${actionPanel("Members")}:count(1)`);
-    await waitFor(`${actionPanel("Members")} button:text('Load more'):count(1)`);
+    await waitFor(`${actionPanel("Details")}:count(1)`);
+    await waitFor(`${actionPanel("Details")} button:text('Load more'):count(1)`);
     await waitFor(".o-discuss-ChannelMember:count(101)");
     await insertText("input[placeholder='Search members']", "Alice");
     await waitFor(".o-discuss-ChannelMember:count(100)");
     const narrowSearchText = "Showing first 100 members. Narrow your search to see more.";
-    await waitFor(`${actionPanel("Members")} span:text('${narrowSearchText}'):count(1)`);
-    await waitForNone(`${actionPanel("Members")} button:text('Load more')`);
+    await waitFor(`${actionPanel("Details")} span:text('${narrowSearchText}'):count(1)`);
+    await waitForNone(`${actionPanel("Details")} button:text('Load more')`);
 });
 
 test("Members are partitioned by online/offline", async () => {
