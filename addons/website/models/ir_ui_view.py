@@ -11,6 +11,7 @@ from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, MissingError, ValidationError
 from odoo.fields import Domain
 from odoo.http import request
+from odoo.tools import SQL
 
 _logger = logging.getLogger(__name__)
 
@@ -155,6 +156,11 @@ class IrUiView(models.Model):
             if website_specific_view:
                 super(IrUiView, website_specific_view).write(vals)
                 continue
+
+            self.env.cr.execute(SQL(
+                "UPDATE ir_ui_view SET write_date = write_date WHERE id = %s",
+                view.id,
+            ), log_exceptions=False)
 
             # Set key to avoid copy() to generate an unique key as we want the
             # specific view to have the same key
