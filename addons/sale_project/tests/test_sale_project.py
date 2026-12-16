@@ -15,9 +15,12 @@ class TestSaleProject(HttpCase, TestSaleProjectCommon):
         super().setUpClass()
 
         cls.project_plan, _other_plans = cls.env['account.analytic.plan']._get_all_plans()
-        cls.analytic_plan = cls.env['account.analytic.plan'].create({
-            'name': 'Plan Test',
-        })
+        # Create all the analytic plans at once, to add their fields to the models in a single registry reload
+        cls.analytic_plan, cls.analytic_plan_1, cls.analytic_plan_2 = cls.env['account.analytic.plan'].create([
+            {'name': 'Plan Test'},
+            {'name': 'Sale Project Plan 1'},
+            {'name': 'Sale Project Plan 2'},
+        ])
         cls.analytic_account_sale = cls.env['account.analytic.account'].create({
             'name': 'Project for selling timesheet - AA',
             'plan_id': cls.analytic_plan.id,
@@ -111,9 +114,6 @@ class TestSaleProject(HttpCase, TestSaleProjectCommon):
             'project_id': project.id,
         })
 
-        # Create additional analytic plans at setup to avoid adding fields in project.project between tests
-        cls.analytic_plan_1 = cls.env['account.analytic.plan'].create({'name': 'Sale Project Plan 1'})
-        cls.analytic_plan_2 = cls.env['account.analytic.plan'].create({'name': 'Sale Project Plan 2'})
         cls.analytic_account_1 = cls.env['account.analytic.account'].create({
             'name': 'Analytic Account - Plan 1',
             'plan_id': cls.analytic_plan_1.id,
