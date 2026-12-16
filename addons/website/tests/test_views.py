@@ -8,9 +8,12 @@ from itertools import zip_longest
 from lxml import etree as ET, html
 from lxml.html import builder as h
 
+import psycopg2.errors
+
 from odoo.exceptions import MissingError
 from odoo.modules.module import _DEFAULT_MANIFEST, Manifest
 from odoo.tests import common, HttpCase, tagged
+from odoo.tools import mute_logger
 
 
 def attrs(**kwargs):
@@ -1430,6 +1433,28 @@ class TestCowViewSaving(TestViewSavingCommon, HttpCase):
         new_specific_views = View.search([('website_id', '!=', None)])
         self.assertEqual(len(old_specific_views), len(new_specific_views), "No additional specific view must have been created")
         self.assertTrue(view.arch.index('contenu de base') > 0, "New translation must appear in view")
+
+
+@tagged('-at_install', 'post_install')
+class TestConcurrentCow(common.TransactionCase):
+
+    @mute_logger('odoo.sql_db')
+    def test_concurrent_cow_view_and_extension(self):
+        """ Saving a generic view and its extension in two transactions must
+        fail for one of them, so that its request is retried. """
+        envs = []
+        for _ in range(2):
+            cr = self.registry.cursor()
+            self.addCleanup(cr.close)
+            cr.execute("SET LOCAL lock_timeout = '1s'")
+            envs.append(self.env(cr=cr, context={'website_id': self.ref('website.default_website')}))
+        parent_view = envs[0].ref('portal.user_dropdown')
+        extension_view = envs[1].ref('portal.my_account_link')
+        self.assertEqual(extension_view.inherit_id.id, parent_view.id)
+
+        parent_view.write({'arch': parent_view.arch})
+        with self.assertRaises(psycopg2.errors.LockNotAvailable):
+            extension_view.write({'arch': extension_view.arch})
 
 
 @tagged('-at_install', 'post_install')
