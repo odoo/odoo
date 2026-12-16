@@ -1810,14 +1810,17 @@ export class PosStore extends WithLazyGetterTrap {
         // We are now syncing orders one by one to avoid cancelling all sync
         // when one order fails, this also avoid timeout issues with a lot of orders
         let errorOccurred = false;
+        let preSyncError = null;
         const syncedOrders = [];
 
         for (const order of orders) {
             const context = this.getSyncAllOrdersContext([order], options);
-            await this.preSyncAllOrders([order]);
             this.syncingOrders.add(order.uuid);
+            let preSynced = false;
 
             try {
+                await this.preSyncAllOrders([order]);
+                preSynced = true;
                 const serialized = order.serializeForORM({ keepCommands: true });
                 const data = await this.data.call("pos.order", "sync_from_ui", [[serialized]], {
                     context,
@@ -1862,8 +1865,10 @@ export class PosStore extends WithLazyGetterTrap {
                         "Offline mode active, order will be synced later",
                         CONSOLE_COLOR
                     );
-                } else {
+                } else if (preSynced) {
                     errorOccurred = true;
+                } else {
+                    preSyncError ??= error;
                 }
             } finally {
                 orders.forEach((order) => this.syncingOrders.delete(order.uuid));
@@ -1875,6 +1880,10 @@ export class PosStore extends WithLazyGetterTrap {
             // try to read data from server, to be sure to have the latest state
             // the order can be deleted from the server side during the sync_from_ui call
             this.deviceSync.readDataFromServer();
+        }
+        if (preSyncError) {
+            // Raised once the other orders are synced: fiscal modules show it in an error handler
+            throw preSyncError;
         }
         return syncedOrders;
     }

@@ -12,7 +12,7 @@ import { prepareRoundingVals } from "../accounting/utils";
 import { localization } from "@web/core/l10n/localization";
 import { PosNumberBufferPlugin } from "@point_of_sale/app/plugins/pos_number_buffer_plugin";
 import { patch } from "@web/core/utils/patch";
-import { getService, MockServer } from "@web/../tests/web_test_helpers";
+import { getService, MockServer, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { uuidv4 } from "@point_of_sale/utils";
 import { PosConfig } from "@point_of_sale/app/models/pos_config";
 import { RAW_SYMBOL } from "@point_of_sale/app/models/related_models/utils";
@@ -1604,5 +1604,27 @@ describe("offline queue", () => {
         })["product.attribute.custom.value"][0];
 
         expect(restoredCustomValue.isDirty()).toBe(true);
+    });
+
+    test("an order failing to sync does not stop the sync of the next ones", async () => {
+        const store = await setupPosEnv();
+        const first = await getFilledOrder(store);
+        const second = await getFilledOrder(store);
+        patchWithCleanup(store.deviceSync, { readDataFromServer: async () => ({}) });
+        patchWithCleanup(store, {
+            async preSyncAllOrders(orders) {
+                if (orders[0] === first) {
+                    throw new Error("fiscal module unreachable");
+                }
+                return super.preSyncAllOrders(...arguments);
+            },
+        });
+
+        await expect(store.syncAllOrders({ orders: [first, second] })).rejects.toThrow(
+            "fiscal module unreachable"
+        );
+
+        expect(first.isSynced).toBe(false);
+        expect(second.isSynced).toBe(true);
     });
 });
