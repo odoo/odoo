@@ -3225,7 +3225,7 @@ class TestAccountMoveOutInvoiceOnchanges(AccountTestInvoicingCommon):
         as the previous value leading to a recomputation of the debit/credit.
         '''
         self.env['decimal.precision'].search([
-            ('name', '=', self.env['account.move.line']._fields['price_unit']._digits),
+            ('name', '=', self.env['account.move.line']._fields['price_unit']._decimal_places),
         ]).digits = 5
 
         self.env['res.currency.rate'].create({
@@ -3259,7 +3259,7 @@ class TestAccountMoveOutInvoiceOnchanges(AccountTestInvoicingCommon):
         rounding then subtracting.
         '''
         self.env['decimal.precision'].search([
-            ('name', '=', self.env['account.move.line']._fields['price_unit']._digits),
+            ('name', '=', self.env['account.move.line']._fields['price_unit']._decimal_places),
         ]).digits = 5
 
         self.env['res.currency.rate'].search([]).unlink()

@@ -281,7 +281,7 @@ class AccountPaymentTermLine(models.Model):
             ('fixed', 'Fixed')
         ], required=True, default='percent',
         help="Select here the kind of valuation related to this payment terms line.")
-    value_amount = fields.Float(string='Due', digits='Payment Terms',
+    value_amount = fields.Float(string='Due', decimal_places='Payment Terms',
                                 help="For percent enter a ratio between 0-100.",
                                 compute='_compute_value_amount', store=True, readonly=False)
     delay_type = fields.Selection([

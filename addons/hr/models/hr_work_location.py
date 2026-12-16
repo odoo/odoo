@@ -39,8 +39,8 @@ class HrWorkLocation(models.Model):
     location_number = fields.Char()
     currency_id = fields.Many2one('res.currency', related='company_id.currency_id')
     country_code = fields.Char(related='company_id.country_id.code', depends=['company_id'])
-    latitude = fields.Float(string="Latitude", digits=(10, 7))
-    longitude = fields.Float(string="Longitude", digits=(10, 7))
+    latitude = fields.Float(string="Latitude", decimal_places=7)
+    longitude = fields.Float(string="Longitude", decimal_places=7)
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_used_by_employee(self):

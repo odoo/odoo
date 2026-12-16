@@ -81,7 +81,7 @@ class ExportDecimal(models.Model):
     _description = 'Export: decimal'
     _inherit = ['export.generic']
 
-    value = fields.Float(digits=(16, 3))
+    value = fields.Float(decimal_places=3)
 
 
 class ExportStringBounded(models.Model):

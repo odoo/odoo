@@ -142,24 +142,24 @@ class ProductTemplate(models.Model):
         help='A storable product is a product for which you manage stock.')
     qty_available = fields.Float(
         'Quantity On Hand', compute='_compute_quantities', search='_search_qty_available',
-        inverse='_set_qty_available', compute_sudo=False, digits='Product Unit')
+        inverse='_set_qty_available', compute_sudo=False, decimal_places='Product Unit')
     virtual_available = fields.Float(
         'Forecasted Quantity', compute='_compute_quantities', search='_search_virtual_available',
-        compute_sudo=False, digits='Product Unit')
+        compute_sudo=False, decimal_places='Product Unit')
     incoming_qty = fields.Float(
         'Incoming', compute='_compute_quantities', search='_search_incoming_qty',
-        compute_sudo=False, digits='Product Unit')
+        compute_sudo=False, decimal_places='Product Unit')
     outgoing_qty = fields.Float(
         'Outgoing', compute='_compute_quantities', search='_search_outgoing_qty',
-        compute_sudo=False, digits='Product Unit')
+        compute_sudo=False, decimal_places='Product Unit')
     free_qty = fields.Float(
-        'Free To Use', compute='_compute_quantities', compute_sudo=False, digits='Product Unit',
+        'Free To Use', compute='_compute_quantities', compute_sudo=False, decimal_places='Product Unit',
         help="Quantity on hand minus outgoing quantity.")
     volume = fields.Float(
-        'Volume', compute='_compute_volume', inverse='_set_volume', digits='Volume', store=True)
+        'Volume', compute='_compute_volume', inverse='_set_volume', decimal_places='Volume', store=True)
     volume_uom_name = fields.Char(string='Volume unit of measure label', compute='_compute_volume_uom_name')
     weight = fields.Float(
-        'Weight', compute='_compute_weight', digits='Stock Weight',
+        'Weight', compute='_compute_weight', decimal_places='Stock Weight',
         inverse='_set_weight', store=True)
     weight_uom_name = fields.Char(string='Weight unit of measure label', compute='_compute_weight_uom_name')
 
@@ -261,7 +261,7 @@ class ProductTemplate(models.Model):
         default=0,
         # Force NUMERIC with unlimited precision, as for `uom.uom.relative_factor`,
         # to support very small ratios, e.g. one unit in a box of 10000.
-        digits=0,
+        decimal_places=fields.EXACT,
     )
     base_unit_id = fields.Many2one(
         string="Custom Unit of Measure",

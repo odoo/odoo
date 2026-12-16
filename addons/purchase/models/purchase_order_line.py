@@ -25,7 +25,7 @@ class PurchaseOrderLine(models.Model):
         string='Description', compute='_compute_price_unit_and_date_planned_and_name', store=True, readonly=False)
     label = fields.Text(string="Label", compute="_compute_label", inverse="_inverse_label")
     sequence = fields.Integer(string='Sequence', default=10)
-    product_qty = fields.Float(string='Quantity', digits='Product Unit', required=True)
+    product_qty = fields.Float(string='Quantity', decimal_places='Product Unit', required=True)
     product_uom_qty = fields.Float(string='Total Quantity', compute='_compute_product_uom_qty', store=True)
     date_planned = fields.Datetime(
         string='Expected Arrival', index=True,
@@ -72,29 +72,29 @@ class PurchaseOrderLine(models.Model):
     matched_invoice_count = fields.Integer(compute="_compute_matched_invoice_count", string='Matched Invoices Count')
 
     # Replace by invoiced Qty
-    qty_invoiced = fields.Float(compute='_compute_qty_invoiced', string="Billed Qty", digits='Product Unit', store=True)
+    qty_invoiced = fields.Float(compute='_compute_qty_invoiced', string="Billed Qty", decimal_places='Product Unit', store=True)
 
     qty_received_method = fields.Selection([('manual', 'Manual')], string="Received Qty Method", compute='_compute_qty_received_method', store=True,
         help="According to product configuration, the received quantity can be automatically computed by mechanism:\n"
              "  - Manual: the quantity is set manually on the line\n"
              "  - Stock Moves: the quantity comes from confirmed pickings\n")
-    qty_received = fields.Float("Received Qty", compute='_compute_qty_received', inverse='_inverse_qty_received', compute_sudo=True, store=True, digits='Product Unit')
-    qty_received_manual = fields.Float("Manual Received Qty", digits='Product Unit', copy=False)
+    qty_received = fields.Float("Received Qty", compute='_compute_qty_received', inverse='_inverse_qty_received', compute_sudo=True, store=True, decimal_places='Product Unit')
+    qty_received_manual = fields.Float("Manual Received Qty", decimal_places='Product Unit', copy=False)
     qty_to_invoice = fields.Float(compute='_compute_qty_invoiced', string='To Invoice Quantity', store=True, readonly=True,
-                                  digits='Product Unit')
-    qty_to_invoice_raw = fields.Float(compute='_compute_qty_to_invoice_raw', string='Not Invoiced Quantity', store=True, digits='Product Unit',
+                                  decimal_places='Product Unit')
+    qty_to_invoice_raw = fields.Float(compute='_compute_qty_to_invoice_raw', string='Not Invoiced Quantity', store=True, decimal_places='Product Unit',
                                   help="Ordered quantity not invoiced. This may or may not include quantities that won't be invoiced, depending on the product's Control Policy.")
 
     # Same than `qty_received` and `qty_to_invoice` but non-stored and depending of the context.
     qty_received_at_date = fields.Float(
         string="Received",
         compute='_compute_qty_received_at_date',
-        digits='Product Unit'
+        decimal_places='Product Unit',
     )
     qty_invoiced_at_date = fields.Float(
         string="Billed",
         compute='_compute_qty_invoiced_at_date',
-        digits='Product Unit'
+        decimal_places='Product Unit',
     )
 
     amount_to_invoice_at_date = fields.Float(string='Amount', compute='_compute_amount_to_invoice_at_date')

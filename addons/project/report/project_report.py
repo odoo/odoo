@@ -23,13 +23,13 @@ class ReportProjectTaskUser(models.Model):
     display_in_project = fields.Boolean(export_string_translation=False)
     project_id = fields.Many2one('project.project', string='Project', readonly=True)
     working_days_close = fields.Float(string='Working Days to Close',
-        digits=(16, 2), readonly=True, aggregator="avg")
+        decimal_places=2, readonly=True, aggregator="avg")
     working_days_open = fields.Float(string='Working Days to Assign',
-        digits=(16, 2), readonly=True, aggregator="avg")
-    delay_endings_days = fields.Float(string='Days to Deadline', digits=(16, 2), aggregator="avg", readonly=True)
+        decimal_places=2, readonly=True, aggregator="avg")
+    delay_endings_days = fields.Float(string='Days to Deadline', decimal_places=2, aggregator="avg", readonly=True)
     nbr = fields.Integer('# of Tasks', readonly=True)  # TDE FIXME master: rename into nbr_tasks
-    working_hours_open = fields.Float(string='Working Hours to Assign', digits=(16, 2), readonly=True, aggregator="avg")
-    working_hours_close = fields.Float(string='Working Hours to Close', digits=(16, 2), readonly=True, aggregator="avg")
+    working_hours_open = fields.Float(string='Working Hours to Assign', decimal_places=2, readonly=True, aggregator="avg")
+    working_hours_close = fields.Float(string='Working Hours to Close', decimal_places=2, readonly=True, aggregator="avg")
     rating_last_value = fields.Float('Last Rating (1-5)', aggregator="avg", readonly=True)
     rating_avg = fields.Float('Average Rating (1-5)', readonly=True, aggregator='avg')
     priority = fields.Selection([

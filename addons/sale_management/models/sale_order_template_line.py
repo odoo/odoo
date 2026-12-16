@@ -106,7 +106,7 @@ class SaleOrderTemplateLine(models.Model):
         precompute=True,
     )
     product_uom_qty = fields.Float(
-        string="Quantity", required=True, digits="Product Unit", default=1
+        string="Quantity", required=True, decimal_places="Product Unit", default=1,
     )
 
     display_type = fields.Selection(
@@ -125,7 +125,7 @@ class SaleOrderTemplateLine(models.Model):
     collapse_prices = fields.Boolean()
     section_qty = fields.Float(
         string="Section Quantity",
-        digits="Product Unit",
+        decimal_places="Product Unit",
         compute="_compute_section_qty",
         precompute=True,
         store=True,
@@ -141,9 +141,9 @@ class SaleOrderTemplateLine(models.Model):
     )
 
     # Technical fields which stores values for product SO line without product_id
-    discount = fields.Float(string="Discount (%)", digits="Discount")
+    discount = fields.Float(string="Discount (%)", decimal_places="Discount")
     price_unit = fields.Float(
-        string="Unit Price", digits="Product Price", min_display_digits="Product Price"
+        string="Unit Price", decimal_places="Product Price", min_display_digits="Product Price",
     )
     tax_ids = fields.Many2many(string="Taxes", comodel_name="account.tax", check_company=True)
     purchase_price = fields.Float(

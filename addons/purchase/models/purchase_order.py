@@ -181,7 +181,7 @@ class PurchaseOrder(models.Model):
     currency_rate = fields.Float(
         string="Currency Rate",
         compute='_compute_currency_rate',
-        digits=0,
+        decimal_places=fields.EXACT,
         store=True,
         precompute=True,
     )

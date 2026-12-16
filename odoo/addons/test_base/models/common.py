@@ -20,10 +20,11 @@ class TestOrmMixed(models.Model):
     # Numeric Fields
     integer = fields.Integer()
     float = fields.Float()
-    numeric = fields.Float(digits=(0, False))
-    number = fields.Float(digits=(0, 2))
+    numeric = fields.Float(decimal_places=0)
+    number = fields.Float(decimal_places=2)
     float_default = fields.Float(default=3.14)
-    float_precision = fields.Float(digits='ORM Precision')
+    float_precision = fields.Float(decimal_places='ORM Precision')
+    float_exact = fields.Float(decimal_places=fields.EXACT)
     monetary = fields.Monetary()
 
     # Reference Fields

@@ -8,7 +8,7 @@ from odoo import api, fields, models, _
 class PosOrder(models.Model):
     _inherit = 'pos.order'
 
-    currency_rate = fields.Float(compute='_compute_currency_rate', store=True, digits=0, readonly=True)
+    currency_rate = fields.Float(compute='_compute_currency_rate', store=True, decimal_places=fields.EXACT, readonly=True)
     crm_team_id = fields.Many2one('crm.team', string="Sales Team", ondelete="set null")
     sale_order_count = fields.Integer(string='Sale Order Count', compute='_count_sale_order', readonly=True, groups="sales_team.group_sale_salesman")
 

@@ -12,7 +12,7 @@ class ConsolidationRateMixin(models.AbstractModel):
         compute='_compute_consolidation_rate',
         compute_sql='_compute_sql_consolidation_rate',
         compute_sudo=True,
-        digits=0,
+        decimal_places=fields.EXACT,
         aggregator=None,
     )
     consolidation_currency_id = fields.Many2one(

@@ -356,7 +356,7 @@ class TestItEdiExport(TestItEdi):
             self._assert_export_invoice(credit_note, 'credit_note_negative_price.xml')
 
     def test_invoice_more_decimal_price_unit(self):
-        decimal_precision_name = self.env['account.move.line']._fields['price_unit']._digits
+        decimal_precision_name = self.env['account.move.line']._fields['price_unit']._decimal_places
         decimal_precision = self.env['decimal.precision'].search([('name', '=', decimal_precision_name)])
         decimal_precision.digits = 4
         invoice = self.env['account.move'].with_company(self.company).create({
