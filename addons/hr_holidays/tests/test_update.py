@@ -8,7 +8,7 @@ class TestUpdateTimeOff(TestUpdateEmployeesCommon):
     def test_employee_with_time_off_is_light_user(self):
         employee = self.env['hr.employee'].create({'name': 'On holiday'})
         before = self._count()
-        work_entry_type = self.env['hr.work.entry.type'].search([('requires_allocation', '=', False)], limit=1)
+        work_entry_type = self.env['hr.work.entry.type'].search([('requires_allocation', '=', False), ('pool_member_ids', '=', False)], limit=1)
         self.env['hr.leave'].with_context(leave_skip_state_check=True).create({
             'employee_id': employee.id,
             'work_entry_type_id': work_entry_type.id,
