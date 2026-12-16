@@ -135,7 +135,8 @@ class CalendarEvent(models.Model):
         # Edge case 2: when resetting an account, we must be able to erase the event's google_id.
         skip_event_permission = self.env.context.get('skip_event_permission', False)
         # Edge case 3: check if event is synchronizable in order to make sure the error is worth it.
-        is_synchronizable = self._check_values_to_sync(values)
+        # Changing the organizer moves the event to their calendar, as for a calendar change.
+        is_synchronizable = self._check_values_to_sync(values) or 'user_id' in values
         # Edge case 4: archiving an event should always be allowed.
         archiving = 'active' in values and not values['active']
         if google_sync_restart or skip_event_permission or not is_synchronizable or archiving:
