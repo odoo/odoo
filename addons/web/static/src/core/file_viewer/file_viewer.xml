@@ -5,6 +5,7 @@
         <div class="d-flex justify-content-center" t-att-class="{ 'modal modal-fullscreen': this.props.modal }">
             <div class="o-FileViewer flex-column align-items-center d-flex w-100 h-100" tabindex="0" t-custom-ref="autofocus" t-on-keydown.stop="(ev) => this.onKeydown(ev)">
                 <div class="o-FileViewer-header position-absolute top-0 d-flex w-100" t-on-click.stop="">
+<<<<<<< 1855951994c11c8ff0f684c724c221d9f19b5299
                     <div t-if="this.isViewable" class="d-flex align-items-center ms-4 me-2">
                         <i t-if="this.state.file.isImage" class="fa fa-picture-o" role="img" title="Image"/>
                         <i t-if="this.state.file.isPdf" class="fa fa-file-text" role="img" title="PDF file"/>
@@ -13,6 +14,23 @@
                     </div>
                     <div class="d-flex align-items-center ms-4 overflow-auto">
                         <span class="text-truncate" t-out="this.state.file.name"/>
+||||||| b93fe270bb6afff1276fc9e4a538c28ed6609682
+                    <div t-if="isViewable" class="d-flex align-items-center ms-4 me-2">
+                        <i t-if="state.file.isImage" class="fa fa-picture-o" role="img" title="Image"/>
+                        <i t-if="state.file.isPdf" class="fa fa-file-text" role="img" title="PDF file"/>
+                        <i t-if="state.file.isText" class="fa fa-file-text" role="img" title="Text file"/>
+                        <i t-if="state.file.isVideo" class="fa fa-video-camera" role="img" title="Video"/>
+                    </div>
+                    <div class="d-flex align-items-center ms-4 overflow-auto">
+                        <span class="text-truncate" t-out="state.file.name"/>
+=======
+                    <div class="d-flex align-items-center gap-2 ms-4 overflow-auto">
+                        <i t-if="state.file.isImage" class="fa fa-picture-o" role="img" title="Image"/>
+                        <i t-if="state.file.isPdf" class="fa fa-file-text" role="img" title="PDF file"/>
+                        <i t-if="state.file.isText" class="fa fa-file-text" role="img" title="Text file"/>
+                        <i t-if="state.file.isVideo" class="fa fa-video-camera" role="img" title="Video"/>
+                        <span class="text-truncate" t-out="state.file.name"/>
+>>>>>>> 15cf49d8fd85439a0f258325230f05f6658e8409
                     </div>
                     <div class="flex-grow-1"/>
                     <div class="o-FileViewer-download o-FileViewer-headerButton d-flex align-items-center px-3 cursor-pointer" role="button" title="Download" t-on-click.stop="this.onClickDownload">
