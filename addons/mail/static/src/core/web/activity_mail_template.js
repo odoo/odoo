@@ -1,6 +1,5 @@
-import { Component, t, usePlugin } from "@odoo/owl";
+import { Component, t, usePlugin, useProps } from "@odoo/owl";
 
-import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { ActionPlugin } from "@web/webclient/actions/action_plugin";
@@ -12,12 +11,16 @@ export class ActivityMailTemplate extends Component {
         super.setup();
         this.store = useService("mail.store");
         this.action = usePlugin(ActionPlugin);
-        this.props = usePropsPlus({
-            activity: propStatic(t.signal(t.instanceOf(this.store["mail.activity"]))),
-            onActivityChanged: propStatic(
-                t.function([t.instanceOf(this.store["mail.thread"])]).optional()
-            ),
-            onClickButtons: propStatic(t.function([]).optional(() => () => {})),
+        this.props = useProps({
+            activity: t.signal(t.instanceOf(this.store["mail.activity"])),
+            onActivityChanged: t
+                .function([t.instanceOf(this.store["mail.thread"])])
+                .optional()
+                .static(),
+            onClickButtons: t
+                .function([])
+                .optional(() => () => {})
+                .static(),
         });
     }
 

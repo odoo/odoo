@@ -2,10 +2,9 @@ import { useAttachmentUploader } from "@mail/core/common/attachment_uploader_hoo
 import { ActivityMailTemplate } from "@mail/core/web/activity_mail_template";
 import { ActivityMarkAsDone } from "@mail/core/web/activity_markasdone_popover";
 import { ActivityAssignPopover } from "@mail/core/web/activity_assign_popover";
-import { propComputed, propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 import { toggleFn } from "@mail/utils/common/signal";
 
-import { Component, computed, signal, t, usePlugin } from "@odoo/owl";
+import { Component, computed, signal, t, usePlugin, useProps } from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
@@ -21,11 +20,11 @@ export class ActivityListPopoverItem extends Component {
         super.setup();
         this.action = usePlugin(ActionPlugin);
         this.store = useService("mail.store");
-        this.props = usePropsPlus({
-            activity: propComputed(t.instanceOf(this.store["mail.activity"])),
-            onActivityChanged: propStatic(t.function([]).optional()),
-            onClickDoneAndScheduleNext: propStatic(t.function([]).optional()),
-            onClickEditActivityButton: propStatic(t.function([]).optional()),
+        this.props = useProps({
+            activity: t.signal(t.instanceOf(this.store["mail.activity"])),
+            onActivityChanged: t.function([]).optional().static(),
+            onClickDoneAndScheduleNext: t.function([]).optional().static(),
+            onClickEditActivityButton: t.function([]).optional().static(),
         });
         this.hasMarkDoneView = signal(false);
         this.toggleFn = toggleFn;

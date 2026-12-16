@@ -39773,7 +39773,7 @@ var HeaderResizeEditor = class extends OSComponent {
 	static template = "o-spreadsheet-HeaderResizeEditor";
 	static components = { Popover };
 	props = useProps({
-		target: types$1.signal(),
+		target: types$1.signal(types$1.any(), { settable: true }),
 		gridRect: types$1.Rect()
 	});
 	errorMessage = signal("");
@@ -42839,7 +42839,7 @@ const genericInputPropsDefinition = {
 	alwaysShowBorder: types$1.boolean().optional(),
 	selectContentOnFocus: types$1.boolean().optional(),
 	resetOnBlur: types$1.boolean().optional(),
-	ref: types$1.signal().optional()
+	ref: types$1.signal(types$1.any(), { settable: true }).optional()
 };
 var GenericInput = class extends Component {
 	props = useProps(genericInputPropsDefinition);

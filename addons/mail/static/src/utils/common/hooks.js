@@ -1,5 +1,4 @@
 import {
-    computed,
     onMounted,
     onPatched,
     onWillUnmount,
@@ -756,61 +755,6 @@ export class UseForwardRefsToParent {
 export function useForwardRefsToParent(propName, getRefIdFn, ref) {
     new UseForwardRefsToParent(propName, getRefIdFn, ref);
 }
-
-const PROP_COMPUTED_SYM = Symbol("propComputed");
-const PROP_STATIC_SYM = Symbol("propStatic");
-
-/**
- * Plain-value prop of a `usePropsPlus({...})` shape, read as a read-only signal that always exists,
- * even when the prop is optional. A prop change still renders the parent: prefer a signal prop.
- *
- * @template S
- * @param {S} shape shape of the plain value (e.g. `t.number()`)
- * @returns {import("@odoo/owl").Type<import("@odoo/owl").ReactiveValue<import("@odoo/owl").StripBrands<S>>>}
- */
-export function propComputed(shape) {
-    return /** @type {any} */ ({ [PROP_COMPUTED_SYM]: true, shape });
-}
-
-/**
- * Static prop of a `usePropsPlus({...})` shape, read with `useProps.static`: the parent must pass
- * the same value on every render (checked in dev mode), e.g. a signal whose inner value may change.
- *
- * @template S
- * @param {S} shape shape of the prop (e.g. `t.signal(t.number())`)
- * @returns {S}
- */
-export function propStatic(shape) {
-    return /** @type {S} */ ({ [PROP_STATIC_SYM]: true, shape });
-}
-
-/** @type {import("@odoo/owl").PropsFunction} */
-export const usePropsPlus = (shape) => {
-    const usePropsShape = {};
-    const computedShape = {};
-    const staticShape = {};
-    for (const [key, shapeItem] of Object.entries(shape)) {
-        if (shapeItem?.[PROP_COMPUTED_SYM]) {
-            computedShape[key] = shapeItem.shape;
-        } else if (shapeItem?.[PROP_STATIC_SYM]) {
-            staticShape[key] = shapeItem.shape;
-        } else {
-            usePropsShape[key] = shapeItem;
-        }
-    }
-    const result = useProps(usePropsShape);
-    if (Object.keys(computedShape).length) {
-        // separate call: the computed keys are not getters of `result`, so they can be assigned on it
-        const computedProps = useProps(computedShape);
-        for (const key of Object.keys(computedShape)) {
-            result[key] = computed(() => computedProps[key]);
-        }
-    }
-    for (const [key, shapeItem] of Object.entries(staticShape)) {
-        result[key] = useProps.static(key, shapeItem);
-    }
-    return result;
-};
 
 /**
  * Copies the getters of the props, which `Object.assign` would read once.

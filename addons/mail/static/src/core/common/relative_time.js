@@ -1,7 +1,6 @@
-import { propComputed, usePropsPlus } from "@mail/utils/common/hooks";
 import { computedUntilStale } from "@mail/utils/common/signal";
 
-import { Component, types, xml } from "@odoo/owl";
+import { Component, types, useProps, xml } from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
 
@@ -13,7 +12,7 @@ export class RelativeTime extends Component {
 
     setup() {
         super.setup();
-        this.props = usePropsPlus({ datetime: propComputed(types.instanceOf(luxon.DateTime)) });
+        this.props = useProps({ datetime: types.signal(types.instanceOf(luxon.DateTime)) });
         this.relativeTime = computedUntilStale(
             () => {
                 const delta = Date.now() - this.props.datetime().ts;

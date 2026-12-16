@@ -3,9 +3,8 @@ import { ActivityAssignPopover } from "@mail/core/web/activity_assign_popover";
 import { ActivityMailTemplate } from "@mail/core/web/activity_mail_template";
 import { ActivityMarkAsDone } from "@mail/core/web/activity_markasdone_popover";
 import { AvatarCard } from "@mail/core/web/avatar_card/avatar_card";
-import { propComputed, propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 
-import { Component, computed, t, usePlugin } from "@odoo/owl";
+import { Component, computed, t, usePlugin, useProps } from "@odoo/owl";
 
 import { CopyButton } from "@web/core/copy_button/copy_button";
 import { _t } from "@web/core/l10n/translation";
@@ -23,10 +22,10 @@ export class Activity extends Component {
         super.setup();
         this.action = usePlugin(ActionPlugin);
         this.store = useService("mail.store");
-        this.props = usePropsPlus({
-            activity: propComputed(t.instanceOf(this.store["mail.activity"])),
-            onActivityChanged: propStatic(t.function([])),
-            reloadParentView: propStatic(t.function([])),
+        this.props = useProps({
+            activity: t.signal(t.instanceOf(this.store["mail.activity"])),
+            onActivityChanged: t.function([]).static(),
+            reloadParentView: t.function([]).static(),
         });
         this.assignPopover = usePopover(ActivityAssignPopover, { position: "bottom" });
         this.markDonePopover = usePopover(ActivityMarkAsDone, { position: "right" });

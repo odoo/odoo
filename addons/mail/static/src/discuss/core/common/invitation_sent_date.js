@@ -1,6 +1,4 @@
-import { propComputed, usePropsPlus } from "@mail/utils/common/hooks";
-
-import { Component, types } from "@odoo/owl";
+import { Component, types, useProps } from "@odoo/owl";
 
 /** Tells how long ago the invitation of a channel member who has not joined yet was last sent. */
 export class InvitationSentDate extends Component {
@@ -8,8 +6,8 @@ export class InvitationSentDate extends Component {
 
     setup() {
         super.setup();
-        this.props = usePropsPlus({
-            datetime: propComputed(types.instanceOf(luxon.DateTime)),
+        this.props = useProps({
+            datetime: types.signal(types.instanceOf(luxon.DateTime)),
         });
     }
 

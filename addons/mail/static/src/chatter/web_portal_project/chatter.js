@@ -1,10 +1,18 @@
 import { Composer } from "@mail/core/common/composer";
 import { Thread } from "@mail/core/common/thread";
 import { MessageHighlightPlugin } from "@mail/core/common/message_highlight_plugin";
-import { propComputed, usePropsPlus } from "@mail/utils/common/hooks";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
-import { Component, onMounted, providePlugins, proxy, signal, t, useOnChange } from "@odoo/owl";
+import {
+    Component,
+    onMounted,
+    providePlugins,
+    proxy,
+    signal,
+    t,
+    useOnChange,
+    useProps,
+} from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
 import { router } from "@web/core/browser/router";
@@ -17,11 +25,11 @@ export class Chatter extends Component {
 
     setup() {
         this.store = useService("mail.store");
-        this.props = usePropsPlus({
-            composer: propComputed(t.boolean().optional(true)),
-            threadId: propComputed(t.or([t.number(), t.literal(false)]).optional(false)),
-            threadModel: propComputed(t.string()),
-            twoColumns: propComputed(t.boolean().optional(false)),
+        this.props = useProps({
+            composer: t.signal(t.boolean()).optional(true),
+            threadId: t.signal(t.or([t.number(), t.literal(false)])).optional(false),
+            threadModel: t.signal(t.string()),
+            twoColumns: t.signal(t.boolean()).optional(false),
         });
         this.thread = signal(null, {
             type: t.instanceOf(this.store["mail.thread"]),
