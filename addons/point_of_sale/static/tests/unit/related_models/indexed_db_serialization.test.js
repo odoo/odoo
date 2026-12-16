@@ -27,14 +27,14 @@ test("newly created record", async () => {
         expect(result.lines.length).toBe(2);
         expect(result.lines[0]).toBe(line1.id);
         expect(result.lines[1]).toBe(line2.id);
-        expect(result[SERIALIZED_UI_STATE_PROP]).toBeEmpty();
+        expect(JSON.parse(result[SERIALIZED_UI_STATE_PROP])).toEqual({ _dirty: true });
     }
 
     {
         const result = line1.serializeForIndexedDB();
         expect(result.id).toBe(line1.id);
         expect(result.qty).toBe(1);
-        expect(result[SERIALIZED_UI_STATE_PROP]).toBeEmpty();
+        expect(JSON.parse(result[SERIALIZED_UI_STATE_PROP])).toEqual({ _dirty: true });
     }
 });
 

@@ -1573,3 +1573,36 @@ describe("pos_store.js", () => {
         }
     });
 });
+
+describe("offline queue", () => {
+    test("the dirty flag is restored with the UI state, also for records without one", async () => {
+        const store = await setupPosEnv();
+        const order = await getFilledOrder(store);
+        const dirtyState = order.serializeState();
+        order.unmarkDirty();
+        const cleanState = order.serializeState();
+
+        order.restoreState(cleanState);
+        expect(order.isDirty()).toBe(false);
+        order.restoreState(dirtyState);
+        expect(order.isDirty()).toBe(true);
+        expect("_dirty" in order.uiState).toBe(false);
+
+        // Known by the server, changed locally
+        const customValue = store.models["product.attribute.custom.value"].create({
+            id: 9999,
+            custom_value: "Engraving",
+            pos_order_line_id: order.lines[0],
+        });
+        expect(customValue.uiState).toBe(undefined);
+        customValue.markDirty();
+        const storedCustomValue = customValue.serializeForIndexedDB();
+
+        customValue.delete();
+        const restoredCustomValue = store.models.loadConnectedData({
+            "product.attribute.custom.value": [storedCustomValue],
+        })["product.attribute.custom.value"][0];
+
+        expect(restoredCustomValue.isDirty()).toBe(true);
+    });
+});
