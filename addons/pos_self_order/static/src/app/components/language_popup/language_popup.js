@@ -1,5 +1,5 @@
 import { Component, useProps, t } from "@odoo/owl";
-import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
+import { useSelfOrder } from "@pos_self_order/app/hooks/use_self_order";
 import { cookie } from "@web/core/browser/cookie";
 
 export class LanguagePopup extends Component {

@@ -2,7 +2,7 @@ import { Component, useProps, usePlugin, t } from "@odoo/owl";
 import { ProductTemplate } from "@point_of_sale/app/models/product_template";
 import { ProductProduct } from "@point_of_sale/app/models/product_product";
 import { IntervalPlugin } from "@point_of_sale/app/plugins/interval_plugin";
-import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
+import { useSelfOrder } from "@pos_self_order/app/hooks/use_self_order";
 import { flyToCart } from "@pos_self_order/app/utils/ui_animations";
 import { formatProductName } from "@pos_self_order/app/utils";
 import { ProductInfoPopup } from "../product_info_popup/product_info_popup";
@@ -30,6 +30,10 @@ export class ProductCard extends Component {
 
     get isProductAvailable() {
         return this.selfOrder.isProductAvailable(this.props.product);
+    }
+
+    get isProductSnoozed() {
+        return this.selfOrder.isProductSnoozed(this.props.product);
     }
 
     get productTmpl() {

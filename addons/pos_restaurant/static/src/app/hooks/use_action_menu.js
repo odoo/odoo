@@ -22,7 +22,7 @@ export function useActionMenu(actionMenuRef, containerRef, getTarget, onPosition
         }
     }
 
-    function getRotatedCorners(floorElement, centerX, centerY, targetRect) {
+    function getRotatedCorners(floorElement, centerX, centerY) {
         const actualWidth = floorElement.width * floorElement.scale;
         const actualHeight = floorElement.height * floorElement.scale;
         const radians = ((floorElement.rotation || 0) * Math.PI) / 180;
@@ -147,9 +147,7 @@ export function useActionMenu(actionMenuRef, containerRef, getTarget, onPosition
         };
 
         const useCorners = shouldUseCornerPositioning(floorElement.rotation);
-        const corners = useCorners
-            ? getRotatedCorners(floorElement, centerX, centerY, targetRect)
-            : null;
+        const corners = useCorners ? getRotatedCorners(floorElement, centerX, centerY) : null;
 
         const positions = createPositions(
             menuRect,

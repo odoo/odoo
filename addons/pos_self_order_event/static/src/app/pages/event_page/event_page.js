@@ -1,13 +1,13 @@
 import { Component, proxy, useProps, t, signal } from "@odoo/owl";
 import { Stepper } from "@pos_self_order/app/components/combo_stepper/combo_stepper";
-import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
-import { useScrollShadow } from "@pos_self_order/app/utils/scroll_shadow_hook";
+import { useSelfOrder } from "@pos_self_order/app/hooks/use_self_order";
+import { useScrollShadow } from "@pos_self_order/app/hooks/use_scroll_shadow";
 import { isValidEmail, isValidPhone } from "@point_of_sale/utils";
 import { useService } from "@web/core/utils/hooks";
 import { rpc } from "@web/core/network/rpc";
 import { _t } from "@web/core/l10n/translation";
 import { range } from "@web/core/utils/numbers";
-import { useStickyTitleObserver } from "@pos_self_order/app/utils/sticky_title_observer";
+import { useStickyTitleObserver } from "@pos_self_order/app/hooks/use_sticky_title_observer";
 
 export class EventPage extends Component {
     static template = "pos_self_order_event.EventPage";

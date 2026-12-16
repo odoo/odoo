@@ -1,5 +1,5 @@
 import { test, describe, expect } from "@odoo/hoot";
-import { useDraggableScroll } from "@pos_self_order/app/utils/scroll_dnd_hook";
+import { useDraggableScroll } from "@pos_self_order/app/hooks/use_draggable_scroll";
 import { Component, signal, xml } from "@odoo/owl";
 import { mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { setupSelfPosEnv } from "../utils";

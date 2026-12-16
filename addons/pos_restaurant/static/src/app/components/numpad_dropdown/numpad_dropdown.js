@@ -1,6 +1,6 @@
 import { Component, proxy, t, usePlugin, useProps } from "@odoo/owl";
 import { PosNumberBufferPlugin } from "@point_of_sale/app/plugins/pos_number_buffer_plugin";
-import { usePos } from "@point_of_sale/app/hooks/pos_hook";
+import { usePos } from "@point_of_sale/app/hooks/use_pos";
 import { SIZES, utils } from "@web/core/ui/ui_utils";
 import {
     getButtons,

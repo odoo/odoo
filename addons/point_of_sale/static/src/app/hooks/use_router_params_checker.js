@@ -1,5 +1,5 @@
 import { registry } from "@web/core/registry";
-import { usePos } from "./pos_hook";
+import { usePos } from "./use_pos";
 import { PosRouterPlugin } from "../plugins/pos_router_plugin";
 import { usePlugin } from "@odoo/owl";
 

@@ -1,5 +1,5 @@
 import { Component, proxy, signal, useListener, useProps, t } from "@odoo/owl";
-import { useScrollShadow } from "../../utils/scroll_shadow_hook";
+import { useScrollShadow } from "@pos_self_order/app/hooks/use_scroll_shadow";
 import { ProductTemplate } from "@point_of_sale/app/models/product_template";
 import { ProductProduct } from "@point_of_sale/app/models/product_product";
 export class ProductInfoPopup extends Component {

@@ -41,7 +41,7 @@ export function useDraggableScroll(scrollContainerRef, options = {}) {
         scrollEl.scrollLeft = scrollLeft - walk;
     };
 
-    const onMouseUp = (e) => {
+    const onMouseUp = () => {
         if (!isDragging) {
             return;
         }

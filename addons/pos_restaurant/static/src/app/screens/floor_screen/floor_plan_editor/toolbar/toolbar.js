@@ -1,5 +1,5 @@
 import { Component, useProps, t } from "@odoo/owl";
-import { useFloorPlanStore } from "@pos_restaurant/app/hooks/floor_plan_hook";
+import { useFloorPlanStore } from "@pos_restaurant/app/hooks/use_floor_plan_store";
 import { AddTablePopup } from "@pos_restaurant/app/screens/floor_screen/floor_plan_editor/add_table_popup/add_table_popup";
 import { AddDecorPopup } from "@pos_restaurant/app/screens/floor_screen/floor_plan_editor/add_decor_popup/add_decor_popup";
 import { Dropdown } from "@web/core/dropdown/dropdown";

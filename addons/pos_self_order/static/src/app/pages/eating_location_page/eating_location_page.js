@@ -1,7 +1,7 @@
 import { Component, signal } from "@odoo/owl";
-import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
+import { useSelfOrder } from "@pos_self_order/app/hooks/use_self_order";
 import { useService } from "@web/core/utils/hooks";
-import { useScrollShadow } from "../../utils/scroll_shadow_hook";
+import { useScrollShadow } from "@pos_self_order/app/hooks/use_scroll_shadow";
 import { SIZES } from "@web/core/ui/ui_utils";
 
 export class EatingLocationPage extends Component {

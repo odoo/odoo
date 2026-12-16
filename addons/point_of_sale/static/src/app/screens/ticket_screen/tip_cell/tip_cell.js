@@ -1,7 +1,7 @@
 import { useAutofocus } from "@web/core/utils/hooks";
 import { Component, proxy, useProps, t, signal } from "@odoo/owl";
 import { PosOrder } from "@point_of_sale/app/models/pos_order";
-import { usePos } from "@point_of_sale/app/hooks/pos_hook";
+import { usePos } from "@point_of_sale/app/hooks/use_pos";
 
 export class TipCell extends Component {
     static template = "point_of_sale.TipCell";

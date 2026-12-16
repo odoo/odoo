@@ -5,7 +5,7 @@ import { user } from "@web/core/user";
 import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 import { ORM } from "@web/core/orm_plugin";
 import { ActionPlugin } from "@web/webclient/actions/action_plugin";
-import { useTrackedAsync } from "@point_of_sale/app/hooks/hooks";
+import { useTrackedAsync } from "@point_of_sale/app/hooks/use_tracked_async";
 import { _t } from "@web/core/l10n/translation";
 
 async function updatePosKanbanViewState(orm, stateObj) {
