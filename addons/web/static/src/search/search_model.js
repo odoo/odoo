@@ -1454,6 +1454,8 @@ export class SearchModel extends EventBus {
                             this._reset();
                             this.trigger("update");
                         },
+                        validate: (cachedValue) =>
+                            this._isCachedCategoryValid(category, cachedValue),
                     })
                     .call(this.resModel, "search_panel_select_range", [category.fieldName], {
                         category_domain: this._getCategoryDomain(category.id),
@@ -1468,6 +1470,18 @@ export class SearchModel extends EventBus {
                 this._createCategoryTree(category.id, result);
             })
         );
+    }
+
+    /**
+     * Returns whether the cached values of a category can be used while they are
+     * fetched from the server.
+     * @param {Category} _category
+     * @param {Object} _cachedValue cached result of search_panel_select_range (must not be
+     *  mutated)
+     * @returns {boolean}
+     */
+    _isCachedCategoryValid(_category, _cachedValue) {
+        return true;
     }
 
     /**
