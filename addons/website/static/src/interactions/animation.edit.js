@@ -1,21 +1,42 @@
 import { Animation } from "./animation";
 import { registry } from "@web/core/registry";
 
+const changedAnimationEls = new WeakSet();
+
 const AnimationEdit = (I) =>
     class extends I {
+        setup() {
+            super.setup();
+            // An added or changed animation is played, to preview it. Any other
+            // "On Appearance" one is shown in its final state, so that the user
+            // does not wait for its content to appear.
+            const hasPendingPreview = this.services.website_edit.callShared(
+                "animateOption",
+                "consumePendingAnimationPreview",
+                this.el
+            );
+            const isAnimationChanged = changedAnimationEls.delete(this.el);
+            const isInClosedDropdown =
+                !!this.el.closest(".dropdown") && !this.el.closest(".dropdown-menu.show");
+            this.isAnimated =
+                isInClosedDropdown ||
+                !(hasPendingPreview || isAnimationChanged || this.isAnimateOnScroll);
+        }
+
         start() {
+            if (this.isAnimated) {
+                return;
+            }
             if (!this.el.closest(".dropdown")) {
                 return super.start();
             }
             // Outside edit mode, animations inside dropdowns are not played by
             // this interaction. In edit mode, play the animation when the
-            // dropdown is open so that changing an animation option previews
-            // it (e.g. inside a mega menu).
-            if (this.el.closest(".dropdown-menu.show")) {
-                this.resetAnimation();
-                this.updateContent();
-                this.startAnimation();
-            }
+            // dropdown is already open, so that changing an option previews it
+            // (e.g. inside a mega menu).
+            this.resetAnimation();
+            this.updateContent();
+            this.startAnimation();
         }
 
         shouldStop() {
@@ -28,7 +49,16 @@ const AnimationEdit = (I) =>
                 // refreshed, so wait for the refresh to end.
                 this.waitForTimeout(this.scrollWebsiteAnimate, 0);
             }
+            if (shouldStop && this.el.isConnected) {
+                changedAnimationEls.add(this.el);
+            }
             return shouldStop;
+        }
+
+        scrollWebsiteAnimate() {
+            if (!this.isAnimated) {
+                return super.scrollWebsiteAnimate();
+            }
         }
 
         destroy() {

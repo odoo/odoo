@@ -23,6 +23,8 @@ import { applyFunDependOnSelectorAndExclude } from "@html_builder/plugins/utils"
  * @typedef {((el: HTMLElement) => Promise<boolean>)[]} hover_effect_allowed_predicates
  */
 
+const pendingAnimationPreviewEls = new WeakSet();
+
 export class AnimateOptionPlugin extends Plugin {
     static id = "animateOption";
     static dependencies = ["dom", "history", "selection", "split", "properties"];
@@ -32,6 +34,7 @@ export class AnimateOptionPlugin extends Plugin {
         "hasAnimationEffect",
         "canHaveHoverEffect",
         "canHaveScrollEffect",
+        "consumePendingAnimationPreview",
     ]);
     /** @type {import("plugins").WebsiteResources} */
     resources = {
@@ -85,6 +88,10 @@ export class AnimateOptionPlugin extends Plugin {
 
     canHaveScrollEffect(el) {
         return this.dependencies.properties.get(el, "scrollEffect", true);
+    }
+
+    consumePendingAnimationPreview(el) {
+        return pendingAnimationPreviewEls.delete(el);
     }
 
     async canHaveHoverEffect(el) {
@@ -331,6 +338,7 @@ export class AnimateOptionPlugin extends Plugin {
             }
             span.classList.add("o_animated_text", "o_animate_preview");
             span.classList.add("o_animate", "o_anim_fade_in"); // default animation
+            pendingAnimationPreviewEls.add(span);
             animatedTextEls.push(span);
         }
 
@@ -502,6 +510,7 @@ export class SetAnimationModeAction extends BuilderAction {
         // Prevent adding fade-in when another animation class is already present.
         if (this.animationWithFadein.includes(effectName) && !hasAnimationEffect(editingElement)) {
             editingElement.classList.add("o_anim_fade_in");
+            pendingAnimationPreviewEls.add(editingElement);
         }
         if (effectName === "onHover") {
             // Use getResource instead of this.dependencies as imageHover is not
