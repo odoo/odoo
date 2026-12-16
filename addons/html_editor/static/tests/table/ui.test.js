@@ -250,6 +250,29 @@ test("should show the table UI menus when hovering a list inside a table cell", 
     await expectElementCount(".o-we-table-menu", 2);
 });
 
+test.tags("desktop");
+test("should keep the table UI menus when hovering the move widget of a list item", async () => {
+    const { el } = await setupEditor(`
+        <table>
+            <tbody>
+                <tr>
+                    <td>
+                        <ul><li>1</li><li>2</li><li>3</li></ul>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    `);
+
+    await hover(el.querySelector("li"));
+    await expectElementCount(".o-we-table-menu", 2);
+    await expectElementCount(".oe-sidewidget-move", 1);
+
+    await hover(".oe-sidewidget-move");
+    await animationFrame();
+    await expectElementCount(".o-we-table-menu", 2);
+});
+
 test("list of table commands in first column", async () => {
     const { el } = await setupEditor(`
         <p><br></p>
