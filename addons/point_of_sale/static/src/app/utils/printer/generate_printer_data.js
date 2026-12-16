@@ -202,11 +202,13 @@ export class GeneratePrinterData {
     }
 
     generatePaymentData() {
-        return this.order.payment_ids.map((line) => ({
-            ...line.raw,
-            payment_method_data: { name: line.payment_method_id?.name || "" },
-            amount: this.formatCurrency(line.amount),
-        }));
+        return this.order.payment_ids
+            .filter((line) => !line.is_change)
+            .map((line) => ({
+                ...line.raw,
+                payment_method_data: { name: line.payment_method_id?.name || "" },
+                amount: this.formatCurrency(line.amount),
+            }));
     }
 
     generateReceiptData() {
@@ -216,6 +218,7 @@ export class GeneratePrinterData {
         const useQrCode =
             company.point_of_sale_ticket_portal_url_display_mode !== "url" && this.order.finalized;
         const useTips = this.config.set_tip_after_payment && this.order.displayPrice > 0;
+        const change = Math.abs(this.order.change);
         const tipsConfiguration = {
             15: this.formatCurrency(this.order.displayPrice * 0.15),
             20: this.formatCurrency(this.order.displayPrice * 0.2),
@@ -252,6 +255,7 @@ export class GeneratePrinterData {
                 cashier_name: this.order.getCashierName(),
                 formated_date_order: this.order.formatDateOrTime("date_order", "datetime"),
                 formated_shipping_date: this.order.formatDateOrTime("shipping_date", "date"),
+                change_amount: change ? this.formatCurrency(change) : false,
             },
         };
     }
