@@ -343,6 +343,10 @@ export class Message extends Record {
         );
     }
 
+    get isBodyCollapsible() {
+        return this.message_type === "comment" && (Boolean(this.thread?.channel) || this.isNote);
+    }
+
     get isNotification() {
         return this.message_type === "notification" && this.thread?.channel;
     }

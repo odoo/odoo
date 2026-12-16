@@ -92,6 +92,27 @@ test("Start edition on click edit", async () => {
     await waitForNone(".o-mail-Message .o-mail-Composer-html");
 });
 
+test("long message is collapsed with read more", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "general" });
+    pyEnv["mail.message"].create([
+        {
+            body: Array.from({ length: 20 }, (_, i) => `line ${i}`).join("<br>"),
+            model: "discuss.channel",
+            res_id: channelId,
+            message_type: "comment",
+        },
+        { body: "short", model: "discuss.channel", res_id: channelId, message_type: "comment" },
+    ]);
+    await start();
+    await openDiscuss(channelId);
+    await mailContains(".o-mail-Message-richBody.o_line_clamp", { count: 2 });
+    await click(".o-mail-Message-readMore:text('Read More')");
+    await mailContains(".o-mail-Message-richBody.o_line_clamp", { count: 1 });
+    await click(".o-mail-Message-readMore:text('Show Less')");
+    await mailContains(".o-mail-Message-richBody.o_line_clamp", { count: 2 });
+});
+
 test("edit a message with styling keeps the styling", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({
