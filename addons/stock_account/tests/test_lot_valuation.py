@@ -4,7 +4,7 @@ from freezegun import freeze_time
 from odoo.addons.stock_account.tests.common import TestStockValuationCommon
 from odoo import fields
 from odoo.exceptions import UserError
-from odoo.tests import users
+from odoo.tests import Form, users
 from odoo import Command
 
 
@@ -807,3 +807,16 @@ class TestLotValuation(TestStockValuationCommon):
               {'value': 10},
               {'value': 105},
         ])
+
+    def test_lot_form_avco_valuation(self):
+        """ Creating or editing a lot in its form computes the valuation on a new record. """
+        self._make_in_move(self.product, 10, 5, lot_ids=[self.lot1])
+        with Form(self.lot1) as lot_form:
+            lot_form.product_id = self.product
+        self.assertEqual(self.lot1.total_value, 50)
+
+        with Form(self.env['stock.lot']) as lot_form:
+            lot_form.product_id = self.product
+            lot_form.name = 'lot4'
+        self.assertEqual(lot_form.record.standard_price, 5)
+        self.assertEqual(lot_form.record.total_value, 0)
