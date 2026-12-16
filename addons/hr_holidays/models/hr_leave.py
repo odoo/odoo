@@ -883,7 +883,8 @@ class HrLeave(models.Model):
         Factored out of ``_compute_duration`` so it can be called or overridden without
         triggering the computes depending on ``number_of_days``/``number_of_hours``. The hours
         are the working hours of the schedule within ``[date_from, date_to]``, minus the absence
-        leaves: public holidays (unless the type has ``include_public_holidays_in_duration``) and
+        leaves: public holidays (unless the type has ``include_public_holidays_in_duration`` or
+        the schedule is flexible, which has no expected days for them to apply on) and
         the other validated absences of the employee, but not the leave itself nor its time rule
         source. Then:
 
@@ -926,17 +927,27 @@ class HrLeave(models.Model):
             domain = Domain.AND([domain, additional_domain])
         # Requests allowed on top keep their duration over employee absences.
         # Public holidays still follow include_public_holidays_in_duration.
+
+        def get_leave_domain(calendar, allow_request_on_top):
+            leave_domain = Domain(domain)
+            if allow_request_on_top:
+                leave_domain &= Domain('holiday_id', '=', False)
+            # undefined schedule has no expected days -> the public holidays do not shorten its time off
+            if calendar and calendar._is_flexible():
+                leave_domain &= Domain('resource_id', '!=', False)
+            return leave_domain
+
         # Precompute values in batch for performance purposes
         work_time_per_day_mapped = {
             (date_from, date_to, include_public_holidays_in_duration, calendar, allow_request_on_top): employees.with_context(
                     compute_leaves=not include_public_holidays_in_duration)._list_work_time_per_day(
-                        date_from, date_to, domain=Domain.AND([domain, [('holiday_id', '=', False)]]) if allow_request_on_top else domain, calendar=calendar)
+                        date_from, date_to, domain=get_leave_domain(calendar, allow_request_on_top), calendar=calendar)
             for (date_from, date_to, include_public_holidays_in_duration, calendar, allow_request_on_top), employees in employees_by_dates_calendar.items()
         }
         work_days_data_mapped = {
             (date_from, date_to, include_public_holidays_in_duration, calendar, allow_request_on_top): employees._get_work_days_data_batch(
                 date_from, date_to, compute_leaves=not include_public_holidays_in_duration,
-                domain=Domain.AND([domain, [('holiday_id', '=', False)]]) if allow_request_on_top else domain, calendar=calendar)
+                domain=get_leave_domain(calendar, allow_request_on_top), calendar=calendar)
             for (date_from, date_to, include_public_holidays_in_duration, calendar, allow_request_on_top), employees in employees_by_dates_calendar.items()
         }
 
@@ -980,7 +991,7 @@ class HrLeave(models.Model):
                 day_start, day_end = leave.employee_id.sudo()._get_hours_for_date(start_date, count_non_working_days=True)
 
                 if leave.work_entry_type_request_unit == 'day':
-                    if include_public:
+                    if include_public or (calendar and calendar._is_flexible()):
                         days = (end_date - start_date).days + 1
                     else:
                         filtered_public_holiday = public_holidays.filtered(lambda h:
@@ -1041,36 +1052,16 @@ class HrLeave(models.Model):
             # For flexible employees, if it's a single day leave, we force it to the real duration since the virtual intervals might not match reality on that day, especially for custom hours
             # sudo as is_flexible is on version model and employee does not have access to it.
             elif calendar._is_fully_flexible() or (calendar._is_flexible() and leave.request_date_to == leave.request_date_from):
-                # Only subtract public holidays if the leave type does NOT include public holidays in duration.
-                # When include_public_holidays_in_duration is True ("Public Holiday Included" enabled),
-                # the leave should count the full day even if it falls on a public holiday.
-                filtered_public_holidays = public_holidays.filtered(lambda h:
-                    (h.calendar_id == calendar or not h.calendar_id) and
-                    h.company_id == leave.company_id
-                ) if not leave.work_entry_type_id.include_public_holidays_in_duration else self.env['resource.calendar.leaves']
-                hours = leave._subtract_public_holidays(filtered_public_holidays)
+                # an undefined schedule has no expected days -> public holidays do not shorten its time off
+                hours = (leave.date_to - leave.date_from).total_seconds() / 3600
                 # without hours per day the window covers the whole day, count at most the average hours of a day instead
                 average_day_hours = 0
                 if calendar._is_flexible() and not calendar._is_fully_flexible() and not calendar.hours_per_day:
                     average_day_hours = calendar.hours_per_week / 7
                 if leave.work_entry_type_request_unit != 'hour':
-                    # days of the request that are not public holidays, in the timezone of the employee
-                    tz = ZoneInfo(leave.employee_id.sudo()._get_tz())
-                    off_dates = {
-                        leave.request_date_from + timedelta(days=day)
-                        for day in range((leave.request_date_to - leave.request_date_from).days + 1)
-                    }
-                    for ph in filtered_public_holidays:
-                        ph_start = ph.date_from.replace(tzinfo=UTC).astimezone(tz).date()
-                        ph_end = ph.date_to.replace(tzinfo=UTC).astimezone(tz).date()
-                        off_dates.difference_update(
-                            ph_start + timedelta(days=day) for day in range((ph_end - ph_start).days + 1)
-                        )
-                    days = len(off_dates)
-                    # a half day is only off half a day, unless it is a public holiday (not counted at all)
-                    if leave._is_half_day() and leave.request_date_from in off_dates:
+                    days = (leave.request_date_to - leave.request_date_from).days + 1
+                    if leave._is_half_day():
                         days -= 0.5
-                    days = max(0, days)
                     if average_day_hours:
                         hours = days * average_day_hours
                 elif calendar._is_fully_flexible() or not calendar.hours_per_day:
@@ -3032,6 +3023,8 @@ class HrLeave(models.Model):
             domain = [('count_as', '=', 'absence'),
                       ('company_id', 'in', self.env.companies.ids + self.env.context.get('allowed_company_ids', [])),
                       '|', ('holiday_id', '=', False), ('holiday_id', '!=', self.id)]
+            if self.resource_calendar_id and self.resource_calendar_id._is_flexible():
+                domain.append(('resource_id', '!=', False))
             work_intervals = self.resource_calendar_id._work_intervals_batch(
                 self.date_from.astimezone(UTC), self.date_to.astimezone(UTC), resources_per_tz=self.employee_id.resource_id._get_resources_per_tz(),
                 domain=domain, compute_leaves=not self.work_entry_type_id.include_public_holidays_in_duration,

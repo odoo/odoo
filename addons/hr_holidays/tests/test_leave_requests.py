@@ -1870,7 +1870,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             'request_date_from': date(2022, 3, 10),
             'request_date_to': date(2022, 3, 12),
         })
-        self.assertEqual(leave.number_of_days, 2)
+        self.assertEqual(leave.number_of_days, 3)
 
     def test_get_default_work_entry_type(self):
         # Description: If the user is applying for leave from the calendar dashboard and has selected a duration in weeks or days.
@@ -1919,12 +1919,13 @@ class TestLeaveRequests(TestHrHolidaysCommon):
     def test_leave_duration_on_public_holiday_with_flexible_request(self):
         """
             Test the cases with flexible request and having no calendar in public holidays
-            Scenarios covered:
-            - Leave fully on a public holiday: duration should be 0.
-            - Leave partially overlapping with a multi-day public holiday: only working days should count.
-            - Leave fully outside any public holidays: all days should count.
-            - Single-day leave that falls entirely on a public holiday: duration should be 0.
-            - Leave starting before and ending during a public holiday: only non-overlapping portion counts.
+            An undefined schedule has no expected days for the public holidays to apply on, so they never shorten
+            the time off. Scenarios covered:
+            - Leave fully on a public holiday: the day counts.
+            - Leave partially overlapping with a multi-day public holiday: all days count.
+            - Leave fully outside any public holidays: all days count.
+            - Single-day leave that falls entirely on a public holiday: the day counts.
+            - Leave starting before and ending during a public holiday: all days count.
         """
         calendar_flexible = self.calendar_flexible_56_8
         self.employee_emp.write({
@@ -1981,7 +1982,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             }
             for data in leave_data
         ])
-        expected_days_list = [0, 1, 3, 0, 1]
+        expected_days_list = [1, 3, 3, 1, 3]
         for leave, expected_days, data in zip(leaves, expected_days_list, leave_data):
             self.assertEqual(
                 leave.number_of_days,
