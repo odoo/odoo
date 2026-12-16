@@ -436,10 +436,10 @@ class ResGroups(models.Model):
         self.ensure_one()
         return {
             'name': self.env._('Users and implied users of %(group)s', group=self.display_name),
-            'view_mode': 'list,form',
             'res_model': 'res.users',
             'type': 'ir.actions.act_window',
-            'context': {'create': False, 'delete': False, 'form_view_ref': 'base.view_users_form'},
+            'views': [(False, 'list'), (self.env.ref('base.view_users_form').id, 'form')],
+            'context': {'create': False, 'delete': False},
             'domain': [('all_group_ids', 'in', self.ids)],
             'target': 'current',
         }
