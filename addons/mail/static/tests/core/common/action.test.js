@@ -10,18 +10,6 @@ import { useService } from "@web/core/utils/hooks";
 describe.current.tags("desktop");
 defineMailModels();
 
-test("store is correctly set on actions", async () => {
-    const storeSym = Symbol("STORE");
-    const ownerSym = Symbol("COMPONENT");
-    const action = new Action({
-        owner: ownerSym,
-        id: "test",
-        definition: {},
-        store: storeSym,
-    });
-    expect(action.store).toBe(storeSym);
-});
-
 test("actions available offline are tagged in default inline and dropdown actions", async () => {
     await start();
     class Parent extends Component {
@@ -35,13 +23,11 @@ test("actions available offline are tagged in default inline and dropdown action
             const store = useService("mail.store");
             this.actions = signal([
                 new Action({
-                    owner: this,
                     id: "offline",
                     definition: { availableOffline: true, icon: "close", name: "Offline" },
                     store,
                 }),
                 new Action({
-                    owner: this,
                     id: "online",
                     definition: { icon: "edit", name: "Online" },
                     store,
