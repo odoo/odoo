@@ -3705,3 +3705,37 @@ test("search panel with sample data", async () => {
     await getService("action").switchView("list");
     expect(`.o_search_panel_filter_value:eq(0) input`).toHaveStyle({ "pointer-events": "auto" });
 });
+
+test("save search is displayed when the search panel adds a filter on top of a favorite", async () => {
+    await mountWithSearch(TestComponent, {
+        resModel: "partner",
+        searchViewId: false,
+        irFilters: [
+            {
+                context: "{}",
+                domain: "[('bar', '=', true)]",
+                id: 7,
+                is_default: true,
+                name: "My favorite",
+                sort: "[]",
+                user_ids: [2],
+            },
+        ],
+    });
+    await toggleSearchBarMenu();
+    expect(`.o_favorite_menu`).toHaveCount(1);
+    expect(`.o_favorite_menu .o_add_favorite`).toHaveCount(0);
+
+    await contains(queryAll`.o_search_panel_category_value header`[1]).click();
+    await toggleSearchBarMenu();
+    expect(`.o_favorite_menu .o_add_favorite`).toHaveCount(1);
+
+    await contains(queryAll`.o_search_panel_category_value header`[0]).click();
+    await toggleSearchBarMenu();
+    expect(`.o_favorite_menu`).toHaveCount(1);
+    expect(`.o_favorite_menu .o_add_favorite`).toHaveCount(0);
+
+    await contains(`.o_search_panel_filter_value input`).click();
+    await toggleSearchBarMenu();
+    expect(`.o_favorite_menu .o_add_favorite`).toHaveCount(1);
+});

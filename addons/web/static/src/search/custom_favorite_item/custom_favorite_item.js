@@ -2,6 +2,7 @@ import { _t } from "@web/core/l10n/translation";
 import { AccordionItem } from "@web/core/dropdown/accordion_item";
 import { CheckBox } from "@web/core/checkbox/checkbox";
 import { registry } from "@web/core/registry";
+import { useEnv } from "@web/owl2/utils";
 import { useService } from "@web/core/utils/hooks";
 
 import { Component, proxy, signal } from "@odoo/owl";
@@ -93,6 +94,10 @@ export class CustomFavoriteItem extends Component {
 
 favoriteMenuRegistry.add(
     "custom-favorite-item",
-    { Component: CustomFavoriteItem, groupNumber: 3 },
+    {
+        Component: CustomFavoriteItem,
+        groupNumber: 3,
+        isDisplayed: () => !useEnv().searchModel.isCurrentSearchSavedAsFavorite(),
+    },
     { sequence: 0 }
 );
