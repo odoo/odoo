@@ -1470,7 +1470,7 @@ describe("pos_store.js", () => {
             });
             patch(store.dialog, {
                 add(component, props) {
-                    props.confirm();
+                    props.confirm?.();
                 },
             });
             patch(downloadFile, {
@@ -1510,7 +1510,7 @@ describe("pos_store.js", () => {
             });
             patch(store.data.indexedDB, {
                 async create() {
-                    return [{ status: "rejected", reason: "IndexedDB transaction timeout" }];
+                    return false;
                 },
             });
 

@@ -259,3 +259,58 @@ describe("data_service", () => {
         expect(addedListeners).toBe(0);
     });
 });
+
+describe("local persistence", () => {
+    test("a failed local write is reported once per failure and stops the pruning", async () => {
+        const store = await setupPosEnv();
+        const data = store.data;
+        await getFilledOrder(store);
+        let dialogCount = 0;
+        patchWithCleanup(data.dialog, {
+            add() {
+                dialogCount++;
+            },
+        });
+        let pruned = false;
+        data.indexedDB.create = async () => false;
+        data.indexedDB.readAll = async () => {
+            pruned = true;
+            return {};
+        };
+
+        await data._synchronizeLocalDataInIndexedDB();
+        await data._synchronizeLocalDataInIndexedDB();
+        expect([...data.network.failedStorages]).toEqual(["IndexedDB"]);
+        expect(dialogCount).toBe(1);
+        expect(pruned).toBe(false);
+
+        data.indexedDB.create = async () => true;
+        await data._synchronizeLocalDataInIndexedDB();
+        expect(data.network.failedStorages.size).toBe(0);
+        expect(pruned).toBe(true);
+
+        data.indexedDB.create = async () => false;
+        await data._synchronizeLocalDataInIndexedDB();
+        expect(dialogCount).toBe(2);
+    });
+
+    test("the reload dialog replaces the storage failure dialog", async () => {
+        const store = await setupPosEnv();
+        const data = store.data;
+        const openDialogs = new Set();
+        patchWithCleanup(data.dialog, {
+            add(Component, props) {
+                const title = props.title.toString();
+                openDialogs.add(title);
+                return () => openDialogs.delete(title);
+            },
+        });
+
+        data.reportStorageFailure("IndexedDB", "write failed");
+        data.showReloadDialog();
+        data.network.failedStorages.clear();
+        data.reportStorageFailure("IndexedDB", "write failed again");
+
+        expect([...openDialogs]).toEqual(["Database Connection Lost"]);
+    });
+});
