@@ -1,10 +1,7 @@
 /* global posmodel */
 import * as PosLoyalty from "@pos_loyalty/../tests/tours/utils/pos_loyalty_util";
 import * as ProductScreen from "@point_of_sale/../tests/pos/tours/utils/product_screen_util";
-import * as TicketScreen from "@point_of_sale/../tests/pos/tours/utils/ticket_screen_util";
 import * as FeedbackScreen from "@point_of_sale/../tests/pos/tours/utils/feedback_screen_util";
-import * as SelectionPopup from "@point_of_sale/../tests/generic_helpers/selection_popup_util";
-import * as PartnerList from "@point_of_sale/../tests/pos/tours/utils/partner_list_util";
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import * as Chrome from "@point_of_sale/../tests/pos/tours/utils/chrome_util";
 import * as PaymentScreen from "@point_of_sale/../tests/pos/tours/utils/payment_screen_util";
@@ -172,49 +169,6 @@ registry.category("web_tour.tours").add("PosLoyaltyTour2", {
         ].flat(),
 });
 
-function createOrderCoupon(totalAmount, couponName, couponAmount, loyaltyPoints) {
-    return [
-        Chrome.startPoS(),
-        Dialog.confirm("Open Register"),
-        ProductScreen.clickPartnerButton(),
-        ProductScreen.clickCustomer("AAAA"),
-        ProductScreen.addOrderline("product_a", "1"),
-        ProductScreen.addOrderline("product_b", "1"),
-        PosLoyalty.enterCode("promocode"),
-        PosLoyalty.hasRewardLine(`${couponName}`, `${couponAmount}`),
-        PosLoyalty.orderTotalIs(`${totalAmount}`),
-        PosLoyalty.pointsAwardedAre(`${loyaltyPoints}`),
-        PosLoyalty.finalizeOrder("Cash", `${totalAmount}`),
-    ].flat();
-}
-
-registry.category("web_tour.tours").add("PosLoyaltyPointsDiscountNoDomainProgramNoDomain", {
-    steps: () => [createOrderCoupon("135.00", "10% on your order", "-15.00", "135")].flat(),
-});
-
-registry.category("web_tour.tours").add("PosLoyaltyPointsDiscountNoDomainProgramDomain", {
-    steps: () => [createOrderCoupon("135.00", "10% on your order", "-15.00", "100")].flat(),
-});
-
-registry.category("web_tour.tours").add("PosLoyaltyPointsDiscountWithDomainProgramDomain", {
-    steps: () => [createOrderCoupon("140.00", "10% on food", "-10.00", "90")].flat(),
-});
-
-registry.category("web_tour.tours").add("PosLoyaltyPointsGlobalDiscountProgramNoDomain", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            ProductScreen.addOrderline("product_a", "1"),
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("AAAA"),
-            PosLoyalty.hasRewardLine("10% on your order", "-10.00"),
-            PosLoyalty.orderTotalIs("90"),
-            PosLoyalty.pointsAwardedAre("90"),
-            PosLoyalty.finalizeOrder("Cash", "90"),
-        ].flat(),
-});
-
 registry.category("web_tour.tours").add("ChangeRewardValueWithLanguage", {
     steps: () =>
         [
@@ -229,157 +183,6 @@ registry.category("web_tour.tours").add("ChangeRewardValueWithLanguage", {
             PosLoyalty.claimReward("$ 2 on your order"),
             PosLoyalty.hasRewardLine("$ 2 on your order", "-2.00"),
             PosLoyalty.orderTotalIs("3.10"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("test_settle_dont_give_points_again", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            ProductScreen.clickPartnerButton(),
-            PartnerList.settleCustomerAccount("AAA Partner", "10.00", "TSJ/"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("test_refund_does_not_decrease_points", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("Refunding Guy", true),
-            ProductScreen.clickDisplayedProduct("Refund Product"),
-            ProductScreen.clickControlButton("Reward"),
-            SelectionPopup.has("$ 1 per point on your order", { run: "click" }),
-            PosLoyalty.finalizeOrder("Cash", "200"),
-            ProductScreen.clickRefund(),
-            TicketScreen.selectOrder("001"),
-            ProductScreen.clickNumpad("1"),
-            ProductScreen.clickNumpad("1"),
-            TicketScreen.confirmRefund(),
-            PaymentScreen.totalIs("-200.00"),
-            PaymentScreen.clickPaymentMethod("Cash"),
-            PaymentScreen.clickValidate(),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("test_min_qty_points_awarded", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("AA Partner"),
-            ProductScreen.clickDisplayedProduct("Whiteboard Pen"),
-            PosLoyalty.claimReward("Free Product"),
-            ProductScreen.clickNumpad("2"),
-            PosLoyalty.pointsTotalIs("90"),
-            PosLoyalty.orderTotalIs("3.20"),
-            PosLoyalty.finalizeOrder("Cash", "3.20"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("PosOrderAwardLoyaltyPointsToCustomer", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("AA Partner"),
-            ProductScreen.clickDisplayedProduct("Whiteboard Pen"),
-            PosLoyalty.pointsAwardedAre("+3.2"),
-            PosLoyalty.pointsTotalIs("3.2"),
-            PosLoyalty.orderTotalIs("3.2"),
-            PosLoyalty.finalizeOrder("Cash", "3.2"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("PosOrderRefundLoyaltyPoints", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            ...ProductScreen.clickRefund(),
-            TicketScreen.filterIs("Paid"),
-            TicketScreen.selectOrder("001"),
-            ProductScreen.clickNumpad("1"),
-            TicketScreen.confirmRefund(),
-            PaymentScreen.isShown(),
-            PaymentScreen.clickBack(),
-            ProductScreen.isShown(),
-            PosLoyalty.pointsAwardedAre("-3.2"),
-            PosLoyalty.pointsTotalIs("0"),
-            PosLoyalty.orderTotalIs("3.2"),
-            ProductScreen.clickPayButton(),
-            PaymentScreen.clickPaymentMethod("Cash"),
-            PaymentScreen.clickValidate(),
-            FeedbackScreen.isShown(),
-            FeedbackScreen.clickNextOrder(),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("test_confirm_coupon_programs_one_by_one", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            {
-                trigger: "body",
-                content: "Create fake orders",
-                run: async () => {
-                    // Create 5 orders that will be synced one by one
-                    for (let i = 0; i < 5; i++) {
-                        const order = posmodel.createNewOrder();
-                        const product = posmodel.models["product.template"].find(
-                            (p) => p.name === "Desk Pad"
-                        );
-                        const pm = posmodel.models["pos.payment.method"].getFirst();
-                        await posmodel.addLineToOrder({ product_tmpl_id: product }, order);
-                        posmodel.addPendingOrder([order.id]);
-                        order.addPaymentline(pm);
-                        order.state = "paid";
-                    }
-                },
-            },
-            // Create one more order to be able to trigger the sync from the UI
-            ProductScreen.clickDisplayedProduct("Desk Pad"),
-            ProductScreen.clickPayButton(),
-            PaymentScreen.clickPaymentMethod("Bank"),
-            PaymentScreen.clickValidate(),
-            FeedbackScreen.isShown(),
-            FeedbackScreen.clickNextOrder(),
-            Chrome.isSynced(),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("test_loyalty_is_not_processed_for_draft_order", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("AAAA"),
-            ProductScreen.addOrderline("Whiteboard Pen", "1", "100"),
-            PosLoyalty.pointsAwardedAre("100"),
-            PosLoyalty.pointsTotalIs("150"),
-            ProductScreen.saveOrder(),
-            ProductScreen.selectFloatingOrder(0),
-            PosLoyalty.pointsAwardedAre("100"),
-            PosLoyalty.pointsTotalIs("150"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("test_discount_count_sale_report", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            ProductScreen.addOrderline("Test Product 1", "1"),
-            ProductScreen.totalAmountIs("57.50"),
-            ProductScreen.clickNumpad("%", "5"),
-            ProductScreen.totalAmountIs("54.63"),
-            PosLoyalty.finalizeOrder("Cash", "54.63"),
-            Chrome.endTour(),
         ].flat(),
 });
 
@@ -426,41 +229,6 @@ registry.category("web_tour.tours").add("PosLoyaltySpecificProductDiscountWithGl
             Dialog.confirm(),
             PosLoyalty.hasRewardLine("$ 40 on Product A", "-40.00"),
             PosLoyalty.orderTotalIs("20.00"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("PosLoyaltyArchivedRewardProductsInactive", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-
-            // Order 1: give points on AAAA's card. The program only applies on future orders,
-            // so the reward can't be claimed until the next order.
-            ProductScreen.clickDisplayedProduct("Test Product A"),
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("AAAA"),
-            PosLoyalty.finalizeOrder("Cash", "100"),
-
-            ProductScreen.clickDisplayedProduct("Test Product A"),
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("AAAA"),
-            PosLoyalty.isRewardButtonHighlighted(false, true),
-            ProductScreen.selectedOrderlineHas("Test Product A", "1", "100.00"),
-            PosLoyalty.finalizeOrder("Cash", "100"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("PosLoyaltyArchivedRewardProductsActive", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            ProductScreen.clickDisplayedProduct("Test Product A"),
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("AAAA"),
-            PosLoyalty.isRewardButtonHighlighted(true),
-            ProductScreen.selectedOrderlineHas("Test Product A", "1", "100.00"),
-            PosLoyalty.finalizeOrder("Cash", "100"),
         ].flat(),
 });
 

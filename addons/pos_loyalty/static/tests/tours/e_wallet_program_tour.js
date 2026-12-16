@@ -142,50 +142,6 @@ registry.category("web_tour.tours").add("EWalletProgramTour2", {
         ].flat(),
 });
 
-registry.category("web_tour.tours").add("PosLoyaltyPointsEwallet", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("AAAA"),
-            PosLoyalty.eWalletButtonState({ highlighted: false }),
-            ProductScreen.addOrderline("product_a", "1"),
-            PosLoyalty.eWalletButtonState({
-                highlighted: true,
-                text: getEWalletText("Pay"),
-                click: true,
-            }),
-            PosLoyalty.pointsAwardedAre("100"),
-            PosLoyalty.finalizeOrder("Cash", "90.00"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("EWalletLoyaltyHistory", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-
-            ProductScreen.clickDisplayedProduct("Top-up eWallet"),
-            PartnerList.clickPartner("AAAAAAA"),
-            PosLoyalty.orderTotalIs("50.00"),
-            PosLoyalty.finalizeOrder("Cash", "50"),
-
-            ProductScreen.addOrderline("Whiteboard Pen", "2", "6", "12.00"),
-            PosLoyalty.eWalletButtonState({ highlighted: false }),
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("AAAAAAA"),
-            PosLoyalty.eWalletButtonState({
-                highlighted: true,
-                text: getEWalletText("Pay"),
-                click: true,
-            }),
-            PosLoyalty.orderTotalIs("0.00"),
-            PosLoyalty.finalizeOrder("Cash", "0"),
-        ].flat(),
-});
-
 registry.category("web_tour.tours").add("EWalletRefundCreditNoteQtyTour", {
     steps: () =>
         [

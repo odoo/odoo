@@ -338,6 +338,7 @@ class TestPOSLoyaltyPoints(TestPointOfSaleHttpCommon):
 
         card.invalidate_recordset()
         origin_history = card.history_ids.filtered(lambda h: h.order_id == origin_order.id)
+        self.assertEqual(len(origin_history), 2, "One issuing and one consuming entry should be created")
         self.assertEqual(sum(origin_history.mapped('issued')), 70.0)
         self.assertEqual(sum(origin_history.mapped('used')), 150.0)
         # 200 preloaded + 70 earned - 150 spent

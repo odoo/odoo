@@ -396,4 +396,84 @@ describe("pos.order - loyalty", () => {
         order.setPricelist(models["product.pricelist"].get(1));
         expect(hasRewardLine()).toBe(true);
     });
+
+    test("money points count other programs' discounts in the rule domain, not gift card payments", async () => {
+        const store = await setupPosEnv();
+        const models = store.models;
+        const order = store.addNewOrder();
+        const rule = models["loyalty.rule"].get(1);
+        rule.reward_point_mode = "money";
+        const program = models["loyalty.program"].get(1);
+        order.partner_id = models["res.partner"].get(3);
+        order.disabled_program_ids = [8];
+
+        await addProductLineToOrder(store, order, { price_unit: 100 });
+        const discountLine = await addProductLineToOrder(store, order, {
+            templateId: 51,
+            productId: 51,
+            price_unit: -10,
+        });
+        const giftCardLine = await addProductLineToOrder(store, order, {
+            templateId: 52,
+            productId: 53,
+            price_unit: -50,
+        });
+        // Reward 4 is the discount of program 8, reward 5 the payment of gift card program 3.
+        discountLine.update({ is_reward_line: true, reward_id: models["loyalty.reward"].get(4) });
+        giftCardLine.update({ is_reward_line: true, reward_id: models["loyalty.reward"].get(5) });
+        expect(program.getEarnedPoints(order)).toBe(90);
+
+        rule.any_product = false;
+        rule.valid_product_ids = [models["product.product"].get(60)];
+        expect(program.getEarnedPoints(order)).toBe(100);
+    });
+
+    test("reward lines don't count toward a rule's minimum quantity", async () => {
+        const store = await setupPosEnv();
+        const models = store.models;
+        const order = store.addNewOrder();
+        const rule = models["loyalty.rule"].get(1);
+        rule.reward_point_mode = "money";
+        rule.minimum_qty = 5;
+        const program = models["loyalty.program"].get(1);
+        order.partner_id = models["res.partner"].get(3);
+        order.disabled_program_ids = [8];
+
+        const productLine = await addProductLineToOrder(store, order, { qty: 1 });
+        const rewardLine = await addProductLineToOrder(store, order, {
+            templateId: 51,
+            productId: 51,
+            qty: 4,
+            price_unit: 0,
+        });
+        rewardLine.update({ is_reward_line: true, reward_id: models["loyalty.reward"].get(1) });
+        expect(program.getEarnedPoints(order)).toBe(0);
+
+        productLine.update({ qty: 5 });
+        expect(program.getEarnedPoints(order)).toBe(50);
+    });
+
+    test("a usage-limited program is neither applied nor offered once its usage is reached", async () => {
+        const store = await setupPosEnv();
+        const models = store.models;
+        const order = store.addNewOrder();
+        deactivateAllProgramsExcept(store, [8]);
+        order.setPricelist(models["product.pricelist"].get(1));
+        const program = models["loyalty.program"].get(8);
+        program.limit_usage = true;
+        program.max_usage = 1;
+
+        const rewardLines = () => order.getOrderlines().filter((line) => line.is_reward_line);
+
+        await addProductLineToOrder(store, order, { qty: 2 });
+        await store.updateRewards();
+        await tick();
+        expect(rewardLines()).toHaveLength(1);
+
+        program.total_order_count = 1;
+        await store.updateRewards();
+        await tick();
+        expect(rewardLines()).toHaveLength(0);
+        expect(order.availableRewards).toHaveLength(0);
+    });
 });
