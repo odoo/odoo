@@ -47,6 +47,46 @@ class TestWebsiteSaleShopRedirects(HttpCase, WebsiteSaleCommon):
             response.headers.get("Location"), f"/shop/{slug(test_product)}?some-key=some-value"
         )
 
+    def test_website_sale_shop_redirects_keep_lang(self):
+        lang_fr = self.env["res.lang"]._activate_lang("fr_FR")
+        self.website.language_ids = self.env.ref("base.lang_en") + lang_fr
+        category_a = self.env["product.public.category"].create({"name": "Category A"})
+        category_b = self.env["product.public.category"].create({"name": "Category B"})
+        test_product = self._create_product(
+            public_categ_ids=[Command.link(category_a.id)],
+        ).product_tmpl_id
+        self._create_product(public_categ_ids=[Command.link(category_b.id)])
+        attribute = self.env["product.attribute"].create({
+            "name": "Color",
+            "value_ids": [Command.create({"name": "Red"})],
+        })
+        attribute_value = attribute.value_ids
+
+        slug = self.env["ir.http"]._slug
+        for url, location in (
+            (
+                f"/fr/shop?category={category_a.id}",
+                f"/fr/shop/category/{slug(category_a)}?category={category_a.id}",
+            ),
+            (
+                f"/fr/shop/{slug(category_b)}/{slug(test_product)}",
+                f"/fr/shop/{slug(test_product)}",
+            ),
+            (f"/fr/shop/product/{slug(test_product)}", f"/fr/shop/{slug(test_product)}"),
+            (
+                f"/fr/shop?attribute_values={attribute.id}-{attribute_value.id}",
+                f"/fr/shop?{slug(attribute)}={slug(attribute_value)}",
+            ),
+            (
+                f"/fr/shop/{slug(test_product)}?attribute_values={attribute_value.id}",
+                f"/fr/shop/{slug(test_product)}?{slug(attribute)}={slug(attribute_value)}",
+            ),
+        ):
+            with self.subTest(url=url):
+                response = self.url_open(url, allow_redirects=False)
+                self.assertEqual(response.status_code, 301)
+                self.assertURLEqual(response.headers.get("Location"), location)
+
     def test_ecommerce_product_page_url_unpublished_product(self):
         # Unpublished products should be hidden and return a 404.
         accessory_product = self.env["product.template"].create({
