@@ -965,7 +965,7 @@ export class PosStore extends WithLazyGetterTrap {
     async afterProcessServerData() {
         // Adding the not synced paid orders to the pending orders
         const paidUnsyncedOrders = this.models["pos.order"].filter((order) => order.isUnsyncedPaid);
-        // Orders known by the server aren't dirty after a reload, they would be skipped by the sync
+        // Their dirty flag can be missing (stored before it was saved): the sync would skip them
         paidUnsyncedOrders.forEach((order) => order.markDirty());
         const paidUnsyncedOrderIds = paidUnsyncedOrders.map((order) => order.id);
 

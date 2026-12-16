@@ -362,4 +362,16 @@ describe("local persistence", () => {
 
         expect(store.models["pos.order"].get(order.id)).toBe(order);
     });
+
+    test("checking the orders on the server keeps their local changes", async () => {
+        const store = await setupPosEnv();
+        const order = await getFilledOrder(store);
+        await store.syncAllOrders();
+        order.lines[0].setQuantity(5);
+
+        await store.data.checkAndDeleteMissingOrders({ "pos.order": [order] });
+
+        expect(order.lines[0].qty).toBe(5);
+        expect(order.isDirty()).toBe(true);
+    });
 });

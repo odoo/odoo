@@ -27,14 +27,20 @@ test("newly created record", async () => {
         expect(result.lines.length).toBe(2);
         expect(result.lines[0]).toBe(line1.id);
         expect(result.lines[1]).toBe(line2.id);
-        expect(result[SERIALIZED_UI_STATE_PROP]).toBeEmpty();
+        expect(JSON.parse(result[SERIALIZED_UI_STATE_PROP])).toEqual({
+            _dirty: true,
+            _removals: [],
+        });
     }
 
     {
         const result = line1.serializeForIndexedDB();
         expect(result.id).toBe(line1.id);
         expect(result.qty).toBe(1);
-        expect(result[SERIALIZED_UI_STATE_PROP]).toBeEmpty();
+        expect(JSON.parse(result[SERIALIZED_UI_STATE_PROP])).toEqual({
+            _dirty: true,
+            _removals: [],
+        });
     }
 });
 
@@ -68,4 +74,24 @@ test("Restore serialized data", async () => {
     expect(data["pos.order"][0].uiState.demoValue).toBe(999);
     // UIState must be excluded from the raw data
     expect(data["pos.order"][0].raw.uiState).toBeEmpty();
+});
+
+test("a line removed before a reload is still removed on the server", async () => {
+    const store = await setupPosEnv();
+    const order = await getFilledOrder(store);
+    await store.syncAllOrders();
+    const removedLineId = order.lines[0].id;
+    order.removeOrderline(order.lines[0]);
+    const stored = {
+        "pos.order": [order.serializeForIndexedDB()],
+        "pos.order.line": order.lines.map((line) => line.serializeForIndexedDB()),
+    };
+
+    // Reload: the removals kept in memory are gone, and the stored orders are loaded twice
+    order.serializeForORM();
+    store.data.localDeleteCascade(order);
+    store.models.loadConnectedData(structuredClone(stored));
+    const restoredOrder = store.models.loadConnectedData(stored)["pos.order"][0];
+
+    expect(restoredOrder.serializeForORM().lines).toEqual([[3, removedLineId]]);
 });

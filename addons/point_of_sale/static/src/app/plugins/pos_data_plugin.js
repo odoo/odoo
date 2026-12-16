@@ -1227,7 +1227,9 @@ export class PosDataPlugin extends Plugin {
         if (!results["pos.order"]) {
             return;
         }
-        const ids = new Set(results["pos.order"].filter((o) => o.isSynced).map((o) => o.id));
+        // Reading an order again would overwrite its local changes
+        const unchangedOrders = results["pos.order"].filter((o) => o.isSynced && !o.isDirty());
+        const ids = new Set(unchangedOrders.map((o) => o.id));
         if (!ids.size) {
             return;
         }
