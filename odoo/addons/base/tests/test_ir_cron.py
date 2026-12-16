@@ -10,10 +10,8 @@ from contextlib import closing
 from datetime import datetime, timedelta
 from unittest.mock import patch
 
-import freezegun
-
 from odoo import fields
-from odoo.tests.common import RecordCapturer, TransactionCase, tagged, freeze_time
+from odoo.tests import RecordCapturer, TransactionCase, freeze_time, tagged
 from odoo.tools import mute_logger
 
 from odoo.addons.base.models.ir_cron import (
@@ -78,10 +76,7 @@ class TestIrCron(TransactionCase, CronMixinCase):
     def setUpClass(cls):
         super().setUpClass()
 
-        freezer = freezegun.freeze_time(cls.cr.now())
-        cls.frozen_datetime = freezer.start()
-        cls.addClassCleanup(freezer.stop)
-
+        cls.frozen_datetime = cls.startClassPatcher(freeze_time(cls.cr.now()))
         cls.cron = cls.env['ir.cron'].create(cls._get_cron_data(cls.env))
         cls.partner = cls.env['res.partner'].create(cls._get_partner_data(cls.env))
 
@@ -728,6 +723,52 @@ class TestIrCron(TransactionCase, CronMixinCase):
 
         self.env.invalidate_all()
         self.assertFalse(self.cron.active)
+
+    def test_cron_dst_transition(self):
+        """Check that the scheduled time remains constant after DST transitions."""
+        self.cron.user_id.tz = 'Europe/Brussels'
+
+        def reschedule(nextcall):
+            with patch.object(self.cr, 'now', return_value=nextcall + timedelta(hours=12)):
+                self.cron.nextcall = nextcall
+                self.cron.flush_recordset()
+                ready_jobs = self.registry['ir.cron']._get_all_ready_jobs(self.cr)
+                job = next(j for j in ready_jobs if j['id'] == self.cron.id)
+                self.cron._reschedule_later(job)
+                self.cron.invalidate_recordset()
+            return self.cron.nextcall
+
+        with self.subTest("Reschedule cron after entering DST"):
+            pre_dst = fields.Datetime.from_string('2026-03-29 00:30:00')
+            nextcall = reschedule(pre_dst)
+            self.assertEqual(
+                (nextcall - pre_dst).total_seconds() / 3600,
+                23.0,
+                "Next call should be 23 hours after previous call when entering DST",
+            )
+            pre_dst_cet = fields.Datetime.context_timestamp(self.cron, pre_dst)
+            nextcall_cet = fields.Datetime.context_timestamp(self.cron, nextcall)
+            self.assertEqual(
+                nextcall_cet.strftime('%H:%M:%S'),
+                pre_dst_cet.strftime('%H:%M:%S'),
+                "Scheduled time shouldn't change after entering DST",
+            )
+
+        with self.subTest("Reschedule cron after leaving DST"):
+            end_dst = fields.Datetime.from_string('2026-10-25 00:30:00')
+            nextcall = reschedule(end_dst)
+            self.assertEqual(
+                (nextcall - end_dst).total_seconds() / 3600,
+                25.0,
+                "Next call should be 25 hours after previous call when leaving DST",
+            )
+            end_dst_cet = fields.Datetime.context_timestamp(self.cron, end_dst)
+            nextcall_cet = fields.Datetime.context_timestamp(self.cron, nextcall)
+            self.assertEqual(
+                nextcall_cet.strftime('%H:%M:%S'),
+                end_dst_cet.strftime('%H:%M:%S'),
+                "Scheduled time shouldn't change after leaving DST",
+            )
 
 
 COALESCE_WINDOW_MINS = 5
