@@ -28,6 +28,17 @@ export const calendarYearRendererProps = {
     isWeekendVisible: t.boolean().optional(),
 };
 
+/**
+ * Defined at module level: FullCalendar keeps it in a cache that outlives
+ * the renderer.
+ *
+ * @param {Date} date
+ * @returns {number} the week number of the date, in the user's locale
+ */
+function getWeekNumber(date) {
+    return getLocalYearAndWeek(date).week;
+}
+
 export class CalendarYearRenderer extends Component {
     static components = {
         Popover: CalendarYearPopover,
@@ -101,7 +112,7 @@ export class CalendarYearRenderer extends Component {
             singleMonthTitleFormat: { month: "long", year: "numeric" },
             viewClass: (info) => this.hasWeekColumn(info.view) && "o_calendar_week_column",
             viewDidMount: this.viewDidMount.bind(this),
-            weekNumberCalculation: (date) => getLocalYearAndWeek(date).week,
+            weekNumberCalculation: getWeekNumber,
             weekNumbers: false,
             // the week column replaces the week numbers rendered in the days
             inlineWeekNumberClass: !this.customOptions.weekNumbersWithinDays && "d-none",
