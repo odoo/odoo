@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="pos_electronic_payment_view_form_qfpay" model="ir.ui.view">
+        <field name="name">pos.electronic.payment.form.inherit.qfpay</field>
+        <field name="model">pos.electronic.payment</field>
+        <field name="inherit_id" ref="pos_payment_method.pos_electronic_payment_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <notebook invisible="payment_provider != 'qfpay'">
+                    <page name="settings" string="QFPay">
+                        <group>
+                            <field name="qfpay_terminal_ip_address"
+                                invisible="payment_provider != 'qfpay'"
+                                required="payment_provider == 'qfpay'"/>
+                            <field name="qfpay_pos_key"
+                                invisible="payment_provider != 'qfpay'"
+                                required="payment_provider == 'qfpay'"/>
+                            <field name="qfpay_payment_type"
+                                invisible="payment_provider != 'qfpay'"
+                                required="payment_provider == 'qfpay'"/>
+                            <field name="qfpay_notification_key"
+                                invisible="payment_provider != 'qfpay'"
+                                required="payment_provider == 'qfpay'"/>
+                        </group>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

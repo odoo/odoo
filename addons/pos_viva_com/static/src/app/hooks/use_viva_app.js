@@ -4,13 +4,12 @@ import { useService } from "@web/core/utils/hooks";
 import { roundPrecision } from "@web/core/utils/numbers";
 import { _t } from "@web/core/l10n/translation";
 import { uuidv4 } from "@point_of_sale/utils";
-import { getPaymentMismatchErrorMessage } from "../utils/error_messages";
 
 /**
  * This hook is used to handle the Viva Wallet app integration in the POS.
  * API documentation: https://developer.viva.com/apis-for-point-of-sale/card-terminal-apps/android-app/sale/
  */
-export const useVivaApp = (validateCallback) => {
+export const useVivaApp = () => {
     const pos = usePos();
     const dialog = useService("dialog");
     const order = pos.getOrder();
@@ -24,64 +23,6 @@ export const useVivaApp = (validateCallback) => {
     const use = (pm) => {
         const isAndroid = navigator.userAgent.toLowerCase().includes("android");
         return isAndroid && pm.payment_provider === "viva_com";
-    };
-
-    /**
-     * Since we have a new router, the vivawallet callback URL will directly
-     * target the receipt screen, so we need to check if the URL contains
-     * the result of the payment and if it does, we need to process it
-     * and update the payment line accordingly.
-     */
-    const process = async () => {
-        const urlParams = new URLSearchParams(window.location.search);
-        const status = urlParams.get("status");
-        const action = urlParams.get("action");
-        const ref = urlParams.get("referenceNumber");
-        const bankId = urlParams.get("bankId");
-
-        if (urlParams.get("viva_com_error") === "mismatch") {
-            const msg = getPaymentMismatchErrorMessage(Object.fromEntries(urlParams));
-            dialog.add(AlertDialog, {
-                title: _t("Viva.com Payment Error"),
-                body: msg,
-            });
-            const newUrl = window.location.href.split("?")[0];
-            window.history.replaceState({}, document.title, newUrl);
-            return;
-        }
-
-        if (!action || !status) {
-            return;
-        }
-
-        const order = pos.getOrder();
-        await pos.syncAllOrders({ orders: [order] });
-        const line = pos
-            .getOrder()
-            .payment_ids.find((l) => l.payment_method_id.payment_provider === "viva_com");
-
-        if (status === "success") {
-            line.payment_status = "done";
-            line.transaction_id = ref;
-            line.card_type = bankId;
-            await validateCallback({ isForceValidate: true });
-        } else {
-            // Used identifier is clientTransactionId which is sent during payment initiation
-            // If status is not success, the error message will be returned via message field
-            const message = urlParams.get("message");
-            line?.delete();
-            dialog.add(AlertDialog, {
-                title: _t("Viva Wallet Payment Error"),
-                body: _t(
-                    "Please note that your order has not been finalized, try again or choose another payment method. (%s)",
-                    message
-                ),
-            });
-        }
-
-        // Remove the URL parameters to avoid processing them again
-        const newUrl = window.location.href.split("?")[0];
-        window.history.replaceState({}, document.title, newUrl);
     };
 
     /**
@@ -110,20 +51,15 @@ export const useVivaApp = (validateCallback) => {
      * @param {Object} paymentMethod
      * @param {Boolean} isRefund
      */
-    const start = async (paymentMethod, isRefund = false) => {
-        const addResult = order.addPaymentline(paymentMethod);
-        if (!addResult.status) {
-            dialog.add(AlertDialog, { title: _t("Oh snap !"), body: addResult.data });
-            return;
-        }
-        const line = addResult.data;
+    const start = async (line, isRefund = false) => {
         try {
-            line.viva_com_session_id = `${order.uuid}-${uuidv4()}`;
+            line.transaction_id = `${line.uuid}-${uuidv4()}`;
+            line.setPaymentStatus("waitingCard");
             await pos.syncAllOrders({ orders: [order], throw: true });
             await pos.data.synchronizeLocalDataInIndexedDB();
 
             const baseUrl = window.location.origin;
-            const callbackPath = `/pos_viva_com/${pos.config.id}/payment/${order.uuid}`;
+            const callbackPath = `/pos_viva_com/${pos.config.id}/order/${order.uuid}/payment/${line.uuid}`;
             const callbackLink = `${baseUrl}${callbackPath}`;
 
             let url =
@@ -139,9 +75,9 @@ export const useVivaApp = (validateCallback) => {
                 url += `&action=unreferenced_refund`;
             } else {
                 url += `&action=sale`;
-                url += `&clientTransactionId=${line.viva_com_session_id}`;
-                url += `&ISV_currencyCode=${pos.currency.iso_numeric.toString()}`;
-                url += `&ISV_merchantId=${line.viva_com_session_id}/${pos.session.id}`;
+                url += `&clientTransactionId=${line.transaction_id}`;
+                url += `&ISV_currencyCode=${line.currency.iso_numeric.toString()}`;
+                url += `&ISV_merchantId=${line.transaction_id}/${pos.session.id}`;
                 url += `&tipAmount=0`;
                 url += `&paymentMethod=CardPresent`;
 
@@ -150,7 +86,6 @@ export const useVivaApp = (validateCallback) => {
                 }
             }
 
-            line.setPaymentStatus("waitingCard");
             window.open(url, "_self");
         } catch {
             line.delete();
@@ -187,7 +122,6 @@ export const useVivaApp = (validateCallback) => {
 
     return {
         use,
-        process,
         start,
         abort,
         isIntegrated,

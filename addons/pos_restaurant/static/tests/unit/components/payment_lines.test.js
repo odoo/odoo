@@ -81,7 +81,10 @@ test("getPaymentActionState", async () => {
     order.prices.taxDetails.total_amount_no_rounding = 15;
     const prevAmount = paymentline.getAmount();
     const expectedAmount = prevAmount + order.totalDue - order.amountPaid;
-    card.payment_interface = { sendPaymentAdjust: async () => true };
+    card.payment_interface = {
+        adjustPayment: async (amount, currencyId, transactionId, extraArgs, callback) =>
+            callback({ status: "paid" }),
+    };
     const adjustAction = comp
         .getPaymentActionState(paymentline)
         .actions.find((action) => action.id === "adjust_amount");

@@ -12,7 +12,7 @@ export class PosPaymentMethod extends models.ServerModel {
             "image",
             "sequence",
             "payment_method_type",
-            "default_qr",
+            "electronic_payment_id",
             "currency_ids",
         ];
     }
@@ -30,16 +30,6 @@ export class PosPaymentMethod extends models.ServerModel {
         return records;
     }
 
-    get_qr_code_value(
-        _amount,
-        _free_communication,
-        _structured_communication,
-        _currency,
-        _debtor_partner
-    ) {
-        return "http://localhost:4444";
-    }
-
     _records = [
         {
             id: 2,
@@ -48,8 +38,6 @@ export class PosPaymentMethod extends models.ServerModel {
             type: "bank",
             image: false,
             sequence: 1,
-            payment_method_type: "none",
-            default_qr: false,
             currency_ids: [1],
             write_date: "2025-01-01 10:00:00",
         },
@@ -60,8 +48,6 @@ export class PosPaymentMethod extends models.ServerModel {
             type: "pay_later",
             image: false,
             sequence: 2,
-            payment_method_type: "none",
-            default_qr: false,
             currency_ids: [],
             write_date: "2025-01-01 10:00:00",
         },
@@ -72,8 +58,6 @@ export class PosPaymentMethod extends models.ServerModel {
             type: "cash",
             image: false,
             sequence: 0,
-            payment_method_type: "none",
-            default_qr: false,
             currency_ids: [1],
             write_date: "2025-01-01 10:00:00",
         },

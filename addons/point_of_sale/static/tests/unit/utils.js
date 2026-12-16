@@ -8,6 +8,7 @@ import {
     patchWithCleanup,
     onRpc,
     serverState,
+    runTestScope,
 } from "@web/../tests/web_test_helpers";
 import { animationFrame, tick, waitFor, waitUntil } from "@odoo/hoot-dom";
 import { mountPosApp } from "@point_of_sale/../tests/unit/ui_utils";
@@ -15,7 +16,7 @@ import { expect } from "@odoo/hoot";
 import { MainComponentsContainer } from "@web/core/main_components_container";
 import { ResCurrency } from "./data/res_currency.data";
 import { unmockedOrm } from "@web/../tests/_framework/module_set.hoot";
-import { PaymentInterface } from "@point_of_sale/app/utils/payment/payment_interface";
+import { PaymentMethod } from "@pos_payment_method/payment_method";
 
 const { DateTime } = luxon;
 
@@ -603,7 +604,7 @@ export function enableCashRounding(store, method = "UP", onlyCash = true) {
  * Adds payment terminals sharing the same provider to the config, so that a
  * default payment method can be selected for them.
  */
-export function addTestTerminals(store, count = 2) {
+export async function addTestTerminals(store, count = 2) {
     const terminals = [];
     for (let i = 1; i <= count; i++) {
         const terminal = store.models["pos.payment.method"].create({
@@ -615,7 +616,7 @@ export function addTestTerminals(store, count = 2) {
             sequence: 10 + i,
         });
         terminal._payment_provider_name = "Test Provider";
-        terminal.payment_interface = new PaymentInterface(store, terminal);
+        terminal.payment_interface = await runTestScope(() => new PaymentMethod(terminal.id));
         terminals.push(terminal);
     }
     store.config.payment_method_ids = [...store.config.payment_method_ids, ...terminals];

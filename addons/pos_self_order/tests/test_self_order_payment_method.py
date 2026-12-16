@@ -10,11 +10,16 @@ class TestSelfOrderPaymentMethod(SelfOrderCommonTest):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.terminal_electronic_payment = cls.env['pos.electronic.payment'].create({
+            'name': 'Stripe',
+            'payment_provider': 'stripe',
+            'integration_type': 'terminal',
+        })
         cls.terminal_payment_method = cls.env['pos.payment.method'].create({
             'name': 'Terminal',
             'journal_id': cls.bank_journal.id,
             'type': 'bank',
-            'payment_provider': 'stripe',
+            'electronic_payment_id': cls.terminal_electronic_payment.id,
         })
         cls.cash_journal = cls.env['account.journal'].create({
             'name': 'Cash',

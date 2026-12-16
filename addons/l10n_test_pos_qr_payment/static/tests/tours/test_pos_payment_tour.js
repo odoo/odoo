@@ -27,15 +27,14 @@ function addProductandPay(isPartialPay = false) {
         ProductScreen.clickPayButton(),
 
         PaymentScreen.totalIs("48"),
+        PaymentScreen.clickPaymentMethod("QR Code", true, { amount: "48" }),
         ...(isPartialPay
             ? [
-                  PaymentScreen.clickPaymentMethod("QR Code"),
-                  Dialog.discard(),
                   PaymentScreen.clickNumpad("⌫"),
                   PaymentScreen.clickNumpad("+10"),
-                  PaymentScreen.clickRetryButton(),
+                  PaymentScreen.clickSendButton(),
               ]
-            : [PaymentScreen.clickPaymentMethod("QR Code", true, { amount: "48" })]),
+            : [PaymentScreen.clickSendButton()]),
     ].flat();
 }
 
@@ -49,7 +48,7 @@ registry.category("web_tour.tours").add("PaymentScreenWithQRPaymentFailure", {
             Chrome.startPoS(),
             Dialog.confirm("Open Register"),
             addProductandPay(),
-            Dialog.is({ title: "Failure to generate Payment QR Code" }),
+            Dialog.is({ title: "QR code transaction failed" }),
             Dialog.confirm(),
         ].flat(),
 });
@@ -65,7 +64,7 @@ registry.category("web_tour.tours").add("PaymentScreenWithQRPayment", {
             isQRDisplayedinDialog(),
             Dialog.discard(),
             PaymentScreen.validateButtonIsHighlighted(false),
-            PaymentScreen.clickRetryButton(),
+            PaymentScreen.showQrPopup(),
             isQRDisplayedinDialog(),
             Dialog.confirm(),
             FeedbackScreen.isShown(),
@@ -93,6 +92,7 @@ registry.category("web_tour.tours").add("PaymentScreenWithQRPaymentSwiss", {
             ProductScreen.clickPayButton(),
             PaymentScreen.totalIs("48"),
             PaymentScreen.clickPaymentMethod("QR Code", true, { amount: "48" }),
+            PaymentScreen.clickSendButton(),
             PaymentScreen.validateButtonIsHighlighted(false),
             isQRDisplayedinDialog(),
             Dialog.confirm(),

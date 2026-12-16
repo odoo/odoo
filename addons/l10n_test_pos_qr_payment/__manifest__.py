@@ -10,6 +10,7 @@
     """,
     'depends': [
         'point_of_sale',
+        'pos_payment_method_bank_qr',
         'account_qr_code_sepa',
         'l10n_be',
         'l10n_ch',
