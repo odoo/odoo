@@ -2,7 +2,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import json
-
 from ast import literal_eval
 from uuid import uuid4
 
@@ -33,8 +32,8 @@ class SmsComposer(models.TransientModel):
                 'res_model': scheduled_message.model,
                 'scheduled_date': scheduled_message.scheduled_date,
             }
-            if sms_numbers := notification_parameters.get('sms_numbers'):
-                values['recipient_single_number_itf'] = sms_numbers[0]
+            if sms_number := notification_parameters.get('sms_number'):
+                values['recipient_single_number_itf'] = sms_number
         else:
             values = {
                 'res_model': result.get('res_model') or self.env.context.get('active_model'),
@@ -207,7 +206,7 @@ class SmsComposer(models.TransientModel):
     def _compute_body(self):
         for record in self:
             if record.mail_scheduled_message_id:
-                record.body = html2plaintext(record.mail_scheduled_message_id.body)
+                record.body = html2plaintext(record.mail_scheduled_message_id.body, include_references=False)
             elif record.template_id and record.composition_mode == 'comment' and record.res_id:
                 additional_context = record._get_additional_render_context().get('body', {})
                 record.body = record.template_id._render_field('body', [record.res_id], compute_lang=True, add_context=additional_context)[record.res_id]
@@ -289,6 +288,9 @@ class SmsComposer(models.TransientModel):
     def _prepare_schedule_message_post_values(self):
         self.ensure_one()
 
+        # recipient chosen now, see 'mail.scheduled.message._get_sms_post_values()'
+        record = self._get_records()
+        partner = record._phone_get_recipients_info(force_field=self.number_field_name)[record.id]['partner']
         return {
             'attachment_ids': [],
             'author_id': self.env.user.partner_id.id,
@@ -297,21 +299,20 @@ class SmsComposer(models.TransientModel):
             'is_note': False,
             'model': self.res_model,
             'notification_parameters': json.dumps(self._prepare_schedule_message_notification_parameters()),
-            'partner_ids': [],
+            'partner_ids': partner.ids,
             'res_id': self.res_id,
             'scheduled_date': self.scheduled_date,
             'send_method': 'sms',
         }
 
     def _prepare_schedule_message_notification_parameters(self):
-        """ Recipient of the scheduled SMS, as given to '_message_sms' by "Send"
-        (see '_action_send_sms_comment_single'). """
+        """ Number to notify, and number field to edit the scheduled SMS. """
         self.ensure_one()
-        whitelist = self.env['mail.scheduled.message']._sms_notification_parameters_whitelist()
         return {
-            key: value
-            for key, value in self._action_send_sms_comment_prepare_values().items()
-            if key in whitelist and value
+            'number_field': self.number_field_name,
+            'sms_number': self._get_records()._phone_format(
+                number=self.recipient_single_number_itf or self.recipient_single_number,
+            ),
         }
 
     def _action_schedule_message(self):
@@ -329,7 +330,6 @@ class SmsComposer(models.TransientModel):
         if not self.recipient_single_valid:
             raise UserError(_('Invalid recipient number. Please update it.'))
 
-        self._set_recipient_single_number(self._get_records())
         vals = self._prepare_schedule_message_post_values()
 
         if self.mail_scheduled_message_id:
@@ -387,17 +387,11 @@ class SmsComposer(models.TransientModel):
         # on the numbers in the database.
         records = records if records is not None else self._get_records()
         records.ensure_one()
-        self._set_recipient_single_number(records)
-        return self._action_send_sms_comment(records=records)
-
-    def _set_recipient_single_number(self, record):
-        """ Use the number of the composer: save it on the number field of the
-        record when it was changed, or send to it directly if there is no such
-        field. """
-        if not self.number_field_name or self.number_field_name not in record:
+        if not self.number_field_name or self.number_field_name not in records:
             self.numbers = self.recipient_single_number_itf or self.recipient_single_number
         elif self.recipient_single_number_itf and self.recipient_single_number_itf != self.recipient_single_number:
-            record.write({self.number_field_name: self.recipient_single_number_itf})
+            records.write({self.number_field_name: self.recipient_single_number_itf})
+        return self._action_send_sms_comment(records=records)
 
     def _action_send_sms_comment(self, records=None):
         records = records if records is not None else self._get_records()

@@ -2,7 +2,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from datetime import timedelta
-from freezegun import freeze_time
 
 from odoo.addons.base.tests.test_ir_cron import CronMixinCase
 from odoo.addons.sms.tests.common import SMSCommon
@@ -103,32 +102,23 @@ class TestSMSComposerComment(SMSCommon, TestSMSRecipients):
             }], self._test_body, messages)
 
     def test_composer_comment_scheduled(self):
-        """ Scheduled SMS go to the recipient chosen in the composer, as with
-        "Send", also after editing them: number field of the SMS button, number
-        changed in the composer (saved on the record), number typed for a
-        record without number field. """
-        record_field, record_updated = self.env['mail.test.sms'].create([{
-            'customer_id': self.partner_1.id,
-            'mobile_nbr': self.test_numbers[0],
-            'name': name,
-            'phone_nbr': self.test_numbers[1],
-        } for name in ('Field', 'Updated')])
+        """ Scheduled SMS go to the recipient shown in the composer, also after
+        editing them: number field of the SMS button, number typed in the
+        composer. The plain text body is kept, links included. """
+        body = 'Our promo:\nhttps://www.odoo.com'
         record_no_field = self.env['mail.test.sms.partner'].create({'name': 'No Field'})
-        scheduled_date = Datetime.now() + timedelta(days=1)
         cases = [
             # record, number field (SMS button), number typed in the composer, expected recipient
-            (record_field, 'mobile_nbr', False, {'partner': self.partner_1, 'number': self.test_numbers_san[0]}),
-            (record_updated, 'mobile_nbr', self.random_numbers_san[0], {'partner': self.partner_1, 'number': self.random_numbers_san[0]}),
-            (record_no_field, False, self.random_numbers_san[1], {'number': self.random_numbers_san[1]}),
+            (self.test_record, 'mobile_nbr', False, {'partner': self.partner_1, 'number': self.test_numbers_san[0]}),
+            (record_no_field, False, self.random_numbers_san[0], {'number': self.random_numbers_san[0]}),
         ]
-
         with self.with_user('employee'):
             for record, number_field, number, expected in cases:
                 with self.subTest(record=record.name):
                     composer = self.env['sms.composer'].with_context(
                         active_model=record._name, active_id=record.id,
                         default_number_field_name=number_field,
-                    ).create({'body': self._test_body, 'scheduled_date': scheduled_date})
+                    ).create({'body': body, 'scheduled_date': Datetime.now() + timedelta(days=1)})
                     if number:
                         composer.recipient_single_number_itf = number
                     scheduled_message = composer._action_schedule_message()
@@ -139,18 +129,16 @@ class TestSMSComposerComment(SMSCommon, TestSMSRecipients):
                     self.assertEqual(composer.recipient_single_number_itf, expected['number'])
                     composer._action_schedule_message()
 
+                    with self.mockSMSGateway():
+                        scheduled_message._post_message()
+                    self.assertSMSNotification([expected], body, record.message_ids[0])
+
             composer = self.env['sms.composer'].with_context(
-                active_model='mail.test.sms', active_id=record_field.id,
-            ).create({'body': self._test_body, 'scheduled_date': scheduled_date})
+                active_model='mail.test.sms', active_id=self.test_record.id,
+            ).create({'body': body, 'scheduled_date': Datetime.now() + timedelta(days=1)})
             composer.recipient_single_number_itf = 'invalid'
             with self.assertRaises(UserError):
                 composer._action_schedule_message()
-
-        self.assertEqual(record_updated.mobile_nbr, self.random_numbers_san[0])
-        with self.mockSMSGateway(), freeze_time(scheduled_date + timedelta(hours=1)):
-            self.env.ref('mail.ir_cron_post_scheduled_message').method_direct_trigger()
-        for record, _number_field, _number, expected in cases:
-            self.assertSMSNotification([expected], self._test_body, record.message_ids[0])
 
     def test_composer_comment_field_w_numbers(self):
         with self.with_user('employee'):
