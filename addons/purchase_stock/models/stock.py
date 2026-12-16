@@ -86,16 +86,16 @@ class StockPicking(models.Model):
 
     def _copy_purchase_order_lines(self, purchase_order):
         """ Create a move per goods line of `purchase_order`, for the quantity
-        not covered yet at the step of the picking. """
+        not covered yet at the step of the picking (0 if the line is
+        already fully covered: e.g. a new return of a fully returned order). """
         self.ensure_one()
         if not self.partner_id:
             self.partner_id = purchase_order.partner_id
         step_key = self._get_order_step_key()
         vals_list = []
         for line in purchase_order.order_line.filtered(lambda l: not l.display_type and l.product_id.type == 'consu'):
-            remaining = line._get_remaining_qty_for_step(step_key)
-            if line.product_id.uom_id.compare(remaining, 0) <= 0:
-                continue
+            # Lines already fully covered are copied too, with a 0 quantity
+            remaining = max(line._get_remaining_qty_for_step(step_key), 0)
             vals = line._prepare_stock_move_vals(
                 self, line._get_stock_move_price_unit(),
                 line.product_id.uom_id._compute_quantity(remaining, line.uom_id), line.uom_id)

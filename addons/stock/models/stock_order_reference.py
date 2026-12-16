@@ -152,7 +152,9 @@ class StockPicking(models.Model):
     def _inverse_order_reference(self):
         for picking in self:
             order = picking.order_reference
-            if order and order == picking._get_order_reference():
+            # Same order again: nothing to do, unless the transfer is empty
+            # (selecting it again copies its lines)
+            if order and order == picking._get_order_reference() and picking.move_ids:
                 continue
             if order and not picking.origin:
                 picking.origin = order.display_name

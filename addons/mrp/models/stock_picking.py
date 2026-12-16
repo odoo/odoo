@@ -334,13 +334,13 @@ class StockPickingOrderReference(models.Model):
 
     def _copy_production_moves(self, production, production_moves, get_remaining_qty, reverse_field):
         """ Create in the (empty) picking a move per MO component / finished
-        product (`production_moves`) still to bring / to store, chained to it. """
+        product (`production_moves`), chained to it, for the quantity still to
+        bring / to store (0 if already fully covered). """
         self.ensure_one()
         vals_list = []
         for production_move in production_moves:
-            remaining_qty = get_remaining_qty(production_move)
-            if production_move.product_id.uom_id.compare(remaining_qty, 0) <= 0:
-                continue
+            # Moves already fully covered are copied too, with a 0 quantity
+            remaining_qty = max(get_remaining_qty(production_move), 0)
             vals_list.append({
                 'product_id': production_move.product_id.id,
                 'product_uom_qty': production_move.product_id.uom_id._compute_quantity(remaining_qty, production_move.uom_id),
