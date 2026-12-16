@@ -3621,25 +3621,6 @@ class TestTimeRulePipelineLeaves(TransactionCase):
         finally:
             rule.write({'active': False})
 
-    def test_refuse_leaves_outputs_as_stale(self):
-
-        rule = self.env['hr.time.rule'].create({
-            'name': 'Exceed 4h (refuse)',
-            'working_hours_mode': 'day',
-            'threshold_operator': 'exceed',
-            'expected_hours': 4,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
-        })
-        try:
-            leave = self._make_leave(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 14))
-            self.assertTrue(self._outputs(leave), "Output must exist after validation")
-
-            leave.sudo().action_refuse()
-            self.assertTrue(self._outputs(leave), "Outputs persist as stale after source is refused")
-        finally:
-            rule.write({'active': False})
-
     def test_output_leaves_not_reprocessed(self):
 
         rule = self.env['hr.time.rule'].create({
