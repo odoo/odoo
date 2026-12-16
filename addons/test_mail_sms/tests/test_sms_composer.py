@@ -104,21 +104,22 @@ class TestSMSComposerComment(SMSCommon, TestSMSRecipients):
     def test_composer_comment_scheduled(self):
         """ Scheduled SMS go to the recipient shown in the composer, also after
         editing them: number field of the SMS button, number typed in the
-        composer. The plain text body is kept, links included. """
+        composer. The plain text body is kept, links included, and the template
+        is tracked. """
         body = 'Our promo:\nhttps://www.odoo.com'
         record_no_field = self.env['mail.test.sms.partner'].create({'name': 'No Field'})
         cases = [
-            # record, number field (SMS button), number typed in the composer, expected recipient
-            (self.test_record, 'mobile_nbr', False, {'partner': self.partner_1, 'number': self.test_numbers_san[0]}),
-            (record_no_field, False, self.random_numbers_san[0], {'number': self.random_numbers_san[0]}),
+            # record, number field (SMS button), number typed in the composer, template, expected recipient
+            (self.test_record, 'mobile_nbr', False, self.sms_template, {'partner': self.partner_1, 'number': self.test_numbers_san[0]}),
+            (record_no_field, False, self.random_numbers_san[0], self.env['sms.template'], {'number': self.random_numbers_san[0]}),
         ]
         with self.with_user('employee'):
-            for record, number_field, number, expected in cases:
+            for record, number_field, number, template, expected in cases:
                 with self.subTest(record=record.name):
                     composer = self.env['sms.composer'].with_context(
                         active_model=record._name, active_id=record.id,
                         default_number_field_name=number_field,
-                    ).create({'body': body, 'scheduled_date': Datetime.now() + timedelta(days=1)})
+                    ).create({'body': body, 'scheduled_date': Datetime.now() + timedelta(days=1), 'template_id': template.id})
                     if number:
                         composer.recipient_single_number_itf = number
                     scheduled_message = composer._action_schedule_message()
@@ -132,6 +133,7 @@ class TestSMSComposerComment(SMSCommon, TestSMSRecipients):
                     with self.mockSMSGateway():
                         scheduled_message._post_message()
                     self.assertSMSNotification([expected], body, record.message_ids[0])
+                    self.assertEqual(record.message_ids[0].source_sms_template_id, template)
 
             composer = self.env['sms.composer'].with_context(
                 active_model='mail.test.sms', active_id=self.test_record.id,
