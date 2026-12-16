@@ -8,10 +8,17 @@ const fetchCacheRespond = async (event) => {
     const cache = await caches.open(cacheName);
     try {
         const response = await fetch(event.request);
-        cache.put(event.request, response.clone());
+        // Cross-origin scripts loaded without CORS (e.g. the Stripe terminal SDK) are opaque
+        if (response.ok || response.type === "opaque") {
+            cache.put(event.request, response.clone());
+        }
         return response;
     } catch {
-        return await cache.match(event.request);
+        const configId = new URL(event.request.url).pathname.match(/^\/pos\/ui\/(\d+)\//)?.[1];
+        const cachedResponse =
+            (await cache.match(event.request)) ||
+            (configId && (await cache.match(`/pos/ui/${configId}`)));
+        return cachedResponse || Response.error();
     }
 };
 
