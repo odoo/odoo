@@ -47,6 +47,17 @@ const HOUR_FORMATS = {
 
 const { DateTime } = luxon;
 
+/**
+ * Defined at module level: FullCalendar keeps it in a cache that outlives
+ * the renderer.
+ *
+ * @param {Date} date
+ * @returns {number} the week number of the date, in the user's locale
+ */
+function getWeekNumber(date) {
+    return getLocalYearAndWeek(date).week;
+}
+
 export class CalendarCommonRenderer extends Component {
     static components = {
         Popover: CalendarCommonPopover,
@@ -172,7 +183,7 @@ export class CalendarCommonRenderer extends Component {
                 week: this.props.model.scale === "month" || this.env.isSmall ? "numeric" : "long",
             },
             weekends: this.props.isWeekendVisible,
-            weekNumberCalculation: (date) => getLocalYearAndWeek(date).week,
+            weekNumberCalculation: getWeekNumber,
             weekNumbers: true,
             dayHeaderContent: this.getHeaderHtml,
             eventDisplay: "block", // Restore old render in daygrid view for single-day timed events
