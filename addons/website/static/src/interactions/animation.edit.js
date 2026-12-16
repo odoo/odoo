@@ -1,9 +1,33 @@
 import { Animation } from "./animation";
 import { registry } from "@web/core/registry";
 
+/**
+ * Elements whose animation changed: their restarted interaction previews it.
+ */
+const changedEls = new WeakSet();
+
 const AnimationEdit = (I) =>
     class extends I {
+        setup() {
+            super.setup();
+            // Only adding or changing an animation plays it, to preview it.
+            // Entering edit mode or restarting the interactions (e.g. after a
+            // theme change) shows the others at rest, as after their animation,
+            // so that they are not hidden during their "Start After" delay.
+            const isAdded = this.services.website_edit.callShared(
+                "animateOption",
+                "consumeAddedAnimation",
+                this.el
+            );
+            const isChanged = changedEls.delete(this.el);
+            this.isAtRest = !isAdded && !isChanged && !this.isAnimateOnScroll;
+            this.isAnimated = this.isAtRest;
+        }
+
         start() {
+            if (this.isAtRest) {
+                return;
+            }
             if (!this.el.closest(".dropdown")) {
                 return super.start();
             }
@@ -28,7 +52,17 @@ const AnimationEdit = (I) =>
                 // refreshed, so wait for the refresh to end.
                 this.waitForTimeout(this.scrollWebsiteAnimate, 0);
             }
+            if (shouldStop) {
+                changedEls.add(this.el);
+            }
             return shouldStop;
+        }
+
+        scrollWebsiteAnimate() {
+            // An animation shown at rest is not played on scroll either.
+            if (!this.isAtRest) {
+                return super.scrollWebsiteAnimate();
+            }
         }
 
         destroy() {

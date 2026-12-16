@@ -1,6 +1,7 @@
-/* Moving an element re-inserts it, which restarts its CSS animation: do not
-   replay animations that ended. Animations inside dropdowns must still replay
-   each time the dropdown opens. */
-.o_animate.o_animated:not(.o_animating, .o_animate_in_dropdown) {
+/* In edit mode, an animation is only played to preview its changes (see
+   animation.edit.js). An element shown at rest, or whose animation ended,
+   must not replay it when re-inserted (e.g. moved) or when its dropdown
+   opens. */
+.o_animate.o_animated:not(.o_animating) {
     animation-name: none !important;
 }
