@@ -315,6 +315,10 @@ msgstr "بدء الاحتساب"
 msgid "Commercial Claims Review"
 msgstr "مراجعة المطالبات التجارية"
 
+#: model:ir.model.fields,field_description:mg_laytime_claims.field_mg_maritime_claim_review__company_id
+#: model:ir.model.fields,field_description:mg_laytime_claims.field_mg_maritime_claim_event__company_id
+#: model:ir.model.fields,field_description:mg_laytime_claims.field_mg_maritime_claim_agreement__company_id
+#: model:ir.model.fields,field_description:mg_laytime_claims.field_mg_maritime_claim__company_id
 #. module: mg_laytime_claims
 #: model:ir.model.fields,field_description:mg_laytime_claims.field_mg_laytime_calendar_window__company_id
 #: model:ir.model.fields,field_description:mg_laytime_claims.field_mg_laytime_case__company_id
@@ -462,6 +466,8 @@ msgstr "أنشئ بواسطة"
 msgid "Created on"
 msgstr "تاريخ الإنشاء"
 
+#: model:ir.model.fields,field_description:mg_laytime_claims.field_mg_maritime_claim_agreement__currency_id
+#: model:ir.model.fields,field_description:mg_laytime_claims.field_mg_maritime_claim__currency_id
 #. module: mg_laytime_claims
 #: model:ir.model.fields,field_description:mg_laytime_claims.field_mg_laytime_case__currency_id
 #: model:ir.model.fields,field_description:mg_laytime_claims.field_mg_laytime_result__currency_id
@@ -1068,6 +1074,8 @@ msgstr "وقت البداية"
 msgid "Start Event"
 msgstr "واقعة البداية"
 
+#: model:ir.model.fields,field_description:mg_laytime_claims.field_mg_maritime_claim_agreement__state
+#: model:ir.model.fields,field_description:mg_laytime_claims.field_mg_maritime_claim__state
 #. module: mg_laytime_claims
 #: model:ir.model.fields,field_description:mg_laytime_claims.field_mg_laytime_case__state
 msgid "State"
@@ -1969,3 +1977,45 @@ msgstr "سجل المراجعة المحاسبية دائم."
 #: model:ir.actions.act_window,name:mg_laytime_claims.action_claim_agreements
 msgid "Claim Agreement Versions"
 msgstr "إصدارات اتفاق المطالبة"
+
+
+#. module: mg_laytime_claims
+#: model:ir.model.fields,field_description:mg_laytime_claims.field_mg_maritime_claim__partner_id
+#: model:ir.model.fields,field_description:mg_laytime_claims.field_mg_maritime_claim_agreement__partner_id
+msgid "Partner"
+msgstr "الطرف المقابل"
+
+#. module: mg_laytime_claims
+#: model:ir.model.fields,field_description:mg_laytime_claims.field_mg_maritime_claim__amount
+msgid "Amount"
+msgstr "المبلغ"
+
+#. module: mg_laytime_claims
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_maritime_claim__state__draft
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_maritime_claim_agreement__state__draft
+msgid "Draft"
+msgstr "مسودة"
+
+#. module: mg_laytime_claims
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_maritime_claim__state__pending
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_maritime_claim_agreement__state__pending
+msgid "Pending Approval"
+msgstr "بانتظار الاعتماد"
+
+#. module: mg_laytime_claims
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_maritime_claim__state__approved
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_maritime_claim_agreement__state__approved
+msgid "Approved"
+msgstr "معتمد"
+
+#. module: mg_laytime_claims
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_maritime_claim__state__rejected
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_maritime_claim_agreement__state__rejected
+msgid "Rejected"
+msgstr "مرفوض"
+
+#. module: mg_laytime_claims
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_maritime_claim__state__cancelled
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_maritime_claim_agreement__state__cancelled
+msgid "Cancelled"
+msgstr "ملغى"
