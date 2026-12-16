@@ -1,5 +1,5 @@
-import { test, expect, describe } from "@odoo/hoot";
-import { MockServer, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { animationFrame, test, expect, describe } from "@odoo/hoot";
+import { getMockEnv, MockServer, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { patch } from "@web/core/utils/patch";
 import { getFilledOrder, setupPosEnv } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
@@ -15,13 +15,50 @@ describe("data_service", () => {
         patch(store.data.orm, {
             call: () => Promise.reject(new ConnectionLostError("/web/dataset/call_kw")),
         });
+        const session = { ...store.models["pos.session"].getFirst().raw };
         patch(store.data, {
-            getCachedServerDataFromIndexedDB: async () => ({ "ir.ui.view": views }),
+            getCachedServerDataFromIndexedDB: async () => ({
+                "ir.ui.view": views,
+                "pos.session": [session],
+            }),
         });
 
         await store.data.initData();
 
         expect(getTemplate("pos.offline_receipt")).not.toBe(null);
+    });
+
+    test("a first opening that fails to load stops with the error of the server", async () => {
+        const store = await setupPosEnv();
+        // Nothing stored by an earlier opening
+        patchWithCleanup(localStorage, { getItem: () => null });
+        patchWithCleanup(store.data.orm, {
+            call: () => Promise.reject(new ConnectionLostError("/web/dataset/call_kw")),
+        });
+
+        await expect(store.data.loadInitialData()).rejects.toThrow(ConnectionLostError);
+    });
+
+    test("a connection lost before the pos service starts is warned once", async () => {
+        const store = await setupPosEnv();
+        const dialogTitles = [];
+        patchWithCleanup(store.data.dialog, {
+            add: (Component, props) => dialogTitles.push(props.title.toString()),
+        });
+        patchWithCleanup(getMockEnv().services, { pos: undefined });
+
+        expect.errors(2);
+        Promise.reject(new ConnectionLostError("/pos/heartbeat"));
+        await animationFrame();
+        patchWithCleanup(getMockEnv().services, { pos: store });
+        Promise.reject(new ConnectionLostError("/web/dataset/call_kw"));
+        await animationFrame();
+
+        expect(dialogTitles).toEqual(["Connection Lost"]);
+        expect.verifyErrors([
+            'Connection to "/pos/heartbeat" couldn\'t be established or was interrupted',
+            'Connection to "/web/dataset/call_kw" couldn\'t be established or was interrupted',
+        ]);
     });
 
     test("the receipt templates of the server replace the ones stored in indexedDB", async () => {
@@ -312,5 +349,21 @@ describe("local persistence", () => {
         data.reportStorageFailure("IndexedDB", "write failed again");
 
         expect([...openDialogs]).toEqual(["Database Connection Lost"]);
+    });
+
+    test("a connection loss while checking the orders on the server keeps them", async () => {
+        const store = await setupPosEnv();
+        const order = await getFilledOrder(store);
+        await store.syncAllOrders();
+        expect(order.isSynced).toBe(true);
+
+        patchWithCleanup(store.data, {
+            async callRelated() {
+                throw new ConnectionLostError();
+            },
+        });
+        await store.data.checkAndDeleteMissingOrders({ "pos.order": [order] });
+
+        expect(store.models["pos.order"].get(order.id)).toBe(order);
     });
 });

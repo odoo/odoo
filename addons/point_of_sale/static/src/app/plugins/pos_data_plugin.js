@@ -619,10 +619,11 @@ export class PosDataPlugin extends Plugin {
                 this.dataLoadedFromCache.set(true);
             }
         } catch (error) {
-            return this.handleLoadingDataError(error, localData);
-        } finally {
+            const cachedData = this.handleLoadingDataError(error, localData);
             this.initFieldsAndRelations(params);
+            return cachedData;
         }
+        this.initFieldsAndRelations(params);
 
         if (!data) {
             return localData;
@@ -691,12 +692,24 @@ export class PosDataPlugin extends Plugin {
     }
 
     handleLoadingDataError(error, localData) {
+        const hasUsableSession = localData["pos.session"]?.some(
+            (record) => record.id === parseInt(odoo.pos_session_id)
+        );
+        if (!hasUsableSession) {
+            logPosMessage(
+                "DataService",
+                "loadInitialData",
+                `Cannot load session ${odoo.pos_session_id} and no usable cached session is available.`,
+                CONSOLE_COLOR,
+                [],
+                true
+            );
+            throw error;
+        }
+
         if (error instanceof ConnectionLostError) {
             this.network.offline = true;
-            // Server unreachable, fallback silently on local data if there is any
-            if (Object.values(localData).some((records) => records.length)) {
-                return localData;
-            }
+            return localData;
         }
 
         let message = _t("An error occurred while loading the Point of Sale: \n");
@@ -1192,6 +1205,7 @@ export class PosDataPlugin extends Plugin {
         const finalizedStates = new Map(
             this.models["pos.order"].filter((o) => o.finalized).map((o) => [o.uuid, o.state])
         );
+        // Not queued: checkAndDeleteMissingOrders deletes the local orders missing from the result
         const result = await this.callRelated(
             "pos.order",
             "read_pos_orders",
@@ -1217,16 +1231,26 @@ export class PosDataPlugin extends Plugin {
     }
 
     async checkAndDeleteMissingOrders(results) {
-        if (results && results["pos.order"]) {
-            const ids = new Set(results["pos.order"].filter((o) => o.isSynced).map((o) => o.id));
-            if (ids.size) {
-                const orders = await this.loadServerOrders([["id", "in", [...ids]]]);
-                const serverIds = orders.map((r) => r.id);
-                for (const id of [...ids]) {
-                    if (!serverIds.includes(id)) {
-                        this.localDeleteCascade(this.models["pos.order"].get(id));
-                    }
-                }
+        if (!results["pos.order"]) {
+            return;
+        }
+        const ids = new Set(results["pos.order"].filter((o) => o.isSynced).map((o) => o.id));
+        if (!ids.size) {
+            return;
+        }
+        let orders;
+        try {
+            orders = await this.loadServerOrders([["id", "in", [...ids]]]);
+        } catch (error) {
+            if (error instanceof ConnectionLostError) {
+                return;
+            }
+            throw error;
+        }
+        const serverIds = orders.map((r) => r.id);
+        for (const id of ids) {
+            if (!serverIds.includes(id)) {
+                this.localDeleteCascade(this.models["pos.order"].get(id));
             }
         }
     }
