@@ -12,6 +12,7 @@ import * as PosUiUtils from "@point_of_sale/../tests/unit/ui_utils";
 
 definePosModels();
 
+test.tags("desktop");
 test("getPotentialRewards", async () => {
     const store = await setupPosEnv();
     const models = store.models;

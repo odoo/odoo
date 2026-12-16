@@ -1,4 +1,4 @@
-import { expect, test } from "@odoo/hoot";
+import { expect, test, describe } from "@odoo/hoot";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 import {
     setupCustomerDisplay,
@@ -7,6 +7,8 @@ import {
 import { deactivateAllProgramsExcept } from "@pos_loyalty/../tests/unit/utils";
 
 definePosModels();
+
+describe.current.tags("desktop");
 
 test("[Old Tour] test_customer_display_loyalty_points", async () => {
     const [store, order] = await setupCustomerDisplay();

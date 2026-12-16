@@ -54,6 +54,7 @@ test("[Old Tour] PosLoyaltyTour7", async () => {
     Utils.expectRewardLine("10% on your order", "-10.00");
 });
 
+test.tags("desktop");
 test("[Old Tour] PosLoyaltyTour11: next order coupon gives its free products", async () => {
     await makeMockServer();
     Utils.clearLoyaltyData();
@@ -115,6 +116,7 @@ test("[Old Tour] PosLoyaltyTour11: next order coupon gives its free products", a
     await Utils.finalizeOrder("Cash", "50");
 });
 
+test.tags("desktop");
 test("[Old Tour] PosLoyaltySpecificDiscountWithRewardProductDomainTour", async () => {
     await makeMockServer();
     Utils.clearLoyaltyData();
@@ -295,6 +297,7 @@ test("[Old Tour] PosLoyaltySpecificDiscountWithRewardProductDomainTour", async (
     Utils.expectOrderTotal("30.00");
 });
 
+test.tags("desktop");
 test("[Old Tour] PosCouponTour5", async () => {
     await makeMockServer();
     Utils.clearLoyaltyData();
@@ -368,6 +371,7 @@ test("[Old Tour] PosCouponTour5", async () => {
     Utils.expectPointsAwarded("100");
 });
 
+test.tags("desktop");
 test("[Old Tour] PosLoyaltyTour4", async () => {
     await makeMockServer();
     Utils.clearLoyaltyData();
@@ -468,6 +472,7 @@ test("[Old Tour] PosLoyaltyTour4", async () => {
     Utils.expectOrderTotal("0.00");
 });
 
+test.tags("desktop");
 test("[Old Tour] PosLoyaltyPromocodePricelist", async () => {
     await makeMockServer();
     Utils.clearLoyaltyData();
@@ -601,18 +606,22 @@ async function setupTaxModeRewardFlow({ priceInclude, applicability }) {
     Utils.expectRewardLine(description, "-10.00");
 }
 
+test.tags("desktop");
 test("[Old Tour] test_specific_reward_product_tax_included_included", async () => {
     await setupTaxModeRewardFlow({ priceInclude: true, applicability: "specific" });
 });
 
+test.tags("desktop");
 test("[Old Tour] test_specific_reward_product_tax_included_excluded", async () => {
     await setupTaxModeRewardFlow({ priceInclude: false, applicability: "specific" });
 });
 
+test.tags("desktop");
 test("[Old Tour] test_order_reward_product_tax_included_included", async () => {
     await setupTaxModeRewardFlow({ priceInclude: true, applicability: "order" });
 });
 
+test.tags("desktop");
 test("[Old Tour] test_order_reward_product_tax_included_excluded", async () => {
     await setupTaxModeRewardFlow({ priceInclude: false, applicability: "order" });
 });

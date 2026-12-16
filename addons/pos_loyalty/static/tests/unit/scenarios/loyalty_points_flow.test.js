@@ -20,6 +20,7 @@ definePosModels();
 
 const ASYNC_TEST_TIMEOUT = 3000;
 
+test.tags("desktop");
 test("[Old Tour] PosLoyaltyTour6", async () => {
     await makeMockServer();
     Utils.clearLoyaltyData();
@@ -87,6 +88,7 @@ test("[Old Tour] PosLoyaltyTour6", async () => {
     expect(data.extra_data.loyalties.map((entry) => entry.points).slice(0, 2)).toEqual([26.5, 100]);
 });
 
+test.tags("desktop");
 test("[Old Tour] PosLoyaltySpecificDiscountTour", async () => {
     await makeMockServer();
     Utils.clearLoyaltyData();
@@ -248,6 +250,7 @@ test("[Old Tour] EarningAndSpendingLoyaltyPoints", async () => {
     Utils.expectOrderTotal("0.00");
 });
 
+test.tags("desktop");
 test("[Old Tour] PosLoyaltyTour9", async () => {
     await makeMockServer();
     Utils.clearLoyaltyData();
@@ -320,6 +323,7 @@ test("[Old Tour] PosLoyaltyTour9", async () => {
     Utils.expectOrderTotal("205.00");
 });
 
+test.tags("desktop");
 test("[Old Tour] test_scan_loyalty_card_select_customer", async () => {
     patchWithCleanup(session, { nomenclature_id: 1 });
     await makeMockServer();

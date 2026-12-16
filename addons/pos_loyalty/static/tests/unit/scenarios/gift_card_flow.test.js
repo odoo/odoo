@@ -13,6 +13,7 @@ definePosModels();
 
 const { DateTime } = luxon;
 
+test.tags("desktop");
 test("[Old Tour] EmptyProductScreenTour", async () => {
     await makeMockServer();
     Utils.clearLoyaltyData();
@@ -43,6 +44,7 @@ test("[Old Tour] EmptyProductScreenTour", async () => {
     expect(".product-screen .o_nocontent_help button:contains('Load Sample')").toHaveCount(1);
 });
 
+test.tags("desktop");
 test("[Old Tour] ExpiredEWalletProgramTour", async () => {
     await makeMockServer();
     Utils.clearLoyaltyData();
@@ -111,6 +113,7 @@ test("[Old Tour] ExpiredEWalletProgramTour", async () => {
 });
 
 test.timeout(10000);
+test.tags("desktop");
 test("[Old Tour] GiftCardWithRefundTour", async () => {
     await makeMockServer();
     Utils.clearLoyaltyData();
@@ -199,6 +202,7 @@ test("[Old Tour] GiftCardWithRefundTour", async () => {
     ).toBe(false);
 });
 
+test.tags("desktop");
 test("[Old Tour] BuyingAndUsingGiftCard", async () => {
     await makeMockServer();
     Utils.clearLoyaltyData();
@@ -257,6 +261,7 @@ test("[Old Tour] BuyingAndUsingGiftCard", async () => {
     Utils.expectOrderTotal("100.00");
 });
 
+test.tags("desktop");
 test("[Old Tour] GiftCardProgramPriceNoTaxTour", async () => {
     await makeMockServer();
     Utils.clearLoyaltyData();
@@ -405,6 +410,7 @@ test("[Old Tour] test_gift_card_no_date", async () => {
     expect(".product-screen").toHaveCount(1);
 });
 
+test.tags("desktop");
 test("[Old Tour] RefundRulesProduct", async () => {
     await makeMockServer();
     Utils.clearLoyaltyData();
