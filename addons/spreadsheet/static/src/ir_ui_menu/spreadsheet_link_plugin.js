@@ -1,5 +1,5 @@
-import { registry } from "@web/core/registry";
 import { EvaluationError, registries } from "@odoo/o-spreadsheet";
+import { onWillDestroy, Plugin, usePlugin } from "@odoo/owl";
 
 import {
     isMarkdownIrMenuIdUrl,
@@ -10,6 +10,8 @@ import {
     parseIrMenuIdLink,
 } from "./odoo_menu_link_cell";
 import { _t } from "@web/core/l10n/translation";
+import { services } from "@web/core/services";
+import { MenuPlugin } from "@web/webclient/menus/menu_plugin";
 import { navigateTo } from "../actions/helpers";
 
 const { urlRegistry, errorTypes } = registries;
@@ -26,16 +28,15 @@ class BadOdooLinkError extends EvaluationError {
     }
 }
 
-export const spreadsheetLinkMenuCellService = {
-    dependencies: ["menu"],
-    start(env, { menu: menuService }) {
-        function _getIrMenuByXmlId(xmlId) {
-            const menu = menuService.getAll().find((menu) => menu.xmlid === xmlId);
-            if (!menu) {
-                throw new BadOdooLinkError(xmlId);
-            }
-            return menu;
-        }
+/**
+ * Registers the links to Odoo menus and views in the o_spreadsheet url registry.
+ */
+export class SpreadsheetLinkMenuCellPlugin extends Plugin {
+    #menu = usePlugin(MenuPlugin);
+
+    setup() {
+        const menuPlugin = this.#menu;
+        const getIrMenuByXmlId = this.#getIrMenuByXmlId.bind(this);
 
         urlRegistry
             .replace("OdooMenuIdLink", {
@@ -43,7 +44,7 @@ export const spreadsheetLinkMenuCellService = {
                 match: isMarkdownIrMenuIdUrl,
                 createLink(url, label) {
                     const menuId = parseIrMenuIdLink(url);
-                    const menu = menuService.getMenu(menuId);
+                    const menu = menuPlugin.getMenu(menuId);
                     if (!menu) {
                         throw new BadOdooLinkError(menuId);
                     }
@@ -56,11 +57,11 @@ export const spreadsheetLinkMenuCellService = {
                 },
                 urlRepresentation(url) {
                     const menuId = parseIrMenuIdLink(url);
-                    return menuService.getMenu(menuId).name;
+                    return menuPlugin.getMenu(menuId).name;
                 },
                 open(url, env, newWindow) {
                     const menuId = parseIrMenuIdLink(url);
-                    const menu = menuService.getMenu(menuId);
+                    const menu = menuPlugin.getMenu(menuId);
                     env.services.action.doAction(menu.actionID, { newWindow });
                 },
             })
@@ -69,7 +70,7 @@ export const spreadsheetLinkMenuCellService = {
                 match: isIrMenuXmlUrl,
                 createLink(url, label) {
                     const xmlId = parseIrMenuXmlUrl(url);
-                    _getIrMenuByXmlId(xmlId); // Validate the XML ID exists
+                    getIrMenuByXmlId(xmlId); // Validate the XML ID exists
                     return {
                         url,
                         label,
@@ -79,13 +80,13 @@ export const spreadsheetLinkMenuCellService = {
                 },
                 urlRepresentation(url) {
                     const xmlId = parseIrMenuXmlUrl(url);
-                    const menuId = _getIrMenuByXmlId(xmlId).id;
-                    return menuService.getMenu(menuId).name;
+                    const menuId = getIrMenuByXmlId(xmlId).id;
+                    return menuPlugin.getMenu(menuId).name;
                 },
                 open(url, env, newWindow) {
                     const xmlId = parseIrMenuXmlUrl(url);
-                    const menuId = _getIrMenuByXmlId(xmlId).id;
-                    const menu = menuService.getMenu(menuId);
+                    const menuId = getIrMenuByXmlId(xmlId).id;
+                    const menu = menuPlugin.getMenu(menuId);
                     env.services.action.doAction(menu.actionID, { newWindow });
                 },
             })
@@ -123,8 +124,20 @@ export const spreadsheetLinkMenuCellService = {
                 },
             });
 
-        return true;
-    },
-};
+        onWillDestroy(() => {
+            urlRegistry.remove("OdooMenuIdLink");
+            urlRegistry.remove("OdooMenuXmlLink");
+            urlRegistry.remove("OdooViewLink");
+        });
+    }
 
-registry.category("services").add("spreadsheetLinkMenuCell", spreadsheetLinkMenuCellService);
+    #getIrMenuByXmlId(xmlId) {
+        const menu = this.#menu.getAll().find((menu) => menu.xmlid === xmlId);
+        if (!menu) {
+            throw new BadOdooLinkError(xmlId);
+        }
+        return menu;
+    }
+}
+
+services.add(SpreadsheetLinkMenuCellPlugin);

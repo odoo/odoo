@@ -1158,6 +1158,7 @@ SERVICES_MAPPING = {
     "signInfo": ['SignInfoPlugin', '@sign/services/sign_info_plugin'],
     "sortable": ['SortablePlugin', '@web/core/utils/sortable_plugin'],
     "simple_notification": ['SimpleNotificationPlugin', '@bus/simple_notification_plugin'],
+    "spreadsheetLinkMenuCell": ['SpreadsheetLinkMenuCellPlugin', '@spreadsheet/ir_ui_menu/spreadsheet_link_plugin'],
     "static_timesheet_timer": ['TimesheetTimerPlugin', '@timesheet_grid/services/timesheet_timer_plugin'],
     "timer": ['TimerPlugin', '@timer/services/timer_plugin'],
     "timesheet_kpi": ['TimesheetKPIPlugin', '@sale_timesheet_enterprise/services/timesheet_kpi_plugin'],
