@@ -646,7 +646,7 @@ class IrCron(models.Model):
         interval = _intervalTypes[job['interval_type']](job['interval_number'])
         while nextcall <= now:
             nextcall = fields.Datetime.context_timestamp(self, nextcall)
-            nextcall += interval
+            nextcall = self.env.tz.localize(nextcall.replace(tzinfo=None) + interval)
             nextcall = nextcall.astimezone(timezone.utc).replace(tzinfo=None)
 
         self.env.cr.execute("""
