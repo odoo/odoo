@@ -4080,7 +4080,7 @@ class MailThread(models.AbstractModel):
           records formatted like a list of dicts containing information. See
           ``MailThread._notify_get_recipients()``;
         """
-        partner_ids = self._notify_get_recipients_for_extra_notifications(message, recipients_data)
+        partner_ids = self._notify_get_recipients_for_push(message, recipients_data)
         devices, private_key, public_key = self.env["mail.push.device"]._web_push_get_partners_parameters(partner_ids)
         if not devices:
             return
@@ -4491,7 +4491,7 @@ class MailThread(models.AbstractModel):
             if group_data['recipients_data']
         ]
 
-    def _notify_get_recipients_for_extra_notifications(self, message, recipients_data):
+    def _notify_get_recipients_for_push(self, message, recipients_data):
         """ Never send to author and to people outside Odoo (email) except comments """
         notif_pids = []
         notif_pids_notinbox = []
