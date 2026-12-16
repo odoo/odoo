@@ -1759,6 +1759,7 @@ class ChromeBrowser:
         self.chrome, self.devtools_port = self.cleanup.enter_context(self._chrome_start(
             user_data_dir=self.user_data_dir,
             touch_enabled=test_case.touch_enabled,
+            frame_rate_limit=test_case.browser_frame_rate_limit,
             headless=headless,
             debug=debug,
         ))
@@ -1922,6 +1923,7 @@ class ChromeBrowser:
             self,
             user_data_dir: str,
             touch_enabled: bool,
+            frame_rate_limit=True,
             headless=True,
             debug=False,
     ):
@@ -1988,6 +1990,10 @@ class ChromeBrowser:
                     ignore_cleanup_errors=True,
                 )
             switches['--disk-cache-dir'] = ChromeBrowser._disk_cache_dir.name
+            if not frame_rate_limit:
+                # Owl renders wait for an animation frame
+                switches['--disable-frame-rate-limit'] = ''  # Do not cap requestAnimationFrame at 60 Hz
+                switches['--disable-gpu-vsync'] = ''  # Do not wait for a (virtual) display refresh between frames
         if touch_enabled:
             # enable Chrome's Touch mode, useful to detect touch capabilities using
             # "'ontouchstart' in window"
@@ -2789,6 +2795,9 @@ class HttpCase(TransactionCase):
     browser = None
     browser_size = '1366x768'
     touch_enabled = False
+    # Without the limit, the CSS animations of the pages make the browser
+    # render frames as fast as it can, which uses a lot of CPU in tours.
+    browser_frame_rate_limit = True
     session: OdooHttpSession = None
 
     _logger: logging.Logger = None
