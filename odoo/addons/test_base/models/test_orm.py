@@ -2102,6 +2102,29 @@ class TestOrmPrecomputeMonetary(models.Model):
         self.currency_id = self.env.ref('base.EUR')
 
 
+class TestOrmMonetaryComputedCurrency(models.Model):
+    _name = 'test_orm.monetary_computed_currency'
+    _description = 'a model with a monetary and a non-stored computed currency'
+
+    amount = fields.Monetary()
+    currency_id = fields.Many2one('res.currency', compute='_compute_currency_id')
+
+    def _compute_currency_id(self):
+        self.currency_id = self.env.ref('base.EUR')
+
+
+class TestOrmMonetaryRelatedCurrency(models.Model):
+    _name = 'test_orm.monetary_related_currency'
+    _description = 'a model with a monetary and a currency related through a non-stored computed field'
+
+    amount = fields.Monetary()
+    company_id = fields.Many2one('res.company', compute='_compute_company_id')
+    currency_id = fields.Many2one(related='company_id.currency_id')
+
+    def _compute_company_id(self):
+        self.company_id = self.env.ref('base.main_company')
+
+
 class TestOrmPrefetch(models.Model):
     _name = 'test_orm.prefetch'
     _description = 'A model to check the prefetching of fields (translated and group)'
