@@ -1739,6 +1739,15 @@ export class PosStore extends WithLazyGetterTrap {
         };
     }
 
+    getPendingSyncCount() {
+        const { orderToCreate, orderToUpdate } = this.getPendingOrder();
+        const orders = new Set([
+            ...[...orderToCreate, ...orderToUpdate].filter((order) => order.isDirty()),
+            ...this.models["pos.order"].filter((order) => order.isUnsyncedPaid),
+        ]);
+        return orders.size + this.pendingOrder["delete"].size + this.data.network.unsyncData.length;
+    }
+
     shouldCreatePendingOrder(order) {
         return (
             order.lines.length > 0 ||

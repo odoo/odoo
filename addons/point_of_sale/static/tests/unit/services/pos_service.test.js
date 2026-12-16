@@ -1576,6 +1576,35 @@ describe("pos_store.js", () => {
 });
 
 describe("offline queue", () => {
+    test("counts what the next sync has to send", async () => {
+        const store = await setupPosEnv();
+        store.clearPendingOrder();
+        const baseline = store.getPendingSyncCount();
+
+        // Drafts outside the queue are local work, not pending sync
+        const draft = store.addNewOrder();
+        await store.addLineToOrder(
+            { product_tmpl_id: store.models["product.template"].get(5) },
+            draft
+        );
+        expect(store.getPendingSyncCount()).toBe(baseline);
+
+        const queued = await getFilledOrder(store);
+        const paid = await getFilledOrder(store);
+        paid.state = "paid";
+        store.addPendingOrder([998, 999], true);
+        store.data.network.unsyncData.push({
+            date: DateTime.now(),
+            uuid: "op",
+            try: 1,
+            args: [{}],
+        });
+        expect(store.getPendingSyncCount()).toBe(baseline + 5);
+
+        queued.unmarkDirty();
+        expect(store.getPendingSyncCount()).toBe(baseline + 4);
+    });
+
     test("the queued orders are sent again after a reload", async () => {
         const store = await setupPosEnv();
         const queued = await getFilledOrder(store);

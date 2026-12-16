@@ -1117,6 +1117,8 @@ export class TicketScreen extends Component {
                                 is_tipped: true,
                                 tip_amount: tipLine[0].price_unit,
                             });
+                            this.pos.removePendingOrder(order);
+                            order.unmarkDirty();
                         }
                         resolve();
                     };
