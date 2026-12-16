@@ -136,13 +136,34 @@ class DiscussMessagingMenuController(WebclientController):
     def store_messaging_menu_discuss_channel_load_more(
         self,
         store: Store,
-        tab_id,
         limit,
+        tab_id=None,
         filter_ids=None,
         exclude_ids=None,
         search_term=None,
         draft_ids=None,
+        channel_id=None,
+        filter_ids_by_tab_id=None,
     ):
+        """Without `tab_id`, loads the first tab of `filter_ids_by_tab_id` containing
+        `channel_id`, with the filters given for it: the discuss app opening on a channel
+        doesn't know the channel's tab yet, it fetches the channel in a parallel request."""
+        if tab_id is None:
+            tab_id = next(
+                (
+                    tab
+                    for tab in filter_ids_by_tab_id or {}
+                    if self.env["discuss.channel"].search_count(
+                        Domain("id", "=", channel_id) & self._get_menu_tab_full_domain(tab),
+                        limit=1,
+                    )
+                ),
+                None,
+            )
+            if not tab_id:
+                store.resolve_data_request()
+                return
+            filter_ids = filter_ids_by_tab_id[tab_id]
         domain = self._get_menu_load_more_domain(tab_id, filter_ids, exclude_ids)
         if search_term:
             domain &= Domain("name", "ilike", search_term)
@@ -170,7 +191,7 @@ class DiscussMessagingMenuController(WebclientController):
             add_channels_last_needaction=True,
         )
         store.resolve_data_request(
-            lambda res: res.many("channels", [], value=channels),
+            lambda res: (res.attr("tab_id", tab_id), res.many("channels", [], value=channels)),
         )
 
     @store_handler("/mail/messaging_menu/get_most_popular_channels", audience="everyone")

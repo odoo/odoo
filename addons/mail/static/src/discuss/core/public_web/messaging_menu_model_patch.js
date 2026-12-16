@@ -3,8 +3,10 @@ import {
     MENU_TABS,
     MessagingMenu,
 } from "@mail/core/public_web/messaging_menu/messaging_menu_model";
+import { MessagingMenuTab } from "@mail/core/public_web/messaging_menu/messaging_menu_tab_model";
 import { MessagingMenuEmptyChannel } from "@mail/discuss/core/public_web/messaging_menu_empty_channel";
 import { compareChannels, compareMeetings } from "@mail/discuss/core/public_web/meeting_compare";
+import { getDraftChannelIds } from "@mail/discuss/core/public_web/messaging_menu_tab_model_patch";
 import { fields } from "@mail/model/export";
 import { markup } from "@odoo/owl";
 
@@ -19,6 +21,8 @@ MENU_TABS.MEETING = "meeting";
 const messagingMenuPatch = {
     setup() {
         super.setup(...arguments);
+        /** @type {Promise|undefined} first page of a channel tab, see `prefetchChannelTab` */
+        this.channelTabPrefetch = undefined;
         this.chatTab = fields.One("MessagingMenuTab", {
             compute() {
                 return {
@@ -174,6 +178,46 @@ const messagingMenuPatch = {
                 };
             },
         });
+    },
+    /**
+     * Fetches the first page of the tab of a channel the discuss app opens on, before the
+     * channel is known: the server takes the first tab containing it. The page is used by the
+     * first load of that tab, see `MessagingMenuTab._fetchPage`.
+     *
+     * @param {number} channelId
+     */
+    prefetchChannelTab(channelId) {
+        // Same priority as `primaryMessagingMenuTab`.
+        const tabs = this.allTabs
+            .filter((tab) => tab.recordType === "discuss.channel")
+            .sort((t1, t2) => t1.appWide - t2.appWide);
+        const filterIdsByTabId = Object.fromEntries(
+            tabs.map((tab) => [tab.id, tab._filterIds(tab.defaultFilter)])
+        );
+        const dataRequest = this.store.DataResponse.createRequest();
+        this.channelTabPrefetch = this.store
+            ._fetchStoreDataRpc([
+                [
+                    "/mail/messaging_menu/discuss.channel/load_more",
+                    {
+                        channel_id: channelId,
+                        draft_ids: getDraftChannelIds(),
+                        exclude_ids: [channelId],
+                        filter_ids_by_tab_id: filterIdsByTabId,
+                        limit: MessagingMenuTab.LOAD_MORE_LIMIT,
+                    },
+                    dataRequest.id,
+                ],
+            ])
+            .then(async (data) => {
+                // Inserting the channels takes a while: the app shows its header first.
+                await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+                this.store.insert(data);
+                const { tab_id, channels } = await dataRequest._resultResolvers.promise;
+                return { tab_id, filterIds: filterIdsByTabId[tab_id], channels };
+            })
+            // The tab loads its first page itself.
+            .catch(() => undefined);
     },
     /** @override */
     get odooBotNotificationsTab() {

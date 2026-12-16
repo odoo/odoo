@@ -74,6 +74,8 @@ export class DataResponse extends Record {
      * Existing fields defined here should be used in new data requests if they fit the purpose, and
      * other fields can be added if necessary.
      */
+    /** @type {number} */
+    around;
     attachments = fields.Many("ir.attachment");
     channel = fields.One("discuss.channel");
     channels = fields.Many("discuss.channel");
@@ -82,6 +84,8 @@ export class DataResponse extends Record {
     message = fields.One("mail.message");
     messages = fields.Many("mail.message");
     partners = fields.Many("res.partner");
+    /** @type {string} */
+    tab_id;
 }
 
 DataResponse.register();

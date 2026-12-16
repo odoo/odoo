@@ -1104,7 +1104,11 @@ class MailMessage(models.Model):
         if around is not None:
             messages_before = self.search(domain & Domain('id', '<=', around), limit=limit // 2, order="id DESC")
             messages_after = self.search(domain & Domain('id', '>', around), limit=limit // 2, order='id ASC')
-            return {**res, "messages": (messages_after + messages_before).sorted('id', reverse=True)}
+            return {
+                **res,
+                "around": around,
+                "messages": (messages_after + messages_before).sorted('id', reverse=True),
+            }
         if before:
             domain &= Domain('id', '<', before)
         if after is not None:
