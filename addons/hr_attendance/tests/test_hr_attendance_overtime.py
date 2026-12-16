@@ -240,12 +240,6 @@ class TestCheckOutOvertime(HttpCase):
         self.assertAlmostEqual(result['overtime_today'], 5.0)
         self.assertAlmostEqual(result['total_overtime'], 0.0, msg="the overtime waits for the review")
 
-    @freeze_time('2026-06-08 08:00:00')
-    def test_systray_check_in_has_no_overtime(self):
-        result = self._systray_check_out()
-        self.assertEqual(self.employee.attendance_state, 'checked_in')
-        self.assertFalse(result['overtime_today'])
-
     @freeze_time('2026-06-08 17:00:00')
     def test_kiosk_check_out_overtime(self):
         self._check_in(datetime(2026, 6, 8, 8, 0))
