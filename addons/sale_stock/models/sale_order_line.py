@@ -396,6 +396,10 @@ class SaleOrderLine(models.Model):
                 (strict and move.location_dest_id._is_outgoing()) or (
                 not strict and move.rule_id.id in triggering_rule_ids and
                 (move.forecasted_location_id or move.location_dest_id)._is_outgoing()
+            ) or (
+                # Moves linked by hand to the line (Source Document of the
+                # transfer) have no rule: count the ones delivering the customer
+                not strict and not move.rule_id and move.location_dest_id._is_outgoing()
             )):
                 if not move.origin_returned_move_id or (move.origin_returned_move_id and move.to_refund):
                     outgoing_moves_ids.add(move.id)
