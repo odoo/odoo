@@ -208,11 +208,17 @@ import wUtils from '@website/js/utils';
                 });
             }
             // Check disabled states
-            this.inputEls = this.el.querySelectorAll('.s_website_form_field.s_website_form_field_hidden_if .s_website_form_input');
+            this.inputEls = this.el.querySelectorAll('.s_website_form_field.s_website_form_field_hidden_if .s_website_form_input, .s_website_form_field_hidden input[type=file]');
             this._disabledStates = new Map();
             for (const inputEl of this.inputEls) {
                 this._disabledStates[inputEl] = inputEl.disabled;
             }
+            // A file input cannot hold a default value: in an always hidden
+            // field, the visitor can never fill it, so it must not block the
+            // submission.
+            this.el.querySelectorAll(".s_website_form_field_hidden input[type=file]").forEach(inputEl => {
+                inputEl.disabled = true;
+            });
 
             // Add the files zones where the file blocks will be displayed.
             this.el.querySelectorAll("input[type=file]").forEach(inputEl => {
