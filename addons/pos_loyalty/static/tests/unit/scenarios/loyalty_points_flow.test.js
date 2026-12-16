@@ -1,6 +1,11 @@
 import { test, expect } from "@odoo/hoot";
-import { waitFor } from "@odoo/hoot-dom";
-import { MockServer, makeMockServer, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { animationFrame, waitFor } from "@odoo/hoot-dom";
+import {
+    MockServer,
+    contains,
+    makeMockServer,
+    patchWithCleanup,
+} from "@web/../tests/web_test_helpers";
 import { session } from "@web/session";
 import { setupAndMountPosApp } from "@point_of_sale/../tests/unit/utils";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
@@ -361,4 +366,120 @@ test("[Old Tour] test_scan_loyalty_card_select_customer", async () => {
     await Utils.scanBarcode("0444-e050-4548");
     await Utils.ensurePane("cart");
     await Utils.checkSelectedCustomer("AAA Test Partner");
+});
+
+test.tags("desktop");
+test("[Old Tour] PosLoyaltyLoyaltyProgram1/2: free pen paid by the order's and the card's points", async () => {
+    await makeMockServer();
+    Utils.clearLoyaltyData();
+
+    const { productId: pen } = Utils.createPosProduct({
+        name: "Whiteboard Pen",
+        list_price: 3.2,
+        taxes_id: [],
+    });
+    const { programId: program } = Utils.createLoyaltyProgram({
+        programValues: {
+            name: "Buy 4 whiteboard_pen, Take 1 whiteboard_pen",
+            program_type: "loyalty",
+        },
+        ruleValues: [{ product_ids: [pen], reward_point_mode: "unit", minimum_qty: 1 }],
+        rewardValues: [
+            {
+                description: "Free Product - Whiteboard Pen",
+                reward_type: "product",
+                reward_product_id: pen,
+                required_points: 4,
+                is_global_discount: false,
+            },
+        ],
+    });
+    for (const [name, points] of [
+        ["AAA", 2],
+        ["CCC", 4],
+    ]) {
+        const partner = Utils.createPartner({ name });
+        Utils.createLoyaltyCard({ partner_id: partner, program_id: program, points });
+    }
+    Utils.createPartner({ name: "BBB" });
+    const store = await setupAndMountPosApp({ use_pricelist: false });
+
+    await Utils.selectCustomer("AAA");
+    await Utils.addOrderlineFromProductScreen("Whiteboard Pen", { quantity: 2 });
+    await Utils.expectRewardButtonHighlighted(true);
+    await Utils.claimReward("Free Product - Whiteboard Pen");
+    Utils.expectRewardLine("Free Product - Whiteboard Pen", "0.00", "1");
+    await Utils.expectRewardButtonHighlighted(false);
+    await Utils.waitForOrderTotal(store, 6.4, "2 pens, the free one costs nothing");
+    Utils.expectPointsSummary({ balance: "2", won: "2", spent: "4", total: "0" });
+    await Utils.finalizeOrder("Cash", "10");
+
+    // The free pen goes with the order points that paid for it.
+    await Utils.addOrderlineFromProductScreen("Whiteboard Pen", { quantity: 4 });
+    await Utils.selectCustomer("BBB");
+    await Utils.claimReward("Free Product - Whiteboard Pen");
+    Utils.expectRewardLine("Free Product - Whiteboard Pen", "0.00", "1");
+    await Utils.sendBufferKeys("Backspace");
+    Utils.expectNoRewardLine("Free Product");
+    expect(store.getOrder().getSelectedOrderline().qty).toBe(4);
+    await Utils.sendBufferKeys("Backspace");
+    await Utils.waitForOrderTotal(store, 0, "the pen line is emptied");
+    for (let i = 0; i < 3; i++) {
+        await Utils.clickDisplayedProduct("Whiteboard Pen");
+    }
+    await Utils.expectRewardButtonHighlighted(false);
+    await Utils.clickDisplayedProduct("Whiteboard Pen");
+    await Utils.expectRewardButtonHighlighted(true);
+    await Utils.waitForOrderTotal(store, 12.8, "4 pens, no reward claimed");
+    await Utils.finalizeOrder("Cash", "20");
+
+    // The card alone pays for the free pen, which leaves with the customer.
+    await Utils.selectCustomer("CCC");
+    await Utils.clickDisplayedProduct("Whiteboard Pen");
+    await Utils.claimReward("Free Product - Whiteboard Pen");
+    Utils.expectRewardLine("Free Product - Whiteboard Pen", "0.00", "1");
+    await Utils.expectRewardButtonHighlighted(false);
+    Utils.expectPointsSummary({ balance: "4", won: "1", spent: "4", total: "1" });
+    await Utils.clickPartnerButton();
+    await contains(".partner-list .unselect-tag").click();
+    await animationFrame();
+    Utils.expectNoRewardLine("Free Product");
+    expect(store.getOrder().getPartner()).toBe(undefined);
+    await Utils.waitForOrderTotal(store, 3.2, "the free pen left with the customer");
+});
+
+test.tags("desktop");
+test("[Old Tour] PosLoyaltyLoyaltyProgram3: free pens paid by the order's money points", async () => {
+    await makeMockServer();
+    Utils.clearLoyaltyData();
+
+    Utils.createPartner({ name: "AAA" });
+    Utils.createPosProduct({ name: "Desk Organizer", list_price: 5.1, taxes_id: [] });
+    const { productId: pen } = Utils.createPosProduct({
+        name: "Whiteboard Pen",
+        list_price: 1,
+        taxes_id: [],
+    });
+    Utils.createLoyaltyProgram({
+        programValues: { name: "Loyalty Program", program_type: "loyalty" },
+        ruleValues: [{ reward_point_mode: "money", minimum_qty: 1 }],
+        rewardValues: [
+            {
+                description: "Free Product - Whiteboard Pen",
+                reward_type: "product",
+                reward_product_id: pen,
+                required_points: 5,
+                is_global_discount: false,
+            },
+        ],
+    });
+    const store = await setupAndMountPosApp({ use_pricelist: false });
+
+    await Utils.addOrderlineFromProductScreen("Desk Organizer", { quantity: 2 });
+    await Utils.selectCustomer("AAA");
+    await Utils.claimReward("Free Product - Whiteboard Pen");
+    Utils.expectRewardLine("Free Product - Whiteboard Pen", "0.00", "2");
+    await Utils.sendBufferKeys("1");
+    Utils.expectRewardLine("Free Product - Whiteboard Pen", "0.00", "1");
+    await Utils.waitForOrderTotal(store, 10.2, "2 organizers, the free pen costs nothing");
 });
