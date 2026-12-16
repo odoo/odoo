@@ -2076,4 +2076,6 @@ class WebsiteSale(payment_portal.PaymentPortal):
         for pa, pavs in grouped_attributes_values.items():
             query[slug(pa)] = ",".join([slug(pav) for pav in pavs])
         url = urlparse(request.httprequest.url)
-        return url._replace(query=urlencode(query, doseq=True)).geturl()
+        return url._replace(
+            path=self.env["ir.http"]._url_for(url.path), query=urlencode(query, doseq=True)
+        ).geturl()
