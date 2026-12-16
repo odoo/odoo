@@ -1,4 +1,4 @@
-import { beforeEach, expect, mockTouch, test } from "@odoo/hoot";
+import { beforeEach, expect, freezeTime, mockTouch, test, unfreezeTime } from "@odoo/hoot";
 import { click, drag, queryAllTexts, queryFirst, queryRect } from "@odoo/hoot-dom";
 import { advanceTime, animationFrame, mockDate } from "@odoo/hoot-mock";
 import { Component, proxy, xml } from "@odoo/owl";
@@ -717,6 +717,8 @@ test("short swipes and flicks change the month", async () => {
     mockTouch(true);
     await mountWithCleanup(DateTimePicker);
     const swipeBy = async (x, duration) => {
+        // the swipe velocity must only depend on the given duration
+        freezeTime();
         const { moveTo, drop } = await drag(".o_date_picker", {
             position: { x: 0 },
             relative: true,
@@ -724,6 +726,7 @@ test("short swipes and flicks change the month", async () => {
         await moveTo(".o_date_picker", { position: { x }, relative: true });
         await advanceTime(duration);
         await drop();
+        unfreezeTime();
         await advanceTime(1000);
         await animationFrame();
     };
