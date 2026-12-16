@@ -8,7 +8,6 @@ export async function clickPaymentMethod(name, changeDefault = false) {
         await selectDefaultPaymentMethod(name);
     }
     await contains(`.paymentmethod:contains("${name}")`).click();
-    await animationFrame();
 }
 
 export async function selectDefaultPaymentMethod(name) {
@@ -74,12 +73,10 @@ function paymentlineSelector({ name, amount, nth, selected } = {}) {
 
 export async function clickPaymentline(opts) {
     await contains(`${paymentlineSelector(opts)} .payment-infos`).click();
-    await animationFrame();
 }
 
 export async function deletePaymentline(opts) {
     await contains(`${paymentlineSelector(opts)} .delete-button`).click();
-    await animationFrame();
 }
 
 export async function paymentScreenAmountTotal(amount) {
@@ -148,12 +145,10 @@ export async function qrPopupAmount() {
 
 export async function closeQrPopup() {
     await contains(".o_qr_popup .qr-code-popup-footer .cancel-button").click();
-    await animationFrame();
 }
 
 export async function showQrPopup(opts) {
     await contains(`${paymentlineSelector(opts)} .paymentline_show_qr_code`).click();
-    await animationFrame();
 }
 
 export function isShowQrPopupDisabled(opts) {

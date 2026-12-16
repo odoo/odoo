@@ -15,13 +15,11 @@ export async function confirmDialog(buttonText) {
 export async function cancelDialog() {
     await waitFor(".modal");
     await contains(".modal .btn-secondary").click();
-    await animationFrame();
 }
 
 export async function closePrintingError() {
     await waitFor(".modal");
     await contains(".modal .btn-primary").click();
-    await animationFrame();
 }
 
 export function dialogTitle() {

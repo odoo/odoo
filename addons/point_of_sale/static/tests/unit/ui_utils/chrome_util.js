@@ -3,17 +3,14 @@ import { contains } from "@web/../tests/web_test_helpers";
 
 export async function clickNewOrder() {
     await contains(".floor-screen .btn-new-order").click();
-    await animationFrame();
 }
 
 export async function clickOrders() {
     await contains(".pos-leftheader .orders-button").click();
-    await animationFrame();
 }
 
 export async function clickRegister() {
     await contains(".pos-leftheader .register-label").click();
-    await animationFrame();
 }
 
 export async function createFloatingOrder() {

@@ -9,7 +9,6 @@ export function numberPopupValue() {
 
 export async function clickNumberPopupType(name) {
     await contains(`.modal .number-popup-types .number-popup-type-${name}`).click();
-    await animationFrame();
 }
 
 export function selectedNumberPopupType() {
