@@ -298,10 +298,14 @@ export class ProductTemplateAccounting extends Base {
         const productTmpl = isVariant ? this.product_tmpl_id : this;
         const variant = isVariant ? this : this.product_variant_ids?.[0] || false;
         const parentLstPrice = productTmpl.getPrice(pricelist, 1, 0, false, variant);
-        let originalTotal = childLineConf.reduce((acc, conf) => {
-            const originalPrice = conf.combo_item_id.combo_id.base_price * conf.qty;
-            return acc + originalPrice;
-        }, 0);
+        const getPriceShareGetter = (confs) =>
+            confs.some((conf) => !conf.combo_item_id.combo_id.base_price)
+                ? (conf) => conf.combo_item_id.product_id.lst_price
+                : (conf) => conf.combo_item_id.combo_id.base_price;
+        const getPriceSharesTotal = (confs, getPriceShare) =>
+            confs.reduce((acc, conf) => acc + getPriceShare(conf) * conf.qty, 0);
+        let getPriceShare = getPriceShareGetter(childLineConf);
+        let originalTotal = getPriceSharesTotal(childLineConf, getPriceShare);
 
         const getAttributesPriceExtra = (attributeValueIds) =>
             (attributeValueIds ?? [])
@@ -332,10 +336,15 @@ export class ProductTemplateAccounting extends Base {
         }
         for (const conf of childLineConf) {
             const comboItem = conf.combo_item_id;
-            const combo = comboItem.combo_id;
-            let priceUnit = ProductPrice.round((combo.base_price * parentLstPrice) / originalTotal);
+            let priceUnit = ProductPrice.round(
+                (getPriceShare(conf) * parentLstPrice) / originalTotal
+            );
             remainingTotal -= priceUnit * conf.qty;
-            if (conf === childLineConf[childLineConf.length - 1]) {
+            // Without any price share, the remainder goes to the extra items, if any.
+            if (
+                (originalTotal || !childLineExtra.length) &&
+                conf === childLineConf[childLineConf.length - 1]
+            ) {
                 priceUnit += remainingTotal;
                 remainingTotal = 0;
             }
@@ -357,10 +366,8 @@ export class ProductTemplateAccounting extends Base {
         }
 
         if (remainingTotal !== 0) {
-            originalTotal = childLineExtra.reduce((acc, conf) => {
-                const originalPrice = conf.combo_item_id.combo_id.base_price * conf.qty;
-                return acc + originalPrice;
-            }, 0);
+            getPriceShare = getPriceShareGetter(childLineExtra);
+            originalTotal = getPriceSharesTotal(childLineExtra, getPriceShare);
         }
 
         // Process extra child lines using combo 'base_price'
@@ -370,7 +377,7 @@ export class ProductTemplateAccounting extends Base {
             let priceUnit = ProductPrice.round(combo.base_price);
             if (remainingTotal !== 0) {
                 const remaining = ProductPrice.round(
-                    (combo.base_price * parentLstPrice) / originalTotal
+                    (getPriceShare(extra) * parentLstPrice) / originalTotal
                 );
                 priceUnit += remaining;
                 remainingTotal -= remaining * extra.qty;
