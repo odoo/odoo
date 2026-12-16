@@ -161,6 +161,7 @@ export class PosStore extends WithLazyGetterTrap {
 
         this.syncingOrders = new Set();
         this.deletingOrders = new Set();
+        this.startSyncError = null;
         await this.initServerData();
 
         this.closeOtherTabs();
@@ -619,6 +620,8 @@ export class PosStore extends WithLazyGetterTrap {
         this.user = this.data.models["res.users"].getFirst();
         this.currency = this.config.currency_id;
         this.models = this.data.models;
+        // Before anything saves the in-memory queue over the stored one
+        this.restorePendingOrders();
         this.screenState.partnerList.offsetBySearch = {
             "": this.config._limited_partner_count,
         };
@@ -963,7 +966,6 @@ export class PosStore extends WithLazyGetterTrap {
     }
 
     async afterProcessServerData() {
-        // Adding the not synced paid orders to the pending orders
         const paidUnsyncedOrders = this.models["pos.order"].filter((order) => order.isUnsyncedPaid);
         // Their dirty flag can be missing (stored before it was saved): the sync would skip them
         paidUnsyncedOrders.forEach((order) => order.markDirty());
@@ -974,7 +976,12 @@ export class PosStore extends WithLazyGetterTrap {
         }
 
         const openOrders = this.data.models["pos.order"].filter((order) => !order.finalized);
-        await this.syncAllOrders();
+        try {
+            await this.syncAllOrders();
+        } catch (error) {
+            // The dialogs cannot be shown yet: raised once the app is mounted
+            this.startSyncError = error;
+        }
 
         if (!this.config.module_pos_restaurant) {
             if (this.router.currentScreenParams().orderUuid) {
@@ -1681,24 +1688,18 @@ export class PosStore extends WithLazyGetterTrap {
     }
 
     addPendingOrder(orderIds, remove = false) {
-        if (remove) {
-            for (const id of orderIds) {
+        for (const id of orderIds) {
+            if (remove) {
                 this.pendingOrder["create"].delete(id);
                 this.pendingOrder["write"].delete(id);
-            }
-
-            this.pendingOrder["delete"].add(...orderIds);
-            return true;
-        }
-
-        for (const id of orderIds) {
-            if (typeof id === "number") {
+                this.pendingOrder["delete"].add(id);
+            } else if (typeof id === "number") {
                 this.pendingOrder["write"].add(id);
             } else {
                 this.pendingOrder["create"].add(id);
             }
         }
-
+        this.savePendingOrders();
         return true;
     }
 
@@ -1738,6 +1739,7 @@ export class PosStore extends WithLazyGetterTrap {
         this.pendingOrder["create"].delete(order.uuid);
         this.pendingOrder["write"].delete(order.id);
         this.pendingOrder["delete"].delete(order.id);
+        this.savePendingOrders();
         return true;
     }
 
@@ -1747,6 +1749,46 @@ export class PosStore extends WithLazyGetterTrap {
             write: new Set(),
             delete: new Set(),
         };
+        this.savePendingOrders();
+    }
+
+    getPendingOrdersKey() {
+        return `pos.pending_orders.${this.data.databaseName}`;
+    }
+
+    savePendingOrders() {
+        try {
+            localStorage.setItem(
+                this.getPendingOrdersKey(),
+                JSON.stringify(this.pendingOrder, (key, value) =>
+                    value instanceof Set ? [...value] : value
+                )
+            );
+            this.data.network.failedStorages.delete("localStorage");
+        } catch (error) {
+            this.data.reportStorageFailure(
+                "localStorage",
+                `Could not save the pending orders queue: ${error}`
+            );
+        }
+    }
+
+    restorePendingOrders() {
+        const queue = JSON.parse(localStorage.getItem(this.getPendingOrdersKey()));
+        if (!queue) {
+            return;
+        }
+        for (const operation of ["create", "write"]) {
+            // Orders removed locally since they were queued have nothing left to send
+            for (const id of queue[operation]) {
+                if (this.models["pos.order"].get(id)) {
+                    this.pendingOrder[operation].add(id);
+                }
+            }
+        }
+        for (const id of queue.delete) {
+            this.pendingOrder.delete.add(id);
+        }
     }
 
     getSyncAllOrdersContext(orders, options = {}) {
