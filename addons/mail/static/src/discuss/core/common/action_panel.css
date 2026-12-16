@@ -14,10 +14,33 @@
     z-index: calc(var(--o-mail-NavigableList-zIndex) - 1);
 }
 
+/* A heading for assistive technologies, the size of the header around it. */
+.o-mail-ActionPanel-title {
+    font-size: inherit;
+    line-height: inherit;
+    &:focus {
+        outline: none;
+    }
+    &:focus-visible {
+        border-radius: var(--o-bs-border-radius-sm);
+        box-shadow: 0 0 0 2px var(--o-component-active-border, var(--o-bs-primary));
+    }
+}
+
 .popover:has(.o-mail-ActionPanel-content) {
     width: Min(95vw, 400px);
 }
 
 .popover .o-mail-ActionPanel-content {
     max-height: Min(50vh, 530px);
+}
+
+@media (pointer: coarse) {
+    .o-mail-ActionPanel-back {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+    }
 }

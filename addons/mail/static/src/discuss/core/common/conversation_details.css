@@ -1,0 +1,234 @@
+:where(.o-mail-ConversationDetailsField) {
+    font: inherit;
+}
+
+.o-mail-ConversationDetails-name {
+    font-size: calc(var(--o-bs-font-size-base, 0.875rem) * 1.43);
+}
+
+.o-mail-ConversationDetails-description {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--o-bs-secondary-color, var(--o-bs-text-muted));
+    white-space: pre-line;
+    &.o-clamped {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 4;
+        overflow: hidden;
+        max-height: 4lh;
+    }
+    /* Lines up with its field, @see ConversationDetailsField */
+    &.o-interactive {
+        margin-inline: calc(-1 * (var(--o-bs-spacer-1) + var(--o-bs-input-border-width)));
+        padding-inline: var(--o-bs-spacer-1);
+        border: var(--o-bs-input-border-width) solid transparent;
+        cursor: pointer;
+        &:hover {
+            border-color: var(--o-border-color, var(--o-bs-border-color));
+        }
+        &:focus-visible {
+            outline: none;
+            border-color: var(--o-component-active-border);
+        }
+    }
+}
+
+.o-mail-ConversationDetails-identity {
+    column-gap: 0.75rem;
+}
+
+.o-mail-ConversationDetails-channelIdentity {
+    .o-mail-ConversationDetails-name {
+        font-size: calc(var(--o-bs-font-size-base, 0.875rem) * 1.3);
+    }
+
+    .o-mail-ConversationDetails-description {
+        font-size: 0.8125rem;
+    }
+}
+
+.o-mail-ConversationDetails-avatar {
+    box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.o-mail-ConversationDetails-about {
+    max-inline-size: 36rem;
+}
+
+/* Looks like the text around it until hovered or focused, then like a field. */
+.o-mail-ConversationDetailsField-box {
+    margin-inline: calc(-1 * (var(--o-bs-spacer-1) + var(--o-bs-input-border-width)));
+}
+
+.o-mail-ConversationDetailsField {
+    border: var(--o-bs-input-border-width) solid transparent;
+    outline: none;
+    padding: 0 var(--o-bs-spacer-1);
+    overflow: hidden;
+    resize: none;
+    &.o-mail-ConversationDetails-description {
+        max-height: calc(4lh + 2 * var(--o-bs-input-border-width));
+        overflow-y: auto;
+    }
+    &:hover {
+        border-color: var(--o-border-color, var(--o-bs-border-color));
+    }
+    &:focus {
+        border-color: var(--o-component-active-border);
+    }
+    &::placeholder {
+        font-style: italic;
+    }
+}
+
+.o-mail-ConversationDetailsField-message {
+    font-size: 0.8125rem;
+    font-weight: normal;
+}
+
+/* What can be done at once: icons in a row, named by their tooltip. */
+.o-mail-ConversationDetails-shortcuts {
+    display: flex;
+    justify-content: center;
+    gap: var(--o-bs-spacer-3);
+}
+
+.o-mail-ConversationDetails-headerShortcuts .o-mail-ConversationDetails-shortcutIcon {
+    width: 2rem;
+    height: 2rem;
+    background-color: transparent;
+}
+
+/*
+ * The underline slides between tabs to mark the selection.
+ */
+.o-mail-ConversationDetails-panelShortcuts {
+    /* How many tabs wide the selected one is, room for its name where only it is named. */
+    --active-panel-weight: 1;
+    --panel-action-color: var(--o-enterprise-action-color, var(--o-action));
+    border-bottom: var(--o-bs-border-width) solid var(--o-border-color, var(--o-bs-border-color));
+
+    &.o-labelSelected {
+        --active-panel-weight: 2.5;
+    }
+}
+
+.o-mail-ConversationDetails-panelShortcut {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 2.5rem;
+    color: var(--o-bs-text-muted, var(--o-bs-secondary-color));
+    cursor: pointer;
+    transition: color 150ms ease-out, flex-grow 240ms cubic-bezier(0.2, 0, 0, 1);
+
+    &:hover {
+        color: var(--o-bs-body-color);
+    }
+
+    &:focus-visible {
+        outline: var(--o-bs-border-width) solid var(--o-component-active-border, var(--o-action));
+        outline-offset: -2px;
+        border-radius: var(--o-bs-border-radius);
+    }
+
+    &[aria-expanded="true"] {
+        flex-grow: var(--active-panel-weight);
+        color: var(--o-bs-body-color);
+        > span {
+            animation: o-mail-ConversationDetails-tabLabelIn 200ms 60ms ease-out backwards;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+        &[aria-expanded="true"] > span {
+            animation: none;
+        }
+    }
+}
+
+/* How many the panel holds, beside the icon of its tab while another tab is selected. */
+.o-mail-ConversationDetails-tabCount {
+    font-variant-numeric: tabular-nums;
+}
+
+@keyframes o-mail-ConversationDetails-tabLabelIn {
+    from {
+        opacity: 0;
+    }
+}
+
+.o-mail-ConversationDetails-panelIndicator {
+    --panel-unit: calc(100% / (var(--panel-count) + var(--active-panel-weight) - 1));
+
+    position: absolute;
+    inset-block-end: -1px;
+    inset-inline-start: calc(var(--panel-unit) * var(--panel-index));
+    inline-size: calc(var(--panel-unit) * var(--active-panel-weight));
+    block-size: 2px;
+    opacity: 0;
+    pointer-events: none;
+    transition: inset-inline-start 240ms cubic-bezier(0.2, 0, 0, 1),
+        inline-size 240ms cubic-bezier(0.2, 0, 0, 1), opacity 150ms ease-out;
+
+    /* As wide as what it underlines, not the whole tab. */
+    &::after {
+        position: absolute;
+        inset-block: 0;
+        inset-inline: 20%;
+        background-color: var(--panel-action-color);
+        content: "";
+    }
+
+    &.o-active {
+        opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: opacity 150ms ease-out;
+    }
+}
+
+@media (pointer: coarse) {
+    .o-mail-ConversationDetails-panelShortcut {
+        min-height: 44px;
+    }
+}
+
+.o-mail-ConversationDetails-inlinePanel {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+}
+
+.o-mail-ConversationDetails-inlinePanel .o-mail-AttachmentPanel-firstDate > hr {
+    margin-block: 0;
+}
+
+.o-mail-ConversationDetails-shortcut {
+    border: 0;
+    &:hover .o-mail-ConversationDetails-shortcutIcon {
+        background-color: color-mix(in srgb, currentColor 12%, transparent);
+    }
+    &.active .o-mail-ConversationDetails-shortcutIcon {
+        background-color: color-mix(in srgb, currentColor 16%, transparent);
+    }
+    &:focus-visible {
+        outline: none;
+        .o-mail-ConversationDetails-shortcutIcon {
+            outline: var(--o-bs-border-width) solid var(--o-component-active-border);
+            outline-offset: 2px;
+        }
+    }
+}
+
+.o-mail-ConversationDetails-shortcutIcon {
+    width: 3.5rem;
+    height: 2.5rem;
+    background-color: color-mix(in srgb, currentColor 7%, transparent);
+    transition: background-color 120ms ease-out;
+}

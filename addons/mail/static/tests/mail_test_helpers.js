@@ -1048,7 +1048,7 @@ export async function rightClick(selector) {
  * @returns {string}
  */
 export function actionPanel(title) {
-    return `.o-mail-ActionPanel:has(.o-mail-ActionPanel-header p:text('${title}'))`;
+    return `.o-mail-ActionPanel:has(.o-mail-ActionPanel-title:text('${title}'))`;
 }
 
 function toChatHubData(opened, folded) {

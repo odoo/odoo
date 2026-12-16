@@ -11,12 +11,14 @@ registerThreadAction("livechat-info", {
         channel?.channel_type === "livechat" &&
         store.self_user?.share === false &&
         !ancestors.inMessagingMenu,
-    icon: "info",
+    // Not the icon of the details, so that the two are told apart.
+    icon: "contact_page",
     name: _t("Information"),
     panel: {
         component: LivechatChannelInfoList,
-        onClose: ({ action, store }) => {
-            if (action.condition) {
+        // Closed by the user, not for another panel such as the details.
+        onClose: ({ action, nextActiveAction, store }) => {
+            if (action.condition && !nextActiveAction) {
                 store.discuss.isLivechatInfoPanelOpenByDefault = false;
             }
         },

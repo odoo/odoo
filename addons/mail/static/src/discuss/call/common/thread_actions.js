@@ -41,7 +41,10 @@ registerThreadAction("call-settings", {
     icon: "settings",
     iconClass: "oi-filled oi-fw",
     name: _t("Voice & Video Settings"),
-    panel: { component: CallSettings, props: () => ({ isCompact: true }) },
+    panel: {
+        component: CallSettings,
+        props: () => ({ isCompact: true }),
+    },
     sequence: 5,
     sequenceGroup: 30,
 });

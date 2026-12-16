@@ -13,7 +13,6 @@ import {
 } from "@odoo/owl";
 
 import { useThreadActions } from "@mail/core/common/thread_actions";
-import { AutoresizeInput } from "@mail/core/common/autoresize_input";
 import { ActionList, CircleInlineAction } from "@mail/core/common/action_list";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { DiscussAvatar } from "@mail/core/common/discuss_avatar";
@@ -28,6 +27,12 @@ import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 import { computedShallowEqual } from "@mail/utils/common/signal";
 import { ACTION_GROUP_TAGS, PANEL_CONTAINER_TYPE } from "@mail/core/common/action";
 
+/**
+ * The narrowest the conversation can be with a panel beside it, @see DiscussContent.panelPlacement
+ * Wide enough for its messages to read as sentences; narrower, the panel opens over it.
+ */
+const MIN_CONVERSATION_WIDTH = 360;
+
 class DiscussContentCircleAction extends CircleInlineAction {
     get classObj() {
         return { ...super.classObj, "o-mail-DiscussContentCircleAction": true };
@@ -37,7 +42,6 @@ class DiscussContentCircleAction extends CircleInlineAction {
 export class DiscussContent extends Component {
     static components = {
         ActionList,
-        AutoresizeInput,
         DiscussAvatar,
         Thread,
         Composer,
@@ -79,8 +83,12 @@ export class DiscussContent extends Component {
                     .get(action.sequenceGroup)
                     ?.tags.includes(ACTION_GROUP_TAGS.ACTION_PANELS)
             );
+        // The panels listed by another panel, e.g. the details, are opened from there.
         const groupedActions = computed(() =>
-            this.threadActions.partition.group.toReversed().flat()
+            this.threadActions.partition.group
+                .toReversed()
+                .flat()
+                .filter((action) => !this.threadActions.getParentPanelAction(action))
         );
         /** The non-quick actions outside the panel switcher. */
         this.headerActionsList = computedShallowEqual(() => [
@@ -93,22 +101,60 @@ export class DiscussContent extends Component {
         );
         this.state = proxy({ jumpThreadPresent: 0 });
         this.attClassObjectToString = attClassObjectToString;
-        this.threadDisplayName = computed(() => this.thread?.displayName);
-        this.threadDescription = computed(() => this.thread?.description);
+        /** The details of the conversation, opened by a click on its name or description. */
+        this.detailsAction = computed(() => this.threadActions.get("conversation-details"));
+        this.threadDescription = computed(() =>
+            this.thread?.channel?.allowDescription ? (this.thread.description || "").trim() : ""
+        );
         useOnChange(
             () => [this.thread],
             () => this.autoOpenPanel()
         );
+        /** Width of the content, the conversation and the panel beside it, once measured. */
+        this.contentWidth = signal(undefined);
+        useEffect(() => {
+            const rootEl = this.rootRef();
+            if (!rootEl) {
+                return;
+            }
+            const observer = new ResizeObserver(() => this.contentWidth.set(rootEl.clientWidth));
+            observer.observe(rootEl);
+            return () => observer.disconnect();
+        });
+        /**
+         * Where the panel is shown: beside the conversation when it leaves the conversation room to
+         * be read, otherwise over it, and on small screens in place of it.
+         */
+        this.panelPlacement = computed(() => {
+            if (this.ui.isSmall()) {
+                return "replace";
+            }
+            const width = this.contentWidth();
+            return width === undefined ||
+                width - this.store.discuss.panelWidth >= MIN_CONVERSATION_WIDTH
+                ? "side"
+                : "over";
+        });
         /** The panel on the side, kept while it narrows once closed. */
-        this.sidePanel = signal(undefined);
+        this.sidePanelContent = signal(undefined);
         this.isSidePanelClosing = signal(false);
+        /** Another panel replaces the open one: it slides in instead of widening. */
+        this.isPanelSwapped = signal(false);
         useOnChange(
-            () => [this.threadActions.activePanel],
-            (panel) => {
-                if (panel) {
-                    this.sidePanel.set(panel);
+            () => [this.threadActions.currentPanelContent],
+            (panelContent) => {
+                const previous = this.sidePanelContent();
+                this.isPanelSwapped.set(
+                    Boolean(panelContent) &&
+                        (this.isPanelSwapped() ||
+                            (Boolean(previous) &&
+                                !this.isSidePanelClosing() &&
+                                previous.component !== panelContent.component))
+                );
+                if (panelContent) {
+                    this.sidePanelContent.set(panelContent);
                 }
-                this.isSidePanelClosing.set(!panel && Boolean(this.sidePanel()));
+                this.isSidePanelClosing.set(!panelContent && Boolean(this.sidePanelContent()));
             }
         );
         this.scope = useScope();
@@ -162,15 +208,21 @@ export class DiscussContent extends Component {
         // Not opened again while it narrowed.
         if (this.isSidePanelClosing()) {
             this.isSidePanelClosing.set(false);
-            this.sidePanel.set(undefined);
+            this.sidePanelContent.set(undefined);
         }
     }
 
     autoOpenPanel() {
-        const memberListAction = this.threadActions.get("member-list");
-        if (memberListAction && this.store.discuss.isMemberPanelOpenByDefault) {
-            memberListAction.openPanel();
+        // Each conversation opens on its default panels, not on those of the previous one.
+        this.threadActions.resetPanels();
+        if (this.store.discuss.isDetailsPanelOpenByDefault && !this.ui.isSmall()) {
+            this.openDetails();
         }
+    }
+
+    /** Opens the details of the conversation, or goes back to them from a panel they list. */
+    openDetails() {
+        this.detailsAction()?.openPanel();
     }
 
     /** @type {import("@mail/core/common/action_list").GetActionComponent} */
@@ -191,10 +243,6 @@ export class DiscussContent extends Component {
      * @type {import("@mail/core/common/action_list").GetPanelContainer}
      */
     getPanelContainer({ action }) {
-        switch (action.id) {
-            case "notification-settings":
-                return { ...this.panelPopover, fixedPosition: true, position: "bottom-end" };
-        }
         if (action.definition.panel?.component.compact) {
             return this.panelPopover;
         }
@@ -257,19 +305,5 @@ export class DiscussContent extends Component {
 
     async onFileUploaded(file) {
         await this.thread.channel?.notifyAvatarToServer(file.data);
-    }
-
-    async renameThread(name) {
-        await this.thread.channel.rename(name);
-    }
-
-    async updateThreadDescription(description) {
-        const newDescription = description.trim();
-        if (!newDescription && !this.thread.channel.description) {
-            return;
-        }
-        if (newDescription !== this.thread.channel.description) {
-            await this.thread.channel.notifyDescriptionToServer(newDescription);
-        }
     }
 }

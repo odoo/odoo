@@ -122,10 +122,16 @@ class ActionPanelDialog extends Component {
  *   the name of the action
  * @property {(params: ActionParams_T) => void} [onOpen]
  * @property {(params: ActionParams_T & ActionPanelCloseSpecificParams<Action_T>) => void} [onClose]
+ * @property {string} [parentActionId] ID of the action whose panel lists this one: when that action is
+ *   available, this panel opens on top of its panel, which going back returns to
+ *   @see UseActions.getParentPanelAction
+ * @property {boolean} [quick] whether this action is opened where the panel of its parent shows it,
+ *   e.g. in a popover on its button, rather than as a panel of its own, e.g. a short form or a
+ *   setting
  */
 
 /**
- * Options of closing the panel of an action, e.g. from its content, @see Panel
+ * Options of closing the panel of an action, e.g. from its content, @see PanelContent
  *
  * @typedef {Object} PanelCloseOptions
  * @property {boolean} [closeAll] Whether to also close the panels kept to go back to, instead of
@@ -133,9 +139,9 @@ class ActionPanelDialog extends Component {
  */
 
 /**
- * The panel of an action as shown in a container, @see Action.getPanel
+ * The panel of an action as shown in a container, @see Action.getPanelContent
  *
- * @typedef {{ action: Action, component: typeof Component, name: string, props: { close: (options?: PanelCloseOptions) => void } & Object }} Panel
+ * @typedef {{ action: Action, component: typeof Component, name: string, props: { close: (options?: PanelCloseOptions) => void } & Object }} PanelContent
  */
 
 /** @typedef {{ name: string?, tags?: string|string[] }} ActionGroupDescriptionDefinition */
@@ -246,22 +252,22 @@ export class Action {
         return Boolean(this.definition.panel);
     }
 
-    /** @returns {Panel|undefined} */
-    getPanel() {
-        const definition = this.definition.panel;
-        if (!definition) {
+    /** @returns {PanelContent|undefined} */
+    getPanelContent() {
+        const panelDefinition = this.definition.panel;
+        if (!panelDefinition) {
             return undefined;
         }
         return {
             action: this,
-            component: definition.component,
+            component: panelDefinition.component,
             name:
-                (typeof definition.name === "function"
-                    ? definition.name.call(this, this.params)
-                    : definition.name) ?? this.name,
+                (typeof panelDefinition.name === "function"
+                    ? panelDefinition.name.call(this, this.params)
+                    : panelDefinition.name) ?? this.name,
             props: {
                 close: ({ closeAll } = {}) => this.closePanel({ closeAll }),
-                ...definition.props?.call(this, this.params),
+                ...panelDefinition.props?.call(this, this.params),
             },
         };
     }
@@ -274,7 +280,8 @@ export class Action {
      * @param {PanelContainer} [param0.container] Container picked by the place showing the action,
      *   when the action is selected there, @see PanelContainer
      * @param {boolean} [param0.keepPrevious] Whether the panel shown in the panel of the owner
-     *   should be kept so that closing this one goes back to it.
+     *   should be kept so that closing this one goes back to it. Otherwise the panels shown and
+     *   kept are closed.
      */
     openPanel({ container = PANEL, keepPrevious } = {}) {
         if (container.type !== PANEL.type) {
@@ -284,25 +291,37 @@ export class Action {
             this.overlay.close = this._openOverlay(container);
             return;
         }
-        if (this.actions) {
-            const panelAction = this.actions.panelAction;
-            if (panelAction?.id === this.id) {
+        const actions = this.actions;
+        if (actions) {
+            if (actions.currentPanelAction?.id === this.id) {
                 return;
             }
-            if (panelAction) {
-                if (keepPrevious) {
-                    this.actions.panelStack.push(panelAction);
-                } else {
-                    panelAction.closePanel({ nextActiveAction: this });
+            if (actions.previousPanelActions.some((action) => action.id === this.id)) {
+                // Kept under other panels: going back to it closes them.
+                while (actions.currentPanelAction.id !== this.id) {
+                    actions.currentPanelAction.closePanel({ nextActiveAction: this });
                 }
+                return;
             }
-            this.actions.panelAction = this;
+            const parentAction = actions.getParentPanelAction(this);
+            if (parentAction) {
+                parentAction.openPanel();
+                keepPrevious = true;
+            }
+            if (keepPrevious && actions.currentPanelAction) {
+                actions.previousPanelActions.push(actions.currentPanelAction);
+            } else {
+                actions.currentPanelAction?.closePanel({ closeAll: true, nextActiveAction: this });
+            }
+            actions.currentPanelAction = this;
         }
         this.definition.panel?.onOpen?.call(this, this.params);
     }
 
     /**
-     * Closes the panel of this action.
+     * Closes the panel of this action. Panels are closed from the top, each one going through its
+     * own `onClose`: the panels shown above this one close first, and with `closeAll` the panels
+     * kept under it close after it.
      *
      * @param {PanelCloseOptions & { nextActiveAction?: Action }} [param0={}]
      * @param {Action} [param0.nextActiveAction] When the panel is closed by opening another one,
@@ -313,18 +332,24 @@ export class Action {
             this.overlayState.close();
             return;
         }
-        if (this.actions) {
-            if (closeAll) {
-                this.actions.panelStack = [];
-                this.actions.panelAction = null;
-            } else {
-                this.actions.panelAction = this.actions.panelStack.pop() ?? null;
+        const actions = this.actions;
+        if (actions) {
+            const isKept = actions.previousPanelActions.some((action) => action.id === this.id);
+            if (!isKept && actions.currentPanelAction?.id !== this.id) {
+                return; // Not open: closing it must not close the panel shown instead.
             }
+            while (isKept && actions.currentPanelAction.id !== this.id) {
+                actions.currentPanelAction.closePanel();
+            }
+            actions.currentPanelAction = actions.previousPanelActions.pop() ?? null;
         }
         this.definition.panel?.onClose?.call(
             this,
             Object.assign(this.params, { nextActiveAction })
         );
+        if (closeAll) {
+            actions?.currentPanelAction?.closePanel({ closeAll: true, nextActiveAction });
+        }
     }
 
     /**
@@ -335,29 +360,34 @@ export class Action {
      */
     _openOverlay(container) {
         const { popover, dialog } = this.store;
-        const panel = this.getPanel();
+        const panelContent = this.getPanelContent();
         const onClose = () => {
             if (this.overlayState.isOpen) {
                 this.overlayState.close();
             }
         };
         if (container.type === PANEL_CONTAINER_TYPE.POPOVER) {
-            return popover.add(container.target ?? this.actionRef(), panel.component, panel.props, {
-                arrow: container.arrow,
-                fixedPosition: container.fixedPosition,
-                onClose,
-                popoverClass: container.popoverClass,
-                position: container.position,
-            });
+            return popover.add(
+                container.target ?? this.actionRef(),
+                panelContent.component,
+                panelContent.props,
+                {
+                    arrow: container.arrow,
+                    fixedPosition: container.fixedPosition,
+                    onClose,
+                    popoverClass: container.popoverClass,
+                    position: container.position,
+                }
+            );
         }
         if (container.type === PANEL_CONTAINER_TYPE.DIALOG) {
             return dialog.add(
                 ActionPanelDialog,
                 {
-                    component: panel.component,
-                    componentProps: panel.props,
+                    component: panelContent.component,
+                    componentProps: panelContent.props,
                     contentClass: container.contentClass,
-                    title: container.title ?? panel.name,
+                    title: container.title ?? panelContent.name,
                 },
                 { onClose }
             );
@@ -539,7 +569,13 @@ export class Action {
             return true;
         }
         if (this.actions && this.hasPanel) {
-            return this.id === this.actions.panelAction?.id;
+            const currentPanelAction = this.actions.currentPanelAction;
+            // Also while one of the panels it lists is shown on top of its own.
+            return Boolean(
+                currentPanelAction &&
+                    (this.id === currentPanelAction.id ||
+                        this.id === this.actions.getParentPanelAction(currentPanelAction)?.id)
+            );
         }
         return (
             this._isActive(this.params) ??
@@ -683,10 +719,10 @@ export class UseActions {
     transformedActions;
     /** @type {import("models").Store} */
     store;
-    /** @type {Action_T[]} Actions whose panel closing the current one goes back to, @see panelAction */
-    panelStack = [];
+    /** @type {Action_T[]} Actions whose panel closing the current one goes back to, @see currentPanelAction */
+    previousPanelActions = [];
     /** @type {Action_T|null} Action whose panel is shown in the panel of the owner, @see PANEL */
-    panelAction = null;
+    currentPanelAction = null;
 
     /**
      * @param {Component} component
@@ -759,15 +795,54 @@ export class UseActions {
         return this.actions.find((action) => action.id === id);
     }
 
-    /** @returns {Panel|undefined} shown in the panel of the owner, @see panelAction */
-    get activePanel() {
-        return this.panelAction?.condition ? this.panelAction.getPanel() : undefined;
+    /**
+     * @param {Action_T} action
+     * @returns {Action_T|undefined} the available action whose panel lists the panel of the given
+     *   action, @see PanelDefinition parentActionId
+     */
+    getParentPanelAction(action) {
+        const parentActionId = action.definition.panel?.parentActionId;
+        return parentActionId ? this.get(parentActionId) : undefined;
+    }
+
+    /**
+     * Read from `transformedActions` rather than `actions`, so that the condition of the parent
+     * can depend on its children.
+     *
+     * @param {Action_T} action
+     * @returns {Action_T[]} the available actions whose panel the panel of the given action lists,
+     *   in their order, @see PanelDefinition parentActionId
+     */
+    getChildPanelActions(action) {
+        return this.transformedActions
+            .filter(
+                (child) => child.definition.panel?.parentActionId === action.id && child.condition
+            )
+            .sort((a1, a2) => a1.sequence - a2.sequence || a1.id.localeCompare(a2.id));
+    }
+
+    /** @returns {PanelContent|undefined} shown in the panel of the owner, @see currentPanelAction */
+    get currentPanelContent() {
+        return this.currentPanelAction?.condition
+            ? this.currentPanelAction.getPanelContent()
+            : undefined;
     }
 
     /** Closes the panel shown in the panel of the owner, and those open in another container. */
     closePanels() {
         this.closeOverlays();
-        this.panelAction?.closePanel();
+        this.currentPanelAction?.closePanel();
+    }
+
+    /**
+     * Forgets the panels shown in the panel of the owner, e.g. when the owner shows another
+     * conversation. They were not closed by the user, so their `onClose`, which may remember that
+     * they were, is not called.
+     */
+    resetPanels() {
+        this.closeOverlays();
+        this.previousPanelActions = [];
+        this.currentPanelAction = null;
     }
 
     /** Closes the panels open in another container than the panel of the owner, @see PANEL */

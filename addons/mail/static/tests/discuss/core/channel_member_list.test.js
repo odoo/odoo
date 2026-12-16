@@ -312,7 +312,7 @@ test("Search does not fetch when term is more specific after empty result", asyn
     listenStoreFetch("/discuss/channel/members", { logParams: ["/discuss/channel/members"] });
     await start();
     await openDiscuss(channelId);
-    await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
+    await waitFor(`${actionPanel("Details")} .o-discuss-ChannelMemberList-search`);
     await waitStoreFetch(
         `/discuss/channel/members - ${JSON.stringify({
             channel_id: channelId,
@@ -343,7 +343,9 @@ test("Search does not fetch when term is more specific after empty result", asyn
         })}`
     );
     await waitForNone(".o-discuss-ChannelMember");
-    await waitFor(`${actionPanel("Members")} span:text('No members found.'):count(1)`);
+    await waitFor(
+        `${actionPanel("Details")} [role='status'] strong:text('No members found'):count(1)`
+    );
     await insertText("input[placeholder='Search members']", "z");
     await animationFrame();
     expect.verifySteps([]); // no search 'azz'

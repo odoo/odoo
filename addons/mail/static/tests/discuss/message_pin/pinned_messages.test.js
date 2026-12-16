@@ -36,20 +36,15 @@ test("Pin message", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
-    await click(".o-mail-DiscussContent-header button[title='Pinned Messages']");
+    await click(`${actionPanel("Details")} [name='pinned-messages']`);
     await waitFor(
-        `${actionPanel(
-            "Pinned Messages"
-        )} p:text("This channel doesn't have any pinned messages."):count(1)`
+        `${actionPanel("Details")} [role='status'] strong:text('No pinned messages yet'):count(1)`
     );
     await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".dropdown-item:text('Pin')");
     await click(".modal-footer button:text('Pin Message')");
-    await waitFor(
-        `${actionPanel("Pinned Messages")} .o-mail-Message:has(:text('Hello world!')):count(1)`
-    );
+    await waitFor(`${actionPanel("Details")} .o-mail-Message:has(:text('Hello world!')):count(1)`);
 });
 
 test("Unpin message", async () => {

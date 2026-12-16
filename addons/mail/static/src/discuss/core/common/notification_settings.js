@@ -11,6 +11,8 @@ import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 export class NotificationSettings extends Component {
+    /** @see PanelDefinition: small content, shown in a popover by a place with a large panel */
+    static compact = true;
     static components = { ActionPanel, Dropdown, DropdownItem };
     static template = "discuss.NotificationSettings";
 

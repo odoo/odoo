@@ -113,17 +113,44 @@
             width: 0;
         }
 
+        /* A panel opened over another one slides in from the end, like the details. */
+        &.o-swap > * {
+            animation: o-mail-DiscussContent-panelSlide 250ms cubic-bezier(0.2, 0, 0, 1);
+
+            &:dir(rtl) {
+                animation-name: o-mail-DiscussContent-panelSlideRtl;
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                animation: none;
+            }
+        }
+
         .o-mail-SearchInput {
             --mail-SearchInput-bgColor: var(--o-view-background-color);
         }
 
-        /* Centered with the panel actions, under the top padding of the header of the panel. */
-        .o-mail-ActionPanel-headerRow {
+        /*
+         * On the side, centered with the panel actions over its header, under its top padding. Over
+         * or in place of the conversation, the panel is under them: its header has the whole width.
+         */
+        &:is(.o-open, .o-closing) .o-mail-ActionPanel-headerRow {
             min-height: calc(
                 var(--o-mail-DiscussContent-headerHeight) - 1rem + 2 * var(--border-width)
             );
             padding-inline-end: var(--o-mail-DiscussContent-panelActionsWidth, 0px);
         }
+    }
+
+    /* Over the end of the conversation when there is no room beside it, @see DiscussContent.panelPlacement */
+    .o-mail-DiscussContent-panelContainer.o-over {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: 0;
+        /* Above what the conversation keeps on top of its own content, e.g. its unread banner. */
+        z-index: var(--o-mail-NavigableList-zIndex);
+        max-width: calc(100% - 3rem);
+        box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.2);
     }
 
     /* A tinted pill, 3rem tall. */
@@ -171,4 +198,18 @@
 
 .o-mail-DiscussApp-sidebarBgColor {
     background-color: color-mix(in srgb, var(--gray-100), var(--white)) !important;
+}
+
+@keyframes o-mail-DiscussContent-panelSlide {
+    from {
+        opacity: 0;
+        transform: translateX(2rem);
+    }
+}
+
+@keyframes o-mail-DiscussContent-panelSlideRtl {
+    from {
+        opacity: 0;
+        transform: translateX(-2rem);
+    }
 }

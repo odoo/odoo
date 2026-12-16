@@ -88,6 +88,14 @@ export class ChannelMemberList extends Component {
         );
     }
 
+    /** @param {KeyboardEvent} ev */
+    onInlineSearchKeydown(ev) {
+        if (ev.key === "Escape" && !ev.isComposing && this.search.searchTerm()) {
+            ev.stopPropagation();
+            this.search.reset();
+        }
+    }
+
     /** @param {ComputedMemberCategory[]} categories */
     hasFilteredMembers(categories) {
         return categories.some((c) => c.filtered.length > 0);

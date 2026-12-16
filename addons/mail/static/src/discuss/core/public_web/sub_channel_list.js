@@ -1,3 +1,4 @@
+import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { NotificationItem } from "@mail/core/public_web/notification_item";
 import { SearchInput } from "@mail/core/common/search_input";
 import { ActionPanel } from "@mail/discuss/core/common/action_panel";
@@ -24,6 +25,7 @@ export class SubChannelList extends Component {
     loadMoreRef = signal.ref();
 
     setup() {
+        this.ancestors = useAncestors();
         this.store = useService("mail.store");
         this.offline = usePlugin(OfflinePlugin);
         // bound once so `onClickSubChannel` is a stable (static prop) handler

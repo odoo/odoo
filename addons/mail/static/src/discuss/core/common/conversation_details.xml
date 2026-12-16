@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mail.ConversationDetailsField">
+        <!-- Only child of its box: useAutoresize gives the box the height of the textarea. -->
+        <div class="o-mail-ConversationDetailsField-box">
+            <textarea class="o-mail-ConversationDetailsField d-block w-100 m-0 rounded bg-transparent text-reset" t-att-class="this.props.className" rows="1" t-att-placeholder="this.props.placeholder" t-att-aria-label="this.props.label" t-att-aria-invalid="this.error() ? 'true' : 'false'" t-att-aria-describedby="this.messageId" t-model="this.value" t-on-input="this.onInput" t-on-keydown="this.onKeydown" t-on-focus="this.onFocus" t-on-blur="this.onBlur" t-ref="this.textareaRef"/>
+        </div>
+        <!-- Always there, so that assistive technologies announce what it says once it changes. -->
+        <div class="o-mail-ConversationDetailsField-message" t-att-class="{ 'mt-1': this.error() or this.isSaved(), 'text-danger': this.error(), 'text-success': !this.error() and this.isSaved() }" t-att-id="this.messageId" aria-live="polite">
+            <t t-if="this.error()" t-out="this.error()"/>
+            <t t-elif="this.isSaved()"><i class="oi oi-fw" data-icon="check" role="img" aria-hidden="true"/> Saved</t>
+        </div>
+    </t>
+
+    <t t-name="mail.ConversationDetails">
+        <t t-set="selectedPanel" t-value="this.selectedPanelShortcut()"/>
+        <t t-set="isDirectChat" t-value="this.props.channel.channel_type === 'chat'"/>
+        <t t-set="isChannel" t-value="this.props.channel.channel_type === 'channel'"/>
+        <ActionPanel close="this.props.close" scrollable="!selectedPanel" title.translate="Details">
+            <t t-set-slot="header-extra">
+                <div t-if="this.headerShortcuts().length" class="o-mail-ConversationDetails-headerShortcuts d-flex gap-1">
+                    <t t-call="mail.ConversationDetailsShortcutButtons" actions="this.headerShortcuts()"/>
+                </div>
+            </t>
+            <div class="o-mail-ConversationDetails d-flex flex-column gap-1" t-att-class="{ 'flex-grow-1 o-min-height-0': selectedPanel }" t-ref="this.rootRef">
+                <!-- What the conversation is: its picture, its name, and in a chat who is talked to. -->
+                <div class="o-mail-ConversationDetails-identity d-flex px-2 pt-2 pb-3 text-start" t-att-class="{ 'align-items-center': isDirectChat, 'align-items-start': !isDirectChat, 'o-mail-ConversationDetails-channelIdentity': isChannel }">
+                    <div class="o-mail-ConversationDetails-avatar flex-shrink-0 rounded-3" t-att-class="{ 'mt-2': !isDirectChat }" aria-hidden="true"><DiscussAvatar record="this.props.channel" size="isChannel ? 92 : (isDirectChat ? 64 : 108)" imgRoundedClass="'rounded-3'"/></div>
+                    <div class="d-flex flex-column flex-grow-1 gap-1 min-w-0" t-att-class="{ 'pt-1': !isDirectChat }">
+                        <ConversationDetailsField t-if="this.props.channel.isAllowedToRename" className="'o-mail-ConversationDetails-name fw-bold lh-sm'" label.translate="Name" onValidate="(name) => this.props.channel.rename(name)" validate.bind="this.validateName" value="this.name"/>
+                        <h3 t-else="" class="o-mail-ConversationDetails-name fw-bold lh-sm m-0 text-break" t-out="this.name()"/>
+                        <t t-if="this.props.channel.allowDescription">
+                            <t t-set="canEditDescription" t-value="this.props.channel.allowEditDescription"/>
+                            <div class="o-mail-ConversationDetails-about">
+                                <ConversationDetailsField t-if="this.isEditingDescription()" autofocus="true" className="'o-mail-ConversationDetails-description'" label.translate="Description" multiline="true" onDone="() => this.isEditingDescription.set(false)" onValidate="(description) => this.props.channel.updateDescription(description)" placeholder.translate="Add a description" value="this.rawDescription"/>
+                                <t t-elif="this.description() or canEditDescription">
+                                    <div class="o-mail-ConversationDetails-description o-clamped text-break rounded" t-att-class="{ 'o-interactive': canEditDescription, 'fst-italic': !this.description() }" t-att-role="canEditDescription ? 'button' : undefined" t-att-tabindex="canEditDescription ? 0 : undefined" t-on-click="this.onClickDescription" t-on-keydown="this.onKeydownDescription">
+                                        <t t-if="this.description()" t-out="this.description()"/>
+                                        <t t-else="">Add a description</t>
+                                    </div>
+                                </t>
+                            </div>
+                        </t>
+                        <t t-set="partner" t-value="this.correspondentPartner()"/>
+                        <div t-if="partner" class="d-flex flex-column small min-w-0">
+                            <span t-if="partner.statusSubtitle()" class="text-truncate"><t t-call="mail.statusSubtitle" partner="partner"/></span>
+                            <span t-if="this.correspondentLocalTime()" class="text-muted" t-out="this.correspondentLocalTime()"/>
+                            <a t-if="partner.displayEmail" class="text-truncate" t-att-href="'mailto:' + partner.displayEmail" t-out="partner.displayEmail"/>
+                        </div>
+                    </div>
+                </div>
+                <div t-if="this.shortcuts().length" class="o-mail-ConversationDetails-shortcuts px-2 pb-2">
+                    <t t-call="mail.ConversationDetailsShortcutButtons" actions="this.shortcuts()"/>
+                </div>
+                <t name="in-call"/>
+                <t t-set="inlinePanelId" t-value="this.uid + '-inline-panel'"/>
+                <t t-set="panelShortcuts" t-value="this.panelShortcuts()"/>
+                <div t-if="panelShortcuts.length" class="o-mail-ConversationDetails-panelShortcuts d-flex position-relative mx-2 mb-1" t-att-class="{ 'o-labelSelected': !isDirectChat }" role="group" aria-label="Conversation panels">
+                    <t t-foreach="panelShortcuts" t-as="action" t-key="action.id">
+                        <t t-set="isTabSelected" t-value="selectedPanel === action"/>
+                        <t t-set="showTabLabel" t-value="isDirectChat or isTabSelected"/>
+                        <t t-set="tabCount" t-value="!showTabLabel and this.tabCount(action)"/>
+                        <span class="o-mail-ConversationDetails-panelShortcut d-inline-flex align-items-center justify-content-center" t-att-class="{ 'gap-1': showTabLabel or tabCount, 'px-1': isDirectChat }" role="button" tabindex="0" t-att-name="action.id" t-att-id="this.uid + '-shortcut-' + action.id" t-att-title="action.name" t-att-aria-label="action.name" t-att-aria-controls="inlinePanelId" t-att-aria-expanded="selectedPanel === action ? 'true' : 'false'" t-on-click="() => this.toggleInlinePanel(action)" t-on-keydown="(ev) => (ev.key === 'Enter' || ev.key === ' ') and (ev.preventDefault(), ev.currentTarget.click())">
+                            <i class="oi oi-fw flex-shrink-0" t-att-class="action.iconClass" t-att-data-icon="action.icon" role="img" aria-hidden="true"/>
+                            <span t-if="showTabLabel" class="small text-truncate" aria-hidden="true" t-out="action.name"/>
+                            <span t-elif="tabCount" class="o-mail-ConversationDetails-tabCount small" aria-hidden="true" t-out="tabCount"/>
+                        </span>
+                    </t>
+                    <span class="o-mail-ConversationDetails-panelIndicator" t-att-class="{ 'o-active': selectedPanel }" t-attf-style="--panel-count: {{panelShortcuts.length}}; --panel-index: {{selectedPanel ? panelShortcuts.indexOf(selectedPanel) : 0}};" aria-hidden="true"/>
+                </div>
+                <div t-key="selectedPanel ? selectedPanel.id : inlinePanelId" t-att-id="inlinePanelId" t-att-hidden="!selectedPanel" t-att-role="selectedPanel ? 'region' : undefined" t-att-tabindex="selectedPanel ? 0 : undefined" t-att-aria-labelledby="selectedPanel ? this.uid + '-shortcut-' + selectedPanel.id : undefined" class="o-mail-ConversationDetails-inlinePanel o-scrollbar-thin px-2 pt-2">
+                    <InlinePanelContent t-if="selectedPanel" t-key="selectedPanel.id" component="selectedPanel.definition.panel.component" componentProps="selectedPanel.definition.panel.props.call(selectedPanel, selectedPanel.params)"/>
+                </div>
+            </div>
+        </ActionPanel>
+    </t>
+
+    <t t-name="mail.ConversationDetailsShortcutButtons">
+        <button t-foreach="actions" t-as="action" t-key="action.id" type="button" class="o-mail-ConversationDetails-shortcut btn p-0" t-att-class="{ 'active': action.isActive }" t-att-name="action.id" t-att-title="action.name" t-att-aria-label="action.name" t-att-aria-expanded="action.definition.panel.quick ? (action.isActive ? 'true' : 'false') : undefined" t-on-click="(ev) => this.onClickShortcut(action, ev)">
+            <span class="o-mail-ConversationDetails-shortcutIcon rounded-pill d-flex align-items-center justify-content-center">
+                <i class="oi oi-fw" t-att-class="action.iconClass" t-att-data-icon="action.icon" role="img" aria-hidden="true"/>
+            </span>
+        </button>
+    </t>
+
+</templates>
