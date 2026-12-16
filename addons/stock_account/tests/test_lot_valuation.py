@@ -4,7 +4,15 @@ from freezegun import freeze_time
 from odoo import Command, fields
 from odoo.addons.stock_account.tests.common import TestStockValuationCommon
 from odoo.exceptions import UserError
+<<<<<<< d1a6020da54a405e106f0b0d274c47558cf45981
 from odoo.tests import tagged, users
+||||||| 94c53016956eb69154f922a9b87e63ae83be687d
+from odoo.tests import users
+from odoo import Command
+=======
+from odoo.tests import Form, users
+from odoo import Command
+>>>>>>> fd6d1bbc0ef1cfcb3c09eb1f70d84d2d0e6cdf21
 
 
 @tagged('at_install', '-post_install')  # LEGACY at_install
@@ -807,3 +815,16 @@ class TestLotValuation(TestStockValuationCommon):
               {'value': 10},
               {'value': 105},
         ])
+
+    def test_lot_form_avco_valuation(self):
+        """ Creating or editing a lot in its form computes the valuation on a new record. """
+        self._make_in_move(self.product, 10, 5, lot_ids=[self.lot1])
+        with Form(self.lot1) as lot_form:
+            lot_form.product_id = self.product
+        self.assertEqual(self.lot1.total_value, 50)
+
+        with Form(self.env['stock.lot']) as lot_form:
+            lot_form.product_id = self.product
+            lot_form.name = 'lot4'
+        self.assertEqual(lot_form.record.standard_price, 5)
+        self.assertEqual(lot_form.record.total_value, 0)

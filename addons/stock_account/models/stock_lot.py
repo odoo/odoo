@@ -32,6 +32,26 @@ class StockLot(models.Model):
         for company in self.env.companies:
             lots = self.with_company(company.id).with_context(allowed_company_ids=company.ids)
             lots = lots._with_valuation_context()
+<<<<<<< d1a6020da54a405e106f0b0d274c47558cf45981
+||||||| 94c53016956eb69154f922a9b87e63ae83be687d
+            avco_lots = lots.filtered(
+            lambda l: l.lot_valuated and l.product_id.cost_method == 'average').with_context(
+                warehouse_id=False)
+            _, _, _, value_by_lot_id = avco_lots.product_id._run_average_batch_lot(
+                at_date=at_date,
+                force_recompute=True,
+                lots=avco_lots,
+            )
+=======
+            avco_lots = lots.filtered(
+            lambda l: l.lot_valuated and l.product_id.cost_method == 'average').with_context(
+                warehouse_id=False)._origin
+            _, _, _, value_by_lot_id = avco_lots.product_id._run_average_batch_lot(
+                at_date=at_date,
+                force_recompute=True,
+                lots=avco_lots,
+            )
+>>>>>>> fd6d1bbc0ef1cfcb3c09eb1f70d84d2d0e6cdf21
             for lot in lots:
                 if not lot.lot_valuated:
                     continue
