@@ -440,12 +440,10 @@ class TestTimesheet(TestCommonTimesheet):
         company_2 = self.env['res.company'].create({'name': 'Company 2'})
         company_3 = self.env['res.company'].create({'name': 'Company 3'})
 
-        analytic_plan = self.env['account.analytic.plan'].create({
-            'name': 'Plan Test',
-        })
+        project_plan, _other_plans = self.env['account.analytic.plan']._get_all_plans()
         analytic_account = self.env['account.analytic.account'].create({
             'name': 'Aa Aa',
-            'plan_id': analytic_plan.id,
+            'plan_id': project_plan.id,
             'company_id': company_3.id,
         })
         project = self.env['project.project'].create({
