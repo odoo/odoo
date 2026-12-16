@@ -12,6 +12,7 @@ This is a bridge module that adds multi-website support for payment providers.
         'portal',
     ],
     'data': [
+        'views/payment_form_templates.xml',
         'views/payment_provider.xml',
         'views/res_config_settings_views.xml',
         'views/snippets/snippets.xml',
