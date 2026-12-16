@@ -306,7 +306,7 @@
     <t t-set="show_date" t-value="blog_posts_post_date_active and record.published_date"/>
     <div t-if="show_author or show_date" t-attf-class="d-flex {{ _additional_classes }}">
         <div t-if="show_author and record.author_avatar" t-field="record.author_avatar"
-            t-options='{"widget": "image", "alt": "", "class": "o_avatar me-2 rounded-circle"}'
+            t-options='{"widget": "image", "alt": "", "class": "o_avatar me-2 rounded-circle", "qweb_img_raw_data": is_sample}'
             t-attf-class="flex-shrink-0 {{ _avatar_classes }}"/>
         <div t-attf-class="small lh-sm d-flex flex-wrap gap-1 {{ _info_classes }}">
             <div t-if="show_author" t-out="record.author_name"/>
