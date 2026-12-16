@@ -1,9 +1,32 @@
 import { Animation } from "./animation";
 import { registry } from "@web/core/registry";
 
+// Elements whose animation changed, to preview it on restart.
+const changedEls = new WeakSet();
+
 const AnimationEdit = (I) =>
     class extends I {
+        setup() {
+            super.setup();
+            // An added or changed animation is played, to preview it. Any other
+            // one is shown in its final state, without its "Start After" delay.
+            const isAdded = this.services.website_edit.callShared(
+                "animateOption",
+                "unmarkAddedAnimation",
+                this.el
+            );
+            const isChanged = changedEls.delete(this.el);
+            const isInClosedDropdown =
+                !!this.el.closest(".dropdown") && !this.el.closest(".dropdown-menu.show");
+            this.shouldPlayAnimation =
+                !isInClosedDropdown && (isAdded || isChanged || this.isAnimateOnScroll);
+            this.isAnimated = !this.shouldPlayAnimation;
+        }
+
         start() {
+            if (!this.shouldPlayAnimation) {
+                return;
+            }
             if (!this.el.closest(".dropdown")) {
                 return super.start();
             }
@@ -11,11 +34,9 @@ const AnimationEdit = (I) =>
             // this interaction. In edit mode, play the animation when the
             // dropdown is open so that changing an animation option previews
             // it (e.g. inside a mega menu).
-            if (this.el.closest(".dropdown-menu.show")) {
-                this.resetAnimation();
-                this.updateContent();
-                this.startAnimation();
-            }
+            this.resetAnimation();
+            this.updateContent();
+            this.startAnimation();
         }
 
         shouldStop() {
@@ -28,7 +49,17 @@ const AnimationEdit = (I) =>
                 // refreshed, so wait for the refresh to end.
                 this.waitForTimeout(this.scrollWebsiteAnimate, 0);
             }
+            if (shouldStop && this.el.isConnected) {
+                changedEls.add(this.el);
+            }
             return shouldStop;
+        }
+
+        scrollWebsiteAnimate() {
+            // Scrolling must not play an animation shown in its final state.
+            if (this.shouldPlayAnimation) {
+                return super.scrollWebsiteAnimate();
+            }
         }
 
         destroy() {
@@ -38,6 +69,13 @@ const AnimationEdit = (I) =>
             // it here because otherwise it is added back when exiting edit
             // mode.
             this.el.classList.remove("o_animate_preview");
+            // An existing animation is marked as added when "On Appearance" is
+            // selected again. Remove that mark so that it is not previewed.
+            this.services.website_edit.callShared(
+                "animateOption",
+                "unmarkAddedAnimation",
+                this.el
+            );
         }
 
         getConfigurationSnapshot() {
