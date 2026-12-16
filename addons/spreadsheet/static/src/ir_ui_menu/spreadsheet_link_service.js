@@ -27,9 +27,17 @@ class BadOdooLinkError extends EvaluationError {
     }
 }
 
+/**
+ * Url registry entries from before the first start of the service
+ * @type {Record<string, object> | null}
+ */
+let initialLinks = null;
+
 export const spreadsheetLinkMenuCellService = {
     dependencies: ["menu"],
     start(env) {
+        initialLinks ||= { ...urlRegistry.content };
+
         function _getIrMenuByXmlId(xmlId) {
             const menu = env.services.menu.getAll().find((menu) => menu.xmlid === xmlId);
             if (!menu) {
@@ -129,3 +137,10 @@ export const spreadsheetLinkMenuCellService = {
 };
 
 registry.category("services").add("spreadsheetLinkMenuCell", spreadsheetLinkMenuCellService);
+// The entries set by the service, and those wrapping them, hold its env
+registry.category("services").addEventListener("CLEANUP", function restoreUrlRegistry() {
+    if (initialLinks) {
+        urlRegistry.content = initialLinks;
+        initialLinks = null;
+    }
+});
