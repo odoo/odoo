@@ -145,6 +145,29 @@ class TestLangUrl(TestLangUrlCommon):
                 r = self.url_open('/website/translations', params={'lang': lang})
                 self.assertEqual(get_session_info(url)['translation_hash'], r.json()['hash'])
 
+    def test_09_page_redirect_keeps_lang(self):
+        """ A page reached through another url (trailing slash or other case)
+        redirects in one hop to its url in the same lang. """
+        view = self.env['ir.ui.view'].create({
+            'name': 'Base',
+            'type': 'qweb',
+            'arch': '<div>Page</div>',
+            'key': 'test.page_redirect_lang_view',
+        })
+        self.env['website.page'].create({
+            'view_id': view.id,
+            'url': '/page-redirect-lang',
+            'is_published': True,
+        })
+        for url, location in [
+            ('/fr/Page-Redirect-Lang?utm_source=newsletter', '/fr/page-redirect-lang?utm_source=newsletter'),
+            ('/fr/Page-Redirect-Lang/', '/fr/page-redirect-lang'),
+        ]:
+            with self.subTest(url=url):
+                r = self.url_open(url, allow_redirects=False)
+                self.assertEqual(r.status_code, 301)
+                self.assertURLEqual(r.headers.get('Location'), location)
+
 
 @tagged('-at_install', 'post_install')
 class TestLangRedirectBots(TestLangUrlCommon):
