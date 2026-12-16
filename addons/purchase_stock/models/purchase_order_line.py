@@ -280,10 +280,10 @@ class PurchaseOrderLine(models.Model):
         return res
 
     def _get_remaining_qty_for_step(self, step_key, excluded_moves=None):
-        """ Ordered quantity (product uom) not covered yet by moves at the step
-        `step_key` (see `stock.picking._compute_order_step_key`). """
+        """ Quantity (product uom) still to receive / to return at the step
+        `step_key` (see `stock.move._get_order_remaining_qty`). """
         self.ensure_one()
-        return self.product_uom_qty - self.move_ids._get_order_covered_qty(step_key, excluded_moves)
+        return self.move_ids._get_order_remaining_qty(self.product_uom_qty, step_key, ('from', 'supplier'), excluded_moves)
 
     def _get_stock_move_price_unit(self, at_date=False):
         self.ensure_one()

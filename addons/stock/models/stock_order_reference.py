@@ -250,6 +250,24 @@ class StockMove(models.Model):
         moves = self.filtered(lambda m: m.state != 'cancel' and m not in excluded_moves and m._get_order_step_key() == step_key)
         return sum(m.quantity_product_uom if m.state == 'done' else m.product_qty for m in moves)
 
+    def _get_order_remaining_qty(self, ordered_qty, step_key, forward_key, excluded_moves=None):
+        """ Quantity of an order line (whose moves are `self`) still to handle
+        at the step `step_key`, in product uom.
+
+        At the partner steps, returns are deducted: `forward_key` is the
+        step of the normal flow (e.g. ('to', 'customer') for a SO), the
+        reverse step is the return one.
+            - normal flow: ordered - (sent - returned): a returned quantity
+              can be delivered / received again,
+            - return: sent - returned, the quantity that can still be returned.
+        The intermediate steps only count their own moves.
+        """
+        backward_key = ('from' if forward_key[0] == 'to' else 'to', forward_key[1])
+        if step_key not in (forward_key, backward_key):
+            return ordered_qty - self._get_order_covered_qty(step_key, excluded_moves)
+        net_qty = self._get_order_covered_qty(forward_key, excluded_moves) - self._get_order_covered_qty(backward_key, excluded_moves)
+        return ordered_qty - net_qty if step_key == forward_key else net_qty
+
     def _get_matching_packaging(self):
         """ Packaging (uom) the move is handled in: used to prioritize the matching. """
         self.ensure_one()
