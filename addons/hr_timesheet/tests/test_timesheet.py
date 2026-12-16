@@ -30,13 +30,11 @@ class TestCommonTimesheet(TransactionCase):
             'phone': '42',
         })
 
-        cls.analytic_plan = cls.env['account.analytic.plan'].create({
-            'name': 'Timesheet Plan Test',
-        })
+        project_plan, _other_plans = cls.env['account.analytic.plan']._get_all_plans()
         cls.analytic_account = cls.env['account.analytic.account'].create({
             'name': 'Analytic Account for Test Customer',
             'partner_id': cls.partner.id,
-            'plan_id': cls.analytic_plan.id,
+            'plan_id': project_plan.id,
             'code': 'TEST'
         })
 
@@ -116,6 +114,14 @@ class TestCommonTimesheet(TransactionCase):
 
 
 class TestTimesheet(TestCommonTimesheet):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.analytic_plan = cls.env['account.analytic.plan'].create({
+            'name': 'Timesheet Plan Test',
+        })
+        cls.analytic_account.plan_id = cls.analytic_plan
 
     def setUp(self):
         super().setUp()
