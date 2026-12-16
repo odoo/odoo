@@ -341,6 +341,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
             # - The category's parents (if any) weren't included in the path.
             if not_reload_request and path != request.httprequest.path:
                 url = urlparse(request.httprequest.url)
+                path = self.env["ir.http"]._url_for(path)
                 return request.redirect(url._replace(path=path).geturl(), code=301)
 
         try:
@@ -2196,4 +2197,6 @@ class WebsiteSale(payment_portal.PaymentPortal):
         for pa, pavs in grouped_attributes_values.items():
             query[slug(pa)] = ",".join([slug(pav) for pav in pavs])
         url = urlparse(request.httprequest.url)
-        return url._replace(query=urlencode(query, doseq=True)).geturl()
+        return url._replace(
+            path=self.env["ir.http"]._url_for(url.path), query=urlencode(query, doseq=True)
+        ).geturl()
