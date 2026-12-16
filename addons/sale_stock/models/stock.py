@@ -234,6 +234,8 @@ class StockMove(models.Model):
         matching = self._match_order_lines(lines, lambda l: l.product_uom_id, get_remaining_qty)
         for move in self:
             move.sale_line_id = matching.get(move, False)
+            if step_key == ('to', 'customer') and move.sale_line_id and move.state not in ('done', 'cancel'):
+                move.write(move.sale_line_id._get_linked_delivery_move_vals())
         (self - self.env["stock.move"].concat(matching))._create_sale_lines(sale_order)
 
     def _create_sale_lines(self, sale_order):
@@ -357,6 +359,9 @@ class StockPicking(models.Model):
             # Destination moves still link this picking to its original supply chain.
             chain_references = picking.move_ids.move_dest_ids.reference_ids
             picking._remove_reference(picking.reference_ids.filtered('sale_ids') - references - chain_references)
+            if sale_order and not picking.partner_id:
+                # Needed for the procurements of the SO to find the transfer
+                picking.partner_id = sale_order.partner_shipping_id
             if sale_order and not picking.move_ids:
                 # Empty transfer: fill it with what remains to be done on the order lines
                 picking._copy_sale_order_lines(sale_order)
@@ -397,6 +402,7 @@ class StockPicking(models.Model):
                 'sale_line_id': line.id,
                 'warehouse_id': sale_order.warehouse_id.id,
                 'sequence': line.sequence,
+                **(line._get_linked_delivery_move_vals() if step_key == ('to', 'customer') else {}),
             })
         return vals_list
 

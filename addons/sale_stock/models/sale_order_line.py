@@ -362,6 +362,26 @@ class SaleOrderLine(models.Model):
         ordered = self.product_uom_id._compute_quantity(self.product_uom_qty, self.product_id.uom_id)
         return self.move_ids._get_order_remaining_qty(ordered, step_key, ('to', 'customer'), excluded_moves)
 
+    def _get_linked_delivery_move_vals(self):
+        """ Values making a delivery move linked by hand to the line (Source
+        Document of the transfer) look like the moves of its procurements:
+        a quantity added later on the line is then merged into it instead of
+        adding a new move in the transfer (see `_prepare_merge_moves_distinct_fields`).
+        """
+        self.ensure_one()
+        values = self._prepare_procurement_values()
+        location_final = self._get_location_final()
+        rule = self.env['stock.rule']._get_rule(self.product_id, location_final, values)
+        if not rule:
+            return {}
+        date_deadline = values.get('date_deadline') and (
+            fields.Datetime.to_datetime(values['date_deadline']) - timedelta(days=rule.delay or 0))
+        return {
+            'forecasted_location_id': location_final.id,
+            'date_deadline': date_deadline or False,
+            'propagate_cancel': rule.propagate_cancel,
+        }
+
     def _get_outgoing_incoming_moves(self, strict=True):
         """ Return the outgoing and incoming moves of the sale order line.
             @param strict: If True, only consider the moves that are strictly delivered to the customer (old behavior).
