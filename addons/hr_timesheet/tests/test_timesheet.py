@@ -116,15 +116,14 @@ class TestTimesheet(TestCommonTimesheet):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.analytic_plan = cls.env['account.analytic.plan'].create({
-            'name': 'Timesheet Plan Test',
-        })
+        cls.analytic_plan, cls.other_analytic_plan = cls.env['account.analytic.plan'].create([
+            {'name': 'Timesheet Plan Test'},
+            {'name': 'Analytic Plan'},
+        ])
         cls.analytic_account.plan_id = cls.analytic_plan
 
     def setUp(self):
         super(TestTimesheet, self).setUp()
-        # Make sure to clean the plan fields
-        self.env.registry.setup_models(self.env.cr)
 
         # Crappy hack to disable the rule from timesheet grid, if it exists
         # The registry doesn't contain the field timesheet_manager_id.
@@ -762,16 +761,13 @@ class TestTimesheet(TestCommonTimesheet):
             'project_id': self.project_customer.id,
             'employee_id': self.empl_employee.id,
         })
-        analytic_plan = self.env['account.analytic.plan'].create({
-            'name': 'Analytic Plan'
-        })
         analytic_account = self.env['account.analytic.account'].create({
             'name': 'Analytic Account',
             'partner_id': self.partner.id,
-            'plan_id': analytic_plan.id,
+            'plan_id': self.other_analytic_plan.id,
             'code': 'TEST',
         })
-        plan_name = f'{analytic_plan._column_name()}'
+        plan_name = f'{self.other_analytic_plan._column_name()}'
         other_project = self.env['project.project'].create({
             'name': 'Other Project',
             'allow_timesheets': True,
