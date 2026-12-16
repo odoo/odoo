@@ -30,7 +30,6 @@ declare module "plugins" {
     import { SwitchableViewsPlugin } from "@website/builder/plugins/switchable_views_plugin";
     import { theme_options, ThemeTabPlugin } from "@website/builder/plugins/theme/theme_tab_plugin";
     import { MediaTranslationPlugin } from "@website/builder/plugins/translation/options/media_translation_plugin";
-    import { TranslateWebpageOptionPlugin } from "@website/builder/plugins/translation/options/translate_webpage_option_plugin";
     import { on_nodes_marked_translatable_handlers, TranslationPlugin } from "@website/builder/plugins/translation/translation_plugin";
     import { save_element_context_processors } from "@website/builder/plugins/website_save_plugin";
     import { force_background_translation_state_selectors } from "@website/builder/plugins/translation/repeat_translation_state_plugin";
@@ -62,7 +61,6 @@ declare module "plugins" {
         socialMediaOptionPlugin: SharedOf<typeof SocialMediaOptionPlugin>;
         switchableViews: SharedOf<typeof SwitchableViewsPlugin>;
         themeTab: SharedOf<typeof ThemeTabPlugin>;
-        translateWebpageOption: SharedOf<typeof TranslateWebpageOptionPlugin>;
         translation: SharedOf<typeof TranslationPlugin>;
         valueHistory: SharedOf<typeof ValueHistoryPlugin>;
         websiteBackgroundVideoPlugin: SharedOf<typeof WebsiteBackgroundVideoPlugin>;
