@@ -892,6 +892,35 @@ class TestTraceability(TestMrpCommon):
         with self.assertRaises(UserError):
             mo.button_mark_done()
 
+    def test_use_manually_added_lot_already_consumed(self):
+        """
+        Check that a manufactured serial number added manually on the components
+        of a manufacturing order can not be consumed by another one.
+        """
+        component = self.bom_4.bom_line_ids.product_id
+        component.write({'is_storable': True, 'tracking': 'serial'})
+        sn = self.env['stock.lot'].create({'product_id': component.id})
+        mo_component, mo_1, mo_2 = mos = self.env['mrp.production'].create([
+            {'product_id': component.id, 'lot_producing_ids': sn.ids},
+            {'bom_id': self.bom_4.id},
+            {'bom_id': self.bom_4.id},
+        ])
+        mos.action_confirm()
+        # produce the SN by an MO: its production quant starts at -1, otherwise the quant check would block the second consumption
+        mo_component.button_mark_done()
+        # replace the reservation by a manually added line
+        mo_1.move_raw_ids.write({'move_line_ids': [
+            Command.clear(),
+            Command.create({'product_id': component.id, 'lot_id': sn.id, 'quantity': 1}),
+        ]})
+        mo_1.button_mark_done()
+        mo_2.move_raw_ids.write({'move_line_ids': [
+            Command.clear(),
+            Command.create({'product_id': component.id, 'lot_id': sn.id, 'quantity': 1}),
+        ]})
+        with self.assertRaisesRegex(UserError, 'has already been consumed'):
+            mo_2.button_mark_done()
+
     def test_produce_consume_unbuild_and_consume(self):
         """
         (1) Produce SN
