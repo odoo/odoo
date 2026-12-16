@@ -9,6 +9,8 @@ import {
 
 definePosModels();
 
+describe.current.tags("desktop");
+
 describe("pos.order - loyalty", () => {
     test("getOrderlines sorts reward lines last", async () => {
         const store = await setupPosEnv();

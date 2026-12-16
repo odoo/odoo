@@ -1,4 +1,4 @@
-import { test, expect } from "@odoo/hoot";
+import { test, expect, describe } from "@odoo/hoot";
 import { waitFor } from "@odoo/hoot-dom";
 import {
     MockServer,
@@ -16,6 +16,8 @@ import * as LoyaltyDataUtils from "@pos_loyalty/../tests/unit/utils";
 const Utils = { ...PosUiUtils, ...LoyaltyUiUtils, ...LoyaltyDataUtils };
 
 definePosModels();
+
+describe.current.tags("desktop");
 
 test("[Old Tour] PosLoyaltyPromotion", async () => {
     await makeMockServer();
@@ -859,7 +861,6 @@ test("[Old Tour] PosRewardProductScanGS1", async () => {
     await scanRewardProduct("0195412427100283");
 });
 
-test.tags("desktop");
 test("[Old Tour] test_reward_line_tax_grouping_key", async () => {
     await makeMockServer();
     Utils.clearLoyaltyData();

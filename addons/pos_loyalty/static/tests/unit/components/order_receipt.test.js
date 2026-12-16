@@ -1,4 +1,4 @@
-import { test, expect } from "@odoo/hoot";
+import { test, expect, describe } from "@odoo/hoot";
 import { setupPosEnv, getFilledOrder } from "@point_of_sale/../tests/unit/utils";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 
@@ -9,6 +9,8 @@ import {
 } from "@pos_loyalty/../tests/unit/receipt_utils";
 
 definePosModels();
+
+describe.current.tags("desktop");
 
 test("test loyalty related data in order receipt", async () => {
     const store = await setupPosEnv();

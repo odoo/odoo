@@ -1,4 +1,4 @@
-import { test, expect } from "@odoo/hoot";
+import { test, expect, describe } from "@odoo/hoot";
 import { waitFor, animationFrame } from "@odoo/hoot-dom";
 import { MockServer, contains, makeMockServer } from "@web/../tests/web_test_helpers";
 import { setupAndMountPosApp } from "@point_of_sale/../tests/unit/utils";
@@ -10,6 +10,8 @@ import * as LoyaltyDataUtils from "@pos_loyalty/../tests/unit/utils";
 const Utils = { ...PosUiUtils, ...LoyaltyUiUtils, ...LoyaltyDataUtils };
 
 definePosModels();
+
+describe.current.tags("desktop");
 
 test("[Old Tour] PosLoyaltyTour8", async () => {
     await makeMockServer();
