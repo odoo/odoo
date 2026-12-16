@@ -17,6 +17,7 @@ export class PollVotesPanel extends Component {
         this.store = useService("mail.store");
         this.props = useProps({
             close: t.function([]).optional(),
+            initialOptionId: t.number().optional(),
             poll: t.instanceOf(this.store["mail.poll"]),
         });
         this.ui = usePlugin(UIPlugin);
