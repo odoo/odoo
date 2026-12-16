@@ -2459,7 +2459,6 @@ class MrpProduction(models.Model):
         return another_action
 
     def pre_button_mark_done(self):
-        self._button_mark_done_sanity_checks()
         production_auto_ids = set()
         for production in self:
             if production.uom_id.is_zero(production.qty_producing) and production._auto_production_checks():
@@ -2468,6 +2467,23 @@ class MrpProduction(models.Model):
         productions_auto = self.env['mrp.production'].browse(production_auto_ids)
         for production in productions_auto:
             production._set_quantities()
+<<<<<<< c73892875f23f85e3cafa9acc660ec0fae4214f8
+||||||| 8670ef68be7b3dc1df91cc05d0a4faa1930c30ff
+        productions_auto.move_raw_ids.filtered(
+            lambda m: not m.manual_consumption and not m.picked and m.product_uom.compare(m.quantity, m.product_uom_qty) == 0
+        ).picked = True
+
+        self.move_raw_ids.filtered(lambda m: m._should_be_auto_picked()).picked = True
+
+=======
+        productions_auto.move_raw_ids.filtered(
+            lambda m: not m.manual_consumption and not m.picked and m.product_uom.compare(m.quantity, m.product_uom_qty) == 0
+        ).picked = True
+
+        self.move_raw_ids.filtered(lambda m: m._should_be_auto_picked()).picked = True
+        self._button_mark_done_sanity_checks()
+
+>>>>>>> f23ae84264929cda910b02cfb5be8cfe4e9da9b8
         # Produce by-products also for not auto productions.
         (self - productions_auto)._mark_byproducts_as_produced()
 
