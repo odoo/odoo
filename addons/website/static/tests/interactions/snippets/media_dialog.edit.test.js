@@ -65,3 +65,9 @@ test("media video: video iframe title is the container description", async () =>
     expect("iframe").toHaveAttribute("title", "My video description");
     expect("iframe").not.toHaveAttribute("aria-label");
 });
+
+test("media video: video iframe title is 'Media video' without description", async () => {
+    await startInteractions(videoTemplate.replace(/ data-video-description="[^"]*"/, ""));
+    expect("iframe").toHaveCount(1);
+    expect("iframe").toHaveAttribute("title", "Media video");
+});
