@@ -273,7 +273,6 @@ export default class DevicesSynchronisation {
         const domainByModel = Object.entries(recordsToCheck).reduce((acc, [model, records]) => {
             const serverRecs = records.filter((r) => r.isSynced);
             const ids = serverRecs.map((r) => r.id);
-            const config = this.pos.config;
             const domains = [];
 
             if (ids.length === 0 && model !== "pos.order") {
@@ -309,11 +308,7 @@ export default class DevicesSynchronisation {
             if (model === "pos.order") {
                 domain = Domain.or([
                     domain,
-                    new Domain([
-                        ["id", "not in", ids],
-                        ["state", "=", "draft"],
-                        ["config_id", "in", [config.id, ...config.raw.trusted_config_ids]],
-                    ]),
+                    Domain.and([[["id", "not in", ids]], this.getOpenOrdersDomain()]),
                 ]);
 
                 acc[model] = domain.toList();
@@ -323,6 +318,14 @@ export default class DevicesSynchronisation {
         }, {});
 
         return { domain: domainByModel, recordIds: recordIdsByModel };
+    }
+
+    getOpenOrdersDomain() {
+        const config = this.pos.config;
+        return new Domain([
+            ["state", "=", "draft"],
+            ["config_id", "in", [config.id, ...config.raw.trusted_config_ids]],
+        ]);
     }
 }
 
