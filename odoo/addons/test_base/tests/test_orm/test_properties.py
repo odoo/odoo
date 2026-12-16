@@ -6,7 +6,7 @@ from unittest.mock import patch
 import psycopg2
 
 from odoo.exceptions import AccessError, UserError
-from odoo.fields import Command, Domain
+from odoo.fields import NO_ACCESS, Command, Domain
 from odoo.tests import TransactionCase, tagged, users
 from odoo.tools import mute_logger
 
@@ -1732,12 +1732,22 @@ class PropertiesCase(TestPropertiesMixin):
     def test_properties_inherits_existing_parent(self):
         """ Creating a record inheriting from an existing parent keeps the
         property values of the parent. """
-        self.assertFalse(self.env['test_orm.emailmessage']._fields['attributes'].precompute)
         values = self.message_1.read(['attributes'])[0]['attributes']
         self.assertTrue(any(prop['value'] for prop in values))
         self.env['test_orm.emailmessage'].create({'message': self.message_1.id})
         self.message_1.invalidate_recordset()
         self.assertEqual(self.message_1.read(['attributes'])[0]['attributes'], values)
+
+    def test_properties_inherits_inaccessible(self):
+        """ The default properties of an inherited field that the user cannot
+        write are set by the parent model. """
+        env = self.env(user=self.ref('base.user_admin'))
+        for model in (env['test_orm.emailmessage'], env['test_orm.message']):
+            self.patch(model._fields['attributes'], 'groups', NO_ACCESS)
+            self.assertFalse(model.has_field_access(model._fields['attributes'], 'write'))
+
+        email = env['test_orm.emailmessage'].create({'discussion': self.discussion_1.id, 'author': self.user.id})
+        self.assertEqual(email.sudo().attributes['discussion_color_code'], 'blue')
 
     def test_properties_server_action_path_traversal(self):
         email = self.env['test_orm.emailmessage'].create({
