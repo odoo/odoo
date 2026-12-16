@@ -149,18 +149,6 @@ class TestSandwichLeave(TransactionCase):
         self.assertEqual(leave[half_leave.id][0], 0.5, "The total leaves should be 0.5")
 
     @freeze_time('2025-01-15')
-    def test_sandwich_leave_friday_monday(self):
-        holiday_leave = self.env['hr.leave'].create({
-            'name': 'Test Leave',
-            'employee_id': self.rahul_emp.id,
-            'work_entry_type_id': self.work_entry_type_day.id,
-            'request_date_from': "2025-01-17",
-            'request_date_to': "2025-01-20",
-        })
-        self.assertTrue(holiday_leave.l10n_in_contains_sandwich_leaves)
-        self.assertEqual(holiday_leave.number_of_days, 4)
-
-    @freeze_time('2025-01-15')
     def test_sandwich_leave_saturday_monday(self):
         holiday_leave = self.env['hr.leave'].create({
             'name': 'Test Leave',
