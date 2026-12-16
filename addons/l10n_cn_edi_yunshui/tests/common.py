@@ -210,7 +210,8 @@ class L10nCnEdiTestCommon(TestAccountMoveSendCommon):
     @TestAccountMoveSendCommon.setup_country('cn')
     def setUpClass(cls):
         super().setUpClass()
-        cls.company_data['company'].vat = '91310115MA1K39423D'
+        # The amounts below are tax-excluded, l10n_cn's default is tax-included.
+        cls.company_data['company'].write({'vat': '91310115MA1K39423D', 'account_price_include': 'tax_excluded'})
         cls.partner_a.country_id = cls.env.ref('base.cn')
         tax_category = cls.env['l10n_cn_edi.tax.category'].sudo().create({'name': 'Test', 'code': '1010101010000000000'})
         (cls.product_a + cls.product_b).product_tmpl_id.l10n_cn_tax_category_id = tax_category
