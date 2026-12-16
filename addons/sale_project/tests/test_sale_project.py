@@ -16,9 +16,12 @@ class TestSaleProject(TestSaleProjectCommon):
         super().setUpClass()
 
         cls.project_plan, _other_plans = cls.env['account.analytic.plan']._get_all_plans()
-        cls.analytic_plan = cls.env['account.analytic.plan'].create({
-            'name': 'Plan Test',
-        })
+        # Create all the analytic plans at once, to add their fields to the models in a single registry reload
+        cls.analytic_plan, cls.analytic_plan_1, cls.analytic_plan_2 = cls.env['account.analytic.plan'].create([
+            {'name': 'Plan Test'},
+            {'name': 'Sale Project Plan 1'},
+            {'name': 'Sale Project Plan 2'},
+        ])
         cls.analytic_account_sale = cls.env['account.analytic.account'].create({
             'name': 'Project for selling timesheet - AA',
             'plan_id': cls.analytic_plan.id,
@@ -101,9 +104,40 @@ class TestSaleProject(TestSaleProjectCommon):
         # Create partner
         cls.partner = cls.env['res.partner'].create({'name': "Mur en béton"})
 
+<<<<<<< 9f66dc625cc37888accec33e104ebc2ba4a50047
         # Create additional analytic plans at setup to avoid adding fields in project.project between tests
         cls.analytic_plan_1 = cls.env['account.analytic.plan'].create({'name': 'Sale Project Plan 1'})
         cls.analytic_plan_2 = cls.env['account.analytic.plan'].create({'name': 'Sale Project Plan 2'})
+||||||| 287d14afee79dbbe00094331ee5ae5b656dd84c8
+        project = cls.env['project.project'].create({
+            'name': 'Test History Project',
+            'type_ids': [Command.create({'name': 'To Do'})],
+            'allow_billable': True
+        })
+
+        cls.env['project.task'].create({
+            'name': 'Test History Task',
+            'stage_id': project.type_ids[0].id,
+            'project_id': project.id,
+        })
+
+        # Create additional analytic plans at setup to avoid adding fields in project.project between tests
+        cls.analytic_plan_1 = cls.env['account.analytic.plan'].create({'name': 'Sale Project Plan 1'})
+        cls.analytic_plan_2 = cls.env['account.analytic.plan'].create({'name': 'Sale Project Plan 2'})
+=======
+        project = cls.env['project.project'].create({
+            'name': 'Test History Project',
+            'type_ids': [Command.create({'name': 'To Do'})],
+            'allow_billable': True
+        })
+
+        cls.env['project.task'].create({
+            'name': 'Test History Task',
+            'stage_id': project.type_ids[0].id,
+            'project_id': project.id,
+        })
+
+>>>>>>> 889baf7a30850076a685eb89e22b0a704b429c31
         cls.analytic_account_1 = cls.env['account.analytic.account'].create({
             'name': 'Analytic Account - Plan 1',
             'plan_id': cls.analytic_plan_1.id,

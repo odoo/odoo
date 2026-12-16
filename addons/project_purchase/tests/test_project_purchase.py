@@ -21,8 +21,10 @@ class TestProjectPurchase(TestProjectPurchaseProfitability):
         })
 
         # Create additional analytic plans at setup to avoid adding fields in project.project between tests
-        cls.analytic_plan_1 = cls.env['account.analytic.plan'].create({'name': 'Purchase Project Plan 1'})
-        cls.analytic_plan_2 = cls.env['account.analytic.plan'].create({'name': 'Purchase Project Plan 2'})
+        cls.analytic_plan_1, cls.analytic_plan_2 = cls.env['account.analytic.plan'].create([
+            {'name': 'Purchase Project Plan 1'},
+            {'name': 'Purchase Project Plan 2'},
+        ])
         cls.analytic_account_1 = cls.env['account.analytic.account'].create({
             'name': 'Analytic Account - Plan 1',
             'plan_id': cls.analytic_plan_1.id,
