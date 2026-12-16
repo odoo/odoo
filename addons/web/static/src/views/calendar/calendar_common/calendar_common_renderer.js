@@ -65,6 +65,17 @@ export const calendarCommonRendererProps = {
     cleanSquareSelection: t.function(),
 };
 
+/**
+ * Defined at module level: FullCalendar keeps it in a cache that outlives
+ * the renderer.
+ *
+ * @param {Date} date
+ * @returns {number} the week number of the date, in the user's locale
+ */
+function getWeekNumber(date) {
+    return getLocalYearAndWeek(date).week;
+}
+
 export class CalendarCommonRenderer extends Component {
     static components = {
         Popover: CalendarCommonPopover,
@@ -177,7 +188,7 @@ export class CalendarCommonRenderer extends Component {
                         : "long",
             },
             weekends: this.props.isWeekendVisible,
-            weekNumberCalculation: (date) => getLocalYearAndWeek(date).week,
+            weekNumberCalculation: getWeekNumber,
             weekNumbers: true,
             // the week column replaces the week numbers rendered in the days
             inlineWeekNumberClass: !this.customOptions.weekNumbersWithinDays && "d-none",
