@@ -323,7 +323,7 @@ async function discuss_channel_messages(request) {
     const res = MailMessage._message_fetch(domain, search_term, before, after, around, limit);
     const { messages } = res;
     delete res.messages;
-    if (!around) {
+    if (!around && !search_term) {
         MailMessage.set_message_done(messages.map((message) => message.id));
     }
     return {
@@ -910,7 +910,9 @@ async function mail_thread_messages(request) {
     const res = MailMessage._message_fetch(domain, search_term, before, after, around, limit);
     const { messages } = res;
     delete res.messages;
-    MailMessage.set_message_done(messages.map((message) => message.id));
+    if (!search_term) {
+        MailMessage.set_message_done(messages.map((message) => message.id));
+    }
     return {
         ...res,
         data: new mailDataHelpers.Store(
