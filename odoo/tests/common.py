@@ -974,6 +974,10 @@ class TransactionCase(BaseCase):
         def metamodel_setattr(model, key, value):
             caller = inspect.currentframe().f_back
             filename = inspect.getsourcefile(caller)
+            if key == '_onchange_methods' and caller.f_code.co_name not in ('_init_constraints_onchanges', '_onchange_methods'):
+                _logger.runbot("%s:%s:%s setting %s.%s to %s", filename, caller.f_lineno, caller.f_code.co_name, model.__name__, key, value, stack_info=True, stacklevel=2)
+                actual_setattr(model, key, value)
+                return
 
             # Normalize path separators for cross-platform compatibility (Windows uses \)
             filename_normalized = filename.replace(os.sep, '/') if filename else ''
