@@ -47,6 +47,14 @@ function imageAtScale(scale) {
     return `.o-FileViewer-viewImage[style*='scale3d(${scale}, ${scale}, 1)']`;
 }
 
+test("header shows the icon of an image file", async () => {
+    await mountWithCleanup(FileViewer, {
+        props: { files: [makeImage()], startIndex: 0 },
+    });
+    await waitFor(".o-FileViewer-header:count(1)");
+    expect(".o-FileViewer-header i[title='Image']").toHaveCount(1);
+});
+
 test("image toolbar exposes its buttons", async () => {
     await mountWithCleanup(FileViewer, {
         props: { files: [makeImage()], startIndex: 0 },
