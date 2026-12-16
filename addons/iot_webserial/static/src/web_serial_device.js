@@ -4,6 +4,7 @@ const READ_TIMEOUT_MS = 1000;
 
 /**
  * @typedef {{
+ *   connected: boolean;
  *   open(options: SerialPortOptions): Promise<void>;
  *   close(): Promise<void>;
  *   readable: ReadableStream<Uint8Array>;
@@ -55,10 +56,17 @@ export class WebSerialDevice {
         return false;
     }
 
+    async reopen() {
+        const ports = await getConnectedPorts();
+        if (!ports.includes(this._serialPort) || !(await this.open())) {
+            throw new Error(_t("The device has been disconnected"));
+        }
+    }
+
     /** @param {string} message */
     async write(message) {
         if (!this._serialPort.writable) {
-            throw new Error(_t("The device has been disconnected"));
+            await this.reopen();
         }
         const writer = this._serialPort.writable.getWriter();
         await writer.write(this._encoder.encode(message));
@@ -72,9 +80,13 @@ export class WebSerialDevice {
         }
 
         const reader = this._serialPort.readable.getReader();
+        let timedOut = false;
+        const timeout = setTimeout(() => {
+            timedOut = true;
+            reader.releaseLock();
+        }, READ_TIMEOUT_MS);
         let result = "";
         try {
-            setTimeout(() => reader.releaseLock(), READ_TIMEOUT_MS);
             while (!result.includes(terminator)) {
                 const { value, done } = await reader.read();
                 if (done) {
@@ -83,8 +95,11 @@ export class WebSerialDevice {
                 result += this._decoder.decode(value);
             }
         } catch {
-            throw new Error(_t("The device has been disconnected"));
+            if (!timedOut) {
+                throw new Error(_t("The device has been disconnected"));
+            }
         } finally {
+            clearTimeout(timeout);
             reader.releaseLock();
         }
 
@@ -102,17 +117,30 @@ export const getConnectedPorts = async () => {
 };
 
 /**
- * @template {typeof WebSerialDevice} T
- * @param {T} deviceClass
- * @returns {Promise<InstanceType<T> | null>}
+ * @param {SerialPort} port
+ * @param {(typeof WebSerialDevice)[]} deviceClasses
+ * @returns {Promise<WebSerialDevice | null>}
  */
-export const openWebSerialDevice = async (deviceClass) => {
-    for (const port of await getConnectedPorts()) {
+export const openWebSerialPort = async (port, deviceClasses) => {
+    for (const deviceClass of deviceClasses) {
         const device = new deviceClass(port);
         if (await device.open()) {
             return device;
         }
     }
+    return null;
+};
 
+/**
+ * @param {...typeof WebSerialDevice} deviceClasses
+ * @returns {Promise<WebSerialDevice | null>}
+ */
+export const openWebSerialDevice = async (...deviceClasses) => {
+    for (const port of await getConnectedPorts()) {
+        const device = await openWebSerialPort(port, deviceClasses);
+        if (device) {
+            return device;
+        }
+    }
     return null;
 };
