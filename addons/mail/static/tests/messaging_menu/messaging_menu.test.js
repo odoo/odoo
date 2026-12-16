@@ -1441,3 +1441,42 @@ test("preserve message link formatting in messaging menu", async () => {
     await click(".o_menu_systray i[aria-label='Messages']");
     await contains(`.o-mail-NotificationItem-text a[href="https://odoo.com/"]`);
 });
+
+test("read and muted conversations fade their content, not the row", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Demo" });
+    const [unreadChannelId] = pyEnv["discuss.channel"].create([
+        { name: "Unread" },
+        { name: "Read" },
+        {
+            name: "Muted",
+            channel_member_ids: [
+                Command.create({
+                    mute_until_dt: "9999-12-31 23:59:59",
+                    partner_id: serverState.partnerId,
+                }),
+            ],
+        },
+    ]);
+    pyEnv["mail.message"].create({
+        author_id: partnerId,
+        body: "not empty",
+        model: "discuss.channel",
+        res_id: unreadChannelId,
+    });
+    await start();
+    await click(".o_menu_systray i[aria-label='Messages']");
+    await contains(".o-mail-NotificationItem.o-interest:has(:text('Unread'))");
+    for (const [name, opacity] of [
+        ["Unread", 1],
+        ["Read", 0.875],
+        ["Muted", 0.5],
+    ]) {
+        const row = `.o-mail-NotificationItem:has(:text('${name}'))`;
+        await contains(row);
+        // With opacity on the row itself, browsers can paint the names of other rows over its own.
+        expect(row).toHaveStyle({ opacity: 1 });
+        expect(`${row} > .o-mail-NotificationItem-avatarContainer`).toHaveStyle({ opacity });
+        expect(`${row} > div:has(.o-mail-NotificationItem-name)`).toHaveStyle({ opacity });
+    }
+});
