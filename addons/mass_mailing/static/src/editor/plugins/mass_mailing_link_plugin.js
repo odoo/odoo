@@ -1,3 +1,7 @@
+import {
+    getLinkUrlParametersProps,
+    LinkUrlParameters,
+} from "@html_builder/plugins/link_url_parameters";
 import { withSequence } from "@html_editor/utils/resource";
 import { registry } from "@web/core/registry";
 import { MassMailingLinkPopover } from "../../components/mass_mailing_link_popover/mass_mailing_link_popover";
@@ -40,6 +44,11 @@ export class MassMailingLinkPlugin extends LinkPlugin {
                 value: "noopener",
                 requires: "open_in_new_tab",
                 isMultiValueAttr: true,
+            },
+            {
+                id: "url_parameters",
+                Component: LinkUrlParameters,
+                getProps: getLinkUrlParametersProps,
             },
         ],
     };

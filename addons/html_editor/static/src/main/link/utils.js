@@ -78,7 +78,8 @@ export function deduceURLfromText(text, link) {
 /**
  * Completes and validates a URL value for use as a link href.
  * Adds `https://` to plain web URLs while preserving special URL forms such as
- * `tel:`, `mailto:`, relative paths, anchors, and dynamic expressions.
+ * `tel:`, `mailto:`, relative paths, query strings, anchors, and dynamic
+ * expressions.
  *
  * @param {string} url
  * @returns {string}
@@ -90,6 +91,7 @@ function correctLinkUrl(url) {
         !url.startsWith("mailto:") &&
         !url.includes("://") &&
         !url.startsWith("/") &&
+        !url.startsWith("?") &&
         !url.startsWith("#") &&
         !url.startsWith("${")
     ) {

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "@odoo/hoot";
 import { click, fill, press, queryFirst, queryOne, waitFor, waitForNone } from "@odoo/hoot-dom";
 import { animationFrame, tick } from "@odoo/hoot-mock";
-import { markup } from "@odoo/owl";
+import { Component, markup, xml } from "@odoo/owl";
 import { contains, dataURItoBlob, onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { setupEditor } from "../_helpers/editor";
 import { cleanLinkArtifacts, unformat } from "../_helpers/format";
@@ -9,6 +9,7 @@ import { getContent, setContent, setSelection } from "../_helpers/selection";
 import { expectElementCount } from "../_helpers/ui_expectations";
 import { insertText } from "../_helpers/user_actions";
 import { execCommand } from "../_helpers/userCommands";
+import { Plugin } from "@html_editor/plugin";
 
 describe("should open a popover", () => {
     test("should open a popover when the selection is inside a link and close outside of a link", async () => {
@@ -1259,4 +1260,26 @@ test("Should change selection when clicking inside a contenteditable under non e
     expect(getContent(el)).toBe(
         '<p><a contenteditable="false" href="/link"><span contenteditable="true">abc[]</span></a></p>'
     );
+});
+
+test("The component should be rendered when it is passed alone in the advanced option", async () => {
+    class TestOption extends Component {
+        static template = xml`<div class="o_test_option"/>`;
+    }
+    class TestOptionPlugin extends Plugin {
+        static id = "testOption";
+        resources = {
+            advanced_popover_options: [
+                { id: "test_option", Component: TestOption, getProps: () => ({}) },
+            ],
+        };
+    }
+    await setupEditor('<p>This is a <a href="http://test.com/">li[]nk</a></p>', {
+        config: { includePlugins: [TestOptionPlugin] },
+    });
+    await waitFor(".o-we-linkpopover");
+    await click(".o_we_edit_link");
+    await contains(".o-we-linkpopover [data-icon='settings']").click();
+    expect(".o_test_option").toHaveCount(1);
+    expect(".o_advance_options_grid").toHaveCount(0);
 });
