@@ -1,9 +1,11 @@
 import { test, expect } from "@odoo/hoot";
+import { onRpc } from "@web/../tests/web_test_helpers";
 import { setupPosEnv, getFilledOrder } from "@point_of_sale/../tests/unit/utils";
 import { definePosStockModels } from "@pos_stock/../tests/unit/data/generate_model_definitions";
 
 definePosStockModels();
 
+test.tags("desktop");
 test("[canBeMergedWith]: Base test", async () => {
     // // Test with lot tracking
     const store = await setupPosEnv();
@@ -32,6 +34,7 @@ test("[canBeMergedWith]: Base test", async () => {
     expect(lotLine1.canBeMergedWith(lotLine2)).toBe(false);
 });
 
+test.tags("desktop");
 test("Test serial number requirements", async () => {
     const store = await setupPosEnv();
     const order = await getFilledOrder(store);
@@ -75,6 +78,7 @@ test("Test serial number requirements", async () => {
     expect(lot_line.hasValidProductLot()).toBe(true); // One lot is enough
 });
 
+test.tags("desktop");
 test("[setQuantity, setPricelist]: lot tracked lines keep their manual price", async () => {
     const store = await setupPosEnv();
     const order = await getFilledOrder(store);
@@ -90,4 +94,26 @@ test("[setQuantity, setPricelist]: lot tracked lines keep their manual price", a
     order.setPricelist(store.models["product.pricelist"].get(3)); // 90% discount
     expect(lotLine1.price_unit).toBe(10);
     expect(lotLine2.price_unit).toBe(123);
+});
+
+test.tags("desktop");
+test("editLots auto-selects existing lot following FIFO/LIFO removal strategy", async () => {
+    onRpc("pos.order.line", "get_existing_lots", () => [
+        { id: 1, name: "1001", product_qty: 1, expiration_date: false },
+        { id: 2, name: "1002", product_qty: 1, expiration_date: false },
+    ]);
+    const store = await setupPosEnv();
+    store.pickingType.use_create_lots = false;
+    const product = store.models["product.product"].get(26); // lot tracked
+    const category = store.models["product.category"].get(1);
+    product.product_tmpl_id.categ_id = category;
+
+    for (const [removalId, expectedLot] of [
+        [1, "1001"],
+        [2, "1002"],
+    ]) {
+        category.removal_strategy_id = store.models["product.removal"].get(removalId);
+        const lots = await store.editLots(product, []);
+        expect(lots.newPackLotLines).toEqual([{ lot_name: expectedLot }]);
+    }
 });

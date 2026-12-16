@@ -5,6 +5,7 @@ import { definePosStockModels } from "@pos_stock/../tests/unit/data/generate_mod
 
 definePosStockModels();
 
+test.tags("desktop");
 test("serialization of dynamic model without uuid", async () => {
     await makeMockServer();
     const models = getRelatedModelsInstance(false);

@@ -160,7 +160,6 @@ test("test_one_attribute_value_scan_barcode: scan barcode adds variant with attr
     patchWithCleanup(session, { nomenclature_id: 1 });
     const store = await setupAndMountPosApp({ use_pricelist: false });
 
-    const category = store.models["pos.category"].get(1);
     const sizeAttr = createAttribute(store, "Size never", "radio");
     const colorAttr = createAttribute(store, "Color always", "radio", "always");
 
@@ -168,7 +167,7 @@ test("test_one_attribute_value_scan_barcode: scan barcode adds variant with attr
     const red = createAttributeValue(store, colorAttr, "Red", { id: 9641 });
     const blue = createAttributeValue(store, colorAttr, "Blue", { id: 9642 });
 
-    const { template: productTmpl } = createTestProduct(store, {
+    createTestProduct(store, {
         id: 9650,
         name: "Product Test",
         price: 10,
@@ -176,32 +175,11 @@ test("test_one_attribute_value_scan_barcode: scan barcode adds variant with attr
             createAttributeLine(store, sizeAttr, [large]),
             createAttributeLine(store, colorAttr, [red, blue]),
         ],
+        variants: [
+            { id: 9651, barcode: "1234567", values: [red] },
+            { id: 9652, barcode: "1234568", values: [blue] },
+        ],
     });
-    const variantRed = store.models["product.product"].create({
-        id: 9651,
-        product_tmpl_id: productTmpl,
-        lst_price: 10,
-        display_name: "Product Test (Red)",
-        barcode: "1234567",
-        default_code: false,
-        product_template_attribute_value_ids: [red],
-        product_template_variant_value_ids: [red],
-        product_tag_ids: [],
-        pos_categ_ids: [category],
-    });
-    const variantBlue = store.models["product.product"].create({
-        id: 9652,
-        product_tmpl_id: productTmpl,
-        lst_price: 10,
-        display_name: "Product Test (Blue)",
-        barcode: "1234568",
-        default_code: false,
-        product_template_attribute_value_ids: [blue],
-        product_template_variant_value_ids: [blue],
-        product_tag_ids: [],
-        pos_categ_ids: [category],
-    });
-    productTmpl.product_variant_ids = [variantRed, variantBlue];
 
     await animationFrame();
     Utils.scanBarcode("1234567");

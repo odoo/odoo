@@ -5,8 +5,15 @@ import { PosPackOperationLot } from "@pos_stock/../tests/unit/data/pos_pack_oper
 import { StockWarehouse } from "@pos_stock/../tests/unit/data/stock_warehouse.data";
 import { StockRoute } from "@pos_stock/../tests/unit/data/stock_route.data";
 import { StockPickingType } from "@pos_stock/../tests/unit/data/stock_picking_type.data";
+import { ProductRemoval } from "@pos_stock/../tests/unit/data/product_removal.data";
 
-export const stockModels = [PosPackOperationLot, StockWarehouse, StockRoute, StockPickingType];
+export const stockModels = [
+    PosPackOperationLot,
+    StockWarehouse,
+    StockRoute,
+    StockPickingType,
+    ProductRemoval,
+];
 export const definePosStockModels = () => {
     const hootPosStockModels = [...hootPosModels, ...stockModels];
     const posModelNames = hootPosStockModels.map(

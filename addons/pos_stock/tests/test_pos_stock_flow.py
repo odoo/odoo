@@ -793,6 +793,37 @@ class TestPosStockFlow(CommonPosStockTest):
             "no valued quantity at all should fall back to standard_price",
         )
 
+    def test_get_existing_lots(self):
+        """ get_existing_lots feeds the lot popup and the FIFO/LIFO auto-selection of the PoS:
+        one entry per lot in stock for the product, ordered by lot id (FIFO takes the first
+        one, LIFO the last one).
+        """
+        product = self.env['product.product'].create({
+            'name': 'Lot Product',
+            'is_storable': True,
+            'tracking': 'lot',
+        })
+        stock_location = self.pos_config_usd.picking_type_id.default_location_src_id
+        Lot, Quant = self.env['stock.lot'], self.env['stock.quant']
+        lot_b, lot_a, lot_empty = Lot.create([
+            {'name': name, 'product_id': product.id} for name in ('LOT-B', 'LOT-A', 'LOT-C')
+        ])
+        Quant._update_available_quantity(product, stock_location, 3, lot_id=lot_b)
+        Quant._update_available_quantity(product, stock_location, 2, lot_id=lot_a)
+        Quant._update_available_quantity(product, stock_location, 1, lot_id=lot_empty)
+        Quant._update_available_quantity(product, stock_location, -1, lot_id=lot_empty)
+
+        result = self.env['pos.order.line'].get_existing_lots(
+            self.env.company.id, self.pos_config_usd.id, product.id,
+        )
+
+        self.assertEqual(set(result[0]), {'id', 'name', 'product_qty', 'expiration_date'})
+        self.assertEqual(
+            [(lot['id'], lot['name'], lot['product_qty']) for lot in result],
+            [(lot_b.id, 'LOT-B', 3), (lot_a.id, 'LOT-A', 2)],
+            "Only the lots of the product with a positive quantity, ordered by lot id",
+        )
+
     def test_sum_only_pos_locations(self):
         """Test that quantities are summed only from POS source locations"""
 

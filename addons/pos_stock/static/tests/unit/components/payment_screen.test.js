@@ -7,6 +7,7 @@ import { PaymentScreen } from "@point_of_sale/app/screens/payment_screen/payment
 
 definePosStockModels();
 
+test.tags("desktop");
 test("Print stock report on validation", async () => {
     mockService("action", {
         doAction: async (action) => expect.step(action.report_name),
@@ -24,6 +25,7 @@ test("Print stock report on validation", async () => {
     expect.verifySteps(["stock.report_return_document"]);
 });
 
+test.tags("desktop");
 test("Do not print stock report if not configured", async () => {
     mockService("action", {
         doAction: async (action) => expect.step(action.report_name),

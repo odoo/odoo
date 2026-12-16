@@ -17,6 +17,7 @@ import { ResCurrency } from "./data/res_currency.data";
 import { PaymentInterface } from "@point_of_sale/app/utils/payment/payment_interface";
 
 export { loadQwebTemplates } from "@point_of_sale/../tests/unit/qweb_templates.hoot";
+export { useServerNomenclature } from "@point_of_sale/../tests/unit/barcode_nomenclature";
 
 const { DateTime } = luxon;
 
@@ -316,6 +317,7 @@ export function createTestProduct(store, config = {}) {
         uomId = 1,
         image_128 = false,
         pos_optional_product_ids = [],
+        variants = [{}],
     } = config;
     const category = store.models["pos.category"].get(categoryId);
     const template = store.models["product.template"].create({
@@ -338,20 +340,30 @@ export function createTestProduct(store, config = {}) {
         image_128,
         pos_optional_product_ids,
     });
-    const variant = store.models["product.product"].create({
-        id,
-        product_tmpl_id: template,
-        lst_price: price,
-        display_name: name,
-        barcode,
-        default_code,
-        product_template_attribute_value_ids: [],
-        product_template_variant_value_ids: [],
-        product_tag_ids: [],
-        pos_categ_ids: category ? [category.id] : [],
+    // one variant per entry of `variants` (id, barcode, values), defaults to a single variant
+    const productVariants = variants.map((variantConfig) => {
+        const {
+            id: variantId = id,
+            barcode: variantBarcode = barcode,
+            values = [],
+        } = variantConfig;
+        return store.models["product.product"].create({
+            id: variantId,
+            product_tmpl_id: template,
+            lst_price: price,
+            display_name: values.length
+                ? `${name} (${values.map((value) => value.name).join(", ")})`
+                : name,
+            barcode: variantBarcode,
+            default_code,
+            product_template_attribute_value_ids: values,
+            product_template_variant_value_ids: values,
+            product_tag_ids: [],
+            pos_categ_ids: category ? [category.id] : [],
+        });
     });
-    template.product_variant_ids = [variant];
-    return { template, variant };
+    template.product_variant_ids = productVariants;
+    return { template, variant: productVariants[0], variants: productVariants };
 }
 
 export function createConfigurableChair(store) {

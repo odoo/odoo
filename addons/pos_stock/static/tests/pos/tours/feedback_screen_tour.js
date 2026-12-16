@@ -2,7 +2,6 @@ import * as PaymentScreen from "@point_of_sale/../tests/pos/tours/utils/payment_
 import * as StockPaymentScreen from "@pos_stock/../tests/pos/tours/utils/payment_screen_util";
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import * as ProductScreen from "@point_of_sale/../tests/pos/tours/utils/product_screen_util";
-import * as StockProductScreen from "@pos_stock/../tests/pos/tours/utils/product_screen_util";
 import * as Chrome from "@point_of_sale/../tests/pos/tours/utils/chrome_util";
 import * as FeedbackScreen from "@point_of_sale/../tests/pos/tours/utils/feedback_screen_util";
 import * as StockFeedbackScreen from "@pos_stock/../tests/pos/tours/utils/feedback_screen_util";
@@ -193,24 +192,5 @@ registry.category("web_tour.tours").add("StockFeedbackScreenTour", {
             }),
             FeedbackScreen.clickNextOrder(),
             OfflineUtil.setOnlineMode(),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("ReceiptTrackingMethodTour", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            ProductScreen.clickDisplayedProduct("Product A"),
-            StockProductScreen.enterLotNumber("123456789", "lot"),
-            ProductScreen.clickPayButton(),
-            PaymentScreen.clickPaymentMethod("Cash"),
-            PaymentScreen.clickValidate(),
-            FeedbackScreen.isShown(),
-            StockFeedbackScreen.checkTicketData({
-                orderlines: [
-                    { name: "Product A", cssRules: [{ css: ".lot-number", text: "123456789" }] },
-                ],
-            }),
         ].flat(),
 });
