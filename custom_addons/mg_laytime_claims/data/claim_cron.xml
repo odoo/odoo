@@ -1,0 +1,9 @@
+<odoo noupdate="1">
+<record id="cron_claim_time_bars" model="ir.cron">
+<field name="name">Maritime claim contractual deadline activities</field>
+<field name="model_id" ref="model_mg_maritime_claim"/>
+<field name="state">code</field><field name="code">model._cron_time_bars()</field>
+<field name="interval_number">1</field><field name="interval_type">days</field>
+<field name="active" eval="False"/>
+</record>
+</odoo>

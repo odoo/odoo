@@ -5,7 +5,8 @@ from odoo.fields import Domain
 
 SOURCE = 'mg.laytime.case'
 PROTECTED = {SOURCE, 'mg.laytime.operation', 'mg.laytime.calendar.window',
-    'mg.laytime.exception', 'mg.laytime.result'}
+    'mg.laytime.exception', 'mg.laytime.result', 'mg.maritime.claim',
+    'mg.maritime.claim.agreement', 'mg.maritime.claim.event', 'mg.maritime.claim.review'}
 
 
 class Voyage(models.Model):
@@ -82,4 +83,53 @@ class Attachment(models.Model):
     def write(self, vals):
         if vals.get('res_model') in PROTECTED:
             raise AccessError(_('Do not rebind uploads to immutable contractual calculations.'))
+        return super().write(vals)
+
+
+CLAIM = 'mg.maritime.claim'
+
+
+class ClaimUsers(models.Model):
+    _inherit = 'res.users'
+
+    def _mg_claim_domain(self, scope, company_ids=None):
+        self.ensure_one()
+        companies = company_ids or self.company_ids.ids
+        def visible(name):
+            model = self.env[name].with_user(self.id).with_context(active_test=False, allowed_company_ids=companies)
+            return model._search(Domain.TRUE).subselect() if model.has_access('read') else []
+        if scope == 'source':
+            result = Domain('voyage_id', 'in', visible('mg.voyage')) & (
+                Domain('laytime_case_id', '=', False) | Domain('laytime_case_id', 'in', visible(SOURCE)))
+            if self._mg_cargo_restricted():
+                result &= ~Domain('captured_vessel_ids', 'any!', Domain('active', 'in', [True, False]) & Domain('id', 'not in', self.mg_allowed_vessel_ids.ids))
+            return result
+        if scope == 'child':
+            return Domain('claim_id', 'in', visible(CLAIM))
+        if scope == 'finance':
+            return Domain('claim_id', 'in', visible(CLAIM)) & Domain('invoice_id', 'in', visible('account.move'))
+        if scope in ('request', 'decision'):
+            domain = Domain('source_model', 'not in', [CLAIM, 'mg.maritime.claim.agreement']) | (
+                Domain('source_model', '=', CLAIM) & Domain('source_id', 'in', visible(CLAIM))) | (
+                Domain('source_model', '=', 'mg.maritime.claim.agreement') & Domain('source_id', 'in', visible('mg.maritime.claim.agreement')))
+            return domain if scope == 'request' else Domain('request_id', 'any!', domain)
+        if scope == 'audit':
+            return Domain('res_model', 'not in', [CLAIM, 'mg.maritime.claim.agreement']) | (
+                Domain('res_model', '=', CLAIM) & Domain('res_id', 'in', visible(CLAIM))) | (
+                Domain('res_model', '=', 'mg.maritime.claim.agreement') & Domain('res_id', 'in', visible('mg.maritime.claim.agreement')))
+        raise ValueError('Unknown claim scope')
+
+
+class ClaimVoyage(models.Model):
+    _inherit = 'mg.voyage'
+
+    def write(self, vals):
+        if {'fixture_id', 'vessel_id', 'company_id'} & vals.keys():
+            self.check_access('write')
+            self.lock_for_update()
+            changed = self.filtered(lambda rec: any(k in vals and vals[k] != rec[k].id
+                for k in ('fixture_id', 'vessel_id', 'company_id')))
+            if changed and self.env[CLAIM].sudo().with_context(active_test=False, prefetch_fields=False).search_count([
+                    ('voyage_id', 'in', changed.ids)], limit=1):
+                raise UserError(_('Preserve voyage identities with commercial claim history.'))
         return super().write(vals)
