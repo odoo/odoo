@@ -299,6 +299,8 @@ class LaytimeCase(models.Model):
         for name in ('operation_ids', 'calendar_ids', 'exception_ids'):
             values[name] = [Command.create({field: row[field].id if row._fields[field].type == 'many2one' else row[field]
                 for field in self._approval_child_fields(name)}) for row in self[name]]
+        values.update(approval_department_id=self.approval_department_id.id, approval_risk_level=self.approval_risk_level,
+            approval_budget_reference=self.approval_budget_reference)
         values.update(name=self.name, voyage_id=self.voyage_id.id, company_id=self.company_id.id,
             partner_id=self.partner_id.id, currency_id=self.currency_id.id, approval_voyage_id=self.voyage_id.id,
             revision=self.revision + 1, previous_id=self.id, revision_reason=text.strip())

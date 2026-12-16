@@ -1,7 +1,7 @@
 {
     'name': 'MG-MMS 19 — Majestic Global Maritime',
-    'summary': 'Maritime operations and reviewed contractual laytime — MG-SP08 in progress',
-    'version': '19.0.8.0.0',
+    'summary': 'Maritime operations, reviewed laytime and commercial claim lifecycle — verification pending',
+    'version': '19.0.8.1.0',
     'author': 'Majestic Global',
     'license': 'LGPL-3',
     'category': 'Operations/Maritime',
