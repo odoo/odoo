@@ -5,6 +5,7 @@ import * as PaymentScreen from "@point_of_sale/../tests/pos/tours/utils/payment_
 import * as FeedbackScreen from "@point_of_sale/../tests/pos/tours/utils/feedback_screen_util";
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import * as Chrome from "@point_of_sale/../tests/pos/tours/utils/chrome_util";
+import * as PartnerList from "@point_of_sale/../tests/pos/tours/utils/partner_list_util";
 
 export function selectRewardLine(rewardName) {
     return [
@@ -257,4 +258,77 @@ export function isMoreControlButtonActive(active) {
             ? ".control-buttons .more-btn.active"
             : ".control-buttons:not(:has(.more-btn.active))",
     };
+}
+
+export function payWithLoyaltyCardCode(paymentMethod, code) {
+    return [
+        ...PaymentScreen.clickPaymentMethod(paymentMethod),
+        {
+            content: `Input card code '${code}'`,
+            trigger: ".modal input[name='loyalty_card_code']",
+            run: `edit ${code}`,
+        },
+        {
+            content: "Apply the card code",
+            trigger: ".modal button[name='apply_loyalty_card_code']",
+            run: "click",
+        },
+    ];
+}
+
+export function chooseCustomerOfLoyaltyCards(name) {
+    return [
+        {
+            content: "Choose the customer whose eWallets to list",
+            trigger: ".modal button[name='choose_customer']",
+            run: "click",
+        },
+        PartnerList.clickPartner(name),
+    ];
+}
+
+export function paymentScreenCustomerIs(name) {
+    return [
+        {
+            content: `The customer of the order is ${name}`,
+            trigger: `button.partner-button .partner-name:contains("${name}")`,
+        },
+    ];
+}
+
+export function useLoyaltyCardWithBalance(balance) {
+    return [
+        {
+            content: `Use the eWallet with a balance of ${balance}`,
+            trigger: `.modal tr:has(td:contains("${balance}")) button[name='use_loyalty_card']`,
+            run: "click",
+        },
+    ];
+}
+
+export function loyaltyCardPaymentErrorIs(error) {
+    return [
+        {
+            content: `Card payment error is '${error}'`,
+            trigger: `.modal .alert-danger:contains("${error}")`,
+        },
+    ];
+}
+
+export function discardLoyaltyCardPayment() {
+    return [
+        {
+            content: "Discard the card payment popup",
+            trigger: ".modal button[name='discard']",
+            run: "click",
+        },
+    ];
+}
+
+export function validatePayment() {
+    return [
+        ...PaymentScreen.clickValidate(),
+        ...FeedbackScreen.isShown(),
+        ...FeedbackScreen.clickNextOrder(),
+    ];
 }

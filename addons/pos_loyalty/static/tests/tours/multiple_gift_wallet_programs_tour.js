@@ -3,9 +3,9 @@ import * as ProductScreen from "@point_of_sale/../tests/pos/tours/utils/product_
 import * as SelectionPopup from "@point_of_sale/../tests/generic_helpers/selection_popup_util";
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import * as Chrome from "@point_of_sale/../tests/pos/tours/utils/chrome_util";
+import * as PaymentScreen from "@point_of_sale/../tests/pos/tours/utils/payment_screen_util";
 import { registry } from "@web/core/registry";
 
-const getEWalletText = (suffix) => "eWallet" + (suffix !== "" ? ` ${suffix}` : "");
 registry.category("web_tour.tours").add("MultipleGiftWalletProgramsTour", {
     steps: () =>
         [
@@ -59,18 +59,12 @@ registry.category("web_tour.tours").add("MultipleGiftWalletProgramsTour", {
             PosLoyalty.finalizeOrder("Cash", "50"),
             // Consume 12$ from ewallet_1 of AAAAAAA.
             ProductScreen.addOrderline("Whiteboard Pen", "2", "6", "12.00"),
-            PosLoyalty.eWalletButtonState({ highlighted: false }),
             ProductScreen.clickPartnerButton(),
             ProductScreen.clickCustomer("AAAAAAA"),
-            PosLoyalty.eWalletButtonState({
-                highlighted: true,
-                text: getEWalletText("Pay"),
-                click: true,
-            }),
-            SelectionPopup.has("ewallet_1"),
-            SelectionPopup.has("ewallet_2"),
-            SelectionPopup.has("ewallet_1", { run: "click" }),
-            PosLoyalty.orderTotalIs("0.00"),
-            PosLoyalty.finalizeOrder("Cash", "0"),
+            ProductScreen.clickPayButton(),
+            PaymentScreen.clickPaymentMethod("eWallet"),
+            PosLoyalty.useLoyaltyCardWithBalance("30.00"),
+            PaymentScreen.selectedPaymentlineHas("eWallet", "12.00"),
+            PosLoyalty.validatePayment(),
         ].flat(),
 });

@@ -16,6 +16,7 @@
         'views/res_config_settings_view.xml',
         'views/loyalty_program_views.xml',
         'views/res_partner_views.xml',
+        'views/pos_payment_method_views.xml',
         'receipt/pos_order_receipt.xml',
         'security/ir.access.csv',
     ],
@@ -40,6 +41,7 @@
             'pos_loyalty/static/tests/unit/**/*'
         ],
     },
+    'post_init_hook': 'post_init_hook',
     'uninstall_hook': 'uninstall_hook',
     'author': 'Odoo S.A.',
     'license': 'LGPL-3',

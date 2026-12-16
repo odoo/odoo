@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pos_payment_method_view_form_inherit_pos_loyalty" model="ir.ui.view">
+        <field name="name">pos.payment.method.form.inherit.pos_loyalty</field>
+        <field name="model">pos.payment.method</field>
+        <field name="inherit_id" ref="point_of_sale.pos_payment_method_view_form"/>
+        <field name="arch" type="xml">
+            <!-- Gift card and eWallet payments are booked like bank ones -->
+            <field name="journal_id" position="attributes">
+                <attribute name="invisible">type not in ['cash', 'bank', 'gift_card', 'ewallet']</attribute>
+                <attribute name="required">type in ['cash', 'bank', 'gift_card', 'ewallet']</attribute>
+            </field>
+            <field name="outstanding_account_id" position="attributes">
+                <attribute name="invisible">type not in ['bank', 'gift_card', 'ewallet']</attribute>
+                <attribute name="required">type in ['bank', 'gift_card', 'ewallet']</attribute>
+            </field>
+        </field>
+    </record>
+</odoo>

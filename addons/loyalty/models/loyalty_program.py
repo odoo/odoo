@@ -27,6 +27,7 @@ class LoyaltyProgram(models.Model):
                 default_values = program_default_values[program_type]
                 defaults.update({k: v for k, v in default_values.items() if k in fields})
         return defaults
+
     name = fields.Char(string="Program Name", translate=True, required=True)
     active = fields.Boolean(default=True)
     sequence = fields.Integer(copy=False)
@@ -168,14 +169,6 @@ class LoyaltyProgram(models.Model):
     is_nominative = fields.Boolean(compute="_compute_is_nominative")
     is_payment_program = fields.Boolean(compute="_compute_is_payment_program")
 
-    payment_program_discount_product_id = fields.Many2one(
-        string="Discount Product",
-        help="Product used in the sales order to apply the discount.",
-        comodel_name="product.product",
-        compute="_compute_payment_program_discount_product_id",
-        readonly=True,
-    )
-
     # Technical field used for a label
     available_on = fields.Boolean(
         string="Available On",
@@ -217,7 +210,7 @@ class LoyaltyProgram(models.Model):
     def _constrains_reward_ids(self):
         if self.env.context.get("loyalty_skip_reward_check"):
             return
-        if any(not program.reward_ids for program in self):
+        if any(not program.reward_ids and not program.is_payment_program for program in self):
             raise ValidationError(self.env._("A program must have at least one reward."))
 
     def _compute_total_order_count(self):
@@ -280,16 +273,6 @@ class LoyaltyProgram(models.Model):
     def _compute_is_payment_program(self):
         for program in self:
             program.is_payment_program = program.program_type in ("gift_card", "ewallet")
-
-    @api.depends("reward_ids.discount_line_product_id")
-    def _compute_payment_program_discount_product_id(self):
-        for program in self:
-            if program.is_payment_program:
-                program.payment_program_discount_product_id = program.reward_ids[
-                    :1
-                ].discount_line_product_id
-            else:
-                program.payment_program_discount_product_id = False
 
     @api.model
     def _program_items_name(self):
@@ -372,17 +355,7 @@ class LoyaltyProgram(models.Model):
                         "minimum_qty": 0,
                     }),
                 ],
-                "reward_ids": [
-                    Command.clear(),
-                    Command.create({
-                        "reward_type": "discount",
-                        "discount_mode": "per_point",
-                        "discount": 1,
-                        "discount_applicability": "order",
-                        "required_points": 1,
-                        "description": self.env._("Gift Card"),
-                    }),
-                ],
+                "reward_ids": [Command.clear()],  # payment method, not a reward
                 "communication_plan_ids": [
                     Command.clear(),
                     Command.create({
@@ -424,17 +397,7 @@ class LoyaltyProgram(models.Model):
                         ),
                     }),
                 ],
-                "reward_ids": [
-                    Command.clear(),
-                    Command.create({
-                        "reward_type": "discount",
-                        "discount_mode": "per_point",
-                        "discount": 1,
-                        "discount_applicability": "order",
-                        "required_points": 1,
-                        "description": self.env._("eWallet"),
-                    }),
-                ],
+                "reward_ids": [Command.clear()],  # payment method, not a reward
                 "communication_plan_ids": [Command.clear()],
             },
             "promo_code": {

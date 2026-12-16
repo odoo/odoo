@@ -704,6 +704,36 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.assertTrue(invoice_product_line, "Credit note should contain the refunded product line.")
         self.assertEqual(invoice_product_line[:1].quantity, 1, "Refunded product quantity on credit note must be positive (1).")
 
+    def test_pay_with_gift_card_code_in_payment_popup(self):
+        self.env['loyalty.program'].search([]).write({'active': False})
+        self.env.ref('loyalty.gift_card_product_50').product_tmpl_id.write({'active': True})
+        gift_card_program = self.create_programs([('Gift Cards', 'gift_card')])['Gift Cards']
+        gift_card = self.env['loyalty.card'].create({
+            'program_id': gift_card_program.id,
+            'code': 'GC-POS-PAY',
+        })
+        gift_card._adjust_points({gift_card: 50}, "Initial balance")
+
+        self.start_pos_tour("LoyaltyCardPaymentGiftCardCodeTour")
+
+        gift_card.invalidate_recordset()
+        self.assertEqual(gift_card.points, 40)
+
+    def test_pay_with_ewallet_of_chosen_customer(self):
+        self.env['loyalty.program'].search([]).write({'active': False})
+        self.env.ref('loyalty.ewallet_product_50').product_tmpl_id.write({'active': True})
+        ewallet_program = self.create_programs([('eWallets', 'ewallet')])['eWallets']
+        ewallet = self.env['loyalty.card'].create({
+            'program_id': ewallet_program.id,
+            'partner_id': self.env['res.partner'].create({'name': 'AAAA'}).id,
+        })
+        ewallet._adjust_points({ewallet: 50}, "Initial balance")
+
+        self.start_pos_tour("LoyaltyCardPaymentEWalletCustomerTour")
+
+        ewallet.invalidate_recordset()
+        self.assertEqual(ewallet.points, 40)
+
     def test_multiple_gift_wallet_programs(self):
         """
         Test for multiple gift_card and ewallet programs.
@@ -780,40 +810,6 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.start_pos_tour("PosLoyaltyMultipleOrders")
 
         self.assertEqual(card.points, 0, "Loyalty card credited for a draft order")
-
-    def test_gift_card_price_no_tax(self):
-        """
-        Test that the gift card has the right price (especially does not include taxes)
-        """
-        LoyaltyProgram = self.env['loyalty.program']
-        # Deactivate all other programs to avoid interference
-        (LoyaltyProgram.search([])).write({'pos_ok': False})
-        # But activate the gift_card_product_50 because it's shared among new gift card programs.
-        self.env.ref('loyalty.gift_card_product_50').product_tmpl_id.write({'active': True})
-
-        # Create gift card program
-        gift_card_program = self.create_programs([('arbitrary_name', 'gift_card')])['arbitrary_name']
-
-        # Set a tax which should not be applied
-        gift_card_program.payment_program_discount_product_id.taxes_id = self.env['account.tax'].create({
-            'name': "Test Tax",
-            "amount_type": "percent",
-            'amount': 15,
-        })
-
-        # Generate 1$ gift card.
-        self.env["loyalty.generate.wizard"].with_context(
-            {"active_id": gift_card_program.id}
-        ).create({"coupon_qty": 1, 'points_granted': 1}).generate_coupons()
-        # Change the code of the gift card.
-        gift_card_program.coupon_ids.code = '043123456'
-
-        # Run the tour. It will use the gift card.
-        self.start_tour(
-            "/pos/ui/%d" % self.main_pos_config.id,
-            "GiftCardProgramPriceNoTaxTour",
-            login="pos_user"
-        )
 
     def test_physical_gift_card_sale(self):
         """
@@ -1305,35 +1301,6 @@ class TestUi(TestPointOfSaleHttpCommon):
             "ChangeRewardValueWithLanguage",
             login="pos_user",
         )
-
-    def test_gift_card_rewards_using_taxes(self):
-        """
-        Check the gift card value when the reward has taxes
-        """
-        self.env['loyalty.program'].search([]).write({'active': False})
-        self.env.ref('loyalty.gift_card_product_50').product_tmpl_id.write({'active': True})
-
-        gift_card_program = self.create_programs([('arbitrary_name', 'gift_card')])['arbitrary_name']
-        self.product_a = self.env["product.product"].create({
-            "name": "Test Product A",
-            "list_price": 100,
-            "available_in_pos": True,
-            "taxes_id": False,
-        })
-
-        self.tax01 = self.env["account.tax"].create({
-            "name": "C01 Tax",
-            "amount": "15.00",
-        })
-        gift_card_program.payment_program_discount_product_id.taxes_id = self.tax01
-
-        self.main_pos_config.open_ui()
-        self.start_tour(
-            "/pos/ui/%d" % self.main_pos_config.id,
-            "PosLoyaltyGiftCardTaxes",
-            login="accountman",
-        )
-        self.main_pos_config.current_session_id.close_session_from_ui()
 
     def test_customer_loyalty_points_displayed(self):
         """

@@ -221,25 +221,24 @@ class TestPosEdi(TestEsEdiTbaiCommonGipuzkoa, CommonPosEsEdiTest):
         discount_product = self.env.ref("pos_discount.product_product_consumable", raise_if_not_found=False)
         self.pos_config_usd.discount_product_id = discount_product
 
-        product_price, discount, loyalty_price = 100, -10, -20
+        product_price, discount, gift_card_amount = 100, -10, 24.20
+        amount_total = 1.21 * (product_price + discount)
         LoyaltyProgram = self.env['loyalty.program']  # noqa: OLS03001
         LoyaltyProgram.search([]).write({'active': False})
-        loyalty_product = self.env.ref('loyalty.gift_card_product_50')
-        loyalty_product.write({'active': True})
-
         program_id = LoyaltyProgram.create_from_template('gift_card')['res_id']
-        program = LoyaltyProgram.browse(program_id)
-        program.pos_report_print_id = self.env.ref("loyalty.report_gift_card")
-        loyalty_card = self.env['loyalty.card'].create({  # noqa: OLS03001
+        gift_card = self.env['loyalty.card'].create({  # noqa: OLS03001
             'program_id': program_id,
-            'points': -loyalty_price * 2,
+            'points': 40,
         })
+        gift_card_method = self.env['pos.payment.method'].search([
+            ('type', '=', 'gift_card'), ('company_id', '=', self.env.company.id),
+        ], limit=1)
 
         self.pos_config_usd.open_ui()
         tax_21_ids = self._get_tax_by_xml_id("s_iva21b").ids
         pos_order = {
-            "amount_tax": 0.21 * (product_price + discount + loyalty_price),
-            "amount_total": 1.21 * (product_price + discount + loyalty_price),
+            "amount_tax": 0.21 * (product_price + discount),
+            "amount_total": amount_total,
             "amount_paid": 0.0,
             "amount_return": 0.0,
             "session_id": self.pos_config_usd.current_session_id.id,
@@ -260,22 +259,16 @@ class TestPosEdi(TestEsEdiTbaiCommonGipuzkoa, CommonPosEsEdiTest):
                         "price_subtotal": discount,
                         "price_subtotal_incl": discount * 1.21,
                 }),
-                Command.create({
-                        "product_id": loyalty_product.id,
-                        "price_unit": loyalty_price,
-                        "qty": 1,
-                        "tax_ids": tax_21_ids,
-                        "price_subtotal": loyalty_price,
-                        "price_subtotal_incl": loyalty_price * 1.21,
-                        "is_reward_line": True,
-                        "reward_id": program.reward_ids.ids[0],
-                        "card_id": loyalty_card.id,
-                        "points_cost": -loyalty_price,
-                }),
             ],
             "payment_ids": [
                 Command.create({
-                        "amount": 1.21 * (product_price + discount + loyalty_price),
+                        "amount": gift_card_amount,
+                        "name": fields.Datetime.now(),
+                        "payment_method_id": gift_card_method.id,
+                        "loyalty_card_id": gift_card.id,
+                }),
+                Command.create({
+                        "amount": amount_total - gift_card_amount,
                         "name": fields.Datetime.now(),
                         "payment_method_id": self.pos_config_usd.payment_method_ids[0].id,
                 }),
@@ -288,16 +281,17 @@ class TestPosEdi(TestEsEdiTbaiCommonGipuzkoa, CommonPosEsEdiTest):
         refund_action = pos_order.refund()
         pos_refund = self.env['pos.order'].browse(refund_action['res_id'])
 
+        # A gift card is a means of payment: it neither adds a line nor lowers the total
         xml_doc = get_edi_doc_in_xml(pos_order)
         order_lines = xml_doc.find("Factura/DatosFactura/DetallesFactura")
+        self.assertEqual(len(order_lines), 2)
         assert_order_line(order_lines[0], "1.00000000", "100.00000000", "121.00000000")
         assert_order_line(order_lines[1], "1.00000000", "-10.00000000", "-12.10000000")
-        assert_order_line(order_lines[2], "1.00000000", "-20.00000000", "-24.20000000")
-        self.assertEqual(xml_doc.find("Factura/DatosFactura/ImporteTotalFactura").text, "84.70")
+        self.assertEqual(xml_doc.find("Factura/DatosFactura/ImporteTotalFactura").text, "108.90")
 
         xml_doc = get_edi_doc_in_xml(pos_refund)
         order_lines = xml_doc.find("Factura/DatosFactura/DetallesFactura")
+        self.assertEqual(len(order_lines), 2)
         assert_order_line(order_lines[0], "1.00000000", "-100.00000000", "-121.00000000")
         assert_order_line(order_lines[1], "1.00000000", "10.00000000", "12.10000000")
-        assert_order_line(order_lines[2], "1.00000000", "20.00000000", "24.20000000")
-        self.assertEqual(xml_doc.find("Factura/DatosFactura/ImporteTotalFactura").text, "-84.70")
+        self.assertEqual(xml_doc.find("Factura/DatosFactura/ImporteTotalFactura").text, "-108.90")

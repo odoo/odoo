@@ -97,36 +97,6 @@ class TestPOSLoyaltyHistory(TestPointOfSaleHttpCommon):
         pos_order._process_loyalty()
         check_coupon(50, 1)
 
-        # Spend 10 points: a reward line references the eWallet card and _process_loyalty
-        # debits its points_cost.
-        reward = ewallet_program.reward_ids[:1]
-        new_pos_order = self.env['pos.order'].create({
-            'config_id': self.main_pos_config.id,
-            'session_id': self.main_pos_config.current_session_id.id,
-            'partner_id': test_partner.id,
-            'lines': [Command.create({
-                'product_id': reward.discount_line_product_id.id,
-                'price_unit': -10,
-                'qty': 1,
-                'price_subtotal': -10.0,
-                'price_subtotal_incl': -10.0,
-                'is_reward_line': True,
-                'reward_id': reward.id,
-                'card_id': card_id,
-                'points_cost': 10,
-            })],
-            'amount_paid': 0,
-            'amount_return': 0,
-            'amount_tax': 0,
-            'amount_total': 0,
-        })
-        new_pos_order._process_loyalty()
-        # Check that the coupon points are reduced correctly
-        check_coupon(40, 2)
-        # Re-processing the same order must not debit the card again.
-        new_pos_order._process_loyalty()
-        check_coupon(40, 2)
-
     def test_programs_loaded(self):
         eur_currency = self.setup_other_currency('EUR')
         usd_loyalty = self.env['loyalty.program'].create({'name': "USD program"})

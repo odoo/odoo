@@ -6,6 +6,13 @@ from odoo import api, fields, models
 class PosConfig(models.Model):
     _inherit = 'pos.config'
 
+    def _default_payment_methods(self):
+        """Override of `point_of_sale` to add the gift card and eWallet payment methods."""
+        return super()._default_payment_methods() | self.env['pos.payment.method'].search([
+            *self.env['pos.payment.method']._check_company_domain(self.env.company),
+            ('type', 'in', ('gift_card', 'ewallet')),
+        ])
+
     # NOTE: this function acts as a m2m field with loyalty.program model. We do this to handle an exceptional use case:
     # When no PoS is specified at a loyalty program form, this program is applied to every PoS (instead of none)
     def _get_program_ids(self, check_usage=True):

@@ -6,6 +6,8 @@ from . import (
     loyalty_history,
     loyalty_program,
     loyalty_reward,
+    payment_provider,
+    payment_transaction,
     sale_order,
     sale_order_coupon_points,
     sale_order_line,

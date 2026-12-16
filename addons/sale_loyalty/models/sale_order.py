@@ -11,6 +11,8 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
 from odoo.tools import SQL, float_round, lazy
 
+from odoo.addons.payment_loyalty.const import PROVIDER_CODES
+
 
 def _generate_random_reward_code():
     return str(random.getrandbits(32))
@@ -91,6 +93,18 @@ class SaleOrder(models.Model):
             )
         for order in self:
             order.gift_card_count = gift_card_data.get(order, 0)
+
+    def _compute_authorized_transaction_ids(self):
+        """Override of `sale` to not ask to capture the gift card and eWallet holds.
+
+        The order confirmation captures them, and its cancellation releases them.
+        """
+        super()._compute_authorized_transaction_ids()
+        for order in self:
+            order.authorized_transaction_ids = order.authorized_transaction_ids.filtered(
+                lambda tx: tx.provider_code not in PROVIDER_CODES
+            )
+            order.has_authorized_transaction_ids = bool(order.authorized_transaction_ids)
 
     def _add_loyalty_history_lines(self):
         self.ensure_one()
@@ -249,6 +263,7 @@ class SaleOrder(models.Model):
         for order in self:
             order._add_loyalty_history_lines()
         res = super().action_confirm()
+        self._capture_gift_card_payments()
         self._add_users_to_program()
         # Prioritize any action from super()
         if isinstance(res, bool) and has_claimable_rewards:
@@ -267,6 +282,8 @@ class SaleOrder(models.Model):
 
     def _action_cancel(self):
         previously_confirmed = self.filtered(lambda s: s.state == "sale")
+        self._get_gift_card_holds()._void_gift_card_holds()
+        self._refund_gift_card_payments()
         res = super()._action_cancel()
 
         order_history_lines = self.env["loyalty.history"].search([
@@ -431,15 +448,7 @@ class SaleOrder(models.Model):
         assert reward.discount_applicability == "order"
 
         lines = self.order_line.filtered(lambda line: not line.display_type)
-        if not reward.program_id.is_payment_program:
-            # Gift cards and eWallets are applied on the total order amount
-            # Other types of programs are not expected to apply on delivery lines
-            lines -= self._get_no_effect_on_threshold_lines()
-        else:
-            # Prevent paying for a payment program's own top-up product using that
-            # same program (e.g. topping up an eWallet by paying with the eWallet).
-            top_up_products = reward.program_id.trigger_product_ids
-            lines -= lines.filtered(lambda line: line.product_id in top_up_products)
+        lines -= self._get_no_effect_on_threshold_lines()
 
         discountable = 0
         discountable_per_tax = defaultdict(float)
@@ -448,15 +457,14 @@ class SaleOrder(models.Model):
         base_lines = []
         for line in lines:
             base_line = line._prepare_base_line_for_taxes_computation()
-            taxes = base_line["tax_ids"]
-            discountable_taxes = base_line["tax_ids"].flatten_taxes_hierarchy()
-            if not reward.program_id.is_payment_program:
-                # To compute the discountable amount we get the subtotal and add
-                # non-fixed tax totals. This way fixed taxes will not be discounted
-                # This does not apply to Gift Cards and e-Wallet, where the total
-                # order amount may be paid with the card balance
-                taxes = taxes.filtered(lambda t: t.amount_type != "fixed")
-                discountable_taxes = discountable_taxes.filtered(lambda t: t.amount_type != "fixed")
+            # To compute the discountable amount we get the subtotal and add
+            # non-fixed tax totals. This way fixed taxes will not be discounted
+            taxes = base_line["tax_ids"].filtered(lambda t: t.amount_type != "fixed")
+            discountable_taxes = (
+                base_line["tax_ids"]
+                .flatten_taxes_hierarchy()
+                .filtered(lambda t: t.amount_type != "fixed")
+            )
             base_line["discount_taxes"] = taxes
             base_line["discountable_taxes"] = discountable_taxes
             base_lines.append(base_line)
@@ -611,28 +619,13 @@ class SaleOrder(models.Model):
                     },
                 )
                 for line in itertools.chain(non_common_lines, common_lines):
-                    # For gift card and eWallet programs we have no tax, but we can consume the
-                    # amount completely.
-                    if lines.reward_id.program_id.is_payment_program:
-                        discounted_amount = discounted_amounts[
-                            lines.tax_ids.filtered(lambda t: t.amount_type != "fixed")
-                        ]
-                    else:
-                        discounted_amount = discounted_amounts[
-                            line.tax_ids.filtered(lambda t: t.amount_type != "fixed")
-                        ]
+                    line_taxes = line.tax_ids.filtered(lambda t: t.amount_type != "fixed")
+                    discounted_amount = discounted_amounts[line_taxes]
                     if discounted_amount == 0:
                         continue
                     remaining = remaining_amount_per_line[line]
                     consumed = min(remaining, discounted_amount)
-                    if lines.reward_id.program_id.is_payment_program:
-                        discounted_amounts[
-                            lines.tax_ids.filtered(lambda t: t.amount_type != "fixed")
-                        ] -= consumed
-                    else:
-                        discounted_amounts[
-                            line.tax_ids.filtered(lambda t: t.amount_type != "fixed")
-                        ] -= consumed
+                    discounted_amounts[line_taxes] -= consumed
                     remaining_amount_per_line[line] -= consumed
 
         discountable = 0
@@ -657,7 +650,6 @@ class SaleOrder(models.Model):
 
         reward_applies_on = reward.discount_applicability
         reward_product = reward.discount_line_product_id
-        reward_program = reward.program_id
         reward_currency = reward.currency_id
         sequence = (
             max(
@@ -687,18 +679,6 @@ class SaleOrder(models.Model):
             discountable, discountable_per_tax = self._discountable_cheapest(reward)
 
         if not discountable:
-            if not reward_program.is_payment_program and any(
-                line.reward_id.program_id.is_payment_program for line in self.order_line
-            ):
-                return [
-                    {
-                        **base_reward_line_values,
-                        "name": self.env._("TEMPORARY DISCOUNT LINE"),
-                        "price_unit": 0,
-                        "product_uom_qty": 0,
-                        "points_cost": 0,
-                    }
-                ]
             raise UserError(self.env._("There is nothing to discount"))
 
         max_discount = reward_currency._convert(
@@ -708,9 +688,8 @@ class SaleOrder(models.Model):
         max_discount = min(self.amount_total, max_discount)
         if reward.discount_mode == "per_point":
             points = self._get_real_points_for_coupon(coupon)
-            if not reward_program.is_payment_program:
-                # Rewards cannot be partially offered to customers
-                points = points // reward.required_points * reward.required_points
+            # Rewards cannot be partially offered to customers
+            points = points // reward.required_points * reward.required_points
             max_discount = min(
                 max_discount,
                 reward_currency._convert(
@@ -737,34 +716,6 @@ class SaleOrder(models.Model):
                 min(max_discount, discountable), reward_currency, self.company_id
             )
             point_cost = coupon.currency_id.round(converted_discount / reward.discount)
-
-        if reward_program.is_payment_program:  # Gift card / eWallet
-            reward_line_values = {
-                **base_reward_line_values,
-                "price_unit": -min(max_discount, discountable),
-                "points_cost": point_cost,
-            }
-
-            if reward_program.program_type == "gift_card":
-                # For gift cards, the SOL should consider the discount product taxes
-                taxes_to_apply = reward_product.taxes_id._filter_taxes_by_company(self.company_id)
-                if taxes_to_apply:
-                    mapped_taxes = self.fiscal_position_id.map_tax(taxes_to_apply)
-                    price_incl_taxes = mapped_taxes.filtered("price_include")
-                    tax_res = mapped_taxes.with_context(
-                        force_price_include=True, round=False, round_base=False
-                    ).compute_all(reward_line_values["price_unit"], currency=self.currency_id)
-                    new_price = tax_res["total_excluded"]
-                    new_price += sum(
-                        tax_data["amount"]
-                        for tax_data in tax_res["taxes"]
-                        if tax_data["id"] in price_incl_taxes.ids
-                    )
-                    reward_line_values.update({
-                        "price_unit": new_price,
-                        "tax_ids": [Command.set(mapped_taxes.ids)],
-                    })
-            return [reward_line_values]
 
         discount_factor = min(1, (max_discount / discountable)) if discountable else 1
         reward_dict = {}
@@ -1140,9 +1091,6 @@ class SaleOrder(models.Model):
         if not all_coupons:
             return result
 
-        has_payment_reward = any(
-            line.reward_id.program_id.is_payment_program for line in self.order_line
-        )
         global_discount_reward = self._get_applied_global_discount()
         active_products_domain = self.env["loyalty.reward"]._get_active_products_domain()
 
@@ -1151,6 +1099,8 @@ class SaleOrder(models.Model):
         total_is_zero = lazy(lambda: self.currency_id.is_zero(discountable))
 
         for coupon in all_coupons:
+            if coupon.program_id.is_payment_program:  # Gift cards and eWallets pay the order
+                continue
             # Skip coupons generated by this order that only apply on future orders
             if coupon.program_id.applies_on == "future" and coupon.order_id == self:
                 continue
@@ -1166,15 +1116,12 @@ class SaleOrder(models.Model):
                     )
                 ):
                     continue
-                # Discounts are not allowed if the total is zero unless there is a payment reward,
-                # in which case we allow discounts.
-                # If the total is 0 again without the payment reward it will be removed.
+                # Discounts are not allowed if the total is zero
                 is_discount = reward.reward_type == "discount"
-                is_payment_program = reward.program_id.is_payment_program
-                if is_discount and total_is_zero and (not has_payment_reward or is_payment_program):
+                if is_discount and total_is_zero:
                     continue
-                # Skip discount that has already been applied if not part of a payment program
-                if is_discount and not is_payment_program and reward in self.order_line.reward_id:
+                # Skip discount that has already been applied
+                if is_discount and reward in self.order_line.reward_id:
                     continue
                 if reward.reward_type == "product" and not reward.filtered_domain(
                     active_products_domain
@@ -1202,15 +1149,12 @@ class SaleOrder(models.Model):
         # |       STEP 1: Retrieve all applicable programs    |
         # +===================================================+
 
-        # Automatically load in eWallet and loyalty cards coupons with previously received points
+        # Automatically load in loyalty cards coupons with previously received points
         if self._allow_nominative_programs():
             loyalty_card = self.env["loyalty.card"].search([
                 ("id", "not in", self.applied_coupon_ids.ids),
                 ("partner_id", "=", self.partner_id.id),
                 ("points", ">", 0),
-                "|",
-                ("program_id.program_type", "=", "ewallet"),
-                "&",
                 ("program_id.program_type", "=", "loyalty"),
                 ("program_id.applies_on", "!=", "current"),
             ])
@@ -1361,8 +1305,6 @@ class SaleOrder(models.Model):
         )._reset_loyalty()
         seen_rewards = set()
         line_rewards = []
-        # gift_card and ewallet are considered as payments and should always be applied last.
-        payment_rewards = []
         for line in self.order_line:
             if (
                 line.reward_identifier_code in seen_rewards
@@ -1371,22 +1313,14 @@ class SaleOrder(models.Model):
             ):
                 continue
             seen_rewards.add(line.reward_identifier_code)
-            if line.reward_id.program_id.is_payment_program:
-                payment_rewards.append((
-                    line.reward_id,
-                    line.coupon_id,
-                    line.reward_identifier_code,
-                    line.product_id,
-                ))
-            else:
-                line_rewards.append((
-                    line.reward_id,
-                    line.coupon_id,
-                    line.reward_identifier_code,
-                    line.product_id,
-                ))
+            line_rewards.append((
+                line.reward_id,
+                line.coupon_id,
+                line.reward_identifier_code,
+                line.product_id,
+            ))
 
-        for reward_key in itertools.chain(line_rewards, payment_rewards):
+        for reward_key in line_rewards:
             coupon = reward_key[1]
             reward = reward_key[0]
             program = reward.program_id
@@ -1582,11 +1516,10 @@ class SaleOrder(models.Model):
                     amount_paid = 0.0
                     rule_products = so_products_per_rule.get(rule, [])
                     for line in self.order_line - self._get_no_effect_on_threshold_lines():
-                        if line.combo_item_id or line.reward_id.program_id.program_type in [
-                            "ewallet",
-                            "gift_card",
-                            program.program_type,
-                        ]:
+                        if (
+                            line.combo_item_id
+                            or line.reward_id.program_id.program_type == program.program_type
+                        ):
                             continue
                         line_price_total = self._get_order_line_price(line, "price_total")
                         amount_paid += (
@@ -1790,6 +1723,8 @@ class SaleOrder(models.Model):
             return {"error": self.env._("This code is invalid (%s).", code), "not_found": True}
         if program.program_type in ("loyalty", "ewallet"):
             return {"error": self.env._("This program cannot be applied with code.")}
+        if program.program_type == "gift_card":
+            return {"error": self.env._("Gift cards can only be used to pay the order.")}
 
         # Lock the loyalty program row to block several processes that try to
         # read it at the same time. We also use NOWAIT to make sure we trigger a
@@ -1865,3 +1800,224 @@ class SaleOrder(models.Model):
                 self.env["account.move.send"]._generate_and_send_invoices_post_commit(
                     invoice, **send_context
                 )
+
+    def _send_payment_succeeded_for_order_mail(self):
+        """Override of `sale` to not send the mail for gift card payments.
+
+        The customer applies gift cards from the checkout, before the order is complete.
+        """
+        if self.env.context.get("skip_payment_succeeded_mail"):
+            return
+        super()._send_payment_succeeded_for_order_mail()
+
+    def _is_partially_paid(self):
+        """Override of `sale` to keep the draft orders that gift cards hold an amount for.
+
+        The holds do not confirm the order, even if they pay all of it: the customer must still
+        complete the checkout. Another payment completes it: the order is then confirmed.
+        """
+        paid_txs = self.sudo().transaction_ids.filtered(
+            lambda tx: tx.state in ("authorized", "done")
+        )
+        return super()._is_partially_paid() or (
+            self.state == "draft"
+            and bool(self._get_gift_card_holds())
+            and not (paid_txs - self._get_gift_card_transactions())
+        )
+
+    # === GIFT CARD PAYMENT METHODS === #
+
+    def _get_gift_card_transactions(self):
+        """Return the gift card transactions that hold or paid an amount of the orders.
+
+        :return: The gift card transactions.
+        :rtype: payment.transaction
+        """
+        return self.sudo().transaction_ids.filtered(
+            lambda tx: tx.provider_code in PROVIDER_CODES and tx.state in ("authorized", "done")
+        )
+
+    def _get_gift_card_holds(self):
+        """Return the gift card transactions that hold an amount for the orders.
+
+        :return: The authorized gift card transactions.
+        :rtype: payment.transaction
+        """
+        return self._get_gift_card_transactions().filtered(lambda tx: tx.state == "authorized")
+
+    def _pay_with_gift_card(self, card):
+        """Hold the amount of the gift card or eWallet balance that the order still needs.
+
+        Note: self.ensure_one()
+
+        :param loyalty.card card: The gift card or eWallet to pay with.
+        :return: The transaction that holds the amount.
+        :rtype: payment.transaction
+        :raise UserError: If the card can't pay the order.
+        """
+        self.ensure_one()
+        provider_sudo, payable_amount = self._check_loyalty_card_payment(card)
+
+        card._lock_balance()  # Retry on a concurrent debit, not hold the same balance twice
+        amount = min(card._get_available_amount(), payable_amount)
+        if self.currency_id.compare_amounts(amount, 0) <= 0:
+            raise UserError(self.env._("This card has no balance left."))
+
+        return (
+            self
+            .env["payment.transaction"]
+            .sudo()
+            ._hold_gift_card_amount(
+                card,
+                self.currency_id.round(amount),
+                provider_sudo,
+                self.partner_invoice_id,
+                sale_order_ids=[Command.set(self.ids)],
+            )
+        )
+
+    def _debit_loyalty_card(self, card):
+        """Debit the gift card or eWallet of the amount that the order still needs.
+
+        Unlike a hold, the debit is done at once and is not released if the quotation stays a
+        draft. Like the payments from the payment form, it confirms the quotation if it completes
+        the amount to pay.
+
+        Note: self.ensure_one()
+
+        :param loyalty.card card: The gift card or eWallet to pay with.
+        :return: The done transaction.
+        :rtype: payment.transaction
+        :raise UserError: If the card can't pay the order.
+        :raise ValidationError: If the card has no balance left.
+        """
+        self.ensure_one()
+        provider_sudo, payable_amount = self._check_loyalty_card_payment(card)
+        tx_sudo = (
+            self
+            .env["payment.transaction"]
+            .sudo()
+            .create({
+                "provider_id": provider_sudo.id,
+                "payment_method_id": provider_sudo.payment_method_ids[:1].id,
+                "reference": self.env["payment.transaction"]._compute_reference(
+                    provider_sudo.code, sale_order_ids=[Command.set(self.ids)]
+                ),
+                "amount": self.currency_id.round(payable_amount),
+                "currency_id": self.currency_id.id,
+                "partner_id": self.partner_invoice_id.id,
+                "operation": "offline",
+                "sale_order_ids": [Command.set(self.ids)],
+            })
+        )
+        tx_sudo._pay_with_loyalty_card(card)  # Reduce the amount to the card balance, if lower
+        return tx_sudo
+
+    def _check_loyalty_card_payment(self, card):
+        """Check that the gift card or eWallet can pay the order.
+
+        Note: self.ensure_one()
+
+        :param loyalty.card card: The gift card or eWallet to pay with.
+        :return: The loyalty card provider and the amount of the order that the card can pay,
+                 before its balance.
+        :rtype: tuple[payment.provider, float]
+        :raise UserError: If the card can't pay the order.
+        """
+        self.ensure_one()
+        provider_sudo = (
+            self
+            .env["payment.provider"]
+            .sudo()
+            ._get_loyalty_provider(card.program_id.program_type, self.company_id)
+        )
+        if not provider_sudo:
+            raise UserError(
+                self.env._(
+                    "%(program)s can't be used as a payment method.", program=card.program_id.name
+                )
+            )
+        if card.currency_id != self.currency_id:
+            raise UserError(self.env._("This card can't be used in this currency."))
+        if card in self._get_gift_card_transactions().loyalty_card_id:
+            raise UserError(self.env._("This card is already applied."))
+
+        if self.currency_id.compare_amounts(self.amount_total - self.amount_paid, 0) <= 0:
+            raise UserError(self.env._("This order is already paid."))
+        payable_amount = self._get_loyalty_card_payable_amount(card)
+        if self.currency_id.compare_amounts(payable_amount, 0) <= 0:
+            raise UserError(self.env._("This card can't pay its own top-up."))
+        return provider_sudo, payable_amount
+
+    def _get_loyalty_card_payable_amount(self, card):
+        """Return the amount of the order that the gift card or eWallet can pay, before its balance.
+
+        A card can't pay the products that top up the cards of its program (e.g., an eWallet can't
+        pay its own top-up), so the cards of the program pay at most the rest of the order.
+
+        Note: self.ensure_one()
+
+        :param loyalty.card card: The gift card or eWallet to pay with.
+        :return: The payable amount, in the currency of the order.
+        :rtype: float
+        """
+        self.ensure_one()
+        program = card.program_id
+        top_up_amount = sum(
+            self.order_line.filtered(
+                lambda line: line.product_id in program.trigger_product_ids
+            ).mapped("price_total")
+        )
+        program_paid_amount = sum(
+            self
+            ._get_gift_card_transactions()
+            .filtered(lambda tx: tx._get_loyalty_card().program_id == program)
+            .mapped("amount")
+        )
+        return min(
+            self.amount_total - self.amount_paid,
+            self.amount_total - top_up_amount - program_paid_amount,
+        )
+
+    def _sync_gift_card_payments(self):
+        """Hold the gift card amounts again if they exceed the order total.
+
+        This happens when the cart changed after the gift cards were applied.
+
+        Note: self.ensure_one()
+
+        :return: None
+        """
+        self.ensure_one()
+        if self.currency_id.compare_amounts(self.amount_paid, self.amount_total) <= 0:
+            return
+
+        gift_card_holds = self._get_gift_card_holds()
+        cards = gift_card_holds.sorted("id").loyalty_card_id
+        gift_card_holds._void_gift_card_holds()
+        for card in cards:
+            if self._is_paid():
+                break
+            self._pay_with_gift_card(card)
+
+    def _refund_gift_card_payments(self):
+        """Credit back the gift cards and eWallets debited for the orders.
+
+        The cards are internal to the company: no money leaves it, so the refund needs no review.
+        Orders with a posted invoice are skipped, as the card payment settles the invoice; the
+        refund is made from the payment once the invoice is reversed.
+
+        :return: None
+        """
+        orders = self.filtered(
+            lambda so: not so.sudo().invoice_ids.filtered(lambda inv: inv.state == "posted")
+        )
+        orders._get_gift_card_transactions()._refund_loyalty_card_debits()
+
+    def _capture_gift_card_payments(self):
+        """Debit the gift cards that hold an amount for the confirmed orders.
+
+        :return: None
+        """
+        for tx in self.filtered(lambda so: so.state == "sale")._get_gift_card_holds():
+            tx._capture()

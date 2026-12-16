@@ -389,7 +389,13 @@ class SaleOrder(models.Model):
     show_sol_numbers = fields.Boolean(related="company_id.show_sol_numbers")
 
     # Payment fields
-    transaction_count = fields.Integer(compute="_compute_transaction_count")
+    payment_ids = fields.Many2many(
+        string="Payments",
+        comodel_name="account.payment",
+        compute="_compute_payment_ids",
+        groups="account.group_account_invoice",
+    )
+    payment_count = fields.Integer(compute="_compute_payment_count")
     transaction_ids = fields.Many2many(
         comodel_name="payment.transaction",
         relation="sale_order_transaction_rel",
@@ -820,13 +826,25 @@ class SaleOrder(models.Model):
             order.invoice_ids = invoices
             order.invoice_count = len(invoices)
 
-    @api.depends("transaction_ids")
-    def _compute_transaction_count(self):
+    @api.depends(
+        "invoice_ids.reconciled_payment_ids",
+        "transaction_ids.payment_id",
+        "transaction_ids.child_transaction_ids.payment_id",
+    )
+    def _compute_payment_ids(self):
+        for order in self:
+            # Captures and refunds are child transactions; they hold the payment, not their source
+            txs = order.transaction_ids | order.transaction_ids.child_transaction_ids
+            # Online payments made before invoicing are not reconciled with any invoice yet
+            order.payment_ids = order.invoice_ids.reconciled_payment_ids | txs.payment_id
+
+    @api.depends("payment_ids")
+    def _compute_payment_count(self):
         if not self.env.user.has_group("account.group_account_invoice"):
-            self.transaction_count = 0
+            self.payment_count = 0
             return
         for order in self:
-            order.transaction_count = len(order.transaction_ids)
+            order.payment_count = len(order.payment_ids)
 
     def _search_invoice_ids(self, operator, value):
         if operator in Domain.NEGATIVE_OPERATORS:
@@ -1985,15 +2003,8 @@ class SaleOrder(models.Model):
         action["context"] = context
         return action
 
-    def action_view_payment_transaction(self):
-        action = self.env["ir.actions.act_window"]._for_xml_id("payment.action_payment_transaction")
-        if len(self.transaction_ids) == 1:
-            action["view_mode"] = "form"
-            action["res_id"] = self.transaction_ids.id
-            action["views"] = []
-        else:
-            action["domain"] = [("id", "in", self.transaction_ids.ids)]
-        return action
+    def action_view_payments(self):
+        return self.payment_ids._get_records_action(name=self.env._("Payments"))
 
     def _get_invoice_grouping_keys(self):
         return [
@@ -2814,6 +2825,16 @@ class SaleOrder(models.Model):
             return False  # Allow resetting the cart when it's canceled from the backend
 
         if self._is_paid():
+            return False
+
+        # A pending payment of the remaining amount completes the checkout (e.g., wire transfer)
+        pending_amount = sum(
+            self.transaction_ids.filtered(lambda tx: tx.state == "pending").mapped("amount")
+        )
+        if (
+            self.currency_id.compare_amounts(self.amount_paid + pending_amount, self.amount_total)
+            >= 0
+        ):
             return False
 
         return any(self.transaction_ids.filtered(lambda tx: tx.state in {"authorized", "done"}))

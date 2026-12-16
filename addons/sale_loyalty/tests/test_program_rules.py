@@ -484,7 +484,15 @@ class TestProgramRules(TestSaleCouponCommon, PaymentCommon):
             "date_to": today,
             "limit_usage": True,
             "max_usage": 1,
-            "reward_ids": [Command.set(self.program_gift_card.reward_ids.ids)],
+            "reward_ids": [
+                Command.clear(),
+                Command.create({
+                    "reward_type": "discount",
+                    "discount": 10,
+                    "discount_mode": "percent",
+                    "discount_applicability": "order",
+                }),
+            ],
         })
         order = self._create_so(
             order_line=[

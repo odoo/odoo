@@ -55,7 +55,7 @@
                     t-call="payment.express_checkout"
                 />
                 <t t-if="current_website_checkout_step_href == '/shop/payment'">
-                    <div t-if="not cart_has_blocking_alerts and not website_sale_order.amount_total"
+                    <div t-if="not cart_has_blocking_alerts and website_sale_order._is_paid()"
                          name="o_website_sale_free_cart">
                         <form name="o_wsale_confirm_order"
                               class="d-flex flex-column"
@@ -424,6 +424,10 @@
                 t-set="tax_included"
                 t-value="website_sale_order.website_id.tax_display == 'tax_included'"
             />
+            <t
+                t-set="has_remaining_amount"
+                t-value="website_sale_order.amount_paid and not website_sale_order._is_paid()"
+            />
             <table name="cart_total_table" class="table mb-0">
                 <tr
                     t-if="website_sale_order._has_deliverable_products()"
@@ -472,12 +476,12 @@
                 <tr name="o_order_total" class="border-top">
                     <td
                         colspan="2"
-                        t-attf-class="border-0 ps-0 pt-2 #{'pb-1' if tax_included else 'pb-2'}"
+                        t-attf-class="border-0 ps-0 pt-2 #{'pb-1' if tax_included else 'pb-2'} #{'' if has_remaining_amount else 'fw-bold'}"
                     >
-                        <strong>Total</strong>
+                        Total
                     </td>
-                    <td t-attf-class="text-end border-0 px-0 pt-2 #{'pb-1' if tax_included else 'pb-2'}">
-                        <strong
+                    <td t-attf-class="text-end border-0 px-0 pt-2 #{'pb-1' if tax_included else 'pb-2'} #{'' if has_remaining_amount else 'fw-bold'}">
+                        <span
                             t-field="website_sale_order.amount_total"
                             class="monetary_field"
                             t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"
@@ -485,17 +489,26 @@
                     </td>
                 </tr>
                 <!-- Paid -->
-                <tr
-                    t-if="website_sale_order.amount_paid and not website_sale_order._is_paid()"
-                    id="amount_paid"
-                    class="text-success"
-                >
+                <tr t-if="website_sale_order.amount_paid" id="amount_paid" class="text-success">
                     <td colspan="2" class="border-0 ps-0 pt-0 pb-2">
                         Paid
                     </td>
                     <td class="text-end border-0 px-0 pt-0 pb-2">
                         <span
                             t-field="website_sale_order.amount_paid"
+                            t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"
+                            class="monetary_field"
+                        />
+                    </td>
+                </tr>
+                <!-- Remaining -->
+                <tr t-if="has_remaining_amount" name="o_order_remaining_amount" class="fw-bold">
+                    <td colspan="2" class="border-0 ps-0 pt-0 pb-2">
+                        Remaining
+                    </td>
+                    <td class="text-end border-0 px-0 pt-0 pb-2">
+                        <span
+                            t-out="website_sale_order.amount_total - website_sale_order.amount_paid"
                             t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"
                             class="monetary_field"
                         />

@@ -134,6 +134,13 @@ class TestAccountPayment(AccountPaymentCommon):
             msg="The refunds count should only consider transactions with operation 'refund'."
         )
 
+    def test_transaction_button_opens_payment_transaction(self):
+        tx = self._create_transaction('redirect', state='done')
+        self._run_post_processing()  # Create the payment
+
+        action = tx.payment_id.action_view_payment_transaction()
+        self.assertEqual(action['res_id'], tx.id)
+
     def test_refund_message_author_is_logged_in_user(self):
         """Ensure that the chatter message author is the user processing the refund."""
         self._patch_provider_feature_support(support_refund='full_only')

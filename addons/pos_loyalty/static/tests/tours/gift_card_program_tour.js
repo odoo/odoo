@@ -22,9 +22,9 @@ registry.category("web_tour.tours").add("GiftCardProgramTour2", {
         [
             Chrome.startPoS(),
             ProductScreen.clickDisplayedProduct("Whiteboard Pen"),
-            PosLoyalty.enterCode("044123456"),
-            PosLoyalty.orderTotalIs("0.00"),
-            PosLoyalty.finalizeOrder("Cash", "0"),
+            ProductScreen.clickPayButton(),
+            PosLoyalty.payWithLoyaltyCardCode("Gift Card", "044123456"),
+            PosLoyalty.validatePayment(),
         ].flat(),
 });
 
@@ -34,29 +34,15 @@ registry.category("web_tour.tours").add("GiftCardProgramTwoCardsTour", {
             Chrome.startPoS(),
             Dialog.confirm("Open Register"),
             ProductScreen.addOrderline("Whiteboard Pen", "1", "35", "35.00"),
+            ProductScreen.clickPayButton(),
             // Pay with two gift cards of the same program: both payment lines must stay.
-            PosLoyalty.enterCode("044111111"),
+            PosLoyalty.payWithLoyaltyCardCode("Gift Card", "044111111"),
             Dialog.proceed({ title: "unpaid gift card" }),
-            PosLoyalty.orderTotalIs("15.00"),
-            PosLoyalty.enterCode("044222222"),
+            PaymentScreen.selectedPaymentlineHas("Gift Card (044111111)", "20.00"),
+            PosLoyalty.payWithLoyaltyCardCode("Gift Card", "044222222"),
             Dialog.proceed({ title: "unpaid gift card" }),
-            PosLoyalty.orderTotalIs("0.00"),
-            PosLoyalty.finalizeOrder("Cash", "0"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("GiftCardProgramPriceNoTaxTour", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            // Use gift card
-            ProductScreen.addOrderline("Magnetic Board", "1", "1.98", "1.98"),
-            PosLoyalty.enterCode("043123456"),
-            Dialog.proceed({ title: "unpaid gift card" }),
-            ProductScreen.clickOrderline("Gift Card"),
-            ProductScreen.selectedOrderlineHas("Gift Card", "1", "-1.00"),
-            PosLoyalty.orderTotalIs("0.98"),
+            PaymentScreen.selectedPaymentlineHas("Gift Card (044222222)", "15.00"),
+            PosLoyalty.validatePayment(),
         ].flat(),
 });
 
@@ -72,26 +58,12 @@ registry.category("web_tour.tours").add("PosLoyaltyPointsGiftcard", {
             ProductScreen.clickPartnerButton(),
             ProductScreen.clickCustomer("AAAA"),
             ProductScreen.addOrderline("product_a", "1"),
-            PosLoyalty.enterCode("044123456"),
-            PosLoyalty.orderTotalIs("50.00"),
             PosLoyalty.pointsAwardedAre("100"),
-            PosLoyalty.finalizeOrder("Cash", "50"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("PosLoyaltyGiftCardTaxes", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            ProductScreen.addOrderline("Gift Card", "1", "50", "50"),
-            PosLoyalty.createManualGiftCard("044123456", 50),
-            PosLoyalty.orderTotalIs("50.00"),
-            PosLoyalty.finalizeOrder("Cash", "50"),
-            ProductScreen.clickDisplayedProduct("Test Product A"),
-            PosLoyalty.enterCode("044123456"),
-            PosLoyalty.orderTotalIs("50.00"),
-            ProductScreen.hasNoTax(),
+            ProductScreen.clickPayButton(),
+            PosLoyalty.payWithLoyaltyCardCode("Gift Card", "044123456"),
+            PaymentScreen.selectedPaymentlineHas("Gift Card (044123456)", "50.00"),
+            PaymentScreen.clickPaymentMethod("Cash"),
+            PosLoyalty.validatePayment(),
         ].flat(),
 });
 
@@ -187,6 +159,16 @@ registry.category("web_tour.tours").add("test_physical_gift_card", {
         [
             Chrome.startPoS(),
             Dialog.confirm("Open Register"),
+
+            // Pay with gift_card_generated_but_not_sold - Warning is triggered
+            ProductScreen.clickDisplayedProduct("Whiteboard Pen"),
+            ProductScreen.clickPayButton(),
+            PosLoyalty.payWithLoyaltyCardCode("Gift Card", "gift_card_generated_but_not_sold"),
+            Dialog.cancel({ title: "unpaid gift card" }),
+            PosLoyalty.discardLoyaltyCardPayment(),
+            PaymentScreen.clickPaymentMethod("Cash"),
+            PosLoyalty.validatePayment(),
+
             ProductScreen.clickDisplayedProduct("Gift Card"),
 
             // Gift card cannot be used as it's already linked to a partner
@@ -195,10 +177,6 @@ registry.category("web_tour.tours").add("test_physical_gift_card", {
             PosLoyalty.useExistingLoyaltyCard("gift_card_expired", false),
             // Gift card is already sold
             PosLoyalty.useExistingLoyaltyCard("gift_card_sold", false),
-
-            // Use gift_card_generated_but_not_sold - Warning is triggered
-            PosLoyalty.enterCode("gift_card_generated_but_not_sold"),
-            Dialog.cancel({ title: "unpaid gift card" }),
 
             // Sell the unsold gift card
             PosLoyalty.useExistingLoyaltyCard("gift_card_generated_but_not_sold", true),
@@ -212,49 +190,51 @@ registry.category("web_tour.tours").add("test_physical_gift_card", {
             PosLoyalty.orderTotalIs("60.00"),
             PosLoyalty.finalizeOrder("Cash", "60"),
 
-            // Use gift_card_valid - No warning should be triggered
+            // Pay with gift_card_valid
             ProductScreen.clickDisplayedProduct("Whiteboard Pen"),
-            PosLoyalty.enterCode("gift_card_valid"),
-            ProductScreen.clickLine("Gift Card"),
-            ProductScreen.selectedOrderlineHas("Gift Card", "1", "-3.20"),
-            PosLoyalty.orderTotalIs("0.00"),
-            PosLoyalty.finalizeOrder("Cash", "0"),
+            ProductScreen.clickPayButton(),
+            PosLoyalty.payWithLoyaltyCardCode("Gift Card", "gift_card_valid"),
+            PaymentScreen.selectedPaymentlineHas("Gift Card (gift_card_valid)", "3.20"),
+            PosLoyalty.validatePayment(),
 
-            // Use gift_card_partner - No warning should be triggered
+            // Pay with gift_card_partner: the card of a partner can pay the order of anyone
             ProductScreen.clickDisplayedProduct("Whiteboard Pen"),
-            PosLoyalty.enterCode("gift_card_partner"),
-            ProductScreen.clickLine("Gift Card"),
-            ProductScreen.selectedOrderlineHas("Gift Card", "1", "-3.20"),
-            PosLoyalty.orderTotalIs("0.00"),
-            PosLoyalty.finalizeOrder("Cash", "0"),
+            ProductScreen.clickPayButton(),
+            PosLoyalty.payWithLoyaltyCardCode("Gift Card", "gift_card_partner"),
+            PaymentScreen.selectedPaymentlineHas("Gift Card (gift_card_partner)", "3.20"),
+            PosLoyalty.validatePayment(),
 
-            // Use gift_card_sold - Warning should be triggered
+            // Pay with gift_card_sold
             ProductScreen.clickDisplayedProduct("Whiteboard Pen"),
             ProductScreen.clickDisplayedProduct("Whiteboard Pen"),
-            PosLoyalty.enterCode("gift_card_sold"),
-            ProductScreen.clickLine("Gift Card"),
-            ProductScreen.selectedOrderlineHas("Gift Card", "1", "-6.40"),
-            PosLoyalty.orderTotalIs("0.00"),
-            PosLoyalty.finalizeOrder("Cash", "0"),
+            ProductScreen.clickPayButton(),
+            PosLoyalty.payWithLoyaltyCardCode("Gift Card", "gift_card_sold"),
+            PaymentScreen.selectedPaymentlineHas("Gift Card (gift_card_sold)", "6.40"),
+            PosLoyalty.validatePayment(),
 
-            // Use gift_card_generated_but_not_sold - No warning should be triggered
+            // Pay with gift_card_generated_but_not_sold
             ProductScreen.clickDisplayedProduct("Whiteboard Pen"),
             ProductScreen.clickDisplayedProduct("Whiteboard Pen"),
             ProductScreen.clickDisplayedProduct("Whiteboard Pen"),
             ProductScreen.clickDisplayedProduct("Whiteboard Pen"),
-            PosLoyalty.enterCode("gift_card_generated_but_not_sold"),
-            ProductScreen.clickLine("Gift Card"),
-            ProductScreen.selectedOrderlineHas("Gift Card", "1", "-12.80"),
-            PosLoyalty.orderTotalIs("0.00"),
-            PosLoyalty.finalizeOrder("Cash", "0"),
+            ProductScreen.clickPayButton(),
+            PosLoyalty.payWithLoyaltyCardCode("Gift Card", "gift_card_generated_but_not_sold"),
+            PaymentScreen.selectedPaymentlineHas(
+                "Gift Card (gift_card_generated_but_not_sold)",
+                "12.80"
+            ),
+            PosLoyalty.validatePayment(),
 
-            // Try to use expired gift card
+            // Try to pay with the expired gift card
             ProductScreen.clickDisplayedProduct("Whiteboard Pen"),
             ProductScreen.clickDisplayedProduct("Whiteboard Pen"),
             ProductScreen.clickDisplayedProduct("Whiteboard Pen"),
-            PosLoyalty.enterCode("gift_card_expired"),
-            PosLoyalty.orderTotalIs("9.60"),
-            PosLoyalty.finalizeOrder("Cash", "9.60"),
+            ProductScreen.clickPayButton(),
+            PosLoyalty.payWithLoyaltyCardCode("Gift Card", "gift_card_expired"),
+            PosLoyalty.loyaltyCardPaymentErrorIs("No card with a balance was found for this code."),
+            PosLoyalty.discardLoyaltyCardPayment(),
+            PaymentScreen.clickPaymentMethod("Cash"),
+            PosLoyalty.validatePayment(),
 
             // Sell a new gift card with a partner
             ProductScreen.clickPartnerButton(),

@@ -36,11 +36,8 @@ class WebsiteSaleLoyaltyDelivery(Delivery):
         discount_lines = order.order_line.filtered(
             lambda line: line.reward_id.reward_type == "discount"
         )
-        groupable_lines = discount_lines.filtered(
-            lambda line: line.reward_id.program_type not in ['ewallet', 'gift_card']
-        )
         res["discount_reward_amounts"] = [
             to_html(sum(lines.mapped("price_subtotal")))
-            for lines in groupable_lines.grouped("reward_id").values()
-        ] + [to_html(line.price_subtotal) for line in discount_lines - groupable_lines]
+            for lines in discount_lines.grouped("reward_id").values()
+        ]
         return res

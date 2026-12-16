@@ -5,7 +5,7 @@ from uuid import uuid4
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.fields import Domain
-from odoo.tools import float_compare, float_is_zero, format_amount
+from odoo.tools import SQL, float_compare, float_is_zero, format_amount
 
 
 class LoyaltyCard(models.Model):
@@ -100,9 +100,9 @@ class LoyaltyCard(models.Model):
         "history_ids.linked_loyalty_history_id",
     )
     def _compute_points(self):
-        points_per_card = self.env["loyalty.history"]._get_points_by_card(self)
-        for card, points in points_per_card.items():
-            card.points = points
+        points_per_card = self.env["loyalty.history"]._get_points_by_card(self._origin)
+        for card in self:
+            card.points = points_per_card.get(card._origin, 0.0)
 
     def _inverse_points(self):
         """Store the balance written on the card as a point movement in its history.
@@ -171,6 +171,66 @@ class LoyaltyCard(models.Model):
 
     def _has_source_order(self):
         return False
+
+    @api.model
+    def _search_ewallets(self, partner, company, currency, own_only=False):
+        """Return the valid eWallets of the partner that have a balance, oldest first.
+
+        :param res.partner partner: The partner whose eWallets to return.
+        :param res.company company: The company in which the eWallets must be valid.
+        :param res.currency currency: The currency in which the eWallets must be.
+        :param bool own_only: Whether to return only the eWallets of the partner, and not also those
+                              of the other contacts of its commercial partner.
+        :return: The eWallets.
+        :rtype: loyalty.card
+        """
+        partner_domain = (
+            [("partner_id", "=", partner.id)]
+            if own_only
+            else [("partner_id", "child_of", partner.commercial_partner_id.id)]
+        )
+        ewallets = self.search(
+            [
+                *partner_domain,
+                ("program_id.program_type", "=", "ewallet"),
+                ("program_id.company_id", "in", [False, company.id]),
+                ("points", ">", 0),
+                "|",
+                ("expiration_date", "=", False),
+                ("expiration_date", ">=", fields.Date.context_today(self)),
+            ],
+            order="id",
+        )
+        return ewallets.filtered(
+            lambda w: (
+                w.currency_id == currency
+                and currency.compare_amounts(w._get_available_amount(), 0) > 0
+            )
+        )
+
+    def _get_available_amount(self):
+        """Return the balance of the card that can be spent.
+
+        Note: self.ensure_one()
+
+        :return: The available amount.
+        :rtype: float
+        """
+        self.ensure_one()
+        return self.points
+
+    def _lock_balance(self):
+        """Update the rows of the cards so that a concurrent balance change fails this transaction.
+
+        A lock alone (`FOR UPDATE`) doesn't raise a serialization failure if the other transaction
+        committed after the snapshot of this one, which would then read and spend an outdated
+        balance. The no-op update raises it, and the transaction is retried.
+
+        :return: None
+        """
+        if self:
+            query = SQL("UPDATE loyalty_card SET write_date = write_date WHERE id IN %s", self._ids)
+            self.env.cr.execute(query, log_exceptions=False)
 
     def action_coupon_send(self):
         """Open a window to compose an email, with the default template returned by

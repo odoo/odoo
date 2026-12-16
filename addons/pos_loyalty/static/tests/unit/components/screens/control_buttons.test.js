@@ -41,15 +41,19 @@ test("getPotentialRewards", async () => {
 test("more button catches attention when rewards are available", async () => {
     const store = await setupPosEnv();
     const order = store.addNewOrder();
-    const card = store.models["loyalty.card"].get(1);
 
+    // Card 1 gives the 10 points that reward 1 of program 1 needs
+    deactivateAllProgramsExcept(store, [1]);
+    store.models["loyalty.program"].get(1).rule_ids = [1]; // Deleting programs 3 and 5 unlinked it
+    store.models["loyalty.program"].get(1).reward_ids = [1];
+    order.setPricelist(store.models["product.pricelist"].get(1));
+    order.applied_codes = ["CARD001"];
     await addProductLineToOrder(store, order);
-    order._code_activated_coupon_ids = [card];
 
     await mountWithCleanup(ProductScreen, { props: { orderUuid: order.uuid } });
     const moreButtonSelector = PosUiUtils.isMobile() ? ".mobile-more-button" : ".more-btn";
     if (PosUiUtils.isMobile()) {
-        PosUiUtils.ensurePane("cart");
+        await PosUiUtils.ensurePane("cart");
     }
     expect(moreButtonSelector).toHaveClass("o_catch_attention_reward");
     expect(`${moreButtonSelector} .o_reward-star`).toHaveCount(1);

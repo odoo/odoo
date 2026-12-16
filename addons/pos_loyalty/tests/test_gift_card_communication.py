@@ -239,63 +239,54 @@ class TestGiftCardCommunication(TestPointOfSaleHttpCommon):
             "No message should be posted when there's no customer",
         )
 
-    def test_updated_gift_card_is_sent_and_printed(self):
-        """Test that an updated gift card with remaining balance is sent and printed."""
+    def _create_order_paid_by_gift_card(self, amount):
+        """Create an order paid by a gift card of 50, which keeps a balance of 50 - amount."""
         self.main_pos_config.open_ui()
-        example_order_1 = self.env['pos.order'].create({
-            'name': 'Gift Card Sold',
-            'amount_paid': 50.0,
-            'amount_total': 50.0,
-            'amount_tax': 0.0,
-            'amount_return': 0.0,
-            'session_id': self.main_pos_config.current_session_id.id,
-            'state': 'paid',
-        })
-        gift_card = self.env['loyalty.card'].create({
+        # Not sent at creation, to count only the mail of the order
+        gift_card = self.env['loyalty.card'].with_context(loyalty_no_mail=True).create({
             'program_id': self.gift_card_program.id,
             'partner_id': self.test_partner.id,
             'code': 'TEST-GIFT-CARD-002',
-            'history_ids': [(0, 0, {
-                'order_model': 'pos.order',
-                'order_id': example_order_1.id,
-                'description': 'sold',
-                'used': 0,
-                'issued': 50.0,
-            })],
         })
-        reward = self.gift_card_program.reward_ids[0]
-        pos_order = self.env['pos.order'].create({
+        gift_card._adjust_points({gift_card: 50}, "Initial balance")
+        gift_card_method = self.main_pos_config.payment_method_ids.filtered(
+            lambda method: method.type == 'gift_card'
+        )
+        order = self.env['pos.order'].create({
             'config_id': self.main_pos_config.id,
             'session_id': self.main_pos_config.current_session_id.id,
             'partner_id': self.test_partner.id,
             'lines': [Command.create({
-                'product_id': self.env.ref('loyalty.gift_card_product_50').id,
-                'price_unit': -20,
+                'product_id': self.desk_pad.product_variant_id.id,
+                'price_unit': amount,
                 'qty': 1,
-                'price_subtotal': -20.0,
-                'price_subtotal_incl': -20.0,
-                'reward_id': reward.id,
-                'card_id': gift_card.id,
-                'is_reward_line': True,
+                'price_subtotal': amount,
+                'price_subtotal_incl': amount,
             })],
-            'amount_paid': 20.0,
-            'amount_total': 20.0,
+            'payment_ids': [Command.create({
+                'payment_method_id': gift_card_method.id,
+                'amount': amount,
+                'loyalty_card_id': gift_card.id,
+            })],
+            'amount_paid': amount,
+            'amount_total': amount,
             'amount_tax': 0.0,
             'amount_return': 0.0,
         })
+        order._process_loyalty()
+        return order, gift_card
 
-        pos_order._process_loyalty()
+    def test_gift_card_paying_order_is_sent_again_with_its_balance(self):
+        _order, gift_card = self._create_order_paid_by_gift_card(20)
 
-        self.assertEqual(gift_card.points, 30)
-        mail = self.env['mail.mail'].search([
-            ('model', '=', 'loyalty.card'),
-            ('res_id', '=', gift_card.id),
-        ], order='id desc', limit=1)
+        mail_count = self.env['mail.mail'].search_count([
+            ('model', '=', 'loyalty.card'), ('res_id', '=', gift_card.id),
+        ])
+        self.assertEqual(mail_count, 1)
 
-        self.assertTrue(mail, "An email should be created for the updated gift card")
-        result = pos_order.read_pos_data([], self.main_pos_config)
-        gift_card_data = next(
-            card for card in result['loyalty.card']
-            if card['id'] == gift_card.id
-        )
-        self.assertEqual(gift_card_data['_pos_report_print_id'], self.gift_card_program.pos_report_print_id.id)
+    def test_gift_card_paying_order_is_printed_again_with_its_balance(self):
+        order, gift_card = self._create_order_paid_by_gift_card(20)
+
+        cards_data = order.read_pos_data([], self.main_pos_config)['loyalty.card']
+        gift_card_data = next(data for data in cards_data if data['id'] == gift_card.id)
+        self.assertEqual(gift_card_data['_pos_report_print_id'], self.gift_card_report.id)

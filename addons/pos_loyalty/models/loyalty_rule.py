@@ -158,10 +158,7 @@ class LoyaltyRule(models.Model):
             return self.reward_point_amount
         elif self.reward_point_mode == 'money':
             def is_excluded_reward(line):
-                return line.is_reward_line and (
-                    line.reward_id.program_id == self.program_id
-                    or line.reward_id.program_id.program_type in ('ewallet', 'gift_card')
-                )
+                return line.is_reward_line and line.reward_id.program_id == self.program_id
 
             money_lines = order_lines.filtered(
                 lambda l: self._counts_for_points(l) and self._in_domain(l) and not is_excluded_reward(l)

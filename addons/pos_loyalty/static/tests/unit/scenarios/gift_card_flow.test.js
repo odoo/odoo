@@ -43,7 +43,7 @@ test("[Old Tour] EmptyProductScreenTour", async () => {
     expect(".product-screen .o_nocontent_help button:contains('Load Sample')").toHaveCount(1);
 });
 
-test("[Old Tour] ExpiredEWalletProgramTour", async () => {
+test("expired eWallet can't pay the order", async () => {
     await makeMockServer();
     Utils.clearLoyaltyData();
 
@@ -57,30 +57,18 @@ test("[Old Tour] ExpiredEWalletProgramTour", async () => {
         programValues: {
             name: "eWallet Program",
             program_type: "ewallet",
-            trigger: "auto",
             applies_on: "future",
             trigger_product_ids: [topUpProduct],
         },
         ruleValues: [
             {
-                any_product: false,
                 product_ids: [topUpProduct],
                 valid_product_ids: [topUpProduct],
                 reward_point_mode: "money",
                 reward_point_amount: 1,
             },
         ],
-        rewardValues: [
-            {
-                description: "eWallet",
-                reward_type: "discount",
-                discount: 1,
-                discount_mode: "per_point",
-                required_points: 1,
-                discount_applicability: "order",
-                is_global_discount: false,
-            },
-        ],
+        rewardValues: [],
     });
     Utils.createLoyaltyCard({
         partner_id: partner,
@@ -88,26 +76,23 @@ test("[Old Tour] ExpiredEWalletProgramTour", async () => {
         points: 50,
         expiration_date: DateTime.now().minus({ days: 1 }).toISODate(),
     });
+    const eWalletMethod = MockServer.env["pos.payment.method"].create({
+        name: "eWallet",
+        type: "ewallet",
+        payment_method_type: "none",
+        currency_ids: [1],
+    });
+    MockServer.env["pos.config"].write([1], { payment_method_ids: [2, 1, eWalletMethod] });
 
     await setupAndMountPosApp({ use_pricelist: false });
     await Utils.selectCustomer("AAAA");
     await Utils.addOrderlineFromProductScreen("Whiteboard Pen", { quantity: 2, unitPrice: 6 });
-    expect(
-        Utils.hasOrderline({
-            withClass: ".selected",
-            productName: "Whiteboard Pen",
-            quantity: "2",
-            priceUnit: "6",
-            price: "12.00",
-        })
-    ).toBe(true);
+    await Utils.clickPayButton();
+    await Utils.clickPaymentMethod("eWallet");
 
-    // The expired card leaves the program without a spendable balance, so the button
-    // renders in its inert state instead of the "eWallet Pay" one.
-    await Utils.openControlButtons();
-    const ewalletButton = await Utils.getControlButton("eWallet");
-    expect(ewalletButton.classList.contains("disabled")).toBe(true);
-    expect(ewalletButton.classList.contains("highlight")).toBe(false);
+    // The popup loads the eWallets of the customer when it opens
+    await waitFor(".modal [role='alert']");
+    expect(".modal [role='alert']").toHaveText("AAAA has no eWallet with a balance.");
 });
 
 test.timeout(10000);
@@ -255,98 +240,6 @@ test("[Old Tour] BuyingAndUsingGiftCard", async () => {
     await Utils.waitForOrderTotal(store, 100, "Expected product total to be 100 before gift card");
 
     Utils.expectOrderTotal("100.00");
-});
-
-test("[Old Tour] GiftCardProgramPriceNoTaxTour", async () => {
-    await makeMockServer();
-    Utils.clearLoyaltyData();
-
-    Utils.createPosProduct({ name: "Magnetic Board", list_price: 1.98, taxes_id: [] });
-
-    const tax = MockServer.env["account.tax"].create({
-        name: "Test Tax",
-        type_tax_use: "sale",
-        amount: 15,
-        amount_type: "percent",
-        price_include: false,
-        include_base_amount: false,
-        is_base_affected: true,
-        has_negative_factor: false,
-        children_tax_ids: [],
-        company_id: 250,
-        sequence: 1,
-        tax_group_id: 1,
-        fiscal_position_ids: [],
-    });
-
-    const { productId: giftCardProduct } = Utils.createPosProduct({
-        name: "Gift Card",
-        list_price: 50,
-        taxes_id: [tax],
-    });
-
-    const { programId: program } = Utils.createLoyaltyProgram({
-        programValues: {
-            name: "arbitrary_name",
-            program_type: "gift_card",
-            trigger: "auto",
-            applies_on: "future",
-            trigger_product_ids: [giftCardProduct],
-        },
-        rewardValues: [
-            {
-                description: "Gift Card Discount",
-                reward_type: "discount",
-                discount: 1,
-                discount_mode: "per_point",
-                discount_applicability: "order",
-                required_points: 1,
-                is_global_discount: true,
-                discount_line_product_id: giftCardProduct,
-            },
-        ],
-    });
-
-    const store = await setupAndMountPosApp({ use_pricelist: false });
-
-    Utils.createLoyaltyCard({
-        program_id: program,
-        points: 1,
-        code: "043123456",
-        partner_id: false,
-    });
-
-    await Utils.addOrderlineFromProductScreen("Magnetic Board", { quantity: 1, unitPrice: 1.98 });
-    expect(
-        Utils.hasOrderline({
-            withClass: ".selected",
-            productName: "Magnetic Board",
-            quantity: "1",
-            priceUnit: "1.98",
-            price: "1.98",
-        })
-    ).toBe(true);
-
-    await Utils.enterCode("043123456");
-    await waitFor('.modal:not(.o_inactive_modal):has(.modal-title:contains("Unpaid gift card"))');
-    await Utils.confirmDialog();
-
-    await Utils.clickOrderline("Gift Card");
-    expect(
-        Utils.hasOrderline({
-            withClass: ".selected",
-            productName: "Gift Card",
-            quantity: "1",
-            price: "-1.00",
-        })
-    ).toBe(true);
-
-    await Utils.waitForOrderTotal(
-        store,
-        0.98,
-        "Expected the gift card reward to discount without applying tax on the discount line"
-    );
-    Utils.expectOrderTotal("0.98");
 });
 
 test("[Old Tour] test_gift_card_no_date", async () => {

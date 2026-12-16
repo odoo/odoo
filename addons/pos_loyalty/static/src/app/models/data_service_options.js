@@ -12,7 +12,12 @@ patch(DataServiceOptions.prototype, {
                         .backLink("<-pos.order.line.card_id")
                         .find((l) => !l.order_id?.canBeRemovedFromIndexedDB),
                 getRecordsBasedOnLines: (orderlines) =>
-                    orderlines.map((line) => line.card_id).filter((c) => c),
+                    [
+                        ...orderlines.map((line) => line.card_id),
+                        ...orderlines.flatMap((line) =>
+                            (line.order_id?.payment_ids || []).map((p) => p.loyalty_card_id)
+                        ),
+                    ].filter((c) => c),
             },
         };
     },

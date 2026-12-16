@@ -9,7 +9,6 @@ patch(PosOrder.prototype, {
         this.applied_codes = this.applied_codes || [];
         this.disabled_program_ids = this.disabled_program_ids || [];
         this.active_rewards = this.active_rewards || [];
-        this.active_payment_programs = this.active_payment_programs || [];
         this._line_discountable_price = this._line_discountable_price || {};
     },
     /**
@@ -107,6 +106,7 @@ patch(PosOrder.prototype, {
         const rewards = [];
         const programs = this.models["loyalty.program"].filter(
             (program) =>
+                !program.is_payment_program &&
                 (program.trigger !== "with_code" || this.isProgramCodeActivated(program)) &&
                 (!program.is_nominative || this.partner_id) &&
                 !this.isProgramUsageExceeded(program) &&
@@ -121,68 +121,6 @@ patch(PosOrder.prototype, {
             }
         }
         return rewards;
-    },
-    /**
-     * Appply a payment program for the current order and create a new orderline for it
-     * If the amount is set, the orderline will have the minimum between the order total
-     * and the amount. If the amount is undefined the value will be the minimum between
-     * the order total and the program available points
-     * @param {loyalty_reward} reward - the payment reward to apply
-     * @param {loyalty_card} card - the card being spent from
-     * @param {number} [amount] - the amount the user chose to spend, capped by balance and order total
-     */
-    applyPaymentProgram(reward, card, amount) {
-        if (!reward || !card) {
-            return;
-        }
-
-        for (const line of this.getOrderlines().filter(
-            (line) =>
-                line.is_reward_line &&
-                line.reward_id?.id === reward.id &&
-                line.card_id?.id === card.id
-        )) {
-            line.delete();
-        }
-
-        const balance = card.points;
-        if (balance <= 0 || !reward.discount) {
-            return;
-        }
-
-        const available = amount === undefined ? balance : Math.min(amount, balance);
-        const maxDiscount = Math.min(this.priceIncl, reward.discount_max_amount || Infinity);
-        // On a refund the total is negative: the refunded amount is credited back
-        // to the card (negative points_cost), mirroring _get_pos_points_cost.
-        const paid = this.currency.isNegative(this.priceIncl)
-            ? this.priceIncl
-            : Math.min(maxDiscount, reward.discount * available);
-        if (this.currency.isZero(paid)) {
-            return;
-        }
-
-        const discountProduct = reward.discount_line_product_id;
-        const details = discountProduct.getTaxDetails({
-            overridedValues: {
-                price: -paid,
-                tax_ids: [],
-                special_mode: "total_included",
-            },
-        });
-        const priceUnit = details.raw_total_included;
-
-        this.models["pos.order.line"].create({
-            product_id: discountProduct,
-            qty: 1,
-            price_unit: priceUnit,
-            price_type: "manual",
-            tax_ids: [],
-            is_reward_line: true,
-            reward_id: reward,
-            card_id: card,
-            points_cost: reward.clear_wallet ? balance : paid / reward.discount,
-            order_id: this,
-        });
     },
     /**
      * Apply a code and add it to the order's applied_codes
@@ -212,6 +150,15 @@ patch(PosOrder.prototype, {
             };
         }
         const program = card?.program_id || rule?.program_id;
+        if (program?.is_payment_program) {
+            return {
+                success: false,
+                program_id: null,
+                rejection_message: _t(
+                    "Gift cards and eWallets are payment methods: use them on the payment screen."
+                ),
+            };
+        }
         if (program && !this.isProgramPricelistValid(program)) {
             return {
                 success: false,
@@ -230,15 +177,9 @@ patch(PosOrder.prototype, {
             this.partner_id = card.partner_id;
         }
 
-        if (card?.program_id?.is_payment_program) {
-            this.active_payment_programs = [
-                ...this.active_payment_programs,
-                { reward_id: card.program_id.reward_ids[0].id, card_id: card.id },
-            ];
-        }
         this.applied_codes = [...this.applied_codes, appliedCode];
 
-        if (card?.program_id && !card.program_id.is_payment_program) {
+        if (card?.program_id) {
             this._autoClaimSingleProductReward(card.program_id);
         }
         return { success: true, program_id: program, rejection_message: "" };
@@ -388,21 +329,6 @@ patch(PosOrder.prototype, {
                     this.recomputeReward(reward, qty, reward_product_id);
                 }
             }
-
-            const paymentPrograms = this.active_payment_programs.filter(
-                (entry) =>
-                    this.models["loyalty.reward"].get(entry.reward_id)?.discount_line_product_id
-            );
-            if (paymentPrograms.length !== this.active_payment_programs.length) {
-                this.active_payment_programs = paymentPrograms;
-            }
-            for (const { reward_id, card_id, amount } of paymentPrograms) {
-                this.applyPaymentProgram(
-                    this.models["loyalty.reward"].get(reward_id),
-                    this.models["loyalty.card"].get(card_id),
-                    amount
-                );
-            }
         } finally {
             this._recomputingRewards = false;
         }
@@ -431,10 +357,9 @@ patch(PosOrder.prototype, {
     },
     /**
      * Drop every reward/program bound to a specific customer (nominative: loyalty &
-     * eWallet). Called when the order's partner changes so rewards earned/spent by the
-     * previous partner don't linger. Gift cards are code-based, not partner-bound, so
-     * their payments are kept. The caller recomputes rewards afterwards, which only
-     * rebuilds what the new partner is entitled to (nominative programs are never
+     * eWallet top-ups). Called when the order's partner changes so rewards earned/spent by
+     * the previous partner don't linger. The caller recomputes rewards afterwards, which
+     * only rebuilds what the new partner is entitled to (nominative programs are never
      * auto-applied).
      */
     removeNominativeRewards() {
@@ -446,10 +371,6 @@ patch(PosOrder.prototype, {
             line.delete();
         }
         this.active_rewards = this.active_rewards.filter(
-            (entry) =>
-                !this.models["loyalty.reward"].get(entry.reward_id)?.program_id?.is_nominative
-        );
-        this.active_payment_programs = this.active_payment_programs.filter(
             (entry) =>
                 !this.models["loyalty.reward"].get(entry.reward_id)?.program_id?.is_nominative
         );
@@ -486,9 +407,6 @@ patch(PosOrder.prototype, {
             this.active_rewards = this.active_rewards.filter(
                 (entry) => entry.reward_id !== reward?.id
             );
-            this.active_payment_programs = this.active_payment_programs.filter(
-                (entry) => entry.reward_id !== reward?.id || (card && entry.card_id !== card.id)
-            );
             const programId = reward?.program_id?.id;
             if (programId && !this.disabled_program_ids.includes(programId)) {
                 this.disabled_program_ids = [...this.disabled_program_ids, programId];
@@ -505,5 +423,77 @@ patch(PosOrder.prototype, {
     setPricelist(pricelist) {
         super.setPricelist(pricelist);
         this.recomputeRewards();
+    },
+    /**
+     * A gift card or eWallet payment line debits the card given in `args.loyalty_card_id`, so it
+     * pays at most what the card has left. On a refund, it credits back at most what the card
+     * paid on the refunded order (`args.refundedAmount`).
+     */
+    addPaymentline(paymentMethod, args = {}) {
+        const card = args.loyalty_card_id;
+        if (!paymentMethod.isLoyaltyCardPayment || !card) {
+            return super.addPaymentline(...arguments);
+        }
+        const available = this.getLoyaltyCardAvailableAmount(card);
+        if (!this.isRefund && !this.currency.isPositive(available)) {
+            return {
+                status: false,
+                data: _t("The card %s has no balance left.", card.code),
+                size: "sm",
+            };
+        }
+        const result = super.addPaymentline(...arguments);
+        if (result.status) {
+            const line = result.data;
+            line.loyalty_card_id = card;
+            line.setAmount(
+                this.isRefund
+                    ? Math.max(line.amount, -(args.refundedAmount ?? Infinity))
+                    : Math.min(line.amount, available)
+            );
+        }
+        return result;
+    },
+    /**
+     * The balance of the card that this order doesn't spend yet.
+     * @param {object} card - the loyalty.card record
+     * @returns {number}
+     */
+    getLoyaltyCardAvailableAmount(card) {
+        const spent = this.payment_ids
+            .filter((payment) => payment.loyalty_card_id?.id === card.id && payment.amount > 0)
+            .reduce((total, payment) => total + payment.amount, 0);
+        return card.points - spent;
+    },
+    /**
+     * Why the gift card and eWallet payment lines can't pay this order, if they can't.
+     * mirror of *models/loyalty_card.py* LoyaltyCard._get_pos_payment_error
+     * @returns {string} the error message, or "" when the payment lines are valid
+     */
+    getLoyaltyCardPaymentError() {
+        const cardPayments = this.payment_ids.filter(
+            (payment) => payment.payment_method_id.isLoyaltyCardPayment
+        );
+        const paymentWithoutCard = cardPayments.find((payment) => !payment.loyalty_card_id);
+        if (paymentWithoutCard) {
+            return _t(
+                "Select the card of the %s payment.",
+                paymentWithoutCard.payment_method_id.name
+            );
+        }
+        for (const card of new Set(cardPayments.map((payment) => payment.loyalty_card_id))) {
+            if (card.isExpired()) {
+                return _t("The card %s has expired.", card.code);
+            }
+            if (this.currency.isNegative(this.getLoyaltyCardAvailableAmount(card))) {
+                return _t("The card %s can't pay more than its balance.", card.code);
+            }
+        }
+        // The change is given in cash, never from a card
+        const paidByCard = cardPayments.reduce((total, payment) => total + payment.amount, 0);
+        if (this.currency.comp(Math.abs(paidByCard), Math.abs(this.priceIncl)) > 0) {
+            return _t("Gift cards and eWallets can't pay more than the order total.");
+        }
+        return "";
     },
 });

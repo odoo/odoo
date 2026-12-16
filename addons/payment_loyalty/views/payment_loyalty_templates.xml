@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="gift_card_inline_form">
+        <div class="mt-2">
+            <input
+                name="o_gift_card_code"
+                type="text"
+                placeholder="Gift card code"
+                autocomplete="off"
+                class="form-control"
+            />
+        </div>
+    </template>
+
+    <template id="ewallet_inline_form">
+        <t t-set="ewallets_sudo" t-value="provider_sudo._get_spendable_ewallets(partner_id, currency.id)"/>
+        <div class="mt-2">
+            <t t-if="len(ewallets_sudo) == 1">
+                <input name="o_ewallet_id" type="hidden" t-att-value="ewallets_sudo.id"/>
+                <t t-call="payment_loyalty.ewallet_label">
+                    <t t-set="ewallet_sudo" t-value="ewallets_sudo"/>
+                </t>
+            </t>
+            <t t-else="">
+                <div t-foreach="ewallets_sudo" t-as="ewallet_sudo" class="form-check">
+                    <input
+                        name="o_ewallet_id"
+                        type="radio"
+                        t-att-id="'o_ewallet_%s' % ewallet_sudo.id"
+                        t-att-value="ewallet_sudo.id"
+                        t-att-checked="ewallet_sudo_first"
+                        class="form-check-input"
+                    />
+                    <label
+                        t-att-for="'o_ewallet_%s' % ewallet_sudo.id"
+                        class="form-check-label w-100"
+                    >
+                        <t t-call="payment_loyalty.ewallet_label"/>
+                    </label>
+                </div>
+            </t>
+        </div>
+    </template>
+
+    <template id="ewallet_label">
+        <div class="d-flex justify-content-between gap-2">
+            <span>
+                <t t-out="ewallet_sudo.program_id.name"/>
+                <span
+                    class="text-muted small"
+                    t-out="ewallet_sudo.code[-4:].rjust(14, '&#8902;')"
+                />
+            </span>
+            <span t-out="currency.format(amount=ewallet_sudo._get_available_amount())"/>
+        </div>
+    </template>
+
+    <template id="payment_method_form" inherit_id="payment.method_form">
+        <xpath expr="//t[@t-set='hide_secured_by']" position="attributes">
+            <attribute
+                name="t-value"
+                separator=" "
+                add="or provider_sudo.code in ('gift_card', 'ewallet')"
+            />
+        </xpath>
+    </template>
+
+</odoo>

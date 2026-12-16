@@ -5,10 +5,7 @@ import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import * as Chrome from "@point_of_sale/../tests/pos/tours/utils/chrome_util";
 import * as PartnerList from "@point_of_sale/../tests/pos/tours/utils/partner_list_util";
 import * as PaymentScreen from "@point_of_sale/../tests/pos/tours/utils/payment_screen_util";
-import * as Numpad from "@point_of_sale/../tests/generic_helpers/numpad_util";
-import * as Order from "@point_of_sale/../tests/generic_helpers/order_widget_util";
 import * as FeedbackScreen from "@point_of_sale/../tests/pos/tours/utils/feedback_screen_util";
-import { negateStep } from "@point_of_sale/../tests/generic_helpers/utils";
 import { registry } from "@web/core/registry";
 
 registry.category("web_tour.tours").add("EWalletProgramTour1", {
@@ -30,32 +27,6 @@ registry.category("web_tour.tours").add("EWalletProgramTour1", {
             ProductScreen.addOrderline("Top-up eWallet", "1", "10"),
             PosLoyalty.orderTotalIs("10.00"),
             PosLoyalty.finalizeOrder("Cash", "10"),
-
-            // Check numpad visibility when clicking on eWallet orderline
-            ProductScreen.addOrderline("Whiteboard Pen"),
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("AAAAAAA"),
-            PosLoyalty.eWalletButtonState({
-                highlighted: true,
-                text: getEWalletText("Pay"),
-                click: true,
-            }),
-            PosLoyalty.orderTotalIs("0.00"),
-            ...ProductScreen.clickLine("eWallet"),
-            Numpad.isVisible(),
-            ...Order.hasLine({
-                withClass: ".selected",
-                run: "click",
-                productName: "eWallet",
-                quantity: "1.0",
-            }),
-            negateStep(Numpad.isVisible()),
-            {
-                content: "Click Current Balance line in orderline",
-                trigger: ".orderline li:contains(Current Balance:)",
-                run: "click",
-            },
-            Numpad.isVisible(),
         ].flat(),
 });
 
@@ -65,57 +36,37 @@ registry.category("web_tour.tours").add("EWalletProgramTour2", {
         [
             Chrome.startPoS(),
             ProductScreen.addOrderline("Whiteboard Pen", "2", "6", "12.00"),
-            PosLoyalty.eWalletButtonState({ highlighted: false }),
             ProductScreen.clickPartnerButton(),
             ProductScreen.clickCustomer("AAAAAAA"),
-            PosLoyalty.eWalletButtonState({
-                highlighted: true,
-                text: getEWalletText("Pay"),
-                click: true,
-            }),
-            PosLoyalty.orderTotalIs("0.00"),
-            PosLoyalty.finalizeOrder("Cash", "0"),
+            ProductScreen.clickPayButton(),
+            PaymentScreen.clickPaymentMethod("eWallet"),
+            PosLoyalty.useLoyaltyCardWithBalance("50.00"),
+            PaymentScreen.selectedPaymentlineHas("eWallet", "12.00"),
+            PosLoyalty.validatePayment(),
 
             // Consume partner_bbb's full eWallet.
             ProductScreen.clickPartnerButton(),
             ProductScreen.clickCustomer("BBBBBBB"),
-            PosLoyalty.eWalletButtonState({ highlighted: false }),
             ProductScreen.addOrderline("Desk Pad", "6", "6", "36.00"),
-            PosLoyalty.eWalletButtonState({
-                highlighted: true,
-                text: getEWalletText("Pay"),
-                click: true,
-            }),
-            PosLoyalty.eWalletButtonState({ highlighted: false }),
-            PosLoyalty.orderTotalIs("26.00"),
-            PosLoyalty.finalizeOrder("Cash", "26"),
+            ProductScreen.clickPayButton(),
+            PaymentScreen.clickPaymentMethod("eWallet"),
+            PosLoyalty.useLoyaltyCardWithBalance("10.00"),
+            PaymentScreen.selectedPaymentlineHas("eWallet", "10.00"),
+            PaymentScreen.clickPaymentMethod("Cash"),
+            PaymentScreen.selectedPaymentlineHas("Cash", "26.00"),
+            PosLoyalty.validatePayment(),
 
-            // Switching partners should work.
+            // The eWallet of another customer pays through Choose Customer.
             ProductScreen.clickPartnerButton(),
             ProductScreen.clickCustomer("BBBBBBB"),
             ProductScreen.addOrderline("Desk Pad", "2", "19", "38.00"),
-            PosLoyalty.eWalletButtonState({ highlighted: false }),
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("AAAAAAA"),
-            PosLoyalty.eWalletButtonState({
-                highlighted: true,
-                text: getEWalletText("Pay"),
-                click: true,
-            }),
-            PosLoyalty.orderTotalIs("0.00"),
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("BBBBBBB"),
-            PosLoyalty.eWalletButtonState({ highlighted: false }),
-            PosLoyalty.orderTotalIs("38.00"),
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("AAAAAAA"),
-            PosLoyalty.eWalletButtonState({
-                highlighted: true,
-                text: getEWalletText("Pay"),
-                click: true,
-            }),
-            PosLoyalty.orderTotalIs("0.00"),
-            PosLoyalty.finalizeOrder("Cash", "0"),
+            ProductScreen.clickPayButton(),
+            PaymentScreen.clickPaymentMethod("eWallet"),
+            PosLoyalty.chooseCustomerOfLoyaltyCards("AAAAAAA"),
+            PosLoyalty.useLoyaltyCardWithBalance("38.00"),
+            PaymentScreen.selectedPaymentlineHas("eWallet", "38.00"),
+            PosLoyalty.paymentScreenCustomerIs("BBBBBBB"),
+            PosLoyalty.validatePayment(),
 
             // Refund with eWallet.
             // - Make an order to refund.
@@ -149,15 +100,14 @@ registry.category("web_tour.tours").add("PosLoyaltyPointsEwallet", {
             Dialog.confirm("Open Register"),
             ProductScreen.clickPartnerButton(),
             ProductScreen.clickCustomer("AAAA"),
-            PosLoyalty.eWalletButtonState({ highlighted: false }),
             ProductScreen.addOrderline("product_a", "1"),
-            PosLoyalty.eWalletButtonState({
-                highlighted: true,
-                text: getEWalletText("Pay"),
-                click: true,
-            }),
             PosLoyalty.pointsAwardedAre("100"),
-            PosLoyalty.finalizeOrder("Cash", "90.00"),
+            ProductScreen.clickPayButton(),
+            PaymentScreen.clickPaymentMethod("eWallet"),
+            PosLoyalty.useLoyaltyCardWithBalance("10.00"),
+            PaymentScreen.clickPaymentMethod("Cash"),
+            PaymentScreen.selectedPaymentlineHas("Cash", "90.00"),
+            PosLoyalty.validatePayment(),
         ].flat(),
 });
 
@@ -173,16 +123,13 @@ registry.category("web_tour.tours").add("EWalletLoyaltyHistory", {
             PosLoyalty.finalizeOrder("Cash", "50"),
 
             ProductScreen.addOrderline("Whiteboard Pen", "2", "6", "12.00"),
-            PosLoyalty.eWalletButtonState({ highlighted: false }),
             ProductScreen.clickPartnerButton(),
             ProductScreen.clickCustomer("AAAAAAA"),
-            PosLoyalty.eWalletButtonState({
-                highlighted: true,
-                text: getEWalletText("Pay"),
-                click: true,
-            }),
-            PosLoyalty.orderTotalIs("0.00"),
-            PosLoyalty.finalizeOrder("Cash", "0"),
+            ProductScreen.clickPayButton(),
+            PaymentScreen.clickPaymentMethod("eWallet"),
+            PosLoyalty.useLoyaltyCardWithBalance("50.00"),
+            PaymentScreen.selectedPaymentlineHas("eWallet", "12.00"),
+            PosLoyalty.validatePayment(),
         ].flat(),
 });
 

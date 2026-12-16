@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_loyalty.LoyaltyCardPaymentPopup">
+        <Dialog title="this.title" size="'md'">
+            <div class="d-flex gap-2">
+                <input name="loyalty_card_code"
+                    class="form-control form-control-lg"
+                    type="text"
+                    autocomplete="off"
+                    t-model.proxy="this.state.code"
+                    t-ref="this.inputRef"
+                    t-on-keydown="this.onKeydownCode"
+                    t-att-placeholder="this.codePlaceholder"/>
+                <button name="apply_loyalty_card_code" class="btn btn-primary btn-lg" t-on-click="this.onApply" t-att-disabled="this.state.loading">
+                    Apply
+                </button>
+            </div>
+            <div t-if="this.isEWallet" class="mt-3">
+                <button name="choose_customer" class="btn btn-secondary btn-lg" t-on-click="this.onChooseCustomer" t-att-disabled="this.state.loading">
+                    Choose Customer
+                </button>
+                <table t-if="this.state.cards.length" class="table mt-3 mb-0">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th class="text-end">Balance</th>
+                            <th>Expiration</th>
+                            <th/>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="this.state.cards" t-as="card" t-key="card.id" class="align-middle">
+                            <td t-out="card.code"/>
+                            <td class="text-end" t-out="this.pos.formatCurrency(card.points)"/>
+                            <td t-out="this.formatExpirationDate(card)"/>
+                            <td class="text-end">
+                                <button name="use_loyalty_card" class="btn btn-primary" t-on-click="() => this.use(card)">
+                                    Use
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div t-if="this.state.error" class="alert alert-danger mt-3 mb-0" role="alert" t-out="this.state.error"/>
+            <t t-set-slot="footer">
+                <button name="discard" class="btn btn-secondary" t-on-click="() => this.props.close()">
+                    Discard
+                </button>
+            </t>
+        </Dialog>
+    </t>
+</templates>
