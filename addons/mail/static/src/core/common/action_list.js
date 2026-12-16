@@ -39,7 +39,8 @@ import { computedShallowEqual } from "@mail/utils/common/signal";
  * Where the panels of the actions of an ActionList are shown: either one container for all the
  * actions of the list, or a function picking it per action. Returning nothing falls back to the
  * default: a dropdown for a more-action or a menu (@see PanelDefinition), otherwise the panel of
- * the owner. Only the function is passed on to the dropdown of a more-action, like for @see
+ * the component using the actions. Only the function is passed on to the dropdown of a
+ * more-action, like for @see
  * ActionComponent.
  *
  * @typedef {import("@mail/core/common/action").PanelContainer} PanelContainer
