@@ -3,7 +3,7 @@
     'name': 'China - Accounting',
     'icon': '/account/static/description/l10n.png',
     'countries': ['cn'],
-    'version': '1.8',
+    'version': '1.9',
     'category': 'Accounting/Localizations/Account Charts',
     'author': 'openerp-china',
     'maintainer': 'jeff@osbzr.com',
