@@ -1707,15 +1707,15 @@ class DiscussChannel(models.Model):
 
     # web push: DiscussChannel._notify_thread_by_web_push
     # -> MailThread._notify_thread_by_web_push
-    #   -> _notify_get_recipients_for_extra_notifications
+    #   -> _notify_get_recipients_for_push
     #   -> DiscussChannel._notify_by_web_push_prepare_payload
     #     -> MailThread._notify_by_web_push_prepare_payload -> _notify_by_push_get_body
     # mail_mobile's OCN payload calls _notify_by_push_get_body too.
     def _notify_by_push_get_body(self, *args, **kwargs):
         return MailThread._notify_by_push_get_body(self, *args, **kwargs)
 
-    def _notify_get_recipients_for_extra_notifications(self, *args, **kwargs):
-        return MailThread._notify_get_recipients_for_extra_notifications(self, *args, **kwargs)
+    def _notify_get_recipients_for_push(self, *args, **kwargs):
+        return MailThread._notify_get_recipients_for_push(self, *args, **kwargs)
 
     # access: ThreadController._get_thread_with_access and
     # mail.message._get_with_access call _get_thread_with_access on the thread
