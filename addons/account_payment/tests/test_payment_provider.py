@@ -50,3 +50,26 @@ class TestPaymentProvider(AccountPaymentCommon):
             self.company.id, self.partner.id, self.amount,
         )
         self.assertNotIn(self.provider, available_providers)
+
+    def test_no_payment_method_line_for_provider_without_journal(self):
+        """A provider of a company without bank journal must not get a payment method line."""
+        company = self.env['res.company'].create({'name': 'Company Without Bank'})
+        with self.mocked_get_payment_method_information():
+            provider = self.dummy_provider.copy({'company_id': company.id})
+            self.assertFalse(provider.journal_id)
+            self.assertFalse(self.env['account.payment.method.line'].search([
+                ('payment_provider_id', '=', provider.id),
+            ]))
+
+    def test_payment_method_line_ignores_lines_without_outstanding_account(self):
+        """A new payment method line must not copy an empty outstanding account from another line."""
+        with self.mocked_get_payment_method_information():
+            self.env['account.payment.method.line'].create({
+                'payment_method_id': self.dummy_provider_method.id,
+                'sequence': 1,
+            })
+            provider = self.dummy_provider.copy()
+            self.assertTrue(provider.journal_id)
+            self.assertTrue(self.env['account.payment.method.line'].search([
+                ('payment_provider_id', '=', provider.id),
+            ]).payment_account_id)

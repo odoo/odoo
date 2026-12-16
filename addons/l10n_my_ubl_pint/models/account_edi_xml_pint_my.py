@@ -16,6 +16,14 @@ class AccountEdiXmlPint_My(models.AbstractModel):
         # EXTENDS account_edi_ubl_cii
         return f"{invoice.name.replace('/', '_')}_pint_my.xml"
 
+    def _export_invoice(self, invoice):
+        # EXTENDS account.edi.xml.ubl_bis3
+        # Use the export built on the PINT layer (account.edi.ubl_pint_my) by default,
+        # unless the 'l10n_my_ubl_pint.use_pint' param is set to False (BIS 3 based export).
+        if self.env['ir.config_parameter'].sudo().get_bool('l10n_my_ubl_pint.use_pint', True):
+            return self.env['account.edi.ubl_pint_my']._export_invoice(invoice)
+        return super()._export_invoice(invoice)
+
     # -------------------------------------------------------------------------
     # EXPORT: Templates
     # -------------------------------------------------------------------------
@@ -72,10 +80,12 @@ class AccountEdiXmlPint_My(models.AbstractModel):
         commercial_partner = partner.commercial_partner_id
 
         if commercial_partner.country_code == 'MY':
+            # [ibr-sr-70] The SST registration number is the TAX identifier (ibt-031/ibt-048), under the 'VAT' scheme,
+            # since the TIN already takes the only other tax scheme allowed for the seller (ibt-032).
             vals['party_node']['cac:PartyTaxScheme'] = [{
                 'cbc:CompanyID': {'_text': commercial_partner.sst_registration_number or 'NA'},
                 'cac:TaxScheme': {
-                    'cbc:ID': {'_text': 'NOT_EU_VAT'},
+                    'cbc:ID': {'_text': 'VAT'},
                 },
             }]
 
@@ -127,6 +137,10 @@ class AccountEdiXmlPint_My(models.AbstractModel):
         # unless invoicing for a service.
         constraints.pop('tax_on_line', '')
         constraints.pop('cen_en16931_tax_line', '')
+
+        # The SST registration number is under the 'VAT' scheme but has no country code prefix (no BR-CO-09 in PINT).
+        constraints.pop('cen_en16931_supplier_vat_country_code', '')
+        constraints.pop('cen_en16931_customer_vat_country_code', '')
 
         return constraints
 

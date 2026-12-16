@@ -754,7 +754,16 @@ export class LinkPlugin extends Plugin {
                 this.linkInDocument.parentElement.isContentEditable &&
                 !this.dependencies.delete.isUnremovable(this.linkInDocument),
             canUpload: this.config.allowFile,
-            onUpload: this.config.onAttachmentChange,
+            onUpload: (attachment) => {
+                const { id, resId, fieldName } = this.config.getRecordInfo?.() || {};
+                this.services["pending_attachment_service"]?.addPendingAttachments(
+                    id,
+                    [attachment.id],
+                    !resId,
+                    fieldName
+                );
+                this.config.onAttachmentChange?.(attachment);
+            },
             type: this.type || "",
             LinkPopoverState: this.LinkPopoverState,
             showReplaceTitleBanner: this.newlyInsertedLinks.has(linkElement),

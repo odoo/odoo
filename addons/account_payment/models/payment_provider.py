@@ -51,7 +51,7 @@ class PaymentProvider(models.Model):
         if not self.journal_id:
             if pay_method_line:
                 pay_method_line.unlink()
-                return
+            return
 
         if not pay_method_line:
             pay_method_line = self.env['account.payment.method.line'].search(
@@ -79,6 +79,7 @@ class PaymentProvider(models.Model):
                 [
                     *self.env['account.payment.method.line']._check_company_domain(self.company_id),
                     ('code', '=', self._get_code()),
+                    ('payment_account_id', '!=', False),
                 ],
                 limit=1,
             )

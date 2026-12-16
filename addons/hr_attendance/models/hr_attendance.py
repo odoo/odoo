@@ -334,11 +334,7 @@ class HrAttendance(models.Model):
         all_attendances = (self | self.env['hr.attendance'].search(attendance_domain)).filtered_domain([('check_out', '!=', False)])
         if not all_attendances:
             return
-        all_overtime_lines = all_attendances.linked_overtime_ids
-        manual_overtimes = set(all_overtime_lines.filtered(
-            lambda l: l.manual_duration != l.duration or l.status == 'to_approve'
-        ).mapped(lambda l: (l.attendance_id.id, l.date)))
-        all_overtime_lines.unlink()
+        all_attendances.linked_overtime_ids.unlink()
 
         # An attendance crossing midnight shares a day with attendances outside
         # the domain, they are needed to compute that day but keep their overtimes
@@ -385,10 +381,7 @@ class HrAttendance(models.Model):
         for ruleset, ruleset_attendances in attendances_by_ruleset.items():
             attendances_dates = list(chain(*ruleset_attendances._get_dates().values()))
             overtime_vals_list.extend([
-                {
-                    **val,
-                    'status': 'to_approve'
-                } if (val['attendance_id'], val['date']) in manual_overtimes else val
+                val
                 for val in ruleset.rule_ids._generate_overtime_vals(min(attendances_dates), max(attendances_dates), ruleset_attendances, schedules_intervals_by_employee)
                 if val['attendance_id'] in recomputed_attendance_ids
             ])
