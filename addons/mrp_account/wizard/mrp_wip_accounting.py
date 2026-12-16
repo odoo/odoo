@@ -96,19 +96,20 @@ class MrpAccountWipAccounting(models.TransientModel):
             for mo in productions
             if mo.qty_producing and mo.extra_cost
         )
+        orders_list = productions.mapped('name') or _("Manual Entry")
         return [
             *[Command.create({
-                'label': self.env._("WIP - Component Value"),
+                'label': self.env._("WIP - Component Value - %(orders_list)s", orders_list=orders_list),
                 'credit': value,
                 'account_id': account.id,
             }) for account, value in compo_value_by_account.items()],
             Command.create({
-                'label': _("WIP - Overhead"),
+                'label': self.env._("WIP - Overhead - %(orders_list)s", orders_list=orders_list),
                 'credit': overhead_value + extra_cost_value,
                 'account_id': self._get_overhead_account(),
             }),
             Command.create({
-                'label': _("Manufacturing WIP - %(orders_list)s", orders_list=productions.mapped('name') or _("Manual Entry")),
+                'label': self.env._("Manufacturing WIP - %(orders_list)s", orders_list=orders_list),
                 'debit': sum_compo_value + overhead_value + extra_cost_value,
                 'account_id': self.env.company.account_production_wip_account_id.id,
             })
