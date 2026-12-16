@@ -459,7 +459,8 @@ class HrTimeRule(models.Model):
             calendars for the ``'schedule'`` and ``'public_leave'`` keys
         :return: ``{key: {employee: Intervals}}`` with keys ``'schedule'`` (planned attendances),
             ``'public_leave'`` (global leaves of the calendar), ``'leave'`` (absence leaves of the
-            employee) and ``'fully_flexible'`` (version periods with a fully flexible calendar)
+            employee), ``'flexible'`` (version periods with a flexible calendar) and
+            ``'fully_flexible'`` (version periods with a fully flexible calendar)
         :rtype: dict
         """
         version_periods_by_employee = employees.sudo()._get_version_periods(
@@ -469,6 +470,7 @@ class HrTimeRule(models.Model):
             'schedule':       defaultdict(Intervals),
             'leave':          defaultdict(Intervals),
             'public_leave':   defaultdict(Intervals),
+            'flexible':       defaultdict(Intervals),
             'fully_flexible': defaultdict(Intervals),
         }
         empty_resource = self.env['resource.resource']
@@ -485,6 +487,8 @@ class HrTimeRule(models.Model):
                 p_dt_end = datetime.combine(p_stop + timedelta(days=1), time.min, tzinfo=tz)
                 period = Intervals([(p_dt_start.replace(tzinfo=None), p_dt_end.replace(tzinfo=None), version)])
 
+                if version._is_flexible():
+                    result['flexible'][emp] |= period
                 if version._is_fully_flexible():
                     # mark the employee as fully flexible for this period
                     result['fully_flexible'][emp] |= period
@@ -1194,13 +1198,15 @@ class HrTimeRule(models.Model):
 
         # base schedule for schedule-aware interval splitting (e.g. multi-day absence leaves).
         # mirrors _get_durations: by default compute_leaves=True subtracts public holidays,
-        # but leave types with include_public_holidays_in_duration=True keep them.
+        # but leave types with include_public_holidays_in_duration=True keep them, and so does
+        # an undefined schedule, which has no expected days for them to apply on
         base_work = work_intervals_by_calendar.get(False) or next(iter(work_intervals_by_calendar.values()), {})
         base_raw_sched = base_work.get('schedule', defaultdict(Intervals))
         base_public_leave = base_work.get('public_leave', defaultdict(Intervals))
+        base_flexible = base_work.get('flexible', defaultdict(Intervals))
         base_sched_no_ph = defaultdict(Intervals)
         for emp in employees:
-            base_sched_no_ph[emp] = base_raw_sched[emp] - base_public_leave[emp]
+            base_sched_no_ph[emp] = base_raw_sched[emp] - (base_public_leave[emp] - base_flexible[emp])
 
         # pipeline: (start, stop, current_wet, source, classifying_rule, alloc_acc)
         # classifying_rule=None means the interval is still in its original state.
