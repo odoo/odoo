@@ -1893,7 +1893,7 @@ class ProductTemplate(models.Model):
         if query_params:
             url = url._replace(query=urlencode(query_params, doseq=True))
 
-        return url.geturl()
+        return self.env["ir.http"]._url_for(url.geturl()) if request else url.geturl()
 
     def _can_be_added_to_comparison(self):
         self.ensure_one()
