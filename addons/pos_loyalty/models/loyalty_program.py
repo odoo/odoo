@@ -36,7 +36,7 @@ class LoyaltyProgram(models.Model):
             'name', 'trigger', 'applies_on', 'program_type', 'pricelist_ids', 'date_from',
             'date_to', 'limit_usage', 'max_usage', 'total_order_count', 'is_nominative',
             'portal_visible', 'portal_point_name', 'trigger_product_ids', 'rule_ids', 'reward_ids',
-            'is_payment_program'
+            'is_payment_program', 'expire_after',
         ]
 
     @api.model

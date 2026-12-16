@@ -73,9 +73,12 @@ class LoyaltyCard(models.Model):
             vals[0]['_has_source_order'] = card._has_source_order()
         return {'loyalty.card': vals}
 
-    def _get_or_create_pos_card(self, program, partner_id=False, code=False, expiration_date=False, source_order=False):
+    def _get_or_create_pos_card(self, program, partner_id=False, code=False, expiration_date=None, source_order=False):
         """
         Get, or create if needed, the loyalty card a POS funding line targets.
+
+        :param expiration_date: the date set by the cashier, False for no expiration, None for
+            the program's default
         """
         LoyaltyCard = self.env['loyalty.card'].with_context(action_no_send_mail=True).sudo()
         if program.is_nominative:
@@ -95,8 +98,11 @@ class LoyaltyCard(models.Model):
             'program_id': program.id,
             'partner_id': partner_id,
             'points': 0,
-            'expiration_date': expiration_date or program.date_to or False,
         }
+        if expiration_date is not None:
+            vals['expiration_date'] = expiration_date or False
+        elif program.program_type != 'gift_card':  # gift cards get their default at creation
+            vals['expiration_date'] = program.date_to or False
         if code:
             vals['code'] = code
         if source_order:
