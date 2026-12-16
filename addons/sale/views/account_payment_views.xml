@@ -7,11 +7,9 @@
         <field name="priority">100</field>
         <field name="arch" type="xml">
             <form string="Pay">
-                <!-- Their default values are needed to offer the journals of the order -->
+                <!-- The journals and currency offered depend on them; company_id is computed from
+                the journal, so its default is only applied if in the view -->
                 <field name="company_id" invisible="1"/>
-                <field name="partner_id" invisible="1"/>
-                <field name="partner_type" invisible="1"/>
-                <field name="payment_type" invisible="1"/>
                 <field name="sale_order_id" invisible="1"/>
                 <group>
                     <group>
@@ -31,6 +29,7 @@
                         <label for="amount"/>
                         <div name="amount_div" class="d-flex align-items-center gap-1">
                             <field name="amount"/>
+                            <field name="currency_id" invisible="1"/> <!-- formats the amount for all users -->
                             <field
                                 name="currency_id"
                                 options="{'no_create': True, 'no_open': True}"

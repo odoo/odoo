@@ -3,7 +3,6 @@
 
 import json
 import math
-from collections import defaultdict
 from datetime import timedelta
 from itertools import groupby
 
@@ -425,7 +424,7 @@ class SaleOrder(models.Model):
     amount_paid = fields.Float(
         string="Amount Paid",
         help="Sum of the online payments in the state 'done' or 'authorized', and of the payments"
-        " registered on this order or on its invoices.",
+        " registered on this order.",
         compute="_compute_amount_paid",
         compute_sudo=True,
     )
@@ -829,13 +828,6 @@ class SaleOrder(models.Model):
             order.invoice_ids = invoices
             order.invoice_count = len(invoices)
 
-    @api.depends(
-        "payment_ids.state",
-        "transaction_ids.payment_id.state",
-        "transaction_ids.child_transaction_ids.payment_id.state",
-        "order_line.invoice_lines.move_id.amount_residual",
-        "order_line.invoice_lines.move_id.matched_payment_ids.state",
-    )
     def _compute_payment_count(self):
         for order in self:
             order.payment_count = len(order._get_payments())
@@ -955,177 +947,54 @@ class SaleOrder(models.Model):
             )
             trans.has_authorized_transaction_ids = bool(trans.authorized_transaction_ids)
 
-    @api.depends(
-        "transaction_ids.state",
-        "transaction_ids.amount",
-        "transaction_ids.child_transaction_ids.state",
-        "payment_ids.payment_type",
-        "payment_ids.state",
-        "payment_ids.amount",
-        "payment_ids.currency_id",
-        "payment_ids.date",
-        "order_line.invoice_lines.move_id.amount_total",
-        "order_line.invoice_lines.move_id.amount_residual",
-        "order_line.invoice_lines.move_id.matched_payment_ids.state",
-    )
+    @api.depends("transaction_ids.state", "transaction_ids.amount", "payment_ids.state")
     def _compute_amount_paid(self):
-        """Sum of the transactions and payments of the order and its invoices, minus refunds."""
+        """Sum of the online transactions and of the payments registered on the order."""
         for order in self:
-            transactions = order._get_transactions_and_refunds()
-            order_payments = order.payment_ids.filtered(
-                lambda payment: (
-                    payment.state in ("paid", "reconciled")
-                    and payment.payment_transaction_id not in transactions
-                )
-            )
             order.amount_paid = order.currency_id.round(
-                sum(tx.amount for tx in transactions if tx.state in ("authorized", "done"))
+                sum(
+                    tx.amount
+                    for tx in order.transaction_ids
+                    if tx.state in ("authorized", "done")
+                )
                 + sum(
                     payment.currency_id._convert(
-                        payment.amount if payment.payment_type == "inbound" else -payment.amount,
+                        payment.amount,
                         order.currency_id,
-                        order.company_id,
-                        payment.date,
+                        company=order.company_id,
+                        date=payment.date,
                     )
-                    for payment in order_payments
-                )
-                + sum(
-                    amount
-                    for _invoice, payment, amount in order._get_amounts_received_on_invoices()
-                    if payment not in order.payment_ids
+                    for payment in order.payment_ids
+                    if payment.state in ("paid", "reconciled")
                 )
             )
 
-    @api.depends(
-        "amount_total",
-        "amount_paid",
-        "amount_invoiced",
-        "transaction_ids.invoice_ids",
-        "order_line.invoice_lines.move_id.matched_payment_ids",
-        "order_line.invoice_lines.move_id.amount_total",
-        "order_line.invoice_lines.move_id.amount_residual",
-    )
+    @api.depends("amount_total", "amount_paid", "amount_invoiced", "transaction_ids.invoice_ids")
     def _compute_amount_unpaid(self):
         for order in self:
             online_transactions = order.transaction_ids.filtered(
                 lambda tx: tx.state in {"authorized", "done"}
             )
-            # A payment without journal entry is linked to its invoice, but not its transaction
-            online_payments_invoices = (
-                online_transactions.invoice_ids | online_transactions.payment_id.invoice_ids
+            online_payments_invoices = online_transactions.invoice_ids
+            offline_invoice_lines = order.order_line.invoice_lines.filtered(
+                lambda line: (
+                    line.parent_state in {"draft", "posted"}
+                    and line.move_id not in online_payments_invoices
+                )
             )
-            # An online refund is already deducted from the paid amount, so its credit note must not
-            # be deducted from the invoiced amount too
-            if any(
-                tx.operation == "refund" and tx.state == "done"
-                for tx in order._get_transactions_and_refunds()
-            ):
-                online_payments_invoices |= online_payments_invoices.reversal_move_ids
-            invoiced_amounts = order._get_invoiced_amount_by_invoice()
             offline_invoice_amount = sum(
-                amount
-                for invoice, amount in invoiced_amounts.items()
-                if invoice not in online_payments_invoices
+                math.copysign(line.price_total, -line.balance) for line in offline_invoice_lines
             )
-            received_amounts = defaultdict(float)
-            for invoice, _payment, amount in order._get_amounts_received_on_invoices():
-                received_amounts[invoice] += amount
-            # What was paid above the amount of an invoice is not used by it
-            offline_invoice_paid_amount = sum(
-                min(amount, invoiced_amounts[invoice])
-                if invoice.move_type == "out_invoice"
-                else amount
-                for invoice, amount in received_amounts.items()
-                if invoice not in online_payments_invoices
-            )
-
-            # The payments used on the offline invoices are already deducted with them
-            unused_paid_amount = max(order.amount_paid - offline_invoice_paid_amount, 0)
+            # The payments registered on the order pay its invoices, so they're only deducted once
+            registered_amount = order.amount_paid - sum(online_transactions.mapped("amount"))
+            used_registered_amount = min(registered_amount, max(offline_invoice_amount, 0))
             order.amount_unpaid = max(
-                order.currency_id.round(
-                    order.amount_total - unused_paid_amount - offline_invoice_amount
-                ),
+                order.amount_total
+                - order.amount_paid
+                - offline_invoice_amount
+                + used_registered_amount,
                 0,
             )
-
-    def _get_invoice_lines_for_payment(self):
-        self.ensure_one()
-        return self.order_line.invoice_lines.filtered(
-            lambda line: line.parent_state in {"draft", "posted"}
-        )
-
-    def _get_invoiced_amount_by_invoice(self):
-        """Return the amount of the order on each invoice, credit notes being negative."""
-        invoiced_amounts = defaultdict(float)
-        for line in self._get_invoice_lines_for_payment():
-            invoiced_amounts[line.move_id] += math.copysign(line.price_total, -line.balance)
-        return invoiced_amounts
-
-    def _get_amounts_received_on_invoices(self):
-        """Return the money received for the order as (invoice, payment, amount) tuples.
-
-        On a shared invoice, only the payments of the order and its share of the other money count.
-        Its online payments are skipped, as their transactions are counted instead.
-        """
-        self.ensure_one()
-        amounts_received = []
-        for invoice, invoiced_amount in self._get_invoiced_amount_by_invoice().items():
-            invoice_amounts = invoice._get_amounts_received()
-            share = self._get_share_of_invoice(invoice, invoiced_amount, invoice_amounts)
-            sign = -1 if invoice.move_type == "out_refund" else 1
-            for payment, amount in invoice_amounts:
-                paid_orders = payment._get_paid_sale_orders()
-                if self in paid_orders and payment.payment_transaction_id:
-                    continue
-                if payment in self.payment_ids:
-                    amounts_received.append((invoice, payment, sign * amount))
-                elif not paid_orders:
-                    amounts_received.append((invoice, payment, sign * amount * share))
-        return amounts_received
-
-    def _get_share_of_invoice(self, invoice, invoiced_amount, amounts_received):
-        """Return the order's share of the money paid on the invoice for no specific order."""
-        self.ensure_one()
-        if not amounts_received or not invoice.amount_total:
-            return 0
-        # Without payments made for an order, no need to read the lines of the other orders
-        if not any(payment._get_paid_sale_orders() for payment, _amount in amounts_received):
-            return abs(invoiced_amount) / invoice.amount_total
-        amounts_by_order = defaultdict(float)
-        for line in invoice.invoice_line_ids:
-            for order in line.sale_line_ids.order_id:
-                amounts_by_order[order] += line.price_total
-        left_by_order = {
-            order: max(
-                amount
-                - sum(paid for p, paid in amounts_received if order in p._get_paid_sale_orders()),
-                0,
-            )
-            for order, amount in amounts_by_order.items()
-        }
-        other_lines_amount = max(invoice.amount_total - sum(amounts_by_order.values()), 0)
-        total_left = sum(left_by_order.values()) + other_lines_amount
-        return left_by_order.get(self, 0) / total_left if total_left else 0
-
-    def _get_transactions_and_refunds(self):
-        self.ensure_one()
-        refunds = self.transaction_ids.child_transaction_ids.filtered(
-            lambda tx: tx.operation == "refund"
-        )
-        return self.transaction_ids | refunds
-
-    def _get_payments(self):
-        self.ensure_one()
-        invoice_payments = self.env["account.payment"].union(
-            payment for _invoice, payment, _amount in self._get_amounts_received_on_invoices()
-        )
-        transaction_payments = self._get_transactions_and_refunds().payment_id
-        payments = self.payment_ids | transaction_payments | invoice_payments
-        return payments.filtered(lambda payment: payment.state in ("paid", "reconciled"))
-
-    def _should_show_amount_paid(self):
-        self.ensure_one()
-        return True
 
     def _get_advantages(self):
         """Compute advantages (tax included/excluded) for a sale order.
@@ -1395,14 +1264,22 @@ class SaleOrder(models.Model):
         "order_line.price_unit",
         "order_line.product_uom_qty",
         "amount_paid",
+        "transaction_ids.state",
     )
     def _compute_extra_total_fields(self):
         for order in self:
             basic_group = {"sequence": 1, "name": "basic", "lines": []}
-            if order.amount_paid and order._should_show_amount_paid():
+            # The authorized online payments aren't captured yet
+            authorized_transactions = order.sudo().transaction_ids.filtered(
+                lambda tx: tx.state == "authorized"
+            )
+            paid_amount = order.currency_id.round(
+                order.amount_paid - sum(authorized_transactions.mapped("amount"))
+            )
+            if paid_amount and order._should_show_amount_paid():
                 basic_group["lines"].append({
                     "label": self.env._("Paid"),
-                    "value": order.amount_paid,
+                    "value": paid_amount,
                 })
             _excl, incl = order._get_advantages()
             if incl:
@@ -1419,6 +1296,10 @@ class SaleOrder(models.Model):
                 })
 
             order.extra_total_fields = [basic_group]
+
+    def _should_show_amount_paid(self):
+        self.ensure_one()
+        return True
 
     @api.depends("state")
     @api.depends_context("lang")
@@ -2149,6 +2030,10 @@ class SaleOrder(models.Model):
 
     def action_view_payments(self):
         return self._get_payments()._get_records_action(name=self.env._("Payments"))
+
+    def _get_payments(self):
+        payments = self.payment_ids | self.transaction_ids.payment_id
+        return payments.filtered(lambda payment: payment.state in ("paid", "reconciled"))
 
     def _get_invoice_grouping_keys(self):
         return [

@@ -33,8 +33,8 @@ class TestSalePayment(AccountPaymentCommon, MailCase, PaymentHttpCommon, SaleCom
 
         cls.sale_order.prepayment_percent = 1.0
 
-    def _create_quotation_with_price(self, price, **values):
-        return self.env["sale.order"].create({
+    def _confirm_order_with_price(self, price):
+        order = self.env["sale.order"].create({
             "partner_id": self.partner.id,
             "order_line": [
                 Command.create({
@@ -43,22 +43,24 @@ class TestSalePayment(AccountPaymentCommon, MailCase, PaymentHttpCommon, SaleCom
                     "price_unit": price,
                 })
             ],
-            **values,
         })
-
-    def _confirm_order_with_price(self, price):
-        order = self._create_quotation_with_price(price)
         order.action_confirm()
         return order
 
-    def _mark_as_paid(self, order, **values):
+    def _mark_as_paid(self, order, without_journal_entry=False, **values):
         action = order.action_register_payment()
-        self.env[action["res_model"]].with_context(action["context"]).create(values).action_post()
+        payment = self.env[action["res_model"]].with_context(action["context"]).create(values)
+        if without_journal_entry:
+            payment.outstanding_account_id = False  # Like journals without outstanding account
+        payment.action_post()
+        return payment
 
-    def _register_payment(self, invoice):
-        self.env["account.payment.register"].with_context(
-            active_model="account.move", active_ids=invoice.ids
-        ).create({})._create_payments()
+    def _post_down_payment_invoice(self, order, amount):
+        self.env["sale.advance.payment.inv"].create({
+            "sale_order_ids": [Command.set(order.ids)],
+            "advance_payment_method": "downpayment",
+            "amount": amount,
+        })._create_invoices(order).action_post()
 
     @mute_logger("odoo.http", "werkzeug")
     def test_payment_amount_must_not_be_less_than_prepayment_amount(self):
@@ -403,41 +405,6 @@ class TestSalePayment(AccountPaymentCommon, MailCase, PaymentHttpCommon, SaleCom
         self.assertFalse(tx.invoice_ids)
         self.assertFalse(self.sale_order.invoice_ids)
 
-    def test_paid_amount_includes_online_and_order_payments(self):
-        order = self._confirm_order_with_price(100)
-        self.amount = 30
-        self.currency = order.currency_id
-        self.reference = f"{order.name}-online"
-        self._create_transaction(flow="redirect", sale_order_ids=[order.id], state="done")
-        with mute_logger("odoo.addons.sale.models.payment_transaction"):
-            self._run_post_processing()
-        self._mark_as_paid(order, amount=40)
-
-        self.assertEqual(order.amount_paid, 70)
-
-    def test_paying_the_prepayment_confirms_the_quotation(self):
-        quotation = self._create_quotation_with_price(100, prepayment_percent=0.3)
-        self._mark_as_paid(quotation)
-
-        self.assertEqual(quotation.state, "sale")
-
-    def test_refund_reduces_the_paid_amount(self):
-        order = self._confirm_order_with_price(100)
-        invoice = order._create_invoices()
-        invoice.action_post()
-        self._register_payment(invoice)
-        reversal = (
-            self
-            .env["account.move.reversal"]
-            .with_context(active_model="account.move", active_ids=invoice.ids)
-            .create({"journal_id": invoice.journal_id.id})
-        )
-        credit_note = self.env["account.move"].browse(reversal.refund_moves()["res_id"])
-        credit_note.action_post()
-        self._register_payment(credit_note)
-
-        self.assertEqual(order.amount_paid, 0)
-
     def test_payment_registered_after_the_invoice_is_reconciled_with_it(self):
         order = self._confirm_order_with_price(100)
         invoice = order._create_invoices()
@@ -446,14 +413,31 @@ class TestSalePayment(AccountPaymentCommon, MailCase, PaymentHttpCommon, SaleCom
 
         self.assertEqual(invoice.amount_residual, 0)
 
-    def test_payment_of_an_invoice_shared_by_orders_is_split_between_them(self):
+    def test_payment_used_by_an_invoice_is_not_deducted_twice_from_the_amount_left(self):
         order = self._confirm_order_with_price(100)
-        other_order = self._confirm_order_with_price(100)
-        invoice = (order | other_order)._create_invoices()
-        invoice.action_post()
-        self._register_payment(invoice)
+        self._mark_as_paid(order, amount=30)
+        self._post_down_payment_invoice(order, 30)
 
-        self.assertEqual(order.amount_paid, 100)
+        self.assertEqual(order.amount_unpaid, 70)
+
+    def test_invoice_paid_without_journal_entry_is_not_paid_again(self):
+        order = self._confirm_order_with_price(100)
+        invoice = order._create_invoices()
+        invoice.action_post()
+        self._mark_as_paid(order, without_journal_entry=True, amount=100)
+        self._mark_as_paid(order, without_journal_entry=True, amount=100)
+
+        self.assertEqual(len(invoice.matched_payment_ids), 1)
+
+    def test_payment_without_journal_entry_not_needed_by_an_invoice_pays_the_next_one(self):
+        order = self._confirm_order_with_price(100)
+        self._mark_as_paid(order, without_journal_entry=True, amount=50)
+        self._mark_as_paid(order, without_journal_entry=True, amount=50)
+        self._post_down_payment_invoice(order, 50)
+        final_invoice = order._create_invoices(final=True)
+        final_invoice.action_post()
+
+        self.assertEqual(final_invoice.payment_state, final_invoice._get_invoice_in_payment_state())
 
     def test_split_payment_without_prepayment_does_not_confirm_order(self):
         """Test that a partial payment doesn't confirm an order that doesn't require prepayment."""

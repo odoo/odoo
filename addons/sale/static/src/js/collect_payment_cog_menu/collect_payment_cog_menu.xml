@@ -2,24 +2,33 @@
 <templates xml:space="preserve">
 
     <t t-name="sale.CollectPaymentCogMenu">
-        <Dropdown t-if="this.env.model.root.data.state !== 'cancel'">
-            <button class="o_menu_item">Collect Payment</button>
-            <t t-set-slot="content">
-                <DropdownItem class="'o_menu_item'" onSelected.bind="this.openPaymentLinkWizard">
-                    Payment Link
-                </DropdownItem>
-                <DropdownItem
-                    t-if="this.canRegisterPayment()"
-                    class="'o_menu_item'"
-                    onSelected.bind="this.openRegisterPaymentWizard"
-                >
-                    Mark as Paid
-                </DropdownItem>
-            </t>
-        </Dropdown>
-        <DropdownItem t-else="" class="'o_menu_item'" onSelected.bind="this.openPaymentLinkWizard">
-            Payment Link
-        </DropdownItem>
+        <t t-if="this.env.model.root.data.state !== 'cancel'">
+            <!-- Users allowed to register payments can also generate payment links -->
+            <Dropdown t-if="this.canRegisterPayment()">
+                <button class="o_menu_item">Collect Payment</button>
+                <t t-set-slot="content">
+                    <DropdownItem
+                        class="'o_menu_item'"
+                        onSelected.bind="this.openPaymentLinkWizard"
+                    >
+                        Payment Link
+                    </DropdownItem>
+                    <DropdownItem
+                        class="'o_menu_item'"
+                        onSelected.bind="this.openRegisterPaymentWizard"
+                    >
+                        Mark as Paid
+                    </DropdownItem>
+                </t>
+            </Dropdown>
+            <DropdownItem
+                t-elif="this.canGeneratePaymentLink"
+                class="'o_menu_item'"
+                onSelected.bind="this.openPaymentLinkWizard"
+            >
+                Payment Link
+            </DropdownItem>
+        </t>
     </t>
 
 </templates>

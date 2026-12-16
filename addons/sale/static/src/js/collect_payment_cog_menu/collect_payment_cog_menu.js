@@ -16,7 +16,10 @@ export class CollectPaymentCogMenu extends Component {
     setup() {
         this.action = useService("action");
         onWillStart(async () => {
-            this.isInvoicingUser = await user.hasGroup("account.group_account_invoice");
+            [this.isInvoicingUser, this.canGeneratePaymentLink] = await Promise.all([
+                user.hasGroup("account.group_account_invoice"),
+                user.checkAccessRight("payment.link.wizard", "create"),
+            ]);
         });
     }
 
@@ -46,6 +49,7 @@ export class CollectPaymentCogMenu extends Component {
                 name: "action_register_payment",
                 resModel: record.resModel,
                 resId: record.resId,
+                context: record.context,
                 onClose: () => record.load(),
             });
         }
@@ -57,11 +61,7 @@ export const collectPaymentMenuItem = {
     groupNumber: ACTIONS_GROUP_NUMBER,
     isDisplayed() {
         const env = useEnv();
-        return (
-            env.searchModel.resModel === "sale.order"
-            && env.config.viewType === "form"
-            && !env.model.root.isNew
-        );
+        return env.searchModel.resModel === "sale.order" && env.config.viewType === "form";
     },
 };
 
