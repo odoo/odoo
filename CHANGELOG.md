@@ -95,3 +95,7 @@ SP06 final proof:346 clean/346 upgrade/377 mixed local methods,0/0; source prese
 ## Unreleased — SP08 lifecycle recovery, 19.0.8.1.0
 
 Reconstruct native claim preparation, independently approved agreements, immutable milestones/accounting reviews, existing invoice/bill association, native settlement checks, correction/reopen guards and explicit deadline activities. Add 25 native test methods. Status: Implemented — Not Verified; no claim of Enterprise/Odoo.sh validation or production readiness. Prior unpublished source was lost with the execution workspace; historical test results are not reused as evidence for new source.
+
+### SP08 followup verification work
+
+Native d649dfba source passed 445/445 maritime and 476/476 mixed clean/upgrade, retained five physical calculation races and SP07 source/PDF preservation in CI run49737806585. Add six claim/accounting races, eight native bilingual desktop/mobile workflows, exact SP08 preservation, Arabic claim terms and requirement/model/workflow mappings. Followup additions await actual CI; no full phase/Enterprise/UAT acceptance is asserted.

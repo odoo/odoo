@@ -24,7 +24,7 @@ jobs:
   common-code:
     name: Odoo19 SP08 ${{ matrix.profile }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 55
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
@@ -55,7 +55,9 @@ jobs:
           fetch-depth: 1
       - name: Fetch exact released SP07 source
         if: matrix.profile == 'maritime'
-        run: git fetch --no-tags --depth=1 origin a601dc7cc53c9413161aab9c1cb1a0c2eb089abf
+        run: |
+          git fetch --no-tags --depth=1 origin a601dc7cc53c9413161aab9c1cb1a0c2eb089abf
+          git fetch --no-tags --depth=1 origin 0fa37e3209d2564047fc7572c7ce22a6cde746bd
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -72,19 +74,65 @@ jobs:
       - name: Five physical calculation and source-anchor races
         if: matrix.profile == 'maritime'
         run: .venv/bin/python scripts/sp08_concurrency.py
+      - name: Six physical claim and native accounting races
+        if: matrix.profile == 'maritime'
+        run: .venv/bin/python scripts/sp08_claim_concurrency.py --database mg_mms_sp08_test_ci_maritime
       - name: Retire synthetic source fixture and credentials
         if: always() && matrix.profile == 'maritime'
         run: |
           if test -f .runtime/sp08-ui-fixture.json; then
             .venv/bin/python scripts/sp08_ui_seed.py --cleanup --database mg_mms_sp08_test_ci_maritime --output .runtime/sp08-ci-fixture
           fi
+      - uses: actions/setup-node@v4
+        if: matrix.profile == 'maritime'
+        with:
+          node-version: '22'
+      - name: Prepare isolated browser runtime
+        if: matrix.profile == 'maritime'
+        run: |
+          npm install --prefix .runtime/browser --no-audit --no-fund playwright@1.56.1
+          .runtime/browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Eight native claim workflows in English and Arabic
+        if: matrix.profile == 'maritime'
+        env:
+          NODE_PATH: ${{ github.workspace }}/.runtime/browser/node_modules
+          MG_DB_NAME: mg_mms_sp08_test_ci_maritime
+        run: |
+          .venv/bin/python scripts/sp08_claim_ui_seed.py --database "$MG_DB_NAME"
+          bash scripts/runtime_odoo.sh --http-interface=127.0.0.1 --http-port=18150 --limit-time-real=600 --logfile=.runtime/sp08-claim-ui-server.log > .runtime/sp08-claim-ui-console.log 2>&1 &
+          mg_ui_pid=$!
+          trap 'kill "$mg_ui_pid" 2>/dev/null || true' EXIT
+          .venv/bin/python - <<'PY'
+          from urllib.request import urlopen
+          from time import sleep
+          for attempt in range(120):
+              try:
+                  with urlopen('http://127.0.0.1:18150/web/login?db=mg_mms_sp08_test_ci_maritime', timeout=5) as response:
+                      if response.status == 200:
+                          break
+              except OSError:
+                  pass
+              sleep(1)
+          else:
+              raise SystemExit('Native Odoo HTTP service did not become ready.')
+          PY
+          node scripts/sp08_claim_ui_smoke.mjs
+      - name: Retire synthetic claim browser credentials
+        if: always() && matrix.profile == 'maritime'
+        run: |
+          if test -f .runtime/sp08-claim-ui-fixture.json; then
+            .venv/bin/python scripts/sp08_claim_ui_seed.py --cleanup --database mg_mms_sp08_test_ci_maritime
+          fi
+      - name: Preserve exact released SP08 calculations and authority
+        if: matrix.profile == 'maritime'
+        run: .venv/bin/python scripts/sp08_claim_preservation.py --database mg_mms_sp08_test_preservation_ci
       - name: Preserve real SP07 approvals and canonical issued PDF
         if: matrix.profile == 'maritime'
         run: .venv/bin/python scripts/sp08_preservation.py --database mg_mms_sp08_preservation_test_ci
       - name: Record acceptance boundary
         run: |
           echo 'Actual Odoo19 Community common-code installation/upgrade with native laytime, claim lifecycle and retained operational tests.' >> "$GITHUB_STEP_SUMMARY"
-          echo 'Physical claim races, browser acceptance, Enterprise/Odoo.sh and owner UAT remain separate gates. Historical test results do not verify reconstructed source.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Enterprise/Odoo.sh and owner UAT remain separate gates. Historical test results do not verify reconstructed source.' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -94,6 +142,14 @@ jobs:
             .runtime/sp08-${{ matrix.profile }}-install.log
             .runtime/sp08-${{ matrix.profile }}-upgrade.log
             .runtime/sp08-concurrency.json
+            .runtime/sp08-claim-concurrency.json
+            .runtime/sp08-claim-preservation.json
+            .runtime/sp08-claim-preservation-baseline-install.log
+            .runtime/sp08-claim-preservation-current-upgrade.log
+            .runtime/sp08-claim-ui/results.json
+            .runtime/sp08-claim-ui/*.png
+            .runtime/sp08-claim-ui-server.log
+            .runtime/sp08-claim-ui-console.log
             .runtime/sp08-preservation.json
             .runtime/sp08-preservation-sp07-install.log
             .runtime/sp08-preservation-sp08-upgrade.log

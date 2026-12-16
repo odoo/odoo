@@ -16,6 +16,8 @@ def main():
     parser.add_argument('--cleanup',action='store_true')
     parser.add_argument('--database',default='mg_mms_sp08_native_test')
     parser.add_argument('--output',type=Path,default=ROOT/'.runtime/sp08-ui')
+    parser.add_argument('--baseline-addons',type=Path)
+    parser.add_argument('--review-statements',action='store_true')
     args=parser.parse_args()
     database=args.database
     if not database.startswith('mg_mms_sp08') or 'test' not in database:
@@ -27,7 +29,8 @@ def main():
     from odoo import api,Command,fields,SUPERUSER_ID
     from odoo.modules.registry import Registry
     from odoo.tools import config
-    config.parse_config(['--addons-path',f'{ROOT}/addons,{ROOT}/custom_addons','--data-dir',str(ROOT/'.runtime/odoo'),
+    addons=args.baseline_addons or ROOT/'custom_addons'
+    config.parse_config(['--addons-path',f'{ROOT}/addons,{addons}','--data-dir',str(ROOT/'.runtime/odoo'),
         '--no-http','--db_host','127.0.0.1','--db_port',os.environ.get('MG_DB_PORT','55432'),
         '--db_user',os.environ.get('MG_DB_USER','mg_test'),'-d',database])
     with Registry(database).cursor() as cr:
@@ -113,6 +116,10 @@ def main():
                 'despatch_basis':'working','pooling':'separate','demurrage_rate':2400,'despatch_rate':1200,
                 'operation_ids':[Command.create({'port_call_id':call.id,'operation':'loading','reference':'Filed loading SOF',
                     'nor_event_id':events[0].id,'start_event_id':events[1].id,'end_event_id':events[2].id,'allowed_hours':10})]})
+            if args.review_statements:
+                statement.action_calculate();statement.action_submit()
+                reviewer=next(u['id'] for u in accounts if u['role']=='approver' and u['language']==language)
+                statement.with_user(reviewer).action_approve()
             cases.append({'key':key,'language':language,'statement':statement.id})
         modules=sorted(closure(ROOT/'custom_addons'))
         data={'database':database,'base_url':'http://127.0.0.1:18150','company':company.id,'accounts':accounts,'cases':cases,

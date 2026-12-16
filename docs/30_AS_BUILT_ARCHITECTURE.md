@@ -212,3 +212,9 @@ races, released-SP07 PDF preservation and four bilingual browser workflows passe
 No calculation recognizes income or creates Accounting/Stock transactions.
 Full claim dispute/agreement/recognition/settlement remains pending.
 See sp08_verification.md for source hashes and evidence.
+
+## SP08 claim recovery extension — implementation awaiting full verification
+
+Retains the existing 19-addon maritime closure and M11 identifiers. Four specialized claim models inherit native shared approval/company/audit capabilities and bind retained voyage/laytime sources. Global company, original vessel and native invoice rules intersect access. The adapter extends `account.move`, `account.move.line`, `account.partial.reconcile` and `account.full.reconcile` to preserve reviewed facts and publish physical invoice revisions for concurrent child edits. Accounting remains the sole ledger. No Enterprise bridge, bank connector, transmission service or offline feature is added.
+
+Verification artifacts are source-bound: 25 new native TransactionCase methods, six new physical claim/accounting races and eight new native EN/AR desktop/mobile browser scenarios. Added race/UI scripts are not successful evidence until execution completes. Historical calculation-subset proof remains unchanged; Enterprise/Odoo.sh and owner UAT remain external gates.
