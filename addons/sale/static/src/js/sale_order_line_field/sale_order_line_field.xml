@@ -64,4 +64,17 @@
             </td>
         </xpath>
     </t>
+
+    <t
+        t-name="sale.SaleOrderLineOne2Many"
+        t-inherit="web.X2ManyField"
+        t-inherit-mode="primary"
+    >
+        <KanbanRenderer position="after">
+            <xpath expr="//t[@t-if='this.displayControlPanelButtons']" position="move"/>
+        </KanbanRenderer>
+        <xpath expr="//div[hasclass('o_cp_buttons')]" position="attributes">
+            <attribute name="class" add="d-flex mt-1" separator=" "/>
+        </xpath>
+    </t>
 </templates>
