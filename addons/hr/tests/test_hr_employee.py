@@ -80,6 +80,31 @@ class TestHrEmployee(TestHrCommon):
         multi_company_action = partner.with_context(allowed_company_ids=[company_A.id, company_B.id]).action_open_employees()
         self.assertEqual(multi_company_action.get('view_mode'), 'kanban')
 
+    def test_employee_smart_button_without_hr_access(self):
+        """ A user without HR access sees the Employee smart button of a contact, which opens the public profile of
+            the employee, even when reading the employees (the HR officers still get the employee form). """
+        partner = self.env['res.partner'].create({'name': 'Partner Test'})
+        employee = self.env['hr.employee'].create({'name': 'Employee Test', 'work_contact_id': partner.id})
+        user = new_test_user(self.env, login='plain_user', groups='base.group_user')
+        arch = self.env['res.partner'].with_user(user).get_view(self.env.ref('base.view_partner_form').id)['arch']
+        self.assertIn('action_open_employees', arch)
+
+        partner = partner.with_user(user)
+        self.assertEqual(partner.employees_count, 1)
+        action = partner.action_open_employees()
+        self.assertEqual((action['res_model'], action['res_id']), ('hr.employee.public', employee.id))
+        action = partner.with_user(self.res_users_hr_officer).action_open_employees()
+        self.assertEqual((action['res_model'], action['res_id']), ('hr.employee', employee.id))
+        # reading the employees without HR access (settings administrator): the public profile too
+        settings_admin = new_test_user(self.env, login='hr_smart_button_admin', groups='base.group_user,base.group_system')
+        action = partner.with_user(settings_admin).action_open_employees()
+        self.assertEqual((action['res_model'], action['res_id']), ('hr.employee.public', employee.id))
+
+        employees = employee | self.env['hr.employee'].create({'name': 'Employee Test 2', 'work_contact_id': partner.id})
+        action = partner.action_open_employees()
+        self.assertEqual((action['res_model'], action['view_mode']), ('hr.employee.public', 'kanban'))
+        self.assertEqual(self.env['hr.employee.public'].with_user(user).search(action['domain']).ids, employees.ids)
+
     def test_employee_linked_partner(self):
         user_partner = self.user_without_image.partner_id
         work_contact = self.employee_without_image.work_contact_id
