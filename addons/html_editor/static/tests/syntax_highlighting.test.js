@@ -8,7 +8,7 @@ import {
     patchPrism,
     testTextareaRange,
 } from "./_helpers/syntax_highlighting";
-import { contains, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { contains, mockOffline, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { browser } from "@web/core/browser/browser";
 import { setupEditor, testEditor } from "./_helpers/editor";
 import { EMBEDDED_COMPONENT_PLUGINS } from "@html_editor/plugin_sets";
@@ -72,6 +72,18 @@ test("should not syntax-highlight when content exceeds the highlighting limit", 
             await insertPre(editor);
         },
         contentAfter: "<pre>[]Lorem ipsum dolor sit amet consectetur adipiscing elit</pre>",
+    });
+});
+
+test("should not syntax-highlight a code block inserted offline", async () => {
+    const setOffline = mockOffline();
+    await testEditorWithHighlightedContent({
+        contentBefore: "<p>[]some code</p>",
+        stepFunction: async (editor) => {
+            await setOffline(true);
+            await insertPre(editor);
+        },
+        contentAfter: "<pre>[]some code</pre>",
     });
 });
 

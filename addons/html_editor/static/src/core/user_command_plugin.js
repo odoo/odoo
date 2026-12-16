@@ -14,6 +14,8 @@ import { Plugin, shared } from "../plugin";
  * @property { string } [hotkey] Shown in its toolbar button's tooltip, e.g. "control+k".
  * Defaults to the hotkey of the command's shortcut.
  * @property { (selection: EditorSelection) => boolean  } [isAvailable]
+ * @property { boolean } [isAvailableOffline] Defaults to true. Set to false when
+ * the command needs the server (rpc, lazy-loaded bundle, etc).
  */
 
 /**

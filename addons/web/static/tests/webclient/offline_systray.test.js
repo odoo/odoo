@@ -1,7 +1,7 @@
 import { WebClient } from "@web/webclient/webclient";
 import { OfflinePlugin } from "@web/core/offline/offline_plugin";
 
-import { animationFrame, expect, queryAllTexts, runAllTimers, test } from "@odoo/hoot";
+import { animationFrame, expect, hover, queryAllTexts, runAllTimers, test } from "@odoo/hoot";
 import {
     contains,
     getService,
@@ -9,6 +9,7 @@ import {
     mockOffline,
     onRpc,
     patchWithCleanup,
+    serverState,
 } from "@web/../tests/web_test_helpers";
 
 test.tags("desktop");
@@ -198,6 +199,51 @@ test("scheduledORM", async () => {
             },
         },
     ]);
+});
+
+test.tags("desktop");
+test("html field changes are only shown in tooltip in debug mode", async () => {
+    const setOffline = mockOffline();
+    onRpc("/web/webclient/version_info", () => new Response("", { status: 502 }), { pure: true });
+    await mountWithCleanup(WebClient);
+    await runAllTimers();
+    await setOffline(true);
+
+    const scheduleTodo = (name, timeStamp) =>
+        getService(OfflinePlugin).scheduleORM(
+            "project.task",
+            "web_save_offline",
+            [[]],
+            {},
+            {
+                extras: {
+                    actionId: 22,
+                    actionName: "To-do",
+                    viewType: "form",
+                    changes: { name, description: "<p>Some <b>html</b></p>" },
+                    htmlFields: ["description"],
+                    displayName: name,
+                    timeStamp,
+                },
+            }
+        );
+
+    scheduleTodo("test 1", 1);
+    await animationFrame();
+    await contains(`.o_menu_systray .o_nav_entry [data-icon='link_off']`).click();
+    await hover(".o-dropdown--menu .o-dropdown-item [data-tooltip-info]");
+    await runAllTimers();
+    expect(".o-tooltip").toHaveText(/name: test 1/);
+    expect(".o-tooltip").not.toHaveText(/description/);
+
+    serverState.debug = "1";
+    // debug mode isn't reactive: schedule another change to recompute the items
+    scheduleTodo("test 2", 2);
+    await animationFrame();
+    await hover(".o-dropdown--menu .o-dropdown-item:last [data-tooltip-info]");
+    await runAllTimers();
+    expect(".o-tooltip").toHaveText(/name: test 2/);
+    expect(".o-tooltip").toHaveText(/description: <p>Some <b>html<\/b><\/p>/);
 });
 
 test.tags("desktop");
