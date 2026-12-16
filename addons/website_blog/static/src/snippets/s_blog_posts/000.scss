@@ -16,15 +16,8 @@
         }
     }
 
-    .s_blog_posts_post .card > a:focus-visible {
-        --o-focus-ring: none;
-
-        &::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            box-shadow: var(--o-focus-ring-inset);
-        }
+    .s_blog_posts_post_title {
+        text-wrap: pretty;
     }
 
     &.s_blog_post_big_picture {
@@ -186,35 +179,17 @@
         }
     }
 
-    &.s_blog_post_horizontal {
-        &.s_blog_posts_post_picture_size_default .s_blog_posts_post_cover_col {
-            @media (max-width: 767.98px) { /* media-breakpoint-down(md) */
-                min-height: 12rem;
-            }
-
-            // Taking the freedom to use arbitrary values as they are confortable sizes
-            // for an image inside a card.
-            @media (min-width: 768px) { /* media-breakpoint-up(md) */
-                flex: 0 0 MIN(26rem, 33%);
-            }
-        }
-
-        &.s_blog_posts_post_picture_size_small .s_blog_posts_post_cover_col {
-            @media (max-width: 767.98px) { /* media-breakpoint-down(md) */
-                min-height: 8rem;
-            }
-
-            @media (min-width: 768px) { /* media-breakpoint-up(md) */
-                flex: 0 0 MIN(26rem, 25%);
-            }
-        }
-
-        .o_container_small .s_blog_posts_post_cover_col {
-            display: none;
+    &.s_blog_post_horizontal.s_blog_posts_post_picture_size_small .s_blog_posts_post_cover_col {
+        @media (min-width: 768px) { /* media-breakpoint-up(md) */
+            width: 25%;
         }
     }
 
     &.s_blog_post_card {
+        .s_blog_posts_post {
+            --lines-clamp: 3;
+        }
+
         &.s_blog_posts_post_picture_size_small .s_blog_posts_post_cover {
             --aspect-ratio: 40%;
         }
