@@ -169,6 +169,8 @@ export default class DevicesSynchronisation {
             return this.nextSync;
         }
 
+        // A cancellation accepted during the read still comes back as open
+        const cancelledOrderIds = [...this.pos.pendingOrder["delete"]];
         try {
             this.inSync = this.pos.data.call("pos.config", "read_config_open_orders", [
                 odoo.pos_config_id,
@@ -189,6 +191,10 @@ export default class DevicesSynchronisation {
         }
 
         if (Object.keys(response.dynamic_records).length) {
+            this.dropOrders(response.dynamic_records, [
+                ...cancelledOrderIds,
+                ...this.pos.pendingOrder["delete"],
+            ]);
             // A paid order not yet received by the server must not be reopened by its draft version
             const serverPaymentUuids = new Set(
                 (response.dynamic_records["pos.payment"] || []).map((p) => p.uuid)
@@ -231,6 +237,27 @@ export default class DevicesSynchronisation {
 
         if (Object.keys(response.deleted_record_ids).length) {
             this.processDeletedRecords(response.deleted_record_ids);
+        }
+    }
+
+    dropOrders(records, orderIds) {
+        // Their lines, payments, ... too: missingRecursive would load the orders back from them
+        const toDrop = [["pos.order", new Set(orderIds)]];
+        while (toDrop.length) {
+            const [model, ids] = toDrop.pop();
+            const dropped = records[model]?.filter((vals) => ids.has(vals.id)) || [];
+            if (!dropped.length) {
+                continue;
+            }
+            records[model] = records[model].filter((vals) => !ids.has(vals.id));
+            for (const field of Object.values(this.pos.data.relations[model])) {
+                if (field.type === "one2many") {
+                    toDrop.push([
+                        field.relation,
+                        new Set(dropped.flatMap((vals) => vals[field.name])),
+                    ]);
+                }
+            }
         }
     }
 

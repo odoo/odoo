@@ -15,7 +15,13 @@ import { localization } from "@web/core/l10n/localization";
 import { location } from "@web/core/browser/browser";
 import { PosNumberBufferPlugin } from "@point_of_sale/app/plugins/pos_number_buffer_plugin";
 import { patch } from "@web/core/utils/patch";
-import { getService, MockServer, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import {
+    getService,
+    makeServerError,
+    MockServer,
+    onRpc,
+    patchWithCleanup,
+} from "@web/../tests/web_test_helpers";
 import { uuidv4 } from "@point_of_sale/utils";
 import { PosConfig } from "@point_of_sale/app/models/pos_config";
 import { RAW_SYMBOL } from "@point_of_sale/app/models/related_models/utils";
@@ -1705,5 +1711,83 @@ describe("offline queue", () => {
 
         expect(first.isSynced).toBe(false);
         expect(second.isSynced).toBe(true);
+    });
+
+    test("a queue that cannot be saved does not stop the order operations", async () => {
+        const store = await setupPosEnv();
+        const order = await getFilledOrder(store);
+        await store.syncAllOrders();
+        let quotaExceeded = true;
+        patchWithCleanup(localStorage, {
+            setItem(key) {
+                if (quotaExceeded && key === store.getPendingOrdersKey()) {
+                    throw new Error("Quota exceeded");
+                }
+                return super.setItem(...arguments);
+            },
+        });
+
+        store.data.network.offline = true;
+        expect(await store.deleteOrders([order])).toBe(true);
+
+        expect(store.models["pos.order"].get(order.id)).toBe(undefined);
+        expect(store.pendingOrder.delete.has(order.id)).toBe(true);
+        expect([...store.data.network.failedStorages]).toEqual(["localStorage"]);
+
+        // Writing IndexedDB does not save the queue: the failure stays shown
+        await store.data._synchronizeLocalDataInIndexedDB();
+        expect([...store.data.network.failedStorages]).toEqual(["localStorage"]);
+
+        quotaExceeded = false;
+        store.savePendingOrders();
+        expect(store.data.network.failedStorages.size).toBe(0);
+    });
+
+    test("a cancellation accepted while the orders are read does not reopen the order", async () => {
+        const store = await setupPosEnv();
+        const order = await getFilledOrder(store);
+        await store.syncAllOrders();
+        const orderId = order.id;
+        store.data.network.offline = true;
+        await store.deleteOrders([order]);
+        store.data.network.offline = false;
+        patchWithCleanup(store.data, {
+            async call(model, method) {
+                const result = await super.call(...arguments);
+                if (method === "read_config_open_orders") {
+                    // The order is read as open, then the server accepts its cancellation
+                    store.pendingOrder.delete.delete(orderId);
+                }
+                return result;
+            },
+        });
+
+        await store.deviceSync.readDataFromServer();
+
+        expect(store.models["pos.order"].get(orderId)).toBe(undefined);
+    });
+
+    test("an order the server refuses to cancel is open again", async () => {
+        const store = await setupPosEnv();
+        const order = await getFilledOrder(store);
+        await store.syncAllOrders();
+        const orderId = order.id;
+        store.data.network.offline = true;
+        await store.deleteOrders([order]);
+        store.data.network.offline = false;
+        onRpc("pos.order", "cancel_order_from_pos", () => {
+            throw makeServerError({ message: "Cancellation refused" });
+        });
+        patchWithCleanup(store.notification, {
+            add: (message) => expect.step(message),
+        });
+
+        await store.syncAllOrders({ throw: true });
+
+        expect.verifySteps([
+            "The server refused to cancel some orders, they are open again: Cancellation refused",
+        ]);
+        expect(store.pendingOrder.delete.size).toBe(0);
+        expect(store.models["pos.order"].get(orderId).state).toBe("draft");
     });
 });

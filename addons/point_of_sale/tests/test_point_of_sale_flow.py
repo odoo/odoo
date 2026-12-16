@@ -812,6 +812,22 @@ class TestPointOfSaleFlow(CommonPosTest):
             usage = preset.get_available_slots()['usage_utc']
         self.assertEqual(usage[slot], [order.id])
 
+    def test_cancel_order_from_pos_resent(self):
+        """The POS resends queued cancellations: orders already cancelled or deleted are skipped"""
+        order = self.create_pos_order([[self.product]], payments=[], state='draft')
+        deleted_order = self.create_pos_order([[self.product]], payments=[], state='draft')
+        deleted_order_id = deleted_order.id
+        deleted_order.unlink()
+
+        orders = self.env['pos.order'].browse([order.id, deleted_order_id])
+        orders.cancel_order_from_pos()
+        self.assertEqual(order.state, 'cancel')
+        orders.cancel_order_from_pos()
+        self.assertEqual(order.state, 'cancel')
+
+        result = self.env['pos.order'].browse(deleted_order_id).cancel_order_from_pos()
+        self.assertEqual(result, {'pos.order': []})
+
     def test_pos_order_partner_bank_id(self):
         self.pos_config_usd.open_ui()
         # Case 1: journal bank allows out payment

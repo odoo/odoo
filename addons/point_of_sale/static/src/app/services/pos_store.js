@@ -144,6 +144,7 @@ export class PosStore extends WithLazyGetterTrap {
         this.pendingOrder = {
             write: new Set(),
             delete: new Set(),
+            deleteIgnoringChange: new Set(),
             create: new Set(),
         };
 
@@ -848,49 +849,63 @@ export class PosStore extends WithLazyGetterTrap {
         }
     }
 
-    async deleteOrders(orders, serverIds = [], ignoreChange = false) {
-        const ordersToDelete = [];
-        const actionPosOrderCancelCall = async (orderIds) => {
+    async _cancelOrdersOnServer(orderIds, ignoreChange) {
+        try {
             await this.data.call("pos.order", "cancel_order_from_pos", [orderIds], {
                 context: {
                     device_identifier: this.device.identifier,
+                    pos_ignore_preparation_order_ids: orderIds.filter(
+                        (id) => ignoreChange || this.pendingOrder.deleteIgnoringChange.has(id)
+                    ),
                 },
             });
-        };
+        } catch (error) {
+            if (!(error instanceof ConnectionLostError)) {
+                throw error;
+            }
+            return false;
+        }
+        for (const id of orderIds) {
+            this.pendingOrder.delete.delete(id);
+            this.pendingOrder.deleteIgnoringChange.delete(id);
+        }
+        return true;
+    }
+
+    async deleteOrders(orders, serverIds = [], ignoreChange = false) {
+        const ordersToDelete = [];
+        const offlineCancelledIds = [];
         try {
             for (const order of orders) {
-                if (order && (await this._onBeforeDeleteOrder(order))) {
-                    if (
-                        !ignoreChange &&
-                        order.isSynced &&
-                        (order.prep_order_ids || []).length > 0
-                    ) {
-                        const orderPresetDate = DateTime.fromISO(order.preset_time);
-                        const isSame = DateTime.now().hasSame(orderPresetDate, "day");
-                        if (!order.preset_time || isSame) {
-                            await this.sendOrderInPreparation(order, {
-                                cancelled: true,
-                                orderDone: true,
-                            });
-                        }
-                    }
-
-                    if (order.isSynced) {
-                        await actionPosOrderCancelCall([order.id]);
-                    }
-                    ordersToDelete.push(order);
-                } else {
+                if (!order || !(await this._onBeforeDeleteOrder(order))) {
                     return false;
                 }
+                if (
+                    !ignoreChange &&
+                    order.isSynced &&
+                    order.prep_order_ids?.length &&
+                    (!order.preset_time ||
+                        DateTime.now().hasSame(DateTime.fromISO(order.preset_time), "day"))
+                ) {
+                    await this.sendOrderInPreparation(order, {
+                        cancelled: true,
+                        orderDone: true,
+                    });
+                }
+                if (
+                    order.isSynced &&
+                    !(await this._cancelOrdersOnServer([order.id], ignoreChange))
+                ) {
+                    offlineCancelledIds.push(order.id);
+                }
+                ordersToDelete.push(order);
             }
 
-            if (serverIds.length > 0) {
-                await actionPosOrderCancelCall([
-                    ...new Set(serverIds.filter((id) => typeof id === "number")),
-                ]);
-                for (const id of serverIds) {
-                    this.pendingOrder.delete.delete(id);
-                }
+            if (
+                serverIds.length > 0 &&
+                !(await this._cancelOrdersOnServer(serverIds, ignoreChange))
+            ) {
+                offlineCancelledIds.push(...serverIds);
             }
         } finally {
             // Remove orders locally at the end to avoid reactivity during the async process
@@ -898,6 +913,13 @@ export class PosStore extends WithLazyGetterTrap {
                 this.removeOrder(order, false);
                 this.removePendingOrder(order);
             }
+            // Queued after removePendingOrder, which would otherwise drop them
+            if (ignoreChange) {
+                for (const id of offlineCancelledIds) {
+                    this.pendingOrder.deleteIgnoringChange.add(id);
+                }
+            }
+            this.addPendingOrder(offlineCancelledIds, true);
         }
 
         return true;
@@ -1739,6 +1761,7 @@ export class PosStore extends WithLazyGetterTrap {
         this.pendingOrder["create"].delete(order.uuid);
         this.pendingOrder["write"].delete(order.id);
         this.pendingOrder["delete"].delete(order.id);
+        this.pendingOrder.deleteIgnoringChange.delete(order.id);
         this.savePendingOrders();
         return true;
     }
@@ -1748,6 +1771,7 @@ export class PosStore extends WithLazyGetterTrap {
             create: new Set(),
             write: new Set(),
             delete: new Set(),
+            deleteIgnoringChange: new Set(),
         };
         this.savePendingOrders();
     }
@@ -1786,8 +1810,14 @@ export class PosStore extends WithLazyGetterTrap {
                 }
             }
         }
+        this.pendingOrder.deleteIgnoringChange = new Set(queue.deleteIgnoringChange);
         for (const id of queue.delete) {
             this.pendingOrder.delete.add(id);
+            // The server sends the order as open until it receives the cancellation
+            const order = this.models["pos.order"].get(id);
+            if (order && !order.finalized) {
+                this.data.localDeleteCascade(order);
+            }
         }
     }
 
@@ -1836,9 +1866,10 @@ export class PosStore extends WithLazyGetterTrap {
             try {
                 await this.deleteOrders([], orderIdsToDelete);
             } catch (error) {
-                if (options.throw || !(error instanceof ConnectionLostError)) {
+                if (!(error instanceof RPCError)) {
                     throw error;
                 }
+                await this.reopenOrdersRefusedToCancel(orderIdsToDelete, error);
             }
         }
 
@@ -1928,6 +1959,22 @@ export class PosStore extends WithLazyGetterTrap {
             throw firstPreSyncError;
         }
         return syncedOrders;
+    }
+
+    async reopenOrdersRefusedToCancel(orderIds, error) {
+        for (const id of orderIds) {
+            this.pendingOrder.delete.delete(id);
+            this.pendingOrder.deleteIgnoringChange.delete(id);
+        }
+        this.savePendingOrders();
+        this.notification.add(
+            _t(
+                "The server refused to cancel some orders, they are open again: %s",
+                error.data.message
+            ),
+            { type: "danger", sticky: true }
+        );
+        await this.deviceSync.readDataFromServer();
     }
 
     pushSingleOrder(order) {
