@@ -81,7 +81,7 @@ class ResPartner(models.Model):
     @api.depends('l10n_in_pan_entity_id')
     def _compute_display_pan_warning(self):
         for partner in self:
-            partner.display_pan_warning = partner.vat and partner.l10n_in_pan_entity_id and partner.l10n_in_pan_entity_id.name != partner.vat[2:12]
+            partner.display_pan_warning = partner.vat and partner.l10n_in_pan_entity_id and partner.l10n_in_pan_entity_id.pan_number != partner.vat[2:12]
 
     @api.depends('company_id.l10n_in_gst_registration_type', 'company_id.l10n_in_gstin_status_feature')
     def _compute_l10n_in_gst_registered_and_status(self):
@@ -150,10 +150,10 @@ class ResPartner(models.Model):
 
     def _l10n_in_search_create_pan_entity_from_vat(self, vat):
         pan_number = vat[2:12].upper()
-        pan_entity = self.env['l10n_in.pan.entity'].search([('name', '=', pan_number)], limit=1)
+        pan_entity = self.env['l10n_in.pan.entity'].search([('pan_number', '=', pan_number)], limit=1)
         if not pan_entity:
             context = clean_context(self.env.context)
-            pan_entity = self.env['l10n_in.pan.entity'].with_context(context).create({'name': pan_number})
+            pan_entity = self.env['l10n_in.pan.entity'].with_context(context).create({'pan_number': pan_number})
         return pan_entity
 
     def action_l10n_in_verify_gstin_status(self):
@@ -251,7 +251,7 @@ class ResPartner(models.Model):
             state_id = self.env['res.country.state'].search([('l10n_in_tin', '=', self.vat[:2])], limit=1)
             if state_id:
                 self.state_id = state_id
-            pan_entity = self.env['l10n_in.pan.entity'].search([('name', '=', self.vat[2:12])], limit=1)
+            pan_entity = self.env['l10n_in.pan.entity'].search([('pan_number', '=', self.vat[2:12])], limit=1)
             if pan_entity:
                 self.l10n_in_pan_entity_id = pan_entity.id
 
