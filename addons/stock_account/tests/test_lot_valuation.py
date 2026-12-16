@@ -24,6 +24,39 @@ class TestLotValuation(TestStockValuationCommon):
             {'name': 'lot3', 'product_id': cls.product.id},
         ])
 
+    def test_avco_lot_total_mixed_batch(self):
+        standard = self.product_standard
+        standard.write({'tracking': 'lot', 'lot_valuated': True})
+        standard_lot = self.env['stock.lot'].create({'name': 'standard', 'product_id': standard.id})
+        products = self.product | standard
+        lots = self.lot1 | self.lot2
+        now = fields.Datetime.now()
+        with freeze_time(now - timedelta(days=5)):
+            self._make_in_move(self.product, 4, 5, lot_ids=lots)
+            self._make_in_move(standard, 1, 10, lot_ids=[standard_lot])
+        self.env['product.value'].create([
+            {
+                'product_id': self.product.id, 'company_id': self.company.id,
+                'value': 7, 'date': now - timedelta(days=3),
+            }, {
+                'product_id': self.product.id, 'company_id': self.company.id, 'lot_id': self.lot1.id,
+                'value': 9, 'date': now - timedelta(days=1),
+            },
+        ])
+        self.env.invalidate_all()
+        with self.assertQueryCount(23):
+            self.assertEqual(products.mapped('total_value'), [32, 10])
+        self.assertEqual(self.product.total_value, sum(lots.mapped('total_value')))
+        self.assertEqual(lots.mapped('avg_cost'), [9, 7])
+        # Without an opening valuation, replay the receipt. Both lots then inherit the product price.
+        for days, cost in [(4, 5), (2, 7)]:
+            with self.subTest(days=days):
+                historical = products.with_context(to_date=now - timedelta(days=days), exclude_min_valuation_date=True)
+                historical_lots = lots.with_env(historical.env)
+                self.assertEqual(historical.mapped('total_value'), [4 * cost, 10])
+                self.assertEqual(historical_lots.mapped('avg_cost'), [cost, cost])
+                self.assertEqual(historical[0].total_value, sum(historical_lots.mapped('total_value')))
+
     def test_lot_normal_1(self):
         """ Lots have their own valuation """
         self._make_in_move(self.product, 10, 5, lot_ids=[self.lot1, self.lot2])
