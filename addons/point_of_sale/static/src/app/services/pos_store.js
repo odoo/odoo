@@ -3208,6 +3208,10 @@ export class PosStore extends WithLazyGetterTrap {
         if (!order.canPay()) {
             return;
         }
+        if (!this.currency.isZero(order.change)) {
+            await this.pay();
+            return;
+        }
         const validation = new OrderPaymentValidation({
             pos: this,
             orderUuid: order.uuid,
