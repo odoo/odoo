@@ -792,12 +792,13 @@ class StockQuant(models.Model):
         """
         removal_strategy = self._get_removal_strategy(product_id, location_id)
         domain = self._get_gather_domain(product_id, location_id, lot_id, package_id, owner_id, strict)
-        if removal_strategy == 'least_packages' and qty:
+        # A strict gather is bound to one package: there is no package choice to optimize
+        if removal_strategy == 'least_packages' and qty and not strict:
             domain = self._run_least_packages_removal_strategy_astar(domain, qty)
         order = self._get_removal_strategy_order(removal_strategy)
 
         quants_cache = self.env.context.get('quants_cache')
-        if quants_cache is not None and strict and removal_strategy != 'least_packages':
+        if quants_cache is not None and strict:
             res = self.env['stock.quant']
             if lot_id:
                 res |= quants_cache[product_id.id, location_id.id, lot_id.id, package_id.id, owner_id.id]
