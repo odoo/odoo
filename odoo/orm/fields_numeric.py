@@ -115,9 +115,15 @@ class Float(Field[float, float | Decimal]):
         min_display_digits: str | int | Sentinel | None = SENTINEL,
         **kwargs,
     ):
-        if digits is SENTINEL and min_display_digits is not SENTINEL:
-            digits = False
         super().__init__(string=string, _digits=digits, _min_display_digits=min_display_digits, **kwargs)
+
+    def _get_attrs(self, model_class, name):
+        attrs = super()._get_attrs(model_class, name)
+        # an override setting only min_display_digits keeps the digits of the
+        # field it extends
+        if '_min_display_digits' in attrs and '_digits' not in attrs:
+            attrs['_digits'] = False
+        return attrs
 
     @cached_property
     def is_decimal(self) -> bool:
