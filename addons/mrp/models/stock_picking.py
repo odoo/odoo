@@ -264,11 +264,33 @@ class StockPickingOrderReference(models.Model):
         elif self.move_ids.production_group_id:
             self._set_production(False)
 
+    def _get_production_link_mode(self):
+        """ How the picking is linked to a manufacturing order, from its operation type:
+            - 'components': "Pick Components" type of the warehouse (pre-production),
+            - 'products': "Store Finished Product" type of the warehouse (post-production),
+            - False: any other type (delivery, receipt, internal...): traceability link only.
+        """
+        self.ensure_one()
+        picking_type = self.picking_type_id
+        warehouse = picking_type.warehouse_id
+        if picking_type and picking_type == warehouse.pbm_type_id:
+            return 'components'
+        if picking_type and picking_type == warehouse.sam_type_id:
+            return 'products'
+        return False
+
     def _set_production(self, production):
-        """ Link the picking to `production`:
-            - moves bringing components to the MO are chained to its raw moves,
-            - moves taking finished products from the MO are chained to its finished moves,
-        matching them by product and packaging (see `stock.move._match_order_lines`).
+        """ Link the picking to `production`. The production order itself is
+        never changed: no component, finished product or by-product is added.
+
+        - Pick Components transfer: empty -> copy the components still to bring
+          to the MO; with moves -> chain the moves of the components to the raw
+          moves (`move_dest_ids`), even beyond the needed quantity: the MO
+          only reserves / consumes its demand, the surplus stays in stock.
+        - Store Finished Product transfer: same with the finished product and
+          by-products (`move_orig_ids`).
+        - Other transfers: traceability link only (references), no move chained.
+        Moves whose product is not in the MO are left as they are.
         """
         self.ensure_one()
         production = production or self.env['mrp.production']
@@ -286,21 +308,50 @@ class StockPickingOrderReference(models.Model):
             return
         self._add_reference(production.reference_ids)
 
-        raw_moves = production.move_raw_ids.filtered(lambda m: m.state != 'cancel')
-        finished_moves = production.move_finished_ids.filtered(lambda m: m.state != 'cancel')
-        component_moves = moves.filtered(lambda m: m.product_id in raw_moves.product_id and (
-            m.product_id not in finished_moves.product_id or m.location_dest_id._child_of(production.location_src_id)))
-        product_moves = (moves - component_moves).filtered(lambda m: m.product_id in finished_moves.product_id)
+        mode = self._get_production_link_mode()
+        if not mode:
+            return
+        if mode == 'components':
+            production_moves = production.move_raw_ids
+            links_field, reverse_field = 'move_orig_ids', 'move_dest_ids'
+        else:
+            production_moves = production.move_finished_ids
+            links_field, reverse_field = 'move_dest_ids', 'move_orig_ids'
+        production_moves = production_moves.filtered(lambda m: m.state not in ('done', 'cancel'))
+        step_key = self._get_order_step_key()
 
-        def remaining_qty_getter(links_field):
-            def get_remaining_qty(production_move):
-                other_moves = production_move[links_field].filtered(lambda m: m not in moves and m.state != 'cancel')
-                return production_move.product_qty - sum(other_moves.mapped('product_qty'))
-            return get_remaining_qty
+        def get_remaining_qty(production_move):
+            # Quantity not brought / stored yet by the transfers of this step
+            return production_move.product_qty - production_move[links_field]._get_order_covered_qty(step_key, excluded_moves=moves)
 
-        matching = component_moves._match_order_lines(raw_moves, lambda m: m.uom_id, remaining_qty_getter('move_orig_ids'))
-        for move, raw_move in matching.items():
-            move.move_dest_ids = [Command.link(raw_move.id)]
-        matching = product_moves._match_order_lines(finished_moves, lambda m: m.uom_id, remaining_qty_getter('move_dest_ids'))
-        for move, finished_move in matching.items():
-            move.move_orig_ids = [Command.link(finished_move.id)]
+        if not moves:
+            self._copy_production_moves(production, production_moves, get_remaining_qty, reverse_field)
+            return
+        moves = moves.filtered(lambda m: m.product_id in production_moves.product_id)
+        matching = moves._match_order_lines(production_moves, lambda m: m.uom_id, get_remaining_qty)
+        for move, production_move in matching.items():
+            move[reverse_field] = [Command.link(production_move.id)]
+
+    def _copy_production_moves(self, production, production_moves, get_remaining_qty, reverse_field):
+        """ Create in the (empty) picking a move per MO component / finished
+        product (`production_moves`) still to bring / to store, chained to it. """
+        self.ensure_one()
+        vals_list = []
+        for production_move in production_moves:
+            remaining_qty = get_remaining_qty(production_move)
+            if production_move.product_id.uom_id.compare(remaining_qty, 0) <= 0:
+                continue
+            vals_list.append({
+                'product_id': production_move.product_id.id,
+                'product_uom_qty': production_move.product_id.uom_id._compute_quantity(remaining_qty, production_move.uom_id),
+                'uom_id': production_move.uom_id.id,
+                'picking_id': self.id,
+                'picking_type_id': self.picking_type_id.id,
+                'location_id': self.location_id.id,
+                'location_dest_id': self.location_dest_id.id,
+                'company_id': self.company_id.id,
+                'production_group_id': production.production_group_id.id,
+                'origin': production.name,
+                reverse_field: [Command.link(production_move.id)],
+            })
+        return self.env['stock.move'].create(vals_list)
