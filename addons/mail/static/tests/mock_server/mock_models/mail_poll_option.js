@@ -14,8 +14,6 @@ export class MailPollOption extends models.ServerModel {
             "option_label",
             "vote_percentage",
         ]);
-        if (res.is_for_current_user()) {
-            res.attr("selected_by_self");
-        }
+        res.for_current_user((res) => res.attr("selected_by_self"));
     }
 }

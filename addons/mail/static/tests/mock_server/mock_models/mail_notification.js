@@ -50,8 +50,6 @@ export class MailNotification extends models.ServerModel {
             r.attr("email", undefined, { predicate: (p) => !p.email_normalized });
             r.attr("display_name", undefined, { predicate: (p) => !p.name });
         });
-        if (res.is_for_internal_users()) {
-            res.attr("mail_email_address");
-        }
+        res.for_internal_users(["mail_email_address"]);
     }
 }
