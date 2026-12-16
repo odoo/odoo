@@ -507,6 +507,29 @@ describe("restaurant pos_store.js", () => {
         expect(changes.removedQuantity.length).toBe(0);
     });
 
+    test("mergeOrders reprices moved lines with the destination pricelist", async () => {
+        const store = await setupPosEnv();
+        const models = store.models;
+        const product = models["product.template"].get(5);
+        const destOrder = store.addNewOrder({ table_id: models["restaurant.table"].get(2) });
+        destOrder.setPricelist(models["product.pricelist"].get(1)); // fixed price 3
+        const sourceOrder = store.addNewOrder({ table_id: models["restaurant.table"].get(3) });
+        sourceOrder.setPricelist(models["product.pricelist"].get(3)); // 90% discount
+        await store.addLineToOrder({ product_tmpl_id: product, qty: 1 }, sourceOrder);
+        const manualLine = await store.addLineToOrder(
+            { product_tmpl_id: models["product.template"].get(6), qty: 1 },
+            sourceOrder
+        );
+        manualLine.price_type = "manual";
+        manualLine.setUnitPrice(42);
+        expect(sourceOrder.lines[0].price_unit).toBe(10);
+
+        await store.mergeOrders(sourceOrder, destOrder);
+        const [line, mergedManualLine] = destOrder.lines;
+        expect(line.price_unit).toBe(3);
+        expect(mergedManualLine.price_unit).toBe(42);
+    });
+
     test("getCustomerCount", async () => {
         const store = await setupPosEnv();
         const table = store.models["restaurant.table"].get(2);
@@ -556,6 +579,20 @@ describe("restaurant pos_store.js", () => {
             expect(order.getSelectedCourse()).toBe(course);
             expect(order.getOrderlines().length).toBe(1);
         });
+    });
+
+    test("a popstate keeps the selected course of the current order", async () => {
+        const store = await setupPosEnv();
+        const order = store.addNewOrder({ table_id: store.models["restaurant.table"].get(2) });
+        store.navigate("ProductScreen", { orderUuid: order.uuid });
+        store.addCourse();
+        store.addCourse();
+        expect(order.getSelectedCourse().name).toBe("Course 2");
+
+        // On mobile, closing a popup goes back in the history (popstate)
+        await store.router.popStateCallback();
+
+        expect(order.getSelectedCourse().name).toBe("Course 2");
     });
 
     test("preparation receipt order_label", async () => {

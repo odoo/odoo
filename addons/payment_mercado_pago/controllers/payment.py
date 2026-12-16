@@ -38,7 +38,7 @@ class MercadoPagoPaymentController(http.Controller):
         )
         payload = tx_sudo._mercado_pago_prepare_payment_request_payload()
         payload.update({
-            "transaction_amount": float(transaction_amount),
+            "transaction_amount": tx_sudo._mercado_pago_convert_amount(),
             "token": token,
             "installments": installments,
             "payment_method_id": payment_method_brand,
@@ -48,7 +48,9 @@ class MercadoPagoPaymentController(http.Controller):
             "POST",
             endpoint="/v1/payments",
             json=payload,
-            idempotency_key=payment_utils.generate_idempotency_key(tx_sudo, scope="direct_payment"),
+            idempotency_key=payment_utils.generate_idempotency_key(
+                tx_sudo, scope=f"direct_payment_{token}"
+            ),
         )
         tx_sudo._record(dict(response_content, merchantReference=reference, token=token))
 

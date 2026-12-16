@@ -342,7 +342,7 @@ test("do not send context in unity spec if field is invisible", async () => {
 
 test("[Offline] many2one", async () => {
     const setOffline = mockOffline();
-    onRpc("web_save", () => expect.step(`web_save`));
+    onRpc("web_save_offline", () => expect.step(`web_save_offline`));
 
     Partner._views = {
         form: '<form> <field name="trululu"/> </form>',
@@ -412,7 +412,7 @@ test("[Offline] many2one", async () => {
     await setOffline(false);
 
     expect(getService("offline").offline).toBe(false);
-    await expect.waitForSteps(["web_save"]); // We sync when the connection returns
+    await expect.waitForSteps(["web_save_offline"]); // We sync when the connection returns
 });
 
 test("[Offline] many2one autopopulated", async () => {
@@ -3106,6 +3106,45 @@ test("select a value by pressing TAB on a many2one with onchange", async () => {
 
     expect(".o_field_many2one input").toHaveValue("first record");
     expect(".modal").toHaveCount(0);
+});
+
+test("clear a many2one after selecting a value with the keyboard", async () => {
+    Partner._onChanges = {
+        trululu: () => {},
+    };
+    onRpc("onchange", ({ args }) => {
+        expect.step(`onchange: ${args[1].trululu}`);
+    });
+
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `
+            <form>
+                <field name="trululu" />
+                <field name="name" readonly="trululu" />
+            </form>`,
+    });
+    expect(".o_field_widget[name=name] input").toHaveCount(0);
+
+    await contains(".o_field_many2one input").clear({ confirm: "blur" });
+    expect.verifySteps(["onchange: false"]);
+    expect(".o_field_widget[name=name] input").toHaveCount(1);
+
+    await contains(".o_field_many2one input").edit("first", { confirm: false });
+    await runAllTimers();
+    await press("Enter");
+    await animationFrame();
+    expect(".o_field_many2one input").toHaveValue("first record");
+    expect.verifySteps(["onchange: 1"]);
+    expect(".o_field_widget[name=name] input").toHaveCount(0);
+
+    // clear it again without leaving the input in between
+    await contains(".o_field_many2one input").clear({ confirm: "blur" });
+    expect(".o_field_many2one input").toHaveValue("");
+    expect.verifySteps(["onchange: false"]);
+    expect(".o_field_widget[name=name] input").toHaveCount(1);
 });
 
 test("leaving a many2one by pressing tab", async () => {

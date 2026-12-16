@@ -44,10 +44,12 @@ import {
     mountWithCleanup,
     onRpc,
     serverState,
+    patchWithCleanup,
 } from "@web/../tests/web_test_helpers";
 import { SELECTORS } from "./domain_selector_helpers";
 
 import { DomainSelector } from "@web/core/domain_selector/domain_selector";
+import { TreeEditor } from "@web/core/tree_editor/tree_editor";
 
 function addProductIds() {
     Partner._fields.product_ids = fields.Many2many({
@@ -474,6 +476,31 @@ test("cache fields_get", async () => {
     expect.verifySteps(["fields_get"]);
 });
 
+test("re-rendering with the same props does not reload the domain", async () => {
+    patchWithCleanup(DomainSelector.prototype, {
+        async onPropsUpdated() {
+            expect.step("DomainSelector");
+            return super.onPropsUpdated(...arguments);
+        },
+    });
+    patchWithCleanup(TreeEditor.prototype, {
+        async onPropsUpdated() {
+            expect.step("TreeEditor");
+            return super.onPropsUpdated(...arguments);
+        },
+    });
+    const parent = await makeDomainSelector({ domain: `[("foo", "=", "kikou")]` });
+    expect.verifySteps(["DomainSelector", "TreeEditor"]);
+
+    parent.render(true);
+    await animationFrame();
+    expect.verifySteps([]);
+
+    await parent.set(`[("foo", "=", "abc")]`);
+    expect.verifySteps(["DomainSelector", "TreeEditor"]);
+    expect(getCurrentValue()).toBe("abc");
+});
+
 test("selection field with operator change from 'set' to '='", async () => {
     await makeDomainSelector({ domain: `[['state', '!=', False]]` });
     expect(getCurrentPath()).toBe("State");
@@ -705,6 +732,22 @@ test("between operator", async () => {
 
     await contains(`input:eq(1)`).edit(7);
     expect.verifySteps([`["&", ("int", ">=", 5), ("int", "<=", 7)]`]);
+});
+
+test("between operator is not introduced on a '|' connector", async () => {
+    await makeDomainSelector({
+        domain: `["|", ("int", ">=", 100), ("int", "<=", 10)]`,
+        update(domain) {
+            expect.step(domain);
+        },
+    });
+    // "int >= 100 OR int <= 10" is not "int between 100 and 10"
+    expect(SELECTORS.condition).toHaveCount(2);
+    expect(getCurrentOperator()).toBe(label(">="));
+    expect(getCurrentOperator(1)).toBe(label("<="));
+
+    await contains(`${SELECTORS.condition}:first input`).edit(200);
+    expect.verifySteps([`["|", ("int", ">=", 200), ("int", "<=", 10)]`]);
 });
 
 test("between operator (2)", async () => {

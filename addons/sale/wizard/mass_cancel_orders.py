@@ -29,4 +29,4 @@ class SaleMassCancelOrders(models.TransientModel):
             )
 
     def action_mass_cancel(self):
-        self.sale_order_ids._action_cancel()
+        self.sale_order_ids.action_cancel()

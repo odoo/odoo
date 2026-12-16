@@ -1416,6 +1416,8 @@ class SaleOrderLine(models.Model):
         "qty_delivered",
         "product_uom_qty",
         "price_unit",
+        "discount",
+        "tax_ids",
     )
     def _compute_untaxed_amount_to_invoice(self):
         """Total of remaining amount to invoice on the sale order line (taxes excl.) as
@@ -1773,7 +1775,7 @@ class SaleOrderLine(models.Model):
                 if "product_id" in values and values["product_id"] != line.product_id.id:
                     # tracking is meaningless if the product is changed as well.
                     continue
-                msg += Markup("<li> %s: <br/>") % line.product_id.display_name
+                msg += Markup("<li> %s: <br/>") % (line.product_id.display_name or line.name)
                 msg += self.env._(
                     "Ordered Quantity: %(old_qty)s -> %(new_qty)s",
                     old_qty=line.product_uom_qty,

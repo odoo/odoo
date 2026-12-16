@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 17:37+0000\n"
+"POT-Creation-Date: 2026-12-11 17:36+0000\n"
 "PO-Revision-Date: 2026-09-14 12:32+0000\n"
 "Last-Translator: \"Anastasiia Koroleva (koan)\" <koan@odoo.com>\n"
 "Language-Team: Russian <https://translate.odoo.com/projects/odoo-s19-4/mail/"
@@ -2160,6 +2160,8 @@ msgstr "Назначение"
 
 #. module: mail
 #. odoo-javascript
+#. odoo-python
+#: code:addons/mail/models/mail_poll.py:0
 #: code:addons/mail/static/src/core/common/create_poll_dialog.xml:0
 msgid "At least two options are required"
 msgstr "Требуется как минимум два варианта ответа"
@@ -2220,6 +2222,12 @@ msgstr "Загрузка счетчика вложений..."
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__attachment_links
 msgid "Attachment links"
 msgstr "Ссылки на вложения"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/attachment_model.js:0
+msgid "Attachment not found"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -2426,6 +2434,12 @@ msgstr "Назад к предыдущей панели"
 #: code:addons/mail/static/src/discuss/call/common/blur_performance_warning.xml:0
 msgid "Background Blur Performance Warning"
 msgstr "Предупреждение о производительности при размытии фона"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/blur_manager.js:0
+msgid "Background blur could not be loaded"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -9503,8 +9517,9 @@ msgstr "Экспортировать почтовые сообщения мог�
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_message.py:0
-msgid "Only administrators can modify 'model' and 'res_id' fields."
-msgstr "Только администраторы могут изменять поля 'model' и 'res_id'."
+msgid ""
+"Only administrators can modify 'model', 'res_id' and 'message_type' fields."
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_discuss_channel__is_readonly
@@ -12976,6 +12991,12 @@ msgstr ""
 "(plan_name)s\", поскольку он ограничен моделью \"%(activity_type_model)s\"."
 
 #. module: mail
+#. odoo-python
+#: code:addons/mail/models/discuss/discuss_channel_member.py:0
+msgid "The call invitation must belong to the member's channel."
+msgstr ""
+
+#. module: mail
 #: model:ir.model.constraint,message:mail.constraint_discuss_category_name_unique
 msgid "The category name must be unique"
 msgstr "Название категории должно быть уникальным"
@@ -13837,6 +13858,12 @@ msgstr "Тело перевода"
 #: code:addons/mail/static/src/core/common/message.xml:0
 msgid "Translation Failure"
 msgstr "Ошибка перевода"
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/controllers/google_translate.py:0
+msgid "Translation service unavailable"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__delay_from
@@ -15191,6 +15218,12 @@ msgstr "Вам не разрешено создавать персональны
 
 #. module: mail
 #. odoo-python
+#: code:addons/mail/controllers/attachment.py:0
+msgid "You are not allowed to delete this attachment."
+msgstr ""
+
+#. module: mail
+#. odoo-python
 #: code:addons/mail/models/mail_scheduled_message.py:0
 msgid "You are not allowed to send this scheduled message"
 msgstr "Вам не разрешено отправлять это запланированное сообщение"
@@ -16247,6 +16280,9 @@ msgstr "«%(member_name)s» в «%(channel_name)s»"
 #: code:addons/mail/models/mail_canned_response.py:0
 msgid "🔒 Private"
 msgstr "🔒 Закрытый"
+
+#~ msgid "Only administrators can modify 'model' and 'res_id' fields."
+#~ msgstr "Только администраторы могут изменять поля 'model' и 'res_id'."
 
 #~ msgid "Cannot search, too many messages"
 #~ msgstr "Не удается выполнить поиск, выбрано слишком много сообщений"

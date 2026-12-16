@@ -101,10 +101,13 @@ export class SlotDetails extends Interaction {
      */
     async _onSubmitClick(ev) {
         const formEl = ev.currentTarget.closest("form");
+        const eventId = parseInt(formEl.getAttribute("action").match(/\/event\/[^/]*?(\d+)\//)?.[1]);
+        const slotId = parseInt(this.selectedSlotId);
+        if (!eventId || !slotId) {
+            return;
+        }
         this.buttonDisabled = true;
-        const modal = await this.waitFor(rpc(
-            formEl.action.replace("slot_id", this.selectedSlotId),
-        ));
+        const modal = await this.waitFor(rpc(`/event/${eventId}/registration/slot/${slotId}/tickets`));
         const modalEl = new DOMParser().parseFromString(modal, "text/html").body.firstChild;
         this.insert(modalEl, document.body);
     }

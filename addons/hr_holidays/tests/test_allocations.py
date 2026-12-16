@@ -219,6 +219,7 @@ class TestAllocations(TestHrHolidaysCommon):
         self.assertEqual(employee_allocation.number_of_days, 1.0)
 
     def test_allowed_change_allocation(self):
+        self.work_entry_type_paid.leave_validation_type = 'hr'
         allocation = self.env['hr.leave.allocation'].create({
             'name': 'Initial Allocation',
             'work_entry_type_id': self.work_entry_type_paid.id,
@@ -241,6 +242,129 @@ class TestAllocations(TestHrHolidaysCommon):
 
         with self.assertRaises(ValidationError):
             allocation.write({'number_of_days_display': 2, 'number_of_days': 2})
+
+        pending_leave = self.env['hr.leave'].with_context(leave_fast_create=True).create({
+            'name': 'Pending Leave Request',
+            'work_entry_type_id': self.work_entry_type_paid.id,
+            'request_date_from': date(2024, 1, 15),
+            'request_date_to': date(2024, 1, 19),
+            'employee_id': self.employee.id,
+        })
+        self.assertEqual(pending_leave.state, 'confirm', "The leave request should be pending approval.")
+        with self.assertRaises(ValidationError):
+            allocation.write({'number_of_days_display': 8, 'number_of_days': 8})
+
+    def test_change_allocation_date_to(self):
+        """ Test that an allocation end date cannot leave approved or pending requests uncovered. """
+        self.work_entry_type_paid.leave_validation_type = 'hr'
+        allocation = self.env['hr.leave.allocation'].create({
+            'name': 'Allocation',
+            'work_entry_type_id': self.work_entry_type_paid.id,
+            'number_of_days': 20,
+            'employee_id': self.employee.id,
+            'date_from': date(2024, 1, 1),
+            'date_to': date(2024, 1, 30),
+        })
+        allocation.action_approve()
+
+        allocation.write({'date_to': date(2024, 1, 31)})
+        self.assertEqual(allocation.date_to, date(2024, 1, 31), "The allocation end date should be extended.")
+
+        leave_request = self.env['hr.leave'].create({
+            'name': 'Leave Request',
+            'work_entry_type_id': self.work_entry_type_paid.id,
+            'request_date_from': date(2024, 1, 5),
+            'request_date_to': date(2024, 1, 10),
+            'employee_id': self.employee.id,
+        })
+        leave_request.action_approve()
+
+        allocation.write({'date_to': date(2024, 1, 10)})
+        self.assertEqual(
+            allocation.date_to, date(2024, 1, 10), "The allocation should end on the approved leave's last day.")
+
+        with self.assertRaises(ValidationError):
+            allocation.write({'date_to': date(2024, 1, 9)})
+        self.assertEqual(allocation.date_to, date(2024, 1, 10), "The invalid end date change should be rolled back.")
+
+        allocation.write({'date_to': date(2024, 1, 31)})
+        pending_leave = self.env['hr.leave'].with_context(leave_fast_create=True).create({
+            'name': 'Pending Leave Request',
+            'work_entry_type_id': self.work_entry_type_paid.id,
+            'request_date_from': date(2024, 1, 12),
+            'request_date_to': date(2024, 1, 12),
+            'employee_id': self.employee.id,
+        })
+        self.assertEqual(pending_leave.state, 'confirm', "The leave request should be pending approval.")
+        with self.assertRaises(ValidationError):
+            allocation.write({'date_to': date(2024, 1, 11)})
+
+        self.env['hr.leave.allocation'].create({
+            'name': 'Covering Allocation',
+            'work_entry_type_id': self.work_entry_type_paid.id,
+            'number_of_days': 20,
+            'employee_id': self.employee.id,
+            'date_from': date(2024, 1, 1),
+            'date_to': date(2024, 12, 31),
+        }).action_approve()
+        allocation.write({'date_to': date(2024, 1, 4)})
+        self.assertEqual(
+            allocation.date_to, date(2024, 1, 4),
+            "The allocation should be reducible when another allocation covers the leaves.")
+
+    @freeze_time('2024-01-05')
+    def test_change_accrual_allocation_date_to(self):
+        """ Test that an accrual allocation end date cannot leave approved or pending requests uncovered. """
+        self.work_entry_type_paid.leave_validation_type = 'hr'
+        accrual_plan = self.env['hr.leave.accrual.plan'].with_context(tracking_disable=True).create({
+            'name': 'Daily Accrual Plan',
+            'accrued_gain_time': 'end',
+            'level_ids': [(0, 0, {
+                'added_value': 1,
+                'added_value_type': 'day',
+                'frequency': 'daily',
+            })],
+        })
+        allocation = self.env['hr.leave.allocation'].create({
+            'name': 'Accrual Allocation',
+            'work_entry_type_id': self.work_entry_type_paid.id,
+            'number_of_days': 0,
+            'employee_id': self.employee_emp.id,
+            'date_from': date(2024, 1, 1),
+            'accrual_plan_id': accrual_plan.id,
+        })
+        allocation.action_approve()
+
+        allocation.write({'date_to': date(2024, 1, 20)})
+        self.assertEqual(allocation.date_to, date(2024, 1, 20), "The accrual allocation should accept an end date.")
+
+        leave_request = self.env['hr.leave'].create({
+            'name': 'Leave Request',
+            'work_entry_type_id': self.work_entry_type_paid.id,
+            'request_date_from': date(2024, 1, 10),
+            'request_date_to': date(2024, 1, 10),
+            'employee_id': self.employee_emp.id,
+        })
+        leave_request.action_approve()
+
+        allocation.write({'date_to': date(2024, 1, 11)})
+        self.assertEqual(
+            allocation.date_to, date(2024, 1, 11),
+            "The allocation should retain enough accruals for the approved leave.")
+        with self.assertRaises(ValidationError):
+            allocation.write({'date_to': date(2024, 1, 8)})
+
+        allocation.write({'date_to': date(2024, 1, 20)})
+        pending_leave = self.env['hr.leave'].with_context(leave_fast_create=True).create({
+            'name': 'Pending Leave Request',
+            'work_entry_type_id': self.work_entry_type_paid.id,
+            'request_date_from': date(2024, 1, 12),
+            'request_date_to': date(2024, 1, 12),
+            'employee_id': self.employee_emp.id,
+        })
+        self.assertEqual(pending_leave.state, 'confirm', "The leave request should be pending approval.")
+        with self.assertRaises(ValidationError):
+            allocation.write({'date_to': date(2024, 1, 11)})
 
     def test_disallowed_change_allocation_with_overlapping_allocations(self):
         # Creating the first allocation
@@ -279,6 +403,31 @@ class TestAllocations(TestHrHolidaysCommon):
             allocation_one.write({'number_of_days_display': 2, 'number_of_days': 2})
 
         allocation_one.write({'number_of_days_display': 3, 'number_of_days': 3})
+
+    def test_leave_spanning_two_allocations_in_western_timezone(self):
+        """ A leave overlapping two consecutive allocations is split between
+            them. The working hours used to split it are read in the employee's
+            timezone, otherwise the parts do not add up to the duration of the
+            leave and the difference is reported as a missing allocation.
+        """
+        self.employee.tz = 'America/Chicago'
+        allocation_2025, allocation_2026 = self.env['hr.leave.allocation'].create([{
+            'name': 'Allocation %s' % year,
+            'work_entry_type_id': self.work_entry_type_paid.id,
+            'employee_id': self.employee.id,
+            'number_of_days': 10,
+            'date_from': date(year, 1, 1),
+            'date_to': date(year, 12, 31),
+        } for year in (2025, 2026)])
+        (allocation_2025 + allocation_2026).action_approve()
+
+        # 3 working days covered by the 2025 allocation, 2 by the 2026 one
+        leave = self._take_leave(self.employee, self.work_entry_type_paid, date(2025, 12, 29), date(2026, 1, 2))
+        leave.action_approve()
+
+        self.assertEqual(leave.number_of_days, 5)
+        self.assertEqual(allocation_2025.leaves_taken, 3)
+        self.assertEqual(allocation_2026.leaves_taken, 2)
 
     @users('admin')
     @freeze_time('2024-03-25')
@@ -667,3 +816,52 @@ class TestAllocations(TestHrHolidaysCommon):
             all(state == 'validate' for state in allocations.mapped('state')),
             "All group allocations should be automatically validated for an HR admin."
         )
+
+    def test_default_generic_type_with_country_types(self):
+        """ A generic time off type given by default is not kept on new allocations and time off when
+        the employee's country has its own time off types, as it can't be selected there. """
+        company = self.env['res.company'].create({
+            'name': 'Swiss Company',
+            'country_id': self.env.ref('base.ch').id,
+        })
+        employee = self.env['hr.employee'].create({
+            'name': 'Swiss Employee',
+            'company_id': company.id,
+        })
+        type_vals = {
+            'name': 'Extra Leave',
+            'code': 'EXTRALEAVE',
+            'requires_allocation': True,
+            'request_unit': 'day',
+            'unit_of_measure': 'day',
+        }
+        generic_type, localized_type = self.env['hr.work.entry.type'].create([
+            {**type_vals, 'country_id': False},
+            {**type_vals, 'country_id': company.country_id.id},
+        ])
+
+        action = generic_type.action_see_days_allocated()
+        allocation_form = Form(self.env['hr.leave.allocation'].with_company(company).with_context(
+            action['context'], default_employee_id=employee.id))
+        self.assertNotEqual(allocation_form.work_entry_type_id, generic_type)
+
+        Leave = self.env['hr.leave'].with_company(company).with_context(default_employee_id=employee.id)
+        leave_defaults = Leave.with_context(default_work_entry_type_id=generic_type.id).default_get(['employee_id', 'work_entry_type_id'])
+        self.assertNotEqual(leave_defaults['work_entry_type_id'], generic_type.id)
+        leave_defaults = Leave.with_context(default_work_entry_type_id=localized_type.id).default_get(['employee_id', 'work_entry_type_id'])
+        self.assertEqual(leave_defaults['work_entry_type_id'], localized_type.id)
+
+        # Without country specific types, generic types are kept by default
+        company_without_types = self.env['res.company'].create({
+            'name': 'Antarctic Company',
+            'country_id': self.env.ref('base.aq').id,
+        })
+        employee_without_types = self.env['hr.employee'].create({
+            'name': 'Antarctic Employee',
+            'company_id': company_without_types.id,
+        })
+        leave_defaults = self.env['hr.leave'].with_company(company_without_types).with_context(
+            default_employee_id=employee_without_types.id,
+            default_work_entry_type_id=generic_type.id,
+        ).default_get(['employee_id', 'work_entry_type_id'])
+        self.assertEqual(leave_defaults['work_entry_type_id'], generic_type.id)

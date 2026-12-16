@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-13 17:38+0000\n"
+"POT-Creation-Date: 2026-12-11 17:36+0000\n"
 "PO-Revision-Date: 2026-11-12 07:47+0000\n"
 "Last-Translator: \"Marianna Ciofani (cima)\" <cima@odoo.com>\n"
 "Language-Team: Italian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -837,8 +837,8 @@ msgstr "Contatto"
 #. module: account_peppol
 #. odoo-python
 #: code:addons/account_peppol/wizard/peppol_registration.py:0
-msgid "Contact email and phone number are required."
-msgstr "L'indirizzo e-mail e il numero di telefono sono richiesti."
+msgid "Contact email is required."
+msgstr ""
 
 #. module: account_peppol
 #. odoo-python
@@ -1784,9 +1784,10 @@ msgid "Peppol: webhook keep alive"
 msgstr "Peppol: webhook ancora attivo"
 
 #. module: account_peppol
-#: model_terms:ir.ui.view,arch_db:account_peppol.peppol_registration_form
-msgid "Phone"
-msgstr "Telefono"
+#. odoo-python
+#: code:addons/account_peppol/models/res_config_settings.py:0
+msgid "Please ask your administrator to activate this module."
+msgstr ""
 
 #. module: account_peppol
 #. odoo-python
@@ -2348,22 +2349,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/account_peppol/static/src/web/account_move_list_controller.js:0
 msgid ""
-"The following %s document(s) were sent via Peppol / PDP and will be left "
-"untouched. If you need to modify them, you must issue a credit or debit "
-"note:\n"
-"\n"
-"• %s"
-msgstr ""
-"Il/I seguente/i %s documento/i sono stati inviati tramite Peppol/PDP e "
-"rimarranno invariati. Se devi modificarli, devi emettere una nota di credito "
-"o di debito:\n"
-"\n"
-"• %s"
-
-#. module: account_peppol
-#. odoo-javascript
-#: code:addons/account_peppol/static/src/web/account_move_list_controller.js:0
-msgid ""
 "The following %s draft Peppol document(s) will be cancelled:\n"
 "\n"
 "• %s"
@@ -2405,6 +2390,12 @@ msgstr ""
 #: code:addons/account_peppol/exceptions.py:0
 msgid "The message does not comply with the AS4 policy."
 msgstr "Il messaggio non rispetta la normativa AS4."
+
+#. module: account_peppol
+#. odoo-python
+#: code:addons/account_peppol/models/res_config_settings.py:0
+msgid "The module was not found. Please update the app list first."
+msgstr ""
 
 #. module: account_peppol
 #. odoo-python
@@ -2481,6 +2472,14 @@ msgstr ""
 msgid "There is no message available for pulling from this MPC at this moment."
 msgstr ""
 "Al momento non è disponibile alcun messaggio da estrarre da questo MPC."
+
+#. module: account_peppol
+#. odoo-python
+#: code:addons/account_peppol/models/account_edi_proxy_user.py:0
+msgid ""
+"There was an error while importing the bill, you can find attached the "
+"incoming XML"
+msgstr ""
 
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.account_peppol_view_move_form
@@ -2747,6 +2746,23 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_peppol/wizard/peppol_registration.py:0
 msgid ""
+"You are about to register with the main company. Use another %s to register "
+"with your company."
+msgstr ""
+
+#. module: account_peppol
+#. odoo-python
+#: code:addons/account_peppol/wizard/peppol_registration.py:0
+msgid ""
+"You are about to register with your Slovak VAT (IČ DPH). Make sure you "
+"register with your Slovak DIČ (Tax identification number) first to be "
+"compliant with the new regulation."
+msgstr ""
+
+#. module: account_peppol
+#. odoo-python
+#: code:addons/account_peppol/wizard/peppol_registration.py:0
+msgid ""
 "You are about to register with your VAT number. Make sure you register with "
 "your Company Registry (BCE/KBO) first to be compliant with the new "
 "regulation."
@@ -2816,16 +2832,6 @@ msgid ""
 msgstr ""
 "Non è possibile eliminare le fatture inviate tramite Peppol/PDP. Se hai "
 "bisogno di modificarle, devi emettere una nota di credito o di debito."
-
-#. module: account_peppol
-#. odoo-python
-#: code:addons/account_peppol/models/account_move.py:0
-msgid ""
-"You cannot reset to draft invoices that were sent via Peppol / PDP. If you "
-"need to modify them, you must issue a credit or debit note."
-msgstr ""
-"Non è possibile reimpostare a bozza le fatture inviate tramite Peppol/PDP. "
-"Se hai bisogno di modificarle, devi emettere una nota di credito o di debito."
 
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.peppol_registration_form
@@ -2908,6 +2914,14 @@ msgid ""
 msgstr ""
 "L'azienda è già registrata su un altro Punto di accesso (%s) per ricevere "
 "fatture. Ti registreremo su Odoo solo come mittente."
+
+#. module: account_peppol
+#. odoo-python
+#: code:addons/account_peppol/models/res_config_settings.py:0
+msgid ""
+"Your company is located in Slovakia. To send and receive invoices via "
+"Peppol, you first need to install the Slovak - E-Invoicing (Peppol) module."
+msgstr ""
 
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.res_config_settings_view_form
@@ -3038,6 +3052,33 @@ msgstr "per inviare fatture, ma questa"
 #: model_terms:ir.ui.view,arch_db:account_peppol.mail_notification_layout_with_responsible_signature_and_peppol
 msgid "uses"
 msgstr "usa"
+
+#~ msgid "Contact email and phone number are required."
+#~ msgstr "L'indirizzo e-mail e il numero di telefono sono richiesti."
+
+#~ msgid "Phone"
+#~ msgstr "Telefono"
+
+#~ msgid ""
+#~ "The following %s document(s) were sent via Peppol / PDP and will be left "
+#~ "untouched. If you need to modify them, you must issue a credit or debit "
+#~ "note:\n"
+#~ "\n"
+#~ "• %s"
+#~ msgstr ""
+#~ "Il/I seguente/i %s documento/i sono stati inviati tramite Peppol/PDP e "
+#~ "rimarranno invariati. Se devi modificarli, devi emettere una nota di "
+#~ "credito o di debito:\n"
+#~ "\n"
+#~ "• %s"
+
+#~ msgid ""
+#~ "You cannot reset to draft invoices that were sent via Peppol / PDP. If "
+#~ "you need to modify them, you must issue a credit or debit note."
+#~ msgstr ""
+#~ "Non è possibile reimpostare a bozza le fatture inviate tramite Peppol/"
+#~ "PDP. Se hai bisogno di modificarle, devi emettere una nota di credito o "
+#~ "di debito."
 
 #~ msgid ""
 #~ "Your database is not linked to Peppol anymore. This might be due to a "

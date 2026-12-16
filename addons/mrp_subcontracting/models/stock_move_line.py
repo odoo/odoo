@@ -3,6 +3,7 @@
 
 
 from odoo import _, api, models
+from odoo.fields import Domain
 
 
 class StockMoveLine(models.Model):
@@ -22,7 +23,7 @@ class StockMoveLine(models.Model):
     def write(self, vals):
         res = super().write(vals)
         if not self.env.context.get('mrp_subcontracting') and ('quantity' in vals or 'lot_id' in vals):
-            self.move_id.filtered(lambda m: m.is_subcontract).with_context(no_procurement=True)._sync_subcontracting_productions()
+            self.move_id.filtered(lambda m: m.is_subcontract).with_context(no_procurement=True, auto_pick_move_lines=False)._sync_subcontracting_productions()
         return res
 
     def unlink(self):
@@ -38,3 +39,7 @@ class StockMoveLine(models.Model):
         context.pop('auto_pick_move_lines', None)
         res.move_id.filtered(lambda m: m.is_subcontract).with_context(context)._sync_subcontracting_productions()
         return res
+
+    def _get_outdated_move_lines_domain(self, product_id, location_id, lot_id, package_id, owner_id, ml_ids_to_ignore):
+        domain = super()._get_outdated_move_lines_domain(product_id, location_id, lot_id, package_id, owner_id, ml_ids_to_ignore)
+        return Domain(domain) & Domain('move_id', 'not any', [('is_subcontract', '=', True)])

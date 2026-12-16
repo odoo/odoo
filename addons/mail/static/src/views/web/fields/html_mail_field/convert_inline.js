@@ -47,9 +47,11 @@ const RE_THEME_COLOR_CLASS = /^bg-o-color-\d+$/;
 const VERTICAL_ALIGNS = {
     start: "top",
     "flex-start": "top",
+    "flow-start": "top", // Computed `flex-start` since Chrome 158
     center: "middle",
     end: "bottom",
     "flex-end": "bottom",
+    "flow-end": "bottom", // Computed `flex-end` since Chrome 158
     baseline: "bottom",
 };
 const CONVERT_INLINE_BLACKLIST_CLASSES = ["o_mail_redirect"];
@@ -1228,8 +1230,10 @@ export function formatTables(element) {
             parent = parent.parentElement;
             height = parent.style.getPropertyValue("height");
         }
-        if (parent) {
-            parent.style.setProperty("height", parent.getBoundingClientRect().height);
+        if (parent && !height) {
+            // A 0 height lets the children resolve their percent heights while
+            // the cell still grows with its content.
+            parent.style.setProperty("height", "0");
         }
     }
     // Align self and justify content don't work on table cells.
@@ -1506,6 +1510,7 @@ async function convertToPng(img) {
     // Make sure the image is loaded before we convert it.
     await new Promise((resolve) => {
         img.onload = () => resolve();
+        img.onerror = () => resolve();
         if (img.complete) {
             resolve();
         }
@@ -1517,13 +1522,17 @@ async function convertToPng(img) {
 
     canvas.setAttribute("width", width);
     canvas.setAttribute("height", height);
-    canvas.getContext("2d").drawImage(img, 0, 0, width, height);
 
     for (const attribute of img.attributes) {
         image.setAttribute(attribute.name, attribute.value);
     }
 
-    image.setAttribute("src", canvas.toDataURL("png"));
+    try {
+        canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+        image.setAttribute("src", canvas.toDataURL("png"));
+    } catch {
+        // A broken or cross-origin image can't be converted: keep its source.
+    }
     image.setAttribute("width", width);
     image.setAttribute("height", height);
     return image;

@@ -194,7 +194,10 @@ class Account_Edi_Proxy_ClientUser(models.Model):
             self.env.ref('account_peppol.ir_cron_peppol_get_participant_status')._trigger(at=fields.Datetime.now() + timedelta(hours=1))
 
     def _cron_peppol_webhook_keepalive(self):
-        edi_users = self.search([('company_id.account_peppol_proxy_state', 'in', ['sender', 'receiver'])])
+        edi_users = self.search([
+            ('company_id.account_peppol_proxy_state', 'in', ['sender', 'receiver']),
+            ('proxy_type', 'in', self._get_peppol_proxy_types()),
+        ])
         edi_users._peppol_reset_webhook()
 
     def _cron_peppol_auto_register_services(self):
@@ -334,7 +337,11 @@ class Account_Edi_Proxy_ClientUser(models.Model):
         if file_data['xml_tree'] is None:
             file_data['raw'] = REMOVE_EMBEDDED_DOCUMENT_BINARY_OBJECT_RE.sub(b'', file_data['raw'])
             file_data['xml_tree'] = self.env['account.move']._get_xml_tree(file_data)
-        return file_data['xml_tree'].findtext('.//{*}InvoiceTypeCode') or file_data['xml_tree'].findtext('.//{*}CreditNoteTypeCode')
+        return (
+            file_data['xml_tree'].findtext('.//{*}InvoiceTypeCode')
+            or file_data['xml_tree'].findtext('.//{*}CreditNoteTypeCode')
+            or file_data['xml_tree'].findtext('./{*}ExchangedDocument/{*}TypeCode')
+        )
 
     def _peppol_import_invoice(self, attachment, peppol_state, uuid, journal=None):
         """Save new documents in an accounting journal, when one is specified on the company.
@@ -383,6 +390,7 @@ class Account_Edi_Proxy_ClientUser(models.Model):
             move_type = 'out_invoice'
             if not journal:
                 return {}
+        partner_endpoint = self.env.context.get('peppol_sender_identifier')
 
         move = self.env['account.move'].create({
             'journal_id': journal.id,
@@ -394,12 +402,16 @@ class Account_Edi_Proxy_ClientUser(models.Model):
             move.is_in_extractable_state = False
 
         try:
-            move._extend_with_attachments(files_data, new=True)
-            move._autopost_bill()
+            if not move._extend_with_attachments(files_data, new=True):
+                move.message_post(
+                    body=self.env._("There was an error while importing the bill, you can find attached the incoming XML"),
+                )
+            else:
+                move._autopost_bill()
         except Exception as err:
             _logger.exception(
-                "Unexpected error occurred during the import of bill with id %s (%s uuid: %s, attachment: %s)",
-                move.id, self.proxy_type, uuid, attachment.id,
+                "Unexpected error occurred during the import of bill with id %s (%s uuid: %s, attachment: %s, partner_endpoint: %s)",
+                move.id, self.proxy_type, uuid, attachment.id, partner_endpoint,
             )
             move._message_log(
                 body=Markup("%s<br/>%s") % (
@@ -424,6 +436,30 @@ class Account_Edi_Proxy_ClientUser(models.Model):
             ])
             .mapped('peppol_message_uuid')
         )
+
+    def _peppol_ack_messages(self, message_uuids):
+        if message_uuids:
+            self._call_peppol_proxy(
+                endpoint=self._get_peppol_proxy_endpoint('1/ack'),
+                params={'message_uuids': message_uuids},
+            )
+
+    def _filter_duplicate_messages(self, received_messages):
+        self.ensure_one()
+        message_uuids = [
+            message['uuid']
+            for message in received_messages
+        ]
+        # remove the duplicates
+        if duplicate_message_uuids := list(self._peppol_get_duplicate_message_uuids(message_uuids)):
+            message_uuids = list(set(message_uuids) - set(duplicate_message_uuids))
+            # acknowledge the duplicates on IAP side.
+            self._peppol_ack_messages(duplicate_message_uuids)
+            _logger.info(
+                "Messages with UUID %s could not be imported because they are identified as duplicates",
+                ', '.join(duplicate_message_uuids)
+            )
+        return message_uuids
 
     def _peppol_get_new_documents(self, skip_no_journal=False):
         # Context added to not break stable policy: useful to tweak on databases processing large invoices
@@ -458,23 +494,7 @@ class Account_Edi_Proxy_ClientUser(models.Model):
                 continue
 
             has_more = messages.get('has_more', False)
-            message_uuids = [
-                message['uuid']
-                for message in messages.get('messages', [])
-            ]
-            # remove the duplicates
-            if duplicate_message_uuids := list(edi_user._peppol_get_duplicate_message_uuids(message_uuids)):
-                message_uuids = list(set(message_uuids) - set(duplicate_message_uuids))
-                # acknowledge the duplicates on IAP side.
-                edi_user._call_peppol_proxy(
-                    endpoint=edi_user._get_peppol_proxy_endpoint('1/ack'),
-                    params={'message_uuids': duplicate_message_uuids},
-                )
-                _logger.info(
-                    "Messages with UUID %s could not be imported because they are identified as duplicates",
-                    ', '.join(duplicate_message_uuids)
-                )
-
+            message_uuids = edi_user._filter_duplicate_messages(messages.get('messages', []))
             if not message_uuids:
                 continue
 
@@ -485,16 +505,17 @@ class Account_Edi_Proxy_ClientUser(models.Model):
                 endpoint=edi_user._get_peppol_proxy_endpoint('1/get_document'),
                 params={'message_uuids': message_uuids},
             )
+            # The sender identifier is only returned by `get_all_documents`.
+            uuid_to_sender = {message['uuid']: message.get('sender') for message in messages.get('messages', [])}
+            for uuid, content in all_messages.items():
+                content.setdefault('sender', uuid_to_sender.get(uuid))
 
             processed_uuids, moves = edi_user._peppol_process_new_messages(all_messages)
 
             if not (modules.module.current_test or tools.config['test_enable']):
                 self.env.cr.commit()
             if processed_uuids:
-                edi_user._call_peppol_proxy(
-                    endpoint=edi_user._get_peppol_proxy_endpoint('1/ack'),
-                    params={'message_uuids': processed_uuids},
-                )
+                edi_user._peppol_ack_messages(processed_uuids)
                 edi_user._peppol_post_process_new_messages(moves)
 
         if need_retrigger:
@@ -508,6 +529,16 @@ class Account_Edi_Proxy_ClientUser(models.Model):
         document_content = content["document"]
         return self._decrypt_data(document_content, enc_key)
 
+    def _create_peppol_attachment(self, content):
+        fileextension, mimetype = self._peppol_get_filetype(content)
+        filename = content["filename"] or 'attachment'  # default to attachment, which should not usually happen
+        return self.env["ir.attachment"].create({
+            "name": f"{filename}.{fileextension}",
+            "raw": self._peppol_get_decoded_document(content),
+            "type": "binary",
+            "mimetype": mimetype,
+        })
+
     def _peppol_process_new_messages(self, messages):
         self.ensure_one()
         processed_uuids = []
@@ -518,24 +549,21 @@ class Account_Edi_Proxy_ClientUser(models.Model):
             ('company_id', '=', self.company_id.id),
         ]).grouped('peppol_message_uuid')
         for uuid, content in messages.items():
-            fileextension, mimetype = self._peppol_get_filetype(content)
-            decoded_document = self._peppol_get_decoded_document(content)
             if content['document_type'] == 'ApplicationResponse':
+                decoded_document = self._peppol_get_decoded_document(content)
                 self._peppol_import_response(uuid, content, decoded_document, origin_moves)
                 processed_uuids.append(uuid)
             else:
-                filename = content["filename"] or 'attachment'  # default to attachment, which should not usually happen
-                attachment = self.env["ir.attachment"].create({
-                    "name": f"{filename}.{fileextension}",
-                    "raw": decoded_document,
-                    "type": "binary",
-                    "mimetype": mimetype,
-                })
+                attachment = self._create_peppol_attachment(content)
                 try:
-                    if uuid_move := self._peppol_import_invoice(attachment, content['state'], uuid):
+                    if uuid_move := self.with_context(peppol_sender_identifier=content.get('sender'))._peppol_import_invoice(attachment, content['state'], uuid):
                         # Only acknowledge when we saved the document somewhere
                         processed_uuids.append(uuid)
-                        moves += uuid_move.get('move', self.env['account.move'])
+                        if move := uuid_move.get('move'):
+                            moves += move
+                            error = content.get('error')
+                            if error and error.get('code') != 702:
+                                move._message_log(body=self._peppol_get_message_status_error_body(move, error))
                 except Exception as e:  # noqa: BLE001
                     _logger.error('Error while processing the Peppol document with uuid %s: %s', uuid, e)
         return processed_uuids, moves
@@ -568,12 +596,8 @@ class Account_Edi_Proxy_ClientUser(models.Model):
             )
 
             processed_message_uuids = edi_user._peppol_process_messages_status(messages_to_process, uuid_to_record)
+            edi_user._peppol_ack_messages(processed_message_uuids)
 
-            if processed_message_uuids:
-                edi_user._call_peppol_proxy(
-                    endpoint=edi_user._get_peppol_proxy_endpoint('1/ack'),
-                    params={'message_uuids': processed_message_uuids},
-                )
         if need_retrigger:
             self.env.ref('account_peppol.ir_cron_peppol_get_message_status')._trigger(
                 fields.Datetime.add(fields.Datetime.now(), minutes=5),

@@ -865,3 +865,26 @@ class TestAccountMoveInalterableHash(AccountTestInvoicingCommon):
         moves_2026._hash_moves()  # raised "no_document" before the fix
         self.assertTrue(all(moves_2026.mapped('inalterable_hash')))
         self.assertNotEqual(moves_2026[0].inalterable_hash, moves_2025[-1].inalterable_hash)
+
+    def test_hash_chain_with_branch(self):
+        """
+        A branch company uses the same journals than its parent.
+        Therefore their account moves share the same hash chain.
+        When posting an account move from the branch, the account moves of the parent are not
+        accessible but should be taken into account in the chain.
+        """
+        parent = self.company_data['company']
+        branch = self.env['res.company'].create({'name': 'Branch', 'parent_id': parent.id})
+        self.env.user.company_ids += branch
+        self.cr.precommit.run()  # load the CoA
+        journal = self.company_data['default_journal_sale']
+        journal.restrict_mode_hash_table = True
+
+        parent_move = self.init_invoice('out_invoice', self.partner_a, '2026-01-01', amounts=[1000], company=parent, journal=journal)
+        parent_move.with_context(allowed_company_ids=parent.ids).action_post()
+        branch_move = self.init_invoice('out_invoice', self.partner_a, '2026-01-01', amounts=[1000], company=branch, journal=journal)
+        branch_move.with_context(allowed_company_ids=branch.ids).action_post()
+
+        moves = parent_move | branch_move
+        self.assertTrue(all(moves.mapped('inalterable_hash')))
+        self._verify_integrity(moves.with_context(allowed_company_ids=(parent | branch).ids), "Entries are correctly hashed", moves[0], moves[-1])

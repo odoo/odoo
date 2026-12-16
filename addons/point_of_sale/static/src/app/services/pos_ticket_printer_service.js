@@ -142,12 +142,13 @@ export class PosTicketPrinterService {
     }
 
     async print({ printer, iframe, image = null }) {
-        const finalImage =
-            image ||
-            (this.setIframeSizeFromPrinter(iframe, printer) && (await this.generateImage(iframe)));
         let status;
         try {
-            status = await printer._instance.print(finalImage);
+            if (!image) {
+                await this.setIframeSizeFromPrinter(iframe, printer);
+                image = await this.generateImage(iframe);
+            }
+            status = await printer._instance.print(image);
         } catch {
             status = {
                 successful: false,
@@ -285,9 +286,11 @@ export class PosTicketPrinterService {
         order,
         formattedAmount,
         webFallback = true,
+        extraData = {},
     }) {
         const generator = this.getGenerator({ models: this.data.models, order });
         const data = generator.generateCashMoveData({ reason, translatedType, formattedAmount });
+        data.extra_data = { ...data.extra_data, ...extraData };
         const iframe = await this.generateIframe("point_of_sale.pos_cash_move_receipt", data);
         return await this.printWithFallback({ iframe, webFallback });
     }

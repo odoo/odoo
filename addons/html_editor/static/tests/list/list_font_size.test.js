@@ -1,5 +1,5 @@
 import { testEditor } from "../_helpers/editor";
-import { test, before } from "@odoo/hoot";
+import { test } from "@odoo/hoot";
 import {
     setFontSize,
     setFontSizeClassName,
@@ -10,13 +10,6 @@ import {
 import { execCommand } from "../_helpers/userCommands";
 import { unformat } from "../_helpers/format";
 import { nodeSize } from "@html_editor/utils/position";
-
-before(async () => {
-    const font = new FontFace("Roboto", "url(/web/static/fonts/google/Roboto/Roboto-Regular.ttf)");
-    await font.load();
-    document.fonts.add(font);
-    await document.fonts.ready;
-});
 
 test.tags("font-dependent");
 test("should apply font-size to completely selected list item (1)", async () => {
@@ -122,7 +115,7 @@ test("should apply font-size on fully selected list items with empty text nodes 
             setFontSize("32px")(editor);
         },
         contentAfterEdit:
-            '<ul><li style="font-size: 32px;">\ufeff[<a href="#">\ufeffabc\ufeff</a>\ufeff</li><li style="font-size: 32px;">\ufeff<a href="#">\ufeffabc\ufeff</a>\ufeff]</li></ul>',
+            '<ul><li style="font-size: 32px;">[\ufeff<a href="#">\ufeffabc\ufeff</a>\ufeff</li><li style="font-size: 32px;">\ufeff<a href="#">\ufeffabc\ufeff</a>\ufeff]</li></ul>',
         contentAfter:
             '<ul><li style="font-size: 32px;">[<a href="#">abc</a></li><li style="font-size: 32px;"><a href="#">abc</a>]</li></ul>',
     });

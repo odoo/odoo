@@ -291,6 +291,22 @@ class TestUsers(UsersCommonCase):
 
         self.assertEqual(user.context_get()['lang'], 'en_US')
 
+    def test_non_internal_user_multiple_emails(self):
+        multiple_emails = 'user1@example.com, user2@example.com'
+
+        portal_user = new_test_user(self.env, 'portal_user', groups='base.group_portal')
+        public_user = new_test_user(self.env, 'public_user', groups='base.group_public')
+        for user in portal_user | public_user:
+            with self.subTest(user=user.login), self.assertRaises(ValidationError):
+                user.email = multiple_emails
+            with self.subTest(partner=user.login), self.assertRaises(ValidationError):
+                user.partner_id.email = multiple_emails
+
+        internal_user = new_test_user(self.env, 'internal_user', email=multiple_emails)
+        internal_user.partner_id.email = multiple_emails
+        with self.assertRaises(ValidationError):
+            internal_user.group_ids = self.env.ref('base.group_portal')
+
     def test_user_self_update(self):
         """ Check that the user has access to write his phone. """
         test_user = self.env['res.users'].create({'name': 'John Smith', 'login': 'jsmith'})
@@ -555,8 +571,10 @@ class TestUsers2(UsersCommonCase):
         # l10n_au_hr_payroll_api reads them during write (_records_to_log)
         self.user_internal.company_ids
 
-        # all modules: 38, base: 9; nightly: +1
-        with self.assertQueryCount(39):
+        # all modules: 38, base: 9; nightly: +2 (+1 from l10n_au_hr_payroll_api:
+        # _records_to_log reads company_ids.country_code, computed from the
+        # address of the company's partner)
+        with self.assertQueryCount(40):
             self.user_internal.write({
                 "group_ids": [Command.link(contact_creation_group.id)],
             })

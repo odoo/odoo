@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-24 17:38+0000\n"
+"POT-Creation-Date: 2026-12-11 17:36+0000\n"
 "PO-Revision-Date: 2026-10-23 14:33+0000\n"
 "Last-Translator: \"Marianna Ciofani (cima)\" <cima@odoo.com>\n"
 "Language-Team: Italian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -1514,6 +1514,12 @@ msgid "Extra line with %s "
 msgstr "Riga aggiuntiva con %s "
 
 #. module: purchase
+#. odoo-python
+#: code:addons/purchase/models/purchase_order.py:0
+msgid "Failed to send the email."
+msgstr ""
+
+#. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__fiscal_position_id
 #: model:ir.model.fields,field_description:purchase.field_purchase_report__fiscal_position_id
 msgid "Fiscal Position"
@@ -2278,6 +2284,12 @@ msgid ""
 msgstr ""
 "Una volta ordinati i prodotti dal fornitore, una conferma della richiesta di "
 "preventivo la trasforma in un ordine di acquisto."
+
+#. module: purchase
+#. odoo-python
+#: code:addons/purchase/models/purchase_order.py:0
+msgid "Only a purchase manager can approve this purchase order."
+msgstr ""
 
 #. module: purchase
 #. odoo-python
@@ -4108,8 +4120,8 @@ msgstr "res_id"
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/models/purchase_order.py:0
-msgid "res_model_id"
-msgstr "res_model_id"
+msgid "res_model"
+msgstr ""
 
 #. module: purchase
 #. odoo-python
@@ -4153,3 +4165,6 @@ msgid ""
 msgstr ""
 "{{ object.company_id.name }} Richiesta di preventivo (Rif {{ object.name or "
 "'n/a' }})"
+
+#~ msgid "res_model_id"
+#~ msgstr "res_model_id"

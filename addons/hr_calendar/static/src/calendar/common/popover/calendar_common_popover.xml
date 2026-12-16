@@ -44,10 +44,10 @@
                     <div class="list-group-item">
                         <i class="fa fa-fw fa-calendar me-2" t-att-class="`o_worklocation_color_${this.props.record.colorIndex}`"/>
                         <t t-if="this.props.record.start.ts != this.props.record.end.ts">
-                            <t t-out="this.props.record.start.toFormat('d MMMM')" t-options="{'widget': 'date'}"/>
+                            <t t-out="this.props.record.start.toFormat('d MMMM')"/>
                         </t>
                         <t t-else="">
-                            <t t-out="this.props.record.start.toFormat('d MMMM yyyy')" t-options="{'widget': 'date'}"/>
+                            <t t-out="this.props.record.start.toFormat('d MMMM yyyy')"/>
                         </t>
                     </div>
                     <div class="list-group-item">

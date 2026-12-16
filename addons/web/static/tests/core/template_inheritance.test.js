@@ -284,6 +284,17 @@ test("single operation: attributes", async (assert) => {
                 </t>`,
             result: `<t t-name="web.A" t-translation-context="from_target"> <div><a href="1"/><div><a href="2" found="1" t-translation-context-found="from_op"/></div></div> </t>`,
         },
+        {
+            // directives are not translated: no translation context for them
+            arch: `<t t-name="web.A"> <t t-out="a"/> </t>`,
+            operations: `
+                <t>
+                    <xpath expr="./t" position="attributes">
+                        <attribute name="t-if">b</attribute>
+                    </xpath>
+                </t>`,
+            result: `<t t-name="web.A" t-translation-context="from_target"> <t t-out="a" t-if="b"/> </t>`,
+        },
     ];
     for (const { arch, operations, result } of toTest) {
         expect(_applyInheritance(arch, operations)).toBe(result);

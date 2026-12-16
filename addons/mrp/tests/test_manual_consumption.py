@@ -142,8 +142,10 @@ class TestManualConsumption(TestMrpCommon):
         self.assertEqual(move_manual.quantity, 5)
         self.assertFalse(move_manual.picked)
 
-        move_manual.quantity = 6
-        move_manual._onchange_quantity()
+        # Use the form to test the quantity onchanges.
+        with Form(mo) as mo_form:
+            with mo_form.move_raw_ids.edit(mo.move_raw_ids.ids.index(move_manual.id)) as line:
+                line.quantity = 6
 
         # Now we change quantity to 7. Automatic move (not picked) will change quantity,
         # but manual move (picked) will still be 6 because it has been already picked.
@@ -212,6 +214,26 @@ class TestManualConsumption(TestMrpCommon):
             fmo.qty_producing = 2.0
         self.assertEqual(components[0].stock_quant_ids.reserved_quantity, 3.0)
         self.assertRecordValues(mo.move_raw_ids, [{'quantity': 3.0, 'picked': True}, {'quantity': 2.0, 'picked': False}])
+
+    def test_consume_picked_component_with_lot_name(self):
+        """
+        Check that validation of consumption moves can rely on lot names for lot creation (relevant in the barcode flow).
+        """
+        self.product_2.tracking = 'lot'
+        self.product_1.is_storable = True
+        self.env['stock.quant']._update_available_quantity(self.product_2, self.stock_location, 2)
+        self.env['stock.quant']._update_available_quantity(self.product_1, self.stock_location, 4)
+        mo = self.env['mrp.production'].create({
+            'bom_id': self.bom_1.id,
+            'product_qty': 4,
+        })
+        mo.action_confirm()
+        mo.action_assign()
+        move = mo.move_raw_ids.filtered(lambda m: m.product_id == self.product_2)
+        move.move_line_ids.write({'lot_name': 'LOT001', 'picked': True})
+        mo.button_mark_done()
+        self.assertEqual(mo.state, 'done')
+        self.assertEqual(move.move_line_ids.lot_id.name, 'LOT001')
 
     def test_reservation_state_with_manual_consumption(self):
         """
@@ -293,9 +315,20 @@ class TestManualConsumption(TestMrpCommon):
                 move_line.quantity = 2
             wiz_form.save()
 
-        # Now it should be marked as consumed, since the done quantity differs from the demand.
+        # Now it should be marked as consumed, since the done quantity was changed.
         self.assertRecordValues(mo.move_raw_ids, [
             {"picked": True, "lot_ids": lots[1].ids},
+        ])
+
+        # Setting it back to the demand should still trigger a pick.
+        mo.move_raw_ids.picked = False
+        with Form.from_action(self.env, mo.move_raw_ids[0].action_show_details()) as wiz_form:
+            with wiz_form.move_line_ids.edit(0) as move_line:
+                move_line.quantity = 1
+            wiz_form.save()
+
+        self.assertRecordValues(mo.move_raw_ids, [
+            {"picked": True, "quantity": 1, "lot_ids": lots[1].ids},
         ])
 
     def test_consumption_on_new_move_lines(self):

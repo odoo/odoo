@@ -1,17 +1,10 @@
-import { describe, test, before } from "@odoo/hoot";
+import { describe, test } from "@odoo/hoot";
 import { testEditor } from "../_helpers/editor";
 import { unformat } from "../_helpers/format";
 import { insertText, splitBlock } from "../_helpers/user_actions";
 
 const base64Img =
     "data:image/png;base64, iVBORw0KGgoAAAANSUhEUgAAAAUA\n        AAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO\n            9TXL0Y4OHwAAAABJRU5ErkJggg==";
-
-before(async () => {
-    const font = new FontFace("Roboto", "url(/web/static/fonts/google/Roboto/Roboto-Regular.ttf)");
-    await font.load();
-    document.fonts.add(font);
-    await document.fonts.ready;
-});
 
 describe("Selection collapsed", () => {
     describe("Ordered", () => {

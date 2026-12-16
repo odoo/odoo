@@ -490,6 +490,7 @@ class ProductProduct(models.Model):
 
     @api.depends('product_tag_ids', 'additional_product_tag_ids')
     def _compute_all_product_tag_ids(self):
+        (self.product_tag_ids | self.additional_product_tag_ids).fetch(['sequence'])
         for product in self:
             product.all_product_tag_ids = (
                 product.product_tag_ids | product.additional_product_tag_ids
@@ -1381,3 +1382,10 @@ class ProductProduct(models.Model):
 
     def _get_main_uom(self):
         return self.product_tmpl_id._get_main_uom()
+
+    @api.model
+    def search_panel_select_range(self, field_name, **kwargs):
+        result = super().search_panel_select_range(field_name, **kwargs)
+        if field_name == 'categ_id' and self.env.context.get('product_catalog_order_model') and 'values' in result:
+            result['values'].sort(key=lambda v: v.get('display_name', ''))
+        return result

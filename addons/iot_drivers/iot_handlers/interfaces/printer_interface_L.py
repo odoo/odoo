@@ -36,7 +36,7 @@ class PrinterInterface(Interface):
     def get_devices(self):
         # get printers already configured in Cups
         discovered_devices = {
-            name: {"identifier": name, "already-configured": True, **printer}
+            name: {"identifier": name, "already-configured": True, "disconnect_counter": 0, **printer}
             for name, printer in self.conn.getPrinters().items()
         }
 
@@ -128,9 +128,9 @@ class PrinterInterface(Interface):
         parsed_query = parse_qs(parsed_url.query)
         manufacturer = parsed_url.hostname
         product = parsed_url.path.removeprefix("/")
-        serial = parsed_query["serial"][0] if "serial" in parsed_query else None
+        serial = parsed_query["serial"][0] if "serial" in parsed_query else "missing_serial_number"
 
-        if manufacturer and product and serial:
+        if manufacturer and product:
             return {
                 "usb_manufacturer": manufacturer,
                 "usb_product": product,

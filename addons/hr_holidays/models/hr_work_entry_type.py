@@ -117,7 +117,7 @@ class HrWorkEntryType(models.Model):
     # negative time off
     allows_negative = fields.Boolean(string='Allow Negative',
         tracking=True,
-        help="If checked, users request can exceed the allocated days and balance can go in negative.")
+        help="Maximum negative balance allowed, in the unit of this time-off type.")
     max_allowed_negative = fields.Integer(string="Maximum Excess Amount",
         tracking=True,
         help="Define the maximum level of negative days this kind of time off can reach. Value must be at least 1.")
@@ -449,6 +449,13 @@ class HrWorkEntryType(models.Model):
             'default_work_entry_type_id': self.ids[0],
         }
         return action
+
+    def _is_allowed_in_country(self, country):
+        """ Only the types of the country are allowed if it has some, the generic ones otherwise """
+        self.ensure_one()
+        if country and self.search_count([('country_id', '=', country.id)], limit=1):
+            return self.country_id == country
+        return not self.country_id
 
     # ------------------------------------------------------------
     # Leave - Allocation link methods

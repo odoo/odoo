@@ -30,7 +30,6 @@ import { getActiveHotkey } from "@web/core/hotkeys/hotkey_service";
 import { isHtmlContentSupported } from "@html_editor/core/selection_plugin";
 import { BG_CLASSES_REGEX } from "@html_editor/utils/color";
 import { getElementHoveredEdge } from "@html_editor/utils/perspective_utils";
-import { rgbaToHex } from "@web/core/utils/colors";
 
 export const BORDER_SENSITIVITY = 5;
 
@@ -1976,25 +1975,21 @@ export class TablePlugin extends Plugin {
             return null;
         }
 
-        const firstStyle = getComputedStyle(selectedTds[0]);
-        const backgroundColor = firstStyle.backgroundColor;
-        const backgroundImage = firstStyle.backgroundImage;
-        // If the first selected cell doesn't have any background style, we
-        // consider that there's no common background style.
-        if (backgroundImage === "none" && backgroundColor === "rgba(0, 0, 0, 0)") {
-            return null;
-        }
-
-        const allSameStyle = selectedTds.slice(1).every((td) => {
-            const s = getComputedStyle(td);
-            return s.backgroundColor === backgroundColor && s.backgroundImage === backgroundImage;
-        });
+        const backgroundColor = this.dependencies.color.getElementColors(
+            selectedTds[0]
+        ).backgroundColor;
+        const allSameStyle = selectedTds
+            .slice(1)
+            .every(
+                (td) =>
+                    this.dependencies.color.getElementColors(td).backgroundColor === backgroundColor
+            );
 
         if (!allSameStyle) {
             return "#00000000";
         }
 
-        return backgroundImage !== "none" ? backgroundImage : rgbaToHex(backgroundColor);
+        return backgroundColor;
     }
 
     adjustTargetedNodes(targetedNodes) {
@@ -2035,16 +2030,23 @@ export class TablePlugin extends Plugin {
     /**
      * Normalize the structure of all tables contained in `container`.
      *
-     * Ensures every table has a `<tbody>`, merges or converts `<thead>`
-     * elements when necessary and fills in the cells missing from ragged
-     * rows. Table operations rely on the presence of a `<tbody>` and on a
-     * complete grid, so every table must have one.
+     * Ensures every table has a `<tbody>`, wraps the rows that are direct
+     * children of the table in one, merges or converts `<thead>` elements
+     * when necessary and fills in the cells missing from ragged rows. Table
+     * operations rely on the presence of a `<tbody>` and on a complete grid,
+     * so every table must have one.
      *
      * @param {HTMLElement | DocumentFragment} container
      * @returns {HTMLElement | DocumentFragment}
      */
     normalizeTableStructure(container) {
         container.querySelectorAll("table").forEach((table) => {
+            const looseRows = table.querySelectorAll(":scope > tr");
+            if (looseRows.length) {
+                const looseRowsTbody = table.ownerDocument.createElement("tbody");
+                looseRows[0].before(looseRowsTbody);
+                looseRowsTbody.append(...looseRows);
+            }
             this.fillMissingCells(table);
             let tbody = table.tBodies[0];
             const thead = table.tHead;

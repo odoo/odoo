@@ -853,6 +853,9 @@ export function useBuilderNumberInputUnits() {
             return value;
         }
         value = parseFloat(value);
+        if (comp.props.allowDecimals === false) {
+            value = Math.trunc(value);
+        }
         if (value < comp.props.min) {
             return `${comp.props.min}`;
         }
@@ -918,6 +921,10 @@ export function useBuilderNumberInputUnits() {
  * @throws {Error} If editingElement is not an outdated snippet
  */
 function handleBuilderActionError(error, editingElement, comp) {
+    if (comp.env.editor.isDestroyed) {
+        // The editor's plugins are gone along with it: nothing to recover
+        return;
+    }
     // Check if editingElement belongs to an outdated snippet, and displays a
     // warning notification if yes.
     const isOutdated =

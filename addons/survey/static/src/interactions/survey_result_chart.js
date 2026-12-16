@@ -167,7 +167,10 @@ export class SurveyResultChart extends Interaction {
         return {
             type: "pie",
             data: {
-                labels: this.graphData.map(this.markIfCorrect, this),
+                labels: this.graphData.map((point) => {
+                    const text = point.text.length > 35 ? `${point.text.slice(0, 35)}…` : point.text;
+                    return text + (this.rightAnswers.includes(point.text) ? " \u2713" : "");
+                }),
                 datasets: [
                     {
                         label: "",

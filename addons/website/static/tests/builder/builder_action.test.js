@@ -1,4 +1,4 @@
-import { onWillStart, xml } from "@odoo/owl";
+import { onMounted, onWillStart, xml } from "@odoo/owl";
 import { beforeEach, describe, expect, test } from "@odoo/hoot";
 import { advanceTime, animationFrame, click, press, queryOne, waitFor } from "@odoo/hoot-dom";
 import { Builder } from "@html_builder/builder";
@@ -17,15 +17,19 @@ import {
     fields,
     getService,
     models,
+    mountWithCleanup,
     onRpc,
     patchWithCleanup,
 } from "@web/../tests/web_test_helpers";
+import { BlockTab } from "@html_builder/sidebar/block_tab";
 import {
+    addActionOption,
     addPlugin,
     defineWebsiteModels,
     setupWebsiteBuilder,
     toggleMobilePreview,
 } from "./website_helpers";
+import { MainComponentsContainer } from "@web/core/main_components_container";
 import { WebsiteBuilderClientAction } from "@website/client_actions/website_preview/website_builder_action";
 
 beforeEach(defineWebsiteModels);
@@ -267,4 +271,78 @@ test("Builder is disabled when reloading", async () => {
     expect(".o-website-builder_sidebar .o_builder_disabled").toHaveCount(0);
     await contains(".o-snippets-tabs [data-name='blocks']").click();
     expect(".o-snippets-tabs [data-name='blocks']").toHaveClass("active");
+});
+
+test.tags("desktop");
+test("Installed module is only handled on the first builder mount", async () => {
+    const newInstalledModule = encodeURIComponent(JSON.stringify({ snippetTitle: "Test" }));
+    patchWithCleanup(WebsiteBuilderClientAction.prototype, {
+        setup() {
+            super.setup();
+            this.newInstalledModule = newInstalledModule;
+        },
+        reloadIframeAndCloseEditor() {
+            // Already cleared by reloadEditor: set it again before closing.
+            this.newInstalledModule = newInstalledModule;
+            return super.reloadIframeAndCloseEditor(...arguments);
+        },
+    });
+    patchWithCleanup(BlockTab.prototype, {
+        setup() {
+            super.setup();
+            onMounted(() => expect.step(`mounted ${this.props.newInstalledModule}`));
+        },
+    });
+    addActionOption({
+        testAction: class extends BuilderAction {
+            static id = "testAction";
+            reload = {};
+            apply() {}
+        },
+    });
+    addBuilderOption({
+        selector: ".test-option",
+        template: xml`<BuilderButton action="'testAction'"/>`,
+    });
+    await setupWebsiteBuilder(`<div class="test-option">b</div>`);
+    await expect.waitForSteps([`mounted ${newInstalledModule}`]);
+
+    await contains(":iframe .test-option").click();
+    await contains("[data-action-id=testAction]").click();
+    await contains(".o-website-builder_sidebar button[data-name=blocks]").click();
+    await expect.waitForSteps(["mounted undefined"]);
+
+    await contains(".o-snippets-top-actions button[data-action='cancel']").click();
+    await contains(".o_edit_website_container button").click();
+    await expect.waitForSteps(["mounted undefined"]);
+});
+
+test("the traceback of an error dialog in the iframe can be toggled", async () => {
+    expect.errors(1);
+    let setupClickListener;
+    patchWithCleanup(WebsiteBuilderClientAction.prototype, {
+        setup() {
+            setupClickListener = this.setupClickListener.bind(this);
+            super.setup();
+        },
+    });
+    await setupWebsiteBuilder(`
+        <details class="content">
+            <summary>Content</summary>
+        </details>
+    `);
+    // The iframe of the tests does not setup click listeners, we need to do
+    // it manually.
+    setupClickListener();
+    await contains(":iframe .content summary").click();
+    expect(":iframe .content").not.toHaveAttribute("open");
+
+    // The iframe of the tests does not load the JS of the page, which is
+    // what mounts the container of its error dialogs.
+    await mountWithCleanup(MainComponentsContainer, { target: queryOne(":iframe body") });
+    Promise.reject(new Error("boom"));
+    await animationFrame();
+    await contains(":iframe .o_error_dialog summary").click();
+    expect(":iframe .o_error_dialog details").toHaveAttribute("open");
+    expect.verifyErrors(["boom"]);
 });

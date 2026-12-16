@@ -1,6 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details
 
-from odoo import Command
+from datetime import timedelta
+
+from odoo import Command, fields
 from odoo.tests import tagged
 
 from odoo.addons.point_of_sale.tests.test_frontend import TestPointOfSaleHttpCommon
@@ -86,3 +88,87 @@ class TestPOSLoyaltyProductLoading(TestPointOfSaleHttpCommon):
         self.assertTrue(len(data['product.template']) > 0)
         self.assertNotIn(gift_card.product_tmpl_id.id, [product['id'] for product in data['product.template']],
                         "Product should be loaded in the PoS session, even if Gift card is not available in the PoS.")
+
+    def test_incremental_load_rule_valid_products_of_changed_products(self):
+        """Products entering or leaving an unchanged rule after the last sync:
+        the rule has to be resent with its up-to-date valid_product_ids."""
+        self.env['loyalty.program'].search([]).write({'active': False})
+        program = self.env['loyalty.program'].create({
+            'name': 'Loyalty',
+            'program_type': 'loyalty',
+            'trigger': 'auto',
+            'applies_on': 'both',
+            'rule_ids': [Command.create({
+                'reward_point_mode': 'money',
+                'reward_point_amount': 1,
+                'product_domain': '[("available_in_pos", "=", True)]',
+            })],
+        })
+        rule = program.rule_ids
+        old_product = self.env['product.product'].create({
+            'name': 'Old Socks',
+            'list_price': 20,
+            'available_in_pos': True,
+        })
+        self.main_pos_config.open_ui()
+        session = self.main_pos_config.current_session_id
+        now = fields.Datetime.now()
+
+        self.env.flush_all()
+        old_date = now - timedelta(days=30)
+        self.env.cr.execute("UPDATE loyalty_rule SET write_date = %s WHERE id = %s", (old_date, rule.id))
+        self.env.cr.execute("UPDATE product_product SET write_date = %s", (old_date,))
+        self.env.cr.execute("UPDATE product_template SET write_date = %s", (old_date,))
+        self.env.invalidate_all()
+        last_server_date = fields.Datetime.to_string(now - timedelta(days=10))
+
+        data = session.with_context(pos_last_server_date=last_server_date).load_data([])
+        self.assertNotIn(rule.id, [r['id'] for r in data['loyalty.rule']],
+            "unchanged rule is not resent when no product changed")
+
+        old_product.available_in_pos = False
+        # non-stored compute: a new request would not have it cached
+        rule.invalidate_recordset(['valid_product_ids'])
+        data = session.with_context(pos_last_server_date=last_server_date).load_data([])
+        rules = {r['id']: r for r in data['loyalty.rule']}
+        self.assertIn(rule.id, rules, "rule must be resent when a product left it since the last sync")
+        self.assertNotIn(old_product.id, rules[rule.id]['valid_product_ids'])
+
+        new_product = self.env['product.product'].create({
+            'name': 'New Socks',
+            'list_price': 20,
+            'available_in_pos': True,
+        })
+        rule.invalidate_recordset(['valid_product_ids'])
+        data = session.with_context(pos_last_server_date=last_server_date).load_data([])
+        rules = {r['id']: r for r in data['loyalty.rule']}
+        self.assertIn(new_product.id, rules[rule.id]['valid_product_ids'])
+
+    def test_loyalty_rule_matches_variant_tag_hidden_from_cashier(self):
+        """A product still qualifies for a PoS loyalty rule when its variant tag is hidden from the cashier."""
+        tag = self.env['product.tag'].create({'name': 'Loyalty Tag'})
+        product = self.env['product.product'].create({
+            'name': 'Tagged Product',
+            'available_in_pos': True,
+            'additional_product_tag_ids': [Command.link(tag.id)],
+        })
+        program = self.env['loyalty.program'].create({
+            'name': 'Tagged Promotion',
+            'program_type': 'promotion',
+            'rule_ids': [Command.create({'product_tag_id': tag.id})],
+        })
+        self.main_pos_config.open_ui()
+        self.env['ir.access'].create({
+            'name': 'Hide Loyalty Tag',
+            'model_id': self.env['ir.model']._get_id('product.tag'),
+            'operation': 'r',
+            'domain': repr([('id', '!=', tag.id)]),
+        })
+        self.env.invalidate_all()
+
+        # Prime the cashier's tag cache with the restricted relation.
+        self.assertFalse(product.with_user(self.pos_user).additional_product_tag_ids)
+        session = self.main_pos_config.current_session_id.with_user(self.pos_user)
+        rules = session.load_data(['loyalty.rule'])['loyalty.rule']
+        loaded_rules = {rule['id']: rule for rule in rules}
+        self.assertEqual(loaded_rules[program.rule_ids.id]['valid_product_ids'], product.ids)

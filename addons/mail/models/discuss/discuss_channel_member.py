@@ -2,7 +2,7 @@
 
 import logging
 import requests
-from datetime import timedelta
+from datetime import datetime, timedelta
 from markupsafe import Markup
 
 from odoo import api, fields, models, _
@@ -125,6 +125,16 @@ class DiscussChannelMember(models.Model):
     def _compute_can_unlink(self):
         for member in self:
             member.can_unlink = member.has_access("unlink")
+
+    @api.constrains("channel_id", "rtc_inviting_session_id")
+    def _constrains_rtc_inviting_session_id(self):
+        for member in self:
+            # sudo: discuss.channel.rtc.session - reading its channel to validate is acceptable
+            if (
+                member.rtc_inviting_session_id
+                and member.rtc_inviting_session_id.sudo().channel_id != member.channel_id
+            ):
+                raise ValidationError(_("The call invitation must belong to the member's channel."))
 
     @api.depends_context("uid", "guest")
     def _compute_is_self(self):
@@ -370,7 +380,7 @@ class DiscussChannelMember(models.Model):
 
     def _set_cron_for_unmute(self):
         for member in self:
-            if member.mute_until_dt and member.mute_until_dt != -1:
+            if member.mute_until_dt and member.mute_until_dt != datetime.max:
                 self.env.ref("mail.ir_cron_discuss_channel_member_unmute")._trigger(member.mute_until_dt)
 
     @api.model

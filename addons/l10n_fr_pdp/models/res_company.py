@@ -143,9 +143,10 @@ class ResCompany(models.Model):
         )
         if not companies:
             return
+        parents = self.parent_id if self else self.env['res.company']
         account_ids = self.env['account.account'].search([
             ('account_type', 'in', ['asset_receivable', 'liability_payable']),
-            ('company_ids', 'parent_of', companies.ids),
+            ('company_ids', 'in', (companies | parents).ids),
         ]).ids
         date_company_conditions = SQL(
             '(%s)',
@@ -196,7 +197,7 @@ class ResCompany(models.Model):
             'l10n_fr_pdp_send_to_ppf': True,
             'l10n_fr_pdp_annuaire_start_date': False,
         })
-        super()._reset_peppol_configuration()
+        super()._reset_peppol_configuration(soft=soft)
 
     def _pdp_supported_document_types(self):
         """Returns a flattened dictionary of French PDP supported document types."""

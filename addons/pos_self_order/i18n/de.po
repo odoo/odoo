@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-30 17:38+0000\n"
-"PO-Revision-Date: 2026-08-31 19:12+0000\n"
+"PO-Revision-Date: 2026-12-07 16:01+0000\n"
 "Last-Translator: \"Larissa Manderfeld (lman)\" <lman@odoo.com>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-s19-4/"
 "pos_self_order/de/>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: pos_self_order
 #: model:ir.actions.report,print_report_name:pos_self_order.report_self_order_qr_codes_page
@@ -87,6 +87,48 @@ msgid ""
 "                </div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0; padding: 0; font-size: 14px;\">\n"
+"                    <t t-set=\"client\" t-value=\"object.partner_id\"/>\n"
+"                    <t t-set=\"client_name\" t-value=\"client.name\"/>\n"
+"                    <t t-set=\"street\" t-value=\"client.street or ''\"/>\n"
+"                    <t t-set=\"state\" t-value=\"client.state_id.name or "
+"''\"/>\n"
+"                    <t t-set=\"city\" t-value=\"client.city or ''\"/>\n"
+"                    <t t-set=\"country\" t-value=\"client.country_id.name or "
+"''\"/>\n"
+"                    <t t-set=\"store_name\" t-"
+"value=\"object.config_id.name\"/>\n"
+"                    <t t-set=\"tz\" t-"
+"value=\"object.company_id.partner_id.tz\"/>\n"
+"                    <t t-set=\"lg\" t-value=\"object.partner_id.lang or "
+"user.lang\"/>\n"
+"                    <div>\n"
+"                        <t t-if=\"client_name\">Guten Tag <t t-"
+"out=\"client_name\">Name des Kunden</t>,</t>\n"
+"                        <t t-else=\"\">Guten Tag,</t>\n"
+"                    </div>\n"
+"                    <br/>\n"
+"                    <div>Ihre Bestellung <t t-out=\"object.tracking_number\">"
+"...</t> über <t t-out=\"format_amount(object.amount_total,object.currency_id)"
+"\">xx,xx €</t> wurde bestätigt. <span t-if=\"object.preset_time or "
+"client.street\">Sie liegt</span> <span t-if=\"object.preset_time\">um <t t-"
+"out=\"format_time(time=object.preset_time, tz=tz, time_format='short', "
+"lang_code=lg)\">12:00 Uhr</t></span> <span t-if=\"client.street\">in <t t-"
+"out=\"street\">Straße</t>, <t t-out=\"state\">Bundesland</t>, <t t-"
+"out=\"client.zip or ''\">PLZ</t>, <t t-out=\"city\">Stadt</t>, <t t-"
+"out=\"country\">Land</t> bereit.</span></div>\n"
+"                    <br/>\n"
+"                    <div>Vielen Dank!</div>\n"
+"                    <br/>\n"
+"                    <div t-if=\"object.state == 'paid'\">\n"
+"                        <div>Sie können Ihren Beleg <a t-attf-href=\"{{ "
+"object.get_base_url() }}/pos-self-order/receipt/{{ object.id }}?access_token="
+"{{ object.access_token }}\">hier</a> herunterladen.</div>\n"
+"                        <br/>\n"
+"                    </div>\n"
+"                    <t t-out=\"store_name\">Name des Shops</t>\n"
+"                </div>\n"
+"            "
 
 #. module: pos_self_order
 #: model:mail.template,body_html:pos_self_order.takeout_email_template
@@ -123,6 +165,36 @@ msgid ""
 "                </div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0; padding: 0; font-size: 14px;\">\n"
+"                    <t t-set=\"store_name\" t-"
+"value=\"object.config_id.name\"/>\n"
+"                    <t t-set=\"tz\" t-"
+"value=\"object.company_id.partner_id.tz\"/>\n"
+"                    <t t-set=\"lg\" t-value=\"object.partner_id.lang or "
+"user.lang\"/>\n"
+"                    <div>\n"
+"                        <t t-if=\"client_name\">Guten Tag <t t-"
+"out=\"client_name\">Name des Kunden</t>,</t>\n"
+"                        <t t-else=\"\">Guten Tag,</t>\n"
+"                    </div>\n"
+"                    <br/>\n"
+"                    <div>Ihre Bestellung <t t-out=\"object.tracking_number\">"
+"...</t> über <t t-out=\"format_amount(object.amount_total,object.currency_id)"
+"\">xx,xx €</t> wurde bestätigt. <span t-if=\"object.preset_time\">Sie ist um "
+"<t t-out=\"format_time(time=object.preset_time, tz=tz, time_format='short', "
+"lang_code=lg)\">12:00 Uhr</t> fertig</span></div>\n"
+"                    <br/>\n"
+"                    <div>Vielen Dank!</div>\n"
+"                    <br/>\n"
+"                    <div t-if=\"object.state == 'paid'\">\n"
+"                        <div>Sie können Ihren Beleg <a t-attf-href=\"{{ "
+"object.get_base_url() }}/pos-self-order/receipt/{{ object.id }}?access_token="
+"{{ object.access_token }}\">hier</a> herunterladen</div>\n"
+"                        <br/>\n"
+"                    </div>\n"
+"                    <t t-out=\"store_name\">Name des Shops</t>\n"
+"                </div>\n"
+"            "
 
 #. module: pos_self_order
 #: model:ir.model.fields,help:pos_self_order.field_pos_config__self_ordering_default_user_id
@@ -859,7 +931,7 @@ msgstr "Internetverbindung getrennt"
 #. odoo-python
 #: code:addons/pos_self_order/models/pos_order.py:0
 msgid "Invalid combo line"
-msgstr ""
+msgstr "Ungültige Kombi-Zeile"
 
 #. module: pos_self_order
 #. odoo-python
@@ -871,20 +943,20 @@ msgstr "Ungültige Voreinstellung"
 #. odoo-python
 #: code:addons/pos_self_order/models/pos_order.py:0
 msgid "Invalid product attribute"
-msgstr ""
+msgstr "Ungültiges Produktattribut"
 
 #. module: pos_self_order
 #. odoo-python
 #: code:addons/pos_self_order/controllers/orders.py:0
 #: code:addons/pos_self_order/models/pos_order.py:0
 msgid "Invalid product configuration"
-msgstr ""
+msgstr "Ungültige Produktkonfiguration"
 
 #. module: pos_self_order
 #. odoo-python
 #: code:addons/pos_self_order/models/pos_order.py:0
 msgid "Invalid quantity"
-msgstr ""
+msgstr "Ungültige Menge"
 
 #. module: pos_self_order
 #. odoo-javascript
@@ -919,7 +991,7 @@ msgstr "Kiosk"
 #: code:addons/pos_self_order/receipt/pos_order_receipt.py:0
 #: code:addons/pos_self_order/static/src/overrides/utils/printer/generate_printer_data.js:0
 msgid "Kiosk Order"
-msgstr ""
+msgstr "Kiosk-Bestellung"
 
 #. module: pos_self_order
 #: model:ir.model.fields,field_description:pos_self_order.field_pos_self_order_custom_link__name
@@ -1167,7 +1239,7 @@ msgstr "Bestellung für"
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/pages/cart_page/cart_page.xml:0
 msgid "Order note"
-msgstr ""
+msgstr "Bestellnotiz"
 
 #. module: pos_self_order
 #. odoo-javascript
@@ -1344,13 +1416,13 @@ msgstr "Unterstützt durch Google"
 #. odoo-python
 #: code:addons/pos_self_order/models/pos_order.py:0
 msgid "Preset is not available in self-ordering"
-msgstr ""
+msgstr "Die Voreinstellung ist bei Selbstbestellung nicht verfügbar"
 
 #. module: pos_self_order
 #. odoo-python
 #: code:addons/pos_self_order/models/pos_order.py:0
 msgid "Preset is not available in this configuration"
-msgstr ""
+msgstr "Die Voreinstellung ist in dieser Konfiguration nicht verfügbar"
 
 #. module: pos_self_order
 #: model:ir.model.fields,field_description:pos_self_order.field_pos_self_order_custom_link__link_html
@@ -1544,7 +1616,7 @@ msgstr "Einen Tisch auswählen"
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/components/slots_popup/slots_popup.xml:0
 msgid "Select an hour"
-msgstr ""
+msgstr "Uhrzeit auswählen"
 
 #. module: pos_self_order
 #: model:ir.model.fields,help:pos_self_order.field_pos_self_order_custom_link__pos_config_ids
@@ -1656,7 +1728,7 @@ msgstr "Absenderadresse"
 #: model:mail.template,description:pos_self_order.delivery_email_template
 #: model:mail.template,description:pos_self_order.takeout_email_template
 msgid "Sent to customers with a link to download their receipt"
-msgstr ""
+msgstr "Wird an Kunden mit einem Link zum Herunterladen ihres Belegs gesendet"
 
 #. module: pos_self_order
 #: model:ir.model.fields,field_description:pos_self_order.field_pos_self_order_custom_link__sequence
@@ -1750,7 +1822,7 @@ msgstr "Tischnummer"
 #: code:addons/pos_self_order/receipt/pos_order_receipt.py:0
 #: code:addons/pos_self_order/static/src/overrides/utils/printer/generate_printer_data.js:0
 msgid "Table Tracker %s"
-msgstr ""
+msgstr "Tisch-Tracker %s"
 
 #. module: pos_self_order
 #: model:ir.model.fields,field_description:pos_self_order.field_pos_order__self_ordering_table_id
@@ -1800,6 +1872,9 @@ msgid ""
 "the address is valid, your geolocation service may be unavailable or unable "
 "to resolve it"
 msgstr ""
+"Die Lieferadresse konnte nicht geolokalisiert werden. Bitte überprüfen Sie "
+"die Adresse. Wenn die Adresse gültig ist, ist Ihr Geolokalisierungsdienst "
+"möglicherweise nicht verfügbar oder kann die Adresse nicht zuordnen."
 
 #. module: pos_self_order
 #. odoo-python
@@ -1814,6 +1889,8 @@ msgid ""
 "The order ID isn't linked to the order UUID. This is a sign of a tampered "
 "payload."
 msgstr ""
+"Die Bestell-ID ist nicht mit der Bestell-UUID verknüpft. Dies ist ein "
+"Anzeichen für eine manipulierte Nutzlast."
 
 #. module: pos_self_order
 #. odoo-javascript

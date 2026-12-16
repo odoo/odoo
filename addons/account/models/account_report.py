@@ -458,11 +458,9 @@ class AccountReportLine(models.Model):
             if report_line.parent_id:
                 report_line.horizontal_split_side = report_line.parent_id.horizontal_split_side
 
-    @api.depends('create_date')
+    @api.depends('create_date', 'report_id.groupby', 'groupby')
     def _compute_foldability(self):
         for line in self:
-            if line.foldability:
-                continue
             has_groupby = bool(line.groupby or line.user_groupby or line.report_id.groupby or line.report_id.user_groupby)
             if line.children_ids:
                 line.foldability = 'always_unfolded'
@@ -702,8 +700,10 @@ class AccountReportExpression(models.Model):
         for expression in self:
             if expression.carryover_target and not expression.label.startswith('_carryover_'):
                 raise UserError(_("You cannot use the field carryover_target in an expression that does not have the label starting with _carryover_"))
-            elif expression.carryover_target and not expression.carryover_target.split('.')[1].startswith('_applied_carryover_'):
-                raise UserError(_("When targeting an expression for carryover, the label of that expression must start with _applied_carryover_"))
+            elif expression.carryover_target:
+                target_parts = expression.carryover_target.split('.')
+                if len(target_parts) != 2 or not all(target_parts) or not target_parts[1].startswith('_applied_carryover_'):
+                    raise UserError(_("When targeting an expression for carryover, the label of that expression must start with _applied_carryover_"))
 
     @api.constrains('formula')
     def _check_formula(self):

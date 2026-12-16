@@ -45,7 +45,8 @@ class StockMove(models.Model):
     def _compute_description_picking(self):
         super()._compute_description_picking()
         for move in self:
-            if move.purchase_line_id and not move.description_picking_manual:
+            # A dropship delivery slip is read by the end customer: no vendor data on it.
+            if move.purchase_line_id and not move.description_picking_manual and not move._is_dropshipped():
                 current_description = move.description_picking
                 product = move.product_id.with_context(lang=move._get_lang())
                 has_receipt_description = bool(product._get_picking_description(move.picking_type_id))
@@ -239,7 +240,17 @@ class StockMove(models.Model):
 
     def _get_value_from_bill(self, aml):
         self.ensure_one()
-        return aml.company_id.currency_id.round(aml.price_subtotal / aml.currency_rate)
+        value = aml.price_subtotal
+        if aml.tax_ids:
+            value = aml.tax_ids.compute_all(
+                aml.price_unit * (1 - (aml.discount or 0.0) / 100.0),
+                currency=aml.currency_id,
+                quantity=aml.quantity,
+                product=aml.product_id,
+                partner=aml.partner_id,
+                rounding_method="round_globally",
+            )['total_void']
+        return aml.company_id.currency_id.round(value / aml.currency_rate)
 
     def _get_quantity_from_bill(self, aml, quantity):
         self.ensure_one()

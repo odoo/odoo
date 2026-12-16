@@ -15,8 +15,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 17:37+0000\n"
-"PO-Revision-Date: 2026-11-10 12:24+0000\n"
+"POT-Creation-Date: 2026-12-04 17:43+0000\n"
+"PO-Revision-Date: 2026-12-04 19:26+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-s19-4/"
 "point_of_sale/es/>\n"
@@ -26,7 +26,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 1) ? 0 : ((n != 0 && n % 1000000 == "
 "0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -340,17 +340,18 @@ msgstr ""
 "                        <t t-else=\"\">Hola:</t>\n"
 "                    </div>\n"
 "                    <br/>\n"
-"                    <div>Gracias por comprar en <t t-"
-"out=\"store_name\">Nombre de la tienda</t>.</div>\n"
-"                    <div>Adjunto encontrará el ticket de la compra realizada "
-"el <span><t t-out=\"format_datetime(dt=object.date_order, tz=tz, "
-"dt_format=&quot;EEEE d MMMM&quot;,                          lang_code=lg) or "
-"''\">fecha</t> <t t-out=\"format_time(time=object.date_order, tz=tz, "
+"                    <div>Gracias por realizar tu compra en <t t-"
+"out=\"store_name\">nombre de la tienda</t>.</div>\n"
+"                    <div>Adjunta encontrarás la factura simplificada de la "
+"compra realizada el <span><t t-out=\"format_datetime(dt=object.date_order, "
+"tz=tz, dt_format=&quot;EEEE d MMMM&quot;,                          "
+"lang_code=lg) or ''\">fecha</t> <t t-"
+"out=\"format_time(time=object.date_order, tz=tz, "
 "time_format='short',                          lang_code=lg)\">a las (hora)</"
 "t>.</span>\n"
 "                    </div>\n"
 "                    <br/>\n"
-"                    <div>Saludos cordiales,</div>\n"
+"                    <div>Saludos,</div>\n"
 "                    <br/>\n"
 "                    <t t-out=\"store_name\">Nombre de la tienda</t>\n"
 "                </div>\n"
@@ -1746,7 +1747,7 @@ msgstr "Antes de la diferencia de cierre"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 msgid "Bill"
-msgstr ""
+msgstr "Factura"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__iface_printbill
@@ -1817,7 +1818,7 @@ msgstr "Panes"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 msgid "Break Combo"
-msgstr ""
+msgstr "Desglosar combo"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -3712,7 +3713,7 @@ msgstr "Descuentos"
 #: model:ir.model.fields,field_description:point_of_sale.field_resource_calendar_attendance__display_name
 #: model:ir.model.fields,field_description:point_of_sale.field_uom_uom__display_name
 msgid "Display Name"
-msgstr "Nombre para mostrar"
+msgstr "Nombre a mostrar"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -4026,6 +4027,7 @@ msgstr "Exportar datos del TPV"
 
 #. module: point_of_sale
 #. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 #: code:addons/point_of_sale/static/src/app/utils/debug/debug_widget.xml:0
 msgid "Export data"
 msgstr "Exportar datos"
@@ -4775,7 +4777,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 msgid "Info"
-msgstr ""
+msgstr "Información"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.product_template_form_view
@@ -8842,6 +8844,12 @@ msgstr "Guarde esta página y luego regrese para configurar la función."
 
 #. module: point_of_sale
 #. odoo-javascript
+#: code:addons/point_of_sale/static/src/backend/connect_web_serial_scale/connect_web_serial_scale.xml:0
+msgid "Scale connected"
+msgstr ""
+
+#. module: point_of_sale
+#. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/connect_web_serial_scale/connect_web_serial_scale.js:0
 msgid "Scale connected successfully! It will be used automatically in the POS."
 msgstr ""
@@ -10168,6 +10176,9 @@ msgid ""
 "to %(total)s because they were changed on another device. The order stays "
 "open until the difference is settled."
 msgstr ""
+"El pedido se validó con un total de %(paid)s, pero sus líneas ascienden "
+"ahora a %(total)s porque se modificaron en otro dispositivo. El pedido "
+"permanecerá abierto hasta que se liquide la diferencia."
 
 #. module: point_of_sale
 #. odoo-python
@@ -10727,6 +10738,7 @@ msgstr "Esta operación destruirá todas las ${"
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/product_configurator_popup/product_configurator_popup.xml:0
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid "This option or combination of options is not available"
 msgstr "Esta opción o esta combinación de opciones no está disponible"
 
@@ -10774,6 +10786,12 @@ msgstr ""
 msgid ""
 "This orderline has already been sent to the kitchen and cannot be edited."
 msgstr "Este pedido ya se ha enviado a la cocina y no se puede modificar."
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/models/pos_payment_method.js:0
+msgid "This payment method is currently in use."
+msgstr "Este método de pago se está usando ahora mismo."
 
 #. module: point_of_sale
 #. odoo-python
@@ -11427,6 +11445,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_bill__value
 msgid "Value"
 msgstr "Valor"
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
+msgid "Variant does not exist"
+msgstr ""
 
 #. module: point_of_sale
 #: model:product.template,description_sale:point_of_sale.product_green_hood_product_template

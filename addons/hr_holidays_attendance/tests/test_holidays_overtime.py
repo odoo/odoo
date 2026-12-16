@@ -546,6 +546,8 @@ class TestHolidaysOvertime(HttpCase, TransactionCase):
             ],
         })
         self.employee.ruleset_id = ruleset
+        # Keep the schedule in UTC so it matches the attendance hours below
+        self.employee.tz = 'UTC'
 
         leave = self.env['hr.leave'].create({
             'name': 'Vacation Yippie',
@@ -625,3 +627,41 @@ class TestHolidaysOvertime(HttpCase, TransactionCase):
         leave.action_approve()
 
         self.assertAlmostEqual(self.employee.total_overtime, 0.0, 2)
+
+    def test_deduct_extra_hours_default_type_country(self):
+        """This test makes sure that the default work entry type for overtime
+        deduction is one of the allowed work entry types for the employee's
+        country."""
+        self.company.country_id = self.env.ref('base.be')
+        self.env.ref('hr_work_entry.generic_work_entry_type_overtime').sequence = 0
+        be_overtime = self.env.ref('hr_work_entry.be_work_entry_type_overtime')
+        be_overtime.sequence = 1
+        defaults = self.env['hr.leave.allocation'].with_user(self.user_manager).with_context(
+            deduct_extra_hours=True,
+            default_employee_id=self.employee.id,
+        ).default_get(['employee_id', 'work_entry_type_id'])
+        self.assertEqual(defaults['work_entry_type_id'], be_overtime.id)
+
+    def test_refuse_overtime_leave_when_negative_balance(self):
+        self.company.absence_management = True
+        self.new_attendance(check_in=datetime(2021, 1, 4, 8), check_out=datetime(2021, 1, 4, 20))
+        self.assertEqual(self.employee.total_overtime, 4, 'Should have 4 hours of overtime')
+
+        self.work_entry_type_no_alloc.request_unit = 'half_day'
+
+        leave = self.env['hr.leave'].create({
+            'name': 'overtime leave',
+            'employee_id': self.employee.id,
+            'work_entry_type_id': self.work_entry_type_no_alloc.id,
+            'request_date_from': datetime(2021, 1, 5),
+            'request_date_to': datetime(2021, 1, 5),
+            'request_date_from_period': 'am',
+            'request_date_to_period': 'am',
+        })
+        leave.action_approve()
+
+        self.new_attendance(check_in=datetime(2021, 1, 6, 8), check_out=datetime(2021, 1, 6, 10))
+        self._check_deductible(-6)
+
+        leave.action_refuse()
+        self.assertEqual(leave.state, 'refuse')

@@ -474,7 +474,10 @@ export class WebsiteBuilderClientAction extends Component {
                 // as to avoid DOM changes not handled by the editor.
                 // (Such as clicking on a link that triggers navigating to
                 // another page.)
-                ev.preventDefault();
+                // Don't prevent the click in the error dialog.
+                if (!ev.target.closest(".o_error_dialog summary")) {
+                    ev.preventDefault();
+                }
                 return;
             }
 
@@ -593,6 +596,7 @@ export class WebsiteBuilderClientAction extends Component {
 
     async reloadEditor(url, reloadContext) {
         this.reloadContext = reloadContext || null;
+        this.newInstalledModule = undefined;
         await this.reloadIframe(this.state.isEditing, url);
         // Disable the current instance of the builder and trigger a new
         // instance of it with `t-key`
@@ -602,6 +606,8 @@ export class WebsiteBuilderClientAction extends Component {
 
     async closeEditor(reloadIframe = true) {
         this.reloadContext = null;
+        // Don't reopen the snippet dialog on the next builder mount.
+        this.newInstalledModule = undefined;
         const isEditing = false;
         this.state.isEditing = isEditing;
         this.addSystrayItems();

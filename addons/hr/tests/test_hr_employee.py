@@ -130,6 +130,18 @@ class TestHrEmployee(TestHrCommon):
         with mute_logger('odoo.sql_db'), self.assertRaises(NotNullViolation):
             self.res_users_hr_officer.tz = False
 
+    def test_employee_timezone_change_with_linked_user(self):
+        """ An officer changing the timezone of another user's employee updates the user, without
+        needing write access on users. A user who can't edit the employee still can't change it. """
+        self.user_without_image.tz = 'Africa/Cairo'
+        self.employee_without_image.with_user(self.res_users_hr_officer).tz = 'Europe/London'
+        self.assertEqual(self.user_without_image.tz, 'Europe/London')
+
+        internal_user = new_test_user(self.env, login='tz_internal', groups='base.group_user')
+        with self.assertRaises(AccessError):
+            self.employee_without_image.with_user(internal_user).tz = 'Asia/Tokyo'
+        self.assertEqual(self.user_without_image.tz, 'Europe/London')
+
     def test_employee_from_user(self):
         _tz = 'Pacific/Apia'
         _tz2 = 'America/Tijuana'
@@ -886,6 +898,25 @@ class TestHrEmployee(TestHrCommon):
                 self.assertEqual(employees.ids, [absent_user.employee_ids.id])
             if presence_state == 'out_of_working_hour':
                 self.assertEqual(employees.ids, [out_working_emp.id])
+
+    def test_unusual_days_historical_flexible_calendar(self):
+        employee = self.env['hr.employee'].create({
+            'name': 'Test Employee',
+            'date_version': date(2025, 1, 1),
+            'contract_date_start': date(2025, 1, 1),
+            'contract_date_end': date(2025, 10, 31),
+            'resource_calendar_id': False,
+            'tz': 'UTC',
+        })
+        employee.create_version({
+            'date_version': date(2025, 11, 1),
+            'resource_calendar_id': self.env.ref('resource.resource_calendar_std').id,
+        })
+
+        days = employee._get_unusual_days('2025-01-01 00:00:00', '2025-12-31 23:59:59')
+
+        self.assertFalse(days['2025-01-04'])  # Flexible Saturday
+        self.assertTrue(days['2025-11-08'])   # Fixed Saturday
 
     def test_exclude_archived_employees_from_direct_subordinate_filter(self):
         """ Test that archived subordinates aren't included when searching on child_ids. """

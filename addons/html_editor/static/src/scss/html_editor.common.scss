@@ -118,9 +118,6 @@ pre {
 .css_non_editable_mode_hidden {
     display: none !important;
 }
-.editor_enable .css_editable_mode_hidden {
-    display: none !important;
-}
 
 /* ----- GENERIC LAYOUTING HELPERS ---- */
 /* table */
@@ -251,6 +248,21 @@ img.padding-xl, .img.padding-xl, span.fa.padding-xl, iframe.padding-xl {
 }
 img.ms-auto, img.mx-auto {
     display: block;
+}
+figure.float-start {
+    // A table keeps the caption as wide as the image.
+    display: table;
+
+    > img {
+        // The figure already has the image width.
+        width: 100% !important;
+    }
+    > figcaption {
+        display: table-caption;
+        caption-side: bottom;
+        // The caption text never makes the figure wider than the image.
+        contain: inline-size;
+    }
 }
 
 .fa-6x {

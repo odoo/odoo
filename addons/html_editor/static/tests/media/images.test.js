@@ -2,7 +2,14 @@ import { EDITABLE_MEDIA_CLASS } from "@html_editor/utils/dom_info";
 import { describe, expect, test } from "@odoo/hoot";
 import { click, dblclick, press, waitFor, waitForNone } from "@odoo/hoot-dom";
 import { animationFrame, tick } from "@odoo/hoot-mock";
-import { makeMockEnv, onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import {
+    contains,
+    makeMockEnv,
+    mockService,
+    onRpc,
+    patchWithCleanup,
+} from "@web/../tests/web_test_helpers";
+import { session } from "@web/session";
 import { cleanHints } from "../_helpers/dispatch";
 import { base64Img, setupEditor, testEditor } from "../_helpers/editor";
 import { getContent } from "../_helpers/selection";
@@ -439,4 +446,44 @@ test("documents tab domain excludes uploaded fonts and their css", async () => {
     await animationFrame();
     await click(".nav-link:contains('Documents')");
     expect.verifySteps(["fonts excluded from attachments domain"]);
+});
+
+test("should show a loader and disable the button while uploading from URL", async () => {
+    onRpc("ir.attachment", "search_read", () => []);
+    const uploadPromise = Promise.withResolvers();
+    patchWithCleanup(ImageSelector.prototype, {
+        async validateUrl() {
+            return { isValidUrl: true, isValidFileFormat: true };
+        },
+        uploadUrl: () => uploadPromise.promise,
+    });
+    const env = await makeMockEnv();
+    const { editor } = await setupEditor("<p>a[]bc</p>", { env });
+    await insertText(editor, "/image");
+    await waitFor(".o-we-powerbox");
+    await press("Enter");
+    await contains(".o_upload_media_url_button").click();
+    await contains(".o_we_url_input").edit("https://www.odoo.com/image.png", { confirm: false });
+    await waitFor(".o_we_url_success");
+
+    await click(".o_upload_media_url_button");
+    await animationFrame();
+    expect(".o_upload_media_url_button").not.toBeEnabled();
+    expect(".o_we_url_loading").toHaveCount(1);
+
+    uploadPromise.resolve();
+    await waitForNone(".o_we_url_loading");
+});
+
+test("file larger than 3/4 of the max upload size is not uploaded", async () => {
+    patchWithCleanup(session, { max_file_upload_size: 4 });
+    mockService("notification", { add: (message) => expect.step(message) });
+    onRpc("/html_editor/attachment/add_data", () => expect.step("add_data"));
+    const env = await makeMockEnv();
+    // The 4 byte file is 8 bytes in base64, over the 4 byte limit.
+    const file = new File(["test"], "test.txt", { type: "text/plain" });
+    await env.services.upload.uploadFiles([file], {});
+    expect.verifySteps([
+        "The selected file (4B) is larger than the maximum allowed file size (3B).",
+    ]);
 });

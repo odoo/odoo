@@ -292,6 +292,7 @@ class AccountMove(models.Model):
         if attachment_node is None:
             return '', None
 
+        content_1 = ''
         attachment_binary_data = attachment_node.find('./{*}EmbeddedDocumentBinaryObject')
         if attachment_binary_data is not None \
                 and attachment_binary_data.attrib.get('mimeCode') in ('application/xml', 'text/xml'):
@@ -305,7 +306,7 @@ class AccountMove(models.Model):
             mime_code = external_reference.findtext('./{*}MimeCode')
 
             if description and mime_code in ('application/xml', 'text/xml'):
-                content_2 = description.encode('utf-8')
+                content_2 = description.strip().encode('utf-8')
                 with suppress(etree.XMLSyntaxError):
                     return content_2, etree.fromstring(content_2)
 
@@ -313,25 +314,32 @@ class AccountMove(models.Model):
         # fall back on the contents of EmbeddedDocumentBinaryObject.
         return content_1, None
 
-    def _get_ubl_cii_importable_models(self):
-        """ The EDI models whose files are imported with _import_invoice_ubl_cii. """
+    def _get_edi_decoder(self, file_data, new=False):
         def _get_child_models(model):
             child_models = {model}
             for child in self.env.registry[model]._inherit_children:
                 child_models.update(_get_child_models(child))
             return child_models
 
-        return [
+        # Old implem
+        importable_models = [
             *_get_child_models('account.edi.xml.ubl_20'),
             *_get_child_models('account.edi.xml.cii'),
         ]
-
-    def _get_edi_decoder(self, file_data, new=False):
-        if file_data['import_file_type'] in self._get_ubl_cii_importable_models():
+        if file_data['import_file_type'] in importable_models:
             return {
                 'priority': 20,
                 'decoder': self.env[file_data['import_file_type']]._import_invoice_ubl_cii,
             }
+
+        # New implem
+        importable_models = _get_child_models('account.edi.ubl')
+        if file_data['import_file_type'] in importable_models:
+            return {
+                'priority': 20,
+                'decoder': self.env[file_data['import_file_type']]._ubl_import_invoice,
+            }
+
         return super()._get_edi_decoder(file_data, new)
 
     def _need_ubl_cii_xml(self, ubl_cii_format):

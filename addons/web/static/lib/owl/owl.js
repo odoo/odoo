@@ -129,6 +129,7 @@ var owl = (() => {
     ComputationFlags2[ComputationFlags2["STATE_MASK"] = 3] = "STATE_MASK";
     ComputationFlags2[ComputationFlags2["DERIVED"] = 4] = "DERIVED";
     ComputationFlags2[ComputationFlags2["IMMEDIATE"] = 8] = "IMMEDIATE";
+    ComputationFlags2[ComputationFlags2["DISPOSED"] = 16] = "DISPOSED";
     return ComputationFlags2;
   })(ComputationFlags || {});
   var atomSymbol = /* @__PURE__ */ Symbol("Atom");
@@ -153,6 +154,10 @@ var owl = (() => {
     atom.observers.add(currentComputation);
   }
   function onWriteAtom(atom) {
+    invalidateAtom(atom);
+    runWriteEffects();
+  }
+  function invalidateAtom(atom) {
     for (const ctx of atom.observers) {
       const flags = ctx.flags;
       if (!(flags & 3)) {
@@ -169,6 +174,8 @@ var owl = (() => {
         pendingDisposals.add(ctx);
       }
     }
+  }
+  function runWriteEffects() {
     let hasError = false;
     let error;
     if (immediateObservers.length) {
@@ -189,6 +196,9 @@ var owl = (() => {
     if (hasError) {
       throw error;
     }
+  }
+  function invalidateComputation(computation) {
+    onWriteAtom({ value: void 0, observers: /* @__PURE__ */ new Set([computation]) });
   }
   var batchProcessEffects = batched(processEffects);
   function processEffects() {
@@ -508,7 +518,15 @@ var owl = (() => {
     if (!keyToAtomItem.has(key)) {
       return;
     }
-    onWriteAtom(keyToAtomItem.get(key));
+    invalidateAtom(keyToAtomItem.get(key));
+    hasInvalidatedAtom = true;
+  }
+  var hasInvalidatedAtom = false;
+  function endTargetWrite() {
+    if (hasInvalidatedAtom) {
+      hasInvalidatedAtom = false;
+      runWriteEffects();
+    }
   }
   function onWriteDroppedIndices(target, newLength) {
     const keyToAtomItem = targetToKeysToAtomItem.get(target);
@@ -593,12 +611,14 @@ var owl = (() => {
             onWriteDroppedIndices(target, target.length);
           }
         }
+        endTargetWrite();
         return ret;
       },
       deleteProperty(target, key) {
         const ret = Reflect.deleteProperty(target, key);
         onWriteTargetKey(target, KEYCHANGES);
         onWriteTargetKey(target, key);
+        endTargetWrite();
         return ret;
       },
       ownKeys(target) {
@@ -656,6 +676,7 @@ var owl = (() => {
       if (originalValue !== target[getterName](key)) {
         onWriteTargetKey(target, key);
       }
+      endTargetWrite();
       return ret;
     };
   }
@@ -667,6 +688,7 @@ var owl = (() => {
       for (const key of allKeys) {
         onWriteTargetKey(target, key);
       }
+      endTargetWrite();
     };
   }
   var rawTypeToFuncHandlers = {
@@ -744,11 +766,15 @@ var owl = (() => {
     };
     return readSignal;
   }
-  function triggerSignal(signal2) {
-    if (typeof signal2 !== "function" || signal2[atomSymbol]?.type !== "signal") {
-      throw new OwlError(`Value is not a signal (${signal2})`);
+  function triggerSignal(value) {
+    const atom = typeof value === "function" ? value[atomSymbol] : void 0;
+    if (atom?.type === "signal") {
+      onWriteAtom(atom);
+    } else if (atom?.flags & 4) {
+      invalidateComputation(atom);
+    } else {
+      throw new OwlError(`Value is not a signal or a computed (${value})`);
     }
-    onWriteAtom(signal2[atomSymbol]);
   }
   function signalRef() {
     return buildSignal(null, (atom) => atom.value);
@@ -845,7 +871,26 @@ var owl = (() => {
         } else {
           removeSources(computation);
         }
-        return fn();
+        if (computation.flags & 16) {
+          return void 0;
+        }
+        let result;
+        try {
+          result = fn();
+        } finally {
+          if (computation.flags & 16) {
+            setComputation(void 0);
+            unsubscribeEffect(computation);
+            setComputation(computation);
+          }
+        }
+        if (computation.flags & 16 && typeof result === "function") {
+          setComputation(void 0);
+          result();
+          setComputation(computation);
+          return void 0;
+        }
+        return result;
       },
       immediate ? 8 | 1 : 1
       /* STALE */
@@ -861,7 +906,7 @@ var owl = (() => {
       throw error;
     }
     return function cleanupEffect2() {
-      computation.flags &= ~3;
+      computation.flags = computation.flags & ~3 | 16;
       const previousComputation = getCurrentComputation();
       setComputation(void 0);
       unsubscribeEffect(computation);
@@ -872,7 +917,7 @@ var owl = (() => {
     removeSources(effect2);
     cleanupEffect(effect2);
     for (const childEffect of effect2.observers) {
-      childEffect.flags &= ~3;
+      childEffect.flags = childEffect.flags & ~3 | 16;
       unsubscribeEffect(childEffect);
     }
     effect2.observers.clear();
@@ -880,8 +925,8 @@ var owl = (() => {
   function cleanupEffect(effect2) {
     const cleanupFn = effect2.value;
     if (cleanupFn && typeof cleanupFn === "function") {
-      cleanupFn();
       effect2.value = void 0;
+      cleanupFn();
     }
   }
   function asyncComputed(fetcher, options = {}) {
@@ -892,6 +937,7 @@ var owl = (() => {
     const scope = getScope();
     let runId = 0;
     let runController = null;
+    let isDisposed = false;
     let inFlight = false;
     let pending = null;
     function beginRun() {
@@ -949,6 +995,7 @@ var owl = (() => {
       );
     });
     function dispose() {
+      isDisposed = true;
       runId++;
       stopEffect();
       runController?.abort();
@@ -961,7 +1008,15 @@ var owl = (() => {
     const read = (() => value());
     read.loading = () => loading();
     read.error = () => error();
-    read.refresh = () => refreshTick.set(refreshTick() + 1);
+    read.refresh = () => {
+      if (isDisposed) {
+        return Promise.resolve();
+      }
+      refreshTick.set(refreshTick() + 1);
+      runId++;
+      beginRun();
+      return read.currentPromise();
+    };
     read.dispose = dispose;
     read.currentPromise = () => {
       if (!inFlight) {
@@ -1024,11 +1079,14 @@ ${issueStrings}`);
           parent.issueDepth = this.issueDepth + depthOffset;
         }
       },
+      withEntry(key, value2) {
+        return createContext(issues, value2, this.path.concat(key), this);
+      },
       withIssues(issues2) {
         return createContext(issues2, this.value, this.path, this, 0);
       },
       withKey(key) {
-        return createContext(issues, this.value[key], this.path.concat(key), this);
+        return this.withEntry(key, this.value[key]);
       }
     };
   }
@@ -1325,6 +1383,42 @@ ${issueStrings}`);
       }
     });
   }
+  function setType(valueType) {
+    return makeType(function validateSet(context) {
+      if (!(context.value instanceof Set)) {
+        context.addIssue({ message: "value is not a set" });
+        return;
+      }
+      if (!valueType) {
+        return;
+      }
+      let index = 0;
+      for (const value of context.value) {
+        context.withEntry(index++, value).validate(valueType);
+      }
+    });
+  }
+  function mapType(keyType, valueType) {
+    return makeType(function validateMap(context) {
+      if (!(context.value instanceof Map)) {
+        context.addIssue({ message: "value is not a map" });
+        return;
+      }
+      if (!keyType && !valueType) {
+        return;
+      }
+      let index = 0;
+      for (const [key, value] of context.value) {
+        if (keyType) {
+          context.withEntry([index, "key"], key).validate(keyType);
+        }
+        if (valueType) {
+          context.withEntry([index, "value"], value).validate(valueType);
+        }
+        index++;
+      }
+    });
+  }
   function tuple(types22) {
     const validate = makeType(function validateTuple(context) {
       if (!Array.isArray(context.value)) {
@@ -1384,6 +1478,7 @@ ${issueStrings}`);
     function: functionType,
     instanceOf: instanceType,
     literal: literalType,
+    map: mapType,
     number: numberType,
     object: objectType,
     or: union,
@@ -1391,6 +1486,7 @@ ${issueStrings}`);
     record: recordType,
     ref,
     selection: literalSelection,
+    set: setType,
     signal: reactiveValueType,
     strictObject: strictObjectType,
     string: stringType,
@@ -1533,6 +1629,9 @@ ${issueStrings}`);
     // from Scope.
     ready = Promise.resolve();
     hasPendingReady = false;
+    // Plugins given to `startPlugins` that are not started yet, by id (see
+    // getDependency).
+    pendingPlugins = /* @__PURE__ */ new Map();
     constructor(app, options = {}) {
       super(app);
       this.config = options.config ?? {};
@@ -1552,6 +1651,19 @@ ${issueStrings}`);
     getPlugin(pluginConstructor) {
       return this.getPluginById(pluginConstructor.id);
     }
+    /**
+     * Returns the plugin that a plugin of this manager depends on, and starts it
+     * if needed. A plugin that this manager is about to start is started now:
+     * otherwise, the lookup would find the one of a parent manager, and the
+     * result would depend on the order of the plugins given to `startPlugins`.
+     */
+    getDependency(pluginConstructor) {
+      const pending = this.pendingPlugins.get(pluginConstructor.id);
+      if (pending) {
+        return this.startPlugin(pending);
+      }
+      return this.getPlugin(pluginConstructor) ?? this.startPlugin(pluginConstructor);
+    }
     startPlugin(pluginConstructor) {
       if (!pluginConstructor.id) {
         throw new OwlError(`Plugin "${pluginConstructor.name}" has no id`);
@@ -1565,6 +1677,7 @@ ${issueStrings}`);
         }
         return null;
       }
+      this.pendingPlugins.delete(pluginConstructor.id);
       const plugin = new pluginConstructor();
       this.plugins[pluginConstructor.id] = plugin;
       plugin.setup();
@@ -1580,6 +1693,9 @@ ${issueStrings}`);
       });
       if (!fresh.length) {
         return;
+      }
+      for (const ctor of fresh) {
+        this.pendingPlugins.set(ctor.id, ctor);
       }
       fresh.sort((p1, p2) => p1.sequence - p2.sequence);
       const batches = [];
@@ -1604,6 +1720,8 @@ ${issueStrings}`);
         return pending.length ? Promise.all(pending.map((fn) => fn())) : null;
       };
       let chain = this.hasPendingReady ? this.ready : null;
+      let resolveReady;
+      const ready = this.ready = new Promise((resolve) => resolveReady = resolve);
       for (const batch of batches) {
         if (chain) {
           chain = chain.then(() => startBatch(batch));
@@ -1615,17 +1733,21 @@ ${issueStrings}`);
         if (this.status < STATUS.MOUNTED) {
           this.status = STATUS.MOUNTED;
         }
+        resolveReady();
         return;
       }
+      this.ready = ready;
       this.hasPendingReady = true;
-      const ready = this.ready = chain.then(() => {
-        if (this.status < STATUS.MOUNTED) {
-          this.status = STATUS.MOUNTED;
-        }
-        if (this.ready === ready) {
-          this.hasPendingReady = false;
-        }
-      });
+      resolveReady(
+        chain.then(() => {
+          if (this.status < STATUS.MOUNTED) {
+            this.status = STATUS.MOUNTED;
+          }
+          if (this.ready === ready) {
+            this.hasPendingReady = false;
+          }
+        })
+      );
     }
   };
   function startPlugins(manager, plugins) {
@@ -1733,6 +1855,7 @@ ${issueStrings}`);
   }
   function useOnChange(dependencies, callback, { initialRun = true } = {}) {
     const deps = computed(dependencies, { equals: shallowEqual });
+    const scope = useScope();
     let skipRun = !initialRun;
     useEffect(() => {
       const args = deps();
@@ -1740,7 +1863,16 @@ ${issueStrings}`);
         skipRun = false;
         return;
       }
-      return untrack(() => callback(...args));
+      try {
+        return untrack(() => callback(...args));
+      } finally {
+        if (!scope.isDestroyed()) {
+          try {
+            deps();
+          } catch {
+          }
+        }
+      }
     });
   }
   function useListener(target, eventName, handler, eventParams) {
@@ -1767,9 +1899,9 @@ ${issueStrings}`);
     }
   }
   function makeListener(handler) {
-    const attachedDuring = currentEvent?.deref();
+    const attachedDuring = currentEvent;
     return function(ev) {
-      if (ev === attachedDuring) {
+      if (ev === attachedDuring?.deref()) {
         return;
       }
       setCurrentEvent(ev);
@@ -1781,13 +1913,9 @@ ${issueStrings}`);
   }
   function usePlugin(pluginType) {
     const scope = useScope();
-    let plugin = scope.pluginManager.getPluginById(pluginType.id);
+    const plugin = scope instanceof PluginManager ? scope.getDependency(pluginType) : scope.pluginManager.getPlugin(pluginType);
     if (!plugin) {
-      if (scope instanceof PluginManager) {
-        plugin = scope.pluginManager.startPlugin(pluginType);
-      } else {
-        throw new OwlError(`Unknown plugin "${pluginType.id}"`);
-      }
+      throw new OwlError(`Unknown plugin "${pluginType.id}"`);
     }
     const scoped = pluginType.scoped;
     return scoped ? scoped(plugin, scope) : plugin;
@@ -1804,71 +1932,7 @@ ${issueStrings}`);
     return configValue === void 0 ? getDefault(type)?.() : configValue;
   }
 
-  // ../owl-runtime/dist/owl-runtime.es.js
-  var version = "3.0.0-alpha.50";
-  var fibersInError = /* @__PURE__ */ new WeakMap();
-  var nodeErrorHandlers = /* @__PURE__ */ new WeakMap();
-  function invokeErrorHandlers(node, error, finalize, markFibers) {
-    while (node) {
-      if (markFibers && node.fiber) {
-        fibersInError.set(node.fiber, error);
-      }
-      const handlers = nodeErrorHandlers.get(node);
-      if (handlers) {
-        for (let i = handlers.length - 1; i >= 0; i--) {
-          try {
-            handlers[i](error, finalize);
-            return { handled: true, error };
-          } catch (e) {
-            error = e;
-          }
-        }
-      }
-      node = node.parent;
-    }
-    return { handled: false, error };
-  }
-  function forwardErrorToParent(boundary) {
-    return (error, finalize) => {
-      if (boundary.app.destroyed) {
-        throw error;
-      }
-      const { handled } = invokeErrorHandlers(boundary, error, finalize, false);
-      if (!handled) {
-        boundary.app._handleError(finalize());
-      }
-    };
-  }
-  function handleError(params) {
-    let { error } = params;
-    let node = "node" in params ? params.node : params.fiber.node;
-    const fiber = "fiber" in params ? params.fiber : node.fiber;
-    const app = node.app;
-    if (app.destroyed) {
-      throw error;
-    }
-    if (fiber) {
-      let current = fiber;
-      do {
-        current.node.fiber = current;
-        fibersInError.set(current, error);
-        current = current.parent;
-      } while (current);
-      fibersInError.set(fiber.root, error);
-    }
-    const finalize = () => {
-      try {
-        app.destroy();
-      } catch (e) {
-      }
-      return error;
-    };
-    const result = invokeErrorHandlers(node, error, finalize, true);
-    if (!result.handled) {
-      error = result.error;
-      app._handleError(finalize());
-    }
-  }
+  // ../owl-blockdom/dist/owl-blockdom.es.js
   function filterOutModifiersFromData(dataList) {
     dataList = dataList.slice();
     const modifiers = [];
@@ -2219,51 +2283,6 @@ ${issueStrings}`);
     const rootNode = el.getRootNode();
     return rootNode instanceof ShadowRoot && el.ownerDocument.contains(rootNode.host);
   }
-  function isAttachedToDocument(element, documentElement) {
-    let current = element;
-    const shadowRoot = documentElement.defaultView.ShadowRoot;
-    while (current) {
-      if (current === documentElement) {
-        return true;
-      }
-      if (current.parentNode) {
-        current = current.parentNode;
-      } else if (current instanceof shadowRoot && current.host) {
-        current = current.host;
-      } else {
-        return false;
-      }
-    }
-    return false;
-  }
-  function validateTarget(target) {
-    const document2 = target && target.ownerDocument;
-    if (document2) {
-      if (!document2.defaultView) {
-        throw new OwlError(
-          "Cannot mount a component: the target document is not attached to a window (defaultView is missing)"
-        );
-      }
-      const HTMLElement2 = document2.defaultView.HTMLElement;
-      if (target instanceof HTMLElement2 || target instanceof ShadowRoot) {
-        if (!isAttachedToDocument(target, document2)) {
-          throw new OwlError("Cannot mount a component on a detached dom node");
-        }
-        return;
-      }
-    }
-    throw new OwlError("Cannot mount component: the target is not a valid DOM element");
-  }
-  function whenReady(fn) {
-    return new Promise(function(resolve) {
-      if (document.readyState !== "loading") {
-        resolve(true);
-      } else {
-        document.addEventListener("DOMContentLoaded", resolve, false);
-      }
-    }).then(fn || function() {
-    });
-  }
   function createEventHandler(rawEvent) {
     const eventName = rawEvent.split(".")[0];
     const capture = rawEvent.includes(".capture");
@@ -2520,10 +2539,14 @@ ${issueStrings}`);
     }
     patch(other) {
       const text2 = other.text;
-      if (this.text !== text2) {
-        characterDataSetData.call(this.el, toText(text2));
-        this.text = text2;
+      if (this.text === text2) {
+        return;
       }
+      const data = toText(text2);
+      if (data !== toText(this.text)) {
+        characterDataSetData.call(this.el, data);
+      }
+      this.text = text2;
     }
     toString() {
       return this.text;
@@ -2541,7 +2564,7 @@ ${issueStrings}`);
       case "boolean":
         return value ? "true" : "false";
       default:
-        return value || "";
+        return value ? String(value) : "";
     }
   }
   var getDescriptor3 = (o, p) => Object.getOwnPropertyDescriptor(o, p);
@@ -2712,7 +2735,9 @@ ${issueStrings}`);
         };
       }
     }
-    throw new OwlError("boom");
+    throw new Error(
+      `Unsupported node in block template: "${node.nodeName}" (only elements and text nodes are allowed)`
+    );
   }
   function addRef(tree) {
     tree.isRef = true;
@@ -2767,7 +2792,7 @@ ${issueStrings}`);
             idx: info.idx,
             refIdx: info.refIdx,
             setData: setText,
-            updateData: setText
+            updateData: updateText
           });
           break;
         case "child":
@@ -2921,7 +2946,7 @@ ${issueStrings}`);
       }
     }
     if (isDynamic) {
-      Block.prototype.mount = function mount3(parent, afterNode) {
+      Block.prototype.mount = function mount22(parent, afterNode) {
         const el = nodeCloneNode.call(template, true);
         const refs = new Array(refN);
         this.refs = refs;
@@ -3021,6 +3046,12 @@ ${issueStrings}`);
   function setText(value) {
     characterDataSetData2.call(this, toText(value));
   }
+  function updateText(value, oldValue) {
+    const data = toText(value);
+    if (data !== toText(oldValue)) {
+      characterDataSetData2.call(this, data);
+    }
+  }
   var getDescriptor4 = (o, p) => Object.getOwnPropertyDescriptor(o, p);
   var nodeInsertBefore3;
   var nodeAppendChild;
@@ -3048,9 +3079,9 @@ ${issueStrings}`);
       nodeInsertBefore3.call(parent, _anchor, afterNode);
       const l = children.length;
       if (l) {
-        const mount3 = children[0].mount;
+        const mount22 = children[0].mount;
         for (let i = 0; i < l; i++) {
-          mount3.call(children[i], parent, _anchor);
+          mount22.call(children[i], parent, _anchor);
         }
       }
       this.parentEl = parent;
@@ -3115,6 +3146,7 @@ ${issueStrings}`);
       let endVn1 = ch1[endIdx1];
       let endVn2 = ch2[endIdx2];
       let mapping = void 0;
+      let newKeys = void 0;
       while (startIdx1 <= endIdx1 && startIdx2 <= endIdx2) {
         if (startVn1 === null) {
           startVn1 = ch1[++startIdx1];
@@ -3158,6 +3190,23 @@ ${issueStrings}`);
           cMoveBefore.call(endVn1, nextChild, _anchor);
           endVn1 = ch1[--endIdx1];
           startVn2 = ch2[++startIdx2];
+          continue;
+        }
+        newKeys = newKeys || createMapping(ch2, startIdx2, endIdx2);
+        if (newKeys[startKey1] === void 0) {
+          if (withBeforeRemove) {
+            beforeRemove.call(startVn1);
+          }
+          cRemove.call(startVn1);
+          startVn1 = ch1[++startIdx1];
+          continue;
+        }
+        if (newKeys[endKey1] === void 0) {
+          if (withBeforeRemove) {
+            beforeRemove.call(endVn1);
+          }
+          cRemove.call(endVn1);
+          endVn1 = ch1[--endIdx1];
           continue;
         }
         mapping = mapping || createMapping(ch1, startIdx1, endIdx1);
@@ -3280,7 +3329,7 @@ ${issueStrings}`);
         return;
       }
       const html2 = other.html;
-      if (this.html !== html2) {
+      if (this.html !== html2 && String(this.html) !== String(html2)) {
         const parent = this.parentEl;
         const afterNode = this.content[0];
         const template = document.createElement("template");
@@ -3417,7 +3466,72 @@ ${issueStrings}`);
     }
     vnode.remove();
   }
-  var MAX_RENDER_ITERATIONS = 1e3;
+
+  // ../owl-runtime/dist/owl-runtime.es.js
+  var version = "3.0.0-saas-19.4";
+  var fibersInError = /* @__PURE__ */ new WeakMap();
+  var nodeErrorHandlers = /* @__PURE__ */ new WeakMap();
+  function invokeErrorHandlers(node, error, finalize, markFibers) {
+    while (node) {
+      if (markFibers && node.fiber) {
+        fibersInError.set(node.fiber, error);
+      }
+      const handlers = nodeErrorHandlers.get(node);
+      if (handlers) {
+        for (let i = handlers.length - 1; i >= 0; i--) {
+          try {
+            handlers[i](error, finalize);
+            return { handled: true, error };
+          } catch (e) {
+            error = e;
+          }
+        }
+      }
+      node = node.parent;
+    }
+    return { handled: false, error };
+  }
+  function forwardErrorToParent(boundary) {
+    return (error, finalize) => {
+      if (boundary.app.destroyed) {
+        throw error;
+      }
+      const { handled } = invokeErrorHandlers(boundary, error, finalize, false);
+      if (!handled) {
+        boundary.app._handleError(finalize());
+      }
+    };
+  }
+  function handleError(params) {
+    let { error } = params;
+    let node = "node" in params ? params.node : params.fiber.node;
+    const fiber = "fiber" in params ? params.fiber : node.fiber;
+    const app = node.app;
+    if (app.destroyed) {
+      throw error;
+    }
+    if (fiber) {
+      let current = fiber;
+      do {
+        current.node.fiber = current;
+        fibersInError.set(current, error);
+        current = current.parent;
+      } while (current);
+      fibersInError.set(fiber.root, error);
+    }
+    const finalize = () => {
+      try {
+        app.destroy();
+      } catch (e) {
+      }
+      return error;
+    };
+    const result = invokeErrorHandlers(node, error, finalize, true);
+    if (!result.handled) {
+      error = result.error;
+      app._handleError(finalize());
+    }
+  }
   var APPLIED_TO_DOM = 1;
   function makeChildFiber(node, parent) {
     let current = node.fiber;
@@ -3432,6 +3546,7 @@ ${issueStrings}`);
     if (current) {
       let root = current.root;
       current.renderState += 2;
+      node.app.scheduler.trackRecycle(current);
       root.locked = true;
       root.setCounter(root.counter + 1 - cancelFibers(current.children));
       root.locked = false;
@@ -3485,7 +3600,15 @@ ${issueStrings}`);
     }
     return result;
   }
-  var Fiber = class {
+  var Fiber = class _Fiber {
+    // Max times a given fiber may be recycled before being committed to the DOM
+    // before we treat it as an infinite render loop. Only a self-retriggering
+    // loop ever approaches this (#1968). Recycles spread over separate tasks
+    // while the render is complete and only waiting to be committed do not count
+    // (see Scheduler.trackRecycle): commits may legitimately be on hold for a
+    // long time, e.g. in a hidden tab where rAF does not run (#2062). Static so
+    // that tests can lower it.
+    static maxRenderIterations = 1e3;
     node;
     bdom = null;
     root;
@@ -3494,9 +3617,10 @@ ${issueStrings}`);
     children = [];
     // Packs the "applied to DOM" flag (bit 0, see APPLIED_TO_DOM) together with
     // the number of times this uncommitted fiber has been recycled by
-    // makeRootFiber (bits 1 and up). The recycle count climbs without bound only
-    // in a render loop (#1968); it shares a slot with the flag so the many
-    // fibers that are never recycled don't pay for a dedicated field.
+    // makeRootFiber since the scheduler last cleared it (bits 1 and up). The recycle
+    // count climbs without bound only in a render loop (#1968); it shares a slot
+    // with the flag so the many fibers that are never recycled don't pay for a
+    // dedicated field.
     renderState = 0;
     deep = false;
     childrenMap = {};
@@ -3535,11 +3659,11 @@ ${issueStrings}`);
       const node = this.node;
       const root = this.root;
       if (root) {
-        if (this.renderState >> 1 > MAX_RENDER_ITERATIONS) {
+        if (this.renderState >> 1 > _Fiber.maxRenderIterations) {
           handleError({
             node,
             error: new OwlError(
-              `Maximum render iterations (${MAX_RENDER_ITERATIONS}) exceeded. Component "${node.componentName}" is stuck in a render loop: rendering it keeps triggering another render before the DOM is updated. A common cause is updating reactive state during render or setup() \u2014 e.g. calling a parent's state setter from a child's setup().`
+              `Maximum render iterations (${_Fiber.maxRenderIterations}) exceeded. Component "${node.componentName}" is stuck in a render loop: rendering it keeps triggering another render before the DOM is updated. A common cause is updating reactive state during render or setup() \u2014 e.g. calling a parent's state setter from a child's setup().`
             )
           });
           return;
@@ -3977,6 +4101,7 @@ ${issueStrings}`);
   if (typeof window !== "undefined") {
     requestAnimationFrame = window.requestAnimationFrame.bind(window);
   }
+  var setTimeout = globalThis.setTimeout.bind(globalThis);
   var Scheduler = class _Scheduler {
     // capture the value of requestAnimationFrame as soon as possible, to avoid
     // interactions with other code, such as test frameworks that override them
@@ -3986,11 +4111,52 @@ ${issueStrings}`);
     frame = 0;
     delayedRenders = [];
     processing = false;
+    // fibers with a non-zero recycle count, see trackRecycle
+    recycled = [];
+    resetPending = false;
     constructor() {
       this.requestAnimationFrame = _Scheduler.requestAnimationFrame;
     }
     addFiber(fiber) {
       this.tasks.add(fiber.root);
+    }
+    /**
+     * Called each time makeRootFiber recycles an uncommitted fiber. A render
+     * loop (#1968) is driven by microtasks only, so the timeout scheduled here
+     * cannot run while it spins, and the recycle count climbs until it is
+     * detected. Updates coming from separate tasks (timers, network) while
+     * commits are on hold, e.g. in a hidden tab where rAF does not run (#2062),
+     * let the timeout run in between and reset the count.
+     */
+    trackRecycle(fiber) {
+      if (fiber.renderState >> 1 === 1) {
+        this.recycled.push(fiber);
+      }
+      if (!this.resetPending) {
+        this.resetPending = true;
+        setTimeout(() => this.resetRecycleCounts());
+      }
+    }
+    /**
+     * Clears the recycle count of fibers whose render is complete and only
+     * waiting to be committed. Fibers whose root still waits on async work
+     * (e.g. onWillStart) keep their count: a loop going through async code keeps
+     * its root incomplete, and must still be detected.
+     */
+    resetRecycleCounts() {
+      this.resetPending = false;
+      const pending = [];
+      for (let f of this.recycled) {
+        if (f.node.fiber !== f || f.node.status === STATUS.DESTROYED) {
+          continue;
+        }
+        if (f.root.counter === 0) {
+          f.renderState &= APPLIED_TO_DOM;
+        } else {
+          pending.push(f);
+        }
+      }
+      this.recycled = pending;
     }
     /**
      * Process all current tasks. This only applies to the fibers that are ready.
@@ -4056,6 +4222,51 @@ ${issueStrings}`);
     setup() {
     }
   };
+  function isAttachedToDocument(element, documentElement) {
+    let current = element;
+    const shadowRoot = documentElement.defaultView.ShadowRoot;
+    while (current) {
+      if (current === documentElement) {
+        return true;
+      }
+      if (current.parentNode) {
+        current = current.parentNode;
+      } else if (current instanceof shadowRoot && current.host) {
+        current = current.host;
+      } else {
+        return false;
+      }
+    }
+    return false;
+  }
+  function validateTarget(target) {
+    const document2 = target && target.ownerDocument;
+    if (document2) {
+      if (!document2.defaultView) {
+        throw new OwlError(
+          "Cannot mount a component: the target document is not attached to a window (defaultView is missing)"
+        );
+      }
+      const HTMLElement2 = document2.defaultView.HTMLElement;
+      if (target instanceof HTMLElement2 || target instanceof ShadowRoot) {
+        if (!isAttachedToDocument(target, document2)) {
+          throw new OwlError("Cannot mount a component on a detached dom node");
+        }
+        return;
+      }
+    }
+    throw new OwlError("Cannot mount component: the target is not a valid DOM element");
+  }
+  function whenReady(fn) {
+    return new Promise(function(resolve) {
+      if (document.readyState !== "loading") {
+        resolve(true);
+      } else {
+        document.addEventListener("DOMContentLoaded", resolve, false);
+      }
+    }).then(fn || function() {
+    });
+  }
   var ObjectCreate = Object.create;
   function withDefault(value, defaultValue) {
     return value === void 0 || value === null || value === false ? defaultValue : value;
@@ -4075,7 +4286,7 @@ ${issueStrings}`);
       if (slotBDom) {
         child1 = dynamic ? toggler(name, slotBDom) : slotBDom;
       } else {
-        child2 = defaultContent(ctx, parent, key);
+        child2 = defaultContent(ctx, parent, key + "__default");
       }
       return multi([child1, child2]);
     }
@@ -4109,14 +4320,6 @@ ${issueStrings}`);
   function toNumber(val) {
     const n = parseFloat(val);
     return isNaN(n) ? val : n;
-  }
-  function shallowEqual2(l1, l2) {
-    for (let i = 0, l = l1.length; i < l; i++) {
-      if (l1[i] !== l2[i]) {
-        return false;
-      }
-    }
-    return true;
   }
   var LazyValue = class {
     fn;
@@ -4198,19 +4401,19 @@ ${issueStrings}`);
   }
   var signalCaches = /* @__PURE__ */ new WeakMap();
   function toSignal(node, cacheKey, value) {
-    let cache22 = signalCaches.get(node);
-    if (!cache22) {
-      cache22 = /* @__PURE__ */ new Map();
-      signalCaches.set(node, cache22);
+    let cache3 = signalCaches.get(node);
+    if (!cache3) {
+      cache3 = /* @__PURE__ */ new Map();
+      signalCaches.set(node, cache3);
     }
-    const existing = cache22.get(cacheKey);
+    const existing = cache3.get(cacheKey);
     if (existing) {
       existing.set(value);
       return existing.readonly;
     }
     const s = signal(value);
     s.readonly = computed(s);
-    cache22.set(cacheKey, s);
+    cache3.set(cacheKey, s);
     return s.readonly;
   }
   function modelExpr(value) {
@@ -4351,7 +4554,6 @@ ${issueStrings}`);
     callSlot,
     withKey,
     prepareList,
-    shallowEqual: shallowEqual2,
     toNumber,
     LazyValue,
     safeOutput,
@@ -4531,6 +4733,7 @@ ${issueStrings}`);
         reject(e);
       }
       let fiber = null;
+      let isMounted = false;
       let preparedPromise = null;
       let resolvePrepared = null;
       let destroyed = false;
@@ -4560,6 +4763,8 @@ ${issueStrings}`);
         });
         preparedPromise = ready;
         node.mounted.push(() => {
+          isMounted = true;
+          fiber = null;
           resolve(node.component);
           handlers.shift();
         });
@@ -4586,7 +4791,7 @@ ${issueStrings}`);
         if (destroyed) {
           return promise;
         }
-        if (error) {
+        if (error || isMounted) {
           return promise;
         }
         _App.validateTarget(target);
@@ -4596,7 +4801,7 @@ ${issueStrings}`);
       };
       const root = {
         get prepared() {
-          return fiber ? fiber.counter === 0 : false;
+          return isMounted || (fiber ? fiber.counter === 0 : false);
         },
         get destroyed() {
           return destroyed;
@@ -4847,7 +5052,9 @@ ${issueStrings}`);
       onError((e) => this.props.error.set(e));
     }
   };
-  var useApp2 = useApp;
+  function useApp2() {
+    return useApp();
+  }
   var PortalContent = class extends Component {
     static template = xml`<t t-call-slot="default"/>`;
   };
@@ -5059,13 +5266,13 @@ ${issueStrings}`);
   };
   var __info__ = {
     version: App.version,
-    date: "2026-10-19T09:38:55.520Z",
-    hash: "7e1f64ac",
+    date: "2026-12-10T14:24:44.350Z",
+    hash: "e0385c2a",
     url: "https://github.com/odoo/owl"
   };
 
   // ../owl-compiler/dist/owl-compiler.es.js
-  var RESERVED_WORDS = "true,false,NaN,null,undefined,debugger,console,window,in,instanceof,new,function,return,eval,void,Math,RegExp,Array,Object,Date,__globals__".split(
+  var RESERVED_WORDS = "true,false,NaN,null,undefined,debugger,console,window,in,instanceof,typeof,new,function,return,eval,void,Math,RegExp,Array,Object,Date,__globals__".split(
     ","
   );
   var WORD_REPLACEMENT = Object.assign(/* @__PURE__ */ Object.create(null), {
@@ -5129,7 +5336,7 @@ ${issueStrings}`);
     let s = expr[0];
     if (s && s.match(/[0-9]/)) {
       let i = 1;
-      while (expr[i] && expr[i].match(/[0-9]|\./)) {
+      while (expr[i] && expr[i].match(/[\w.]/)) {
         s += expr[i];
         i++;
       }
@@ -5207,7 +5414,10 @@ ${issueStrings}`);
   }
   var isLeftSeparator = (token) => token && (token.type === "LEFT_BRACE" || token.type === "COMMA");
   var isRightSeparator = (token) => token && (token.type === "RIGHT_BRACE" || token.type === "COMMA");
-  var paddedValues = /* @__PURE__ */ new Map([["in ", " in "]]);
+  var paddedValues = /* @__PURE__ */ new Map([
+    ["in ", " in "],
+    ["instanceof", " instanceof "]
+  ]);
   function processExpr(expr, seededLocals) {
     const scopeStack2 = [];
     if (seededLocals?.size) {
@@ -5382,10 +5592,11 @@ ${"-".repeat(columnIndex - 1)}^`;
     Value: 8
   };
   var cache2 = /* @__PURE__ */ new WeakMap();
-  function parse(xml2, customDir) {
+  function parse(xml2, customDir, templateName) {
     const ctx = {
       inPreTag: false,
-      customDirectives: customDir
+      customDirectives: customDir,
+      templateName
     };
     if (typeof xml2 === "string") {
       const elem = parseXML(`<t>${xml2}</t>`).firstChild;
@@ -5402,6 +5613,80 @@ ${"-".repeat(columnIndex - 1)}^`;
     normalizeXML(xml2);
     return parseNode(xml2, ctx) || { type: ASTType.Text, value: "" };
   }
+  var REMOVED_DIRECTIVES = {
+    "t-raw": "use 't-out' with a value marked as safe with the 'markup' function",
+    "t-slot": "use 't-call-slot' to render a slot",
+    "t-portal": "use the 'Portal' component"
+  };
+  var KNOWN_DIRECTIVES = /* @__PURE__ */ new Set([
+    "t-name",
+    "t-out",
+    "t-esc",
+    "t-if",
+    "t-elif",
+    "t-else",
+    "t-foreach",
+    "t-as",
+    "t-key",
+    "t-set",
+    "t-value",
+    "t-call",
+    "t-call-context",
+    "t-call-block",
+    "t-call-slot",
+    "t-set-slot",
+    "t-slot-scope",
+    "t-props",
+    "t-component",
+    "t-tag",
+    "t-ref",
+    "t-model",
+    "t-translation",
+    "t-translation-context",
+    "t-debug",
+    "t-log"
+  ]);
+  var KNOWN_DIRECTIVE_PREFIXES = ["t-on-", "t-model.", "t-translation-context-", "t-custom-"];
+  function isAttributeDirective(attr) {
+    return attr === "t-att" || attr.startsWith("t-att-") || attr.startsWith("t-attf-");
+  }
+  function isKnownDirective(attr) {
+    return KNOWN_DIRECTIVES.has(attr) || isAttributeDirective(attr) || KNOWN_DIRECTIVE_PREFIXES.some((prefix) => attr.startsWith(prefix));
+  }
+  function directiveMessage(attr, node, usedWith) {
+    if (!isKnownDirective(attr)) {
+      const hint = REMOVED_DIRECTIVES[attr];
+      return `Unknown QWeb directive: '${attr}'${hint ? ` (${hint})` : ""}`;
+    }
+    if (attr === "t-elif" || attr === "t-else") {
+      return "t-elif and t-else directives must be preceded by a t-if or t-elif directive";
+    }
+    if (attr === "t-translation") {
+      return `Directive 't-translation' only accepts the value "off"`;
+    }
+    if (usedWith) {
+      return `Directive '${attr}' cannot be used with '${usedWith}'`;
+    }
+    return `Directive '${attr}' is not supported on <${node.tagName}> nodes`;
+  }
+  function warn(message, ctx) {
+    const template = ctx.templateName ? ` (template "${ctx.templateName}")` : "";
+    console.warn(`${message}${template}`);
+  }
+  function warnIgnoredDirective(message, ctx) {
+    warn(`${message}: it is ignored`, ctx);
+  }
+  var slotDefinitionNodes = /* @__PURE__ */ new WeakSet();
+  function isSlotAttribute(node, attr) {
+    return slotDefinitionNodes.has(node) && (attr === "t-slot-scope" || attr.startsWith("t-on-") || attr.startsWith("t-translation-context-"));
+  }
+  function checkNoUnknownDirective(node, ctx, isHandled, usedWith) {
+    for (const attr of node.getAttributeNames()) {
+      if (attr.startsWith("t-") && attr !== "t-name" && !isHandled?.(attr) && !isSlotAttribute(node, attr)) {
+        warnIgnoredDirective(directiveMessage(attr, node, usedWith), ctx);
+      }
+    }
+  }
   function parseNode(node, ctx) {
     if (!(node instanceof Element)) {
       return parseTextCommentNode(node, ctx);
@@ -5412,6 +5697,7 @@ ${"-".repeat(columnIndex - 1)}^`;
     if (node.tagName !== "t") {
       return null;
     }
+    checkNoUnknownDirective(node, ctx);
     return parseChildNodes(node, ctx);
   }
   var lineBreakRE = /[\r\n]/;
@@ -5554,8 +5840,15 @@ ${"-".repeat(columnIndex - 1)}^`;
         attrsTranslationCtx = attrsTranslationCtx || {};
         attrsTranslationCtx[attrName] = value;
       } else if (attr !== "t-name") {
-        if (attr.startsWith("t-") && !attr.startsWith("t-att")) {
-          throw new OwlError(`Unknown QWeb directive: '${attr}'`);
+        if (isSlotAttribute(node, attr)) {
+          continue;
+        }
+        if (attr.startsWith("t-") && !isAttributeDirective(attr)) {
+          if (!attr.startsWith("t-att")) {
+            throw new OwlError(directiveMessage(attr, node));
+          }
+          warnIgnoredDirective(directiveMessage(attr, node), ctx);
+          continue;
         }
         const tModel = ctx.tModelInfo;
         if (tModel && ["t-att-value", "t-attf-value"].includes(attr)) {
@@ -5587,17 +5880,24 @@ ${"-".repeat(columnIndex - 1)}^`;
       return null;
     }
     if (node.hasAttribute("t-esc")) {
-      console.warn(
-        `t-esc has been deprecated in favor of t-out. If the value to render is not wrapped by the "markup" function, it will be escaped`
+      warn(
+        `t-esc has been deprecated in favor of t-out. If the value to render is not wrapped by the "markup" function, it will be escaped`,
+        ctx
       );
     }
     const expr = node.getAttribute("t-out") || node.getAttribute("t-esc");
     node.removeAttribute("t-out");
     node.removeAttribute("t-esc");
+    if (node.hasAttribute("t-set")) {
+      warnIgnoredDirective(directiveMessage("t-set", node, "t-out"), ctx);
+    }
     const tOut = { type: ASTType.TOut, expr, body: null };
     const ref2 = node.getAttribute("t-ref");
     node.removeAttribute("t-ref");
     const ast = parseNode(node, ctx);
+    if (ref2 && ast?.type !== ASTType.DomNode) {
+      warnIgnoredDirective(directiveMessage("t-ref", node), ctx);
+    }
     if (!ast) {
       return tOut;
     }
@@ -5679,6 +5979,7 @@ ${"-".repeat(columnIndex - 1)}^`;
     const context = node.getAttribute("t-call-context");
     node.removeAttribute("t-call");
     node.removeAttribute("t-call-context");
+    checkNoUnknownDirective(node, ctx, (attr) => attr.startsWith("t-translation-context-"), "t-call");
     let attrs = null;
     let attrsTranslationCtx = null;
     for (let attributeName of node.getAttributeNames()) {
@@ -5706,7 +6007,14 @@ ${"-".repeat(columnIndex - 1)}^`;
     if (!node.hasAttribute("t-call-block")) {
       return null;
     }
+    if (node.tagName !== "t") {
+      warn(
+        `Directive 't-call-block' can only be used on <t> nodes (used on a <${node.tagName}>): the <${node.tagName}> is ignored`,
+        ctx
+      );
+    }
     const name = node.getAttribute("t-call-block");
+    checkNoUnknownDirective(node, ctx, (attr) => attr === "t-call-block", "t-call-block");
     return {
       type: ASTType.TCallBlock,
       name
@@ -5750,6 +6058,7 @@ ${"-".repeat(columnIndex - 1)}^`;
     if (!node.hasAttribute("t-set")) {
       return null;
     }
+    checkNoUnknownDirective(node, ctx, (attr) => attr === "t-set" || attr === "t-value", "t-set");
     const name = node.getAttribute("t-set");
     const value = node.getAttribute("t-value") || null;
     const defaultValue = node.innerHTML === node.textContent ? node.textContent || null : null;
@@ -5837,6 +6146,7 @@ ${"-".repeat(columnIndex - 1)}^`;
         }
         slotNode.removeAttribute("t-set-slot");
         slotNode.remove();
+        slotDefinitionNodes.add(slotNode);
         const slotAst = parseNode(slotNode, ctx);
         let on2 = null;
         let attrs = null;
@@ -5846,7 +6156,6 @@ ${"-".repeat(columnIndex - 1)}^`;
           const value = slotNode.getAttribute(attributeName);
           if (attributeName === "t-slot-scope") {
             scope = value;
-            continue;
           } else if (attributeName.startsWith("t-translation-context-")) {
             const attrName = attributeName.slice(22);
             attrsTranslationCtx = attrsTranslationCtx || {};
@@ -5854,7 +6163,7 @@ ${"-".repeat(columnIndex - 1)}^`;
           } else if (attributeName.startsWith("t-on-")) {
             on2 = on2 || {};
             on2[attributeName.slice(5)] = value;
-          } else {
+          } else if (!attributeName.startsWith("t-")) {
             attrs = attrs || {};
             attrs[attributeName] = value;
           }
@@ -5889,8 +6198,20 @@ ${"-".repeat(columnIndex - 1)}^`;
     if (!node.hasAttribute("t-call-slot")) {
       return null;
     }
+    if (node.tagName !== "t") {
+      warn(
+        `Directive 't-call-slot' can only be used on <t> nodes (used on a <${node.tagName}>): the <${node.tagName}> is ignored`,
+        ctx
+      );
+    }
     const name = node.getAttribute("t-call-slot");
     node.removeAttribute("t-call-slot");
+    checkNoUnknownDirective(
+      node,
+      ctx,
+      (attr) => attr === "t-props" || attr.startsWith("t-on-") || attr.startsWith("t-translation-context-"),
+      "t-call-slot"
+    );
     let attrs = null;
     let attrsTranslationCtx = null;
     let on = null;
@@ -5949,10 +6270,13 @@ ${"-".repeat(columnIndex - 1)}^`;
   }
   function parseTTranslationContext(node, ctx) {
     const translationCtx = node.getAttribute("t-translation-context");
-    if (!translationCtx) {
+    if (translationCtx === null) {
       return null;
     }
     node.removeAttribute("t-translation-context");
+    if (!translationCtx) {
+      return parseNode(node, ctx);
+    }
     const result = parseNode(node, ctx);
     if (result?.type === ASTType.Multi) {
       const children = result.content.map((c) => wrapInTTranslationContextAST(c, translationCtx));
@@ -6045,7 +6369,6 @@ ${"-".repeat(columnIndex - 1)}^`;
     normalizeTIf(el);
     normalizeTOut(el);
   }
-  var zero = /* @__PURE__ */ Symbol("zero");
   var whitespaceRE = /\s+/g;
   var xmlDoc;
   if (typeof document !== "undefined") {
@@ -6205,6 +6528,14 @@ ${"-".repeat(columnIndex - 1)}^`;
     "title"
   ];
   var translationRE = /^(\s*)([\s\S]+?)(\s*)$/;
+  var BDOM_FUNCTIONS = Object.keys({
+    text: true,
+    createBlock: true,
+    list: true,
+    multi: true,
+    html: true,
+    toggler: true
+  });
   var CodeGenerator = class {
     blocks = [];
     nextBlockId = 1;
@@ -6217,7 +6548,6 @@ ${"-".repeat(columnIndex - 1)}^`;
     translatableAttributes = TRANSLATABLE_ATTRS;
     ast;
     staticDefs = [];
-    slotNames = /* @__PURE__ */ new Set();
     helpers = /* @__PURE__ */ new Set();
     constructor(ast, options) {
       this.translateFn = options.translateFn || ((s) => s);
@@ -6259,7 +6589,7 @@ ${"-".repeat(columnIndex - 1)}^`;
         translationCtx: "",
         tKeyExpr: null
       });
-      let mainCode = [`  let { text, createBlock, list, multi, html, toggler } = bdom;`];
+      let mainCode = [`  let { ${BDOM_FUNCTIONS.join(", ")} } = bdom;`];
       if (this.helpers.size) {
         mainCode.push(`let { ${[...this.helpers].join(", ")} } = helpers;`);
       }
@@ -6638,13 +6968,7 @@ ${code}`;
     }
     compileZero() {
       this.helpers.add("zero");
-      const isMultiple = this.slotNames.has(zero);
-      this.slotNames.add(zero);
-      let key = this.target.loopLevel ? `key${this.target.loopLevel}` : "key";
-      if (isMultiple) {
-        key = this.generateComponentKey(key);
-      }
-      return `ctx[zero]?.(node, ${key}) || text("")`;
+      return `ctx[zero]?.(node, ${this.generateComponentKey()}) || text("")`;
     }
     compileTOut(ast, ctx) {
       let { block } = ctx;
@@ -6902,7 +7226,10 @@ ${code}`;
         this.helpers.add("LazyValue");
         const bodyAst = { type: ASTType.Multi, content: ast.body };
         const name = this.compileInNewTarget("value", bodyAst, ctx);
-        let key = this.target.currentKey(ctx);
+        let key = this.generateComponentKey();
+        if (ctx.tKeyExpr) {
+          key = `${ctx.tKeyExpr} + ${key}`;
+        }
         let value = `new LazyValue(${name}, ctx, this, node, ${key})`;
         value = ast.value ? value ? `withDefault(${expr}, ${value})` : expr : value;
         this.helpers.add("withDefault");
@@ -6946,12 +7273,12 @@ ${code}`;
       }
       return null;
     }
-    generateComponentKey(currentKey = "key") {
+    generateComponentKey() {
       const parts = [generateId("__")];
       for (let i = 0; i < this.target.loopLevel; i++) {
         parts.push(`\${key${i + 1}}`);
       }
-      return `${currentKey} + \`${parts.join("__")}\``;
+      return `key + \`${parts.join("__")}\``;
     }
     generateSignalCacheKey() {
       const parts = [generateId("__sig_")];
@@ -7137,23 +7464,16 @@ ${code}`;
       let blockString;
       let slotName;
       let dynamic = false;
-      let isMultiple = false;
       if (ast.name.match(INTERP_REGEXP)) {
         dynamic = true;
-        isMultiple = true;
         slotName = interpolate(ast.name);
       } else {
         slotName = "'" + ast.name + "'";
-        isMultiple = isMultiple || this.slotNames.has(ast.name);
-        this.slotNames.add(ast.name);
       }
       const attrs = { ...ast.attrs };
       const dynProps = attrs["t-props"];
       delete attrs["t-props"];
-      let key = this.target.loopLevel ? `key${this.target.loopLevel}` : "key";
-      if (isMultiple) {
-        key = this.generateComponentKey(key);
-      }
+      const key = this.generateComponentKey();
       const props = ast.attrs ? this.formatPropObject(attrs, ast.attrsTranslationCtx, ctx.translationCtx) : [];
       const scope = this.getPropString(props, dynProps);
       if (ast.defaultContent) {
@@ -7197,7 +7517,7 @@ ${code}`;
   function compile(template, options = {
     hasGlobalValues: false
   }) {
-    const ast = parse(template, options.customDirectives);
+    const ast = parse(template, options.customDirectives, options.name);
     const codeGenerator = new CodeGenerator(ast, options);
     const code = codeGenerator.generateCode();
     try {
@@ -7234,5 +7554,4 @@ ${code}
   };
   return __toCommonJS(index_exports);
 })();
-
-owl = {...owl};
+owl = { ...owl };

@@ -2240,7 +2240,7 @@ export class Matcher {
         return this._resolve(() => ({
             name: "toHaveValue",
             acceptedType: t.or([t.string(), T_NODE, t.array(T_NODE)]),
-            mapElements: (el) => _getNodeValue(el, options?.raw),
+            mapElements: (el) => _getNodeValue(el, options),
             predicate: (elValue, el) => {
                 if (_isCheckable(el)) {
                     throw new HootError(

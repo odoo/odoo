@@ -218,6 +218,20 @@ test("multiplePrinter using mock records", async () => {
     expect(defaultPrinter2.id).toBe(4);
 });
 
+test("fastValidate does not validate an empty order", async () => {
+    const store = await setupPosEnv();
+    store.addNewOrder();
+    const order = store.getOrder();
+    const productScreen = await mountWithCleanup(ProductScreen, {
+        props: { orderUuid: order.uuid },
+    });
+
+    await productScreen.fastValidate(order.config.fast_payment_method_ids[0]);
+
+    expect(order.state).toBe("draft");
+    expect(order.payment_ids.length).toBe(0);
+});
+
 test("addProductToOrder presets the variant matched by default_code search", async () => {
     const store = await setupPosEnv();
     store.addNewOrder();
@@ -250,4 +264,19 @@ test("discarding the product configurator does not open the optional products po
 
     expect(order.lines.length).toBe(0);
     expect(document.querySelectorAll(".modal").length).toBe(0);
+});
+
+test("search response received after leaving the product screen", async () => {
+    const { store, productScreen } = await mountProductScreen();
+    const { promise, resolve } = Promise.withResolvers();
+    patchWithCleanup(store, { loadNewProducts: () => promise });
+    store.searchProductWord = "TEST";
+    await animationFrame();
+    await contains(".search-more-button button").click();
+    expect(store.searchProductDBState.query).toBe("TEST");
+    productScreen.__owl__.app.destroy();
+    await animationFrame();
+    resolve({ "product.product": [] });
+    await animationFrame();
+    expect(store.searchProductDBState).toBe(null);
 });

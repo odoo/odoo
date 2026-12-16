@@ -3,18 +3,17 @@
 import json
 import logging
 import os
-import time
 from datetime import datetime
 from socket import gethostname
 from zlib import adler32
 
 from werkzeug.exceptions import InternalServerError
 
-from odoo import http, tools
+from odoo import http
 from odoo.http.stream import Stream
 
 from odoo.addons.iot_drivers.event_manager import event_manager
-from odoo.addons.iot_drivers.tools import communication, helpers, route
+from odoo.addons.iot_drivers.tools import communication, helpers, route, system
 from odoo.addons.iot_drivers.tools.system import IOT_IDENTIFIER
 
 _logger = logging.getLogger(__name__)
@@ -48,12 +47,8 @@ class DriverController(http.Controller):
         listener is a dict in witch there are a sessions_id and a dict of device_identifier to listen
         """
         req = event_manager.add_request(listener)
-        # Search for previous events and remove events older than 5 seconds
-        oldest_time = time.time() - 5
+        event_manager.delete_expired_events()
         for event in list(event_manager.events):
-            if event['time'] < oldest_time:
-                del event_manager.events[0]
-                continue
             if event['device_identifier'] in listener['devices'] and event['time'] > listener['last_event']:
                 event['session_id'] = req['session_id']
                 _logger.debug("Event %s found for device %s ", event, event['device_identifier'])
@@ -72,7 +67,7 @@ class DriverController(http.Controller):
         """
         Downloads the log file
         """
-        log_path = tools.config['logfile'] or "/var/log/odoo/odoo-server.log"
+        log_path = system.get_log_path()
         try:
             stat = os.stat(log_path)
         except FileNotFoundError:

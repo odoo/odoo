@@ -1,6 +1,7 @@
 from unittest.mock import patch
 
 from lxml import etree
+from requests import PreparedRequest, Response, Session
 
 from odoo import Command
 from odoo.tests import freeze_time, tagged
@@ -16,10 +17,6 @@ class TestExportPintAe(TestUblCiiCommon):
     @TestUblCiiCommon.setup_country('ae')
     def setUpClass(cls):
         super().setUpClass()
-
-        # The Peppol check makes the buyers valid in demo mode, whatever data the database has.
-        cls.env['ir.config_parameter'].sudo().set_str('account_peppol.edi.mode', 'demo')
-
         cls.company_data['company'].partner_id.write({
             'routing_endpoint': '9900000097',
             'routing_scheme': '0235',
@@ -78,6 +75,19 @@ class TestExportPintAe(TestUblCiiCommon):
         # EXTENDS 'account_edi_ubl_cii': keep the AED of the AE chart instead of its EUR default.
         create_values.setdefault('currency_id', cls.env.ref('base.AED').id)
         return super()._create_company(**create_values)
+
+    @classmethod
+    def _request_handler(cls, s: Session, r: PreparedRequest, /, **kw):
+        """ The buyer is on Peppol, for PINT AE billing and self-billing: it keeps its own endpoint. """
+        if r.path_url.startswith('/api/peppol/1/lookup?peppol_identifier=0235%3A1005010990'):
+            response = Response()
+            response.status_code = 200
+            response.json = lambda: {'result': {
+                'identifier': '0235:1005010990',
+                'services': [{'formats': ['urn:peppol:pint:billing-1@ae-1', 'urn:peppol:pint:selfbilling-1@ae-1']}],
+            }}
+            return response
+        return super()._request_handler(s, r, **kw)
 
     @classmethod
     def subfolders(cls):
@@ -484,6 +494,22 @@ class TestExportPintAe(TestUblCiiCommon):
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'early_payment_discount')
 
+    def test_export_line_discount(self):
+        """ A discount on a line is its allowance: the line net amount and the totals are the invoice's (ibr-147-ae). """
+        invoice = self._create_invoice(
+            move_type='out_invoice',
+            partner_id=self.partner_ae,
+            invoice_line_ids=[
+                self._prepare_invoice_line(product_id=self.product_a, quantity=10, price_unit=100.0, discount=10.0, tax_ids=self.tax_sale_a),
+                self._prepare_invoice_line(product_id=self.product_a, quantity=1, price_unit=50.0, tax_ids=self.tax_sale_a),
+            ],
+            name='INV/2025/00001',
+            post=True,
+        )
+        self.assertEqual(invoice.amount_untaxed, 950.0)
+        self._generate_invoice_ubl_file(invoice)
+        self._assert_invoice_ubl_file(invoice, 'line_discount')
+
     def test_export_global_discount(self):
         """ A global discount is exported as document level allowance, not as a line with a negative price (ibr-027). """
         self.ensure_installed('sale')
@@ -493,3 +519,36 @@ class TestExportPintAe(TestUblCiiCommon):
         invoice = self._create_final_invoice(sale_order, post=True)
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'global_discount')
+
+    def test_export_collapsing_section(self):
+        """ A collapsed section keeps one line per item classification: its goods and services lines,
+        sharing the same tax, are not merged (BTAE-13, BTAE-17).
+        """
+        invoice = self._create_invoice(
+            move_type='out_invoice',
+            partner_id=self.partner_ae,
+            invoice_line_ids=[
+                self._prepare_invoice_line(
+                    name="Section",
+                    display_type='line_section',
+                    collapse_composition=True,
+                ),
+                self._prepare_invoice_line(
+                    product_id=self.product_a,
+                    tax_ids=self.tax_sale_a,
+                    l10n_ae_item_type='G',
+                    l10n_ae_hs_code='7214',
+                    l10n_ae_service_accounting_code=False,
+                ),
+                self._prepare_invoice_line(
+                    product_id=self.product_service,
+                    tax_ids=self.tax_sale_a,
+                    l10n_ae_item_type='S',
+                    l10n_ae_service_accounting_code='998596',
+                ),
+            ],
+            post=True,
+        )
+
+        self._generate_invoice_ubl_file(invoice)
+        self._assert_invoice_ubl_file(invoice, 'collapsing_section')

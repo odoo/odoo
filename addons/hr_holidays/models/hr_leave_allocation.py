@@ -37,6 +37,9 @@ class HrLeaveAllocation(models.Model):
             return defaults
         employee = defaults.get('employee_id')
         country = self.env['hr.employee'].browse(employee).company_id.country_id or self.env.company.country_id
+        work_entry_type = self.env['hr.work.entry.type'].browse(defaults.get('work_entry_type_id'))
+        if work_entry_type and not work_entry_type._is_allowed_in_country(country):
+            defaults['work_entry_type_id'] = False
         domain = [
                 ('country_id', '=', country.id),
                 ('has_valid_allocation', '=', True),
@@ -890,11 +893,20 @@ class HrLeaveAllocation(models.Model):
 
         self.add_follower(employee_id)
 
-        if 'number_of_days_display' not in values and 'number_of_hours_display' not in values and 'state' not in values:
+        tracked_fields = {'number_of_days_display', 'number_of_hours_display', 'state', 'date_to'}
+        tracked_updates = tracked_fields.intersection(values)
+        if not tracked_updates:
             res = super().write(values)
             if 'accrual_plan_id' in values:
                 self._add_lastcalls()
             return res
+
+        def get_total_uncovered_duration(extra_data):
+            """ Return the time off duration not covered by any allocation, pending requests and future shortfall included."""
+            excess_days = extra_data.get('excess_days', {})
+            total = sum(leave_date['amount'] for leave_date in excess_days.values())
+            exceeding_duration = extra_data.get('exceeding_duration', 0)
+            return total - min(exceeding_duration, 0)
 
         previous_consumed_leaves = self.employee_id._get_consumed_leaves(work_entry_types=self.work_entry_type_id)
         result = super().write(values)
@@ -903,12 +915,12 @@ class HrLeaveAllocation(models.Model):
         if 'accrual_plan_id' in values:
             self._add_lastcalls()
         for allocation in self:
-            current_excess = dict(consumed_leaves[1]).get(allocation.employee_id, {}) \
-                .get(allocation.work_entry_type_id, {}).get('excess_days', {})
-            previous_excess = dict(previous_consumed_leaves[1]).get(allocation.employee_id, {}) \
-                .get(allocation.work_entry_type_id, {}).get('excess_days', {})
-            total_current_excess = sum(leave_date['amount'] for leave_date in current_excess.values() if not leave_date['is_virtual'])
-            total_previous_excess = sum(leave_date['amount'] for leave_date in previous_excess.values() if not leave_date['is_virtual'])
+            current_extra_data = dict(consumed_leaves[1]).get(allocation.employee_id, {}) \
+                .get(allocation.work_entry_type_id, {})
+            previous_extra_data = dict(previous_consumed_leaves[1]).get(allocation.employee_id, {}) \
+                .get(allocation.work_entry_type_id, {})
+            total_current_excess = get_total_uncovered_duration(current_extra_data)
+            total_previous_excess = get_total_uncovered_duration(previous_extra_data)
 
             if total_current_excess <= total_previous_excess:
                 continue
@@ -1145,8 +1157,12 @@ class HrLeaveAllocation(models.Model):
 
     def _track_log_get_default_subtype(self, track_init_values):
         if 'state' in track_init_values and self.state == 'validate':
-            allocation_notif_subtype_id = self.work_entry_type_id.allocation_notif_subtype_id
-            return allocation_notif_subtype_id or self.env.ref('hr_holidays.mt_leave_allocation')
+            allocation_notif_subtype_id = (
+                self.work_entry_type_id.allocation_notif_subtype_id
+                or self.env.ref('hr_holidays.mt_leave_allocation', raise_if_not_found=False)
+            )
+            if allocation_notif_subtype_id:
+                return allocation_notif_subtype_id
         return super()._track_log_get_default_subtype(track_init_values)
 
     def message_subscribe(self, partner_ids=None, subtype_ids=None):

@@ -492,7 +492,7 @@ class Registry(Mapping[str, type["BaseModel"]]):
             transaction.invalidate_ormcache('stable')
             for name, layer in transaction.ormcaches__.items():
                 if layer.parent is None:
-                    layer.parent = LRU(999999)
+                    layer.parent = LRU(999999, [('invalidated_in_setup', True)])
                     layer.update_parent()
                     transaction._registry_caches__[name] = (transaction._registry_caches__[name][0], layer.parent)
             _logger.debug("skip signaling for previous invalidations")
@@ -1138,6 +1138,11 @@ class Registry(Mapping[str, type["BaseModel"]]):
         """ Notifies other processes if registry or cache has been invalidated. """
         if not names:
             return
+        # Lock table to be the only one signaling and consuming the sequence
+        # until the end of the transaction. This way `max(id)` is always the
+        # latest update.
+        cr.execute("LOCK TABLE orm_signaling_registry IN SHARE UPDATE EXCLUSIVE MODE")
+
         if 'registry' in names:
             _logger.info("Registry changed, signaling through the database")
             cr.execute("INSERT INTO orm_signaling_registry DEFAULT VALUES")

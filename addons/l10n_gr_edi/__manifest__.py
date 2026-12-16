@@ -9,7 +9,6 @@
         The Independent Authority for Public Revenue (IAPR),
         to digitize business tax and accounting information declaration.
     """,
-    'countries': ['gr'],
     'depends': ['account_edi_ubl_cii', 'l10n_gr'],
     'data': [
         'data/ir_cron.xml',

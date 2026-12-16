@@ -1,7 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-from datetime import datetime, UTC
+from datetime import date, datetime, UTC
 from zoneinfo import ZoneInfo
 
+from odoo.fields import Command
 from odoo.tests import Form
 from odoo.tests.common import tagged, TransactionCase
 
@@ -115,6 +116,94 @@ class TestResourceCalendar(TransactionCase):
         }
         self.assertEqual(days, expected_res)
 
+    def test_company_leave_applies_to_resource_without_company(self):
+        """ A time off set on no resource blocks resources that have no company. """
+        calendar = self.env['resource.calendar'].create({
+            'name': 'Tennis Courts',
+            'company_id': False,
+            'attendance_ids': [Command.clear()] + [
+                Command.create({
+                    'dayofweek': str(weekday),
+                    'hour_from': 8,
+                    'hour_to': 18,
+                })
+                for weekday in range(5)
+            ],
+        })
+        resource = self.env['resource.resource'].create({
+            'name': 'Court 1',
+            'company_id': False,
+            'calendar_id': calendar.id,
+            'tz': 'UTC',
+        })
+        # Wednesday 10:00 -> 12:00, inside the working hours of the calendar
+        date_from = datetime(2019, 5, 29, 10, 0, 0).astimezone(UTC)
+        date_to = datetime(2019, 5, 29, 12, 0, 0).astimezone(UTC)
+
+        work_intervals = calendar._work_intervals_batch(date_from, date_to, {UTC: resource})
+        self.assertTrue(work_intervals[resource.id], "the resource should work before any time off is created")
+
+        leave = self.env['resource.calendar.leaves'].create({
+            'name': 'Closed for holidays',
+            'calendar_id': calendar.id,
+            'date_from': datetime(2019, 5, 29, 8, 0, 0),
+            'date_to': datetime(2019, 5, 29, 18, 0, 0),
+        })
+        self.assertEqual(leave.company_id, self.env.company, "a time off on a calendar without company falls back on the current company")
+
+        work_intervals = calendar._work_intervals_batch(date_from, date_to, {UTC: resource})
+        self.assertFalse(work_intervals[resource.id], "the resource should be off, its lack of company should not discard the time off")
+
+    def test_company_leave_skips_resource_of_another_company(self):
+        """ A time off of a company, set on no resource, does not block a resource of another company. """
+        other_company = self.env['res.company'].create({'name': 'Other Company'})
+        calendar = self.env['resource.calendar'].create({
+            'name': 'Tennis Courts',
+            'company_id': False,
+        })
+        resource = self.env['resource.resource'].create({
+            'name': 'Court 1',
+            'company_id': self.env.company.id,
+            'calendar_id': calendar.id,
+            'tz': 'UTC',
+        })
+        leave = self.env['resource.calendar.leaves'].with_company(other_company).create({
+            'name': 'Closed for holidays',
+            'calendar_id': False,
+            'date_from': datetime(2019, 5, 29, 8, 0, 0),
+            'date_to': datetime(2019, 5, 29, 18, 0, 0),
+        })
+        self.assertEqual(leave.company_id, other_company)
+        date_from = datetime(2019, 5, 29, 10, 0, 0).astimezone(UTC)
+        date_to = datetime(2019, 5, 29, 12, 0, 0).astimezone(UTC)
+        leave_intervals = calendar._leave_intervals_batch(date_from, date_to, {UTC: resource})
+        self.assertFalse(leave_intervals[resource.id], "the time off of another company should not apply")
+
+    def test_calendar_leave_applies_to_resource_of_another_calendar(self):
+        """ A time off set on no resource and on a calendar applies when this calendar is computed for a resource of another calendar. """
+        calendar, other_calendar = self.env['resource.calendar'].create([
+            {'name': 'Tennis Courts', 'company_id': False},
+            {'name': 'Padel Courts', 'company_id': False},
+        ])
+        resource = self.env['resource.resource'].create({
+            'name': 'Court 1',
+            'company_id': False,
+            'calendar_id': other_calendar.id,
+            'tz': 'UTC',
+        })
+        self.env['resource.calendar.leaves'].create({
+            'name': 'Closed for holidays',
+            'calendar_id': calendar.id,
+            'date_from': datetime(2019, 5, 29, 8, 0, 0),
+            'date_to': datetime(2019, 5, 29, 18, 0, 0),
+        })
+        date_from = datetime(2019, 5, 29, 10, 0, 0).astimezone(UTC)
+        date_to = datetime(2019, 5, 29, 12, 0, 0).astimezone(UTC)
+        leave_intervals = calendar._leave_intervals_batch(date_from, date_to, {UTC: resource})
+        self.assertTrue(leave_intervals[resource.id], "the time off of the computed calendar should apply")
+        leave_intervals = other_calendar._leave_intervals_batch(date_from, date_to, {UTC: resource})
+        self.assertFalse(leave_intervals[resource.id], "the time off of another calendar should not apply")
+
     def test_resource_calendar_form_view(self):
         calendar = self.env['resource.calendar'].create({
             'name': 'Test calendar',
@@ -223,3 +312,64 @@ class TestResourceCalendar(TransactionCase):
                 (form.hours_per_week, form.hours_per_day),
                 (12, 4),
             )
+
+    def test_duration_based_work_hours_and_attendance_intervals(self):
+        """
+            Verifies that a duration-based calendar correctly computes daily work hours and
+            generates attendance intervals that adapt to the requested time range,
+            including full-day and partial-day queries.
+        """
+        calendar = self.env['resource.calendar'].create({
+            'name': 'Duration based Calendar',
+            'attendance_ids': [
+                Command.clear(),
+                Command.create({'dayofweek': '0', 'duration_hours': 8, 'hour_from': 0, 'hour_to': 0}),  # Monday
+            ],
+        })
+        self.assertEqual(calendar._get_duration_based_work_hours_on_date(date(2025, 11, 3)), 8)
+        self.assertEqual(calendar._get_duration_based_work_hours_on_date(date(2025, 11, 4)), 0)
+        self.assertEqual(calendar._get_fixed_hours_on_date(date(2025, 11, 3)), 0)
+
+        resource = self.env['resource.resource'].create({'name': 'Test Resource', 'tz': 'UTC'})
+        resources_per_tz = {UTC: resource}
+
+        def _get_intervals(start_dt, end_dt):
+            intervals = calendar._attendance_intervals_batch(start_dt, end_dt, resources_per_tz=resources_per_tz)[resource.id]
+            return [(start, stop) for start, stop, _ in intervals._items]
+
+        self.assertEqual(
+            _get_intervals(datetime(2025, 11, 3, 0, 0, 0, tzinfo=UTC), datetime(2025, 11, 3, 23, 59, 59, tzinfo=UTC)),
+            [(datetime(2025, 11, 3, 8, 0, tzinfo=UTC), datetime(2025, 11, 3, 16, 0, tzinfo=UTC))],
+        )
+        self.assertEqual(
+            _get_intervals(datetime(2025, 11, 3, 0, 0, 0, tzinfo=UTC), datetime(2025, 11, 3, 3, 0, 0, tzinfo=UTC)),
+            [(datetime(2025, 11, 3, 0, 0, tzinfo=UTC), datetime(2025, 11, 3, 3, 0, tzinfo=UTC))],
+        )
+        self.assertEqual(
+            _get_intervals(datetime(2025, 11, 3, 0, 0, 0, tzinfo=UTC), datetime(2025, 11, 3, 15, 0, 0, tzinfo=UTC)),
+            [(datetime(2025, 11, 3, 7, 0, tzinfo=UTC), datetime(2025, 11, 3, 15, 0, tzinfo=UTC))],
+        )
+
+        start_dt, end_dt = datetime(2025, 11, 3, 10, 0, 0, tzinfo=UTC), datetime(2025, 11, 3, 18, 0, 0, tzinfo=UTC)
+        self.assertEqual(_get_intervals(start_dt, end_dt), [(start_dt, end_dt)])
+        start_dt, end_dt = datetime(2025, 11, 3, 18, 0, 0, tzinfo=UTC), datetime(2025, 11, 3, 23, 59, 59, tzinfo=UTC)
+        self.assertEqual(_get_intervals(start_dt, end_dt), [(start_dt, end_dt)])
+
+    def test_fixed_hours_work_hours(self):
+        """
+            Verifies that fixed-hour calendars correctly compute work hours for a full day
+            and by morning/afternoon periods.
+        """
+        calendar = self.env['resource.calendar'].create({
+            'name': 'Fixed Calendar',
+            'attendance_ids': [
+                Command.clear(),
+                Command.create({'dayofweek': '1', 'hour_from': 8, 'hour_to': 11}),
+                Command.create({'dayofweek': '1', 'hour_from': 13, 'hour_to': 18}),
+            ],
+        })
+
+        self.assertEqual(calendar._get_fixed_hours_on_date(date(2025, 11, 4)), 8)
+        self.assertEqual(calendar._get_fixed_hours_on_date(date(2025, 11, 4), day_period='morning'), 3)
+        self.assertEqual(calendar._get_fixed_hours_on_date(date(2025, 11, 4), day_period='afternoon'), 5)
+        self.assertEqual(calendar._get_duration_based_work_hours_on_date(date(2025, 11, 4)), 0)

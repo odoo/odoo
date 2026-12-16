@@ -12,11 +12,13 @@ from . import test_crawl
 from . import test_custom_snippets
 from . import test_digest
 from . import test_disable_unused_snippets_assets
+from . import test_fonts
 from . import test_fuzzy
 from . import test_get_current_website
 from . import test_grid_layout
 from . import test_http_endpoint
 from . import test_iap
+from . import test_import
 from . import test_import_files
 from . import test_ir_asset
 from . import test_lang_url

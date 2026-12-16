@@ -242,7 +242,7 @@ class Application:
         if not headers.get('Content-Type', '').startswith('image/'):
             return
 
-        headers['Content-Security-Policy'] = "default-src 'none'"
+        headers['Content-Security-Policy'] = "default-src 'none'; form-action 'none'"
 
     def __call__(self, environ: WSGIEnvironment, start_response: StartResponse) -> Iterable[bytes]:
         """

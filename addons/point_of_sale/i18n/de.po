@@ -15,8 +15,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 17:37+0000\n"
-"PO-Revision-Date: 2026-11-09 15:20+0000\n"
+"POT-Creation-Date: 2026-12-04 17:43+0000\n"
+"PO-Revision-Date: 2026-11-20 10:12+0000\n"
 "Last-Translator: \"Larissa Manderfeld (lman)\" <lman@odoo.com>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-s19-4/"
 "point_of_sale/de/>\n"
@@ -25,7 +25,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -491,7 +491,7 @@ msgstr "<span name=\"served_by\">Bedient von:</span>"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_order_receipt_header
 msgid "<span name=\"ticket\">Ticket</span>"
-msgstr "<span name=\"ticket\">Kassenbon</span>"
+msgstr "<span name=\"ticket\">Beleg</span>"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -690,7 +690,7 @@ msgstr ""
 #: model:ir.model.fields,help:point_of_sale.field_pos_config__receipt_header
 msgid "A short text that will be inserted as a header in the printed receipt."
 msgstr ""
-"Ein kurzer Text, der als Kopfzeile in den gedruckten Beleg eingefügt wird."
+"Ein kurzer Text, der als Kopfzeile auf den gedruckten Beleg eingefügt wird."
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_cash_move_receipt
@@ -4045,6 +4045,7 @@ msgstr "Kassendaten exportieren"
 
 #. module: point_of_sale
 #. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 #: code:addons/point_of_sale/static/src/app/utils/debug/debug_widget.xml:0
 msgid "Export data"
 msgstr "Daten exportieren"
@@ -6352,7 +6353,8 @@ msgstr "Online-Reservierung für Kassensystem"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_config.py:0
 msgid "Only Point of Sale managers can modify a Point of Sale configuration."
-msgstr "Nur Kassensystem-Manager können eine Kassensystem-Konfiguration ändern."
+msgstr ""
+"Nur Kassensystem-Manager können eine Kassensystem-Konfiguration ändern."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -8387,7 +8389,7 @@ msgstr "Fußzeile Kassenbon"
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__receipt_header
 #: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__pos_receipt_header
 msgid "Receipt Header"
-msgstr "Kopfzeile Kassenbon"
+msgstr "Kopfzeile des Belegs"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -8877,6 +8879,12 @@ msgid "Save this page and come back here to set up the feature."
 msgstr ""
 "Speichern Sie diese Seite und kommen Sie hierher zurück, um die Funktion zu "
 "konfigurieren."
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/backend/connect_web_serial_scale/connect_web_serial_scale.xml:0
+msgid "Scale connected"
+msgstr ""
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -10775,6 +10783,7 @@ msgstr "Dieser Vorgang zerstört alle ${"
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/product_configurator_popup/product_configurator_popup.xml:0
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid "This option or combination of options is not available"
 msgstr "Diese Option oder Kombination von Optionen ist nicht verfügbar"
 
@@ -10826,6 +10835,12 @@ msgid ""
 msgstr ""
 "Diese Auftragszeile wurde bereits an die Küche weitergeleitet und kann nicht "
 "mehr bearbeitet werden."
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/models/pos_payment_method.js:0
+msgid "This payment method is currently in use."
+msgstr ""
 
 #. module: point_of_sale
 #. odoo-python
@@ -11463,7 +11478,7 @@ msgstr "UUID"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_order_receipt_header
 msgid "VAT"
-msgstr "MwSt."
+msgstr "USt."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -11486,6 +11501,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_bill__value
 msgid "Value"
 msgstr "Wert"
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
+msgid "Variant does not exist"
+msgstr ""
 
 #. module: point_of_sale
 #: model:product.template,description_sale:point_of_sale.product_green_hood_product_template
