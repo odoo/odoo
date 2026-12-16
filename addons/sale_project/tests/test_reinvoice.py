@@ -372,9 +372,8 @@ class TestReInvoice(TestSaleCommon):
         """ Tests whether, when an analytic account rule is set and the so has an analytic account,
         the default analytic account is not replaced by the one from the so in the invoice.
         """
-        analytic_plan_default = self.env['account.analytic.plan'].create({'name': 'default'})
-        analytic_account_default = self.env['account.analytic.account'].create({'name': 'default', 'plan_id': analytic_plan_default.id})
-        analytic_account_so = self.env['account.analytic.account'].create({'name': 'so', 'plan_id': analytic_plan_default.id})
+        analytic_account_default = self.env['account.analytic.account'].create({'name': 'default', 'plan_id': self.analytic_plan.id})
+        analytic_account_so = self.env['account.analytic.account'].create({'name': 'so', 'plan_id': self.analytic_plan.id})
 
         self.env['account.analytic.distribution.model'].create({
             'analytic_distribution': {analytic_account_default.id: 100},
@@ -382,7 +381,7 @@ class TestReInvoice(TestSaleCommon):
         })
         project = self.env['project.project'].create({
             'name': 'SO Project',
-            f'{analytic_plan_default._column_name()}': analytic_account_so.id,
+            f'{self.analytic_plan._column_name()}': analytic_account_so.id,
         })
         # Remove the analytic account auto-generated when creating a timesheetable project if it exists
         project.account_id = False
