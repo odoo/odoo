@@ -538,3 +538,49 @@ class TestEmployeeCompanyChangeUi(TestEmployeeCompanyChangeCommon, HttpCase):
         version_b = self.employee.version_ids.filtered(lambda v: v.company_id == self.company_b)
         self.assertEqual(version_b.date_version, date(2026, 11, 1))
         self.assertEqual(self.version_a.company_id, self.company_a)
+
+
+class TestEmployeeDepartmentJobCompany(TestHrCommon):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.company_a = cls.add_class_company('base.test_company', {'name': 'Company A'})
+        cls.department_a = cls.env['hr.department'].create({'name': 'Department A', 'company_id': cls.company_a.id})
+        cls.job_a = cls.env['hr.job'].create({
+            'name': 'Job A', 'company_id': cls.company_a.id, 'department_id': cls.department_a.id,
+        })
+        cls.employee = cls.env['hr.employee'].create({'name': 'Employee', 'company_id': cls.env.company.id})
+
+    def test_department_and_job_follow_company(self):
+        department_a2 = self.env['hr.department'].create({'name': 'Department A2', 'company_id': self.company_a.id})
+        job_a2 = self.env['hr.job'].create({'name': 'Job A2', 'company_id': self.company_a.id})
+        with Form(self.employee) as employee_form:
+            # a department or a job fills the missing company and department
+            employee_form.company_id = self.env['res.company']
+            employee_form.department_id = self.department_a
+            self.assertEqual(employee_form.company_id, self.company_a)
+
+            employee_form.department_id = self.env['hr.department']
+            employee_form.company_id = self.env['res.company']
+            employee_form.job_id = self.job_a
+            self.assertEqual(employee_form.department_id, self.department_a)
+            self.assertEqual(employee_form.company_id, self.company_a)
+
+            # another department empties the job of the previous one
+            employee_form.department_id = department_a2
+            self.assertFalse(employee_form.job_id)
+
+            # another company empties the department and the job of the previous one
+            employee_form.job_id = job_a2
+            employee_form.company_id = self.env.company
+            self.assertFalse(employee_form.department_id)
+            self.assertFalse(employee_form.job_id)
+
+    def test_default_department_and_job_bring_their_company(self):
+        # e.g. New from the employees of a department of another company than the current one
+        for defaults in ({'default_department_id': self.department_a.id}, {'default_job_id': self.job_a.id}):
+            with Form(self.env['hr.employee'].with_context(**defaults)) as employee_form:
+                employee_form.name = 'New Employee'
+                self.assertEqual(employee_form.company_id, self.company_a)
+                self.assertEqual(employee_form.department_id, self.department_a)

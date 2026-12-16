@@ -100,10 +100,15 @@ class HrVersion(models.Model):
     children = fields.Integer(string='Dependent Children', groups="hr.group_hr_user", tracking=1)
 
     # Work Information
-    department_id = fields.Many2one('hr.department', check_company=True, tracking=1, index=True)
+    department_id = fields.Many2one(
+        'hr.department', check_company=True, tracking=1, index=True,
+        ui_domain="company_id and [('company_id', 'in', [company_id, False])] or []")
     member_of_department = fields.Boolean("Member of department", compute='_compute_part_of_department', search='_search_part_of_department',
         help="Whether the employee is a member of the active user's department or one of it's child department.")
-    job_id = fields.Many2one('hr.job', check_company=True, tracking=1, index=True)
+    job_id = fields.Many2one(
+        'hr.job', check_company=True, tracking=1, index=True,
+        ui_domain="(company_id and [('company_id', 'in', [company_id, False])] or [])"
+                " + (department_id and ['|', ('department_id', '=', False), ('department_id', '=', department_id)] or [])")
     parent_id = fields.Many2one(
         'hr.employee', 'Manager', tracking=1, index='btree_not_null',
         ui_domain="['|', ('company_id', '=', False), ('company_id', 'in', allowed_company_ids)]")
