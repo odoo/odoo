@@ -679,9 +679,19 @@ class ProductProduct(models.Model):
             return super()._load_records_write(values)
 
         def split(values):
-            return {tuple(part.strip() for part in attr.split(':')) for attr in values.split(',')}
+            return {tuple(part.strip() for part in attr.split(':', 1)) for attr in values.split(',') if attr.strip()}
 
-        attribute_values = split(import_attribute_values)
+        imported_values = split(import_attribute_values)
+        contexted = self.sudo().with_context(
+            create_product_product=False,
+            update_product_template_attribute_values=True)
+        no_variant_attributes = {
+            pa.name: pa
+            for pa in contexted.env['product.attribute'].search(
+                Domain('name', 'in', [val[0] for val in imported_values])
+                & Domain('create_variant', '=', 'no_variant'))
+        }
+        attribute_values = {val for val in imported_values if val[0] not in no_variant_attributes}
         existing_values = split(self.import_attribute_values)
 
         if attribute_values != existing_values:
@@ -692,6 +702,17 @@ class ProductProduct(models.Model):
                 external_id=self.get_external_id()[self.id],
                 id=self.id,
             ))
+
+        PAV = contexted.env['product.attribute.value']
+        PTAL = contexted.env['product.template.attribute.line']
+        template = contexted.product_tmpl_id
+        for attribute_name, value_name in imported_values - attribute_values:
+            pa = no_variant_attributes[attribute_name]
+            pav = pa.value_ids.filtered(lambda v: v.name == value_name)[:1] or PAV.create({'name': value_name, 'attribute_id': pa.id})
+            if ptal := template.attribute_line_ids.filtered(lambda l: l.attribute_id == pa):
+                ptal.value_ids |= pav
+            else:
+                PTAL.create({'product_tmpl_id': template.id, 'attribute_id': pa.id, 'value_ids': pav.ids})
 
         if import_attribute_values:
             values = {key: val for key, val in values.items() if val and key != 'import_attribute_values'}
@@ -745,6 +766,28 @@ class ProductProduct(models.Model):
         pa_records = {}  # attribute_name => Record<'product.attribute'>
         for pa in PA.search(Domain('name', 'in', list(attribute_to_values))):
             pa_records.setdefault(pa.name, pa)
+
+        product_templates = PT.search(
+            Domain('name', 'in', [vals['name'] for vals in with_import_values]) |
+            Domain('id', 'in', [vals.get('product_tmpl_id') for vals in with_import_values]))
+        id2template = dict(zip(product_templates.ids, product_templates))  # id => Record<'product.template'>
+        name2template = dict(zip(product_templates.mapped('name'), product_templates))  # template_name => Record<'product.template'>
+
+        # check before any write, a template cannot have variants both with and without attribute values
+        template_has_variants = defaultdict(set)
+        for vals in with_import_values:
+            pt = id2template.get(vals.get('product_tmpl_id')) or name2template.get(vals['name'])
+            has_variants = template_has_variants[pt.name if pt else vals['name']]
+            has_variants.add(any(
+                (pa := pa_records.get(value.split(':', 1)[0].strip())) is None or pa.create_variant != 'no_variant'
+                for value in vals['import_attribute_values'].split(',')
+            ))
+            if pt and any(pa.create_variant != 'no_variant' for pa in pt.attribute_line_ids.attribute_id):
+                has_variants.add(True)
+        for template_name, has_variants in template_has_variants.items():
+            if len(has_variants) > 1:
+                raise ValueError(self.env._('Unable to import a product without variant attribute values for "%s", whose variants have some', template_name))
+
         missing_pa = [
             {
                 'name': attribute_name,
@@ -786,12 +829,6 @@ class ProductProduct(models.Model):
         # Search product.template or create it #
         ########################################
 
-        product_templates = PT.search(
-            Domain('name', 'in', [vals['name'] for vals in with_import_values]) |
-            Domain('id', 'in', [vals.get('product_tmpl_id') for vals in with_import_values]))
-        id2template = dict(zip(product_templates.ids, product_templates))  # id => Record<'product.template'>
-        name2template = dict(zip(product_templates.mapped('name'), product_templates))  # template_name => Record<'product.template'>
-
         template_vals_list = {}
         for vals in with_import_values:
             name = vals['name']
@@ -809,11 +846,6 @@ class ProductProduct(models.Model):
             values['product_tmpl_id'][0]: values
             for values in (product_templates.product_variant_id + created_templates.product_variant_id).read(fields=['product_tmpl_id'] + field_names)
         }
-
-        # Remove the useless product created with the product template.
-        # It has no attribute value; it is not supposed to exist because we created some variants.
-        useless_products = PP.search(Domain('product_tmpl_id', 'in', id2template.keys()) & Domain('product_template_attribute_value_ids', '=', False))
-        useless_products._unlink_or_archive()
 
         ############################################################################
         # Create product.template.attribute.line if not exists or update value_ids #
@@ -869,17 +901,21 @@ class ProductProduct(models.Model):
         # Update data to import without constraint error #
         ##################################################
 
-        for vals in with_import_values:
+        row_keys = []
+        for index, vals in enumerate(with_import_values):
             name = vals.pop('name')
             if not vals.get('product_tmpl_id'):
                 vals['product_tmpl_id'] = name2template[name].id
 
-            vals['product_template_attribute_value_ids'] = [
+            import_values = vals.pop('import_attribute_values').split(',')
+            vals['product_template_attribute_value_ids'] = ptav_ids = [
                 template_value_to_ptav[vals['product_tmpl_id'], pav.id].id
-                for value in vals.pop('import_attribute_values').split(',')
+                for value in import_values
                 if ((p := value.split(':', 1)) and
-                    (pav := pa_pav_records[p[0].strip(), p[1].strip()]))
+                    (pav := pa_pav_records[p[0].strip(), p[1].strip()]) and
+                    pav.attribute_id.create_variant != 'no_variant')
             ]
+            row_keys.append((vals['product_tmpl_id'], frozenset(ptav_ids)) if len(ptav_ids) < len(import_values) else index)
 
         # If the imported cell/column is empty, use the default value (the first product value from the template)
         new_data_list = [
@@ -890,7 +926,31 @@ class ProductProduct(models.Model):
             }
             for vals in with_import_values
         ]
-        products = super()._load_records_create(new_data_list)
+
+        # Remove the useless product created with the product template.
+        # It has no attribute value; it is not supposed to exist because we created some variants.
+        variant_template_ids = [vals['product_tmpl_id'] for vals in with_import_values if vals['product_template_attribute_value_ids']]
+        useless_products = PP.search(Domain('product_tmpl_id', 'in', variant_template_ids) & Domain('product_template_attribute_value_ids', '=', False))
+        useless_products._unlink_or_archive()
+
+        key2product = {
+            (product.product_tmpl_id.id, frozenset(product.product_template_attribute_value_ids.ids)): product
+            for product in PP.search(Domain('product_tmpl_id', 'in', [vals['product_tmpl_id'] for vals in with_import_values]))
+        }
+        to_create = {}
+        written = set()
+        for key, vals, new_vals in zip(row_keys, with_import_values, new_data_list):
+            if key not in key2product:
+                to_create.setdefault(key, new_vals)
+            elif key not in written:
+                written.add(key)
+                key2product[key].with_env(self.env).write({
+                    k: v for k, v in vals.items()
+                    if v and k not in ('id', 'product_tmpl_id', 'product_template_attribute_value_ids')
+                })
+        created = super()._load_records_create(list(to_create.values()))
+        key2product.update(zip(to_create, created))
+        products = self.browse([key2product[key].id for key in row_keys])
 
         return imported_product.exists() + products
 
