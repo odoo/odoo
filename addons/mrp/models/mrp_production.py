@@ -2459,7 +2459,6 @@ class MrpProduction(models.Model):
         return another_action
 
     def pre_button_mark_done(self):
-        self._button_mark_done_sanity_checks()
         production_auto_ids = set()
         for production in self:
             if production.uom_id.is_zero(production.qty_producing) and production._auto_production_checks():
@@ -2468,6 +2467,8 @@ class MrpProduction(models.Model):
         productions_auto = self.env['mrp.production'].browse(production_auto_ids)
         for production in productions_auto:
             production._set_quantities()
+        self._button_mark_done_sanity_checks()
+
         # Produce by-products also for not auto productions.
         (self - productions_auto)._mark_byproducts_as_produced()
 
@@ -2929,10 +2930,10 @@ class MrpProduction(models.Model):
         consumed_sn_ids = []
         sn_error_msg = {}
         for move in self.move_raw_ids:
-            if move.has_tracking != 'serial' or not move.picked:
+            if move.has_tracking != 'serial':
                 continue
             for move_line in move.move_line_ids:
-                if not move_line.picked or move_line.uom_id.is_zero(move_line.quantity) or not move_line.lot_id:
+                if (move.picked and not move_line.picked) or move_line.uom_id.is_zero(move_line.quantity) or not move_line.lot_id:
                     continue
                 sml_sn = move_line.lot_id
                 message = _('The serial number %(number)s used for component %(component)s has already been consumed',
