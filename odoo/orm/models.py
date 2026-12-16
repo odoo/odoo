@@ -6331,9 +6331,13 @@ class BaseModel(metaclass=MetaModel):
         try:
             if other._name != self._name:
                 raise TypeError(f"inconsistent models in: {self} + {other}")
-            if other:
-                ids = self._ids + other._ids
-                return self.__class__(self.env, ids, Prefetch.union((self._prefetch_ids, other._prefetch_ids)))
+            if not self._ids:
+                return other.with_env(self.env)
+            if not other._ids:
+                return self
+            ids = self._ids + other._ids
+            prefetch_ids = Prefetch.union((self._prefetch_ids, other._prefetch_ids))
+            return self.__class__(self.env, ids, prefetch_ids)
         except AttributeError:
             raise TypeError(f"unsupported operand types in: {self} + {other!r}")
         return self
@@ -6361,10 +6365,7 @@ class BaseModel(metaclass=MetaModel):
             except AttributeError:
                 raise TypeError(f"unsupported operand types in: {self} + {arg!r}")
         ids = tuple(ids)
-        if len(prefetch_ids_list) == 1:
-            prefetch_ids = prefetch_ids_list[0]
-        else:
-            prefetch_ids = Prefetch.union(prefetch_ids_list)
+        prefetch_ids = Prefetch.union(prefetch_ids_list)
         return self.__class__(self.env, ids, prefetch_ids)
 
     def __sub__(self, other) -> Self:
@@ -6400,9 +6401,13 @@ class BaseModel(metaclass=MetaModel):
         try:
             if other._name != self._name:
                 raise TypeError(f"inconsistent models in: {self} | {other}")
-            if other:
-                ids = tuple(dict.fromkeys(self._ids + other._ids))
-                return self.__class__(self.env, ids, Prefetch.union((self._prefetch_ids, other._prefetch_ids)))
+            if not self._ids:
+                return other.with_env(self.env)
+            if not other._ids:
+                return self
+            ids = tuple(dict.fromkeys(self._ids + other._ids))
+            prefetch_ids = Prefetch.union((self._prefetch_ids, other._prefetch_ids))
+            return self.__class__(self.env, ids, prefetch_ids)
         except AttributeError:
             raise TypeError(f"unsupported operand types in: {self} | {other!r}")
         return self
@@ -6430,10 +6435,7 @@ class BaseModel(metaclass=MetaModel):
             except AttributeError:
                 raise TypeError(f"unsupported operand types in: {self} | {arg!r}")
         ids = tuple(dict.fromkeys(ids))
-        if len(prefetch_ids_list) == 1:
-            prefetch_ids = prefetch_ids_list[0]
-        else:
-            prefetch_ids = Prefetch.union(prefetch_ids_list)
+        prefetch_ids = Prefetch.union(prefetch_ids_list)
         return self.__class__(self.env, ids, prefetch_ids)
 
     def __eq__(self, other):
