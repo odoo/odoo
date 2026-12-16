@@ -5,6 +5,7 @@ import sys
 from unittest.mock import patch
 
 from odoo import Command
+from odoo.api import call_kw
 from odoo.addons.base.tests.common import TransactionCaseWithUserDemo
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import Form, common, tagged
@@ -1457,6 +1458,18 @@ class TestCompute(common.TransactionCase):
         self.assertTrue(other.active, "the automation should not run on a record outside its domain")
         matching.message_post(author_id=ext_partner.id, subtype_xmlid="mail.mt_comment", message_type="comment")
         self.assertFalse(matching.active)
+
+    def test_mail_trigger_message_post_rpc(self):
+        """ message_post must still return the id of the message to RPC calls when patched for a mail trigger """
+        lead_thread_model = self.env["ir.model"]._get("base.automation.lead.thread.test")
+        create_automation(self, trigger="on_message_received", model_id=lead_thread_model.id, _actions={
+            "state": "object_write",
+            "update_path": "active",
+            "update_boolean_value": "false",
+        })
+        obj = self.env["base.automation.lead.thread.test"].create({"name": "test"})
+        message_id = call_kw(obj.browse(), "message_post", [obj.ids], {"body": "test", "message_type": "comment"})
+        self.assertEqual(message_id, obj.message_ids[0].id)
 
     def test_compute_on_create(self):
         lead_model = self.env['ir.model']._get('base.automation.lead.test')
