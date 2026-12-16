@@ -70,6 +70,7 @@ class ResConfigSettings(models.TransientModel):
     plausible_shared_key = fields.Char(
         'Plausible auth Key',
         related='website_id.plausible_shared_key',
+        related_sudo=False,
         readonly=False)
     plausible_site = fields.Char(
         'Plausible Site (e.g. domain.com)',
