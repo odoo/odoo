@@ -1,6 +1,7 @@
 from collections import defaultdict
 
 from odoo import api, fields, models
+from odoo.fields import Command
 from odoo.fields import Domain
 
 
@@ -131,6 +132,28 @@ class StockPicking(models.Model):
         self.ensure_one()
         return False
 
+    def _get_order_reference_copy_vals(self, order):
+        """ Values of the moves to create when the empty picking is linked to
+        `order` (without `picking_id`): one per goods line of the order. Also
+        used by the onchange, so that the lines appear before saving.
+        Each order module returns the values for its own model.
+
+        :return: list of stock.move values
+        """
+        self.ensure_one()
+        return []
+
+    @api.onchange('order_reference')
+    def _onchange_order_reference(self):
+        """ Empty transfer linked to an order: show the order lines right away.
+        They are created with their link to the order lines, so saving only
+        has to add the references. """
+        order = self.order_reference
+        if order and not self.move_ids:
+            vals_list = self._get_order_reference_copy_vals(order)
+            if vals_list:
+                self.move_ids = [Command.create(vals) for vals in vals_list]
+
     def _link_order_reference(self, order):
         """ Link the picking (and its moves) to `order`, or unlink it from its
         current order(s) of the other types when `order` has another model.
@@ -152,10 +175,9 @@ class StockPicking(models.Model):
     def _inverse_order_reference(self):
         for picking in self:
             order = picking.order_reference
-            # Same order again: nothing to do, unless the transfer is empty
-            # (selecting it again copies its lines)
-            if order and order == picking._get_order_reference() and picking.move_ids:
-                continue
+            # No shortcut when the order looks unchanged: the moves may already
+            # be linked to its lines (copied by the onchange) while the
+            # references are not set yet. Linking again is harmless.
             if order and not picking.origin:
                 picking.origin = order.display_name
             picking._link_order_reference(order or False)

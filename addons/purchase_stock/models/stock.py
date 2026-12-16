@@ -84,10 +84,16 @@ class StockPicking(models.Model):
             self._add_reference(references)
         self.move_ids._reassign_purchase_lines(purchase_order)
 
-    def _copy_purchase_order_lines(self, purchase_order):
-        """ Create a move per goods line of `purchase_order`, for the quantity
-        not covered yet at the step of the picking (0 if the line is
-        already fully covered: e.g. a new return of a fully returned order). """
+    def _get_order_reference_copy_vals(self, order):
+        if order._name != 'purchase.order':
+            return super()._get_order_reference_copy_vals(order)
+        return self._prepare_purchase_order_copy_vals(order)
+
+    def _prepare_purchase_order_copy_vals(self, purchase_order):
+        """ Values of a move per goods line of `purchase_order`, for the
+        quantity not covered yet at the step of the picking (0 if the line is
+        already fully covered: e.g. a new return of a fully returned order).
+        Also sets the picking contact if empty. """
         self.ensure_one()
         if not self.partner_id:
             self.partner_id = purchase_order.partner_id
@@ -99,13 +105,19 @@ class StockPicking(models.Model):
             vals = line._prepare_stock_move_vals(
                 self, line._get_stock_move_price_unit(),
                 line.product_id.uom_id._compute_quantity(remaining, line.uom_id), line.uom_id)
+            vals.pop('picking_id', None)
             vals.update({
                 'location_id': self.location_id.id,
                 'location_dest_id': self.location_dest_id.id,
                 'picking_type_id': self.picking_type_id.id,
             })
             vals_list.append(vals)
-        return self.env['stock.move'].create(vals_list)
+        return vals_list
+
+    def _copy_purchase_order_lines(self, purchase_order):
+        """ Create a move per goods line of `purchase_order` in the (empty) picking. """
+        vals_list = self._prepare_purchase_order_copy_vals(purchase_order)
+        return self.env['stock.move'].create([dict(vals, picking_id=self.id) for vals in vals_list])
 
     def _get_related_account_moves(self):
         return self.move_ids.purchase_line_id.invoice_lines.move_id or super()._get_related_account_moves()

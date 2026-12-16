@@ -308,35 +308,53 @@ class StockPickingOrderReference(models.Model):
             return
         self._add_reference(production.reference_ids)
 
-        mode = self._get_production_link_mode()
-        if not mode:
+        production_moves, links_field, reverse_field = self._get_production_link_moves(production)
+        if not production_moves:
             return
-        if mode == 'components':
-            production_moves = production.move_raw_ids
-            links_field, reverse_field = 'move_orig_ids', 'move_dest_ids'
-        else:
-            production_moves = production.move_finished_ids
-            links_field, reverse_field = 'move_dest_ids', 'move_orig_ids'
-        production_moves = production_moves.filtered(lambda m: m.state not in ('done', 'cancel'))
-        step_key = self._get_order_step_key()
-
-        def get_remaining_qty(production_move):
-            # Quantity not brought / stored yet by the transfers of this step
-            return production_move.product_qty - production_move[links_field]._get_order_covered_qty(step_key, excluded_moves=moves)
-
+        get_remaining_qty = self._get_production_remaining_qty_getter(links_field, excluded_moves=moves)
         if not moves:
-            self._copy_production_moves(production, production_moves, get_remaining_qty, reverse_field)
+            self._copy_production_moves(production)
             return
         moves = moves.filtered(lambda m: m.product_id in production_moves.product_id)
         matching = moves._match_order_lines(production_moves, lambda m: m.uom_id, get_remaining_qty)
         for move, production_move in matching.items():
             move[reverse_field] = [Command.link(production_move.id)]
 
-    def _copy_production_moves(self, production, production_moves, get_remaining_qty, reverse_field):
-        """ Create in the (empty) picking a move per MO component / finished
-        product (`production_moves`), chained to it, for the quantity still to
-        bring / to store (0 if already fully covered). """
+    def _get_production_link_moves(self, production):
+        """ MO moves the picking moves are chained to, according to the link mode.
+
+        :return: (MO moves, field of the MO moves towards the picking moves,
+                  field of the picking moves towards the MO moves)
+        """
+        mode = self._get_production_link_mode()
+        if mode == 'components':
+            production_moves, links_field, reverse_field = production.move_raw_ids, 'move_orig_ids', 'move_dest_ids'
+        elif mode == 'products':
+            production_moves, links_field, reverse_field = production.move_finished_ids, 'move_dest_ids', 'move_orig_ids'
+        else:
+            return self.env['stock.move'], False, False
+        return production_moves.filtered(lambda m: m.state not in ('done', 'cancel')), links_field, reverse_field
+
+    def _get_production_remaining_qty_getter(self, links_field, excluded_moves=None):
+        step_key = self._get_order_step_key()
+
+        def get_remaining_qty(production_move):
+            # Quantity not brought / stored yet by the transfers of this step
+            return production_move.product_qty - production_move[links_field]._get_order_covered_qty(step_key, excluded_moves=excluded_moves)
+        return get_remaining_qty
+
+    def _get_order_reference_copy_vals(self, order):
+        if order._name != 'mrp.production':
+            return super()._get_order_reference_copy_vals(order)
+        return self._prepare_production_copy_vals(order)
+
+    def _prepare_production_copy_vals(self, production):
+        """ Values of a move per MO component / finished product to bring / to
+        store (according to the link mode), chained to it, for the quantity
+        still to bring / to store (0 if already fully covered). """
         self.ensure_one()
+        production_moves, links_field, reverse_field = self._get_production_link_moves(production)
+        get_remaining_qty = self._get_production_remaining_qty_getter(links_field)
         vals_list = []
         for production_move in production_moves:
             # Moves already fully covered are copied too, with a 0 quantity
@@ -345,7 +363,6 @@ class StockPickingOrderReference(models.Model):
                 'product_id': production_move.product_id.id,
                 'product_uom_qty': production_move.product_id.uom_id._compute_quantity(remaining_qty, production_move.uom_id),
                 'uom_id': production_move.uom_id.id,
-                'picking_id': self.id,
                 'picking_type_id': self.picking_type_id.id,
                 'location_id': self.location_id.id,
                 'location_dest_id': self.location_dest_id.id,
@@ -354,4 +371,9 @@ class StockPickingOrderReference(models.Model):
                 'origin': production.name,
                 reverse_field: [Command.link(production_move.id)],
             })
-        return self.env['stock.move'].create(vals_list)
+        return vals_list
+
+    def _copy_production_moves(self, production):
+        """ Create a move per MO component / finished product in the (empty) picking. """
+        vals_list = self._prepare_production_copy_vals(production)
+        return self.env['stock.move'].create([dict(vals, picking_id=self.id) for vals in vals_list])

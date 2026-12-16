@@ -369,10 +369,16 @@ class StockPicking(models.Model):
                 picking._add_reference(references)
             picking.move_ids._reassign_sale_lines(sale_order)
 
-    def _copy_sale_order_lines(self, sale_order):
-        """ Create a move per goods line of `sale_order`, for the quantity
+    def _get_order_reference_copy_vals(self, order):
+        if order._name != 'sale.order':
+            return super()._get_order_reference_copy_vals(order)
+        return self._prepare_sale_order_copy_vals(order)
+
+    def _prepare_sale_order_copy_vals(self, sale_order):
+        """ Values of a move per goods line of `sale_order`, for the quantity
         not covered yet at the step of the picking (0 if the line is
-        already fully covered: e.g. a new return of a fully returned order). """
+        already fully covered: e.g. a new return of a fully returned order).
+        Also sets the picking contact if empty. """
         self.ensure_one()
         if not self.partner_id:
             self.partner_id = sale_order.partner_shipping_id
@@ -382,7 +388,6 @@ class StockPicking(models.Model):
             # Lines already fully covered are copied too, with a 0 quantity
             remaining = max(line._get_remaining_qty_for_step(step_key), 0)
             vals_list.append({
-                'picking_id': self.id,
                 'product_id': line.product_id.id,
                 'product_uom_qty': line.product_id.uom_id._compute_quantity(remaining, line.product_uom_id),
                 'uom_id': line.product_uom_id.id,
@@ -393,7 +398,12 @@ class StockPicking(models.Model):
                 'warehouse_id': sale_order.warehouse_id.id,
                 'sequence': line.sequence,
             })
-        return self.env['stock.move'].create(vals_list)
+        return vals_list
+
+    def _copy_sale_order_lines(self, sale_order):
+        """ Create a move per goods line of `sale_order` in the (empty) picking. """
+        vals_list = self._prepare_sale_order_copy_vals(sale_order)
+        return self.env['stock.move'].create([dict(vals, picking_id=self.id) for vals in vals_list])
 
     def _action_done(self):
         res = super()._action_done()
