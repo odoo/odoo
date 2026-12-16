@@ -274,7 +274,7 @@ test("view attachment", async () => {
     await openDiscuss(channelId);
     await contains(".o-mail-AttachmentImage");
     await click(".o-mail-AttachmentImage");
-    await contains(".o-FileViewer");
+    await contains(".o-FileViewer-header i[title='Image']");
 });
 
 test("triggers GET on download attachment from the file viewer", async () => {
