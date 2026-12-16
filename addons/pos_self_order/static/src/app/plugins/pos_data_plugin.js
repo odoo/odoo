@@ -40,6 +40,9 @@ export const unpatchSelf = patch(PosDataPlugin.prototype, {
     requestPersistentStorage() {
         // Nothing critical in indexedDB here; don't prompt customers' devices.
     },
+    showStorageFailureDialog() {
+        // Written for the cashier: the customer can do nothing with it
+    },
     initIndexedDB() {
         return session.data.self_ordering_mode === "mobile"
             ? super.initIndexedDB(...arguments)

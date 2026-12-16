@@ -1404,3 +1404,18 @@ test("payment status notification keeps the partner of the order", async () => {
     expect(order.partner_id?.id).toBe(signedPartnerId);
     expect(order.partner_id?.name).toBe("Demo User");
 });
+
+test("a failed local write shows no dialog to the customer", async () => {
+    const store = await setupSelfPosEnv("mobile");
+    let dialogCount = 0;
+    patchWithCleanup(store.data.dialog, {
+        add() {
+            dialogCount++;
+        },
+    });
+
+    store.data.reportStorageFailure("IndexedDB", "write failed");
+
+    expect([...store.data.network.failedStorages]).toEqual(["IndexedDB"]);
+    expect(dialogCount).toBe(0);
+});

@@ -11,7 +11,7 @@ function uniqueDbName() {
 
 function openDB(dbName, dbStores) {
     return new Promise((resolve) => {
-        const instance = new IndexedDB(dbName, false, dbStores, () => resolve(instance), null);
+        const instance = new IndexedDB(dbName, false, dbStores, () => resolve(instance));
     });
 }
 
@@ -108,6 +108,19 @@ test("stores plain and proxied records and deletes them", async () => {
     await db.delete("pos.category", [1]);
     const remaining = await db.readAll(["pos.category"]);
     expect(remaining["pos.category"]).toEqual([{ id: 2, name: "Proxied", nested: { count: 3 } }]);
+
+    db.db.close();
+});
+
+test("writes settle once committed and report their failures", async () => {
+    const db = await openDB(uniqueDbName(), [["uuid", "pos.order"]]);
+
+    expect(await db.create("pos.order", [{ uuid: "order-1" }])).toBe(true);
+    // Without the key of the store
+    expect(await db.create("pos.order", [{ id: 2 }])).toBe(false);
+
+    const data = await db.readAll(["pos.order"]);
+    expect(data["pos.order"]).toEqual([{ uuid: "order-1" }]);
 
     db.db.close();
 });
