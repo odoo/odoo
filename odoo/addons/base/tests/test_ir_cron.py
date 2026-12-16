@@ -684,3 +684,49 @@ class TestIrCron(TransactionCase, CronMixinCase):
 
         self.env.invalidate_all()
         self.assertFalse(self.cron.active)
+
+    def test_cron_dst_transition(self):
+        """Check that the scheduled time remains constant after DST transitions"""
+        self.cron.user_id.tz = 'Europe/Brussels'
+
+        def reschedule(nextcall):
+            with patch.object(self.cr, 'now', return_value=nextcall + timedelta(hours=12)):
+                self.cron.nextcall = nextcall
+                self.cron.flush_recordset()
+                ready_jobs = self.registry['ir.cron']._get_all_ready_jobs(self.cr)
+                job = next(j for j in ready_jobs if j['id'] == self.cron.id)
+                self.cron._reschedule_later(job)
+                self.cron.invalidate_recordset()
+            return self.cron.nextcall
+
+        with self.subTest("Reschedule cron after entering DST"):
+            pre_dst = fields.Datetime.from_string('2026-03-29 00:30:00')
+            nextcall = reschedule(pre_dst)
+            self.assertEqual(
+                (nextcall - pre_dst).total_seconds() / 3600,
+                23.0,
+                "Next call should be 23 hours after previous call when entering DST",
+            )
+            pre_dst_cet = fields.Datetime.context_timestamp(self.cron, pre_dst)
+            nextcall_cet = fields.Datetime.context_timestamp(self.cron, nextcall)
+            self.assertEqual(
+                nextcall_cet.strftime('%H:%M:%S'),
+                pre_dst_cet.strftime('%H:%M:%S'),
+                "Scheduled time shouldn't change after entering DST",
+            )
+
+        with self.subTest("Reschedule cron after leaving DST"):
+            post_dst = fields.Datetime.from_string('2026-10-25 00:30:00')
+            nextcall = reschedule(post_dst)
+            self.assertEqual(
+                (nextcall - post_dst).total_seconds() / 3600,
+                25.0,
+                "Next call should be 25 hours after previous call when leaving DST",
+            )
+            post_dst_cet = fields.Datetime.context_timestamp(self.cron, post_dst)
+            nextcall_cet = fields.Datetime.context_timestamp(self.cron, nextcall)
+            self.assertEqual(
+                nextcall_cet.strftime('%H:%M:%S'),
+                post_dst_cet.strftime('%H:%M:%S'),
+                "Scheduled time shouldn't change after leaving DST",
+            )
