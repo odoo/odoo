@@ -858,3 +858,41 @@ test("[Old Tour] PosRewardProductScanGS1", async () => {
     patchWithCleanup(session, { nomenclature_id: gs1Nomenclature });
     await scanRewardProduct("0195412427100283");
 });
+
+test.tags("desktop");
+test("[Old Tour] test_reward_line_tax_grouping_key", async () => {
+    await makeMockServer();
+    Utils.clearLoyaltyData();
+    Utils.useGlobalTaxRounding();
+
+    const tax21 = MockServer.env["account.tax"].create({
+        name: "Test Tax 1",
+        amount: 21,
+        amount_type: "percent",
+        price_include: false,
+        include_base_amount: false,
+        is_base_affected: true,
+        has_negative_factor: false,
+        children_tax_ids: [],
+        company_id: 250,
+        sequence: 1,
+        tax_group_id: 1,
+        fiscal_position_ids: [],
+    });
+    Utils.createPosProduct({ name: "Test Product 1", list_price: 76.01, taxes_id: [tax21] });
+    Utils.createLoyaltyProgram({
+        rewardValues: [
+            {
+                description: "10% on your order",
+                discount: 10,
+                discount_mode: "percent",
+                discount_applicability: "order",
+            },
+        ],
+    });
+    const store = await setupAndMountPosApp({ use_pricelist: false });
+
+    await Utils.clickDisplayedProduct("Test Product 1");
+    await Utils.waitForOrderTotal(store, 82.78, "Expected 76.01 + 21% - 10%, rounded globally");
+    expect(store.getOrder().amountTaxes.toFixed(2)).toBe("14.37");
+});
