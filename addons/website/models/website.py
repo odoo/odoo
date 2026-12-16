@@ -559,9 +559,8 @@ class Website(models.CachedModel):
 
     def _duplicate_content(self, website):
         """ Copy the content specific to ``self`` onto ``website``, its freshly
-        created duplicate: views, pages, model pages, menus, assets, theme and
-        customized assets attachments, and redirections. The records shared
-        between websites are not duplicated.
+        created duplicate: views, pages, model pages, menus, assets, files and
+        redirections. The records shared between websites are not duplicated.
 
         :param website: the duplicate of ``self``
         """
@@ -575,28 +574,35 @@ class Website(models.CachedModel):
         menus = website_records('website.menu', [('id', 'child_of', self.menu_id.id)])
         record_map = {}
 
+        # the files of the website, i.e. its theme and customized assets files
+        # and the images and documents uploaded in its pages and mega menus,
+        # are copied first, so that the copied content uses their copies; a
+        # modified image, e.g. cropped, is copied after its original
+        attachments = website_records('ir.attachment', [
+            ('url', 'not =like', '/web/assets/%'),
+            '|', '|',
+            ('key', '!=', False),
+            ('url', '=like', '/_custom/%'),
+            ('res_model', 'in', ['ir.ui.view', 'website.menu']),
+        ])
+        self._duplicate_records(website, attachments, record_map, keep=['key', 'theme_template_id'],
+                                parent_field='original_id')
+        attachment_ids = {
+            str(attachment.id): str(attachment_copy.id) for attachment, attachment_copy in record_map.items()
+        }
         self._duplicate_records(website, views, record_map, keep=['key', 'theme_template_id', 'visibility_password'],
-                                parent_field='inherit_id')
+                                parent_field='inherit_id', html_fields=['arch_db'], attachment_ids=attachment_ids)
         self._duplicate_records(website, website_records('website.page'), record_map,
                                 keep=['url', 'theme_template_id', *publication_fields], parent_field='parent_id')
         self._duplicate_records(website, website_records('website.controller.page'), record_map,
                                 keep=['name', 'name_slugified', *publication_fields])
-        self._duplicate_records(website, menus, record_map, keep=['theme_template_id'], parent_field='parent_id')
+        self._duplicate_records(website, menus, record_map, keep=['theme_template_id'], parent_field='parent_id',
+                                html_fields=['mega_menu_content'], attachment_ids=attachment_ids)
+        for image in attachments.filtered(lambda attachment: attachment.res_model == 'website.menu'):
+            if menu_copy := record_map.get(menus.browse(image.res_id)):
+                record_map[image].res_id = menu_copy.id
         self._duplicate_records(website, website_records('ir.asset'), record_map,
                                 keep=['name', 'key', 'theme_template_id'])
-        self._duplicate_records(website, website_records('ir.attachment', [
-            '|',
-            ('key', '!=', False),
-            ('url', '=like', '/_custom/%'),
-        ]), record_map, keep=['key', 'theme_template_id'])
-        # the copied pages and mega menus use the images and documents uploaded
-        # on the source website: share them with all the websites, as a file of
-        # another website cannot be modified, e.g. cropped
-        website_records('ir.attachment', [
-            ('res_model', 'in', ['ir.ui.view', 'website.menu']),
-            ('key', '=', False),
-            ('url', 'not =like', '/web/assets/%'),
-        ]).website_id = False
         rewrites = website_records('website.rewrite')
         if '308' in rewrites.mapped('redirect_type'):
             # build the routing of the copy before its redirections exist, as
@@ -622,7 +628,8 @@ class Website(models.CachedModel):
         ])
 
     @api.model
-    def _duplicate_records(self, website, records, record_map, keep=(), parent_field=None, default=None):
+    def _duplicate_records(self, website, records, record_map, keep=(), parent_field=None, html_fields=(),
+                           attachment_ids=None):
         """ Copy ``records`` onto ``website``. The many2one fields referring to
         records already duplicated are set to their copy. The parents are
         copied before their children, so that the copy of a child is linked to
@@ -634,8 +641,10 @@ class Website(models.CachedModel):
         :param keep: the fields to keep as is, even if not copied by default
         :param parent_field: the many2one field defining the hierarchy of
             ``records``
-        :param dict default: the values to set on all the copies, as for
-            :meth:`copy`
+        :param html_fields: the fields whose links to the copied files, e.g.
+            ``/web/image/<id>``, are replaced by links to their copies
+        :param dict attachment_ids: the ids of the copied files mapped to the
+            ids of their copies, as strings, for ``html_fields``
         """
         while records:
             if parent_field:
@@ -662,7 +671,15 @@ class Website(models.CachedModel):
                         translations.normalize(record.env, field) if translations
                         else field.convert_to_write(record[fname], record)
                     )
-                vals_list += record.copy_data({**record_default, **(default or {}), 'website_id': website.id})
+                vals = record.copy_data({**record_default, 'website_id': website.id})[0]
+                for fname in html_fields:
+                    for lang, content in (vals.get(fname) or {}).items():
+                        vals[fname][lang] = re.sub(
+                            r'(/web/(?:image|content)/|data-(?:attachment|original)-id=")(\d+)',
+                            lambda match: match[1] + attachment_ids.get(match[2], match[2]),
+                            content,
+                        )
+                vals_list.append(vals)
             record_map.update(zip(batch, batch.browse().create(vals_list)))
             records -= batch
 

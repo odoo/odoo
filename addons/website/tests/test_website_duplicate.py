@@ -1,6 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-import base64
 import io
 from datetime import datetime
 
@@ -169,37 +168,39 @@ class TestWebsiteDuplicate(HttpCase):
         self.assertCopied(new_website, rewrite, (), ['name', 'url_from'])
 
     def test_duplicate_website_images(self):
-        def create_image(**values):
+        def create_image(name, **values):
             image = io.BytesIO()
             Image.new('RGB', (4, 4), 'red').save(image, 'PNG')
             return self.env['ir.attachment'].create({
-                'name': 'duplicate.png', 'raw': image.getvalue(), 'public': True, 'res_model': 'ir.ui.view',
+                'name': name, 'raw': image.getvalue(), 'public': True, 'res_model': 'ir.ui.view',
                 'website_id': self.source_website.id, **values,
             })
 
-        uploaded_image = create_image()
-        menu_image = create_image(res_model='website.menu', res_id=self.menu.id, public=False)
-        theme_image = create_image(key='website.test_duplicate_image')
-        form_file = create_image(res_model='res.partner')
-        bundle = create_image(url=f'/web/assets/{self.source_website.id}/1234567/web.assets_frontend.min.css')
+        image = create_image('image.png')
+        cropped_image = create_image('cropped.png', original_id=image.id)
+        menu_image = create_image('menu.png', res_model='website.menu', res_id=self.menu.id, public=False)
+        create_image('theme.png', key='website.test_duplicate_image')
+        create_image('form.png', res_model='res.partner')
+        create_image('bundle.css', url=f'/web/assets/{self.source_website.id}/1/web.assets_frontend.min.css')
+        self.page.arch = (f'<t t-call="website.layout"><img src="{cropped_image.image_src}" '
+                          f'data-original-id="{image.id}"/></t>')
+        self.menu.mega_menu_content = f'<img src="{menu_image.image_src}"/>'
 
         new_website = self.source_website.copy()
 
-        self.assertFalse((uploaded_image | menu_image).website_id,
-                         "The images uploaded on the source, in its pages and mega menus, are shared with the copy")
-        self.assertEqual([theme_image.website_id, form_file.website_id, bundle.website_id], [self.source_website] * 3,
-                         "Only the uploaded images are shared")
-        self.assertEqual((menu_image.public, menu_image.res_id), (False, self.menu.id),
-                         "The images of a mega menu keep the access of its menu, e.g. when restricted to some groups")
-
-        # the images of the copied pages can be modified from the new website,
-        # e.g. cropped
-        new_website.domain = self.base_url()
-        self.authenticate('admin', 'admin')
-        cropped_image = self.make_jsonrpc_request(f'/html_editor/modify_image/{uploaded_image.id}', {
-            'data': base64.b64encode(uploaded_image.raw).decode(), 'mimetype': 'image/png', 'name': 'duplicate.png',
-        })
-        self.assertEqual(self.url_open(cropped_image['original']).headers['Content-Type'], 'image/png')
+        new_images = self.env['ir.attachment'].search([('website_id', '=', new_website.id)]).grouped('name')
+        self.assertEqual(sorted(new_images), ['cropped.png', 'image.png', 'menu.png', 'theme.png'],
+                         "The theme files and the files uploaded in the pages and mega menus are copied")
+        self.assertEqual(image.website_id, self.source_website, "The source files stay on the source website only")
+        new_image, new_cropped_image, new_menu_image = (
+            new_images[name] for name in ['image.png', 'cropped.png', 'menu.png']
+        )
+        self.assertEqual(new_cropped_image.original_id, new_image)
+        new_page = self.assertCopied(new_website, self.page, [('url', '=', self.page.url)])
+        self.assertIn(f'<img src="{new_cropped_image.image_src}" data-original-id="{new_image.id}"/>', new_page.arch)
+        new_menu = self.assertCopied(new_website, self.menu, [('name', '=', self.menu.name)])
+        self.assertEqual(new_menu_image.res_id, new_menu.id)
+        self.assertIn(new_menu_image.image_src, new_menu.mega_menu_content)
 
     def test_duplicate_website_308_redirection(self):
         # the redirections are added to the routing during a request only, and
