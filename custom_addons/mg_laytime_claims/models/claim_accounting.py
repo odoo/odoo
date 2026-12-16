@@ -30,6 +30,10 @@ class Move(models.Model):
                 ('invoice_id', 'in', self.ids),
                 ('claim_id.stage', 'in', ('settled', 'closed') if settled else ACTIVE)], limit=1):
             raise UserError(_('Reopen the claim accounting review with a reason before changing its financial source.'))
+        # Publish a physical parent revision for child-only writes as well.
+        # A concurrent recognition must retry its PostgreSQL repeatable-read
+        # snapshot even when the edit only changes line analytics or maturity.
+        self._mg_claim_touch()
 
     @api.model_create_multi
     def create(self, vals_list):

@@ -411,3 +411,7 @@ as46cffd83719. The development agent did not execute that merge. Eight remote CI
 workflows passed on58a3f1fb6fffe3cf4a8d5b1a9aedb9e264aac369. Later documentation
 updates retain identical application/validation code; no production merge or
 release is performed by the agent. The whole claims phase remains In Progress.
+
+## SP08 claim lifecycle reconstruction checkpoint
+
+**In Progress / Implemented — Not Verified.** The reviewed laytime subset on released `0fa37e3` retains its historical evidence. Unpublished lifecycle source was lost when Cloud execution restored an old checkout. A new feature branch reconstructs claim preparation, independent agreements and native accounting association/settlement. Twenty-five native test methods are authored, not yet executed at this checkpoint. CI clean/upgrade, physical claim races, bilingual browser checks, exact released-SP08 preservation, Enterprise/Odoo.sh and owner UAT remain gates. See [recovery record](evidence/SP08_CLAIM_RECOVERY.md). No later phase is marked complete by this work.

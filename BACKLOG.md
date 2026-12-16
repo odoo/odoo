@@ -61,3 +61,7 @@ Before the full claims financial slice, expose the inherited department/risk/
 budget review context in native statement forms and retain explicit governance
 context when preparing revised versions. This additional UI/context coverage
 is outside the currently verified calculation acceptance.
+
+## SP08 claim lifecycle recovery — In Progress
+
+Reconstruct the unpublished lifecycle after execution workspace loss. New native claim tests and CI must pass on the new source. Then run physical claim/accounting races, bilingual workflows and released-SP08 upgrade preservation. Historical SP08 calculation-subset proofs remain scoped to their original fingerprints. Do not advance SP09 implementation or mark full SP08 accepted from this reconstruction checkpoint.

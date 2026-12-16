@@ -91,3 +91,7 @@ SP05 remote CI: all five workflows passed; four cumulative workflows311/311 and 
 Additive native cargo/package/hold planning, immutable chronological load/discharge and survey evidence, reasoned corrections and private stored files. Whole-source company/vessel scope protects current and captured history. Customer cargo creates no owned stock or financial ledger; operational completion does not infer shipment delivery or financial close. Native new-form identity/receipt fields are generated on the protected server path. Final-source installation, upgrade, mixed-profile, preservation, concurrency and bilingual workflow evidence are recorded in document26. Enterprise/Odoo.sh and owner UAT remain separate gates.
 
 SP06 final proof:346 clean/346 upgrade/377 mixed local methods,0/0; source preservation, four PostgreSQL races,24 bilingual forms/8 dialogs/2 Kanban and six remote workflows passed on the frozen application bytes. No Enterprise/Odoo.sh, owner UAT or production release is implied.
+
+## Unreleased — SP08 lifecycle recovery, 19.0.8.1.0
+
+Reconstruct native claim preparation, independently approved agreements, immutable milestones/accounting reviews, existing invoice/bill association, native settlement checks, correction/reopen guards and explicit deadline activities. Add 25 native test methods. Status: Implemented — Not Verified; no claim of Enterprise/Odoo.sh validation or production readiness. Prior unpublished source was lost with the execution workspace; historical test results are not reused as evidence for new source.

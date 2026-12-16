@@ -1,4 +1,4 @@
-name: MG-MMS SP08 reviewed contractual laytime
+name: MG-MMS SP08 laytime and claim lifecycle
 
 'on':
   pull_request:
@@ -83,8 +83,8 @@ jobs:
         run: .venv/bin/python scripts/sp08_preservation.py --database mg_mms_sp08_preservation_test_ci
       - name: Record acceptance boundary
         run: |
-          echo 'Actual Odoo19 Community common-code installation/upgrade with native laytime and retained operational tests.' >> "$GITHUB_STEP_SUMMARY"
-          echo 'Full claim dispute/recognition/settlement, browser acceptance and Enterprise/Odoo.sh remain separate gates.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Actual Odoo19 Community common-code installation/upgrade with native laytime, claim lifecycle and retained operational tests.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Physical claim races, browser acceptance, Enterprise/Odoo.sh and owner UAT remain separate gates. Historical test results do not verify reconstructed source.' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -176,3 +176,7 @@ extra shifts are not implicitly counted. Notice hours are elapsed hours.
 Shared inherited workflow status labels may still appear in English in Arabic
 views; linguistic/editorial UAT and full Enterprise UI acceptance are pending.
 No owner UAT, Enterprise/Odoo.sh or production release is inferred.
+
+## SP08 reconstruction boundary
+
+The lifecycle reconstruction is unverified until new-source CI evidence is recorded. Cloud execution is unavailable; GitHub Actions is the native test fallback. Recognition supports a single positive whole posted invoice/bill per claim, not partial invoice allocation, credit/replacement workflows, provider integrations or automatic posting. External filing is recorded, not transmitted. Deadline scheduling is inactive by default and needs a scoped service user. Bank execution is never inferred from native reconciliation. Physical claim races, bilingual browser, exact released-SP08 preservation and Enterprise/Odoo.sh/UAT remain outstanding.
