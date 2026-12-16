@@ -1034,15 +1034,11 @@ export function clickBreakCombo() {
 export function selectFilter(name) {
     return [
         {
-            trigger: `.pos-search-bar .filter`,
+            trigger: `.ticket-screen .status-tabs button:contains("${name}")`,
             run: "click",
         },
         {
-            trigger: `.pos-search-bar .filter ul`,
-        },
-        {
-            trigger: `.pos-search-bar .filter ul li:contains("${name}")`,
-            run: "click",
+            trigger: `.ticket-screen .status-tabs button.active:contains("${name}")`,
         },
     ];
 }

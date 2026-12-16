@@ -5,14 +5,39 @@
         <div class="pos-search-bar d-flex align-items-center flex-grow-1 rounded">
             <div class="search position-relative h-100 d-flex flex-grow-1">
                 <div class="input-group">
-                    <span class="input-group-text"><i class="oi-fw oi" data-icon="search" role="img" aria-label="Search Products" title="Search Products"/></span>
-                    <input class="form-control form-control-lg" t-ref="this.autofocusRef"
-                    t-model.proxy="this.state.searchInput" t-on-keydown="this.onSearchInputKeydown" t-on-keyup="this.onSearchInputKeyup" type="text" t-att-placeholder="this.props.placeholder" />
+                    <div class="o_searchview form-control d-flex align-items-center py-1 bg-view" t-att-class="{'form-control-lg': !this.ui.isSmall()}" role="search">
+                        <i class="o_searchview_icon oi me-2" data-icon="search" role="img" aria-label="Search Orders" title="Search Orders"/>
+                        <div class="o_searchview_input_container d-flex flex-grow-1 flex-wrap gap-1 align-items-center mw-100"
+                            t-att-class="{'o_searchview_input_container_small overflow-y-auto': this.ui.isSmall()}">
+                            <t t-set="facets" t-value="this.getFacets()"/>
+                            <div t-foreach="facets" t-as="facet" t-key="facet.fieldName" class="o_searchview_facet position-relative d-inline-flex rounded-2 bg-100 border border-transparent text-nowrap opacity-trigger-hover mw-100" role="listitem" aria-label="search">
+                                <div class="o_searchview_facet_label d-flex align-items-center position-relative rounded-2 p-1 small bg-primary-subtle text-primary"
+                                    role="button" t-att-aria-label="facet.label" t-on-click.stop="() => this.editFacet(facet)">
+                                    <small class="px-1 lh-1 fw-bold" t-out="facet.label"/>
+                                    <span class="o_facet_overlay position-absolute start-0 top-0 bottom-0 end-0 d-flex p-1 w-100 align-items-center justify-content-center opacity-0 opacity-100-hover rounded-2 text-bg-primary"
+                                        title="Edit" aria-hidden="true">
+                                        <i class="oi oi-fw oi-filled" data-icon="edit"/>
+                                    </span>
+                                </div>
+                                <div class="o_facet_values d-flex flex-wrap align-items-center ps-2 rounded-end-2 overflow-hidden">
+                                    <t t-foreach="facet.values" t-as="value" t-key="value_index">
+                                        <em t-if="!value_first" class="o_facet_values_sep small fw-bold mx-1 opacity-50">or</em>
+                                        <small class="o_facet_value text-truncate" t-out="value"/>
+                                    </t>
+                                    <button type="button" class="o_facet_remove oi btn btn-hover-danger d-flex align-items-center px-1 py-0 fs-5"
+                                        data-icon="close_small" aria-label="Remove" title="Remove" t-on-click.stop="() => this.removeFacet(facet)"/>
+                                </div>
+                            </div>
+                            <input class="o_searchview_input o_input flex-grow-1 w-auto border-0" t-ref="this.autofocusRef"
+                                t-model.proxy="this.state.searchInput" t-on-keydown="this.onSearchInputKeydown" t-on-keyup="this.onSearchInputKeyup" type="text" size="1" t-att-placeholder="facets.length ? '' : this.props.placeholder" />
+                        </div>
+                    </div>
                     <div t-if="this.state.showSearchFields and this.state.searchInput" class="fields bg-light">
                         <ul class="py-1 px-0 small">
-                            <t t-foreach="this.searchFieldsList" t-as="fieldName" t-key="fieldName" t-if="this.state.selectedFilter === 'SYNCED' or fieldName !== 'INVOICE_NUMBER'">
+                            <t t-foreach="this.searchFieldsList" t-as="fieldName" t-key="fieldName" t-if="this.props.config.selectedFilter === 'SYNCED' or fieldName !== 'INVOICE_NUMBER'">
                                 <li class="ps-5 py-1 text-start"
                                     t-att-class="{ highlight: fieldName == this.searchFieldsList[this.state.selectedSearchFieldId] }"
+                                    t-on-mousedown.prevent=""
                                     t-on-click="() => this._onClickSearchField(fieldName)">
                                     <span class="field">
                                         <t t-out="this.props.config.searchFields.get(fieldName)"></t>
@@ -21,21 +46,6 @@
                                     <span class="term text-primary fw-bolder">
                                         <t t-out="this.state.searchInput"></t>
                                     </span>
-                                </li>
-                            </t>
-                        </ul>
-                    </div>
-                    <div t-if="this.props.config.filter.show"
-                        class="filter btn btn-secondary d-flex align-items-center dropdown-toggle"
-                        t-on-click.stop="() => { this.state.showFilterOptions = !this.state.showFilterOptions }">
-                        <span>
-                            <t t-out="this.props.config.filter.options.get(this.state.selectedFilter).text" />
-                        </span>
-                        <ul t-if="this.state.showFilterOptions" class="options dropdown-menu dropdown-menu-end py-1">
-                            <t t-foreach="this.filterOptionsList" t-as="key" t-key="key">
-                                <t t-set="_option" t-value="this.props.config.filter.options.get(key)" />
-                                <li class="dropdown-item" t-on-click="() => this._onSelectFilter(key)" t-att-class="{ 'indented': _option.indented }">
-                                    <t t-out="_option.text"></t>
                                 </li>
                             </t>
                         </ul>
