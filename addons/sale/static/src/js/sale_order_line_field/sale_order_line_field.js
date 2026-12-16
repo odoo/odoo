@@ -294,6 +294,7 @@ export class SaleOrderLineListRenderer extends ProductLabelSectionAndNoteListRen
 }
 
 export class SaleOrderLineOne2Many extends ProductLabelSectionAndNoteOne2Many {
+    static template = "sale.SaleOrderLineOne2Many";
     static components = {
         ...ProductLabelSectionAndNoteOne2Many.components,
         ListRenderer: SaleOrderLineListRenderer,
