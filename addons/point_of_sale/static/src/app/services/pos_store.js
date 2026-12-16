@@ -143,6 +143,7 @@ export class PosStore extends WithLazyGetterTrap {
         this.pendingOrder = {
             write: new Set(),
             delete: new Set(),
+            deleteIgnoringChange: new Set(),
             create: new Set(),
         };
 
@@ -849,12 +850,29 @@ export class PosStore extends WithLazyGetterTrap {
 
     async deleteOrders(orders, serverIds = [], ignoreChange = false) {
         const ordersToDelete = [];
+        const offlineCancelledIds = [];
         const actionPosOrderCancelCall = async (orderIds) => {
-            await this.data.call("pos.order", "cancel_order_from_pos", [orderIds], {
-                context: {
-                    device_identifier: this.device.identifier,
-                },
-            });
+            try {
+                await this.data.call("pos.order", "cancel_order_from_pos", [orderIds], {
+                    context: {
+                        device_identifier: this.device.identifier,
+                        pos_ignore_preparation_order_ids: orderIds.filter(
+                            (id) => ignoreChange || this.pendingOrder.deleteIgnoringChange.has(id)
+                        ),
+                    },
+                });
+            } catch (error) {
+                if (!(error instanceof ConnectionLostError)) {
+                    throw error;
+                }
+                offlineCancelledIds.push(...orderIds);
+                return;
+            }
+            for (const id of orderIds) {
+                this.pendingOrder.delete.delete(id);
+                this.pendingOrder.deleteIgnoringChange.delete(id);
+            }
+            this.savePendingOrders();
         };
         try {
             for (const order of orders) {
@@ -883,13 +901,9 @@ export class PosStore extends WithLazyGetterTrap {
                 }
             }
 
-            if (serverIds.length > 0) {
-                await actionPosOrderCancelCall([
-                    ...new Set(serverIds.filter((id) => typeof id === "number")),
-                ]);
-                for (const id of serverIds) {
-                    this.pendingOrder.delete.delete(id);
-                }
+            const serverOrderIds = [...new Set(serverIds.filter((id) => typeof id === "number"))];
+            if (serverOrderIds.length > 0) {
+                await actionPosOrderCancelCall(serverOrderIds);
             }
         } finally {
             // Remove orders locally at the end to avoid reactivity during the async process
@@ -897,6 +911,13 @@ export class PosStore extends WithLazyGetterTrap {
                 this.removeOrder(order, false);
                 this.removePendingOrder(order);
             }
+            // Queued after removePendingOrder, which would otherwise drop them
+            if (ignoreChange) {
+                for (const id of offlineCancelledIds) {
+                    this.pendingOrder.deleteIgnoringChange.add(id);
+                }
+            }
+            this.addPendingOrder(offlineCancelledIds, true);
         }
 
         return true;
@@ -1733,6 +1754,7 @@ export class PosStore extends WithLazyGetterTrap {
         this.pendingOrder["create"].delete(order.uuid);
         this.pendingOrder["write"].delete(order.id);
         this.pendingOrder["delete"].delete(order.id);
+        this.pendingOrder.deleteIgnoringChange.delete(order.id);
         this.savePendingOrders();
         return true;
     }
@@ -1742,6 +1764,7 @@ export class PosStore extends WithLazyGetterTrap {
             create: new Set(),
             write: new Set(),
             delete: new Set(),
+            deleteIgnoringChange: new Set(),
         };
         this.savePendingOrders();
     }
@@ -1782,8 +1805,14 @@ export class PosStore extends WithLazyGetterTrap {
                 }
             }
         }
+        this.pendingOrder.deleteIgnoringChange = new Set(queue.deleteIgnoringChange);
         for (const id of queue.delete) {
             this.pendingOrder.delete.add(id);
+            // The server sends the order as open until it receives the cancellation
+            const order = this.models["pos.order"].get(id);
+            if (order && !order.finalized) {
+                this.data.localDeleteCascade(order);
+            }
         }
     }
 
@@ -1832,9 +1861,13 @@ export class PosStore extends WithLazyGetterTrap {
             try {
                 await this.deleteOrders([], orderIdsToDelete);
             } catch (error) {
-                if (options.throw || !(error instanceof ConnectionLostError)) {
-                    throw error;
-                }
+                logPosMessage(
+                    "Store",
+                    "syncAllOrders",
+                    "Failed to cancel orders on the server, will retry on next sync",
+                    CONSOLE_COLOR,
+                    [error]
+                );
             }
         }
 
