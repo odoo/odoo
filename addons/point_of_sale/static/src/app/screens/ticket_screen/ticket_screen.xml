@@ -37,17 +37,6 @@
                                 </t>
                             </Dropdown>
                         </div>
-                        <div class="item d-none d-xl-flex align-items-center justify-content-end">
-                            <span class="page me-2" role="button" t-on-click="this.onClickPageNbr"><t t-out="this.getPageNumber()" /></span>
-                            <div class="page-controls d-flex align-items-center gap-1">
-                                <button class="previous btn btn-secondary" t-on-click="() => this.onPrevPage()">
-                                    <i class="oi oi-fw" data-icon="arrow_left" role="img" aria-label="Previous Order List" title="Previous Order List"></i>
-                                </button>
-                                <button class="next btn btn-secondary" t-on-click="() => this.onNextPage()">
-                                    <i class="oi oi-fw" data-icon="arrow_right" role="img" aria-label="Next Order List" title="Next Order List"></i>
-                                </button>
-                            </div>
-                        </div>
                     </div>
                     <div class="orders overflow-y-auto flex-grow-1 rounded-bottom-3 bg-view">
                         <t t-if="_filteredOrderList.length !== 0">
@@ -160,6 +149,9 @@
                                 text="this.pos.data.network.loading ? 'Loading...' : 'No orders found'"
                                 class="'w-100'"/>
                             <button class="btn btn-secondary" t-on-click="this.onClickNewOrder">New Order</button>
+                        </div>
+                        <div t-if="this.syncedOrdersScroll.canLoadMore()" t-ref="this.syncedOrdersScroll.listEndRef" class="load-more-orders d-flex justify-content-center p-3">
+                            <i t-if="this.syncedOrdersScroll.state.isLoading" class="oi oi-spin" data-icon="autorenew" role="img" aria-label="Loading more orders" title="Loading more orders"/>
                         </div>
                     </div>
                     <div class="switchpane d-flex gap-2 m-2" t-if="this.ui.isSmall()">

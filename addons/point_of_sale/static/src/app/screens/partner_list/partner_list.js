@@ -1,6 +1,7 @@
-import { Component, computed, proxy, signal, t, useListener, useProps } from "@odoo/owl";
+import { Component, proxy, signal, t, useProps } from "@odoo/owl";
 import { Input } from "@point_of_sale/app/components/inputs/input/input";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
+import { useInfiniteScroll } from "@point_of_sale/app/hooks/infinite_scroll_hook";
 import { ResPartner } from "@point_of_sale/app/models/res_partner";
 import { PartnerLine } from "@point_of_sale/app/screens/partner_list/partner_line/partner_line";
 import { PosOrder } from "@point_of_sale/app/models/pos_order";
@@ -8,7 +9,6 @@ import { Dialog } from "@web/core/dialog/dialog";
 import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
 import { _t } from "@web/core/l10n/translation";
 import { localeCompare, normalize } from "@web/core/l10n/utils";
-import { debounce } from "@web/core/utils/timing";
 
 const DISPLAY_LIMIT_STEP = 100;
 const MAX_DISPLAY_LIMIT = 1000;
@@ -28,8 +28,6 @@ export class PartnerList extends Component {
         this.ui = this.pos.ui;
         this.notification = this.pos.notification;
         this.dialog = this.pos.dialog;
-        this.modalRef = signal.ref();
-        this.modalContent = computed(() => this.modalRef()?.querySelector(".modal-body") ?? null);
         this.searchInputRef = signal.ref();
         this.initialPartners = this.pos.models["res.partner"].toRaw().filter((p) => {
             const par = p.property_account_receivable_id;
@@ -39,46 +37,50 @@ export class PartnerList extends Component {
         this.state = proxy({
             loadedPartners: [],
             query: "",
-            loading: false,
+            searchedQueries: {},
             displayLimit: DISPLAY_LIMIT_STEP,
         });
         this.loadedPartnerIds = new Set(this.initialPartners.map((p) => p.id));
         useHotkey("enter", () => this.onEnter(), {
             bypassEditableProtection: true,
         });
-        this.onScroll = debounce(this.onScroll.bind(this), 200);
-
-        useListener(this.modalContent, "scroll", this.onScroll);
-    }
-    get globalState() {
-        return this.pos.screenState.partnerList;
-    }
-    onScroll(ev) {
-        const modalContent = this.modalContent();
-        if (this.state.loading || !modalContent) {
-            return;
-        }
-        const height = modalContent.offsetHeight;
-        const scrollTop = modalContent.scrollTop;
-        const scrollHeight = modalContent.scrollHeight;
-
-        if (scrollTop + height < scrollHeight * 0.8) {
-            return;
-        }
-        if (!this.state.query?.trim()) {
-            const maxLocalDisplay = Math.min(this.initialPartners.length, MAX_DISPLAY_LIMIT);
-            if (this.state.displayLimit < maxLocalDisplay) {
-                this.state.displayLimit = Math.min(
-                    this.state.displayLimit + DISPLAY_LIMIT_STEP,
-                    maxLocalDisplay
+        this.partnerScroll = useInfiniteScroll({
+            batchSize: DISPLAY_LIMIT_STEP,
+            getKey: () => this.searchKey,
+            isEnabled: () => {
+                const query = this.searchKey;
+                if (query) {
+                    return Boolean(this.state.searchedQueries[query]);
+                }
+                return (
+                    this.hasHiddenLocalPartners ||
+                    this.sortedInitialPartners.length + this.state.loadedPartners.length <
+                        MAX_DISPLAY_LIMIT
                 );
-                return;
-            }
-            if (maxLocalDisplay + this.state.loadedPartners.length >= MAX_DISPLAY_LIMIT) {
-                return;
-            }
+            },
+            fetch: ({ key, offset, limit }) => this.fetchNextPartners(key, offset, limit),
+            onBatch: (partners) => this.onPartnersLoaded(partners),
+        });
+    }
+    get hasHiddenLocalPartners() {
+        return !this.searchKey && this.state.displayLimit < this.sortedInitialPartners.length;
+    }
+    async fetchNextPartners(query, offset, limit) {
+        if (this.hasHiddenLocalPartners) {
+            this.state.displayLimit += DISPLAY_LIMIT_STEP;
+            return { records: [], done: false };
         }
-        this.getNewPartners();
+        if (query) {
+            const records = await this.fetchPartners(query, offset, limit);
+            return { records, done: records.length < limit };
+        }
+        // The first batch of `_limited_partner_count` partners is loaded with the POS.
+        const batchSize = this.pos.config._limited_partner_count;
+        const records = await this.fetchPartners(query, offset + batchSize, limit);
+        return { records, done: records.length < batchSize };
+    }
+    get searchKey() {
+        return this.state.query.trim();
     }
     async editPartner(p = false) {
         if (this.state.query) {
@@ -103,6 +105,9 @@ export class PartnerList extends Component {
             return;
         }
         const result = await this.searchPartner();
+        if (!result) {
+            return;
+        }
         if (result.length > 0) {
             this.notification.add(
                 _t('%s customer(s) found for "%s".', result.length, this.state.query),
@@ -132,6 +137,12 @@ export class PartnerList extends Component {
     confirm() {
         this.props.resolve({ confirmed: true, payload: this.state.selectedPartner });
         this.pos.closeTempScreen();
+    }
+    getInitialPartners() {
+        if (this.searchKey) {
+            return this.getPartners(this.initialPartners);
+        }
+        return this.sortedInitialPartners.slice(0, this.state.displayLimit);
     }
     sortPartners(partners) {
         const selectedPartnerId = this.props.partner?.id;
@@ -204,56 +215,41 @@ export class PartnerList extends Component {
         delete this.pos.partnerSearchContext;
         this.props.close();
     }
-    async searchPartner() {
-        const partner = await this.getNewPartners();
-        return partner;
+    searchPartner() {
+        this.state.searchedQueries[this.searchKey] = true;
+        return this.partnerScroll.load();
     }
-    async getNewPartners() {
-        const query = this.state.query;
-        let domain = [];
-        const offset = this.globalState.offsetBySearch[query] || 0;
+    async fetchPartners(query, offset, limit) {
+        let domain = false;
+        let searchLimit = false;
         if (query) {
-            const search_fields = this._getSearchFields(query);
+            const searchFields = this._getSearchFields(query);
             domain = [
-                ...Array(search_fields.length - 1).fill("|"),
-                ...search_fields.map((field) => [field, "ilike", query]),
+                ...Array(searchFields.length - 1).fill("|"),
+                ...searchFields.map((field) => [field, "ilike", query]),
             ];
+            searchLimit = limit;
         }
-
-        try {
-            this.state.loading = true;
-
-            const modelDomain = {
-                "res.partner": domain.length == 0 ? false : domain,
-            };
-            const modelOffset = {
-                "res.partner": offset,
-            };
-            const modelLimit = {
-                "res.partner": domain.length == 0 ? false : 100,
-            };
-            const result = await this.pos.data.loadRecordsFromPos(
-                ["res.partner", "account.fiscal.position"],
-                modelDomain,
-                modelOffset,
-                modelLimit
-            );
-
-            this.globalState.offsetBySearch[query] =
-                offset + (modelLimit["res.partner"] || this.pos.config._limited_partner_count);
-
-            for (const partner of result["res.partner"]) {
-                if (!this.loadedPartnerIds.has(partner.id)) {
-                    this.loadedPartnerIds.add(partner.id);
-                    this.state.loadedPartners.push(partner);
-                }
+        // Without the local cache: the server would skip the cached partners, so the batch
+        // would look like the last one.
+        const result = await this.pos.data.loadRecordsFromPos(
+            ["res.partner", "account.fiscal.position"],
+            { "res.partner": domain },
+            { "res.partner": offset },
+            { "res.partner": searchLimit },
+            {},
+            { useLocalCache: false }
+        );
+        return result["res.partner"];
+    }
+    onPartnersLoaded(partners) {
+        const newPartners = [];
+        for (const partner of partners) {
+            if (!this.loadedPartnerIds.has(partner.id)) {
+                this.loadedPartnerIds.add(partner.id);
+                newPartners.push(partner);
             }
-
-            return result["res.partner"];
-        } catch {
-            return [];
-        } finally {
-            this.state.loading = false;
         }
+        this.state.loadedPartners.push(...newPartners);
     }
 }

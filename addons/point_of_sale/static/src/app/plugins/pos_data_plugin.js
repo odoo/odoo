@@ -1099,8 +1099,17 @@ export class PosDataPlugin extends Plugin {
         return acc;
     }
 
-    async loadRecordsFromPos(models, domain = {}, offset = {}, limit = {}, context = {}) {
-        const modelsWithoutDomain = models.filter((model) => !domain[model]?.length);
+    async loadRecordsFromPos(
+        models,
+        domain = {},
+        offset = {},
+        limit = {},
+        context = {},
+        { useLocalCache = true } = {}
+    ) {
+        const modelsWithoutDomain = useLocalCache
+            ? models.filter((model) => !domain[model]?.length)
+            : [];
         const localData = modelsWithoutDomain.length
             ? await this.getCachedServerIdsFromIndexedDB(modelsWithoutDomain)
             : {};
