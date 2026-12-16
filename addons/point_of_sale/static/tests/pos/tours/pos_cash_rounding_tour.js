@@ -38,7 +38,7 @@ registry
 
                 // Refund.
                 Chrome.clickOrders(),
-                TicketScreen.selectFilter("Active"),
+                TicketScreen.selectFilter("Ongoing"),
                 TicketScreen.selectFilter("Paid"),
                 TicketScreen.selectOrder("0001"),
                 TicketScreen.confirmRefund(),
@@ -102,7 +102,7 @@ registry
 
                 // Refund.
                 Chrome.clickOrders(),
-                TicketScreen.selectFilter("Active"),
+                TicketScreen.selectFilter("Ongoing"),
                 TicketScreen.selectFilter("Paid"),
                 TicketScreen.selectOrder("0001"),
                 TicketScreen.confirmRefund(),
@@ -167,7 +167,7 @@ registry
 
                 // Refund.
                 Chrome.clickOrders(),
-                TicketScreen.selectFilter("Active"),
+                TicketScreen.selectFilter("Ongoing"),
                 TicketScreen.selectFilter("Paid"),
                 TicketScreen.selectOrder("0001"),
                 TicketScreen.confirmRefund(),
@@ -232,7 +232,7 @@ registry
 
                 // Refund.
                 Chrome.clickOrders(),
-                TicketScreen.selectFilter("Active"),
+                TicketScreen.selectFilter("Ongoing"),
                 TicketScreen.selectFilter("Paid"),
                 TicketScreen.selectOrder("0001"),
                 TicketScreen.confirmRefund(),

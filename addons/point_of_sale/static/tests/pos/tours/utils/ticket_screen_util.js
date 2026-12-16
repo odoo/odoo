@@ -77,15 +77,11 @@ export function deleteOrder(orderName) {
 export function selectFilter(name) {
     return [
         {
-            trigger: `.pos-search-bar .filter`,
+            trigger: `.ticket-screen .status-tabs button:contains("${name}")`,
             run: "click",
         },
         {
-            trigger: `.pos-search-bar .filter ul`,
-        },
-        {
-            trigger: `.pos-search-bar .filter ul li:contains("${name}")`,
-            run: "click",
+            trigger: `.ticket-screen .status-tabs button.active:contains("${name}")`,
         },
     ];
 }
@@ -103,6 +99,17 @@ export function search(field, searchWord) {
         {
             trigger: `.pos-search-bar .search ul li:contains("${field}")`,
             run: "click",
+        },
+    ];
+}
+export function removeSearch(field) {
+    return [
+        {
+            trigger: `.pos-search-bar .o_searchview_facet:has(.o_searchview_facet_label:contains("${field}")) .o_facet_remove`,
+            run: "click",
+        },
+        {
+            trigger: `.pos-search-bar:not(:has(.o_searchview_facet_label:contains("${field}")))`,
         },
     ];
 }
@@ -228,7 +235,7 @@ export function contains(string) {
 export function filterIs(name) {
     return [
         {
-            trigger: `.ticket-screen .pos-search-bar .filter span:contains("${name}")`,
+            trigger: `.ticket-screen .status-tabs button.active:contains("${name}")`,
         },
     ];
 }

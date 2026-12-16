@@ -186,10 +186,9 @@ export class PosOrder extends models.ServerModel {
         };
     }
 
-    search_order_ids(config_id, domain, limit, offset) {
+    search_order_ids(_config_id, _domain, _limit, _offset = 0) {
         return {
             ordersInfo: [],
-            totalCount: 0,
         };
     }
 }

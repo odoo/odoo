@@ -138,9 +138,7 @@ test("RefundStayCurrentTableTour: refund from another table creates floating ord
     await Utils.clickTable("4");
     await Utils.clickOrders();
     await waitFor(".ticket-screen");
-    await contains(".ticket-screen .filter").click();
-    await animationFrame();
-    await contains('.dropdown-item:contains("Paid")').click();
+    await contains('.ticket-screen .status-tabs button:contains("Paid")').click();
     await animationFrame();
     await contains('.ticket-screen .order-row:contains("001")').click();
     await animationFrame();

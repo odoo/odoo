@@ -6,25 +6,33 @@
         <div class="ticket-screen screen h-100 bg-100" t-att-class="{'loading-orders': this.pos.loadingOrderState}">
             <div class="screen-full-width d-flex w-100 h-100">
                 <t t-set="usePreset" t-value="this.pos.config.use_presets and this.pos.models['pos.preset'].length > 1" />
+                <t t-set="btnSize" t-value="this.ui.isSmall() ? '' : 'btn-lg'"/>
                 <div t-if="!this.ui.isSmall() || this.pos.ui.isTicketScreenOnOrder" class="rightpane pane-border d-flex flex-column flex-grow-1 w-100 h-100 h-lg-100 pe-lg-0 bg-view border-end overflow-y-auto">
                     <div class="controls d-sm-flex align-items-center justify-content-between gap-2 gap-sm-3 p-2 border-bottom bg-view">
                         <button class="settle-tips btn btn-lg btn-primary" t-if="this.state.filter == 'TIPPING'" t-on-click="this.settleTips">Settle</button>
+                        <div class="status-tabs d-flex gap-1 overflow-auto" t-att-class="{'mb-2 mb-sm-0': this.ui.isSmall()}">
+                            <button t-foreach="this._getStatusTabs()" t-as="tab" t-key="tab.key"
+                                class="btn btn-secondary text-nowrap" t-attf-class="{{btnSize}}"
+                                t-att-class="{'active': this.isStatusTabActive(tab.key)}"
+                                t-on-click="() => this.onFilterSelected(tab.key)">
+                                <t t-out="tab.text"/>
+                            </button>
+                        </div>
                         <SearchBar
                             config="this.getSearchBarConfig()"
                             placeholder.translate="Search Orders..."
-                            onSearch.bind="this.onSearch"
-                            onFilterSelected.bind="this.onFilterSelected" />
+                            onSearch.bind="this.onSearch" />
                         <div class="filter-buttons buttons d-flex gap-1 overflow-auto" t-if="usePreset" t-att-class="{'mt-2 mt-sm-0': this.ui.isSmall()}">
                             <t t-set="presets" t-value="this.presetFilterButtons"/>
                             <t t-set="dropdownPresets" t-value="presets.slice(3)"/>
                             <button t-foreach="presets.slice(0, 3)" t-as="preset" t-key="preset.id"
-                                class="btn btn-lg btn-secondary text-nowrap" t-on-click="() => this.onPresetSelected(preset)"
-                                t-att-class="{'active': this.state.selectedPreset === preset}">
+                                class="btn btn-secondary text-nowrap" t-on-click="() => this.onPresetSelected(preset)"
+                                t-attf-class="{{btnSize}}" t-att-class="{'active': this.state.selectedPreset === preset}">
                                 <t t-out="preset.name"/>
                             </button>
                             <Dropdown t-if="dropdownPresets.length > 0">
-                                <button class="btn btn-lg btn-secondary text-nowrap d-flex align-items-center gap-1"
-                                    t-att-class="{'active': dropdownPresets.includes(this.state.selectedPreset)}">
+                                <button class="btn btn-secondary text-nowrap d-flex align-items-center gap-1"
+                                    t-attf-class="{{btnSize}}" t-att-class="{'active': dropdownPresets.includes(this.state.selectedPreset)}">
                                     <span>More</span>
                                     <i class="oi" data-icon="arrow_drop_down"/>
                                 </button>
@@ -36,17 +44,6 @@
                                     </DropdownItem>
                                 </t>
                             </Dropdown>
-                        </div>
-                        <div class="item d-none d-xl-flex align-items-center justify-content-end">
-                            <span class="page me-2" role="button" t-on-click="this.onClickPageNbr"><t t-out="this.getPageNumber()" /></span>
-                            <div class="page-controls d-flex align-items-center gap-1">
-                                <button class="previous btn btn-secondary" t-on-click="() => this.onPrevPage()">
-                                    <i class="oi oi-fw" data-icon="arrow_left" role="img" aria-label="Previous Order List" title="Previous Order List"></i>
-                                </button>
-                                <button class="next btn btn-secondary" t-on-click="() => this.onNextPage()">
-                                    <i class="oi oi-fw" data-icon="arrow_right" role="img" aria-label="Next Order List" title="Next Order List"></i>
-                                </button>
-                            </div>
                         </div>
                     </div>
                     <div class="orders overflow-y-auto flex-grow-1 rounded-bottom-3 bg-view">
@@ -157,9 +154,10 @@
                             <CenteredIcon
                                 icon="this.pos.data.network.loading ? 'autorenew' : 'shopping_cart'"
                                 iconClass="this.pos.data.network.loading ? 'oi-spin' : 'oi-filled oi-4x'"
-                                text="this.pos.data.network.loading ? 'Loading...' : 'No orders found'"
+                                text="this.getEmptyListText()"
                                 class="'w-100'"/>
-                            <button class="btn btn-secondary" t-on-click="this.onClickNewOrder">New Order</button>
+                            <button t-if="this.getSearches().length" class="btn btn-secondary" t-on-click="this.clearSearches">Clear Search</button>
+                            <button t-else="" class="btn btn-secondary" t-on-click="this.onClickNewOrder">New Order</button>
                         </div>
                     </div>
                     <div class="switchpane d-flex gap-2 m-2" t-if="this.ui.isSmall()">
