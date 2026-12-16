@@ -58,7 +58,7 @@ test("Can invite a partner to a livechat channel", async () => {
     await start();
     await openDiscuss(channelId);
     await waitFor(`${actionPanel("Information")}:count(1)`); // wait for auto-open of this panel
-    await click("button[title='Members']");
+    await click("button[title='Details']");
     await click("button[title='Add People']");
     await click("input", {
         parent: [".o-discuss-ChannelInvitation-selectable", { text: "James" }],
@@ -98,7 +98,7 @@ test("Available operators come first", async () => {
     await start();
     await openDiscuss(channelId);
     await waitFor(`${actionPanel("Information")}:count(1)`); // wait for auto-open of this panel
-    await click("button[title='Members']");
+    await click("button[title='Details']");
     await click("button[title='Add People']");
     await waitFor(".o-discuss-ChannelInvitation-selectable:count(2)");
     await contains(":nth-child(1 of .o-discuss-ChannelInvitation-selectable)", { text: "Ron" });
@@ -152,13 +152,14 @@ test("Partners invited most frequently by the current user come first", async ()
     await openDiscuss(MENU_ACTIVE_IDS.LIVECHAT);
     await click(".o-mail-NotificationItem:has(:text('Visitor #1'))");
     await waitFor(`${actionPanel("Information")}:count(1)`); // wait for auto-open of this panel
-    await click("button[title='Members']");
+    await click("button[title='Details']");
     await click("button[title='Add People']");
     await click("input", { parent: [".o-discuss-ChannelInvitation-selectable", { text: "John" }] });
     await click("button:enabled", { text: "Invite" });
     await contains(".o-discuss-ChannelMember", { text: "John" });
     await click(".o-mail-NotificationItem:has(:text('Visitor #2'))");
-    await waitFor(".o-mail-DiscussContent-threadName:value('Visitor #2'):count(1)");
+    await waitFor(".o-mail-DiscussContent-threadName:text('Visitor #2'):count(1)");
+    await click("button[title='Details']");
     await click("button[title='Add People']");
     await waitFor(".o-discuss-ChannelInvitation-selectable:count(2)");
     await contains(":nth-child(1 of .o-discuss-ChannelInvitation-selectable)", { text: "John" });
@@ -198,7 +199,7 @@ test("shows operators are in call", async () => {
     await start();
     await openDiscuss(channelId);
     await waitFor(`${actionPanel("Information")}:count(1)`); // wait for auto-open of this panel
-    await click("button[title='Members']");
+    await click("button[title='Details']");
     await click("[title='Add People']");
     await waitFor(".o-discuss-ChannelInvitation-selectable:contains('bob in a call'):count(1)");
     await waitFor(".o-discuss-ChannelInvitation-selectable:contains('john'):count(1)");
@@ -232,7 +233,7 @@ test("Operator invite shows livechat_username", async () => {
     await openDiscuss(MENU_ACTIVE_IDS.LIVECHAT);
     await click(".o-mail-NotificationItem:has(:text('Visitor #1'))");
     await waitFor(`${actionPanel("Information")}:count(1)`); // wait for auto-open of this panel
-    await click("button[title='Members']");
+    await click("button[title='Details']");
     await click("button[title='Add People']");
     await contains("input", {
         parent: [".o-discuss-ChannelInvitation-selectable", { text: "Johnny" }],

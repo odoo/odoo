@@ -139,9 +139,9 @@ export class BaseAction extends Component {
         return this.props.panelContainer ?? PANEL;
     }
 
-    /** @see Action.getPanel */
-    get panel() {
-        return this.action.getPanel();
+    /** @see Action.getPanelContent */
+    get panelContent() {
+        return this.action.getPanelContent();
     }
 
     /** Whether the button opens the panel, or the list of a more-action, in a dropdown. */
@@ -162,6 +162,8 @@ export class BaseAction extends Component {
     get attrs() {
         return {
             "aria-label": this.action.name,
+            // Whether the panel it opens is shown, e.g. a toggle of the details of a conversation.
+            "aria-expanded": this.action.hasPanel ? String(this.action.isActive) : undefined,
             disabled: this.action.disabledCondition,
             name: this.action.id,
             "data-available-offline": this.action.availableOffline,

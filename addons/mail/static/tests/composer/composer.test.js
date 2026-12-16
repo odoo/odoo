@@ -339,9 +339,9 @@ test("Selection is kept when changing channel and going back to original channel
     await tripleClick(queryFirst(".o-mail-Composer-html .o-paragraph")); // select all content
     await animationFrame(); // synced with model selection
     await click(".o-mail-NotificationItem:has(:text('channel2'))");
-    await mailContains(".o-mail-DiscussContent-threadName", { value: "channel2" });
+    await mailContains(".o-mail-DiscussContent-threadName", { text: "channel2" });
     await click(".o-mail-NotificationItem:has(:text('channel1'))");
-    await mailContains(".o-mail-DiscussContent-threadName", { value: "channel1" });
+    await mailContains(".o-mail-DiscussContent-threadName", { text: "channel1" });
     await containsTextInComposer(".o-mail-Composer", "Foo");
     await containsSelectionInComposer(".o-mail-Composer", { start: 0, end: "Foo".length });
 });

@@ -2,7 +2,21 @@
 <templates xml:space="preserve">
     <t t-name="discuss.PinnedMessagesPanel">
         <ActionPanel close="this.props.close" title.translate="Pinned Messages" minWidth="200" initialWidth="400" icon="'push_pin'">
-            <MessageCardList emptyText="this.emptyText" messages="this.props.channel.sortedPinnedMessages" thread="this.props.channel.thread" mode="'pin'"/>
+            <MessageCardList t-if="this.props.channel.sortedPinnedMessages.length" messages="this.props.channel.sortedPinnedMessages" thread="this.props.channel.thread" mode="'pin'"/>
+            <div t-else="" class="d-flex flex-column justify-content-center flex-grow-1">
+                <t t-call="mail.ActionPanel.emptyState" icon="'push_pin'">
+                    <t t-set="state" t-value="this.props.channel.pinnedMessagesState"/>
+                    <t t-set="isOffline" t-value="this.offline.isOffline() and state !== 'loaded'"/>
+                    <strong>
+                        <t t-if="isOffline">Pinned messages unavailable offline</t>
+                        <t t-elif="state === 'error'">Could not load pinned messages</t>
+                        <t t-elif="state === 'loaded'">No pinned messages yet</t>
+                        <t t-else="">Loading pinned messages...</t>
+                    </strong>
+                    <span t-if="isOffline" class="small text-muted">Go online to load pinned messages.</span>
+                    <span t-elif="state === 'loaded'" class="small text-muted">Messages pinned in this conversation will appear here.</span>
+                </t>
+            </div>
         </ActionPanel>
     </t>
 </templates>

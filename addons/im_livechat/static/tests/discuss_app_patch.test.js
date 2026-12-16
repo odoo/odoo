@@ -74,7 +74,7 @@ test("invite button should be present on livechat", async () => {
     await start();
     await openDiscuss(channelId);
     await waitFor(`${actionPanel("Information")}:count(1)`); // wait for auto-open of this panel
-    await click("button[title='Members']");
+    await click("button[title='Details']");
     await waitFor("button[title='Add People']:count(1)");
 });
 
@@ -150,7 +150,7 @@ test("Conversation description works in livechat", async () => {
     await openDiscuss(channelId);
     await waitFor(".o-mail-Composer-html:focus:count(1)");
     await waitFor(
-        "input.o-mail-DiscussContent-threadDescription:value(Yup, that customer again...):count(1)"
+        ".o-mail-DiscussContent-threadDescription:text(Yup, that customer again...):count(1)"
     );
 });
 

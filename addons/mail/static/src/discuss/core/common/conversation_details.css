@@ -1,0 +1,158 @@
+.o-mail-ConversationDetails-name {
+    font-size: calc(var(--o-bs-font-size-base, 0.875rem) * 1.43);
+}
+
+.o-mail-ConversationDetails-description {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--o-bs-secondary-color, var(--o-bs-text-muted));
+    white-space: pre-line;
+    max-height: 4lh;
+    overflow-y: auto;
+    /* Opens a field that scrolls, with which it lines up, @see ConversationDetailsField */
+    &.o-interactive {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 4;
+        overflow: hidden;
+        margin-inline: calc(-1 * (var(--o-bs-spacer-1) + var(--o-bs-input-border-width)));
+        padding-inline: var(--o-bs-spacer-1);
+        border: var(--o-bs-input-border-width) solid transparent;
+        cursor: pointer;
+        &:hover {
+            border-color: var(--o-border-color, var(--o-bs-border-color));
+        }
+        &:focus-visible {
+            outline: none;
+            border-color: var(--o-component-active-border);
+        }
+    }
+}
+
+.o-mail-ConversationDetails-identity {
+    column-gap: 0.75rem;
+}
+
+.o-mail-ConversationDetails-channelIdentity {
+    .o-mail-ConversationDetails-name {
+        font-size: calc(var(--o-bs-font-size-base, 0.875rem) * 1.3);
+    }
+
+    .o-mail-ConversationDetails-description {
+        font-size: 0.8125rem;
+    }
+}
+
+.o-mail-ConversationDetails-avatar {
+    box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.o-mail-ConversationDetails-about {
+    max-inline-size: 36rem;
+}
+
+/*
+ * The underline slides between tabs to mark the selection.
+ */
+.o-mail-ConversationDetails-tabs {
+    /* How many tabs wide the selected one is, room for its name where only it is named. */
+    --selected-tab-weight: 1;
+    border-bottom: var(--o-bs-border-width) solid var(--o-border-color, var(--o-bs-border-color));
+
+    &.o-selectedNamed {
+        --selected-tab-weight: 2.5;
+    }
+}
+
+.o-mail-ConversationDetails-tab {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 2.5rem;
+    color: var(--o-bs-text-muted, var(--o-bs-secondary-color));
+    transition: color 150ms ease-out, flex-grow 240ms cubic-bezier(0.2, 0, 0, 1);
+
+    &:hover {
+        color: var(--o-bs-body-color);
+    }
+
+    &:focus-visible {
+        outline: var(--o-bs-border-width) solid var(--o-component-active-border, var(--o-action));
+        outline-offset: -2px;
+        border-radius: var(--o-bs-border-radius);
+    }
+
+    &[aria-expanded="true"] {
+        flex-grow: var(--selected-tab-weight);
+        color: var(--o-bs-body-color);
+        > span {
+            animation: o-mail-ConversationDetails-tabLabelIn 200ms 60ms ease-out backwards;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+        &[aria-expanded="true"] > span {
+            animation: none;
+        }
+    }
+}
+
+/* How many the panel holds, beside the icon of its tab while another tab is selected. */
+.o-mail-ConversationDetails-tabCount {
+    font-variant-numeric: tabular-nums;
+}
+
+@keyframes o-mail-ConversationDetails-tabLabelIn {
+    from {
+        opacity: 0;
+    }
+}
+
+.o-mail-ConversationDetails-tabIndicator {
+    --tab-unit: calc(100% / (var(--tab-count) + var(--selected-tab-weight) - 1));
+
+    position: absolute;
+    inset-block-end: -1px;
+    inset-inline-start: calc(var(--tab-unit) * var(--tab-index));
+    inline-size: calc(var(--tab-unit) * var(--selected-tab-weight));
+    block-size: 2px;
+    opacity: 0;
+    pointer-events: none;
+    transition: inset-inline-start 240ms cubic-bezier(0.2, 0, 0, 1),
+        inline-size 240ms cubic-bezier(0.2, 0, 0, 1), opacity 150ms ease-out;
+
+    /* As wide as what it underlines, not the whole tab. */
+    &::after {
+        position: absolute;
+        inset-block: 0;
+        inset-inline: 20%;
+        background-color: var(--o-enterprise-action-color, var(--o-action));
+        content: "";
+    }
+
+    &.o-active {
+        opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: opacity 150ms ease-out;
+    }
+}
+
+@media (pointer: coarse) {
+    .o-mail-ConversationDetails-tab {
+        min-height: 44px;
+    }
+}
+
+/* Scrolls in the space left, or with the details when it would be too small, e.g. in a chat window. */
+.o-mail-ConversationDetails-tabPanel {
+    flex: 1 0 12rem;
+    overflow-y: auto;
+}
+
+.o-mail-ConversationDetails-tabPanel .o-mail-AttachmentPanel-firstDate > hr {
+    margin-block: 0;
+}

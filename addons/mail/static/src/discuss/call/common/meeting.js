@@ -22,7 +22,6 @@ import { MeetingReadyBanner } from "./meeting_ready_banner";
 import { meetingMoreActionGroups, MeetingSideActions } from "./meeting_side_actions";
 import { useThreadActions } from "@mail/core/common/thread_actions";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
-import { assignGetter } from "@mail/utils/common/misc";
 
 const { DateTime } = luxon;
 const PIP_EXTRA_ACTION_IDS = ["copy-invite-link", "meeting-chat"];
@@ -52,12 +51,9 @@ export class Meeting extends Component {
         useAncestors({
             inDiscussCallTheme: true,
             inDiscussCallView: true,
-            inMeetingView: assignGetter(
-                {
-                    openChat: () => this.threadActions.get("meeting-chat")?.openPanel(),
-                },
-                { hasPreviousActionPanel: () => this.threadActions.panelStack.length > 0 }
-            ),
+            inMeetingView: {
+                openChat: () => this.threadActions.get("meeting-chat")?.openPanel(),
+            },
         });
         this.threadActions = useThreadActions({ thread: () => this.channel.thread });
         providePlugins([MessageHighlightPlugin], { thread: () => this.channel.thread });
@@ -110,8 +106,8 @@ export class Meeting extends Component {
     }
 
     onEscape() {
-        if (this.threadActions.panelAction) {
-            this.threadActions.panelAction.closePanel();
+        if (this.threadActions.currentPanelAction) {
+            this.threadActions.currentPanelAction.closePanel();
             return true;
         }
         if (this.rtc.isFullscreen && !this.rtc.isBrowserFullscreen) {

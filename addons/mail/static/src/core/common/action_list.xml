@@ -37,7 +37,7 @@
             <t t-out="0"/>
             <t t-set-slot="content">
                 <t t-if="this.action.definition?.isMoreAction" t-component="this.ActionList" actions="this.action.definition.actionsSignal" dropdown="true" actionComponent="this.dropdownActionComponent" panelContainer="this.dropdownPanelContainer" parentAction="this.action"/>
-                <t t-else="" t-component="this.panel.component" t-props="this.panel.props"/>
+                <t t-else="" t-component="this.panelContent.component" t-props="this.panelContent.props"/>
             </t>
         </t>
     </t>

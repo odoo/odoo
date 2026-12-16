@@ -34,14 +34,21 @@
     }
 }
 
-.o-mail-DiscussContent-threadDescription:not(:focus) {
+/* The name and the description open the details of the conversation. */
+.o-mail-DiscussContent-headerInfoButton {
+    --btn-padding-y: 0;
+    text-decoration: none;
+    &:hover {
+        background-color: var(--o-component-hover-bg, var(--o-bs-tertiary-bg));
+    }
+}
+
+.o-mail-DiscussContent-threadDescription {
+    flex-shrink: 10000;
+    min-width: 0;
     color: var(--o-bs-text-muted);
 }
 
 .o-mail-DiscussContentCircleAction {
     --o-btn-circle-height: 32px;
-}
-
-.o-mail-DiscussContent-threadDescriptionBox {
-    flex-shrink: 10000;
 }

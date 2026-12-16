@@ -81,6 +81,7 @@ test("can create a new channel", async () => {
                     fetch_params: { limit: 60, around: selfMember.new_message_separator },
                 },
             ],
+            "/discuss/channel/details_counts",
             [
                 "/discuss/channel/members",
                 {
@@ -165,10 +166,15 @@ test("can make a DM chat", async () => {
             ],
         ],
         {
+            ignoreOrder: true,
             stepsBefore: [
                 "store fetch: has_hidden_channels",
                 '/discuss/search - {"term":""}',
                 '/discuss/search - {"term":"mario"}',
+            ],
+            // the details open on the attachments of the chat
+            stepsAfter: [
+                `/discuss/channel/attachments - {"before":null,"channel_id":${channelId},"limit":30}`,
             ],
         }
     );
@@ -235,7 +241,7 @@ test("Auto-open OdooBot chat when opening discuss for the first time", async () 
     });
     await start();
     await openDiscuss();
-    await mailContains(".o-mail-DiscussContent-threadName", { value: "OdooBot" });
+    await mailContains(".o-mail-DiscussContent-threadName", { text: "OdooBot" });
 });
 
 test("no conversation selected when opening non-existing channel in discuss", async () => {
@@ -314,7 +320,7 @@ test("Preserve letter case and accents when creating channel from sidebar", asyn
     );
     await contains(".o-mail-DiscussCommand-nameContainer:text('Create Channel'):count(1)").click();
     await contains("button:text(Create Channel):count(1)").click();
-    await mailContains(".o-mail-DiscussContent-threadName", { value: "Crème brûlée Fan Club" });
+    await mailContains(".o-mail-DiscussContent-threadName", { text: "Crème brûlée Fan Club" });
 });
 
 test("Create channel must have a name", async () => {
@@ -342,7 +348,7 @@ test("Can join accessible channel via thread action", async () => {
         tag: "mail.action_discuss",
         type: "ir.actions.client",
     });
-    await waitFor(`${actionPanel("Members")}:count(1)`);
+    await waitFor(`${actionPanel("Details")}:count(1)`);
     await waitForNone(".o-discuss-ChannelMember");
     await contains("[title='Join Channel']:count(1)").click();
     await waitFor(".o-discuss-ChannelMember:text('Mitchell Admin'):count(1)");

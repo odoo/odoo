@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="mail.ConversationDetails" t-inherit-mode="extension">
+        <xpath expr="//t[@name='in-call']" position="replace">
+            <InCallMembers channel="this.props.channel"/>
+        </xpath>
+    </t>
+</templates>

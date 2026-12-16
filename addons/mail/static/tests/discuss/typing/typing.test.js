@@ -541,17 +541,17 @@ test("show typing in member list", async () => {
             is_typing: true,
         })
     );
-    await waitFor(`${actionPanel("Members")} [title='Other 10 is typing...']:count(1)`);
+    await waitFor(`${actionPanel("Details")} [title='Other 10 is typing...']:count(1)`);
     await insertTextInComposer(".o-mail-Composer", "HelloWorld!");
     await waitFor(
-        `${actionPanel("Members")} [title='${serverState.partnerName} is typing...']:count(1)`
+        `${actionPanel("Details")} [title='${serverState.partnerName} is typing...']:count(1)`
     );
     await click(".o-mail-Composer button:enabled[aria-label='Send']");
     await waitForNone(
-        `${actionPanel("Members")} [title='${serverState.partnerName} is typing...']`
+        `${actionPanel("Details")} [title='${serverState.partnerName} is typing...']`
     );
     await advanceTime(Store.OTHER_LONG_TYPING);
-    await waitForNone(`${actionPanel("Members")} [title='Other 10 is typing...']`);
+    await waitForNone(`${actionPanel("Details")} [title='Other 10 is typing...']`);
     // check editing doesn't trigger is typing
     await waitFor(".o-mail-Message-content:has(:text('HelloWorld!')):count(1)");
     await hover(".o-mail-Message");
@@ -568,9 +568,9 @@ test("show typing in member list", async () => {
         })
     );
     await animationFrame();
-    await waitFor(`${actionPanel("Members")} [title='Other 10 is typing...']:count(1)`);
+    await waitFor(`${actionPanel("Details")} [title='Other 10 is typing...']:count(1)`);
     await waitForNone(
-        `${actionPanel("Members")} [title='${serverState.partnerName} is typing...']`
+        `${actionPanel("Details")} [title='${serverState.partnerName} is typing...']`
     );
 });
 

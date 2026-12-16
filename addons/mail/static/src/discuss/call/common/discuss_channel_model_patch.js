@@ -35,6 +35,13 @@ const DiscussChannelPatch = {
             },
             { immediate: true }
         );
+        /** The members in the call, without the invited ones, who have not joined it yet. */
+        this.membersInCall = this.computedShallowEqual(() =>
+            this.rtc_session_ids
+                .map((session) => session.channel_member_id)
+                .filter((member) => member && !member.in(this.invited_member_ids))
+                .sort((m1, m2) => this.store.sortMembers(m1, m2))
+        );
         this.videoCount = this.computed(
             () => this.rtc_session_ids.filter((s) => s.hasVideo).length
         );

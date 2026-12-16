@@ -16,7 +16,14 @@ const notificationMessagePatch = {
     async onClickNotificationMessage(ev) {
         const { oeType } = ev.target.dataset;
         if (oeType === "pin-menu") {
-            this.ancestors.threadActions?.get("pinned-messages")?.openPanel({ keepPrevious: true });
+            const { threadActions } = this.ancestors;
+            const detailsAction = threadActions?.get("conversation-details");
+            if (detailsAction) {
+                this.message.channel_id.detailsTabId = "pinned-messages";
+                detailsAction.openPanel();
+            } else {
+                threadActions?.get("pinned-messages")?.openPanel({ keepPrevious: true });
+            }
         }
         await super.onClickNotificationMessage(...arguments);
     },

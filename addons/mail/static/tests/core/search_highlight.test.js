@@ -242,10 +242,10 @@ test("Display highlighted search in threads panel", async () => {
     await openDiscuss(channelId);
     await contains("button[title='Threads']:count(1)").click();
     await waitFor(".o-mail-SubChannelPreview-name:text('Winter is coming'):count(1)");
-    await insertText(`${actionPanel("Threads")} .o-mail-SearchInput input`, "winter coming");
+    await insertText(`${actionPanel("Details")} .o-mail-SearchInput input`, "winter coming");
     await waitFor(`.o-mail-SubChannelPreview-name span.${HIGHLIGHT_CLASS}:text('Winter'):count(1)`);
     await waitFor(`.o-mail-SubChannelPreview-name span.${HIGHLIGHT_CLASS}:text('coming'):count(1)`);
-    await insertText(`${actionPanel("Threads")} .o-mail-SearchInput input`, "", { replace: true });
+    await insertText(`${actionPanel("Details")} .o-mail-SearchInput input`, "", { replace: true });
     await waitFor(".o-mail-SubChannelPreview-name:text('Winter is coming'):count(1)");
     await waitForNone(`.o-mail-SubChannelPreview-name span.${HIGHLIGHT_CLASS}`);
 });

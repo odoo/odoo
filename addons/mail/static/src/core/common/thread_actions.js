@@ -10,10 +10,8 @@ import {
     UseActions,
 } from "@mail/core/common/action";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
-import { RenameThreadPlugin } from "@mail/core/common/rename_thread_plugin";
 import { SearchMessagesPanel } from "@mail/core/common/search_messages_panel";
 import { MeetingChat } from "@mail/discuss/call/common/meeting_chat";
-import { useMaybePlugin } from "@mail/utils/common/hooks";
 
 export const threadActionsRegistry = registry.category("mail.thread/actions");
 
@@ -53,15 +51,6 @@ registerThreadAction("fold-chat-window", {
     onSelected: ({ channel }) => channel.chatWindow.fold(),
     sequence: 99,
     sequenceQuick: 20,
-});
-registerThreadAction("rename-thread", {
-    condition: ({ action, channel }) => channel && channel.isAllowedToRename && action.editingName,
-    icon: "edit",
-    name: _t("Rename Thread"),
-    onSelected: ({ action }) => action.editingName.set(true),
-    sequence: 30,
-    sequenceGroup: 20,
-    setup: ({ action }) => (action.editingName = useMaybePlugin(RenameThreadPlugin)?.editingName),
 });
 registerThreadAction("close", {
     availableOffline: true,

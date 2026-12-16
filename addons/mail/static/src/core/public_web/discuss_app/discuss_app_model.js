@@ -34,7 +34,7 @@ export class DiscussApp extends Record {
             })
     );
     isActive = false;
-    isMemberPanelOpenByDefault = this.localStorage(true);
+    isDetailsPanelOpenByDefault = this.localStorage(true);
     isSidebarCollapseEnabled = this.localStorage(false);
     lastActiveId = this.localStorage(undefined);
     /** Width shared by the panels on the side of the conversation. */
@@ -71,11 +71,6 @@ export class DiscussApp extends Record {
                 active_id: activeId,
             });
         }
-    }
-
-    /** @param {import("@mail/core/common/action").Action} [nextActiveAction] */
-    shouldDisableMemberPanelAutoOpenFromClose(nextActiveAction) {
-        return true;
     }
 }
 

@@ -494,8 +494,21 @@ export class DiscussChannel extends Record {
     get membersThatCanSeen() {
         return this.sortedChannelMembers;
     }
+    /** @type {number|undefined} @see DiscussChannel.fetchDetailsCounts */
+    attachment_count;
+    /**
+     * Id of the action whose panel is the open tab of the details, null when no tab is open.
+     * Undefined until picked, @see ConversationDetails.selectedTab
+     *
+     * @type {string|null|undefined}
+     */
+    detailsTabId;
     /** @type {Number|undefined} */
     member_count;
+    /** @type {number|undefined} @see DiscussChannel.fetchDetailsCounts */
+    pinned_message_count;
+    /** @type {number|undefined} @see DiscussChannel.fetchDetailsCounts */
+    sub_channel_count;
     /** @type {string|undefined} combination of members frozen at the creation of a chat */
     member_indices;
     /** Whether a member of the frozen combination of a chat is gone from the store. */
@@ -667,6 +680,13 @@ export class DiscussChannel extends Record {
         });
     }
 
+    /** Fetches how many attachments, threads and pinned messages the channel has. */
+    fetchDetailsCounts() {
+        return this.store.fetchStoreData("/discuss/channel/details_counts", {
+            channel_id: this.id,
+        });
+    }
+
     async fetchPinnedMessages() {
         if (["loaded", "loading"].includes(this.pinnedMessagesState)) {
             return;
@@ -816,6 +836,18 @@ export class DiscussChannel extends Record {
             await this.store.orm.call("discuss.channel", "channel_rename", [[this.id]], {
                 name: newName,
             });
+        }
+    }
+
+    /** @param {string} description */
+    async updateDescription(description) {
+        const value = description.trim();
+        if (this.allowEditDescription && value !== (this.description || "")) {
+            this.description = value;
+            await this.store.orm.call("discuss.channel", "channel_change_description", [
+                [this.id],
+                value,
+            ]);
         }
     }
 

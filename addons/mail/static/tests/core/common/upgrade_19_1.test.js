@@ -120,17 +120,17 @@ test("member default open is 'off'", async () => {
     await start();
     await openDiscuss(channelId);
     await waitFor(".o-mail-Thread:contains('Welcome to #test'):count(1)");
-    await waitFor(".o-mail-ActionList-button[title='Members']:count(1)");
-    await waitFor(".o-mail-ActionList-button[title='Members']:not(.active):count(1)");
-    const isMemberPanelOpenByDefaultKey = makeRecordFieldLocalId(
+    await waitFor(".o-mail-ActionList-button[title='Details']:count(1)");
+    await waitFor(".o-mail-ActionList-button[title='Details']:not(.active):count(1)");
+    const isDetailsPanelOpenByDefaultKey = makeRecordFieldLocalId(
         DiscussApp.localId(),
-        "isMemberPanelOpenByDefault"
+        "isDetailsPanelOpenByDefault"
     );
-    expect(localStorage.getItem(isMemberPanelOpenByDefaultKey)).toBe(toRawValue(false));
+    expect(localStorage.getItem(isDetailsPanelOpenByDefaultKey)).toBe(toRawValue(false));
     expect(localStorage.getItem("mail.user_setting.no_members_default_open")).toBe(null);
-    await contains(".o-mail-ActionList-button[title='Members']:count(1)").click();
-    await waitFor(".o-mail-ActionList-button[title='Members'].active:count(1)"); // just to validate .active is correct selector
-    expect(localStorage.getItem(isMemberPanelOpenByDefaultKey)).toBe(null);
+    await contains(".o-mail-ActionList-button[title='Details']:count(1)").click();
+    await waitFor(".o-mail-ActionList-button[title='Details'].active:count(1)"); // just to validate .active is correct selector
+    expect(localStorage.getItem(isDetailsPanelOpenByDefaultKey)).toBe(null);
 });
 
 test("last active id of discuss app", async () => {

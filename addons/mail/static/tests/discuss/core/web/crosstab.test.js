@@ -24,7 +24,7 @@ test("Channel subscription is renewed when channel is manually added", async () 
         },
     });
     await openDiscuss(channelId);
-    await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
+    await waitFor(`${actionPanel("Details")}:count(1)`); // wait for auto-open of this panel
     await contains("[title='Add People']:count(1)").click();
     await contains(
         ".o-discuss-ChannelInvitation-selectable:has(:text('Mitchell Admin')):count(1)"
