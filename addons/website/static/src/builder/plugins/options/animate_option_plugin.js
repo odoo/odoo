@@ -23,6 +23,12 @@ import { applyFunDependOnSelectorAndExclude } from "@html_builder/plugins/utils"
  * @typedef {((el: HTMLElement) => Promise<boolean>)[]} hover_effect_allowed_predicates
  */
 
+/**
+ * Elements whose "On Appearance" animation was just added: their animation
+ * interaction previews it in edit mode (see `consumeAddedAnimation`).
+ */
+const addedAnimationEls = new WeakSet();
+
 export class AnimateOptionPlugin extends Plugin {
     static id = "animateOption";
     static dependencies = ["dom", "history", "selection", "split", "properties"];
@@ -32,6 +38,7 @@ export class AnimateOptionPlugin extends Plugin {
         "hasAnimationEffect",
         "canHaveHoverEffect",
         "canHaveScrollEffect",
+        "consumeAddedAnimation",
     ]);
     /** @type {import("plugins").WebsiteResources} */
     resources = {
@@ -85,6 +92,14 @@ export class AnimateOptionPlugin extends Plugin {
 
     canHaveScrollEffect(el) {
         return this.dependencies.properties.get(el, "scrollEffect", true);
+    }
+
+    /**
+     * @param {HTMLElement} el
+     * @returns {boolean} whether the animation of the element was just added
+     */
+    consumeAddedAnimation(el) {
+        return addedAnimationEls.delete(el);
     }
 
     async canHaveHoverEffect(el) {
@@ -187,6 +202,9 @@ export class AnimateOptionPlugin extends Plugin {
         const { elements: createdAnimatedTextEls, didRemoveOtherTextAnimation } =
             this.createDefaultTextAnimation();
         if (createdAnimatedTextEls?.length) {
+            for (const animatedTextEl of createdAnimatedTextEls) {
+                addedAnimationEls.add(animatedTextEl);
+            }
             return {
                 elements: createdAnimatedTextEls,
                 onReset: didRemoveOtherTextAnimation ? resetAnimatedText : savePoint,
@@ -502,6 +520,9 @@ export class SetAnimationModeAction extends BuilderAction {
         // Prevent adding fade-in when another animation class is already present.
         if (this.animationWithFadein.includes(effectName) && !hasAnimationEffect(editingElement)) {
             editingElement.classList.add("o_anim_fade_in");
+        }
+        if (effectName === "onAppearance") {
+            addedAnimationEls.add(editingElement);
         }
         if (effectName === "onHover") {
             // Use getResource instead of this.dependencies as imageHover is not
