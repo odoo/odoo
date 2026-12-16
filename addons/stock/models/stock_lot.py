@@ -210,6 +210,16 @@ class StockLot(models.Model):
     @api.depends('quant_ids', 'quant_ids.quantity')
     @api.depends_context('owner_id', 'package_id', 'to_date', 'location', 'warehouse_id', 'allowed_company_ids', 'owners')
     def _product_qty(self):
+        qty_by_lot = self._get_product_qty_by_lot()
+        for lot in self:
+            lot.product_qty = qty_by_lot.get(lot, 0.0)
+
+    def _get_product_qty_by_lot(self):
+        """Return on-hand quantities keyed by lot record in the current stock context.
+
+        Aggregate all lots together to avoid repeating the queries for each
+        prefetch batch. For a past ``to_date``, reverse subsequent stock moves.
+        """
         domain_quant_loc, domain_move_in_loc, domain_move_out_loc = self.env['product.product'].with_context(skip_in_progress=True)._get_domain_locations()
         owner_id = self.env.context.get('owner_id')
         package_id = self.env.context.get('package_id')
@@ -233,16 +243,14 @@ class StockLot(models.Model):
         if package_id is not None:
             domain_quant &= Domain([('package_id', '=', package_id)])
         quant_qty_by_lot = dict(self.env['stock.quant']._read_group(domain_quant, ['lot_id'], ['quantity:sum']))
-        if not dates_in_the_past:
-            for lot in self:
-                lot.product_qty = quant_qty_by_lot.get(lot, 0.0)
-        else:
+        if dates_in_the_past:
             # If the date is in the past, we need to adjust the quantity on hand with the moves that happened after that date.
             domain_lot_done = Domain([('lot_id', 'in', self.ids), ('state', '=', 'done'), ('move_id.date', '>', to_date)])
             move_in_qty_by_lot = dict(self.env['stock.move.line']._read_group(domain_move_in_loc & domain_lot_done, ['lot_id'], ['quantity_product_uom:sum']))
             move_out_qty_by_lot = dict(self.env['stock.move.line']._read_group(domain_move_out_loc & domain_lot_done, ['lot_id'], ['quantity_product_uom:sum']))
             for lot in self:
-                lot.product_qty = quant_qty_by_lot.get(lot, 0.0) - move_in_qty_by_lot.get(lot, 0.0) + move_out_qty_by_lot.get(lot, 0.0)
+                quant_qty_by_lot[lot] = quant_qty_by_lot.get(lot, 0.0) - move_in_qty_by_lot.get(lot, 0.0) + move_out_qty_by_lot.get(lot, 0.0)
+        return quant_qty_by_lot
 
     def _search_product_qty(self, operator, value):
         op = PY_OPERATORS.get(operator)
