@@ -11,3 +11,11 @@ No production database or default branch is changed. Do not merge or deploy base
 ## Current verification plan
 
 Twenty-five native TransactionCase methods cover receivable/payable lifecycles, waiver exposure, independent approvals, hidden native invoices, company/vessel history, immutable snapshots, forged cached residuals, native partial/full reconciliation finality, no-op compatibility, explicit time-bar activities, batch agreement versions and native Form creation. These methods are newly authored and have not run at this checkpoint. The existing CI runs both maritime and mixed native clean installation/upgrade, retained calculation races and released-SP07 preservation. Physical claim races, bilingual browser workflows, exact released-SP08 upgrade preservation and Enterprise acceptance remain outstanding.
+
+## First reconstructed-source CI result
+
+GitHub Actions run `49697816712`, source commit `54eaac7e4e7249738a83c0210eabc31afbed2b20`, executed 445 native maritime clean-install test methods on source fingerprint `3c98f1ca60ec90b6a4057bee94f58c025de0591a3d9fca98002a9a7ee1e4c975`: zero assertion failures and two errors. Both errors came from passing exception tuples to Odoo TransactionCase.assertRaises, whose native implementation accepts a single exception class. The assertions now target AccessError for self-approval and psycopg2.IntegrityError for duplicate aggregate identity. This failed run is not successful validation; installation/upgrade must be repeated on corrected source. Foundation static CI passed. All other CI failures must be rechecked after this correction.
+
+The target branch also advanced to `acd5e2721c5b45448a6e381756f2855222670c31` through an upstream Odoo19 merge. That merge changes vendor source only; custom add-ons and project documents are unchanged. Incorporate the upstream base without editing core; new CI must test the updated core.
+
+PR14 was owner-merged as `2bb6551282fe337f918d054744fd68f1da281789` before the failed CI gates were repaired. Continue on a fresh feature branch from that actual target; the merge does not change the phase from In Progress or constitute Enterprise/UAT acceptance.

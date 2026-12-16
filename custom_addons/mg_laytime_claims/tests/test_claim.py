@@ -5,12 +5,12 @@ from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form, TransactionCase, tagged
 from odoo.addons.mg_voyage_control.tests.common import VoyageFixture
-from .test_statement import TestLaytimeStatement
+from . import test_statement as statement_tests
 
 
 @tagged('post_install', '-at_install')
 class TestMaritimeClaim(VoyageFixture, TransactionCase):
-    _statement = TestLaytimeStatement._statement
+    _statement = statement_tests.TestLaytimeStatement._statement
 
     @classmethod
     def setUpClass(cls):
@@ -169,7 +169,7 @@ class TestMaritimeClaim(VoyageFixture, TransactionCase):
     def test_preparation_and_agreement_self_approval_are_denied(self):
         claim = self._claim()
         claim.action_submit()
-        with self.assertRaises((AccessError, UserError)):
+        with self.assertRaises(AccessError):
             claim.action_approve()
         self._as(claim, self.approver).action_approve()
         claim.action_prepare()
@@ -177,7 +177,7 @@ class TestMaritimeClaim(VoyageFixture, TransactionCase):
         proposal = claim.action_propose_agreement(200, 'Actual agreement')
         agreement = self._as(self.env['mg.maritime.claim.agreement'].browse(proposal['res_id']))
         agreement.action_submit()
-        with self.assertRaises((AccessError, UserError)):
+        with self.assertRaises(AccessError):
             agreement.action_approve()
 
     def test_raw_state_and_provenance_cannot_be_forged_even_with_defaults(self):
@@ -218,7 +218,7 @@ class TestMaritimeClaim(VoyageFixture, TransactionCase):
         with self.assertRaises(ValidationError), self.cr.savepoint():
             self._claim(voyage=case.voyage_id, claim_kind='despatch', amount=1, laytime_case_id=case.id)
         from psycopg2 import IntegrityError
-        with self.assertRaises((ValidationError, IntegrityError)), self.cr.savepoint():
+        with self.assertRaises(IntegrityError), self.cr.savepoint():
             self._claim(voyage=case.voyage_id, claim_kind='demurrage', laytime_case_id=case.id)
 
     def test_original_all_vessel_scope_and_archive_history_are_preserved(self):
