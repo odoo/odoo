@@ -6,7 +6,7 @@ export class WebRtcSignaling {
     /**
      * @param {Object} params
      * @param {import("@bus/services/bus_plugin").BusPlugin} params.bus
-     * @param {import("./logs/webrtc_logger").WebRtcLogger} params.logger
+     * @param {import("@point_of_sale/app/webrtc/logs/webrtc_logger").WebRtcLogger} params.logger
      * @param {() => string} params.getId - id of this device
      * @param {(message: Object) => void} params.onSignal - receives the
      *  messages for this device

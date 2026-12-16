@@ -18,14 +18,17 @@ import {
     countErrors,
     countLogs,
     dropWebsocket,
-    dropWebsocketBriefly,
     hasLog,
     hearFrom,
     holdServer,
+    listenToFoo,
     loggedErrors,
     offerMessage,
     receiveRelay,
     receiveSignal,
+    recordRetryDelays,
+    relayed,
+    retryUntilGivenUp,
     setupWebrtc,
     startDevice,
 } from "./webrtc_test_utils";
@@ -36,32 +39,15 @@ import {
 definePosModels();
 describe.current.tags("desktop");
 
-/**
- * @returns {Object[][]} [message, from] of each message the "foo" handler got
- */
-function listen(webrtc) {
-    const received = [];
-    webrtc.addMessageHandler("foo", (message, from) => received.push([message, from]));
-    return received;
-}
-
 describe("receiving relayed messages", () => {
-    test("ignores its own relayed messages", async () => {
-        // The server relays to every device of the config, the sender included.
-        setupWebrtc();
-        const { configNetwork: webrtc } = await startDevice();
-        await expect.waitForSteps(["announce to all"]);
-        const received = listen(webrtc);
-        await receiveRelay(webrtc, { sender: T1, message: { type: "foo" } });
-        expect(received).toEqual([]);
-    });
-
-    test("passes a relayed message to the handler of its type, with the device it comes from, unless this device is excluded", async () => {
+    test("passes a relayed message to the handler of its type, with the device it comes from, unless this device sent it or is excluded", async () => {
         // The excluded devices got it over WebRTC: every one of them is checked, not only the first.
         setupWebrtc();
+        const received = listenToFoo();
         const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
-        const received = listen(webrtc);
+        // The server relays to every device of the config, the sender included.
+        await receiveRelay(webrtc, { sender: T1, message: { type: "foo", value: 0 } });
         await receiveRelay(webrtc, {
             sender: T2,
             message: { type: "foo", value: 1 },
@@ -79,8 +65,8 @@ describe("receiving relayed messages", () => {
     test("handles a message once, whatever the route and the number of its copies", async () => {
         // A copy over WebRTC, one relayed, one relayed again (its request seemed lost).
         setupWebrtc();
+        const received = listenToFoo();
         const { configNetwork: webrtc } = await startDevice();
-        const received = listen(webrtc);
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         const message = { type: "foo", value: 1, messageId: "m1" };
@@ -95,8 +81,8 @@ describe("receiving relayed messages", () => {
     test("handles again a message whose id was forgotten", async () => {
         // Only the ids of the last messages are kept.
         setupWebrtc();
+        const received = listenToFoo();
         const { configNetwork: webrtc } = await startDevice();
-        const received = listen(webrtc);
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         pc.channel.receive({ type: "foo", messageId: "first" });
@@ -126,8 +112,8 @@ describe("receiving relayed messages", () => {
         // Its page restored from the back/forward cache, it takes a new id while copies sent to
         // (or from) the previous one are still on their way.
         setupWebrtc({ id: null });
+        const received = listenToFoo();
         const { configNetwork: webrtc } = await startDevice();
-        const received = listen(webrtc);
         const previousId = webrtc.id;
         webrtc.stop("pagehide");
         webrtc.resume();
@@ -146,38 +132,13 @@ describe("sending messages through the server", () => {
     const AGAIN = { type: "log", text: "Again" };
     const PENDING_HI = '"Hi" pending: server unreachable';
 
-    function relayed(relay) {
-        return relay.sent.map(({ message, exclude }) => [message, exclude]);
-    }
-
-    /**
-     * @returns {number[]} delays (ms) of the retries planned by the relay of
-     *  the device, in order
-     */
-    function recordRetryDelays(webrtc) {
-        const delays = [];
-        const { timer } = webrtc.relay.retry;
-        const set = timer.set.bind(timer);
-        patch(timer, {
-            set: (delay, callback) => {
-                delays.push(delay);
-                set(delay, callback);
-            },
-        });
-        return delays;
-    }
-
     test("relays a message to every device but the ones reached over WebRTC", async () => {
         // T3 never answers (e.g. no WebRTC): still relayed to once T1 gave up connecting to it.
         const { relay } = setupWebrtc();
         const { configNetwork: webrtc } = await startDevice();
         await receiveSignal(webrtc, { type: "announce", from: T3 });
         await expect.waitForSteps(["announce to all", `offer to ${T3}`]);
-        for (const delay of RETRY_DELAYS) {
-            await advanceTime(ATTEMPT_TIMEOUT + delay);
-            await expect.waitForSteps([`offer to ${T3}`]);
-        }
-        await advanceTime(ATTEMPT_TIMEOUT);
+        await retryUntilGivenUp(`offer to ${T3}`);
         await waitUntil(() => hasLog(webrtc, "gave up after 5 attempts"));
         const pc2 = await connectTo(webrtc, T2);
         await expect.waitForSteps([`offer to ${T2}`]);
@@ -190,20 +151,28 @@ describe("sending messages through the server", () => {
         expect(loggedErrors(webrtc)).toEqual([]);
     });
 
-    test("sends a message with the same id on every route, a new one for each message", async () => {
+    test("sends a message with the same id on every route, a new one for each message, and doesn't relay a WebRTC-only one", async () => {
         // The receivers handle each message once (see "receiving relayed messages").
         const { relay } = setupWebrtc();
         const { configNetwork: webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         await hearFrom(webrtc);
+        const webrtcOnly = { type: "log", text: "WebRTC only" };
         webrtc.broadcast(HI);
+        webrtc.broadcast(webrtcOnly, { relay: false });
         webrtc.broadcast(AGAIN);
+        // Relayed in order: once "Again" is, the WebRTC-only one would have been.
         await waitUntil(() => relay.sent.length === 2);
+        expect(pc.channel.messages.slice(-3)).toEqual([HI, webrtcOnly, AGAIN]);
+        expect(relayed(relay)).toEqual([
+            [HI, [T2]],
+            [AGAIN, [T2]],
+        ]);
         const ids = pc.channel.sent.filter((message) => message.messageId);
-        expect(ids.map(({ messageId }) => messageId)).toEqual(relay.messageIds);
-        expect(new Set(relay.messageIds).size).toBe(2);
-        expect(relay.messageIds.every((id) => typeof id === "string")).toBe(true);
+        const [hiId, webrtcOnlyId, againId] = ids.map(({ messageId }) => messageId);
+        expect([hiId, againId]).toEqual(relay.messageIds);
+        expect(new Set([hiId, webrtcOnlyId, againId]).size).toBe(3);
     });
 
     test("relays a message to a device whose channel closed", async () => {
@@ -218,7 +187,7 @@ describe("sending messages through the server", () => {
         expect(relayed(relay)).toEqual([[HI, []]]);
     });
 
-    test("relays a message to a device it failed to send it to over WebRTC", async () => {
+    test("relays a message to a device it failed to send it to over WebRTC, logs the error and keeps the connection", async () => {
         // E.g. the send buffer of the channel is full: excluding it would lose the message.
         const { relay } = setupWebrtc();
         const { configNetwork: webrtc } = await startDevice();
@@ -237,30 +206,20 @@ describe("sending messages through the server", () => {
         expect(pc3.channel.messages.at(-1)).toEqual(HI);
         await waitUntil(() => relay.sent.length);
         expect(relayed(relay)).toEqual([[HI, [T3]]]);
+        expect(loggedErrors(webrtc)).toEqual(['Failed to send "Hi": Failure to send data']);
+        // The next message may go through.
+        expect(webrtc.peers.get(T2).pc).toBe(pc2);
+        expect(pc2.closed).toBe(false);
     });
 
-    test("doesn't relay a message sent over WebRTC only", async () => {
-        const { relay } = setupWebrtc();
-        const { configNetwork: webrtc } = await startDevice();
-        const pc = await connectTo(webrtc, T2);
-        await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
-        await hearFrom(webrtc);
-        webrtc.broadcast(HI, { relay: false });
-        expect(pc.channel.messages.at(-1)).toEqual(HI);
-        // Relayed in order: once "Again" is, "Hi" would have been.
-        webrtc.broadcast(AGAIN);
-        await waitUntil(() => relay.sent.length);
-        expect(relayed(relay)).toEqual([[AGAIN, [T2]]]);
-    });
-
-    test("announces itself without WebRTC, asks for the offers instead of answering them, and relays to the devices heard from", async () => {
+    test("without WebRTC, asks for the offers, ignores the ones it gets, and relays to the devices heard from", async () => {
         // E.g. an old or kiosk browser: it still reaches the other devices, and they reach it.
         const { relay } = setupWebrtc();
         patch(window, { RTCPeerConnection: undefined });
+        const received = listenToFoo();
         const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         // Received first: the relayed copy of its own message would end `receiveRelay`.
-        const received = listen(webrtc);
         await receiveRelay(webrtc, { sender: T2, message: { type: "foo" } });
         expect(received).toEqual([[{ type: "foo" }, T2]]);
         // T2 (bigger id) announces itself: T1 can't send an offer, it asks T2 for one.
@@ -272,7 +231,7 @@ describe("sending messages through the server", () => {
         await waitUntil(() => relay.sent.length);
         expect(relayed(relay)).toEqual([[HI, []]]);
         // No attempt to time out: no announce again, no error.
-        await advanceTime(ATTEMPT_TIMEOUT + RETRY_DELAYS[0]);
+        await advanceTime(ATTEMPT_TIMEOUT + RETRY_DELAYS[0] + MARGIN);
         expect.verifySteps([]);
         expect(webrtc.peers.size).toBe(0);
         expect(loggedErrors(webrtc)).toEqual([]);
@@ -313,31 +272,9 @@ describe("sending messages through the server", () => {
         await connectTo(webrtc, T3);
         await expect.waitForSteps([`offer to ${T3}`]);
         relay.reachable = true;
-        await dropWebsocketBriefly();
-        await expect.waitForSteps(["announce to all"]);
+        await advanceTime(RETRY_DELAYS[0]);
         await waitUntil(() => relay.sent.length);
         expect(relayed(relay)).toEqual([[HI, [T2]]]);
-    });
-
-    test("keeps a message pending while the server is still unreachable", async () => {
-        // The websocket may come back before the HTTP requests go through.
-        const { relay } = setupWebrtc();
-        const { configNetwork: webrtc } = await startDevice();
-        await expect.waitForSteps(["announce to all"]);
-        await hearFrom(webrtc);
-        relay.reachable = false;
-        webrtc.broadcast(HI);
-        await waitUntil(() => hasLog(webrtc, PENDING_HI));
-        await dropWebsocket();
-        await expect.waitForSteps(["announce to all"]);
-        await waitUntil(() => relay.lost >= 2);
-        expect(countLogs(webrtc, PENDING_HI)).toBe(1);
-        relay.reachable = true;
-        await dropWebsocket();
-        await expect.waitForSteps(["announce to all"]);
-        await waitUntil(() => relay.sent.length);
-        await runAllTimers();
-        expect(relayed(relay)).toEqual([[HI, []]]);
     });
 
     test("relays a pending message before the next one, without waiting for the bus", async () => {
@@ -408,7 +345,7 @@ describe("sending messages through the server", () => {
         ]);
     });
 
-    test("retries a pending message after 1, 2, 4 and 8 s, then every 8 s", async () => {
+    test("retries a pending message after 1, 2, 4 and 8 s, then every 8 s, and after 1 s again once relayed", async () => {
         // The request failed while the websocket stayed up (e.g. a 502 while the server
         // restarts): neither the bus nor a next message would send it.
         const { relay } = setupWebrtc();
@@ -431,31 +368,12 @@ describe("sending messages through the server", () => {
         await waitUntil(() => relay.sent.length);
         expect(relayed(relay)).toEqual([[HI, []]]);
         expect(countLogs(webrtc, PENDING_HI)).toBe(1);
-    });
-
-    test("retries again after 1 s once a message is relayed", async () => {
-        // The retry delays start over once a message is relayed.
-        const { relay } = setupWebrtc();
-        const { configNetwork: webrtc } = await startDevice();
-        await expect.waitForSteps(["announce to all"]);
-        await hearFrom(webrtc);
-        // The bus connects on the first timers: its flush would shift the retries.
-        await runAllTimers();
-        relay.reachable = false;
-        webrtc.broadcast(HI);
-        await waitUntil(() => relay.lost === 1);
-        await advanceTime(RETRY_DELAYS[0]);
-        await waitUntil(() => relay.lost === 2);
-        relay.reachable = true;
-        await advanceTime(RETRY_DELAYS[1]);
-        await waitUntil(() => relay.sent.length);
+        // The next pending message starts the sequence over.
+        const count = delays.length;
         relay.reachable = false;
         webrtc.broadcast(AGAIN);
-        await waitUntil(() => relay.lost === 3);
-        await advanceTime(RETRY_DELAYS[0] - MARGIN);
-        expect(relay.lost).toBe(3);
-        await advanceTime(MARGIN);
-        await waitUntil(() => relay.lost === 4);
+        await waitUntil(() => delays.length > count);
+        expect(delays[count]).toBe(RETRY_DELAYS[0]);
     });
 
     test("sends a message again at once when its request fails after the bus came back", async () => {

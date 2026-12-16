@@ -9,6 +9,7 @@ import { WebRtcPeer } from "@point_of_sale/app/webrtc/core/peer/webrtc_peer";
 // Timeouts
 const ATTEMPT_TIMEOUT = 15000;
 const RESTART_DELAY = 5000;
+const RESTART_ANSWER_TIMEOUT = 5000;
 
 /**
  * Peer-to-peer data channels between devices; a subclass names its `Signaling` and `Relay`.
@@ -546,7 +547,7 @@ export class WebRtcNetwork {
         peer.attempt = attempt;
         this.logger.log("peer", `restarting (attempt ${attempt})`, peerId);
         // Restarts again if no answer comes in time.
-        peer.iceRestart.retry.timer.set(RESTART_DELAY, () => this.restartAgain(peerId));
+        peer.iceRestart.retry.timer.set(RESTART_ANSWER_TIMEOUT, () => this.restartAgain(peerId));
         // Replaced by another restart or connection meanwhile: stop there.
         const isStale = () => peer.closed || peer.attempt !== attempt;
         try {

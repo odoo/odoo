@@ -39,7 +39,7 @@ export class CustomerDisplayTerminalPlugin extends Plugin {
             configId,
             identifier,
             accessToken,
-            onDisplayNeedsUpdate: () => this.context.requestUpdate(),
+            onDisplayNeedsUpdate: () => this.context.onDisplayNeedsUpdate(),
         });
     }
 
@@ -100,8 +100,6 @@ export class CustomerDisplayTerminalPlugin extends Plugin {
     /**
      * Sends `payload` to the displays. `sequence` lets a display drop a payload
      * older than the last one it applied (e.g. a relayed copy arriving late).
-     *
-     * @param {Object} payload
      */
     send(payload) {
         this.network.broadcast(

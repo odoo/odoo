@@ -33,11 +33,6 @@ export class CustomerDisplayPlugin extends Plugin {
     /**
      * Applies an update from the terminal `from`, unless not newer than the
      * last one applied from it (e.g. a relayed copy after the WebRTC one).
-     *
-     * @param {Object} message
-     * @param {Object} message.payload
-     * @param {number} message.sequence - number of the update, per sender
-     * @param {string} from
      */
     _onUpdateMessage({ payload, sequence }, from) {
         if (!Number.isInteger(sequence) || typeof payload !== "object" || payload === null) {

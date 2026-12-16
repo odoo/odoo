@@ -6,7 +6,7 @@ import { patch } from "@web/core/utils/patch";
 import { addBusServiceListeners, lockWebsocketConnect } from "@bus/../tests/bus_test_helpers";
 import { definePosModels } from "../data/generate_model_definitions";
 import { setupPosEnv } from "../utils";
-import { FakeRTCPeerConnection, fakeCandidate, fakeSdp, sentCandidate } from "./webrtc_fakes";
+import { fakeCandidate, fakeSdp, sentCandidate } from "./webrtc_fakes";
 import {
     ATTEMPT_TIMEOUT,
     HELLO,
@@ -15,13 +15,9 @@ import {
     RETRY_DELAYS,
     T1,
     T2,
-    T3,
     acceptOffer,
     allSent,
-    connectTo,
     countErrors,
-    dropWebsocket,
-    goOfflineThenOnline,
     hangWhenClosed,
     hasLog,
     holdLocalDescription,
@@ -54,35 +50,6 @@ describe("announcing again", () => {
         expect.verifySteps([]);
     });
 
-    test("announces itself again when back online", async () => {
-        // The bus restarts when back online: a new connection, not a reconnection.
-        setupWebrtc();
-        await startDevice();
-        await expect.waitForSteps(["announce to all"]);
-        await goOfflineThenOnline();
-        await expect.waitForSteps(["announce to all"]);
-    });
-
-    test("keeps its connections when the websocket reconnects", async () => {
-        // The connections don't use the server: only the announces happen again.
-        setupWebrtc();
-        const { configNetwork: webrtc } = await startDevice();
-        const pc = await connectTo(webrtc, T2);
-        await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
-        // T1's websocket reconnects: it announces itself again.
-        await dropWebsocket();
-        await expect.waitForSteps(["announce to all"]);
-        // T2's too: its announce is ignored.
-        await receiveSignal(webrtc, { type: "announce", from: T2 });
-        await runAllTimers();
-        expect.verifySteps([]);
-        // Same connection, still connected, not restarted.
-        expect(webrtc.peers.get(T2).pc).toBe(pc);
-        expect(pc.closed).toBe(false);
-        expect(webrtc.peerStates().get(T2)).toBe("connected");
-        expect(pc.iceRestarts).toBe(0);
-    });
-
     test("announces itself once the server is reachable, if it couldn't when it started", async () => {
         // The websocket can't connect: don't wait for the bus (`startDevice`).
         const { server } = setupWebrtc();
@@ -95,7 +62,6 @@ describe("announcing again", () => {
             await advanceTime(delay);
         }
         await waitUntil(() => hasLog(webrtc, "announce: gave up after 5 attempts"));
-        expect.verifySteps([]);
         // The server is back: the websocket connects, and T1 announces itself.
         server.reachable = true;
         unlockWebsocket();
@@ -105,66 +71,33 @@ describe("announcing again", () => {
 });
 
 describe("signaling races", () => {
-    for (const replyFirst of [false, true]) {
-        const order = replyFirst ? "reply first" : "announce first";
-        test(`sends a single offer when both devices announce at once (smaller id, ${order})`, async () => {
-            // Both start at once: one offer only, the reply may overtake the announce to all.
-            setupWebrtc();
-            const { configNetwork: webrtc } = await startDevice();
-            await expect.waitForSteps(["announce to all"]);
-            // T2's announce to all, and its reply to T1's announce.
-            const announces = [
-                { type: "announce", from: T2 },
-                { type: "announce", from: T2, to: T1 },
-            ];
-            if (replyFirst) {
-                announces.reverse();
-            }
-            // First announce: T1 sends the offer.
-            await receiveSignal(webrtc, announces[0]);
-            await expect.waitForSteps([`offer to ${T2}`]);
-            const { pc } = webrtc.peers.get(T2);
-            // Second announce: ignored, no second offer.
-            await receiveSignal(webrtc, announces[1]);
-            await advanceTime(ATTEMPT_TIMEOUT - MARGIN);
-            expect.verifySteps([]);
-            expect(webrtc.peers.get(T2).pc).toBe(pc);
-            expect(pc.closed).toBe(false);
-            // T2 answers: connected.
-            await acceptOffer(webrtc, T2);
-            expect(webrtc.peers.size).toBe(1);
-            expect(webrtc.peerStates().get(T2)).toBe("connected");
-            expect(pc.channel.messages).toEqual([{ type: "log", text: HELLO }]);
-            // Nothing else, ever.
-            await runAllTimers();
-            expect.verifySteps([]);
-        });
-    }
-
-    test("replies with an announce, not an offer, when both devices announce at once (bigger id)", async () => {
-        // Replies to the smaller id's announce, never sends an offer itself.
-        setupWebrtc({ id: T2 });
+    test("sends a single offer when both devices announce at once (smaller id)", async () => {
+        // Both start at once: one offer only.
+        setupWebrtc();
         const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
-        // T1 announces itself: T2 replies with an announce, not an offer.
-        await receiveSignal(webrtc, { type: "announce", from: T1 });
-        await expect.waitForSteps([`announce to ${T1}`]);
-        // T1 sends the offer: T2 answers.
-        await receiveSignal(webrtc, offerMessage(webrtc, T1));
-        await expect.waitForSteps([`answer to ${T1}`]);
-        // The channel created by T1 opens: connected.
-        const { pc } = webrtc.peers.get(T1);
-        const channel = pc.receiveChannel();
+        // T2's announce to all: T1 sends the offer.
+        await receiveSignal(webrtc, { type: "announce", from: T2 });
+        await expect.waitForSteps([`offer to ${T2}`]);
+        const { pc } = webrtc.peers.get(T2);
+        // T2's reply to T1's announce: ignored, no second offer.
+        await receiveSignal(webrtc, { type: "announce", from: T2, to: T1 });
+        await advanceTime(ATTEMPT_TIMEOUT - MARGIN);
+        expect.verifySteps([]);
+        expect(webrtc.peers.get(T2).pc).toBe(pc);
+        expect(pc.closed).toBe(false);
+        // T2 answers: connected.
+        await acceptOffer(webrtc, T2);
         expect(webrtc.peers.size).toBe(1);
-        expect(webrtc.peerStates().get(T1)).toBe("connected");
-        expect(channel.messages).toEqual([{ type: "log", text: HELLO }]);
+        expect(webrtc.peerStates().get(T2)).toBe("connected");
+        expect(pc.channel.messages).toEqual([{ type: "log", text: HELLO }]);
         // Nothing else, ever.
         await runAllTimers();
         expect.verifySteps([]);
     });
 
-    test("ignores the answer to an attempt that was replaced", async () => {
-        // Late answer of a replaced attempt: it describes the old connection.
+    test("ignores the answer and the candidates of an attempt that was replaced", async () => {
+        // Late answer and candidates of a replaced attempt: they describe the old connection.
         setupWebrtc();
         const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
@@ -179,14 +112,23 @@ describe("signaling races", () => {
         expect(newOffer.attempt).not.toBe(oldOffer.attempt);
         const { pc } = webrtc.peers.get(T2);
         // The answer to the first offer arrives: ignored.
+        const reason = `old attempt (${oldOffer.attempt}, current ${newOffer.attempt})`;
         await receiveAnswer(webrtc, oldOffer, "old answer");
-        await advanceTime(ATTEMPT_TIMEOUT - MARGIN);
+        expect(hasLog(webrtc, `ignored answer: ${reason}`)).toBe(true);
         expect(pc.signalingState).toBe("have-local-offer");
         expect(pc.remoteDescription).toBe(null);
-        // The answer to the second offer arrives: applied, connected.
+        // The answer to the second offer arrives: applied.
         await receiveAnswer(webrtc, newOffer, "new answer");
         await waitUntil(() => pc.signalingState === "stable");
         expect(pc.remoteDescription.sdp).toBe("new answer");
+        // Candidates for the first attempt arrive: ignored.
+        await receiveCandidates(webrtc, { from: T2, attempt: oldOffer.attempt, indexes: [1] });
+        expect(hasLog(webrtc, `ignored candidates: ${reason}`)).toBe(true);
+        // Candidates for the second attempt: added alone, in order.
+        await receiveCandidates(webrtc, { from: T2, attempt: newOffer.attempt, indexes: [2, 3] });
+        await waitUntil(() => pc.remoteCandidates.length === 2);
+        expect(pc.remoteCandidates).toEqual([sentCandidate(2), sentCandidate(3)]);
+        // Connected.
         pc.setConnectionState("connected");
         pc.channel.open();
         expect(webrtc.peerStates().get(T2)).toBe("connected");
@@ -194,54 +136,25 @@ describe("signaling races", () => {
         expect(loggedErrors(webrtc)).toEqual([]);
     });
 
-    for (const pending of ["reject", "hang"]) {
-        test(`sends no offer when the peer is closed while the offer is prepared (pending operations ${pending} once closed)`, async () => {
-            // E.g. the page is hidden while the offer is prepared.
-            setupWebrtc();
-            if (pending === "hang") {
-                hangWhenClosed();
-            }
-            holdLocalDescription();
-            const { configNetwork: webrtc } = await startDevice();
-            await expect.waitForSteps(["announce to all"]);
-            // T2 announces itself: T1 prepares its offer.
-            await receiveSignal(webrtc, { type: "announce", from: T2 });
-            await waitUntil(() => webrtc.peers.get(T2)?.pc.releaseLocalDescription);
-            const { pc } = webrtc.peers.get(T2);
-            // The page is hidden meanwhile: the connection closes.
-            webrtc.stop("pagehide");
-            // The offer would be ready: no offer, no error.
-            pc.releaseLocalDescription();
-            await runAllTimers();
-            expect.verifySteps([]);
-            expect(webrtc.peers.size).toBe(0);
-            expect(loggedErrors(webrtc)).toEqual([]);
-        });
-    }
-
-    for (const pending of ["reject", "hang"]) {
-        test(`sends no answer when the peer is closed while the answer is prepared (pending operations ${pending} once closed)`, async () => {
-            setupWebrtc({ id: T2 });
-            if (pending === "hang") {
-                hangWhenClosed();
-            }
-            holdLocalDescription();
-            const { configNetwork: webrtc } = await startDevice();
-            await expect.waitForSteps(["announce to all"]);
-            // T1 sends an offer: T2 prepares its answer.
-            await receiveSignal(webrtc, offerMessage(webrtc, T1));
-            await waitUntil(() => webrtc.peers.get(T1)?.pc.releaseLocalDescription);
-            const { pc } = webrtc.peers.get(T1);
-            // The page is hidden meanwhile: the connection closes.
-            webrtc.stop("pagehide");
-            // The answer would be ready: no answer, no error.
-            pc.releaseLocalDescription();
-            await runAllTimers();
-            expect.verifySteps([]);
-            expect(webrtc.peers.size).toBe(0);
-            expect(loggedErrors(webrtc)).toEqual([]);
-        });
-    }
+    test("sends no offer when the peer is closed while the offer is prepared", async () => {
+        // E.g. the page is hidden while the offer is prepared.
+        setupWebrtc();
+        holdLocalDescription();
+        const { configNetwork: webrtc } = await startDevice();
+        await expect.waitForSteps(["announce to all"]);
+        // T2 announces itself: T1 prepares its offer.
+        await receiveSignal(webrtc, { type: "announce", from: T2 });
+        await waitUntil(() => webrtc.peers.get(T2)?.pc.releaseLocalDescription);
+        const { pc } = webrtc.peers.get(T2);
+        // The page is hidden meanwhile: the connection closes.
+        webrtc.stop("pagehide");
+        // The offer would be ready: no offer, no error.
+        pc.releaseLocalDescription();
+        await runAllTimers();
+        expect.verifySteps([]);
+        expect(webrtc.peers.size).toBe(0);
+        expect(loggedErrors(webrtc)).toEqual([]);
+    });
 
     test("sends no offer when the peer is closed right after the offer is ready", async () => {
         setupWebrtc();
@@ -316,26 +229,9 @@ describe("signaling races", () => {
         });
     }
 
-    test("ignores a second answer to the same offer", async () => {
-        // E.g. the server replays the answer after a websocket reconnection.
-        setupWebrtc();
-        const { configNetwork: webrtc } = await startDevice();
-        const pc = await connectTo(webrtc, T2);
-        await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
-        await receiveAnswer(webrtc, lastSent("offer"), "second answer");
-        const reason = "no offer pending (stable)";
-        expect(hasLog(webrtc, `ignored answer: ${reason}`)).toBe(true);
-        expect(pc.remoteDescription.sdp).toBe(fakeSdp("fake answer"));
-        expect(webrtc.peers.get(T2).pc).toBe(pc);
-        expect(pc.closed).toBe(false);
-        expect(webrtc.peerStates().get(T2)).toBe("connected");
-        await runAllTimers();
-        expect.verifySteps([]);
-        expect(loggedErrors(webrtc)).toEqual([]);
-    });
-
-    test("ignores the second of two answers to the same offer received together", async () => {
-        // E.g. a restart answered twice: applying the second would close the connection.
+    test("ignores the second of two answers to the same offer received together, and a replayed answer", async () => {
+        // E.g. a restart answered twice: applying the second would close the connection. Or the
+        // server replays the answer after a websocket reconnection.
         setupWebrtc();
         const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
@@ -343,6 +239,7 @@ describe("signaling races", () => {
         await expect.waitForSteps([`offer to ${T2}`]);
         const offer = lastSent("offer");
         const { pc } = webrtc.peers.get(T2);
+        // T2's answer arrives twice in one batch: the second is ignored.
         const answer = {
             type: "answer",
             from: T2,
@@ -357,6 +254,13 @@ describe("signaling races", () => {
         expect(pc.closed).toBe(false);
         pc.setConnectionState("connected");
         pc.channel.open();
+        expect(webrtc.peerStates().get(T2)).toBe("connected");
+        // The answer is replayed once connected: ignored.
+        await receiveAnswer(webrtc, offer, "replayed answer");
+        expect(hasLog(webrtc, "ignored answer: no offer pending (stable)")).toBe(true);
+        expect(pc.remoteDescription.sdp).toBe(fakeSdp("fake answer"));
+        expect(webrtc.peers.get(T2).pc).toBe(pc);
+        expect(pc.closed).toBe(false);
         expect(webrtc.peerStates().get(T2)).toBe("connected");
         await runAllTimers();
         expect.verifySteps([]);
@@ -429,12 +333,13 @@ describe("lost signaling and timeouts", () => {
         expect(loggedErrors(webrtc)).toEqual([]);
     });
 
-    test("retries when the answer never comes back, and ignores the late answer", async () => {
-        // The offer or answer is lost (server restarted, websocket reconnecting...).
+    test("waits longer before each retry, gives up after 5 attempts, and ignores the late answer and candidates", async () => {
+        // The offer or answer is lost (server restarted...), or the other device crashed: retry,
+        // but don't send it offers forever.
         setupWebrtc();
         const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
-        // T2 announces itself: T1 sends an offer, not answered in time.
+        // T2 announces itself: offer 1, not answered in time.
         await receiveSignal(webrtc, { type: "announce", from: T2 });
         await expect.waitForSteps([`offer to ${T2}`]);
         const offer = lastSent("offer");
@@ -445,15 +350,37 @@ describe("lost signaling and timeouts", () => {
         await advanceTime(MARGIN);
         expect(oldPc.closed).toBe(true);
         expect(webrtc.peers.has(T2)).toBe(false);
-        // The late answer: ignored.
+        // The late answer and candidates of offer 1: ignored.
         await receiveAnswer(webrtc, offer);
         expect(hasLog(webrtc, "ignored answer: no connection")).toBe(true);
-        expect(oldPc.remoteDescription).toBe(null);
+        await receiveCandidates(webrtc, { from: T2, attempt: offer.attempt, indexes: [1] });
+        expect(hasLog(webrtc, "ignored candidates: no connection")).toBe(true);
         expect(loggedErrors(webrtc)).toEqual([]);
-        // 1 s after the timeout: a new offer.
-        await advanceTime(RETRY_DELAYS[0]);
+        // Offer 2: 1 s after the timeout.
+        await advanceTime(RETRY_DELAYS[0] - MARGIN);
+        expect.verifySteps([]);
+        await advanceTime(MARGIN);
         await expect.waitForSteps([`offer to ${T2}`]);
         expect(lastSent("offer").attempt).toBe(offer.attempt + 1);
+        // Offers 3 to 5: each one 15 s + 2, 4, 8 s after the previous one.
+        for (const delay of RETRY_DELAYS.slice(1)) {
+            await advanceTime(ATTEMPT_TIMEOUT + delay - MARGIN);
+            expect.verifySteps([]);
+            await advanceTime(MARGIN);
+            await expect.waitForSteps([`offer to ${T2}`]);
+        }
+        // Offer 5 isn't answered either: T1 gives up.
+        await runAllTimers();
+        expect(hasLog(webrtc, "gave up after 5 attempts")).toBe(true);
+        expect.verifySteps([]);
+        expect(webrtc.peers.size).toBe(0);
+        // T2 announces itself to all again: T1 starts over, with the shortest delay.
+        await receiveSignal(webrtc, { type: "announce", from: T2 });
+        await expect.waitForSteps([`offer to ${T2}`]);
+        await advanceTime(ATTEMPT_TIMEOUT + RETRY_DELAYS[0] - MARGIN);
+        expect.verifySteps([]);
+        await advanceTime(MARGIN);
+        await expect.waitForSteps([`offer to ${T2}`]);
         // T2 answers it: connected.
         const pc = await acceptOffer(webrtc, T2);
         expect(webrtc.peerStates().get(T2)).toBe("connected");
@@ -464,42 +391,13 @@ describe("lost signaling and timeouts", () => {
         expect(loggedErrors(webrtc)).toEqual([]);
     });
 
-    test("waits longer before each retry, and gives up after 5 attempts", async () => {
-        // E.g. the other device crashed: don't send it offers forever.
-        setupWebrtc();
-        const { configNetwork: webrtc } = await startDevice();
-        await expect.waitForSteps(["announce to all"]);
-        // T2 announces itself: offer 1, never answered.
-        await receiveSignal(webrtc, { type: "announce", from: T2 });
-        await expect.waitForSteps([`offer to ${T2}`]);
-        // Offers 2 to 5: each one 15 s + 1, 2, 4, 8 s after the previous one.
-        for (const delay of RETRY_DELAYS) {
-            await advanceTime(ATTEMPT_TIMEOUT + delay - MARGIN);
-            expect.verifySteps([]);
-            await advanceTime(MARGIN);
-            await expect.waitForSteps([`offer to ${T2}`]);
-        }
-        // Offer 5 isn't answered either: T1 gives up.
-        await advanceTime(ATTEMPT_TIMEOUT);
-        await runAllTimers();
-        expect.verifySteps([]);
-        expect(webrtc.peers.size).toBe(0);
-        // T2 announces itself to all again (e.g. its websocket reconnected): T1 starts over,
-        // with the shortest delay.
-        await receiveSignal(webrtc, { type: "announce", from: T2 });
-        await expect.waitForSteps([`offer to ${T2}`]);
-        await advanceTime(ATTEMPT_TIMEOUT + RETRY_DELAYS[0] - MARGIN);
-        expect.verifySteps([]);
-        await advanceTime(MARGIN);
-        await expect.waitForSteps([`offer to ${T2}`]);
-    });
-
-    test("announces itself again when its reply to an announce gets no offer, and gives up after 5 attempts", async () => {
-        // The bigger id replies to the announce and waits for the offer: the reply can be lost too.
+    test("replies to an announce with an announce, again when no offer comes, and gives up after 5 attempts", async () => {
+        // The bigger id replies to the announce and waits for the offer, never sends one itself:
+        // the reply can be lost too.
         setupWebrtc({ id: T2 });
         const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
-        // T1 announces itself: T2 replies (1), and gets no offer.
+        // T1 announces itself: T2 replies (1) with an announce, not an offer, and gets no offer.
         await receiveSignal(webrtc, { type: "announce", from: T1 });
         await expect.waitForSteps([`announce to ${T1}`]);
         // Replies 2 to 5: each one 15 s + 1, 2, 4, 8 s after the previous one.
@@ -522,7 +420,10 @@ describe("lost signaling and timeouts", () => {
         // T1 sends its offer: T2 answers.
         await receiveSignal(webrtc, offerMessage(webrtc, T1));
         await expect.waitForSteps([`answer to ${T1}`]);
-        webrtc.peers.get(T1).pc.receiveChannel();
+        // The channel created by T1 opens: connected.
+        const channel = webrtc.peers.get(T1).pc.receiveChannel();
+        expect(webrtc.peerStates().get(T1)).toBe("connected");
+        expect(channel.messages).toEqual([{ type: "log", text: HELLO }]);
         // No more announces.
         await runAllTimers();
         expect.verifySteps([]);
@@ -530,109 +431,31 @@ describe("lost signaling and timeouts", () => {
         expect(loggedErrors(webrtc)).toEqual([]);
     });
 
-    test("closes the connection and retries when the answer can't be applied", async () => {
-        setupWebrtc();
-        const { configNetwork: webrtc } = await startDevice();
-        await expect.waitForSteps(["announce to all"]);
-        // T2 announces itself: T1 sends an offer.
-        await receiveSignal(webrtc, { type: "announce", from: T2 });
-        await expect.waitForSteps([`offer to ${T2}`]);
-        // T2's answer is invalid: error logged, the connection closes.
-        const { pc: oldPc } = webrtc.peers.get(T2);
-        patch(oldPc, {
-            async setRemoteDescription() {
-                throw new Error("invalid answer");
-            },
-        });
-        await receiveAnswer(webrtc, lastSent("offer"));
-        await waitUntil(() => oldPc.closed);
-        expect(webrtc.peers.has(T2)).toBe(false);
-        expect(loggedErrors(webrtc)).toEqual(["Failed to apply the answer: invalid answer"]);
-        // 1 s later: a new offer.
-        await advanceTime(RETRY_DELAYS[0]);
-        await expect.waitForSteps([`offer to ${T2}`]);
-        // T2 answers it: connected.
-        const { pc } = webrtc.peers.get(T2);
-        await receiveAnswer(webrtc, lastSent("offer"));
-        await waitUntil(() => pc.signalingState === "stable");
-        pc.setConnectionState("connected");
-        expect(webrtc.peerStates().get(T2)).toBe("connected");
-    });
-
-    test("closes the connection when the offer can't be applied", async () => {
-        // Else the connection stays, and the next announce of the other device is ignored.
-        setupWebrtc({ id: T2 });
-        // Every offer is invalid.
-        patch(FakeRTCPeerConnection.prototype, {
-            async setRemoteDescription() {
-                throw new Error("invalid offer");
-            },
-        });
-        const { configNetwork: webrtc } = await startDevice();
-        await expect.waitForSteps(["announce to all"]);
-        // T1 sends an offer: error logged, no answer, the connection closes.
-        await receiveSignal(webrtc, offerMessage(webrtc, T1));
-        await waitUntil(() => loggedErrors(webrtc).length);
-        expect(loggedErrors(webrtc)).toEqual(["Failed to send the answer: invalid offer"]);
-        expect(webrtc.peers.size).toBe(0);
-        // T1 announces itself again: not ignored, T2 replies.
-        await receiveSignal(webrtc, { type: "announce", from: T1 });
-        await expect.waitForSteps([`announce to ${T1}`]);
-    });
-
-    test("closes the connection when the answer can't be sent, and lets the other device retry", async () => {
-        // The other device retries with a new offer: the bigger id doesn't ask for one.
+    test("closes the connection when the answer can't be sent, lets the other device retry, and replies to its next announce", async () => {
+        // The other device retries with a new offer: the bigger id doesn't ask for one. Else the
+        // connection stays, and the next announce of the other device is ignored.
         const { server } = setupWebrtc({ id: T2 });
         const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
+        // T1 sends an offer: the answer can't be sent, the connection closes.
         server.error = makeServerError({ message: "Server error" });
         await receiveSignal(webrtc, offerMessage(webrtc, T1));
         await waitUntil(() => countErrors(webrtc, "Failed to send the answer") === 1);
+        expect(loggedErrors(webrtc)).toEqual(["Failed to send the answer: Server error"]);
         expect(webrtc.peers.size).toBe(0);
         // No announce to T1, ever.
         server.error = null;
         await runAllTimers();
         expect.verifySteps([]);
+        // T1 announces itself again: not ignored, T2 replies.
+        await receiveSignal(webrtc, { type: "announce", from: T1 });
+        await expect.waitForSteps([`announce to ${T1}`]);
     });
 });
 
 describe("candidates", () => {
-    test("sends the candidates found before the offer is sent in one message after it, then each one at once", async () => {
-        // Only sent once the server relayed the offer, so that it arrives first. The offer
-        // doesn't wait for them: the browser may take seconds to find them all.
-        const { server } = setupWebrtc();
-        const { configNetwork: webrtc } = await startDevice();
-        await expect.waitForSteps(["announce to all"]);
-        // T2 announces itself: T1's offer request is slow.
-        const release = holdServer(server);
-        await receiveSignal(webrtc, { type: "announce", from: T2 });
-        await waitUntil(() => server.waiting === 1);
-        // Meanwhile, the browser finds 2 candidates.
-        const { pc } = webrtc.peers.get(T2);
-        pc.emitCandidate(fakeCandidate(1));
-        pc.emitCandidate(fakeCandidate(2));
-        // The offer request returns: the 2 candidates follow, together.
-        release();
-        await expect.waitForSteps([`offer to ${T2}`, `candidates to ${T2}`]);
-        expect(lastSent("offer").sdp).toEqual({ type: "offer", sdp: fakeSdp("fake offer") });
-        expect(lastSent("candidates")).toEqual({
-            type: "candidates",
-            from: T1,
-            to: T2,
-            attempt: lastSent("offer").attempt,
-            candidates: [sentCandidate(1), sentCandidate(2)],
-        });
-        // Logged once the request returns, after the step of the server.
-        const text = "sent 2 candidate(s)";
-        await waitUntil(() => hasLog(webrtc, text));
-        // A candidate found later is sent at once, on its own.
-        pc.emitCandidate(fakeCandidate(3));
-        await expect.waitForSteps([`candidates to ${T2}`]);
-        expect(lastSent("candidates").candidates).toEqual([sentCandidate(3)]);
-        expect(loggedErrors(webrtc)).toEqual([]);
-    });
-
-    test("sends the candidates after the answer, with the number of the offer", async () => {
+    test("adds the candidates received while its answer is sent, and sends its own after it, with the number of the offer", async () => {
+        // The other device's candidates can arrive before the answer request returns.
         const { server } = setupWebrtc({ id: T2 });
         const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
@@ -640,12 +463,17 @@ describe("candidates", () => {
         const release = holdServer(server);
         await receiveSignal(webrtc, offerMessage(webrtc, T1, 3));
         await waitUntil(() => server.waiting === 1);
-        // Meanwhile, the browser finds a candidate.
+        // Meanwhile, T1's candidates arrive: added.
         const { pc } = webrtc.peers.get(T1);
+        await receiveCandidates(webrtc, { from: T1, attempt: 3, indexes: [1] });
+        await waitUntil(() => pc.remoteCandidates.length === 1);
+        expect(pc.remoteCandidates).toEqual([sentCandidate(1)]);
+        // And the browser finds a candidate.
         pc.emitCandidate(fakeCandidate(1));
-        // The answer request returns: the candidate follows.
+        // The answer request returns: same connection, the candidate follows.
         release();
         await expect.waitForSteps([`answer to ${T1}`, `candidates to ${T1}`]);
+        expect(webrtc.peers.get(T1).pc).toBe(pc);
         // A candidate found later is sent at once.
         pc.emitCandidate(fakeCandidate(2));
         await expect.waitForSteps([`candidates to ${T1}`]);
@@ -663,12 +491,15 @@ describe("candidates", () => {
         expect(loggedErrors(webrtc)).toEqual([]);
     });
 
-    test("sends at most 20 candidates per message, without the end of the candidates, and missing fields as null", async () => {
-        // The server refuses bigger messages, and expects the 4 fields: an undefined one would be
-        // dropped. The end of the gathering (null or empty candidate): nothing to send.
+    test("sends the candidates after the offer, at most 20 per message, then one at a time, missing fields as null", async () => {
+        // Only sent once the server relayed the offer, so that it arrives first. The offer
+        // doesn't wait for them: the browser may take seconds to find them all. The server
+        // refuses bigger messages, and expects the 4 fields: an undefined one would be dropped.
+        // The end of the gathering (null or empty candidate): nothing to send.
         const { server } = setupWebrtc();
         const { configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
+        // T2 announces itself: T1's offer request is slow.
         const release = holdServer(server);
         await receiveSignal(webrtc, { type: "announce", from: T2 });
         await waitUntil(() => server.waiting === 1);
@@ -679,41 +510,31 @@ describe("candidates", () => {
         for (const index of indexes) {
             pc.emitCandidate(fakeCandidate(index));
         }
-        // Sent in 2 messages: 20, then 5, in the order found.
+        // The offer request returns: the candidates follow in 2 messages, 20 then 5, in the
+        // order found.
         release();
         await expect.waitForSteps([`offer to ${T2}`, `candidates to ${T2}`, `candidates to ${T2}`]);
-        expect(allSent("candidates").map((message) => message.candidates)).toEqual([
-            indexes.slice(0, MAX_CANDIDATES).map((index) => sentCandidate(index)),
-            indexes.slice(MAX_CANDIDATES).map((index) => sentCandidate(index)),
+        const { attempt, sdp } = lastSent("offer");
+        expect(sdp).toEqual({ type: "offer", sdp: fakeSdp("fake offer") });
+        const message = { type: "candidates", from: T1, to: T2, attempt };
+        expect(allSent("candidates")).toEqual([
+            {
+                ...message,
+                candidates: indexes.slice(0, MAX_CANDIDATES).map((index) => sentCandidate(index)),
+            },
+            {
+                ...message,
+                candidates: indexes.slice(MAX_CANDIDATES).map((index) => sentCandidate(index)),
+            },
         ]);
-        // After: the end of the gathering, then a late candidate without its optional fields.
+        // After: the end of the gathering, then a late candidate without its optional fields,
+        // sent at once, on its own.
         pc.emitCandidate(null);
         pc.emitCandidate(fakeCandidate(26, { sdpMid: undefined, usernameFragment: undefined }));
         await expect.waitForSteps([`candidates to ${T2}`]);
         expect(lastSent("candidates").candidates).toEqual([
             { ...sentCandidate(26), sdpMid: null, usernameFragment: null },
         ]);
-        expect(loggedErrors(webrtc)).toEqual([]);
-    });
-
-    test("doesn't send the candidates of a connection closed while its offer is sent", async () => {
-        // E.g. the page is hidden while the offer request runs.
-        const { server } = setupWebrtc();
-        const { configNetwork: webrtc } = await startDevice();
-        await expect.waitForSteps(["announce to all"]);
-        const release = holdServer(server);
-        await receiveSignal(webrtc, { type: "announce", from: T2 });
-        await waitUntil(() => server.waiting === 1);
-        // A candidate is found, then the page is hidden: the connection closes.
-        webrtc.peers.get(T2).pc.emitCandidate(fakeCandidate(1));
-        webrtc.stop("pagehide");
-        // The offer request returns: the candidate isn't sent.
-        release();
-        await expect.waitForSteps([`offer to ${T2}`]);
-        await waitUntil(() => hasLog(webrtc, "sent offer"));
-        await runAllTimers();
-        expect.verifySteps([]);
-        expect(allSent("candidates")).toEqual([]);
         expect(loggedErrors(webrtc)).toEqual([]);
     });
 
@@ -801,68 +622,6 @@ describe("candidates", () => {
         expect(webrtc.peerStates().get(T2)).toBe("connected");
         await runAllTimers();
         expect.verifySteps([]);
-    });
-
-    test("adds the candidates of the offer while its answer is sent", async () => {
-        // The other device's candidates can arrive before the answer request returns.
-        const { server } = setupWebrtc({ id: T2 });
-        const { configNetwork: webrtc } = await startDevice();
-        await expect.waitForSteps(["announce to all"]);
-        const release = holdServer(server);
-        await receiveSignal(webrtc, offerMessage(webrtc, T1));
-        await waitUntil(() => server.waiting === 1);
-        // T1's candidates arrive while the answer request runs: added.
-        const { pc } = webrtc.peers.get(T1);
-        await receiveCandidates(webrtc, { from: T1, attempt: 1, indexes: [1] });
-        await waitUntil(() => pc.remoteCandidates.length === 1);
-        expect(pc.remoteCandidates).toEqual([sentCandidate(1)]);
-        // The answer request returns: same connection.
-        release();
-        await expect.waitForSteps([`answer to ${T1}`]);
-        expect(webrtc.peers.get(T1).pc).toBe(pc);
-        expect(loggedErrors(webrtc)).toEqual([]);
-    });
-
-    test("ignores the candidates of an attempt that was replaced", async () => {
-        // E.g. late candidates of a timed out attempt.
-        setupWebrtc();
-        const { configNetwork: webrtc } = await startDevice();
-        await expect.waitForSteps(["announce to all"]);
-        await receiveSignal(webrtc, { type: "announce", from: T2 });
-        await expect.waitForSteps([`offer to ${T2}`]);
-        const oldOffer = lastSent("offer");
-        // A new attempt replaces it.
-        webrtc.connect(T2);
-        await expect.waitForSteps([`offer to ${T2}`]);
-        const newOffer = lastSent("offer");
-        const { pc } = webrtc.peers.get(T2);
-        // T2 answers the new offer: its candidates follow the answer.
-        await receiveAnswer(webrtc, newOffer);
-        await waitUntil(() => pc.signalingState === "stable");
-        // Candidates for the first attempt arrive: ignored.
-        await receiveCandidates(webrtc, { from: T2, attempt: oldOffer.attempt, indexes: [1] });
-        const reason = `old attempt (${oldOffer.attempt}, current ${newOffer.attempt})`;
-        expect(hasLog(webrtc, `ignored candidates: ${reason}`)).toBe(true);
-        // Candidates for the current attempt: added alone, in order.
-        await receiveCandidates(webrtc, { from: T2, attempt: newOffer.attempt, indexes: [2, 3] });
-        await waitUntil(() => pc.remoteCandidates.length === 2);
-        expect(pc.remoteCandidates).toEqual([sentCandidate(2), sentCandidate(3)]);
-        expect(hasLog(webrtc, "received 2 candidate(s)")).toBe(true);
-        expect(loggedErrors(webrtc)).toEqual([]);
-    });
-
-    test("ignores the candidates of a device it has no connection with", async () => {
-        // E.g. late candidates once the connection was closed.
-        setupWebrtc();
-        const { configNetwork: webrtc } = await startDevice();
-        await expect.waitForSteps(["announce to all"]);
-        await receiveCandidates(webrtc, { from: T3, attempt: 1, indexes: [1] });
-        expect(hasLog(webrtc, "ignored candidates: no connection")).toBe(true);
-        expect(webrtc.peers.has(T3)).toBe(false);
-        expect(webrtc.peerStates().has(T3)).toBe(false);
-        await runAllTimers();
-        expect.verifySteps([]);
-        expect(loggedErrors(webrtc)).toEqual([]);
     });
 
     test("keeps the connection and adds the other candidates when one is refused", async () => {

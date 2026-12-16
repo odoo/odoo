@@ -78,8 +78,6 @@ export default class DevicesSynchronisation {
     /**
      * Skips the next notification of the order `orderId`, snoozed on another
      * device before it notified here, within `SNOOZED_ORDER_DELAY`.
-     *
-     * @param {number} orderId
      */
     rememberSnoozedOrder(orderId) {
         clearTimeout(this.snoozedOrders.get(orderId));

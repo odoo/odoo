@@ -1,4 +1,4 @@
-import { after, expect, runAllTimers, waitFor } from "@odoo/hoot";
+import { expect, runAllTimers, waitFor } from "@odoo/hoot";
 import { mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { patch } from "@web/core/utils/patch";
 import { CustomerDisplay } from "@point_of_sale/customer_display/customer_display";
@@ -66,13 +66,11 @@ export const CustomerDisplayAssertions = {
 
 const mockCustomerDisplayConnection = (display) => {
     // Deliver the payload to the mounted display, without a connection.
-    after(
-        patch(CustomerDisplayTerminalPlugin.prototype, {
-            send(payload) {
-                display._onDataReceived(payload);
-            },
-        })
-    );
+    patch(CustomerDisplayTerminalPlugin.prototype, {
+        send(payload) {
+            display._onDataReceived(payload);
+        },
+    });
 };
 
 export const setupCustomerDisplay = async () => {

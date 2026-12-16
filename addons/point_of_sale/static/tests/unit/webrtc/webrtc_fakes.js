@@ -1,3 +1,5 @@
+import { patch } from "@web/core/utils/patch";
+
 // Fake WebRTC browser objects: no network, the test drives the candidates and states.
 
 class FakeDataChannel {
@@ -346,4 +348,32 @@ export class FakeRTCPeerConnection {
     ufragOf(sdp) {
         return sdp?.match(/a=ice-ufrag:(\S+)/)?.[1];
     }
+}
+
+/**
+ * Replaces the sound and the notifications of the device synchronisation by
+ * fakes. Like the real service, closing a notification calls its `onClose`.
+ *
+ * @param {Object} deviceSync
+ * @returns {{ open: Set<number>, playing: string|null, stopped: string[] }}
+ *  ids of the orders with an open notification, sound playing, sounds stopped
+ */
+export function fakeNotifications(deviceSync) {
+    const state = { open: new Set(), playing: null, stopped: [] };
+    patch(deviceSync, {
+        sound: {
+            play: (sound) => (state.playing = sound),
+            stop: (sound) => {
+                state.stopped.push(sound);
+                state.playing = null;
+            },
+        },
+        notification: {
+            add: (orderId, options) => {
+                state.open.add(orderId);
+                return () => state.open.delete(orderId) && options.onClose?.();
+            },
+        },
+    });
+    return state;
 }

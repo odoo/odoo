@@ -11,6 +11,7 @@ import { omit } from "@web/core/utils/objects";
 import { patch } from "@web/core/utils/patch";
 
 definePosModels();
+describe.current.tags("desktop");
 
 // Relayed after the checked messages: once it is, they would have been.
 const DONE = { type: "log", text: "Done" };

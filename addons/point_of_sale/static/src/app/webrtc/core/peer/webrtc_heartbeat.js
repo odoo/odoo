@@ -1,3 +1,5 @@
+import { WebRtcTimer } from "@point_of_sale/app/webrtc/core/utils/webrtc_timer";
+
 // Timeouts
 const PING_INTERVAL = 10000;
 const HEARTBEAT_TIMEOUT = 30000;
@@ -8,7 +10,7 @@ const HEARTBEAT_TIMEOUT = 30000;
  */
 export class WebRtcHeartbeat {
     pingTimer = null;
-    silenceTimer = null;
+    silenceTimer = new WebRtcTimer();
 
     /**
      * @param {Object} params
@@ -44,12 +46,11 @@ export class WebRtcHeartbeat {
         if (!this.isCurrent(channel)) {
             return;
         }
-        clearTimeout(this.silenceTimer);
-        this.silenceTimer = setTimeout(() => {
+        this.silenceTimer.set(HEARTBEAT_TIMEOUT, () => {
             if (this.isCurrent(channel)) {
                 this.onSilent();
             }
-        }, HEARTBEAT_TIMEOUT);
+        });
     }
 
     /**
@@ -71,8 +72,7 @@ export class WebRtcHeartbeat {
 
     stop() {
         clearInterval(this.pingTimer);
-        clearTimeout(this.silenceTimer);
         this.pingTimer = null;
-        this.silenceTimer = null;
+        this.silenceTimer.clear();
     }
 }

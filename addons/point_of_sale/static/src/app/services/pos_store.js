@@ -3192,7 +3192,7 @@ export class PosStore extends WithLazyGetterTrap {
             models: this.models,
             scale: this.scale,
             getQrData: () => this.customerDisplayQrData,
-            requestUpdate: () => this.debounceUpdateCustomerDisplay(),
+            onDisplayNeedsUpdate: () => this.debounceUpdateCustomerDisplay(),
         });
         // model-event map that should trigger a customer display update.
         const customerDisplayEventListeners = {

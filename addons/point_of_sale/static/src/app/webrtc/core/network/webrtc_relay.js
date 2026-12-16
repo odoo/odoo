@@ -19,7 +19,7 @@ export class WebRtcRelay {
     /**
      * @param {Object} params
      * @param {import("@bus/services/bus_plugin").BusPlugin} params.bus
-     * @param {import("./logs/webrtc_logger").WebRtcLogger} params.logger
+     * @param {import("@point_of_sale/app/webrtc/logs/webrtc_logger").WebRtcLogger} params.logger
      * @param {() => string} params.getId - id of this device
      * @param {(id: string) => boolean} params.isOwnId - whether `id` is one
      *  of this device, current or previous

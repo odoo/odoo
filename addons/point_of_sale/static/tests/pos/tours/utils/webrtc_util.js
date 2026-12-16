@@ -19,9 +19,8 @@ const NO_RTC_KEY = "webrtc_test_no_rtc"; // set on a device whose browser has no
 const HELLO = "Hello"; // sent when a data channel opens
 
 // Timeouts
-export const LEAVE_TIMEOUT = 30000;
-export const SERVER_BACK_TIMEOUT = 45000; // the bus waits 5 s, then up to 31 s more
-const WAIT_TIMEOUT = 8000; // below the step timeout, so its error shows
+const STEP_TIMEOUT = 10000; // default of the tour steps
+const WAIT_MARGIN = 2000; // a `waitFor` ends this much before its step, so its error shows
 const POLL_INTERVAL = 100; // between two checks of a `waitFor` condition
 
 function deviceName(id) {
@@ -93,168 +92,82 @@ function whenModuleLoaded(name, callback) {
     });
 }
 
-// ----- Popup ----- //
+// ----- Logs and peers ----- //
 
-export function openDebugPopup() {
-    return {
-        content: "Open the WebRTC debug popup",
-        trigger: ".o-debug-widget-btn[data-tooltip='WebRTC debug']",
-        run: "click",
-    };
+function getLogs(type = null) {
+    const logs = posmodel.configNetwork.logger.logs();
+    return type ? logs.filter((log) => log.type === type) : logs;
 }
 
-export function openTab(name) {
-    return {
-        content: `Open the ${name} tab`,
-        trigger: `.modal .nav-link:contains(${name})`,
-        run: "click",
-    };
-}
+// Logs already matched by a `waitLog`, which the next ones skip
+const matchedLogs = new Set();
 
-function connectedPeerSelector(peer) {
-    return `.modal .o_webrtc_peer[data-id^='${peer}.'] .badge.text-bg-success:contains(connected)`;
-}
-
-function logSelector({ type, peer, text, textStart, textPart }) {
-    let selector = `.modal .o_webrtc_log[data-type='${type}']`;
-    if (peer) {
-        selector += `[data-peer^='${peer}.']`;
-    }
-    if (text) {
-        selector += `[data-text='${text}']`;
-    }
-    if (textStart) {
-        selector += `[data-text^='${textStart}']`;
-    }
-    if (textPart) {
-        selector += `[data-text*='${textPart}']`;
-    }
-    return selector;
+/**
+ * Step waiting for a log about `peer` (any if null) whose text is `text` (or
+ * matches it, if a function), not matched by a previous `waitLog`: waiting
+ * twice for the same log needs it to be logged twice.
+ */
+function waitLog(content, peer, text) {
+    const matchText = typeof text === "function" ? text : (logText) => logText === text;
+    const match = (log) => deviceName(log.peer) === peer && matchText(log.text);
+    return waitStep(content, () => {
+        const log = getLogs().find((log) => !matchedLogs.has(log) && match(log));
+        if (log) {
+            matchedLogs.add(log);
+        }
+        return Boolean(log);
+    });
 }
 
 /**
- * Logs of the given type, from the logger: the popup shows new logs only once rendered.
+ * State of each peer, by device name.
  */
-function getLogs(type) {
-    return posmodel.configNetwork.logger.logs().filter((log) => log.type === type);
+function getPeerStates() {
+    return new Map(
+        [...posmodel.configNetwork.peerStates()].map(([id, state]) => [deviceName(id), state])
+    );
+}
+
+function isConnected(peer) {
+    return getPeerStates().get(peer) === "connected";
+}
+
+function hasPeer(peer) {
+    return getPeerStates().has(peer);
 }
 
 // ----- Actions ----- //
 
-function broadcastHi() {
-    return [
-        openTab("Actions"),
-        {
-            content: 'Broadcast "Hi"',
-            trigger: ".modal button.control-button:contains(Broadcast):enabled",
-            run: "click",
-        },
-    ];
-}
-
 /**
- * Broadcasts any text through the plugin (the popup button only sends "Hi"),
- * over WebRTC only, like the popup button.
+ * Broadcasts `text` to the other devices, over WebRTC only, or also through
+ * the server with `relay`.
  */
-export function broadcast(text) {
+export function broadcast(text, { relay = false } = {}) {
     return {
-        content: `Broadcast "${text}"`,
-        trigger: ".modal",
-        run: () => posmodel.configNetwork.broadcast({ type: "log", text }, { relay: false }),
+        content: `Broadcast "${text}"${relay ? " over WebRTC and the server" : ""}`,
+        trigger: "body",
+        run: () => posmodel.configNetwork.broadcast({ type: "log", text }, { relay }),
     };
 }
 
 /**
- * Sends `text` to the other devices, over WebRTC and through the server.
+ * Leaves the PoS with a simulated `pagehide` event, without loading another page:
+ * the device says bye to the others and closes its connections.
  */
-export function sayToAll(text) {
+export function leavePos() {
     return {
-        content: `Say "${text}" to all the devices`,
-        trigger: ".modal",
-        run: () => posmodel.configNetwork.broadcast({ type: "log", text }),
+        content: "Leave the PoS",
+        trigger: "body",
+        run: () => window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: false })),
     };
 }
 
-/**
- * Sends `text` through the server only, and waits for the server to have it: the
- * server relays in order, so the messages relayed before arrived.
- */
-export function relayOnly(text) {
-    return {
-        content: `Relay "${text}" through the server only`,
-        trigger: ".modal",
-        run: () => {
-            const { relay } = posmodel.configNetwork;
-            relay.send({ type: "log", text }, []);
-            return waitFor(() => !relay.pending.length, `"${text}" not relayed`);
-        },
-    };
-}
-
-/**
- * Cuts the device from the server with a simulated `offline` event: the bus
- * closes its websocket until `reconnectServer`.
- */
-export function cutServer() {
-    return {
-        content: "Cut the device from the server",
-        trigger: ".modal",
-        run: () =>
-            new Promise((resolve) => {
-                posmodel.configNetwork.bus.addEventListener("BUS:DISCONNECT", resolve, {
-                    once: true,
-                });
-                window.dispatchEvent(new Event("offline"));
-            }),
-    };
-}
-
-/**
- * Reconnects a device cut by `cutServer`, and waits for it to announce itself
- * again. The logs must have been cleared before.
- */
-export function reconnectServer() {
-    return [
-        {
-            content: "Reconnect the device to the server",
-            trigger: ".modal",
-            run: () => window.dispatchEvent(new Event("online")),
-        },
-        openTab("Logs"),
-        {
-            content: "Wait for the device to announce itself again",
-            trigger: logSelector({ type: "signal", text: "sent announce to all" }),
-            timeout: SERVER_BACK_TIMEOUT,
-        },
-    ];
-}
-
-/**
- * Clears the logs and waits for the popup to show it. The old logs are marked,
- * as the popup may never be empty.
- */
 export function clearLogs() {
-    return [
-        openTab("Logs"),
-        {
-            content: "Mark the logs shown before the clear",
-            trigger: ".modal",
-            run: () => {
-                for (const element of document.querySelectorAll(".modal .o_webrtc_log")) {
-                    element.classList.add("o_webrtc_log_cleared");
-                }
-            },
-        },
-        {
-            content: "Clear the logs",
-            trigger: ".modal .o_webrtc_clear_logs:enabled",
-            run: "click",
-        },
-        {
-            content: "Wait for the logs to be cleared",
-            trigger: ".modal:not(:has(.o_webrtc_log_cleared))",
-        },
-    ];
+    return {
+        content: "Clear the logs",
+        trigger: "body",
+        run: () => posmodel.configNetwork.logger.clear(),
+    };
 }
 
 function getPeer(name) {
@@ -274,7 +187,7 @@ function getPeer(name) {
 export function restartIce(peer) {
     return {
         content: `Restart ICE on the connection to ${peer}`,
-        trigger: ".modal",
+        trigger: "body",
         run: async () => {
             const { id, attempt } = getPeer(peer);
             await posmodel.configNetwork.restart(id);
@@ -306,7 +219,7 @@ function getIceUfrags(pc) {
 export function rememberIceCredentials(peer) {
     return {
         content: `Remember the ICE credentials of the connection to ${peer}`,
-        trigger: ".modal",
+        trigger: "body",
         run: () => {
             const { pc } = getPeer(peer);
             if (pc.signalingState !== "stable") {
@@ -320,11 +233,11 @@ export function rememberIceCredentials(peer) {
 // ----- Waits ----- //
 
 /**
- * Resolves once `condition` (sync or async) returns true, rejects after
- * `timeout` ms.
+ * Resolves once `condition` (sync or async) returns true, rejects before the
+ * step times out.
  */
-async function waitFor(condition, description, timeout = WAIT_TIMEOUT) {
-    const end = Date.now() + timeout;
+async function waitFor(condition, description) {
+    const end = Date.now() + STEP_TIMEOUT - WAIT_MARGIN;
     while (!(await condition())) {
         if (Date.now() > end) {
             throw new Error(`Timeout: ${description}`);
@@ -334,13 +247,24 @@ async function waitFor(condition, description, timeout = WAIT_TIMEOUT) {
 }
 
 /**
+ * Step waiting for `condition`, failing with `content` before the step times out.
+ */
+function waitStep(content, condition) {
+    return {
+        content,
+        trigger: "body",
+        run: () => waitFor(condition, content),
+    };
+}
+
+/**
  * Waits for the connection to `peer` to be restarted: connected, with new ICE
  * credentials on both sides. Not the path in use: the browser may keep the old one.
  */
 export function waitIceRestarted(peer) {
     return {
         content: `Wait for the connection to ${peer} to be restarted with new ICE credentials`,
-        trigger: ".modal",
+        trigger: "body",
         run: () => {
             const before = iceCredentials.get(peer);
             if (!before) {
@@ -364,38 +288,44 @@ export function waitIceRestarted(peer) {
     };
 }
 
+/**
+ * Waits for each of `peers` to be connected with the data channel open on both
+ * sides, then checks that each connection opened once.
+ */
 export function waitPeersConnected(peers) {
     return [
-        openTab("Peers"),
-        ...peers.map((peer) => ({
-            content: `Wait for ${peer} to be connected`,
-            trigger: connectedPeerSelector(peer),
-        })),
-        // "Hello" received: the channel is open on both sides.
-        openTab("Logs"),
-        ...peers.map((peer) => ({
-            content: `Wait for the data channel with ${peer} to be open`,
-            trigger: logSelector({ type: "message", peer, textStart: `received "${HELLO}"` }),
-        })),
+        ...peers.flatMap((peer) => [
+            waitStep(`Wait for ${peer} to be connected`, () => isConnected(peer)),
+            // "Hello" received: the channel is open on both sides.
+            waitLog(`Wait for the data channel with ${peer} to be open`, peer, isHello),
+        ]),
+        {
+            content: `Check that exactly one "${HELLO}" was received from each peer`,
+            trigger: "body",
+            run: () => {
+                const senders = getLogs("message")
+                    .filter((log) => isHello(log.text))
+                    .map((log) => deviceName(log.peer));
+                assertSameItems(senders, peers, `"${HELLO}" senders`);
+            },
+        },
     ];
 }
 
 /**
- * Waits for the announce of `peer` to be ignored, since this device is
- * already connected to it.
+ * Waits for each of `peers` to be heard from without an open channel, so that
+ * the broadcasts of this device go to it through the server.
  */
-export function waitAnnounceIgnored(peer, { timeout } = {}) {
-    return [
-        openTab("Logs"),
-        {
-            content: `Wait for the announce of ${peer} to be ignored`,
-            trigger: logSelector({
-                type: "signal",
-                text: "ignored announce: existing connection (connected)",
-            }),
-            timeout,
-        },
-    ];
+export function waitPeersUnreachable(peers) {
+    return peers.map((peer) =>
+        waitStep(`Wait for ${peer} to be reached through the server`, () =>
+            [...posmodel.configNetwork.unreachable].some((id) => deviceName(id) === peer)
+        )
+    );
+}
+
+function isHello(text) {
+    return text.startsWith(`received "${HELLO}"`);
 }
 
 /**
@@ -404,24 +334,15 @@ export function waitAnnounceIgnored(peer, { timeout } = {}) {
 function waitSignalingSent() {
     return {
         content: "Wait for the signaling messages being sent",
-        trigger: ".modal",
+        trigger: "body",
         run: () => Promise.allSettled(posmodel.configNetwork.pendingSignals ?? []),
     };
 }
 
-export function waitMessageFrom(peers, text, { timeout } = {}) {
-    return [
-        openTab("Logs"),
-        ...peers.map((peer) => ({
-            content: `Wait for the "${text}" of ${peer}`,
-            trigger: logSelector({
-                type: "message",
-                peer,
-                text: `received "${text}"`,
-            }),
-            timeout,
-        })),
-    ];
+export function waitMessageFrom(peers, text) {
+    return peers.map((peer) =>
+        waitLog(`Wait for the "${text}" of ${peer}`, peer, `received "${text}"`)
+    );
 }
 
 /**
@@ -430,55 +351,15 @@ export function waitMessageFrom(peers, text, { timeout } = {}) {
  */
 export function waitPeerLeft(peer, remaining) {
     return [
-        openTab("Peers"),
-        {
-            content: `Wait for ${peer} to be removed from the peers`,
-            trigger: `.modal:not(:has(.o_webrtc_peer[data-id^='${peer}.']))`,
-        },
-        ...remaining.map((other) => ({
-            content: `Check that ${other} is still connected`,
-            trigger: connectedPeerSelector(other),
-        })),
-        openTab("Logs"),
-        {
-            content: `Check that ${peer} was removed because it said it leaves`,
-            trigger: logSelector({ type: "peer", peer, text: "closed: left" }),
-        },
+        waitStep(`Wait for ${peer} to be removed from the peers`, () => !hasPeer(peer)),
+        ...remaining.map((other) =>
+            waitStep(`Check that ${other} is still connected`, () => isConnected(other))
+        ),
+        waitLog(`Check that ${peer} was removed because it said it leaves`, peer, "closed: left"),
     ];
 }
 
 // ----- Order notifications ----- //
-
-// Order ids of the snoozes handled by this device (see `recordSnoozes`)
-const handledSnoozes = [];
-// For each snooze relayed from another device: whether it excluded this device, reached over WebRTC
-const relayedSnoozes = [];
-
-/**
- * Records the snoozes this device handles, and the relayed ones it receives,
- * before it ignores them or not.
- */
-export function recordSnoozes() {
-    return {
-        content: "Record the snoozes received",
-        trigger: ".modal",
-        run: () => {
-            const { configNetwork: webrtc } = posmodel;
-            const handler = webrtc.messages.handlers.get("snooze");
-            webrtc.messages.handlers.set("snooze", (message, peerId) => {
-                handledSnoozes.push(message.orderId);
-                handler(message, peerId);
-            });
-            const receive = webrtc.relay.receive.bind(webrtc.relay);
-            webrtc.relay.receive = (payload) => {
-                if (payload.message.type === "snooze" && !webrtc.isOwnId(payload.sender)) {
-                    relayedSnoozes.push(payload.exclude.some((id) => webrtc.isOwnId(id)));
-                }
-                receive(payload);
-            };
-        },
-    };
-}
 
 function orderNotificationText(orderId) {
     return `New self order ${orderId}`;
@@ -492,7 +373,7 @@ export function showOrderNotification(orderId) {
     return [
         {
             content: `Show the notification of the order ${orderId}`,
-            trigger: ".modal",
+            trigger: "body",
             run: () =>
                 posmodel.deviceSync.displayNotification(
                     { id: orderId },
@@ -523,64 +404,17 @@ export function waitOrderNotificationClosed(orderId) {
     };
 }
 
-/**
- * Checks the snoozes handled by this device (order ids), and the relayed ones
- * it received (whether they excluded this device), since `recordSnoozes`.
- */
-export function checkSnoozes({ handled, relayedExcluded }) {
-    return {
-        content: "Check the snoozes received",
-        trigger: ".modal",
-        run: () => {
-            assertSameItems(handledSnoozes, handled, "Snoozes handled");
-            assertSameItems(
-                relayedSnoozes,
-                relayedExcluded,
-                "Relayed snoozes excluding this device"
-            );
-        },
-    };
-}
-
 // ----- Checks ----- //
 
-function checkPeers(peers) {
+export function checkPeers(peers) {
     return {
-        content: `Check that the peers are exactly ${peers.join(", ")}`,
-        trigger: ".modal",
+        content: `Check that the peers are exactly: ${peers.join(", ") || "none"}`,
+        trigger: "body",
         run: () => {
-            // Read from the plugin rather than from the popup, like `getLogs`.
             const ids = [...posmodel.configNetwork.peerStates().keys()].map(deviceName);
             assertSameItems(ids, peers, "Peers");
         },
     };
-}
-
-/**
- * Checks that the connection to `peer` was kept since the logs were cleared:
- * connected, never closed, no new "Hello".
- */
-export function checkConnectionKept(peer) {
-    return [
-        openTab("Peers"),
-        {
-            content: `Check that ${peer} is still connected`,
-            trigger: connectedPeerSelector(peer),
-        },
-        checkPeers([peer]),
-        openTab("Logs"),
-        {
-            content: `Check that the connection to ${peer} was neither closed nor replaced`,
-            trigger: ".modal",
-            run: () => {
-                const hellos = getLogs("message").filter((log) => log.text.includes(`"${HELLO}"`));
-                const texts = [...getLogs("peer"), ...hellos].map((log) => log.text);
-                if (texts.length) {
-                    throw new Error(`Connection to ${peer} not kept: ${JSON.stringify(texts)}`);
-                }
-            },
-        },
-    ];
 }
 
 /**
@@ -589,42 +423,20 @@ export function checkConnectionKept(peer) {
  */
 export function checkConnectionRestarted(peer, peerLogs) {
     return [
-        openTab("Peers"),
-        {
-            content: `Check that ${peer} is still connected`,
-            trigger: connectedPeerSelector(peer),
-        },
+        waitStep(`Check that ${peer} is still connected`, () => isConnected(peer)),
         checkPeers([peer]),
-        openTab("Logs"),
         {
             content: `Check that the connection to ${peer} was restarted, and kept`,
-            trigger: ".modal",
+            trigger: "body",
             run: () => {
                 const texts = getLogs("peer").map((log) => log.text);
                 assertSameItems(texts, peerLogs, "Peer logs");
-                const hellos = getLogs("message").filter((log) => log.text.includes(`"${HELLO}"`));
+                const hellos = getLogs("message").filter((log) => isHello(log.text));
                 const errors = getLogs("error");
                 if (hellos.length || errors.length) {
                     const unexpected = [...hellos, ...errors].map((log) => log.text);
                     throw new Error(`Unexpected logs: ${JSON.stringify(unexpected)}`);
                 }
-            },
-        },
-    ];
-}
-
-function checkOneHiFromEachPeer(peers) {
-    return [
-        openTab("Logs"),
-        {
-            content: 'Check that exactly one "Hi" was received from each peer',
-            trigger: logSelector({ type: "message" }),
-            run: () => {
-                const senders = getLogs("message")
-                    .map((log) => ({ ...log, peer: deviceName(log.peer) }))
-                    .filter((log) => log.text === 'received "Hi"')
-                    .map((log) => log.peer);
-                assertSameItems(senders, peers, '"Hi" senders');
             },
         },
     ];
@@ -640,10 +452,9 @@ const CANDIDATES_LOG = /^((sent|received) \d+ candidate\(s\)$|ignored candidates
 export function checkSignaling(expected) {
     return [
         waitSignalingSent(),
-        openTab("Logs"),
         {
             content: "Check the signaling messages",
-            trigger: expected.length ? logSelector({ type: "signal" }) : ".modal",
+            trigger: "body",
             run: () => {
                 const texts = getLogs("signal")
                     .filter((log) => !CANDIDATES_LOG.test(log.text))
@@ -658,29 +469,12 @@ export function checkSignaling(expected) {
  * Waits for candidates sent to and received from each of `peers`.
  */
 export function waitCandidates(peers) {
-    return [
-        openTab("Logs"),
-        ...peers.flatMap((peer) => [
-            {
-                content: `Wait for candidates sent to ${peer}`,
-                trigger: logSelector({
-                    type: "signal",
-                    peer,
-                    textStart: "sent ",
-                    textPart: " candidate(s)",
-                }),
-            },
-            {
-                content: `Wait for candidates received from ${peer}`,
-                trigger: logSelector({
-                    type: "signal",
-                    peer,
-                    textStart: "received ",
-                    textPart: " candidate(s)",
-                }),
-            },
-        ]),
-    ];
+    const isCandidates = (direction) => (text) =>
+        text.startsWith(`${direction} `) && text.endsWith(" candidate(s)");
+    return peers.flatMap((peer) => [
+        waitLog(`Wait for candidates sent to ${peer}`, peer, isCandidates("sent")),
+        waitLog(`Wait for candidates received from ${peer}`, peer, isCandidates("received")),
+    ]);
 }
 
 function assertSameItems(actual, expected, what) {
@@ -689,24 +483,4 @@ function assertSameItems(actual, expected, what) {
     if (sortedActual !== sortedExpected) {
         throw new Error(`${what}: expected ${sortedExpected}, got ${sortedActual}`);
     }
-}
-
-// ----- Tours ----- //
-
-/**
- * Steps of one device connecting to the others, then saying "Hi" after the
- * devices in `hiAfter`.
- *
- * @param {Object} params
- * @param {string[]} params.peers - names of the other devices
- * @param {string[]} params.hiAfter - names of the devices saying "Hi" before this one
- */
-export function connectAndSayHi({ peers, hiAfter }) {
-    return [
-        waitPeersConnected(peers),
-        waitMessageFrom(hiAfter, "Hi"),
-        broadcastHi(),
-        waitMessageFrom(peers, "Hi"),
-        checkOneHiFromEachPeer(peers),
-    ].flat();
 }

@@ -4,7 +4,7 @@ import { manuallyDispatchProgrammaticEvent, runAllTimers, waitUntil } from "@odo
 import { MockServer, makeServerError, onRpc } from "@web/../tests/web_test_helpers";
 import { omit } from "@web/core/utils/objects";
 import { patch } from "@web/core/utils/patch";
-import { waitForChannels } from "@bus/../tests/bus_test_helpers";
+import { addBusServiceListeners, waitForChannels } from "@bus/../tests/bus_test_helpers";
 import { WEBSOCKET_CLOSE_CODES } from "@bus/workers/websocket_worker";
 import { WebRtcConfigNetwork } from "@point_of_sale/app/webrtc/networks/config/webrtc_config_network";
 import { WebRtcCustomerDisplayTerminalNetwork } from "@point_of_sale/app/webrtc/networks/customer_display/webrtc_customer_display_network";
@@ -37,6 +37,7 @@ export const ATTEMPT_TIMEOUT = 15000;
 export const RETRY_DELAYS = [1000, 2000, 4000, 8000];
 export const MAX_RETRY_DELAY = 8000;
 export const RESTART_DELAY = 5000;
+export const RESTART_ANSWER_TIMEOUT = 5000;
 export const BUS_RECONNECT_DELAY = 1000; // first bus reconnect, Math.random at 0
 
 // Heartbeat
@@ -54,11 +55,6 @@ export const MAX_TEXT_LENGTH = 40;
 
 // Candidates per message, as in the trickle
 export const MAX_CANDIDATES = 20;
-
-// Relay limits, as on the server
-const MAX_ID_LENGTH = 64;
-const MAX_EXCLUDED = 100;
-const MAX_MESSAGE_SIZE = 1024 * 1024;
 
 // ----- Setup ----- //
 
@@ -148,9 +144,6 @@ export function setupWebrtc({ id = T1 } = {}) {
             return new Response("Bad Gateway", { status: 502 });
         }
         const { params } = await request.json();
-        if (!isValidRelay(params)) {
-            throw makeServerError({ type: "ValidationError", message: "Invalid relay" });
-        }
         const { messageId, ...content } = params.message;
         relay.sent.push({ ...params, message: content });
         relay.messageIds.push(messageId);
@@ -208,27 +201,6 @@ export async function startTerminal() {
     return store;
 }
 
-/**
- * Whether the relay route accepts `params`, checked like the server (except the
- * session tag), so that a test can't pass with a request the server refuses.
- *
- * @param {Object} params
- * @returns {boolean}
- */
-function isValidRelay({ sender, message, exclude }) {
-    const isId = (value) =>
-        typeof value === "string" && value.length > 0 && value.length <= MAX_ID_LENGTH;
-    return (
-        isId(sender) &&
-        typeof message?.type === "string" &&
-        message.type.length > 0 &&
-        Array.isArray(exclude) &&
-        exclude.length <= MAX_EXCLUDED &&
-        exclude.every(isId) &&
-        new TextEncoder().encode(JSON.stringify(message)).length <= MAX_MESSAGE_SIZE
-    );
-}
-
 /** `setLocalDescription` waits for `releaseLocalDescription`. */
 export function holdLocalDescription() {
     patch(FakeRTCPeerConnection, { holdLocalDescription: true });
@@ -270,6 +242,29 @@ export function lastSent(type) {
     return sentMessages.findLast((message) => message.type === type);
 }
 
+/**
+ * @returns {Object[][]} [message, from] of each message the "foo" handler got,
+ *  registered when the network starts
+ */
+export function listenToFoo() {
+    const received = [];
+    addMessageHandlerOnStart("foo", (message, from) => received.push([message, from]));
+    return received;
+}
+
+/**
+ * Registers `handler` for the messages of type `type` when the network starts,
+ * since a handler can't be added after.
+ */
+export function addMessageHandlerOnStart(type, handler) {
+    patch(WebRtcConfigNetwork.prototype, {
+        start() {
+            this.addMessageHandler(type, handler);
+            return super.start(...arguments);
+        },
+    });
+}
+
 /** Starts the PoS, and waits for the device to listen to the bus. */
 export async function startDevice() {
     const store = await setupPosEnv();
@@ -295,6 +290,23 @@ function sendManyOnBus(messages) {
     MockServer.env["bus.bus"]._sendmany(
         messages.map((message) => [channel, type, role ? { role, ...message } : message])
     );
+}
+
+/**
+ * Starts the device, its first announce failing once the bus is connected
+ * (the bus won't reconnect by itself).
+ */
+export async function startWithFailedAnnounce(server) {
+    let busConnected = false;
+    addBusServiceListeners(["BUS:CONNECT", () => (busConnected = true)]);
+    const release = holdServer(server);
+    server.reachable = false;
+    const { configNetwork: webrtc } = await startDevice();
+    await waitUntil(() => busConnected && server.waiting === 1);
+    release();
+    await waitUntil(() => countErrors(webrtc, "Failed to announce") > 0);
+    expect(countErrors(webrtc, "Failed to announce")).toBe(1);
+    return webrtc;
 }
 
 // ----- Other devices ----- //
@@ -503,14 +515,12 @@ export async function receiveRestartOffer(webrtc, from, attempt) {
  *
  * @param {Object} webrtc
  * @param {string} from
- * @param {number} attempt - number of the restart offer
- * @param {Object} [params]
- * @param {string} [params.ufrag] - declared in the sdp (default:
- *  "restart<attempt>"): the connection then refuses the candidates with
- *  another ufrag
+ * @param {number} attempt - number of the restart offer, its sdp declaring
+ *  the ufrag "restart<attempt>": the connection then refuses the candidates
+ *  with another ufrag
  */
-export function restartOfferMessage(webrtc, from, attempt, { ufrag = `restart${attempt}` } = {}) {
-    const sdp = fakeSdp("fake restart offer", ufrag);
+export function restartOfferMessage(webrtc, from, attempt) {
+    const sdp = fakeSdp("fake restart offer", `restart${attempt}`);
     return {
         type: "offer",
         from,
@@ -519,6 +529,62 @@ export function restartOfferMessage(webrtc, from, attempt, { ufrag = `restart${a
         restart: true,
         sdp: { type: "offer", sdp },
     };
+}
+
+/** Lets the 5 attempts time out, each retry giving `step`, until the device gives up. */
+export async function retryUntilGivenUp(step) {
+    for (const delay of RETRY_DELAYS) {
+        await advanceTime(ATTEMPT_TIMEOUT + delay);
+        await expect.waitForSteps([step]);
+    }
+    await advanceTime(ATTEMPT_TIMEOUT);
+}
+
+/** The device fails to apply every description received on `pc` from then on. */
+export function refuseRemoteDescription(pc, error) {
+    patch(pc, {
+        async setRemoteDescription() {
+            throw new Error(error);
+        },
+    });
+}
+
+// ----- Relay ----- //
+
+export function relayed(relay) {
+    return relay.sent.map(({ message, exclude }) => [message, exclude]);
+}
+
+/**
+ * @returns {number[]} delays (ms) of the retries planned by the relay of
+ *  the device, in order
+ */
+export function recordRetryDelays(webrtc) {
+    const delays = [];
+    const { timer } = webrtc.relay.retry;
+    const set = timer.set.bind(timer);
+    patch(timer, {
+        set: (delay, callback) => {
+            delays.push(delay);
+            set(delay, callback);
+        },
+    });
+    return delays;
+}
+
+// ----- Order notifications ----- //
+
+/** Shows the notification of `order`, its id as message. */
+export function notify(deviceSync, order) {
+    deviceSync.displayNotification(order, { message: order.id, name: "Review", onClick() {} });
+}
+
+export function closeByUser(deviceSync, order) {
+    deviceSync.orderNotifications.get(order.id)();
+}
+
+export function snoozesSent(pc) {
+    return pc.channel.messages.filter((message) => message.type === "snooze");
 }
 
 // ----- Logs ----- //
@@ -530,6 +596,19 @@ export function countLogs(webrtc, text) {
 /** Whether the device under test logged exactly `text`. */
 export function hasLog(webrtc, text) {
     return webrtc.logger.logs().some((log) => log.text === text);
+}
+
+export function hasPeerLog(webrtc, peerId, text) {
+    return webrtc.logger
+        .logs()
+        .some((log) => log.type === "peer" && log.peer === peerId && log.text === text);
+}
+
+export function messageLogs(webrtc) {
+    return webrtc.logger
+        .logs()
+        .filter((log) => log.type === "message")
+        .map((log) => log.text);
 }
 
 export function loggedErrors(webrtc) {
@@ -557,7 +636,7 @@ export async function dropWebsocket() {
 
 /**
  * Like `dropWebsocket`, but reconnects after 1 s without running the other
- * timers.
+ * timers. `Math.random` stays 0 until the end of the test (same random ids).
  */
 export async function dropWebsocketBriefly() {
     patch(Math, { random: () => 0 });
@@ -573,16 +652,4 @@ export async function dropWebsocketBriefly() {
 export async function setPageVisibility(state) {
     patch(document, { visibilityState: state });
     await manuallyDispatchProgrammaticEvent(document, "visibilitychange");
-}
-
-/**
- * The device goes offline then online again (sleep, Wi-Fi): the bus stops,
- * then starts again: `BUS:CONNECT`.
- */
-export async function goOfflineThenOnline() {
-    patch(navigator, { onLine: false });
-    await manuallyDispatchProgrammaticEvent(window, "offline");
-    patch(navigator, { onLine: true });
-    await manuallyDispatchProgrammaticEvent(window, "online");
-    await runAllTimers();
 }

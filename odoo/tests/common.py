@@ -2454,6 +2454,9 @@ which leads to stray network requests and inconsistencies."""
         if res.get('subtype') == 'error':
             raise ChromeBrowserException("Running code returned an error: %s" % res)
 
+    def _has_failed(self):
+        return self._result.done() and not self._result.cancelled() and self._result.exception() is not None
+
     def _wait_result(self, timeout):
         """ Wait for the success signal (or a failure) of the code run by `_run_code`. """
         err = ChromeBrowserException("failed")
@@ -3329,10 +3332,6 @@ class HttpCase(TransactionCase):
                     watch=watch, debug=debug, cpu_throttling=cpu_throttling,
                 )
 
-            def has_failed(browser):
-                result = browser._result
-                return result.done() and not result.cancelled() and result.exception() is not None
-
             deadline = time.time() + timeout * max(browser.throttling_factor for browser in browsers)
             errors = []
             for browser, tour, code in zip(browsers, tours, codes):
@@ -3347,9 +3346,9 @@ class HttpCase(TransactionCase):
                     timeout=max(deadline - time.time(), 0),
                     return_when=concurrent.futures.FIRST_EXCEPTION,
                 )
-                any_failed = any(has_failed(browser) for browser in browsers)
+                any_failed = any(browser._has_failed() for browser in browsers)
                 for browser, tour in zip(browsers, tours):
-                    if any_failed and not has_failed(browser):
+                    if any_failed and not browser._has_failed():
                         # Probably stuck waiting for a failed tour: only keep what it shows.
                         browser.take_screenshot()
                         browser.screencaster.save()

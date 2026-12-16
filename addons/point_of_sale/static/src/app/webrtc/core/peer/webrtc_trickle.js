@@ -37,12 +37,12 @@ export class WebRtcTrickle {
             sdpMLineIndex: candidate.sdpMLineIndex ?? null,
             usernameFragment: candidate.usernameFragment ?? null,
         };
-        if (this.trickling) {
-            if (this.isCurrentCandidate(init)) {
-                this.onCandidates([init]);
-            }
-        } else {
+        if (!this.trickling) {
             this.pendingCandidates.push(init);
+            return;
+        }
+        if (this.isCurrentCandidate(init)) {
+            this.onCandidates([init]);
         }
     }
 

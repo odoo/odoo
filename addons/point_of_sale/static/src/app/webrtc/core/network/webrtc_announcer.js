@@ -13,7 +13,7 @@ export class WebRtcAnnouncer {
      * @param {Object} params
      * @param {(message: Object) => Promise<void>} params.signal - sends a
      *  signaling message through the server
-     * @param {import("./logs/webrtc_logger").WebRtcLogger} params.logger
+     * @param {import("@point_of_sale/app/webrtc/logs/webrtc_logger").WebRtcLogger} params.logger
      */
     constructor({ signal, logger }) {
         Object.assign(this, { signal, logger });

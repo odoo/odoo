@@ -1564,6 +1564,24 @@ class PosConfig(models.Model):
         return isinstance(value, str) and 0 < len(value) <= WEBRTC_MAX_ID_LENGTH
 
     @api.model
+    def _is_webrtc_attempt(self, value):
+        # A bool is an int in python.
+        return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
+    @api.model
+    def _is_webrtc_candidate(self, value):
+        return (
+            isinstance(value, dict) and set(value) == WEBRTC_CANDIDATE_KEYS  # no missing or extra key
+            and isinstance(value["candidate"], str) and value["candidate"]  # non-empty candidate
+            and (value["sdpMid"] is None or isinstance(value["sdpMid"], str))  # valid media id
+            and (value["sdpMLineIndex"] is None or (
+                isinstance(value["sdpMLineIndex"], int) and not isinstance(value["sdpMLineIndex"], bool)
+                and value["sdpMLineIndex"] >= 0
+            ))  # valid media index
+            and (value["usernameFragment"] is None or isinstance(value["usernameFragment"], str))  # valid ICE username
+        )
+
+    @api.model
     def _get_webrtc_session_tag(self, sid):
         """ The tag ending the WebRTC device ids of the session `sid`, stable across rotations. """
         return tools.hmac(self.env(su=True), "pos-webrtc-session", sid[:STORED_SESSION_BYTES])[:16]
@@ -1571,21 +1589,6 @@ class PosConfig(models.Model):
     @api.model
     def _is_valid_webrtc_signal(self, message):
         """ Whether `message` is a valid signaling message: it is relayed as is to the devices. """
-        def is_int(value):
-            return isinstance(value, int) and not isinstance(value, bool)  # a bool is an int in python
-
-        def is_attempt(value):
-            return is_int(value) and value > 0
-
-        def is_candidate(value):
-            return (
-                isinstance(value, dict) and set(value) == WEBRTC_CANDIDATE_KEYS  # no missing or extra key
-                and isinstance(value["candidate"], str) and value["candidate"]  # non-empty candidate
-                and (value["sdpMid"] is None or isinstance(value["sdpMid"], str))  # valid media id
-                and (value["sdpMLineIndex"] is None or (is_int(value["sdpMLineIndex"]) and value["sdpMLineIndex"] >= 0))  # valid media index
-                and (value["usernameFragment"] is None or isinstance(value["usernameFragment"], str))  # valid ICE username
-            )
-
         if not isinstance(message, dict) or not self._is_webrtc_device_id(message.get("from")):  # invalid structure or sender
             return False
 
@@ -1601,7 +1604,7 @@ class PosConfig(models.Model):
                 keys.add("restart")
             sdp = message.get("sdp")
             if (
-                not is_attempt(message.get("attempt"))  # invalid attempt number
+                not self._is_webrtc_attempt(message.get("attempt"))  # invalid attempt number
                 or not isinstance(sdp, dict) or set(sdp) != {"type", "sdp"}  # invalid sdp structure
                 or sdp["type"] != message["type"] or not isinstance(sdp["sdp"], str)  # invalid sdp content
             ):
@@ -1610,9 +1613,9 @@ class PosConfig(models.Model):
             keys = {"type", "from", "to", "attempt", "candidates"}
             candidates = message.get("candidates")
             if (
-                not is_attempt(message.get("attempt"))  # invalid attempt number
+                not self._is_webrtc_attempt(message.get("attempt"))  # invalid attempt number
                 or not isinstance(candidates, list) or not 0 < len(candidates) <= WEBRTC_MAX_CANDIDATES  # invalid candidates list
-                or not all(is_candidate(candidate) for candidate in candidates)  # invalid candidate
+                or not all(self._is_webrtc_candidate(candidate) for candidate in candidates)  # invalid candidate
             ):
                 return False
         else:  # unknown type

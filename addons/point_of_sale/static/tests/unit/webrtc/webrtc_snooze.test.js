@@ -3,14 +3,19 @@ import { waitUntil } from "@odoo/hoot-dom";
 import { advanceTime } from "@odoo/hoot-mock";
 import { patch } from "@web/core/utils/patch";
 import { definePosModels } from "../data/generate_model_definitions";
+import { fakeNotifications } from "./webrtc_fakes";
 import {
     MARGIN,
     T2,
+    closeByUser,
     connectTo,
     hearFrom,
     loggedErrors,
+    notify,
     receiveRelay,
+    relayed,
     setupWebrtc,
+    snoozesSent,
     startDevice,
 } from "./webrtc_test_utils";
 
@@ -30,47 +35,6 @@ const SNOOZED_ORDER_DELAY = 5 * 60 * 1000;
 // Relayed after the checked messages: once it is, they would have been.
 const DONE = { type: "log", text: "Done" };
 
-/**
- * Replaces the sound and the notifications of the device synchronisation by
- * fakes. Like the real service, closing a notification calls its `onClose`.
- *
- * @param {Object} deviceSync
- * @returns {{ open: Set<number>, playing: string|null, stopped: string[] }}
- *  ids of the orders with an open notification, sound playing, sounds stopped
- */
-function fakeNotifications(deviceSync) {
-    const state = { open: new Set(), playing: null, stopped: [] };
-    patch(deviceSync, {
-        sound: {
-            play: (sound) => (state.playing = sound),
-            stop: (sound) => {
-                state.stopped.push(sound);
-                state.playing = null;
-            },
-        },
-        notification: {
-            add: (orderId, options) => {
-                state.open.add(orderId);
-                return () => state.open.delete(orderId) && options.onClose?.();
-            },
-        },
-    });
-    return state;
-}
-
-/** Shows the notification of `order`, its id as message. */
-function notify(deviceSync, order) {
-    deviceSync.displayNotification(order, { message: order.id, name: "Review", onClick() {} });
-}
-
-function closeByUser(deviceSync, order) {
-    deviceSync.orderNotifications.get(order.id)();
-}
-
-function snoozesSent(pc) {
-    return pc.channel.messages.filter((message) => message.type === "snooze");
-}
-
 describe("order notifications", () => {
     test("snoozes a notification closed by the user on the other devices", async () => {
         const { relay } = setupWebrtc();
@@ -87,9 +51,10 @@ describe("order notifications", () => {
         const snooze = { type: "snooze", orderId: ORDER.id };
         expect(snoozesSent(pc)).toEqual([snooze]);
         await waitUntil(() => relay.sent.length);
-        expect(relay.sent.map(({ message, exclude }) => [message, exclude])).toEqual([
-            [snooze, [T2]],
-        ]);
+        expect(relayed(relay)).toEqual([[snooze, [T2]]]);
+        // Only a snooze from another device is remembered: a change of the order notifies again.
+        notify(deviceSync, ORDER);
+        expect([...state.open]).toEqual([ORDER.id]);
         expect(loggedErrors(webrtc)).toEqual([]);
     });
 
@@ -116,23 +81,6 @@ describe("order notifications", () => {
         expect(loggedErrors(webrtc)).toEqual([]);
     });
 
-    test("ignores the snooze of an order without notification on this device", async () => {
-        // E.g. already closed here, or never shown.
-        setupWebrtc();
-        const { deviceSync, configNetwork: webrtc } = await startDevice();
-        await expect.waitForSteps(["announce to all"]);
-        const state = fakeNotifications(deviceSync);
-        notify(deviceSync, ORDER);
-        await receiveRelay(webrtc, {
-            sender: T2,
-            message: { type: "snooze", orderId: OTHER_ORDER.id },
-        });
-        expect([...state.open]).toEqual([ORDER.id]);
-        expect(state.playing).toBe("order-receive-tone");
-        expect(state.stopped).toEqual([]);
-        expect(loggedErrors(webrtc)).toEqual([]);
-    });
-
     test("ignores a snooze without a valid order id", async () => {
         setupWebrtc();
         const { deviceSync, configNetwork: webrtc } = await startDevice();
@@ -147,18 +95,24 @@ describe("order notifications", () => {
         expect(loggedErrors(webrtc)).toEqual([]);
     });
 
-    test("skips once an order snoozed on another device before it notified here", async () => {
-        // The snooze came before this device synced the order.
+    test("skips once an order snoozed on another device before it notified here, without touching the other notifications", async () => {
+        // The snooze came before this device synced the order, or after it was closed here.
         setupWebrtc();
         const { deviceSync, configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         const state = fakeNotifications(deviceSync);
-        await receiveRelay(webrtc, { sender: T2, message: { type: "snooze", orderId: ORDER.id } });
-        notify(deviceSync, ORDER);
-        expect([...state.open]).toEqual([]);
-        expect(state.playing).toBe(null);
+        const snooze = { type: "snooze", orderId: ORDER.id };
+        await receiveRelay(webrtc, { sender: T2, message: snooze });
         // The other orders still notify.
         notify(deviceSync, OTHER_ORDER);
+        expect([...state.open]).toEqual([OTHER_ORDER.id]);
+        // Snoozed again: the other notification stays open, with its sound.
+        await receiveRelay(webrtc, { sender: T2, message: snooze });
+        expect([...state.open]).toEqual([OTHER_ORDER.id]);
+        expect(state.playing).toBe("order-receive-tone");
+        expect(state.stopped).toEqual([]);
+        // The order notifies: skipped.
+        notify(deviceSync, ORDER);
         expect([...state.open]).toEqual([OTHER_ORDER.id]);
         // Skipped once: a change of the order notifies again.
         notify(deviceSync, ORDER);
@@ -166,42 +120,24 @@ describe("order notifications", () => {
         expect(loggedErrors(webrtc)).toEqual([]);
     });
 
-    test("forgets a snooze still unused 5 minutes after it", async () => {
+    test("forgets a snooze still unused 5 minutes after the last one of the order", async () => {
         // E.g. a second snooze of an order already closed here.
         setupWebrtc();
         const { deviceSync, configNetwork: webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);
         const state = fakeNotifications(deviceSync);
-        await receiveRelay(webrtc, { sender: T2, message: { type: "snooze", orderId: ORDER.id } });
-        await advanceTime(SNOOZED_ORDER_DELAY);
-        notify(deviceSync, ORDER);
-        expect([...state.open]).toEqual([ORDER.id]);
-    });
-
-    test("counts the 5 minutes from the last snooze of an order", async () => {
-        setupWebrtc();
-        const { deviceSync, configNetwork: webrtc } = await startDevice();
-        await expect.waitForSteps(["announce to all"]);
-        const state = fakeNotifications(deviceSync);
         const snooze = { type: "snooze", orderId: ORDER.id };
+        // Snoozed again before the 5 minutes: still skipped 5 minutes after the first one.
         await receiveRelay(webrtc, { sender: T2, message: snooze });
         await advanceTime(SNOOZED_ORDER_DELAY - MARGIN);
         await receiveRelay(webrtc, { sender: T2, message: snooze });
         await advanceTime(MARGIN);
         notify(deviceSync, ORDER);
         expect([...state.open]).toEqual([]);
-    });
-
-    test("notifies again an order whose notification the user closed here", async () => {
-        // Only a snooze from another device is remembered.
-        setupWebrtc();
-        const { deviceSync, configNetwork: webrtc } = await startDevice();
-        await expect.waitForSteps(["announce to all"]);
-        const state = fakeNotifications(deviceSync);
-        notify(deviceSync, ORDER);
-        closeByUser(deviceSync, ORDER);
+        // Snoozed, unused for 5 minutes: forgotten, the order notifies.
+        await receiveRelay(webrtc, { sender: T2, message: snooze });
+        await advanceTime(SNOOZED_ORDER_DELAY);
         notify(deviceSync, ORDER);
         expect([...state.open]).toEqual([ORDER.id]);
-        expect(loggedErrors(webrtc)).toEqual([]);
     });
 });

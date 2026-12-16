@@ -7,7 +7,7 @@ const ICE_SERVERS = [{ urls: ["stun:stun1.l.google.com:19302", "stun:stun2.l.goo
 
 /**
  * One connection to another device: its RTCPeerConnection, data channel and
- * heartbeat. Reports its events to the plugin, which decides what to do.
+ * heartbeat. Reports its events to the network, which decides what to do.
  */
 export class WebRtcPeer {
     closed = false;
@@ -141,7 +141,7 @@ export class WebRtcPeer {
 
     /**
      * Uses `channel` to talk to the other device: starts the heartbeat once
-     * open, and passes the received messages to the plugin.
+     * open, and passes the received messages to the network.
      *
      * @param {RTCDataChannel} channel
      */
@@ -157,7 +157,7 @@ export class WebRtcPeer {
     }
 
     /**
-     * Called when `channel` opens: tells the plugin and starts the heartbeat.
+     * Called when `channel` opens: tells the network and starts the heartbeat.
      *
      * @param {RTCDataChannel} channel
      */
@@ -169,7 +169,7 @@ export class WebRtcPeer {
 
     /**
      * Handles the data received on `channel`: answers the heartbeat, passes
-     * the other valid messages to the plugin.
+     * the other valid messages to the network.
      *
      * @param {RTCDataChannel} channel
      * @param {string} data
@@ -252,15 +252,11 @@ export class WebRtcPeer {
      * reconnect.
      */
     sendBye() {
-        try {
-            this.channel.send(JSON.stringify({ type: "bye" }));
-        } catch (error) {
-            this.logger.logError("Failed to say bye", error, this.id);
-        }
+        this.send({ type: "bye" });
     }
 
     /**
-     * Closes the connection for good, without reporting it to the plugin.
+     * Closes the connection for good, without reporting it to the network.
      */
     close() {
         this.closed = true;

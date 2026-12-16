@@ -27,30 +27,7 @@ test("customer display QR popup shows QR dialog from UI button", async () => {
     expect(qrImage.getAttribute("src").includes("data:image")).toBe(true);
 });
 
-test("customer display renders selected line, notes and total", async () => {
-    const [store] = await setupCustomerDisplay();
-    await store.addLineToCurrentOrder({
-        product_tmpl_id: 5,
-        customer_note: "No onions",
-        note: '[{"text":"VIP","colorIndex":2}]',
-    });
-
-    await Assert.hasOrderLine({ productName: "TEST", price: "115.00", withClass: ".selected" });
-    await Assert.hasOrderlineCount(1);
-
-    expect(".customer-note").toHaveText("No onions");
-    expect(".internal-note-container").toHaveText("VIP");
-    Assert.hasTotal({ total: "115.00", subtotal: "100.00", taxes: "15.00" });
-});
-
-test("customer display screen saver", async () => {
-    mockDate("2021-02-10 00:00:00");
-    const [store] = await setupCustomerDisplay();
-    store.navigate("SaverScreen");
-    await Assert.checkScreenSaver();
-    expect(queryOne(".timer-date-container")).toHaveText("Wednesday\nFebruary, 10, 2021");
-});
-
+test.tags("desktop");
 test("customer display drops a payload older than the last one it applied", async () => {
     await setupPosEnv();
     const { customerDisplay: display } = await mountWithCleanup(CustomerDisplay);
@@ -73,6 +50,30 @@ test("customer display drops a payload older than the last one it applied", asyn
 
     receive({ clearData: true }, 2, "terminal2");
     expect(display.data()).toEqual({});
+});
+
+test("customer display renders selected line, notes and total", async () => {
+    const [store] = await setupCustomerDisplay();
+    await store.addLineToCurrentOrder({
+        product_tmpl_id: 5,
+        customer_note: "No onions",
+        note: '[{"text":"VIP","colorIndex":2}]',
+    });
+
+    await Assert.hasOrderLine({ productName: "TEST", price: "115.00", withClass: ".selected" });
+    await Assert.hasOrderlineCount(1);
+
+    expect(".customer-note").toHaveText("No onions");
+    expect(".internal-note-container").toHaveText("VIP");
+    Assert.hasTotal({ total: "115.00", subtotal: "100.00", taxes: "15.00" });
+});
+
+test("customer display screen saver", async () => {
+    mockDate("2021-02-10 00:00:00");
+    const [store] = await setupCustomerDisplay();
+    store.navigate("SaverScreen");
+    await Assert.checkScreenSaver();
+    expect(queryOne(".timer-date-container")).toHaveText("Wednesday\nFebruary, 10, 2021");
 });
 
 test("CustomerDisplayTour: full customer display flow with products and payments", async () => {

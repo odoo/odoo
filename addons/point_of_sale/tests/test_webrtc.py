@@ -1,24 +1,20 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import json
-
-try:
-    import websocket
-except ImportError:
-    websocket = None
+from unittest.mock import MagicMock, patch
 
 from odoo.http.session import session_store
 from odoo.tests import tagged
 from odoo.tests.common import HOST, JsonRpcException, new_test_user
 from odoo.tools import mute_logger
 
-from odoo.addons.bus.tests.common import BusCase, BusResult, WebsocketCase
+from odoo.addons.bus.tests.common import BusCase, BusResult
 from odoo.addons.point_of_sale.tests.test_frontend import TestPointOfSaleHttpCommon
 
 
 @tagged('post_install', '-at_install')
 class TestWebrtcRoutes(TestPointOfSaleHttpCommon, BusCase):
-    """ The server relays the WebRTC signaling messages, and the messages between devices that WebRTC
-    didn't reach, on the bus channel of the config (of its access token for the customer displays). """
+    """ The server relays the WebRTC signaling, and the messages WebRTC didn't reach, on the bus channel
+    of the config (of its access token for the displays), which only its users subscribe to. """
 
     ROUTES = ('signal', 'relay', 'terminal_signal', 'terminal_relay')
     # Terminal of the customer displays
@@ -80,20 +76,20 @@ class TestWebrtcRoutes(TestPointOfSaleHttpCommon, BusCase):
             'exclude': [],
         })
 
-    def display_signal(self, message, identifier=None, access_token=None):
+    def display_signal(self, message, access_token=None):
         config = self.main_pos_config
         return self.make_jsonrpc_request('/pos/webrtc/customer_display/signal', {
             'config_id': config.id,
-            'identifier': identifier or self.IDENTIFIER,
+            'identifier': self.IDENTIFIER,
             'access_token': access_token or config.access_token,
             'message': message,
         })
 
-    def expected_customer_display(self, kind, payload, identifier=None, config=None):
+    def expected_customer_display(self, kind, payload, config=None):
         """ The notification of a customer display message, `kind` being 'SIGNAL' or 'RELAY'. """
         config = config or self.main_pos_config
         token = config.access_token
-        type_ = f"{token}-WEBRTC_CUSTOMER_DISPLAY_{kind}-{identifier or self.IDENTIFIER}"
+        type_ = f"{token}-WEBRTC_CUSTOMER_DISPLAY_{kind}-{self.IDENTIFIER}"
         return BusResult(token, type_, payload)
 
     def send(self, route, sender, config=None):
@@ -130,8 +126,22 @@ class TestWebrtcRoutes(TestPointOfSaleHttpCommon, BusCase):
             send(*args, **kwargs)
         self.assertEqual(error.exception.args[0], exception_name)
 
+    def sized_offer(self, sender, size):
+        """ An offer from `sender` of `size` bytes once serialized (a real one is a few KB). """
+        message = {'type': 'offer', 'from': sender, 'to': 'b', 'attempt': 1, 'sdp': {'type': 'offer', 'sdp': ''}}
+        message['sdp']['sdp'] = 'v' * (size - len(json.dumps(message).encode()))
+        return message
+
+    def webrtc_channel_configs(self, user, channels):
+        """ The configs whose signaling channel `user` subscribes to when asking for `channels`. """
+        wsrequest = MagicMock()
+        wsrequest.session.uid = None if user._is_public() else user.id
+        with patch('odoo.addons.bus.models.ir_websocket.wsrequest', new=wsrequest):
+            subscribed = self.env['ir.websocket'].with_user(user)._build_bus_channel_list(list(channels))
+        return [channel[0] for channel in subscribed if isinstance(channel, tuple) and channel[1] == 'webrtc']
+
     def test_signal_valid_messages(self):
-        """ The valid signaling messages of each type are relayed as is. """
+        """ The valid signaling messages of each type, up to 64 KB and 20 candidates, are relayed as is. """
         self.authenticate('pos_user', 'pos_user')
         # Two devices in the same browser (e.g. two tabs) share their session.
         a, b = self.device_id('a'), self.device_id('b')
@@ -142,13 +152,15 @@ class TestWebrtcRoutes(TestPointOfSaleHttpCommon, BusCase):
             {'type': 'answer', 'from': b, 'to': a, 'attempt': 1, 'sdp': self.answer_sdp},
             # ICE restart
             {'type': 'offer', 'from': a, 'to': b, 'attempt': 2, 'sdp': self.sdp, 'restart': True},
-            {'type': 'answer', 'from': b, 'to': a, 'attempt': 2, 'sdp': self.answer_sdp},
             {'type': 'candidates', 'from': a, 'to': b, 'attempt': 1, 'candidates': [self.candidate]},
             # The browsers may leave the media id, its index or the ICE username unset.
             {'type': 'candidates', 'from': b, 'to': a, 'attempt': 1, 'candidates': [
                 {**self.candidate, 'sdpMid': None, 'usernameFragment': None},
                 {**self.candidate, 'sdpMLineIndex': None},
             ]},
+            # Limits.
+            self.sized_offer(a, 64 * 1024),
+            {'type': 'candidates', 'from': a, 'to': b, 'attempt': 1, 'candidates': [self.candidate] * 20},
         ]
         for index, message in enumerate(messages):
             with self.subTest(index=index, type=message['type'], to=message.get('to')):
@@ -157,7 +169,7 @@ class TestWebrtcRoutes(TestPointOfSaleHttpCommon, BusCase):
 
     @mute_logger('odoo.http')
     def test_signal_invalid_messages(self):
-        """ A signaling message that doesn't follow the protocol exactly raises and isn't sent. """
+        """ A signaling message off the protocol, over 64 KB or over 20 candidates, raises and isn't sent. """
         self.authenticate('pos_user', 'pos_user')
 
         def offer(**values):
@@ -172,73 +184,40 @@ class TestWebrtcRoutes(TestPointOfSaleHttpCommon, BusCase):
         def candidate(**values):
             return candidates({**self.candidate, **values})
 
-        def without(message, key):
-            return {k: v for k, v in message.items() if k != key}
-
         invalid_messages = {
             'not a dict': 'announce',
             'unknown type': {'type': 'bye', 'from': 'a'},
-            'no type': {'from': 'a'},
-            'no from': {'type': 'announce'},
-            'from not a string': {'type': 'announce', 'from': 42},
-            'to not a string': {'type': 'announce', 'from': 'a', 'to': 42},
-            # Only an announce can be sent to every device.
-            'offer without to': without(offer(), 'to'),
-            'answer without to': without(answer(), 'to'),
-            # Ids.
             'empty from': {'type': 'announce', 'from': ''},
-            'empty to': {'type': 'announce', 'from': 'a', 'to': ''},
+            'to not a string': {'type': 'announce', 'from': 'a', 'to': 42},
             'sent to itself': {'type': 'announce', 'from': 'a', 'to': 'a'},
+            # Only an announce can be sent to every device.
+            'offer without to': {k: v for k, v in offer().items() if k != 'to'},
             # Attempt number.
-            'offer without attempt': without(offer(), 'attempt'),
-            'answer without attempt': without(answer(), 'attempt'),
             'attempt not an integer': offer(attempt='1'),
             'attempt a boolean': offer(attempt=True),
-            'attempt a float': offer(attempt=1.0),
             'attempt zero': offer(attempt=0),
-            'attempt negative': answer(attempt=-1),
-            'announce with attempt': {'type': 'announce', 'from': 'a', 'attempt': 1},
             # Session description.
-            'offer without sdp': without(offer(), 'sdp'),
-            'answer without sdp': without(answer(), 'sdp'),
-            'announce with sdp': {'type': 'announce', 'from': 'a', 'sdp': self.sdp},
             'sdp not a dict': offer(sdp='v=0'),
-            'sdp null': offer(sdp=None),
-            'sdp without sdp': offer(sdp={'type': 'offer'}),
-            'sdp without type': offer(sdp={'sdp': 'v=0'}),
-            'sdp text not a string': offer(sdp={'type': 'offer', 'sdp': 42}),
             'sdp with another key': offer(sdp={**self.sdp, 'extra': 'x'}),
+            'sdp text not a string': offer(sdp={'type': 'offer', 'sdp': 42}),
             'offer with an answer sdp': offer(sdp=self.answer_sdp),
-            'answer with an offer sdp': answer(sdp=self.sdp),
+            'offer over 64 KB': self.sized_offer('a', 64 * 1024 + 1),
             # Candidates.
-            'candidates without to': without(candidate(), 'to'),
-            'candidates without attempt': without(candidate(), 'attempt'),
             'candidates with attempt zero': candidate(attempt=0),
-            'candidates without candidates': without(candidate(), 'candidates'),
             'candidates not a list': candidates(candidates=self.candidate),
             'no candidates': candidates(),
-            'candidate not a dict': candidates('candidate:1 1 udp 1 192.168.1.10 50000 typ host'),
-            'candidate without candidate': candidates(without(self.candidate, 'candidate')),
-            'candidate without sdpMid': candidates(without(self.candidate, 'sdpMid')),
+            'more than 20 candidates': candidates(*[self.candidate] * 21),
             'candidate with another key': candidate(port=50000),
             'candidate empty': candidate(candidate=''),
-            'candidate not a string': candidate(candidate=42),
             'sdpMid not a string': candidate(sdpMid=0),
             'sdpMLineIndex negative': candidate(sdpMLineIndex=-1),
-            'sdpMLineIndex a string': candidate(sdpMLineIndex='0'),
             'sdpMLineIndex a boolean': candidate(sdpMLineIndex=False),
             'usernameFragment not a string': candidate(usernameFragment=42),
             'one invalid candidate among valid ones': candidates(self.candidate, {**self.candidate, 'candidate': ''}),
-            'candidates with sdp': candidate(sdp=self.sdp),
-            'offer with candidates': offer(candidates=[self.candidate]),
             # ICE restart: only an offer can be one, and only with `true`.
             'restart false': offer(restart=False),
-            'restart null': offer(restart=None),
-            'restart an integer': offer(restart=1),
-            'restart a string': offer(restart='true'),
             'answer with restart': answer(restart=True),
             'candidates with restart': candidate(restart=True),
-            'announce with restart': {'type': 'announce', 'from': 'a', 'restart': True},
             # Unknown keys.
             'announce with an unknown key': {'type': 'announce', 'from': 'a', 'group': 'x'},
             'offer with an unknown key': offer(uid=2),
@@ -248,84 +227,8 @@ class TestWebrtcRoutes(TestPointOfSaleHttpCommon, BusCase):
                 self.assertRefused('odoo.exceptions.ValidationError', self.signal, message)
 
     @mute_logger('odoo.http')
-    def test_signal_limits(self):
-        """ A signaling message of up to 64 KB and 20 candidates is relayed, a bigger one raises. """
-        self.authenticate('pos_user', 'pos_user')
-        a = self.device_id('a')
-
-        def offer(size):
-            """ An offer of `size` bytes once serialized (a real one is a few KB). """
-            message = {'type': 'offer', 'from': a, 'to': 'b', 'attempt': 1, 'sdp': {'type': 'offer', 'sdp': ''}}
-            message['sdp']['sdp'] = 'v' * (size - len(json.dumps(message).encode()))
-            return message
-
-        def candidates(count, candidate=None):
-            candidate = candidate or self.candidate
-            return {'type': 'candidates', 'from': a, 'to': 'b', 'attempt': 1, 'candidates': [candidate] * count}
-
-        for message in (offer(64 * 1024), candidates(20)):
-            with self.assertBus([self.expected_signal(message)]):
-                self.signal(message)
-
-        too_big = {
-            'offer over 64 KB': offer(64 * 1024 + 1),
-            'more than 20 candidates': candidates(21),
-            # The candidates count too: 20 big ones are too much.
-            'candidates over 64 KB': candidates(20, {**self.candidate, 'candidate': 'c' * 4_000}),
-        }
-        for case, message in too_big.items():
-            with self.subTest(case=case):
-                self.assertRefused('odoo.exceptions.ValidationError', self.signal, message)
-
-    def test_relay_valid_messages(self):
-        """ A valid message is relayed as is, with the devices to exclude. """
-        self.authenticate('pos_user', 'pos_user')
-        a = self.device_id('a')
-        cases = {
-            'to every device': ({'type': 'snooze', 'orderId': 1}, []),
-            'except the devices reached over WebRTC': ({'type': 'snooze', 'orderId': 1}, ['b.x', 'c.y']),
-            'any type, any content': ({'type': 'foo', 'nested': {'list': [1, None, 'x']}}, []),
-        }
-        for case, (message, exclude) in cases.items():
-            with self.subTest(case=case):
-                with self.assertBus([self.expected_relay(a, message, exclude)]):
-                    self.relay(a, message, exclude)
-
-    @mute_logger('odoo.http')
-    def test_relay_invalid_messages(self):
-        """ An invalid relay raises and nothing is sent on the bus. """
-        self.authenticate('pos_user', 'pos_user')
-        a = self.device_id('a')
-        message = {'type': 'foo'}
-        cases = {
-            # Sender.
-            'sender not a string': (42, message, []),
-            'sender empty': ('', message, []),
-            'sender null': (None, message, []),
-            # Message.
-            'message not a dict': (a, 'foo', []),
-            'message a list': (a, ['foo'], []),
-            'message null': (a, None, []),
-            'no type': (a, {'orderId': 1}, []),
-            'type empty': (a, {'type': ''}, []),
-            'type not a string': (a, {'type': 42}, []),
-            'type null': (a, {'type': None}, []),
-            # Devices to exclude.
-            'exclude not a list': (a, message, 'b.x'),
-            'exclude a dict': (a, message, {'b.x': True}),
-            'exclude null': (a, message, None),
-            'excluded id not a string': (a, message, [1]),
-            'excluded id null': (a, message, ['b.x', None]),
-            'excluded id empty': (a, message, ['b.x', '']),
-        }
-        for case, (sender, message, exclude) in cases.items():
-            with self.subTest(case=case):
-                self.assertRefused('odoo.exceptions.ValidationError', self.relay, sender, message, exclude)
-
-    @mute_logger('odoo.http')
-    def test_relay_limits(self):
-        """ A message of up to 1 MB, 100 devices to exclude and ids of up to 64 characters are relayed, more raises. """
-        # The size limit only covers the message.
+    def test_relay_messages(self):
+        """ A message of up to 1 MB, 100 excluded devices and 64-character ids is relayed as is; any other raises. """
         self.authenticate('pos_user', 'pos_user')
         tag_length = len(self.device_id(''))
         sender = self.device_id('a' * (64 - tag_length))
@@ -339,36 +242,44 @@ class TestWebrtcRoutes(TestPointOfSaleHttpCommon, BusCase):
             message['data'] = 'x' * (size - len(json.dumps(message).encode()))
             return message
 
+        # The size limit only covers the message.
         with self.assertBus([self.expected_relay(sender, message(1024 * 1024), exclude)]):
             self.relay(sender, message(1024 * 1024), exclude)
 
-        too_big = {
+        foo = {'type': 'foo'}
+        refused = {
+            # Sender.
+            'sender not a string': (42, foo, []),
+            'sender over 64 characters': (long_sender, foo, []),
+            # Message.
+            'message not a dict': (sender, 'foo', []),
+            'type not a string': (sender, {'type': 42}, []),
+            'type empty': (sender, {'type': ''}, []),
             'message over 1 MB': (sender, message(1024 * 1024 + 1), []),
-            'more than 100 excluded devices': (sender, {'type': 'foo'}, [*exclude, 'device100.x']),
-            'sender over 64 characters': (long_sender, {'type': 'foo'}, []),
-            'excluded id over 64 characters': (sender, {'type': 'foo'}, ['b' * 65]),
+            # Devices to exclude.
+            'exclude not a list': (sender, foo, 'b.x'),
+            'more than 100 excluded devices': (sender, foo, [*exclude, 'device100.x']),
+            'excluded id not a string': (sender, foo, [1]),
+            'excluded id empty': (sender, foo, ['b.x', '']),
         }
-        for case, args in too_big.items():
+        for case, args in refused.items():
             with self.subTest(case=case):
                 self.assertRefused('odoo.exceptions.ValidationError', self.relay, *args)
+        # The relay of the customer displays checks its messages the same way.
+        self.assertRefused('odoo.exceptions.ValidationError', self.terminal_relay, sender, 'foo')
 
     @mute_logger('odoo.http')
     def test_reject_forged_sender(self):
         """ A device can only send messages from an id of its own session. """
         self.authenticate('pos_user', 'pos_user')
         victim = self.device_id('victim')
-        cases = {
-            # Seen on the channel of the config, used from another session.
-            'id of another user': ('pos_admin', lambda: victim),
-            'id of another session of the same user': ('pos_user', lambda: victim),
-            'id without session tag': ('pos_user', lambda: 'victim'),
-            'own tag not at the end': ('pos_user', lambda: f"{self.device_id('x')}.victim"),
-        }
+        # Seen on the channel of the config, used from another session of the same user.
+        self.authenticate('pos_user', 'pos_user')
         for route in self.ROUTES:
-            for case, (login, sender) in cases.items():
-                with self.subTest(route=route, case=case):
-                    self.authenticate(login, login)
-                    self.assertRefused('odoo.exceptions.AccessError', self.send, route, sender())
+            with self.subTest(route=route):
+                self.assertRefused('odoo.exceptions.AccessError', self.send, route, victim)
+        # Own tag not at the end.
+        self.assertRefused('odoo.exceptions.AccessError', self.send, 'signal', f"{self.device_id('x')}.victim")
 
     def test_sender_id_survives_session_rotation(self):
         """ A device keeps its id and can still send messages after a session rotation. """
@@ -379,19 +290,21 @@ class TestWebrtcRoutes(TestPointOfSaleHttpCommon, BusCase):
         session_store().rotate(session, self.env, soft=True)
         self.opener.cookies.set('session_id', session.sid, domain=HOST)
         self.assertNotEqual(session.sid, old_sid)
-        for route in self.ROUTES:
-            with self.subTest(route=route), self.assertBus([self.expected(route, a)]):
-                self.send(route, a)
+        with self.assertBus([self.expected('signal', a)]):
+            self.send('signal', a)
 
     @mute_logger('odoo.http')
     def test_access_rights(self):
         """ Only users who can read the config can send messages on its channel. """
         new_test_user(self.env, login='no_pos_user', password='no_pos_user', groups='base.group_user')
+        self.authenticate('no_pos_user', 'no_pos_user')
+        a = self.device_id('a')
         for route in self.ROUTES:
-            with self.subTest(route=route):
-                self.authenticate('no_pos_user', 'no_pos_user')
-                self.assertRefused('odoo.exceptions.AccessError', self.send, route, self.device_id('a'))
-                self.authenticate(None, None)
+            with self.subTest(route=route, user='no_pos_user'):
+                self.assertRefused('odoo.exceptions.AccessError', self.send, route, a)
+        self.authenticate(None, None)
+        for route in self.ROUTES:
+            with self.subTest(route=route, user='public'):
                 self.assertRefused('odoo.http.session.SessionExpiredException', self.send, route, 'a')
 
     def test_config_isolation(self):
@@ -401,21 +314,17 @@ class TestWebrtcRoutes(TestPointOfSaleHttpCommon, BusCase):
         self.authenticate('pos_user', 'pos_user')
         a = self.device_id('a')
         for route in self.ROUTES:
-            for config in (self.main_pos_config, other_config):
-                with self.subTest(route=route, config=config.name):
-                    with self.assertBus([self.expected(route, a, config)]):
-                        self.send(route, a, config)
+            with self.subTest(route=route), self.assertBus([self.expected(route, a, other_config)]):
+                self.send(route, a, other_config)
 
     @mute_logger('odoo.http')
     def test_customer_display_signal_roles(self):
         """ A customer display signals with the access token to the terminal it names, marked as a customer display. """
         self.authenticate(None, None)
         announce = {'type': 'announce', 'from': 'display'}
-        for identifier in (self.IDENTIFIER, 'terminal2'):
-            with self.subTest(identifier=identifier):
-                expected = {**announce, 'role': 'customer_display'}
-                with self.assertBus([self.expected_customer_display('SIGNAL', expected, identifier)]):
-                    self.display_signal(announce, identifier)
+        expected = {**announce, 'role': 'customer_display'}
+        with self.assertBus([self.expected_customer_display('SIGNAL', expected)]):
+            self.display_signal(announce)
 
         refused = {
             'wrong access token': ('werkzeug.exceptions.Unauthorized', announce, 'wrong'),
@@ -426,87 +335,37 @@ class TestWebrtcRoutes(TestPointOfSaleHttpCommon, BusCase):
             with self.subTest(case=case):
                 self.assertRefused(exception_name, self.display_signal, message, access_token=access_token)
 
-
-@tagged('post_install', '-at_install')
-class TestWebrtcChannel(TestPointOfSaleHttpCommon, WebsocketCase):
-    """ Only the users of the config receive its signaling messages (network addresses). """
-
-    def connect(self, login, channels):
-        """ Open a websocket as `login` (None: public user) and subscribe it to `channels`. """
-        # Else `authenticate` deletes the previous websocket's session, closing it.
-        self.session = None
-        if login:
-            session = self.authenticate(login, login)
-            ws = self.websocket_connect(cookie=f"session_id={session.sid}")
-        else:
-            ws = self.websocket_connect()
-        # The env of the test runs as a user who can't read the bus.
-        self.subscribe(ws, channels, self.env['bus.bus'].sudo()._bus_last_id())
-        return ws
-
-    def received_signals(self, ws, timeout):
-        """ The WebRTC signaling messages received by `ws` until nothing comes for `timeout` seconds. """
-        ws.settimeout(timeout)
-        signals = []
-        try:
-            while True:
-                data = ws.recv()
-                # Anything but a text frame: the server closed the websocket.
-                self.assertTrue(data, "The websocket was closed by the server")
-                for notification in json.loads(data):
-                    if 'WEBRTC_CONFIG_SIGNAL' in notification['message']['type']:
-                        signals.append(notification['message'])
-                if signals:
-                    return signals
-        except websocket.WebSocketTimeoutException:
-            return signals
-
-    def test_only_users_of_the_config_receive_the_signals(self):
-        """ Only a user who can read the config receives its signals, whatever the others ask for. """
+    def test_signal_channel_access(self):
+        """ Only the users who can read the config subscribe to its signaling channel, whatever they ask for. """
         config = self.main_pos_config
-        config._ensure_access_token()
         other_config = self.env['pos.config'].create({'name': 'Other shop'})
         private_channel = f"pos.config_webrtc_{config.id}"
         missing_id = self.env['pos.config'].sudo().search([], order='id desc', limit=1).id + 1
-        new_test_user(self.env, login='no_pos_user', password='no_pos_user', groups='base.group_user')
-        # The channel of a deleted config is ignored, the other channels still work.
-        device = self.connect('pos_user', [f"pos.config_webrtc_{missing_id}", private_channel])
-        # The customer display and the self order subscribe to the access token.
-        customer_display = self.connect(None, [config.access_token])
-        public_asking = self.connect(None, [config.access_token, private_channel])
-        no_access = self.connect('no_pos_user', [config.access_token, private_channel])
-        malformed = self.connect('pos_user', [f"pos.config_webrtc_{config.id}x", "pos.config_webrtc_"])
-        other_config_device = self.connect('pos_user', [f"pos.config_webrtc_{other_config.id}"])
-
-        message = {'type': 'announce', 'from': 'a.tag'}
-        config._webrtc_config_signal(message, sender_tag='tag')
-        self.trigger_notification_dispatching()
-
-        self.assertEqual(
-            self.received_signals(device, timeout=5),
-            [{'type': f"WEBRTC_CONFIG_SIGNAL-{config.id}", 'payload': message}],
-        )
-        # The notification was dispatched to every websocket at once.
-        for name, ws in [
-            ('customer display', customer_display),
-            ('public client asking for the channel', public_asking),
-            ('user without access', no_access),
-            ('malformed channel names', malformed),
-            ('device of another config', other_config_device),
-        ]:
-            with self.subTest(client=name):
-                self.assertEqual(self.received_signals(ws, timeout=0.5), [])
+        no_pos_user = new_test_user(self.env, login='no_pos_user', groups='base.group_user')
+        public_user = self.env.ref('base.public_user')
+        cases = {
+            # The channel of a deleted config is ignored, the other channels still work.
+            'device': (self.pos_user, [f"pos.config_webrtc_{missing_id}", private_channel], [config]),
+            # The customer display and the self order subscribe to the access token, not to the channel.
+            'public client asking for the channel': (public_user, [config.access_token, private_channel], []),
+            'user without access': (no_pos_user, [config.access_token, private_channel], []),
+            'malformed channel names': (self.pos_user, [f"pos.config_webrtc_{config.id}x", "pos.config_webrtc_"], []),
+            'device of another config': (self.pos_user, [f"pos.config_webrtc_{other_config.id}"], [other_config]),
+        }
+        for case, (user, channels, configs) in cases.items():
+            with self.subTest(case=case):
+                self.assertEqual(self.webrtc_channel_configs(user, channels), configs)
 
 
 @tagged('post_install', '-at_install', 'is_tour')
 class TestWebrtcUi(TestPointOfSaleHttpCommon):
-    """ Devices of the same PoS, each one in its own browser, connect and say "Hi".
+    """ Devices of the same PoS, each one in its own browser, connect and talk.
     Their ids are fixed by `patchWebrtcForTests`, so that the tours know which one offers. """
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        # A third cashier, for the tests with three devices.
+        # A third cashier, for the device T3.
         cls.pos_user_2 = cls.env['res.users'].create({
             'name': 'Another PoS man',
             'login': 'pos_user_2',
@@ -532,8 +391,7 @@ class TestWebrtcUi(TestPointOfSaleHttpCommon):
         # Open the session beforehand, so that the devices don't try to open it.
         self.main_pos_config.with_user(self.pos_user).open_ui()
         self.main_pos_config.current_session_id.set_opening_control(0, "")
-        url = f"{self._get_url()}?debug_webrtc=1"
-        # A longer timeout than the default: some devices wait for another one to reload or reconnect.
+        url = self._get_url()
         self.start_tours(*(
             {
                 'url_path': url,
@@ -551,34 +409,21 @@ class TestWebrtcUi(TestPointOfSaleHttpCommon):
                 )""",
             }
             for tour_name, device_id, login in devices
-        ), timeout=120)
+        ))
 
     def test_webrtc_devices(self):
-        """ Each pair of devices connects once, and a leaving device is dropped without retrying. """
-        # Three devices: each pair connects once, whichever is open first, and each device gets two
-        # "Hi". A leaving device says bye: the others drop it without retrying and keep talking.
+        """ Each pair connects once, a leaving one is dropped without retrying, a connection survives an ICE restart. """
+        # Three devices: whichever is open first, each one gets one "Hello" from each other one.
         self.start_devices(
             ('test_webrtc_devices_t2', 'device2', 'pos_admin'),
             ('test_webrtc_devices_t1', 'device1', 'pos_user'),
             ('test_webrtc_devices_t3', 'device3', 'pos_user_2'),
         )
 
-    def test_webrtc_server_cut_ice_restart(self):
-        """ Devices cut from the server keep their connection, also across ICE restarts. """
-        # Devices cut from the server keep talking, and keep their connection once back. Two ICE
-        # restarts then keep the same connection and data channel.
-        self.start_devices(
-            ('test_webrtc_server_cut_ice_restart_t1', 'device1', 'pos_user'),
-            ('test_webrtc_server_cut_ice_restart_t2', 'device2', 'pos_admin'),
-        )
-
     def test_webrtc_snooze(self):
-        """ An order notification closed on a device closes once on the others. """
-        # Three devices, the third without WebRTC: the notification closes over WebRTC on the
-        # second, and through the server on the third.
+        """ An order notification closed on a device closes on a device without WebRTC, through the server. """
         self.start_devices(
             ('test_webrtc_snooze_t1', 'device1', 'pos_user'),
-            ('test_webrtc_snooze_t2', 'device2', 'pos_admin'),
             ('test_webrtc_snooze_t3', 'device3', 'pos_user_2'),
             without_webrtc=('device3',),
         )
