@@ -1,5 +1,5 @@
 import { expandToolbar } from "@html_editor/../tests/_helpers/toolbar";
-import { animationFrame, beforeEach, describe, expect, test, waitFor } from "@odoo/hoot";
+import { beforeEach, describe, expect, test, waitFor } from "@odoo/hoot";
 import { queryFirst, queryOne, setInputRange } from "@odoo/hoot-dom";
 import { xml } from "@odoo/owl";
 import { contains, onRpc } from "@web/../tests/web_test_helpers";
@@ -55,7 +55,7 @@ describe("onAppearance", () => {
                     ${testImg}
                 </div>
             `,
-            { styleContent }
+            { styleContent, interactions: ["website.animation"] }
         );
         await contains(":iframe .test-options-target img").click();
         await waitSidebarUpdated();
@@ -66,6 +66,7 @@ describe("onAppearance", () => {
         expect(".o_hb_options_container [data-label='Animation'] .o-dropdown").toHaveText(
             "On Appearance"
         );
+        expect(":iframe .test-options-target img").toHaveClass("o_animating");
 
         expect(".o_hb_options_container [data-label='Effect'] .o-dropdown").toHaveText("Fade");
         expect(".o_hb_options_container [data-label='Direction'] .o-dropdown").toHaveText("In place");
@@ -410,26 +411,27 @@ test("should not show the animation options if the image has is [data-oe-xpath]"
     expect(".o_hb_options_container [data-label='Animation'] .dropdown-toggle").not.toHaveCount();
 });
 
-test("an animated element moved into view by an edit is animated", async () => {
+test("an animation shown in its final state is not played when an edit moves it back into view", async () => {
     addBuilderOption({
         selector: "section",
-        template: xml`<BuilderButton styleAction="'padding-top'" styleActionValue="'0px'">Padding</BuilderButton>`,
+        template: xml`
+            <BuilderButton styleAction="'padding-top'" styleActionValue="'5000px'">Out</BuilderButton>
+            <BuilderButton styleAction="'padding-top'" styleActionValue="'0px'">In</BuilderButton>
+        `,
     });
     await setupWebsiteBuilder(
         `
-            <section style="padding-top: 5000px;">
-                <div class="o_animate o_anim_fade_in" style="min-height: 100px;">Animated</div>
+            <section>
+                <div class="o_animate o_anim_fade_in o_animate_both_scroll" style="min-height: 100px;">Animated</div>
             </section>
         `,
         { styleContent, interactions: ["website.animation"] }
     );
-    await advanceTime(100);
-    expect(":iframe .o_animate").not.toHaveClass("o_visible");
 
     await contains(":iframe .o_animate").click();
+    await contains("[data-style-action-value='5000px']").click();
     await contains("[data-style-action-value='0px']").click();
-    await advanceTime(100);
-    expect(":iframe .o_animate").toHaveClass(["o_visible", "o_animating"]);
+    expect(":iframe .o_animate").toHaveClass("o_animated");
 });
 
 describe("animation restart", () => {
@@ -518,7 +520,6 @@ describe("animation restart", () => {
         await waitSidebarUpdated();
         await advanceTime(100);
         expect.verifySteps(["start animation", "start animation"]);
-        expect(":iframe img").toHaveClass("o_animating");
 
         await setInputRange(".o_hb_options_container [data-label='Intensity'] input", 100);
         await waitSidebarUpdated();
@@ -564,7 +565,6 @@ test("switching between 'On Appearance' and 'On Scroll' restarts the animation",
     await waitSidebarUpdated();
     await advanceTime(100);
     const imgEl = queryOne(":iframe img");
-    expect(imgEl).toHaveClass("o_animating");
     expect(imgEl.style.animationDelay).toBe("");
 
     // The "On Scroll" animation delay is set from the scroll position.
@@ -584,13 +584,13 @@ test("switching between 'On Appearance' and 'On Scroll' restarts the animation",
     expect(imgEl.style.animationDelay).toBe("");
 });
 
-test("moving an element whose animation ended does not replay it", async () => {
+test("an animation is shown in its final state in edit mode, even when moved", async () => {
     await setupWebsiteBuilder(
         `
             <section>
                 <div class="container">
                     <div class="row">
-                        <div class="col-lg-6 o_animate o_anim_rotate_in"><p>Animated</p></div>
+                        <div class="col-lg-6 o_animate o_anim_rotate_in" style="animation-delay: 5s;"><p>Animated</p></div>
                         <div class="col-lg-6"><p>Other</p></div>
                     </div>
                 </div>
@@ -600,12 +600,9 @@ test("moving an element whose animation ended does not replay it", async () => {
     );
     await advanceTime(100);
     const animatedEl = queryOne(":iframe .o_animate");
-    expect(animatedEl).toHaveClass("o_animating");
-    // End the animation without waiting for it.
-    animatedEl.dispatchEvent(new AnimationEvent("animationend", { elapsedTime: 1 }));
-    await animationFrame();
     expect(animatedEl).toHaveClass("o_animated");
     expect(animatedEl).not.toHaveClass("o_animating");
+    expect(animatedEl).toHaveStyle({ "animation-name": "none" });
 
     // Moving the element re-inserts it, which restarts its CSS animation.
     await contains(":iframe .o_animate").click();
@@ -653,12 +650,15 @@ describe("animate text in toolbar", () => {
     });
 
     test("create one animated span per selected block", async () => {
-        const websiteBuilder = await setupWebsiteBuilder(`
-            <div class="test">
-                <h1 class="display-3" style="text-align: center;">Heading</h1>
-                <p class="lead" style="text-align: center;">Paragraph</p>
-            </div>
-        `);
+        const websiteBuilder = await setupWebsiteBuilder(
+            `
+                <div class="test">
+                    <h1 class="display-3" style="text-align: center;">Heading</h1>
+                    <p class="lead" style="text-align: center;">Paragraph</p>
+                </div>
+            `,
+            { styleContent, interactions: ["website.animation"] }
+        );
         const editable = websiteBuilder.getEditableContent();
         const selection = editable.ownerDocument.getSelection();
         const heading = editable.querySelector(".test h1");
@@ -677,6 +677,7 @@ describe("animate text in toolbar", () => {
         expect(":iframe .test > h1 > span.o_animated_text.o_animate").toHaveText("Heading");
         expect(":iframe .test > p > span.o_animated_text.o_animate").toHaveText("Paragraph");
         expect(":iframe .test .o_animated_text").toHaveCount(2);
+        expect(":iframe .test .o_animated_text").toHaveClass("o_animating");
         expect(":iframe span > h1").not.toHaveCount();
         expect(":iframe span > p").not.toHaveCount();
         expect(heading).toHaveClass("display-3");
