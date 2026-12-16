@@ -796,7 +796,7 @@ class StockMove(models.Model):
             if not qty:
                 continue
             seller = move.product_id._select_seller(
-                partner_id=move.partner_id, quantity=move.quantity, date=move.date, uom_id=move.product_uom)
+                partner_id=move.partner_id, quantity=move.quantity, date=fields.Date.context_today(move, move.date), uom_id=move.product_uom)
             if seller:
                 price_unit = seller.product_uom_id._compute_price(seller.price, move.product_id.uom_id)
                 if seller.currency_id != move.company_id.currency_id:
