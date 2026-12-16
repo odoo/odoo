@@ -41,6 +41,11 @@ class StockMoveLine(models.Model):
 
     @api.model_create_multi
     def create(self, values):
+        vals_without_production = [vals for vals in values if vals.get('move_id') and not vals.get('production_id')]
+        moves = self.env['stock.move'].browse([vals['move_id'] for vals in vals_without_production])
+        for vals, move in zip(vals_without_production, moves):
+            if move.raw_material_production_id:
+                vals['production_id'] = move.raw_material_production_id.id
         res = super(StockMoveLine, self).create(values)
         for line in res:
             # If the line is added in a done production, we need to map it
