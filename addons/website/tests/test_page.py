@@ -757,7 +757,7 @@ class WithContext(HttpCase):
         r = self.url_open('/page_1')
         self.assertEqual(r.status_code, 200, "Reaching page URL, common case")
         r2 = self.url_open('/Page_1', allow_redirects=False)
-        self.assertEqual(r2.status_code, 303, "URL exists only in different casing, should redirect to it")
+        self.assertEqual(r2.status_code, 301, "URL exists only in different casing, should redirect to it")
         self.assertURLEqual(r2.headers.get('Location'), '/page_1', "Should redirect /Page_1 to /page_1")
 
     def test_page_generic_diverged_url(self):

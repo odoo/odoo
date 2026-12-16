@@ -496,6 +496,8 @@ class WebsitePage(models.Model):
     @api.model
     def _get_page_info(self, request) -> dict | None:
         req_page = request.httprequest.path
+        if req_page != '/' and req_page.endswith('/'):
+            req_page = req_page[:-1]
 
         # specific page first
         page_domain = Domain('url', '=', req_page) & request.website.website_domain()
