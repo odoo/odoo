@@ -10,7 +10,6 @@
                         <div class="alert alert-danger" role="alert" invisible="not error_msg">
                             <field name="error_msg" widget="text"/>
                         </div>
-                        <field name="model_id" invisible="1"/> <!-- used as model_field option for resource_ref widget -->
                         <field name="mail_template_id" invisible="1"/> <!-- required source template, read by computes (email_from, subject, body_html, etc.) -->
 
                         <group class="align-items-stretch mx-0">
@@ -34,7 +33,7 @@
                                         class="p-1 d-flex w-25 align-items-center"
                                         invisible="not has_several_languages_installed" nolabel="1"/>
                                     <field name="resource_ref" nolabel="1"
-                                        options="{'hide_model': True, 'no_create': True, 'no_open': True, 'model_field': 'model_id'}"
+                                        options="{'hide_model': True, 'no_create': True, 'no_open': True}"
                                         readonly="False"
                                         placeholder="Select a record"
                                         invisible="no_record" widget="mail_preview_record_field"/>
