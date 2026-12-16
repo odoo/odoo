@@ -11,7 +11,8 @@ import { standardFieldProps } from "@web/views/fields/standard_field_props";
  * - Free text can still be encoded: it is saved in the char field and unlinks
  *   the order, if any.
  * - The dropdown lists at once the sales, purchase and manufacturing orders
- *   (the selection of the `referenceField` reference field), grouped by model.
+ *   (the selection of the `referenceField` reference field): the orders of the
+ *   transfer contact first, then the other ones grouped by model.
  *   Selecting one sets the char field to its name and the reference field to it.
  */
 export class OrderReferenceField extends Component {
@@ -52,12 +53,16 @@ export class OrderReferenceField extends Component {
         const { data } = this.props.record;
         const groups = await this.orm.call("stock.picking", "search_order_references", [], {
             name: request || "",
-            picking_type_code: data.picking_type_code || false,
+            picking_type_id: data.picking_type_id?.id || false,
+            location_id: data.location_id?.id || false,
+            location_dest_id: data.location_dest_id?.id || false,
             partner_id: data.partner_id?.id || false,
             company_id: data.company_id?.id || false,
         });
         const options = [];
         for (const group of groups) {
+            // The contact section mixes the models: show the model of each order
+            const showModel = Boolean(group.contact);
             if (!group.records.length) {
                 continue;
             }
@@ -69,8 +74,12 @@ export class OrderReferenceField extends Component {
             for (const record of group.records) {
                 options.push({
                     label: record.display_name,
-                    data: { partner: record.partner, date: record.date },
-                    onSelect: () => this.selectOrder(group.model, record),
+                    data: {
+                        partner: record.partner,
+                        date: record.date,
+                        modelLabel: showModel ? record.model_label : "",
+                    },
+                    onSelect: () => this.selectOrder(record.model, record),
                 });
             }
         }

@@ -24,6 +24,7 @@
                         <t t-else="">
                             <div class="d-flex align-items-baseline gap-2">
                                 <span t-out="optionScope.label"/>
+                                <span t-if="optionScope.data.modelLabel" class="badge text-bg-light" t-out="optionScope.data.modelLabel"/>
                                 <span t-if="optionScope.data.partner" class="text-muted small text-truncate" t-out="optionScope.data.partner"/>
                                 <span t-if="optionScope.data.date" class="text-muted small ms-auto" t-out="optionScope.data.date"/>
                             </div>

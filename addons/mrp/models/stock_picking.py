@@ -240,6 +240,15 @@ class StockPickingOrderReference(models.Model):
         return domain
 
     @api.model
+    def _get_order_reference_type_flows(self, warehouse):
+        flows = super()._get_order_reference_type_flows(warehouse)
+        flows.update({
+            warehouse.pbm_type_id: 'production',
+            warehouse.sam_type_id: 'production',
+        })
+        return flows
+
+    @api.model
     def _get_order_reference_date_field(self, model):
         if model == 'mrp.production':
             return 'date_start'

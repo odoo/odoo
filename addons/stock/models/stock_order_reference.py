@@ -35,11 +35,63 @@ class StockPicking(models.Model):
             domain &= Domain('company_id', 'in', [company_id, False])
         return domain
 
+    # Order of the reference models for each flow, the most relevant first.
+    _ORDER_REFERENCE_FLOW_MODELS = {
+        'sale': ['sale.order', 'mrp.production', 'purchase.order'],
+        'purchase': ['purchase.order', 'sale.order', 'mrp.production'],
+        'production': ['mrp.production', 'sale.order', 'purchase.order'],
+        False: ['sale.order', 'purchase.order', 'mrp.production'],
+    }
+
     @api.model
-    def _get_order_reference_model_order(self, picking_type_code):
-        """ Most relevant model first: deliveries -> SO, receipts -> PO, others -> MO. """
-        preferred = {'outgoing': 'sale.order', 'incoming': 'purchase.order'}.get(picking_type_code, 'mrp.production')
-        return sorted(self._get_order_reference_models(), key=lambda model: model != preferred)
+    def _get_order_reference_type_flows(self, warehouse):
+        """ Flow of the operation types of `warehouse` used in multi-steps routes.
+
+        :return: dict {stock.picking.type: 'sale' | 'purchase' | 'production'}
+        """
+        return {
+            warehouse.pick_type_id: 'sale',
+            warehouse.pack_type_id: 'sale',
+            warehouse.store_type_id: 'purchase',
+            warehouse.qc_type_id: 'purchase',
+        }
+
+    @api.model
+    def _get_order_reference_flow(self, picking_type, location, location_dest):
+        """ Guess the flow of a transfer, to list the most relevant orders first:
+            1. to Customers (or a child, even internal): delivery -> 'sale',
+            2. to Vendors (or a child): vendor return -> 'purchase',
+            3. from Vendors (or a child): receipt -> 'purchase',
+            4. from Customers (or a child): customer return -> 'sale',
+            5. intermediate step of a warehouse route, from its operation type:
+               pick / pack -> 'sale', storage / quality control -> 'purchase',
+               (mrp) pick components / store finished product -> 'production',
+            6. otherwise (custom internal types): False.
+        The location rules apply whatever the operation type, custom ones included.
+        """
+        customers = self.env.ref('stock.stock_location_customers', raise_if_not_found=False)
+        vendors = self.env.ref('stock.stock_location_suppliers', raise_if_not_found=False)
+
+        def is_in(loc, root, usage):
+            return loc and (loc.usage == usage or (root and loc._child_of(root)))
+
+        if is_in(location_dest, customers, 'customer'):
+            return 'sale'
+        if is_in(location_dest, vendors, 'supplier') or is_in(location, vendors, 'supplier'):
+            return 'purchase'
+        if is_in(location, customers, 'customer'):
+            return 'sale'
+        if picking_type.warehouse_id:
+            return self._get_order_reference_type_flows(picking_type.warehouse_id).get(picking_type, False)
+        return False
+
+    @api.model
+    def _get_order_reference_model_order(self, picking_type, location, location_dest):
+        """ Reference models, the most relevant first for the flow of the transfer. """
+        flow = self._get_order_reference_flow(picking_type, location, location_dest)
+        preferred = self._ORDER_REFERENCE_FLOW_MODELS.get(flow, self._ORDER_REFERENCE_FLOW_MODELS[False])
+        rank = {model: i for i, model in enumerate(preferred)}
+        return sorted(self._get_order_reference_models(), key=lambda model: rank.get(model, len(rank)))
 
     @api.model
     def _get_order_reference_date_field(self, model):
@@ -111,41 +163,58 @@ class StockPicking(models.Model):
     # ------------------------------------------------------------------
 
     @api.model
-    def search_order_references(self, name='', picking_type_code=False, partner_id=False, company_id=False, limit=7):
+    def search_order_references(self, name='', picking_type_id=False, location_id=False, location_dest_id=False,
+                                partner_id=False, company_id=False, limit=7):
         """ Called by the `order_reference` widget (Source Document): search the
-        orders of every reference model at once. Orders of the transfer contact
-        come first, then the other ones, the most recent first in both cases.
+        orders of every reference model at once.
 
-        :return: list of {'model', 'label', 'records': [{'id', 'display_name', 'partner', 'date'}]}
+        - The orders of the transfer contact come first, in a single section
+          mixing the models (most relevant model first, then the most recent).
+        - Then the other orders, grouped by model, the most relevant model first
+          (see `_get_order_reference_flow`) and the most recent orders first.
+
+        :return: list of sections {'label', 'contact' (bool), 'records': [{'model', 'model_label',
+            'id', 'display_name', 'partner', 'date'}]}
         """
-        res = []
+        picking_type = self.env['stock.picking.type'].browse(picking_type_id)
+        location = self.env['stock.location'].browse(location_id)
+        location_dest = self.env['stock.location'].browse(location_dest_id)
+        partner = self.env['res.partner'].browse(partner_id).commercial_partner_id
         labels = dict(self._selection_order_reference())
-        for model in self._get_order_reference_model_order(picking_type_code):
+
+        def to_values(model, records):
+            date_field = self._get_order_reference_date_field(model)
+            return [{
+                'model': model,
+                'model_label': labels.get(model, model),
+                'id': record.id,
+                'display_name': record.display_name,
+                'partner': 'partner_id' in record._fields and record.partner_id.display_name or '',
+                'date': record[date_field] and fields.Date.to_string(fields.Datetime.context_timestamp(self, record[date_field])) or '',
+            } for record in records]
+
+        contact_records = []
+        model_sections = []
+        for model in self._get_order_reference_model_order(picking_type, location, location_dest):
             Model = self.env[model]
             if not Model.has_access('read'):
                 continue
-            domain = self._get_order_reference_domain(model, picking_type_code, partner_id, company_id)
+            domain = self._get_order_reference_domain(model, picking_type.code, partner_id, company_id)
             if name:
                 domain &= Domain('display_name', 'ilike', name)
-            date_field = self._get_order_reference_date_field(model)
-            order = f'{date_field} desc, id desc'
-            records = Model.browse()
-            if partner_id and 'partner_id' in Model._fields:
-                partner = self.env['res.partner'].browse(partner_id).commercial_partner_id
-                records = Model.search(domain & Domain('partner_id', 'child_of', partner.id), order=order, limit=limit)
-            if len(records) < limit:
-                records |= Model.search(domain & Domain('id', 'not in', records.ids), order=order, limit=limit - len(records))
-            res.append({
-                'model': model,
-                'label': labels.get(model, model),
-                'records': [{
-                    'id': record.id,
-                    'display_name': record.display_name,
-                    'partner': 'partner_id' in record._fields and record.partner_id.display_name or '',
-                    'date': record[date_field] and fields.Date.to_string(fields.Datetime.context_timestamp(self, record[date_field])) or '',
-                } for record in records],
-            })
-        return res
+            order = f'{self._get_order_reference_date_field(model)} desc, id desc'
+            others_domain = domain
+            if partner and 'partner_id' in Model._fields:
+                contact_domain = Domain('partner_id', 'child_of', partner.id)
+                contact_records += to_values(model, Model.search(domain & contact_domain, order=order, limit=limit))
+                # The contact orders are only listed in the contact section
+                others_domain &= ~contact_domain
+            others = Model.search(others_domain, order=order, limit=limit)
+            model_sections.append({'label': labels.get(model, model), 'records': to_values(model, others)})
+        res = []
+        if contact_records:
+            res.append({'label': self.env._("Orders of %s", partner.display_name), 'records': contact_records, 'contact': True})
+        return res + model_sections
 
 
 class StockMove(models.Model):
