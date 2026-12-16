@@ -193,7 +193,8 @@ class ProductProduct(models.Model):
         total_value_by_company_id = {}
         lot_valuated_products_ids = {p.id for p in self if p.lot_valuated}
         valued_quantity_by_product_id = defaultdict(float)
-        for company in self.env.companies:
+        companies = self.env['res.company'].browse(dict.fromkeys(self.env.companies.ids))
+        for company in companies:
             std_price_by_product_id = defaultdict(float)
             total_value_by_product_id = defaultdict(float)
 
@@ -268,7 +269,7 @@ class ProductProduct(models.Model):
             total_value_by_company_id[company.id] = total_value_by_product_id
 
         for product in self:
-            product.total_value = sum(c.currency_id._convert(total_value_by_company_id[c.id].get(product.id, 0), self.env.company.currency_id) for c in self.env.companies)
+            product.total_value = sum(c.currency_id._convert(total_value_by_company_id[c.id].get(product.id, 0), self.env.company.currency_id) for c in companies)
             valued_quantity = valued_quantity_by_product_id[product.id]
             product.avg_cost = product.total_value / valued_quantity if valued_quantity else std_price_by_company_id[self.env.company.id].get(product.id, product.standard_price)
 
@@ -711,9 +712,12 @@ class ProductProduct(models.Model):
                 continue
             products_by_cost_method[product.cost_method].add(product.id)
         for cost_method, product_ids in products_by_cost_method.items():
-            products = self.env['product.product'].sudo().browse(product_ids)
             if cost_method == 'standard':
                 continue
+            products = self.env['product.product'].sudo().with_context(
+                allowed_company_ids=self.env.company.ids,
+            ).browse(product_ids)
+            products.invalidate_recordset(['qty_available', 'total_value', 'avg_cost'])
 
             if extra_value is not None and extra_quantity is not None:
                 products_with_incremental_recompute = (
