@@ -524,9 +524,8 @@ class Many2one(_Relational):
             assert bypass_access
             cotable = self.join(table._sudo())
             cotable = cotable._with_model(comodel)  # reset env
-            if not positive:
-                value = (~value).optimize_full(comodel)
-            sql = value._to_sql(cotable)
+            codomain = value if positive else (~value).optimize_full(comodel)
+            sql = codomain._to_sql(cotable)
             if self.company_dependent:
                 sql = self._condition_to_sql_company(table, sql, field_expr, operator, value)
             if can_be_null:

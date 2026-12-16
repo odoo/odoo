@@ -59,11 +59,11 @@ class PaymentTransaction(models.Model):
             "partner_phone": self.partner_phone,
             "success_url": urljoin(
                 base_url,
-                f"{const.PAYMENT_SUCCESS_RETURN_ROUTE}?access_token={payment_utils.generate_access_token(self.reference)}",
+                f"{const.PAYMENT_SUCCESS_RETURN_ROUTE}?access_token={payment_utils.generate_access_token(self.id)}",
             ),
             "fail_url": urljoin(
                 base_url,
-                f"{const.PAYMENT_FAILURE_RETURN_ROUTE}?access_token={payment_utils.generate_access_token(self.reference)}",
+                f"{const.PAYMENT_FAILURE_RETURN_ROUTE}?access_token={payment_utils.generate_access_token(self.id)}",
             ),
         }
 

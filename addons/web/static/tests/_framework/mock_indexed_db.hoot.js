@@ -31,32 +31,35 @@ export function mockIndexedDBFactory(name, { fn }) {
                 if (!dbs[name]) {
                     dbs[name] = {};
                 }
+                // Bound to the databases of the current test, so that operations still
+                // pending once it is over do not access the ones of the next test
+                this._dbs = dbs;
                 this.name = name;
                 this.mutex = new Mutex();
                 this.mutex.exec(() => this._checkVersion(version));
             }
 
             get objectStoreNames() {
-                return Object.keys(dbs[this.name]);
+                return Object.keys(this._dbs[this.name]);
             }
 
             // Used in the test to explore the DB!
             get mockIndexedDB() {
-                return dbs[this.name];
+                return this._dbs[this.name];
             }
 
             _checkVersion(version) {
-                const currentVersion = dbs[this.name][VERSION_TABLE]?.[VERSION_KEY];
+                const currentVersion = this._dbs[this.name][VERSION_TABLE]?.[VERSION_KEY];
                 if (!currentVersion) {
-                    dbs[this.name][VERSION_TABLE] = { [VERSION_KEY]: version };
+                    this._dbs[this.name][VERSION_TABLE] = { [VERSION_KEY]: version };
                 } else if (currentVersion !== version) {
-                    dbs[this.name] = { [VERSION_TABLE]: { [VERSION_KEY]: version } };
+                    this._dbs[this.name] = { [VERSION_TABLE]: { [VERSION_KEY]: version } };
                 }
             }
 
             async getAllEntries(table) {
                 return this.mutex.exec(() =>
-                    Object.entries(dbs[this.name][table] || {}).map(([key, value]) => ({
+                    Object.entries(this._dbs[this.name][table] || {}).map(([key, value]) => ({
                         key,
                         value,
                     }))
@@ -66,24 +69,24 @@ export function mockIndexedDBFactory(name, { fn }) {
             async write(table, key, value) {
                 return this.mutex.exec(() => {
                     const items = Array.isArray(key) ? key : [{ key, value }];
-                    if (!(table in dbs[this.name])) {
-                        dbs[this.name][table] = {};
+                    if (!(table in this._dbs[this.name])) {
+                        this._dbs[this.name][table] = {};
                     }
                     for (const item of items) {
-                        dbs[this.name][table][item.key] = item.value;
+                        this._dbs[this.name][table][item.key] = item.value;
                     }
                 });
             }
 
             async deleteDatabase() {
-                return this.mutex.exec(() => (dbs[this.name] = {}));
+                return this.mutex.exec(() => (this._dbs[this.name] = {}));
             }
 
             async read(table, keys) {
                 return this.mutex.exec(() => {
                     const results = [];
                     for (const key of [].concat(keys)) {
-                        results.push({ key, value: dbs[this.name][table]?.[key] });
+                        results.push({ key, value: this._dbs[this.name][table]?.[key] });
                     }
                     if (Array.isArray(keys)) {
                         return results;
@@ -99,7 +102,7 @@ export function mockIndexedDBFactory(name, { fn }) {
                         return [];
                     }
                     if (!searchFcn) {
-                        return Object.entries(dbs[this.name][table] || {})
+                        return Object.entries(this._dbs[this.name][table] || {})
                             .slice(0, count)
                             .map(([key, value]) => ({
                                 key,
@@ -120,11 +123,11 @@ export function mockIndexedDBFactory(name, { fn }) {
             }
 
             async getAllKeys(table) {
-                return this.mutex.exec(() => Object.keys(dbs[this.name][table] || {}));
+                return this.mutex.exec(() => Object.keys(this._dbs[this.name][table] || {}));
             }
 
             async delete(table, key) {
-                return this.mutex.exec(() => delete dbs[this.name][table]?.[key]);
+                return this.mutex.exec(() => delete this._dbs[this.name][table]?.[key]);
             }
 
             async invalidate(matchers = null) {
@@ -148,7 +151,7 @@ export function mockIndexedDBFactory(name, { fn }) {
                         tablesToInvalidate = existingTableNames;
                     }
                     if (tablesToInvalidate.length) {
-                        tablesToInvalidate.forEach((table) => (dbs[this.name][table] = {}));
+                        tablesToInvalidate.forEach((table) => (this._dbs[this.name][table] = {}));
                     }
                 });
             }

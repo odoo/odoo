@@ -714,7 +714,14 @@ class StockMoveLine(models.Model):
             if package_history_vals:
                 self.env['stock.package.history'].create(package_history_vals)
 
+        affected_package_ids = set()
+
         for ml in mls_todo.with_context(quants_cache=quants_cache):
+            if ml.package_id:
+                package_path = ml.package_id.parent_path.split('/')[:-1]
+                if ml.package_id == ml.result_package_id:
+                    package_path = package_path[:-1]
+                affected_package_ids.update(map(int, package_path))
             # if this move line is force assigned, unreserve elsewhere if needed
             ml._synchronize_quant(-ml.quantity_product_uom, ml.location_id, action="reserved")
             available_qty, in_date = ml._synchronize_quant(-ml.quantity_product_uom, ml.location_id)
@@ -728,6 +735,9 @@ class StockMoveLine(models.Model):
 
         if not self.env.context.get('ignore_dest_packages'):
             mls_todo.result_package_id._apply_dest_to_package()
+
+        # Packages whose content was moved out are not supposed to keep their former shipping weight.
+        self.env['stock.package'].browse(affected_package_ids)._reset_shipping_weight_if_empty()
 
         # Reset the reserved quantity as we just moved it to the destination location.
         mls_todo.write({
@@ -838,17 +848,8 @@ class StockMoveLine(models.Model):
 
         # We now have to find the move lines that reserved our now unavailable quantity. We
         # take care to exclude ourselves and the move lines were work had already been done.
-        outdated_move_lines_domain = [
-            ('state', 'not in', ['done', 'cancel']),
-            ('product_id', '=', product_id.id),
-            ('lot_id', '=', lot_id.id if lot_id else False),
-            ('location_id', '=', location_id.id),
-            ('owner_id', '=', owner_id.id if owner_id else False),
-            ('package_id', '=', package_id.id if package_id else False),
-            ('quantity_product_uom', '>', 0.0),
-            ('picked', '=', False),
-            ('id', 'not in', tuple(ml_ids_to_ignore)),
-        ]
+        outdated_move_lines_domain = self._get_outdated_move_lines_domain(
+            product_id, location_id, lot_id, package_id, owner_id, ml_ids_to_ignore)
 
         outdated_candidates = self.env['stock.move.line'].search(outdated_move_lines_domain).sorted(self._get_outdated_candidate_sort_key)
 
@@ -876,6 +877,19 @@ class StockMoveLine(models.Model):
             })
         move_line_to_unlink.unlink()
         move_to_reassign[::-1]._action_assign()
+
+    def _get_outdated_move_lines_domain(self, product_id, location_id, lot_id, package_id, owner_id, ml_ids_to_ignore):
+        return [
+            ('state', 'not in', ['done', 'cancel']),
+            ('product_id', '=', product_id.id),
+            ('lot_id', '=', lot_id.id if lot_id else False),
+            ('location_id', '=', location_id.id),
+            ('owner_id', '=', owner_id.id if owner_id else False),
+            ('package_id', '=', package_id.id if package_id else False),
+            ('quantity_product_uom', '>', 0.0),
+            ('picked', '=', False),
+            ('id', 'not in', tuple(ml_ids_to_ignore)),
+        ]
 
     def _get_aggregated_properties(self, move_line=False, move=False):
         move = move or move_line.move_id

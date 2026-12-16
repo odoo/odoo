@@ -73,7 +73,7 @@ function _getTemplate(name, blockId = null) {
     }
 
     let cloned = false;
-    for (const otherBlockId in templateExtensions[name] || {}) {
+    for (const otherBlockId of Object.keys(templateExtensions[name] || {})) {
         if (blockId && otherBlockId > blockId) {
             break;
         }

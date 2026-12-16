@@ -632,7 +632,7 @@ class TestProjectMailFeatures(TestProjectCommon, MailCommon):
         """
         Tests that the content of a forwarded email is kept in the task description.
         """
-        email_source = f"""From: "{self.user_portal.name}" <{self.user_portal.email_formatted}>
+        email_source = f"""From: {self.user_portal.email_formatted}
 To: {self.project_followers_alias.alias_full_name}
 Subject: Fwd: Test Gmail Forward
 Content-Type: text/html;

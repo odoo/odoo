@@ -463,3 +463,12 @@ class TestAnalyticToSaleToInvoice(SaleCommon):
             15,
             "Unit Price should be recomputed when AAL amount is changed.",
         )
+
+    def test_salesman_can_update_analytic_line_of_other_user(self):
+        """A salesman with invoicing rights can update the quantity of an analytic line
+        encoded by another user."""
+        self.sale_user.group_ids += self.env.ref('sales_team.group_sale_salesman_all_leads') + self.env.ref('account.group_account_invoice')
+
+        self.at_sale_price_aal.with_user(self.sale_user).unit_amount = 2
+
+        self.assertEqual(self.at_sale_price_aal.so_line.qty_delivered, 2)

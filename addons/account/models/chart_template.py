@@ -219,6 +219,8 @@ class AccountChartTemplate(models.AbstractModel):
         chart_template_mapping = self._get_chart_template_mapping()[template_code]
         if not company.country_id:
             company.country_id = chart_template_mapping.get('country_id')
+            # Writing the country calls `install_l10n_modules`, which builds a new registry when it installs modules
+            self = self.env()['account.chart.template']  # noqa: PLW0642
 
         module_name = chart_template_mapping.get('module')
         module = self.env['ir.module.module'].search([('name', '=', module_name), ('state', '=', 'uninstalled')])
@@ -524,6 +526,9 @@ class AccountChartTemplate(models.AbstractModel):
         e.g. the account codes' width must be standardized to the code_digits applied.
         The fiscal country code must be put in place before taxes are generated.
         """
+        if company.parent_id:
+            # Branches follow the fiscal country of their parent, not the one of the template
+            data.get('res.company', {}).get(company.id, {}).pop('account_fiscal_country_id', None)
         if 'account_fiscal_country_id' in data.get('res.company', {}).get(company.id, {}):
             fiscal_country = self.ref(data['res.company'][company.id]['account_fiscal_country_id'])
         else:
@@ -1117,7 +1122,7 @@ class AccountChartTemplate(models.AbstractModel):
                             reconcilable=True,
                         ).id
 
-                    elif account_ids := [rep_line['account_id'] for _command, _id, rep_line in tax_template.get('repartition_line_ids', []) if rep_line.get('account_id')]:
+                    elif (account_ids := [rep_line['account_id'] for _command, _id, rep_line in tax_template.get('repartition_line_ids', []) if rep_line.get('account_id')]) and existing_accounts.get(account_ids[0]):
                         local_account = self.env['account.account'].browse(existing_accounts[account_ids[0]])
                         existing_accounts[account_xml_id] = create_foreign_tax_account(local_account, _("Cash basis transition account"), reconcilable=True).id
 
@@ -1148,7 +1153,7 @@ class AccountChartTemplate(models.AbstractModel):
 
             account_xml_id = tax_template.get('cash_basis_transition_account_id')
             if account_xml_id:
-                tax_template['cash_basis_transition_account_id'] = existing_accounts[account_xml_id]
+                tax_template['cash_basis_transition_account_id'] = existing_accounts.get(account_xml_id)
 
         data = {
             'account.tax.group': tax_group_data,
@@ -1170,7 +1175,7 @@ class AccountChartTemplate(models.AbstractModel):
                 for idx, child_tax in enumerate(children_taxes):
                     children_taxes[idx] = f"{chart_template_code}_{child_tax}"
                 tax_data['children_tax_ids'] = ','.join(children_taxes)
-        return self._load_data(data)
+        return self.with_context(chart_template_load=True)._load_data(data)
 
     # --------------------------------------------------------------------------------
     # Root template functions

@@ -400,6 +400,7 @@
             'website/static/tests/publish_website_systray_item.test.js',
             'website/static/tests/website_loader.test.js',
             'website/static/tests/mobile/navbar.test.js',
+            'website/static/tests/optimize_seo_dialog.test.js',
         ],
         'web.assets_unit_tests_setup': [
             'html_builder/static/src/utils/scrolling.js',

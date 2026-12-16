@@ -128,6 +128,9 @@ class TestStandardPerformance(UtilPerf):
         self.authenticate('demo', 'demo')
         # not published user, get the not found image placeholder
         self.env.ref('base.user_admin').sudo().website_published = False
+        # some demo data (e.g. hr_expense) remove the company of the admin
+        # partner, which skips a res.company query in the access check
+        self.env.ref('base.partner_admin').company_id = self.env.ref('base.main_company')
         user_id = self.ref('base.user_admin')
         url = f'/web/image/res.users/{user_id}/image_256'
         self.assertEqual(self._get_url_hot_query(url), 5)

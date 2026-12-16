@@ -106,6 +106,14 @@ class TestRecruitmentInterviewer(MailCase):
         with self.assertRaises(UserError):
             applicant.with_user(self.interviewer_user).create_employee_from_applicant()
 
+        # An interviewer can edit an applicant linked to a talent, even without access to the talent
+        talent = self.env['talent.pool.add.applicants'].create({
+            'applicant_ids': applicant.ids,
+            'talent_pool_ids': self.env['hr.talent.pool'].create({'name': 'Pool'}).ids,
+        })._add_applicants_to_pool()
+        applicant.with_user(self.interviewer_user).write({'priority': '1', 'linkedin_profile': 'linkedin.com/in/toto'})
+        self.assertEqual(talent.linkedin_profile, 'linkedin.com/in/toto')
+
     def test_update_interviewer_for_multiple_applicants(self):
         """
             Test that assigning interviewer to multiple applicants.

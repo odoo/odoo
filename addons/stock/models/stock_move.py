@@ -836,9 +836,11 @@ Please change the quantity done or the rounding precision in your settings.""",
                 move.location_id.name, move.location_dest_id.name)
 
     def _set_references(self):
-        for move in self:
-            if not move.reference_ids and move.picking_id:
-                move.reference_ids = move.picking_id.reference_ids
+        moves = self.filtered(lambda m: not m.reference_ids and m.picking_id)
+        for picking, group_moves in moves.grouped('picking_id').items():
+            if not picking.reference_ids:
+                continue
+            group_moves.reference_ids = picking.reference_ids
 
     @api.depends('product_id', 'picking_type_id', 'description_picking_manual')
     def _compute_description_picking(self):
@@ -1605,6 +1607,8 @@ Please change the quantity done or the rounding precision in your settings.""",
         keys = (self.reference_ids, self.location_id, self.location_dest_id, self.picking_type_id, self.priority)
         if self.move_orig_ids.picking_id and not self.reference_ids:
             keys += (self.move_orig_ids.picking_id, )
+        if self.partner_id and not self.reference_ids:
+            keys += (self.partner_id,)
         return keys
 
     def _search_picking_for_assignation_domain(self):
@@ -2818,7 +2822,12 @@ Please change the quantity done or the rounding precision in your settings.""",
         :rtype: defaultdict
         """
         wh_location_query = self.env['stock.location']._search([('id', 'child_of', warehouse.view_location_id.id)])
-        forecast_lines = self.env['stock.forecasted_product_product']._get_report_lines(False, self.product_id.ids, wh_location_query, location_id or warehouse.lot_stock_id, read=False)
+        # Only the lines of the moves in `self` are read back below, so let the
+        # report skip building the lines of the other outgoing moves.
+        report = self.env['stock.forecasted_product_product'].with_context(
+            forecast_availability_move_ids=frozenset(self._ids),
+        )
+        forecast_lines = report._get_report_lines(False, self.product_id.ids, wh_location_query, location_id or warehouse.lot_stock_id, read=False)
         result = defaultdict(lambda: (0.0, False))
         for line in forecast_lines:
             move_out = line.get('move_out')

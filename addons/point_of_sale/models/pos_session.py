@@ -362,7 +362,7 @@ class PosSession(models.Model):
     def get_session_orders(self):
         return self.env['pos.order'].search([
             ('session_id', '=', self.id),
-            '|', ('preset_time', '=', False), ('preset_time', '<=', fields.Datetime.now())
+            '|', '|', ('state', '!=', 'draft'), ('preset_time', '=', False), ('preset_time', '<=', fields.Datetime.now())
         ])
 
     def get_order_count_by_preset(self):

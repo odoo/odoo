@@ -1,8 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-from datetime import date, datetime, timedelta
+from datetime import timedelta
 from dateutil.relativedelta import relativedelta
 
-from odoo import Command
+from odoo import Command, fields
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged, Form, TransactionCase
 
@@ -510,8 +510,7 @@ class TestInventory(TransactionCase):
         """
         grp_multi_loc = self.env.ref('stock.group_stock_multi_locations')
         self.env.user.write({'group_ids': [(4, grp_multi_loc.id)]})
-        now = datetime.now()
-        today = now.date()
+        today = fields.Date.context_today(self.env['stock.location'])
 
         new_loc = self.env['stock.location'].create({
             'name': 'New Cyclic Inv Location',
@@ -523,7 +522,7 @@ class TestInventory(TransactionCase):
             'name': 'Pre-existing Cyclic Inv Location',
             'usage': 'internal',
             'location_id': self.stock_location.id,
-            'last_inventory_date': now - timedelta(days=5),
+            'last_inventory_date': today - timedelta(days=5),
         })
 
         no_cyclic_loc = self.env['stock.location'].create({
@@ -565,11 +564,11 @@ class TestInventory(TransactionCase):
         quant_new_loc.inventory_quantity = 10
         (quant_new_loc | quant_existing_loc | quant_non_cyclic_loc).action_apply_inventory()
         # check location's last inventory dates + their quants next inventory dates
-        self.assertEqual(new_loc.last_inventory_date, date.today())
-        self.assertEqual(existing_loc2.last_inventory_date, date.today())
-        self.assertEqual(no_cyclic_loc.last_inventory_date, date.today())
-        self.assertEqual(new_loc.next_inventory_date, date.today() + timedelta(days=2))
-        self.assertEqual(existing_loc2.next_inventory_date, date.today() + timedelta(days=2))
-        self.assertEqual(quant_new_loc.inventory_date, date.today() + timedelta(days=2))
-        self.assertEqual(quant_existing_loc.inventory_date, date.today() + timedelta(days=2))
-        self.assertEqual(quant_non_cyclic_loc.inventory_date, date.today() + relativedelta(years=1))
+        self.assertEqual(new_loc.last_inventory_date, today)
+        self.assertEqual(existing_loc2.last_inventory_date, today)
+        self.assertEqual(no_cyclic_loc.last_inventory_date, today)
+        self.assertEqual(new_loc.next_inventory_date, today + timedelta(days=2))
+        self.assertEqual(existing_loc2.next_inventory_date, today + timedelta(days=2))
+        self.assertEqual(quant_new_loc.inventory_date, today + timedelta(days=2))
+        self.assertEqual(quant_existing_loc.inventory_date, today + timedelta(days=2))
+        self.assertEqual(quant_non_cyclic_loc.inventory_date, today + relativedelta(years=1))

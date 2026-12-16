@@ -105,7 +105,8 @@ class AttachmentController(ThreadController):
             [("attachment_ids", "in", attachment.ids)], limit=1)
         if not attachment or not attachment._has_attachments_ownership([access_token]):
             if not attachment or not (
-                attachment.has_access("read") or self._get_message_with_access(message.id)
+                attachment.has_access("read")
+                or (message and message.sudo(False).has_access("read"))
             ):
                 user, guest = request.env["res.users"]._get_current_persona()
                 if target := user or guest:
@@ -125,7 +126,8 @@ class AttachmentController(ThreadController):
                                 exc_info=True,
                             )
 
-            raise NotFound()
+                raise NotFound()
+            raise AccessError(self.env._("You are not allowed to delete this attachment."))
         if message:
             thread = request.env[message.model].browse(message.res_id)
             thread._message_update_content(message, body=message.body, strict=False)  # marks the message edited

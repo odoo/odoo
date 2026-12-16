@@ -257,6 +257,8 @@ export class FormatPlugin extends Plugin {
         ],
         /** Handlers */
         on_beforeinput_handlers: withSequence(20, this.onBeforeInput.bind(this)),
+        // Runs before the history starts, so the ZWS is not recorded.
+        on_editor_started_handlers: withSequence(5, this.fillEmptyInlines.bind(this)),
         on_selectionchange_handlers: this.clearPendingFormats.bind(this),
         before_insert_handlers: this.beforeInsert.bind(this),
         on_deleted_handlers: this.convertEmptyFormatToPendingIntent.bind(this),
@@ -281,14 +283,19 @@ export class FormatPlugin extends Plugin {
         this.activeFormats = {};
         this.formatSpecs = this.getResource("format_specs");
         this.orphanedZws = new Set();
+    }
+
+    fillEmptyInlines() {
         // Give the elements saved empty with data-oe-zws-empty-inline, and the
-        // empty inline fields, a ZWS so the cursor can go in. Done in setup so
-        // it happens before contenteditable is set and is not recorded in the
-        // history.
+        // empty inline fields, a ZWS so the cursor can go in, if they are
+        // editable.
         for (const element of selectElements(
             this.editable,
             "[data-oe-zws-empty-inline]:empty, [data-oe-field]"
         )) {
+            if (!element.isContentEditable) {
+                continue;
+            }
             if (element.hasAttribute("data-oe-zws-empty-inline")) {
                 // fillEmpty skips elements that already have the attribute.
                 element.append(this.document.createTextNode("\u200B"));
@@ -748,12 +755,9 @@ export class FormatPlugin extends Plugin {
     }
 
     removeEmptyInlineZWS(root, { preserveSelection = false } = {}) {
-        // The ZWS is only needed while editing, so don't save it. Elements
-        // other than fields keep the attribute so the ZWS is put back on load.
+        // The ZWS is only needed while editing, so don't save it. The attribute
+        // is kept so the ZWS is put back on load.
         for (const element of selectElements(root, "[data-oe-zws-empty-inline]")) {
-            if (element.hasAttribute("data-oe-field")) {
-                delete element.dataset.oeZwsEmptyInline;
-            }
             this.cleanZWS(element, { preserveSelection });
         }
         return root;

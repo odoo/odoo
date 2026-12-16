@@ -47,6 +47,11 @@ export class SanitizePlugin extends Plugin {
             ADD_TAGS: ["#document-fragment", "fake-el", "t"],
             ADD_ATTR: ["contenteditable", "t-field", "t-out", "t-esc"],
             ...config,
+            FORBID_ATTR: [
+                ...(config.FORBID_ATTR || []),
+                "data-tooltip-template",
+                "data-tooltip-info",
+            ],
         });
         for (const cb of this.getResource("after_sanitize_processors")) {
             elem = cb(elem);

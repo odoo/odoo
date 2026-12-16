@@ -1849,13 +1849,6 @@ class HrEmployee(models.Model):
             self._remove_work_contact_id(user, vals.get('company_id'))
         if 'work_permit_expiration_date' in vals:
             vals['work_permit_scheduled_activity'] = False
-        if vals.get('tz'):
-            users_to_update = self.env['res.users']
-            for employee in self:
-                if employee.user_id and employee.company_id == employee.user_id.company_id and vals['tz'] != employee.user_id.tz:
-                    users_to_update |= employee.user_id
-            if users_to_update:
-                users_to_update.write({'tz': vals['tz']})
         if vals.get('departure_description'):
             for employee in self:
                 employee.message_post(body=self.env._(
@@ -1865,6 +1858,13 @@ class HrEmployee(models.Model):
         new_vals = vals.copy()
         version_vals = {val: new_vals.pop(val) for val in vals if val in self._fields and self._fields[val].inherited}
         res = super().write(new_vals)
+        if vals.get('tz'):
+            users_to_update = self.env['res.users']
+            for employee in self:
+                if employee.user_id and employee.company_id == employee.user_id.company_id and vals['tz'] != employee.user_id.tz:
+                    users_to_update |= employee.user_id
+            if users_to_update:
+                users_to_update.sudo().write({'tz': vals['tz']})
         if 'work_contact_id' in vals:
             account_ids = self.bank_account_ids.ids
             if account_ids:
@@ -2109,9 +2109,9 @@ class HrEmployee(models.Model):
             check_contract=True,
         )
 
-        work_resources_per_calendar = defaultdict(lambda: self.env['resource.resource'])
-        attendance_resources_per_calendar = defaultdict(lambda: self.env['resource.resource'])
-        leave_resources_per_calendar = defaultdict(lambda: self.env['resource.resource'])
+        work_resources_per_calendar = defaultdict(self.env['resource.resource'].sudo)
+        attendance_resources_per_calendar = defaultdict(self.env['resource.resource'].sudo)
+        leave_resources_per_calendar = defaultdict(self.env['resource.resource'].sudo)
         for employee, calendar_periods in calendar_tz_periods_per_employee.items():
             for period_start, period_stop, (calendar, tz) in calendar_periods:
                 if calendar:
@@ -2261,12 +2261,12 @@ class HrEmployee(models.Model):
     def _get_calendar_attendances(self, date_from, date_to):
         self.ensure_one()
         valid_versions = self.sudo()._get_versions_with_contract_overlap_with_period(date_from.date(), date_to.date())
-        employee_tz = ZoneInfo(self.tz) if self.tz else None
+        employee_tz = ZoneInfo(self._get_tz(date_from))
         if not valid_versions:
             calendar = self.resource_calendar_id or self.company_id.resource_calendar_id
             return calendar.get_work_duration_data(
-                date_from,
-                date_to,
+                date_from.astimezone(employee_tz),
+                date_to.astimezone(employee_tz),
                 domain=[('company_id', 'in', [False, self.company_id.id])])
         duration_data = {'days': 0, 'hours': 0}
         for version in valid_versions:
@@ -2275,8 +2275,8 @@ class HrEmployee(models.Model):
             calendar = version.resource_calendar_id or version.company_id.resource_calendar_id
             version_duration_data = calendar\
                 .get_work_duration_data(
-                    max(date_from, version_start),
-                    min(date_to, version_end),
+                    max(date_from, version_start).astimezone(employee_tz),
+                    min(date_to, version_end).astimezone(employee_tz),
                     domain=[('company_id', 'in', [False, version.company_id.id])])
             duration_data['days'] += version_duration_data['days']
             duration_data['hours'] += version_duration_data['hours']

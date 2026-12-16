@@ -571,8 +571,10 @@ class TestUsers2(UsersCommonCase):
         # l10n_au_hr_payroll_api reads them during write (_records_to_log)
         self.user_internal.company_ids
 
-        # all modules: 38, base: 9; nightly: +1
-        with self.assertQueryCount(39):
+        # all modules: 38, base: 9; nightly: +2 (+1 from l10n_au_hr_payroll_api:
+        # _records_to_log reads company_ids.country_code, computed from the
+        # address of the company's partner)
+        with self.assertQueryCount(40):
             self.user_internal.write({
                 "group_ids": [Command.link(contact_creation_group.id)],
             })

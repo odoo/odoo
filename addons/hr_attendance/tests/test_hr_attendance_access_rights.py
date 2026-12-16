@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from odoo.exceptions import AccessError
 from odoo.tests import common, tagged, new_test_user
@@ -27,3 +27,18 @@ class TestHrAttendanceAccessRights(common.TransactionCase):
                 'check_in': datetime(2025, 1, 1, 8, 0, 0),
                 'check_out': datetime(2025, 1, 1, 17, 0, 0),
             })
+
+    def test_attendance_manager_ruleset_versions_count(self):
+        attendance_manager_user = new_test_user(
+            self.env,
+            login='attendance_manager',
+            groups='hr_attendance.group_hr_attendance_manager',
+        )
+        ruleset = self.env['hr.attendance.overtime.ruleset'].create({'name': 'Test Ruleset'})
+        self.env['hr.employee'].create({
+            'name': 'Ruleset Employee',
+            'ruleset_id': ruleset.id,
+            'contract_date_start': date(2025, 1, 1),
+        })
+        ruleset = ruleset.with_user(attendance_manager_user)
+        self.assertEqual(ruleset.versions_count, 1)

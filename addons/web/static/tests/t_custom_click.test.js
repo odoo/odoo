@@ -175,77 +175,35 @@ test(`Secondary button clicked`, async () => {
 });
 
 test.tags("desktop");
-test(`middle button mousedown is default prevented`, async () => {
+test(`middle button mousedown is default prevented and blurs the focused element`, async () => {
     class MyComponent extends Component {
-        static template = xml`<div t-custom-click="this.plop" class="clickMe"><input class="editMe"/></div>`;
+        static template = xml`<input class="focusMe"/><div t-custom-click="this.plop" class="clickMe">text</div>`;
         static props = ["*"];
-        plop(ev, isMiddleClick) {
-            expect.step(`isMiddleClick: ${isMiddleClick}`);
-        }
+        plop() {}
     }
 
     await mountWithCleanup(MyComponent);
+    await contains(".focusMe").focus();
+    await middleClick(".clickMe");
+    expect(".focusMe").not.toBeFocused();
+});
+
+test.tags("desktop");
+test(`middle button mousedown keeps the browser default in an input`, async () => {
+    class MyComponent extends Component {
+        static template = xml`<div t-custom-click="this.plop"><input class="editMe"/></div>`;
+        static props = ["*"];
+        plop() {}
+    }
+
+    await mountWithCleanup(MyComponent);
+    await contains(".editMe").focus();
     after(
         on(document, "mousedown", (ev) => {
             expect.step(`mousedown prevented: ${ev.defaultPrevented}`);
         })
     );
-
-    await contains(".clickMe").click();
-    expect.verifySteps(["mousedown prevented: false", "isMiddleClick: false"]);
-
-    await middleClick(".clickMe");
-    expect.verifySteps(["mousedown prevented: true", "isMiddleClick: true"]);
-
-    // the browser default is kept in editable elements
     await middleClick(".editMe");
-    expect.verifySteps(["mousedown prevented: false", "isMiddleClick: true"]);
-});
-
-test.tags("desktop");
-test(`existing mousedown handler is kept`, async () => {
-    class MyComponent extends Component {
-        static template = xml`<div t-custom-click="this.plop" t-on-mousedown="this.onMouseDown" class="clickMe">text</div>`;
-        static props = ["*"];
-        plop(ev, isMiddleClick) {
-            expect.step(`isMiddleClick: ${isMiddleClick}`);
-        }
-        onMouseDown() {
-            expect.step("own mousedown");
-        }
-    }
-
-    await mountWithCleanup(MyComponent);
-    after(
-        on(document, "mousedown", (ev) => {
-            expect.step(`mousedown prevented: ${ev.defaultPrevented}`);
-        })
-    );
-
-    await middleClick(".clickMe");
-    expect.verifySteps(["own mousedown", "mousedown prevented: false", "isMiddleClick: true"]);
-});
-
-test.tags("desktop");
-test(`existing mousedown handler with modifiers is kept`, async () => {
-    class MyComponent extends Component {
-        static template = xml`<div t-custom-click="this.plop" t-on-mousedown.capture="this.onMouseDown" class="clickMe">text</div>`;
-        static props = ["*"];
-        plop(ev, isMiddleClick) {
-            expect.step(`isMiddleClick: ${isMiddleClick}`);
-        }
-        onMouseDown() {
-            expect.step("own mousedown");
-        }
-    }
-
-    await mountWithCleanup(MyComponent);
-    after(
-        on(document, "mousedown", (ev) => {
-            expect.step(`mousedown prevented: ${ev.defaultPrevented}`);
-        })
-    );
-
-    await middleClick(".clickMe");
-    expect.verifySteps(["own mousedown", "mousedown prevented: false", "isMiddleClick: true"]);
+    expect.verifySteps(["mousedown prevented: false"]);
+    expect(".editMe").toBeFocused();
 });

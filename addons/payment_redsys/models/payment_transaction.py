@@ -147,6 +147,11 @@ class PaymentTransaction(models.Model):
                 "DS_MERCHANT_EXCEP_SCA": "MIT",
                 "DS_MERCHANT_IDENTIFIER": self.token_id.provider_ref,
             })
+        language_code = payment_utils.get_language_code(
+            self.env.lang or "", const.LANGUAGE_CODES_MAPPING, fallback=None
+        )
+        if language_code:
+            merchant_parameters["DS_MERCHANT_CONSUMERLANGUAGE"] = language_code
         return merchant_parameters
 
     @api.model

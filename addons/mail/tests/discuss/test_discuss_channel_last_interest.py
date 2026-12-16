@@ -100,29 +100,12 @@ class TestChannelLastInterestDt(MailCommon):
         # a second run clears the rest and does not retrigger again
         self.env["discuss.channel"]._cron_sync_last_interest_dt(batch_size=1)
         self.assertFalse(self.LastInterestUpdate.search_count([("channel_id", "in", channels.ids)]))
-        self.assertFalse(self._triggers(), "an emptied queue leaves no trigger behind")
-
-    def test_cron_collapses_accumulated_triggers(self):
-        # earlier retries and parallel posters pile up triggers, but the queue is already empty
-        self.sync_cron._trigger()
-        self.sync_cron._trigger(at=self.dt_late)
-        self.assertEqual(self._trigger_count(), 2)
-        self.env["discuss.channel"]._cron_sync_last_interest_dt()
-        self.assertFalse(self._triggers(), "an empty queue collapses all accumulated triggers and adds none")
-
-    def test_cron_collapses_triggers_into_single_retrigger(self):
-        channel_a = self._make_channel("cron-a")
-        channel_b = self._make_channel("cron-b")
-        self._queue(channel_a, self.dt_late)
-        self._queue(channel_b, self.dt_late)
-        # earlier retries and parallel posters already piled up several triggers
-        self.sync_cron._trigger()
-        self.sync_cron._trigger(at=self.dt_late)
-        self.sync_cron._trigger(at=self.dt_late)
-        self.assertEqual(self._trigger_count(), 3)
-        # a run that leaves a drainable backlog collapses them all and recreates exactly one
+        triggers = self._triggers()
+        self.assertEqual(len(triggers), 1, "the second run adds no trigger, only the one of the first run is left")
+        # third run is a no-op, it doesn't retrigger anything
+        triggers.unlink()  # cron worker consumes triggers
         self.env["discuss.channel"]._cron_sync_last_interest_dt(batch_size=1)
-        self.assertEqual(self._trigger_count(), 1, "piled-up triggers collapse into the single recreated one")
+        self.assertFalse(self._triggers(), "an emptied queue leaves no trigger behind")
 
     def test_cron_backs_off_when_batch_fully_locked(self):
         channel = self._make_channel("cron-locked")

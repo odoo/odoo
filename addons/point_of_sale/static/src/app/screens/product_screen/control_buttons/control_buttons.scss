@@ -17,15 +17,18 @@ buttons squarish */
     }
 }
 
-.modal-dialog:has(.control-button:nth-child(10)) {
-    --modal-width: 80vw;
+@include media-breakpoint-up(md) {
+    .modal-dialog:has(.control-button:nth-child(10)) {
+        --modal-width: max(80vw, #{$modal-md});
+    }
 }
 
 .control-buttons-modal {
     grid-template-columns: repeat(var(--grid-columns, 1), 1fr);
-    
+
     .control-button {
         aspect-ratio: var(--controlButton-aspectRatio, auto);
+        overflow: hidden;
     }
 
     @include media-breakpoint-up(md) {

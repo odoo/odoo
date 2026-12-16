@@ -2030,16 +2030,23 @@ export class TablePlugin extends Plugin {
     /**
      * Normalize the structure of all tables contained in `container`.
      *
-     * Ensures every table has a `<tbody>`, merges or converts `<thead>`
-     * elements when necessary and fills in the cells missing from ragged
-     * rows. Table operations rely on the presence of a `<tbody>` and on a
-     * complete grid, so every table must have one.
+     * Ensures every table has a `<tbody>`, wraps the rows that are direct
+     * children of the table in one, merges or converts `<thead>` elements
+     * when necessary and fills in the cells missing from ragged rows. Table
+     * operations rely on the presence of a `<tbody>` and on a complete grid,
+     * so every table must have one.
      *
      * @param {HTMLElement | DocumentFragment} container
      * @returns {HTMLElement | DocumentFragment}
      */
     normalizeTableStructure(container) {
         container.querySelectorAll("table").forEach((table) => {
+            const looseRows = table.querySelectorAll(":scope > tr");
+            if (looseRows.length) {
+                const looseRowsTbody = table.ownerDocument.createElement("tbody");
+                looseRows[0].before(looseRowsTbody);
+                looseRowsTbody.append(...looseRows);
+            }
             this.fillMissingCells(table);
             let tbody = table.tBodies[0];
             const thead = table.tHead;

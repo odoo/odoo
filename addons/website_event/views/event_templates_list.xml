@@ -467,7 +467,7 @@
 
 <template id="opt_events_list_cards" inherit_id="website_event.events_list" active="True" name="'Cards' Design"/>
 
-<template id="opt_events_list_categories" inherit_id="website_event.events_list" active="False" name="Show Templates">
+<template id="opt_events_list_categories" inherit_id="website_event.event_card" active="False" name="Show Templates">
     <xpath expr="//main/div[@id='event_details']" position="inside">
         <span t-if="event.event_type_id" t-attf-href="/event?type=#{event.event_type_id.id}" t-attf-class="badge text-bg-secondary o_wevent_badge #{opt_events_list_columns and 'o_wevent_badge_event' or 'o_wevent_badge_event_list'} #{not opt_events_list_columns and opt_events_list_cards and 'me-sm-3 mb-sm-3'}" t-field="event.event_type_id"/>
     </xpath>

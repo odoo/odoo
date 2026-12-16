@@ -55,7 +55,8 @@ class HrAttendanceOvertimeRuleset(models.Model):
             ruleset.rules_count = len(ruleset.rule_ids)
 
     def _compute_versions_count(self):
-        count_by_ruleset = dict(self.env['hr.version']._read_group(
+        # sudo: `contract_date_start` is restricted to HR managers (or payroll users)
+        count_by_ruleset = dict(self.env['hr.version'].sudo()._read_group(
                 domain=self._get_versions_with_current_ruleset_domain(),
                 groupby=['ruleset_id'],
                 aggregates=['__count'],
