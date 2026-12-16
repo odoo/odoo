@@ -65,3 +65,5 @@ is outside the currently verified calculation acceptance.
 ## SP08 claim lifecycle recovery — In Progress
 
 Reconstruct the unpublished lifecycle after execution workspace loss. New native claim tests and CI must pass on the new source. Then run physical claim/accounting races, bilingual workflows and released-SP08 upgrade preservation. Historical SP08 calculation-subset proofs remain scoped to their original fingerprints. Do not advance SP09 implementation or mark full SP08 accepted from this reconstruction checkpoint.
+
+SP08 native claim tests now pass: 445/445 maritime and 476/476 mixed on d649dfba; retained races/preservation passed. Finish new six claim races, eight bilingual native browser workflows and exact SP08 upgrade preservation on the followup application source. Then proceed to MG-SP09 bunker/vessel performance after reviewing actual Odoo19 valuation code. Enterprise/UAT gates stay explicit.

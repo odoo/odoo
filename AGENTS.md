@@ -153,3 +153,11 @@ Next implementation must continue the remaining SP08 claims lifecycle from this
 base; do not relabel the complete phase as finished or jump over financial
 recognition/settlement requirements. The current package is the reviewed
 calculation subset with explicit phase_status In Progress.
+
+## SP08 claim native verification and remaining gates
+
+Corrected source `d649dfba11eacfffc9573594f4fc3b035b37d91f` passed GitHub Actions `49737806585`: maritime 445 clean +445 upgrade on fingerprint `e0016a32ca1890245285547799873e47fa35aa08e254b1d2a5b5aa3c1ea8e7cf`; mixed 476 clean +476 upgrade on `b657495751f1cb0ff8d76ecd2cf244804946c13218aafdd0f7a1f40f14059078`. All 25 new claim native methods passed. Retained five calculation/source races and exact SP07 preservation passed. These results verify that source only.
+
+Followup adds six physical claim/accounting races, eight native EN/AR desktop/mobile receivable/payable workflows, additional Arabic terms and exact released-SP08 calculation/authority preservation. **In Progress / Implemented — Not Verified** until these additions execute on their new source fingerprint. Phase acceptance, Enterprise/Odoo.sh, owner UAT and production migration remain distinct. PR15 was owner-merged as `460f5c1ab6addf93b3e9e8c48487ec983a4c8b10`; no agent merge or production deployment occurred.
+
+Do not treat a feature PR merge as phase acceptance. Continue remaining SP08 gates before SP09 implementation; later capabilities remain tracked. Native claim settlement is reconciliation only; no bank-execution assertion is authorized.

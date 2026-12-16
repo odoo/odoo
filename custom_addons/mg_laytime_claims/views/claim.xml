@@ -77,6 +77,7 @@
 <field name="approval_department_id" readonly="sealed"/><field name="approval_risk_level" readonly="sealed"/><field name="approval_budget_reference" readonly="sealed"/>
 </group><field name="approval_snapshot" widget="json"/></sheet></form></field></record>
 <record id="review_form" model="ir.ui.view"><field name="name">mg.maritime.claim.review.form</field><field name="model">mg.maritime.claim.review</field><field name="arch" type="xml"><form create="0" edit="0" delete="0"><sheet><group><field name="claim_id"/><field name="invoice_id"/><field name="recorded_at"/><field name="actor_id"/><field name="reference"/><field name="snapshot_hash"/></group><field name="snapshot" widget="json"/></sheet></form></field></record>
+<record id="action_claim_agreements" model="ir.actions.act_window"><field name="name">Claim Agreement Versions</field><field name="res_model">mg.maritime.claim.agreement</field><field name="view_mode">list,form</field></record>
 <record id="action_claims" model="ir.actions.act_window"><field name="name">Maritime Commercial Claims</field><field name="res_model">mg.maritime.claim</field><field name="view_mode">list,form</field></record>
 <menuitem id="menu_claims" name="Commercial Claim Cases" parent="mg_maritime_core.menu_maritime_root" action="action_claims" sequence="39" groups="mg_laytime_claims.group_laytime_user"/>
 </odoo>

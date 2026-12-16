@@ -19,3 +19,9 @@ GitHub Actions run `49697816712`, source commit `54eaac7e4e7249738a83c0210eabc31
 The target branch also advanced to `acd5e2721c5b45448a6e381756f2855222670c31` through an upstream Odoo19 merge. That merge changes vendor source only; custom add-ons and project documents are unchanged. Incorporate the upstream base without editing core; new CI must test the updated core.
 
 PR14 was owner-merged as `2bb6551282fe337f918d054744fd68f1da281789` before the failed CI gates were repaired. Continue on a fresh feature branch from that actual target; the merge does not change the phase from In Progress or constitute Enterprise/UAT acceptance.
+
+## SP08 claim native verification and remaining gates
+
+Corrected source `d649dfba11eacfffc9573594f4fc3b035b37d91f` passed GitHub Actions `49737806585`: maritime 445 clean +445 upgrade on fingerprint `e0016a32ca1890245285547799873e47fa35aa08e254b1d2a5b5aa3c1ea8e7cf`; mixed 476 clean +476 upgrade on `b657495751f1cb0ff8d76ecd2cf244804946c13218aafdd0f7a1f40f14059078`. All 25 new claim native methods passed. Retained five calculation/source races and exact SP07 preservation passed. These results verify that source only.
+
+Followup adds six physical claim/accounting races, eight native EN/AR desktop/mobile receivable/payable workflows, additional Arabic terms and exact released-SP08 calculation/authority preservation. **In Progress / Implemented — Not Verified** until these additions execute on their new source fingerprint. Phase acceptance, Enterprise/Odoo.sh, owner UAT and production migration remain distinct. PR15 was owner-merged as `460f5c1ab6addf93b3e9e8c48487ec983a4c8b10`; no agent merge or production deployment occurred.
