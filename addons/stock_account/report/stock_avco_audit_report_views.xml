@@ -7,7 +7,7 @@
                 <field name="currency_id" column_invisible="1"/> <!-- Feeds currency_field option of added_value/value/total_value/avco_value monetary widgets -->
                 <field name="reference"/>
                 <field name="product_id"/>
-                <field name="date"/>
+                <field name="date" widget="avco_report_date"/>
                 <field name="description"/>
                 <field name="quantity" column_invisible="context.get('cost_method') == 'standard'"/>
                 <field name="added_value" widget="monetary" options="{'currency_field': 'currency_id'}" column_invisible="context.get('cost_method') == 'standard'"/>
