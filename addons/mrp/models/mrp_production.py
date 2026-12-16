@@ -2355,7 +2355,6 @@ class MrpProduction(models.Model):
         return another_action
 
     def pre_button_mark_done(self):
-        self._button_mark_done_sanity_checks()
         production_auto_ids = set()
         production_missing_lot_ids = set()
         for production in self:
@@ -2377,6 +2376,7 @@ class MrpProduction(models.Model):
         ).picked = True
 
         self.move_raw_ids.filtered(lambda m: m._should_be_auto_picked()).picked = True
+        self._button_mark_done_sanity_checks()
 
         # Produce by-products also for not auto productions.
         (self - productions_auto)._mark_byproducts_as_produced()
