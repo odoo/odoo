@@ -539,7 +539,13 @@ Please change the quantity done or the rounding precision in your settings.""",
         for move in not_product_moves:
             move.forecast_availability = move.product_qty
 
-        outgoing_unreserved_moves_per_warehouse = defaultdict(set)
+        def is_unsaved(move):
+            return move._origin and move.id != move._origin.id
+        forecast_state = {
+            move: move._get_recomputed_state() if is_unsaved(move) else move.state
+            for move in product_moves
+        }
+        outgoing_unreserved_moves_per_warehouse = defaultdict(lambda: self.env['stock.move'])
         now = fields.Datetime.now()
 
         def key_virtual_available(move, incoming=False):
@@ -550,7 +556,7 @@ Please change the quantity done or the rounding precision in your settings.""",
         prefetch_virtual_available = defaultdict(set)
         virtual_available_dict = {}
         for move in product_moves:
-            if move._is_consuming() and move.state == 'draft' or move.picking_code == 'internal':
+            if move._is_consuming() and forecast_state[move] == 'draft' or move.picking_code == 'internal':
                 prefetch_virtual_available[key_virtual_available(move)].add(move.product_id.id)
             elif move.picking_type_id.code == 'incoming':
                 prefetch_virtual_available[key_virtual_available(move, incoming=True)].add(move.product_id.id)
@@ -563,15 +569,16 @@ Please change the quantity done or the rounding precision in your settings.""",
                 free_qty = virtual_available_dict[key_virtual_available(move)][move.product_id.id][1]
             else:
                 free_qty = 0.0
-            if move.state == 'assigned':
+            state = forecast_state[move]
+            if state == 'assigned':
                 move.forecast_availability = move.uom_id._compute_quantity(
                     move.quantity, move.product_id.uom_id, rounding_method='HALF-UP')
                 continue
-            elif move.state == 'draft' and move.product_id.uom_id.compare(free_qty, move.product_qty) >= 0:
+            elif state == 'draft' and move.product_id.uom_id.compare(free_qty, move.product_qty) >= 0:
                 move.forecast_availability = free_qty
                 continue
             if move._is_consuming():
-                if move.state == 'draft':
+                if state == 'draft':
                     free_qty = virtual_available_dict[key_virtual_available(move)][move.product_id.id][0]
                     precision = self.env['decimal.precision'].precision_get('Product Unit')
                     if float_compare(free_qty, move.product_qty, precision_digits=precision) >= 0:
@@ -580,26 +587,36 @@ Please change the quantity done or the rounding precision in your settings.""",
                         continue
                     # for move _is_consuming and in draft -> the forecast_availability > 0 if in stock
                     move.forecast_availability = free_qty - move.product_qty
-                elif move.state in ('waiting', 'confirmed', 'partially_available'):
-                    outgoing_unreserved_moves_per_warehouse[move.location_id.warehouse_id].add(move.id)
+                elif state in ('waiting', 'confirmed', 'partially_available'):
+                    outgoing_unreserved_moves_per_warehouse[move.location_id.warehouse_id] |= move
             elif move.picking_type_id.code == 'internal':
                 if move.product_id.uom_id.compare(free_qty, move.product_qty) >= 0:
                     move.forecast_availability = free_qty
                     continue
             elif move.picking_type_id.code == 'incoming':
                 forecast_availability = virtual_available_dict[key_virtual_available(move, incoming=True)][move.product_id.id][0]
-                if move.state == 'draft':
+                if state == 'draft':
                     forecast_availability += move.product_qty
                 move.forecast_availability = forecast_availability
 
-        for warehouse, moves_ids in outgoing_unreserved_moves_per_warehouse.items():
+        for warehouse, moves in outgoing_unreserved_moves_per_warehouse.items():
             if not warehouse:  # No prediction possible if no warehouse.
                 continue
-            moves_per_location = self.browse(moves_ids).grouped('location_id')
-            for location, mvs in moves_per_location.items():
-                forecast_info = mvs._get_forecast_availability_outgoing(warehouse, location)
+            for location, mvs in moves.grouped('location_id').items():
+                move_values = {
+                    move._origin.id: {
+                        'state': forecast_state[move],
+                        'quantity': move.uom_id._compute_quantity(move.quantity, move.product_id.uom_id),
+                        'product_qty': move.product_qty,
+                    }
+                    for move in mvs if is_unsaved(move)
+                }
+                origin_moves = mvs._origin.with_context(forecast_availability_move_values=move_values)
+                if not origin_moves:
+                    continue
+                forecast_info = origin_moves._get_forecast_availability_outgoing(warehouse, location)
                 for move in mvs:
-                    move.forecast_availability, move.forecast_expected_date = forecast_info[move]
+                    move.forecast_availability, move.forecast_expected_date = forecast_info[move._origin]
 
     def _set_date_deadline(self, new_deadline):
         # Handle the propagation of `date_deadline` fields (up and down stream - only update by up/downstream documents)
@@ -2553,19 +2570,23 @@ Please change the quantity done or the rounding precision in your settings.""",
         # and will probably never be confirmed
         pass
 
+    def _get_recomputed_state(self):
+        self.ensure_one()
+        if self.state in ('cancel', 'done') or (self.state == 'draft' and not self.quantity):
+            return self.state
+        if self.uom_id.compare(self.quantity, self.product_uom_qty) >= 0:
+            return 'assigned'
+        if self.quantity and self.uom_id.compare(self.quantity, self.product_uom_qty) <= 0:
+            return 'partially_available'
+        if (self.procure_method == 'make_to_order' and not self.move_orig_ids) or (
+            self.move_orig_ids and any(orig.uom_id.compare(orig.product_uom_qty, 0) > 0 and orig.state not in ('done', 'cancel') for orig in self.move_orig_ids)):
+            return 'waiting'
+        return 'confirmed'
+
     def _recompute_state(self):
         if self.env.context.get('preserve_state'):
             return
-        _skipped_moves, *moves_per_state = self.partitioned(
-            lambda move: move.state in ('cancel', 'done') or (move.state == 'draft' and not move.quantity),
-            lambda move: move.uom_id.compare(move.quantity, move.product_uom_qty) >= 0,
-            lambda move: move.quantity and move.uom_id.compare(move.quantity, move.product_uom_qty) <= 0,
-            # In the process of merging a negative move, we may still have a negative move in the move_orig_ids at that point.
-            lambda move: (move.procure_method == 'make_to_order' and not move.move_orig_ids) or (
-                move.move_orig_ids and any(orig.uom_id.compare(orig.product_uom_qty, 0) > 0
-                                           and orig.state not in ('done', 'cancel') for orig in move.move_orig_ids)),
-        )
-        for state, moves in zip(('assigned', 'partially_available', 'waiting', 'confirmed'), moves_per_state):
+        for state, moves in self.grouped(lambda move: move._get_recomputed_state()).items():
             moves.filtered(lambda m: m.state != state).state = state
 
     def _is_consuming(self):
