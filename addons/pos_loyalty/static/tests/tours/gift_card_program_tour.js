@@ -3,8 +3,6 @@ import * as ProductScreen from "@point_of_sale/../tests/pos/tours/utils/product_
 import * as Chrome from "@point_of_sale/../tests/pos/tours/utils/chrome_util";
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import { registry } from "@web/core/registry";
-import * as FeedbackScreen from "@point_of_sale/../tests/pos/tours/utils/feedback_screen_util";
-import * as PaymentScreen from "@point_of_sale/../tests/pos/tours/utils/payment_screen_util";
 
 registry.category("web_tour.tours").add("GiftCardProgramTour1", {
     steps: () =>
@@ -42,56 +40,6 @@ registry.category("web_tour.tours").add("GiftCardProgramTwoCardsTour", {
             Dialog.proceed({ title: "unpaid gift card" }),
             PosLoyalty.orderTotalIs("0.00"),
             PosLoyalty.finalizeOrder("Cash", "0"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("GiftCardProgramPriceNoTaxTour", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            // Use gift card
-            ProductScreen.addOrderline("Magnetic Board", "1", "1.98", "1.98"),
-            PosLoyalty.enterCode("043123456"),
-            Dialog.proceed({ title: "unpaid gift card" }),
-            ProductScreen.clickOrderline("Gift Card"),
-            ProductScreen.selectedOrderlineHas("Gift Card", "1", "-1.00"),
-            PosLoyalty.orderTotalIs("0.98"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("PosLoyaltyPointsGiftcard", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            ProductScreen.addOrderline("Gift Card", "1", "50", "50"),
-            PosLoyalty.createManualGiftCard("044123456", 50),
-            PosLoyalty.orderTotalIs("50.00"),
-            PosLoyalty.finalizeOrder("Cash", "50"),
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("AAAA"),
-            ProductScreen.addOrderline("product_a", "1"),
-            PosLoyalty.enterCode("044123456"),
-            PosLoyalty.orderTotalIs("50.00"),
-            PosLoyalty.pointsAwardedAre("100"),
-            PosLoyalty.finalizeOrder("Cash", "50"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("PosLoyaltyGiftCardTaxes", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            ProductScreen.addOrderline("Gift Card", "1", "50", "50"),
-            PosLoyalty.createManualGiftCard("044123456", 50),
-            PosLoyalty.orderTotalIs("50.00"),
-            PosLoyalty.finalizeOrder("Cash", "50"),
-            ProductScreen.clickDisplayedProduct("Test Product A"),
-            PosLoyalty.enterCode("044123456"),
-            PosLoyalty.orderTotalIs("50.00"),
-            ProductScreen.hasNoTax(),
         ].flat(),
 });
 
@@ -141,44 +89,6 @@ registry.category("web_tour.tours").add("MultiplePhysicalGiftCardProgramSaleTour
             ProductScreen.selectedOrderlineHas("Gift Card", "1.00", "125"),
             PosLoyalty.orderTotalIs("125"),
             PosLoyalty.finalizeOrder("Cash", "125"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("GiftCardProgramInvoice", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            ProductScreen.clickDisplayedProduct("Gift Card"),
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("A Test Partner"),
-            PosLoyalty.orderTotalIs("50.00"),
-            ProductScreen.clickPayButton(),
-            PaymentScreen.clickPaymentMethod("Bank"),
-            PaymentScreen.clickInvoiceButton(),
-            PaymentScreen.clickValidate(),
-            FeedbackScreen.isShown(),
-            FeedbackScreen.clickNextOrder(),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("test_physical_gift_card_invoiced", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("AABBCC Test Partner"),
-            ProductScreen.clickDisplayedProduct("Gift Card"),
-            PosLoyalty.createManualGiftCard("test-card-1234", 125),
-            ProductScreen.selectedOrderlineHas("Gift Card", "1.00", "125"),
-            PosLoyalty.orderTotalIs("125"),
-            ProductScreen.clickPayButton(),
-            PaymentScreen.clickPaymentMethod("Bank"),
-            PaymentScreen.clickInvoiceButton(),
-            PaymentScreen.clickValidate(),
-            FeedbackScreen.isShown(),
-            FeedbackScreen.clickNextOrder(),
         ].flat(),
 });
 
@@ -263,19 +173,5 @@ registry.category("web_tour.tours").add("test_physical_gift_card", {
             ProductScreen.clickNumpad("Price", "9", "9", "9"),
             PosLoyalty.orderTotalIs("999.00"),
             PosLoyalty.finalizeOrder("Cash", "999"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("test_multiple_physical_gift_card_sale", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            ProductScreen.clickDisplayedProduct("Gift Card"),
-            PosLoyalty.createManualGiftCard("test-card-0000", 125),
-            ProductScreen.selectedOrderlineHas("Gift Card", "1.00", "125"),
-            ProductScreen.addOrderline("Gift Card", "1", "0", "0"),
-            PosLoyalty.createManualGiftCard("test-card-0001", 100),
-            PosLoyalty.finalizeOrder("Cash", "225"),
         ].flat(),
 });

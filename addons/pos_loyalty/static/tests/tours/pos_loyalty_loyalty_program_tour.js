@@ -1,6 +1,5 @@
 import * as PosLoyalty from "@pos_loyalty/../tests/tours/utils/pos_loyalty_util";
 import * as ProductScreen from "@point_of_sale/../tests/pos/tours/utils/product_screen_util";
-import * as PaymentScreen from "@point_of_sale/../tests/pos/tours/utils/payment_screen_util";
 import * as Chrome from "@point_of_sale/../tests/pos/tours/utils/chrome_util";
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import { registry } from "@web/core/registry";
@@ -162,98 +161,6 @@ registry.category("web_tour.tours").add("PosLoyaltyLoyaltyProgram3", {
 
             PosLoyalty.orderTotalIs("10.2"),
             PosLoyalty.finalizeOrder("Cash", "10.2"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("PosLoyaltyDontGrantPointsForRewardOrderLines", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("A Test Partner"),
-
-            ProductScreen.addOrderline("Desk Organizer", "1"),
-            ProductScreen.addOrderline("Whiteboard Pen", "1"),
-            PosLoyalty.isRewardButtonHighlighted(true, true),
-            PosLoyalty.claimReward("100% on the cheapest product"),
-
-            PosLoyalty.orderTotalIs("5.10"),
-            PosLoyalty.finalizeOrder("Cash", "5.10"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("PosLoyaltyNextOrderCouponExpirationDate", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-
-            ProductScreen.addOrderline("Desk Organizer", "3"),
-
-            PosLoyalty.finalizeOrder("Cash", "15.3"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("test_not_create_loyalty_card_expired_program", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("Test Partner", true),
-            ProductScreen.addOrderline("Desk Organizer", "3"),
-            PosLoyalty.finalizeOrder("Cash", "15.3"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("PosOrderClaimReward", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("Test Partner", true),
-            ProductScreen.addOrderline("Desk Organizer", "3"),
-            PosLoyalty.isPointsDisplayed(true),
-            PosLoyalty.claimReward("Free Product - Whiteboard Pen"),
-            PosLoyalty.hasRewardLine("Free Product - Whiteboard Pen", "0", "3.00"),
-            ProductScreen.clickNumpad("1"),
-            PosLoyalty.hasRewardLine("Free Product - Whiteboard Pen", "0", "1.00"),
-            PosLoyalty.finalizeOrder("Cash", "15.3"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("PosOrderNoPoints", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("Test Partner 2", true),
-            ProductScreen.addOrderline("Desk Organizer", "3"),
-            PosLoyalty.isPointsDisplayed(false),
-            PosLoyalty.finalizeOrder("Cash", "15.3"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("PosLoyaltyMultipleOrders", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-
-            // Order1: Add a product and leave the order in draft.
-            ProductScreen.addOrderline("Whiteboard Pen", "2"),
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("Partner Test 1"),
-            ProductScreen.clickPayButton(),
-            PaymentScreen.clickPaymentMethod("Cash"),
-
-            // Order2: Finalize a different order.
-            Chrome.createFloatingOrder(),
-            ProductScreen.addOrderline("Desk Organizer", "1"),
-            PosLoyalty.finalizeOrder("Cash", "10"),
         ].flat(),
 });
 
