@@ -192,7 +192,7 @@
 
 .o-mail-Composer-quickActions {
     margin-right: map-get($spacers, 1);
-    
+
     .o-mail-Composer.o-chatWindow & {
         margin-right: 1px;
     }
@@ -240,4 +240,44 @@
 
 .o-mail-Composer-suggestionPartner-name.o-has-email {
     max-width: 70%;
+}
+
+.o-mail-Composer.o-extended {
+    max-height: 50dvh;
+
+    .o-mail-Composer-footer {
+        &::before,
+        &::after {
+            content: "";
+            position: sticky;
+            z-index: 1;
+            display: block;
+            height: 0.2rem;
+            pointer-events: none;
+            opacity: 0;
+            @supports (animation-timeline: scroll()) {
+                animation: o-mail-Composer-fadeIn linear both;
+                animation-timeline: scroll();
+                animation-duration: 1ms;
+            }
+        }
+        &::before {
+            top: 0;
+            margin-bottom: -0.2rem;
+            background: linear-gradient(to bottom, rgba($black, 0.075), transparent);
+            animation-range: 0 1rem;
+        }
+        &::after {
+            bottom: 0;
+            margin-top: -0.2rem;
+            background: linear-gradient(to top, rgba($black, 0.075), transparent);
+            animation-direction: reverse;
+            animation-range: calc(100% - 1rem) 100%;
+        }
+    }
+
+    @keyframes o-mail-Composer-fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
 }
