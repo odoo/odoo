@@ -15,6 +15,7 @@ import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { useBarcodeReader } from "@point_of_sale/app/hooks/barcode_reader_hook";
 import {
     Component,
+    markup,
     onMounted,
     onWillStart,
     onWillUnmount,
@@ -283,15 +284,6 @@ export class TicketScreen extends Component {
         this.numberBuffer.capture();
         this.setSelectedOrder(clickedOrder);
         this.numberBuffer.reset();
-        if ((!clickedOrder || clickedOrder.finalized) && !this.getSelectedOrderlineId()) {
-            // Automatically select the first refundable orderline of the selected order.
-            const firstLine = this.getSelectedOrder()
-                .getOrderlines()
-                .find((line) => line.isValidForRefund);
-            if (firstLine) {
-                this.state.selectedOrderlineIds[clickedOrder.id] = firstLine.id;
-            }
-        }
     }
     onDblClickOrder(order) {
         if (!order.finalized) {
@@ -409,11 +401,7 @@ export class TicketScreen extends Component {
 
         const parentToRefundDetail = this.getToRefundDetail(orderline);
         this._setToRefundDetail(parentToRefundDetail, buffer);
-
-        for (const comboLine of orderline.combo_line_ids) {
-            const toRefundDetail = this.getToRefundDetail(comboLine);
-            toRefundDetail.qty = (comboLine.qty / orderline.qty) * parentToRefundDetail.qty;
-        }
+        this._setLinkedLinesToRefund(orderline);
 
         if (parentToRefundDetail.qty === parentToRefundDetail.refundableQty) {
             this._selectNextOrderline(order, selectedOrderlineId);
@@ -443,12 +431,8 @@ export class TicketScreen extends Component {
     }
     async onDoRefund() {
         const order = this.getSelectedOrder();
-
-        if (order && this._doesOrderHaveSoleItem(order)) {
-            if (!this._prepareAutoRefundOnOrder(order)) {
-                // Don't proceed on refund if preparation returned false.
-                return;
-            }
+        if (order && !this.getHasItemsToRefund()) {
+            this._setWholeOrderToRefund(order);
         }
 
         if (!order || !this.getHasItemsToRefund()) {
@@ -650,7 +634,31 @@ export class TicketScreen extends Component {
         return sortedOrders;
     }
     get buttonClasses() {
-        return this.getHasItemsToRefund() ? "btn-primary" : "btn-secondary disabled";
+        const order = this.getSelectedOrder();
+        return this.getHasItemsToRefund() ||
+            (order && this._getWholeOrderRefundableLines(order).length)
+            ? "btn-primary"
+            : "btn-secondary disabled";
+    }
+    getRefundItemCount() {
+        const order = this.getSelectedOrder();
+        if (!order) {
+            return 0;
+        }
+        return Object.values(order.uiState.lineToRefund).reduce(
+            (acc, detail) =>
+                detail.destination_order_uuid || !detail.line?.isValidForRefund
+                    ? acc
+                    : acc + detail.qty,
+            0
+        );
+    }
+    getRefundItemsLabel(count) {
+        const badge = markup`<span class="badge text-bg-dark">${this.pos.formatProductQty(
+            count,
+            false
+        )}</span>`;
+        return count > 1 ? _t("Refund %s items", badge) : _t("Refund %s item", badge);
     }
     getDate(order) {
         return this.pos.getDate(order.date_order);
@@ -755,23 +763,13 @@ export class TicketScreen extends Component {
         if (!order) {
             return false;
         }
-        if (this._doesOrderHaveSoleItem(order)) {
-            return true;
-        }
         // A just-typed quantity may still be waiting on useWithBarcode's delay: don't grey
         // out the action while it is, or a quick click right after typing would land on a
         // disabled button instead of reaching onClickRefund's own capture().
         if (this.numberBuffer.hasPendingInput()) {
             return true;
         }
-        const total = Object.values(order.uiState.lineToRefund).reduce((acc, val) => {
-            if (!val.destination_order_uuid) {
-                acc += val.qty;
-            }
-            return acc;
-        }, 0);
-
-        return !this.pos.isProductQtyZero(total);
+        return !this.pos.isProductQtyZero(this.getRefundItemCount());
     }
     /**
      * Find the empty order with the following priority:
@@ -803,30 +801,28 @@ export class TicketScreen extends Component {
             this.pos.addNewOrder({ partner_id: partner, is_refund: true })
         );
     }
-    _doesOrderHaveSoleItem(order) {
-        const orderlines = order.getOrderlines();
-        if (orderlines.length !== 1) {
-            return false;
-        }
-        const theOrderline = orderlines[0];
-        const refundableQty = theOrderline.getQuantity() - theOrderline.refundedQty;
-        return this.pos.isProductQtyZero(refundableQty - 1);
+    _isLineInWholeOrderRefund(line) {
+        return (
+            line.isValidForRefund &&
+            !line.isTipLine() &&
+            !line.order_id.uiState.lineToRefund[line.uuid]?.destination_order_uuid
+        );
     }
-    _prepareAutoRefundOnOrder(order) {
-        const selectedOrderlineId = this.getSelectedOrderlineId();
-        const orderline = order.lines.find((line) => line.id == selectedOrderlineId);
-        if (!orderline) {
-            return false;
+    _getWholeOrderRefundableLines(order) {
+        return order.getOrderlines().filter((line) => this._isLineInWholeOrderRefund(line));
+    }
+    _setWholeOrderToRefund(order) {
+        for (const line of this._getWholeOrderRefundableLines(order)) {
+            const toRefundDetail = this.getToRefundDetail(line);
+            toRefundDetail.qty = toRefundDetail.refundableQty;
+            this._setLinkedLinesToRefund(line);
         }
-
-        const toRefundDetail = this.getToRefundDetail(orderline);
-        if (
-            this.pos.isProductQtyZero(toRefundDetail.refundableQty - 1) &&
-            toRefundDetail.qty === 0
-        ) {
-            toRefundDetail.qty = 1;
+    }
+    _setLinkedLinesToRefund(orderline) {
+        const qty = this.getToRefundDetail(orderline).qty;
+        for (const comboLine of orderline.combo_line_ids) {
+            this.getToRefundDetail(comboLine).qty = (comboLine.qty / orderline.qty) * qty;
         }
-        return true;
     }
     /**
      * Returns the corresponding toRefundDetail of the given orderline.

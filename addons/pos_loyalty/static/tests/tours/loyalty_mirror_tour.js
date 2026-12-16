@@ -134,6 +134,7 @@ registry.category("web_tour.tours").add("test_loyalty_mirror_refund", {
             ProductScreen.clickRefund(),
             TicketScreen.filterIs("Paid"),
             TicketScreen.selectOrder("001"),
+            TicketScreen.clickOrderline("Mirror Refund Product"),
             ProductScreen.clickNumpad("1"),
             TicketScreen.confirmRefund(),
             PaymentScreen.clickPaymentMethod("Bank", true),

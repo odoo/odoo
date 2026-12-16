@@ -5,15 +5,9 @@ patch(TicketScreen.prototype, {
     onClickOrderline(orderline) {
         return super.onClickOrderline(orderline.deposit_main_line_id || orderline);
     },
-    _onUpdateSelectedOrderline(event) {
-        const selectedLine = this.getSelectedOrder()?.lines.find(
-            (line) => line.id == this.getSelectedOrderlineId()
-        );
-        const result = super._onUpdateSelectedOrderline(event);
-        if (!selectedLine) {
-            return result;
-        }
-        for (const line of selectedLine.getAllLinesInCombo()) {
+    _setLinkedLinesToRefund(orderline) {
+        super._setLinkedLinesToRefund(...arguments);
+        for (const line of orderline.getAllLinesInCombo()) {
             const depositLine = line.depositLine;
             if (depositLine && line.qty) {
                 const depositRefundDetail = this.getToRefundDetail(depositLine);
@@ -23,7 +17,6 @@ patch(TicketScreen.prototype, {
                 );
             }
         }
-        return result;
     },
     postRefund(destinationOrder) {
         super.postRefund(...arguments);

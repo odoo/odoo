@@ -24,14 +24,8 @@ patch(TicketScreen.prototype, {
         }
         return super._onUpdateSelectedOrderline(...arguments);
     },
-    _prepareAutoRefundOnOrder(order) {
-        const selectedOrderlineId = this.getSelectedOrderlineId();
-        const orderline = order.lines.find((line) => line.id == selectedOrderlineId);
-        if (this._isEWalletGiftCard(orderline)) {
-            this._showNotAllowedRefundNotification();
-            return false;
-        }
-        return super._prepareAutoRefundOnOrder(...arguments);
+    _isLineInWholeOrderRefund(line) {
+        return !this._isEWalletGiftCard(line) && super._isLineInWholeOrderRefund(...arguments);
     },
     _showNotAllowedRefundNotification() {
         this.notification.add(

@@ -184,8 +184,8 @@
                     <t t-set="_selectedSyncedOrder" t-value="this.getSelectedOrder()" />
                     <t t-set="_selectedOrderlineId" t-value="this.getSelectedOrderlineId()" />
                     <t t-if="_selectedSyncedOrder?.getOrderlines()?.length and !this.pos.ui.isCameraScanActive()" >
-                        <div t-if="this.isOrderSynced" t-att-class="{ 'highlight text-danger': !this.getHasItemsToRefund() }" class="py-2 px-3 rounded-3 bg-view text-center">
-                            Select the product(s) to refund and set the quantity
+                        <div t-if="this.isOrderSynced" class="py-2 px-3 rounded-3 bg-view text-center">
+                            Refund the order entirely or per line
                         </div>
                         <OrderDisplay order="_selectedSyncedOrder" t-slot-scope="scope">
                             <t t-set="line" t-value="scope.line" />
@@ -217,13 +217,18 @@
                                     </button>
                                 </div>
                                 <div t-if="this.showSubPads" class="subpads d-flex flex-column">
-                                    <Numpad class="'pb-2'" buttons="this.getNumpadButtons()"/>
-                                        <ActionpadWidget
-                                            order="this.getSelectedOrder()"
-                                            buttonClasses="this.buttonClasses"
-                                            actionName.translate="Refund"
-                                            actionToTrigger.bind="this.onClickRefund"
-                                        />
+                                    <Numpad t-if="_selectedOrderlineId" class="'pb-2'" buttons="this.getNumpadButtons()"/>
+                                    <ActionpadWidget
+                                        order="this.getSelectedOrder()"
+                                        buttonClasses="this.buttonClasses"
+                                        actionToTrigger.bind="this.onClickRefund">
+                                        <t t-set="refundItemCount" t-value="this.getRefundItemCount()"/>
+                                        <span t-if="this.pos.isProductQtyZero(refundItemCount)" class="d-flex align-items-center gap-2">
+                                            <i class="oi" data-icon="keyboard_double_arrow_left" aria-hidden="true"/>
+                                            Refund Order
+                                        </span>
+                                        <span t-else="" t-out="this.getRefundItemsLabel(refundItemCount)"/>
+                                    </ActionpadWidget>
                                 </div>
                             </t>
                             <div t-else="" class="pads d-flex gap-2 m-2 mt-0" >
