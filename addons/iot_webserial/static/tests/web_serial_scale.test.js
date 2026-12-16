@@ -1,6 +1,7 @@
-import { advanceTime, describe, expect, test } from "@odoo/hoot";
+import { advanceTime, describe, expect, test, tick } from "@odoo/hoot";
 import { FakeSerialPort } from "@iot_webserial/../tests/fake_serial_port";
 import { WebSerialScale } from "@iot_webserial/web_serial_scale";
+import { patchTranslations } from "@web/../tests/web_test_helpers";
 
 describe.current.tags("headless");
 
@@ -8,8 +9,9 @@ const openScale = async () => {
     const port = new FakeSerialPort();
     const scale = new WebSerialScale(port);
     const openPromise = scale.open();
-    await port.simulateResponse("\x02E\rhelloF");
-    await openPromise;
+    await port.simulateResponse("\x02E\rhello");
+    await port.simulateResponse("F");
+    await expect(openPromise).resolves.toBe(true);
     port.writeBuffer = "";
     return { port, scale };
 };
@@ -104,4 +106,29 @@ test("returns null for any other status response", async () => {
     await port.expectWrite("W");
     await port.simulateResponse("\x02?\x02\r");
     await expect(weightPromise).resolves.toBe(null);
+});
+
+test("throws when the scale does not respond", async () => {
+    patchTranslations();
+    const { port, scale } = await openScale();
+
+    const errorPromise = scale.readWeight().catch((error) => error.message);
+
+    await port.expectWrite("W");
+    await tick();
+    await advanceTime(1000);
+    await expect(errorPromise).resolves.toBe("The scale did not respond");
+});
+
+test("does not open scale if nothing is received", async () => {
+    const port = new FakeSerialPort();
+    const scale = new WebSerialScale(port);
+
+    const openPromise = scale.open();
+
+    await port.expectWrite("Ehello");
+    await tick();
+    await advanceTime(1000);
+    await expect(openPromise).resolves.toBe(false);
+    expect(port.isOpen).toBe(false);
 });
