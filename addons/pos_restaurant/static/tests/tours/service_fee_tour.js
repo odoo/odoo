@@ -176,7 +176,7 @@ registry.category("web_tour.tours").add("ServiceFeeRefundTour", {
             ...ProductScreen.clickRefund(),
             TicketScreen.selectOrder("001"),
 
-            inLeftSide(Order.hasLine({ productName: "Coca-Cola", withClass: ".selected" })),
+            TicketScreen.clickOrderline("Coca-Cola"),
             ProductScreen.clickNumpad("1"),
             TicketScreen.toRefundTextContains("1", "Coca-Cola"),
 

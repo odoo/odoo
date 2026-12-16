@@ -49,6 +49,7 @@ test("PaymentScreenRoundingUp: cash rounding up with refund", async () => {
     await animationFrame();
     await contains('.ticket-screen .order-row:contains("001")').click();
     await animationFrame();
+    await Utils.clickTicketOrderline("TEST");
 
     if (Utils.isMobile()) {
         await Utils.clickTicketReviewButton();
@@ -103,6 +104,7 @@ test("PaymentScreenRoundingDown: cash rounding down with refund", async () => {
     await animationFrame();
     await contains('.ticket-screen .order-row:contains("001")').click();
     await animationFrame();
+    await Utils.clickTicketOrderline("TEST");
 
     if (Utils.isMobile()) {
         await Utils.clickTicketReviewButton();

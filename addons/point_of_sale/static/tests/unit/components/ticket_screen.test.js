@@ -55,6 +55,8 @@ test("_onUpdateSelectedOrderline: refund moves to next", async () => {
     await Utils.selectTicketFilter("Paid");
     await waitFor(".info-column");
     ticketScreen.onClickOrder(order);
+    expect(ticketScreen.getSelectedOrderlineId()).toBe(undefined);
+    ticketScreen.onClickOrderline(comboLine);
     expect(ticketScreen.getSelectedOrderlineId()).toBe(comboLine.id);
     ticketScreen._onUpdateSelectedOrderline({ key: "Enter", buffer: "1" });
     expect(ticketScreen.getSelectedOrderlineId()).toBe(line1.id);
@@ -423,6 +425,94 @@ test("isOrderSynced", async () => {
     // order completed, non-empty screen name and filter is not "SYNCED" -> false
     screen.state.filter = "ACTIVE_ORDERS";
     expect(screen.isOrderSynced).toBe(false);
+});
+
+test("Refund Order refunds what is left of each line, except the tip", async () => {
+    const store = await setupPosEnv();
+    const order = store.addNewOrder();
+    const partlyRefundedLine = await store.addLineToCurrentOrder({
+        product_tmpl_id: store.models["product.template"].get(5),
+        qty: 3,
+    });
+    const line = await store.addLineToCurrentOrder({
+        product_tmpl_id: store.models["product.template"].get(6),
+        qty: 2,
+    });
+    const comboLine = await store.addLineToCurrentOrder({
+        product_tmpl_id: store.models["product.template"].get(7),
+        payload: [
+            [
+                { combo_item_id: store.models["product.combo.item"].get(1), qty: 1 },
+                { combo_item_id: store.models["product.combo.item"].get(3), qty: 1 },
+            ],
+            [],
+        ],
+        configure: false,
+    });
+    const [comboChild1, comboChild2] = comboLine.combo_line_ids;
+    const tipLine = await store.addLineToCurrentOrder({
+        product_tmpl_id: store.models["product.template"].get(1),
+    });
+    expect(tipLine.isTipLine()).toBe(true);
+    order.state = "paid";
+
+    const previousRefund = store.createNewOrder();
+    const previousRefundLine = await store.addLineToOrder(
+        { product_tmpl_id: store.models["product.template"].get(5), qty: -1 },
+        previousRefund
+    );
+    partlyRefundedLine.refund_orderline_ids = [previousRefundLine.id];
+    previousRefund.state = "paid";
+
+    const ticketScreen = await mountWithCleanup(TicketScreen);
+    ticketScreen.onClickOrder(order);
+    await animationFrame();
+    expect(ticketScreen.getSelectedOrderlineId()).toBe(undefined);
+    expect(ticketScreen.getRefundItemCount()).toBe(0);
+    expect(ticketScreen.buttonClasses).toBe("btn-primary");
+    expect(".pay-order-button").toHaveText("Refund Order");
+
+    await ticketScreen.onClickRefund();
+
+    const refund = store.getOrder();
+    expect(refund.is_refund).toBe(true);
+    expect(
+        Object.fromEntries(refund.lines.map((l) => [l.refunded_orderline_id.id, l.qty]))
+    ).toEqual({
+        [partlyRefundedLine.id]: -2,
+        [line.id]: -2,
+        [comboLine.id]: -1,
+        [comboChild1.id]: -1,
+        [comboChild2.id]: -1,
+    });
+    // 2 x 115 (15% tax) + 2 x 125 (25% tax) + 125 for the combo (25% tax), no tip
+    expect(refund.priceIncl).toBe(-605);
+});
+
+test("Refund button counts the items like the cart", async () => {
+    const store = await setupPosEnv();
+    const order = store.addNewOrder();
+    const weightedProduct = store.models["product.template"].get(12);
+    weightedProduct.uom_id = 15;
+    const weightedLine = await store.addLineToCurrentOrder({
+        product_tmpl_id: weightedProduct,
+        qty: 0.5,
+    });
+    const line = await store.addLineToCurrentOrder({
+        product_tmpl_id: store.models["product.template"].get(5),
+        qty: 3,
+    });
+    order.state = "paid";
+
+    const ticketScreen = await mountWithCleanup(TicketScreen);
+    ticketScreen.onClickOrder(order);
+    ticketScreen.getToRefundDetail(weightedLine).qty = 0.5;
+    await animationFrame();
+    expect(".pay-order-button").toHaveText("Refund 1 item");
+
+    ticketScreen.getToRefundDetail(line).qty = 2;
+    await animationFrame();
+    expect(".pay-order-button").toHaveText("Refund 3 items");
 });
 
 test("refund order should not have preset_id", async () => {

@@ -26,6 +26,7 @@ test("_onUpdateSelectedOrderline: refund skips discount line", async () => {
 
     const ticketScreen = await mountWithCleanup(TicketScreen);
     ticketScreen.onClickOrder(order);
+    ticketScreen.onClickOrderline(line1);
 
     expect(ticketScreen.getSelectedOrderlineId()).toBe(line1.id);
     ticketScreen._onUpdateSelectedOrderline({
@@ -54,6 +55,7 @@ test("onDoRefund: a percent discount is recomputed on the refund, never split", 
 
     const ticketScreen = await mountWithCleanup(TicketScreen);
     ticketScreen.onClickOrder(order);
+    ticketScreen.onClickOrderline(productLine);
     expect(ticketScreen.getSelectedOrderlineId()).toBe(productLine.id);
 
     ticketScreen._onUpdateSelectedOrderline({ key: "Enter", buffer: "1" });
@@ -96,6 +98,7 @@ test("onDoRefund: a fixed discount is refunded pro rata, per tax group", async (
 
     const ticketScreen = await mountWithCleanup(TicketScreen);
     ticketScreen.onClickOrder(order);
+    ticketScreen.onClickOrderline(line15);
     expect(ticketScreen.getSelectedOrderlineId()).toBe(line15.id);
 
     ticketScreen._onUpdateSelectedOrderline({ key: "Enter", buffer: "1" });
@@ -115,4 +118,34 @@ test("onDoRefund: a fixed discount is refunded pro rata, per tax group", async (
     expect(refundOrder.priceIncl).toBe(-216); // 639.00 (total after discount) * 240 (refunded after discount) / 710 (total before discount)
     expect(discount15.refundedQty).toBe(0);
     expect(discount25.refundedQty).toBe(0);
+});
+
+test("Refund Order is disabled once only the discount line is left to refund", async () => {
+    const store = await setupPosEnv();
+    const order = store.addNewOrder();
+    const productLine = await store.addLineToOrder(
+        { product_tmpl_id: store.models["product.template"].get(5), qty: 1 },
+        order
+    );
+    await store.applyDiscount(10, "percent", order);
+    await animationFrame();
+    order.state = "paid";
+    order.setOrderPrices();
+
+    const previousRefund = store.createNewOrder();
+    const previousRefundLine = await store.addLineToOrder(
+        { product_tmpl_id: store.models["product.template"].get(5), qty: -1 },
+        previousRefund
+    );
+    productLine.refund_orderline_ids = [previousRefundLine.id];
+    previousRefund.state = "paid";
+
+    const ticketScreen = await mountWithCleanup(TicketScreen);
+    ticketScreen.onClickOrder(order);
+    expect(ticketScreen.buttonClasses).toBe("btn-secondary disabled");
+
+    const currentOrder = store.getOrder();
+    await ticketScreen.onClickRefund();
+    expect(store.getOrder()).toBe(currentOrder);
+    expect(order.discountLines[0].refund_orderline_ids).toHaveLength(0);
 });

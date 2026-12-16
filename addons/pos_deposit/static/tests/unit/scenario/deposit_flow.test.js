@@ -1,8 +1,10 @@
 import { expect, test } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-dom";
-import { setupAndMountPosApp } from "@point_of_sale/../tests/unit/utils";
+import { setupAndMountPosApp, setupPosEnv } from "@point_of_sale/../tests/unit/utils";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 import * as Utils from "@point_of_sale/../tests/unit/ui_utils";
+import { TicketScreen } from "@point_of_sale/app/screens/ticket_screen/ticket_screen";
+import { mountWithCleanup } from "@web/../tests/web_test_helpers";
 
 definePosModels();
 
@@ -54,4 +56,30 @@ test("deposit lines follow their product", async () => {
     order.removeOrderline(combo);
     await animationFrame();
     expect(Utils.getOrderlineNames()).toEqual(["Deposit"]);
+});
+
+test("Refund Order refunds the deposit with its product", async () => {
+    const store = await setupPosEnv();
+    store.config.module_pos_deposit = true;
+    const order = store.addNewOrder();
+    const product = await store.addLineToCurrentOrder({
+        product_tmpl_id: store.models["product.template"].get(5),
+        qty: 2,
+    });
+    const depositLine = product.depositLine;
+    expect(depositLine.qty).toBe(2);
+    order.state = "paid";
+
+    const ticketScreen = await mountWithCleanup(TicketScreen);
+    ticketScreen.onClickOrder(order);
+    ticketScreen._setWholeOrderToRefund(order);
+    expect(ticketScreen.getRefundItemCount()).toBe(2);
+    await ticketScreen.onClickRefund();
+
+    const refund = store.getOrder();
+    expect(refund.is_refund).toBe(true);
+    expect(refund.lines.map((line) => [line.refunded_orderline_id.id, line.qty])).toEqual([
+        [product.id, -2],
+        [depositLine.id, -2],
+    ]);
 });

@@ -50,6 +50,7 @@ registry.category("web_tour.tours").add("L10nVnEdiPosRefundReasonTour", {
                 content: "command name should be Print Tax Invoice",
                 trigger: '.control-buttons button:contains("Print Tax Invoice")',
             },
+            TicketScreen.clickOrderline("Small Shelf"),
             ProductScreen.clickNumpad("1"),
             TicketScreen.confirmRefund(),
 
