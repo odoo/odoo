@@ -1,3 +1,6 @@
+from lxml import etree
+
+from odoo import Command
 from odoo.addons.account_edi_ubl_cii.tests.test_cii_import_facturx_fr import CiiImportFacturXFR
 from odoo.tests import tagged
 
@@ -113,3 +116,39 @@ class TestCiiImportFacturXFRRetrieveTax(CiiImportFacturXFR):
             journal=self.company_data['default_journal_sale'],
         )
         assert_invoice_values(invoice)
+
+    def test_import_bill_reverse_charge_tax_amount(self):
+        """ Importing a vendor bill with a reverse charge tax keeps the computed tax amounts. """
+        tax_rc = self.percent_tax(
+            20.0,
+            sequence=0,
+            type_tax_use='purchase',
+            invoice_repartition_line_ids=[
+                Command.create({'repartition_type': 'base', 'factor_percent': 100.0}),
+                Command.create({'repartition_type': 'tax', 'factor_percent': 100.0}),
+                Command.create({'repartition_type': 'tax', 'factor_percent': -100.0}),
+            ],
+            refund_repartition_line_ids=[
+                Command.create({'repartition_type': 'base', 'factor_percent': 100.0}),
+                Command.create({'repartition_type': 'tax', 'factor_percent': 100.0}),
+                Command.create({'repartition_type': 'tax', 'factor_percent': -100.0}),
+            ],
+        )
+
+        _filename, file_content = self._import_file_content('test_partial_import_tax_manual_tax_amounts', 'xml')
+        xml_tree = self.get_xml_tree_from_string(file_content)
+        for category_code in xml_tree.iterfind('.//{*}CategoryCode'):
+            category_code.text = 'AE'
+        for total_tag in ('GrandTotalAmount', 'DuePayableAmount'):
+            xml_tree.find(f'.//{{*}}{total_tag}').text = '1000.00'
+        attachment = self.env['ir.attachment'].create({
+            'name': 'test_import_bill_reverse_charge_tax_amount.xml',
+            'raw': etree.tostring(xml_tree),
+            'mimetype': 'application/xml',
+        })
+        bill = self._import_invoice_as_attachment_on(attachment=attachment)
+
+        self.assertRecordValues(bill.line_ids.filtered('tax_line_id').sorted('balance'), [
+            {'tax_line_id': tax_rc.id, 'balance': -200.0},
+            {'tax_line_id': tax_rc.id, 'balance': 200.0},
+        ])

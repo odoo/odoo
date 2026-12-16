@@ -1722,7 +1722,12 @@ class AccountEdiCommon(models.AbstractModel):
 
             for tax in taxes:
                 tax_to_taxes[tax] = taxes
+
             taxes_to_tax_amount_currency[taxes] = global_tax_values['tax_amount_currency']
+            # Reverse charge: the tax is not charged by the seller, its amount must be 0 (BR-AE-09).
+            if global_tax_values['ubl_cii_tax_category_code'] == 'AE' and not currency.is_zero(global_tax_values['tax_amount_currency']):
+                collected_values['logs'].append(_("The reverse charge tax amount found in the document was not applied: it should be 0."))
+                taxes_to_tax_amount_currency[taxes] = 0.0
 
         # If we are too far away from the total retrieved in the xml, don't fix anything: the error is elsewhere.
         collected_values['are_taxes_complete'] = is_complete
