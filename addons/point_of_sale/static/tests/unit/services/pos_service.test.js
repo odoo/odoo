@@ -16,6 +16,7 @@ import { getService, MockServer, patchWithCleanup } from "@web/../tests/web_test
 import { uuidv4 } from "@point_of_sale/utils";
 import { PosConfig } from "@point_of_sale/app/models/pos_config";
 import { RAW_SYMBOL } from "@point_of_sale/app/models/related_models/utils";
+import DevicesSynchronisation from "@point_of_sale/app/utils/devices_synchronisation";
 
 const { DateTime } = luxon;
 
@@ -1575,6 +1576,36 @@ describe("pos_store.js", () => {
 });
 
 describe("offline queue", () => {
+    test("the queued orders are sent again after a reload", async () => {
+        const store = await setupPosEnv();
+        const queued = await getFilledOrder(store);
+        // Retail drafts stay local until payment: not in the queue
+        const localDraft = store.addNewOrder();
+        await store.addLineToOrder(
+            { product_tmpl_id: store.models["product.template"].get(5) },
+            localDraft
+        );
+        const removed = await getFilledOrder(store);
+        store.removeOrder(removed, false);
+
+        // Reload: the in-memory queue is gone
+        store.pendingOrder.create.clear();
+        patchWithCleanup(DevicesSynchronisation.prototype, {
+            async readDataFromServer() {
+                // pos_restaurant saves the queue here when it merges the orders of a table
+                this.pos.savePendingOrders();
+            },
+        });
+        patchWithCleanup(store, { syncAllOrders: async () => {} });
+        await store.processServerData();
+        await store.afterProcessServerData();
+
+        const toCreate = store.getPendingOrder().orderToCreate;
+        expect(toCreate).toInclude(queued);
+        expect(toCreate).not.toInclude(localDraft);
+        expect(store.pendingOrder.create.has(removed.id)).toBe(false);
+    });
+
     test("the dirty flag is restored with the UI state, also for records without one", async () => {
         const store = await setupPosEnv();
         const order = await getFilledOrder(store);
