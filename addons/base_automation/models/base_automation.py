@@ -946,7 +946,7 @@ class BaseAutomation(models.Model):
                 patched_models[name].add(model)
                 ModelClass = model.env.registry[model._name]
                 method.origin = getattr(ModelClass, name)
-                setattr(ModelClass, name, method)
+                setattr(ModelClass, name, api.propagate(method.origin, method))
 
         # retrieve all actions, and patch their corresponding model
         for automation_rule in self.with_context({}).search([]):
