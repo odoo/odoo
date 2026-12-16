@@ -2794,6 +2794,68 @@ class TestPointOfSaleFlow(CommonPosTest):
             self.assertEqual(line.debit, reverse_line.credit)
             self.assertEqual(line.credit, reverse_line.debit)
 
+    def test_valuation_order_invoiced_after_session_closed_update_stock_at_closing(self):
+        """When the stock is updated at the session closing, the closing entry books the COGS of
+        the orders, so invoicing them afterwards must not change the COGS already booked."""
+        self.env.company.point_of_sale_update_stock_quantities = 'closing'
+        expense_account = self.env['account.account'].create({
+            'name': 'COGS',
+            'code': 'COGS00',
+            'account_type': 'expense',
+        })
+        real_time_categ = self.env['product.category'].create({
+            'name': 'test category',
+            'property_cost_method': 'average',
+            'property_valuation': 'real_time',
+            'property_account_expense_categ_id': expense_account.id,
+        })
+        product = self.env['product.product'].create({
+            'name': 'AVCO Product',
+            'is_storable': True,
+            'available_in_pos': True,
+            'lst_price': 100.0,
+            'standard_price': 80.0,
+            'categ_id': real_time_categ.id,
+            'taxes_id': False,
+        })
+        stock_location = self.pos_config_usd.picking_type_id.default_location_src_id
+        self.env['stock.quant']._update_available_quantity(product, stock_location, 4)
+        order_data = {
+            'line_data': [{'product_id': product.id}],
+            'payment_data': [{'payment_method_id': self.bank_payment_method.id, 'amount': 100}],
+            'order_data': {'partner_id': self.partner.id},
+        }
+
+        def cogs_balance(moves):
+            return sum(moves.line_ids.filtered(lambda l: l.account_id == expense_account).mapped('balance'))
+
+        self.pos_config_usd.open_ui()
+        current_session = self.pos_config_usd.current_session_id
+        order, refund = self.create_backend_pos_order({
+            **order_data,
+            'refund_data': [{'payment_method_id': self.bank_payment_method.id, 'amount': -100}],
+        })
+        orders = self.create_backend_pos_order(order_data)[0] | self.create_backend_pos_order(order_data)[0]
+        current_session.close_session_from_ui()
+        self.assertEqual(current_session.state, 'closed')
+        self.assertEqual(cogs_balance(current_session.move_id), 160)
+
+        # The invoices must use the cost of the delivered units, not the current one
+        product.standard_price = 120.0
+
+        order.action_pos_order_invoice()
+        self.assertEqual(cogs_balance(order.account_move), 80)
+        self.assertEqual(cogs_balance(order.reversed_move_ids), -80)
+
+        refund.action_pos_order_invoice()
+        self.assertEqual(cogs_balance(refund.account_move), -80)
+        self.assertEqual(cogs_balance(refund.reversed_move_ids), 80)
+
+        self.env['pos.make.invoice'].create({'consolidated_billing': True}).with_context(active_ids=orders.ids).action_create_invoices()
+        self.assertEqual(len(orders.account_move), 1)
+        self.assertEqual(cogs_balance(orders.account_move), 160)
+        self.assertEqual(cogs_balance(orders.reversed_move_ids), -160)
+
     def test_valuation_consumable_order_invoiced_after_session_closed(self):
         """The closing entry has no stock lines for a non-storable product, so the
         reversal created when invoicing after closing must not have any either."""
