@@ -67,6 +67,9 @@ def _get_options(test_params):
 
 
 class HootCommon(odoo.tests.HttpCase):
+    # Hoot disables CSS animations, and its tests wait for many Owl renders
+    browser_frame_rate_limit = False
+
     def _check_forbidden_statements(self, bundle):
         # As we currently are not in a request context, we cannot render `web.layout`.
         # We then re-define it as a minimal proxy template.
