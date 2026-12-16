@@ -624,7 +624,12 @@ class ResGroups(models.Model):
             'view_mode': 'list,form',
             'res_model': 'res.users',
             'type': 'ir.actions.act_window',
-            'context': {'create': False, 'delete': False, 'form_view_ref': 'base.view_users_form'},
+            'views': [
+                (self.env.ref('base.view_users_tree').id, 'list'),
+                (self.env.ref('base.view_users_form').id, 'form'),
+            ],
+            'search_view_id': [self.env.ref('base.view_users_search').id, 'search'],
+            'context': {'create': False, 'delete': False},
             'domain': [('all_group_ids', 'in', self.ids)],
             'target': 'current',
         }
