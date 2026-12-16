@@ -8,7 +8,7 @@ from copy import deepcopy
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from odoo.fields import Domain
+from odoo.fields import Command, Domain
 from odoo.tools import groupby
 from odoo.tools.image import is_image_size_above
 from odoo.tools.sql import SQL
@@ -1045,6 +1045,21 @@ class ProductTemplate(models.Model):
             'product_ids': variants.ids,
         }
         return action
+
+    def action_add_attribute_value(self):
+        """Add the attribute value given in the context to these products, on their line of its
+        attribute or on a new line."""
+        pav = self.env["product.attribute.value"].browse(self.env.context["attribute_value_id"])
+        ptals = self.attribute_line_ids.filtered(lambda ptal: ptal.attribute_id == pav.attribute_id)
+        ptals.write({"value_ids": [Command.link(pav.id)]})
+        self.env["product.template.attribute.line"].create([
+            {
+                "product_tmpl_id": template.id,
+                "attribute_id": pav.attribute_id.id,
+                "value_ids": [Command.link(pav.id)],
+            }
+            for template in self - ptals.product_tmpl_id
+        ])
 
     #=== BUSINESS METHODS ===#
 

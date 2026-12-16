@@ -31,7 +31,6 @@ Print product labels with barcode.
         'data/product_attribute_data.xml',
 
         'wizard/product_label_layout_views.xml',
-        'wizard/update_product_attribute_value_views.xml',
         'views/product_tag_views.xml',
         'views/product_views.xml',  # To keep after product_tag_views.xml because it depends on it.
 

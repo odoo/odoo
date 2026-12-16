@@ -244,6 +244,48 @@ class TestVariants(ProductVariantsCommon):
             })]
         })
 
+    def test_add_to_products_assigns_value_only_to_products_without_it(self):
+        red_chair, blue_chair, stool = self.env["product.template"].create([
+            {
+                "name": "Red Chair",
+                "attribute_line_ids": [
+                    Command.create({
+                        "attribute_id": self.color_attribute.id,
+                        "value_ids": [Command.link(self.color_attribute_red.id)],
+                    }),
+                    Command.create({
+                        "attribute_id": self.size_attribute.id,
+                        "value_ids": [Command.link(self.size_attribute_s.id)],
+                    })
+                ],
+            },
+            {
+                "name": "Blue Chair",
+                "attribute_line_ids": [
+                    Command.create({
+                        "attribute_id": self.color_attribute.id,
+                        "value_ids": [Command.link(self.color_attribute_blue.id)],
+                    })
+                ],
+            },
+            {"name": "Stool"},
+        ])
+        action = self.color_attribute_red.action_add_to_products()
+
+        listed_products = (red_chair + blue_chair + stool).filtered_domain(action["domain"])
+        listed_products.with_context(action["context"]).action_add_attribute_value()
+
+        self.assertRecordValues(
+            listed_products.attribute_line_ids,
+            [
+                {
+                    "product_tmpl_id": blue_chair.id,
+                    "value_ids": (self.color_attribute_blue + self.color_attribute_red).ids,
+                },
+                {"product_tmpl_id": stool.id, "value_ids": self.color_attribute_red.ids},
+            ],
+        )
+
     def test_variants_copy(self):
         template = self.env['product.template'].create({
             'name': 'Test Copy',
