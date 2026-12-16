@@ -131,7 +131,7 @@ class PrefetchRelational:
     def __init__(self, field, parent):
         self._field = field
         self._parent = parent
-        self._fallback = ()
+        self._fallback = ()  # may be changed by caller
 
     def iter(self, env):
         field_cache = self._field._get_cache(env)
@@ -198,14 +198,8 @@ class Prefetch:
         return iter(prefetch) if hasattr(prefetch, '__iter__') else prefetch.iter(env)
 
     @staticmethod
-    def relational(field, records, fallback=()):
-        result = Prefetch._relational(field, records._prefetch_ids)
-        result._fallback = fallback
-        return result
-
-    @staticmethod
     @functools.lru_cache
-    def _relational(field, prefetch):
+    def relational(field, prefetch):
         return PrefetchRelational(field, prefetch)
 
     @staticmethod

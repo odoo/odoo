@@ -49,7 +49,7 @@ class TestRegistry(TransactionCase):
             if '.' not in cache_name:
                 self.env.transaction.invalidate_ormcache(cache_name)
         self.env.cr.transaction._recent_envs.clear()
-        Prefetch._relational.cache_clear()
+        Prefetch.relational.cache_clear()
         Prefetch.origin.cache_clear()
 
         # Now collect objects
