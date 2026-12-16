@@ -1691,6 +1691,7 @@ test("save params succeeds", async () => {
     await toggleMenuItem("Product");
     await toggleMenuItem("Color");
 
+    await toggleSaveFavorite();
     await editFavoriteName("Fourth Favorite");
     await saveFavorite();
 });

@@ -12,6 +12,7 @@ import {
     onRpc,
     saveFavorite,
     saveAndEditFavorite,
+    toggleMenuItem,
     toggleSaveFavorite,
     toggleSearchBarMenu,
     validateSearch,
@@ -261,4 +262,146 @@ test("save custom favorite filter on enter", async () => {
     expect(getFacetTexts()).toEqual(["aaa"]);
 
     expect.verifySteps(["/web/dataset/call_kw/ir.filters/create_filter"]);
+});
+
+const FAVORITE = {
+    context: "{}",
+    domain: "[('foo', '=', 'a')]",
+    id: 7,
+    is_default: false,
+    name: "My favorite",
+    sort: "[]",
+    user_ids: [2],
+};
+
+test("save search is hidden when the search is exactly an active favorite", async () => {
+    await mountWithSearch(SearchBar, {
+        resModel: "foo",
+        searchMenuTypes: ["filter", "favorite"],
+        searchViewId: false,
+        searchViewArch: `
+            <search>
+                <filter string="Filter" name="filter" domain="[('foo', '=', 'b')]"/>
+            </search>
+        `,
+        irFilters: [{ ...FAVORITE, is_default: true }],
+    });
+    expect(getFacetTexts()).toEqual(["My favorite"]);
+
+    await toggleSearchBarMenu();
+    expect(`.o_favorite_menu .o_add_favorite`).toHaveCount(0);
+    expect(`.o_favorite_menu .dropdown-divider`).toHaveCount(0);
+
+    // another filter on top of the favorite: it is worth saving
+    await toggleMenuItem("Filter");
+    expect(`.o_favorite_menu .o_add_favorite`).toHaveCount(1);
+    expect(`.o_favorite_menu .dropdown-divider`).toHaveCount(1);
+
+    await toggleMenuItem("Filter");
+    expect(`.o_favorite_menu .o_add_favorite`).toHaveCount(0);
+    expect(`.o_favorite_menu .dropdown-divider`).toHaveCount(0);
+
+    // deactivating the favorite: empty search, nothing matches
+    await toggleMenuItem("My favorite");
+    expect(getFacetTexts()).toEqual([]);
+    expect(`.o_favorite_menu .o_add_favorite`).toHaveCount(1);
+});
+
+test("save search is displayed when the search matches a favorite not selected", async () => {
+    await mountWithSearch(SearchBar, {
+        resModel: "foo",
+        searchMenuTypes: ["filter", "favorite"],
+        searchViewId: false,
+        searchViewArch: `
+            <search>
+                <filter string="Same domain" name="same" domain="[('foo', '=', 'a')]"/>
+            </search>
+        `,
+        irFilters: [FAVORITE],
+        activateFavorite: false,
+    });
+    await toggleSearchBarMenu();
+    await toggleMenuItem("Same domain");
+    expect(`.o_favorite_menu .o_favorite_item.selected`).toHaveCount(0);
+    expect(`.o_favorite_menu .o_add_favorite`).toHaveCount(1);
+});
+
+test("save search is hidden after saving a favorite", async () => {
+    onRpc("create_filter", () => [8]); // fake serverSideId
+
+    await mountWithSearch(SearchBar, {
+        resModel: "foo",
+        searchMenuTypes: ["filter", "favorite"],
+        searchViewId: false,
+        searchViewArch: `
+            <search>
+                <filter string="Filter" name="filter" domain="[('foo', '=', 'b')]"/>
+            </search>
+        `,
+        context: { search_default_filter: 1 },
+    });
+    await toggleSearchBarMenu();
+    expect(`.o_favorite_menu .o_add_favorite`).toHaveCount(1);
+
+    await toggleSaveFavorite();
+    await editFavoriteName("New favorite");
+    await saveFavorite();
+    expect(getFacetTexts()).toEqual(["New favorite"]);
+    expect(`.o_favorite_menu .o_add_favorite`).toHaveCount(0);
+});
+
+test("save search takes the order by and the context of the view into account", async () => {
+    let someKey = "foo";
+    class TestComponent extends Component {
+        static components = { SearchBar };
+        static template = xml`<div><SearchBar/></div>`;
+        setup() {
+            useSetupAction({
+                getContext: () => ({ someKey }),
+                getOrderBy: () => [{ name: "foo", asc: false }],
+            });
+        }
+    }
+
+    await mountWithSearch(TestComponent, {
+        resModel: "foo",
+        searchMenuTypes: ["favorite"],
+        searchViewId: false,
+        irFilters: [
+            {
+                ...FAVORITE,
+                context: "{'someKey': 'foo'}",
+                domain: "[]",
+                is_default: true,
+                sort: '["foo desc"]',
+            },
+        ],
+    });
+    expect(getFacetTexts()).toEqual(["My favorite"]);
+    await toggleSearchBarMenu();
+    expect(`.o_favorite_menu .o_add_favorite`).toHaveCount(0);
+
+    // the state of the view diverges from the favorite
+    someKey = "bar";
+    await toggleMenuItem("My favorite");
+    await toggleMenuItem("My favorite");
+    expect(`.o_favorite_menu .o_add_favorite`).toHaveCount(1);
+});
+
+test("save search is hidden for a favorite with user context keys and search defaults", async () => {
+    await mountWithSearch(SearchBar, {
+        resModel: "foo",
+        searchMenuTypes: ["favorite"],
+        searchViewId: false,
+        irFilters: [
+            {
+                ...FAVORITE,
+                context: "{'lang': 'fr_FR', 'search_default_foo': 1}",
+                is_default: true,
+            },
+        ],
+    });
+    expect(getFacetTexts()).toEqual(["My favorite"]);
+    await toggleSearchBarMenu();
+    expect(`.o_favorite_menu .o_add_favorite`).toHaveCount(0);
 });
