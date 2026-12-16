@@ -176,8 +176,10 @@ export class ResUsers extends webModels.ResUsers {
         res.attr("share");
         res.one("partner_id", "_store_avatar_card_fields");
         res.attr("is_public", (u) => this._is_public(u.id));
-        res.attr("status_message", undefined, { internal: true });
-        res.from_method("_store_im_status_fields", { internal: true });
+        res.for_internal_users((res) => {
+            res.attr("status_message");
+            res.from_method("_store_im_status_fields");
+        });
     }
 
     _store_im_status_fields(res) {
@@ -192,7 +194,7 @@ export class ResUsers extends webModels.ResUsers {
 
     _store_main_user_fields(res) {
         res.extend(["active", "partner_id", "share"]);
-        res.attr("status_message", undefined, { internal: true });
+        res.for_internal_users(["status_message"]);
     }
 
     _store_init_fields(res) {

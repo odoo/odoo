@@ -9,8 +9,8 @@ export class ResPartner extends mailModels.ResPartner {
 
     _store_avatar_card_fields(res) {
         super._store_avatar_card_fields(res);
-        if (res.is_for_internal_users()) {
-            res.many("employee_ids", "_store_avatar_card_fields", { sudo: true });
-        }
+        res.for_internal_users((res) =>
+            res.many("employee_ids", "_store_avatar_card_fields", { sudo: true })
+        );
     }
 }

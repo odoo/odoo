@@ -91,7 +91,7 @@ export class DiscussChannelMember extends mailModels.DiscussChannelMember {
             partnerRes.attr("email");
             partnerRes.many("user_ids", ["offline_since"]);
         }
-        partnerRes.from_method("_store_im_status_fields", { internal: true });
+        partnerRes.for_internal_users("_store_im_status_fields");
     }
 
     _store_guest_dynamic_fields(guestRes) {
@@ -105,6 +105,6 @@ export class DiscussChannelMember extends mailModels.DiscussChannelMember {
         guestRes.one("country_id", ["code", "name"]);
         guestRes.attr("offline_since");
         guestRes.from_method("_store_avatar_fields");
-        guestRes.from_method("_store_im_status_fields", { internal: true });
+        guestRes.for_internal_users("_store_im_status_fields");
     }
 }

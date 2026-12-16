@@ -1,4 +1,4 @@
-import { MockServer, models } from "@web/../tests/web_test_helpers";
+import { models, serverState } from "@web/../tests/web_test_helpers";
 
 const ids_by_model = {
     DiscussApp: [],
@@ -11,8 +11,7 @@ const ids_by_model = {
 const NO_VALUE = Symbol("NO_VALUE");
 
 export class StoreAttr {
-    constructor(store, field_name, value, { predicate = null, sudo = false } = {}) {
-        this.store = store;
+    constructor(field_name, value, { predicate = null, sudo = false } = {}) {
         this.field_name = field_name;
         this.value = value === undefined ? NO_VALUE : value;
         this.predicate = predicate;
@@ -39,7 +38,6 @@ export class StoreAttr {
 
 export class StoreRelation extends StoreAttr {
     constructor(
-        store,
         records_or_field_name,
         fields,
         {
@@ -53,7 +51,7 @@ export class StoreRelation extends StoreAttr {
         } = {}
     ) {
         const field_name = typeof records_or_field_name === "string" ? records_or_field_name : null;
-        super(store, field_name, value, { predicate, sudo });
+        super(field_name, value, { predicate, sudo });
         this.records = records_or_field_name instanceof models.Model ? records_or_field_name : null;
         this.as_thread = as_thread;
         this.dynamic_fields = dynamic_fields;
@@ -62,7 +60,7 @@ export class StoreRelation extends StoreAttr {
         this.only_data = only_data;
         // format fields early to ensure the final shape is used whenever possible
         if (this.records) {
-            this.fields = this.store._format_fields(this.fields, this.records, this.fields_params);
+            this.fields = Store._format_fields(this.fields, this.records, this.fields_params);
             this.fields_params = null;
         }
     }
@@ -90,7 +88,7 @@ export class StoreRelation extends StoreAttr {
         const is_fake_field = this.value !== NO_VALUE && !(records instanceof models.Model);
         let field_list;
         if (!is_fake_field && records && records.length) {
-            field_list = this.store._format_fields(this.fields, records, this.fields_params);
+            field_list = Store._format_fields(this.fields, records, this.fields_params);
             if (this.dynamic_fields) {
                 const callingRecordset =
                     calling_record != null && model
@@ -111,7 +109,7 @@ export class StoreRelation extends StoreAttr {
         } else {
             field_list = [];
         }
-        return new this.constructor(this.store, is_fake_field ? null : records, field_list, {
+        return new this.constructor(is_fake_field ? null : records, field_list, {
             as_thread: this.as_thread,
             fields_params: this.fields_params,
             only_data: this.only_data,
@@ -154,8 +152,8 @@ export class StoreOne extends StoreRelation {
 }
 
 export class StoreMany extends StoreRelation {
-    constructor(store, records_or_field_name, fields, options = {}) {
-        super(store, records_or_field_name, fields, options);
+    constructor(records_or_field_name, fields, options = {}) {
+        super(records_or_field_name, fields, options);
         this.mode = options.mode || "REPLACE";
         this.sort = options.sort ?? null;
     }
@@ -235,6 +233,7 @@ function isPlainDict(value) {
         !Array.isArray(value) &&
         !(value instanceof StoreAttr) &&
         !(value instanceof StoreFieldList) &&
+        !(value instanceof StoreTargetBlock) &&
         !(value instanceof models.Model)
     );
 }
@@ -248,14 +247,10 @@ function sortObjectKeys(obj) {
 }
 
 export class StoreFieldList {
-    constructor(store, records) {
+    constructor(records) {
         // records for which the field list will apply. Useful to pre-compute values in batch.
-        this.store = store;
         this.records = records ?? null;
         this._fields = [];
-        this._internal_field_list = store._internal_store
-            ? new StoreFieldList(store._internal_store, records)
-            : null;
     }
 
     get length() {
@@ -266,77 +261,57 @@ export class StoreFieldList {
         return this._fields[Symbol.iterator]();
     }
 
-    /** Store.Target of the field list. Useful to adapt fields depending on the receivers. */
-    get target() {
-        return this.store.target;
+    append(field) {
+        this._fields.push(field);
     }
 
-    append(field, { internal = false } = {}) {
-        if (!internal || this.is_for_internal_users()) {
-            this._fields.push(field);
-        } else if (this._internal_field_list) {
-            this._internal_field_list.append(field);
-        }
+    extend(fields) {
+        this._fields.push(...fields);
     }
 
-    extend(fields, { internal = false } = {}) {
-        const items = fields instanceof StoreFieldList ? [...fields] : fields;
-        if (!internal || this.is_for_internal_users()) {
-            this._fields.push(...items);
-        } else if (this._internal_field_list) {
-            this._internal_field_list.extend(items);
-        }
-    }
-
-    attr(field_name, value, { predicate = null, sudo = false, internal = false } = {}) {
+    attr(field_name, value, { predicate = null, sudo = false } = {}) {
         if (this.records != null && value === undefined && !predicate && !sudo) {
-            this.append(field_name, { internal });
+            this.append(field_name);
         } else {
-            this.append(new StoreAttr(this.store, field_name, value, { predicate, sudo }), {
-                internal,
-            });
+            this.append(new StoreAttr(field_name, value, { predicate, sudo }));
         }
     }
 
-    from_method(method_name, { internal = false, ...fields_params } = {}) {
+    from_method(method_name, fields_params = {}) {
         const method = Store._get_fields_method(this.records, method_name);
         if (!method) {
             throw new Error(
                 `unexpected method name format: '${method_name}' for records: '${this.records}'`
             );
         }
-        if (!internal || this.is_for_internal_users()) {
-            method.call(this.records, this, fields_params);
-        } else if (this._internal_field_list) {
-            method.call(this.records, this._internal_field_list, fields_params);
-        }
+        method.call(this.records, this, fields_params);
     }
 
-    one(record_or_field_name, fields, { internal = false, ...rel } = {}) {
-        this.append(new StoreOne(this.store, record_or_field_name, fields, rel), { internal });
+    one(record_or_field_name, fields, rel = {}) {
+        this.append(new StoreOne(record_or_field_name, fields, rel));
     }
 
-    many(records_or_field_name, fields, { internal = false, ...rel } = {}) {
-        this.append(new StoreMany(this.store, records_or_field_name, fields, rel), { internal });
+    many(records_or_field_name, fields, rel = {}) {
+        this.append(new StoreMany(records_or_field_name, fields, rel));
     }
 
-    is_for_current_user() {
-        // In the mock, stores never carry a bus target, so this is always the current user.
-        return this.target.channel == null && this.target.subchannel == null;
+    for_current_user(fields) {
+        this.append(
+            new StoreTargetBlock(fields, { condition: StoreTarget.prototype.is_for_current_user })
+        );
     }
 
-    is_for_internal_users() {
-        // In the mock, stores never carry a bus target, so the check is based on the env user.
-        if (this.target.channel != null || this.target.subchannel != null) {
-            return false;
-        }
-        const env = this.records ? this.records.env : MockServer.env;
-        const ResUsers = env["res.users"];
-        if (ResUsers._is_public(env.uid)) {
-            return false;
-        }
-        const [user] = ResUsers.read(env.uid);
-        return !user.share;
+    for_group(group_xmlid, fields) {
+        this.append(
+            new StoreTargetBlock(fields, {
+                condition: StoreTarget.prototype.is_for_group,
+                params: [group_xmlid],
+            })
+        );
+    }
+
+    for_internal_users(fields) {
+        this.for_group("base.group_user", fields);
     }
 
     _identity() {
@@ -346,6 +321,70 @@ export class StoreFieldList {
             this.records ? this.records.map((r) => r.id) : null,
             [...this._fields],
         ];
+    }
+}
+
+export class StoreTargetBlock {
+    constructor(fields, { condition, params = [] }) {
+        this.condition = condition;
+        this.fields = fields;
+        this.params = params;
+    }
+
+    _identity() {
+        return ["TargetBlock", this.condition, this.params, this.fields];
+    }
+}
+
+export class StoreTarget {
+    constructor(channel, subchannel) {
+        this.channel = channel ?? null;
+        this.subchannel = subchannel ?? null;
+    }
+
+    is_for_current_user(env) {
+        if (this.channel === null && this.subchannel === null) {
+            return true;
+        }
+        if (this.subchannel !== null || !this.channel.length) {
+            return false;
+        }
+        if (this.channel._name === "res.users") {
+            return this.channel[0].id === env.uid && !env["res.users"]._is_public(env.uid);
+        }
+        if (this.channel._name === "mail.guest") {
+            return this.channel[0].id === env["mail.guest"]._get_guest_from_context()?.id;
+        }
+        return false;
+    }
+
+    is_for_group(env, group_xmlid) {
+        if (group_xmlid !== "base.group_user") {
+            throw new Error(`mock: unknown group xmlid '${group_xmlid}'`);
+        }
+        let bus_record = this.channel;
+        if (bus_record === null && this.subchannel === null) {
+            bus_record = env["res.users"].browse(env.uid);
+        }
+        if (bus_record === null || bus_record.length === 0) {
+            return false;
+        }
+        const [record] = bus_record;
+        // the mock has no group hierarchy, and its internal users may lack base.group_user
+        if (bus_record._name === "res.users") {
+            return this.subchannel === null && env["res.users"]._is_internal(record.id);
+        }
+        if (bus_record._name === "discuss.channel") {
+            return (
+                this.subchannel === "internal_users" ||
+                (record.channel_type === "channel" &&
+                    record.group_public_id === serverState.groupId)
+            );
+        }
+        if (bus_record._name === "res.groups") {
+            return bus_record.some((group) => group.id === serverState.groupId);
+        }
+        return false;
     }
 }
 
@@ -361,6 +400,9 @@ class Store {
         this.target = new Store.Target(bus_channel, bus_subchannel);
         this._internal_store = null;
         this._auto_send = true;
+        if (bus_channel?._name === "discuss.channel" && bus_subchannel !== "internal_users") {
+            this._internal_store = new Store(bus_channel, "internal_users");
+        }
     }
 
     /**
@@ -392,7 +434,7 @@ class Store {
             return this;
         }
         // call _format_fields before checking identifier to always compare the final shape
-        const field_list = this._format_fields(fields, records, fields_params);
+        const field_list = Store._format_fields(fields, records, fields_params);
         const identifier = Store._deep_freeze([
             records._name,
             records.map((r) => r.id),
@@ -446,7 +488,7 @@ class Store {
             return this;
         }
         const data_list = [];
-        this._add_abstract_fields_value(this._format_fields(values), data_list);
+        this._add_abstract_fields_value(Store._format_fields(values), data_list);
         const index = this._get_record_index(model_name, [id_data || {}, ...data_list]);
         for (const data of data_list) {
             this._add_values(data, model_name, index);
@@ -462,8 +504,15 @@ class Store {
     }
 
     _add_field_list(field_list, { as_thread = false, ignore_empty = false } = {}) {
-        if (field_list.length && field_list.records && field_list.records.length) {
-            const records = field_list.records;
+        const records = field_list.records;
+        let internal_blocks = [];
+        if ([...field_list].some((field) => field instanceof StoreTargetBlock)) {
+            let fields;
+            [fields, internal_blocks] = this._resolve_target_blocks(records, field_list);
+            field_list = new StoreFieldList(records);
+            field_list.extend(fields);
+        }
+        if (field_list.length && records && records.length) {
             const model_name = records._name;
             const records_data_list = this._get_records_data_list(field_list, ignore_empty);
             records.forEach((record, i) => {
@@ -478,13 +527,37 @@ class Store {
                 }
             });
         }
-        if (this._internal_store) {
-            this._internal_store._add_field_list(field_list._internal_field_list, {
-                as_thread,
-                ignore_empty,
-            });
+        if (internal_blocks.length) {
+            const internal_field_list = new StoreFieldList(records);
+            internal_field_list.extend(internal_blocks);
+            this._internal_store._add_field_list(internal_field_list, { as_thread, ignore_empty });
         }
         return this;
+    }
+
+    /**
+     * Return the given fields with their target blocks evaluated for the target of this store,
+     * and the blocks for internal users that go to its internal store.
+     */
+    _resolve_target_blocks(records, fields) {
+        const resolved_fields = [];
+        const internal_blocks = [];
+        const resolve = (entries) => {
+            for (const field of entries) {
+                if (!(field instanceof StoreTargetBlock)) {
+                    resolved_fields.push(field);
+                } else if (field.condition.call(this.target, records.env, ...field.params)) {
+                    resolve(Store._format_fields(field.fields, records));
+                } else if (
+                    this._internal_store &&
+                    field.condition.call(this._internal_store.target, records.env, ...field.params)
+                ) {
+                    internal_blocks.push(field);
+                }
+            }
+        };
+        resolve(fields);
+        return [resolved_fields, internal_blocks];
     }
 
     /** Delete records from the store. */
@@ -525,7 +598,7 @@ class Store {
             return this;
         }
         const data_list = [];
-        this._add_abstract_fields_value(this._format_fields(values ?? [{}]), data_list);
+        this._add_abstract_fields_value(Store._format_fields(values ?? [{}]), data_list);
         for (const data of data_list) {
             this.add_model_values("DataResponse", { id: data_id, _resolve: true, ...data });
         }
@@ -632,8 +705,8 @@ class Store {
         return records.get(index);
     }
 
-    _format_fields(fields, records = null, fields_params = null) {
-        const field_list = new StoreFieldList(this, records);
+    static _format_fields(fields, records = null, fields_params = null) {
+        const field_list = new StoreFieldList(records);
         if (typeof fields === "string") {
             const method = Store._get_fields_method(records, fields);
             if (!method) {
@@ -642,16 +715,11 @@ class Store {
             method.call(records, field_list, fields_params ?? {});
         } else if (typeof fields === "function") {
             fields(field_list);
-        } else if (fields instanceof StoreFieldList) {
-            field_list.extend(fields);
-            if (fields._internal_field_list) {
-                field_list.extend(fields._internal_field_list, { internal: true });
-            }
-        } else if (Array.isArray(fields)) {
+        } else if (fields instanceof StoreFieldList || Array.isArray(fields)) {
             field_list.extend(fields);
         } else if (isPlainDict(fields)) {
             for (const [key, value] of Object.entries(fields)) {
-                field_list.append(new StoreAttr(this, key, value));
+                field_list.append(new StoreAttr(key, value));
             }
         } else if (fields != null) {
             throw new Error(`unexpected fields format: '${fields}' for records: '${records}'`);
@@ -712,7 +780,11 @@ class Store {
 
     /** Recursively convert a data structure into a stable string identifier that can be compared. */
     static _deep_freeze(obj) {
-        if (obj instanceof StoreFieldList || obj instanceof StoreAttr) {
+        if (
+            obj instanceof StoreAttr ||
+            obj instanceof StoreFieldList ||
+            obj instanceof StoreTargetBlock
+        ) {
             return Store._deep_freeze(obj._identity());
         }
         if (Array.isArray(obj)) {
@@ -734,16 +806,12 @@ class Store {
     }
 }
 
-Store.Target = class {
-    constructor(channel, subchannel) {
-        this.channel = channel ?? null;
-        this.subchannel = subchannel ?? null;
-    }
-};
+Store.Target = StoreTarget;
 Store.Attr = StoreAttr;
 Store.Relation = StoreRelation;
 Store.One = StoreOne;
 Store.Many = StoreMany;
 Store.FieldList = StoreFieldList;
+Store.TargetBlock = StoreTargetBlock;
 
 export { Store };
