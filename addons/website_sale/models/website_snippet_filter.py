@@ -166,7 +166,7 @@ class WebsiteSnippetFilter(models.Model):
         :return: List of dictionaries containing category ID, name, and cover image URL.
         :rtype: list[dict]
         """
-        CategorySudo = self.env["product.public.category"].sudo()
+        CategorySudo = request.env["product.public.category"].sudo()
         domain = CategorySudo._get_available_category_domain(self.env.website.id)
         if parent_id:
             parent_category = CategorySudo.browse(parent_id)

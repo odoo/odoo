@@ -3,6 +3,7 @@
 from odoo import Command
 from odoo.tests import tagged
 
+from odoo.addons.http_routing.tests.common import MockRequest
 from odoo.addons.website_sale.controllers.main import WebsiteSale
 from odoo.addons.website_sale.tests.common import WebsiteSaleCommon
 
@@ -39,6 +40,13 @@ class TestDynamicSnippetCategory(WebsiteSaleCommon):
         self.assertEqual(len(sample), 7)
         for category in sample:
             self.assertTrue(category["cover_image"].startswith("/website_sale/static/src/img/"))
+
+    def test_snippet_category_list_data_with_lang(self):
+        self.env['res.lang']._activate_lang('fr_BE')
+        self.category1.with_context(lang="fr_BE").name = "Catégorie publiée"
+        with MockRequest(self.env, context={"lang": "fr_BE"}):
+            result = self.env["website.snippet.filter"]._prepare_category_list_data(self.category1.id)
+        self.assertEqual(result[0]["name"], "Catégorie publiée")
 
     def test_snippet_categories_returns_only_published_and_with_children(self):
         categories = self.env["product.public.category"].get_available_snippet_categories(
