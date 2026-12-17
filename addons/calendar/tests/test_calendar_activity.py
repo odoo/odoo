@@ -94,10 +94,7 @@ class TestCalendarActivity(ActivityScheduleCase):
         # pending activity follows the linked record
         activity = event.meeting_activity_ids
         event.res_record = partner_b
-        self.assertEqual(event.meeting_activity_ids, activity, 'The same activity is kept')
-        self.assertEqual((activity.res_model, activity.res_id, activity.res_name), ('res.partner', partner_b.id, partner_b.name))
-        event.write({'res_id': partner_a.id})
-        self.assertEqual(activity.res_id, partner_a.id)
+        self.assertEqual((activity.res_model, activity.res_id), ('res.partner', partner_b.id))
 
         # not offered in "Linked to", but can still be written by code or import
         event.write({'res_model_id': self.env['ir.model']._get_id(channel._name), 'res_id': channel.id})

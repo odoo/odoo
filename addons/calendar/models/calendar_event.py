@@ -534,12 +534,11 @@ class CalendarEvent(models.Model):
 
     def _inverse_res_record(self):
         for event in self:
-            if not event.res_record:
-                event.res_model_id = False
-                event.res_id = False
-                continue
-            event.res_model_id = self.env['ir.model']._get_id(event.res_record._name)
-            event.res_id = event.res_record.id
+            record = event.res_record
+            event.write({
+                'res_model_id': self.env['ir.model']._get_id(record._name) if record else False,
+                'res_id': record.id if record else False,
+            })
 
     @api.depends('start', 'duration')
     def _compute_stop(self):
