@@ -5,8 +5,8 @@
             <ProjectTaskTemplateDropdown t-if="this.canCreate"
                 projectId="this.props.context.default_project_id"
                 onCreate="() => this.create()"
-                newButtonClasses="'btn btn-outline-primary o_form_button_create'"
                 context="this.props.context"
+                availableOffline="this.isNewButtonAvailableOffline"
             />
         </button>
     </t>

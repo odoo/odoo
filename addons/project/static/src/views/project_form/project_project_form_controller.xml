@@ -4,8 +4,8 @@
         <button class="btn btn-outline-primary o_form_button_create" position="replace">
             <ProjectTemplateDropdown t-if="this.canCreate"
                 onCreate="() => this.create()"
-                newButtonClasses="'btn btn-outline-primary o_form_button_create'"
                 context="this.props.context"
+                availableOffline="this.isNewButtonAvailableOffline"
             />
         </button>
     </t>

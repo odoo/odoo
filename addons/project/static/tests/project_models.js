@@ -138,6 +138,10 @@ export class ProjectTask extends models.Model {
         return this.write(idOrIds, values);
     }
 
+    has_access() {
+        return true;
+    }
+
     _records = [
         {
             id: 1,

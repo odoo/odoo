@@ -5,9 +5,8 @@
             <ProjectTaskTemplateDropdown t-if="!this.env.inDialog and this.activeActions.create"
                 projectId="this.props.context.default_project_id"
                 onCreate="() => this.onClickCreate()"
-                newButtonClasses="'btn btn-primary o_list_button_add'"
                 context="this.props.context"
-                archInfo="this.props.archInfo"
+                availableOffline="this.isNewButtonAvailableOffline"
             />
         </button>
     </t>
