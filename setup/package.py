@@ -321,7 +321,7 @@ class DockerRpm(Docker):
             f'cp -a /data/src/setup/rpm/odoo.spec {rpmbuild_dir}/SPECS/',
             f'tar --transform "s/^\\./odoo-{VERSION}/" -c -z -f {rpmbuild_dir}/SOURCES/odoo-{VERSION}.tar.gz .',
             # v4 format: installable and verifiable on rpm 4.x targets, whatever the rpm version of the builder
-            f'rpmbuild -bb --define="%version {VERSION}" --define="_rpmformat 4" /data/src/setup/rpm/odoo.spec',
+            f'rpmbuild -bb --define="%version {VERSION}" --define="release {TSTAMP}" --define="_rpmformat 4" /data/src/setup/rpm/odoo.spec',
             f'mv {rpmbuild_dir}/RPMS/noarch/odoo*.rpm /data/src/dist/'
         ]
         self.run(' && '.join(cmds), self.args.build_dir, f'odoo-rpm-build-{TSTAMP}')
