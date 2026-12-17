@@ -39,7 +39,7 @@
                     <attribute name="invisible">state not in ('submitted', 'approved') or account_move_state == 'posted'</attribute>
                 </xpath>
                 <xpath expr="//button[hasclass('o_expense_reset_employee')]" position="attributes">
-                    <attribute name="invisible">not can_reset or state not in ('submitted', 'approved', 'refused') or account_move_state == 'posted'</attribute>
+                    <attribute name="invisible">not active or not can_reset or state not in ('submitted', 'approved', 'refused') or account_move_state == 'posted'</attribute>
                 </xpath>
                 <xpath expr="//button[hasclass('o_expense_reset_employee')]" position="after">
                     <button name="action_split_wizard" string="Split" type="object" class="o_expense_split_manager"
