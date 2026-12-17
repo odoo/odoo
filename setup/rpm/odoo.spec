@@ -78,6 +78,8 @@ su - postgres -c "createuser -d -R -S odoo" 2> /dev/null || true
 %systemd_postun_with_restart odoo.service
 
 %files
+%license LICENSE COPYRIGHT
+%doc README.md
 %{_bindir}/odoo
 %{python3_sitelib}/%{name}-*.egg-info
 %{python3_sitelib}/%{name}
