@@ -55,18 +55,27 @@
             <banner position="attributes">
                 <attribute name="data_method">retrieve_ecommerce_dashboard</attribute>
             </banner>
-            <xpath expr="//t[@t-set='cardFilters']/.." position="attributes">
-                <attribute name="t-foreach">['to_confirm', 'to_fulfill', 'to_invoice']</attribute>
-            </xpath>
-            <xpath expr="//t[@t-set='cardFilters']" position="attributes">
-                <attribute name="t-value">key === 'to_confirm' ? 'to_confirm,from_website' : key + ',from_website,order_confirmed'</attribute>
-            </xpath>
-            <xpath expr="//button[@t-att-filters]" position="attributes">
-                <attribute name="t-if">key !== 'to_confirm' or data.to_confirm &gt; 0</attribute>
-                <attribute name="t-att-disabled">!data[key]</attribute>
-                <attribute name="t-att-class">{'bg-300 text-700': !data[key]}</attribute>
-                <attribute name="t-attf-style">{{ data[key] ? '--o-dashboard-card-bg: var(--DashboardCard__' + color + '-bg-color, var(--o-bs-' + color + '-100));--o-dashboard-card-bg-active: var(--DashboardCard__' + color + '-bg-color--active, var(--o-bs-' + color + '-200));--o-dashboard-card-color: var(--DashboardCard__' + color + '-color, var(--o-bs-' + color + '-700));--o-dashboard-card-color-active: var(--DashboardCard__' + color + '-color--active, var(--o-bs-' + color + '-800))' : '' }}</attribute>
-            </xpath>
+            <div name="cards" position="replace">
+                <div name="cards" class="d-flex justify-content-lg-start justify-content-md-center gap-1 gap-md-3 gap-lg-2 px-md-5 px-lg-0 w-100 w-lg-auto">
+                    <button t-if="data.to_confirm" type="object" name="action_open_ecommerce_dashboard_card" args='["to_confirm"]' title="Orders to Confirm"
+                            class="o_dashboard_card flex-grow-1 d-md-flex d-lg-block align-items-md-baseline justify-content-md-center gap-md-1 py-2 px-4 lh-sm o_dashboard_card_orange">
+                        <span class="o_dashboard_card_data fs-4 fw-bolder" t-out="data.to_confirm"/>
+                        <span class="d-block">To Confirm</span>
+                    </button>
+                    <button type="object" name="action_open_ecommerce_dashboard_card" args='["to_fulfill"]' title="Orders to Fulfill"
+                            t-att-disabled="!data.to_fulfill" class="o_dashboard_card flex-grow-1 d-md-flex d-lg-block align-items-md-baseline justify-content-md-center gap-md-1 py-2 px-4 lh-sm"
+                            t-attf-class="{{ data.to_fulfill ? 'o_dashboard_card_purple' : 'bg-300 text-700' }}">
+                        <span class="o_dashboard_card_data fs-4 fw-bolder" t-out="data.to_fulfill"/>
+                        <span class="d-block">To Fulfill</span>
+                    </button>
+                    <button type="object" name="action_open_ecommerce_dashboard_card" args='["to_invoice"]' title="Orders to Invoice"
+                            t-att-disabled="!data.to_invoice" class="o_dashboard_card flex-grow-1 d-md-flex d-lg-block align-items-md-baseline justify-content-md-center gap-md-1 py-2 px-4 lh-sm"
+                            t-attf-class="{{ data.to_invoice ? 'o_dashboard_card_cyan' : 'bg-300 text-700' }}">
+                        <span class="o_dashboard_card_data fs-4 fw-bolder" t-out="data.to_invoice"/>
+                        <span class="d-block">To Invoice</span>
+                    </button>
+                </div>
+            </div>
             <xpath expr="//t[@t-set='period']/.." position="attributes">
                 <attribute name="t-foreach">['visitors', 'orders', 'sales']</attribute>
             </xpath>
@@ -180,6 +189,19 @@
             <field name="user_id" position="before">
                 <field name="assigned_website_id" groups="website.group_multi_website" readonly="website_id" optional="hide"/>
             </field>
+        </field>
+    </record>
+
+    <record id="sale_order_list_view_ecommerce_without_dashboard" model="ir.ui.view">
+        <field name="name">website.sale.order.list.without.dashboard</field>
+        <field name="model">sale.order</field>
+        <field name="mode">primary</field>
+        <field name="priority">1000</field>
+        <field name="inherit_id" ref="website_sale.sale_order_list_view_ecommerce"/>
+        <field name="arch" type="xml">
+            <list position="attributes">
+                <attribute name="banner_id"/>
+            </list>
         </field>
     </record>
 

@@ -2890,15 +2890,7 @@ class SaleOrder(models.Model):
         dashboard_data = {
             "sales_amount": {"total": 0, "gain": None},
             "orders": {"total": 0, "gain": None},
-            "to_upsell": 0,
-            "to_fulfill": 0,
-            "to_confirm": 0,
-            "to_invoice": 0,
             "cards": {
-                "to_confirm": {"label": self.env._("To Confirm"), "title": self.env._("Orders to Confirm")},
-                "to_fulfill": {"label": self.env._("To Deliver"), "title": self.env._("Orders to Deliver")},
-                "to_invoice": {"label": self.env._("To Invoice"), "title": self.env._("Orders to Invoice")},
-                "to_upsell": {"label": self.env._("To Upsell"), "title": self.env._("Orders to Upsell")},
                 "orders": {"label": self.env._("Sales Orders")},
                 "sales_amount": {"label": self.env._("Sales Revenue")},
             },
@@ -2914,18 +2906,52 @@ class SaleOrder(models.Model):
             self.env, dashboard_data["sales_amount"]["total"], self.env.company.currency_id,
         )
 
-        dashboard_data.update({
-            "to_upsell": self.search_count(
-                Domain("invoice_status", "=", "upselling") & confirmed_domain
-            ),
-            "to_fulfill": self.search_count(Domain("is_unfulfilled", "=", True) & confirmed_domain),
-            "to_confirm": self.search_count(Domain("state", "in", ["sent"])),
-            "to_invoice": self.search_count(
-                Domain("invoice_status", "=", "to invoice") & confirmed_domain
-            ),
-        })
+        for key, (_title, card_domain) in self._get_sale_dashboard_cards().items():
+            dashboard_data[key] = self.search_count(card_domain)
 
         return dashboard_data
+
+    def _get_sale_dashboard_cards(self):
+        """Return the title and the domain of the orders of each card of the Sales dashboard."""
+        confirmed_domain = Domain("state", "=", "sale")
+        return {
+            "to_confirm": (self.env._("Orders to Confirm"), Domain("state", "=", "sent")),
+            "to_fulfill": (
+                self.env._("Orders to Deliver"),
+                Domain("is_unfulfilled", "=", True) & confirmed_domain,
+            ),
+            "to_invoice": (
+                self.env._("Orders to Invoice"),
+                Domain("invoice_status", "=", "to invoice") & confirmed_domain,
+            ),
+            "to_upsell": (
+                self.env._("Orders to Upsell"),
+                Domain("invoice_status", "=", "upselling") & confirmed_domain,
+            ),
+        }
+
+    def action_open_sale_dashboard_card(self, card):
+        """Open the orders counted by a card of the Sales dashboard.
+
+        :param str card: The key of the card in `_get_sale_dashboard_cards`.
+        """
+        title, domain = self._get_sale_dashboard_cards()[card]
+        views = {
+            "list": self.env.ref("sale.view_quotation_tree").id,
+            "kanban": self.env.ref("sale.view_sale_order_kanban").id,
+        }
+        action = self.env["ir.actions.act_window"]._for_xml_id("sale.action_orders")
+        # with the same path, going back to the dashboard would reopen this action
+        del action["path"]
+        action.update({
+            "display_name": title,
+            "domain": list(domain),
+            "context": {},
+            "views": [
+                (views.get(view_type, view_id), view_type) for view_id, view_type in action["views"]
+            ],
+        })
+        return action
 
     def _fill_dashboard_gains(self, dashboard_data, current_totals, previous_totals):
         """Fill dashboard_data period entries with totals and gain percentages.
