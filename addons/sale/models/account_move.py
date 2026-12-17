@@ -154,7 +154,7 @@ class AccountMove(models.Model):
         return res
 
     def _post(self, soft=True):
-        # Auto-reconcile the invoice with payments coming from transactions or from its orders.
+        # Auto-reconcile the invoice with payments coming from transactions.
         # It's useful when you have a "paid" sale order (using a payment transaction) and you
         # invoice it later.
         posted = super()._post(soft)
@@ -178,8 +178,8 @@ class AccountMove(models.Model):
         """Pay the customer invoices with the payments of their orders, oldest invoices first."""
         for invoice in self.filtered(lambda move: move.move_type == "out_invoice").sorted("id"):
             orders = invoice.line_ids.sale_line_ids.order_id
-            # The invoice isn't linked to the online transactions paid without journal entry
-            payments = orders.sudo()._get_payments()  # The poster may not read the payments
+            # The poster may not read the payments
+            payments = orders.sudo()._get_payments()._filtered_collected()
             if not payments:
                 continue
             # The payment of a transaction is created after its invoice, and pays it
@@ -200,7 +200,7 @@ class AccountMove(models.Model):
         receivable_accounts = self.line_ids.filtered(
             lambda line: line.account_type == "asset_receivable"
         ).account_id
-        payment_lines = payments.move_id.line_ids.filtered(
+        payment_lines = payments.sorted("id").move_id.line_ids.filtered(
             lambda line: line.account_id in receivable_accounts and not line.reconciled
         )
         for line in payment_lines:
@@ -209,8 +209,7 @@ class AccountMove(models.Model):
             self.js_assign_outstanding_line(line.id)
 
     def _link_payments_without_entry(self, payments):
-        """Link the payments without journal entry only if they cover the amount left to pay, as
-        linking one marks the whole invoice as paid."""
+        """Link payments without journal entry once they cover the amount left: one pays all."""
         self.ensure_one()
         payments_without_entry = payments.filtered(
             lambda payment: (
@@ -221,7 +220,7 @@ class AccountMove(models.Model):
         amount_left = self._get_amount_left_to_pay()
         if self.currency_id.compare_amounts(amount_left, 0) <= 0:
             return
-        # Link the oldest payments only, to leave the others to the next invoices
+        # Leave the newest payments to the next invoices
         payments_to_link = self.env["account.payment"]
         amount_to_link = 0
         for payment in payments_without_entry.sorted("id"):
@@ -234,8 +233,7 @@ class AccountMove(models.Model):
                 return
 
     def _get_amount_left_to_pay(self):
-        """Return the residual, or nothing once a payment without journal entry is linked, as it
-        marks the whole invoice as paid."""
+        """Return the residual, or 0 once a payment without journal entry (paying all) is linked."""
         self.ensure_one()
         if self.matched_payment_ids.filtered(
             lambda payment: not payment.move_id and payment.state in ("paid", "reconciled")

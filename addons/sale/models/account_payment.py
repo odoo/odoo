@@ -33,6 +33,11 @@ class AccountPayment(models.Model):
     def action_post(self):
         """Override of `account` to pay the invoices of the orders and confirm paid quotations."""
         res = super().action_post()
+        self._process_order_payments()
+        return res
+
+    def _process_order_payments(self):
+        """Pay the invoices of the orders of the payments and confirm the paid quotations."""
         orders = self.sale_order_id.with_context(clean_context(self.env.context))
         orders.invoice_ids.filtered(
             lambda invoice: invoice.state == "posted"
@@ -42,4 +47,12 @@ class AccountPayment(models.Model):
                 order.state in ("draft", "sent") and order._is_confirmation_amount_reached()
             )
         ).sudo().action_confirm()
-        return res
+
+    def _filtered_collected(self):
+        """Return the posted payments whose charge of a saved payment method, if any, succeeded."""
+        return self.filtered(
+            lambda payment: (
+                payment.state in ("paid", "reconciled")
+                and payment.sudo().payment_transaction_id.state in (False, "done")
+            )
+        )

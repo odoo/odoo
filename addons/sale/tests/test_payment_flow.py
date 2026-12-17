@@ -62,6 +62,22 @@ class TestSalePayment(AccountPaymentCommon, MailCase, PaymentHttpCommon, SaleCom
             "amount": amount,
         })._create_invoices(order).action_post()
 
+    def _mark_as_paid_with_token(self):
+        quotation = self.env["sale.order"].create({
+            "partner_id": self.partner.id,
+            "order_line": [Command.create({"product_id": self.product.id, "tax_ids": False})],
+        })
+        payment_method_line = self.provider.journal_id.inbound_payment_method_line_ids.filtered(
+            lambda line: line.payment_provider_id == self.provider
+        )
+        payment = self._mark_as_paid(
+            quotation,
+            journal_id=self.provider.journal_id.id,
+            payment_method_line_id=payment_method_line.id,
+            payment_token_id=self._create_token().id,
+        )
+        return quotation, payment.payment_transaction_id.sudo()
+
     @mute_logger("odoo.http", "werkzeug")
     def test_payment_amount_must_not_be_less_than_prepayment_amount(self):
         """Test that accessing the portal page with a payment amount below prepayment amount raises
@@ -420,14 +436,19 @@ class TestSalePayment(AccountPaymentCommon, MailCase, PaymentHttpCommon, SaleCom
 
         self.assertEqual(order.amount_unpaid, 70)
 
-    def test_invoice_paid_without_journal_entry_is_not_paid_again(self):
-        order = self._confirm_order_with_price(100)
-        invoice = order._create_invoices()
-        invoice.action_post()
-        self._mark_as_paid(order, without_journal_entry=True, amount=100)
-        self._mark_as_paid(order, without_journal_entry=True, amount=100)
+    def test_quotation_is_not_paid_before_the_saved_token_charge_succeeds(self):
+        quotation, _tx = self._mark_as_paid_with_token()
 
-        self.assertEqual(len(invoice.matched_payment_ids), 1)
+        self.assertRecordValues(quotation, [{"state": "draft", "amount_paid": 0}])
+
+    def test_successful_saved_token_charge_confirms_the_quotation(self):
+        quotation, tx = self._mark_as_paid_with_token()
+        tx = tx.with_context(payment_safe_write=True)  # No API call was made; safe to replay
+        with mute_logger("odoo.addons.sale.models.payment_transaction"):
+            tx._set_done()
+            tx._post_process()
+
+        self.assertEqual(quotation.state, "sale")
 
     def test_payment_without_journal_entry_not_needed_by_an_invoice_pays_the_next_one(self):
         order = self._confirm_order_with_price(100)

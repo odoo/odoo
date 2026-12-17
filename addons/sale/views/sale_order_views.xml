@@ -440,10 +440,16 @@
                         type="object"
                         class="oe_stat_button"
                         icon="payments"
-                        invisible="not payment_count"
+                        invisible="not amount_paid and not payment_ids"
                         groups="account.group_account_invoice"
                     >
-                        <field name="payment_count" widget="statinfo" string="Payments"/>
+                        <field name="payment_ids" invisible="1"/>
+                        <div class="o_form_field o_stat_info">
+                            <span class="o_stat_value">
+                                <field name="amount_paid" widget="monetary"/>
+                            </span>
+                            <span class="o_stat_text">Payments</span>
+                        </div>
                     </button>
                 </div>
                 <div
