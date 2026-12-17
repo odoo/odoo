@@ -46,14 +46,14 @@ import {
     mockTouch,
     setupWindow,
 } from "../mock/window";
-import { FILTER_KEYS, getConfigValues, makeConfigManager } from "./config";
+import { EXCLUDE_PREFIX, FILTER_KEYS, getConfigValues, makeConfigManager } from "./config";
 import { makeExpect } from "./expect";
 import { FixtureManager } from "./fixture";
 import { logger } from "./logger";
 import { Suite, suiteError } from "./suite";
 import { Tag, getTagSimilarities, getTags } from "./tag";
 import { Test, testError } from "./test";
-import { EXCLUDE_PREFIX, createUrlFromId } from "./url";
+import { createUrlFromId, getJobFilterName } from "./url";
 
 // Import all helpers for debug mode
 import * as _hootDom from "@odoo/hoot-dom";
@@ -2266,15 +2266,14 @@ export class Runner {
                 const couldRemove = this._include(idSpecs, [id], 0);
                 if (value > 0) {
                     // Only log warning for not-found *included* jobs
-                    if (couldRemove) {
-                        logger.warn(
-                            `Test runner did not find job with ID "${id}": it has been removed from the URL`
-                        );
-                    } else {
-                        logger.warn(
-                            `Test runner did not find job with ID "${id}": it has been ignored from the current run`
-                        );
-                    }
+                    const consequence = couldRemove
+                        ? "removed from the URL"
+                        : "ignored from the current run";
+                    logger.warn(
+                        `Test runner did not find job ${stringify(
+                            getJobFilterName(id)
+                        )}: it has been ${consequence}`
+                    );
                 }
                 hasChanged = true;
             }

@@ -5,6 +5,7 @@ import logging
 import re
 import uuid
 from contextlib import suppress
+from urllib.parse import urlencode
 
 import odoo.tests
 from odoo.tests.result import Stat
@@ -77,13 +78,6 @@ class HootCommon(odoo.tests.HttpCase):
                     if RE_FORBIDDEN_STATEMENTS.search(fp.read().decode('utf-8')):
                         self.fail("`only()` or `debug()` used in file %r" % asset['url'])
 
-    def _generate_hash(self, test_string):
-        hash = 0
-        for char in test_string:
-            hash = (hash << 5) - hash + ord(char)
-            hash = hash & 0xFFFFFFFF
-        return f'{hash:08x}'
-
     def _get_addons_from_asset_bundle(self, bundle):
         return {
             RE_ASSET_ADDON.match(asset['url'])[1]
@@ -97,35 +91,19 @@ class HootCommon(odoo.tests.HttpCase):
             self.fail("No assets found in the given test bundle")
         return assets
 
-    def _get_hoot_module_filters(self, addons_from_asset_bundle, available_modules):
-        module_filter = ''
-        for module in available_modules:
-            if module in addons_from_asset_bundle:
-                module_filter += f'&id={self._generate_hash(f'@{module}')}'
-        return module_filter
-
-    def _get_hoot_param_filters(self):
-        filters = _get_filters(self._test_params)
-        result = []
-        for sign, f in filters:
-            h = self._generate_hash(f)
-            if sign == '-':
-                h = f'-{h}'
-            # Since we don't know if the descriptor we have is a test or a suite, we need to provide the hash for a generic "job"
-            result.append(h)
-        return result
-
     def _get_hoot_filters(self, addons_from_asset_bundle, available_modules):
-        module_filter = self._get_hoot_module_filters(addons_from_asset_bundle, available_modules)
-        if not module_filter:
-            return None
-        param_filter_elems = self._get_hoot_param_filters()
-        if any(not f.startswith('-') for f in param_filter_elems):
-            module_filter = ''
+        """ Returns the full names of the Hoot suites and tests to run, the
+        excluded ones being prefixed with ``-``.
+        """
+        module_filters = [f'@{module}' for module in available_modules if module in addons_from_asset_bundle]
+        if not module_filters:
+            return []
+        param_filters = _get_filters(self._test_params)
+        if any(sign == '+' for sign, _name in param_filters):
             # disable module filter if one of the params selects a test
             # note that this is not 100% correct since in reality we would like to have an AND between module filters and positive param filters, but the current behaviour is an OR by default
-        params_filter = ''.join([f'&id={h}' for h in param_filter_elems])
-        return module_filter + params_filter
+            module_filters = []
+        return module_filters + [f'-{name}' if sign == '-' else name for sign, name in param_filters]
 
     def _get_canonical_tags_params(self, log=None):
         result = super()._get_canonical_tags_params(log)
@@ -150,40 +128,6 @@ class HootSuite(HootCommon):
     def test_check_suite(self):
         self._check_forbidden_statements('web.assets_unit_tests')
 
-    def test_generate_hoot_hash(self):
-        self.assertEqual(self._generate_hash('@web/core'), 'e39ce9ba')
-        self.assertEqual(self._generate_hash('@web/core/autocomplete'), '69a6561d') # suite
-        self.assertEqual(self._generate_hash('@web/core/autocomplete/open dropdown on input'), 'ee565d54') # test
-
-    def test_get_hoot_module_filters(self):
-        self.assertEqual(self._get_hoot_module_filters(['account', 'mail', 'web'], []), '')
-        self.assertEqual(self._get_hoot_module_filters(['account', 'mail', 'web'], ['account']), '&id=b21ec1ed')
-        self.assertEqual(self._get_hoot_module_filters(['account', 'mail', 'web'], ['mail']), '&id=03b8e5f7')
-        self.assertEqual(self._get_hoot_module_filters(['account', 'mail', 'web'], ['web']), '&id=001ee314')
-        self.assertEqual(self._get_hoot_module_filters(['account', 'mail', 'web'], ['account', 'web']), '&id=b21ec1ed&id=001ee314')
-        self.assertEqual(self._get_hoot_module_filters(['account', 'mail', 'web'], ['account', 'mail', 'web']), '&id=b21ec1ed&id=03b8e5f7&id=001ee314')
-        self.assertEqual(self._get_hoot_module_filters(['account', 'mail', 'web'], ['project']), '')
-        self.assertEqual(self._get_hoot_module_filters(['account', 'mail', 'web'], ['project', 'web']), '&id=001ee314')
-
-    def test_get_hoot_param_filters(self):
-        self._test_params = []
-        self.assertEqual(self._get_hoot_param_filters(), [])
-        expected = ['e39ce9ba', '-69a6561d']
-        self._test_params = [('+', '@web/core,-@web/core/autocomplete')]
-        self.assertEqual(self._get_hoot_param_filters(), expected)
-        self._test_params = [('+', '@web/core'), ('-', '@web/core/autocomplete')]
-        self.assertEqual(self._get_hoot_param_filters(), expected)
-        self._test_params = [('+', '-@web/core/autocomplete,-@web/core/autocomplete2')]
-        self.assertEqual(self._get_hoot_param_filters(), ['-69a6561d', '-cb246db5'])
-        self._test_params = [('-', '-@web/core/autocomplete,-@web/core/autocomplete2')]
-        self.assertEqual(self._get_hoot_param_filters(), ['69a6561d', 'cb246db5'])
-        self._test_params = [('+', '@web/core/autocomplete,@web/core/autocomplete,with,commas')]
-        self.assertEqual(self._get_hoot_param_filters(), ['69a6561d', '0df1dad5'])
-        self._test_params = [('-', '-@web/core/autocomplete,-@web/core/autocomplete,with,commas')]
-        self.assertEqual(self._get_hoot_param_filters(), ['69a6561d', '0df1dad5'])
-        self._test_params = [('+', 'windows=8,@web/core,windows=4,-@web/core/autocomplete')]
-        self.assertEqual(self._get_hoot_param_filters(), expected)
-
     def test_get_options(self):
         self.assertEqual(_get_options([]), {})
         self.assertEqual(_get_options([('+', '@web/core,-@web/core/autocomplete')]), {})
@@ -197,12 +141,32 @@ class HootSuite(HootCommon):
             _get_options([('-', 'windows=8')])
 
     def test_get_hoot_filters(self):
-        addons_from_asset_bundle = self._get_addons_from_asset_bundle('web.assets_unit_tests')
-        self.assertEqual(self._get_hoot_filters(addons_from_asset_bundle, ['web']), '&id=001ee314', 'Web module should be tested')
-        self._test_params = [('+', '@web/core')]
-        self.assertEqual(self._get_hoot_filters(addons_from_asset_bundle, ['web']), '&id=e39ce9ba', '@web/core eplicitly selected')
-        self._test_params = [('-', '@web/core')]
-        self.assertEqual(self._get_hoot_filters(addons_from_asset_bundle, ['web']), '&id=001ee314&id=-e39ce9ba', '@web/core explicitly excluded')
+        def check(modules, test_params, expected):
+            self._test_params = test_params
+            with self.subTest(modules=modules, test_params=test_params):
+                self.assertEqual(self._get_hoot_filters(['account', 'mail', 'web'], modules), expected)
+
+        # Modules
+        check([], [], [])
+        check(['project'], [], [])
+        check(['project', 'web'], [], ['@web'])
+        check(['account', 'mail', 'web'], [], ['@account', '@mail', '@web'])
+        check(['project'], [('+', '@web/core')], [])
+
+        # Parameters
+        core, autocomplete = '@web/core', '@web/core/autocomplete'
+        check(['web'], [('+', core)], [core])
+        check(['web'], [('-', core)], ['@web', f'-{core}'])
+        check(['web'], [('+', f'{core},-{autocomplete}')], [core, f'-{autocomplete}'])
+        check(['web'], [('+', core), ('-', autocomplete)], [core, f'-{autocomplete}'])
+        check(['web'], [('+', f'-{autocomplete},-{autocomplete}2')], ['@web', f'-{autocomplete}', f'-{autocomplete}2'])
+        check(['web'], [('-', f'-{autocomplete},-{autocomplete}2')], [autocomplete, f'{autocomplete}2'])
+        check(['web'], [('+', f'{autocomplete},{autocomplete},with,commas')], [autocomplete, f'{autocomplete},with,commas'])
+        check(['web'], [('-', f'-{autocomplete},-{autocomplete},with,commas')], [autocomplete, f'{autocomplete},with,commas'])
+        check(['web'], [('+', f'windows=8,{core},windows=4,-{autocomplete}')], [core, f'-{autocomplete}'])
+
+    def test_get_addons_from_asset_bundle(self):
+        self.assertIn('web', self._get_addons_from_asset_bundle('web.assets_unit_tests'))
 
     def test_canonical_tags(self):
         def get_log(test_name):
@@ -244,20 +208,26 @@ class CrossModuleHoot(HootCommon, odoo.tests.CrossModule):
         if match:
             self._module_stats[match['module']] += Stat(time=int(match['time']) / 1000)
 
+    def _run_unit_tests(self, modules, preset, **params):
+        addons_from_asset_bundle = self._get_addons_from_asset_bundle('web.assets_unit_tests')
+        filters = self._get_hoot_filters(addons_from_asset_bundle, modules)
+        if not filters:
+            return
+        params = {'headless': '', 'loglevel': 2, 'preset': preset, 'timeout': 15000, 'id': filters, **params}
+        windows = max(1, _get_options(self._test_params).get('windows', 1))
+        if windows > 1:
+            params['shard'] = uuid.uuid4().hex
+        query = urlencode(params, doseq=True, safe='@/')
+        timeout = 5400 if self.is_test_all else 1800
+        self.browser_js(f'/web/tests?{query}', "", "", login='admin', timeout=timeout, windows=windows)
+
 
 @odoo.tests.tagged('hoot', 'post_install', '-at_install')
 class WebSuite(CrossModuleHoot):
     @odoo.tests.no_retry
     def test_unit_desktop(self, modules):
         # Unit tests suite (desktop)
-        addons_from_asset_bundle = self._get_addons_from_asset_bundle('web.assets_unit_tests')
-        filters = self._get_hoot_filters(addons_from_asset_bundle, modules)
-        if not filters:
-            return
-        timeout = 5400 if self.is_test_all else 1800
-        windows = max(1, _get_options(self._test_params).get('windows', 1))
-        shard = f'&shard={uuid.uuid4().hex}' if windows > 1 else ''
-        self.browser_js(f'/web/tests?&headless&loglevel=2&preset=desktop&timeout=15000{shard}{filters}', "", "", login='admin', timeout=timeout, windows=windows)
+        self._run_unit_tests(modules, 'desktop')
 
 
 @odoo.tests.tagged('hoot', 'post_install', '-at_install')
@@ -268,11 +238,4 @@ class MobileWebSuite(CrossModuleHoot):
     @odoo.tests.no_retry
     def test_unit_mobile(self, modules):
         # Unit tests suite (mobile)
-        addons_from_asset_bundle = self._get_addons_from_asset_bundle('web.assets_unit_tests')
-        filters = self._get_hoot_filters(addons_from_asset_bundle, modules)
-        if not filters:
-            return
-        timeout = 5400 if self.is_test_all else 1800
-        windows = max(1, _get_options(self._test_params).get('windows', 1))
-        shard = f'&shard={uuid.uuid4().hex}' if windows > 1 else ''
-        self.browser_js(f'/web/tests?&headless&loglevel=2&preset=mobile&tag=-headless&timeout=15000{shard}{filters}', "", "", login='admin', timeout=timeout, windows=windows)
+        self._run_unit_tests(modules, 'mobile', tag='-headless')

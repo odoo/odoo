@@ -1,7 +1,7 @@
 /** @odoo-module */
 
 import { signal, t } from "@odoo/owl";
-import { deepEqual, DEFAULT_EVENT_TYPES, generateSeed } from "../hoot_utils";
+import { deepEqual, DEFAULT_EVENT_TYPES, generateHash, generateSeed } from "../hoot_utils";
 
 /**
  * @typedef {BaseConfigManager & {
@@ -51,10 +51,23 @@ function getSchemaKeys(schema) {
  * @returns {(valueIfEmpty: T) => (values: string[]) => T}
  */
 function makeParser(parse) {
-    return (valueIfEmpty) => (values) => (values.length ? parse(values) : valueIfEmpty);
+    return (valueIfEmpty) => (values) => values.length ? parse(values) : valueIfEmpty;
+}
+
+/**
+ * Resolves a job filter to the (possibly excluded) ID of that job.
+ *
+ * @param {string} value job ID or full name, with an optional exclude prefix
+ */
+function parseJobFilter(value) {
+    const prefix = value.startsWith(EXCLUDE_PREFIX) ? EXCLUDE_PREFIX : "";
+    const idOrName = value.slice(prefix.length);
+    return R_JOB_ID.test(idOrName) ? value : prefix + generateHash(idOrName);
 }
 
 const parseBoolean = makeParser(([value]) => value === "true");
+
+const parseJobFilters = makeParser((values) => values.map(parseJobFilter));
 
 const parseNumber = makeParser(([value]) => $parseFloat(value) || 0);
 
@@ -67,6 +80,11 @@ const parseStringArray = makeParser((values) => values);
 
 class BaseConfigManager {}
 
+/**
+ * Format of the IDs returned by {@link generateHash}. Full names are not expected
+ * to match it, as they start with "@" or contain a "/".
+ */
+const R_JOB_ID = /^[0-9a-f]{8}$/i;
 const S_INITIAL_CONFIG = Symbol("initial config");
 
 //-----------------------------------------------------------------------------
@@ -118,6 +136,8 @@ export function makeConfigManager(urlParams) {
     }
     return manager;
 }
+
+export const EXCLUDE_PREFIX = "-";
 
 export const CONFIG_SCHEMA = {
     /**
@@ -294,14 +314,15 @@ export const FILTER_SCHEMA = {
         parse: parseString(""),
     },
     /**
-     * IDs of the suites OR tests to run exclusively. The ID of a job is generated
-     * deterministically based on its full name.
+     * IDs or full names of the suites OR tests to run exclusively. The ID of a
+     * job is generated deterministically based on its full name: names are resolved
+     * to IDs when parsed, to keep URLs concise.
      * @default []
      */
     id: {
         aliases: ["ids"],
         default: [],
-        parse: parseStringArray([]),
+        parse: parseJobFilters([]),
     },
     /**
      * Tag names of tests and suites to run exclusively (case insensitive).

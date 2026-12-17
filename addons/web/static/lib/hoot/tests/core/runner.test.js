@@ -2,7 +2,9 @@
 
 import { after, defineTags, describe, expect, getCurrent, test } from "@odoo/hoot";
 import { Component, onMounted, xml } from "@odoo/owl";
+import { FILTER_SCHEMA } from "../../core/config";
 import { Suite } from "../../core/suite";
+import { generateHash } from "../../hoot_utils";
 import { makeTestRunner, mountForTest, parseUrl } from "../local_helpers";
 
 const JOBS = [{ id: "a" }, { id: "b" }, { id: "c" }];
@@ -17,6 +19,24 @@ async function collectJobIds(runner, jobs) {
         jobIds.push(job.id);
     }
     return jobIds;
+}
+
+/**
+ * @param {string[]} filters job IDs or names, as given in the URL
+ * @param {Partial<import("../../core/config").HootConfig>} [params]
+ */
+async function getFilteredTestNames(filters, params) {
+    const runner = makeTestRunner({ ...params, id: FILTER_SCHEMA.id.parse(filters) });
+    const { tests } = await runner.dryRun(() => {
+        runner.describe("@addon/a", () => {
+            runner.test("first, with -commas & 'quotes'", () => {});
+            runner.test("second 👹", () => {});
+        });
+        runner.describe("@addon/b", () => {
+            runner.test("third", () => {});
+        });
+    });
+    return tests.map((test) => test.name);
 }
 
 describe(parseUrl(import.meta.url), () => {
@@ -187,6 +207,40 @@ describe(parseUrl(import.meta.url), () => {
 
         expect(suites.map((suite) => suite.name)).toEqual(["small", "big"]);
         expect(shardSuites.map((suite) => suite.name)).toEqual(["big", "small"]);
+    });
+
+    test("can filter jobs by full name", async () => {
+        const first = "first, with -commas & 'quotes'";
+        const second = "second 👹";
+
+        expect(await getFilteredTestNames(["@addon"])).toEqual([first, second, "third"]);
+        expect(await getFilteredTestNames(["@addon/a"])).toEqual([first, second]);
+        expect(await getFilteredTestNames([`@addon/a/${first}`])).toEqual([first]);
+        expect(await getFilteredTestNames([`@addon/a/${second}`])).toEqual([second]);
+        expect(await getFilteredTestNames(["-@addon/a"])).toEqual(["third"]);
+        expect(await getFilteredTestNames(["@addon/a", `-@addon/a/${first}`])).toEqual([second]);
+    });
+
+    test("can filter jobs by a mix of IDs and full names", async () => {
+        expect(
+            await getFilteredTestNames([
+                generateHash("@addon"),
+                "-@addon/b",
+                `-${generateHash("@addon/a/second 👹")}`,
+            ])
+        ).toEqual(["first, with -commas & 'quotes'"]);
+    });
+
+    test("resolves full names to IDs in URL filters", () => {
+        const id = generateHash("@addon/a");
+        const { parse } = FILTER_SCHEMA.id;
+
+        expect(parse(["@addon/a", "-@addon/a", id, `-${id}`])).toEqual([
+            id,
+            `-${id}`,
+            id,
+            `-${id}`,
+        ]);
     });
 
     test("claims each job once across runners of the same shard", async () => {
