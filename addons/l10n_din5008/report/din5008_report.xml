@@ -216,6 +216,10 @@
                                 <td>Invoice Date Due</td>
                                 <td><t t-out="o.invoice_date_due" t-options="{'widget': 'date', 'format': 'dd.MM.yyyy'}"/></td>
                             </tr>
+                             <tr t-if="o.taxable_supply_date and o.show_taxable_supply_date">
+                                <td>Taxable Supply Date</td>
+                                <td><t t-out="o.taxable_supply_date" t-options="{'widget': 'date', 'format': 'dd.MM.yyyy'}"/></td>
+                             </tr>
                             <tr t-if="o.delivery_date">
                                 <td>Delivery Date</td>
                                 <td><t t-out="o.delivery_date" t-options="{'widget': 'date', 'format': 'dd.MM.yyyy'}"/></td>
