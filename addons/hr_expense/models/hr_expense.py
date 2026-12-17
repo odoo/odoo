@@ -1151,37 +1151,55 @@ class HrExpense(models.Model):
             name=self.env._("Expenses similar to %(other_expense_name)s", other_expense_name=self.name),
         )
 
+    def _get_expense_dashboard_cards(self):
+        my_expenses = Domain('employee_id', 'child_of', self.env.user.employee_ids.ids)
+        return {
+            'draft': {
+                'description': self.env._("To Submit"),
+                'domain': my_expenses & Domain('state', '=', 'draft'),
+            },
+            'submitted': {
+                'description': self.env._("Waiting Approval"),
+                'domain': my_expenses & Domain('state', '=', 'submitted'),
+            },
+            # Only the expenses paid by the employee are reimbursed
+            'to_pay': {
+                'description': self.env._("Waiting Reimbursement"),
+                'domain': my_expenses & Domain('state', '=', 'approved') & Domain('payment_mode', '=', 'own_account'),
+            },
+        }
+
     @api.model
     def get_expense_dashboard(self, domain=None):
-        expense_filters = {
-            'draft': {'description': self.env._("To Submit"), 'amount': 0.0},
-            'submitted': {'description': self.env._("Waiting Approval"), 'amount': 0.0},
-            'to_pay': {'description': self.env._("Waiting Reimbursement"), 'amount': 0.0},
-        }
-        if self.env.user.employee_ids:
-            # Counting the expenses to display in the dashboard:
-            # - To Submit: contains the expenses paid either by the employee or by the company, and that are draft or reported
-            # - Waiting approval: contains expenses paid by the employee or paid by the company, and that have been submitted but still need to be approved/refused
-            # - Waiting Reimbursement: contains ONLY expenses paid by the employee that are approved, the payment has not yet been made
-            base_domain = [
-                ('employee_id', 'child_of', self.env.user.employee_ids.ids),
-                '|', ('state', 'in', ('draft', 'submitted')),
-                '&', ('payment_mode', '=', 'own_account'), ('state', '=', 'approved'),
-            ]
-            if domain:
-                base_domain = Domain.AND([base_domain, domain])
+        dashboard = {}
+        for key, card in self._get_expense_dashboard_cards().items():
+            [[amount]] = self._read_group(card['domain'], aggregates=['total_amount:sum'])
+            dashboard[key] = {
+                'description': card['description'],
+                'amount': format_amount(self.env, amount, self.env.company.currency_id),
+            }
+        return dashboard
 
-            fetched_expenses = self._read_group(base_domain, ['state'], ['total_amount:sum'])
-            for state, total_amount_sum in fetched_expenses:
-                if state in ('approved', 'posted'):
-                    expense_filters['to_pay']['amount'] += total_amount_sum
-                else:
-                    expense_filters[state]['amount'] += total_amount_sum
-        for expense_filter in expense_filters.values():
-            expense_filter['amount'] = format_amount(
-                self.env, expense_filter['amount'], self.env.company.currency_id,
-            )
-        return expense_filters
+    def action_open_dashboard_card(self, card):
+        """ Open the expenses summed by a card of the dashboard.
+
+        :param str card: key of the card in :meth:`_get_expense_dashboard_cards`
+        """
+        card = self._get_expense_dashboard_cards()[card]
+        views = {
+            'list': self.env.ref('hr_expense.view_my_expenses_tree_without_dashboard').id,
+            'kanban': self.env.ref('hr_expense.hr_expense_view_expenses_analysis_kanban').id,
+        }
+        action = self.env['ir.actions.act_window']._for_xml_id('hr_expense.hr_expense_actions_my_all')
+        # with the same path, going back to the dashboard would reopen this action
+        del action['path']
+        action.update({
+            'display_name': card['description'],
+            'domain': list(card['domain']),
+            'context': {},
+            'views': [(views.get(view_type, view_id), view_type) for view_id, view_type in action['views']],
+        })
+        return action
 
     def action_approve_duplicates(self):
         root = self.env['ir.model.data']._xmlid_to_res_id("base.partner_root")
