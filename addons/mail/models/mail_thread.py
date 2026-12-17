@@ -892,6 +892,10 @@ class MailThread(models.AbstractModel):
             return False
 
         email_from_normalized = tools.email_normalize(email_from)
+        if not email_from_normalized:
+            # Parse failure, stop here.
+            # The domains below give the wrong results when 'False' gets injected.
+            return False
 
         if self.env['mail.gateway.allowed'].sudo().search_count(
            [('email_normalized', '=', email_from_normalized)]):
