@@ -1,4 +1,4 @@
-import { BlurPerformanceWarning } from "@mail/discuss/call/common/blur_performance_warning";
+import { BackgroundEffectPerformanceWarning } from "@mail/discuss/call/common/background_effect_performance_warning";
 import { CALL_GRID_LAYOUT } from "@mail/discuss/call/common/call_layout";
 import { CallActionList } from "@mail/discuss/call/common/call_action_list";
 import { CallPresentationBar } from "@mail/discuss/call/common/call_presentation_bar";
@@ -81,7 +81,7 @@ const MORE_CARDS_KEY = "__more__";
 
 export class Call extends Component {
     static components = {
-        BlurPerformanceWarning,
+        BackgroundEffectPerformanceWarning,
         CallActionList,
         CallPresentationBar,
         CallParticipantCard,

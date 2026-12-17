@@ -1,3 +1,4 @@
+import { NO_BACKGROUND_EFFECT } from "@mail/core/common/settings_model";
 import { StorePlugin } from "@mail/core/common/store_plugin";
 import { closeStream } from "@mail/utils/common/misc";
 
@@ -16,9 +17,9 @@ export class CameraPreviewPlugin extends Plugin {
     notification = usePlugin(NotificationPlugin);
     store = usePlugin(StorePlugin);
     state = proxy({
-        blurManager: null,
-        blurRequestId: 0,
-        blurStream: null,
+        backgroundEffectManager: null,
+        backgroundEffectRequestId: 0,
+        backgroundEffectStream: null,
         cameraRequestId: 0,
         cameraErrorCount: 0,
         isEnablingCamera: false,
@@ -52,7 +53,7 @@ export class CameraPreviewPlugin extends Plugin {
                 }
                 if (this.state.isEnablingCamera) {
                     this.state.isRestartQueued = true;
-                    this.cancelBlur();
+                    this.cancelBackgroundEffect();
                 } else if (this.state.videoStream) {
                     this.restartCamera();
                 }
@@ -60,25 +61,25 @@ export class CameraPreviewPlugin extends Plugin {
             { initialRun: false }
         );
         useOnChange(
-            () => [this.store.settings.useBlur],
-            (useBlur) => {
+            () => [this.store.settings.hasBackgroundEffect],
+            (hasBackgroundEffect) => {
                 if (!this.consumerCount || !this.state.videoStream) {
                     return;
                 }
-                if (useBlur) {
-                    this.enableBlur();
+                if (hasBackgroundEffect) {
+                    this.enableBackgroundEffect();
                 } else {
-                    this.cancelBlur();
+                    this.cancelBackgroundEffect();
                 }
             },
             { initialRun: false }
         );
         useOnChange(
-            () => [this.store.settings.edgeBlurAmount, this.store.settings.backgroundBlurAmount],
-            (edgeBlurAmount, backgroundBlurAmount) => {
-                if (this.state.blurManager) {
-                    this.state.blurManager.edgeBlur = edgeBlurAmount;
-                    this.state.blurManager.backgroundBlur = backgroundBlurAmount;
+            () => [this.store.settings.edgeBlurAmount, this.store.settings.backgroundEffect],
+            (edgeBlurAmount, backgroundEffect) => {
+                if (this.state.backgroundEffectManager) {
+                    this.state.backgroundEffectManager.edgeBlur = edgeBlurAmount;
+                    this.state.backgroundEffectManager.setBackgroundEffect(backgroundEffect);
                 }
             },
             { initialRun: false }
@@ -111,18 +112,18 @@ export class CameraPreviewPlugin extends Plugin {
         }
     }
 
-    cancelBlur() {
-        this.state.blurRequestId++;
-        this.state.blurManager?.close();
-        this.state.blurManager = null;
-        this.state.blurStream = null;
+    cancelBackgroundEffect() {
+        this.state.backgroundEffectRequestId++;
+        this.state.backgroundEffectManager?.close();
+        this.state.backgroundEffectManager = null;
+        this.state.backgroundEffectStream = null;
     }
 
     stopPreviewCapture() {
         this.state.cameraRequestId++;
         closeStream(this.state.videoStream);
         this.state.videoStream = null;
-        this.cancelBlur();
+        this.cancelBackgroundEffect();
     }
 
     failCamera() {
@@ -131,23 +132,23 @@ export class CameraPreviewPlugin extends Plugin {
         this.state.cameraErrorCount++;
     }
 
-    async enableBlur() {
+    async enableBackgroundEffect() {
         const videoStream = this.state.videoStream;
-        if (!videoStream || this.state.blurManager) {
+        if (!videoStream || this.state.backgroundEffectManager) {
             return;
         }
-        const requestId = ++this.state.blurRequestId;
+        const requestId = ++this.state.backgroundEffectRequestId;
         try {
-            const blurManager = this.rtc.applyBlurEffect(videoStream);
-            this.state.blurManager = blurManager;
-            const blurStream = await blurManager.stream;
-            if (requestId === this.state.blurRequestId) {
-                this.state.blurStream = blurStream;
+            const backgroundEffectManager = this.rtc.applyBackgroundEffect(videoStream);
+            this.state.backgroundEffectManager = backgroundEffectManager;
+            const backgroundEffectStream = await backgroundEffectManager.stream;
+            if (requestId === this.state.backgroundEffectRequestId) {
+                this.state.backgroundEffectStream = backgroundEffectStream;
             }
         } catch (error) {
-            if (requestId === this.state.blurRequestId) {
+            if (requestId === this.state.backgroundEffectRequestId) {
                 this.notification.add(error.message, { type: "warning" });
-                this.store.settings.useBlur = false;
+                this.store.settings.backgroundEffect = NO_BACKGROUND_EFFECT;
             }
         }
     }
@@ -185,8 +186,8 @@ export class CameraPreviewPlugin extends Plugin {
                 return;
             }
             this.state.videoStream = stream;
-            if (this.store.settings.useBlur) {
-                await this.enableBlur();
+            if (this.store.settings.hasBackgroundEffect) {
+                await this.enableBackgroundEffect();
             }
         } catch {
             if (

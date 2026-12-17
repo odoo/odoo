@@ -4,8 +4,8 @@ import { Component } from "@odoo/owl";
 
 import { useService } from "@web/core/utils/hooks";
 
-export class BlurPerformanceWarning extends Component {
-    static template = "discuss.BlurPerformanceWarning";
+export class BackgroundEffectPerformanceWarning extends Component {
+    static template = "discuss.BackgroundEffectPerformanceWarning";
     static components = { CallDropdown };
 
     setup() {
@@ -13,6 +13,6 @@ export class BlurPerformanceWarning extends Component {
     }
 
     onClickClose() {
-        this.store.settings.blurPerformanceWarningDismissed = true;
+        this.store.settings.backgroundEffectPerformanceWarningDismissed = true;
     }
 }

@@ -66,7 +66,7 @@ export function resizeBlobImg(blob, params = {}) {
     if (!blob.type || !blob.type.startsWith("image/")) {
         return Promise.reject(new Error(_t("The file is not an image, resizing is not possible")));
     }
-    const { width, height, offsetX, offsetY } = {
+    const { width, height, offsetX, offsetY, quality, type } = {
         width: 256,
         height: 256,
         offsetX: 0.5,
@@ -99,7 +99,7 @@ export function resizeBlobImg(blob, params = {}) {
                 const dy = Math.round((height - dHeight) * offsetY);
 
                 ctx.drawImage(img, 0, 0, img.width, img.height, dx, dy, dWidth, dHeight);
-                canvas.toBlob(resolve);
+                canvas.toBlob(resolve, type, quality);
             } else {
                 resolve(blob);
             }
