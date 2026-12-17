@@ -49,4 +49,34 @@ describe("PoS Discount", () => {
         expect(productLine.priceIncl).toBe(30);
         expect(discountLine.priceIncl).toBe(-3);
     });
+
+    test("global discount line of a refund or a return order has a negative quantity", async () => {
+        const store = await setupPosEnv();
+        const order = store.addNewOrder();
+        order.is_refund = true;
+        const product = store.models["product.template"].get(5);
+        await store.addLineToOrder({ product_tmpl_id: product, qty: -10 }, order);
+
+        await store.applyDiscount(10);
+        const discountLine = order.lines[1];
+        expect(discountLine.qty).toBe(-1);
+        expect(order.priceIncl).toBe(-31.05);
+
+        // Discount line of a refund draft saved by a previous version: qty 1, positive price
+        discountLine.qty = 1;
+        discountLine.price_unit = -discountLine.price_unit;
+        await store.applyDiscount(10);
+        expect(discountLine.qty).toBe(-1);
+        expect(order.priceIncl).toBe(-31.05);
+
+        const returnOrder = store.addNewOrder();
+        const returnPreset = store.models["pos.preset"].get(2);
+        returnPreset.is_return = true;
+        returnOrder.setPreset(returnPreset);
+        await store.addLineToOrder({ product_tmpl_id: product, qty: -10 }, returnOrder);
+
+        await store.applyDiscount(10, returnOrder);
+        expect(returnOrder.lines[1].qty).toBe(-1);
+        expect(returnOrder.priceIncl).toBe(-1035);
+    });
 });
