@@ -873,13 +873,13 @@ p {
     margin-top: $paragraph-margin-top;
 }
 
-font[style*='background']:not(.text-gradient),
-font[class*='bg-'] {
+span[style*='background']:not(.text-gradient),
+span[class*='bg-'] {
     /* Not adding any horizontal padding is important as it ensures that several
        features work:
        - Highlighting part of a word -> you don't want the word to be split
        - Coloring a word inside a highlighted sentence -> in this case, the DOM
-       is a succession of 3 <font> elements, the word one with both the
+       is a succession of 3 <span> elements, the word one with both the
        background-color and the color.
        - Even in the good cases, you might just not want the padding, to align
        the highlighted element with the general layout.

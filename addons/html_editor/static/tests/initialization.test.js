@@ -139,18 +139,11 @@ describe("allowInlineAtRoot options", () => {
     });
 });
 
-describe("sanitize spans/fonts", () => {
+describe("sanitize spans", () => {
     test("should NOT sanitize attributeless spans away", async () => {
         await testEditor({
             contentBefore: "<p><span>abc</span></p>",
             contentAfter: "<p><span>abc</span></p>",
-        });
-    });
-
-    test("should NOT sanitize attributeless fonts away", async () => {
-        await testEditor({
-            contentBefore: "<p><font>abc</font></p>",
-            contentAfter: "<p><font>abc</font></p>",
         });
     });
 });
@@ -177,142 +170,128 @@ describe("list normalization", () => {
 });
 
 describe("link normalization", () => {
-    test("should move inline color from anchor to font", async () => {
+    test("should move inline color from anchor to span", async () => {
         await testEditor({
             contentBefore: '<p><a href="#" style="color: #008f8c">test</a></p>',
             contentAfter:
-                '<p><a href="#"><font style="color: rgb(0, 143, 140);">test</font></a></p>',
+                '<p><a href="#"><span style="color: rgb(0, 143, 140);">test</span></a></p>',
         });
     });
 
-    test("should remove anchor color and retain font color", async () => {
+    test("should remove anchor color and retain text color", async () => {
         await testEditor({
             contentBefore:
-                '<p><a href="#" style="color: #008f8c"><font style="color: rgb(255, 0, 0);">test</font></a></p>',
-            contentAfter: '<p><a href="#"><font style="color: rgb(255, 0, 0);">test</font></a></p>',
+                '<p><a href="#" style="color: #008f8c"><span style="color: rgb(255, 0, 0);">test</span></a></p>',
+            contentAfter: '<p><a href="#"><span style="color: rgb(255, 0, 0);">test</span></a></p>',
         });
     });
 
     test("should handle inline color styles in multiple anchor elements", async () => {
         await testEditor({
             contentBefore:
-                '<p><a href="#" style="color: #008f8c"><font style="color: rgb(255, 0, 0);">test</font></a></p><p><a href="#" style="color: #008f8c">test</a></p>',
+                '<p><a href="#" style="color: #008f8c"><span style="color: rgb(255, 0, 0);">test</span></a></p><p><a href="#" style="color: #008f8c">test</a></p>',
             contentAfter:
-                '<p><a href="#"><font style="color: rgb(255, 0, 0);">test</font></a></p><p><a href="#"><font style="color: rgb(0, 143, 140);">test</font></a></p>',
+                '<p><a href="#"><span style="color: rgb(255, 0, 0);">test</span></a></p><p><a href="#"><span style="color: rgb(0, 143, 140);">test</span></a></p>',
         });
     });
 });
 
 describe("color normalization", () => {
-    test("should unwrap nested identical <font> tags with gradient (class and style same)", async () => {
+    test("should not unwrap nested identical <span> tags with gradient (class and style same)", async () => {
         await testEditor({
             contentBefore: unformat(`
-                <p><font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(214, 255, 127) 0%, rgb(0, 179, 204) 100%);">
+                <p><span class="text-gradient" style="background-image: linear-gradient(135deg, rgb(214, 255, 127) 0%, rgb(0, 179, 204) 100%);">
                     parent
-                    <font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(214, 255, 127) 0%, rgb(0, 179, 204) 100%);">child</font>
-                </font></p>
+                    <span class="text-gradient" style="background-image: linear-gradient(135deg, rgb(214, 255, 127) 0%, rgb(0, 179, 204) 100%);">child</span>
+                </span></p>
             `),
             contentAfter: unformat(`
-                <p><font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(214, 255, 127) 0%, rgb(0, 179, 204) 100%);">parentchild</font></p>
+                <p><span class="text-gradient" style="background-image: linear-gradient(135deg, rgb(214, 255, 127) 0%, rgb(0, 179, 204) 100%);">parent<span class="text-gradient" style="background-image: linear-gradient(135deg, rgb(214, 255, 127) 0%, rgb(0, 179, 204) 100%);">child</span></span></p>
             `),
         });
     });
 
-    test("should unwrap nested identical <font> tag when parent already has the same class", async () => {
+    test("should unwrap nested identical <span> tag when parent already has the same class", async () => {
         await testEditor({
             contentBefore: unformat(`
-                <p><font class="bg-color-1 text-gradient" style="background-image: linear-gradient(135deg, rgb(214, 255, 127) 0%, rgb(0, 179, 204) 100%);">
+                <p><span class="bg-color-1 text-gradient" style="background-image: linear-gradient(135deg, rgb(214, 255, 127) 0%, rgb(0, 179, 204) 100%);">
                     parent
-                    <font class="bg-color-1">child</font>
-                </font></p>
+                    <span class="bg-color-1">child</span>
+                </span></p>
             `),
             contentAfter: unformat(`
-                <p><font class="bg-color-1 text-gradient" style="background-image: linear-gradient(135deg, rgb(214, 255, 127) 0%, rgb(0, 179, 204) 100%);">parentchild</font></p>
+                <p><span class="bg-color-1 text-gradient" style="background-image: linear-gradient(135deg, rgb(214, 255, 127) 0%, rgb(0, 179, 204) 100%);">parentchild</span></p>
             `),
         });
     });
 
-    test("should unwrap nested identical <font> tags with color (class and style same)", async () => {
+    test("should unwrap nested identical <span> tags with color (class and style same)", async () => {
         await testEditor({
             contentBefore: unformat(`
-                <p><font class="bg-color-1" style="color:red">
+                <p><span class="bg-color-1" style="color:red">
                     parent
-                    <font class="bg-color-1" style="color:red">child</font>
-                </font></p>
+                    <span class="bg-color-1" style="color:red">child</span>
+                </span></p>
             `),
             contentAfter: unformat(`
-                <p><font class="bg-color-1" style="color:red">parentchild</font></p>
+                <p><span class="bg-color-1" style="color:red">parentchild</span></p>
             `),
         });
     });
 
-    test("should unwrap nested <font> with same style but no class", async () => {
+    test("should unwrap nested <span> with same style but no class", async () => {
         await testEditor({
             contentBefore: unformat(`
-                <p><font class="bg-color-1" style="color:red">
+                <p><span class="bg-color-1" style="color:red">
                     parent
-                    <font style="color:red">child</font>
-                </font></p>
+                    <span style="color:red">child</span>
+                </span></p>
             `),
             contentAfter: unformat(`
-                <p><font class="bg-color-1" style="color:red">parentchild</font></p>
+                <p><span class="bg-color-1" style="color:red">parentchild</span></p>
             `),
         });
     });
 
-    test("should unwrap nested <font> with same class only", async () => {
+    test("should unwrap nested <span> with same class only", async () => {
         await testEditor({
             contentBefore: unformat(`
-                <p><font class="bg-color-1" style="color:red">
+                <p><span class="bg-color-1" style="color:red">
                     parent
-                    <font class="bg-color-1">child</font>
-                </font></p>
+                    <span class="bg-color-1">child</span>
+                </span></p>
             `),
             contentAfter: unformat(`
-                <p><font class="bg-color-1" style="color:red">parentchild</font></p>
+                <p><span class="bg-color-1" style="color:red">parentchild</span></p>
             `),
         });
     });
 
-    test("should unwrap nested <font> with no class or style", async () => {
+    test("should unwrap nested <span> with same style and class as closest <span>", async () => {
         await testEditor({
             contentBefore: unformat(`
-                <p><font class="bg-color-1" style="color:red">
-                    parent
-                    <font>child</font>
-                </font></p>
-            `),
-            contentAfter: unformat(`
-                <p><font class="bg-color-1" style="color:red">parentchild</font></p>
-            `),
-        });
-    });
-
-    test("should unwrap nested <font> with same style and class as closest <font>", async () => {
-        await testEditor({
-            contentBefore: unformat(`
-                <p><font class="bg-color-1" style="color:red">
+                <p><span class="bg-color-1" style="color:red">
                         parent
                         <strong>
                             text1
-                            <font class="bg-color-1" style="color:red">child</font>
+                            <span class="bg-color-1" style="color:red">child</span>
                             text2
                         </strong>
-                </font></p>
+                </span></p>
             `),
             contentAfter: unformat(`
-                <p><font class="bg-color-1" style="color:red">
+                <p><span class="bg-color-1" style="color:red">
                         parent<strong>text1childtext2</strong>
-                </font></p>
+                </span></p>
             `),
         });
     });
 
-    test("should unwrap nested identical <font> tags inside a QWeb directive", async () => {
+    test("should unwrap nested identical <span> tags inside a QWeb directive", async () => {
         await testEditor({
             config: { includePlugins: [QWebPlugin] },
-            contentBefore: `<p><font style="color: red;">a<t t-if="test"><font style="color: red;">b</font></t></font></p>`,
-            contentAfter: `<p><font style="color: red;">a<t t-if="test">b</t></font></p>`,
+            contentBefore: `<p><span style="color: red;">a<t t-if="test"><span style="color: red;">b</span></t></span></p>`,
+            contentAfter: `<p><span style="color: red;">a<t t-if="test">b</t></span></p>`,
         });
     });
 });
@@ -391,8 +370,8 @@ describe("formatting normalization", () => {
     test("should not unwrap font-weight: normal inside a bold parent", async () => {
         await testEditor({
             styleContent: `.boldClass { font-weight: bold; }`,
-            contentBefore: `<p class="boldClass">a<font style="font-weight: normal;">b</font>c</p>`,
-            contentAfter: `<p class="boldClass">a<font style="font-weight: normal;">b</font>c</p>`,
+            contentBefore: `<p class="boldClass">a<span style="font-weight: normal;">b</span>c</p>`,
+            contentAfter: `<p class="boldClass">a<span style="font-weight: normal;">b</span>c</p>`,
         });
     });
 
@@ -406,8 +385,8 @@ describe("formatting normalization", () => {
 
     test("should not unwrap intermediate color style override", async () => {
         await testEditor({
-            contentBefore: `<p><font style="color: red;"><span style="color: blue;"><font style="color: red;">text</font></span></font></p>`,
-            contentAfter: `<p><font style="color: red;"><span style="color: blue;"><font style="color: red;">text</font></span></font></p>`,
+            contentBefore: `<p><span style="color: red;"><span style="color: blue;"><span style="color: red;">text</span></span></span></p>`,
+            contentAfter: `<p><span style="color: red;"><span style="color: blue;"><span style="color: red;">text</span></span></span></p>`,
         });
     });
 
@@ -418,52 +397,52 @@ describe("formatting normalization", () => {
         });
     });
 
-    test("should not unwrap a font with attributes other than style and class", async () => {
+    test("should not unwrap a span with attributes other than style and class", async () => {
         await testEditor({
-            contentBefore: `<p style="color: red;"><font style="color: red;" id="my-font" data-test="123" lang="en">text</font></p>`,
-            contentAfter: `<p style="color: red;"><font style="color: red;" id="my-font" data-test="123" lang="en">text</font></p>`,
+            contentBefore: `<p style="color: red;"><span style="color: red;" id="my-font" data-test="123" lang="en">text</span></p>`,
+            contentAfter: `<p style="color: red;"><span style="color: red;" id="my-font" data-test="123" lang="en">text</span></p>`,
         });
     });
 
-    test("should unwrap a font whose style matches the computed style of its parent", async () => {
+    test("should unwrap a span whose style matches the computed style of its parent", async () => {
         await testEditor({
-            contentBefore: `<p style="color: rgb(255, 0, 0);"><font style="color: red;">text</font></p>`,
+            contentBefore: `<p style="color: rgb(255, 0, 0);"><span style="color: red;">text</span></p>`,
             contentAfter: `<p style="color: rgb(255, 0, 0);">text</p>`,
         });
     });
 
-    test("should not unwrap a font whose style only partly matches its parent", async () => {
+    test("should not unwrap a span whose style only partly matches its parent", async () => {
         await testEditor({
-            contentBefore: `<p><font style="color: red;"><font style="color: red; background-color: blue;">text</font></font></p>`,
-            contentAfter: `<p><font style="color: red;"><font style="color: red; background-color: blue;">text</font></font></p>`,
+            contentBefore: `<p><span style="color: red;"><span style="color: red; background-color: blue;">text</span></span></p>`,
+            contentAfter: `<p><span style="color: red;"><span style="color: red; background-color: blue;">text</span></span></p>`,
         });
     });
 
-    test("should not unwrap a font whose color class is overridden by an intermediate font", async () => {
+    test("should not unwrap a span whose color class is overridden by an intermediate span", async () => {
         await testEditor({
-            contentBefore: `<p><font class="text-danger"><font class="text-primary"><font class="text-danger">text</font></font></font></p>`,
-            contentAfter: `<p><font class="text-danger"><font class="text-primary"><font class="text-danger">text</font></font></font></p>`,
+            contentBefore: `<p><span class="text-danger"><span class="text-primary"><span class="text-danger">text</span></span></span></p>`,
+            contentAfter: `<p><span class="text-danger"><span class="text-primary"><span class="text-danger">text</span></span></span></p>`,
         });
     });
 
-    test("should not unwrap a font with a class that is not a color class", async () => {
+    test("should not unwrap a span with a class that is not a color class", async () => {
         await testEditor({
-            contentBefore: `<p><font class="text-danger"><font class="text-danger my-custom-class">text</font></font></p>`,
-            contentAfter: `<p><font class="text-danger"><font class="text-danger my-custom-class">text</font></font></p>`,
+            contentBefore: `<p><span class="text-danger"><span class="text-danger my-custom-class">text</span></span></p>`,
+            contentAfter: `<p><span class="text-danger"><span class="text-danger my-custom-class">text</span></span></p>`,
         });
     });
 
-    test("should not unwrap a font whose color class matches its parent but whose style differs", async () => {
+    test("should not unwrap a span whose color class matches its parent but whose style differs", async () => {
         await testEditor({
-            contentBefore: `<p><font style="color: red;" class="bg-danger"><font style="color: blue;" class="bg-danger">text</font></font></p>`,
-            contentAfter: `<p><font style="color: red;" class="bg-danger"><font style="color: blue;" class="bg-danger">text</font></font></p>`,
+            contentBefore: `<p><span style="color: red;" class="bg-danger"><span style="color: blue;" class="bg-danger">text</span></span></p>`,
+            contentAfter: `<p><span style="color: red;" class="bg-danger"><span style="color: blue;" class="bg-danger">text</span></span></p>`,
         });
     });
 
-    test("should keep the selection inside an unwrapped font", async () => {
+    test("should keep the selection inside an unwrapped span", async () => {
         await testEditor({
-            contentBefore: `<p><font style="color: red;">a<font style="color: red;">b[]c</font></font></p>`,
-            contentAfter: `<p><font style="color: red;">ab[]c</font></p>`,
+            contentBefore: `<p><span style="color: red;">a<span style="color: red;">b[]c</span></span></p>`,
+            contentAfter: `<p><span style="color: red;">ab[]c</span></p>`,
         });
     });
 });
