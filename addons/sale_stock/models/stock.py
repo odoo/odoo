@@ -239,8 +239,8 @@ class StockMove(models.Model):
         matching = self._match_order_lines(lines, lambda l: l.product_uom_id, get_remaining_qty)
         for move in self:
             move.sale_line_id = matching.get(move, False)
-            if step_key == ('to', 'customer') and move.sale_line_id and move.state not in ('done', 'cancel'):
-                move.write(move.sale_line_id._get_linked_delivery_move_vals())
+            if move.sale_line_id and move.state not in ('done', 'cancel'):
+                move.write(move.sale_line_id._get_linked_delivery_move_vals(step_key))
         (self - self.env["stock.move"].concat(matching))._create_sale_lines(sale_order)
 
     def _create_sale_lines(self, sale_order):
@@ -407,7 +407,7 @@ class StockPicking(models.Model):
                 'sale_line_id': line.id,
                 'warehouse_id': sale_order.warehouse_id.id,
                 'sequence': line.sequence,
-                **(line._get_linked_delivery_move_vals() if step_key == ('to', 'customer') else {}),
+                **line._get_linked_delivery_move_vals(step_key),
             })
         return vals_list
 
