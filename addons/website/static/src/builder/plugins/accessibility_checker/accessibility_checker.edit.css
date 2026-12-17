@@ -1,0 +1,36 @@
+/* The markers of the accessibility checker, over the page in the builder. Not
+   the theme colors: they could be the ones lacking contrast. */
+.o_website_accessibility_marker,
+.o_website_accessibility_shared_color {
+    position: fixed;
+    z-index: 1031;
+    pointer-events: none;
+}
+
+.o_website_accessibility_marker {
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #ffc107;
+}
+
+.o_website_accessibility_shared_color {
+    outline: 2px dashed #0d6efd;
+    outline-offset: 2px;
+}
+
+.o_website_accessibility_marker_button {
+    position: absolute;
+    top: -0.65rem;
+    inset-inline-end: -0.65rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.1rem;
+    height: 1.1rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: #ffc107;
+    color: #000000;
+    font-size: 0.65rem;
+    cursor: pointer;
+    pointer-events: auto;
+}

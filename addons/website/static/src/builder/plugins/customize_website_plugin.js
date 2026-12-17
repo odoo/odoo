@@ -289,7 +289,9 @@ export class CustomizeWebsitePlugin extends Plugin {
                 el.remove();
             }
         });
-        this.config.extraPreviewDocument?.dispatchEvent(new Event("bundles_reloaded"));
+        for (const document of documents) {
+            document.dispatchEvent(new Event("bundles_reloaded"));
+        }
         this.dependencies.edit_interaction.restartInteractions();
     }
 
