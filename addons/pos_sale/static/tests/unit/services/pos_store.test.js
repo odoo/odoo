@@ -1,7 +1,7 @@
 import { test, expect, describe } from "@odoo/hoot";
 import { setupPosEnv, getFilledOrder } from "@point_of_sale/../tests/unit/utils";
 import { click, waitFor, waitUntil } from "@odoo/hoot-dom";
-import { mountWithCleanup } from "@web/../tests/web_test_helpers";
+import { MockServer, mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { ProductScreen } from "@point_of_sale/app/screens/product_screen/product_screen";
 import { Orderline } from "@point_of_sale/app/components/orderline/orderline";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
@@ -104,6 +104,22 @@ describe("onClickSaleOrder", () => {
         expect(currentOrder.lines[3].qty).toBe(3);
         expect(currentOrder.lines[3].price_unit).toBe(50);
         expect(currentOrder.lines[3].prices.total_excluded).toBe(150);
+    });
+
+    test("settle → stops when a line is refused", async () => {
+        const store = await setupPosEnv();
+        const order = await getFilledOrder(store);
+        await mountWithCleanup(ProductScreen, { props: { orderUuid: order.uuid } });
+        const addLineToCurrentOrder = store.addLineToCurrentOrder.bind(store);
+        store.addLineToCurrentOrder = async (vals, ...args) =>
+            vals.product_tmpl_id.taxes_id.length ? addLineToCurrentOrder(vals, ...args) : undefined;
+        MockServer.env["product.template"].write([6], { taxes_id: [[6, 0, []]] });
+
+        const promiseResult = store.onClickSaleOrder(1);
+        await waitFor(".modal-body button:contains('Settle the order')");
+        await click(".modal-body button:contains('Settle the order')");
+        await promiseResult;
+        expect(order.lines.map((l) => l.product_id.id)).toEqual([5, 6, 5]);
     });
 
     test("dpPercentage → calls downPaymentSO", async () => {
