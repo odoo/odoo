@@ -4033,3 +4033,13 @@ class TestComposerUpdateMessage(TestMailComposer):
                     with self.assertRaises(UserError):
                         composer.action_update_message()
                     self.assertIn('Initial Body', message.body)
+
+        # message is updated in sudo: composer cannot hold attachments its user cannot read
+        private_attachment = self.env['ir.attachment'].sudo().create({'name': 'Private', 'raw': b'Private'})
+        with self.assertRaises(AccessError):
+            self.env['mail.compose.message'].with_user(self.user_employee_2).with_context(
+                self._get_web_context(self.test_record, add_web=False, default_message_id=message.id),
+            ).create({
+                'attachment_ids': [(4, private_attachment.id)],
+                'body': '<p>With Attachment</p>',
+            })
