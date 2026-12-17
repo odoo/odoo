@@ -2,6 +2,7 @@
 
 import {
     advanceTime,
+    after,
     animationFrame,
     describe,
     expect,
@@ -11,7 +12,11 @@ import {
     tick,
     waitUntil,
 } from "@odoo/hoot";
-import { _discardTimers, _getDefaultWaitTimeout } from "@web/../lib/hoot-dom/helpers/time";
+import {
+    _discardTimers,
+    _getDefaultWaitTimeout,
+    _setFrameRate,
+} from "@web/../lib/hoot-dom/helpers/time";
 import { parseUrl } from "../local_helpers";
 
 // timeout of 1 second to ensure all timeouts are actually mocked
@@ -128,6 +133,40 @@ describe(parseUrl(import.meta.url), () => {
         await animationFrame();
 
         expect.verifySteps([]);
+    });
+
+    test("waitUntil: checks over several frames when the browser is blocked", async () => {
+        // The first check of the loop blocks the main thread past the timeout,
+        // as on an overloaded machine: the wait must go on for a few frames.
+        let calls = 0;
+        const promise = waitUntil(
+            () => {
+                calls++;
+                if (calls === 2) {
+                    const end = performance.now() + 100;
+                    while (performance.now() < end) {
+                        // block the main thread
+                    }
+                }
+                return calls >= 4;
+            },
+            { timeout: 50 }
+        );
+
+        await expect(promise).resolves.toBe(true);
+    });
+
+    test("waitUntil: lasts the whole timeout when frames are faster", async () => {
+        // At 1 fps, the timeout is reached in 1 frame, but the browser renders
+        // its frames much faster: the wait must still last the whole timeout.
+        _setFrameRate(1);
+        after(() => _setFrameRate(60));
+
+        const start = performance.now();
+
+        await expect(waitUntil(() => false, { timeout: 100 })).rejects.toThrow();
+
+        expect(performance.now() - start).toBeGreaterThan(99);
     });
 
     test("waitUntil: default timeout is derived from the test timeout", () => {

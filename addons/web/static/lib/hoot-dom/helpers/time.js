@@ -439,12 +439,18 @@ export async function waitUntil(predicate, options) {
     }
 
     const timeout = $floor(options?.timeout ?? defaultWaitTimeout);
-    const maxFrameCount = $ceil(timeout / frameDelay);
+    // Both conditions are needed before giving up:
+    // - time: the browser may render frames faster than the mocked frame rate;
+    // - frames: an overloaded browser may render (almost) no frame before the
+    //   timeout, and the predicate must still be checked over several renders.
+    const start = $performanceNow();
+    const minFrameCount = $ceil(timeout / frameDelay);
     let frameCount = 0;
     let handle;
     return new Promise((resolve, reject) => {
         function runCheck() {
-            const isLast = ++frameCount >= maxFrameCount;
+            const isLast =
+                ++frameCount >= minFrameCount && $performanceNow() - start >= timeout;
             const result = predicate(isLast);
             if (result) {
                 resolve(result);
