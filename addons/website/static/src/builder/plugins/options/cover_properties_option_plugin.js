@@ -39,7 +39,18 @@ class CoverPropertiesOptionPlugin extends Plugin {
                 const groups = bgImage.match(
                     /url\("data:(?<mimetype>.*);base64,(?<imageData>.*)"\)/
                 )?.groups;
-                if (groups?.imageData) {
+                const { originalId } = bgEl.dataset;
+                if (groups?.imageData && originalId) {
+                    // The media dialog hides the copies of an attachment, so
+                    // the picked image is not listed twice.
+                    const src = await rpc(`/html_editor/modify_image/${originalId}`, {
+                        res_model: resModel,
+                        res_id: resID,
+                        data: groups.imageData,
+                        mimetype: groups.mimetype,
+                    });
+                    bgEl.style.backgroundImage = `url(${src})`;
+                } else if (groups?.imageData) {
                     const modelName = await this.services.website.getUserModelName(resModel);
                     const recordNameEl = bgEl
                         .closest("body")
@@ -139,7 +150,11 @@ export class SetCoverBackgroundAction extends BaseCoverPropertiesAction {
                 save: (imageEl) => {
                     resultPromise = (async () => {
                         const b64ToSave = imageEl.getAttribute("src").startsWith("data:");
-                        return { imageSrc: imageEl.getAttribute("src"), b64ToSave };
+                        return {
+                            imageSrc: imageEl.getAttribute("src"),
+                            b64ToSave,
+                            originalId: imageEl.dataset.originalId,
+                        };
                     })();
                 },
             })
@@ -150,7 +165,7 @@ export class SetCoverBackgroundAction extends BaseCoverPropertiesAction {
         const bg = editingElement.querySelector(".o_record_cover_image").style.backgroundImage;
         return !setBackground === (!bg || bg === "none");
     }
-    apply({ editingElement, loadResult: { imageSrc, b64ToSave, cancel } = {} }) {
+    apply({ editingElement, loadResult: { imageSrc, b64ToSave, originalId, cancel } = {} }) {
         if (cancel) {
             return;
         }
@@ -165,6 +180,11 @@ export class SetCoverBackgroundAction extends BaseCoverPropertiesAction {
             editingElement: bgEl,
             params: { mainParam: "o_b64_cover_image_to_save" },
         });
+        if (originalId) {
+            bgEl.dataset.originalId = originalId;
+        } else {
+            delete bgEl.dataset.originalId;
+        }
 
         this.styleAction.apply({
             editingElement: bgEl,
