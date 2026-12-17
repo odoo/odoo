@@ -95,6 +95,7 @@ export class DateTimeField extends Component {
     );
     warningMessage = computed(() => getDateWarningMessage(this.props.warning));
 
+    showWeekday = signal(false);
     showTime = computed(() => this.props.showTime);
     showSeconds = computed(() => this.showTime() && this.props.showSeconds);
 
@@ -378,7 +379,7 @@ export class DateTimeField extends Component {
             return "";
         }
         if (this.field.type === "date" || (this.isTimeInline() && !this.props.readonly)) {
-            return formatDate(value, { numeric });
+            return formatDate(value, { numeric, showWeekday: this.showWeekday() });
         } else {
             const showSeconds = this.showSeconds();
             // Inline time is displayed in its own input when editable
@@ -389,6 +390,7 @@ export class DateTimeField extends Component {
                 showSeconds,
                 showTime,
                 showDate,
+                showWeekday: showDate && this.showWeekday(),
             });
         }
     }
