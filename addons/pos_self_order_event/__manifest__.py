@@ -10,6 +10,7 @@
         'pos_self_order.assets': [
             'pos_self_order_event/static/src/**/*',
             'pos_event/static/src/app/models/**/*',
+            'pos_event/static/src/app/plugins/pos_data_plugin_options.js',
             'pos_event/static/src/app/utils/**/*',
         ],
         'web.assets_unit_tests': [

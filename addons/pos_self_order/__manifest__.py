@@ -125,7 +125,7 @@
             "web/static/src/views/fields/parsers.js",
 
             # Related models from point_of_sale
-            "point_of_sale/static/src/app/models/data_service_options.js",
+            "point_of_sale/static/src/app/plugins/pos_data_plugin_options.js",
             "point_of_sale/static/src/app/models/utils/indexed_db.js",
             "point_of_sale/static/src/app/models/related_models/**/*",
             "point_of_sale/static/src/app/plugins/pos_data_plugin.js",
