@@ -108,6 +108,9 @@ export class CartService {
         });
         // "loaded" once the cart data is in the state, "failed" if its last load failed
         this.cartLoadStatus = "unloaded";
+        // The cart data requested by the cart page before its scripts loaded, see `website_sale.cart`
+        this.prefetchedCartData = odoo.__cart_data__;
+        delete odoo.__cart_data__;
 
         // Register the notification container
         registry.category('main_components').add('CartNotificationContainer',
@@ -791,9 +794,7 @@ export class CartService {
         if (force || this.cartLoadStatus !== "loaded") {
             let data;
             try {
-                data = await this.rpc("/shop/cart/data", {
-                    from_confirmation_page: fromConfirmationPage,
-                });
+                data = await this._fetchCartData(fromConfirmationPage);
             } catch {
                 // Tracebacks are only shown to internal users: tell the customers too, once, as
                 // all the components loading the cart fail together
@@ -806,6 +807,27 @@ export class CartService {
             this._setCartState(data);
             this.cartLoadStatus = "loaded";
         }
+    }
+
+    /**
+     * Fetch the cart data from `/shop/cart/data`, unless the cart page already requested it while
+     * loading (see `website_sale.cart`), for the first load only.
+     *
+     * The prefetched data is `null` if its request failed, which is then sent again to report the
+     * error.
+     *
+     * @param {Boolean} fromConfirmationPage - Whether to load the last confirmed order instead of
+     *      the current cart.
+     *
+     * @returns {Promise<Object>} The cart data.
+     */
+    async _fetchCartData(fromConfirmationPage) {
+        if (this.prefetchedCartData) {
+            const prefetchedData = await this.prefetchedCartData;
+            this.prefetchedCartData = null;
+            return prefetchedData ?? (await this.rpc("/shop/cart/data"));
+        }
+        return await this.rpc("/shop/cart/data", { from_confirmation_page: fromConfirmationPage });
     }
 
     /**

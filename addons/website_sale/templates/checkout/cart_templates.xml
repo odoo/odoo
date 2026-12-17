@@ -145,6 +145,22 @@
 
     <!-- /shop/cart route -->
     <template id="website_sale.cart" name="Shopping Cart">
+        <t t-set="head">
+            <t t-out="head"/>
+            <!-- Load the cart data while the page loads (stylesheets, images, scripts), rather than
+                once its scripts have been lazy loaded after the `load` event: the `cart` service
+                then uses this request instead of making its own. -->
+            <script>
+                odoo.__cart_data__ = fetch("/shop/cart/data", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ jsonrpc: "2.0", method: "call", params: {} }),
+                })
+                    .then((response) => response.json())
+                    .then(({ result }) => result)
+                    .catch(() => null);
+            </script>
+        </t>
         <t t-set="oe_structure">
             <!-- This is the drag-and-drop area for website building blocs at the end of each
                  checkout page. This is append at the of the page in `checkout_layout`. The
