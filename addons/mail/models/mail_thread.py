@@ -465,7 +465,7 @@ class MailThread(models.AbstractModel):
         """
         if any(message.message_type == 'tracking' for message in messages):
             raise exceptions.UserError(_("Messages with tracking values cannot be modified"))
-        if any(message.message_type != 'comment' for message in messages):
+        if any(message.message_type not in message._get_comment_message_types() for message in messages):
             raise exceptions.UserError(_("Only messages type comment can have their content updated"))
 
     # ------------------------------------------------------
@@ -3145,7 +3145,7 @@ class MailThread(models.AbstractModel):
                 order='date desc, id desc',
                 limit=200,  # arbitrary, but sometimes loops / spam may creater a long history
             ).sorted(
-                lambda msg: (msg.message_type in ('comment', 'email'), msg.date or msg.create_date or datetime.datetime.min, msg.id),
+                lambda msg: (msg.message_type in (*msg._get_comment_message_types(), 'email'), msg.date or msg.create_date or datetime.datetime.min, msg.id),
                 reverse=True,
             )
             current_ancestor = current_ancestor[:1]
@@ -3160,6 +3160,11 @@ class MailThread(models.AbstractModel):
         """
         self.ensure_one()
         return textwrap.shorten(self.display_name or '', width=100, placeholder="...")
+
+    def _mail_get_composer_context(self):
+        """Return the context of the composer sending this document with its
+        default template, empty if the document has none."""
+        return {}
 
     def _message_create(self, values_list):
         """Low-level helper to create mail.message records.
@@ -3991,7 +3996,7 @@ class MailThread(models.AbstractModel):
             )
 
         # filter out internal messages, to fetch 'public discussion' first
-        outgoing_types = ('comment', 'auto_comment', 'email', 'email_outgoing')
+        outgoing_types = (*message._get_comment_message_types(), 'auto_comment', 'email', 'email_outgoing')
         history_ancestors = ancestors.sorted(lambda m: (
             not m.is_internal and not m.subtype_id.internal,
             m.message_type in outgoing_types,
@@ -4506,7 +4511,7 @@ class MailThread(models.AbstractModel):
 
         msg_type = message.sudo().message_type
         author_ids = [message.sudo().author_id.id]
-        if msg_type in {'comment', 'whatsapp_message'}:
+        if msg_type in (*message._get_comment_message_types(), 'whatsapp_message'):
             return set(notif_pids) - set(author_ids)
         elif msg_type in ('notification', 'user_notification', 'email', 'tracking'):
             return (set(notif_pids) - set(author_ids) - set(notif_pids_notinbox))
@@ -4541,7 +4546,7 @@ class MailThread(models.AbstractModel):
         if not self or self._transient:
             return ooo_messages
         message_type = message.message_type
-        if message_type not in ('comment', 'email'):
+        if message_type not in (*message._get_comment_message_types(), 'email'):
             return ooo_messages
 
         # message author to notify is either a valid partner, either an email only
@@ -5287,7 +5292,7 @@ class MailThread(models.AbstractModel):
     def _get_customer_portal_message_types(self):
         """Return a list of message types visible in a shared context.
         Override this method to customize visibility for specific models."""
-        return ["auto_comment", "comment", "email", "email_outgoing"]
+        return ["auto_comment", *self.env["mail.message"]._get_comment_message_types(), "email", "email_outgoing"]
 
     def _get_share_message_domain(self):
         return SHARE_DOMAIN

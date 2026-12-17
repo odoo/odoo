@@ -675,6 +675,10 @@ class PurchaseOrder(models.Model):
             'context': ctx,
         }
 
+    def _mail_get_composer_context(self):
+        action = self.with_context(send_rfq=self.state in ('draft', 'sent')).action_rfq_send()
+        return super()._mail_get_composer_context() | action['context']
+
     def action_acknowledge(self):
         self.acknowledged = True
 
