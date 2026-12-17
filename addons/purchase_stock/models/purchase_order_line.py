@@ -484,7 +484,9 @@ class PurchaseOrderLine(models.Model):
         for move in self.move_ids.filtered(lambda r: r.state != 'cancel' and r.location_dest_usage != 'inventory' and self.product_id == r.product_id):
             if move._is_purchase_return() and (move.to_refund or not move.origin_returned_move_id):
                 outgoing_moves |= move
-            elif move.location_dest_id.usage != "supplier":
+            elif move.location_dest_id.usage != "supplier" and move._should_count_for_quantity_received():
+                # Only the moves from the vendor: the next steps of a multi-steps
+                # receipt (quality control, storage) are linked to the line too
                 if not move.origin_returned_move_id or (move.origin_returned_move_id and move.to_refund):
                     incoming_moves |= move
 
