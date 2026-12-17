@@ -1,6 +1,7 @@
 import { getCSSVariableValue } from "@html_editor/utils/formatting";
 import { _t } from "@web/core/l10n/translation";
 import {
+    convertCSSColorToRgba,
     convertHslToRgb,
     convertRgbaToCSSColor,
     convertRgbToHsl,
@@ -11,6 +12,7 @@ import {
     formatRatios,
     getCSSColor,
     getLightnessVariants,
+    getOwnTextNodes,
     increaseContrast,
 } from "./contrast";
 
@@ -84,7 +86,7 @@ function isRequiredCheck(check, getColor) {
  *   buttons and links are adjusted to differ from the background
  * @property {string} [backgroundVariable] the theme color of its background
  * @property {string} [textVariable] for a link, the theme color of the text
- *   around it
+ *   around it, to suggest a link color distinct from it
  */
 
 /**
@@ -111,7 +113,8 @@ function isRequiredCheck(check, getColor) {
  * @param {{ el: HTMLElement, ratio: number, threshold: number, background: number[] }[]} measures
  *   see measureTextContrasts()
  * @param {(el: HTMLElement, getColor: (variable: string) => number[] | null) => ContrastTarget} getTarget
- * @param {(variable: string, value: string, colorType?: string) => Promise} applyColor
+ * @param {(variable: string, value: string, colorType?: string) => Promise} [applyColor]
+ *   without it, only the issues are returned, with no fix
  * @returns {ContrastWarning[]} for the elements that fail a check, in the
  *   order of `measures`
  */
@@ -304,23 +307,34 @@ export function checkContrasts(doc, measures, getTarget, applyColor) {
             },
         ];
         // A link that is not underlined is told apart from the text around it
-        // by its color only (WCAG 1.4.1).
+        // by its color only (WCAG 1.4.1). Not a link out of a text, as in a
+        // menu.
+        const view = doc.defaultView;
+        const linkColor = convertCSSColorToRgba(view.getComputedStyle(el).color);
+        const textEl = el.closest("a")?.parentElement;
+        const textColor = textEl && convertCSSColorToRgba(view.getComputedStyle(textEl).color);
         const textVariable = target.textVariable;
         if (
             target.role === "link" &&
-            hasColor &&
-            textVariable &&
-            getColor(textVariable) &&
-            !doc.defaultView.getComputedStyle(el).textDecorationLine.includes("underline")
+            linkColor?.opacity === 100 &&
+            textColor?.opacity === 100 &&
+            getOwnTextNodes(textEl).length &&
+            !view.getComputedStyle(el).textDecorationLine.includes("underline")
         ) {
-            const getRatio = (colorOf) =>
-                getContrastRatio(colorOf(variable), colorOf(textVariable));
+            const ratio = getContrastRatio(
+                [linkColor.red, linkColor.green, linkColor.blue],
+                [textColor.red, textColor.green, textColor.blue]
+            );
+            const hasTextColor = hasColor && textVariable && getColor(textVariable);
             checks.push({
                 el,
-                ratio: getRatio(getColor),
+                ratio,
                 threshold: 3,
-                variables: [variable, textVariable],
-                getRatio,
+                variables: hasTextColor ? [variable, textVariable] : [],
+                getRatio: (colorOf) =>
+                    hasTextColor
+                        ? getContrastRatio(colorOf(variable), colorOf(textVariable))
+                        : ratio,
                 describe: (ratio) =>
                     _t(
                         "Contrast with the surrounding text: %(actualRatio)s (minimum %(thresholdRatio)s)",
@@ -359,6 +373,21 @@ export function checkContrasts(doc, measures, getTarget, applyColor) {
             backgroundVariable: hasBackgroundColor && target.backgroundVariable,
             checks,
         });
+    }
+    const describeIssues = (checks) =>
+        checks
+            .filter((check) => check.ratio < check.threshold)
+            .map((check) => check.describe(check.ratio));
+    if (!applyColor) {
+        return [...checksByEl]
+            .map(([el, { checks }]) => ({
+                el,
+                issues: describeIssues(checks),
+                fixes: [],
+                hints: [],
+                sharingEls: [],
+            }))
+            .filter(({ issues }) => issues.length);
     }
     const allChecks = [...checksByEl.values()].flatMap(({ checks }) => checks);
     const requiredChecks = allChecks.filter((check) => isRequiredCheck(check, getColor));
@@ -436,7 +465,7 @@ export function checkContrasts(doc, measures, getTarget, applyColor) {
         if (!failingChecks.length) {
             continue;
         }
-        const issues = failingChecks.map((check) => check.describe(check.ratio));
+        const issues = describeIssues(failingChecks);
         const currentColor = variable && getColor(variable);
         const fixes = [];
         let unmetChecks = [];

@@ -43,9 +43,14 @@ function getEffectiveBackground(el) {
     return below && composite(color, below);
 }
 
-function hasOwnText(el) {
-    return [...el.childNodes].some(
-        (node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim()
+/**
+ * @param {HTMLElement} el
+ * @returns {Text[]} the text nodes of `el` that display text: not the
+ *   zero-width spaces the editor adds, e.g. in the links of icons
+ */
+export function getOwnTextNodes(el) {
+    return [...el.childNodes].filter(
+        (node) => node.nodeType === Node.TEXT_NODE && node.textContent.replace(/\u200B/g, "").trim()
     );
 }
 
@@ -84,7 +89,7 @@ export function measureTextContrasts(rootEl) {
     const results = [];
     try {
         for (const el of rootEl.querySelectorAll("*")) {
-            if (!hasOwnText(el) || !el.getClientRects().length) {
+            if (!getOwnTextNodes(el).length || !el.getClientRects().length) {
                 continue;
             }
             const style = view.getComputedStyle(el);

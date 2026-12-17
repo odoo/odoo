@@ -4,20 +4,15 @@
 <t t-name="website.AccessibilityCheckerDialog">
     <Dialog title.translate="Accessibility check" size="'md'">
         <div class="o_website_accessibility_checker_dialog d-flex flex-column gap-3">
-            <div class="form-check form-switch mb-0">
-                <input type="checkbox" class="form-check-input" id="o_website_accessibility_show_fixes"
-                    t-att-checked="this.showFixes()" t-on-change="this.onShowFixesChange"/>
-                <label class="form-check-label" for="o_website_accessibility_show_fixes">Suggest quick fixes</label>
-            </div>
-            <div t-if="this.props.issueCount" class="alert alert-warning d-flex gap-2 mb-0" role="status">
+            <div t-if="this.props.issueCount()" class="alert alert-warning d-flex gap-2 mb-0" role="status">
                 <i class="oi" data-icon="warning" aria-hidden="true"/>
                 <span>
-                    Texts with low contrast: <strong t-out="this.props.issueCount"/>. Many visitors find them hard to read. They are flagged in the page: click a flag to see the contrast<t t-if="this.showFixes()"> and how to fix it</t>.
+                    Elements with an accessibility issue: <strong t-out="this.props.issueCount()"/>. Texts with low contrast are hard to read, and small buttons or input fields are hard to click. They are flagged in the page: click a flag to see the issue.
                 </span>
             </div>
             <div t-else="" class="alert alert-success d-flex gap-2 mb-0" role="status">
                 <i class="oi" data-icon="check" aria-hidden="true"/>
-                <span>No contrast issue found.</span>
+                <span>No accessibility issue found.</span>
             </div>
             <p class="text-muted mb-0">Texts over an image, a video or a gradient are not checked, as their contrast cannot be measured.</p>
         </div>
