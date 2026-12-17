@@ -6892,3 +6892,22 @@ test(`button in schedulecard executes its action`, async () => {
     await contains(".o_event_to_schedule_draggable button:contains(Ping)").click();
     expect.verifySteps(["action_ping 8", "search_read", "fetch events to schedule"]);
 });
+
+test.tags("desktop");
+test("calendar views make their control panel available directly", async () => {
+    const def = Promise.withResolvers();
+    onRpc("search_read", () => def.promise);
+    await mountView({
+        type: "calendar",
+        resModel: "event",
+        arch: `<calendar date_start="start" date_stop="stop"/>`,
+    });
+
+    expect(".o_calendar_view").toHaveCount(1);
+    expect(".o_calendar_view .o_control_panel .o_searchview").toHaveCount(1);
+    expect(".o_calendar_view .o_calendar_renderer").toHaveCount(0);
+
+    def.resolve();
+    await animationFrame();
+    expect(".o_calendar_view .o_calendar_renderer").toHaveCount(1);
+});

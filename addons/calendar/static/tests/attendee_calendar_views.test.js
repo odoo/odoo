@@ -1,7 +1,7 @@
 import { defineCalendarModels, togglePartnerFilter } from "@calendar/../tests/calendar_test_helpers";
 import { beforeEach, expect, queryAllTexts, test } from "@odoo/hoot";
 import { queryRect, waitFor, waitForNone } from "@odoo/hoot-dom";
-import { mockDate } from "@odoo/hoot-mock";
+import { animationFrame, mockDate } from "@odoo/hoot-mock";
 import {
     contains,
     makeMockServer,
@@ -10,6 +10,8 @@ import {
     onRpc,
     preloadBundle,
     serverState,
+    toggleMenuItem,
+    toggleSearchBarMenu,
 } from "@web/../tests/web_test_helpers";
 import {
     changeScale,
@@ -204,6 +206,62 @@ test("Linked record rendering", async () => {
     await clickEvent(eventId);
     expect("[data-icon='link']").toHaveCount(1, { message: "A link icon should be present" });
     expect(".o_field_widget[name=res_model_name] a[href='#']").toHaveText(display_name);
+});
+
+test.tags("desktop");
+test("New button is disabled until the calendar is loaded", async () => {
+    const def = Promise.withResolvers();
+    onRpc("calendar.filters", "init_partner_filters", () => def.promise);
+    onRpc("res.users", "has_group", () => true);
+    onRpc("res.users", "get_calendar_model_data", () => ({
+        credential_status: {},
+        sync_status: {},
+        sync_email: false,
+        default_duration: 1,
+    }));
+    onRpc("res.partner", "get_attendee_detail", () => []);
+    await mountView({ type: "calendar", resModel: "calendar.event", arch });
+    expect(".o_control_panel .o_searchview").toHaveCount(1);
+    expect(".o-calendar-button-new").not.toBeEnabled();
+
+    def.resolve();
+    await waitFor(".o_calendar_renderer");
+    expect(".o-calendar-button-new").toBeEnabled();
+});
+
+test.tags("desktop");
+test("search while the attendee filters are being initialized", async () => {
+    const def = Promise.withResolvers();
+    let lastDomain;
+    onRpc("calendar.filters", "init_partner_filters", () => {
+        expect.step("init_partner_filters");
+        return def.promise;
+    });
+    onRpc("calendar.event", "search_read", ({ kwargs }) => {
+        lastDomain = kwargs.domain;
+    });
+    onRpc("res.users", "has_group", () => true);
+    onRpc("res.users", "get_calendar_model_data", () => ({
+        credential_status: {},
+        sync_status: {},
+        sync_email: false,
+        default_duration: 1,
+    }));
+    onRpc("res.partner", "get_attendee_detail", () => []);
+    await mountView({
+        type: "calendar",
+        resModel: "calendar.event",
+        arch,
+        searchViewArch: `<search><filter name="test" string="Test" domain="[['name', '=', 'test']]"/></search>`,
+    });
+    await toggleSearchBarMenu();
+    await toggleMenuItem("Test");
+
+    def.resolve();
+    await animationFrame();
+    await waitFor(".o_calendar_renderer");
+    expect(JSON.stringify(lastDomain)).toInclude(`["name","=","test"]`);
+    expect.verifySteps(["init_partner_filters"]);
 });
 
 test("Default duration rendering", async () => {

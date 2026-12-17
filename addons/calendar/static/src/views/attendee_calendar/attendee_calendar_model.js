@@ -27,12 +27,17 @@ export class AttendeeCalendarModel extends CalendarModel {
      */
     async load(params = {}) {
         if (this.needsPartnerFiltersInit) {
-            this.needsPartnerFiltersInit = false;
             if (this.meta.filtersInfo.partner_ids?.writeResModel === "calendar.filters") {
-                await this.orm.call("calendar.filters", "init_partner_filters", [], {
-                    context: params.context,
-                });
+                // shared by the loads done in the meantime, to keep them in order
+                this.partnerFiltersInit ??= this.orm.call(
+                    "calendar.filters",
+                    "init_partner_filters",
+                    [],
+                    { context: params.context }
+                );
+                await this.partnerFiltersInit;
             }
+            this.needsPartnerFiltersInit = false;
         }
         const res = await super.load(...arguments);
         if (!this._loaded) {

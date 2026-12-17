@@ -25,7 +25,8 @@ export class AttendeeCalendarController extends CalendarController {
         this.archiveOrUnlinkCalendarEvent = useArchiveOrUnlinkCalendarEvent();
         this.orm = useService("orm");
         useSetupAction({
-            getGlobalState: () => ({ calendarFilters: this.model.selectedFilters }),
+            getGlobalState: () =>
+                this.model.selectedFilters ? { calendarFilters: this.model.selectedFilters } : {},
         });
         onWillStart(async () => {
             this.isSystemUser = await user.hasGroup("base.group_system");

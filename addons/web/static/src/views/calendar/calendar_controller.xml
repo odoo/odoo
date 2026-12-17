@@ -16,7 +16,7 @@
                 <t t-set-slot="control-panel-navigation-additional">
                     <t t-component="this.searchBarToggler.component" t-props="this.searchBarToggler.props"/>
                 </t>
-                <div class="o_calendar_container d-grid h-100 bg-view">
+                <div t-if="this.model.isReady()" class="o_calendar_container d-grid h-100 bg-view">
                     <div class="o_calendar_header d-flex align-items-center gap-1 px-3 py-2 px-print-0 pt-print-0 border-bottom">
                         <div t-if="!this.uiService.isSmall" class="o_calendar_navigation_buttons btn-group d-print-none">
                             <button
