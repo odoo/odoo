@@ -3,7 +3,7 @@
 
 from odoo import Command, fields
 from odoo.exceptions import UserError
-from odoo.tests import tagged, common, Form, HttpCase
+from odoo.tests import tagged, common, Form
 from odoo.tools import float_compare, float_is_zero
 
 
@@ -297,7 +297,6 @@ class TestRepair(TestRepairCommon):
                 # move_ids with quantity (LOWER or HIGHER than) product_uom_qty MUST NOT be splitted
         # Any line with quantity < product_uom_qty => Warning
         repair.move_ids.picked = True
-        self.assertTrue(repair.has_uncomplete_moves)
         # LineB : no serial => ValidationError
         lot = lineB.move_line_ids.lot_id
         with self.assertRaises(UserError) as err:
@@ -315,7 +314,6 @@ class TestRepair(TestRepairCommon):
         self.assertEqual(lineD.state, 'assigned')
         num_of_lines = len(repair.move_ids)
         self.assertFalse(repair.move_id)
-        self.assertFalse(repair.has_uncomplete_moves)
         repair.action_repair_end()
         # Skip consumption warning
         consumption_warning = self.env['repair.consumption.warning'].create({'repair_id': repair.id})
@@ -747,9 +745,9 @@ class TestRepair(TestRepairCommon):
         sale_order.action_confirm()
         self.assertEqual(sale_order.order_line.mapped('qty_delivered'), [1.0, 2.0])
 
-    def test_repair_order_uncomplete_moves(self):
-        """
-        This test checks that the `has_uncomplete_moves` field is correctly set on a repair order.
+    def test_repair_end_consumption_warning(self):
+        """Test that a consumption warning is displayed when consumed quantities
+        differ from expected quantities.
         """
         repair_order = self.env['repair.order'].create({
             'product_id': self.product_order_repair.id,
@@ -759,27 +757,44 @@ class TestRepair(TestRepairCommon):
                 Command.create({
                     'product_id': self.product_product_5.id,
                     'product_uom_qty': 3.0,
-                    'state': 'draft',
                     'repair_line_type': 'add',
                 }),
                 Command.create({
                     'product_id': self.product_product_6.id,
                     'product_uom_qty': 4.0,
-                    'state': 'draft',
                     'repair_line_type': 'add',
                 }),
             ],
         })
         repair_order.action_validate()
-        self.assertFalse(repair_order.has_uncomplete_moves)
-        repair_order.move_ids[0].quantity = 1.0
-        self.assertTrue(repair_order.has_uncomplete_moves)
-        repair_order.move_ids[1].quantity = 2
-        self.assertTrue(repair_order.has_uncomplete_moves)
-        repair_order.move_ids[0].quantity = 3.0
-        repair_order.move_ids[1].quantity = 4.0
-        self.assertFalse(repair_order.has_uncomplete_moves)
-        repair_order.action_repair_end()
+        move_1, move_2 = repair_order.move_ids
+        move_1.quantity = 1.0
+        move_2.quantity = 5.0
+        action = repair_order.action_repair_end()
+        self.assertEqual(action['res_model'], 'repair.consumption.warning')
+        warning = Form(
+            self.env['repair.consumption.warning'].with_context(**action['context']),
+            ).save()
+        self.assertRecordValues(warning.repair_consumption_warning_line_ids,
+            [{
+                'move_id': move_1.id,
+                'product_consumed_qty_uom': 1.0,
+                'product_expected_qty_uom': 3.0,
+            },
+            {
+                'move_id': move_2.id,
+                'product_consumed_qty_uom': 5.0,
+                'product_expected_qty_uom': 4.0,
+            }],
+        )
+        warning.action_set_qty()
+        self.assertEqual(repair_order.state, 'done')
+        self.assertRecordValues(repair_order.move_ids,
+        [
+            {'quantity': 3.0},
+            {'quantity': 4.0},
+        ],
+        )
 
     def test_repair_final_product_generate_lot_and_serial(self):
         """
@@ -1119,22 +1134,3 @@ class TestRepair(TestRepairCommon):
         })
         sale_order.with_company(main_company).action_confirm()
         self.assertEqual(sale_order.repair_order_ids.company_id, branch)
-
-
-@tagged('post_install', '-at_install')
-class TestRepairHttp(HttpCase):
-
-    def test_repair_without_product_in_parts(self):
-        """Test that setting and unsetting a product in repair line triggers has_uncomplete_moves compute correctly."""
-        self.env['res.partner'].create({'name': 'A Partner'})
-        product = self.env['product.product'].create({'name': 'A Product', 'default_code': '1234'})
-        repair = self.env['repair.order'].create({
-            'move_ids': [Command.create({
-                'product_id': product.id,
-                'product_uom_qty': 1.0,
-                'repair_line_type': 'add',
-            })],
-        })
-
-        self.start_tour(f"/odoo/repairs/{repair.id}", "test_repair_without_product_in_parts", login='admin')
-        self.assertTrue(repair.has_uncomplete_moves)
