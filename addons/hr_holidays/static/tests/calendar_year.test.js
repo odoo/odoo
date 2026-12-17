@@ -2,7 +2,12 @@ import { describe, expect, test } from "@odoo/hoot";
 import { queryAllTexts, waitFor } from "@odoo/hoot-dom";
 import { mockDate, mockTimeZone } from "@odoo/hoot-mock";
 import { mountView, onRpc } from "@web/../tests/web_test_helpers";
-import { clickDate, closeCwPopOver } from "@web/../tests/views/calendar/calendar_test_helpers";
+import {
+    changeScale,
+    clickDate,
+    closeCwPopOver,
+    resizeEventToDate,
+} from "@web/../tests/views/calendar/calendar_test_helpers";
 import { defineHrHolidaysModels } from "@hr_holidays/../tests/hr_holidays_test_helpers";
 import { HrLeave } from "@hr_holidays/../tests/mock_server/mock_models/hr_leave";
 import { TimeOffCalendarModel } from "@hr_holidays/views/calendar/calendar_model";
@@ -80,6 +85,36 @@ test("calendar rescheduling passes the model context", async () => {
     });
     expect.verifySteps(["reschedule", "reload"]);
 });
+
+for (const [requestUnit, dateTo, resizedDateTo] of [
+    ["day", "2024-01-10 00:00:00", "2024-01-11 00:00:00"],
+    // a morning lasts less than 24h, yet it gets a resize handle in month view
+    ["half_day", "2024-01-09 12:00:00", "2024-01-10 12:00:00"],
+]) {
+    test(`a time off in ${requestUnit} is resized by whole days in month view`, async () => {
+        mockDate("2024-01-03 12:00:00", 0);
+        HrLeave._records = [
+            {
+                id: 1,
+                employee_id: 100,
+                state: "confirm",
+                date_from: "2024-01-09 00:00:00",
+                date_to: dateTo,
+                work_entry_type_request_unit: requestUnit,
+                can_reschedule: true,
+            },
+        ];
+        onRpc("hr.leave", "reschedule_from_calendar", ({ args }) => {
+            expect.step(args);
+            return true;
+        });
+        await mountYearCalendar();
+        await changeScale("month");
+
+        await resizeEventToDate(1, "2024-01-10");
+        expect.verifySteps([[[1], "2024-01-09 00:00:00", resizedDateTo]]);
+    });
+}
 
 test("a time off in days ends on the day its exclusive bound closes", async () => {
     mockDate("2024-01-03 12:00:00", 0);
