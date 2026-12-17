@@ -214,51 +214,56 @@ test("execute a new action while loading a lazy-loaded controller", async () => 
             type: "ir.actions.act_window",
             res_model: "partner",
             views: [
-                [false, "calendar"],
+                [false, "list"],
                 [false, "form"],
             ],
         },
     ]);
     redirect("/odoo/action-77/2?cids=1");
 
-    let def;
-    onRpc("partner", "search_read", () => def?.promise);
+    const def = Promise.withResolvers();
+    onRpc("has_group", () => def.promise);
     stepAllNetworkCalls();
 
     await mountWithCleanup(WebClient);
     await animationFrame(); // blank component
-    expect(".o_form_view").toHaveCount(1, { message: "should display the form view of action 4" });
+    expect(".o_form_view").toHaveCount(1, { message: "should display the form view of action 77" });
 
-    // click to go back to Kanban (this request is blocked)
-    def = Promise.withResolvers();
+    // click to go back to the list (its "has_group" RPC is blocked)
     await contains(".o_control_panel .breadcrumb a").click();
     expect(".o_form_view").toHaveCount(1, {
-        message: "should still display the form view of action 4",
+        message: "should still display the form view of action 77",
     });
 
-    // execute another action meanwhile (don't block this request)
-    await getService("action").doAction(8, { clearBreadcrumbs: true });
-    expect(".o_list_view").toHaveCount(1, { message: "should display action 8" });
-    expect(".o_form_view").toHaveCount(0, { message: "should no longer display the form view" });
+    // execute another action meanwhile (it doesn't need the blocked RPC)
+    await getService("action").doAction(
+        {
+            type: "ir.actions.act_window",
+            res_model: "pony",
+            res_id: 4,
+            views: [[false, "form"]],
+        },
+        { clearBreadcrumbs: true }
+    );
+    expect(queryAllTexts(".breadcrumb-item, .o_breadcrumb .active")).toEqual(["Twilight Sparkle"]);
     expect.verifySteps([
         "/web/webclient/translations",
         "/web/webclient/load_menus",
         "/web/action/load",
         "get_views",
         "web_read",
-        "search_read",
-        "/web/action/load",
-        "get_views",
         "web_search_read",
         "has_group",
+        "get_views",
+        "web_read",
     ]);
 
-    // unblock the switch to Kanban in action 4
+    // unblock the switch to the list in action 77
     def.resolve();
     await animationFrame();
-    expect(".o_list_view").toHaveCount(1, { message: "should still display action 8" });
-    expect(".o_kanban_view").toHaveCount(0, {
-        message: "should not display the kanban view of action 4",
+    expect(queryAllTexts(".breadcrumb-item, .o_breadcrumb .active")).toEqual(["Twilight Sparkle"]);
+    expect(".o_list_view").toHaveCount(0, {
+        message: "should not display the list view of action 77",
     });
     expect.verifySteps([]);
 });
@@ -453,20 +458,24 @@ test("execute a new action while loading data of default view", async () => {
 });
 
 test.tags("desktop");
-test("open a record while reloading the list view", async () => {
-    let def;
-    onRpc("search_read", () => def?.promise);
+test("open a record while loading another action", async () => {
+    const def = Promise.withResolvers();
+    onRpc("pony", "web_read", () => def.promise);
 
     await mountWithCleanup(WebClient);
     await getService("action").doAction(3);
-    expect(".o_calendar_view").toHaveCount(0);
     expect(".o_list_view").toHaveCount(1);
     expect(".o_list_view .o_data_row").toHaveCount(2);
     expect(".o_control_panel .o_list_button_add").toHaveCount(1);
 
-    // reload (the search_read RPC will be blocked)
-    def = Promise.withResolvers();
-    await switchView("calendar");
+    // execute another action (its web_read RPC is blocked)
+    getService("action").doAction({
+        type: "ir.actions.act_window",
+        res_model: "pony",
+        res_id: 4,
+        views: [[false, "form"]],
+    });
+    await animationFrame();
     expect(".o_list_view .o_data_row").toHaveCount(2);
     expect(".o_control_panel .o_list_button_add").toHaveCount(1);
 
@@ -475,12 +484,12 @@ test("open a record while reloading the list view", async () => {
     expect(".o_form_view").toHaveCount(1);
     expect(".o_control_panel .o_list_button_add").toHaveCount(0);
 
-    // unblock the search_read RPC
+    // unblock the web_read RPC
     def.resolve();
     await animationFrame();
     expect(".o_form_view").toHaveCount(1);
+    expect(".o_form_view .o_field_widget[name=display_name]").toHaveCount(1);
     expect(".o_list_view").toHaveCount(0);
-    expect(".o_calendar_view").toHaveCount(0);
     expect(".o_control_panel .o_list_button_add").toHaveCount(0);
 });
 
@@ -613,9 +622,9 @@ test("switching when doing an action -- get_views slow", async () => {
 });
 
 test.tags("desktop");
-test("switching when doing an action -- search_read slow", async () => {
+test("switching when doing an action -- web_read slow", async () => {
     const def = Promise.withResolvers();
-    onRpc("search_read", () => def?.promise);
+    onRpc("web_read", () => def.promise);
     stepAllNetworkCalls();
 
     await mountWithCleanup(WebClient);
@@ -625,9 +634,12 @@ test("switching when doing an action -- search_read slow", async () => {
     getService("action").doAction({
         type: "ir.actions.act_window",
         res_model: "partner",
-        views: [[false, "calendar"]],
+        res_id: 1,
+        views: [[false, "form"]],
     });
     await animationFrame();
+    expect(".o_list_view").toHaveCount(1, { message: "should still contain the list view" });
+
     await switchView("kanban");
     def.resolve();
     await animationFrame();
@@ -642,7 +654,7 @@ test("switching when doing an action -- search_read slow", async () => {
         "web_search_read",
         "has_group",
         "get_views",
-        "search_read",
+        "web_read",
         "web_search_read",
     ]);
 });
