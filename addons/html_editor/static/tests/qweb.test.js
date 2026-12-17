@@ -16,6 +16,8 @@ import { processThroughCleanForSave } from "./_helpers/dispatch";
 import { expectElementCount } from "./_helpers/ui_expectations";
 import { EditorVersionPlugin } from "../src/core/editor_version_plugin";
 
+describe.current.tags("desktop");
+
 const config = { includePlugins: [QWebPlugin] };
 describe("qweb picker", () => {
     test("switch selected value to t-else value", async () => {

@@ -1,4 +1,4 @@
-import { expect, test } from "@odoo/hoot";
+import { describe, expect, test } from "@odoo/hoot";
 import {
     defineModels,
     fields,
@@ -13,6 +13,8 @@ import { PropertyValue } from "@web/views/fields/properties/property_value";
 import { setSelection } from "@html_editor/../tests/_helpers/selection";
 import { insertText } from "@html_editor/../tests/_helpers/user_actions";
 import { queryOne } from "@odoo/hoot-dom";
+
+describe.current.tags("desktop");
 
 const VERSIONS = htmlEditorVersions();
 const CURRENT_VERSION = VERSIONS.at(-1);

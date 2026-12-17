@@ -21,6 +21,8 @@ function notPointEqual(a, b) {
 
 import { describe, expect, test } from "@odoo/hoot";
 
+describe.current.tags("desktop");
+
 describe("Perspective Utils", () => {
     test("Should correctly transform 2D points using a projective transformation", async () => {
         const translation = [

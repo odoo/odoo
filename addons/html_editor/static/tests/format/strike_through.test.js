@@ -14,6 +14,7 @@ import {
 import { unformat } from "../_helpers/format";
 import { QWebPlugin } from "@html_editor/others/qweb_plugin";
 
+test.tags("desktop");
 test("should make a few characters strikeThrough", async () => {
     await testEditor({
         contentBefore: `<p>ab[cde]fg</p>`,
@@ -22,6 +23,7 @@ test("should make a few characters strikeThrough", async () => {
     });
 });
 
+test.tags("desktop");
 test("should make a few characters not strikeThrough", async () => {
     await testEditor({
         contentBefore: `<p><s>ab[cde]fg</s></p>`,
@@ -30,6 +32,7 @@ test("should make a few characters not strikeThrough", async () => {
     });
 });
 
+test.tags("desktop");
 test("should make a few characters strikeThrough then remove style inside", async () => {
     await testEditor({
         contentBefore: `<p>ab[c d]ef</p>`,
@@ -49,6 +52,7 @@ test("should make a few characters strikeThrough then remove style inside", asyn
     });
 });
 
+test.tags("desktop");
 test("should make strikeThrough then more then remove (1)", async () => {
     await testEditor({
         contentBefore: `<p>abc[ ]def</p>`,
@@ -68,6 +72,7 @@ test("should make strikeThrough then more then remove (1)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should make strikeThrough then more then remove (2)", async () => {
     await testEditor({
         contentBefore: `<p>abc[ ]def</p>`,
@@ -88,6 +93,7 @@ test("should make strikeThrough then more then remove (2)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should make two paragraphs strikeThrough", async () => {
     await testEditor({
         contentBefore: "<p>[abc</p><p>def]</p>",
@@ -96,6 +102,7 @@ test("should make two paragraphs strikeThrough", async () => {
     });
 });
 
+test.tags("desktop");
 test("should make two paragraphs not strikeThrough", async () => {
     await testEditor({
         contentBefore: `<p><s>[abc</s></p><p><s>def]</s></p>`,
@@ -104,6 +111,7 @@ test("should make two paragraphs not strikeThrough", async () => {
     });
 });
 
+test.tags("desktop");
 test("should make qweb tag strikeThrough", async () => {
     await testEditor({
         contentBefore: `<div><p t-out="'Test'" contenteditable="false">Test</p></div>`,
@@ -136,6 +144,7 @@ test("should make a whole heading not strikeThrough after a triple click", async
     expect(getContent(el)).toBe(`<h1>[ab]</h1><p>cd</p>`);
 });
 
+test.tags("desktop");
 test("should make a selection starting with strikeThrough text fully strikeThrough", async () => {
     await testEditor({
         contentBefore: `<p><s>[ab</s></p><p>c]d</p>`,
@@ -144,6 +153,7 @@ test("should make a selection starting with strikeThrough text fully strikeThrou
     });
 });
 
+test.tags("desktop");
 test("should make a selection with strikeThrough text in the middle fully strikeThrough", async () => {
     await testEditor({
         contentBefore: `<p>[a<s>b</s></p><p><s>c</s>d]e</p>`,
@@ -152,6 +162,7 @@ test("should make a selection with strikeThrough text in the middle fully strike
     });
 });
 
+test.tags("desktop");
 test("should make a selection ending with strikeThrough text fully strikeThrough", async () => {
     await testEditor({
         // @phoenix content adapted to make it valid html
@@ -161,6 +172,7 @@ test("should make a selection ending with strikeThrough text fully strikeThrough
     });
 });
 
+test.tags("desktop");
 test("should do nothing when a block already has a line-through decoration", async () => {
     await testEditor({
         contentBefore: `<p style="text-decoration: line-through;">a[b]c</p>`,
@@ -169,6 +181,7 @@ test("should do nothing when a block already has a line-through decoration", asy
     });
 });
 
+test.tags("desktop");
 test("should insert before strikethrough (1)", async () => {
     await testEditor({
         contentBefore: `<p>d[a<s>bc]<br><br></s></p>`,
@@ -178,6 +191,7 @@ test("should insert before strikethrough (1)", async () => {
         contentAfter: `<p>dA[]<s><br><br></s></p>`,
     });
 });
+test.tags("desktop");
 test("should insert before strikethrough (2)", async () => {
     await testEditor({
         contentBefore: `<p>[a<s>bc]<br><br></s></p>`,
@@ -188,6 +202,7 @@ test("should insert before strikethrough (2)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should not format non-editable text (strikeThrough)", async () => {
     await testEditor({
         contentBefore: '<p>[a</p><p contenteditable="false">b</p><p>c]</p>',
@@ -196,6 +211,7 @@ test("should not format non-editable text (strikeThrough)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should make a few characters strikeThrough inside table (strikeThrough)", async () => {
     await testEditor({
         contentBefore: unformat(`
@@ -276,6 +292,7 @@ test("should not add history commit for strikethrough on collapsed selection", a
     expect(getContent(el)).toBe(`<p>abcd[]</p>`);
 });
 
+test.tags("desktop");
 test("should not apply the style on the link itself because it can't be neutralized locally", async () => {
     const { el, editor } = await setupEditor(`<p><a href="test">[abc]</a></p>`);
     strikeThrough(editor);

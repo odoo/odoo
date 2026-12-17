@@ -14,6 +14,8 @@ import {
 } from "../_helpers/syntax_highlighting";
 import { MAIN_EMBEDDINGS } from "@html_editor/others/embedded_components/embedding_sets";
 
+describe.current.tags("desktop");
+
 describe("Selection collapsed", () => {
     describe("Basic", () => {
         test("should duplicate an empty paragraph (1)", async () => {

@@ -1,4 +1,4 @@
-import { expect, test } from "@odoo/hoot";
+import { describe, expect, test } from "@odoo/hoot";
 import { click, press, queryOne, waitFor, waitForNone } from "@odoo/hoot-dom";
 import { animationFrame, tick } from "@odoo/hoot-mock";
 import { contains } from "@web/../tests/web_test_helpers";
@@ -8,6 +8,8 @@ import { getContent, setContent, setSelection } from "../_helpers/selection";
 import { undo } from "../_helpers/user_actions";
 import { expectElementCount } from "../_helpers/ui_expectations";
 import { execCommand } from "../_helpers/userCommands";
+
+describe.current.tags("desktop");
 
 const base64Img =
     "data:image/png;base64, iVBORw0KGgoAAAANSUhEUgAAAAUA\n        AAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO\n            9TXL0Y4OHwAAAABJRU5ErkJggg==";

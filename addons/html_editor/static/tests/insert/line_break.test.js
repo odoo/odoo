@@ -2,6 +2,8 @@ import { describe, test } from "@odoo/hoot";
 import { testEditor } from "../_helpers/editor";
 import { insertLineBreak } from "../_helpers/user_actions";
 
+describe.current.tags("desktop");
+
 describe("Selection collapsed", () => {
     describe("Basic", () => {
         test("should insert a <br> into an empty paragraph", async () => {

@@ -18,6 +18,8 @@ import { parseHTML } from "@html_editor/utils/html";
 import { oeTab } from "./_helpers/tabs";
 import { expectElementCount } from "./_helpers/ui_expectations";
 
+describe.current.tags("desktop");
+
 // Press a key combination, then wait for useEffect to kick in.
 const pressAndWait = async (...args) => {
     await press(...args);
@@ -1381,7 +1383,6 @@ test("should toggle code wrapping via the code toolbar", async () => {
     });
 });
 
-test.tags("desktop");
 test("should not open the odoo global command bar when pressing ctrl+k inside a syntax-highlighted code block", async () => {
     const { editor } = await setupEditor(`<p>a[]b</p><pre>xy</pre>`, {
         config: configWithEmbeddings,
@@ -1591,7 +1592,6 @@ describe("Arrow navigation (up/down) across syntax-highlighted code blocks", () 
 });
 
 describe("Syntax highlighting preview", () => {
-    test.tags("desktop");
     test("should preview syntax highlighting on hover and revert when the mouse leaves", async () => {
         const { editor, el } = await setupEditor("<p>a[bc]d</p>", {
             config: {

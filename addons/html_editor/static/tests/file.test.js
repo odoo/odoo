@@ -24,6 +24,8 @@ import { nodeSize } from "@html_editor/utils/position";
 import { EmbeddedFilePlugin } from "@html_editor/others/embedded_components/plugins/embedded_file_plugin/embedded_file_plugin";
 import { FilePlugin } from "@html_editor/main/media/file_plugin";
 
+describe.current.tags("desktop");
+
 const configWithEmbeddedFile = {
     includePlugins: [EmbeddedFilePlugin, ...EMBEDDED_COMPONENT_PLUGINS],
     excludePlugins: [FilePlugin],
@@ -74,7 +76,6 @@ describe("file command", () => {
     });
 
     describe("static file box interactions", () => {
-        test.tags("desktop");
         test("should toggle file name editability independently on click", async () => {
             const { el, editor } = await setupEditor("<p>[]<br></p>");
             patchUpload(editor);
@@ -141,7 +142,6 @@ describe("file command", () => {
             expect(fileNameEl2).toHaveAttribute("contenteditable", "false");
         });
 
-        test.tags("desktop");
         test("ArrowUp and ArrowDown move the caret to the start and end of a file name", async () => {
             const { editor } = await setupEditor("<p>[]<br></p>");
             patchUpload(editor);
@@ -175,7 +175,6 @@ describe("file command", () => {
             expect(getContent(fileNameEl)).toBe("[]file.txt");
         });
 
-        test.tags("desktop");
         test("ArrowLeft at start and ArrowRight at end do nothing in a file name", async () => {
             const { editor } = await setupEditor("<p>[]<br></p>");
             patchUpload(editor);
@@ -226,7 +225,6 @@ describe("file command", () => {
             expect(getContent(fileNameEl)).toBe("[]<br>");
         });
 
-        test.tags("desktop");
         test("Enter and Shift+Enter do nothing in a file name", async () => {
             const { editor } = await setupEditor("<p>[]<br></p>");
             patchUpload(editor);
@@ -274,7 +272,6 @@ describe("file command", () => {
         });
     });
 
-    test.tags("desktop");
     test("should not open powerbox inside a static file box", async () => {
         const { editor } = await setupEditor("<p>[]<br></p>");
         patchUpload(editor);
@@ -294,7 +291,6 @@ describe("file command", () => {
         expect(".o-we-powerbox").toHaveCount(0);
     });
 
-    test.tags("desktop");
     test("should not trigger shorthands inside a static file box", async () => {
         const { editor } = await setupEditor("<p>[]<br></p>");
         patchUpload(editor);
@@ -317,7 +313,6 @@ describe("file command", () => {
         expect(getContent(fileNameEl)).toBe("## []file.txt");
     });
 
-    test.tags("desktop");
     test("should paste only plain text inside a static file box", async () => {
         const { editor } = await setupEditor("<p>[]<br></p>");
         patchUpload(editor);

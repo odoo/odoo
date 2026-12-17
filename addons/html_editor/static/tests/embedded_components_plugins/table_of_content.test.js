@@ -10,6 +10,8 @@ import { expectElementCount } from "../_helpers/ui_expectations";
 import { childNodeIndex } from "@html_editor/utils/position";
 import { DELAY_TOOLBAR_OPEN } from "@html_editor/main/toolbar/toolbar_plugin";
 
+describe.current.tags("desktop");
+
 const configWithEmbeddedTableOfContent = {
     includePlugins: [TableOfContentPlugin, ...EMBEDDED_COMPONENT_PLUGINS],
     resources: { embedded_components: MAIN_EMBEDDINGS },

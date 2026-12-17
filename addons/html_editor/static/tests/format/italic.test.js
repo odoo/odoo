@@ -14,6 +14,7 @@ import { unformat } from "../_helpers/format";
 import { tick } from "@odoo/hoot-mock";
 import { QWebPlugin } from "@html_editor/others/qweb_plugin";
 
+test.tags("desktop");
 test("should make a few characters italic", async () => {
     await testEditor({
         contentBefore: `<p>ab[cde]fg</p>`,
@@ -22,6 +23,7 @@ test("should make a few characters italic", async () => {
     });
 });
 
+test.tags("desktop");
 test("should make a few characters not italic", async () => {
     await testEditor({
         contentBefore: `<p><em>ab[cde]fg</em></p>`,
@@ -30,6 +32,7 @@ test("should make a few characters not italic", async () => {
     });
 });
 
+test.tags("desktop");
 test("should make two paragraphs italic", async () => {
     await testEditor({
         contentBefore: "<p>[abc</p><p>def]</p>",
@@ -38,6 +41,7 @@ test("should make two paragraphs italic", async () => {
     });
 });
 
+test.tags("desktop");
 test("should make two paragraphs not italic", async () => {
     await testEditor({
         contentBefore: `<p><em>[abc</em></p><p><em>def]</em></p>`,
@@ -46,6 +50,7 @@ test("should make two paragraphs not italic", async () => {
     });
 });
 
+test.tags("desktop");
 test("should make qweb tag italic", async () => {
     await testEditor({
         contentBefore: `<div><p t-out="'Test'" contenteditable="false">Test</p></div>`,
@@ -82,6 +87,7 @@ test("should make a whole heading not italic after a triple click", async () => 
     });
 });
 
+test.tags("desktop");
 test("should make a selection starting with italic text fully italic", async () => {
     await testEditor({
         contentBefore: `<p><em>[ab</em></p><p>c]d</p>`,
@@ -90,6 +96,7 @@ test("should make a selection starting with italic text fully italic", async () 
     });
 });
 
+test.tags("desktop");
 test("should make a selection with italic text in the middle fully italic", async () => {
     await testEditor({
         contentBefore: `<p>[a<em>b</em></p><p><em>c</em>d]e</p>`,
@@ -98,6 +105,7 @@ test("should make a selection with italic text in the middle fully italic", asyn
     });
 });
 
+test.tags("desktop");
 test("should make a selection ending with italic text fully italic", async () => {
     await testEditor({
         contentBefore: `<p>[ab</p><p><em>c]d</em></p>`,
@@ -106,6 +114,7 @@ test("should make a selection ending with italic text fully italic", async () =>
     });
 });
 
+test.tags("desktop");
 test("should make two paragraphs (separated with whitespace) italic", async () => {
     await testEditor({
         contentBefore: `
@@ -120,6 +129,7 @@ test("should make two paragraphs (separated with whitespace) italic", async () =
     });
 });
 
+test.tags("desktop");
 test("should make two paragraphs (separated with whitespace) not italic", async () => {
     await testEditor({
         contentBefore: `
@@ -134,6 +144,7 @@ test("should make two paragraphs (separated with whitespace) not italic", async 
     });
 });
 
+test.tags("desktop");
 test("should make two paragraphs (separated with whitespace) italic, then not italic", async () => {
     await testEditor({
         contentBefore: `
@@ -155,6 +166,7 @@ test("should make two paragraphs (separated with whitespace) italic, then not it
     });
 });
 
+test.tags("desktop");
 test("should not format non-editable text (italic)", async () => {
     await testEditor({
         contentBefore: '<p>[a</p><p contenteditable="false">b</p><p>c]</p>',
@@ -177,6 +189,7 @@ test("should change italic active state when changing selection", async () => {
     expect(getContent(el)).toBe(`<p>ax[]bcd</p>`);
 });
 
+test.tags("desktop");
 test("should make a few characters italic inside table (italic)", async () => {
     await testEditor({
         contentBefore: unformat(`
@@ -243,6 +256,7 @@ test("should not add history commit for italic on collapsed selection", async ()
     expect(getContent(el)).toBe(`<p>abcd[]</p>`);
 });
 
+test.tags("desktop");
 test("italic on list item should not make its nested list items italic", async () => {
     await testEditor({
         contentBefore: "<ul><li><p>[A]</p><ul><li>B</li></ul></li></ul>",
@@ -252,6 +266,7 @@ test("italic on list item should not make its nested list items italic", async (
     });
 });
 
+test.tags("desktop");
 test("removing italic on list item should remove neutral style from its nested list", async () => {
     await testEditor({
         contentBefore:
@@ -261,6 +276,7 @@ test("removing italic on list item should remove neutral style from its nested l
     });
 });
 
+test.tags("desktop");
 test("should apply italic inside a link", async () => {
     const { el, editor } = await setupEditor(`<p><a href="test">[abc]</a></p>`);
     italic(editor);

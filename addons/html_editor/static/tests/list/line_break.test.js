@@ -1,6 +1,8 @@
-import { test } from "@odoo/hoot";
+import { describe, test } from "@odoo/hoot";
 import { testEditor } from "../_helpers/editor";
 import { insertLineBreak } from "../_helpers/user_actions";
+
+describe.current.tags("desktop");
 
 test("should insert a <br> into an empty list item", async () => {
     await testEditor({

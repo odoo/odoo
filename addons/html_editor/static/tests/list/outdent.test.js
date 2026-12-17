@@ -4,6 +4,8 @@ import { unformat } from "../_helpers/format";
 import { bold, deleteBackward, keydownShiftTab } from "../_helpers/user_actions";
 import { getContent } from "../_helpers/selection";
 
+describe.current.tags("desktop");
+
 describe("Regular list", () => {
     test.tags("font-dependent");
     test("should remove the list-style when outdent the list", async () => {

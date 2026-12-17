@@ -7,6 +7,8 @@ import { unformat } from "./_helpers/format";
 import { getContent } from "./_helpers/selection";
 import { deleteBackward, insertText, undo } from "./_helpers/user_actions";
 
+describe.current.tags("desktop");
+
 class ResUsers extends models.Model {
     _name = "res.users";
 

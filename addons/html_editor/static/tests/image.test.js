@@ -21,6 +21,7 @@ const imageHtml = `<p><img class="img-fluid" src="${base64Img}"></p>`;
 const imageP2Html = `<p><img class="img-fluid p-2" src="${base64Img}"></p>`;
 const imageFloatHtml = `<p><img class="img-fluid float-start" src="${base64Img}"></p>`;
 
+test.tags("desktop");
 test("image can be selected", async () => {
     const { plugins } = await setupEditor(`
         <img src="${base64Img}">
@@ -33,6 +34,7 @@ test("image can be selected", async () => {
     expect(selectionPlugin.getTargetedNodes()[0].tagName).toBe("IMG");
 });
 
+test.tags("desktop");
 test("Can change an image size", async () => {
     await setupEditor(`
         <img class="img-fluid test-image" src="${base64Img}">
@@ -67,6 +69,7 @@ test("Can change an image size", async () => {
     expect(queryOne("img").style.width).toBe("");
 });
 
+test.tags("desktop");
 test("image should show actual width if set to default size", async () => {
     await setupEditor(`
         <img src="${base64Img}" style="width: 50%;">
@@ -83,6 +86,7 @@ test("image should show actual width if set to default size", async () => {
     );
 });
 
+test.tags("desktop");
 test("should show the current image size as active when opening the dropdown", async () => {
     await setupEditor(`
         <img class="img-fluid test-image" src="${base64Img}" style="width: 37%;">
@@ -109,6 +113,7 @@ test("should show the current image size as active when opening the dropdown", a
     expect(".image_size_selector .dropdown-item.active").toHaveText("Default");
 });
 
+test.tags("desktop");
 test("Can undo the image sizing", async () => {
     const { editor } = await setupEditor(`
         <img class="img-fluid test-image" src="${base64Img}">
@@ -125,6 +130,7 @@ test("Can undo the image sizing", async () => {
     expect(queryOne("img").style.width).toBe("");
 });
 
+test.tags("desktop");
 test("The image size shown in the toolbar updates with undo and redo", async () => {
     const { editor } = await setupEditor(`
         <img class="img-fluid test-image" src="${base64Img}">
@@ -191,6 +197,7 @@ test("Can change the padding of an image", async () => {
     expect("img").not.toHaveClass("p-5");
 });
 
+test.tags("desktop");
 test("should show the current image padding as active when opening the dropdown", async () => {
     await setupEditor(`
         <img class="img-fluid test-image" src="${base64Img}">
@@ -228,6 +235,7 @@ test("Can undo the image padding", async () => {
     expect("img").not.toHaveClass("p-1");
 });
 
+test.tags("desktop");
 test("Can preview an image", async () => {
     await setupEditor(`
         <img class="img-fluid test-image" src="${base64Img}">
@@ -239,6 +247,7 @@ test("Can preview an image", async () => {
     expect(".o-FileViewer").toHaveCount(1);
 });
 
+test.tags("desktop");
 test("Can delete an image", async () => {
     await setupEditor(`
         <p> <img class="img-fluid test-image" src="${base64Img}"> </p>
@@ -252,6 +261,7 @@ test("Can delete an image", async () => {
     expect(".test-image").toHaveCount(0);
 });
 
+test.tags("desktop");
 test("Can delete an image with display block style applied", async () => {
     await setupEditor(`
         <p><img class="img-fluid test-image d-block" src="${base64Img}"></p>
@@ -263,6 +273,7 @@ test("Can delete an image with display block style applied", async () => {
     await expectElementCount(".test-image", 0);
 });
 
+test.tags("desktop");
 test("Deleting an image that is alone inside `p` should set selection at start of `p`", async () => {
     const { el } = await setupEditor(`<p><img>[]</p>`);
     await click("img");
@@ -276,6 +287,7 @@ test("Deleting an image that is alone inside `p` should set selection at start o
     );
 });
 
+test.tags("desktop");
 test("Deleting an image that is the only content inside a <p> tag should place the selection at the start of the <p>", async () => {
     const { el } = await setupEditor(`<p>abc<img>[]</p>`);
     await click("img");
@@ -287,6 +299,7 @@ test("Deleting an image that is the only content inside a <p> tag should place t
     expect(getContent(el)).toBe(`<p>abc[]</p>`);
 });
 
+test.tags("desktop");
 test("Toolbar detect image namespace even if it is the only child of a p", async () => {
     await setupEditor(`
         <p><img class="img-fluid test-image" src="${base64Img}"></p>
@@ -297,6 +310,7 @@ test("Toolbar detect image namespace even if it is the only child of a p", async
     expect("button[name='image_delete']").toHaveCount(1);
 });
 
+test.tags("desktop");
 test("Toolbar detects image namespace when there is text next to it", async () => {
     await setupEditor(`
         <p><img class="img-fluid test-image" src="${base64Img}">abc</p>
@@ -307,6 +321,7 @@ test("Toolbar detects image namespace when there is text next to it", async () =
     expect("button[name='image_delete']").toHaveCount(1);
 });
 
+test.tags("desktop");
 test("Toolbar should not be namespaced for image", async () => {
     await setupEditor(`
         <p>a[bc<img class="img-fluid test-image" src="${base64Img}">]def</p>
@@ -315,6 +330,7 @@ test("Toolbar should not be namespaced for image", async () => {
     expect("button[name='image_delete']").toHaveCount(0);
 });
 
+test.tags("desktop");
 test("can add link on an image", async () => {
     await setupEditor(`
         <img src="${base64Img}">
@@ -331,6 +347,7 @@ test("can add link on an image", async () => {
     expect(img.parentElement).toHaveAttribute("href", "http://odoo.com/");
 });
 
+test.tags("desktop");
 test("can undo adding link to image", async () => {
     const { editor } = await setupEditor(`
         <img src="${base64Img}">
@@ -349,6 +366,7 @@ test("can undo adding link to image", async () => {
     expect(img.parentElement.tagName).toBe("DIV");
 });
 
+test.tags("desktop");
 test("can remove the link of an image", async () => {
     await setupEditor(`
         <a href="http://test.test/"><img src="${base64Img}"></a>
@@ -363,6 +381,7 @@ test("can remove the link of an image", async () => {
     await expectElementCount(".o-we-linkpopover", 0);
 });
 
+test.tags("desktop");
 test("can undo link removing of an image", async () => {
     const { editor } = await setupEditor(`
         <a href="http://test.test/"><img src="${base64Img}"></a>
@@ -379,6 +398,7 @@ test("can undo link removing of an image", async () => {
     expect(img.parentElement.tagName).toBe("A");
 });
 
+test.tags("desktop");
 test("image toolbar should open on click even if selection is not in editable", async () => {
     const { el, editor } = await setupEditor(`
         <img src="${base64Img}">
@@ -403,6 +423,7 @@ test("Preview an image on dblclick", async () => {
     expect(".o-FileViewer").toHaveCount(1);
 });
 
+test.tags("desktop");
 test("should select image on pointerdown (1)", async () => {
     const { plugins } = await setupEditor(`
         <img src="${base64Img}">
@@ -422,6 +443,7 @@ test("should select image on pointerdown (1)", async () => {
     expect(selectedNode.tagName).toBe("IMG");
 });
 
+test.tags("desktop");
 test("should select image on pointerdown (2)", async () => {
     const { plugins } = await setupEditor(`
         <div><img src="${base64Img}"><u>hello</u></div>
@@ -440,6 +462,7 @@ test("should select image on pointerdown (2)", async () => {
     expect(selectedNode.tagName).toBe("IMG");
 });
 
+test.tags("desktop");
 test("Correctly determine the mimetype of an image with wrong extension", async () => {
     const imgSrc = "/web/image/wrongExtension.jpeg";
     mockFetch((url) => {
@@ -453,6 +476,7 @@ test("Correctly determine the mimetype of an image with wrong extension", async 
     expect(mimetype).toBe("image/png");
 });
 
+test.tags("desktop");
 test("image alignment option should be available for images", async () => {
     await setupEditor(`
         <p><img class="img-fluid test-image" src="${base64Img}"></p>
@@ -462,6 +486,7 @@ test("image alignment option should be available for images", async () => {
     expectElementCount(".o-we-toolbar button[title^='Set image alignment']", 1);
 });
 
+test.tags("desktop");
 test("change image's alignment to 'Wrap text'", async () => {
     await setupEditor(`
         <p><img class="img-fluid" src="${base64Img}"></p>
@@ -475,6 +500,7 @@ test("change image's alignment to 'Wrap text'", async () => {
     expect("img").toHaveClass("float-start");
 });
 
+test.tags("desktop");
 test("change image's alignment to 'Break text'", async () => {
     await setupEditor(`
         <p><img class="img-fluid" src="${base64Img}"></p>
@@ -488,6 +514,7 @@ test("change image's alignment to 'Break text'", async () => {
     expect("img").toHaveClass("d-block");
 });
 
+test.tags("desktop");
 test("change image's alignment to 'Wrap text' then 'Break text' then 'Inline'", async () => {
     await setupEditor(`
         <p><img class="img-fluid" src="${base64Img}"></p>
@@ -517,6 +544,7 @@ test("change image's alignment to 'Wrap text' then 'Break text' then 'Inline'", 
     expect("img").toHaveClass("img-fluid");
 });
 
+test.tags("desktop");
 test("changing image alignment should not remove any existing classes", async () => {
     await setupEditor(`
         <p><img class="img-fluid p-2" src="${base64Img}"></p>
@@ -530,6 +558,7 @@ test("changing image alignment should not remove any existing classes", async ()
     expect("img").toHaveClass("p-2 img-fluid float-start");
 });
 
+test.tags("desktop");
 test("test order of image options in image toolbar", async () => {
     await setupEditor(`<img src="${base64Img}">`);
     await click("img");

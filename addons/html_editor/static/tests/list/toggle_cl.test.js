@@ -5,6 +5,8 @@ import { unformat } from "../_helpers/format";
 import { getContent } from "../_helpers/selection";
 import { insertText, toggleCheckList } from "../_helpers/user_actions";
 
+describe.current.tags("desktop");
+
 describe("Range collapsed", () => {
     describe("Insert", () => {
         test("should turn an empty paragraph into a checklist", async () => {

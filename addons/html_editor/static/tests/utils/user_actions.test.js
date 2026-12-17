@@ -3,6 +3,8 @@ import { setupEditor } from "../_helpers/editor";
 import { getContent } from "../_helpers/selection";
 import { insertSpace, simulateArrowKeyPress } from "../_helpers/user_actions";
 
+describe.current.tags("desktop");
+
 describe("simulateArrowKeyPress method", () => {
     describe("move", () => {
         describe("inside text", () => {

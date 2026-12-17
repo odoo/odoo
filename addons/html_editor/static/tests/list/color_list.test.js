@@ -1,5 +1,5 @@
 import { testEditor } from "../_helpers/editor";
-import { test } from "@odoo/hoot";
+import { describe, test } from "@odoo/hoot";
 import {
     setColor,
     splitBlock,
@@ -11,6 +11,8 @@ import { unformat } from "../_helpers/format";
 import { nodeSize } from "@html_editor/utils/position";
 import { ContrastPlugin } from "@html_editor/main/font/contrast_plugin";
 import { defineStyle } from "@web/../tests/web_test_helpers";
+
+describe.current.tags("desktop");
 
 test("should apply color to completely selected list item", async () => {
     await testEditor({

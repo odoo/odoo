@@ -1,5 +1,7 @@
-import { expect, test } from "@odoo/hoot";
+import { describe, expect, test } from "@odoo/hoot";
 import { PHONE_REGEX, URL_REGEX } from "../../src/main/link/utils";
+
+describe.current.tags("desktop");
 
 function testUrlRegex(content, { expectedUrl, insideText } = {}) {
     const message = expectedUrl

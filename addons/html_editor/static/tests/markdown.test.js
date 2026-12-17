@@ -4,6 +4,8 @@ import { patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { base64Img, setupEditor, testEditor } from "./_helpers/editor";
 import { insertSpace, insertText } from "./_helpers/user_actions";
 
+describe.current.tags("desktop");
+
 describe("inline code", () => {
     test("should convert text into inline code (start) (1)", async () => {
         await testEditor({
@@ -376,7 +378,6 @@ describe("inline code", () => {
         });
     });
 
-    test.tags("desktop");
     test("should not open the odoo global command bar when pressing ctrl+k inside a inline code element", async () => {
         await setupEditor(`<p><code class="o_inline_code">[test]</code></p>`);
 

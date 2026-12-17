@@ -1,8 +1,10 @@
-import { test } from "@odoo/hoot";
+import { describe, test } from "@odoo/hoot";
 import { press } from "@odoo/hoot-dom";
 import { testEditor } from "../_helpers/editor";
 import { unformat } from "../_helpers/format";
 import { mockUserAgent } from "@odoo/hoot-mock";
+
+describe.current.tags("desktop");
 
 // CTRL+BACKSPACE
 test("should not remove the last p with ctrl+backspace", async () => {

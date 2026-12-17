@@ -1,9 +1,11 @@
 import { Plugin } from "@html_editor/plugin";
-import { expect, test } from "@odoo/hoot";
+import { describe, expect, test } from "@odoo/hoot";
 import { setupEditor } from "../_helpers/editor";
 import { press } from "@odoo/hoot-dom";
 import { insertSpace, insertText } from "../_helpers/user_actions";
 import { ShortCutPlugin } from "@html_editor/core/shortcut_plugin";
+
+describe.current.tags("desktop");
 
 test("shortcut plugin allow registering shortcuts", async () => {
     let count = 0;

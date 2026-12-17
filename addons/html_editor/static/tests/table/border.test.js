@@ -4,6 +4,8 @@ import { setupEditor } from "../_helpers/editor";
 import { expandToolbar } from "../_helpers/toolbar";
 import { animationFrame, hover, press, queryOne, waitFor } from "@odoo/hoot-dom";
 
+describe.current.tags("desktop");
+
 async function openTableBorderDropdown(type) {
     await expandToolbar();
     await contains(`.btn[name='table_border_${type}']`).click();
@@ -131,7 +133,6 @@ test("should apply border style when selection is text inside a cell", async () 
 });
 
 describe("Table border width preview with mouse hover", () => {
-    test.tags("desktop");
     test("should preview different border widths on hover, revert on mouse leave, and commit on click", async () => {
         const { el } = await setupEditor(
             `<table class="o_selected_table"><tbody><tr>
@@ -165,7 +166,6 @@ describe("Table border width preview with mouse hover", () => {
 });
 
 describe("Table border width preview with keyboard", () => {
-    test.tags("desktop");
     test("should preview different border widths while navigating with keyboard and revert on Escape", async () => {
         await setupEditor(
             `<table class="o_selected_table"><tbody><tr>
@@ -193,7 +193,6 @@ describe("Table border width preview with keyboard", () => {
 });
 
 describe("Table border width preview with mixed interactions", () => {
-    test.tags("desktop");
     test("should update preview when switching from hover to keyboard navigation, and revert on Escape", async () => {
         await setupEditor(
             `<table class="o_selected_table"><tbody><tr>
@@ -218,7 +217,6 @@ describe("Table border width preview with mixed interactions", () => {
 });
 
 describe("Table border style preview with mouse hover", () => {
-    test.tags("desktop");
     test("should preview different border styles on hover, revert on mouse leave, and commit on click", async () => {
         const { el } = await setupEditor(TABLE_WITH_SELECTED_CELL);
         await openTableBorderDropdown("style");
@@ -242,7 +240,6 @@ describe("Table border style preview with mouse hover", () => {
         expect("td").toHaveStyle({ "border-style": "dashed" }, { inline: true });
     });
 
-    test.tags("desktop");
     test("should preview the 'None' border style on hover", async () => {
         const { el } = await setupEditor(TABLE_WITH_SELECTED_CELL);
         await openTableBorderDropdown("style");
@@ -256,7 +253,6 @@ describe("Table border style preview with mouse hover", () => {
 });
 
 describe("Table border style preview with keyboard", () => {
-    test.tags("desktop");
     test("should preview different border styles while navigating with keyboard and revert on Escape", async () => {
         await setupEditor(TABLE_WITH_SELECTED_CELL);
         await openTableBorderDropdown("style");

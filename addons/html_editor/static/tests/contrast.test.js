@@ -5,6 +5,8 @@ import { setColor } from "./_helpers/user_actions";
 import { unformat } from "./_helpers/format";
 import { defineStyle } from "@web/../tests/web_test_helpers";
 
+describe.current.tags("desktop");
+
 const lightModeTests = [
     {
         name: "pure white on white, darken",

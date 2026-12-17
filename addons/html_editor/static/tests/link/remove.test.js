@@ -3,6 +3,8 @@ import { testEditor, setupEditor } from "../_helpers/editor";
 import { unlinkFromPopover, unlinkByCommand, unlinkFromToolbar } from "../_helpers/user_actions";
 import { getContent, setSelection } from "../_helpers/selection";
 
+describe.current.tags("desktop");
+
 describe("range collapsed, remove by popover unlink button", () => {
     test("should remove the link if collapsed range at the end of a link (1)", async () => {
         await testEditor({

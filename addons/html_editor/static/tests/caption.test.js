@@ -1,4 +1,4 @@
-import { expect, test } from "@odoo/hoot";
+import { describe, expect, test } from "@odoo/hoot";
 import {
     manuallyDispatchProgrammaticEvent,
     click,
@@ -27,6 +27,8 @@ import { getContent, setSelection } from "./_helpers/selection";
 import { expectElementCount } from "./_helpers/ui_expectations";
 import { childNodeIndex, nodeSize } from "@html_editor/utils/position";
 import { parseHTML } from "@html_editor/utils/html";
+
+describe.current.tags("desktop");
 
 class CaptionPluginWithPredictableId extends CaptionPlugin {
     getCaptionId() {
@@ -328,7 +330,7 @@ test("can't use the powerbox in a caption", async () => {
     });
 });
 
-test.tags("desktop", "focus required");
+test.tags("focus required");
 test("can't use the toolbar in a caption", async () => {
     // TODO: The toolbar should not _always_ be usable in mobile!
     await testEditor({

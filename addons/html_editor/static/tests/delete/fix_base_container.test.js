@@ -3,6 +3,8 @@ import { testEditor } from "../_helpers/editor";
 import { unformat } from "../_helpers/format";
 import { deleteBackward } from "../_helpers/user_actions";
 
+describe.current.tags("desktop");
+
 describe("Adjust base container on delete", () => {
     test("should remove empty o-paragraph block", async () => {
         await testEditor({

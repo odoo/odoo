@@ -10,6 +10,8 @@ import { expectElementCount } from "../_helpers/ui_expectations";
 import { insertText } from "../_helpers/user_actions";
 import { execCommand } from "../_helpers/userCommands";
 
+describe.current.tags("desktop");
+
 describe("should open a popover", () => {
     test("should open a popover when the selection is inside a link and close outside of a link", async () => {
         const { el } = await setupEditor("<p>this is a <a>link</a></p>");

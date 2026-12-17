@@ -8,6 +8,8 @@ import {
     undo,
 } from "../_helpers/user_actions";
 
+describe.current.tags("desktop");
+
 describe("delete selection involving links", () => {
     test("should remove link", async () => {
         await testEditor({

@@ -3,6 +3,8 @@ import { isVisibleTextNode } from "@html_editor/utils/dom_info";
 import { describe, expect, test } from "@odoo/hoot";
 import { insertTestHtml } from "../_helpers/editor";
 
+describe.current.tags("desktop");
+
 describe("closestBlock", () => {
     test("should find the closest block of a deeply nested text node", () => {
         const [div] = insertTestHtml("<div><div><p>ab<b><i><u>cd</u></i></b>ef</p></div></div>");

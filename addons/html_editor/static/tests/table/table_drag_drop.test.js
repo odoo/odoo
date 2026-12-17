@@ -1,4 +1,4 @@
-import { expect, test } from "@odoo/hoot";
+import { describe, expect, test } from "@odoo/hoot";
 import { setupEditor } from "../_helpers/editor";
 import { unformat } from "../_helpers/format";
 import { expectElementCount } from "../_helpers/ui_expectations";
@@ -6,6 +6,8 @@ import { hover, manuallyDispatchProgrammaticEvent, waitFor } from "@odoo/hoot-do
 import { getContent } from "../_helpers/selection";
 import { redo, undo } from "../_helpers/user_actions";
 import { delay } from "@web/core/utils/concurrency";
+
+describe.current.tags("desktop");
 
 test("should move first column after second column on drag and drop", async () => {
     const { el } = await setupEditor(

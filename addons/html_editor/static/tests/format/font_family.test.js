@@ -21,6 +21,7 @@ function getFontFamilyItem(name) {
     return queryOne(`.o_font_family_selector_menu .o-dropdown-item[name='${name}']`);
 }
 
+test.tags("desktop");
 test("should give a few characters a fontFamily", async () => {
     await testEditor({
         contentBefore: `<p>ab[cde]fg</p>`,
@@ -29,6 +30,7 @@ test("should give a few characters a fontFamily", async () => {
     });
 });
 
+test.tags("desktop");
 test("should change the font family inherited from a paragraph", async () => {
     await testEditor({
         contentBefore: `<p style="font-family: Arial, sans-serif;">ab[cde]fg</p>`,
@@ -37,6 +39,7 @@ test("should change the font family inherited from a paragraph", async () => {
     });
 });
 
+test.tags("desktop");
 test("should change the font family inherited from an ancestor block", async () => {
     await testEditor({
         contentBefore: `<div style="font-family: Arial, sans-serif;"><p>ab[cde]fg</p></div>`,
@@ -45,6 +48,7 @@ test("should change the font family inherited from an ancestor block", async () 
     });
 });
 
+test.tags("desktop");
 test("should not add a span for the font family already inherited", async () => {
     await testEditor({
         contentBefore: `<p style="font-family: Arial, sans-serif;">ab[cde]fg</p>`,
@@ -53,6 +57,7 @@ test("should not add a span for the font family already inherited", async () => 
     });
 });
 
+test.tags("desktop");
 test("should remove the fontFamily from a few characters (set default)", async () => {
     await testEditor({
         contentBefore: `<p><span style="font-family: testFont;">ab[cde]fg</span></p>`,
@@ -61,6 +66,7 @@ test("should remove the fontFamily from a few characters (set default)", async (
     });
 });
 
+test.tags("desktop");
 test("should remove the fontFamily from a few characters (remove format)", async () => {
     await testEditor({
         contentBefore: `<p><span style="font-family: testFont;">ab[cde]fg</span></p>`,
@@ -69,6 +75,7 @@ test("should remove the fontFamily from a few characters (remove format)", async
     });
 });
 
+test.tags("desktop");
 test("should give two paragraphs a fontFamily", async () => {
     await testEditor({
         contentBefore: "<p>[abc</p><p>def]</p>",
@@ -77,6 +84,7 @@ test("should give two paragraphs a fontFamily", async () => {
     });
 });
 
+test.tags("desktop");
 test("should remove the fontFamily from two paragraphs", async () => {
     await testEditor({
         contentBefore: `<p><span style="font-family: testFont;">[abc</span></p><p><span style="font-family: testFont;">def]</span></p>`,
@@ -85,6 +93,7 @@ test("should remove the fontFamily from two paragraphs", async () => {
     });
 });
 
+test.tags("desktop");
 test("should overide fontFamily on the selected characters", async () => {
     await testEditor({
         contentBefore: `<p><span style="font-family: a;">ab[cde]fg</span></p>`,
@@ -93,6 +102,7 @@ test("should overide fontFamily on the selected characters", async () => {
     });
 });
 
+test.tags("desktop");
 test("should change the font family of a few characters", async () => {
     const { el } = await setupEditor("<p>ab[cde]fg</p>");
     await expandToolbar();
@@ -106,6 +116,7 @@ test("should change the font family of a few characters", async () => {
         '<p>ab<span style="font-family: Arial, sans-serif;">[cde]</span>fg</p>'
     );
 });
+test.tags("desktop");
 test("should undo and redo the font family changes", async () => {
     const { editor, el } = await setupEditor("<p>ab[cde]fg</p>");
     await expandToolbar();
@@ -123,6 +134,7 @@ test("should undo and redo the font family changes", async () => {
     );
 });
 
+test.tags("desktop");
 test("should remove font family on the selected content using remove format", async () => {
     const { el } = await setupEditor(
         '<p>ab<span style="font-family: Arial, sans-serif;">[cde]</span>fg</p>'
@@ -135,6 +147,7 @@ test("should remove font family on the selected content using remove format", as
     expect(getContent(el)).toBe("<p>ab[cde]fg</p>");
 });
 
+test.tags("desktop");
 test("should remove font family on the selected content using Default font family option", async () => {
     const { el } = await setupEditor(
         '<p>ab<span style="font-family: Arial, sans-serif;">[cde]</span>fg</p>'
@@ -149,6 +162,7 @@ test("should remove font family on the selected content using Default font famil
     expect(getContent(el)).toBe("<p>ab[cde]fg</p>");
 });
 
+test.tags("desktop");
 test("should contain the 5 available font + default", async () => {
     await setupEditor("<p>ab[cde]fg</p>");
     await expandToolbar();
@@ -172,6 +186,7 @@ test("should contain the 5 available font + default", async () => {
     }
 });
 
+test.tags("desktop");
 test("font-family dropdown item should have corresponding font-family applied", async () => {
     await setupEditor("<p>ab[cde]fg</p>");
     await expandToolbar();
@@ -192,6 +207,7 @@ test("font-family dropdown item should have corresponding font-family applied", 
     }
 });
 
+test.tags("desktop");
 test("font-family should be preserved when replacing HTML element text", async () => {
     const { el, editor } = await setupEditor("<p>[test]</p>");
     await expandToolbar();

@@ -1,4 +1,4 @@
-import { animationFrame, expect, test } from "@odoo/hoot";
+import { animationFrame, describe, expect, test } from "@odoo/hoot";
 import { delay, click, queryOne } from "@odoo/hoot-dom";
 import {
     defineModels,
@@ -9,6 +9,8 @@ import {
     onRpc,
     patchWithCleanup,
 } from "@web/../tests/web_test_helpers";
+
+describe.current.tags("desktop");
 
 class Test extends models.Model {
     name = fields.Char();

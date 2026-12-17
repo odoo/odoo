@@ -1,5 +1,7 @@
-import { test } from "@odoo/hoot";
+import { describe, test } from "@odoo/hoot";
 import { testEditor } from "../_helpers/editor";
+
+describe.current.tags("desktop");
 
 test("should consider elements with same classes and styles in different orders as similar", async () => {
     await testEditor({

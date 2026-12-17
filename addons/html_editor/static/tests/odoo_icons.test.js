@@ -3,6 +3,8 @@ import { setupEditor, testEditor } from "./_helpers/editor";
 import { deleteBackward, deleteForward, insertText, undo } from "./_helpers/user_actions";
 import { getContent } from "./_helpers/selection";
 
+describe.current.tags("desktop");
+
 describe("parse/render", () => {
     test("should parse an oi icon", async () => {
         await testEditor({

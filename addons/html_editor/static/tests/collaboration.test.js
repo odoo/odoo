@@ -47,6 +47,8 @@ import {
 } from "./_helpers/user_actions";
 import { execCommand } from "./_helpers/userCommands";
 
+describe.current.tags("desktop");
+
 /**
  * @param {Editor} editor
  * @param {string} value

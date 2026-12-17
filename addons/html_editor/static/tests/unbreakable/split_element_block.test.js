@@ -1,7 +1,9 @@
-import { expect, test } from "@odoo/hoot";
+import { describe, expect, test } from "@odoo/hoot";
 import { setupEditor, testEditor } from "../_helpers/editor";
 import { splitBlock } from "../_helpers/user_actions";
 import { getContent } from "../_helpers/selection";
+
+describe.current.tags("desktop");
 
 test("should replace splitElementBlock with insertLineBreak (selection start)", async () => {
     await testEditor({

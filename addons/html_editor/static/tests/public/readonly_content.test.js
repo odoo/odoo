@@ -8,6 +8,8 @@ import { location } from "@web/core/browser/browser";
 import { base64Img } from "../_helpers/editor";
 import { expectElementCount } from "../_helpers/ui_expectations";
 
+describe.current.tags("desktop");
+
 setupInteractionWhiteList("html_editor.readonly_content");
 
 describe.current.tags("interaction_dev");
@@ -84,7 +86,6 @@ describe("copy", () => {
 });
 
 describe("image preview", () => {
-    test.tags("desktop");
     test("double-clicking a readonly image opens its preview", async () => {
         await startInteractions(`<div class="o_readonly"><img src="${base64Img}"></div>`);
         await mountWithCleanup(MainComponentsContainer);
@@ -94,7 +95,6 @@ describe("image preview", () => {
         expect(".o-FileViewer-viewImage").toHaveAttribute("data-src", image.src);
     });
 
-    test.tags("desktop");
     test("double-clicking an image of an embedded component only opens its preview in an editable part", async () => {
         await startInteractions(
             `<div class="o_readonly"><div data-embedded="toggle"><img src="${base64Img}"><div data-embedded-editable="content"><img src="${base64Img}"></div></div></div>`
@@ -111,7 +111,6 @@ describe("image preview", () => {
         expect(".o-FileViewer-viewImage").toHaveAttribute("data-src", image.src);
     });
 
-    test.tags("desktop");
     test("closes the preview when interactions stop", async () => {
         const { core } = await startInteractions(
             `<div class="o_readonly"><img src="${base64Img}"></div>`

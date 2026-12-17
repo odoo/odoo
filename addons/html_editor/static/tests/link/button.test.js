@@ -14,6 +14,8 @@ import { cleanLinkArtifacts, unformat } from "../_helpers/format";
 import { getContent, setSelection } from "../_helpers/selection";
 import { deleteBackward, insertText, undo } from "../_helpers/user_actions";
 
+describe.current.tags("desktop");
+
 describe("button style", () => {
     test("editable button should have cursor text", async () => {
         const { el } = await setupEditor(

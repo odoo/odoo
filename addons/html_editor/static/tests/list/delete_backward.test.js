@@ -3,6 +3,8 @@ import { testEditor } from "../_helpers/editor";
 import { unformat } from "../_helpers/format";
 import { deleteBackward } from "../_helpers/user_actions";
 
+describe.current.tags("desktop");
+
 describe("Selection collapsed", () => {
     // Note: All tests on ordered lists should be duplicated
     // with unordered lists and checklists, and vice versae.

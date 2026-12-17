@@ -14,6 +14,8 @@ import { getContent, getSelection, setSelection } from "./_helpers/selection";
 import { insertText } from "./_helpers/user_actions";
 import { TEST_PLUGINS } from "./_helpers/editor";
 
+describe.current.tags("desktop");
+
 /**
  * @typedef PeerPool
  * @property {Record<string, PeerTest>} peers

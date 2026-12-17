@@ -1,6 +1,7 @@
 import {
     animationFrame,
     click,
+    describe,
     expect,
     manuallyDispatchProgrammaticEvent,
     press,
@@ -20,6 +21,8 @@ import {
     undo,
 } from "./_helpers/user_actions";
 import { execCommand } from "./_helpers/userCommands";
+
+describe.current.tags("desktop");
 
 preloadBundle("web.assets_emoji");
 
@@ -231,7 +234,7 @@ test("toolbar should be closed when you open the emojipicker", async () => {
     await expectElementCount(".o-we-toolbar", 0);
 });
 
-test.tags("desktop", "iframe");
+test.tags("iframe");
 test("toolbar should be closed when you open the emojipicker (iframe)", async () => {
     const { editor, el } = await setupEditor(`<p class="test">Test</p><p>a[]</p>`, {
         props: { iframe: true },

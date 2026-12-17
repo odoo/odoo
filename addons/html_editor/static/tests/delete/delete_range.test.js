@@ -4,6 +4,8 @@ import { unformat } from "../_helpers/format";
 import { CORE_PLUGINS } from "@html_editor/plugin_sets";
 import { getContent, setSelection } from "../_helpers/selection";
 
+describe.current.tags("desktop");
+
 async function testCoreEditor(testConfig) {
     return testEditor({ ...testConfig, config: { basePlugins: CORE_PLUGINS } });
 }

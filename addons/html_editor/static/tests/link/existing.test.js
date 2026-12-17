@@ -1,10 +1,12 @@
-import { expect, test } from "@odoo/hoot";
+import { describe, expect, test } from "@odoo/hoot";
 import { click, waitFor } from "@odoo/hoot-dom";
 import { contains } from "@web/../tests/web_test_helpers";
 import { setupEditor, testEditor } from "../_helpers/editor";
 import { cleanLinkArtifacts } from "../_helpers/format";
 import { getContent } from "../_helpers/selection";
 import { deleteBackward, insertText } from "../_helpers/user_actions";
+
+describe.current.tags("desktop");
 
 test("should parse correctly a span inside a Link", async () => {
     await testEditor({

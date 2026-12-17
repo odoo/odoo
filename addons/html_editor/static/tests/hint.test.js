@@ -1,4 +1,4 @@
-import { expect, test } from "@odoo/hoot";
+import { describe, expect, test } from "@odoo/hoot";
 import { advanceTime, animationFrame, tick } from "@odoo/hoot-mock";
 import { pointerDown, waitFor } from "@odoo/hoot-dom";
 import { setupEditor } from "./_helpers/editor";
@@ -10,6 +10,8 @@ import {
     setSelection,
 } from "./_helpers/selection";
 import { insertText, simulateArrowKeyPress } from "./_helpers/user_actions";
+
+describe.current.tags("desktop");
 
 test("hints are removed when editor is destroyed", async () => {
     const { el, editor } = await setupEditor("<p>[]</p>", {});

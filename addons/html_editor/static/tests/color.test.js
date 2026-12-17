@@ -17,6 +17,7 @@ import { closestElement } from "@html_editor/utils/dom_traversal";
 const redToBlueGradient = "linear-gradient(rgb(255, 0, 0), rgb(0, 0, 255))";
 const greenToBlueGradient = "linear-gradient(rgb(0, 255, 0), rgb(0, 0, 255))";
 
+test.tags("desktop");
 test("should apply a color to a slice of text in a span in a font", async () => {
     await testEditor({
         contentBefore: '<p>a<font class="a">b<span class="b">c[def]g</span>h</font>i</p>',
@@ -26,6 +27,7 @@ test("should apply a color to a slice of text in a span in a font", async () => 
     });
 });
 
+test.tags("desktop");
 test("should apply a color to the qweb tag (1)", async () => {
     await testEditor({
         contentBefore: `<div><p t-out="'Test'" contenteditable="false">Test</p></div>`,
@@ -38,6 +40,7 @@ test("should apply a color to the qweb tag (1)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should apply a color to the qweb tag (2)", async () => {
     await testEditor({
         contentBefore: `<div><p t-field="record.display_name" contenteditable="false">Test</p></div>`,
@@ -50,6 +53,7 @@ test("should apply a color to the qweb tag (2)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should apply a background color to a slice of text in a span in a font", async () => {
     await testEditor({
         contentBefore: '<p>a<font class="a">b<span class="b">c[def]g</span>h</font>i</p>',
@@ -89,6 +93,7 @@ test("should get ready to type without color after removing format on a collapse
     );
 });
 
+test.tags("desktop");
 test("should get ready to type without format after removing format on a collapsed selection", async () => {
     const { el, editor } = await setupEditor(
         '<p>ab<strong><font style="color: rgb(255, 0, 0);">cd[]ef</font></strong>gh</p>'
@@ -103,6 +108,7 @@ test("should get ready to type without format after removing format on a collaps
     );
 });
 
+test.tags("desktop");
 test("should get ready to type without color after removing format when cursor is at the end of block", async () => {
     const { el, editor } = await setupEditor(
         '<p><font style="color: rgb(255, 0, 0);">abc[]</font></p>'
@@ -113,6 +119,7 @@ test("should get ready to type without color after removing format when cursor i
     expect(getContent(el)).toBe('<p><font style="color: rgb(255, 0, 0);">abc</font>x[]</p>');
 });
 
+test.tags("desktop");
 test("should get ready to type without color and background color after removing format on a collapsed selection", async () => {
     const { el, editor } = await setupEditor(
         '<p>ab<font style="color: rgb(255, 0, 0); background-color: rgb(0, 255, 0);">cd[]ef</font>gh</p>'
@@ -127,6 +134,7 @@ test("should get ready to type without color and background color after removing
     );
 });
 
+test.tags("desktop");
 test("should get ready to type without color after removing format on empty colored paragraph", async () => {
     const { el, editor } = await setupEditor(
         '<p><font style="color: rgb(255, 0, 0);">a[]</font></p>'
@@ -140,6 +148,7 @@ test("should get ready to type without color after removing format on empty colo
     expect(getContent(el)).toBe("<p>x[]</p>");
 });
 
+test.tags("desktop");
 test("should get ready to type without color after removing format on empty background colored paragraph", async () => {
     const { el, editor } = await setupEditor(
         '<p><font style="background-color: rgb(255, 0, 0);">a[]</font></p>'
@@ -153,6 +162,7 @@ test("should get ready to type without color after removing format on empty back
     expect(getContent(el)).toBe("<p>x[]</p>");
 });
 
+test.tags("desktop");
 test("should get ready to type without color after removing format on empty colored and background colored paragraph", async () => {
     const { el, editor } = await setupEditor(
         '<p><font style="color: rgb(255, 0, 0); background-color: rgb(229, 255, 0);">a[]</font></p>'
@@ -166,6 +176,7 @@ test("should get ready to type without color after removing format on empty colo
     expect(getContent(el)).toBe("<p>x[]</p>");
 });
 
+test.tags("desktop");
 test("removeFormat should not remove color when typing after a cursor movement (2)", async () => {
     const { el, editor } = await setupEditor(
         '<p><font style="color: rgb(255, 0, 0);">a[]b</font></p>'
@@ -178,6 +189,7 @@ test("removeFormat should not remove color when typing after a cursor movement (
     expect(getContent(el)).toBe('<p><font style="color: rgb(255, 0, 0);">abx[]</font></p>');
 });
 
+test.tags("desktop");
 test("removeFormat should not remove color when typing after a cursor movement", async () => {
     const { el, editor } = await setupEditor(
         '<p><font style="color: rgb(255, 0, 0);">a[]b</font></p>'
@@ -189,6 +201,7 @@ test("removeFormat should not remove color when typing after a cursor movement",
     expect(getContent(el)).toBe('<p><font style="color: rgb(255, 0, 0);">abx[]</font></p>');
 });
 
+test.tags("desktop");
 test("reset caret color to default when format is removed with a collapsed cursor", async () => {
     defineStyle(`
         :root {
@@ -206,6 +219,7 @@ test("reset caret color to default when format is removed with a collapsed curso
     expect(closestElement(selection.anchorNode)).toHaveStyle("caret-color: rgb(255, 0, 0)");
 });
 
+test.tags("desktop");
 test("caret color should be preserved when deleting a colored text", async () => {
     const { editor, el } = await setupEditor(
         '<p><font style="color: rgb(255, 0, 0);">ab[]</font></p>'
@@ -224,6 +238,7 @@ test("caret color should be preserved when deleting a colored text", async () =>
     expect(closestElement(selection.anchorNode)).toHaveStyle("caret-color: rgb(255, 0, 0)");
 });
 
+test.tags("desktop");
 test("caret color should be preserved when deleting a colored text (2)", async () => {
     const { editor, el } = await setupEditor(
         '<p><font style="color: rgb(255, 0, 0);">ab</font><font style="color: rgb(255, 255, 0);">cd[]</font></p>'
@@ -242,6 +257,7 @@ test("caret color should be preserved when deleting a colored text (2)", async (
     expect(closestElement(selection.anchorNode)).toHaveStyle("caret-color: rgb(255, 255, 0)");
 });
 
+test.tags("desktop");
 test("caret color should be set to normal when remove format", async () => {
     defineStyle(`
         :root {
@@ -264,6 +280,7 @@ test("caret color should be set to normal when remove format", async () => {
     expect(closestElement(selection.anchorNode)).toHaveStyle("caret-color: rgb(0, 0, 0)");
 });
 
+test.tags("desktop");
 test("caret color should be preserved when deleting a text colored with a class", async () => {
     defineStyle(`
         :root {
@@ -293,6 +310,7 @@ test("collapsed remove-format defers color removal when the color is on an ances
     );
 });
 
+test.tags("desktop");
 test("should not wrap br in font tag in non-empty block", async () => {
     await testEditor({
         contentBefore: "<p>[abc<br>def]</p>",
@@ -302,6 +320,7 @@ test("should not wrap br in font tag in non-empty block", async () => {
     });
 });
 
+test.tags("desktop");
 test("should apply a color on empty selection", async () => {
     await testEditor({
         contentBefore: "<p>[<br></p><p><br></p><p>]<br></p>",
@@ -317,6 +336,7 @@ test("should apply a color on empty selection", async () => {
     });
 });
 
+test.tags("desktop");
 test("should apply a background color on empty selection", async () => {
     await testEditor({
         contentBefore: "<p>[<br></p><p><br></p><p>]<br></p>",
@@ -332,6 +352,7 @@ test("should apply a background color on empty selection", async () => {
     });
 });
 
+test.tags("desktop");
 test("should not merge line on background color change", async () => {
     await testEditor({
         contentBefore: "<p><strong>[abcd</strong><br><strong>efghi]</strong></p>",
@@ -342,6 +363,7 @@ test("should not merge line on background color change", async () => {
     });
 });
 
+test.tags("desktop");
 test("should not merge line on color change", async () => {
     await testEditor({
         contentBefore: "<p><strong>[abcd</strong><br><strong>efghi]</strong></p>",
@@ -352,6 +374,7 @@ test("should not merge line on color change", async () => {
     });
 });
 
+test.tags("desktop");
 test("should not apply color on an uneditable element", async () => {
     await testEditor({
         contentBefore: '<p>[a</p><p contenteditable="false">b</p><p>c]</p>',
@@ -364,6 +387,7 @@ test("should not apply color on an uneditable element", async () => {
     });
 });
 
+test.tags("desktop");
 test("should apply color with default text color on block when applying background color", async () => {
     const defaultTextColor = "color: rgb(1, 10, 100);";
     const styleContent = `* {${defaultTextColor}}`;
@@ -385,6 +409,7 @@ test("should apply color with default text color on block when applying backgrou
     });
 });
 
+test.tags("desktop");
 test("should remove color from block when removing background color", async () => {
     const defaultTextColor = "color: rgb(1, 10, 100);";
     const styleContent = `* {${defaultTextColor}}`;
@@ -406,6 +431,7 @@ test("should remove color from block when removing background color", async () =
     });
 });
 
+test.tags("desktop");
 test("should not apply background color on an uneditable selected cell in a table", async () => {
     const defaultTextColor = "color: rgb(1, 10, 100);";
     const styleContent = `* {${defaultTextColor};}`;
@@ -429,6 +455,7 @@ test("should not apply background color on an uneditable selected cell in a tabl
     });
 });
 
+test.tags("desktop");
 test("should not apply font tag to t nodes (protects if else nodes separation)", async () => {
     await testEditor({
         contentBefore: unformat(`[
@@ -460,6 +487,7 @@ test("should not apply font tag to t nodes (protects if else nodes separation)",
     });
 });
 
+test.tags("desktop");
 test("should remove font tag after removing font color (1)", async () => {
     await testEditor({
         contentBefore: '<p><font style="color: rgb(255, 0, 0);">[abcabc]</font></p>',
@@ -468,6 +496,7 @@ test("should remove font tag after removing font color (1)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should remove font tag after removing font color (2)", async () => {
     await testEditor({
         contentBefore: '<p><font class="text-400">[abcabc]</font></p>',
@@ -476,6 +505,7 @@ test("should remove font tag after removing font color (2)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should remove font tag after removing background color applied as style (1)", async () => {
     await testEditor({
         contentBefore: '<p><font style="background-color: rgb(255, 0, 0);">[abcabc]</font></p>',
@@ -484,6 +514,7 @@ test("should remove font tag after removing background color applied as style (1
     });
 });
 
+test.tags("desktop");
 test("should remove font tag after removing background color applied as style (2)", async () => {
     await testEditor({
         contentBefore: '<p><font class="bg-200">[abcabc]</font></p>',
@@ -492,6 +523,7 @@ test("should remove font tag after removing background color applied as style (2
     });
 });
 
+test.tags("desktop");
 test("should remove font tag if font-color and background-color both are removed one by one (1)", async () => {
     await testEditor({
         contentBefore: '<p><font style="color: rgb(255, 0, 0);" class="bg-200">[abcabc]</font></p>',
@@ -503,6 +535,7 @@ test("should remove font tag if font-color and background-color both are removed
     });
 });
 
+test.tags("desktop");
 test("should remove font tag if font-color and background-color both are removed one by one (2)", async () => {
     await testEditor({
         contentBefore:
@@ -515,6 +548,7 @@ test("should remove font tag if font-color and background-color both are removed
     });
 });
 
+test.tags("desktop");
 test("should preserve color tag when removing font color if it has other styles", async () => {
     await testEditor({
         contentBefore:
@@ -524,6 +558,7 @@ test("should preserve color tag when removing font color if it has other styles"
     });
 });
 
+test.tags("desktop");
 test("should apply a color to a slice of text containing a span", async () => {
     await testEditor({
         contentBefore: '<p>a[b<span class="a">c</span>d]e</p>',
@@ -533,6 +568,7 @@ test("should apply a color to a slice of text containing a span", async () => {
     });
 });
 
+test.tags("desktop");
 test("should apply background color to a list of 3 items with font size", async () => {
     await testEditor({
         contentBefore:
@@ -582,6 +618,7 @@ test("should apply background color to a list of 3 items with font size", async 
     });
 });
 
+test.tags("desktop");
 test("should apply background color to a list of 3 links", async () => {
     await testEditor({
         contentBefore:
@@ -630,6 +667,7 @@ test("should apply background color to a list of 3 links", async () => {
     });
 });
 
+test.tags("desktop");
 test("should distribute color to texts and to button separately", async () => {
     await testEditor({
         contentBefore: '<p>a[b<a href="#" class="btn">c</a>d]e</p>',
@@ -641,6 +679,7 @@ test("should distribute color to texts and to button separately", async () => {
     });
 });
 
+test.tags("desktop");
 test("should apply text color whithout interrupting gradient background color on selected text", async () => {
     await testEditor({
         contentBefore:
@@ -650,6 +689,7 @@ test("should apply text color whithout interrupting gradient background color on
             '<p><font style="background-image: linear-gradient(135deg, rgb(214, 255, 127) 0%, rgb(0, 179, 204) 100%);">ab<font style="color: rgb(255, 0, 0);">[ca]</font>bc</font></p>',
     });
 });
+test.tags("desktop");
 test("should apply text color whithout interrupting gradient background color on fully selected gradient", async () => {
     await testEditor({
         contentBefore:
@@ -659,6 +699,7 @@ test("should apply text color whithout interrupting gradient background color on
             '<p><font style="background-image: linear-gradient(135deg, rgb(214, 255, 127) 0%, rgb(0, 179, 204) 100%);"><font style="color: rgb(255, 0, 0);">[abcde]</font></font></p>',
     });
 });
+test.tags("desktop");
 test("should apply background color whithout interrupting gradient text color on selected text", async () => {
     await testEditor({
         contentBefore:
@@ -668,6 +709,7 @@ test("should apply background color whithout interrupting gradient text color on
             '<p><font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(214, 255, 127) 0%, rgb(0, 179, 204) 100%);">ab<font style="background-color: rgb(255, 0, 0);">[ca]</font>bc</font></p>',
     });
 });
+test.tags("desktop");
 test("should apply background color whithout interrupting gradient text color on fully selected gradient", async () => {
     await testEditor({
         contentBefore:
@@ -677,6 +719,7 @@ test("should apply background color whithout interrupting gradient text color on
             '<p><font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(214, 255, 127) 0%, rgb(0, 179, 204) 100%);"><font style="background-color: rgb(255, 0, 0);">[abcde]</font></font></p>',
     });
 });
+test.tags("desktop");
 test("should apply background color whithout interrupting gradient background color on selected text", async () => {
     await testEditor({
         contentBefore:
@@ -686,6 +729,7 @@ test("should apply background color whithout interrupting gradient background co
             '<p><font style="background-image: linear-gradient(135deg, rgb(214, 255, 127) 0%, rgb(0, 179, 204) 100%);">ab<font style="background-color: rgb(255, 0, 0);">[ca]</font>bc</font></p>',
     });
 });
+test.tags("desktop");
 test("should apply text color whithout interrupting gradient text color on selected text", async () => {
     await testEditor({
         contentBefore:
@@ -695,6 +739,7 @@ test("should apply text color whithout interrupting gradient text color on selec
             '<p><font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(214, 255, 127) 0%, rgb(0, 179, 204) 100%);">ab<font style="-webkit-text-fill-color: rgb(255, 0, 0); color: rgb(255, 0, 0);">[ca]</font>bc</font></p>',
     });
 });
+test.tags("desktop");
 test("should break gradient color on selected text", async () => {
     await testEditor({
         contentBefore:
@@ -709,6 +754,7 @@ test("should break gradient color on selected text", async () => {
             '<font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(214, 255, 127) 0%, rgb(0, 179, 204) 100%);">bc</font></p>',
     });
 });
+test.tags("desktop");
 test("should apply gradient color when a when background color is applied on span", async () => {
     await testEditor({
         contentBefore: '<p><span style="background-color: rgb(255, 0, 0)">ab[ca]bc</span></p>',
@@ -720,6 +766,7 @@ test("should apply gradient color when a when background color is applied on spa
             '<p><span style="background-color: rgb(255, 0, 0)">ab<font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(255, 174, 127) 0%, rgb(109, 204, 0) 100%);">[ca]</font>bc</span></p>',
     });
 });
+test.tags("desktop");
 test("should apply a gradient color to a slice of text in a span", async () => {
     await testEditor({
         contentBefore: '<p><span class="a">ab[ca]bc</span></p>',
@@ -731,6 +778,7 @@ test("should apply a gradient color to a slice of text in a span", async () => {
             '<p><span class="a">ab<font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(255, 174, 127) 0%, rgb(109, 204, 0) 100%);">[ca]</font>bc</span></p>',
     });
 });
+test.tags("desktop");
 test("should applied background color to slice of text in a span without interrupting gradient background color", async () => {
     await testEditor({
         contentBefore:
@@ -740,6 +788,7 @@ test("should applied background color to slice of text in a span without interru
             '<p><font style="background-image: linear-gradient(135deg, rgb(214, 255, 127) 0%, rgb(0, 179, 204) 100%);"><span class="a">ab<font style="background-color: rgb(255, 0, 0);">[ca]</font>bc</span></font></p>',
     });
 });
+test.tags("desktop");
 test("should not break a gradient and apply gradient background color to a slice of text within a span", async () => {
     await testEditor({
         contentBefore:
@@ -752,6 +801,7 @@ test("should not break a gradient and apply gradient background color to a slice
             '<p><font style="background-image: linear-gradient(135deg, rgb(214, 255, 127) 0%, rgb(0, 179, 204) 100%);"><span class="a">ab<font style="background-color: rgb(255, 0, 0);"><font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(255, 174, 127) 0%, rgb(109, 204, 0) 100%);">[ca]</font></font>bc</span></font></p>',
     });
 });
+test.tags("desktop");
 test("should apply gradient color on selected text", async () => {
     await testEditor({
         contentBefore: '<div style="background-image:none"><p>[ab<strong>cd</strong>ef]</p></div>',
@@ -763,6 +813,7 @@ test("should apply gradient color on selected text", async () => {
             '<div style="background-image:none"><p><font style="background-color: transparent; background-image: linear-gradient(135deg, rgb(255, 174, 127) 0%, rgb(109, 204, 0) 100%);">[ab<strong>cd</strong>ef]</font></p></div>',
     });
 });
+test.tags("desktop");
 test("should apply gradient text color on selected text", async () => {
     await testEditor({
         contentBefore: '<div style="background-image:none"><p>[ab<strong>cd</strong>ef]</p></div>',
@@ -774,6 +825,7 @@ test("should apply gradient text color on selected text", async () => {
             '<div style="background-image:none"><p><font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(255, 174, 127) 0%, rgb(109, 204, 0) 100%);">[ab<strong>cd</strong>ef]</font></p></div>',
     });
 });
+test.tags("desktop");
 test("should remove text gradient and apply new text color if gradient is fully selected (1)", async () => {
     await testEditor({
         contentBefore:
@@ -782,6 +834,7 @@ test("should remove text gradient and apply new text color if gradient is fully 
         contentAfter: '<p><font style="color: rgb(255, 0, 0);">[abcd]</font></p>',
     });
 });
+test.tags("desktop");
 test("should remove text gradient and apply new text color if gradient is fully selected (2)", async () => {
     await testEditor({
         contentBefore:
@@ -790,6 +843,7 @@ test("should remove text gradient and apply new text color if gradient is fully 
         contentAfter: '<p><font class="text-o-color-1">[abcd]</font></p>',
     });
 });
+test.tags("desktop");
 test("should remove background gradient and apply new background color if gradient is fully selected", async () => {
     await testEditor({
         contentBefore:
@@ -798,6 +852,7 @@ test("should remove background gradient and apply new background color if gradie
         contentAfter: '<p><font style="background-color: rgb(255, 0, 0);">[abcd]</font></p>',
     });
 });
+test.tags("desktop");
 test("should merge adjacent font with the same text color when mutations common root is <font>", async () => {
     // This test should not execute clean for save as the bug will no longer exists
     const { el, editor } = await setupEditor(
@@ -808,6 +863,7 @@ test("should merge adjacent font with the same text color when mutations common 
     expect(getContent(el)).toBe(expected);
 });
 
+test.tags("desktop");
 test("should keep font element on top of underline/strike (1)", async () => {
     await testEditor({
         contentBefore: "<p><u>[abc]</u></p>",
@@ -820,6 +876,7 @@ test("should keep font element on top of underline/strike (1)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should keep font element on top of underline/strike (2)", async () => {
     await testEditor({
         contentBefore: "<p><u><s>[abc]</s></u></p>",
@@ -832,6 +889,7 @@ test("should keep font element on top of underline/strike (2)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should keep font element on top of underline/strike (3)", async () => {
     await testEditor({
         contentBefore: "<p><u><s>[a]bc</s></u></p>",
@@ -840,6 +898,7 @@ test("should keep font element on top of underline/strike (3)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should keep font element on top of underline/strike (4)", async () => {
     await testEditor({
         contentBefore: "<p><u><s><a>[a]</a>bc</s></u></p>",
@@ -849,6 +908,7 @@ test("should keep font element on top of underline/strike (4)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should keep font element on top of underline/strike (5)", async () => {
     await testEditor({
         contentBefore: "<p><u><a><s>[a]bc</s></a></u></p>",
@@ -858,6 +918,7 @@ test("should keep font element on top of underline/strike (5)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should keep font element on top of underline/strike (6)", async () => {
     await testEditor({
         contentBefore: "<p><s><u><a>a[b</a></u></s>c]</p>",
@@ -867,6 +928,7 @@ test("should keep font element on top of underline/strike (6)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should keep font element on top of underline/strike (7)", async () => {
     await testEditor({
         contentBefore: "<p><s><u><a>[ab</a></u>c]d</s></p>",
@@ -876,6 +938,7 @@ test("should keep font element on top of underline/strike (7)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should keep font element on top of underline/strike (8)", async () => {
     await testEditor({
         contentBefore: unformat(`
@@ -903,6 +966,7 @@ test("should keep font element on top of underline/strike (8)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should keep font element on top of underline/strike (9)", async () => {
     await testEditor({
         contentBefore: unformat(`
@@ -934,6 +998,7 @@ test("should keep font element on top of underline/strike (9)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should keep font element on top of underline/strike (10)", async () => {
     await testEditor({
         contentBefore: unformat(`
@@ -966,6 +1031,7 @@ test("should keep font element on top of underline/strike (10)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should keep font element on top of underline/strike (11)", async () => {
     await testEditor({
         contentBefore: unformat(`
@@ -990,6 +1056,7 @@ test("should keep font element on top of underline/strike (11)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should keep font element on top of underline/strike (12)", async () => {
     await testEditor({
         contentBefore: unformat(`
@@ -1010,6 +1077,7 @@ test("should keep font element on top of underline/strike (12)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should keep font element on top of underline/strike (13)", async () => {
     await testEditor({
         contentBefore: unformat(`
@@ -1038,6 +1106,7 @@ test("should keep font element on top of underline/strike (13)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should keep font element on top of underline/strike (14)", async () => {
     await testEditor({
         contentBefore: unformat(`
@@ -1060,6 +1129,7 @@ test("should keep font element on top of underline/strike (14)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should keep font element on top of underline/strike (15)", async () => {
     await testEditor({
         contentBefore: unformat(`
@@ -1080,6 +1150,7 @@ test("should keep font element on top of underline/strike (15)", async () => {
     });
 });
 
+test.tags("desktop");
 test("should not apply color on an invisible text node", async () => {
     await testEditor({
         contentBefore: `
@@ -1094,6 +1165,7 @@ test("should not apply color on an invisible text node", async () => {
     });
 });
 
+describe.tags("desktop");
 describe("colorElement", () => {
     test("should apply o_cc1 class to the element when a color wasn't defined", async () => {
         await testEditor({
@@ -1371,6 +1443,7 @@ describe("colorElement", () => {
     });
 });
 
+test.tags("desktop");
 test("should not split unsplittable element when applying color (1)", async () => {
     await testEditor({
         contentBefore: '<div style="color: rgb(255, 0, 0);"><p>[test]</p></div>',
@@ -1379,6 +1452,7 @@ test("should not split unsplittable element when applying color (1)", async () =
             '<div style="color: rgb(255, 0, 0);"><p><font style="color: rgb(0, 0, 255);">[test]</font></p></div>',
     });
 });
+test.tags("desktop");
 test("should not split unsplittable element when applying color (2)", async () => {
     await testEditor({
         contentBefore: '<div style="color: rgb(255, 0, 0);"><p>t[es]t</p></div>',
@@ -1387,6 +1461,7 @@ test("should not split unsplittable element when applying color (2)", async () =
             '<div style="color: rgb(255, 0, 0);"><p>t<font style="color: rgb(0, 0, 255);">[es]</font>t</p></div>',
     });
 });
+test.tags("desktop");
 test("should not split unsplittable element when applying color (3)", async () => {
     await testEditor({
         contentBefore: '<p><a href="#">[a]bc</a></p>',
@@ -1395,6 +1470,7 @@ test("should not split unsplittable element when applying color (3)", async () =
     });
 });
 
+test.tags("desktop");
 test("should be able to apply color on icon along with text", async () => {
     await testEditor({
         contentBefore:
@@ -1407,6 +1483,7 @@ test("should be able to apply color on icon along with text", async () => {
     });
 });
 
+test.tags("desktop");
 test("should be able to change color of an icon", async () => {
     await testEditor({
         contentBefore:
@@ -1419,6 +1496,7 @@ test("should be able to change color of an icon", async () => {
     });
 });
 
+test.tags("desktop");
 test("should be able to remove color of an icon", async () => {
     await testEditor({
         contentBefore:
@@ -1430,6 +1508,7 @@ test("should be able to remove color of an icon", async () => {
     });
 });
 
+test.tags("desktop");
 test("doesn't change the color of the whole section when there's an icon next to the selection", async () => {
     await testEditor({
         contentBefore: `
@@ -1451,6 +1530,7 @@ test("doesn't change the color of the whole section when there's an icon next to
     });
 });
 
+test.tags("desktop");
 test("should remove remove color from `td`", async () => {
     await testEditor({
         contentBefore: unformat(`
@@ -1471,6 +1551,7 @@ test("should remove remove color from `td`", async () => {
     });
 });
 
+test.tags("desktop");
 test("should not remove template coded style on a link", async () => {
     await testEditor({
         contentBefore: '<p><a href="#" class="text-muted">[a]</a></p>',
@@ -1479,6 +1560,7 @@ test("should not remove template coded style on a link", async () => {
     });
 });
 
+test.tags("desktop");
 test("should be able to add style on a link with template coded style", async () => {
     await testEditor({
         contentBefore: '<p><a href="#" class="text-muted">[a]</a></p>',
@@ -1488,6 +1570,7 @@ test("should be able to add style on a link with template coded style", async ()
     });
 });
 
+test.tags("desktop");
 test("should be able to remove editor-added style on a link with template coded style", async () => {
     await testEditor({
         contentBefore:
@@ -1497,6 +1580,7 @@ test("should be able to remove editor-added style on a link with template coded 
     });
 });
 
+test.tags("desktop");
 test("Should properly apply color when selection on feff", async () => {
     const { el, editor } = await setupEditor(
         unformat(`
@@ -1538,6 +1622,7 @@ test("Should properly apply color when selection on feff", async () => {
     expect(getComputedStyle(a).color).toBe("rgb(255, 0, 0)");
 });
 
+test.tags("desktop");
 test("should change text color for text with color and background gradient", async () => {
     await testEditor({
         contentBefore: `<p><font style="color: rgb(255, 0, 0);">this <font style="background-image: ${redToBlueGradient};">is a [tes]t</font> line</font></p>`,
@@ -1546,6 +1631,7 @@ test("should change text color for text with color and background gradient", asy
     });
 });
 
+test.tags("desktop");
 test("should not apply color to selection placeholder nodes", async () => {
     const { el, editor } = await setupEditor(
         unformat(`
@@ -1589,6 +1675,7 @@ test("should not apply color to selection placeholder nodes", async () => {
     );
 });
 
+test.tags("desktop");
 test("should only target fully selected nodes when applying color", async () => {
     await testEditor({
         contentBefore: "<p><b>a[b</b>c]d</p>",

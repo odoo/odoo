@@ -1,9 +1,11 @@
-import { expect, test } from "@odoo/hoot";
+import { describe, expect, test } from "@odoo/hoot";
 import { setupEditor, testEditor } from "./_helpers/editor";
 import { unformat } from "./_helpers/format";
 import { Plugin } from "@html_editor/plugin";
 import { selectElements } from "@html_editor/utils/dom_traversal";
 import { getContent } from "./_helpers/selection";
+
+describe.current.tags("desktop");
 
 test("should remove empty class attribute", async () => {
     // content after is compared after cleaning up DOM

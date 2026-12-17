@@ -22,6 +22,7 @@ function availableCommands(menu) {
     return queryAllAttributes("span div.user-select-none", "name", { root: menu });
 }
 
+test.tags("desktop");
 test("should only display the table ui menu if the table isContentEditable=true", async () => {
     const { el } = await setupEditor(`
         <table><tbody><tr>
@@ -62,6 +63,7 @@ test("should display the table ui menu only if hover on first row/col", async ()
     await waitForNone(".o-we-table-menu");
 });
 
+test.tags("desktop");
 test("should not display the table ui menu when one or more cells are selected", async () => {
     const { el } = await setupEditor(`
         <table>
@@ -150,6 +152,7 @@ test("should display row and column menus when focusing any table cell on mobile
     }
 });
 
+test.tags("desktop");
 test("should not display the table ui menu if the table element isContentEditable=false", async () => {
     const { el } = await setupEditor(`
         <table contenteditable="false"><tbody><tr>
@@ -162,6 +165,7 @@ test("should not display the table ui menu if the table element isContentEditabl
     await expectElementCount(".o-we-table-menu", 0);
 });
 
+test.tags("desktop");
 test("should not display the table ui menu if we leave the editor content", async () => {
     const { el } = await setupEditor(`
         <table><tbody><tr>
@@ -178,6 +182,7 @@ test("should not display the table ui menu if we leave the editor content", asyn
     await expectElementCount(".o-we-table-menu", 0);
 });
 
+test.tags("desktop");
 test("should display the table ui menu when hovering on TH", async () => {
     const { el } = await setupEditor(`
         <table><tbody><tr>
@@ -343,6 +348,7 @@ test("should not allow key events during resize", async () => {
     expect(el).toHaveClass("o_col_resize");
 });
 
+test.tags("desktop");
 test("should show the table UI menus when hovering a list inside a table cell", async () => {
     const { el } = await setupEditor(`
         <table>
@@ -363,6 +369,7 @@ test("should show the table UI menus when hovering a list inside a table cell", 
     await expectElementCount(".o-we-table-menu", 2);
 });
 
+test.tags("desktop");
 test("list of table commands in first column", async () => {
     const { el } = await setupEditor(`
         <p><br></p>
@@ -394,6 +401,7 @@ test("list of table commands in first column", async () => {
     ]);
 });
 
+test.tags("desktop");
 test("list of table commands in second column", async () => {
     const { el } = await setupEditor(`
         <table>
@@ -419,6 +427,7 @@ test("list of table commands in second column", async () => {
     ]);
 });
 
+test.tags("desktop");
 test("list of table commands in last column", async () => {
     const { el } = await setupEditor(`
         <table>
@@ -444,6 +453,7 @@ test("list of table commands in last column", async () => {
     ]);
 });
 
+test.tags("desktop");
 test("list of commands updates when hovering different table columns", async () => {
     const { el } = await setupEditor(`
         <p><br></p>
@@ -511,6 +521,7 @@ test("list of commands updates when hovering different table columns", async () 
     ]);
 });
 
+test.tags("desktop");
 test("list of table commands in first row", async () => {
     const { el } = await setupEditor(`
         <table>
@@ -546,6 +557,7 @@ test("list of table commands in first row", async () => {
     ]);
 });
 
+test.tags("desktop");
 test("list of table commands in first row if it's table header (TH)", async () => {
     const { el } = await setupEditor(`
         <table>
@@ -577,6 +589,7 @@ test("list of table commands in first row if it's table header (TH)", async () =
     ]);
 });
 
+test.tags("desktop");
 test("list of table commands in second row", async () => {
     const { el } = await setupEditor(`
         <table>
@@ -605,6 +618,7 @@ test("list of table commands in second row", async () => {
     ]);
 });
 
+test.tags("desktop");
 test("list of table commands in last row", async () => {
     const { el } = await setupEditor(`
         <table>
@@ -633,6 +647,7 @@ test("list of table commands in last row", async () => {
     ]);
 });
 
+test.tags("desktop");
 test("list of commands updates when hovering different table rows", async () => {
     const { el } = await setupEditor(`
         <table>
@@ -705,6 +720,7 @@ test("list of commands updates when hovering different table rows", async () => 
     ]);
 });
 
+test.tags("desktop");
 test("open/close table menu", async () => {
     const { el } = await setupEditor(`
         <table>
@@ -737,6 +753,7 @@ test("open/close table menu", async () => {
     expect(".dropdown-menu").toHaveCount(0);
 });
 
+test.tags("desktop");
 test("clear content is hidden in row menu when row has no content", async () => {
     const { el } = await setupEditor(`
         <table>
@@ -767,6 +784,7 @@ test("clear content is hidden in row menu when row has no content", async () => 
     ]);
 });
 
+test.tags("desktop");
 test("clear content is hidden in column menu when column has no content", async () => {
     const { el } = await setupEditor(`
         <table>
@@ -795,6 +813,7 @@ test("clear content is hidden in column menu when column has no content", async 
     ]);
 });
 
+test.tags("desktop");
 test("basic delete column operation", async () => {
     const { el, editor } = await setupEditor(
         unformat(`
@@ -844,6 +863,7 @@ test("basic delete column operation", async () => {
     );
 });
 
+test.tags("desktop");
 test("basic clear column content operation", async () => {
     const { el, editor } = await setupEditor(
         unformat(`
@@ -893,6 +913,7 @@ test("basic clear column content operation", async () => {
     );
 });
 
+test.tags("desktop");
 test("basic delete row operation", async () => {
     const { el, editor } = await setupEditor(
         unformat(`
@@ -941,6 +962,7 @@ test("basic delete row operation", async () => {
     );
 });
 
+test.tags("desktop");
 test("basic clear row content operation", async () => {
     const { el, editor } = await setupEditor(
         unformat(`
@@ -990,6 +1012,7 @@ test("basic clear row content operation", async () => {
     );
 });
 
+test.tags("desktop");
 test("insert column left operation", async () => {
     const { el, editor } = await setupEditor(
         unformat(`
@@ -1046,6 +1069,7 @@ test("insert column left operation", async () => {
     );
 });
 
+test.tags("desktop");
 test("editable should be focused after delete operation", async () => {
     const { el } = await setupEditor(
         unformat(`
@@ -1082,6 +1106,7 @@ test("editable should be focused after delete operation", async () => {
     expect(document.activeElement).toBe(el);
 });
 
+test.tags("desktop");
 test("insert column right operation", async () => {
     const { el, editor } = await setupEditor(
         unformat(`
@@ -1138,6 +1163,7 @@ test("insert column right operation", async () => {
     );
 });
 
+test.tags("desktop");
 test("insert column at the start of a merge column", async () => {
     const { el } = await setupEditor(
         unformat(`
@@ -1181,6 +1207,7 @@ test("insert column at the start of a merge column", async () => {
     );
 });
 
+test.tags("desktop");
 test("insert column in the middle of a a merged column", async () => {
     const { el } = await setupEditor(
         unformat(`
@@ -1223,6 +1250,7 @@ test("insert column in the middle of a a merged column", async () => {
     );
 });
 
+test.tags("desktop");
 test("insert column at the end of a merged column below", async () => {
     const { el } = await setupEditor(
         unformat(`
@@ -1266,6 +1294,7 @@ test("insert column at the end of a merged column below", async () => {
     );
 });
 
+test.tags("desktop");
 test("insert column right operation when table header exists", async () => {
     const { el } = await setupEditor(
         unformat(`
@@ -1309,6 +1338,7 @@ test("insert column right operation when table header exists", async () => {
     );
 });
 
+test.tags("desktop");
 test("insert row above operation", async () => {
     const { el, editor } = await setupEditor(
         unformat(`
@@ -1367,6 +1397,7 @@ test("insert row above operation", async () => {
     );
 });
 
+test.tags("desktop");
 test("insert row above operation should not retain height and width styles", async () => {
     const { el } = await setupEditor(
         unformat(`
@@ -1412,6 +1443,7 @@ test("insert row above operation should not retain height and width styles", asy
     );
 });
 
+test.tags("desktop");
 test("insert row below operation", async () => {
     const { el, editor } = await setupEditor(
         unformat(`
@@ -1470,6 +1502,7 @@ test("insert row below operation", async () => {
     );
 });
 
+test.tags("desktop");
 test("insert row above the rowspan cell", async () => {
     const { el } = await setupEditor(
         unformat(`
@@ -1518,6 +1551,7 @@ test("insert row above the rowspan cell", async () => {
     );
 });
 
+test.tags("desktop");
 test("insert row in the middle of a rowspan cell", async () => {
     const { el } = await setupEditor(
         unformat(`
@@ -1565,6 +1599,7 @@ test("insert row in the middle of a rowspan cell", async () => {
     );
 });
 
+test.tags("desktop");
 test("insert row at the end of a rowspan cell", async () => {
     const { el } = await setupEditor(
         unformat(`
@@ -1613,6 +1648,7 @@ test("insert row at the end of a rowspan cell", async () => {
     );
 });
 
+test.tags("desktop");
 test("move column left operation", async () => {
     const { el, editor } = await setupEditor(
         unformat(`
@@ -1661,6 +1697,7 @@ test("move column left operation", async () => {
     );
 });
 
+test.tags("desktop");
 test("move column right operation", async () => {
     const { el, editor } = await setupEditor(
         unformat(`
@@ -1709,6 +1746,7 @@ test("move column right operation", async () => {
     );
 });
 
+test.tags("desktop");
 test("disables move column left/right when current or adjacent columns are affected by colspan", async () => {
     const { el } = await setupEditor(
         unformat(`
@@ -1774,6 +1812,7 @@ test("disables move column left/right when current or adjacent columns are affec
     expect("div[name='move_left']").toHaveClass("disabled");
 });
 
+test.tags("desktop");
 test("move row above operation", async () => {
     const { el, editor } = await setupEditor(
         unformat(`
@@ -1822,6 +1861,7 @@ test("move row above operation", async () => {
     );
 });
 
+test.tags("desktop");
 test("move second row to top when first row is header row", async () => {
     const { el } = await setupEditor(
         unformat(`
@@ -1857,6 +1897,7 @@ test("move second row to top when first row is header row", async () => {
     );
 });
 
+test.tags("desktop");
 test("move row below operation", async () => {
     const { el, editor } = await setupEditor(
         unformat(`
@@ -1905,6 +1946,7 @@ test("move row below operation", async () => {
     );
 });
 
+test.tags("desktop");
 test("disables row move up or down when affected by rowspan in current or adjacent rows", async () => {
     const { el } = await setupEditor(
         unformat(`
@@ -1957,6 +1999,7 @@ test("disables row move up or down when affected by rowspan in current or adjace
     expect("div[name='move_up']").toHaveClass("disabled");
 });
 
+test.tags("desktop");
 test("move header row below operation", async () => {
     const { el } = await setupEditor(
         unformat(`
@@ -1992,6 +2035,7 @@ test("move header row below operation", async () => {
     );
 });
 
+test.tags("desktop");
 test("should revert a converted header row back to normal after undo", async () => {
     const { el, editor } = await setupEditor(
         unformat(`
@@ -2043,6 +2087,7 @@ test("should revert a converted header row back to normal after undo", async () 
     );
 });
 
+test.tags("desktop");
 test("preserve table rows width on move row below operation", async () => {
     const { el } = await setupEditor(
         unformat(`
@@ -2088,6 +2133,7 @@ test("preserve table rows width on move row below operation", async () => {
     );
 });
 
+test.tags("desktop");
 test("applies alternating row colors when 'Insert Alternate Colors' option is clicked", async () => {
     const { el } = await setupEditor(
         unformat(`
@@ -2135,6 +2181,7 @@ test("applies alternating row colors when 'Insert Alternate Colors' option is cl
     expect(getComputedStyle(cells[3]).backgroundColor).toBe(secondRowCellColor);
 });
 
+test.tags("desktop");
 test("removes alternating row colors when 'Clear Alternate Colors' option is clicked", async () => {
     const { el } = await setupEditor(
         unformat(`

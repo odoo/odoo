@@ -1,4 +1,4 @@
-import { expect, test } from "@odoo/hoot";
+import { describe, expect, test } from "@odoo/hoot";
 import { setupEditor, testEditor } from "../_helpers/editor";
 import { unformat } from "../_helpers/format";
 import { setSelection, setContent, getContent } from "../_helpers/selection";
@@ -17,6 +17,8 @@ import {
     NATIVE_MUTATION_TYPES,
 } from "@html_editor/core/dom_observer_plugin";
 import { SelectionPlaceholderPlugin } from "@html_editor/main/selection_placeholder_plugin";
+
+describe.current.tags("desktop");
 
 test("should ignore protected elements children mutations (true)", async () => {
     await testEditor({

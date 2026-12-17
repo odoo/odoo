@@ -1,7 +1,9 @@
-import { test, expect } from "@odoo/hoot";
+import { describe, test, expect } from "@odoo/hoot";
 import { animationFrame, click, queryAll } from "@odoo/hoot-dom";
 import { ColorPicker } from "@html_editor/components/color_picker/color_picker";
 import { mountWithCleanup } from "@web/../tests/web_test_helpers";
+
+describe.current.tags("desktop");
 
 test("custom gradient must be defined", async () => {
     await mountWithCleanup(ColorPicker, {
@@ -38,7 +40,6 @@ async function openCustomGradient(type) {
     }
 }
 
-test.tags("desktop");
 test("gradient type and size buttons specify aria-pressed", async () => {
     await openCustomGradient("Radial");
     expect(".o_type_row button:contains('Radial')").toHaveAttribute("aria-pressed", "true");
@@ -51,7 +52,6 @@ test("gradient type and size buttons specify aria-pressed", async () => {
     expect(".o_radial_size_row button[aria-pressed='true']").toHaveCount(1);
 });
 
-test.tags("desktop");
 test("radial size buttons specify aria-label", async () => {
     await openCustomGradient("Radial");
     for (const button of queryAll(".o_radial_size_row button")) {
@@ -60,7 +60,6 @@ test("radial size buttons specify aria-label", async () => {
     expect(".o_radial_size_row button").toHaveCount(4);
 });
 
-test.tags("desktop");
 test("radial size buttons have decorative images", async () => {
     await openCustomGradient("Radial");
     expect(".o_radial_size_row button img").toHaveCount(4);

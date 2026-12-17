@@ -2,6 +2,8 @@ import { describe, test, tick } from "@odoo/hoot";
 import { testEditor } from "../_helpers/editor";
 import { unformat } from "../_helpers/format";
 
+describe.current.tags("desktop");
+
 const splitBlockSegments = async (editor) => {
     editor.shared.split.splitBlockSegments();
     editor.shared.history.commit();

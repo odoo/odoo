@@ -10,6 +10,8 @@ import { expectElementCount } from "../_helpers/ui_expectations";
 import { FONT_SIZE_CLASSES } from "@html_editor/utils/formatting";
 import { insertText } from "../_helpers/user_actions";
 
+describe.current.tags("desktop");
+
 test("should do nothing if no format is set", async () => {
     await testEditor({
         contentBefore: "<div>ab[cd]ef</div>",

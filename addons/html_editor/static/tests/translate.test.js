@@ -20,6 +20,7 @@ const translateDropdownFromToolbar = async () => {
     await contains(".lang:contains('French (BE) / Français (BE)')").click();
 };
 
+test.tags("desktop");
 test("ChatGPT dialog opens in translate mode when clicked on translate button in toolbar", async () => {
     await setupEditor("<p>te[s]t</p>", {
         config: { includePlugins: [TranslatePlugin] },
@@ -64,36 +65,42 @@ test("ChatGPT dialog opens in translate mode when clicked on translate dropdown 
     await waitFor(translateDialogHeaderSelector);
 });
 
+test.tags("desktop");
 test("Translate should be disabled if selection spans across non editable content or unsplittable (1)", async () => {
     await setupEditor("<div>[ab]</div>");
     await expandToolbar();
     expect(".o-we-toolbar .btn[name='translate']").not.toHaveAttribute("disabled");
 });
 
+test.tags("desktop");
 test("Translate should be disabled if selection spans across non editable content or unsplittable (2)", async () => {
     await setupEditor("<div>a[b</div><div>c]d</div>");
     await expandToolbar();
     expect(".o-we-toolbar .btn[name='translate']").not.toHaveAttribute("disabled");
 });
 
+test.tags("desktop");
 test("Translate should be disabled if selection spans across non editable content or unsplittable (4)", async () => {
     await setupEditor('<div class="oe_unbreakable">a[b</div><div>c]d</div>');
     await expandToolbar();
     expect(".o-we-toolbar .btn[name='translate']").toHaveAttribute("disabled");
 });
 
+test.tags("desktop");
 test("Translate should be disabled if selection spans across non editable content or unsplittable (5)", async () => {
     await setupEditor('<div>a[b</div><div>c]d</div><div class="oe_unbreakable">e</div>');
     await expandToolbar();
     expect(".o-we-toolbar .btn[name='translate']").not.toHaveAttribute("disabled");
 });
 
+test.tags("desktop");
 test("Translate should be disabled if selection spans across non editable content or unsplittable (6)", async () => {
     await setupEditor('<div>a[b</div><div>cd</div><div class="oe_unbreakable">e]</div>');
     await expandToolbar();
     expect(".o-we-toolbar .btn[name='translate']").toHaveAttribute("disabled");
 });
 
+test.tags("desktop");
 test("text should align to the start for RTL language", async () => {
     loadLanguages.installedLanguages = false;
     onRpc("res.lang", "get_installed", () => [
@@ -152,6 +159,7 @@ test("insert the response from Google translate", async () => {
     expect(getContent(el)).toBe(`<p>Bonjour[]</p>`);
 });
 
+test.tags("desktop");
 test("insert the response from ChatGPT translate in debug mode", async () => {
     loadLanguages.installedLanguages = false;
     serverState.debug = "1";
@@ -202,6 +210,7 @@ test("insert the response from ChatGPT translate in debug mode", async () => {
     expect(getContent(el)).toBe(`<p>GPT's Bonjour[]</p>`);
 });
 
+test.tags("desktop");
 test("Translate dropdown should have the default language at top", async () => {
     loadLanguages.installedLanguages = false;
     const languages = [
@@ -228,6 +237,7 @@ test("Translate dropdown should have the default language at top", async () => {
     loadLanguages.installedLanguages = false;
 });
 
+test.tags("desktop");
 test("press escape to close translate dialog", async () => {
     await setupEditor("<p>[test]</p>", {
         config: { includePlugins: [TranslatePlugin] },

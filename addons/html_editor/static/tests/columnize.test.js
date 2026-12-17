@@ -8,6 +8,8 @@ import { execCommand } from "./_helpers/userCommands";
 import { nodeSize } from "@html_editor/utils/position";
 import { unformat } from "./_helpers/format";
 
+describe.current.tags("desktop");
+
 function columnsContainer(contents) {
     return `<div class="container o_text_columns o-contenteditable-false"><div class="row">${contents}</div></div>`;
 }

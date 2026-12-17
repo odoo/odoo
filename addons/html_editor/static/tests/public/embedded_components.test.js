@@ -9,6 +9,8 @@ import { patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { EmbeddedWrapperMixin, embedding } from "@html_editor/../tests/_helpers/embedded_component";
 import { getEditableDescendants } from "@html_editor/others/embedded_component_utils";
 
+describe.current.tags("desktop");
+
 setupInteractionWhiteList("html_editor.embedded_component");
 
 describe.current.tags("interaction_dev");

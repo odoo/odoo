@@ -1,5 +1,5 @@
 import { testEditor } from "../_helpers/editor";
-import { test } from "@odoo/hoot";
+import { describe, test } from "@odoo/hoot";
 import {
     setFontSize,
     setFontSizeClassName,
@@ -10,6 +10,8 @@ import {
 import { execCommand } from "../_helpers/userCommands";
 import { unformat } from "../_helpers/format";
 import { nodeSize } from "@html_editor/utils/position";
+
+describe.current.tags("desktop");
 
 test.tags("font-dependent");
 test("should apply font-size to completely selected list item (1)", async () => {
@@ -390,7 +392,6 @@ test("should remove font-size and its classes from partially selected list item 
     });
 });
 
-test.tags("desktop");
 test("should properly pad list from header block", async () => {
     await testEditor({
         contentBefore: `<h4><span class="display-1-fs">[awdawd]</span></h4>`,
