@@ -2011,7 +2011,7 @@ describe("links", () => {
         );
     });
 
-    test.skip("should share text typed after a link inserted by another peer", async () => {
+    test("should share text typed after a link inserted by another peer", async () => {
         const peerInfos = await setupMultiEditor({
             peerIds: ["c1", "c2"],
             contentBefore: `<p>a[c1}{c1]b</p><p>[c2}{c2]c</p>`,
