@@ -6,7 +6,7 @@
         snippet_name.f="s_events"
         snippet_classes="'s_event_upcoming_snippet %s' % snippet_extra_classes"
         main_page_url.f="/event"
-        custom_template_data.f='{"events_event_time_active":true, "events_event_location_active":true}'
+        custom_template_data.f='{"events_event_time_active":true, "events_event_location_active":true, "events_event_status_active":true}'
         snippet_title.f="Upcoming Events"
         snippet_description.f="Explore what’s happening next and join the moments that matter.">
         <t t-out="0"/>
@@ -65,6 +65,13 @@
     </t>
 </template>
 
+<!-- Helper for the registration status. `record` is set by caller -->
+<template id="s_events_registration_status" name="Event Registration Status">
+    <t t-if="record.event_registrations_sold_out">Sold Out</t>
+    <t t-elif="not record.event_registrations_started">Registrations not yet open</t>
+    <t t-else="">Registrations Closed</t>
+</template>
+
 <!-- Multi record templates-->
 <!-- Picture Layout -->
 <template id="dynamic_filter_template_event_event_picture" name="Picture Layout" priority="5"
@@ -73,6 +80,7 @@
         data-column-classes="col-12 col-sm-6 col-lg-4">
     <div t-foreach="records" t-as="data" class="s_events_event w-100">
         <t t-set="record" t-value="data['_record']._set_tz_context()"/>
+        <t t-set="registrations_open" t-value="is_sample or record.event_registrations_open"/>
         <a class="s_events_event_cover position-relative d-flex align-items-center rounded overflow-hidden text-decoration-none ratio ratio-1x1"
            t-att-href="data['call_to_action_url']">
             <t t-call="website.record_cover"
@@ -94,6 +102,9 @@
                     </span>
                     <div class="d-flex justify-content-center" t-if="events_event_location_active" t-field="record.address_id" t-options="{'widget': 'contact', 'fields': ['city'], 'no_marker': 'true'}"/>
                 </time>
+                <span t-if="events_event_status_active and not registrations_open" class="position-absolute bottom-0 start-0 px-3 py-2 w-100 text-bg-light small">
+                    <t t-call="website_event.s_events_registration_status"/>
+                </span>
             </div>
         </a>
     </div>
@@ -104,6 +115,7 @@
         data-column-classes="col-12 col-sm-6 col-lg-4 col-xxl-3">
     <t t-foreach="records" t-as="data">
         <t t-set="record" t-value="data['_record']._set_tz_context()"/>
+        <t t-set="registrations_open" t-value="is_sample or record.event_registrations_open"/>
         <a t-att-href="data['call_to_action_url']" class="s_events_event card h-100 text-decoration-none">
             <div class="s_events_event_cover">
                 <t t-call="website.record_cover"
@@ -117,6 +129,9 @@
                         <span t-field="record.date_begin" t-options="{'format': 'dd', 'tz_name': record.date_tz}"
                             class="s_events_event_day fw-light lh-1"/>
                     </div>
+                    <span t-if="events_event_status_active and not registrations_open" class="position-absolute bottom-0 start-0 px-3 py-2 w-100 text-bg-light small">
+                        <t t-call="website_event.s_events_registration_status"/>
+                    </span>
                 </t>
             </div>
             <div class="card-body d-flex flex-column gap-2 justify-content-between">
@@ -143,6 +158,7 @@
     <t t-if="len(records)">
         <t t-set="data" t-value="records[0]"/>
         <t t-set="record" t-value="data['_record']"/>
+        <t t-set="registrations_open" t-value="is_sample or record.event_registrations_open"/>
         <t t-set="bg" t-value="record._get_background()"/>
         <div t-if="is_sample" class="position-absolute bottom-0 end-0 px-4 py-2 text-bg-info rounded-pill">Sample</div>
         <t t-set="is_unpublished" t-value="not is_sample and not record.website_published"/>
@@ -154,6 +170,9 @@
                     <div class="py-lg-5">
                         <h2 t-field="record.name"/>
                         <p class="lead" t-field="record.subtitle"/>
+                        <span t-if="events_event_status_active and not registrations_open" class="d-inline-block o_cc o_cc1 border rounded-pill px-3 py-1 small fw-bold">
+                            <t t-call="website_event.s_events_registration_status"/>
+                        </span>
                     </div>
                     <div class="o_cc o_cc5 position-lg-absolute top-100 start-50 w-100 d-flex flex-wrap gap-4 w-xl-75 mt-3 mt-lg-0 mx-0 px-4 py-4 py-lg-3 rounded">
                         <div t-if="events_event_time_active" class="me-lg-5 order-1 order-lg-0">
@@ -173,10 +192,16 @@
                         <div class="d-flex flex-wrap align-items-center justify-content-lg-end w-100 w-lg-auto ms-lg-auto order-0">
                             <p class="h4-fs mb-0 me-3" t-out="record.date_begin" t-options="{'widget': 'datetime', 'date_only': 'true', 'format': 'long', 'tz_name': record.date_tz}"/>
                             <div class="d-none d-lg-block ps-3 border-start">
-                                <a t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']" class="btn btn-primary">Register</a>
+                                <a t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']" class="btn btn-primary">
+                                    <t t-if="registrations_open">Register</t>
+                                    <t t-else="">Event Info</t>
+                                </a>
                             </div>
                         </div>
-                        <a t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']" class="d-lg-none btn btn-primary w-100 mt-3 order-1">Register</a>
+                        <a t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']" class="d-lg-none btn btn-primary w-100 mt-3 order-1">
+                            <t t-if="registrations_open">Register</t>
+                            <t t-else="">Event Info</t>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -190,6 +215,7 @@
     <t t-if="len(records)">
         <t t-set="data" t-value="records[0]"/>
         <t t-set="record" t-value="data['_record']"/>
+        <t t-set="registrations_open" t-value="is_sample or record.event_registrations_open"/>
         <t t-set="bg" t-value="record._get_background()"/>
         <div t-if="is_sample" class="position-absolute bottom-0 end-0 px-4 py-2 text-bg-info rounded-pill">Sample</div>
         <t t-set="is_unpublished" t-value="not is_sample and not record.website_published"/>
@@ -202,6 +228,9 @@
                         <div class="flex-grow-1 order-1 order-lg-0">
                             <h2 t-field="record.name"/>
                             <p class="lead" t-field="record.subtitle"/>
+                            <span t-if="events_event_status_active and not registrations_open" class="d-inline-block o_cc o_cc1 border rounded-pill px-3 py-1 small fw-bold">
+                                <t t-call="website_event.s_events_registration_status"/>
+                            </span>
                         </div>
                         <p class="h3-fs text-end">
                             <span class="" t-out="record.date_begin" t-options="{'widget': 'datetime', 'date_only': 'true', 'format': 'long', 'tz_name': record.date_tz}"/>
@@ -210,7 +239,10 @@
                     </div>
                     <div class="d-flex flex-column flex-md-row align-items-md-center gap-3 gap-md-5">
                         <div class="flex-grow-1 order-1 order-md-0">
-                            <a t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']" class="btn btn-lg btn-primary w-100 w-lg-auto text-nowrap">Register Now</a>
+                            <a t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']" class="btn btn-lg btn-primary w-100 w-lg-auto text-nowrap">
+                                <t t-if="registrations_open">Register Now</t>
+                                <t t-else="">Event Info</t>
+                            </a>
                         </div>
                         <div t-if="events_event_location_active" class="d-flex align-items-center fs-5">
                             <i class="oi me-2" data-icon="location_on" role="img" aria-hidden="true"/>
@@ -229,6 +261,7 @@
     <t t-if="len(records)">
         <t t-set="data" t-value="records[0]"/>
         <t t-set="record" t-value="data['_record']"/>
+        <t t-set="registrations_open" t-value="is_sample or record.event_registrations_open"/>
         <t t-set="bg" t-value="record._get_background()"/>
         <div t-if="is_sample" class="position-absolute bottom-0 end-0 px-4 py-2 text-bg-info rounded-pill">Sample</div>
         <t t-set="is_unpublished" t-value="not is_sample and not record.website_published"/>
@@ -240,6 +273,9 @@
                     <div>
                         <h2 t-field="record.name"/>
                         <p class="lead" t-field="record.subtitle"/>
+                        <span t-if="events_event_status_active and not registrations_open" class="d-inline-block o_cc o_cc1 border rounded-pill px-3 py-1 small fw-bold">
+                            <t t-call="website_event.s_events_registration_status"/>
+                        </span>
                     </div>
                     <div class="s_card card o_cc o_cc1 w-100 w-md-auto border-0 shadow" data-snippet="s_card" data-name="Card" data-vxml="001">
                         <div class="card-body p-4">
@@ -256,7 +292,10 @@
                                     <span t-field="record.address_id" t-options="{'widget': 'contact', 'fields': ['city'], 'no_marker': 'true', 'null_text': 'Online event'}"/>
                                 </div>
                             </div>
-                            <a t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']" class="btn btn-primary w-100"><t t-out="cta_btn_text">Register<i class="oi ms-2" data-icon="east" role="img" aria-hidden="true"/></t></a>
+                            <a t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']" class="btn btn-primary w-100">
+                                <t t-if="registrations_open" t-out="cta_btn_text">Register<i class="oi ms-2" data-icon="east" role="img" aria-hidden="true"/></t>
+                                <t t-else="">Event Info<i class="oi ms-2" data-icon="east" role="img" aria-hidden="true"/></t>
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -270,6 +309,7 @@
     <t t-if="len(records)">
         <t t-set="data" t-value="records[0]"/>
         <t t-set="record" t-value="data['_record']"/>
+        <t t-set="registrations_open" t-value="is_sample or record.event_registrations_open"/>
         <div t-if="is_sample" class="position-absolute bottom-0 end-0 px-4 py-2 text-bg-info rounded-pill">Sample</div>
         <t t-set="is_unpublished" t-value="not is_sample and not record.website_published"/>
         <div class="position-relative" t-att-data-publish="is_unpublished and 'off' or 'on'">
@@ -288,7 +328,11 @@
                                 - <span t-out="record.date_begin" t-options="{'widget': 'datetime', 'time_only': 'true', 'hide_seconds': 'true', 'tz_name': record.date_tz}"/>
                             </span>
                         </span>
-                        <span class="text-primary text-nowrap">Register Now <i class="oi" data-icon="east" role="img" aria-hidden="true"/></span>
+                        <span class="text-primary text-nowrap">
+                            <t t-if="registrations_open">Register Now</t>
+                            <t t-else="">Event Info</t>
+                            <i class="oi" data-icon="east" role="img" aria-hidden="true"/>
+                        </span>
                     </span>
                 </a>
             </div>
@@ -301,6 +345,7 @@
     <t t-if="len(records)">
         <t t-set="data" t-value="records[0]"/>
         <t t-set="record" t-value="data['_record']"/>
+        <t t-set="registrations_open" t-value="is_sample or record.event_registrations_open"/>
         <div t-if="is_sample" class="position-absolute bottom-0 end-0 px-4 py-2 text-bg-info rounded-pill">Sample</div>
         <t t-set="is_unpublished" t-value="not is_sample and not record.website_published"/>
         <div class="position-relative" t-att-data-publish="is_unpublished and 'off' or 'on'">
@@ -309,7 +354,16 @@
                 <div class="col-12 col-lg-6 d-flex d-lg-block flex-column align-content-center align-items-start order-2 order-lg-1">
                     <h2 t-field="record.name"/>
                     <p class="lead" t-field="record.subtitle"/>
-                    <a class="btn btn-primary w-100 w-sm-auto mt-4 mt-lg-0 order-last order-lg-auto" t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']">Register Now <i class="oi" data-icon="east" role="img" aria-hidden="true"/></a>
+                    <div t-if="events_event_status_active and not registrations_open" class="mb-3">
+                        <span class="d-inline-block o_cc o_cc1 border rounded-pill px-3 py-1 small fw-bold">
+                            <t t-call="website_event.s_events_registration_status"/>
+                        </span>
+                    </div>
+                    <a class="btn btn-primary w-100 w-sm-auto mt-4 mt-lg-0 order-last order-lg-auto" t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']">
+                        <t t-if="registrations_open">Register Now</t>
+                        <t t-else="">Event Info</t>
+                        <i class="oi" data-icon="east" role="img" aria-hidden="true"/>
+                    </a>
                     <div class="d-flex flex-wrap mt-lg-5">
                         <div class="me-5 mb-3">
                             <p class="text-muted">Date</p>
