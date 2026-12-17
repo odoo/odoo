@@ -7,6 +7,7 @@ from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 
 from odoo.addons.website.tools import MockRequest
+from odoo.addons.website_sale_collect.controllers.delivery import InStoreDelivery
 from odoo.addons.website_sale_collect.tests.common import ClickAndCollectCommon
 from odoo.addons.website_sale.controllers.delivery import Delivery
 
@@ -44,6 +45,20 @@ class TestSaleOrder(ClickAndCollectCommon):
         warehouse_2 = self._create_warehouse()
         so = self._create_in_store_delivery_order(pickup_location_data={'id': warehouse_2.id})
         self.assertEqual(so.warehouse_id, warehouse_2)
+
+    def test_selecting_store_converts_delivery_price_to_order_currency(self):
+        self.in_store_dm.product_id.list_price = 5.0
+        currency = self.setup_other_currency('GBP', rates=[('2000-01-01', 2.0)])
+        so = self._create_in_store_delivery_order(
+            partner_id=self.env.user.partner_id.id,
+            pricelist_id=self._create_pricelist(currency_id=currency.id).id,
+            carrier_id=False,
+        )
+        with MockRequest(self.env, website=self.website, sale_order_id=so.id):
+            InStoreDelivery().shop_set_click_and_collect_location(
+                json.dumps({'id': self.warehouse.id})
+            )
+        self.assertEqual(so.order_line.filtered('is_delivery').price_unit, 10.0)
 
     def test_setting_pickup_location_assigns_correct_fiscal_position(self):
         fp_us = self.env['account.fiscal.position'].create({

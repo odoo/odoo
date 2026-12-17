@@ -16,7 +16,8 @@ class InStoreDelivery(Delivery):
             order_sudo = request.website.sale_get_order(force_create=True)
             in_store_dm = request.website.sudo().in_store_dm_id
             if order_sudo.carrier_id.delivery_type != 'in_store':
-                order_sudo.set_delivery_line(in_store_dm, in_store_dm.product_id.list_price)
+                rate = in_store_dm.rate_shipment(order_sudo)
+                order_sudo.set_delivery_line(in_store_dm, rate['price'])
         return super().website_sale_get_pickup_locations(zip_code, **kwargs)
 
     @route('/shop/set_click_and_collect_location', type='json', auth='public', website=True)
@@ -32,7 +33,8 @@ class InStoreDelivery(Delivery):
         order_sudo = request.website.sale_get_order()
         if order_sudo.carrier_id.delivery_type != 'in_store':
             in_store_dm = request.website.sudo().in_store_dm_id
-            order_sudo.set_delivery_line(in_store_dm, in_store_dm.product_id.list_price)
+            rate = in_store_dm.rate_shipment(order_sudo)
+            order_sudo.set_delivery_line(in_store_dm, rate['price'])
         order_sudo._set_pickup_location(pickup_location_data)
 
     @classmethod

@@ -120,10 +120,12 @@ class DeliveryCarrier(models.Model):
 
         return sorted(pickup_locations, key=lambda k: k['distance'])
 
-    def in_store_rate_shipment(self, *_args):
+    def in_store_rate_shipment(self, order):
         return {
             'success': True,
-            'price': self.product_id.list_price,
+            'price': self._compute_currency(
+                order, self.product_id.list_price, 'company_to_pricelist'
+            ),
             'error_message': False,
             'warning_message': False,
         }
