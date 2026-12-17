@@ -13,6 +13,9 @@
                 }"
             />
         </xpath>
+        <xpath expr="//BuilderRow[@id=&quot;'header_banner_opt'&quot;]" position="before">
+            <t t-call="website_sale.ShowEmptyOption"/>
+        </xpath>
     </t>
 
 </templates>

@@ -93,6 +93,9 @@
     "post_init_hook": "_post_init_hook",
     "uninstall_hook": "uninstall_hook",
     "assets": {
+        "web._assets_primary_variables": [
+            "website_sale/static/src/scss/primary_variables.scss",
+        ],
         "web.assets_frontend": [
             "website_sale/static/src/interactions/**/*",
             "website_sale/static/src/snippets/**/*.js",
