@@ -1199,6 +1199,19 @@ class AccountJournal(models.Model):
             })
         return action_vals
 
+    def action_create_manual_bank_account(self):
+        """ Opens the appropriate bank/credit card account setup wizard for this journal. """
+        self.ensure_one()
+        assert self.type in ('bank', 'credit')
+        if self.type == 'bank':
+            view, name = 'account.setup_bank_account_wizard', _('Setup Bank Account')
+        else:
+            view, name = 'account.setup_credit_card_account_wizard', _('Setup Credit Card Account')
+        return self.env['res.company'].with_context(
+            default_linked_journal_id=self.id,
+            journal_type=self.type,
+        )._get_setup_bank_account_wizard_action(view, name)
+
     # -------------------------------------------------------------------------
     # REPORTING METHODS
     # -------------------------------------------------------------------------

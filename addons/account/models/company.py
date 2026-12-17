@@ -52,6 +52,12 @@ PEPPOL_LIST = PEPPOL_DEFAULT_COUNTRIES + [
     'TF', 'TR', 'VA', 'WF', 'YT'
 ]
 
+# List of countries where an e-invoicing app other than Peppol is supported by Odoo
+E_INVOICING_APP_COUNTRIES = [
+    'AR', 'AU', 'BR', 'CL', 'CO', 'CI', 'DO', 'EC', 'EG', 'GT', 'IN', 'ID', 'JP', 'JO', 'KE',
+    'MY', 'MX', 'NZ', 'PK', 'PE', 'SA', 'SG', 'TW', 'AE', 'UY', 'VN', 'XI'
+]
+
 STORNO_MANDATORY_COUNTRIES = {'BA', 'CN', 'CZ', 'HR', 'PL', 'RO', 'RS', 'RU', 'SI', 'SK', 'UA'}
 STORNO_OPTIONAL_COUNTRIES = {'AT', 'CH', 'DE', 'IT', 'MK'}
 
@@ -930,13 +936,13 @@ class ResCompany(models.Model):
         return companies
 
     @api.model
-    def setting_init_bank_account_action(self):
-        """ Called by the 'Bank Accounts' button of the setup bar or from the Financial configuration menu."""
-        view_id = self.env.ref('account.setup_bank_account_wizard').id
+    def _get_setup_bank_account_wizard_action(self, view, name):
+        """ Returns the bank account configuration wizard using the supplied view and name """
+        view_id = self.env.ref(view).id
         context = {'dialog_size': 'medium', **self.env.context}
         return {
             'type': 'ir.actions.act_window',
-            'name': _('Setup Bank Account'),
+            'name': name,
             'res_model': 'account.setup.bank.manual.config',
             'target': 'new',
             'view_mode': 'form',
@@ -945,19 +951,14 @@ class ResCompany(models.Model):
         }
 
     @api.model
+    def setting_init_bank_account_action(self):
+        """ Called by the 'Bank Accounts' button of the setup bar or from the Financial configuration menu."""
+        return self._get_setup_bank_account_wizard_action('account.setup_bank_account_wizard', _('Setup Bank Account'))
+
+    @api.model
     def setting_init_credit_card_account_action(self):
         """ Called by the Financial configuration menu 'Add a credit card account' """
-        view_id = self.env.ref('account.setup_credit_card_account_wizard').id
-        context = {'dialog_size': 'medium', **self.env.context}
-        return {
-            'type': 'ir.actions.act_window',
-            'name': _('Setup Credit Card Account'),
-            'res_model': 'account.setup.bank.manual.config',
-            'target': 'new',
-            'view_mode': 'form',
-            'views': [[view_id, 'form']],
-            'context': context,
-        }
+        return self._get_setup_bank_account_wizard_action('account.setup_credit_card_account_wizard', _('Setup Credit Card Account'))
 
     @api.model
     def _get_default_opening_move_values(self):
