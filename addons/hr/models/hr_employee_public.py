@@ -69,7 +69,7 @@ class HrEmployeePublic(models.Model):
     # hr.employee.public specific fields
     child_ids = fields.One2many('hr.employee.public', 'parent_id', string='Direct subordinates', readonly=True)
     child_count = fields.Integer(compute='_compute_child_count')
-    subordinate_ids = fields.One2many(related='employee_id.subordinate_ids', compute_sudo=True)
+    subordinate_ids = fields.One2many('hr.employee.public', string='Subordinates', compute='_compute_subordinate_ids')
     is_subordinate = fields.Boolean(related='employee_id.is_subordinate')
     child_all_count = fields.Integer(compute='_compute_child_all_count')
     department_color = fields.Integer(compute='_compute_department_color')
@@ -146,6 +146,12 @@ class HrEmployeePublic(models.Model):
 
     def _compute_country_code(self):
         self._compute_from_employee('country_code')
+
+    @api.depends('employee_id.subordinate_ids')
+    def _compute_subordinate_ids(self):
+        # Public records: most users cannot read hr.employee, so the ORM would filter them all out.
+        for employee in self:
+            employee.subordinate_ids = self.browse(employee.employee_id.sudo().subordinate_ids.ids)
 
     def _compute_child_all_count(self):
         self._compute_from_employee('child_all_count')
