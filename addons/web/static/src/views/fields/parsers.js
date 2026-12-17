@@ -145,8 +145,7 @@ export function parseFloat(value, { allowOperation = false, digits } = {}) {
 }
 
 /**
- * Try to extract a float time from a string.
- * The float time can have two formats: float or integer:integer.
+ * Try to extract a float duration from a string.
  *
  * It also supports duration formulas, e.g. "=1h+30m-15m*2" to set an absolute
  * value, or "+=30m" / "-=1h+15m" to increment/decrement the current value of
@@ -180,7 +179,7 @@ export function parseFloatTime(value, unit = "hours") {
     if (value.startsWith("=")) {
         return evaluateDurationFormula(value.substring(1));
     }
-    let duration = parseDuration(value, unit);
+    const duration = parseDuration(value, unit);
 
     if (unit === "hours") {
         return duration.hours + duration.minutes / 60 + duration.seconds / 3600;
@@ -323,8 +322,8 @@ registry
     .category("parsers")
     .add("date", parseDate)
     .add("datetime", parseDateTime)
+    .add("duration", parseFloatTime)
     .add("float", parseFloat)
-    .add("float_time", parseFloatTime)
     .add("integer", parseInteger)
     .add("many2one_reference", parseInteger)
     .add("monetary", parseFloat)

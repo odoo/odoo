@@ -77,7 +77,7 @@
                                         <field name="sequence" widget="handle"/>
                                         <field name="name"/>
                                         <field name="slide_category" invisible="slide_category == 'category'"/>
-                                        <field name="completion_time" invisible="slide_category == 'category'" string="Duration" widget="float_time"/>
+                                        <field name="completion_time" invisible="slide_category == 'category'" string="Duration" widget="duration"/>
                                         <field name="total_views" invisible="slide_category == 'category'"/>
                                         <field name="is_preview" string="Preview"/>
                                         <field name="is_published" string="Published"/>
@@ -178,7 +178,7 @@
                     <field name="user_id" widget="many2one_avatar_user"/>
                     <field name="total_views" string="# Views"/>
                     <field name="rating_avg_stars" string="Average Review"/>
-                    <field name="total_time" string="Total Duration" widget="float_time" sum="Total Duration"/>
+                    <field name="total_time" string="Total Duration" widget="duration" sum="Total Duration"/>
                     <field name="members_count" string="# Attendees" sum="Total Attendees"/>
                     <field name="members_completed_count" string="# Completed" sum="Total Completed"/>
                 </list>
@@ -275,7 +275,7 @@
                                     </div>
                                     <div class="d-flex" name="info_total_time">
                                         <label for="total_time" class="mb0 me-auto">Duration</label>
-                                        <field class="text-nowrap" name="total_time" widget="float_time"/>
+                                        <field class="text-nowrap" name="total_time" widget="duration"/>
                                     </div>
                                     <div class="d-flex" name="info_avg_rating" t-if="record.rating_count.raw_value">
                                         <a name="action_view_ratings" type="object" class="me-auto"><field name="rating_count"/> Reviews</a>

@@ -21,7 +21,7 @@ class Foo extends models.Model {
 
 defineModels([Foo, ResPartner, ResCompany, ResUsers]);
 
-test("FloatTimeField in form view", async () => {
+test("DurationField in form view", async () => {
     expect.assertions(4);
     onRpc("foo", "web_save", ({ args }) => {
         // 48 / 60 = 0.8
@@ -36,19 +36,19 @@ test("FloatTimeField in form view", async () => {
         arch: `
             <form>
                 <sheet>
-                    <field name="qux" widget="float_time" options="{ 'numeric': true }"/>
+                    <field name="qux" widget="duration" options="{ 'numeric': true }"/>
                 </sheet>
             </form>`,
         resId: 5,
     });
 
     // 9 + 0.1 * 60 = 9.06
-    expect(".o_field_float_time[name=qux] input").toHaveValue("9:06", {
+    expect(".o_field_duration[name=qux] input").toHaveValue("9:06", {
         message: "The value should be rendered correctly in the input.",
     });
 
-    await contains(".o_field_float_time[name=qux] input").edit("-11:48");
-    expect(".o_field_float_time[name=qux] input").toHaveValue("-11:48", {
+    await contains(".o_field_duration[name=qux] input").edit("-11:48");
+    expect(".o_field_duration[name=qux] input").toHaveValue("-11:48", {
         message: "The new value should be displayed properly in the input.",
     });
 
@@ -58,7 +58,7 @@ test("FloatTimeField in form view", async () => {
     });
 });
 
-test("FloatTimeField value formatted on blur", async () => {
+test("DurationField value formatted on blur", async () => {
     expect.assertions(5);
     onRpc("foo", "web_save", ({ args }) => {
         expect(args[1].qux).toBe(9.5, {
@@ -70,7 +70,7 @@ test("FloatTimeField value formatted on blur", async () => {
         resModel: "foo",
         arch: `
             <form>
-                <field name="qux" widget="float_time"/>
+                <field name="qux" widget="duration"/>
             </form>`,
         resId: 5,
     });
@@ -79,9 +79,9 @@ test("FloatTimeField value formatted on blur", async () => {
         message: "The formatted time value should be displayed properly.",
     });
 
-    await contains(".o_field_float_time[name=qux] input").edit("9.5");
+    await contains(".o_field_duration[name=qux] input").edit("9.5");
     expect(".o_duration_popover").toHaveText("9h 30m");
-    expect(".o_field_float_time[name=qux] input").toHaveValue("9h 30m", {
+    expect(".o_field_duration[name=qux] input").toHaveValue("9h 30m", {
         message: "The new value should be displayed properly in the input.",
     });
 
@@ -91,106 +91,106 @@ test("FloatTimeField value formatted on blur", async () => {
     });
 });
 
-test("FloatTimeField with invalid value", async () => {
+test("DurationField with invalid value", async () => {
     await mountView({
         type: "form",
         resModel: "foo",
         arch: `
             <form>
-                <field name="qux" widget="float_time"/>
+                <field name="qux" widget="duration"/>
             </form>`,
     });
 
-    await contains(".o_field_float_time[name=qux] input").edit("blabla");
+    await contains(".o_field_duration[name=qux] input").edit("blabla");
     expect(".o_duration_popover").toHaveCount(0);
     await press("enter");
-    expect(".o_field_float_time.o_field_invalid").toHaveCount(1);
+    expect(".o_field_duration.o_field_invalid").toHaveCount(1);
 
-    await contains(".o_field_float_time[name=qux] input").edit("6.5");
+    await contains(".o_field_duration[name=qux] input").edit("6.5");
     expect(".o_duration_popover").toHaveText("6h 30m");
 });
 
-test("FloatTimeField with formula", async () => {
+test("DurationField with formula", async () => {
     await mountView({
         type: "form",
         resModel: "foo",
         arch: `
             <form>
-                <field name="qux" widget="float_time"/>
+                <field name="qux" widget="duration"/>
             </form>`,
     });
 
-    await contains(".o_field_float_time[name=qux] input").edit("=2+3");
+    await contains(".o_field_duration[name=qux] input").edit("=2+3");
     expect(".o_duration_popover").toHaveText("5h");
     await clickSave();
-    expect(".o_field_float_time[name=qux] input").toHaveValue("5h");
+    expect(".o_field_duration[name=qux] input").toHaveValue("5h");
 
-    await contains(".o_field_float_time[name=qux] input").edit("=2h+30m");
+    await contains(".o_field_duration[name=qux] input").edit("=2h+30m");
     expect(".o_duration_popover").toHaveText("2h 30m");
     await press("enter");
-    expect(".o_field_float_time[name=qux] input").toHaveValue("2h 30m");
+    expect(".o_field_duration[name=qux] input").toHaveValue("2h 30m");
 
-    await contains(".o_field_float_time[name=qux] input").edit("=2h+30m+1h-15m");
+    await contains(".o_field_duration[name=qux] input").edit("=2h+30m+1h-15m");
     expect(".o_duration_popover").toHaveText("3h 15m");
     await press("enter");
-    expect(".o_field_float_time[name=qux] input").toHaveValue("3h 15m");
+    expect(".o_field_duration[name=qux] input").toHaveValue("3h 15m");
 
-    await contains(".o_field_float_time[name=qux] input").edit("+=30m");
+    await contains(".o_field_duration[name=qux] input").edit("+=30m");
     expect(".o_duration_popover").toHaveText("3h 45m");
     await press("enter");
-    expect(".o_field_float_time[name=qux] input").toHaveValue("3h 45m");
+    expect(".o_field_duration[name=qux] input").toHaveValue("3h 45m");
 
-    await contains(".o_field_float_time[name=qux] input").edit("-=2h");
+    await contains(".o_field_duration[name=qux] input").edit("-=2h");
     expect(".o_duration_popover").toHaveText("1h 45m");
     await press("enter");
-    expect(".o_field_float_time[name=qux] input").toHaveValue("1h 45m");
+    expect(".o_field_duration[name=qux] input").toHaveValue("1h 45m");
 
-    await contains(".o_field_float_time[name=qux] input").edit("+=1h+45m-2m");
+    await contains(".o_field_duration[name=qux] input").edit("+=1h+45m-2m");
     expect(".o_duration_popover").toHaveText("3h 28m");
     await press("enter");
-    expect(".o_field_float_time[name=qux] input").toHaveValue("3h 28m");
+    expect(".o_field_duration[name=qux] input").toHaveValue("3h 28m");
 
-    await contains(".o_field_float_time[name=qux] input").edit("=3:30+2:15-:30");
+    await contains(".o_field_duration[name=qux] input").edit("=3:30+2:15-:30");
     expect(".o_duration_popover").toHaveText("5h 15m");
     await press("enter");
-    expect(".o_field_float_time[name=qux] input").toHaveValue("5h 15m");
+    expect(".o_field_duration[name=qux] input").toHaveValue("5h 15m");
 
-    await contains(".o_field_float_time[name=qux] input").edit("=2-");
+    await contains(".o_field_duration[name=qux] input").edit("=2-");
     expect(".o_duration_popover").toHaveText("2h");
     await press("enter");
-    expect(".o_field_float_time[name=qux] input").toHaveValue("2h");
+    expect(".o_field_duration[name=qux] input").toHaveValue("2h");
 
-    await contains(".o_field_float_time[name=qux] input").edit("=2h*3-30m");
+    await contains(".o_field_duration[name=qux] input").edit("=2h*3-30m");
     expect(".o_duration_popover").toHaveText("5h 30m");
     await press("enter");
-    expect(".o_field_float_time[name=qux] input").toHaveValue("5h 30m");
+    expect(".o_field_duration[name=qux] input").toHaveValue("5h 30m");
 
-    await contains(".o_field_float_time[name=qux] input").edit("/=2");
+    await contains(".o_field_duration[name=qux] input").edit("/=2");
     expect(".o_duration_popover").toHaveText("2h 45m");
     await press("enter");
-    expect(".o_field_float_time[name=qux] input").toHaveValue("2h 45m");
+    expect(".o_field_duration[name=qux] input").toHaveValue("2h 45m");
 });
 
-test("float_time field does not have an inputmode attribute", async () => {
+test("duration field does not have an inputmode attribute", async () => {
     await mountView({
         type: "form",
         resModel: "foo",
         arch: `
             <form>
-                <field name="qux" widget="float_time"/>
+                <field name="qux" widget="duration"/>
             </form>`,
     });
 
     expect(".o_field_widget[name='qux'] input").not.toHaveAttribute("inputmode");
 });
 
-test("float_time apply beautiful duration on sum", async () => {
+test("duration apply beautiful duration on sum", async () => {
     await mountView({
         type: "list",
         resModel: "foo",
         arch: `
             <list>
-                <field name="qux" sum="Sum" widget="float_time"/>
+                <field name="qux" sum="Sum" widget="duration"/>
             </list>`,
     });
 
@@ -198,13 +198,13 @@ test("float_time apply beautiful duration on sum", async () => {
     expect(".o_list_footer .o_list_number").toHaveText("9h 6m");
 });
 
-test("float_time apply options duration on sum", async () => {
+test("duration apply options duration on sum", async () => {
     await mountView({
         type: "list",
         resModel: "foo",
         arch: `
             <list>
-                <field name="qux" sum="Sum" widget="float_time" options="{'numeric': 1}"/>
+                <field name="qux" sum="Sum" widget="duration" options="{'numeric': 1}"/>
             </list>`,
     });
 

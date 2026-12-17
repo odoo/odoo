@@ -14,7 +14,7 @@ defineTimesheetModels();
 
 beforeEach(patchSession);
 
-test("hr.timesheet (form): FloatTimeField is used when current company uom uses float_time widget", async () => {
+test("hr.timesheet (form): DurationField is used when current company uom uses duration widget", async () => {
     await mountView({
         type: "form",
         resModel: "account.analytic.line",
@@ -25,7 +25,7 @@ test("hr.timesheet (form): FloatTimeField is used when current company uom uses 
     });
 });
 
-test("hr.timesheet (form): FloatTimeField is not dependent of timesheet_uom_factor of the current company when current company uom uses float_time widget", async () => {
+test("hr.timesheet (form): DurationField is not dependent of timesheet_uom_factor of the current company when current company uom uses duration widget", async () => {
     serverState.companies[0].timesheet_uom_factor = 2;
     await mountView({
         type: "form",

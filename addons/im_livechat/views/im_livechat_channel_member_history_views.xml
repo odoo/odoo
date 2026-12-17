@@ -24,7 +24,7 @@
                     <field name="partner_id"/>
                     <field name="chatbot_script_id"/>
                     <field name="guest_id"/>
-                    <field name="session_duration_hour" widget="float_time" options="{'show_seconds': true}"/>
+                    <field name="session_duration_hour" widget="duration" options="{'show_seconds': true}"/>
                     <field name="livechat_member_type" string="Member Type"/>
                 </list>
             </field>
@@ -92,11 +92,11 @@
                     <field name="has_call" invisible="1"/>
                     <field name="session_start_hour" invisible="1"/>
                     <field name="session_week_day" invisible="1"/>
-                    <field name="call_duration_hour" type="measure" widget="float_time"/>
+                    <field name="call_duration_hour" type="measure" widget="duration"/>
                     <field name="call_percentage" type="measure" widget="percentage"/>
                     <field name="rating_percentage" type="measure"/>
-                    <field name="response_time_hour" string="Response Time" type="measure" widget="float_time" />
-                    <field name="session_duration_hour" type="measure" widget="float_time"/>
+                    <field name="response_time_hour" string="Response Time" type="measure" widget="duration" />
+                    <field name="session_duration_hour" type="measure" widget="duration"/>
                 </graph>
             </field>
         </record>
@@ -110,10 +110,10 @@
                     <field name="session_start_hour" invisible="1"/>
                     <field name="session_week_day" invisible="1"/>
                     <field name="partner_id" type="row"/>
-                    <field name="call_duration_hour" type="measure" widget="float_time" options="{'show_seconds': true}"/>
+                    <field name="call_duration_hour" type="measure" widget="duration" options="{'show_seconds': true}"/>
                     <field name="call_percentage" type="measure" widget="percentage"/>
-                    <field name="response_time_hour" string="Response Time" type="measure" widget="float_time" options="{'show_seconds': true}"/>
-                    <field name="session_duration_hour" type="measure" widget="float_time" options="{'show_seconds': true}"/>
+                    <field name="response_time_hour" string="Response Time" type="measure" widget="duration" options="{'show_seconds': true}"/>
+                    <field name="session_duration_hour" type="measure" widget="duration" options="{'show_seconds': true}"/>
                     <field name="rating_percentage" type="measure"/>
                     <field name="call_count" type="measure" widget="integer"/>
                 </pivot>

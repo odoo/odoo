@@ -78,7 +78,7 @@
                 <field name="qty_ready" optional="hide" string="Ready" groups="base.group_no_one"/>
                 <field name="date_start" string="Start date" optional="hide" readonly="state in ['progress', 'done', 'cancel']" decoration-danger="decoration_dates == 'danger'" decoration-warning="decoration_dates == 'warning'"/>
                 <field name="date_finished" optional="hide" readonly="state in ['progress', 'done', 'cancel']"  decoration-danger="decoration_dates == 'danger'" decoration-warning="decoration_dates == 'warning'"/>
-                <field name="duration_expected" widget="float_time" options="{'unit': 'minutes', 'show_seconds': True}" sum="expected duration" readonly="state in ['cancel', 'done']"/>
+                <field name="duration_expected" widget="duration" options="{'unit': 'minutes', 'show_seconds': True}" sum="expected duration" readonly="state in ['cancel', 'done']"/>
                 <field name="duration" widget="mrp_timer"
                   invisible="production_state == 'draft'"
                   readonly="is_user_working or production_state in ('done', 'cancel')" sum="real duration"/>
@@ -227,7 +227,7 @@
                 <field name="duration" type="measure" string="Duration"/>
                 <field name="duration_unit" type="measure"/>
                 <field name="cost" type="measure"/>
-                <field name="duration_expected" type="measure" string="Expected Duration" widget="float_time" options="{'unit': 'minutes'}"/>
+                <field name="duration_expected" type="measure" string="Expected Duration" widget="duration" options="{'unit': 'minutes'}"/>
                 <field name="qty_reported_from_previous_wo" invisible="1"/>
                 <field name="costs_hour" invisible="1"/>
                 <field name="qty_production" invisible="1"/>
@@ -242,10 +242,10 @@
             <pivot string="Operations" sample="1">
                 <field name="date_start"/>
                 <field name="operation_id"/>
-                <field name="duration" type="measure" string="Duration" widget="float_time" options="{'unit': 'minutes'}"/>
-                <field name="duration_unit" type="measure" widget="float_time" options="{'unit': 'minutes'}"/>
+                <field name="duration" type="measure" string="Duration" widget="duration" options="{'unit': 'minutes'}"/>
+                <field name="duration_unit" type="measure" widget="duration" options="{'unit': 'minutes'}"/>
                 <field name="cost" type="measure"/>
-                <field name="duration_expected" type="measure" string="Expected Duration" widget="float_time" options="{'unit': 'minutes'}"/>
+                <field name="duration_expected" type="measure" string="Expected Duration" widget="duration" options="{'unit': 'minutes'}"/>
                 <field name="qty_reported_from_previous_wo" invisible="1"/>
                 <field name="costs_hour" invisible="1"/>
                 <field name="qty_production" invisible="1"/>
@@ -293,7 +293,7 @@
                             <t invisible="state in ('done', 'cancel')">
                                 <i class="oi me-1" data-icon="hourglass_bottom" title="time remaining"/>
                                 <div class="o_kanban_workorder_remaining" data-tooltip="Remaining Time" t-att-class="record.remaining_time.raw_value &lt; 0 ? 'o_wo_red' : ''">
-                                    <field name="remaining_time" class="mx-1" widget="float_time" options="{'unit': 'minutes'}"/>
+                                    <field name="remaining_time" class="mx-1" widget="duration" options="{'unit': 'minutes'}"/>
                                 </div>
                                 <t t-set="start_datetime" t-value="luxon.DateTime.fromISO(record.date_start.raw_value)"/>
                                 <div class="o_kanban_workorder_date" invisible="not date_start"
@@ -397,7 +397,7 @@
                     </group>
                     <group>
                         <field name="workcenter_id" readonly="state in ['cancel', 'done', 'progress']"/>
-                        <field name="duration_expected" widget="float_time" options="{'unit': 'minutes', 'show_seconds': True}" readonly="state in ['cancel', 'done']"/>
+                        <field name="duration_expected" widget="duration" options="{'unit': 'minutes', 'show_seconds': True}" readonly="state in ['cancel', 'done']"/>
                         <field
                             name="date_start"
                             widget="daterange"
@@ -412,7 +412,7 @@
                         <field name="time_ids" nolabel="1" context="{'default_workcenter_id': workcenter_id, 'default_workorder_id': id}" readonly="production_state in ('done', 'cancel')">
                             <list editable="bottom">
                                 <field name="user_id"/>
-                                <field name="duration" widget="float_time" options="{'unit': 'minutes', 'show_seconds': True}" readonly="0" sum="Time Spent"/>
+                                <field name="duration" widget="duration" options="{'unit': 'minutes', 'show_seconds': True}" readonly="0" sum="Time Spent"/>
                                 <field name="workcenter_id" column_invisible="True"/> <!-- passed as default_workcenter_id in the context of time_ids -->
                                 <field name="date_start" optional="hide"/>
                                 <field name="date_end" optional="hide"/>
@@ -424,7 +424,7 @@
                                     <group>
                                         <field name="date_start"/>
                                         <field name="date_end"/>
-                                        <field name="duration" widget="float_time" options="{'unit': 'minutes', 'show_seconds': True}"/>
+                                        <field name="duration" widget="duration" options="{'unit': 'minutes', 'show_seconds': True}"/>
                                         <field name="company_id" invisible="1"/> <!-- needed by the company-dependent domain of the check_company fields of this time tracking form -->
                                     </group>
                                     <group>
@@ -466,7 +466,7 @@
                             <field name="workcenter_id" readonly="state in ['cancel', 'done', 'progress']"/>
                             <field name="date_start" readonly="1"/>
                             <field name="date_finished" readonly="1"/>
-                            <field name="duration_expected" widget="float_time" options="{'unit': 'minutes', 'show_seconds': True}" sum="expected duration" readonly="state in ['cancel', 'done']"/>
+                            <field name="duration_expected" widget="duration" options="{'unit': 'minutes', 'show_seconds': True}" sum="expected duration" readonly="state in ['cancel', 'done']"/>
                             <field name="production_state" column_invisible="True"/> <!-- drives invisible of the state column of this blocked by list -->
                             <field name="state" widget="mo_view_list_dropdown"
                                 options="{'no_open': True, 'display': 'badge'}"

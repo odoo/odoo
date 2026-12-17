@@ -35,7 +35,7 @@
                 <field name="subtask_count" invisible="1"/> <!-- drives invisible of the text, the action_project_sharing_open_subtasks button -->
                 <label for="allocated_hours" invisible="not allow_timesheets or not show_portal_timesheets"/>
                 <div id="allocated_hours_container" class="d-flex align-items-baseline text-nowrap" invisible="not allow_timesheets or not show_portal_timesheets">
-                    <field name="allocated_hours" class="oe_inline me-1" widget="float_time" readonly="1"/>
+                    <field name="allocated_hours" class="oe_inline me-1" widget="duration" readonly="1"/>
                     <span invisible="subtask_count == 0" class="me-1">
                         (incl. <field name="subtask_allocated_hours" nolabel="1" widget="timesheet_uom_no_toggle" class="oe_inline"/> on
                         <span class="fw-bold">Sub-tasks</span>)
@@ -61,7 +61,7 @@
                                     <field name="employee_id" class="col-6 fw-bold"/>
                                     <field name="date" class="col-6 text-end fw-bold" />
                                     <field name="name" class="col-6 text-muted"/>
-                                    <field name="unit_amount" widget="float_time" class="col-6 text-end"/>
+                                    <field name="unit_amount" widget="duration" class="col-6 text-end"/>
                                 </t>
                             </templates>
                         </kanban>
