@@ -58,15 +58,6 @@ export class ActivityController extends Component {
         });
     }
 
-    get modelOptions() {
-        return {
-            lazy:
-                !this.env.config.isReloadingController &&
-                !this.env.inDialog &&
-                !!this.props.display?.controlPanel,
-        };
-    }
-
     get modelParams() {
         const { archInfo, resModel } = this.props;
         const { activeFields, fields } = extractFieldsFromArchInfo(archInfo, this.props.fields);

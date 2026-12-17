@@ -329,15 +329,6 @@ export class KanbanController extends Component {
         };
     }
 
-    get modelOptions() {
-        return {
-            lazy:
-                !this.env.config.isReloadingController &&
-                !this.env.inDialog &&
-                !!this.props.display.controlPanel,
-        };
-    }
-
     get progressBarAggregateFields() {
         const res = [];
         const { progressAttributes } = this.props.archInfo;

@@ -28,10 +28,7 @@ export class LunchKanbanRenderer extends LunchRendererMixin(KanbanRenderer) {
 
 class LunchKanbanController extends KanbanController {
     get modelOptions() {
-        return {
-            ...super.modelOptions,
-            lazy: false,
-        };
+        return { lazy: false };
     }
 }
 

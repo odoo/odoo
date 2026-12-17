@@ -225,6 +225,10 @@ export function useModelWithSampleData(ModelClass, params, options = {}) {
     useSubEnv({ model: proxy(model) });
     useBannerModel(model, compProps, options.getBannerDomain);
 
+    const lazy =
+        options.lazy ??
+        (!env.config.isReloadingController && !env.inDialog && !!compProps.display?.controlPanel);
+
     const globalState = compProps.globalState || {};
     const localState = compProps.state || {};
     let useSampleModel =
@@ -272,7 +276,7 @@ export function useModelWithSampleData(ModelClass, params, options = {}) {
     const load = (props) => race.add(_load(props));
     onWillStart(() => {
         const prom = load(compProps);
-        if (options.lazy) {
+        if (lazy) {
             // in-house error handling as we're out of willStart
             prom.catch((e) => {
                 if (e instanceof RPCError) {
