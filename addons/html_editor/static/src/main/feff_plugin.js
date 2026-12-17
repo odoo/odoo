@@ -53,6 +53,19 @@ export class FeffPlugin extends Plugin {
         },
         clipboard_content_processors: this.processContentForClipboard.bind(this),
         clipboard_text_processors: (text) => text.replace(/\ufeff/g, ""),
+        // The FEFFs added when applying the changes of a collaborator are not
+        // observed, but the browser types in them, and adjacent text nodes are
+        // merged in them: that text must be recorded.
+        should_observe_changed_text_predicates: ({ target, oldValue }) => {
+            if (
+                // The old text has only FEFFs.
+                /^\ufeff+$/.test(oldValue) &&
+                // The new text has at least one other character, at any position.
+                /[^\ufeff]/.test(target.textContent)
+            ) {
+                return true;
+            }
+        },
         is_feff_legit_predicates: (node) => {
             const previousSibling = node.previousSibling;
             const nextSibling = node.nextSibling;

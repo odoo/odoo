@@ -8,7 +8,7 @@ declare module "plugins" {
     import { content_editable_providers, content_not_editable_providers, contenteditable_to_remove_selector, is_valid_contenteditable_predicates } from "@html_editor/core/content_editable_plugin";
     import { on_will_delete_handlers, delete_backward_line_overrides, delete_backward_overrides, delete_backward_word_overrides, delete_forward_line_overrides, delete_forward_overrides, delete_forward_word_overrides, on_deleted_handlers, delete_range_overrides, DeletePlugin, removable_descendants_providers, system_node_selectors } from "@html_editor/core/delete_plugin";
     import { DialogPlugin } from "@html_editor/core/dialog_plugin";
-    import { DomObserverPlugin, attributes_mutation_value_processors, on_will_filter_mutations_handlers, set_attribute_overrides, on_content_updated_handlers, on_pending_mutations_staged_handlers, on_pending_mutations_normalized_handlers, is_mutation_savable_predicates, is_classlist_mutation_savable_predicates } from "@html_editor/core/dom_observer_plugin";
+    import { DomObserverPlugin, attributes_mutation_value_processors, on_will_filter_mutations_handlers, set_attribute_overrides, on_content_updated_handlers, on_pending_mutations_staged_handlers, on_pending_mutations_normalized_handlers, is_mutation_savable_predicates, is_classlist_mutation_savable_predicates, should_observe_changed_text_predicates } from "@html_editor/core/dom_observer_plugin";
     import { on_content_inserted_handlers, fragment_to_insert_processors, on_will_set_tag_handlers, DomPlugin, system_attributes, system_classes, system_style_properties, on_will_insert_handlers, can_insert_block_in_parent_predicates } from "@html_editor/core/dom_plugin";
     import { are_inlines_allowed_at_root_predicates } from "@html_editor/core/no_inline_root_plugin";
     import { DomReferenceMapPlugin, serializable_descendants_processors } from "@html_editor/core/dom_reference_map_plugin";
@@ -239,6 +239,7 @@ declare module "plugins" {
         is_valid_contenteditable_predicates: is_valid_contenteditable_predicates;
         is_valid_for_base_container_predicates: is_valid_for_base_container_predicates;
         should_bypass_paste_image_files_predicates: should_bypass_paste_image_files_predicates;
+        should_observe_changed_text_predicates: should_observe_changed_text_predicates;
         is_feff_legit_predicates: would_feff_be_legit_predicates;
         are_inlines_allowed_at_root_predicates: are_inlines_allowed_at_root_predicates;
 
