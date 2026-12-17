@@ -735,7 +735,10 @@ class ProductProduct(models.Model):
 
         # Arbitrary limit as we can't guess how many moves correspond to the qty_available, but avoid fetching all moves at the same time.
         initial_limit = 100
-        moves = self.env['stock.move'].search(moves_domain, order='date desc, id desc', limit=initial_limit)
+        moves_fnames = ['date', 'state', 'is_in', 'is_out', 'value', 'move_line_ids']
+        move_lines_fnames = ['company_id', 'location_id', 'location_dest_id', 'lot_id', 'owner_id', 'picked', 'quantity_product_uom']
+        moves = self.env['stock.move'].search_fetch(moves_domain, moves_fnames, order='date desc, id desc', limit=initial_limit)
+        moves.move_line_ids.fetch(move_lines_fnames)
 
         remaining_qty_on_first_stack_move = 0
         current_offset = 0
@@ -750,7 +753,8 @@ class ProductProduct(models.Model):
             if self.uom_id.compare(remaining_size, 0) > 0 and not moves:
                 # We need to fetch more moves
                 current_offset += 1
-                moves = self.env['stock.move'].search(moves_domain, order='date desc, id desc', offset=current_offset * initial_limit, limit=initial_limit)
+                moves = self.env['stock.move'].search_fetch(moves_domain, moves_fnames, order='date desc, id desc', offset=current_offset * initial_limit, limit=initial_limit)
+                moves.move_line_ids.fetch(move_lines_fnames)
         fifo_stack.reverse()
         return fifo_stack, remaining_qty_on_first_stack_move
 
