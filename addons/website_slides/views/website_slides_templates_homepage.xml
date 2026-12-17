@@ -127,7 +127,7 @@
             <!-- Off canvas filters on mobile -->
             <div id="o_wslides_index_offcanvas" class="o_website_offcanvas offcanvas offcanvas-end d-lg-none p-0 overflow-visible">
                 <div class="offcanvas-header">
-                    <h5 class="offcanvas-title">Filters</h5>
+                    <h2 class="h5 offcanvas-title">Filters</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"/>
                 </div>
                 <div class="offcanvas-body p-0">
@@ -442,7 +442,7 @@
             <t t-call="website_slides.slides_misc_user_image"
                 img_class.f="o_wslides_user_avatar rounded-circle"/>
             <div class="lh-1">
-                <h6 t-out="user.name" class="mb-0"/>
+                <div t-out="user.name" class="h6 mb-0"/>
                 <span class="text-muted"><t t-out="user.karma"/>XP</span>
             </div>
         </div>

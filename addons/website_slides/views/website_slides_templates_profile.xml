@@ -13,7 +13,7 @@
         <xpath expr="//div[@id='profile_about_badge']" position="before">
             <t t-if="channel">
                 <div class="mb32">
-                    <h5 class="border-bottom pb-1">Completed Courses</h5>
+                    <h2 class="h5 border-bottom pb-1">Completed Courses</h2>
                     <t t-if="courses_completed" t-call="website_slides.display_course" courses="courses_completed"/>
                     <div t-elif="env.user == user" class="text-muted d-inline-block">
                         Go through all its content to see a Course in this section. <br />
@@ -27,7 +27,7 @@
                     </div>
                 </div>
                 <div class="mb32">
-                    <h5 class="border-bottom pb-1">Ongoing Courses</h5>
+                    <h2 class="h5 border-bottom pb-1">Ongoing Courses</h2>
                     <t t-if="courses_ongoing" t-call="website_slides.display_course" courses="courses_ongoing"/>
                      <p t-elif="env.user == user" class="text-muted">
                         All the courses you attend will appear here. <br />
@@ -49,7 +49,7 @@
                         t-attf-onclick="location.href='/slides/#{slug(course.channel_id)}';">
                         <div t-field="course.channel_id.image_1920" t-options="{'widget': 'image', 'class':'o_wslides_course_card_image', 'preview_image': 'image_512'}" class="rounded-start"/>
                         <div class="p-2 w-100">
-                            <h5 class="mt-0 mb-1" t-field="course.channel_id.name"/>
+                            <h3 class="h5 mt-0 mb-1" t-field="course.channel_id.name"/>
 
                             <div class="overflow-hidden mb-1" style="height:25px">
                                 <t t-foreach="course.channel_id.tag_ids.filtered(lambda tag: tag.color)" t-as="tag">
