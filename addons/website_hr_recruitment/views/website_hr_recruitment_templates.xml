@@ -10,10 +10,10 @@
                 draggable="false">
             <div class="card-body p-4">
                 <div class="mt0 d-flex justify-content-between align-items-center">
-                    <h3 t-field="job.name"/>
+                    <h2 class="h3" t-field="job.name"/>
                     <span t-if="job.publish_on" class="badge pagination text-bg-warning mb8">scheduled</span>
                 </div>
-                <h5 t-if="job.no_of_recruitment &gt;= 1" class="text-reset">
+                <p t-if="job.no_of_recruitment &gt;= 1" class="h5 text-reset">
                     <span t-field="job.no_of_recruitment"/>
                     <t t-if="job.no_of_recruitment == 1">
                         open position
@@ -21,7 +21,7 @@
                     <t t-else="">
                         open positions
                     </t>
-                </h5>
+                </p>
                 <t t-set="job_desc_edition_placeholder">Insert a Job Description...</t>
                 <div class="o_job_card_description oe_empty text-muted mb16"
                         t-field="job.description"
@@ -135,7 +135,7 @@
                             <div class="col-md-9">
                                 <h1 t-field="job.name"/>
                                 <t t-set='remote_label' t-valuef.translate="Remote"/>
-                                <h5 class="fw-light" t-field="job.address_id" t-options='{
+                                <div class="h5 fw-light" t-field="job.address_id" t-options='{
                                     "widget": "contact",
                                     "fields": ["city"],
                                     "no_tag_br": True,
@@ -355,25 +355,25 @@
                         </a>
                         <div t-if="job.name" class="d-flex flex-column align-items-baseline">
                             <span class="text-muted small">Job</span>
-                            <h6 t-field="job.name"/>
+                            <p class="h6" t-field="job.name"/>
                         </div>
                         <div class="d-flex flex-column align-items-baseline">
                             <span class="text-muted small">Location</span>
-                            <h6 t-if="job.address_id" t-field="job.address_id" t-options='{
+                            <div t-if="job.address_id" class="h6" t-field="job.address_id" t-options='{
                                 "widget": "contact",
                                 "fields": ["city"],
                                 "no_tag_br": True,
                                 "no_marker": True
                             }'/>
-                            <h6 t-else="">Remote</h6>
+                            <p t-else="" class="h6">Remote</p>
                         </div>
                         <div t-if="job.department_id" class="d-flex flex-column align-items-baseline">
                             <span class="text-muted small">Department</span>
-                            <h6 t-field="job.department_id"/>
+                            <p class="h6" t-field="job.department_id"/>
                         </div>
                         <div t-if="job.employee_type_id" class="d-flex flex-column align-items-baseline">
                             <span class="text-muted small">Employment Type</span>
-                            <h6 t-field="job.employee_type_id"/>
+                            <p class="h6" t-field="job.employee_type_id"/>
                         </div>
                         <hr t-if="job.job_details" class="w-50 my-3"/>
                         <div t-field="job.job_details"/>
@@ -468,7 +468,7 @@
             <div class="row">
                 <div class="col-lg-4 s_col_no_bgcolor pt16 pb16" data-name="Plan">
                     <div class="card text-bg-primary">
-                        <h4 class="card-header">Responsibilities</h4>
+                        <h2 class="h4 card-header">Responsibilities</h2>
                         <ul class="list-group list-group-flush">
                             <li class="list-group-item">Lead the entire sales cycle</li>
                             <li class="list-group-item">Achieve monthly sales objectives</li>
@@ -480,7 +480,7 @@
                 </div>
                 <div class="col-lg-4 s_col_no_bgcolor pt16 pb16" data-name="Plan">
                     <div class="card text-bg-primary">
-                        <h4 class="card-header">Must Have</h4>
+                        <h2 class="h4 card-header">Must Have</h2>
                         <ul class="list-group list-group-flush">
                             <li class="list-group-item">Bachelor Degree or Higher</li>
                             <li class="list-group-item">Passion for software products</li>
@@ -492,7 +492,7 @@
                 </div>
                 <div class="col-lg-4 s_col_no_bgcolor pt16 pb16" data-name="Plan">
                     <div class="card text-bg-primary">
-                        <h4 class="card-header">Nice to have</h4>
+                        <h2 class="h4 card-header">Nice to have</h2>
                         <ul class="list-group list-group-flush">
                             <li class="list-group-item">Experience in writing online content</li>
                             <li class="list-group-item">Additional languages</li>
@@ -522,7 +522,7 @@
                 </div>
                 <div class="col-sm-4 offset-sm-1 pt16 pb16">
                     <div class="card shadow text-center">
-                        <h5 class="card-header o_colored_level text-bg-primary">Our Product</h5>
+                        <h3 class="h5 card-header o_colored_level text-bg-primary">Our Product</h3>
                         <div class="card-body p-0 pt-3">
                             <img class="img-fluid o_we_custom_image pb24" src="/website_hr_recruitment/static/src/img/job_product.svg" style="width: 75% !important;" alt="Our Product"/>
                             <p>Discover our products.</p>
@@ -537,7 +537,7 @@
     <section class="s_features pt64 pb64" data-name="Features" data-snippet="s_features">
         <div class="container">
             <div class="col-lg-12">
-                <h3>What We Offer</h3>
+                <h2 class="h3">What We Offer</h2>
                 <p class="lead">
                     Each employee has a chance to see the impact of his work.
                     You can make a real contribution to the success of the company.
@@ -731,7 +731,7 @@
     <!-- Off canvas filters on mobile-->
     <div t-if="opt_jobs_filter_count &gt;= 1" id="o_jobs_offcanvas" class="o_website_offcanvas offcanvas offcanvas-end d-lg-none p-0 overflow-visible">
         <div class="offcanvas-header">
-            <h5 class="offcanvas-title">Filters</h5>
+            <h2 class="h5 offcanvas-title">Filters</h2>
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"/>
         </div>
         <div class="offcanvas-body p-0">
