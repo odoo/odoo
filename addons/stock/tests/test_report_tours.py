@@ -72,7 +72,7 @@ class TestStockReportTour(HttpCase):
         interdimensional_protal = self.env['stock.location'].create({
             'name': 'Interdimensional portal',
             'usage': 'internal',
-            'location_id': warehouse.lot_stock_id.id,
+            'location_id': warehouse.view_location_id.location_id.id,
         })
         lovely_route = self.env['stock.route'].create({
             'name': 'Lovely Route',
