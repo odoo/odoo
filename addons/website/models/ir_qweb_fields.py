@@ -7,6 +7,19 @@ from odoo import api, models, _
 from odoo.addons.website.tools import add_form_signature
 
 
+class IrQwebField(models.AbstractModel):
+    _inherit = 'ir.qweb.field'
+
+    @api.model
+    def attributes(self, record, field_name, options, values=None):
+        attrs = super().attributes(record, field_name, options, values)
+        if 'data-oe-id' in attrs and isinstance(record.id, api.NewId):
+            # a draft menu is a new record, the editor needs the id it is
+            # saved with
+            attrs['data-oe-id'] = record._origin.id or record.id.ref or record.id
+        return attrs
+
+
 class IrQwebFieldContact(models.AbstractModel):
     _inherit = 'ir.qweb.field.contact'
 

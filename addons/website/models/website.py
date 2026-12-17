@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import copy
 import fnmatch
 import functools
 import hashlib
@@ -24,6 +25,8 @@ from odoo import api, fields, models, modules, tools, release
 from odoo.addons.website.models.ir_http import sitemap_qs2dom
 from odoo.addons.website.tools import (
     adapt_dark_palette_content,
+    is_draft_active,
+    root_view,
     similarity_score,
     text_from_html,
 )
@@ -174,6 +177,7 @@ class Website(models.CachedModel):
     cdn_filters = fields.Text('CDN Filters', default=lambda s: '\n'.join(DEFAULT_CDN_FILTERS), help="URL matching those filters will be rewritten using the CDN Base URL")
     partner_id = fields.Many2one(related='user_id.partner_id', string='Public Partner', readonly=False)
     menu_id = fields.Many2one('website.menu', compute='_compute_menu', string='Main Menu')
+    menu_draft = fields.Json(groups='website.group_website_designer', copy=False)
     homepage_url = fields.Char(help='E.g. /contactus or /shop')
     custom_code_head = fields.Html('Custom <head> code', sanitize=False)
     custom_code_footer = fields.Html('Custom end of <body> code', sanitize=False)
@@ -228,6 +232,8 @@ class Website(models.CachedModel):
         for website in self:
             website.language_count = len(website.language_ids)
 
+    @api.depends('menu_draft')
+    @api.depends_context('draft_preview', 'website_version')
     def _compute_menu(self):
         # prefetch all accessible menus at once
         all_menus = self.env['website.menu'].search_fetch(Domain('website_id', 'in', self.ids))
@@ -248,6 +254,178 @@ class Website(models.CachedModel):
 
             top_menus = menus.filtered(lambda m: not m.parent_id)
             website.menu_id = top_menus[:1].id
+            if version_id := self.env.context.get('website_version'):
+                overlay = self.env['website.version']._get_overlay(version_id).get('website', {})
+                draft = website.id in overlay and website._get_menu_draft_to(overlay[website.id]['menus'])
+            else:
+                draft = self.env.context.get('draft_preview') and website.sudo().menu_draft
+            if draft:
+                website.menu_id = website._get_draft_menu(website.menu_id, draft)
+
+    def _get_menu_snapshot(self):
+        """ Return the values of the saved menus of the website. """
+        self.ensure_one()
+        Menu = self.env['website.menu']
+        root = Menu.search([('website_id', '=', self.id), ('parent_id', '=', False)], limit=1)
+        menus = Menu.search([('id', 'child_of', root.id)]) - root
+        return [{
+            'id': menu.id,
+            'name': menu.name,
+            'url': menu.url,
+            'new_window': menu.new_window,
+            'sequence': menu.sequence,
+            'parent_id': menu.parent_id.id,
+            'page_id': menu.page_id.id,
+        } for menu in menus]
+
+    def _get_menu_draft_to(self, snapshot):
+        """ Return the draft changing the saved menus into the given snapshot
+        of them, if they differ. """
+        self.ensure_one()
+        saved_menus = {menu['id']: menu for menu in self._get_menu_snapshot()}
+        deleted_ids = {menu['id'] for menu in snapshot} - saved_menus.keys()
+        page_ids = set(self.env['website.page'].browse(menu['page_id'] for menu in snapshot if menu['page_id']).exists().ids)
+
+        def ref(menu_id):
+            return f'restored-{menu_id}' if menu_id in deleted_ids else menu_id
+
+        data = []
+        for menu in snapshot:
+            if menu != saved_menus.get(menu['id']):
+                data.append({
+                    **menu,
+                    'id': ref(menu['id']),
+                    'parent_id': ref(menu['parent_id']),
+                    'page_id': menu['page_id'] in page_ids and menu['page_id'],
+                })
+        to_delete = sorted(saved_menus.keys() - {menu['id'] for menu in snapshot})
+        return (data or to_delete) and {'data': data, 'to_delete': to_delete}
+
+    def _website_version_capture(self):
+        self.ensure_one()
+        if not self.sudo().menu_draft:
+            return []
+        # The names are saved in the language of the user only.
+        return [{'res_model': self._name, 'res_id': self.id, 'value': {'menus': self._get_menu_snapshot()}}]
+
+    @api.model
+    def _website_version_restore(self, lines):
+        for line in lines:
+            website = self.browse(line.res_id)
+            website.sudo().menu_draft = website._get_menu_draft_to(line.value['menus'])
+
+    def _has_draft(self):
+        self.ensure_one()
+        Assets = self.env['website.assets']
+        return bool(
+            self.sudo().menu_draft
+            or any(self._get_draft_records())
+            or Assets._get_draft_attachments(self.id)
+            or Assets._get_draft_assets(self.id)
+        )
+
+    def get_draft_changes(self):
+        """ Describe to the user what the draft changes. """
+        self.ensure_one()
+        Assets = self.env['website.assets']
+        return self._describe_changes(
+            *self._get_draft_records(),
+            has_theme=bool(Assets._get_draft_attachments(self.id) or Assets._get_draft_assets(self.id)),
+            has_menu=bool(self.sudo().menu_draft),
+        )
+
+    @api.model
+    def _describe_changes(self, views, pages, has_theme, has_menu):
+        """ Describe to the user a change of the given views and pages, of the
+        theme and of the menu. """
+        changes = {}
+
+        def add(kind, name=None, url=None, key=None):
+            changes.setdefault((kind, name), {'type': kind, 'name': name, 'url': url, 'key': key})
+
+        for view in views:
+            view = root_view(view)
+            page = view.first_page_id
+            if page:
+                add('page', page.name, page.url, view.key)
+            else:
+                add('template', self.env._("Header and footer") if view.key == 'web.frontend_layout' else view.name, key=view.key)
+        for page in pages:
+            add('page', page.name, page.url, page.key)
+        if has_theme:
+            add('theme', self.env._("Theme"))
+        if has_menu:
+            add('menu', self.env._("Menu"))
+        return list(changes.values())
+
+    def _get_draft_menu(self, root, draft):
+        """ Return ``root`` with the draft changes applied to its menus. """
+        self.ensure_one()
+        Menu = self.env['website.menu']
+        saved_menus = Menu.search([('id', 'child_of', root.id)]) - root
+        menus = {
+            menu.id: {'id': menu.id, 'parent_id': menu.parent_id.id, 'sequence': menu.sequence}
+            for menu in saved_menus if menu.id not in draft['to_delete']
+        }
+        for menu in draft['data']:
+            if isinstance(menu['id'], str) or menu['id'] in menus:
+                menus.setdefault(menu['id'], {}).update(menu)
+        children = defaultdict(list)
+        for menu in menus.values():
+            children[menu['parent_id']].append(menu)
+
+        def make(menu, origin):
+            child_ids = Menu
+            for child in sorted(children[menu['id']], key=lambda m: m['sequence']):
+                child_ids |= make(child, saved_menus.browse(child['id']) if isinstance(child['id'], int) else None)
+            values = {field: menu[field] for field in ('name', 'url', 'new_window', 'sequence') if field in menu}
+            return Menu.new({**values, 'child_id': child_ids}, origin=origin, ref=menu['id'])
+
+        return make({'id': root.id}, root)
+
+    def _add_draft_menu(self, page_id):
+        self.ensure_one()
+        Menu = self.env['website.menu']
+        page = self.env['website.page'].browse(page_id)
+        top_menus = Menu.get_tree(self.id, draft=True)['children']
+        Menu.save_draft(self.id, {'data': [{
+            'id': f'menu_page_{page.id}',
+            'name': page.name,
+            'url': page.url,
+            'page_id': page.id,
+            'new_window': False,
+            'sequence': max((node['fields']['sequence'] for node in top_menus), default=0) + 1,
+            'parent_id': self.with_context(draft_preview=False).menu_id.id,
+        }]})
+
+    def _publish_menu_draft(self):
+        """ Save the draft changes, skipping the menus that were deleted
+        meanwhile, or whose parent or page was. """
+        Menu = self.env['website.menu']
+        for website in self.sudo().filtered('menu_draft'):
+            draft = copy.deepcopy(website.menu_draft)
+            saved_ids = Menu.browse({
+                menu_id
+                for menu in draft['data']
+                for menu_id in (menu['id'], menu.get('parent_id'))
+                if menu_id and isinstance(menu_id, int)
+            } | set(draft['to_delete'])).exists().ids
+            page_ids = self.env['website.page'].browse(
+                {menu['page_id'] for menu in draft['data'] if menu.get('page_id')}
+            ).exists().ids
+
+            def is_saved(menu_id):
+                return not menu_id or isinstance(menu_id, str) or menu_id in saved_ids
+
+            Menu.save(website.id, {
+                'data': [
+                    menu for menu in draft['data']
+                    if is_saved(menu['id']) and is_saved(menu.get('parent_id'))
+                    and (not menu.get('page_id') or menu['page_id'] in page_ids)
+                ],
+                'to_delete': [menu_id for menu_id in draft['to_delete'] if menu_id in saved_ids],
+            })
+            website.menu_draft = False
 
     @api.depends('custom_blocked_third_party_domains')
     def _compute_blocked_third_party_domains(self):
@@ -1500,7 +1678,7 @@ class Website(models.CachedModel):
         return Model.search(domain).filter_duplicate()
 
     def _toggle_customize_data(
-        self, enable=None, disable=None, is_view_data=True, reset_view_arch=False,
+        self, enable=None, disable=None, is_view_data=True, reset_view_arch=False, draft=False,
     ):
         """Enable and/or disable views/assets on this website, as the builder options do.
 
@@ -1508,16 +1686,28 @@ class Website(models.CachedModel):
         :param disable: list of views/assets keys to disable
         :param is_view_data: True = "ir.ui.view", False = "ir.asset"
         :param reset_view_arch: restore the default template after disabling
+        :param draft: if True, defer toggling to active_draft instead of active
         """
         if disable:
-            records = self._get_customize_data(disable, is_view_data).filtered('active')
-            if reset_view_arch:
-                records.reset_arch(mode='hard')
-            records.write({'active': False})
+            records = self._get_customize_data(disable, is_view_data)
+            if draft:
+                records = records.filtered(is_draft_active)
+                if reset_view_arch:
+                    for view in records.filtered('arch_fs'):
+                        view.arch_draft = view.with_context(read_arch_from_file=True, lang=None).arch
+                records.write({'active_draft': 0})
+            else:
+                records = records.filtered('active')
+                if reset_view_arch:
+                    records.reset_arch(mode='hard')
+                records.write({'active': False})
 
         if enable:
             records = self._get_customize_data(enable, is_view_data)
-            records.filtered(lambda x: not x.active).write({'active': True})
+            if draft:
+                records.filtered(lambda r: not is_draft_active(r)).write({'active_draft': 1})
+            else:
+                records.filtered(lambda x: not x.active).write({'active': True})
 
     @api.model
     def new_page(self, name=False, add_menu=False, template='website.default_page', ispage=True, namespace=None, page_values=None, menu_values=None, sections_arch=None, page_title=None):
@@ -2891,3 +3081,57 @@ class Website(models.CachedModel):
     def _get_settings_to_copy_onto_new_default_website(self):
         # This list is extended by other modules
         return []
+
+    def _get_draft_records(self, view_key=None):
+        """ Return the views having a draft and the pages created in the draft.
+
+        :param str view_key: only the ones of the page of this view, which is
+            its view with the ones extending it
+        """
+        self.ensure_one()
+        View = self.env['ir.ui.view'].with_context(active_test=False)
+        views = View.search(View._draft_views_domain(self.id))
+        pages = self.env['website.page'].search([('website_id', '=', self.id), ('created_in_draft', '=', True)])
+        if view_key:
+            views = views.filtered(lambda view: root_view(view).key == view_key)
+            pages = pages.filtered(lambda page: page.key == view_key)
+        return views, pages
+
+    def publish_draft(self, view_key=None):
+        """ Publish the draft of the website.
+
+        :param str view_key: only publish the own content of the page of this
+            view. The theme and the menu stay in the draft.
+        :return: what is left in the draft, as :meth:`get_draft_changes`
+        """
+        views, pages = self._get_draft_records(view_key)
+        # the version saves the live state, so it is added first
+        self.env['website.version']._record(self, views, pages, is_whole=not view_key)
+        views._publish_draft()
+        if not view_key:
+            self.env['website.assets']._publish_draft(self.id)
+            self._publish_menu_draft()
+        pages._publish_created_in_draft()
+        return self.get_draft_changes()
+
+    def delete_draft(self, view_key=None):
+        """ Delete the draft of the website.
+
+        :param str view_key: only delete the draft of the own content of the
+            page of this view. The theme and the menu stay in the draft.
+        :return: what is left in the draft, as :meth:`get_draft_changes`
+        """
+        views, pages = self._get_draft_records(view_key)
+        views._delete_draft()
+        website = self.sudo()
+        if not view_key:
+            self.env['website.assets']._delete_draft(self.id)
+            website.menu_draft = False
+        elif pages and website.menu_draft:
+            # the menus of the deleted pages cannot be published
+            draft = {**website.menu_draft, 'data': [
+                menu for menu in website.menu_draft['data'] if menu.get('page_id') not in pages.ids
+            ]}
+            website.menu_draft = any(draft.values()) and draft
+        pages.unlink()
+        return self.get_draft_changes()

@@ -115,6 +115,12 @@ patch(LinkPopover.prototype, {
                 this.isFrontendUrl(this.props.linkElement.href)
             ) {
                 ev.preventDefault();
+                // The website builder edits the page of the link, if it can.
+                const request = { url: currentUrl.href, isHandled: false };
+                this.env.services.website?.bus.trigger("EDIT-PAGE", request);
+                if (request.isHandled) {
+                    return;
+                }
                 currentUrl.pathname = `/@${currentUrl.pathname}`;
                 window.open(currentUrl);
             }

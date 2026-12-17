@@ -9,7 +9,7 @@ from odoo import api, models
 from odoo.tools import BinaryBytes, file_open
 from odoo.addons.base.models.assetsbundle import EXTENSIONS
 
-_match_asset_file_url_regex = re.compile(r"^(/_custom/([^/]+))?/(\w+)/([/\w]+\.\w+)$")
+_match_asset_file_url_regex = re.compile(r"^(/_custom(?:_draft)?/([^/]+))?/(\w+)/([/\w]+\.\w+)$")
 
 
 class WebsiteAssets(models.AbstractModel):
@@ -17,7 +17,7 @@ class WebsiteAssets(models.AbstractModel):
     _description = 'Assets Utils'
 
     @api.model
-    def reset_asset(self, url, bundle):
+    def reset_asset(self, url, bundle, draft=False):
         """
         Delete the potential customizations made to a given (original) asset.
 
@@ -28,7 +28,11 @@ class WebsiteAssets(models.AbstractModel):
                 the name of the bundle in which the customizations to delete
                 were made
         """
-        custom_url = self._make_custom_asset_url(url, bundle)
+        if draft and self._get_custom_attachment(self._make_custom_asset_url(url, bundle)):
+            # the draft has to replace the live customization by the original
+            content = self._get_content_from_url(url).decode()
+            return self.save_asset(url, bundle, content, url.rpartition('.')[2], draft=True)
+        custom_url = self._make_custom_asset_url(url, bundle, draft)
 
         # Simply delete the attachement which contains the modified scss/js file
         # and the xpath view which links it
@@ -36,7 +40,7 @@ class WebsiteAssets(models.AbstractModel):
         self._get_custom_asset(custom_url).unlink()
 
     @api.model
-    def save_asset(self, url, bundle, content, file_type):
+    def save_asset(self, url, bundle, content, file_type, draft=False):
         """
         Customize the content of a given asset (scss / js).
 
@@ -54,7 +58,7 @@ class WebsiteAssets(models.AbstractModel):
             file_type (src):
                 either 'scss' or 'js' according to the file being customized
         """
-        custom_url = self._make_custom_asset_url(url, bundle)
+        custom_url = self._make_custom_asset_url(url, bundle, draft)
         raw = (content or "\n").encode("utf-8")
 
         # Check if the file to save had already been modified
@@ -169,7 +173,7 @@ class WebsiteAssets(models.AbstractModel):
         }
 
     @api.model
-    def _make_custom_asset_url(self, url, bundle_xmlid):
+    def _make_custom_asset_url(self, url, bundle_xmlid, draft=False):
         """
         Return the customized version of an asset URL, that is the URL the asset
         would have if it was customized.
@@ -182,10 +186,10 @@ class WebsiteAssets(models.AbstractModel):
             str: the URL the given asset would have if it was customized in the
                  given bundle
         """
-        return f"/_custom/{bundle_xmlid}{url}"
+        return f"/_custom{'_draft' if draft else ''}/{bundle_xmlid}{url}"
 
     @api.model
-    def make_scss_customization(self, url, values):
+    def make_scss_customization(self, url, values, draft=False):
         """
         Makes a scss customization of the given file. That file must
         contain a scss map including a line comment containing the word 'hook',
@@ -206,15 +210,15 @@ class WebsiteAssets(models.AbstractModel):
 
         IrAttachment = self.env['ir.attachment']
         if 'color-palettes-name' in values:
-            self.reset_asset('/website/static/src/scss/options/colors/user_color_palette.scss', 'web.assets_frontend')
-            self.reset_asset('/website/static/src/scss/options/colors/user_gray_color_palette.scss', 'web.assets_frontend')
+            self.reset_asset('/website/static/src/scss/options/colors/user_color_palette.scss', 'web.assets_frontend', draft)
+            self.reset_asset('/website/static/src/scss/options/colors/user_gray_color_palette.scss', 'web.assets_frontend', draft)
             # Do not reset all theme colors for compatibility (not removing alpha -> epsilon colors)
             self.make_scss_customization('/website/static/src/scss/options/colors/user_theme_color_palette.scss', {
                 'success': 'null',
                 'info': 'null',
                 'warning': 'null',
                 'danger': 'null',
-            })
+            }, draft)
             # Also reset gradients which are in the "website" values palette
             preset_gradients = {f'o-cc{cc}-bg-gradient': 'null' for cc in range(1, 6)}
             self.make_scss_customization('/website/static/src/scss/options/user_values.scss', {
@@ -224,10 +228,12 @@ class WebsiteAssets(models.AbstractModel):
                 'copyright-gradient': 'null',
                 'breadcrumb-gradient': 'null',
                 **preset_gradients,
-            })
+            }, draft)
 
         delete_attachment_id = values.pop('delete-font-attachment-id', None)
-        if delete_attachment_id:
+        # The live website uses the font until the draft is published, so its
+        # files are kept.
+        if delete_attachment_id and not draft:
             delete_attachment_id = int(delete_attachment_id)
             IrAttachment.search([
                 '|', ('id', '=', delete_attachment_id),
@@ -302,7 +308,14 @@ class WebsiteAssets(models.AbstractModel):
             values['google-local-fonts'] = str(google_local_fonts).replace('{', '(').replace('}', ')')
 
         custom_url = self._make_custom_asset_url(url, 'web.assets_frontend')
-        updatedFileContent = self._get_content_from_url(custom_url) or self._get_content_from_url(url)
+        custom_url_draft = self._make_custom_asset_url(url, 'web.assets_frontend', draft)
+
+        updatedFileContent = (
+            (draft and self._get_content_from_url(custom_url_draft))
+            or self._get_content_from_url(custom_url)
+            or self._get_content_from_url(url)
+        )
+
         updatedFileContent = updatedFileContent.decode('utf-8')
         for name, value in values.items():
             # Protect variable names so they cannot be computed as numbers
@@ -320,7 +333,7 @@ class WebsiteAssets(models.AbstractModel):
             else:
                 updatedFileContent = re.sub(r'^( *)(.*hook.*)', r'\1%s\1\2' % replacement, updatedFileContent, count=1, flags=re.MULTILINE)
 
-        self.save_asset(url, 'web.assets_frontend', updatedFileContent, 'scss')
+        self.save_asset(url, 'web.assets_frontend', updatedFileContent, 'scss', draft)
 
     @api.model
     def _get_custom_attachment(self, custom_url, op='='):
@@ -367,3 +380,79 @@ class WebsiteAssets(models.AbstractModel):
     def _add_website_id(self, values):
         values['website_id'] = self.env.website.id
         return values
+
+    @api.model
+    def _get_draft_attachments(self, website_id):
+        return self.env['ir.attachment'].search([
+            ('url', 'like', '/_custom_draft/'),
+            ('website_id', '=', website_id),
+        ])
+
+    @api.model
+    def _get_draft_assets(self, website_id):
+        """ Return the assets whose active state is changed by the draft. """
+        return self.env['ir.asset'].with_context(active_test=False).search([
+            ('website_id', '=', website_id),
+            ('active_draft', '!=', -1),
+        ])
+
+    @api.model
+    def _split_draft_url(self, draft_url):
+        """ Return the bundle and the original URL of a draft asset. """
+        _, _, bundle, url = draft_url.split('/', 3)
+        return bundle, f'/{url}'
+
+    @api.model
+    def _website_version_capture(self, version):
+        """ Save the customized files the draft is about to change. The
+        copies belong to the version, so they are deleted with it. """
+        WebsiteAssets = self.with_context(website_id=version.website_id.id)
+        vals_list = []
+        for draft in self._get_draft_attachments(version.website_id.id):
+            bundle, url = self._split_draft_url(draft.url)
+            custom_url = self._make_custom_asset_url(url, bundle)
+            attachment = WebsiteAssets._get_custom_attachment(custom_url).sudo()
+            attachment_url = False
+            if attachment:
+                attachment_url = f'/_custom_version/{version.id}/{bundle}{url}'
+                attachment.copy({'url': attachment_url, 'res_model': version._name, 'res_id': version.id})
+            vals_list.append({
+                'res_model': self._name,
+                'res_url': custom_url,
+                'value': {'url': url, 'bundle': bundle, 'attachment_url': attachment_url},
+            })
+        return vals_list
+
+    @api.model
+    def _website_version_restore(self, lines):
+        for line in lines:
+            value = line.value
+            Attachment = self.env['ir.attachment'].sudo()
+            content = (
+                Attachment.search([('url', '=', value['attachment_url'])]).raw
+                if value['attachment_url'] else self._get_content_from_url(value['url'])
+            ).decode()
+            live_url = line.res_url if self._get_custom_attachment(line.res_url) else value['url']
+            if content != self._get_content_from_url(live_url).decode():
+                self.save_asset(value['url'], value['bundle'], content, value['url'].rpartition('.')[2], draft=True)
+
+    @api.model
+    def _publish_draft(self, website_id):
+        WebsiteAssets = self.with_context(website_id=website_id)
+        draft_attachments = self._get_draft_attachments(website_id)
+        for attach in draft_attachments:
+            bundle, url = self._split_draft_url(attach.url)
+            file_content = WebsiteAssets._get_content_from_url(attach.url).decode()
+            WebsiteAssets.save_asset(url, bundle, file_content, url.split('.')[-1])
+        self._get_draft_assets(website_id)._apply_active_draft()
+        self._delete_draft(website_id)
+
+    @api.model
+    def _delete_draft(self, website_id):
+        self._get_draft_attachments(website_id).unlink()
+        self.env['ir.asset'].with_context(active_test=False).search([
+            ('path', 'like', '/_custom_draft/'),
+            ('website_id', '=', website_id),
+        ]).unlink()
+
+        self._get_draft_assets(website_id).write({'active_draft': -1})

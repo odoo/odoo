@@ -20,6 +20,7 @@
                     iconImg="'/website/static/src/img/snippets_options/content_width_full.svg'"
             />
         </BuilderButtonGroup>
+        <t t-call="website.LiveSettingWarning"/>
     </BuilderRow>
 
 
@@ -60,6 +61,7 @@
                 </BuilderSelect>
             </div>
         </t>
+        <t t-call="website.LiveSettingWarning"/>
     </BuilderRow>
 
     <BuilderRow t-if="this.isActiveItem('grid_view_opt')" label.translate="Mobile" level="1">
@@ -256,6 +258,7 @@
                 <BuilderSelectItem actionValue="queryAndLabel.query" t-out="queryAndLabel.label"/>
             </t>
         </BuilderSelect>
+        <t t-call="website.LiveSettingWarning"/>
     </BuilderRow>
 </t>
 

@@ -4,11 +4,23 @@
 <t t-name="website.WebsiteSystrayItem">
     <div class="d-flex">
         <WebsiteSwitcherSystrayItem t-if="this.hasMultiWebsites"/>
-        <PublishSystrayItem t-if="this.canPublish"/>
+        <PublishSystrayItem t-if="this.canPublish and !this.websiteContext.showVersionHistory"/>
+        <t t-if="this.website.isDraftEnabled">
+            <DraftPreviewSystrayItem t-if="!this.websiteContext.showVersionHistory"/>
+            <div class="o_website_version_history_toggle o_menu_systray_item d-none d-md-flex">
+                <button type="button" class="o_nav_entry btn mx-1 px-3"
+                    t-att-class="{ active: this.websiteContext.showVersionHistory }"
+                    t-att-aria-pressed="this.websiteContext.showVersionHistory ? 'true' : 'false'"
+                    t-on-click="this.toggleVersionHistory">
+                    <span title="History of this page" role="img" aria-label="History of this page" class="oi oi-lg"
+                          data-icon="history"/>
+                </button>
+            </div>
+        </t>
         <MobilePreviewSystrayItem t-if="this.isRestrictedEditor" />
         <EditInBackendSystrayItem t-if="this.hasEditableRecordInBackend"/>
-        <NewContentSystrayItem t-if="this.isRestrictedEditor" onNewPage="this.props.onNewPage" newInstalledModule="this.props.newInstalledModule"/>
-        <EditWebsiteSystrayItem t-if="this.isRestrictedEditor and this.canEdit" t-props="this.editWebsiteSystrayItemProps"/>
+        <NewContentSystrayItem t-if="this.isRestrictedEditor and !this.websiteContext.showVersionHistory" onNewPage="this.props.onNewPage" newInstalledModule="this.props.newInstalledModule"/>
+        <EditWebsiteSystrayItem t-if="this.isRestrictedEditor and this.canEdit and !this.websiteContext.showVersionHistory" t-props="this.editWebsiteSystrayItemProps"/>
     </div>
 </t>
 

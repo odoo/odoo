@@ -12,6 +12,7 @@
                     t-out="scope.label"/>
             </t>
         </BuilderSelect>
+        <t t-if="this.env.getEditingElement().closest('.o_header_searchbar')" t-call="website.LiveSettingWarning"/>
     </BuilderRow>
     <BuilderRow label.translate="Order by">
         <BuilderSelect id="'order_opt'" dataAttributeAction="'orderBy'" action="'setOrderBy'">

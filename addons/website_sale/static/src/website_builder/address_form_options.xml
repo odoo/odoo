@@ -13,6 +13,7 @@
                 <BuilderSelectItem classAction="'o_mark_required'">Required</BuilderSelectItem>
                 <BuilderSelectItem classAction="'o_mark_optional'">Optional</BuilderSelectItem>
             </BuilderSelect>
+            <t t-call="website.LiveSettingWarning"/>
         </BuilderRow>
         <BuilderRow
             t-if="!this.isActiveItem('address_mark_none_opt')"

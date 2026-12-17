@@ -30,14 +30,19 @@ export class MenuDataPlugin extends Plugin {
                             url: menuEl.parentElement.attributes["href"].nodeValue,
                             save: async (name, url) => {
                                 const websiteId = this.services.website.currentWebsite.id;
+                                // a menu added in the draft has no numeric id
+                                const oeId = menuEl.dataset.oeId;
                                 const data = {
-                                    id: parseInt(menuEl.attributes["data-oe-id"].nodeValue),
+                                    id: parseInt(oeId) || oeId,
                                     name,
                                     url: deduceURLfromText(url) || url,
                                 };
                                 const result = await this.services.orm.call(
                                     "website.menu",
-                                    "save",
+                                    this.services.website.isDraftEnabled &&
+                                        !menuEl.closest("[data-content_menu_id]")
+                                        ? "save_draft"
+                                        : "save",
                                     [websiteId, { data: [data] }]
                                 );
                                 menuEl.parentElement.attributes["href"].nodeValue = url;

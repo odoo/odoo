@@ -8,6 +8,7 @@
             <BuilderSelectItem actionValue="'regular'">Regular</BuilderSelectItem>
             <BuilderSelectItem actionValue="'hidden'">Hidden</BuilderSelectItem>
         </BuilderSelect>
+        <t t-call="website.LiveSettingWarning"/>
     </BuilderRow>
 
     <t t-if="this.isActiveItem('overTheContent')">

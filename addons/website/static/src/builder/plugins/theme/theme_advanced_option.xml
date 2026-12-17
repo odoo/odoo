@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
 
+<t t-name="website.LiveSettingWarning">
+    <i t-if="this.env.services.website.isDraftEnabled"
+        class="oi align-self-center ms-1 text-warning" data-icon="warning" role="img"
+        title="This setting is saved on the live website right away, not in your draft."
+        aria-label="This setting is saved on the live website right away, not in your draft."/>
+</t>
+
 <t t-name="website.ThemeAdvancedOption">
     <BuilderContext preview="false">
         <BuilderRow label.translate="Show Header" tooltip.translate="Show/Hide the header on all pages">
@@ -19,9 +26,11 @@
         </BuilderRow>
         <BuilderRow label.translate="Code Injection" tooltip.translate="Enter code that will be added into every page of your site">
             <BuilderButton title.translate="&lt;Head&gt; and &lt;body&gt;" action="'editCustomCode'">&lt;head&gt; and &lt;/body&gt;</BuilderButton>
+            <t t-call="website.LiveSettingWarning"/>
         </BuilderRow>
         <BuilderRow label.translate="Google Map">
             <BuilderButton title.translate="Custom Key" action="'configureApiKey'">Custom Key</BuilderButton>
+            <t t-call="website.LiveSettingWarning"/>
         </BuilderRow>
     </BuilderContext>
 </t>

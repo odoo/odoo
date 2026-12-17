@@ -7,6 +7,7 @@
         tooltip.translate="Use product variant images instead of the attribute values"
     >
         <BuilderCheckbox id="'attribute_thumbnail_opt'" action="'productAttributeThumbnail'"/>
+        <t t-call="website.LiveSettingWarning"/>
     </BuilderRow>
 </t>
 
@@ -19,6 +20,7 @@
             <BuilderSelectItem actionValue="'color'">Color</BuilderSelectItem>
             <BuilderSelectItem actionValue="'image'">Image</BuilderSelectItem>
         </BuilderSelect>
+        <t t-call="website.LiveSettingWarning"/>
     </BuilderRow>
 </t>
 

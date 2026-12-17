@@ -4,6 +4,7 @@
 <t t-name="website_sale.ProductVariantOption">
     <BuilderRow label.translate="Media">
         <BuilderButton id="'o_wsale_add_images'" type="'success'" className="'flex-grow-1'" action="'productAddImage'">Add</BuilderButton>
+        <t t-call="website.LiveSettingWarning"/>
     </BuilderRow>
     <BuilderRow label.translate="Tags">
         <ModelMany2Many

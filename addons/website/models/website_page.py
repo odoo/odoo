@@ -47,6 +47,8 @@ class WebsitePage(models.Model):
         related='view_id.write_date')
 
     website_indexed = fields.Boolean('Is Indexed', default=True)
+    # unpublished until the draft is published, deleted with the draft
+    created_in_draft = fields.Boolean(copy=False)
     menu_ids = fields.One2many('website.menu', 'page_id', 'Related Menus')
     is_in_menu = fields.Boolean(compute='_compute_website_menu')
     is_homepage = fields.Boolean(compute='_compute_is_homepage', string='Homepage')
@@ -241,6 +243,11 @@ class WebsitePage(models.Model):
         if 'visibility' in vals:
             if vals['visibility'] != 'restricted_group':
                 vals['group_ids'] = False
+
+        # a published page does not belong to the draft: discarding the draft
+        # must not delete it
+        if vals.get('is_published') or vals.get('website_published'):
+            vals['created_in_draft'] = False
 
         # write on page == write on view
         # the view will invalidate the 'templates' cache
@@ -452,3 +459,18 @@ class WebsitePage(models.Model):
                 'view_id': page.view_id.id,
                 'group_ids': page.group_ids.ids,
             }
+
+    def _website_version_capture(self):
+        return [
+            {'res_model': self._name, 'res_id': page.id}
+            for page in self
+        ]
+
+    @api.model
+    def _website_version_restore(self, lines):
+        # A draft cannot unpublish a page, so the pages created since the
+        # version stay published.
+        pass
+
+    def _publish_created_in_draft(self):
+        self.write({'is_published': True, 'created_in_draft': False})

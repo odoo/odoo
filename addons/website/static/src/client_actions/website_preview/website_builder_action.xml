@@ -6,6 +6,9 @@
     <div class="d-flex h-100 w-100" t-ref="this.containerRef">
         <div class="d-flex flex-column flex-grow-1 flex-basis-0 min-w-0">
             <CreatePageMessage t-if="show_404_page_message" createPage="() => this.onNewPage(true)"/>
+            <div t-if="this.state.isPastVersion" class="o_website_past_version alert alert-info rounded-0 border-0 m-0 py-2 text-center" role="status">
+                You are viewing a past version of your website. It cannot be edited.
+            </div>
             <div class="o_website_preview flex-grow-1" t-att-class="this.state.isEditing ? '' : 'border-top'" t-ref="this.websitePreviewRef">
                 <div class="o_iframe_container" t-ref="this.iframeContainerRef">
                     <iframe t-if="!this.testMode" t-att-src="this.iframeFallbackUrl"
@@ -21,6 +24,7 @@
         <ResizablePanel t-if="this.websiteContext.showResourceEditor" handleSide="'start'" class="'o_resource_editor_wrapper'" onResize.bind="this.onResourceEditorResize" initialWidth="this.aceEditorWidth">
             <ResourceEditor close="() => this.websiteContext.showResourceEditor = false"/>
         </ResizablePanel>
+        <VersionHistoryPanel t-if="this.websiteContext.showVersionHistory" scope="this.websiteContext.showVersionHistory" t-key="this.websiteContext.showVersionHistory" close="() => this.websiteContext.showVersionHistory = false"/>
         <LocalOverlayContainer localOverlay="this.overlayRef" identifier="this.localOverlayContainerKey"/>
         <div t-att-class="{'o_builder_sidebar_open': this.state.isEditing and this.state.showSidebar, 'o_is_microsoft_edge': this.isMicrosoftEdge}"
             class="o_website_builder_sidebar border-start border-dark" t-ref="this.builderSidebarRef">

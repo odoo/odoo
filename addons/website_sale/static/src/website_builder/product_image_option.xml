@@ -15,6 +15,7 @@
             type="'danger'"
             preview="false"
             label.translate="Remove"/>
+        <t t-call="website.LiveSettingWarning"/>
     </BuilderRow>
     <BuilderRow label.translate="Re-order">
         <BuilderButtonGroup preview="false" action="'setPosition'">

@@ -1,0 +1,23 @@
+.o_website_version_history {
+    width: 320px;
+
+    /* The whole entry selects its version, its other buttons stay above. */
+    .o_website_version {
+        cursor: pointer;
+
+        &.o_selected {
+            background-color: color-mix(in srgb, var(--o-brand-primary) 10%, transparent);
+            box-shadow: inset 3px 0 0 var(--o-brand-primary);
+        }
+
+        button:not(.o_website_version_select) {
+            position: relative;
+            z-index: 2;
+        }
+    }
+
+    .o_avatar {
+        width: 1.25em;
+        height: 1.25em;
+    }
+}
