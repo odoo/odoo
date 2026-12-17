@@ -7,7 +7,7 @@ class L10nCnEdiTaxCategory(models.Model):
     _description = 'China Tax Category Code'
     _rec_names_search = ('name', 'code')  # Allows searching the dropdown by either name or code
 
-    name = fields.Char(string="Category Name", required=True)
+    name = fields.Char(string="Category Name", required=True, translate=True)
     code = fields.Char(string="Tax Classification Code", required=True)
     active = fields.Boolean(default=True)
 
