@@ -1,12 +1,13 @@
 import { DateSection } from "@mail/core/common/date_section";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { ActionPanel } from "@mail/discuss/core/common/action_panel";
 import { AttachmentList } from "@mail/core/common/attachment_list";
 
 import { Component, computed, signal, t, useOnChange, usePlugin, useProps } from "@odoo/owl";
 import { OfflinePlugin } from "@web/core/offline/offline_plugin";
-import { useService } from "@web/core/utils/hooks";
 import { groupAttachments } from "@mail/utils/common/attachments";
 import { useSequential, useVisible } from "@mail/utils/common/hooks";
+import { AttachmentUploadPlugin } from "@mail/core/common/attachment_upload_plugin";
 
 export class AttachmentPanel extends Component {
     static components = { ActionPanel, AttachmentList, DateSection };
@@ -17,14 +18,14 @@ export class AttachmentPanel extends Component {
     setup() {
         super.setup();
         this.sequential = useSequential();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             channel: t.instanceOf(this.store["discuss.channel"]),
             close: t.function([]).optional(),
         });
         this.thread = computed(() => this.props.channel.thread);
         this.offline = usePlugin(OfflinePlugin);
-        this.attachmentUploadService = useService("mail.attachment_upload");
+        this.attachmentUpload = usePlugin(AttachmentUploadPlugin);
         useOnChange(
             () => [this.props.channel],
             (channel) => channel.fetchMoreAttachments()

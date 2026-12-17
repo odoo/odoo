@@ -9,6 +9,7 @@ import {
     startServer,
     triggerHotkey,
 } from "@mail/../tests/mail_test_helpers";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import {
     containsTextInComposer,
     insertTextInComposer,
@@ -147,7 +148,7 @@ test("advanced composer: trim boundary empty formatting on send", async () => {
         body = args.post_data.body;
     });
     await start();
-    getService("mail.store").settings.useAdvancedComposer = true;
+    getService(StorePlugin).store.settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     triggerHotkey("Enter");

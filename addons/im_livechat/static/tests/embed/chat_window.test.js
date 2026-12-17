@@ -18,8 +18,10 @@ import {
     triggerHotkey,
 } from "@mail/../tests/mail_test_helpers";
 import { Attachment } from "@mail/core/common/attachment_model";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { MailCorePublicWebPlugin } from "@mail/core/public_web/mail_core_public_web_plugin";
 import { DiscussChannel } from "@mail/discuss/core/common/discuss_channel_model";
-import { describe, expect, mockFetch, test } from "@odoo/hoot";
+import { after, describe, expect, mockFetch, test } from "@odoo/hoot";
 import { waitFor, waitForNone, waitUntil } from "@odoo/hoot-dom";
 import {
     Command,
@@ -31,7 +33,7 @@ import {
 import { location } from "@web/core/browser/browser";
 import { deserializeDateTime } from "@web/core/l10n/dates";
 import { rpc } from "@web/core/network/rpc";
-import { registry } from "@web/core/registry";
+import { services } from "@web/core/services";
 import { patch } from "@web/core/utils/patch";
 import { getOrigin } from "@web/core/utils/urls";
 import { session } from "@web/session";
@@ -163,7 +165,8 @@ test("Logged-in visitor can join a call before the store is initialized", async 
         livechat_channel_id: livechatChannelId,
     });
     setupChatHub({ opened: [channelId] });
-    registry.category("services").remove("mail.core.public.web");
+    services.delete(MailCorePublicWebPlugin);
+    after(() => services.add(MailCorePublicWebPlugin));
     await start({ authenticateAs: { login: "joel", password: "joel" }, waitUntilSubscribe: false });
     await contains(".o-mail-ChatWindow");
     await withUser(serverState.userId, () =>
@@ -471,7 +474,7 @@ test("Portal users can mute the livechat conversation from the embed chat window
     setupChatHub({ opened: [channelId] });
     await start({ authenticateAs: { login: "joel", password: "joel" } });
     await postLivechatMessage("Hello MitchellOp!");
-    const channel = getService("mail.store")["discuss.channel"].get(channelId);
+    const channel = getService(StorePlugin).store["discuss.channel"].get(channelId);
     // mute
     await click("[title='Open Actions Menu']");
     await click(".o-dropdown-item:text('Mute Conversation')");

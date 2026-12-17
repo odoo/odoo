@@ -18,8 +18,8 @@ test("Channel subscription is renewed when channel is manually added", async () 
     const channelId = pyEnv["discuss.channel"].create({ name: "General", channel_member_ids: [] });
     await start();
     patch(BusPlugin.prototype, {
-        forceUpdateChannels() {
-            expect.step("update-channels");
+        forceUpdateChannels({ fromId } = {}) {
+            expect.step(fromId ? "update-channels-from-joined" : "update-channels");
             return super.forceUpdateChannels(...arguments);
         },
     });
@@ -30,5 +30,5 @@ test("Channel subscription is renewed when channel is manually added", async () 
         ".o-discuss-ChannelInvitation-selectable:has(:text('Mitchell Admin')):count(1)"
     ).click();
     await contains("button:text('Invite'):enabled:count(1)").click();
-    await expect.waitForSteps(["update-channels"]);
+    await expect.waitForSteps(["update-channels-from-joined", "update-channels"]);
 });

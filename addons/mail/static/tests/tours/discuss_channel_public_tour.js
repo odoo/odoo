@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { effect, proxy } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { getOrigin } from "@web/core/utils/urls";
@@ -89,8 +90,8 @@ registry.category("web_tour.tours").add("discuss_channel_public_tour.js", {
             trigger:
                 '.o-mail-Composer .o-mail-AttachmentContainer:not(.o-isUploading)[title="image.png"]',
             async run({ waitFor }) {
-                /** @type {import("models").Store} */
-                const store = odoo.__WOWL_DEBUG__.root.env.services["mail.store"];
+                const { pluginManager } = odoo.__WOWL_DEBUG__.root.__owl__;
+                const store = pluginManager.getPlugin(StorePlugin).store;
                 if (store.self_guest) {
                     const src = this.anchor.querySelector("img").src;
                     const attachment = store["ir.attachment"].get(

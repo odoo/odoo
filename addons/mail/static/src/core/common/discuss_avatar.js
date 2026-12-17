@@ -1,10 +1,10 @@
 import { getImStatusData, ImStatus } from "@mail/core/common/im_status";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { ThreadIcon } from "@mail/core/common/thread_icon";
 
-import { Component, Portal, signal, t, useEffect, useProps } from "@odoo/owl";
+import { Component, Portal, signal, t, useEffect, usePlugin, useProps } from "@odoo/owl";
 
 import { isBrowserSafari } from "@web/core/browser/feature_detection";
-import { useService } from "@web/core/utils/hooks";
 
 let nextId = 0;
 
@@ -17,7 +17,7 @@ export class DiscussAvatar extends Component {
 
     setup() {
         super.setup();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             className: t.string().optional(""),
             imgRoundedClass: t.string().optional(),

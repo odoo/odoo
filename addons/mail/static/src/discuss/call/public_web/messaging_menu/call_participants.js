@@ -1,14 +1,14 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { CALL_ICON_DEAFEN, CALL_ICON_MUTED } from "@mail/discuss/call/common/call_actions";
 import { TalkingAudioBars } from "@mail/discuss/call/common/talking_audio_bars";
 import { AvatarStack } from "@mail/discuss/core/common/avatar_stack";
 import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 import { computedShallowEqual, toggleFn } from "@mail/utils/common/signal";
 
-import { Component, computed, signal, t, useOnChange } from "@odoo/owl";
+import { Component, computed, signal, t, useOnChange, usePlugin } from "@odoo/owl";
 
 import { localeCompare } from "@web/core/l10n/utils/collation";
 import { _t } from "@web/core/l10n/translation";
-import { useService } from "@web/core/utils/hooks";
 
 export class MessagingMenuCallParticipants extends Component {
     static template = "mail.MessagingMenuCallParticipants";
@@ -30,8 +30,8 @@ export class MessagingMenuCallParticipants extends Component {
 
     setup() {
         super.setup();
-        this.store = useService("mail.store");
-        this.rtc = useService("discuss.rtc");
+        this.store = usePlugin(StorePlugin);
+        this.rtc = this.store.rtc;
         this.props = usePropsPlus({
             channel: propStatic(t.instanceOf(this.store["discuss.channel"])),
         });

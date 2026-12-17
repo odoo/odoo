@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { Tab, Tabs } from "@mail/core/common/tabs";
 import { attClassObjectToString } from "@mail/utils/common/format";
 import { useDialogCloseOnClickAway } from "@mail/utils/common/hooks";
@@ -6,7 +7,6 @@ import { Component, signal, t, usePlugin, useProps } from "@odoo/owl";
 
 import { Dialog } from "@web/core/dialog/dialog";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { useService } from "@web/core/utils/hooks";
 
 export class PollVotesPanel extends Component {
     static components = { Dialog, Tabs, Tab };
@@ -14,7 +14,7 @@ export class PollVotesPanel extends Component {
 
     setup() {
         super.setup(...arguments);
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             close: t.function([]).optional(),
             poll: t.instanceOf(this.store["mail.poll"]),

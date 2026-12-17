@@ -1,6 +1,6 @@
-import { proxy } from "@odoo/owl";
+import { AttachmentUploadPlugin } from "@mail/core/common/attachment_upload_plugin";
 
-import { useService } from "@web/core/utils/hooks";
+import { proxy, usePlugin } from "@odoo/owl";
 
 export function dataUrlToBlob(data, type) {
     const binData = window.atob(data);
@@ -11,7 +11,7 @@ export function dataUrlToBlob(data, type) {
 
 export class AttachmentUploader {
     constructor(thread, { composer } = {}) {
-        this.attachmentUploadService = useService("mail.attachment_upload");
+        this.attachmentUpload = usePlugin(AttachmentUploadPlugin);
         Object.assign(this, { thread, composer });
     }
 
@@ -29,7 +29,7 @@ export class AttachmentUploader {
      */
     async uploadFile(file, options) {
         const thread = options?.thread || this.thread();
-        return this.attachmentUploadService.upload(thread, this.composer?.(), file, options);
+        return this.attachmentUpload.upload(thread, this.composer?.(), file, options);
     }
 
     /**
@@ -37,7 +37,7 @@ export class AttachmentUploader {
      * @param {Object} [options] see `removeAttachments`
      */
     async unlink(attachments, options) {
-        await this.attachmentUploadService.unlink(attachments, options);
+        await this.attachmentUpload.unlink(attachments, options);
     }
 }
 

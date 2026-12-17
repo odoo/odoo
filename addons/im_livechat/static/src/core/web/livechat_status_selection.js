@@ -1,6 +1,5 @@
-import { Component, t, useProps, xml } from "@odoo/owl";
-
-import { useService } from "@web/core/utils/hooks";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { Component, t, usePlugin, useProps, xml } from "@odoo/owl";
 
 /** Selection of the status of a livechat, as a panel of its status action. */
 export class LivechatStatusSelection extends Component {
@@ -13,6 +12,6 @@ export class LivechatStatusSelection extends Component {
 
     setup() {
         super.setup();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
     }
 }

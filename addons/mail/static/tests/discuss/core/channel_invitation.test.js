@@ -11,6 +11,7 @@ import {
     startServer,
     MENU_ACTIVE_IDS,
 } from "@mail/../tests/mail_test_helpers";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { describe, test, waitFor, waitForNone } from "@odoo/hoot";
 import { mockDate } from "@odoo/hoot-mock";
 import {
@@ -232,7 +233,7 @@ test("unnamed group chat should display correct name just after being invited", 
     await waitForNone(".o-mail-NotificationItem:has(:text('Jane and Mitchell Admin'))");
     const currentUserId = serverState.userId;
     await withUser(userId, () =>
-        getService("mail.store").fetchStoreData("/discuss/channel/add_members", {
+        getService(StorePlugin).store.fetchStoreData("/discuss/channel/add_members", {
             channel_id: channelId,
             user_ids: [currentUserId],
         })

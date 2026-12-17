@@ -1,6 +1,7 @@
 import { TranscriptSender } from "@im_livechat/core/common/transcript_sender";
 import { ExpertiseTagsAutocomplete } from "@im_livechat/core/web/expertise_tags_autocomplete";
 
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { ActionPanel } from "@mail/discuss/core/common/action_panel";
 import { prettifyMessageContent } from "@mail/utils/common/format";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
@@ -28,7 +29,7 @@ export class LivechatChannelInfoList extends Component {
         super.setup();
         this.ancestors = useAncestors();
         this.actionService = useService("action");
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.ui = usePlugin(UIPlugin);
         const orm = usePlugin(ORM);
         if (this.store.has_access_livechat) {

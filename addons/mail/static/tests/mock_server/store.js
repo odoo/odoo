@@ -417,7 +417,7 @@ class Store {
 
     /**
      * Add global values to the store. Global values are stored in the Store singleton
-     * (mail.store service) on the client side.
+     * (StorePlugin) on the client side.
      */
     add_global_values(values) {
         if (!this.is_executing_operation_queue) {

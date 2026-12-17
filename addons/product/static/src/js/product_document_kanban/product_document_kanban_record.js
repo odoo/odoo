@@ -1,11 +1,12 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { usePlugin } from "@odoo/owl";
 import { CANCEL_GLOBAL_CLICK, KanbanRecord } from "@web/views/kanban/kanban_record";
-import { useService } from "@web/core/utils/hooks";
 import { useFileViewer } from "@web/core/file_viewer/file_viewer_plugin";
 
 export class ProductDocumentKanbanRecord extends KanbanRecord {
     setup() {
         super.setup();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.fileViewer = useFileViewer();
     }
     /**

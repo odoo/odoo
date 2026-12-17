@@ -14,6 +14,7 @@ import {
     MENU_ACTIVE_IDS,
 } from "@mail/../tests/mail_test_helpers";
 import { insertTextInComposer } from "@mail/../tests/mail_test_helpers_composer";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { PREFETCH_MAX_WAIT } from "@mail/discuss/core/common/thread_model_patch";
 
 import {
@@ -224,7 +225,10 @@ test("counter is taking into account non-fetched channels", async () => {
     await waitFor(".o-mail-MessagingMenuInDropdown-counter:text('1'):count(1)");
     expect(
         Boolean(
-            getService("mail.store")["mail.thread"].get({ model: "discuss.channel", id: channelId })
+            getService(StorePlugin).store["mail.thread"].get({
+                model: "discuss.channel",
+                id: channelId,
+            })
         )
     ).toBe(false);
 });
@@ -264,7 +268,10 @@ test("counter is updated on receiving message on non-fetched channels", async ()
     await waitForNone(".o-mail-MessagingMenuInDropdown-counter");
     expect(
         Boolean(
-            getService("mail.store")["mail.thread"].get({ model: "discuss.channel", id: channelId })
+            getService(StorePlugin).store["mail.thread"].get({
+                model: "discuss.channel",
+                id: channelId,
+            })
         )
     ).toBe(false);
     withUser(userId, () =>

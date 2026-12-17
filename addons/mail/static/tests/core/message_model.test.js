@@ -1,5 +1,6 @@
 import { defineMailModels, start } from "@mail/../tests/mail_test_helpers";
 
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { describe, expect, test } from "@odoo/hoot";
 import { markup } from "@odoo/owl";
 
@@ -11,7 +12,7 @@ defineMailModels();
 
 test("Message model properties", async () => {
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     store.Store.insert({
         self_user: { id: serverState.userId, partner_id: serverState.partnerId },
     });

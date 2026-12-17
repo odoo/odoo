@@ -1,7 +1,8 @@
 import { RATING } from "@im_livechat/embed/common/livechat_service";
 import { TranscriptSender } from "@im_livechat/core/common/transcript_sender";
 
-import { Component, proxy, t, useProps } from "@odoo/owl";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { Component, proxy, t, usePlugin, useProps } from "@odoo/owl";
 
 import { useService } from "@web/core/utils/hooks";
 import { session } from "@web/session";
@@ -32,7 +33,7 @@ export class FeedbackPanel extends Component {
     setup() {
         this.session = session;
         this.livechatService = useService("im_livechat.livechat");
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.state = proxy({
             step: this.STEP.RATING,
             rating: null,

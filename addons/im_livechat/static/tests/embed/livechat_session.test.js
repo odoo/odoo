@@ -13,6 +13,7 @@ import {
     start,
     startServer,
 } from "@mail/../tests/mail_test_helpers";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { describe, expect, test } from "@odoo/hoot";
 import { advanceTime } from "@odoo/hoot-mock";
 import { getService, serverState, withUser } from "@web/../tests/web_test_helpers";
@@ -75,7 +76,7 @@ test("Seen message is saved on the server", async () => {
     await subscribed;
     await contains(".o-mail-Message", { text: "Hello, I need help!" });
     const initialSeenMessageId = [
-        ...getService("mail.store")["discuss.channel"].records.values(),
+        ...getService(StorePlugin).store["discuss.channel"].records.values(),
     ].at(-1).self_member_id.seen_message_id?.id;
     queryFirst(".o-mail-Composer-html").blur();
     await withUser(userId, () =>
@@ -85,7 +86,7 @@ test("Seen message is saved on the server", async () => {
                 message_type: "comment",
                 subtype_xmlid: "mail.mt_comment",
             },
-            thread_id: [...getService("mail.store")["mail.thread"].records.values()].at(-1).id,
+            thread_id: [...getService(StorePlugin).store["mail.thread"].records.values()].at(-1).id,
             thread_model: "discuss.channel",
         })
     );
@@ -99,12 +100,12 @@ test("Seen message is saved on the server", async () => {
         [
             "channel_id",
             "=",
-            [...getService("mail.store")["mail.thread"].records.values()].at(-1).id,
+            [...getService(StorePlugin).store["mail.thread"].records.values()].at(-1).id,
         ],
     ]);
     expect(initialSeenMessageId).not.toBe(member.seen_message_id[0]);
     expect(
-        [...getService("mail.store")["discuss.channel"].records.values()].at(-1).self_member_id
+        [...getService(StorePlugin).store["discuss.channel"].records.values()].at(-1).self_member_id
             .seen_message_id.id
     ).toBe(member.seen_message_id[0]);
 });

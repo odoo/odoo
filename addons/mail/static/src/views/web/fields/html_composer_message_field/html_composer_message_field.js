@@ -1,7 +1,8 @@
 import { DYNAMIC_FIELD_PLUGINS } from "@html_editor/backend/dynamic_field/dynamic_field_plugin";
 import { isEmpty } from "@html_editor/utils/dom_info";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { registry } from "@web/core/registry";
-import { useBus, useService } from "@web/core/utils/hooks";
+import { useBus } from "@web/core/utils/hooks";
 import { isHtmlEmpty } from "@web/core/utils/html";
 import { renderToMarkup } from "@web/core/utils/render";
 import { HtmlMailField, htmlMailField } from "../html_mail_field/html_mail_field";
@@ -12,7 +13,7 @@ import { MailSuggestionPlugin } from "@mail/core/common/plugin/suggestion/sugges
 import { ContentExpandablePlugin } from "./content_expandable_plugin";
 import { DisableBannerCommandsPlugin } from "./disable_banner_commands_plugin";
 import { fillEmpty } from "@html_editor/utils/dom";
-import { markup, onWillUnmount, useEffect } from "@odoo/owl";
+import { markup, onWillUnmount, useEffect, usePlugin } from "@odoo/owl";
 import { SIGNATURE_CLASS } from "@html_editor/main/user_signature_plugin";
 import { FullComposerBusPlugin } from "@mail/core/web/full_composer_bus_plugin";
 import { useMaybePlugin } from "@mail/utils/common/hooks";
@@ -20,7 +21,7 @@ import { useMaybePlugin } from "@mail/utils/common/hooks";
 export class HtmlComposerMessageField extends HtmlMailField {
     setup() {
         super.setup();
-        this.mailStore = useService("mail.store");
+        this.mailStore = usePlugin(StorePlugin);
         this.fullComposerBus = useMaybePlugin(FullComposerBusPlugin)?.bus;
         if (this.fullComposerBus) {
             useBus(this.fullComposerBus, "ACCIDENTAL_DISCARD", (ev) => {
@@ -106,7 +107,7 @@ export class HtmlComposerMessageField extends HtmlMailField {
             await this.commitChanges();
             this.props.record.data.attachment_ids.linkTo(attachment.id, attachment);
         };
-        const thread = this.env.services["mail.store"]?.["mail.thread"].get({
+        const thread = this.mailStore["mail.thread"].get({
             model: this.props.record.data.model,
             id: JSON.parse(this.props.record.data.res_ids || "[]")[0],
         });

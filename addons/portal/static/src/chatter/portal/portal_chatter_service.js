@@ -1,4 +1,6 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { loadCssFromBundle } from "@mail/utils/common/misc";
+import { usePlugin } from "@odoo/owl";
 import { PortalChatter } from "@portal/chatter/portal/portal_chatter";
 import { registry } from "@web/core/registry";
 import { useRootCreator } from "@web/core/utils/hooks";
@@ -12,7 +14,7 @@ export class PortalChatterService {
     createRoot = useRootCreator();
 
     setup(env, services) {
-        this.store = services["mail.store"];
+        this.store = usePlugin(StorePlugin);
         this.busService = services.bus_service;
     }
 
@@ -69,7 +71,7 @@ export class PortalChatterService {
 }
 
 export const portalChatterService = {
-    dependencies: ["mail.store", "bus_service"],
+    dependencies: ["bus_service"],
     start(env, services) {
         const portalChatter = new PortalChatterService(env, services);
         portalChatter.initialize(env);
