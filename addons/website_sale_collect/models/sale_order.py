@@ -53,6 +53,15 @@ class SaleOrder(models.Model):
             if fpos_before != self.fiscal_position_id:
                 self._recompute_taxes()
 
+    def _verify_cart_after_update(self):
+        """Override of `website_sale` to recompute the warehouse when the in-store delivery method
+        is removed because the cart has services used on site, as its goods are then collected
+        where the services are used, see `_has_deliverable_products`."""
+        was_in_store_order = self.carrier_id.delivery_type == "in_store"
+        super()._verify_cart_after_update()
+        if was_in_store_order and not self.carrier_id:
+            self._compute_warehouse_id()
+
     def _get_preferred_delivery_method(self, available_delivery_methods):
         """Override to exclude delivery methods that cannot fulfill the order."""
         return super()._get_preferred_delivery_method(
@@ -79,6 +88,23 @@ class SaleOrder(models.Model):
             self._recompute_taxes()
         if warehouse_before != self.warehouse_id:
             self._set_estimated_commitment_date()
+
+    def _is_cart_ready_for_checkout(self):
+        """Override of `website_sale` to check that the goods of carts with services used on site
+        are in stock in the website's warehouse, which ships them, as `_is_cart_ready_for_delivery`
+        does for deliveries, which these carts skip."""
+        ready = super()._is_cart_ready_for_checkout()
+        if (
+            ready
+            and self.onsite_address_id
+            and (wh_id := self._get_shop_warehouse_id())
+            and not self._is_in_stock(wh_id, add_alerts=True)
+        ):
+            self._add_warning_alert(
+                self.env._("Unfortunately, there is no longer enough stock to fulfill your order.")
+            )
+            return False
+        return ready
 
     def _is_cart_ready_for_delivery(self):
         """Override of `website_sale` to include errors if no pickup location is selected and to

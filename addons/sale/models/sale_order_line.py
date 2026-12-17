@@ -429,6 +429,14 @@ class SaleOrderLine(models.Model):
     # Technical field holding custom data for the taxes computation engine.
     extra_tax_data = fields.Json()
 
+    onsite_address_id = fields.Many2one(
+        string="On-site Address",
+        help="Where the customer uses the service on site, e.g. a hotel or an event venue.",
+        comodel_name="res.partner",
+        compute="_compute_onsite_address_id",
+        compute_sudo=True,
+    )
+
     # Technical computed fields for UX purposes (hide/make fields readonly, ...)
     product_type = fields.Selection(related="product_id.type", depends=["product_id"])
     service_tracking = fields.Selection(
@@ -1802,6 +1810,15 @@ class SaleOrderLine(models.Model):
         for line in self:
             # line.ids checks whether it's a new record not yet saved
             line.product_uom_readonly = line.ids and line.state in ["sale", "cancel"]
+
+    def _compute_onsite_address_id(self):
+        """Compute where the customer uses the line's service on site, which then becomes the
+        order's delivery address, see `sale.order._compute_onsite_address_id`.
+
+        Meant to be overridden, with the right dependencies, by the modules selling such services,
+        e.g. hotel rooms or event tickets.
+        """
+        self.onsite_address_id = False
 
     def _compute_parent_id(self):
         sale_order_lines = set(self)

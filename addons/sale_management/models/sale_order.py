@@ -63,6 +63,12 @@ class SaleOrder(models.Model):
                 order.company_id
             ).journal_id
 
+    @api.depends("order_line.is_optional", "order_line.product_uom_qty")
+    def _compute_onsite_address_id(self):
+        """Override of `sale` to follow which lines are optional and their quantities, see
+        `_get_onsite_lines`."""
+        super()._compute_onsite_address_id()
+
     # === ONCHANGE METHODS ===#
 
     @api.onchange("sale_order_template_id")
@@ -154,6 +160,18 @@ class SaleOrder(models.Model):
         return context
 
     # === TOOLING METHODS ===#
+
+    def _get_onsite_lines(self):
+        """Override of `sale` to leave out the optional services that the customer didn't pick, at
+        quantity 0, so that they don't decide where the order is delivered and taxed."""
+        # Lines may have moved or been removed since `parent_id`, which has no dependencies, was
+        # cached, e.g. by the write that this follows, see `sale.order.write`.
+        self.order_line.invalidate_recordset(["parent_id"], flush=False)
+        return (
+            super()
+            ._get_onsite_lines()
+            .filtered(lambda line: line.product_uom_qty or not line._is_line_optional())
+        )
 
     def _prepare_template_order_values(self):
         """Prepare the dictionary of values to create a new quotation template from the current

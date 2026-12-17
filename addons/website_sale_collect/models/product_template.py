@@ -34,6 +34,11 @@ class ProductTemplate(models.Model):
             if (request and hasattr(request, "cart"))
             else self.env["sale.order"].sudo()
         )
+        if order_sudo.onsite_address_id:
+            # The goods of carts with services used on site are collected where the services are
+            # used, see `_has_deliverable_products`.
+            return res
+
         cart_qty = order_sudo._get_cart_qty(product_sudo.id)
         # Enable the Click & Collect Availability widget.
         res["show_click_and_collect_availability"] = True

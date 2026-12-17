@@ -938,6 +938,40 @@ class Website(models.Model):
 
         return fpos_sudo
 
+    def _get_onsite_fiscal_position(self, onsite_address):
+        """Return the current customer's fiscal position for services used at the given address,
+        e.g. a hotel or an event venue, the same as their cart's, which is delivered at a copy of
+        the address under the customer, see `sale.order._get_onsite_delivery_address`.
+
+        Note: self.ensure_one()
+
+        :param res.partner onsite_address: The address where the services are used.
+        :return: A sudoed fiscal position record.
+        :rtype: account.fiscal.position
+        """
+        self.ensure_one()
+        customer = self.env.user.partner_id
+        delivery = onsite_address.sudo()
+        if not self.env.user._is_public():
+            # Unlike the address, its copy has the customer's commercial fields, e.g. their tax ID.
+            delivery = (
+                self
+                .env["res.partner"]
+                .sudo()
+                .new({
+                    **customer.commercial_partner_id._get_commercial_values(),
+                    **delivery._convert_fields_to_values(delivery._address_fields()),
+                    "parent_id": customer.id,
+                })
+            )
+        return (
+            self
+            .env["account.fiscal.position"]
+            .sudo()
+            .with_company(self.sudo().company_id)
+            ._get_fiscal_position(customer, delivery=delivery)
+        )
+
     def _get_and_cache_current_cart(self):
         """Retrieve and cache the current cart for the session.
 

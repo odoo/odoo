@@ -7,6 +7,10 @@ from odoo import api, fields, models
 class EventEvent(models.Model):
     _inherit = 'event.event'
 
+    # Not the customers' copies of the venues, which would crowd them out of the suggestions, see
+    # `sale.order._get_onsite_delivery_address`.
+    address_id = fields.Many2one(ui_domain="[('is_onsite_address', '=', False)]")
+
     sale_order_lines_ids = fields.One2many(
         'sale.order.line', 'event_id',
         groups='sales_team.group_sale_salesman',
