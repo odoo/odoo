@@ -179,9 +179,9 @@ class ProductProduct(models.Model):
             std_price_by_company_id[company.id] = std_price_by_product_id
             total_value_by_company_id[company.id] = total_value_by_product_id
 
-        for product in self:
+        for product, valued_product in zip(self, self._with_valuation_context()):
             product.total_value = sum(c.currency_id._convert(total_value_by_company_id[c.id].get(product.id, 0), self.env.company.currency_id) for c in self.env.companies)
-            product.avg_cost = product.total_value / product._with_valuation_context().qty_available if product._with_valuation_context().qty_available else std_price_by_company_id[self.env.company.id].get(product.id, product.standard_price)
+            product.avg_cost = product.total_value / valued_product.qty_available if valued_product.qty_available else std_price_by_company_id[self.env.company.id].get(product.id, product.standard_price)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -766,8 +766,8 @@ class ProductProduct(models.Model):
             if cost_method == 'standard':
                 continue
             if cost_method == 'fifo':
-                for product in products:
-                    qty_available = product._with_valuation_context().qty_available
+                for product, valued_product in zip(products, products._with_valuation_context()):
+                    qty_available = valued_product.qty_available
                     if product.uom_id.compare(qty_available, 0) > 0:
                         product.sudo().standard_price = product.total_value / qty_available
                     elif last_in := product._get_last_in():
