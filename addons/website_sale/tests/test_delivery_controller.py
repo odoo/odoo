@@ -47,19 +47,10 @@ class TestWebsiteSaleDeliveryController(PaymentCommon, WebsiteSaleCommon):
 
     def test_available_methods(self):
         self.env["delivery.carrier"].search([]).action_archive()
-        self.product_delivery_poste = self.env["product.product"].create({
-            "name": "The Poste",
-            "type": "service",
-            "categ_id": self.env.ref("delivery.product_category_deliveries").id,
-            "sale_ok": False,
-            "purchase_ok": False,
-            "list_price": 20.0,
-        })
         self.env["delivery.carrier"].create([
             {
                 "name": "Over 300",
                 "delivery_type": "in_house",
-                "product_id": self.product_delivery_poste.id,
                 "website_published": True,
                 "price_rule_ids": [
                     Command.create({"operator": ">=", "max_value": 300, "variable": "price"})
@@ -68,23 +59,13 @@ class TestWebsiteSaleDeliveryController(PaymentCommon, WebsiteSaleCommon):
             {
                 "name": "Under 300",
                 "delivery_type": "in_house",
-                "product_id": self.product_delivery_poste.id,
                 "website_published": True,
                 "price_rule_ids": [
                     Command.create({"operator": "<", "max_value": 300, "variable": "price"})
                 ],
             },
-            {
-                "name": "No rules",
-                "delivery_type": "in_house",
-                "product_id": self.product_delivery_poste.id,
-                "website_published": True,
-            },
-            {
-                "name": "Fixed",
-                "product_id": self.product_delivery_poste.id,
-                "website_published": True,
-            },
+            {"name": "No rules", "delivery_type": "in_house", "website_published": True},
+            {"name": "Fixed", "website_published": True},
         ])
 
         self.assertEqual(
@@ -94,16 +75,9 @@ class TestWebsiteSaleDeliveryController(PaymentCommon, WebsiteSaleCommon):
         )
 
     def test_recompute_cart_recomputes_delivery_rate(self):
-        delivery_product = self.env["product.product"].create({
-            "name": "Delivery Fee",
-            "type": "service",
-            "sale_ok": False,
-            "purchase_ok": False,
-        })
         carrier = self.env["delivery.carrier"].create({
             "name": "Free over 15",
             "delivery_type": "in_house",
-            "product_id": delivery_product.id,
             "website_published": True,
             "price_rule_ids": [
                 Command.create({
@@ -169,10 +143,15 @@ class TestWebsiteSaleDeliveryController(PaymentCommon, WebsiteSaleCommon):
     def test_order_summary_values_render_line_prices(self):
         self.website.sudo().show_line_subtotals_tax_selection = "tax_included"
         fiscal_position = self.env["account.fiscal.position"].sudo().create({"name": "Foreign"})
-        tax_21, tax_20 = self.env["account.tax"].sudo().create([
-            {"name": "Tax 21%", "amount": 21},
-            {"name": "Tax 20%", "amount": 20, "fiscal_position_ids": fiscal_position.ids},
-        ])
+        tax_21, tax_20 = (
+            self
+            .env["account.tax"]
+            .sudo()
+            .create([
+                {"name": "Tax 21%", "amount": 21},
+                {"name": "Tax 20%", "amount": 20, "fiscal_position_ids": fiscal_position.ids},
+            ])
+        )
         tax_20.original_tax_ids = tax_21
         product = self._create_product(list_price=100.0, taxes_id=tax_21.ids)
         order = self._create_so(order_line=[Command.create({"product_id": product.id})])

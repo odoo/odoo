@@ -163,6 +163,7 @@
                                         invisible="not free_over"
                                         required="free_over"/>
                             </div>
+                            <field name="tax_ids" widget="many2many_tags"/>
                             <field name="invoice_policy" widget="radio" invisible="delivery_type == 'in_house' or integration_level == 'rate'"/>
                             <field name="supports_shipping_insurance" invisible="1"/> <!-- drives invisible of the label, the block -->
                             <label for="shipping_insurance" String="Shipping Insurance" invisible="not supports_shipping_insurance"/>
@@ -242,15 +243,6 @@
                         <page string="Configuration" name="configuration">
                             <group name="configuration_columns">
                                 <group name="configuration_details">
-                                    <field
-                                        name="product_id"
-                                        context="{
-                                            'default_type': 'service',
-                                            'default_sale_ok': False,
-                                            'default_purchase_ok': False,
-                                            'default_invoice_policy': 'order',
-                                        }"
-                                    />
                                     <field name="allow_cash_on_delivery" invisible="not supports_cash_on_delivery"/>
                                     <field
                                         name="tracking_url"
