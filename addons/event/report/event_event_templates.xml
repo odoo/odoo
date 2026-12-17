@@ -4,7 +4,7 @@
 <!-- EVENT A4 FOLDABLE BADGE (A4_french_fold) -->
 
 <template id="event_report_template_foldable_badge">
-    <div class="o_event_foldable_badge_container o_event_badge_report_page_break">
+    <div class="article o_event_foldable_badge_container">
         <div class="row">
             <!-- Front (Left) -->
             <div class="page col-6 o_event_badge_height o_event_foldable_badge_left_quarter pt-2">
@@ -108,7 +108,7 @@
 <!-- EVENT A6 BADGE -->
 
 <template id="event_report_template_a6_badge">
-    <div class="o_event_badge_report_page_break">
+    <div class="article">
         <div class="row">
             <div class="o_event_badge_height page col-6 pt-2">
                 <div class="oe_structure"/>
@@ -121,18 +121,19 @@
 <!-- EVENT A4 4 PER SHEET -->
 
 <template id="event_report_template_four_per_sheet_badge">
-    <t t-if="example_badge" t-foreach="[(0, 1), (2, 3)]" t-as="indices_pair">
-        <div t-att-class="'row' + (' o_event_badge_report_page_break' if indices_pair_index else '')">
+    <div t-if="example_badge" class="article">
+        <div t-foreach="[(0, 1), (2, 3)]" t-as="indices_pair" class="row">
             <div t-foreach="indices_pair" t-as="attendee_number" class="col-6 o_event_badge_height pt-2">
                 <t t-call="event.event_report_template_badge_card"/>
             </div>
         </div>
-    </t>
-    <t t-if="not example_badge" t-foreach="[attendees[n:n+2] for n in range(0, len(attendees), 2)] if attendees else []" t-as="attendee_pair">
-        <t t-set="do_page_break" t-value="attendee_pair_index > 0 and attendee_pair_index % 2 or (attendee_pair_index + 1) * 2 >= len(attendees)"/>
-        <div t-att-class="'row' + (' o_event_badge_report_page_break' if do_page_break else '')">
-            <div t-foreach="attendee_pair" t-as="attendee" class="col-6 o_event_badge_height pt-2">
-                <t t-call="event.event_report_template_badge_card"/>
+    </div>
+    <t t-if="not example_badge" t-foreach="[attendees[n:n+4] for n in range(0, len(attendees), 4)] if attendees else []" t-as="attendee_sheet">
+        <div class="article">
+            <div t-foreach="[attendee_sheet[n:n+2] for n in range(0, len(attendee_sheet), 2)]" t-as="attendee_pair" class="row">
+                <div t-foreach="attendee_pair" t-as="attendee" class="col-6 o_event_badge_height pt-2">
+                    <t t-call="event.event_report_template_badge_card"/>
+                </div>
             </div>
         </div>
     </t>
@@ -141,7 +142,7 @@
 <!-- EVENT REGISTRATION BADGE - REDIRECTING TO EVENT FORMAT BADGE ABOVE -->
 
 <template id="event_registration_report_template_badge">
-    <t t-call="web.basic_layout">
+    <t t-call="web.html_container">
         <t t-foreach="docs.grouped('event_id').items()" t-as="attendees_per_event">
             <t t-set="event" t-value="attendees_per_event[0]._set_tz_context()"/>
             <t t-set="attendees" t-value="attendees_per_event[1]"/>
@@ -157,7 +158,7 @@
 <!-- EVENT EVENT BADGE - EXAMPLE BADGE - ATTENDEE NOT SET -->
 
 <template id="event_event_report_template_badge">
-    <t t-call="web.basic_layout">
+    <t t-call="web.html_container">
         <t t-foreach="docs" t-as="event">
             <t t-set="event" t-value="event._set_tz_context()"/>
             <t t-set="example_badge" t-value="True"/>
