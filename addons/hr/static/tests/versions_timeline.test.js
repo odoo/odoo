@@ -1,5 +1,5 @@
 import { expect, test } from "@odoo/hoot";
-import { queryAllTexts, waitFor } from "@odoo/hoot-dom";
+import { queryAllTexts, waitFor, waitForNone } from "@odoo/hoot-dom";
 import {
     contains,
     defineActions,
@@ -238,4 +238,39 @@ test("end of collaboration with the user deactivation from a future version forw
     await contains(".modal .btn-primary:contains(End Collaboration)").click();
 
     expect.verifySteps([`action_deactivate_user_and_depart:${futureVersionId}`]);
+});
+
+test("creating a version first saves the pending changes", async () => {
+    const { env } = await makeMockServer();
+    const employeeId = env["hr.employee"].create({ name: "Employee" });
+    const versionId = env["hr.version"].create({
+        display_name: "Jan 01, 2024",
+        employee_id: employeeId,
+    });
+    env["hr.employee"].write([employeeId], { version_id: versionId });
+    onRpc("hr.employee", "web_save", ({ args }) => expect.step(["web_save", args[1]]));
+    onRpc("hr.employee", "create_version", ({ args }) => {
+        expect.step(["create_version", args[0]]);
+        return versionId;
+    });
+    await mountView({
+        type: "form",
+        resModel: "hr.employee",
+        resId: employeeId,
+        arch: `
+            <form>
+                <header>
+                    <field name="version_id" widget="versions_timeline"/>
+                </header>
+                <field name="name"/>
+            </form>`,
+    });
+    await contains("[name=name] input").edit("New name", { confirm: false });
+    await contains(".o_arrow_button_wrapper > button").click();
+    await contains(".o_datetime_picker .o_date_item_cell:not(.o_out_of_range):first").click();
+    await waitForNone(".o_datetime_picker");
+    expect.verifySteps([
+        ["web_save", { name: "New name" }],
+        ["create_version", employeeId],
+    ]);
 });
