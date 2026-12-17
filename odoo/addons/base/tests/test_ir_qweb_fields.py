@@ -1,3 +1,5 @@
+import datetime as dt
+
 from odoo.tests import tagged, common
 
 
@@ -55,6 +57,16 @@ class TestQwebFieldInteger(common.TransactionCase):
         self.assertEqual(
             self.value_to_html(125125, {'format_decimalized_number': True, 'precision_digits': 3}),
             "125.125k"
+        )
+
+    def test_integer_value_to_html_numbering(self):
+        self.env['res.lang']._activate_lang('ar_SY')
+        qweb_int = self.env['ir.qweb.field.integer'].with_context(lang='ar_SY')
+        self.assertEqual(qweb_int.value_to_html(1000, {}), "١,٠٠٠")
+        self.assertEqual(qweb_int.value_to_html(1000000, {'format_decimalized_number': True}), "١M")
+        self.assertEqual(
+            qweb_int.value_to_html(125125, {'format_decimalized_number': True, 'precision_digits': 3}),
+            "١٢٥.١٢٥k",
         )
 
 
@@ -219,3 +231,44 @@ class TestQwebFieldText(common.TransactionCase):
         html_empty_rec = converter.value_to_html(123.45, {'display_currency': self.env['res.currency']})
         self.assertIn('123.45', html_empty_rec)
         self.assertIn(company_currency.symbol, html_empty_rec)
+
+
+@tagged('at_install', '-post_install')
+class TestQwebFieldDateTimeNumbering(common.TransactionCase):
+    def test_date_time_duration_numbering(self):
+        self.env.ref('base.lang_en').numbering = 'arab'
+        env = self.env(context={'lang': 'en_US', 'tz': 'UTC'})
+
+        d = dt.date(2026, 12, 8)
+        dt_value = dt.datetime(2026, 12, 8, 14, 30, 5)
+
+        qweb_date = env['ir.qweb.field.date']
+        self.assertEqual(qweb_date.value_to_html(d, {}), '١٢/٠٨/٢٠٢٦')
+        self.assertEqual(qweb_date.value_to_html(d, {'format': 'd MMMM yyyy'}), '٨ December ٢٠٢٦')
+
+        qweb_dt = env['ir.qweb.field.datetime']
+        self.assertEqual(qweb_dt.value_to_html(dt_value, {'date_only': True}), '١٢/٠٨/٢٠٢٦')
+        self.assertEqual(qweb_dt.value_to_html(dt_value, {'time_only': True, 'hide_seconds': True}), '٠٢:٣٠ PM')
+        self.assertEqual(qweb_dt.value_to_html(dt_value, {}), '١٢/٠٨/٢٠٢٦ ٠٢:٣٠:٠٥ PM')
+
+        qweb_time = env['ir.qweb.field.time']
+        self.assertEqual(qweb_time.value_to_html(14.25, {'format': 'h:mm a'}), '٢:١٥ PM')
+
+        qweb_float_time = env['ir.qweb.field.float_time']
+        self.assertEqual(qweb_float_time.value_to_html(1.5, {}), '٠١:٣٠')
+
+        qweb_duration = env['ir.qweb.field.duration']
+        self.assertEqual(qweb_duration.value_to_html(3665, {'digital': True}), '٠١:٠١:٠٥')
+        self.assertEqual(
+            qweb_duration.value_to_html(3660, {'unit': 'second', 'round': 'minute'}),
+            '١ hour ١ minute',
+        )
+
+        qweb_relative = env['ir.qweb.field.relative']
+        self.assertEqual(
+            qweb_relative.value_to_html(
+                dt.datetime(2026, 12, 8, 12, 0, 0),
+                {'now': '2026-12-08 10:00:00'},
+            ),
+            'in ٢ hours',
+        )

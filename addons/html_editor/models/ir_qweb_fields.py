@@ -25,7 +25,7 @@ from odoo import _, api, models, fields
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import BinaryBytes, posix_to_ldml
 from odoo.tools.json import scriptsafe as json_safe
-from odoo.tools.misc import file_open, get_lang, babel_locale_parse
+from odoo.tools.misc import file_open, get_lang, babel_locale_parse, localize_digits, normalize_digits
 
 REMOTE_CONNECTION_TIMEOUT = 2.5
 
@@ -100,6 +100,7 @@ class IrQwebFieldInteger(models.AbstractModel):
     def from_html(self, model, field, element):
         lang = self.user_lang()
         value = element.text_content().strip()
+        value = normalize_digits(value, lang.numbering)
         return int(value.replace(lang.thousands_sep or '', ''))
 
 
@@ -112,6 +113,7 @@ class IrQwebFieldFloat(models.AbstractModel):
     def from_html(self, model, field, element):
         lang = self.user_lang()
         value = element.text_content().strip()
+        value = normalize_digits(value, lang.numbering)
         return float(value.replace(lang.thousands_sep or '', '')
                           .replace(lang.decimal_point, '.'))
 
@@ -202,7 +204,8 @@ class IrQwebFieldDate(models.AbstractModel):
 
             if record[field_name]:
                 date = fields.Date.from_string(record[field_name])
-                value_format = babel.dates.format_date(date, format=babel_format, locale=locale)
+                formatted = babel.dates.format_date(date, format=babel_format, locale=locale)
+                value_format = localize_digits(formatted, lg.numbering)
 
             attrs['data-oe-original-with-format'] = value_format
         return attrs
@@ -214,6 +217,7 @@ class IrQwebFieldDate(models.AbstractModel):
             return False
 
         lg = get_lang(self.env, self.env.user.lang)
+        value = normalize_digits(value, lg.numbering)
         date = datetime.strptime(value, lg.date_format)
         return fields.Date.to_string(date)
 
@@ -241,7 +245,8 @@ class IrQwebFieldDatetime(models.AbstractModel):
             if value:
                 # convert from UTC (server timezone) to user timezone
                 value = fields.Datetime.context_timestamp(self.with_context(tz=tz), timestamp=value)
-                value_format = babel.dates.format_datetime(value, format=babel_format, locale=locale)
+                formatted = babel.dates.format_datetime(value, format=babel_format, locale=locale)
+                value_format = localize_digits(formatted, lg.numbering)
                 value = fields.Datetime.to_string(value)
 
             attrs['data-oe-original'] = value
@@ -257,6 +262,7 @@ class IrQwebFieldDatetime(models.AbstractModel):
 
         # parse from string to datetime
         lg = get_lang(self.env, self.env.user.lang)
+        value = normalize_digits(value, lg.numbering)
         try:
             datetime_format = f'{lg.date_format} {lg.time_format}'
             dt = datetime.strptime(value, datetime_format)
@@ -450,7 +456,7 @@ class IrQwebFieldMonetary(models.AbstractModel):
         lang = self.user_lang()
 
         value = element.find('span').text_content().strip()
-
+        value = normalize_digits(value, lang.numbering)
         return float(value.replace(lang.thousands_sep or '', '')
                           .replace(lang.decimal_point, '.'))
 

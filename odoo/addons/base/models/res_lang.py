@@ -7,8 +7,9 @@ import re
 from collections.abc import Mapping
 from typing import Any, Literal
 
-from odoo import api, fields, models, tools, _
+from odoo import _, api, fields, models, tools
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools.misc import localize_digits
 from odoo.tools.translate import mark_as_copy
 
 _logger = logging.getLogger(__name__)
@@ -485,7 +486,7 @@ class ResLang(models.CachedModel):
         elif percent[-1] in 'eEfFgG' and '.' in formatted:
             formatted = formatted.replace('.', decimal_point)
 
-        return formatted
+        return localize_digits(formatted, self.numbering)
 
     def action_activate_langs(self):
         """ Activate the selected languages """
