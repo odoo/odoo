@@ -1,0 +1,77 @@
+/**
+ * Switch between the legacy storage (IndexedDB) and the new architecture of storage_next.
+ *
+ * The only file that knows both engines. In "legacy" mode it does nothing: the data plugin
+ * runs as before. In "new" mode IndexedDB is never opened: until the flows are migrated,
+ * an empty store takes its place, stores nothing and reports each flow it absorbs. Once a
+ * flow is migrated, the method of the data plugin that runs it is routed here to
+ * storage_next/flows/.
+ *
+ * Removed, with engine.js, once the new architecture replaces the legacy one.
+ */
+
+import { patch } from "@web/core/utils/patch";
+import { PosDataPlugin } from "@point_of_sale/app/plugins/pos_data_plugin";
+import { getStorageEngine } from "@point_of_sale/app/storage_next/engine";
+import { notMigrated } from "@point_of_sale/app/storage_next/not_migrated";
+
+/**
+ * An object with the shape of the legacy IndexedDB store, which stores nothing.
+ *
+ * The data plugin keeps calling it from its internal methods (e.g. cleanLocalData, which
+ * both deletes stale records and builds the data the PoS starts with): writes succeed
+ * without storing, reads find nothing.
+ *
+ * @param {(model: string) => boolean} isOrderModel whether a model holds the orders of
+ *     the register (pos.order, its lines, payments...), as opposed to the server data
+ */
+export function createNotMigratedStore(isOrderModel) {
+    const flowOf = (model) => (isOrderModel(model) ? "orders" : "boot");
+    return {
+        dbStores: [],
+        // Read by the refresh() helper of the tours, which waits for no transaction to run
+        activeTransactions: new Set(),
+        async create(model, records) {
+            if (records?.length) {
+                notMigrated(flowOf(model), `${model} records are not stored locally`);
+            }
+            return true;
+        },
+        async delete(model, keys) {
+            if (keys?.length) {
+                notMigrated(flowOf(model), `${model} records are not deleted locally`);
+            }
+            return true;
+        },
+        async readAll() {
+            notMigrated("boot", "the local cache is not read, the PoS only starts online");
+            return {};
+        },
+        async readAllExceptStores() {
+            return this.readAll();
+        },
+        async reset() {
+            return true;
+        },
+    };
+}
+
+patch(PosDataPlugin.prototype, {
+    async initIndexedDB() {
+        if (getStorageEngine() !== "new") {
+            return super.initIndexedDB(...arguments);
+        }
+        this.indexedDB = createNotMigratedStore((model) => model in this.opts.databaseTable);
+    },
+    /**
+     * Follows the changes of the records in memory once the data is loaded, to keep the local
+     * database in sync with them.
+     */
+    initListeners() {
+        if (getStorageEngine() !== "new") {
+            return super.initListeners(...arguments);
+        }
+        // The legacy listeners write every change of the records into IndexedDB
+        notMigrated("server_updates", "record changes are not stored locally");
+    },
+});
