@@ -25,6 +25,7 @@ export class ProjectTaskTemplateDropdown extends Component {
         projectId: t.or([t.number(), t.boolean()]).optional(false),
         context: t.object(),
         getAdditionalContext: t.function().optional(),
+        isDisabled: t.boolean().optional(false),
     });
 
     setup() {
