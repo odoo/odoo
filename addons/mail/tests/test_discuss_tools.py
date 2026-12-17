@@ -403,13 +403,20 @@ class TestDiscussTools(MailCase):
         self.assertEqual(data["res.users"][0]["im_status"], "online")
 
     def test_395_delayed_add_ignores_deleted_record(self):
-        """Test that delayed store.add() ignores deleted records."""
+        """Test that delayed store.add() ignores deleted records, and gives the values of the
+        other records to the right records."""
         user_a = new_test_user(self.env, "test_user_390@example.com")
+        user_b = new_test_user(self.env, "test_user_395@example.com", name="User B")
         store = Store()
         store.add(user_a, ["name"])
         user_a.unlink()
         data = store._build_result()
         self.assertFalse(data)
+        store = Store()
+        store.add(user_a | user_b, ["name"])
+        data = store._build_result()
+        pop_store_version(data)
+        self.assertEqual(data, {"res.users": [{"id": user_b.id, "name": "User B"}]})
 
     def test_397_delayed_delete_keeps_deleted_record(self):
         """Test that delayed store.delete() keeps deleted records."""
