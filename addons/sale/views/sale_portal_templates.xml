@@ -1311,10 +1311,10 @@
     </template>
 
     <template id="payment_form_hide_tokens_heading" inherit_id="payment.form">
-        <xpath expr="//h4[@id='o_payment_tokens_heading']" position="replace">
-            <h4 t-if="not sale_order_id" id="o_payment_tokens_heading">
+        <xpath expr="//[@id='o_payment_tokens_heading']" position="replace">
+            <h2 t-if="not sale_order_id" id="o_payment_tokens_heading" class="h4">
                 Your payment methods
-            </h4>
+            </h2>
         </xpath>
     </template>
 

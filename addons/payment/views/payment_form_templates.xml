@@ -68,9 +68,9 @@
                 <!-- === Payment tokens === -->
                 <div t-if="tokens_sudo">
                     <!-- === Header === -->
-                    <h4 id="o_payment_tokens_heading">
+                    <h2 id="o_payment_tokens_heading" class="h4">
                         Your payment methods
-                    </h4>
+                    </h2>
                     <!-- === Body === -->
                     <ul class="list-group">
                         <t t-foreach="tokens_sudo" t-as="token_sudo">
@@ -89,11 +89,11 @@
                      t-att-class="'collapse' if collapse_payment_methods else ''"
                 >
                     <!-- === Header === -->
-                    <p t-attf-class="mb-3 {{collapse_payment_methods and 'h5' or 'h4'}}">
+                    <h2 t-attf-class="mb-3 {{collapse_payment_methods and 'h5' or 'h4'}}">
                         <t t-if="not collapse_payment_methods">Payment method</t>
                         <t t-else="">Other payment methods</t>
                         <t t-call="payment.availability_report_button"/>
-                    </p>
+                    </h2>
                     <!-- === Body === -->
                     <ul class="list-group">
                         <t t-foreach="payment_methods_sudo" t-as="pm_sudo">
@@ -507,7 +507,7 @@
             id="payment_availability_report"
             class="collapse mt-3"
         >
-            <h5>Availability report</h5>
+            <h2 class="h5">Availability report</h2>
             <ul class="nav nav-tabs mt-3" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button

@@ -25,7 +25,7 @@
                 t-if="tx_sudo.state in ['pending', 'done'] or not order.amount_total"
                 class="d-flex justify-content-between align-items-center"
             >
-                <h3>Thank you for your order.</h3>
+                <h1 class="h3">Thank you for your order.</h1>
                 <div t-if="not order.invoice_count">
                     <a
                         title="Download"
@@ -77,11 +77,12 @@
                     </div>
                 </div>
             </div>
+            <h1 t-else="" class="visually-hidden">Your order</h1>
             <div id="order_name" class="mb-4">
-                <h5>
+                <h2 class="h5">
                     <span>Order</span>
                     <span t-field="order.name"/>
-                </h5>
+                </h2>
             </div>
             <t t-if="signup_url">
                 <p class="alert alert-info mt-3" role="status">

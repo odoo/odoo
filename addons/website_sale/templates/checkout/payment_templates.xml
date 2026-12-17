@@ -26,13 +26,14 @@
             />
 
             <div t-if="not cart_has_blocking_alerts and website_sale_order.amount_total" name="website_sale_non_free_cart">
+                <h1 class="visually-hidden">Payment</h1>
                 <div id="payment_method" class="o_not_editable mb-3">
                     <t t-call="payment.form"/>
                 </div>
             </div>
-            <h4 t-else="" class="mb-3">
+            <h1 t-else="" class="h4 mb-3">
                 Confirm order
-            </h4>
+            </h1>
             <div id="address_on_payment">
                 <t t-call="website_sale.address_on_checkout"/>
             </div>
