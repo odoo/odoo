@@ -13,11 +13,11 @@
         </BuilderSelect>
     </BuilderRow>
     <BuilderRow label.translate="Active" level="1">
-        <BuilderColorPicker applyTo="'.s_rating_active_icons'" styleAction="'color'" enabledTabs="['solid', 'custom']"/>
+        <BuilderColorPicker applyTo="'.s_rating_active_icons'" styleAction="'color'" action="'ratingColor'" enabledTabs="['solid', 'custom']"/>
         <BuilderButton action="'customIcon'" actionParam="'customActiveIcon'" type="'success'" preview="false"><i class="oi oi-fw me-1" data-icon="refresh"/> Replace Icon</BuilderButton>
     </BuilderRow>
     <BuilderRow label.translate="Inactive" level="1">
-        <BuilderColorPicker applyTo="'.s_rating_inactive_icons'" styleAction="'color'" enabledTabs="['solid', 'custom']"/>
+        <BuilderColorPicker applyTo="'.s_rating_inactive_icons'" styleAction="'color'" action="'ratingColor'" enabledTabs="['solid', 'custom']"/>
         <BuilderButton action="'customIcon'" actionParam="'customInactiveIcon'" type="'success'" preview="false"><i class="oi oi-fw me-1" data-icon="refresh"/> Replace Icon</BuilderButton>
     </BuilderRow>
     <BuilderRow label.translate="Score">
