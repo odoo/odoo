@@ -31,7 +31,6 @@ from odoo.addons.iap.tools import iap_tools
 from odoo.addons.mail.tools import link_preview
 
 DEFAULT_LIBRARY_ENDPOINT = 'https://media-api.odoo.com'
-DEFAULT_OLG_ENDPOINT = 'https://olg.api.odoo.com'
 DEFAULT_OTS_ENDPOINT = 'https://ots.api.odoo.com'
 
 # Regex definitions to apply speed modification in SVG files
@@ -755,30 +754,6 @@ class HTML_Editor(Controller):
             ('Content-type', 'image/svg+xml'),
             ('Cache-control', 'max-age=%s' % STATIC_CACHE_LONG),
         ])
-
-    @route(["/web_editor/generate_text", "/html_editor/generate_text"], type="jsonrpc", auth="user")
-    def generate_text(self, prompt, conversation_history):
-        if not request.env.user._is_internal():
-            raise AccessError(_("Only internal users can use AI text generation."))
-        try:
-            IrConfigParameter = request.env['ir.config_parameter'].sudo()
-            olg_api_endpoint = IrConfigParameter.get_str('html_editor.olg_api_endpoint') or DEFAULT_OLG_ENDPOINT
-            database_id = IrConfigParameter.get_str('database.uuid')
-            response = iap_tools.iap_jsonrpc(olg_api_endpoint + "/api/olg/1/chat", params={
-                'prompt': prompt,
-                'conversation_history': conversation_history or [],
-                'database_id': database_id,
-            }, timeout=30)
-            if response['status'] == 'success':
-                return response['content']
-            elif response['status'] == 'error_prompt_too_long':
-                raise UserError(_("Sorry, your prompt is too long. Try to say it in fewer words."))
-            elif response['status'] == 'limit_call_reached':
-                raise UserError(_("You have reached the maximum number of requests for this service. Try again later."))
-            else:
-                raise UserError(_("Sorry, we could not generate a response. Please try again later."))
-        except AccessError:
-            raise AccessError(_("Oops, it looks like our AI is unreachable!"))
 
     @route(["/web_editor/google_translate", "/html_editor/google_translate"], type="jsonrpc", auth="user")
     def google_translate(self, originalText, targetLang):

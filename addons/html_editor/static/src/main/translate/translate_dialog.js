@@ -5,8 +5,7 @@ import { useService } from "@web/core/utils/hooks";
 import { Component, onWillDestroy, markup } from "@odoo/owl";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
-import { GoogleTranslator, ChatGPTTranslator } from "./translator";
-import { user } from "@web/core/user";
+import { GoogleTranslator } from "./translator";
 
 const RTL_LANGUAGES = new Set(["ar", "he", "fa", "ur", "yi", "ps", "ku", "sd", "ug", "dv", "ha"]);
 
@@ -75,11 +74,6 @@ export class TranslateDialog extends Component {
     setup() {
         const google_translate = new GoogleTranslator("translate_google", "Google Translate");
         this.translators = [google_translate];
-
-        if (this.env.debug && user.isInternalUser) {
-            const chatgpt_translate = new ChatGPTTranslator("translate_gpt", "ChatGPT");
-            this.translators.push(chatgpt_translate);
-        }
 
         // check if it's a RTL language to adapt the dialog display accordingly
         const lang_base = this.props.targetLang.languageCode.split(/[-_]/)[0].toLowerCase();
