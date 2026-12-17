@@ -32,6 +32,7 @@ import {
 
 import { CHAT_HUB_KEY } from "@mail/core/common/chat_hub_model";
 import { Store } from "@mail/core/common/store_service";
+import { Record } from "@mail/model/record";
 import { click, contains, TIMEOUT } from "./mail_test_helpers_contains";
 
 import { closeStream, mailGlobal } from "@mail/utils/common/misc";
@@ -102,6 +103,8 @@ class SilentAudioContext extends AudioContext {
 }
 
 before(prepareRegistriesWithCleanup);
+// The records keep the store of the last test in a static
+after(() => (Record.store = undefined));
 export const registryNamesToCloneWithCleanup = [];
 registryNamesToCloneWithCleanup.push("mock_server_callbacks", "discuss.model");
 
