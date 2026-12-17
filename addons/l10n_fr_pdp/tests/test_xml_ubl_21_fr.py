@@ -143,7 +143,7 @@ class TestL10nFrPdpXml(TestL10nFrPdpCommon):
         self.assertTrue(self.env['account.edi.xml.ubl_21_fr']._pdp_is_b2g(self.partner_a))
 
         invoice = self._create_french_invoice(
-            buyer_reference="Chorus Pro buyer reference",
+            buyer_reference="Chorus_Pro_buyer_reference",
             purchase_order_reference="Chorus Pro purchase order reference",
         )
         invoice.action_post()

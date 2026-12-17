@@ -9,6 +9,7 @@ from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 from odoo.addons.l10n_fr_pdp.models.account_edi_xml_ubl_21_fr import CPRO_INVOICE_IDENTIFIER
+from odoo.addons.l10n_fr_pdp.models.res_company import PDP_identifier_re
 from odoo.addons.l10n_fr_pdp.tools.demo_utils import handle_demo
 from odoo.addons.l10n_fr_pdp.utils import drom_com_territories
 
@@ -128,6 +129,14 @@ class ResPartner(models.Model):
         elif siren := self._l10n_fr_get_siren_from_vat():
             return 'siren', siren
         return None, None
+
+    def _l10n_fr_pdp_get_routing_code(self):
+        """ return the routing code if the partner's endpoint is formatted as SIREN_SIRET_routingCode """
+        self.ensure_one()
+        if self.peppol_eas == '0225' and self.peppol_endpoint:
+            if (match := PDP_identifier_re.match(self.peppol_endpoint.strip())) and match.group(2) and match.group(3):
+                return match.group(3).removeprefix('_')
+        return None
 
     @api.model
     def _import_retrieve_customer_from_siret(self, customer_values):
