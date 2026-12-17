@@ -67,11 +67,8 @@ registry.category("web_tour.tours").add("discuss_configuration_tour", {
             run: "click",
         },
         {
-            trigger: "input[aria-label='Blur video background']",
+            trigger: "button[title='Soft blur']",
             run: "click",
-        },
-        {
-            trigger: "div[title='Background blur intensity'] span:has(:text('Intensity'))",
         },
         {
             trigger: "div[title='Edge blur intensity'] span:has(:text('Edge Softness'))",

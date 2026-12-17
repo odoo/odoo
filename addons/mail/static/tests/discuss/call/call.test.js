@@ -2497,7 +2497,7 @@ test("turning the camera on twice while its background blur starts keeps the blu
     const requests = mockGetMedia({ holdUserMedia: true });
     const blurredStreams = [];
     patch(Rtc.prototype, {
-        applyBlurEffect() {
+        applyBackgroundEffect() {
             const stream = Promise.withResolvers();
             blurredStreams.push(stream);
             return { close: () => stream.reject(new Error("blur closed")), stream: stream.promise };
@@ -2507,7 +2507,7 @@ test("turning the camera on twice while its background blur starts keeps the blu
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     const env = await start();
     const store = env.services["mail.store"];
-    store.settings.useBlur = true;
+    store.settings.backgroundEffect = { type: "blur", value: "soft" };
     await openDiscuss(channelId);
     await click("[title='Start Call']");
     await waitFor("[title='Unmute']:count(1)");
@@ -2521,48 +2521,48 @@ test("turning the camera on twice while its background blur starts keeps the blu
     await waitUntil(() => blurredStreams.length === 2);
     blurredStreams[1].resolve(requests.video[1].stream);
     await waitFor("[title='Turn camera off']:count(1)");
-    expect(store.settings.useBlur).toBe(true);
+    expect(store.settings.hasBackgroundEffect).toBe(true);
     expect(requests.video[0].stream.getVideoTracks()[0].readyState).toBe("ended");
     expect(requests.video[1].stream.getVideoTracks()[0].readyState).toBe("live");
 });
 
 test("a camera request outdated while its background blur starts closes its blur", async () => {
     const requests = mockGetMedia({ holdUserMedia: true });
-    const blurManagers = [];
+    const backgroundEffectManagers = [];
     patch(Rtc.prototype, {
-        applyBlurEffect() {
+        applyBackgroundEffect() {
             const stream = Promise.withResolvers();
-            const blurManager = {
+            const backgroundEffectManager = {
                 closed: false,
                 close: () => {
-                    blurManager.closed = true;
+                    backgroundEffectManager.closed = true;
                     stream.reject(new Error("blur closed"));
                 },
                 resolve: stream.resolve,
                 stream: stream.promise,
             };
-            blurManagers.push(blurManager);
-            return blurManager;
+            backgroundEffectManagers.push(backgroundEffectManager);
+            return backgroundEffectManager;
         },
     });
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     const env = await start();
     const rtc = env.services["discuss.rtc"];
-    env.services["mail.store"].settings.useBlur = true;
+    env.services["mail.store"].settings.backgroundEffect = { type: "blur", value: "soft" };
     await openDiscuss(channelId);
     await click("[title='Start Call']");
     await waitFor("[title='Unmute']:count(1)");
     await click("[title='Turn camera on']");
     await waitUntil(() => requests.video.length === 1);
     requests.video[0].resolve();
-    await waitUntil(() => blurManagers.length === 1);
+    await waitUntil(() => backgroundEffectManagers.length === 1);
     await click("[title='Turn camera on']");
     await waitUntil(() => requests.video.length === 2);
-    blurManagers[0].resolve(requests.video[0].stream);
+    backgroundEffectManagers[0].resolve(requests.video[0].stream);
     requests.video[1].reject(new Error("camera unavailable"));
-    await waitUntil(() => blurManagers[0].closed);
-    expect(rtc.blurManager).toBe(undefined);
+    await waitUntil(() => backgroundEffectManagers[0].closed);
+    expect(rtc.backgroundEffectManager).toBe(undefined);
     expect(requests.video[0].stream.getVideoTracks()[0].readyState).toBe("ended");
 });
 
@@ -2937,7 +2937,7 @@ test("Access to Pinned Messages from Meeting Chat", async () => {
     await waitFor(".o-mail-ActionPanel-header:has(:text('Pinned Messages')):count(1)");
 });
 
-test("show warning when blur hardware acceleration is not available", async () => {
+test("show warning when hardware acceleration is not available for background effects", async () => {
     const pyEnv = await startServer();
     patch(HTMLCanvasElement.prototype, {
         getContext(type) {
@@ -2953,13 +2953,14 @@ test("show warning when blur hardware acceleration is not available", async () =
     await click("[title='Start Call']");
     await click("button[title='Turn camera on']");
     await click("button[title='Video Settings']");
-    await click(":has(:text(Blur background)) .form-switch");
-    await waitFor(".o-discuss-BlurPerformanceWarning-button:count(1)");
-    expect(".o-discuss-BlurPerformanceWarning-button").toBeVisible();
+    await click("button:has(:text('Background Effects'))");
+    await click(".modal button[title='Soft blur']");
+    await waitFor(".o-discuss-BackgroundEffectPerformanceWarning-button:count(1)");
+    expect(".o-discuss-BackgroundEffectPerformanceWarning-button").toBeVisible();
     await waitFor(".o-discuss-CallDropdown-content:has(:text('Performance Warning:')):count(1)");
     expect(".o-discuss-CallDropdown-content:has(:text('Performance Warning:'))").toBeVisible();
     await click("[title='Dismiss warning']");
-    await waitForNone(".o-discuss-BlurPerformanceWarning-button");
+    await waitForNone(".o-discuss-BackgroundEffectPerformanceWarning-button");
 });
 
 test("Adjust view: switching between Tiled and Spotlight changes the meeting grid", async () => {
@@ -3375,7 +3376,7 @@ test("camera turns on without blur when the blur model fails", async () => {
     await openDiscuss(channelId);
     await click("[title='Start Call']");
     await click("button[title='Turn camera on']");
-    await waitFor(".o_notification:has(:text('Background blur could not be loaded'))");
+    await waitFor(".o_notification:has(:text('Background effect could not be loaded'))");
     await waitFor("button[title='Turn camera off']");
     await expect.waitForSteps(["warn: Blur model unavailable", "blur model closed"]);
 });

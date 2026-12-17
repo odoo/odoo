@@ -15,6 +15,7 @@ import { useService } from "@web/core/utils/hooks";
 import { Tabs, Tab } from "@mail/core/common/tabs";
 import { useMicrophoneVolume } from "@mail/utils/common/hooks";
 import { ActionPanel } from "@mail/discuss/core/common/action_panel";
+import { BackgroundEffects } from "@mail/discuss/call/common/background_effects";
 import { CameraPreview } from "@mail/discuss/call/common/camera_preview";
 import { DeviceSelect } from "@mail/discuss/call/common/device_select";
 import { Dialog } from "@web/core/dialog/dialog";
@@ -24,7 +25,7 @@ import { NotificationPlugin } from "@web/core/notifications/notification_plugin"
 
 export class CallSettings extends Component {
     static template = "discuss.CallSettings";
-    static components = { ActionPanel, CameraPreview, DeviceSelect, Tabs, Tab };
+    static components = { ActionPanel, BackgroundEffects, CameraPreview, DeviceSelect, Tabs, Tab };
 
     debugMode = usePlugin(DebugModePlugin);
 
@@ -90,10 +91,6 @@ export class CallSettings extends Component {
         this.store.settings.setDelayValue(ev.target.value);
     }
 
-    onChangeBlur(ev) {
-        this.store.settings.useBlur = ev.target.checked;
-    }
-
     onChangeCallAutoFocus() {
         this.store.settings.useCallAutoFocus = !this.store.settings.useCallAutoFocus;
     }
@@ -114,14 +111,6 @@ export class CallSettings extends Component {
                 { type: "warning" }
             );
         }
-    }
-
-    onInputBackgroundBlurAmount(ev) {
-        this.store.settings.backgroundBlurAmount = Number(ev.target.value);
-    }
-
-    onInputEdgeBlurAmount(ev) {
-        this.store.settings.edgeBlurAmount = Number(ev.target.value);
     }
 }
 

@@ -169,16 +169,12 @@ export class CallPreview extends Component {
             name: ({ action }) => (action.isActive ? _t("Unmute") : _t("Mute")),
             onSelected: () => this.toggleMic(),
         };
-        const videoBlurAction = {
-            condition: () => this.state.isCameraActive,
+        const backgroundEffectsAction = {
             icon: () => "image",
             iconClass: () => "oi oi-fw",
-            isActive: ({ store }) => store.settings.useBlur,
-            name: ({ action }) =>
-                action.isActive ? _t("Disable background blur") : _t("Enable background blur"),
-            onSelected: ({ store }) => {
-                store.settings.useBlur = !store.settings.useBlur;
-            },
+            isActive: ({ store }) => store.settings.hasBackgroundEffect,
+            name: () => _t("Background effects"),
+            onSelected: () => this.dialog.add(CallSettingsDialog, { initialTab: "video" }),
             tags: ({ action }) => (action.isActive ? [ACTION_TAGS.SUCCESS] : []),
         };
         const callAudioActions = [
@@ -200,9 +196,9 @@ export class CallPreview extends Component {
         if (this.props.hasSettingsAtBottom) {
             callVideoActions.push(
                 new Action({
-                    id: "video-blur",
+                    id: "background-effects",
                     ancestors: this.ancestors,
-                    definition: videoBlurAction,
+                    definition: backgroundEffectsAction,
                     store: this.store,
                 })
             );

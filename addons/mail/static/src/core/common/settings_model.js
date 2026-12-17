@@ -3,6 +3,8 @@ import { _t } from "@web/core/l10n/translation";
 import { Record } from "@mail/model/export";
 import { rpc } from "@web/core/network/rpc";
 
+export const NO_BACKGROUND_EFFECT = { type: "none", value: "" };
+
 export class Settings extends Record {
     static singleton = true;
 
@@ -37,7 +39,12 @@ export class Settings extends Record {
     pushToTalkKey = this.localStorage("");
 
     // Video settings
-    backgroundBlurAmount = this.localStorage(10);
+    /**
+     * Background effect applied to the local video.
+     *
+     * @type {{ type: "none"|"blur"|"local-image", value: string }}
+     */
+    backgroundEffect = this.localStorage(NO_BACKGROUND_EFFECT);
     /**
      * Chosen meeting grid layout, persisted across meetings. Holds every
      * {@link import("@mail/discuss/call/common/call_layout").CallLayout} except "discuss" (which
@@ -47,16 +54,14 @@ export class Settings extends Record {
      */
     callLayout = this.localStorage("auto");
     edgeBlurAmount = this.localStorage(10);
+    /** Whether a background effect other than None is selected. */
+    hasBackgroundEffect = this.computed(() => this.backgroundEffect.type !== "none");
     showOnlyVideo = this.localStorage(false);
-    useBlur = this.localStorage(false);
-    /**
-     * Manual dismissal of the blur performance warning, until the page
-     * reloads. Seeing the warning once is enough.
-     */
-    blurPerformanceWarningDismissed = false;
-    blurPerformanceWarning = this.computed(() => {
+    /** Whether the background effect performance warning was dismissed, until the page reloads. */
+    backgroundEffectPerformanceWarningDismissed = false;
+    backgroundEffectPerformanceWarning = this.computed(() => {
         const rtc = this.store.rtc;
-        if (!rtc || !this.useBlur || this.blurPerformanceWarningDismissed) {
+        if (!rtc || !this.hasBackgroundEffect || this.backgroundEffectPerformanceWarningDismissed) {
             return false;
         }
         return Boolean(rtc.cameraTrack && !hasHardwareAcceleration());
