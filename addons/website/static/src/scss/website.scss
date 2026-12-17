@@ -2477,6 +2477,11 @@ header {
         &:not(.o_top_menu_collapse_shown) > .navbar {
             @include o-apply-colors(1); /* Reset to default colored components */
 
+            .navbar-nav .nav-link {
+                &, &:hover {
+                    color: inherit;
+                }
+            }
             .nav-item {
                 > .nav-link {
                     &, &:hover {
