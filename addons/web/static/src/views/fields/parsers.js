@@ -2,7 +2,7 @@ import { parseDate, parseDateTime } from "@web/core/l10n/dates";
 import { evaluateExpr } from "@web/core/py_js/py";
 import { registry } from "@web/core/registry";
 import { ArithmeticOperation } from "@web/model/relational_model/operation";
-import { durationUnitsRegex, normalizeTimeStr } from "@web/core/l10n/time";
+import { durationUnitsRegex, normalizeTimeStr, parseTime } from "@web/core/l10n/time";
 
 /**
  * @typedef Duration
@@ -188,6 +188,31 @@ export function parseFloatTime(value, unit = "hours") {
     } else {
         return duration.hours * 3600 + duration.minutes * 60 + duration.seconds;
     }
+}
+
+/**
+ * Try to extract a time of day from a string, as a float between 0 and 24. It is
+ * read as in the datetime fields, except that a number is a number of hours
+ * ("8.5" is 8:30) and that 24:00 isn't 0:00.
+ *
+ * @param {string} value
+ * @param {Object} [options]
+ * @param {boolean} [options.allowEndOfDay] if true, accept 24:00
+ * @returns {number}
+ */
+export function parseFloatHour(value, { allowEndOfDay = false } = {}) {
+    const text = normalizeTimeStr(value, true);
+    let hours = NaN;
+    if (/^=|^\d{0,2}([.,٫]\d+)?$/.test(text)) {
+        hours = parseFloatTime(text);
+    } else if (!/^[-+]/.test(text)) {
+        const { hour, minute, second } = parseTime(text, true) || {};
+        hours = (text.startsWith("24") ? 24 : hour) + minute / 60 + second / 3600;
+    }
+    if (!(hours >= 0 && (hours < 24 || (allowEndOfDay && hours === 24)))) {
+        throw new InvalidNumberError(`"${value}" is not a correct time`);
+    }
+    return hours;
 }
 
 /**

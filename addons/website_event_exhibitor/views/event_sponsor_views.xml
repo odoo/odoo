@@ -106,9 +106,9 @@
                             <label for="hour_from" string="Opening Hours"
                                 invisible="exhibitor_type == 'sponsor'"/>
                             <div class="o_row" invisible="exhibitor_type == 'sponsor'">
-                                <field name="hour_from" widget="duration" nolabel="1" class="oe_inline"/>
+                                <field name="hour_from" widget="time" nolabel="1" class="oe_inline"/>
                                 <i class="oi mx-2" data-icon="east" role="img" aria-label="until"/>
-                                <field name="hour_to" widget="duration" nolabel="1" class="oe_inline"/>
+                                <field name="hour_to" widget="time" nolabel="1" class="oe_inline"/>
                                 <field name="event_date_tz" nolabel="1" class="oe_inline"/>
                             </div>
                             <field name="show_on_ticket"/>

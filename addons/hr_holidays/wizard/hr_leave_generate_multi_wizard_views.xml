@@ -18,8 +18,8 @@
                     <field name="request_duration" invisible="work_entry_type_request_unit != 'half_day' or date_from != date_to" required="work_entry_type_request_unit == 'half_day'"/>
                     <label for="hour_from" invisible="work_entry_type_request_unit != 'hour'" string="Hours"/>
                     <div class="o_row" invisible="work_entry_type_request_unit != 'hour'">
-                        <field name="hour_from" required="work_entry_type_request_unit != 'hour'" widget="float_time_selection" class="o_hr_narrow_field me-2"/>
-                        <field name="hour_to" required="work_entry_type_request_unit != 'hour'" widget="float_time_selection" class="o_hr_narrow_field"/>
+                        <field name="hour_from" required="work_entry_type_request_unit != 'hour'" widget="time" options="{'show_picker': True, 'any_minute': True}" class="o_hr_narrow_field me-2"/>
+                        <field name="hour_to" required="work_entry_type_request_unit != 'hour'" widget="time" options="{'show_picker': True, 'any_minute': True, 'allow_end_of_day': True}" class="o_hr_narrow_field"/>
                     </div>
                     <field name="work_entry_type_id" widget="many2one_work_entry_type" class="w-100"
                         domain="[('id', 'in', allowed_work_entry_type_ids), ('id', 'in', valid_work_entry_type_ids)]"/>
