@@ -1415,6 +1415,40 @@ test("Keep the same hierarchy state when we go back to the view with the breadcr
     ]);
 });
 
+test("search while going back to the view with the breadcrumb", async () => {
+    Employee._views.search = `
+        <search>
+            <filter name="test_filter" string="Test" domain="[['id', '=', 2]]"/>
+        </search>
+    `;
+    let def;
+    onRpc("hierarchy_read", () => def?.promise);
+    await mountWithCleanup(WebClient);
+    await getService("action").doAction({
+        res_model: "hr.employee",
+        type: "ir.actions.act_window",
+        views: [
+            [false, "hierarchy"],
+            [false, "form"],
+        ],
+    });
+    await contains(".o_hierarchy_node_button[title='Unfold']").click();
+    expect(".o_hierarchy_node").toHaveCount(4);
+    await contains(".o_hierarchy_node_container:eq(1) .o_hierarchy_node").click();
+    expect(".o_form_view").toHaveCount(1);
+
+    def = Promise.withResolvers();
+    await contains(".o_back_button").click();
+    await enableFilters(["Test"]);
+    def.resolve();
+    await animationFrame();
+    expect(queryAllTexts(".o_hierarchy_node_content")).toEqual([
+        "Albert",
+        "Georges\nAlbert",
+        "Josephine\nAlbert",
+    ]);
+});
+
 test("Keep the state of the branch when we open another branch in the same level", async () => {
     Employee._records.push(
         { id: 5, name: "Jean", parent_id: 2, child_ids: [6] },
@@ -1559,3 +1593,46 @@ test("Open record on new window", async () => {
     ]);
 });
 
+test.tags("desktop");
+test("hierarchy views make their control panel available directly", async () => {
+    const def = Promise.withResolvers();
+    onRpc("hierarchy_read", () => def.promise);
+    await mountView({
+        type: "hierarchy",
+        resModel: "hr.employee",
+        arch: `<hierarchy><templates><t t-name="hierarchy-box"><field name="name"/></t></templates></hierarchy>`,
+    });
+
+    expect(".o_hierarchy_view").toHaveCount(1);
+    expect(".o_hierarchy_view .o_control_panel .o_searchview").toHaveCount(1);
+    expect(".o_hierarchy_view .o_hierarchy_renderer").toHaveCount(0);
+
+    def.resolve();
+    await animationFrame();
+    expect(".o_hierarchy_view .o_hierarchy_renderer").toHaveCount(1);
+});
+
+test("hierarchy view scrolls when unfolding a node, not when searching", async () => {
+    await mountView({
+        type: "hierarchy",
+        resModel: "hr.employee",
+        viewId: false,
+        searchViewArch: `
+            <search>
+                <filter name="test_filter" domain="[['id', '=', 4]]"/>
+            </search>
+        `,
+    });
+    const content = queryOne(".o_content");
+    content.setAttribute("style", "max-height:100px;overflow-y:auto;");
+
+    patchWithCleanup(content, { scrollTo: () => expect.step("scroll") });
+
+    await contains(".o_hierarchy_node_button[title='Unfold']").click();
+    expect(".o_hierarchy_row").toHaveCount(3);
+    expect.verifySteps(["scroll"]);
+
+    await enableFilters(["test_filter"]);
+    expect(".o_hierarchy_row").toHaveCount(2);
+    expect.verifySteps([]);
+});
