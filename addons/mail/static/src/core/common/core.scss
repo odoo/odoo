@@ -25,14 +25,11 @@ $o-discuss-talkingColor: lighten($success, 10%);
         align-items: center;
         justify-content: center;
         padding: 3px 4px;
+        min-width: calc(1lh + 2 * 3px); // as wide as high: round with one digit
 
         &.o-muted {
             --o-discuss-badge-bg: #{var(--mail-discuss-badge-mutedBg, mix($gray-500, $gray-600))};
         }
-    }
-
-    & .o-innerBadge {
-        min-width: $o-badge-min-width; // same as .badge, without using .badge to keep semantics of a single .badge
     }
 }
 
