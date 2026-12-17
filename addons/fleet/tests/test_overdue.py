@@ -1,16 +1,20 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-from odoo.tests import tagged, common, new_test_user
+from odoo.tests import tagged, common, freeze_time, new_test_user
 from odoo import fields
 
 
 @tagged('at_install', '-post_install')  # LEGACY at_install
 class TestFleet(common.TransactionCase):
 
+    @freeze_time('2026-01-15 23:30:00')
     def test_search_renewal(self):
         """
             Should find the car with overdue contract or renewal due soon
         """
+        # At the frozen time, it is already the next day in Brussels: the
+        # contract states must follow the user's day, not the UTC one.
+        self.env = self.env(context=dict(self.env.context, tz='Europe/Brussels'))
         user = new_test_user(self.env, "test base user", groups="base.group_user")
         brand = self.env["fleet.vehicle.model.brand"].create({
             "name": "Audi",
