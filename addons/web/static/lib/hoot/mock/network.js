@@ -256,6 +256,17 @@ function queueMessageTask(callback) {
 }
 
 /**
+ * Reads the body of a native response twice, to fail with the browser's own error.
+ *
+ * @param {keyof typeof requestResponseMixin} reader
+ */
+async function readConsumedBody(reader) {
+    const response = new Response("");
+    await response.text();
+    return response[reader]();
+}
+
+/**
  * @param {Uint8Array<ArrayBuffer> | string} value
  * @returns {Uint8Array<ArrayBuffer>}
  */
@@ -275,27 +286,25 @@ const R_SEMICOLON = /\s*;\s*/;
 
 const requestResponseMixin = {
     async arrayBuffer() {
-        return toBytes(this._readValue("arrayBuffer", true)).buffer;
+        return toBytes(this._readValue(true)).buffer;
     },
     async blob() {
-        const value = this._readValue("blob", false);
+        const value = this._readValue(false);
         return isInstanceOf(value, Blob) ? value : new MockBlob([value]);
     },
     async bytes() {
-        return toBytes(this._readValue("bytes", true));
+        return toBytes(this._readValue(true));
     },
     async formData() {
-        const data = this._readValue("formData", false);
-        if (!isInstanceOf(data, FormData)) {
-            throw new TypeError("Failed to fetch");
-        }
-        return data;
+        const data = this._readValue(false);
+        // Other values are left to the browser, along with its own errors
+        return isInstanceOf(data, FormData) ? data : new Response(data).formData();
     },
     async json() {
-        return $parse(this._readValue("json", true));
+        return $parse(this._readValue(true));
     },
     async text() {
-        return this._readValue("text", true);
+        return this._readValue(true);
     },
 };
 
@@ -1039,17 +1048,20 @@ export class MockRequest extends Request {
      * As such, their 'body' isn't consumed upon reading.
      *
      * @protected
-     * @param {string} reader
      * @param {boolean} toStringValue
      */
-    _readValue(reader, toStringValue) {
+    _readValue(toStringValue) {
         return getSyncValue(this, toStringValue);
     }
 }
 
 export class MockResponse extends Response {
     static {
-        Object.assign(this.prototype, requestResponseMixin);
+        for (const [reader, read] of $entries(requestResponseMixin)) {
+            this.prototype[reader] = function () {
+                return this.bodyUsed ? readConsumedBody(reader) : read.call(this);
+            };
+        }
     }
 
     /**
@@ -1088,15 +1100,9 @@ export class MockResponse extends Response {
      * body.
      *
      * @protected
-     * @param {string} reader
      * @param {boolean} toStringValue
      */
-    _readValue(reader, toStringValue) {
-        if (this.bodyUsed) {
-            throw new TypeError(
-                `Failed to execute '${reader}' on '${this.constructor.name}': body stream already read`
-            );
-        }
+    _readValue(toStringValue) {
         $defineProperty(this, "bodyUsed", { value: true, configurable: true, enumerable: true });
         return getSyncValue(this, toStringValue);
     }

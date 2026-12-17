@@ -405,6 +405,14 @@ describe(parseUrl(import.meta.url), () => {
         expect(result.get("name")).toBe("Frodo");
     });
 
+    test("mock responses: invalid formData", async () => {
+        mockFetch(() => "some text");
+
+        const response = await fetch("/formData");
+
+        await expect(response.formData()).rejects.toThrow(TypeError);
+    });
+
     test("mock responses: json", async () => {
         mockFetch(() => ({ json: "content" }));
 
