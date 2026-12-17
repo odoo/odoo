@@ -544,8 +544,7 @@ class TestMrpValuationStandard(TestBomPriceCommon):
             'type': 'phantom',
             'bom_line_ids': [Command.create({'product_id': component.id, 'product_qty': 1})],
         })
-        closing_move = self.env['account.move'].browse(self.env.company.action_close_stock_valuation()['res_id'])
-        closing_move._post()
+        self._close()
         self.assertEqual(self.env['account.stock.valuation.report'].get_report_values()['data']['stock_variation']['value'], 0)
 
         # Receive 1 component at 10 and bill: this debits 10 to stock valuation and adds 10 to inventory value
