@@ -210,7 +210,10 @@ class ResDevice(models.Model):
     first_activity = fields.Datetime('First Activity', readonly=True)
     last_activity = fields.Datetime('Last Activity', readonly=True)
     revoked = fields.Boolean('Revoked', readonly=True)
-    auth_method = fields.Selection([('password', 'Password')], validate=False, string='Login Method', readonly=True)
+    auth_method = fields.Selection([
+        ('password', 'Password'),
+        ('become_superuser', 'Become Superuser'),
+    ], validate=False, string='Login Method', readonly=True)
     auth_detail = fields.Char('Login Method Details', readonly=True)
     mfa_method = fields.Selection([
         ('none', 'None'),
