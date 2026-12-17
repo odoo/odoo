@@ -217,6 +217,9 @@ test("formatDate", () => {
     expect(
         formatDate(DateTime.fromObject({ day: 22, month: 1, year: 1990 }), { numeric: true })
     ).toBe("01/22/1990");
+    expect(
+        formatDate(DateTime.fromObject({ day: 22, month: 1, year: 1990 }), { showWeekday: true })
+    ).toBe("Mon, Jan 22, 1990");
     expect(formatDate(DateTime.fromObject({ day: 22, month: 1 }))).toBe("Jan 22");
 });
 
@@ -263,7 +266,7 @@ test("formatFloatTime special cases", () => {
 });
 
 test("formatBinary", () => {
-    expect(formatBinary({filename: "", size: 6})).toBe("6 Bytes");
-    expect(formatBinary({filename: "toto", size: 6})).toBe("toto");
-    expect(formatBinary({content: "aGVsbG8="})).toBe("(file)");
+    expect(formatBinary({ filename: "", size: 6 })).toBe("6 Bytes");
+    expect(formatBinary({ filename: "toto", size: 6 })).toBe("toto");
+    expect(formatBinary({ content: "aGVsbG8=" })).toBe("(file)");
 });

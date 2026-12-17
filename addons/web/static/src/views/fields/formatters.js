@@ -122,7 +122,7 @@ export function formatDate(value, options = {}) {
     const { warning, ...formatOptions } = options;
     const formattedValue = formatOptions.numeric
         ? _formatDate(value, formatOptions)
-        : toLocaleDateString(value);
+        : toLocaleDateString(value, formatOptions);
     return hasDateWarning(value, "date", warning)
         ? withDateWarning(
               formattedValue,
