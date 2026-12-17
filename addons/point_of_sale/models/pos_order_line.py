@@ -26,6 +26,11 @@ class PosOrderLine(models.Model):
         comodel_name='product.attribute.custom.value', inverse_name='pos_order_line_id',
         string="Custom Values",
         store=True, readonly=False)
+    attribute_description = fields.Char(
+        string="Attribute Description",
+        compute='_compute_attribute_description',
+        help="Attribute values chosen on the line that are not part of the product variant name.",
+    )
     price_unit = fields.Float(string='Unit Price', digits=0)
     qty = fields.Float('Quantity', digits='Product Unit', default=1)
     price_subtotal = fields.Monetary(string='Tax Excl.',
@@ -181,17 +186,6 @@ class PosOrderLine(models.Model):
             'price_subtotal': abs(taxes['total_excluded']),  # Line prices are always positive
         }
 
-    @api.onchange('product_id')
-    def _onchange_product_id(self):
-        if self.product_id:
-            price = self.order_id.pricelist_id._get_product_price(
-                self.product_id, self.qty or 1.0, currency=self.currency_id,
-            )
-            self.tax_ids = self.product_id.taxes_id.filtered_domain(self.env['account.tax']._check_company_domain(self.company_id))
-            tax_ids_after_fiscal_position = self.order_id.fiscal_position_id.map_tax(self.tax_ids)
-            self.price_unit = self.env['account.tax']._fix_tax_included_price_company(price, self.tax_ids, tax_ids_after_fiscal_position, self.company_id)
-            self._onchange_qty()
-
     @api.onchange('qty', 'discount', 'price_unit', 'tax_ids')
     def _onchange_qty(self):
         if self.refunded_orderline_id:
@@ -334,3 +328,37 @@ class PosOrderLine(models.Model):
             })
 
         return base_lines
+
+    @api.depends(
+        'attribute_value_ids.name',
+        'attribute_value_ids.display_type',
+        'attribute_value_ids.attribute_line_id.value_count',
+        'custom_attribute_value_ids.name',
+        'custom_attribute_value_ids.custom_product_template_attribute_value_id',
+    )
+    @api.depends_context('lang')
+    def _compute_attribute_description(self):
+        for line in self:
+            custom_value_names = {
+                custom_value.custom_product_template_attribute_value_id: custom_value.name
+                for custom_value in line.custom_attribute_value_ids
+            }
+            # Variant values are in the product name and single-value lines were never a choice
+            attribute_names = [
+                custom_value_names.get(ptav) or ptav.name
+                for ptav in line.attribute_value_ids
+                if ptav in custom_value_names or (
+                    ptav.attribute_id.create_variant == 'no_variant'
+                    and (ptav.display_type == 'multi' or ptav.attribute_line_id.value_count > 1)
+                )
+            ]
+            line.attribute_description = f"({', '.join(attribute_names)})" if attribute_names else False
+
+    def _get_invoice_line_name(self):
+        self.ensure_one()
+        line = self.with_context(lang=self.order_id.partner_id.lang or self.env.user.lang)
+        attribute_description = line.attribute_description
+        description = line.product_id.description_sale
+        if not attribute_description:
+            return description
+        return f"{attribute_description}\n{description}" if description else attribute_description

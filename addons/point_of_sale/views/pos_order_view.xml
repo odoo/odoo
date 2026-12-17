@@ -65,7 +65,7 @@
                 </group>
                 <notebook colspan="4">
                     <page string="Products" name="products">
-                      <field name="lines" colspan="4" nolabel="1" readonly="state != 'draft'" create="not is_refund" mode="list,kanban">
+                      <field name="lines" colspan="4" nolabel="1" readonly="state != 'draft'" create="0" mode="list,kanban">
                             <kanban class="o_kanban_mobile">
                                 <t t-name="card" class="row g-0">
                                     <aside class="col-2 pe-3">
@@ -88,7 +88,7 @@
                             <list name="order_line_list" string="Order lines" editable="bottom">
                                 <field name="name" column_invisible="True"/> <!-- xpath anchor of l10n_es_pos which adds its simplified invoice column after it -->
                                 <field name="full_product_name" optional="hide" readonly="1"/>
-                                <field name="product_id" widget="account_product_field" readonly="parent.is_refund"/>
+                                <field name="product_id" widget="pos_product_field" readonly="1"/>
                                 <field name="is_edited" readonly="1" />
                                 <field name="qty"/>
                                 <field name="customer_note" optional="hide"/>
@@ -108,7 +108,7 @@
                             </list>
                             <form string="Order lines">
                                 <group col="4">
-                                    <field name="product_id" readonly="parent.is_refund"/>
+                                    <field name="product_id" readonly="1"/>
                                     <field name="qty"/>
                                     <field name="discount" readonly="parent.is_refund"/>
                                     <field name="price_unit" widget="monetary" readonly="parent.is_refund"/>
@@ -353,7 +353,7 @@
         <field name="arch" type="xml">
             <form string="POS Order line">
                 <group col="4">
-                    <field name="product_id" />
+                    <field name="product_id" readonly="1"/>
                     <field name="qty" />
                     <field name="discount"/>
                     <field name="price_unit" widget="monetary"/>
