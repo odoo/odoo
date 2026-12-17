@@ -1,11 +1,19 @@
 import { loadIframe } from "@mail/convert_inline/iframe_utils";
-import { Component, onMounted, proxy, signal, useProps, useScope } from "@odoo/owl";
+import {
+    Component,
+    onMounted,
+    proxy,
+    signal,
+    useEffect,
+    useOnChange,
+    useProps,
+    useScope,
+} from "@odoo/owl";
 import { isBrowserSafari } from "@web/core/browser/feature_detection";
 import { registry } from "@web/core/registry";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { renderToFragment } from "@web/core/utils/render";
 import { useThrottleForAnimation } from "@web/core/utils/timing";
-import { useLayoutEffect } from "@web/owl2/utils";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import { MailingPreviewDisplayModeToggle } from "../mailing_preview_mode_toggle/mailing_preview_mode_toggle";
 import { MassMailingPreviewRecordField } from "./mass_mailing_preview_record_field";
@@ -37,7 +45,8 @@ export class MailingPreviewIframe extends Component {
             });
         });
 
-        useLayoutEffect(
+        useOnChange(
+            () => [this.props.record.data.preview_record_ref],
             () => {
                 this.iframeLoaded.promise.then(() => {
                     this.iframeRef()?.contentDocument.body.replaceChildren(
@@ -45,24 +54,25 @@ export class MailingPreviewIframe extends Component {
                     );
                     this.throttledResize();
                 });
-            },
-            () => [this.props.record.data.preview_record_ref]
+            }
         );
 
-        useLayoutEffect(
-            (isMobileMode) => {
-                this.iframeLoaded.promise.then(() => {
-                    this.throttledResize();
-                });
-                if (!isMobileMode) {
-                    return;
-                }
-                const dialog = this.iframeRef().closest(".modal-dialog");
-                dialog?.classList.add("o_mass_mailing_preview_transparent_dialog");
-                return () => dialog?.classList.remove("o_mass_mailing_preview_transparent_dialog");
-            },
-            () => [this.state.isMobileMode]
-        );
+        useEffect(() => {
+            const isMobileMode = this.state.isMobileMode;
+            const iframe = this.iframeRef();
+            if (!iframe) {
+                return;
+            }
+            this.iframeLoaded.promise.then(() => {
+                this.throttledResize();
+            });
+            if (!isMobileMode) {
+                return;
+            }
+            const dialog = iframe.closest(".modal-dialog");
+            dialog?.classList.add("o_mass_mailing_preview_transparent_dialog");
+            return () => dialog?.classList.remove("o_mass_mailing_preview_transparent_dialog");
+        });
 
         useBus(this.ui.bus, "resize", () => {
             this.iframeLoaded.promise.then(() => {
