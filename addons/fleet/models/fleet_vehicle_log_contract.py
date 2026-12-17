@@ -103,7 +103,7 @@ class FleetVehicleLogContract(models.Model):
                 record.expires_today = False
 
     def _update_state(self):
-        date_today = fields.Date.today()
+        date_today = fields.Date.context_today(self)
         future_contracts, running_contracts, expired_contracts = self.env[self._name], self.env[self._name], self.env[self._name]
         for contract in self.filtered(lambda c: c.start_date and c.state != 'closed'):
             if date_today < contract.start_date:
