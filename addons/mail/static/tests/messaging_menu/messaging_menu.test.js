@@ -22,7 +22,7 @@ import { makeRecordFieldLocalId } from "@mail/model/misc";
 import { Store as StoreModel } from "@mail/model/store";
 import { toRawValue } from "@mail/utils/common/local_storage";
 
-import { describe, expect, mockPermission, queryOne, test, waitFor } from "@odoo/hoot";
+import { describe, expect, mockPermission, mockTouch, queryOne, test, waitFor } from "@odoo/hoot";
 import { press } from "@odoo/hoot-dom";
 import { animationFrame, mockUserAgent } from "@odoo/hoot-mock";
 import {
@@ -496,11 +496,13 @@ test("different discuss.channel are not grouped", async () => {
     await contains(".o-mail-ChatWindow");
 });
 
-test("mobile: active icon is highlighted", async () => {
+test("mobile: active tab is highlighted, search is not autofocused", async () => {
+    mockTouch(true);
     patchUiSize({ size: SIZES.SM });
     await start();
     await openMessagingMenu(MENU_ACTIVE_IDS.CHAT);
     await contains(".o-mail-MessagingMenu-tab.active:text('Chats')");
+    expect(".o-mail-SearchInput input").not.toBeFocused();
 });
 
 test("open chat window from preview", async () => {

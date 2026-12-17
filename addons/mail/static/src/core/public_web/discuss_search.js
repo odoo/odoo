@@ -1,6 +1,7 @@
 import { SearchInput } from "@mail/core/common/search_input";
 import { propSignal, useSearch } from "@mail/utils/common/hooks";
 import { Component, signal, types, useEffect, useProps } from "@odoo/owl";
+import { hasTouch } from "@web/core/browser/feature_detection";
 import { getActiveHotkey } from "@web/core/hotkeys/hotkey_utils";
 import { useService } from "@web/core/utils/hooks";
 
@@ -24,7 +25,7 @@ export class DiscussSearch extends Component {
             searchTerm: this.messagingMenuUiState()._.fieldsAttrSignal.get("searchTerm"),
         });
         useEffect(() => {
-            if (this.autofocus?.()) {
+            if (this.autofocus?.() && !hasTouch()) {
                 this.searchInput()?.focus();
             }
         });
