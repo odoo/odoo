@@ -132,6 +132,7 @@ test("Jump to message", async () => {
 });
 
 test("Jump to message after a jump that needs no scroll", async () => {
+    disableAnimations();
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     pyEnv["mail.message"].create({

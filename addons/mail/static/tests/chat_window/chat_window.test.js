@@ -29,7 +29,7 @@ import {
     insertTextInComposer,
     setSelectionInComposer,
 } from "@mail/../tests/mail_test_helpers_composer";
-import { describe, expect, press, test, waitFor, waitForNone } from "@odoo/hoot";
+import { describe, disableAnimations, expect, press, test, waitFor, waitForNone } from "@odoo/hoot";
 import { mockDate, tick } from "@odoo/hoot-mock";
 import {
     Command,
@@ -1176,6 +1176,7 @@ test("Ctrl+k opens the @ command palette", async () => {
 });
 
 test("Ctrl+ArrowDown in a chat window jumps to present and marks as read", async () => {
+    disableAnimations();
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({ name: "Demo" });
     const channelId = pyEnv["discuss.channel"].create({

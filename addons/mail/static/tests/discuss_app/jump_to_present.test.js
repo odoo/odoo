@@ -1,13 +1,5 @@
-import { after, describe, expect, test } from "@odoo/hoot";
-import {
-    animationFrame,
-    delay,
-    press,
-    queryFirst,
-    tick,
-    waitFor,
-    waitForNone,
-} from "@odoo/hoot-dom";
+import { advanceTime, after, describe, disableAnimations, expect, test } from "@odoo/hoot";
+import { animationFrame, press, queryFirst, tick, waitFor, waitForNone } from "@odoo/hoot-dom";
 import { Command, contains, serverState, withUser } from "@web/../tests/web_test_helpers";
 import { patch } from "@web/core/utils/patch";
 
@@ -28,6 +20,7 @@ import {
     waitStoreFetch,
 } from "@mail/../tests/mail_test_helpers";
 import { insertTextInComposer } from "@mail/../tests/mail_test_helpers_composer";
+import { HIGHLIGHT_DURATION } from "@mail/core/common/message_highlight_plugin";
 import { PRESENT_VIEWPORT_THRESHOLD } from "@mail/core/common/thread";
 import { SCROLL_IDLE_DELAY } from "@mail/utils/common/scroll";
 import { rpc } from "@web/core/network/rpc";
@@ -36,6 +29,7 @@ describe.current.tags("desktop");
 defineMailModels();
 
 test("Basic jump to present when scrolling to outdated messages", async () => {
+    disableAnimations();
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     for (let i = 0; i < 20; i++) {
@@ -109,7 +103,7 @@ test("Jump to present reaches the bottom in a browser without scrollend", async 
     });
     await click("[title='Jump to Present']");
     await smoothScrollStarted.promise;
-    await delay(SCROLL_IDLE_DELAY * 3);
+    await advanceTime(SCROLL_IDLE_DELAY * 3);
     await withUser(userId, () =>
         rpc("/mail/message/post", {
             post_data: { body: "New message", message_type: "comment" },
@@ -167,6 +161,8 @@ test("Jump to a pinned message during jump to present in a browser without scrol
     await waitFor(
         ".o-mail-Message.o-highlighted .o-mail-Message-body:text(pinned-message):count(1)"
     );
+    await animationFrame(); // let the instant reveal scroll send its scroll event
+    await advanceTime(HIGHLIGHT_DURATION);
     await waitForNone(".o-mail-Message.o-highlighted");
     await isInViewportOf(
         ".o-mail-Thread .o-mail-Message-body:text(pinned-message)",
@@ -211,7 +207,7 @@ test("Jump to present keeps the position of a user who scrolls up in a browser w
     await animationFrame(); // wait for the scroll event of the stalled scroll
     const userScrollTop = queryFirst(".o-mail-Thread").scrollTop - 200;
     await scroll(".o-mail-Thread", userScrollTop);
-    await delay(1000); // wait for the end of the smooth scroll check
+    await advanceTime(1000); // wait for the end of the smooth scroll check
     expect(Math.abs(queryFirst(".o-mail-Thread").scrollTop - userScrollTop)).toBeLessThan(2);
     await mailContains(".o-mail-Thread", { count: 0, scroll: "bottom" });
 });
@@ -322,6 +318,7 @@ test.skip("Basic jump to present when scrolling to outdated messages (DESC, chat
 });
 
 test("Jump to old reply should prompt jump to present", async () => {
+    disableAnimations();
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     const oldestMessageId = pyEnv["mail.message"].create({
@@ -370,6 +367,7 @@ test("Jump to old reply should prompt jump to present", async () => {
 });
 
 test("Jump to old reply should prompt jump to present (RPC small delay)", async () => {
+    disableAnimations();
     // same test as before but with a small RPC delay
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
