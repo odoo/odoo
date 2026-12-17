@@ -24,6 +24,8 @@ import { makeDraggableHook } from "@web/core/utils/draggable_hook_builder_owl";
 import { useService } from "@web/core/utils/hooks";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
+import { localization } from "@web/core/l10n/localization";
+import { clamp } from "@web/core/utils/numbers";
 
 /**
  * Version of usePlugin() where the plugin is allowed to not be provided by any parented component.
@@ -660,6 +662,90 @@ export function useLongPress(ref, { action, predicate = () => true } = {}) {
         },
         true
     );
+}
+
+const SWIPE_THRESHOLD = 64;
+const SWIPE_AXIS_THRESHOLD = 10;
+const SWIPE_RESISTANCE = 24;
+
+/**
+ * Lets the user swipe the element of the given ref with a touch, toward the end of the reading
+ * direction.
+ *
+ * @param {import("@odoo/owl").Signal<HTMLElement>} ref The ref of the element to swipe on.
+ * @param {Object} options
+ * @param {() => void} options.action Function called when a swipe is detected.
+ * @param {() => boolean} [options.predicate] Optional function to enable swipe detection.
+ */
+export function useSwipe(ref, { action, predicate = () => true }) {
+    let start;
+    let offset = 0;
+    const sign = localization.direction === "rtl" ? -1 : 1;
+    function setOffset(value) {
+        offset = value;
+        ref().style.transform = value ? `translateX(${sign * value}px)` : "";
+        // the icon shows after a quarter of the threshold, easing out
+        const progress = clamp((value / SWIPE_THRESHOLD - 0.25) / 0.75, 0, 1);
+        ref().style.setProperty("--o-mail-swipeProgress", 1 - (1 - progress) ** 2);
+        ref().classList.toggle("o-mail-swipeArmed", value >= SWIPE_THRESHOLD);
+    }
+    const listenerOptions = { passive: true };
+    useListener(
+        ref,
+        "touchstart",
+        (ev) => {
+            ref().classList.remove("o-mail-swipeReleasing", "o-mail-swipeFired");
+            const { clientX: x, clientY: y } = ev.touches[0];
+            const path = ev.composedPath();
+            // a block scrolled away from its start scrolls back instead
+            const isInScrolledBlock = path
+                .slice(0, path.indexOf(ref()))
+                .some((el) => el.scrollLeft);
+            start = predicate() && !isInScrolledBlock ? { x, y } : undefined;
+        },
+        listenerOptions
+    );
+    useListener(
+        ref,
+        "touchmove",
+        (ev) => {
+            if (!start) {
+                return;
+            }
+            const dx = sign * (ev.touches[0].clientX - start.x);
+            const dy = ev.touches[0].clientY - start.y;
+            if (!offset) {
+                if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_AXIS_THRESHOLD) {
+                    return;
+                }
+                if (Math.abs(dy) > Math.abs(dx)) {
+                    start = undefined;
+                    return;
+                }
+            }
+            setOffset(
+                dx > SWIPE_THRESHOLD
+                    ? SWIPE_THRESHOLD +
+                          SWIPE_RESISTANCE * Math.log1p((dx - SWIPE_THRESHOLD) / SWIPE_RESISTANCE)
+                    : Math.max(dx, 0)
+            );
+        },
+        listenerOptions
+    );
+    const onTouchEnd = (ev) => {
+        const fired = ev.type === "touchend" && offset >= SWIPE_THRESHOLD;
+        if (fired) {
+            action();
+        }
+        if (offset) {
+            ref().classList.add("o-mail-swipeReleasing");
+            ref().classList.toggle("o-mail-swipeFired", fired);
+            setOffset(0);
+        }
+        start = undefined;
+    };
+    useListener(ref, "touchend", onTouchEnd, listenerOptions);
+    useListener(ref, "touchcancel", onTouchEnd, listenerOptions);
 }
 
 /**

@@ -10,9 +10,9 @@ import {
     startServer,
 } from "@mail/../tests/mail_test_helpers";
 import { describe, expect, test } from "@odoo/hoot";
-import { waitFor, waitForNone } from "@odoo/hoot-dom";
-import { disableAnimations } from "@odoo/hoot-mock";
-import { contains, getService, serverState } from "@web/../tests/web_test_helpers";
+import { queryFirst, waitFor, waitForNone } from "@odoo/hoot-dom";
+import { disableAnimations, mockTouch, mockUserAgent } from "@odoo/hoot-mock";
+import { contains, getService, serverState, swipeRight } from "@web/../tests/web_test_helpers";
 import { deserializeDateTime } from "@web/core/l10n/dates";
 
 import { range } from "@web/core/utils/numbers";
@@ -25,6 +25,32 @@ import {
 
 describe.current.tags("desktop");
 defineMailModels();
+
+test("swipe a message to reply to it on mobile", async () => {
+    mockTouch(true);
+    mockUserAgent("android");
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "general" });
+    pyEnv["mail.message"].create({
+        body: `Hey lol<div class="o-scroll" style="overflow-x: auto"><div class="o-wide" style="width: 2000px">wide</div></div>`,
+        message_type: "comment",
+        model: "discuss.channel",
+        res_id: channelId,
+    });
+    await start();
+    await openDiscuss(channelId);
+    await waitFor(".o-mail-Message:count(1)");
+    queryFirst(".o-mail-Message .o-scroll").scrollLeft = 100;
+    await swipeRight(".o-mail-Message .o-wide");
+    await waitForNone(".o-mail-Composer:contains('Replying to')");
+    queryFirst(".o-mail-Message .o-scroll").scrollLeft = 0;
+    await swipeRight(".o-mail-Message-core", undefined, { position: { x: 30 } });
+    await waitForNone(".o-mail-Composer:contains('Replying to')");
+    await swipeRight(".o-mail-Message-core");
+    await waitFor(".o-mail-Composer:contains('Replying to'):count(1)");
+    await swipeRight(".o-mail-Message-core");
+    await waitFor(".o-mail-Composer:contains('Replying to'):count(1)");
+});
 
 test("click on message in reply to highlight the parent message", async () => {
     const pyEnv = await startServer();

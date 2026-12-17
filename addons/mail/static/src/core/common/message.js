@@ -51,6 +51,7 @@ import {
     useMaybePlugin,
     usePropsPlus,
     useRightClickMenu,
+    useSwipe,
 } from "@mail/utils/common/hooks";
 import { ActionList, CircleInlineAction } from "@mail/core/common/action_list";
 import { assignGetter, loadCssFromBundle } from "@mail/utils/common/misc";
@@ -138,10 +139,19 @@ export class Message extends Component {
             onClose: () => this.props.messageSelection?.clearSelected(),
             onContextMenu: (...args) => this.onContextMenu(...args),
         });
+        this.coreRef = signal.ref(HTMLDivElement);
         if (isMobileOS()) {
             useLongPress(this.rootRef, {
                 action: () => this.openMobileActions(),
                 predicate: () => !this.isEditing,
+            });
+            useSwipe(this.coreRef, {
+                action: () => {
+                    if (this.message.notEq(this.props.thread?.composer.replyToMessage)) {
+                        this.messageActions.get("reply-to").onSelected();
+                    }
+                },
+                predicate: () => this.canSwipeToReply,
             });
         }
         useForwardRefsToParent("messageRefs", (props) => props.message.id, this.rootRef);
@@ -736,6 +746,10 @@ export class Message extends Component {
 
     get hasActions() {
         return this.props.hasActions && this.message.hasActions && !this.isEditing;
+    }
+
+    get canSwipeToReply() {
+        return this.hasActions && Boolean(this.messageActions.get("reply-to"));
     }
 }
 
