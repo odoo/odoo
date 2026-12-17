@@ -140,6 +140,9 @@ export class ColorPicker extends Component {
     }
 
     setTab(tab) {
+        if (tab === this.state.activeTab) {
+            return;
+        }
         this.state.activeTab = tab;
         // Reset the preview revert callback, as it is tab-specific.
         this.setOperationCallbacks({ onPreviewRevertCallback: () => {} });
