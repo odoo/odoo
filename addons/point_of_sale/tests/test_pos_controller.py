@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import re
 from datetime import datetime
 import odoo
 from odoo.addons.mail.tests.common import mail_new_test_user
@@ -509,3 +510,22 @@ class TestPoSController(TestPointOfSaleHttpCommon):
         res = self.url_open('/pos/ticket', data={**form_data, 'pos_reference': f'  {order.pos_reference}  '}, allow_redirects=False)
         self.assertEqual(res.status_code, 303)
         self.assertIn(f'/pos/ticket/validate?access_token={order.access_token}', res.headers['Location'])
+
+    def test_pos_page_storage_engine(self):
+        """The PoS page gives the storage engine of the system parameter to the frontend,
+        "legacy" by default and for an unknown value."""
+        def page_engine():
+            res = self.url_open(f'/pos/ui/{self.main_pos_config.id}', timeout=30000)
+            self.assertEqual(res.status_code, 200)
+            # Quotes may be escaped in the page: matched as they are, nothing is unescaped
+            match = re.search(r'storage_engine(?:"|\'|&quot;)\s*:\s*(?:"|\'|&quot;)(\w+)', res.text)
+            self.assertTrue(match, "storage_engine missing from the PoS page")
+            return match.group(1)
+
+        self.authenticate('pos_user', 'pos_user')
+        ICP = self.env['ir.config_parameter'].sudo()
+        self.assertEqual(page_engine(), 'legacy')
+        ICP.set_str('point_of_sale.storage_engine', 'new')
+        self.assertEqual(page_engine(), 'new')
+        ICP.set_str('point_of_sale.storage_engine', 'sqlite')
+        self.assertEqual(page_engine(), 'legacy')
