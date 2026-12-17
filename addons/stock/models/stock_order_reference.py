@@ -181,6 +181,8 @@ class StockPicking(models.Model):
             if order and not picking.origin:
                 picking.origin = order.display_name
             picking._link_order_reference(order or False)
+            if order:
+                picking.move_ids._chain_order_step_moves()
 
     # ------------------------------------------------------------------
     # Widget
@@ -267,6 +269,58 @@ class StockMove(models.Model):
             return ordered_qty - self._get_order_covered_qty(step_key, excluded_moves)
         net_qty = self._get_order_covered_qty(forward_key, excluded_moves) - self._get_order_covered_qty(backward_key, excluded_moves)
         return ordered_qty - net_qty if step_key == forward_key else net_qty
+
+    def _get_order_chain_key(self):
+        """ Order line of the move, used to chain the steps of a multi-steps
+        flow, with the step key of its normal flow (see `_get_order_remaining_qty`).
+
+        :return: (order line, forward step key) or (False, False)
+        """
+        self.ensure_one()
+        return False, False
+
+    def _chain_order_step_moves(self):
+        """ Chain the moves of `self` (just linked to an order) with the moves of
+        the previous / next step of the same order line that are not chained
+        yet, e.g. a pick linked by hand then a pack linked to the same order.
+
+        Without that, validating the pick would push a new pack move next
+        to the one of the pack linked by hand (duplicated lines); chained,
+        the push is skipped (see `_skip_push`) and the pack is reserved from
+        the pick, as in the standard flow. Returns are not chained.
+        """
+        def chain_key(move):
+            line, forward_key = move._get_order_chain_key()
+            if not line:
+                return False
+            backward_key = ('from' if forward_key[0] == 'to' else 'to', forward_key[1])
+            if move._get_order_step_key() == backward_key:
+                return False
+            return line
+
+        def is_open(move):
+            return move.state not in ('done', 'cancel')
+
+        for move in self.filtered(lambda m: m.state != 'cancel'):
+            line = chain_key(move)
+            if not line:
+                continue
+            line_moves = line.move_ids - self
+            # Previous step: moves not done yet bringing the goods where this move takes them
+            if is_open(move) and not move.move_orig_ids:
+                previous = line_moves.filtered(lambda m: is_open(m) and chain_key(m) == line
+                    and not m.move_dest_ids.filtered(is_open) and m.product_id == move.product_id
+                    and (m.location_dest_id._child_of(move.location_id) or move.location_id._child_of(m.location_dest_id)))
+                if previous:
+                    move.write({'move_orig_ids': [Command.link(m.id) for m in previous], 'procure_method': 'make_to_order'})
+            # Next step: moves waiting for the goods this move brings
+            if not move.move_dest_ids.filtered(is_open):
+                following = line_moves.filtered(lambda m: is_open(m) and chain_key(m) == line
+                    and not m.move_orig_ids and m.product_id == move.product_id
+                    and (m.location_id._child_of(move.location_dest_id) or move.location_dest_id._child_of(m.location_id)))
+                if following:
+                    following.procure_method = 'make_to_order'
+                    move.move_dest_ids = [Command.link(m.id) for m in following]
 
     def _get_matching_packaging(self):
         """ Packaging (uom) the move is handled in: used to prioritize the matching. """

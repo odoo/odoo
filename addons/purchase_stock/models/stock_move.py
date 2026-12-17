@@ -10,6 +10,11 @@ from odoo.tools.sql import SQL
 class StockMove(models.Model):
     _inherit = 'stock.move'
 
+    def _get_order_chain_key(self):
+        if self.purchase_line_id:
+            return self.purchase_line_id, ('from', 'supplier')
+        return super()._get_order_chain_key()
+
     purchase_line_id = fields.Many2one(
         'purchase.order.line', 'Purchase Order Line',
         ondelete='set null', index='btree_not_null', readonly=True)

@@ -211,6 +211,11 @@ class StockMove(models.Model):
                 res['analytic_distribution'] = self.sale_line_id.analytic_distribution
         return res
 
+    def _get_order_chain_key(self):
+        if self.sale_line_id:
+            return self.sale_line_id, ('to', 'customer')
+        return super()._get_order_chain_key()
+
     def _reassign_sale_lines(self, sale_order):
         """ Link the moves to the lines of `sale_order`, matching them by
         product and packaging (see `_match_order_lines`). Moves that do not
