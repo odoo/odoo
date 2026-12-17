@@ -1115,6 +1115,7 @@ SERVICES_MAPPING = {
     "assetsWatchdog": ['AssetsWatchdogPlugin', '@bus/services/assets_watchdog_plugin'],
     "batchedOrm": ['BatchedOrmPlugin', '@analytic/services/batched_orm_plugin'],
     "barcode": ['BarcodePlugin', '@barcodes/barcode_plugin'],
+    "barcodeReaderService": ['BarcodeReaderPlugin', '@point_of_sale/app/services/barcode_reader_plugin'],
     "bottom_sheet": ['BottomSheetPlugin', '@web/core/bottom_sheet/bottom_sheet_plugin'],
     "bus.parameters": ['BusParametersPlugin', '@bus/bus_parameters_plugin'],
     "bus.monitoring_service": ['BusMonitoringPlugin', '@bus/services/bus_monitoring_plugin'],

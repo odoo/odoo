@@ -6,6 +6,7 @@ import { PosNumberBufferPlugin } from "@point_of_sale/app/plugins/pos_number_buf
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { downloadPosLogs, downloadIdbErrors } from "../pretty_console_log";
+import { BarcodeReaderPlugin } from "@point_of_sale/app/services/barcode_reader_plugin";
 
 export class DebugWidget extends Component {
     static template = "point_of_sale.DebugWidget";
@@ -14,7 +15,7 @@ export class DebugWidget extends Component {
 
     setup() {
         this.pos = usePos();
-        this.barcodeReader = useService("barcode_reader");
+        this.barcodeReader = usePlugin(BarcodeReaderPlugin);
         this.notification = useService("notification");
         this.numberBuffer = usePlugin(PosNumberBufferPlugin);
         this.dialog = useService("dialog");
@@ -77,7 +78,7 @@ export class DebugWidget extends Component {
         this.state.isOpen = !this.state.isOpen;
     }
     async barcodeScan() {
-        if (!this.barcodeReader) {
+        if (!this.barcodeReader.parser) {
             return;
         }
         await this.barcodeReader.scan(this.state.barcodeInput);
@@ -89,7 +90,7 @@ export class DebugWidget extends Component {
         }
     }
     async barcodeScanEAN() {
-        if (!this.barcodeReader) {
+        if (!this.barcodeReader.parser) {
             return;
         }
         const ean = this.barcodeReader.parser.sanitize_ean(this.state.barcodeInput || "0");

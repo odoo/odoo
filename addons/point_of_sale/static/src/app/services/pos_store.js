@@ -67,6 +67,7 @@ import { PosNumberBufferPlugin } from "@point_of_sale/app/plugins/pos_number_buf
 import { DebugModePlugin } from "@web/core/debug_mode_plugin";
 import { clearLocalStorage } from "../utils/devices_identifier_sequence";
 import { IntervalPlugin } from "@point_of_sale/app/plugins/interval_plugin";
+import { BarcodeReaderPlugin } from "./barcode_reader_plugin";
 
 const { DateTime } = luxon;
 export const CONSOLE_COLOR = "#F5B427";
@@ -93,7 +94,7 @@ export class PosStore extends WithLazyGetterTrap {
         "showSaveOrderButton",
     ];
 
-    static serviceDependencies = ["bus_service", "barcode_reader", "notification", "action"];
+    static serviceDependencies = ["bus_service", "notification", "action"];
 
     constructor() {
         super({});
@@ -104,7 +105,7 @@ export class PosStore extends WithLazyGetterTrap {
      * @param {import("@web/env").OdooEnv} env
      * @param {import("services").ServiceFactories} services
      */
-    async setup(env, { barcode_reader, notification, bus_service, action }) {
+    async setup(env, { notification, bus_service, action }) {
         this.data = usePlugin(PosDataPlugin);
         this.alert = usePlugin(PosAlertPlugin);
         this.ticketPrinter = usePlugin(PosTicketPrinterPlugin);
@@ -114,7 +115,7 @@ export class PosStore extends WithLazyGetterTrap {
 
         this.env = env;
         this.numberBuffer = usePlugin(PosNumberBufferPlugin);
-        this.barcodeReader = barcode_reader;
+        this.barcodeReader = usePlugin(BarcodeReaderPlugin);
         this.bus = bus_service;
         this.action = action;
         this.soundEffects = usePlugin(SoundEffectsPlugin);
