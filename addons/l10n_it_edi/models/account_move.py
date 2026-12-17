@@ -187,7 +187,7 @@ class AccountMove(models.Model):
                     move_type = 'purchase_debit_note'
             else:
                 move_type = move.move_type
-            available_document_type_ids = document_types.filtered(lambda doc_type: move_type in doc_type.move_types or [])
+            available_document_type_ids = document_types.filtered(lambda doc_type: move_type in (doc_type.move_types or []))
             move.l10n_it_available_document_type_ids = available_document_type_ids or document_types
 
     @api.depends('commercial_partner_id.l10n_it_pa_index', 'company_id')
