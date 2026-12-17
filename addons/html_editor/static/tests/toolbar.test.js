@@ -617,6 +617,33 @@ test("opening a toolbar dropdown with the keyboard should focus its active item"
 });
 
 test.tags("desktop");
+test("left and right arrows should move the focus in a horizontal toolbar dropdown", async () => {
+    await setupEditor("<p>[test]</p>");
+    await waitFor(".o-we-toolbar");
+    await expandToolbar();
+    await press("Home");
+    const buttonCount = queryAll(".o-we-toolbar button").length;
+    for (let i = 0; i < buttonCount; i++) {
+        if (document.activeElement.getAttribute("name") === "text_align") {
+            break;
+        }
+        await press("ArrowRight");
+    }
+    await press("Enter");
+    await waitFor(".o-we-toolbar-dropdown .o-dropdown-item.active:focus");
+    expect(".o-we-toolbar-dropdown").toHaveAttribute("aria-orientation", "horizontal");
+    const items = queryAll(".o-we-toolbar-dropdown .o-dropdown-item");
+    expect(items[0]).toBeFocused();
+    await press("ArrowRight");
+    expect(items[1]).toBeFocused();
+    await press("ArrowLeft");
+    expect(items[0]).toBeFocused();
+    // The focus cycles, as with the Up and Down arrows
+    await press("ArrowLeft");
+    expect(items.at(-1)).toBeFocused();
+});
+
+test.tags("desktop");
 test("opening a dropdown with the keyboard after a pointer released outside of its button should focus its active item", async () => {
     await setupEditor("<p>[test]</p>");
     await waitFor(".o-we-toolbar");
