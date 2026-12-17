@@ -72,6 +72,13 @@
     <t t-else="">Registrations Closed</t>
 </template>
 
+<!-- Badge for a finished event. The editor shows it when the "When finished" option hides the event. -->
+<template id="s_events_finished_badge" name="Event Finished Badge">
+    <small class="o_events_finished_badge badge bg-black-75 shadow-sm position-absolute start-0 top-0 z-1 mt-2 ms-2 d-none">
+        <i class="oi me-2" data-icon="event_busy" role="img" aria-hidden="true"/>Finished
+    </small>
+</template>
+
 <!-- Multi record templates-->
 <!-- Picture Layout -->
 <template id="dynamic_filter_template_event_event_picture" name="Picture Layout" priority="5"
@@ -159,11 +166,13 @@
         <t t-set="data" t-value="records[0]"/>
         <t t-set="record" t-value="data['_record']"/>
         <t t-set="registrations_open" t-value="is_sample or record.event_registrations_open"/>
+        <t t-set="is_finished" t-value="not is_sample and record.is_finished"/>
         <t t-set="bg" t-value="record._get_background()"/>
         <div t-if="is_sample" class="position-absolute bottom-0 end-0 px-4 py-2 text-bg-info rounded-pill">Sample</div>
         <t t-set="is_unpublished" t-value="not is_sample and not record.website_published"/>
-        <div class="position-relative" t-att-data-publish="is_unpublished and 'off' or 'on'">
+        <div class="position-relative" t-att-data-publish="is_unpublished and 'off' or 'on'" t-att-data-event-finished="is_finished and '1'">
             <t t-if="is_unpublished" t-call="website.unpublished_badge"/>
+            <t t-if="is_finished" t-call="website_event.s_events_finished_badge"/>
             <div class="w-100 rounded" t-att-style="'background-image: ' + bg + '; background-size: cover; background-position: center;'">
                 <div class="position-absolute w-100 h-100 rounded bg-black-50"/>
                 <div class="position-relative p-4 p-lg-5">
@@ -216,11 +225,13 @@
         <t t-set="data" t-value="records[0]"/>
         <t t-set="record" t-value="data['_record']"/>
         <t t-set="registrations_open" t-value="is_sample or record.event_registrations_open"/>
+        <t t-set="is_finished" t-value="not is_sample and record.is_finished"/>
         <t t-set="bg" t-value="record._get_background()"/>
         <div t-if="is_sample" class="position-absolute bottom-0 end-0 px-4 py-2 text-bg-info rounded-pill">Sample</div>
         <t t-set="is_unpublished" t-value="not is_sample and not record.website_published"/>
-        <div class="position-relative" t-att-data-publish="is_unpublished and 'off' or 'on'">
+        <div class="position-relative" t-att-data-publish="is_unpublished and 'off' or 'on'" t-att-data-event-finished="is_finished and '1'">
             <t t-if="is_unpublished" t-call="website.unpublished_badge"/>
+            <t t-if="is_finished" t-call="website_event.s_events_finished_badge"/>
             <div class="w-100 rounded" t-att-style="'background-image: ' + bg + '; background-size: cover; background-position: center;'">
                 <div class="position-absolute w-100 h-100 rounded bg-black-50"/>
                 <div class="position-relative d-flex flex-column gap-5 w-100 h-100 p-4 p-lg-5">
@@ -262,11 +273,13 @@
         <t t-set="data" t-value="records[0]"/>
         <t t-set="record" t-value="data['_record']"/>
         <t t-set="registrations_open" t-value="is_sample or record.event_registrations_open"/>
+        <t t-set="is_finished" t-value="not is_sample and record.is_finished"/>
         <t t-set="bg" t-value="record._get_background()"/>
         <div t-if="is_sample" class="position-absolute bottom-0 end-0 px-4 py-2 text-bg-info rounded-pill">Sample</div>
         <t t-set="is_unpublished" t-value="not is_sample and not record.website_published"/>
-        <div class="position-relative" t-att-data-publish="is_unpublished and 'off' or 'on'">
+        <div class="position-relative" t-att-data-publish="is_unpublished and 'off' or 'on'" t-att-data-event-finished="is_finished and '1'">
             <t t-if="is_unpublished" t-call="website.unpublished_badge"/>
+            <t t-if="is_finished" t-call="website_event.s_events_finished_badge"/>
             <div class="w-100 rounded" t-att-style="'background-image: ' + bg + '; background-size: cover; background-position: center;'">
                 <div class="position-absolute w-100 h-100 rounded bg-black-50"/>
                 <div class="position-relative d-flex align-items-center justify-content-between gap-4 flex-wrap flex-md-nowrap w-100 h-100 p-4 p-lg-5">
@@ -310,10 +323,12 @@
         <t t-set="data" t-value="records[0]"/>
         <t t-set="record" t-value="data['_record']"/>
         <t t-set="registrations_open" t-value="is_sample or record.event_registrations_open"/>
+        <t t-set="is_finished" t-value="not is_sample and record.is_finished"/>
         <div t-if="is_sample" class="position-absolute bottom-0 end-0 px-4 py-2 text-bg-info rounded-pill">Sample</div>
         <t t-set="is_unpublished" t-value="not is_sample and not record.website_published"/>
-        <div class="position-relative" t-att-data-publish="is_unpublished and 'off' or 'on'">
+        <div class="position-relative" t-att-data-publish="is_unpublished and 'off' or 'on'" t-att-data-event-finished="is_finished and '1'">
             <t t-if="is_unpublished" t-call="website.unpublished_badge"/>
+            <t t-if="is_finished" t-call="website_event.s_events_finished_badge"/>
             <div class="text-center">
                 <a t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']">
                     <span class="s_cta_badge o_cc o_cc1 d-inline-flex align-items-center justify-content-center flex-wrap gap-3 my-3 border rounded py-2 px-3 text-break" style="border-radius: 32px !important;" data-snippet="s_cta_badge">
@@ -346,10 +361,12 @@
         <t t-set="data" t-value="records[0]"/>
         <t t-set="record" t-value="data['_record']"/>
         <t t-set="registrations_open" t-value="is_sample or record.event_registrations_open"/>
+        <t t-set="is_finished" t-value="not is_sample and record.is_finished"/>
         <div t-if="is_sample" class="position-absolute bottom-0 end-0 px-4 py-2 text-bg-info rounded-pill">Sample</div>
         <t t-set="is_unpublished" t-value="not is_sample and not record.website_published"/>
-        <div class="position-relative" t-att-data-publish="is_unpublished and 'off' or 'on'">
+        <div class="position-relative" t-att-data-publish="is_unpublished and 'off' or 'on'" t-att-data-event-finished="is_finished and '1'">
             <t t-if="is_unpublished" t-call="website.unpublished_badge"/>
+            <t t-if="is_finished" t-call="website_event.s_events_finished_badge"/>
             <div class="s_dynamic_snippet_content_position row">
                 <div class="col-12 col-lg-6 d-flex d-lg-block flex-column align-content-center align-items-start order-2 order-lg-1">
                     <h2 t-field="record.name"/>
