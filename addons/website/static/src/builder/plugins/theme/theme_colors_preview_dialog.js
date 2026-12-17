@@ -41,6 +41,7 @@ export class ThemeColorsPreviewDialog extends Component {
     });
     hasLowContrast = signal(false);
     areLinksNeverUnderlined = signal(false);
+    showFixes = signal(true);
 
     setup() {
         this.hotkey = usePlugin(HotkeyPlugin);
@@ -62,6 +63,11 @@ export class ThemeColorsPreviewDialog extends Component {
             this.fixPopover.close();
             this.markLowContrastElements(this.previewDocument.body);
         });
+    }
+
+    onShowFixesChange(ev) {
+        this.showFixes.set(ev.target.checked);
+        this.fixPopover.close();
     }
 
     /**
@@ -114,6 +120,10 @@ export class ThemeColorsPreviewDialog extends Component {
         warningEl.setAttribute("aria-description", issues.join(". "));
         warningEl.setAttribute("aria-haspopup", "dialog");
         warningEl.addEventListener("click", () => {
+            if (!this.showFixes()) {
+                this.fixPopover.open(warningEl, { issues });
+                return;
+            }
             this.fixPopover.open(warningEl, { issues, fixes, hints });
             // After opening, as opening closes the previous popover, which
             // removes the highlight.

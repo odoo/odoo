@@ -331,3 +331,32 @@ test("theme colors preview suggests changing the theme color that several flagge
         '/website/static/src/scss/options/colors/user_color_palette.scss {"o-color-5":"#737373"}',
     ]);
 });
+
+test("theme colors preview hides the quick fixes when they are disabled", async () => {
+    onRpc("/website/theme_customize_bundle_reload", () => ({}));
+    const builder = await setupWebsiteBuilder("");
+    const previewDocument = await openPreviewWithTexts(
+        builder,
+        `<div class="o_test_shared"><span class="o_website_theme_colors_preview_label">Test</span>
+            <p style="background-color: #ffffff; color: #999999;" data-contrast-color="o-cc1-text">On white</p>
+            <p style="background-color: #333333; color: #999999;" data-contrast-color="o-cc1-text">On dark</p>
+        </div>`
+    );
+    await contains(".o_theme_colors_preview_dialog input[type=checkbox]").click();
+    expect(".o_theme_colors_preview_dialog .alert-warning").toHaveText(
+        /Click a flagged text to see its contrast ratio\.\s+Learn more$/
+    );
+    await contains(
+        queryOne(".o_test_shared p:first .o_website_theme_colors_preview_contrast_warning", {
+            root: previewDocument,
+        })
+    ).click();
+    expect(".o_popover .o_website_contrast_fix_popover > span").toHaveText(
+        "Contrast: 2.84:1 (minimum 4.5:1)"
+    );
+    expect(".o_popover .o_website_contrast_fix_swatch").toHaveCount(0);
+    expect(".o_popover .o_website_contrast_fix_popover .text-muted").toHaveCount(0);
+    expect(
+        queryAll(".o_website_theme_colors_preview_shared_color", { root: previewDocument })
+    ).toHaveLength(0);
+});
