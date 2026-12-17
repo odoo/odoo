@@ -324,7 +324,9 @@ class SaleOrderLine(models.Model):
         outgoing_moves_ids = set()
         incoming_moves_ids = set()
 
-        moves = self.move_ids.filtered(lambda m: m.location_dest_usage != 'inventory' and self.product_id == m.product_id)
+        # Only the moves of the company that procures the line, not those of a company resupplying it
+        company = self.sudo().warehouse_id.company_id or self.company_id
+        moves = self.move_ids.filtered(lambda m: m.location_dest_usage != 'inventory' and self.product_id == m.product_id and m.company_id == company)
         if moves and not strict:
             # The first move created was the one created from the intial rule that started it all.
             # Look at every move ever created for this line, including cancelled ones: if the
