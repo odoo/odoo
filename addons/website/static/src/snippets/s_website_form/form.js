@@ -1056,9 +1056,12 @@ export class Form extends Interaction {
                 return false;
             }
 
-            const currentValueOfDependency = isMultiValueDependency
+            let currentValueOfDependency = isMultiValueDependency
                 ? this.lastFormData.getAll(dependencyName)
                 : this.lastFormData.get(dependencyName);
+            if (this.hasOnlyPhonePrefix(dependencyEl)) {
+                currentValueOfDependency = "";
+            }
             return this.compareTo(
                 comparator,
                 currentValueOfDependency,
@@ -1114,6 +1117,21 @@ export class Form extends Interaction {
             value = value.split("@")[0];
         }
         return this.compareTo(comparator, value, condition, between);
+    }
+
+    /**
+     * Checks if the input is a phone holding only the country code that was
+     * prefilled from the visitor's location, i.e. nothing was entered.
+     *
+     * @param {HTMLElement} inputEl
+     * @returns {boolean}
+     */
+    hasOnlyPhonePrefix(inputEl) {
+        return (
+            inputEl.type === "tel" &&
+            !!session.geoip_phone_code &&
+            inputEl.value.trim() === `+${session.geoip_phone_code}`
+        );
     }
 
     isFieldVisible(fieldEl) {
