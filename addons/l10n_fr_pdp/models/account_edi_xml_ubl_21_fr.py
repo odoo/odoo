@@ -71,6 +71,19 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
         document_id = vals['document_node'].get('cbc:ID', {}).get('_text') or ''
         if self._pdp_is_b2g(customer) and len(document_id) > 20:
             constraints["ubl_21_fr_cpro_len_id"] = self.env._("The invoice number must not exceed 20 characters: %s", document_id)
+        # [F1-COMPLETE-UBL-G2.32]
+        supplier = vals['supplier']
+        tax_codes = [
+            self._get_tax_unece_codes(customer, supplier, tax)
+            for line in invoice.invoice_line_ids.filtered(lambda l: l.display_type == 'product')
+            for tax in (line.tax_ids.flatten_taxes_hierarchy() or [self.env['account.tax']])
+        ]
+        categories = {code["tax_category_code"] for code in tax_codes}
+        if categories in ({'O'}, {'O', 'E'}) or (
+                categories == {'E'}
+                and any((codes['tax_exemption_reason_code'] or '').startswith('VATEX-FR-CGI261') for codes in tax_codes)
+        ):
+            constraints["ubl_21_fr_G2_32"] = self.env._('[G2.32] Invalid VAT category combination (BT-118): An invoice cannot contain exclusively VAT category "O" (outside scope), exclusively a combination of "O" and "E" (exempt), or exclusively category "E" when paired with exemption reason code "VATEX-FR-CGI261-*" (BT-121).')
 
         return constraints
 
