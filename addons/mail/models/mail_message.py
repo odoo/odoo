@@ -651,6 +651,8 @@ class Message(models.Model):
             attachments_tocheck = messages.attachment_ids  # fallback on read if any unknown command
         if attachments_tocheck:
             attachments_tocheck.check('read')
+        if not self.env.su:
+            messages._check_parent()
 
         for message, values, tracking_values_cmd in zip(messages, values_list, tracking_values_list):
             if tracking_values_cmd:
@@ -682,6 +684,10 @@ class Message(models.Model):
         if record_changed:
             self._invalidate_documents()
         res = super(Message, self).write(vals)
+        if "parent_id" in vals and not self.env.su:
+            self._check_parent()
+            if self.parent_id:
+                self.parent_id.check_access_rule("read")
         if vals.get('attachment_ids'):
             for mail in self:
                 mail.attachment_ids.check(mode='read')
@@ -1122,6 +1128,15 @@ class Message(models.Model):
             model = self.model
             message_type = self.message_type
         return res_id and model and message_type != 'user_notification'
+
+    def _check_parent(self):
+        # sudo: mail.message - can read the parent of messages of the current user to compare their document
+        for message in self.sudo().filtered("parent_id"):
+            if (message.parent_id.model, message.parent_id.res_id) != (message.model, message.res_id):
+                raise AccessError(_("A message can only reply to a message of the same document."))
+        parents = self.filtered(lambda message: not message.is_thread_message()).parent_id
+        if parents:
+            parents.check_access_rule("read")
 
     def _invalidate_documents(self, model=None, res_id=None):
         """ Invalidate the cache of the documents followed by ``self``. """
