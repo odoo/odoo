@@ -824,6 +824,36 @@ test("Clicking away while the search is pending does not select an outdated opti
     expect.verifySteps([]);
 });
 
+test("Clicking away does not select anything when the first option is unselectable", async () => {
+    class Parent extends Component {
+        static template = xml`<AutoComplete value="this.state.value" sources="this.sources" selectOnBlur="true"/>`;
+        static components = { AutoComplete };
+
+        state = proxy({ value: "" });
+        sources = buildSources(() => [
+            { label: "Group title" },
+            item("World", this.onSelect.bind(this)),
+        ]);
+
+        onSelect(option) {
+            this.state.value = option.label;
+            expect.step(option.label);
+        }
+    }
+
+    await mountWithCleanup(Parent);
+    const input = ".o-autocomplete input";
+    await contains(input).edit("W", { confirm: false });
+    await runAllTimers();
+    expect(queryAllTexts(".o-autocomplete--dropdown-item")).toEqual(["Group title", "World"]);
+
+    await pointerDown(document.body);
+    await animationFrame();
+    expect(input).toHaveValue("W");
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
+    expect.verifySteps([]);
+});
+
 test("selectOnBlur doesn't interfere with selecting by mouse clicking", async () => {
     class Parent extends Component {
         static template = xml`<AutoComplete value="this.state.value" sources="this.sources" selectOnBlur="true"/>`;
