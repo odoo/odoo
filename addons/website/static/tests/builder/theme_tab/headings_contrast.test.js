@@ -46,6 +46,6 @@ test("theme colors flag the headings lacking contrast with their preset", async 
     expect("[data-label='Headings 5'] .o_hb_headings_contrast_warning").toHaveCount(1);
     expect("[data-label='Headings 3'] .o_hb_headings_contrast_warning").toHaveAttribute(
         "title",
-        "Contrast with the background: 1.6:1 (minimum 4.5:1)"
+        "Low contrast between this heading color and the background of the preset: 1.6:1 (minimum 4.5:1)"
     );
 });

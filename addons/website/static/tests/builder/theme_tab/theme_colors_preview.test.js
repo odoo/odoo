@@ -121,9 +121,11 @@ test("theme colors preview applies the suggested color of a low contrast text", 
             root: previewDocument,
         })
     ).click();
-    expect(".o_popover .o_website_contrast_fix_popover > span:first").toHaveText(
-        "Contrast: 2.84:1 (minimum 4.5:1)"
-    );
+    expect(queryAllTexts(".o_popover .o_website_accessibility_issue > *")).toEqual([
+        "Text blends into its background.",
+        "Contrast: 2.84:1 (minimum 4.5:1)",
+        "Change its color or the background.",
+    ]);
     expect(".o_popover .o_website_contrast_fix_swatch:last").toHaveAttribute("title", "#757575");
     await contains(".o_popover .o_website_contrast_fix_popover button").click();
     expect.verifySteps([
@@ -152,9 +154,10 @@ test("theme colors preview suggests changing the background of the color preset"
             root: previewDocument,
         })
     ).click();
-    expect(
-        queryAllTexts(".o_popover .o_website_contrast_fix_popover > div > span:first-child")
-    ).toEqual(["Suggested color:", "Or change the background color:"]);
+    expect(queryAllTexts(".o_popover .o_website_contrast_fix > span:first-child")).toEqual([
+        "Change the text color:",
+        "Or the background color:",
+    ]);
     // The text color is kept: only the background changes.
     expect(queryAllAttributes(".o_popover .o_website_contrast_fix_swatch", "title")).toEqual([
         "#999999",
@@ -163,7 +166,7 @@ test("theme colors preview suggests changing the background of the color preset"
         "#323232",
     ]);
     expect(".o_popover .o_website_contrast_fix_popover .text-muted").toHaveText(
-        "It changes the background of all the blocks with color preset 1."
+        "It applies to all blocks with preset 1."
     );
     await contains(".o_popover .o_website_contrast_fix_popover button:last").click();
     expect.verifySteps([
@@ -190,7 +193,7 @@ test("theme colors preview highlights the texts sharing the color to fix", async
         })
     ).click();
     expect(".o_popover .o_website_contrast_fix_popover .text-muted").toHaveText(
-        "No color keeps all the highlighted elements readable."
+        "No color fits all highlighted texts."
     );
     expect(queryTexts()[1]).toHaveClass("o_website_theme_colors_preview_shared_color");
     expect(queryTexts()[0]).not.toHaveClass("o_website_theme_colors_preview_shared_color");
@@ -228,16 +231,18 @@ test("theme colors preview checks the links against the surrounding text", async
 
     // A lighter gray is both readable on white and distinct from black.
     await openLinkPopover(0);
-    expect(".o_popover .o_website_contrast_fix_popover > span:first").toHaveText(
-        "Contrast with the surrounding text: 1.66:1 (minimum 3:1)"
-    );
+    expect(queryAllTexts(".o_popover .o_website_accessibility_issue > *")).toEqual([
+        "Link blends into the nearby text.",
+        "Contrast: 1.66:1 (minimum 3:1)",
+        "Change its color or underline links.",
+    ]);
     expect(".o_popover .o_website_contrast_fix_swatch:last").toHaveAttribute("title", "#5B5B5B");
 
     // No gray is readable on white and distinct from #555555.
     await openLinkPopover(1);
     expect(".o_popover .o_website_contrast_fix_swatch").toHaveCount(0);
     expect(".o_popover .o_website_contrast_fix_popover .text-muted").toHaveText(
-        "No link color is readable on the background and distinct from the text: set the Link Style of the theme to Always Underline."
+        "No link color fits: set Link Style to Always Underline."
     );
 });
 
@@ -281,7 +286,7 @@ test("theme colors preview keeps the hover color of the links readable rather th
     // gray is readable on #333333, even once 15% darker on hover.
     expect(".o_popover .o_website_contrast_fix_swatch:last").toHaveAttribute("title", "#C1C1C1");
     expect(".o_popover .o_website_contrast_fix_popover .text-muted").toHaveText(
-        "No link color is readable on the background and distinct from the text: set the Link Style of the theme to Always Underline."
+        "No link color fits: set Link Style to Always Underline."
     );
 });
 
@@ -309,10 +314,10 @@ test("theme colors preview suggests changing the theme color that several flagge
             root: previewDocument,
         })
     ).click();
-    expect(".o_popover .o_website_contrast_fix_popover > div").toHaveCount(2);
+    expect(".o_popover .o_website_contrast_fix").toHaveCount(2);
     // 1% darker than needed: a theme color fix must hold 1% around it.
-    expect(".o_popover .o_website_contrast_fix_popover > div:last > span:first").toHaveText(
-        "Or change the theme color, which fixes 2 flagged elements:"
+    expect(".o_popover .o_website_contrast_fix:last > span:first").toHaveText(
+        "Or the theme color (fixes 2 texts):"
     );
     expect(".o_popover .o_website_contrast_fix_swatch:last").toHaveAttribute("title", "#737373");
 
@@ -322,8 +327,8 @@ test("theme colors preview suggests changing the theme color that several flagge
             root: previewDocument,
         })
     ).click();
-    expect(".o_popover .o_website_contrast_fix_popover > div:last > span:first").toHaveText(
-        "Or change the theme color, which fixes 2 flagged elements:"
+    expect(".o_popover .o_website_contrast_fix:last > span:first").toHaveText(
+        "Or the theme color (fixes 2 texts):"
     );
     expect(".o_popover .o_website_contrast_fix_swatch:last").toHaveAttribute("title", "#737373");
     await contains(".o_popover .o_website_contrast_fix_popover button:last").click();
@@ -344,16 +349,18 @@ test("theme colors preview hides the quick fixes when they are disabled", async 
     );
     await contains(".o_theme_colors_preview_dialog input[type=checkbox]").click();
     expect(".o_theme_colors_preview_dialog .alert-warning").toHaveText(
-        /Click a flagged text to see its contrast ratio\.\s+Learn more$/
+        /Click a flag to see why\. Contrast goes from/
     );
     await contains(
         queryOne(".o_test_shared p:first .o_website_theme_colors_preview_contrast_warning", {
             root: previewDocument,
         })
     ).click();
-    expect(".o_popover .o_website_contrast_fix_popover > span").toHaveText(
-        "Contrast: 2.84:1 (minimum 4.5:1)"
-    );
+    expect(queryAllTexts(".o_popover .o_website_accessibility_issue > *")).toEqual([
+        "Text blends into its background.",
+        "Contrast: 2.84:1 (minimum 4.5:1)",
+        "Change its color or the background.",
+    ]);
     expect(".o_popover .o_website_contrast_fix_swatch").toHaveCount(0);
     expect(".o_popover .o_website_contrast_fix_popover .text-muted").toHaveCount(0);
     expect(

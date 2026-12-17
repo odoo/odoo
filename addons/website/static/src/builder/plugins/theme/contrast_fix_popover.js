@@ -3,7 +3,7 @@ import { Component, signal, t, useProps } from "@odoo/owl";
 export class ContrastFixPopover extends Component {
     static template = "website.ContrastFixPopover";
     props = useProps({
-        issues: t.array(t.string()),
+        issues: t.array(t.object({ description: t.string(), value: t.string(), fix: t.string() })),
         fixes: t
             .array(
                 t.object({

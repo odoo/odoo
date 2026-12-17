@@ -60,6 +60,21 @@ function isRequiredCheck(check, getColor) {
 }
 
 /**
+ * @typedef {Object} AccessibilityIssue what to tell the user, one line each
+ * @property {string} description what the issue is
+ * @property {string} value the measured value, and the minimum it needs
+ * @property {string} fix what to do to fix it
+ */
+
+/**
+ * @param {AccessibilityIssue[]} issues
+ * @returns {string} the issues in one text, for assistive technologies
+ */
+export function formatIssues(issues) {
+    return issues.map(({ description, value, fix }) => `${description} ${value}. ${fix}`).join(" ");
+}
+
+/**
  * @typedef {Object} ContrastCheck
  * @property {HTMLElement} el
  * @property {number} ratio the current contrast ratio, Infinity for the
@@ -68,8 +83,8 @@ function isRequiredCheck(check, getColor) {
  * @property {string[]} variables the theme colors the contrast depends on
  * @property {(colorOf: (variable: string) => number[]) => number} getRatio
  *   the contrast ratio the element would have with the given theme colors
- * @property {(ratio: number) => string} [describe] for the checks that can
- *   fail with the current colors
+ * @property {(ratio: number) => AccessibilityIssue} [describe] for the
+ *   checks that can fail with the current colors
  * @property {string} [unmetHint] what to do when no color passes this check
  */
 
@@ -90,10 +105,20 @@ function isRequiredCheck(check, getColor) {
  */
 
 /**
+ * @typedef {Object} ContrastFix
+ * @property {string} label
+ * @property {string} currentColor
+ * @property {string} suggestedColor
+ * @property {string} [note]
+ * @property {() => Promise} onApply
+ */
+
+/**
  * @typedef {Object} ContrastWarning
  * @property {HTMLElement} el
- * @property {string[]} issues the failing checks of `el`, to display
- * @property {{ label: string, currentColor: string, suggestedColor: string, note?: string, onApply: () => Promise }[]} fixes
+ * @property {AccessibilityIssue[]} issues the failing checks of `el`, to
+ *   display
+ * @property {ContrastFix[]} fixes
  * @property {string[]} hints
  * @property {HTMLElement[]} sharingEls the other elements whose contrast
  *   depends on the color to fix
@@ -110,9 +135,9 @@ function isRequiredCheck(check, getColor) {
  * changes with the colors it uses.
  *
  * @param {Document} doc
- * @param {{ el: HTMLElement, ratio: number, threshold: number, background: number[] }[]} measures
- *   see measureTextContrasts()
- * @param {(el: HTMLElement, getColor: (variable: string) => number[] | null) => ContrastTarget} getTarget
+ * @param {ReturnType<typeof import("./contrast").measureTextContrasts>} measures
+ * @param {(el: HTMLElement, getColor: (variable: string) => number[] | null) => ContrastTarget}
+ *   getTarget
  * @param {(variable: string, value: string, colorType?: string) => Promise} [applyColor]
  *   without it, only the issues are returned, with no fix
  * @returns {ContrastWarning[]} for the elements that fail a check, in the
@@ -139,7 +164,12 @@ export function checkContrasts(doc, measures, getTarget, applyColor) {
         [0, 0, 0],
     ];
     const themeColorNames = [1, 2, 3, 4, 5].map((number) => `o-color-${number}`);
-    /** @type {Map<string, { sources: string[], compute: (colorOf: (variable: string) => number[]) => number[] }>} */
+    /**
+     * @type {Map<string, {
+     *   sources: string[],
+     *   compute: (colorOf: (variable: string) => number[]) => number[],
+     * }>}
+     */
     const derivations = new Map();
     const derive = (variable, sources, compute) => {
         const color = getColor(variable);
@@ -153,7 +183,8 @@ export function checkContrasts(doc, measures, getTarget, applyColor) {
             derivations.set(variable, { sources, compute });
         }
     };
-    for (let index = 1; index <= 5; index++) {
+    // Only the fixes need to know how the preset colors change.
+    for (const index of applyColor ? [1, 2, 3, 4, 5] : []) {
         const presetVariable = (key) => `o-cc${index}-${key}`;
         const backgroundVariable = presetVariable("bg");
         for (const name of themeColorNames) {
@@ -227,7 +258,15 @@ export function checkContrasts(doc, measures, getTarget, applyColor) {
         }
         return followers;
     };
-    /** @type {Map<HTMLElement, { variable: string|false, colorType?: string, checks: ContrastCheck[] }>} */
+    /**
+     * @type {Map<HTMLElement, {
+     *   subject: string,
+     *   variable: string|false,
+     *   colorType?: string,
+     *   backgroundVariable: string|false,
+     *   checks: ContrastCheck[],
+     * }>}
+     */
     const checksByEl = new Map();
     for (const { el, ratio, threshold, background } of measures) {
         const target = getTarget(el, getColor);
@@ -261,6 +300,9 @@ export function checkContrasts(doc, measures, getTarget, applyColor) {
                 getContrastRatio(increaseContrast(getColor(variable), background), background) -
                     ratio
             ) < Math.abs(getContrastRatio(getColor(variable), background) - ratio);
+        // What the issues and the fixes are about, for the user to know which
+        // colors lack contrast.
+        const subject = target.role || (el.closest("h1, h2, h3, h4, h5, h6") ? "heading" : "text");
         const checks = [
             {
                 el,
@@ -299,11 +341,50 @@ export function checkContrasts(doc, measures, getTarget, applyColor) {
                             return getContrastRatio(color, backgroundOf(colorOf));
                     }
                 },
-                describe: (ratio) =>
-                    _t(
+                describe: (ratio) => {
+                    const value = _t(
                         "Contrast: %(actualRatio)s (minimum %(thresholdRatio)s)",
                         formatRatios(ratio, threshold)
-                    ),
+                    );
+                    switch (subject) {
+                        case "button":
+                            return {
+                                description: _t("Button text blends into the button."),
+                                value,
+                                fix: _t("Change the button color."),
+                            };
+                        case "outline":
+                            return {
+                                description: _t("Button blends into the background."),
+                                value,
+                                fix: _t("Change its color or the background."),
+                            };
+                        case "badge":
+                            return {
+                                description: _t("Badge text blends into the badge."),
+                                value,
+                                fix: _t("Change the badge color."),
+                            };
+                        case "link":
+                            return {
+                                description: _t("Link blends into its background."),
+                                value,
+                                fix: _t("Change its color or the background."),
+                            };
+                        case "heading":
+                            return {
+                                description: _t("Heading blends into its background."),
+                                value,
+                                fix: _t("Change its color or the background."),
+                            };
+                        default:
+                            return {
+                                description: _t("Text blends into its background."),
+                                value,
+                                fix: _t("Change its color or the background."),
+                            };
+                    }
+                },
             },
         ];
         // A link that is not underlined is told apart from the text around it
@@ -335,14 +416,15 @@ export function checkContrasts(doc, measures, getTarget, applyColor) {
                     hasTextColor
                         ? getContrastRatio(colorOf(variable), colorOf(textVariable))
                         : ratio,
-                describe: (ratio) =>
-                    _t(
-                        "Contrast with the surrounding text: %(actualRatio)s (minimum %(thresholdRatio)s)",
+                describe: (ratio) => ({
+                    description: _t("Link blends into the nearby text."),
+                    value: _t(
+                        "Contrast: %(actualRatio)s (minimum %(thresholdRatio)s)",
                         formatRatios(ratio, 3)
                     ),
-                unmetHint: _t(
-                    "No link color is readable on the background and distinct from the text: set the Link Style of the theme to Always Underline."
-                ),
+                    fix: _t("Change its color or underline links."),
+                }),
+                unmetHint: _t("No link color fits: set Link Style to Always Underline."),
             });
         }
         // The hover color of links (15% darker) is not displayed, and the
@@ -364,10 +446,11 @@ export function checkContrasts(doc, measures, getTarget, applyColor) {
                     );
                     return getContrastRatio([red, green, blue], backgroundOf(colorOf));
                 },
-                unmetHint: _t("The suggested link color lacks contrast on hover."),
+                unmetHint: _t("This link color blends in on hover."),
             });
         }
         checksByEl.set(el, {
+            subject,
             variable: hasColor && variable,
             colorType: target.colorType,
             backgroundVariable: hasBackgroundColor && target.backgroundVariable,
@@ -395,7 +478,14 @@ export function checkContrasts(doc, measures, getTarget, applyColor) {
     // Several flagged colors can be derived from the same theme color:
     // changing it can fix them all at once. Keep readable the elements that
     // are, and fix as many flagged ones as possible.
-    /** @type {{ name: string, color: number[], fixedEls: HTMLElement[], isBackground: boolean }[]} */
+    /**
+     * @type {{
+     *   name: string,
+     *   color: number[],
+     *   fixedEls: HTMLElement[],
+     *   isBackground: boolean,
+     * }[]}
+     */
     const themeFixes = [];
     for (const name of themeColorNames) {
         const themeColor = getColor(name);
@@ -460,7 +550,7 @@ export function checkContrasts(doc, measures, getTarget, applyColor) {
 
     const toCSSColor = (rgb) => convertRgbaToCSSColor(...rgb);
     const warnings = [];
-    for (const [el, { variable, colorType, backgroundVariable, checks }] of checksByEl) {
+    for (const [el, { subject, variable, colorType, backgroundVariable, checks }] of checksByEl) {
         const failingChecks = checks.filter((check) => check.ratio < check.threshold);
         if (!failingChecks.length) {
             continue;
@@ -506,7 +596,14 @@ export function checkContrasts(doc, measures, getTarget, applyColor) {
             // a hint fail: there is no color to suggest then.
             if (suggestedColor && !isSameColor(suggestedColor, currentColor)) {
                 fixes.push({
-                    label: _t("Suggested color:"),
+                    label: {
+                        button: _t("Change the button color:"),
+                        outline: _t("Change the button color:"),
+                        badge: _t("Change the badge color:"),
+                        link: _t("Change the link color:"),
+                        heading: _t("Change the heading color:"),
+                        text: _t("Change the text color:"),
+                    }[subject],
                     currentColor: toCSSColor(currentColor),
                     suggestedColor: toCSSColor(suggestedColor),
                     onApply: () => applyColor(variable, toCSSColor(suggestedColor), colorType),
@@ -537,14 +634,13 @@ export function checkContrasts(doc, measures, getTarget, applyColor) {
             if (suggestedBackground && !isSameColor(suggestedBackground, currentBackground)) {
                 fixes.push({
                     label: fixes.length
-                        ? _t("Or change the background color:")
+                        ? _t("Or the background color:")
                         : _t("Change the background color:"),
                     currentColor: toCSSColor(currentBackground),
                     suggestedColor: toCSSColor(suggestedBackground),
-                    note: _t(
-                        "It changes the background of all the blocks with color preset %(preset)s.",
-                        { preset: backgroundVariable.match(/^o-cc(\d)-bg$/)?.[1] }
-                    ),
+                    note: _t("It applies to all blocks with preset %(preset)s.", {
+                        preset: backgroundVariable.match(/^o-cc(\d)-bg$/)?.[1],
+                    }),
                     onApply: () => applyColor(backgroundVariable, toCSSColor(suggestedBackground)),
                 });
             }
@@ -556,16 +652,16 @@ export function checkContrasts(doc, measures, getTarget, applyColor) {
             const count = fixedEls.length;
             fixes.push({
                 label: fixes.length
-                    ? _t("Or change the theme color, which fixes %(count)s flagged elements:", {
+                    ? _t("Or the theme color (fixes %(count)s texts):", {
                           count,
                       })
-                    : _t("Change the theme color, which fixes %(count)s flagged elements:", {
+                    : _t("Change the theme color (fixes %(count)s texts):", {
                           count,
                       }),
                 currentColor: toCSSColor(getColor(name)),
                 suggestedColor: toCSSColor(color),
                 ...(isBackground && {
-                    note: _t("It is also the background of some color presets."),
+                    note: _t("Some presets use it as background."),
                 }),
                 onApply: () => applyColor(name, toCSSColor(color)),
             });
@@ -573,14 +669,12 @@ export function checkContrasts(doc, measures, getTarget, applyColor) {
         const hints = [
             ...new Set(
                 unmetChecks.map(
-                    (check) =>
-                        check.unmetHint ||
-                        _t("No color keeps all the highlighted elements readable.")
+                    (check) => check.unmetHint || _t("No color fits all highlighted texts.")
                 )
             ),
         ];
         if (!hints.length && sharingEls.length) {
-            hints.push(_t("The highlighted elements use this color too."));
+            hints.push(_t("Highlighted texts use this color too."));
         }
         warnings.push({ el, issues, fixes, hints, sharingEls });
     }

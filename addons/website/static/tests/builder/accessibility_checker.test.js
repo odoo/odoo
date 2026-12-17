@@ -1,5 +1,5 @@
 import { expect, test } from "@odoo/hoot";
-import { queryAllTexts, queryOne, queryRect } from "@odoo/hoot-dom";
+import { queryAll, queryAllTexts, queryOne, queryRect } from "@odoo/hoot-dom";
 import { contains, onRpc } from "@web/../tests/web_test_helpers";
 import { defineWebsiteModels, setupWebsiteBuilder } from "./website_helpers";
 
@@ -41,11 +41,14 @@ async function checkPage() {
 
 /**
  * @param {number} index of the marker
- * @returns {Promise<string[]>} the issues in its popover
+ * @returns {Promise<string[][]>} the issues in its tooltip: their description,
+ *   value and fix
  */
-async function openMarkerPopover(index) {
-    await contains(queryOne(`:iframe .o_website_accessibility_marker_button:eq(${index})`)).click();
-    return queryAllTexts(".o_popover .o_website_contrast_fix_popover > span");
+async function hoverMarker(index) {
+    await contains(queryOne(`:iframe .o_website_accessibility_marker_button:eq(${index})`)).hover();
+    return queryAll(".o-tooltip .o_website_accessibility_issue").map((issueEl) =>
+        queryAllTexts(":scope > *", { root: issueEl })
+    );
 }
 
 test("page check flags the texts lacking contrast, out of the page content", async () => {
@@ -55,7 +58,7 @@ test("page check flags the texts lacking contrast, out of the page content", asy
     );
     await checkPage();
     expect(".o_website_accessibility_checker_dialog .alert-warning").toHaveText(
-        /Elements with an accessibility issue: 1\./
+        /Issues found: 1\./
     );
     expect(".o_website_accessibility_checker_dialog").toHaveText(
         /Texts over an image, a video or a gradient are not checked/
@@ -68,10 +71,17 @@ test("page check flags the texts lacking contrast, out of the page content", asy
         queryRect(":iframe section p:first").width / 2
     );
 
-    // The quick fixes are for the colors preview only.
+    // The quick fixes are for the colors preview only: the issue is told on
+    // hover.
     await contains(".modal-footer button").click();
-    expect(await openMarkerPopover(0)).toEqual(["Contrast: 2.84:1 (minimum 4.5:1)"]);
-    expect(".o_popover .o_website_contrast_fix_popover button").toHaveCount(0);
+    expect(await hoverMarker(0)).toEqual([
+        [
+            "Text blends into its background.",
+            "Contrast: 2.84:1 (minimum 4.5:1)",
+            "Change its color or the background.",
+        ],
+    ]);
+    expect(".o_popover button").toHaveCount(0);
 
     await checkPage();
     expect(":iframe .o_website_accessibility_marker").toHaveCount(0);
@@ -110,8 +120,12 @@ test("page check flags the links of a text not distinct from it", async () => {
     // Neither the links out of a text nor the empty ones (e.g. of icons).
     expect(":iframe .o_website_accessibility_marker").toHaveCount(1);
     await contains(".modal-footer button").click();
-    expect(await openMarkerPopover(0)).toEqual([
-        "Contrast with the surrounding text: 1.66:1 (minimum 3:1)",
+    expect(await hoverMarker(0)).toEqual([
+        [
+            "Link blends into the nearby text.",
+            "Contrast: 1.66:1 (minimum 3:1)",
+            "Change its color or underline links.",
+        ],
     ]);
 });
 
@@ -127,21 +141,30 @@ test("page check flags the buttons and input fields smaller than 24 x 24 px", as
     );
     await checkPage();
     expect(".o_website_accessibility_checker_dialog .alert-warning").toHaveText(
-        /Elements with an accessibility issue: 3\./
+        /Issues found: 3\./
     );
     expect(":iframe .o_website_accessibility_marker").toHaveCount(3);
     await contains(".modal-footer button").click();
 
-    const sizeIssue = /^Size: [\d.]+ × 16 px \(minimum 24 × 24 px\)$/;
+    // Only the height is too small: the width is not told.
+    const sizeIssue = (subject, height) => [
+        `${subject} too small to click easily.`,
+        `Height: ${height} px (minimum 24 px)`,
+        "Increase its padding or font size.",
+    ];
     // The issues of a button are gathered on it.
-    const faintIssues = await openMarkerPopover(0);
+    const faintIssues = await hoverMarker(0);
     expect(faintIssues).toHaveLength(2);
-    expect(faintIssues[0]).toBe("Contrast: 2.84:1 (minimum 4.5:1)");
-    expect(faintIssues[1]).toMatch(sizeIssue);
-    const smallIssues = await openMarkerPopover(1);
+    expect(faintIssues[0]).toEqual([
+        "Button blends into the background.",
+        "Contrast: 2.84:1 (minimum 4.5:1)",
+        "Change its color or the background.",
+    ]);
+    expect(faintIssues[1]).toEqual(sizeIssue("Button", 16));
+    const smallIssues = await hoverMarker(1);
     expect(smallIssues).toHaveLength(1);
-    expect(smallIssues[0]).toMatch(sizeIssue);
-    const inputIssues = await openMarkerPopover(2);
+    expect(smallIssues[0]).toEqual(sizeIssue("Button", 16));
+    const inputIssues = await hoverMarker(2);
     expect(inputIssues).toHaveLength(1);
-    expect(inputIssues[0]).toMatch(/^Size: [\d.]+ × 20 px \(minimum 24 × 24 px\)$/);
+    expect(inputIssues[0]).toEqual(sizeIssue("Field", 20));
 });

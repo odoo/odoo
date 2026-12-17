@@ -2,10 +2,11 @@ import { Plugin, shared } from "@html_editor/plugin";
 import { signal } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
+import { Tooltip } from "@web/core/tooltip/tooltip";
+import { convertCSSColorToRgba } from "@web/core/utils/colors";
 import { debounce, throttleForAnimation } from "@web/core/utils/timing";
 import { getOwnTextNodes, measureTextContrasts } from "../theme/contrast";
-import { checkContrasts } from "../theme/contrast_checks";
-import { ContrastFixPopover } from "../theme/contrast_fix_popover";
+import { checkContrasts, formatIssues } from "../theme/contrast_checks";
 import { AccessibilityCheckerDialog } from "./accessibility_checker_dialog";
 
 // The elements to click whose size depends on the theme.
@@ -29,7 +30,7 @@ export class AccessibilityCheckerPlugin extends Plugin {
         /** @type {{ el: HTMLElement, frameEl: HTMLElement }[]} the frames over the page elements */
         this.frames = [];
         this.markersEl = null;
-        this.closePopover = null;
+        this.removeTooltip = null;
         this.checkLater = debounce(() => this.isActive() && this.check(), 300);
         // Theme changes reload the stylesheets after their history step.
         this.addDomListener(this.document, "bundles_reloaded", () => {
@@ -70,17 +71,26 @@ export class AccessibilityCheckerPlugin extends Plugin {
      * observed by the history nor saved.
      */
     check() {
-        this.closePopover?.();
-        /** @type {Map<HTMLElement, string[]>} */
+        /** @type {Map<HTMLElement, import("../theme/contrast_checks").AccessibilityIssue[]>} */
         const issuesByEl = new Map();
         const addIssues = (el, issues) =>
             issuesByEl.set(el, [...(issuesByEl.get(el) || []), ...issues]);
         for (const { el, issues } of checkContrasts(
             this.document,
             measureTextContrasts(this.editable),
-            // No fix is suggested on the page: only the links need to be told
-            // apart, to be compared with the text around them.
-            (el) => (el.closest("a:not(.btn)") ? { role: "link" } : {})
+            // No fix is suggested on the page: the role only tells which
+            // colors lack contrast, and that the links are to compare with the
+            // text around them.
+            (el) => {
+                const buttonEl = el.closest(".btn");
+                if (buttonEl) {
+                    const background = convertCSSColorToRgba(
+                        this.window.getComputedStyle(buttonEl).backgroundColor
+                    );
+                    return { role: background?.opacity ? "button" : "outline" };
+                }
+                return el.closest("a") ? { role: "link" } : {};
+            }
         )) {
             // The issues of a button are gathered on it.
             addIssues(el.closest(TARGET_SELECTOR) || el, issues);
@@ -90,11 +100,25 @@ export class AccessibilityCheckerPlugin extends Plugin {
         for (const el of this.editable.querySelectorAll(TARGET_SELECTOR)) {
             const { width, height } = el.getBoundingClientRect();
             if (width && height && (width < MIN_TARGET_SIZE || height < MIN_TARGET_SIZE)) {
+                const sizes = {
+                    width: Math.round(width * 10) / 10,
+                    height: Math.round(height * 10) / 10,
+                };
+                // Only the failing dimension is told.
+                const value =
+                    width >= MIN_TARGET_SIZE
+                        ? _t("Height: %(height)s px (minimum 24 px)", sizes)
+                        : height >= MIN_TARGET_SIZE
+                        ? _t("Width: %(width)s px (minimum 24 px)", sizes)
+                        : _t("Size: %(width)s × %(height)s px (minimum 24 × 24 px)", sizes);
                 addIssues(el, [
-                    _t("Size: %(width)s × %(height)s px (minimum 24 × 24 px)", {
-                        width: Math.round(width * 10) / 10,
-                        height: Math.round(height * 10) / 10,
-                    }),
+                    {
+                        description: el.matches(".btn")
+                            ? _t("Button too small to click easily.")
+                            : _t("Field too small to click easily."),
+                        value,
+                        fix: _t("Increase its padding or font size."),
+                    },
                 ]);
             }
         }
@@ -119,24 +143,22 @@ export class AccessibilityCheckerPlugin extends Plugin {
                     text: el.textContent.trim() || el.getAttribute("placeholder") || el.tagName,
                 })
             );
-            buttonEl.setAttribute("aria-description", issues.join(". "));
-            buttonEl.setAttribute("aria-haspopup", "dialog");
-            buttonEl.addEventListener("click", () => {
-                this.closePopover?.();
-                const closePopover = this.services.popover.add(
+            buttonEl.setAttribute("aria-description", formatIssues(issues));
+            // The issue is told on hover, as there is nothing to do on the
+            // page: the quick fixes are for the color presets only.
+            const openTooltip = () => {
+                this.closeTooltip();
+                this.removeTooltip = this.services.popover.add(
                     buttonEl,
-                    ContrastFixPopover,
-                    { issues },
-                    {
-                        onClose: () => {
-                            if (this.closePopover === closePopover) {
-                                this.closePopover = null;
-                            }
-                        },
-                    }
+                    Tooltip,
+                    { template: "website.AccessibilityIssues", info: { issues } },
+                    { role: "tooltip", position: "top" }
                 );
-                this.closePopover = closePopover;
-            });
+            };
+            buttonEl.addEventListener("mouseenter", openTooltip);
+            buttonEl.addEventListener("focus", openTooltip);
+            buttonEl.addEventListener("mouseleave", () => this.closeTooltip());
+            buttonEl.addEventListener("blur", () => this.closeTooltip());
             frameEl.append(buttonEl);
         }
         this.document.body.append(this.markersEl);
@@ -145,8 +167,13 @@ export class AccessibilityCheckerPlugin extends Plugin {
         this.refreshPositions();
     }
 
+    closeTooltip() {
+        this.removeTooltip?.();
+        this.removeTooltip = null;
+    }
+
     removeMarkers() {
-        this.closePopover?.();
+        this.closeTooltip();
         this.resizeObserver.disconnect();
         this.markersEl?.remove();
         this.markersEl = null;

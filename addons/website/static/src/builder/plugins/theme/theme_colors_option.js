@@ -109,7 +109,7 @@ export class ThemeColorsOption extends BaseOptionComponent {
                 const ratio = color && getContrastRatio(color, background);
                 if (color && ratio < threshold) {
                     preset.headingWarnings[level] = _t(
-                        "Contrast with the background: %(actualRatio)s (minimum %(thresholdRatio)s)",
+                        "Low contrast between this heading color and the background of the preset: %(actualRatio)s (minimum %(thresholdRatio)s)",
                         formatRatios(ratio, threshold)
                     );
                 }

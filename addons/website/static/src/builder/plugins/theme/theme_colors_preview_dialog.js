@@ -5,31 +5,13 @@ import { HotkeyPlugin } from "@web/core/hotkeys/hotkey_plugin";
 import { _t } from "@web/core/l10n/translation";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { measureTextContrasts } from "./contrast";
-import { checkContrasts } from "./contrast_checks";
+import { checkContrasts, formatIssues } from "./contrast_checks";
 import { ContrastFixPopover } from "./contrast_fix_popover";
 
 const WARNING_CLASS = "o_website_theme_colors_preview_contrast_warning";
 const LOW_CONTRAST_CLASS = "o_website_theme_colors_preview_low_contrast";
 const SHARED_COLOR_CLASS = "o_website_theme_colors_preview_shared_color";
 const LABEL_CLASS = "o_website_theme_colors_preview_label";
-
-/**
- * The preview elements tell which theme color they use, and how, to find the
- * value that fixes them.
- *
- * @param {HTMLElement} el
- * @returns {import("./contrast_checks").ContrastTarget}
- */
-function getPreviewTarget(el) {
-    return {
-        variable: el.dataset.contrastColor,
-        fallbackVariable: el.dataset.contrastColorFallback,
-        colorType: el.dataset.contrastColorType,
-        role: el.dataset.contrastRole,
-        backgroundVariable: el.closest("[data-contrast-background]")?.dataset.contrastBackground,
-        textVariable: el.parentElement.closest("[data-contrast-color]")?.dataset.contrastColor,
-    };
-}
 
 export class ThemeColorsPreviewDialog extends Component {
     static template = "website.ThemeColorsPreviewDialog";
@@ -96,7 +78,18 @@ export class ThemeColorsPreviewDialog extends Component {
         for (const warning of checkContrasts(
             doc,
             measures,
-            getPreviewTarget,
+            // The preview elements tell which theme color they use, and how,
+            // to find the value that fixes them.
+            (el) => ({
+                variable: el.dataset.contrastColor,
+                fallbackVariable: el.dataset.contrastColorFallback,
+                colorType: el.dataset.contrastColorType,
+                role: el.dataset.contrastRole,
+                backgroundVariable: el.closest("[data-contrast-background]")?.dataset
+                    .contrastBackground,
+                textVariable:
+                    el.parentElement.closest("[data-contrast-color]")?.dataset.contrastColor,
+            }),
             this.props.applyColor
         )) {
             this.addWarning(warning, groups.get(warning.el));
@@ -117,8 +110,7 @@ export class ThemeColorsPreviewDialog extends Component {
             "aria-label",
             _t("%(group)s, %(text)s, Low contrast", { group, text: el.textContent.trim() })
         );
-        warningEl.setAttribute("aria-description", issues.join(". "));
-        warningEl.setAttribute("aria-haspopup", "dialog");
+        warningEl.setAttribute("aria-description", formatIssues(issues));
         warningEl.addEventListener("click", () => {
             if (!this.showFixes()) {
                 this.fixPopover.open(warningEl, { issues });
