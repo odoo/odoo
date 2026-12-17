@@ -5,6 +5,7 @@ import {
     computed,
     onMounted,
     onPatched,
+    onWillDestroy,
     onWillPatch,
     onWillStart,
     onWillUnmount,
@@ -464,6 +465,7 @@ export function usePicker(PickerComponent, ref, props, options = {}) {
     const dialog = useService("dialog");
     const loadEmoji = useLoadEmoji();
     let remove;
+    let mobileRoot;
     const newOptions = {
         ...options,
         onClose: () => {
@@ -516,7 +518,9 @@ export function usePicker(PickerComponent, ref, props, options = {}) {
                     state.isOpen = false;
                     props.onClose?.();
                     root.destroy();
+                    mobileRoot = null;
                 };
+                mobileRoot = root;
                 root.mount(ref.el);
             } else {
                 remove = dialog.add(PickerMobileInDialog, pickerMobileProps, {
@@ -575,6 +579,8 @@ export function usePicker(PickerComponent, ref, props, options = {}) {
             ref.el.addEventListener("mouseenter", loadEmoji);
         }
     });
+    // Owl keeps every root until it is destroyed
+    onWillDestroy(() => mobileRoot?.destroy());
     Object.assign(state, { open, close, toggle });
     return state;
 }
