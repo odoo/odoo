@@ -23,11 +23,7 @@ export class GraphController extends Component {
     rootRef = signal.ref();
 
     setup() {
-        this.model = useModelWithSampleData(
-            this.props.Model,
-            this.props.modelParams,
-            this.modelOptions
-        );
+        this.model = useModelWithSampleData(this.props.Model, this.props.modelParams);
 
         useSetupAction({
             rootRef: this.rootRef,
@@ -35,15 +31,6 @@ export class GraphController extends Component {
             getContext: () => this.getContext(),
         });
         this.searchBarToggler = useSearchBarToggler();
-    }
-
-    get modelOptions() {
-        return {
-            lazy:
-                !this.env.config.isReloadingController &&
-                !this.env.inDialog &&
-                !!this.props.display.controlPanel,
-        };
     }
 
     /**

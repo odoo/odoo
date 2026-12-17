@@ -77,10 +77,6 @@ export class CalendarController extends Component {
         this.uiService = useService("ui");
 
         this.model = useModelWithSampleData(this.props.Model, this.modelParams, {
-            lazy:
-                !this.env.config.isReloadingController &&
-                !this.env.inDialog &&
-                !!this.props.display?.controlPanel,
             getBannerDomain: (model, params) => {
                 const range = model.computeRange(model.computeNextMeta(params));
                 return Domain.and([params.domain, model.computeRangeDomain({ range })]).toList();

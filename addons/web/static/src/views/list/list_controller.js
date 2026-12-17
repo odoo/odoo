@@ -254,15 +254,6 @@ export class ListController extends Component {
         };
     }
 
-    get modelOptions() {
-        return {
-            lazy:
-                !this.env.config.isReloadingController &&
-                !this.env.inDialog &&
-                !!this.props.display.controlPanel,
-        };
-    }
-
     get actionMenuProps() {
         return {
             getActiveIds: () => this.model.root.selection.map((r) => r.resId),

@@ -43,24 +43,15 @@ export class HierarchyController extends Component {
         }
         addFieldDependencies(activeFields, fields, additionalFields);
         const modelConfig = this.props.state?.modelState?.config || {};
-        this.model = useModelWithSampleData(
-            this.props.Model,
-            {
-                config: modelConfig,
-                resModel: this.props.resModel,
-                activeFields,
-                defaultOrderBy: this.props.archInfo.defaultOrder,
-                fields,
-                parentFieldName,
-                childFieldName,
-            },
-            {
-                lazy:
-                    !this.env.config.isReloadingController &&
-                    !this.env.inDialog &&
-                    !!this.props.display?.controlPanel,
-            }
-        );
+        this.model = useModelWithSampleData(this.props.Model, {
+            config: modelConfig,
+            resModel: this.props.resModel,
+            activeFields,
+            defaultOrderBy: this.props.archInfo.defaultOrder,
+            fields,
+            parentFieldName,
+            childFieldName,
+        });
         useViewButtons(this.rootRef, {
             beforeExecuteAction: this.beforeExecuteActionButton.bind(this),
             afterExecuteAction: this.afterExecuteActionButton.bind(this),

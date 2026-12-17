@@ -25,10 +25,7 @@ export class LunchListRenderer extends LunchRendererMixin(ListRenderer) {
 
 class LunchListController extends ListController {
     get modelOptions() {
-        return {
-            ...super.modelOptions,
-            lazy: false,
-        };
+        return { lazy: false };
     }
 }
 
