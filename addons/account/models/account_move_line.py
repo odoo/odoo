@@ -2045,7 +2045,7 @@ class AccountMoveLine(models.Model):
     @api.model
     def search_fetch(self, domain, field_names=None, offset=0, limit=None, order=None):
         def to_tuple(t):
-            return tuple(map(to_tuple, t)) if isinstance(t, (list, tuple)) else t
+            return tuple(map(to_tuple, t)) if isinstance(t, (list, tuple, Domain)) else t
         order = (order or self._order)
         if not re.search(r'\bid\b', order):
             # Make an explicit order because we will need to reverse it
