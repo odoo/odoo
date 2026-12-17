@@ -124,6 +124,7 @@
                 <field name="date_end" optional="hide"/>
                 <field name="company_id" readonly="1" groups="base.group_multi_company"/>
                 <field name="min_qty" optional="hide"/>
+<<<<<<< 4d1bdf56ce516289b223a72e530b192ab89746e0
                 <field name="uom_id" groups="uom.group_uom" optional="show"
                     options="{
                         'no_quick_create': True,
@@ -134,6 +135,13 @@
                     context="{'product_id': product_id}"
                     widget="many2one_uom"/>
                 <field name="price" widget="monetary"/>
+||||||| 9fd7df36d5ecede17a1146aedf582be53497cfb2
+                <field name="uom_id" groups="uom.group_uom" optional="show" options="{'no_quick_create': True, 'no_open': True}" context="{'product_id': product_id}" widget="many2one_uom"/>
+                <field name="price" widget="monetary"/>
+=======
+                <field name="uom_id" groups="uom.group_uom" optional="show" options="{'no_quick_create': True, 'no_open': True}" context="{'product_id': product_id}" widget="many2one_uom"/>
+                <field name="price" widget="monetary" options="{'field_digits': True}"/>
+>>>>>>> 724b1a31eb19eb1486c7abd10cbb9507ddfd2620
                 <field name="discount" optional="hide"/>
                 <field name="currency_id" groups="base.group_multi_currency" optional="hide"/>
                 <field name="delay" optional="show"/>
