@@ -58,7 +58,9 @@ class Float(Field[float, float | Decimal]):
 
     :param digits: a pair (total, decimal) or a string referencing a
         :class:`~odoo.addons.base.models.decimal_precision.DecimalPrecision` record name.
-    :type digits: tuple(int,int) or str
+        Falsy digits (0 or False) store the value as a NUMERIC column with all its
+        significant digits, without rounding.
+    :type digits: tuple(int,int) or str or Literal[0, False]
 
     :param min_display_digits: An int or a string referencing a
         :class:`~odoo.addons.base.models.decimal_precision.DecimalPrecision` record name.
@@ -103,7 +105,7 @@ class Float(Field[float, float | Decimal]):
     """
 
     type = 'float'
-    _digits: str | tuple[int, int] | None = None  # digits argument passed to class initializer
+    _digits: str | tuple[int, int] | typing.Literal[0, False] | None = None  # digits argument passed to class initializer
     _min_display_digits: str | int | None = None
     falsy_value = 0.0
     aggregator = 'sum'
@@ -139,7 +141,7 @@ class Float(Field[float, float | Decimal]):
         # is faster for most operations (sums, etc.)
         return ('numeric', 'numeric') if self.is_decimal else ('float8', 'double precision')
 
-    def get_digits(self, env: Environment) -> tuple[int, int] | None:
+    def get_digits(self, env: Environment) -> tuple[int, int] | typing.Literal[0, False] | None:
         if isinstance(self._digits, str):
             precision = env['decimal.precision'].precision_get(self._digits)
             return 16, precision
