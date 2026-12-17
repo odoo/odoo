@@ -5,7 +5,6 @@ import { ensurePane, longPress } from "./common";
 export async function clickOrderline(productName) {
     await ensurePane("cart");
     await contains(`.orderline .product-name:contains("${productName}")`).click();
-    await animationFrame();
 }
 
 export async function longPressOrderline(productName) {
