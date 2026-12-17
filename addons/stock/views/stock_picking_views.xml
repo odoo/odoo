@@ -453,24 +453,24 @@
                         <page string="Additional Info" name="extra">
                             <group>
                                 <group name='carrier_data' string="Shipping Information">
+                                    <field name="move_type" invisible="picking_type_code == 'incoming'" readonly="state in ['cancel', 'done']"/>
                                     <label for="weight" string="Weight"/>
                                     <div>
                                         <field name="weight" class="oe_inline"/>
                                         <field name="weight_uom_name" nolabel="1" class="oe_inline" style="margin-left:5px"/>
                                     </div>
-                                    <label for="shipping_weight" string="Weight for shipping"/>
-                                    <div>
+                                    <label for="shipping_weight" string="Weight for shipping" groups="stock.group_tracking_lot"/>
+                                    <div id="shipping_weight" groups="stock.group_tracking_lot">
                                         <field name="shipping_weight" class="oe_inline"/>
                                         <field name="weight_uom_name" nolabel="1" class="oe_inline" style="margin-left:5px"/>
                                     </div>
-                                    <label for="shipping_volume" string="Volume for shipping"/>
-                                    <div>
+                                    <label for="shipping_volume" string="Volume for shipping" groups="stock.group_tracking_lot"/>
+                                    <div id="shipping_volume" groups="stock.group_tracking_lot">
                                         <field name="shipping_volume" class="oe_inline"/>
                                         <field name="volume_uom_name" nolabel="1" class="oe_inline" style="margin-left:5px"/>
                                     </div>
                                 </group>
                                 <group string="Other Information" name="other_infos">
-                                    <field name="move_type" invisible="picking_type_code == 'incoming'" readonly="state in ['cancel', 'done']"/>
                                     <field name="user_id" widget="many2one_avatar_user" domain="[('share', '=', False)]" readonly="state in ['cancel', 'done']"/>
                                     <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}" force_save="1"/>
                                     <field name="batch_id"
