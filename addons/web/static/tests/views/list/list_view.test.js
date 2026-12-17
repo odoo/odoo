@@ -678,6 +678,49 @@ test(`[Offline] editable list (edit)`, async () => {
 });
 
 test.tags("desktop");
+test(`[Offline] edited row isn't saved offline when clicking on an action button`, async () => {
+    expect.errors(1);
+    let offline = false;
+    onRpc("/*", () => {
+        if (offline) {
+            return new Response("", { status: 502 });
+        }
+    });
+    onRpc("web_save", ({ args }) => {
+        expect.step(["web_save", args[1]]);
+    });
+    onRpc("web_save_offline", () => {
+        expect.step("web_save_offline");
+    });
+    onRpc("foo", "do_something", () => {
+        expect.step("do_something");
+        return false;
+    });
+    await mountView({
+        resModel: "foo",
+        type: "list",
+        arch: `
+            <list editable="top">
+                <field name="foo"/>
+                <button name="do_something" type="object" string="Do something" class="do_something"/>
+            </list>`,
+    });
+
+    await contains(`.o_data_cell`).click();
+    await contains(`.o_field_widget[name=foo] input`).edit("changed", { confirm: false });
+
+    offline = true;
+    await contains(`.o_selected_row .do_something`).click();
+    await animationFrame();
+    expect.verifyErrors([/Connection to .* couldn't be established/]);
+
+    offline = false;
+    await runAllTimers(); // execute checkConnection
+    await contains(`.o_selected_row .do_something`).click();
+    await expect.waitForSteps([["web_save", { foo: "changed" }], "do_something"]);
+});
+
+test.tags("desktop");
 test(`[Offline] editable list (edit): the skipped onchange is made when replaying the save`, async () => {
     onRpc("web_save_offline", ({ kwargs }) => {
         expect.step(`web_save_offline ${kwargs.onchange_fields}`);
