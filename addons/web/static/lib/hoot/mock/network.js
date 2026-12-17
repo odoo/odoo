@@ -24,9 +24,7 @@ import { ensureTest } from "../main_runner";
  *  url?: string;
  * }} MockResponseInit
  *
- * @typedef {AbortController
- *  | MockBroadcastChannel
- *  | MockMessageChannel
+ * @typedef {MockBroadcastChannel
  *  | MockMessagePort
  *  | MockSharedWorker
  *  | MockWebSocket
@@ -41,6 +39,7 @@ import { ensureTest } from "../main_runner";
 
 const {
     AbortController,
+    Array: { isArray: $isArray },
     Blob,
     BroadcastChannel,
     document,
@@ -49,7 +48,6 @@ const {
     Headers,
     Map,
     Math: { floor: $floor, max: $max, min: $min, random: $random },
-    MessageChannel,
     Object: {
         assign: $assign,
         create: $create,
@@ -60,7 +58,9 @@ const {
     ReadableStream,
     Request,
     Response,
+    scheduler,
     Set,
+    structuredClone,
     TextEncoder,
     Uint8Array,
     URL,
@@ -72,23 +72,6 @@ const { parse: $parse, stringify: $stringify } = globalThis.JSON;
 //-----------------------------------------------------------------------------
 // Internal
 //-----------------------------------------------------------------------------
-
-/**
- * Returns a promise resolved in the next task, like {@link tick}, but scheduled
- * through a (real) message channel: browsers clamp nested `setTimeout(0)` calls
- * to 4ms, which adds up quickly when messages are relayed through the mocked
- * workers, ports and sockets (e.g. bus notifications).
- *
- * @returns {Promise<void>}
- */
-function nextTask() {
-    return new Promise((resolve) => {
-        nextTaskResolvers.push(resolve);
-        if (nextTaskResolvers.length === 1) {
-            nextTaskChannel.port2.postMessage(null);
-        }
-    });
-}
 
 /**
  * @param {EventTarget} target
@@ -105,29 +88,21 @@ function dispatchClose(target, eventInit) {
 }
 
 /**
- * @param {EventTarget} target
+ * Dispatches a message in its own later task, unless the target is closed by then.
+ *
+ * `postTask` runs tasks in the order they were posted and, unlike `setTimeout`,
+ * is not clamped to 4ms when nested.
+ *
+ * @param {NetworkInstance} target
  * @param {any} data
- * @param {Transferable[] | StructuredSerializeOptions} [transfer]
  */
-async function dispatchMessage(target, data, transfer) {
-    const targets = [];
-    if (transfer) {
-        targets.push(...(transfer?.transfer || transfer));
-    }
-    if (!targets.length) {
-        targets.push(target);
-    }
-    const messageEventInit = { data };
-    let dispatched = false;
-    for (const target of targets) {
+function dispatchMessage(target, data) {
+    scheduler.postTask(async () => {
+        await target._started?.promise; // Only for message ports
         if (isOpen(target)) {
-            dispatched = true;
-            target.dispatchEvent(new MessageEvent("message", messageEventInit));
+            target.dispatchEvent(new MessageEvent("message", { data }));
         }
-    }
-    if (dispatched) {
-        await nextTask();
-    }
+    });
 }
 
 /**
@@ -162,7 +137,7 @@ function getHeaders(object, content) {
  * @param {...NetworkInstance} instances
  */
 function isOpen(...instances) {
-    return instances.every((i) => openNetworkInstances.has(i));
+    return instances.every((i) => openInstances.has(i));
 }
 
 /**
@@ -170,16 +145,15 @@ function isOpen(...instances) {
  */
 function markClosed(...instances) {
     for (const instance of instances) {
-        openNetworkInstances.delete(instance);
+        openInstances.delete(instance);
     }
 }
 
 /**
  * @param {NetworkInstance} instance
- * @param {Promise<any> | null} [promise]
  */
 function markOpen(instance) {
-    openNetworkInstances.add(instance);
+    openInstances.add(instance);
     return instance;
 }
 
@@ -234,6 +208,17 @@ function parseNetworkDelay(min, max) {
 }
 
 /**
+ * Reads the body of a native response twice, to fail with the browser's own error.
+ *
+ * @param {keyof typeof requestResponseMixin} reader
+ */
+async function readConsumedBody(reader) {
+    const response = new Response("");
+    await response.text();
+    return response[reader]();
+}
+
+/**
  * @param {Uint8Array<ArrayBuffer> | string} value
  * @returns {Uint8Array<ArrayBuffer>}
  */
@@ -253,32 +238,37 @@ const R_SEMICOLON = /\s*;\s*/;
 
 const requestResponseMixin = {
     async arrayBuffer() {
-        return toBytes(this._readValue("arrayBuffer", true)).buffer;
+        return toBytes(this._readValue(true)).buffer;
     },
     async blob() {
-        const value = this._readValue("blob", false);
+        const value = this._readValue(false);
         return isInstanceOf(value, Blob) ? value : new MockBlob([value]);
     },
     async bytes() {
-        return toBytes(this._readValue("bytes", true));
+        return toBytes(this._readValue(true));
     },
     async formData() {
-        const data = this._readValue("formData", false);
-        if (!isInstanceOf(data, FormData)) {
-            throw new TypeError("Failed to fetch");
+        const data = this._readValue(false);
+        if (isInstanceOf(data, FormData)) {
+            return data;
         }
-        return data;
+        // Other values are left to the browser, along with its own errors: it
+        // parses them according to the 'Content-Type' header
+        return new Response(data, { headers: this.headers }).formData();
     },
     async json() {
-        return $parse(this._readValue("json", true));
+        return $parse(this._readValue(true));
     },
     async text() {
-        return this._readValue("text", true);
+        return this._readValue(true);
     },
 };
 
+/** @type {Map<string, Set<MockBroadcastChannel>>} */
+const broadcastChannels = new Map();
 /** @type {Set<string>} */
 const objectURLs = new Set();
+<<<<<<< 32924d3e5db28e4acf1aba88217c5342496dbf12
 /** @type {Set<NetworkInstance>} */
 const openNetworkInstances = new Set();
 /**
@@ -286,6 +276,20 @@ const openNetworkInstances = new Set();
  * with all same-origin pages, i.e. with other test runners in different windows.
  */
 const pageChannelSuffix = `:hoot-${generateSeed()}`;
+||||||| bd6e5108b0a61c5322e287053e757f4269b608d6
+/** @type {Set<NetworkInstance>} */
+const openNetworkInstances = new Set();
+=======
+/**
+ * Open network instances: clearing it closes them all at once.
+ * @type {Set<NetworkInstance>}
+ */
+const openInstances = new Set();
+/** @type {Set<AbortController>} */
+const pendingFetches = new Set();
+/** @type {Set<ServerWebSocket>} */
+const serverWebSockets = new Set();
+>>>>>>> d8107fe09c77f122e2acec2a25d36e7bfe850bd7
 /** @type {Set<(worker: MockSharedWorker | MockWorker) => any>} */
 const workerConnections = new Set();
 
@@ -295,16 +299,6 @@ let getNetworkDelay = null;
 let mockFetchFn = null;
 /** @type {((websocket: ServerWebSocket) => any) | null} */
 let mockWebSocketConnection = null;
-/** @type {(() => void)[]} */
-let nextTaskResolvers = [];
-const nextTaskChannel = new MessageChannel();
-nextTaskChannel.port1.onmessage = () => {
-    const resolvers = nextTaskResolvers;
-    nextTaskResolvers = [];
-    for (const resolve of resolvers) {
-        resolve();
-    }
-};
 
 //-----------------------------------------------------------------------------
 // Exports
@@ -317,23 +311,16 @@ export function cleanupNetwork() {
     workerConnections.clear();
 
     // Network instances
-    for (const instance of openNetworkInstances) {
-        if (isInstanceOf(instance, AbortController)) {
-            instance.abort();
-        } else if (
-            instance instanceof MockBroadcastChannel ||
-            instance instanceof MockMessagePort ||
-            instance instanceof MockWebSocket ||
-            instance instanceof ServerWebSocket
-        ) {
-            instance.close();
-        } else if (instance instanceof MockSharedWorker) {
-            instance.port.close(); // Will also close `MockMessageChannel` instances
-        } else if (instance instanceof MockWorker) {
-            instance.terminate();
-        }
+    for (const controller of pendingFetches) {
+        controller.abort();
     }
-    openNetworkInstances.clear();
+    pendingFetches.clear();
+    for (const serverWs of serverWebSockets) {
+        dispatchClose(serverWs, {});
+    }
+    serverWebSockets.clear();
+    broadcastChannels.clear();
+    openInstances.clear();
 
     // Object URLs: revoked to release the blobs they retain
     for (const url of objectURLs) {
@@ -366,7 +353,8 @@ export async function mockedFetch(input, init) {
             `Could not fetch "${strInput}": cannot make a request when fetch is not mocked`
         );
     }
-    const controller = markOpen(new AbortController());
+    const controller = new AbortController();
+    pendingFetches.add(controller);
 
     init = { ...init };
     init.headers = getHeaders(init, init.body);
@@ -407,9 +395,7 @@ export async function mockedFetch(input, init) {
         failed = true;
         error = err;
     }
-    if (isOpen(controller)) {
-        markClosed(controller);
-    } else {
+    if (!pendingFetches.delete(controller)) {
         return ENDLESS_PROMISE;
     }
     if (failed) {
@@ -577,11 +563,46 @@ export class MockBlob extends Blob {
     }
 }
 
+<<<<<<< 32924d3e5db28e4acf1aba88217c5342496dbf12
 export class MockBroadcastChannel extends BroadcastChannel {
     /**
      * @private
      */
     _name;
+||||||| bd6e5108b0a61c5322e287053e757f4269b608d6
+export class MockBroadcastChannel extends BroadcastChannel {
+    constructor() {
+        super(...arguments);
+=======
+/**
+ * Broadcast channels only reach the other channels of the current page: native
+ * ones are shared with all same-origin pages, including other test runners in
+ * different tabs. Tests simulating several tabs with several channels in the same
+ * page still communicate through them.
+ */
+export class MockBroadcastChannel extends MockEventTarget {
+    static publicListeners = ["message", "messageerror"];
+
+    /**
+     * @private
+     */
+    _name;
+
+    get name() {
+        return this._name;
+    }
+
+    /**
+     * @param {string} name
+     */
+    constructor(name) {
+        if (!arguments.length) {
+            // Fails with the browser's own error
+            return new BroadcastChannel(...arguments);
+        }
+
+        super(...arguments);
+>>>>>>> d8107fe09c77f122e2acec2a25d36e7bfe850bd7
 
     /**
      * @param {string} name
@@ -591,6 +612,37 @@ export class MockBroadcastChannel extends BroadcastChannel {
 
         this._name = String(name);
         markOpen(this);
+
+        this._name = String(name);
+        let channels = broadcastChannels.get(this._name);
+        if (!channels) {
+            channels = new Set();
+            broadcastChannels.set(this._name, channels);
+        }
+        channels.add(this);
+    }
+
+    /** @type {BroadcastChannel["close"]} */
+    close() {
+        markClosed(this);
+        broadcastChannels.get(this._name)?.delete(this);
+    }
+
+    /** @type {BroadcastChannel["postMessage"]} */
+    postMessage(message) {
+        if (!isOpen(this)) {
+            // Fails with the browser's own error
+            const closedChannel = new BroadcastChannel(this._name);
+            closedChannel.close();
+            return closedChannel.postMessage(message);
+        }
+        // Serialized even without receivers, as native channels do
+        const data = structuredClone(message);
+        for (const receiver of broadcastChannels.get(this._name)) {
+            if (receiver !== this) {
+                dispatchMessage(receiver, structuredClone(data));
+            }
+        }
     }
 
     get name() {
@@ -826,67 +878,54 @@ export class MockLocation extends MockEventTarget {
 }
 
 export class MockMessageChannel {
-    /**
-     * @protected
-     */
-    _mutex = Promise.resolve();
-
     constructor() {
-        markOpen(this);
-
-        this.port1 = new MockMessagePort(this);
-        this.port2 = new MockMessagePort(this);
+        this.port1 = new MockMessagePort();
+        this.port2 = new MockMessagePort();
         this.port1._target = this.port2;
         this.port2._target = this.port1;
     }
 }
 
+/**
+ * Like native ports, ports only receive messages once started, either explicitly
+ * or by setting their `onmessage` handler.
+ */
 export class MockMessagePort extends MockEventTarget {
     static publicListeners = ["error", "message"];
 
     /**
      * @private
-     * @type {MessageChannel}
      */
-    _owner;
+    _started = Promise.withResolvers();
     /**
      * @private
-     * @type {MockMessagePort}
+     * @type {MockMessagePort | null}
      */
-    _target = this;
+    _target = null;
 
-    /**
-     * @param {MessageChannel} owner
-     */
-    constructor(owner) {
+    constructor() {
         super();
 
-        this._owner = owner;
+        markOpen(this);
     }
 
     /** @type {MessagePort["close"]} */
     close() {
-        // Closing a message port also closes its sibling port & parent channel.
-        markClosed(this, this._target, this._owner);
+        markClosed(this);
     }
 
     /** @type {MessagePort["postMessage"]} */
     postMessage(message, transfer) {
-        if (!isOpen(this, this._owner, this._target)) {
-            return;
-        }
-        if (this._owner._mutex) {
-            this._owner._mutex = this._owner._mutex.then(() =>
-                dispatchMessage(this._target, message, transfer)
-            );
-        } else {
-            dispatchMessage(this._target, message, transfer);
+        const data = structuredClone(message, $isArray(transfer) ? { transfer } : transfer);
+        const target = this._target;
+        if (isOpen(this, target)) {
+            dispatchMessage(target, data);
         }
     }
 
     /** @type {MessagePort["start"]} */
     start() {
-        markOpen(this);
+        this._started.resolve();
     }
 }
 
@@ -916,17 +955,20 @@ export class MockRequest extends Request {
      * As such, their 'body' isn't consumed upon reading.
      *
      * @protected
-     * @param {string} reader
      * @param {boolean} toStringValue
      */
-    _readValue(reader, toStringValue) {
+    _readValue(toStringValue) {
         return getSyncValue(this, toStringValue);
     }
 }
 
 export class MockResponse extends Response {
     static {
-        Object.assign(this.prototype, requestResponseMixin);
+        for (const [reader, read] of $entries(requestResponseMixin)) {
+            this.prototype[reader] = function () {
+                return this.bodyUsed ? readConsumedBody(reader) : read.call(this);
+            };
+        }
     }
 
     /**
@@ -965,15 +1007,9 @@ export class MockResponse extends Response {
      * body.
      *
      * @protected
-     * @param {string} reader
      * @param {boolean} toStringValue
      */
-    _readValue(reader, toStringValue) {
-        if (this.bodyUsed) {
-            throw new TypeError(
-                `Failed to execute '${reader}' on '${this.constructor.name}': body stream already read`
-            );
-        }
+    _readValue(toStringValue) {
         $defineProperty(this, "bodyUsed", { value: true, configurable: true, enumerable: true });
         return getSyncValue(this, toStringValue);
     }
@@ -1091,7 +1127,7 @@ export class MockWebSocket extends MockEventTarget {
             return;
         }
         this._readyState = WebSocket.CLOSING;
-        tick().then(() => dispatchClose(this, { code, reason }));
+        scheduler.postTask(() => dispatchClose(this, { code, reason }));
     }
 
     /** @type {WebSocket["send"]} */
@@ -1148,7 +1184,9 @@ export class MockWorker extends MockEventTarget {
         if (!isOpen(this, this._messageChannel.port1)) {
             return;
         }
+        // Unlike closed ports, terminated workers drop messages in both directions
         this._messageChannel.port1.close();
+        this._messageChannel.port2.close();
 
         markClosed(this);
     }
@@ -1369,6 +1407,7 @@ export class ServerWebSocket extends MockEventTarget {
         super();
 
         markOpen(this);
+        serverWebSockets.add(this);
 
         this._clientWs = websocket;
         this._logger = logger;
@@ -1384,7 +1423,7 @@ export class ServerWebSocket extends MockEventTarget {
 
     /** @type {WebSocket["close"]} */
     close(code, reason) {
-        dispatchClose(this, { code, reason });
+        scheduler.postTask(() => dispatchClose(this, { code, reason }));
     }
 
     /** @type {WebSocket["send"]} */
