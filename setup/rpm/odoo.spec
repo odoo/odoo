@@ -1,5 +1,5 @@
 %global name odoo
-%global release 1
+%{!?release: %global release 1}
 %global unmangled_version %{version}
 %global __requires_exclude ^.*odoo/addons/mail/static/scripts/odoo-mailgate.py$
 
