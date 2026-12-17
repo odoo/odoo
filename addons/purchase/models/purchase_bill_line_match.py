@@ -51,13 +51,16 @@ class PurchaseBillLineMatch(models.Model):
     @api.onchange('product_uom_qty')
     def _inverse_product_uom_qty(self):
         for line in self:
+            qty = line.product_uom_qty
+            if line.product_id:
+                qty = line.product_uom_id._compute_quantity(qty, line.line_uom_id)
             if line.aml_id:
-                line.aml_id.quantity = line.product_uom_qty
+                line.aml_id.quantity = qty
             else:
                 # on POL, setting product_qty will recompute price_unit to have the old value
                 # this prevents the price to revert by saving the previous price and re-setting them again
                 previous_price_unit = line.pol_id.price_unit
-                line.pol_id.product_qty = line.product_uom_qty
+                line.pol_id.product_qty = qty
                 line.pol_id.price_unit = previous_price_unit
 
     def _compute_amount_untaxed_fields(self):
