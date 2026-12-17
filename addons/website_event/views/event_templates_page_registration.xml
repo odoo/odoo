@@ -99,12 +99,12 @@
                             <t t-call="website_event.event_description_dates"/>
                         </div>
                         <header t-if="opt_event_location_block or opt_event_organizer_block or opt_event_share_block" class="d-lg-none mt-4 mb-2 py-3 border-top">
-                            <h5 class="my-0">Event Info</h5>
+                            <h2 class="h5 my-0">Event Info</h2>
                         </header>
                         <!-- Location -->
                         <div t-if="opt_event_location_block and event.address_id" class="o_wevent_sidebar_block o_wevent_bordered_block pb-3 mb-4">
                             <div>
-                                <h6 class="o_wevent_sidebar_title">Location</h6>
+                                <h3 class="h6 o_wevent_sidebar_title">Location</h3>
                             </div>
                             <div class="mb-1" t-field="event.address_id"/>
                             <small class="d-block mb-2" t-field="event.address_id" t-options='{
@@ -126,13 +126,13 @@
                             </a>
                         </div>
                         <div t-elif="opt_event_location_block" class="o_wevent_sidebar_block o_wevent_bordered_block pb-3 mb-4">
-                            <h6 class="o_wevent_sidebar_title">Location</h6>
+                            <h3 class="h6 o_wevent_sidebar_title">Location</h3>
                             <i class="oi" data-icon="location_on" role="img" aria-hidden="true"/> Online event
                         </div>
                         <!-- Organizer -->
                         <div t-if="opt_event_organizer_block and event.organizer_id" class="o_wevent_sidebar_block o_wevent_bordered_block pb-3 mb-4">
                             <div>
-                                <h6 class="o_wevent_sidebar_title">Organizer</h6>
+                                <h3 class="h6 o_wevent_sidebar_title">Organizer</h3>
                             </div>
                             <div class="mb-1" t-field="event.organizer_id"/>
                             <small t-field="event.organizer_id" t-options="{'widget': 'contact', 'fields': ['phone', 'mobile', 'email'], 'with_microdata': False,}"/>
@@ -743,7 +743,7 @@
     <xpath expr="//aside[@id='o_wevent_event_main_sidebar']" position="inside">
         <div t-if="opt_event_share_block" class="o_wevent_sidebar_block" t-ignore="true">
             <div>
-                <h6 class="o_wevent_sidebar_title">Share</h6>
+                <h3 class="h6 o_wevent_sidebar_title">Share</h3>
                 <p>Find out what people see and say about this event, and join the conversation.</p>
             </div>
             <t t-snippet-call="website.s_share" string="Share" _classes.f="oe_unremovable" _ignore="true"/>
