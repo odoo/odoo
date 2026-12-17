@@ -12,6 +12,7 @@ import {
     startServer,
     triggerHotkey,
 } from "@mail/../tests/mail_test_helpers";
+import { CONVERSATION_SEARCH_DELAY } from "@mail/discuss/core/public_web/discuss_command_palette";
 
 import { advanceTime, describe, expect, test } from "@odoo/hoot";
 import { animationFrame, click as hootClick, waitFor, waitForNone } from "@odoo/hoot-dom";
@@ -49,6 +50,7 @@ test("following internal link from chatter does not open chat window", async () 
     await triggerHotkey("control+k");
     await insertText(".o_command_palette_search input[placeholder='Search for a command...'", "@");
     await insertText(".o_command_palette_search input[placeholder='Search conversations'", "abc");
+    await advanceTime(CONVERSATION_SEARCH_DELAY);
     await contains("a:has(:text('Create Channel')):count(1)").click();
     await contains("button:text(Create Channel):count(1)").click();
     await waitFor(".o-mail-ChatWindow-header:text('abc'):count(1)");
@@ -271,6 +273,7 @@ test("marked link to a record is rendered once its failed name fetch is retried"
     await openFormView("res.partner", aliceId);
     await expect.waitForSteps(["record_link failed"]);
     await waitFor(`.o-mail-Message-body a[href='${url}']:text('${url}'):count(1)`);
+    await animationFrame(); // let the failed fetch schedule its retry
     await advanceTime(1000);
     await waitFor(
         `.o-mail-Message-body a.o_record_redirect_transformed[href='${url}']:text(Lena):count(1)`

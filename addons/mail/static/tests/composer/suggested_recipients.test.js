@@ -11,9 +11,10 @@ import {
     startServer,
 } from "@mail/../tests/mail_test_helpers";
 import { insertTextInComposer } from "@mail/../tests/mail_test_helpers_composer";
-import { describe, expect, test, waitFor, waitForNone } from "@odoo/hoot";
+import { advanceTime, describe, expect, test, waitFor, waitForNone } from "@odoo/hoot";
 import { tick } from "@odoo/hoot-mock";
 import { contains, mockService, onRpc } from "@web/../tests/web_test_helpers";
+import { OPEN_DELAY } from "@web/core/tooltip/tooltip_plugin";
 
 describe.current.tags("desktop");
 defineMailModels();
@@ -267,8 +268,10 @@ test("recipients dropdown only offers 'Create' when the input has text", async (
     await openFormView("res.fake", fakeId);
     await click("button", { text: "Send message" });
     await insertText(".o-mail-RecipientsInput .o-autocomplete--input", "New");
+    await advanceTime(250); // AutoComplete input debounce
     await mailContains(".o_m2o_dropdown_option_create", { text: "Create New" });
     await insertText(".o-mail-RecipientsInput .o-autocomplete--input", "", { replace: true });
+    await advanceTime(250); // AutoComplete input debounce
     await waitForNone(".o_m2o_dropdown_option_create");
 });
 
@@ -332,11 +335,13 @@ test("Hovering a recipient tag opens its avatar card", async () => {
     await openFormView("res.fake", fakeId);
     await click("button:text('Send message')");
     await hover(".o-mail-RecipientsInput .o_tag:contains(John Jane)");
+    await advanceTime(OPEN_DELAY);
     // The card does not wait for the partner read: only the phone does.
     await waitFor(".o_avatar_card:contains(John Jane):contains(john@jane.be):count(1)");
     await waitForNone(".o-mail-avatar-card-tel");
     releaseRead();
     await waitFor(".o-mail-avatar-card-tel:contains(+32 470 00 00 00)");
     await hover(".o-mail-Composer-html");
+    await advanceTime(100); // useHover away delay
     await waitForNone(".o_avatar_card");
 });

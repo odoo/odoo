@@ -15,6 +15,7 @@ const commandProviderRegistry = registry.category("command_provider");
 
 const NEW_CHANNEL = "NEW_CHANNEL";
 const VIEW_HIDDEN = "VIEW_HIDDEN";
+export const CONVERSATION_SEARCH_DELAY = 200;
 
 class CreateChannelDialog extends Component {
     static components = { Dialog };
@@ -102,7 +103,7 @@ export class DiscussCommand extends Component {
 // add @ namespace + provider
 // -----------------------------------------------------------------------------
 commandSetupRegistry.add("@", {
-    debounceDelay: 200,
+    debounceDelay: CONVERSATION_SEARCH_DELAY,
     emptyMessage: _t("No conversation found"),
     name: _t("conversations"),
     placeholder: _t("Search conversations"),

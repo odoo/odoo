@@ -19,6 +19,7 @@ import {
 } from "@odoo/hoot";
 
 import { Command, contains } from "@web/../tests/web_test_helpers";
+import { OPEN_DELAY, SHOW_AFTER_DELAY } from "@web/core/tooltip/tooltip_plugin";
 
 describe.current.tags("desktop");
 defineMailModels();
@@ -132,6 +133,7 @@ test("full label of a truncated poll option is shown in a tooltip", async () => 
     await start();
     await openDiscuss(channelId);
     await hover(`.o-mail-PollOption span:text('${longLabel}')`);
+    await advanceTime(OPEN_DELAY);
     await waitFor(`.o-tooltip:text('${longLabel}'):count(1)`);
     await hover(".o-mail-PollOption span:text('Short')");
     await advanceTime(1000);
@@ -140,9 +142,11 @@ test("full label of a truncated poll option is shown in a tooltip", async () => 
     await waitFor(".o-mail-PollOption div > span.text-truncate:count(2)");
     await waitForNone(".o-tooltip");
     await hover(`.o-mail-PollOption span:text('${longLabel}')`);
+    await advanceTime(OPEN_DELAY);
     await waitFor(`.o-tooltip:text('${longLabel}'):count(1)`);
     await contains(".o-mail-Poll a:text('0 votes'):count(1)").click();
     await hover(`.o-mail-PollVotesPanel span:text('${longLabel}')`);
+    await advanceTime(OPEN_DELAY);
     await waitFor(`.o-tooltip:text('${longLabel}'):count(1)`);
 });
 
@@ -169,6 +173,7 @@ test("full label of a truncated winning option is shown in a tooltip", async () 
     await start();
     await openDiscuss(channelId);
     await hover(`.o-mail-PollResult p:text('${longLabel}')`);
+    await advanceTime(OPEN_DELAY);
     await waitFor(`.o-tooltip:text('${longLabel}'):count(1)`);
 });
 
@@ -199,6 +204,7 @@ test("tap on the info button of a truncated poll option shows its full label", a
         "touchend",
         "click",
     ]);
+    await advanceTime(SHOW_AFTER_DELAY + OPEN_DELAY);
     await waitFor(`.o-tooltip:text('${longLabel}'):count(1)`);
     await waitFor(".o-mail-PollOption input:not(:checked):count(2)");
     await contains(`.o-mail-PollOption span:text('${longLabel}'):count(1)`).click();

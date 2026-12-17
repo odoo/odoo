@@ -29,7 +29,7 @@ import { Thread as ThreadModel } from "@mail/core/common/thread_model";
 import { ScrollManager } from "@mail/utils/common/scroll";
 import { UseForwardRefsToParent } from "@mail/utils/common/hooks";
 
-import { describe, expect, test } from "@odoo/hoot";
+import { describe, disableAnimations, expect, test } from "@odoo/hoot";
 import {
     advanceFrame,
     advanceTime,
@@ -1191,6 +1191,7 @@ test("Transient messages are added at the end of the thread", async () => {
 });
 
 test("Can scroll to notification", async () => {
+    disableAnimations();
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "general" });
     pyEnv["mail.message"].create({

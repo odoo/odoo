@@ -136,11 +136,13 @@ test("can post a message on a record thread", async () => {
     await waitForNone(".o-mail-Message");
 
     await insertText(".o-mail-Chatter input[placeholder='Followers only']", "new-partner@ex.com");
+    await advanceTime(250); // AutoComplete input debounce
     await click(".dropdown-item:text('Create new-partner@ex.com')");
     await waitFor(".o_tag_badge_text:text('new-partner@ex.com'):count(1)");
 
     await click(".btn:text('Cc')");
     await insertText(".o-mail-Chatter input[placeholder='Cc recipients']", "new-cc-partner@ex.com");
+    await advanceTime(250); // AutoComplete input debounce
     await click(".dropdown-item:text('Create new-cc-partner@ex.com')");
     await waitFor(".o_tag_badge_text:text('new-cc-partner@ex.com'):count(1)");
 
