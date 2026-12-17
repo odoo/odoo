@@ -410,3 +410,26 @@ test("Discarding a section's quantity change restores its lines", async () => {
     expect(".o_data_row:contains(Sec3-sub2):first td[name=sol_qty]").toHaveText("1.00");
     expect.verifySteps([]);
 });
+
+test("Changing a section's quantity from 0 doesn't update its lines", async () => {
+    onRpc("batch_onchange_sol", () => {
+        expect.step("batch_onchange_sol");
+        return {};
+    });
+
+    await mountView({ type: "form", resModel: "sale.order", resId: 1 });
+
+    await contains(".o_data_row:contains(Sec4):first [name=product_and_description]").click();
+    await contains(".o_selected_row [name=section_qty] input", { visible: false }).edit("0", {
+        confirm: "blur",
+    });
+    expect.verifySteps(["batch_onchange_sol"]);
+    expect(".o_data_row:contains(Sec4-r1) td[name=sol_qty]").toHaveText("0.00");
+
+    await contains(".o_data_row:contains(Sec4):first [name=product_and_description]").click();
+    await contains(".o_selected_row [name=section_qty] input", { visible: false }).edit("2", {
+        confirm: "blur",
+    });
+    expect.verifySteps([]);
+    expect(".o_data_row:contains(Sec4-r1) td[name=sol_qty]").toHaveText("0.00");
+});
