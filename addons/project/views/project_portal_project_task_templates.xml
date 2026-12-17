@@ -260,12 +260,12 @@
 
                             <div class="row" t-if="task.description or task.attachment_ids">
                                 <div t-if="not is_html_empty(task.description)" class="mb-4 mb-md-0">
-                                    <h5 class="mb-1">Description</h5>
+                                    <h2 class="h5 mb-1">Description</h2>
                                     <hr class="mt-1 mb-2"/>
                                     <div class="py-1 px-2 bg-100 small overflow-auto table-responsive mb-4" t-field="task.description"/>
                                 </div>
                                 <div t-if="task.attachment_ids" class="o_project_portal_attachments">
-                                    <h5 class="mb-1">Attachments</h5>
+                                    <h2 class="h5 mb-1">Attachments</h2>
                                     <hr class="mt-1 mb-2"/>
                                     <div class="row">
                                         <t t-foreach="task.attachment_ids" t-as="attachment">
