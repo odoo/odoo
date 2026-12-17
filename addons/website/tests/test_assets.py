@@ -78,7 +78,7 @@ class TestWebsiteAssets(odoo.tests.HttpCase):
         self.assertEqual(public_assets_links, admin_assets_links)
 
         snippets = self.env['ir.asset'].search([
-            ('path', '=like', 'website/static/src/snippets/s_social_media/000.scss'), # arbitrary, a unused css one that doesn't make the page fail when archived.
+            ('path', '=like', 'website/static/src/snippets/s_social_media/001.scss'), # arbitrary, a css one that doesn't make the page fail when archived.
             ('bundle', '=', 'web.assets_frontend'),
         ])
         self.assertTrue(snippets)

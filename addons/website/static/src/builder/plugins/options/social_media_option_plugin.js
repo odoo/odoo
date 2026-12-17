@@ -4,6 +4,8 @@ import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { selectElements } from "@html_editor/utils/dom_traversal";
 import { BuilderAction } from "@html_builder/core/builder_action";
+import { StyleAction } from "@html_builder/core/core_builder_action_plugin";
+import { isColorGradient } from "@web/core/utils/colors";
 
 /**
  * @typedef { Object } SocialMediaInfo
@@ -103,7 +105,7 @@ const socialMediaInfo = new Map(
     })
 );
 
-const defaultAriaLabel = _t("Other social network");
+const defaultLabel = _t("Other social network");
 
 export class SocialMediaOptionPlugin extends Plugin {
     static id = "socialMediaOptionPlugin";
@@ -115,12 +117,15 @@ export class SocialMediaOptionPlugin extends Plugin {
         "removeIconClasses",
         "reorderSocialMediaLink",
         "prefillSocialMediaLinks",
+        "setLinkLabel",
     ]);
     /** @type {import("plugins").WebsiteResources} */
     resources = {
         // Added to commits by the `SocialMediaLinks` `BaseOptionComponent`:
         so_content_addition_selectors: [".s_share", ".s_social_media"],
         builder_actions: {
+            AdaptSocialMediaTitlePositionAction,
+            SetSocialMediaColorAction,
             ResetSocialMediaIconSizeAction,
             DeleteSocialMediaLinkAction,
             EditSocialMediaLinkAction,
@@ -132,8 +137,10 @@ export class SocialMediaOptionPlugin extends Plugin {
         content_not_editable_selectors: [".s_share"],
         content_editable_selectors: [
             ".s_share a > i",
+            ".s_share a > .o_sm_label",
             ".s_share .s_share_title",
             ".s_social_media a > i",
+            ".s_social_media a > .o_sm_label",
             ".s_social_media .s_social_media_title",
         ],
         auto_unfold_container_providers: [
@@ -264,8 +271,23 @@ export class SocialMediaOptionPlugin extends Plugin {
             iconEl.dataset.icon = "edit";
         }
         el.href = "https://www.example.com";
-        el.setAttribute("aria-label", "example");
+        this.setLinkLabel(el, _t("Example"));
         return el;
+    }
+
+    /**
+     * Sets the name of the link: the text of its label, or its `aria-label`
+     * in blocks saved before the label was added.
+     * @param { HTMLElement } el the link element
+     * @param { String|LazyTranslatedString } text
+     */
+    setLinkLabel(el, text) {
+        const labelEl = el.querySelector(":scope > .o_sm_label");
+        if (labelEl) {
+            labelEl.textContent = text;
+        } else {
+            el.setAttribute("aria-label", text);
+        }
     }
 
     /**
@@ -337,6 +359,37 @@ export class SocialMediaOptionPlugin extends Plugin {
     }
 }
 
+export class AdaptSocialMediaTitlePositionAction extends BuilderAction {
+    static id = "adaptSocialMediaTitlePosition";
+    apply({ editingElement }) {
+        // In vertical direction, a "left" (or "right") title position is not
+        // meaningful, so fall back to "top" when it was previously set.
+        const titleEl = editingElement.querySelector(".s_share_title, .s_social_media_title");
+        if (
+            titleEl &&
+            !titleEl.classList.contains("d-block") &&
+            !titleEl.classList.contains("d-none")
+        ) {
+            titleEl.classList.add("d-block");
+        }
+    }
+}
+
+export class SetSocialMediaColorAction extends StyleAction {
+    static id = "setSocialMediaColor";
+    apply(context) {
+        super.apply(context);
+        const value = isColorGradient(context.value) ? "" : context.value;
+        for (const iconEl of context.editingElement.querySelectorAll(":scope > .oi")) {
+            // `colorElement` removes the background image of an element inside
+            // a text gradient, which would remove the gradient of the icon.
+            const backgroundImage = iconEl.style.backgroundImage;
+            super.apply({ ...context, editingElement: iconEl, value });
+            iconEl.style.backgroundImage = backgroundImage;
+        }
+    }
+}
+
 export class ResetSocialMediaIconSizeAction extends BuilderAction {
     static id = "resetSocialMediaIconSize";
     apply({ editingElement }) {
@@ -360,8 +413,6 @@ export class EditSocialMediaLinkAction extends BuilderAction {
             editingElement.remove();
         }
         const info = this.dependencies.socialMediaOptionPlugin.getAssociatedSocialMedia(value);
-        const ariaLabel = info.media?.label || info.name || defaultAriaLabel;
-        editingElement.setAttribute("aria-label", ariaLabel);
 
         this.dependencies.socialMediaOptionPlugin.removeSocialMediaClasses(editingElement);
         let iconDataIcon;
@@ -379,6 +430,11 @@ export class EditSocialMediaLinkAction extends BuilderAction {
         if (iconEl) {
             iconEl.dataset.icon = iconDataIcon;
         }
+
+        this.dependencies.socialMediaOptionPlugin.setLinkLabel(
+            editingElement,
+            info.media?.label || info.name || defaultLabel
+        );
     }
 }
 export class AddSocialMediaLinkAction extends BuilderAction {
@@ -396,27 +452,43 @@ export class ShareMediaLinksAction extends BuilderAction {
     static id = "shareMediaLinks";
     getValue({ editingElement }) {
         return JSON.stringify(
-            Array.from(editingElement.querySelectorAll(":scope > a"), (mediaEl) => ({
-                name: mediaEl.ariaLabel,
+            Array.from(editingElement.querySelectorAll(":scope > a"), (mediaEl, index) => ({
+                _id: index.toString(),
+                name:
+                    mediaEl.querySelector(":scope > .o_sm_label")?.textContent ||
+                    mediaEl.ariaLabel,
                 status: !mediaEl.classList.contains("d-none"),
             }))
         );
     }
     apply({ editingElement, value }) {
-        const mediaNameElMap = new Map();
+        const mediaEls = editingElement.querySelectorAll(":scope > a");
         const fragment = document.createDocumentFragment();
-        editingElement.querySelectorAll(":scope > a").forEach((mediaEl) => {
-            mediaNameElMap.set(mediaEl.ariaLabel, mediaEl);
-        });
         JSON.parse(value).forEach((mediaInfo) => {
-            const shareMediaEl = mediaNameElMap.get(mediaInfo.name);
-            if (shareMediaEl) {
-                shareMediaEl.classList.toggle("d-none", !mediaInfo.status);
-                fragment.appendChild(shareMediaEl);
-            }
+            const shareMediaEl = mediaEls[mediaInfo._id];
+            shareMediaEl.classList.toggle("d-none", !mediaInfo.status);
+            fragment.appendChild(shareMediaEl);
         });
         editingElement.appendChild(fragment);
     }
 }
 
+class SocialMediaTranslationPlugin extends Plugin {
+    static id = "socialMediaTranslation";
+    /** @type {import("plugins").WebsiteResources} */
+    resources = {
+        on_will_setup_editor_handlers: () => {
+            for (const el of selectElements(
+                this.editable,
+                ".s_social_media.o_not_editable, .s_share.o_not_editable"
+            )) {
+                el.classList.remove("o_not_editable");
+            }
+        },
+    };
+}
+
 registry.category("website-plugins").add(SocialMediaOptionPlugin.id, SocialMediaOptionPlugin);
+registry
+    .category("translation-plugins")
+    .add(SocialMediaTranslationPlugin.id, SocialMediaTranslationPlugin);
