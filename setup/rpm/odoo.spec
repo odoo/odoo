@@ -14,12 +14,17 @@ BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-buildroot
 Prefix: %{_prefix}
 BuildArch: noarch
 Vendor: Odoo S.A. <info@odoo.com>
-Requires: sassc
+Requires: dejavu-sans-fonts
+Requires: postgresql
+Requires: python3-freezegun
 BuildRequires: python3-devel
 BuildRequires: pyproject-rpm-macros
 BuildRequires: systemd-rpm-macros
 Requires(pre): shadow-utils
 Recommends: logrotate
+Recommends: postgresql-contrib
+Recommends: postgresql-server
+Recommends: python3-ldap
 %{?systemd_ordering}
 Url: https://www.odoo.com
 
