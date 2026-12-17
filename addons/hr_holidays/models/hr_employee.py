@@ -721,11 +721,105 @@ class HrEmployee(models.Model):
                     # 'False' is the special key used for work entry types that do not require allocations
                     allocation_consumed_data.init_allocation_data(False, work_entry_type, employee, 0, 0)
 
+<<<<<<< b7399344ab22d419c5bff3500fb0cd2f573f654e
                 work_entry_type_allocations = allocations_per_employee_type[employee][work_entry_type]
                 priority_sorted_allocations = work_entry_type_allocations._sort_by_priority()
                 allocations_data = work_entry_type_allocations._get_allocations_data()
                 for leave in leaves_by_employee_and_type[employee, work_entry_type].sorted('date_from'):
                     if leave.request_date_from > target_date and priority_sorted_allocations.filtered(lambda a:
+||||||| 89be6c8b44fd5920d6221f794d7a8fb008a33249
+                # primary is the blocking one: unfit leftover is real excess, recorded into its
+                # own to_recheck['excess_days']. secondary never blocks: its leftover is applied
+                # to the last allocation touched instead, let it go negative.
+                primary = {
+                    'amount_field': primary_amount_field, 'unit': primary_unit,
+                    'data': allocations_leaves_consumed[employee][work_entry_type],
+                    'to_recheck': to_recheck_leaves_per_work_entry_type[employee][work_entry_type],
+                }
+                secondary = {
+                    'amount_field': secondary_amount_field, 'unit': secondary_unit,
+                    'data': secondary_data,
+                    'to_recheck': {
+                        'to_recheck_leaves': self.env['hr.leave'],
+                        'excess_days': defaultdict(lambda: {'amount': 0, 'is_virtual': True}),
+                        'exceeding_duration': 0,
+                    },
+                }
+
+                def _consume_from_allocation(counter, remaining, allocation, duration_info, partial, leave):
+                    """Take as much of `remaining` as `allocation` can still give `counter`, and
+                    return what's left of it."""
+                    if not remaining:
+                        return remaining
+                    duration = duration_info[counter['unit']] if partial else leave[counter['amount_field']]
+                    max_allowed_duration = min(duration, counter['data'][allocation]['virtual_remaining_leaves'])
+                    if not max_allowed_duration:
+                        return remaining
+                    allocated_time = min(max_allowed_duration, remaining)
+                    counter['data'][allocation]['virtual_leaves_taken'] += allocated_time
+                    counter['data'][allocation]['virtual_remaining_leaves'] -= allocated_time
+                    if leave.state == 'validate':
+                        counter['data'][allocation]['leaves_taken'] += allocated_time
+                        counter['data'][allocation]['remaining_leaves'] -= allocated_time
+                    return remaining - allocated_time
+
+                allocations_with_date_to = allocations_per_employee_type[employee][work_entry_type].filtered('date_to')
+                allocations_without_date_to = allocations_per_employee_type[employee][work_entry_type] - allocations_with_date_to
+                # Defines the order in which allocation will be used to take the leaves in priority
+                sorted_leave_allocations = (
+                    allocations_with_date_to.sorted(key='date_to') +
+                    allocations_without_date_to.filtered('accrual_plan_id') +
+                    allocations_without_date_to.filtered(lambda alloc: not alloc.accrual_plan_id))
+
+                for leave in leaves_per_employee_type[employee][work_entry_type].sorted('date_from'):
+                    if leave.date_from.date() > target_date and sorted_leave_allocations.filtered(lambda a:
+=======
+                # primary is the blocking one: unfit leftover is real excess, recorded into its
+                # own to_recheck['excess_days']. secondary never blocks: its leftover is applied
+                # to the last allocation touched instead, let it go negative.
+                primary = {
+                    'amount_field': primary_amount_field, 'unit': primary_unit,
+                    'data': allocations_leaves_consumed[employee][work_entry_type],
+                    'to_recheck': to_recheck_leaves_per_work_entry_type[employee][work_entry_type],
+                }
+                secondary = {
+                    'amount_field': secondary_amount_field, 'unit': secondary_unit,
+                    'data': secondary_data,
+                    'to_recheck': {
+                        'to_recheck_leaves': self.env['hr.leave'],
+                        'excess_days': defaultdict(lambda: {'amount': 0, 'is_virtual': True}),
+                        'exceeding_duration': 0,
+                    },
+                }
+
+                def _consume_from_allocation(counter, remaining, allocation, duration_info, partial, leave):
+                    """Take as much of `remaining` as `allocation` can still give `counter`, and
+                    return what's left of it."""
+                    if not remaining:
+                        return remaining
+                    duration = duration_info[counter['unit']] if partial else leave[counter['amount_field']]
+                    max_allowed_duration = min(duration, counter['data'][allocation]['virtual_remaining_leaves'])
+                    if max_allowed_duration <= 0:
+                        return remaining
+                    allocated_time = min(max_allowed_duration, remaining)
+                    counter['data'][allocation]['virtual_leaves_taken'] += allocated_time
+                    counter['data'][allocation]['virtual_remaining_leaves'] -= allocated_time
+                    if leave.state == 'validate':
+                        counter['data'][allocation]['leaves_taken'] += allocated_time
+                        counter['data'][allocation]['remaining_leaves'] -= allocated_time
+                    return remaining - allocated_time
+
+                allocations_with_date_to = allocations_per_employee_type[employee][work_entry_type].filtered('date_to')
+                allocations_without_date_to = allocations_per_employee_type[employee][work_entry_type] - allocations_with_date_to
+                # Defines the order in which allocation will be used to take the leaves in priority
+                sorted_leave_allocations = (
+                    allocations_with_date_to.sorted(key='date_to') +
+                    allocations_without_date_to.filtered('accrual_plan_id') +
+                    allocations_without_date_to.filtered(lambda alloc: not alloc.accrual_plan_id))
+
+                for leave in leaves_per_employee_type[employee][work_entry_type].sorted('date_from'):
+                    if leave.date_from.date() > target_date and sorted_leave_allocations.filtered(lambda a:
+>>>>>>> 578fa8cbf2826040d70e60d9e6c1ced84fc448fd
                         a.accrual_plan_id and
                         (not a.date_to or a.date_to >= leave.request_date_from) and
                         a.date_from <= leave.request_date_to

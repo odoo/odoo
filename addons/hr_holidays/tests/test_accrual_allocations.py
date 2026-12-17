@@ -4039,6 +4039,35 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
         self.env['hr.leave']._cancel_invalid_leaves()
         self.assertEqual(leave.state, 'cancel')
 
+        # A negative allocation must not make the cron cancel a time off covered by the other allocations
+        with freeze_time("2024-09-02"):
+            self.env['hr.leave.allocation'].create([{
+                'employee_id': self.employee_emp.id,
+                'work_entry_type_id': work_entry_type.id,
+                'accrual_plan_id': accrual_plan.id,
+                'date_from': '2024-01-01',
+                'date_to': '2024-03-31',
+                'number_of_days': -2,
+            }, {
+                'employee_id': self.employee_emp.id,
+                'work_entry_type_id': work_entry_type.id,
+                'accrual_plan_id': accrual_plan.id,
+                'date_from': '2024-04-01',
+                'date_to': '2024-06-30',
+                'number_of_days': -1,
+            }, {
+                'employee_id': self.employee_emp.id,
+                'work_entry_type_id': work_entry_type.id,
+                'accrual_plan_id': accrual_plan.id,
+                'date_from': '2024-01-01',
+                'number_of_days': 5,
+            }])
+            self._create_leave(self.employee_emp, work_entry_type, '2024-03-11', '2024-03-11')
+            self._create_leave(self.employee_emp, work_entry_type, '2024-04-15', '2024-04-15')
+            leave = self._create_leave(self.employee_emp, work_entry_type, '2024-09-09', '2024-09-09')
+            self.env['hr.leave']._cancel_invalid_leaves()
+            self.assertEqual(leave.state, 'validate')
+
     @freeze_time('2024-10-15')
     def test_accrual_yearly_cap_onchange_rerun(self):
         """ Assert the amount accrued by a previous run of the onchange is not kept when the start date
