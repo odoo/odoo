@@ -402,11 +402,7 @@ class Account_Edi_Proxy_ClientUser(models.Model):
             move.is_in_extractable_state = False
 
         try:
-            if not move._extend_with_attachments(files_data, new=True):
-                move.message_post(
-                    body=self.env._("There was an error while importing the bill, you can find attached the incoming XML"),
-                )
-            else:
+            if move._extend_with_attachments(files_data, new=True):
                 move._autopost_bill()
         except Exception as err:
             _logger.exception(

@@ -5270,9 +5270,12 @@ class AccountMove(models.Model):
             yield
 
     def _reason_cannot_decode_has_invoice_lines(self):
-        """ Helper to get a reason why an invoice cannot be decoded if it has invoice lines. """
+        """ Helper to get a reason why an invoice cannot be decoded if it has invoice lines.
+
+        The lines are kept on purpose, so a simple notification is enough.
+        """
         if self.invoice_line_ids:
-            return self.env._("The invoice already contains lines.")
+            return self.env._("The invoice already contains lines."), 'notification'
 
     @api.model
     def _post_process_link_to_purchase_order(self, invoice):
