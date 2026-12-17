@@ -6,7 +6,14 @@
             <p t-if="this.props.errorCode" class="fs-3">Error code: <strong t-out="this.props.errorCode"/></p>
             <p t-if="this.props.message" t-out="this.props.message"/>
             <p t-if="!this.props.message and !this.props.errorCode">The Glory machine is in an unknown error state.</p>
+<<<<<<< effc36279ace26a2e83ff5593b741cd396c0ddeb
             <img t-if="this.props.errorGif" class="w-100" height="458" width="328" alt="Glory error animation." t-att-src="this.props.errorGif"/>
+||||||| b04f77303fca258dc65ecee0000ccf9cbf00470d
+            <img t-if="this.props.errorGif" class="w-100" height="458" width="328" alt="Glory error animation." t-att-src="props.errorGif"/>
+=======
+            <p  t-if="this.props.errorGif">Please follow the steps shown in the animation below to unblock the machine.</p>
+            <img t-if="this.props.errorGif" class="w-100" height="458" width="328" alt="Glory error animation." t-att-src="props.errorGif"/>
+>>>>>>> eb335a9a41d6463e3ad63b6de741d11ad34a046f
             <t t-set-slot="footer">
                 <button t-if="this.props.reset" class="btn btn-primary" t-on-click="() => { this.props.reset(); }">
                     Reset
