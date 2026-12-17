@@ -35,6 +35,7 @@ class TestSaleStockMargin(TestStockValuationCommon):
         cls.customer = cls.env['res.partner'].create({
             'name': 'Customer',
         })
+        (cls.product_standard | cls.product_avco | cls.product_avco_auto | cls.product_fifo_auto).invoice_policy = 'order'
 
     #########
     # UTILS #
