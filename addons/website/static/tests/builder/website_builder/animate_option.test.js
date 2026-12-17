@@ -666,6 +666,29 @@ test("an existing animation stays in its final state when moved, duplicated or r
     expect(":iframe .o_animate").toHaveClass("o_animated");
 });
 
+test("all animated content is highlighted", async () => {
+    await setupWebsiteBuilder(
+        `
+            <section>
+                <p><span class="o_animated_text o_animate o_anim_fade_in">Animated text</span></p>
+                <div class="o_animate o_anim_fade_in"><p>Animated</p></div>
+                <img class="o_animate_on_hover" src='${base64Img}'>
+            </section>
+        `,
+        { loadIframeBundles: true }
+    );
+    const textHighlightStyle = getComputedStyle(queryOne(":iframe .o_animated_text"), "::after");
+    expect(textHighlightStyle.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    expect(":iframe div.o_animate").toHaveStyle({ "outline-style": "none" });
+    expect(":iframe .o_animate_on_hover").toHaveStyle({ "outline-style": "none" });
+
+    await contains("#emphasize_animated_content_checkbox").click();
+    expect(textHighlightStyle.backgroundColor).toBe("rgba(173, 255, 47, 0.2)");
+    expect(":iframe .o_animated_text").toHaveStyle({ "outline-style": "none" });
+    expect(":iframe div.o_animate").toHaveStyle({ "outline-style": "solid" });
+    expect(":iframe .o_animate_on_hover").toHaveStyle({ "outline-style": "solid" });
+});
+
 test("o_animate should be normalized with loading=eager", async () => {
     await setupWebsiteBuilder(`
         <div class="test-options-target">
