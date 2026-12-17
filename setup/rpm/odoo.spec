@@ -17,6 +17,8 @@ Vendor: Odoo S.A. <info@odoo.com>
 Requires: dejavu-sans-fonts
 Requires: postgresql
 Requires: python3-freezegun
+# reportlab 4 has no usable renderPM backend in Fedora 38, needed to render barcodes
+Requires: python3-reportlab < 4
 BuildRequires: python3-devel
 BuildRequires: pyproject-rpm-macros
 BuildRequires: systemd-rpm-macros
