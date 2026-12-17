@@ -2033,8 +2033,25 @@ export class Runner {
             logger.logGlobal(`no tests to run`);
         }
 
-        // Reduce non-included suites & tests info to a miminum
         const includedSuites = new Set(this.filteredSuites());
+        const includedTests = new Set(this.filteredTests());
+
+        // Report jobs explicitly included by the URL but excluded from the run
+        const excludedNames = $entries(this.includeSpecs.id)
+            .filter(([, value]) => value === INCLUDE_LEVEL.url)
+            .map(([id]) => this.suites.get(id) || this.tests.get(id))
+            .filter((job) => !includedSuites.has(job) && !includedTests.has(job))
+            .map((job) => stringify(job.fullName));
+        if (excludedNames.length) {
+            // Not a warning in headless: the server includes whole addons, some of
+            // which do not have tests for the current preset
+            const log = this.headless ? logger.logGlobal : logger.warn;
+            log(
+                `Included but not run because of other filters or tags: ${excludedNames.join(", ")}`
+            );
+        }
+
+        // Reduce non-included suites & tests info to a minimum
         for (const suite of this.suites.values()) {
             if (!includedSuites.has(suite)) {
                 if (this.headless) {
@@ -2044,7 +2061,6 @@ export class Runner {
                 }
             }
         }
-        const includedTests = new Set(this.filteredTests());
         for (const test of this.tests.values()) {
             if (!includedTests.has(test)) {
                 if (this.headless) {
@@ -2257,6 +2273,8 @@ export class Runner {
     _simplifyIncludeSpecs(idSpecs) {
         let hasChanged = false;
         let remaining = $keys(idSpecs);
+        /** @type {string[]} */
+        const unknownNames = [];
         while (remaining.length) {
             const id = remaining.shift();
             const value = idSpecs[id];
@@ -2267,15 +2285,18 @@ export class Runner {
             if (!item) {
                 const couldRemove = this._include(idSpecs, [id], 0);
                 if (value > 0) {
-                    // Only log warning for not-found *included* jobs
-                    const consequence = couldRemove
-                        ? "removed from the URL"
-                        : "ignored from the current run";
-                    logger.warn(
-                        `Test runner did not find job ${stringify(
-                            getJobFilterName(id)
-                        )}: it has been ${consequence}`
-                    );
+                    // Only report not-found *included* jobs
+                    const name = stringify(getJobFilterName(id));
+                    if (this.headless) {
+                        unknownNames.push(name);
+                    } else {
+                        const consequence = couldRemove
+                            ? "removed from the URL"
+                            : "ignored from the current run";
+                        logger.warn(
+                            `Test runner did not find job ${name}: it has been ${consequence}`
+                        );
+                    }
                 }
                 hasChanged = true;
             }
@@ -2290,6 +2311,13 @@ export class Runner {
                 this._include(idSpecs, siblingIds, 0, true);
                 hasChanged = true;
             }
+        }
+        if (unknownNames.length) {
+            // Ignoring them could result in running all tests, if there are no
+            // other filters
+            throw new HootError(`no suite or test found for: ${unknownNames.join(", ")}`, {
+                level: "critical",
+            });
         }
         return hasChanged;
     }
