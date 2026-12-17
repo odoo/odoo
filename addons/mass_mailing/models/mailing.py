@@ -1384,6 +1384,8 @@ class MassMailing(models.Model):
                     # Crop VML images.
                     for match in re.findall(r'<v:image[^>]*>', node.text):
                         url = re.search(r'src=\s*\"([^\"]+)\"', match)[1]
+                        if url.startswith('data:'):
+                            continue  # already converted above, nothing to fetch
                         # Make sure we have an absolute URL by adding a scheme and host if needed.
                         absolute_url = url if '//' in url else f"{self.get_base_url()}{url if url.startswith('/') else f'/{url}'}"
                         target_width_match = re.search(r'width:\s*([0-9\.]+)\s*px', match)
@@ -1520,7 +1522,7 @@ class MassMailing(models.Model):
             _logger.warning('This file could not be decoded as an image file.', exc_info=True)
             raise
         except Exception as e:
-            _logger.exception(e)
+            _logger.warning('Could not retrieve image: %.970s', e)
             raise ImportValidationError(_("Could not retrieve URL: %s", url)) from e
 
     def _parse_mailing_domain(self):

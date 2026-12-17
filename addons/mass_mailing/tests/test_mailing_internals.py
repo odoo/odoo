@@ -8,6 +8,7 @@ from datetime import datetime
 from unittest.mock import patch
 
 from freezegun import freeze_time
+from PIL import UnidentifiedImageError
 from psycopg2 import IntegrityError
 from unittest.mock import patch
 
@@ -125,7 +126,9 @@ class TestMassMailValues(MassMailCommon):
                 })
             return urls
         with patch("odoo.addons.mass_mailing.models.mailing.MassMailing._create_attachments_from_inline_images",
-                   new=patched_images_to_urls):
+                   new=patched_images_to_urls), \
+             patch("odoo.addons.mass_mailing.models.mailing.MassMailing._get_image_by_url",
+                   side_effect=UnidentifiedImageError("no network in tests")) as get_image_by_url:
             mailing = self.env['mailing.mailing'].create({
                     'name': 'Test',
                     'subject': 'Test',
@@ -152,17 +155,20 @@ class TestMassMailValues(MassMailCommon):
                                 <div style="color: red; background-image:url(&#34;data:image/jpg;base64,{BASE_64_STRING}E&#34;); display: block;"/>
                                 <div style="color: red; background-image:url(data:image/jpg;base64,{BASE_64_STRING}F); display: block;"/>
                                 <div style="color: red; background-image: url(data:image/jpg;base64,{BASE_64_STRING}G); background: url('data:image/jpg;base64,{BASE_64_STRING}H'); display: block;"/>
+                                <v:image src="data:image/png;base64,{BASE_64_STRING}I" style="width:100px;height:100px;"/>
                             <![endif]-->
                             <img src="data:image/png;base64,{BASE_64_STRING}0">
                         </section>
                     """,
                 })
-        self.assertEqual(len(attachments), 19)
-        self.assertEqual(attachments[0]['id'], attachments[18]['id'])
+        self.assertEqual(len(attachments), 20)
+        self.assertEqual(attachments[0]['id'], attachments[19]['id'])
+        self.assertFalse(any('data:' in call.args[0] for call in get_image_by_url.call_args_list),
+                         "an inline data: VML src must not be fetched")
 
         # Ensure right number of routing image links exist in the final output
         found_urls = re.findall(r'/web/image/\d+\?access_token=[a-zA-Z0-9\-_=]+', mailing.body_html)
-        self.assertEqual(len(found_urls), 19, "not the correct number of routing URLs.")
+        self.assertEqual(len(found_urls), 20, "not the correct number of routing URLs.")
 
         # Ensure every single generated attachment URL is present somewhere
         for att in attachments:
