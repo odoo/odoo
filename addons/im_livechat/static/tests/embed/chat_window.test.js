@@ -345,3 +345,20 @@ test("Agent sees their own avatar on the chat bubble of their own live chat", as
     );
     await contains(".o-mail-ChatBubble[name='Mitchell Admin']");
 });
+
+test("thread actions are not displayed on temporary thread", async () => {
+    const pyEnv = await startServer();
+    await loadDefaultEmbedConfig();
+    const [partnerUser] = pyEnv["res.users"].search_read([["id", "=", serverState.partnerId]]);
+    await start({ authenticateAs: partnerUser });
+    await click(".o-livechat-LivechatButton");
+    await contains(".o-mail-Thread[data-transient]");
+    await contains(".o-mail-ChatWindow-header .o-mail-ActionList-button", { count: 2 });
+    await contains(".o-mail-ChatWindow-header .o-mail-ActionList-button[title='Fold']");
+    await contains(".o-mail-ChatWindow-header .o-mail-ActionList-button[title*='Close']");
+    await contains("[title='Open Actions Menu']", { count: 0 });
+    await insertText(".o-mail-Composer-input", "Hello!");
+    await triggerHotkey("Enter");
+    await contains(".o-mail-Message[data-persistent]:contains('Hello!')");
+    await contains("[title='Open Actions Menu']");
+});

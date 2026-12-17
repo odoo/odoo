@@ -381,6 +381,18 @@ class AccountEdiUBLPint(models.AbstractModel):
 
         return tax_total_keys
 
+    def _ubl_add_tax_totals_nodes(self, vals):
+        # [ibr-co-15] Invoice total amount with Tax (ibt-112) = Invoice total amount without Tax (ibt-109) + Invoice
+        # total Tax amount (ibt-110): the first TaxTotal is mandatory, even when no line has a tax category.
+        super()._ubl_add_tax_totals_nodes(vals)
+        nodes = vals['document_node']['cac:TaxTotal']
+        if not nodes:
+            nodes.append(self._ubl_get_tax_total_node(vals, {
+                'currency': vals['currency'],
+                'amount': 0.0,
+                'subtotals': {},
+            }))
+
     def _ubl_add_legal_monetary_total_payable_rounding_amount_node(self, vals):
         super()._ubl_add_legal_monetary_total_payable_rounding_amount_node(vals)
         currency = vals['currency']

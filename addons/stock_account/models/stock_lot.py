@@ -33,7 +33,7 @@ class StockLot(models.Model):
             lots = lots._with_valuation_context()
             avco_lots = lots.filtered(
             lambda l: l.lot_valuated and l.product_id.cost_method == 'average').with_context(
-                warehouse_id=False)
+                warehouse_id=False)._origin
             _, _, _, value_by_lot_id = avco_lots.product_id._run_average_batch_lot(
                 at_date=at_date,
                 force_recompute=True,

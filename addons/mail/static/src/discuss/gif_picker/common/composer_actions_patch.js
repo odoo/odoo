@@ -1,6 +1,7 @@
 import {
     registerComposerAction,
     pickerOnClick,
+    pickerOnClose,
     pickerSetup,
 } from "@mail/core/common/composer_actions";
 import { _t } from "@web/core/l10n/translation";
@@ -26,7 +27,7 @@ registerComposerAction("add-gif", {
                 undefined,
                 {
                     onSelect: (gif) => owner.sendGifMessage(gif),
-                    onClose: () => owner.setActivePicker(null),
+                    onClose: () => pickerOnClose(owner),
                 },
                 { arrow: false }
             )
