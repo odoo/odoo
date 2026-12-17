@@ -9,8 +9,23 @@ import { TOUCH_SELECTION_THRESHOLD } from "@web/views/utils";
 
 import { Component, useEffect, useRef } from "@odoo/owl";
 
+<<<<<<< 392913d457aca5599f12e66911db501b5fc73758
 const { DateTime } = luxon;
 
+||||||| ebd575f9150137921194f998916b286969f25185
+=======
+/**
+ * Defined at module level: FullCalendar keeps it in a cache that outlives
+ * the renderer.
+ *
+ * @param {Date} date
+ * @returns {number} the week number of the date, in the user's locale
+ */
+function getWeekNumber(date) {
+    return getLocalYearAndWeek(date).week;
+}
+
+>>>>>>> 7968cba92fb152971c4c7fd9d1c4d47bcf5d00d8
 export class CalendarYearRenderer extends Component {
     static components = {
         Popover: CalendarYearPopover,
@@ -94,8 +109,16 @@ export class CalendarYearRenderer extends Component {
             showNonCurrentDates: false,
             timeZone: luxon.Settings.defaultZone.name,
             titleFormat: { month: "long", year: "numeric" },
+<<<<<<< 392913d457aca5599f12e66911db501b5fc73758
             viewDidMount: this.viewDidMount,
             weekNumberCalculation: (date) => getLocalYearAndWeek(date).week,
+||||||| ebd575f9150137921194f998916b286969f25185
+            unselectAuto: false,
+            weekNumberCalculation: (date) => getLocalYearAndWeek(date).week,
+=======
+            unselectAuto: false,
+            weekNumberCalculation: getWeekNumber,
+>>>>>>> 7968cba92fb152971c4c7fd9d1c4d47bcf5d00d8
             weekNumbers: false,
             weekNumberFormat: { week: "numeric" },
             fixedWeekCount: false,

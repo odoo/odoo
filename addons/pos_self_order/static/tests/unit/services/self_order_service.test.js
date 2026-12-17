@@ -1,3 +1,4 @@
+<<<<<<< 392913d457aca5599f12e66911db501b5fc73758
 import { test, describe, expect, beforeEach } from "@odoo/hoot";
 import {
     setupSelfPosEnv,
@@ -5,6 +6,13 @@ import {
     addComboProduct,
     mockLNAPermissionCheck,
 } from "../utils";
+||||||| ebd575f9150137921194f998916b286969f25185
+import { test, describe, expect, beforeEach } from "@odoo/hoot";
+import { setupSelfPosEnv, getFilledSelfOrder, addComboProduct } from "../utils";
+=======
+import { test, describe, expect, afterEach, beforeEach } from "@odoo/hoot";
+import { setupSelfPosEnv, getFilledSelfOrder, addComboProduct } from "../utils";
+>>>>>>> 7968cba92fb152971c4c7fd9d1c4d47bcf5d00d8
 import { mockDate } from "@odoo/hoot-mock";
 import { registry } from "@web/core/registry";
 import { definePosSelfModels } from "../data/generate_model_definitions";
@@ -487,7 +495,14 @@ test("resetCategorySelection", async () => {
     expect(store.currentCategory.id).toBe(ctg1.id);
 });
 
+<<<<<<< 392913d457aca5599f12e66911db501b5fc73758
 describe("printOrderChanges", () => {
+||||||| ebd575f9150137921194f998916b286969f25185
+describe("getKioskPrintingCategoriesChanges", () => {
+=======
+describe("getKioskPrintingCategoriesChanges", () => {
+    let ctx;
+>>>>>>> 7968cba92fb152971c4c7fd9d1c4d47bcf5d00d8
     beforeEach(async () => {
         const store = await setupSelfPosEnv();
 
@@ -572,52 +587,128 @@ describe("printOrderChanges", () => {
         expect(orderLines[4].product_id.pos_categ_ids[0]).toBe(cat2);
         expect(orderLines[4].product_id.pos_categ_ids[1]).toBe(cat3);
 
-        this.store = store;
-        this.cat1 = cat1;
-        this.cat2 = cat2;
-        this.comboTemplateCat = cat3;
-
-        this.comboTemplate = comboTemplate;
-        this.comboProduct1 = comboItem1.product_id;
-        this.comboProduct2 = comboItem2.product_id;
-
-        this.testProduct1 = testProduct1;
-        this.testProduct2 = testProduct2;
+        ctx = {
+            store,
+            cat1,
+            cat2,
+            comboTemplateCat: cat3,
+            comboTemplate,
+            comboProduct1: comboItem1.product_id,
+            comboProduct2: comboItem2.product_id,
+            testProduct1,
+            testProduct2,
+        };
+    });
+    afterEach(() => {
+        ctx = null;
     });
 
     test("all matching lines", async () => {
+<<<<<<< 392913d457aca5599f12e66911db501b5fc73758
         this.posPrinter.product_categories_ids = [this.cat1, this.cat2];
         await this.store.ticketPrinter.printOrderChanges({ order: this.store.currentOrder });
         const orderLines = this.getPrintedOrderLines();
+||||||| ebd575f9150137921194f998916b286969f25185
+        const orderLines = this.store._getKioskPrintingCategoriesChanges(this.store.currentOrder, [
+            this.cat1,
+            this.cat2,
+        ]);
+=======
+        const orderLines = ctx.store._getKioskPrintingCategoriesChanges(ctx.store.currentOrder, [
+            ctx.cat1,
+            ctx.cat2,
+        ]);
+>>>>>>> 7968cba92fb152971c4c7fd9d1c4d47bcf5d00d8
         expect(orderLines.length).toBe(5);
+<<<<<<< 392913d457aca5599f12e66911db501b5fc73758
         expect(orderLines[0]).toInclude(this.comboTemplate.name);
         expect(orderLines[1]).toInclude(this.comboProduct2.name);
         expect(orderLines[2]).toInclude(this.comboProduct1.name);
         expect(orderLines[3]).toInclude(this.testProduct1.name);
         expect(orderLines[4]).toInclude(this.testProduct2.name);
+||||||| ebd575f9150137921194f998916b286969f25185
+        expect(orderLines[0].product_id.id).toBe(this.comboTemplate.id);
+        expect(orderLines[1].product_id.id).toBe(this.comboProduct2.id);
+        expect(orderLines[2].product_id.id).toBe(this.comboProduct1.id);
+
+        expect(orderLines[3].product_id.id).toBe(this.testProduct1.id);
+        expect(orderLines[4].product_id.id).toBe(this.testProduct2.id);
+=======
+        expect(orderLines[0].product_id.id).toBe(ctx.comboTemplate.id);
+        expect(orderLines[1].product_id.id).toBe(ctx.comboProduct2.id);
+        expect(orderLines[2].product_id.id).toBe(ctx.comboProduct1.id);
+
+        expect(orderLines[3].product_id.id).toBe(ctx.testProduct1.id);
+        expect(orderLines[4].product_id.id).toBe(ctx.testProduct2.id);
+>>>>>>> 7968cba92fb152971c4c7fd9d1c4d47bcf5d00d8
     });
 
+<<<<<<< 392913d457aca5599f12e66911db501b5fc73758
     test("combo lines and other lines are filtered cat1", async () => {
         this.posPrinter.product_categories_ids = [this.cat1];
         await this.store.ticketPrinter.printOrderChanges({ order: this.store.currentOrder });
         const orderLines = this.getPrintedOrderLines();
+||||||| ebd575f9150137921194f998916b286969f25185
+    test("combo lines and other lines are filtered", async () => {
+        let orderLines = this.store._getKioskPrintingCategoriesChanges(this.store.currentOrder, [
+            this.cat1,
+        ]);
+
+=======
+    test("combo lines and other lines are filtered", async () => {
+        let orderLines = ctx.store._getKioskPrintingCategoriesChanges(ctx.store.currentOrder, [
+            ctx.cat1,
+        ]);
+
+>>>>>>> 7968cba92fb152971c4c7fd9d1c4d47bcf5d00d8
         expect(orderLines.length).toBe(3);
+<<<<<<< 392913d457aca5599f12e66911db501b5fc73758
         expect(orderLines[0]).toInclude(this.comboTemplate.name);
         expect(orderLines[1]).toInclude(this.comboProduct1.name);
         expect(orderLines[2]).toInclude(this.testProduct1.name);
     });
+||||||| ebd575f9150137921194f998916b286969f25185
+        expect(orderLines[0].product_id.id).toBe(this.comboTemplate.id);
+        expect(orderLines[1].product_id.id).toBe(this.comboProduct1.id);
+        expect(orderLines[2].product_id.id).toBe(this.testProduct1.id);
+=======
+        expect(orderLines[0].product_id.id).toBe(ctx.comboTemplate.id);
+        expect(orderLines[1].product_id.id).toBe(ctx.comboProduct1.id);
+        expect(orderLines[2].product_id.id).toBe(ctx.testProduct1.id);
+>>>>>>> 7968cba92fb152971c4c7fd9d1c4d47bcf5d00d8
 
+<<<<<<< 392913d457aca5599f12e66911db501b5fc73758
     test("combo lines and other lines are filtered cat2", async () => {
         this.posPrinter.product_categories_ids = [this.cat2];
         await this.store.ticketPrinter.printOrderChanges({ order: this.store.currentOrder });
         const orderLines = this.getPrintedOrderLines();
+||||||| ebd575f9150137921194f998916b286969f25185
+        orderLines = this.store._getKioskPrintingCategoriesChanges(this.store.currentOrder, [
+            this.cat2,
+        ]);
+=======
+        orderLines = ctx.store._getKioskPrintingCategoriesChanges(ctx.store.currentOrder, [
+            ctx.cat2,
+        ]);
+>>>>>>> 7968cba92fb152971c4c7fd9d1c4d47bcf5d00d8
         expect(orderLines.length).toBe(3);
+<<<<<<< 392913d457aca5599f12e66911db501b5fc73758
         expect(orderLines[0]).toInclude(this.comboTemplate.name);
         expect(orderLines[1]).toInclude(this.comboProduct2.name);
         expect(orderLines[2]).toInclude(this.testProduct2.name);
+||||||| ebd575f9150137921194f998916b286969f25185
+        expect(orderLines[0].product_id.id).toBe(this.comboTemplate.id);
+        expect(orderLines[1].product_id.id).toBe(this.comboProduct2.id);
+        expect(orderLines[2].product_id.id).toBe(this.testProduct2.id);
+=======
+        expect(orderLines[0].product_id.id).toBe(ctx.comboTemplate.id);
+        expect(orderLines[1].product_id.id).toBe(ctx.comboProduct2.id);
+        expect(orderLines[2].product_id.id).toBe(ctx.testProduct2.id);
+>>>>>>> 7968cba92fb152971c4c7fd9d1c4d47bcf5d00d8
     });
 
     test("no category matches", async () => {
+<<<<<<< 392913d457aca5599f12e66911db501b5fc73758
         const cat = this.store.models["pos.category"].create({
             id: 999,
             name: "Unmatched Category",
@@ -625,15 +716,44 @@ describe("printOrderChanges", () => {
         this.posPrinter.product_categories_ids = [cat];
         await this.store.ticketPrinter.printOrderChanges({ order: this.store.currentOrder });
         expect(this.printedData.length).toBe(0);
+||||||| ebd575f9150137921194f998916b286969f25185
+        const orderLines = this.store._getKioskPrintingCategoriesChanges(this.store.currentOrder, [
+            { id: 999 },
+        ]);
+
+        expect(orderLines.length).toBe(0);
+=======
+        const orderLines = ctx.store._getKioskPrintingCategoriesChanges(ctx.store.currentOrder, [
+            { id: 999 },
+        ]);
+
+        expect(orderLines.length).toBe(0);
+>>>>>>> 7968cba92fb152971c4c7fd9d1c4d47bcf5d00d8
     });
 
     test("ignores combo root category", async () => {
         // The combo root category is not taken into account for printing, only the categories of the combo items are.
+<<<<<<< 392913d457aca5599f12e66911db501b5fc73758
         this.posPrinter.product_categories_ids = [this.comboTemplateCat];
         await this.store.ticketPrinter.printOrderChanges({ order: this.store.currentOrder });
         const orderLines = this.getPrintedOrderLines();
+||||||| ebd575f9150137921194f998916b286969f25185
+        const orderLines = this.store._getKioskPrintingCategoriesChanges(this.store.currentOrder, [
+            this.comboTemplateCat,
+        ]);
+=======
+        const orderLines = ctx.store._getKioskPrintingCategoriesChanges(ctx.store.currentOrder, [
+            ctx.comboTemplateCat,
+        ]);
+>>>>>>> 7968cba92fb152971c4c7fd9d1c4d47bcf5d00d8
         expect(orderLines.length).toBe(1);
+<<<<<<< 392913d457aca5599f12e66911db501b5fc73758
         expect(orderLines[0]).toInclude(this.testProduct2.name);
+||||||| ebd575f9150137921194f998916b286969f25185
+        expect(orderLines[0].product_id.id).toBe(this.testProduct2.id);
+=======
+        expect(orderLines[0].product_id.id).toBe(ctx.testProduct2.id);
+>>>>>>> 7968cba92fb152971c4c7fd9d1c4d47bcf5d00d8
     });
 });
 

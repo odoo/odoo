@@ -19,7 +19,14 @@ import { mockAssetsFactory, mockEmojiLoaderFactory } from "./mock_assets.hoot";
 import { mockBrowserFactory } from "./mock_browser.hoot";
 import { mockCurrencyFactory } from "./mock_currency.hoot";
 import { mockFunctionsFactory } from "./mock_functions.hoot";
+<<<<<<< 392913d457aca5599f12e66911db501b5fc73758
 import { mockIndexedDBFactory } from "./mock_indexed_db.hoot";
+||||||| ebd575f9150137921194f998916b286969f25185
+import { mockIndexedDB } from "./mock_indexed_db.hoot";
+=======
+import { mockIndexedDB } from "./mock_indexed_db.hoot";
+import { mockRenderFactory } from "./mock_render.hoot";
+>>>>>>> 7968cba92fb152971c4c7fd9d1c4d47bcf5d00d8
 import { mockSessionFactory } from "./mock_session.hoot";
 import { mockTemplatesFactory } from "./mock_templates.hoot";
 import { mockUserFactory } from "./mock_user.hoot";
@@ -525,7 +532,12 @@ const MODULE_MOCKS_BY_NAME = new Map([
     ["@web/core/templates", mockTemplatesFactory],
     ["@web/core/user", mockUserFactory],
     ["@web/core/utils/functions", mockFunctionsFactory],
+<<<<<<< 392913d457aca5599f12e66911db501b5fc73758
     ["@web/core/utils/indexed_db", mockIndexedDBFactory],
+||||||| ebd575f9150137921194f998916b286969f25185
+=======
+    ["@web/core/utils/render", mockRenderFactory],
+>>>>>>> 7968cba92fb152971c4c7fd9d1c4d47bcf5d00d8
     ["@web/session", mockSessionFactory],
 ]);
 const MODULE_MOCKS_BY_REGEX = new Map([
