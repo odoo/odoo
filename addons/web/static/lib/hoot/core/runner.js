@@ -680,13 +680,14 @@ export class Runner {
                 suite.reporting = proxy(suite.reporting);
             }
         }
-        this.suiteStack.push(suite);
 
         this._applyTagModifiers(suite);
         if (suite.config.skip && this.headless) {
             // Do not register skipped jobs in headless
             return this._erase(suite, true);
         }
+
+        this.suiteStack.push(suite);
 
         let error, result;
         if (!this._prepared || suite.currentJobs.length) {
@@ -1739,7 +1740,8 @@ export class Runner {
             if (jobIndex >= 0) {
                 job.parent.jobs.splice(jobIndex, 1);
             }
-            if (!job.parent.jobs.length) {
+            // Suites in the stack may still register other jobs
+            if (!job.parent.jobs.length && !this.suiteStack.includes(job.parent)) {
                 this._erase(job.parent);
             }
         }

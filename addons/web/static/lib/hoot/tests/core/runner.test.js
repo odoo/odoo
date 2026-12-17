@@ -243,6 +243,31 @@ describe(parseUrl(import.meta.url), () => {
         ]);
     });
 
+    test("runs jobs following skipped ones in headless mode", async () => {
+        const runner = makeTestRunner({ headless: true });
+        const describeFile = () =>
+            runner.describe("@addon/file", () => {
+                runner.test.skip("skipped test", () => {});
+                runner.describe.skip("skipped suite", () => {
+                    runner.test("in skipped suite", () => {});
+                });
+                runner.test("first", () => {});
+                runner.describe("suite", () => {
+                    runner.test("second", () => {});
+                });
+            });
+
+        const { tests } = await runner.dryRun(describeFile);
+
+        expect(runner.suiteStack).toEqual([]);
+        expect(tests.map((test) => test.fullName)).toEqual([
+            "@addon/file/first",
+            "@addon/file/suite/second",
+        ]);
+        expect(describeFile().currentJobs).toHaveLength(2);
+        expect(tests.every((test) => test.run)).toBe(true);
+    });
+
     test("claims each job once across runners of the same shard", async () => {
         // Shards persist in the browser profile: they must be unique
         const shard = `runner-test-${Date.now()}`;
