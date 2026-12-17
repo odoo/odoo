@@ -6,7 +6,15 @@ from markupsafe import Markup
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
-from odoo.tools import float_compare, float_is_zero, float_round, format_date, formatLang, frozendict, groupby
+from odoo.tools import (
+    float_compare,
+    float_is_zero,
+    float_round,
+    format_date,
+    formatLang,
+    frozendict,
+    groupby,
+)
 
 MARGIN_PERCENT_PRECISION = 4
 
@@ -427,6 +435,14 @@ class SaleOrderLine(models.Model):
 
     # Technical field holding custom data for the taxes computation engine.
     extra_tax_data = fields.Json()
+
+    onsite_address_id = fields.Many2one(
+        comodel_name="res.partner",
+        string="On-site Address",
+        compute="_compute_onsite_address_id",
+        compute_sudo=True,
+        help="Where the customer uses the service on site, e.g. a hotel or an event venue.",
+    )
 
     # Technical computed fields for UX purposes (hide/make fields readonly, ...)
     product_type = fields.Selection(related="product_id.type", depends=["product_id"])
@@ -1344,9 +1360,9 @@ class SaleOrderLine(models.Model):
                         if not line.currency_id.is_zero(
                             sum(
                                 invoice_lines.filtered(
-                                    lambda l: (
-                                        l.move_id.state != "cancel"
-                                        or l.move_id.payment_state == "invoicing_legacy"
+                                    lambda move_line: (
+                                        move_line.move_id.state != "cancel"
+                                        or move_line.move_id.payment_state == "invoicing_legacy"
                                     )
                                 ).mapped("balance")
                             )
@@ -1714,12 +1730,12 @@ class SaleOrderLine(models.Model):
             ])
         return domain
 
-    def _search_deferred_revenue(self, operator, value):
+    def _search_deferred_revenue(self, operator, value):  # noqa: ARG002
         if operator != "in":
             return NotImplemented
         return [("id", "in", self._get_accrual_line_ids("deferred").ids)]
 
-    def _search_invoice_to_be_issued(self, operator, value):
+    def _search_invoice_to_be_issued(self, operator, value):  # noqa: ARG002
         if operator != "in":
             return NotImplemented
         return [("id", "in", self._get_accrual_line_ids("invoice_issued").ids)]
@@ -1735,7 +1751,8 @@ class SaleOrderLine(models.Model):
         if not date:
             date = fields.Date.to_date(self.env.context.get("accrual_entry_date"))
         accrual_entry_date = date or fields.Date.context_today(self)
-        # The date is also put in the context for the stock overrides using no date in _get_accrual_domain
+        # The date is also put in the context for the stock overrides using no date in
+        # _get_accrual_domain
         domain = self.with_context(
             accrual_entry_date=fields.Date.to_string(accrual_entry_date)
         )._get_accrual_domain(accrual_entry_date)
@@ -1748,9 +1765,9 @@ class SaleOrderLine(models.Model):
             accrual_entry_date=fields.Date.to_string(accrual_entry_date)
         )
         if mode == "deferred":
-            order_lines = order_lines.filtered(lambda l: l.amount_to_invoice_at_date < 0)
+            order_lines = order_lines.filtered(lambda line: line.amount_to_invoice_at_date < 0)
         elif mode == "invoice_issued":
-            order_lines = order_lines.filtered(lambda l: l.amount_to_invoice_at_date > 0)
+            order_lines = order_lines.filtered(lambda line: line.amount_to_invoice_at_date > 0)
         return order_lines
 
     @api.depends("order_id.partner_id", "product_id")
@@ -1766,7 +1783,9 @@ class SaleOrderLine(models.Model):
                     "company_id": line.company_id.id,
                 })
                 if arguments not in cache:
-                    cache[arguments] = line.env["account.analytic.distribution.model"]._get_distribution(arguments)
+                    cache[arguments] = line.env[
+                        "account.analytic.distribution.model"
+                    ]._get_distribution(arguments)
                 line.analytic_distribution = cache[arguments] or line.analytic_distribution
 
     @api.depends("product_id", "state", "qty_invoiced", "qty_delivered")
@@ -1788,6 +1807,15 @@ class SaleOrderLine(models.Model):
         for line in self:
             # line.ids checks whether it's a new record not yet saved
             line.product_uom_readonly = line.ids and line.state in ["sale", "cancel"]
+
+    def _compute_onsite_address_id(self):
+        """Compute where the customer uses the line's service on site, which then becomes the
+        order's delivery address, see `sale.order._compute_onsite_address_id`.
+
+        Meant to be overridden, with the right dependencies, by the modules selling such services,
+        e.g. hotel rooms or event tickets.
+        """
+        self.onsite_address_id = False
 
     def _compute_parent_id(self):
         sale_order_lines = set(self)
@@ -2094,12 +2122,12 @@ class SaleOrderLine(models.Model):
                 ) + Markup("<br/>")
                 if line.product_id.type == "consu":
                     msg += self.env._(
-                        "Delivered Quantity: %s", formatLang(self.env, line.qty_delivered, dp="Product Unit")
-                    ) + Markup(
-                        "<br/>"
-                    )
+                        "Delivered Quantity: %s",
+                        formatLang(self.env, line.qty_delivered, dp="Product Unit"),
+                    ) + Markup("<br/>")
                 msg += self.env._(
-                    "Invoiced Quantity: %s", formatLang(self.env, line.qty_invoiced, dp="Product Unit")
+                    "Invoiced Quantity: %s",
+                    formatLang(self.env, line.qty_invoiced, dp="Product Unit"),
                 ) + Markup("<br/>")
             msg += Markup("</ul>")
             order.message_post(body=msg)

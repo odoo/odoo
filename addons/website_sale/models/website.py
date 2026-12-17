@@ -326,9 +326,7 @@ class Website(models.Model):
 
     # Session dependant
     pricelist_id = fields.Many2one(
-        comodel_name="product.pricelist",
-        compute="_compute_pricelist_id",
-        compute_sudo=True,
+        comodel_name="product.pricelist", compute="_compute_pricelist_id", compute_sudo=True
     )
     currency_id = fields.Many2one(
         string="Default Currency",
@@ -461,10 +459,10 @@ class Website(models.Model):
 
     def _get_cta_candidates(self, website_type):
         candidates = super()._get_cta_candidates(website_type)
-        candidates.append((CTA_PRIORITY_SHOP, {
-            'cta_btn_text': self.env._("Shop Now"),
-            'cta_btn_href': '/shop',
-        }))
+        candidates.append((
+            CTA_PRIORITY_SHOP,
+            {"cta_btn_text": self.env._("Shop Now"), "cta_btn_href": "/shop"},
+        ))
         return candidates
 
     def _get_configurator_preview_urls(self):
@@ -688,12 +686,8 @@ class Website(models.Model):
 
         # no GeoIP or no pricelist for this country
         if not pricelists:
-            pricelists = (
-                pricelists
-                .browse(website_pricelist_ids)
-                .filtered(
-                    lambda pl: check_pricelist(pl) and not (country_code and pl.country_group_ids)
-                )
+            pricelists = pricelists.browse(website_pricelist_ids).filtered(
+                lambda pl: check_pricelist(pl) and not (country_code and pl.country_group_ids)
             )
 
         # if logged in, add partner pl (which is `specific_property_product_pricelist`, might not be
@@ -934,6 +928,26 @@ class Website(models.Model):
             request.session[FISCAL_POSITION_SESSION_CACHE_KEY] = fpos_sudo.id
 
         return fpos_sudo
+
+    def _get_onsite_fiscal_position(self, onsite_address):
+        """Return the current customer's fiscal position for services used at the given address,
+        e.g. a hotel or an event venue, where their orders are taxed, see
+        `sale.order._get_onsite_delivery_address`.
+
+        Note: self.ensure_one()
+
+        :param res.partner onsite_address: The address where the services are used.
+        :return: A sudoed fiscal position record.
+        :rtype: account.fiscal.position
+        """
+        self.ensure_one()
+        return (
+            self
+            .env["account.fiscal.position"]
+            .sudo()
+            .with_company(self.sudo().company_id)
+            ._get_fiscal_position(self.env.user.sudo().partner_id, delivery=onsite_address.sudo())
+        )
 
     def _get_and_cache_current_cart(self):
         """Retrieve and cache the current cart for the session.
