@@ -50,7 +50,7 @@ while true; do
         continue
     fi
     sleep $STATUS_UPDATE_DELAY_SECONDS
-    if ! ping -q -c 1 -W 2 1.1.1.1 >/dev/null; then
+    if ! ping -q -c 1 -W 2 8.8.8.8 >/dev/null && ! ping -q -c 1 -W 2 9.9.9.9 >/dev/null; then
         # No network: blink red LED, (green stays off)
         led_blink "$RED_LED"
         led_off "$GREEN_LED"
