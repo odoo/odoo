@@ -38,11 +38,12 @@ patch(PaymentStripe.prototype, {
     },
 
     async sendPaymentAdjust(uuid) {
-        var order = this.pos.getOrder();
-        var line = order.getPaymentlineByUuid(uuid);
-        this.capturePaymentStripe(line.transaction_id, line.amount, {
-            stripe_currency_rounding: line.currency_id.rounding,
+        const order = this.pos.getOrder();
+        const line = order.getPaymentlineByUuid(uuid);
+        const result = await this.capturePaymentStripe(line.transaction_id, line.amount, {
+            stripe_currency_rounding: line.pos_order_id.currency.rounding,
         });
+        return Boolean(result);
     },
 
     canBeAdjusted(uuid) {
