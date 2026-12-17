@@ -347,6 +347,19 @@ class TestDateRangeFunction(BaseCase):
 
         self.assertEqual(list(date_range(start, end)), expected)
 
+    def test_date_range_month_end_start(self):
+        """A monthly range starting at the end of a month must not drift."""
+        start, end = date(2026, 1, 31), date(2026, 5, 1)
+        self.assertEqual(
+            list(date_range(start, end, relativedelta(months=1))),
+            [date(2026, 1, 31), date(2026, 2, 28), date(2026, 3, 31), date(2026, 4, 30)],
+        )
+        start, end = date(2024, 1, 31), date(2024, 4, 30)
+        self.assertEqual(
+            list(date_range(start, end, relativedelta(months=1))),
+            [date(2024, 1, 31), date(2024, 2, 29), date(2024, 3, 31), date(2024, 4, 30)],
+        )
+
     def test_date_range_with_mixed_date_and_datetime(self):
         for tz in (None, UTC):
             for start, end in (
