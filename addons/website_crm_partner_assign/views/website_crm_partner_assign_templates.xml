@@ -56,7 +56,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     </xpath>
-    <xpath expr="//h5[hasclass('card-title')]" position="attributes">
+    <xpath expr="//h3[hasclass('card-title')]" position="attributes">
         <attribute name="t-attf-href">/partners/#{slug(partner)}?#{current_grade and 'grade_id=%s&amp;' % current_grade.id}#{current_country and 'country_id=%s' % current_country.id}</attribute>
     </xpath>
 </template>
@@ -212,7 +212,7 @@
 
 <template id="references_block" name="Partner References Block">
     <t t-if="any(p.website_published for p in partner.implemented_partner_ids)">
-        <h4 id="references">References</h4>
+        <h2 id="references" class="h4">References</h2>
         <div t-foreach="partner.implemented_partner_ids" t-if="reference.website_published" t-as="reference" class="card mt-3 border-0">
             <div class="row">
                 <div class="col-md-2">
