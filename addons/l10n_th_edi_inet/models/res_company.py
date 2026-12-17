@@ -14,10 +14,12 @@ class ResCompany(models.Model):
         string="INET Authorization Code",
         groups='base.group_system',
     )
-    l10n_th_edi_subdistrict_code = fields.Char(
-        string="Sub-district Code",
-        help="6-digit TISI code of the company's sub-district (tambon). Its first 4 digits are the district code and "
-             "its first 2 digits the province code.",
+    l10n_th_subdistrict_id = fields.Many2one(
+        comodel_name='l10n_th.subdistrict',
+        string="Sub-district",
+        compute='_compute_address',
+        inverse='_inverse_l10n_th_subdistrict_id',
+        domain="[('state_id', '=?', state_id)]",
     )
 
     def _get_company_root_delegated_field_names(self):
@@ -26,6 +28,14 @@ class ResCompany(models.Model):
             'l10n_th_edi_inet_staging_mode',
             'l10n_th_edi_inet_authorization_code',
         ]
+
+    def _get_company_address_field_names(self):
+        # EXTENDS 'base'
+        return super()._get_company_address_field_names() + ['l10n_th_subdistrict_id']
+
+    def _inverse_l10n_th_subdistrict_id(self):
+        for company in self:
+            company.partner_id.l10n_th_subdistrict_id = company.l10n_th_subdistrict_id
 
     def _l10n_th_edi_get_branch_code(self):
         self.ensure_one()

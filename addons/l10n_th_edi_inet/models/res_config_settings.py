@@ -14,7 +14,3 @@ class ResConfigSettings(models.TransientModel):
         related='company_id.l10n_th_edi_inet_authorization_code',
         readonly=False,
     )
-    l10n_th_edi_subdistrict_code = fields.Char(
-        related='company_id.l10n_th_edi_subdistrict_code',
-        readonly=False,
-    )

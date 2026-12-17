@@ -16,9 +16,13 @@ Thailand - e-Tax Invoice
 Sign e-Tax documents and submit them to the Revenue Department through INET.
     """,
     'data': [
+        'security/ir.access.csv',
         'data/ir_cron.xml',
+        'data/l10n_th.subdistrict.csv',
         'views/account_move_views.xml',
+        'views/res_company_views.xml',
         'views/res_config_settings_views.xml',
+        'views/res_partner_views.xml',
         'wizard/account_debit_note_views.xml',
         'wizard/account_move_reversal_views.xml',
     ],

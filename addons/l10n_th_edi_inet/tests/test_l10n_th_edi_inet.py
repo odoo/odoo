@@ -28,7 +28,7 @@ class TestL10nThEdiInet(AccountTestInvoicingHttpCommon):
             'vat': '0105561072420',
             'street': '1768 New Phetchaburi Road',
             'zip': '10310',
-            'l10n_th_edi_subdistrict_code': '101702',
+            'l10n_th_subdistrict_id': cls.env.ref('l10n_th_edi_inet.subdistrict_th_101702').id,
             'l10n_th_edi_inet_authorization_code': 'token',
         })
         cls.partner_a.write({
@@ -176,7 +176,7 @@ class TestL10nThEdiInet(AccountTestInvoicingHttpCommon):
             'vat': '0105561072420',
             'street': '99 Rama IV Road',
             'zip': '10500',
-            'l10n_th_edi_subdistrict_code': '100401',
+            'l10n_th_subdistrict_id': self.env.ref('l10n_th_edi_inet.subdistrict_th_100401').id,
         })
         branch.partner_id.additional_identifiers = {'TH_BRANCH_CODE': '00001'}
         _invoice, tax_invoice = self._create_tax_invoice(company_id=branch.id)
@@ -363,10 +363,10 @@ class TestL10nThEdiInet(AccountTestInvoicingHttpCommon):
 
     def test_checks_before_sending(self):
         _invoice, tax_invoice = self._create_tax_invoice()
-        self.env.company.l10n_th_edi_subdistrict_code = '1017'
+        self.env.company.l10n_th_subdistrict_id = False
         self.partner_a.zip = False
 
-        with self._mock_inet(), self.assertRaisesRegex(UserError, r'sub-district code(.|\n)*street, postcode and country'):
+        with self._mock_inet(), self.assertRaisesRegex(UserError, r'sub-district of(.|\n)*street, postcode and country'):
             tax_invoice.action_l10n_th_edi_send()
 
     def test_checks_of_company_tax_id_and_inet_account(self):

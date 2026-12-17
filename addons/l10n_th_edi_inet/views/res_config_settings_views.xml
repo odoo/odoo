@@ -7,17 +7,6 @@
         <field name="arch" type="xml">
             <xpath expr="//block[@id='peppol']" position="after">
                 <block title="Thailand e-Tax Invoice" id="l10n_th_edi" invisible="country_code != 'TH'">
-                    <setting id="l10n_th_edi_address_setting"
-                             string="Company Address Code"
-                             help="e-Tax documents give the company's sub-district, district and province codes."
-                             company_dependent="1">
-                        <div class="content-group">
-                            <div class="row">
-                                <label for="l10n_th_edi_subdistrict_code" class="col-lg-4 o_light_label"/>
-                                <field name="l10n_th_edi_subdistrict_code" class="w-50" placeholder="101702"/>
-                            </div>
-                        </div>
-                    </setting>
                     <setting id="l10n_th_edi_inet_setting"
                              string="Set up INET"
                              help="Sign e-Tax documents and submit them to the Revenue Department through INET."

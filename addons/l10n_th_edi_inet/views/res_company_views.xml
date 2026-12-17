@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_company_form" model="ir.ui.view">
+        <field name="name">res.company.form.inherit.l10n_th_edi_inet</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <field name="city" position="after">
+                <field name="l10n_th_subdistrict_id" invisible="country_code != 'TH'"
+                       placeholder="Sub-district" class="o_address_city d-block"
+                       options="{'no_open': True, 'no_create': True}"/>
+            </field>
+        </field>
+    </record>
+</odoo>

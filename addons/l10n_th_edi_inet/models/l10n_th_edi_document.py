@@ -1,7 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-import re
-
 from lxml import etree
 from stdnum.th import tin
 
@@ -98,10 +96,10 @@ class L10nThEdiDocument(models.AbstractModel):
         if not (
             company.zip
             and company.partner_id._get_street_split()['street_number']
-            and re.fullmatch(r'\d{6}', company.l10n_th_edi_subdistrict_code or '')
+            and company.l10n_th_subdistrict_id
         ):
             errors.append(self.env._(
-                "Set the street with its house number, the postcode and the 6-digit sub-district code of %s.",
+                "Set the street with its house number, the postcode and the sub-district of %s.",
                 company.display_name,
             ))
         if not (partner.street and partner.zip and partner.country_id):
@@ -131,7 +129,7 @@ class L10nThEdiDocument(models.AbstractModel):
 
     def _l10n_th_edi_get_seller_node(self):
         company = self.company_id
-        subdistrict_code = company.l10n_th_edi_subdistrict_code
+        subdistrict_code = company.l10n_th_subdistrict_id.code
         return {
             'ram:Name': {'_text': company.name},
             'ram:SpecifiedTaxRegistration': {
