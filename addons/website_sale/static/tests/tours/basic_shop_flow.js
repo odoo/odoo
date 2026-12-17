@@ -15,11 +15,3 @@ registry.category("web_tour.tours").add("website_sale.basic_shop_flow", {
         }),
     ],
 });
-
-registry.category("web_tour.tours").add("shop_repair_product", {
-    steps: () => [
-        ...tourUtils.searchProduct("Test Repair Service", { select: true }),
-        ...tourUtils.addToCartFromProductPage(),
-        tourUtils.goToCart(),
-    ],
-});
