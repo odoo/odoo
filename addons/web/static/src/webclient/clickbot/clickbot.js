@@ -87,7 +87,11 @@ const EXCEPTION_RECORD_ACTIONS = {
         },
     },
     "ai_agentic.ai_agent_menu_action": {
-        // an agent card opens the agent's chat in Discuss, not a form
+        // an agent opens the agent's chat in Discuss, not a form
+        list: {
+            toCheck: ".o-mail-Discuss",
+            toGoBack: ".o_back_button",
+        },
         kanban: {
             toCheck: ".o-mail-Discuss",
             toGoBack: ".o_back_button",
@@ -144,6 +148,18 @@ const EXCEPTION_RECORD_ACTIONS = {
     "im_livechat.menu_livechat_root": {
         kanban: {
             toCheck: ".o_kanban_view",
+            toGoBack: ".o_back_button",
+        },
+    },
+    "social.social_live_channels": {
+        kanban: {
+            toCheck: ".o_back_button",
+            toGoBack: ".o_back_button",
+        },
+    },
+    "account_reports.menu_action_account_return": {
+        kanban: {
+            toCheck: ".o_back_button",
             toGoBack: ".o_back_button",
         },
     },
