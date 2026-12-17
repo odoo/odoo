@@ -466,6 +466,9 @@ class TestHttpStatic(TestHttpStaticCommon):
         self.assertEqual(res.headers['Date'].count(' GMT'), 1,
             "There must be only 1 Date header, not 2")
 
+    def test_static28_users_cant_force_mimetype(self):
+        self.assertDownloadGizeh('/web/image/test_http.gizeh_png?mimetype=image/jpeg')
+
 
 @tagged('post_install', '-at_install')
 class TestHttpStaticLogo(TestHttpStaticCommon):
