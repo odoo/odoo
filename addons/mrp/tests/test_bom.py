@@ -410,7 +410,7 @@ class TestBoM(TestMrpCommon):
             'uom_id': uom_dozens.id,
         })
 
-        self.env['mrp.bom'].create({
+        bom = self.env['mrp.bom'].create({
             'product_tmpl_id': product_unit.product_tmpl_id.id,
             'product_uom_id': self.uom_unit.id,
             'product_qty': 1.0,
@@ -426,6 +426,11 @@ class TestBoM(TestMrpCommon):
         location = self.env.ref('stock.stock_location_stock')
         self.env['stock.quant']._update_available_quantity(product_dozens, location, 1.0)
         self.assertEqual(product_unit.qty_available, 12.0)
+
+        # The quantity of the kit is expressed in its unit, not in the one of its BoM
+        bom.product_uom_id = uom_dozens
+        product_unit.invalidate_recordset(['qty_available'])
+        self.assertEqual(product_unit.qty_available, 144.0)
 
     def test_13_negative_on_hand_qty(self):
         # We set the Product Unit of Measure digits to 5.
