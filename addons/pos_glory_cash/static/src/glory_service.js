@@ -376,7 +376,7 @@ export class GloryService {
         if (eventElement.tagName === "eventError") {
             this.state.errorCode = eventElement.getElementsByTagName("ErrorCode")[0].textContent;
             const errorGif = eventElement.getElementsByTagName("RecoveryURL")[0].textContent;
-            this.state.errorGif = errorGif.replace("https://", "http://");
+            this.state.errorGif = errorGif.replace(/^https?:/, browser.location.protocol);
         }
     }
 
