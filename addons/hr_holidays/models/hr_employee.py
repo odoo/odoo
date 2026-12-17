@@ -670,8 +670,7 @@ class HrEmployee(models.Model):
                                 duration,
                                 work_entry_type_data[allocation]['virtual_remaining_leaves']
                             )
-
-                            if not max_allowed_duration:
+                            if max_allowed_duration <= 0:
                                 continue
 
                             allocated_time = min(max_allowed_duration, leave_duration)
