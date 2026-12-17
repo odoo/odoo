@@ -1,15 +1,16 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import json
-
 from contextlib import contextmanager
 from unittest.mock import patch
+from urllib.parse import urlencode
 
 from odoo import SUPERUSER_ID
-from odoo.addons.mail.tests.common import mail_new_test_user
 from odoo.http import request
 from odoo.tests import tagged
 from odoo.tests.common import HttpCase
+
+from odoo.addons.mail.tests.common import mail_new_test_user
 
 
 @contextmanager
@@ -89,3 +90,40 @@ class TestMailPluginController(HttpCase):
         result = self.make_request("/mail_plugin/partner/create", data)
         self.assertEqual(result.get('name'), 'Test partner')
         self.assertEqual(result.get('email'), 'other@EXAMPLE.COM')
+
+    def test_auth_redirect_allowlist(self):
+        def get_auth(redirect):
+            query = urlencode({"scope": "outlook", "friendlyname": "Outlook", "redirect": redirect})
+            return self.url_open(f"/mail_plugin/auth?{query}", allow_redirects=False)
+
+        def post_confirm(redirect):
+            return self.url_open(
+                "/mail_plugin/auth/confirm",
+                data={
+                    "csrf_token": self.csrf_token(),
+                    "scope": "outlook",
+                    "friendlyname": "Outlook",
+                    "redirect": redirect,
+                    "do": "1",
+                },
+                allow_redirects=False,
+            )
+
+        self.authenticate(self.user_test.login, self.user_test.login)
+
+        allowed_url = "https://download.odoo.com/plugins/v19.2/outlook/login_success.html"
+        self.assertEqual(get_auth(allowed_url).status_code, 200)
+        res = post_confirm(allowed_url)
+        self.assertEqual(res.status_code, 303)
+        self.assertTrue(res.headers["Location"].startswith(f"{allowed_url}?"))
+
+        evil_url = "https://evil.example.com/callback"
+        self.assertEqual(get_auth(evil_url).status_code, 403)
+        self.assertEqual(post_confirm(evil_url).status_code, 403)
+
+        custom_url = "https://plugin.example.com/callback"
+        self.env["ir.config_parameter"].sudo().set_str(
+            "mail_plugin.auth_redirect_urls",
+            f"  {custom_url}  \nhttps://other.example.com/cb",
+        )
+        self.assertEqual(get_auth(custom_url).status_code, 200)
