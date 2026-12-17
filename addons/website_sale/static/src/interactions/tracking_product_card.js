@@ -1,6 +1,6 @@
 import { Interaction } from "@web/public/interaction";
 import { registry } from "@web/core/registry";
-import wSaleUtils from "@website_sale/js/website_sale_utils";
+import wSaleUtils from "@website_sale/website_sale_utils";
 
 export class ProductCardTracking extends Interaction {
     static selector =

@@ -4,7 +4,7 @@ import { patchDynamicContent } from "@web/public/utils";
 import { Checkout } from '@website_sale/interactions/checkout';
 import {
     LocationSelectorDialog
-} from '@website_sale_stock/js/location_selector/location_selector_dialog/location_selector_dialog';
+} from '@website_sale_stock/components/location_selector/location_selector_dialog/location_selector_dialog';
 
 patch(Checkout.prototype, {
     setup() {
