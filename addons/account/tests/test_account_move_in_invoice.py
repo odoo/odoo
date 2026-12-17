@@ -3105,3 +3105,34 @@ class TestAccountMoveInInvoiceOnchanges(AccountTestInvoicingCommon):
         bill.action_post()
         bill.button_draft()
         self.assertRecordValues(bill.line_ids.sorted(), expected_values)
+
+    def test_in_invoice_manual_tax_edit_removing_cash_rounding_line(self):
+        """ Editing a tax amount from the totals widget so that the cash rounding is no longer needed
+        must not set the amount due of the draft bill to zero (and mark it as paid).
+        """
+        tax_10 = self.percent_tax(10.0)
+        bill = self._create_invoice_one_line(
+            move_type='in_invoice',
+            price_unit=100.01,
+            tax_ids=tax_10,
+            invoice_cash_rounding_id=self.cash_rounding_a,
+        )
+        # 100.01 + 10.00 = 110.01, rounded UP to 110.05: a rounding line of 0.04 is needed.
+        self.assertRecordValues(bill.line_ids.filtered(lambda l: l.display_type == 'rounding'), [
+            {'amount_currency': 0.04},
+        ])
+        self.assertRecordValues(bill, [{'amount_total': 110.05, 'amount_residual': 110.05, 'payment_state': 'not_paid'}])
+
+        # Edit the tax amount from the totals widget: 100.01 + 9.99 = 110.00, no rounding needed anymore.
+        with Form(bill) as bill_form:
+            tax_totals = bill_form.tax_totals
+            tax_totals['subtotals'][0]['tax_groups'][0]['tax_amount_currency'] = 9.99
+            bill_form.tax_totals = tax_totals
+
+        self.assertFalse(bill.line_ids.filtered(lambda l: l.display_type == 'rounding'))
+        self.assertRecordValues(bill, [{
+            'state': 'draft',
+            'amount_total': 110.0,
+            'amount_residual': 110.0,
+            'payment_state': 'not_paid',
+        }])
