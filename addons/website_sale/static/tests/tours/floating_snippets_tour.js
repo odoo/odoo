@@ -25,7 +25,7 @@ registry.category("web_tour.tours").add("website_sale.floating_snippets", {
         },
         {
             content: "Open another product page.",
-            trigger: ':iframe h6.o_wsale_products_item_title:contains("Floating Snippets Product B") a',
+            trigger: ':iframe h3.o_wsale_products_item_title:contains("Floating Snippets Product B") a',
             run: "click",
         },
         {

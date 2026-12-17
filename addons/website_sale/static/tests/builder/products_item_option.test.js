@@ -35,11 +35,11 @@ test("add a new ribbon", async () => {
                     />
                     <div class="o_wsale_product_information">
                             <div class="o_wsale_product_information_text">
-                                <h6 class="o_wsale_products_item_title">
+                                <h3 class="h6 o_wsale_products_item_title">
                                     <a data-oe-model="product.template" data-oe-id="4" data-oe-field="name" data-oe-type="char" data-oe-expression="product.name">
                                         Test product
                                     </a>
-                                </h6>
+                                </h3>
                             </div>
                         <div class="o_wsale_product_sub">
                             <div class="product_price">
