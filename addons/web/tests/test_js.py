@@ -14,6 +14,8 @@ from odoo.tools.misc import file_open
 RE_FORBIDDEN_STATEMENTS = re.compile(r'test.*\.(only|debug)\(')
 RE_ASSET_ADDON = re.compile(r'^/(\w+)/')
 RE_HOOT_ROOT_SUITE_ENDED = re.compile(r'\[HOOT\] "@(?P<module>\w+)" ended \(.*time: (?P<time>\d+) ms\)$')
+# names are quoted by Hoot with the first of these characters that they do not contain: " ' `
+RE_HOOT_TEST_FAILED = re.compile(r'''\[HOOT\] Test (["'`])(?P<name>@[^/]+/.+)\1 failed:''')
 # test parameters are split before each filter (`@...`/`-@...`) and option (`key=value`), as
 # filters may contain commas
 RE_PARAM_SEPARATOR = re.compile(r',(?=-?@|\w+=)')
@@ -111,12 +113,11 @@ class HootCommon(odoo.tests.HttpCase):
             message = log.msg
             if log.args:
                 message = log.msg % log.args
-            if '[HOOT] Test "@' in message:
-                match = re.search(r'\[HOOT\] Test "(@([^/]+)/[^"]+)"', message)
-                if match:
-                    test = match.group(1)
-                    test = test.replace('\\', '\\\\').replace('[', '\\[').replace(']', '\\]')
-                    result['params'] = test
+            match = RE_HOOT_TEST_FAILED.search(message)
+            if match:
+                test = match['name']
+                test = test.replace('\\', '\\\\').replace('[', '\\[').replace(']', '\\]')
+                result['params'] = test
         return result
 
     def browser_js(self, *args, **kwargs):
@@ -169,8 +170,8 @@ class HootSuite(HootCommon):
         self.assertIn('web', self._get_addons_from_asset_bundle('web.assets_unit_tests'))
 
     def test_canonical_tags(self):
-        def get_log(test_name):
-            message = f'''[HOOT] Test "{test_name}" failed:
+        def get_log(test_name, quote='"'):
+            message = f'''[HOOT] Test {quote}{test_name}{quote} failed:
             Failed assertion:
             ...
             '''
@@ -190,6 +191,16 @@ class HootSuite(HootCommon):
             r'/web/tests/test_js.py:HootSuite.test_canonical_tags[@web/test, with \\ backslash and \[brackets\]]',
             "Reserved characters should have been escaped",
         )
+        for quote, test_name in [
+            ('"', "@web/core/it's a test"),
+            ("'", '@web/core/some "quoted" test'),
+            ('`', """@web/core/it's a "quoted" test"""),
+        ]:
+            self.assertEqual(
+                self.get_canonical_tag(log=get_log(test_name, quote)),
+                f'/web/tests/test_js.py:HootSuite.test_canonical_tags[{test_name}]',
+                "Quotes should be supported in test names",
+            )
         # Note that in theory the file part won't be present in the tag since the test is cross-module,
         # but for the purpose of this test we keep it simple since this class don't inherit from CrossModule
 
