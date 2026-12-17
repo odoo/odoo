@@ -182,6 +182,10 @@ class StockPicking(models.Model):
                 picking.origin = order.display_name
             picking._link_order_reference(order or False)
             if order:
+                # Moves pushed from these moves to a next step take their
+                # origin, which is added to the Source Document of the next
+                # transfer: the order name, not the name of this transfer.
+                picking.move_ids.filtered(lambda m: not m.origin).origin = order.display_name
                 picking.move_ids._chain_order_step_moves()
 
     # ------------------------------------------------------------------
