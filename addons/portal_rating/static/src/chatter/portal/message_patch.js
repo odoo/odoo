@@ -39,7 +39,7 @@ patch(Message.prototype, {
     },
 
     get ratingValue() {
-        return this.message.rating_value || this.message.rating_id?.rating;
+        return this.message.rating_id?.rating;
     },
 
     get richBodyAttClass() {
@@ -87,7 +87,9 @@ patch(Message.prototype, {
             this.props.message.composer = {
                 message: this.props.message,
                 composerHtml:
-                    this.publisherCommentDraft ?? this.props.message.rating_id.publisher_comment,
+                    (this.publisherCommentDraft ??
+                        this.props.message.rating_id.publisher_comment) ||
+                    "",
                 portalComment: true,
             };
         } else {
@@ -111,6 +113,6 @@ patch(Message.prototype, {
             rating_id: this.message.rating_id.id,
             publisher_comment: "",
         });
-        this.message.rating_id = data;
+        this.store.insert(data);
     },
 });

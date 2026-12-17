@@ -8,7 +8,7 @@ from odoo.tools import html_escape
 from odoo.tools.json import scriptsafe as json_scriptsafe
 from odoo.tools.translate import html_translate
 
-from odoo.addons.portal.controllers.thread import PortalWebClientController
+from odoo.addons.mail.controllers.webclient import WebclientController
 from odoo.addons.website.tools import images_from_html, text_from_html
 
 
@@ -222,7 +222,7 @@ class BlogPost(models.Model):
     def _compute_comment_count(self):
         # sudo: mail.message - published comments, domain restricted to shared messages
         count_by_post = dict(self.env['mail.message'].sudo()._read_group(
-            domain=PortalWebClientController._get_portal_message_fetch_domain(self),
+            domain=WebclientController._get_fetch_share_domain(self),
             groupby=["res_id"],
             aggregates=['__count'],
         ))
