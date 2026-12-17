@@ -4,7 +4,7 @@ from freezegun import freeze_time
 from odoo.addons.stock_account.tests.common import TestStockValuationCommon
 from odoo import fields
 from odoo.exceptions import UserError
-from odoo.tests import users
+from odoo.tests import Form, users
 from odoo import Command
 
 
@@ -807,3 +807,20 @@ class TestLotValuation(TestStockValuationCommon):
               {'value': 10},
               {'value': 105},
         ])
+
+    def test_new_lot_form_avco_lot_valuated(self):
+        """ Creating a lot from the form for an AVCO lot-valuated product must not
+        run the lot valuation queries on the unsaved record (NewId). """
+        lot_form = Form(self.env['stock.lot'].with_context(default_product_id=self.product.id))
+        lot_form.name = 'new lot'
+        self.assertEqual(lot_form.total_value, 0)
+        lot = lot_form.save()
+        self.assertEqual(lot.product_id, self.product)
+
+        # editing an existing lot goes through the same compute on a new record with an origin
+        self._make_in_move(self.product, 2, 10, lot_ids=[self.lot1])
+        lot_form = Form(self.lot1)
+        self.assertEqual(lot_form.total_value, 20)
+        lot_form.standard_price = 15
+        lot_form.save()
+        self.assertEqual(self.lot1.total_value, 30)
