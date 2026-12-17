@@ -426,6 +426,36 @@ class Meeting(models.Model):
         access_token = uuid.uuid4().hex
         return f"{self.get_base_url()}/{self.DISCUSS_ROUTE}/{access_token}"
 
+    def _check_videocall_channel_access(self, vals_list):
+        if self.env.su:
+            return
+        channels = self.env["mail.channel"].browse(
+            {vals["videocall_channel_id"] for vals in vals_list if vals.get("videocall_channel_id")}
+        )
+        recurrence_ids = [vals["recurrence_id"] for vals in vals_list if vals.get("recurrence_id")]
+        if recurrence_ids:
+            # sudo: calendar.event - can read the channel of the events of a recurrence to check access to it
+            events_sudo = self.sudo().with_context(active_test=False)
+            groups = events_sudo._read_group(
+                [("recurrence_id", "in", recurrence_ids), ("videocall_channel_id", "!=", False)],
+                ["videocall_channel_id"],
+                ["videocall_channel_id"],
+            )
+            channels |= channels.browse(group["videocall_channel_id"][0] for group in groups)
+        if not channels:
+            return
+        events = self.with_context(active_test=False).search([
+            ("videocall_channel_id", "in", channels.ids),
+            "|",
+            "|",
+            ("privacy", "!=", "private"),
+            ("user_id", "=", self.env.uid),
+            ("partner_ids", "in", self.env.user.partner_id.id),
+        ])
+        channels -= events.videocall_channel_id
+        channels.check_access_rights("read")
+        channels.check_access_rule("read")
+
     # ------------------------------------------------------------
     # CRUD
     # ------------------------------------------------------------
@@ -476,6 +506,8 @@ class Meeting(models.Model):
                     activity_vals['user_id'] = user_id
                 values['activity_ids'] = [(0, 0, activity_vals)]
         self._set_videocall_location(vals_list)
+        channel_defaults = self.default_get(["recurrence_id", "videocall_channel_id"])
+        self._check_videocall_channel_access([{**channel_defaults, **vals} for vals in vals_list])
 
         # Add commands to create attendees from partners (if present) if no attendee command
         # is already given (coming from Google event for example).
@@ -555,6 +587,7 @@ class Meeting(models.Model):
         update_alarms = False
         update_time = False
         self._set_videocall_location([values])
+        self._check_videocall_channel_access([values])
         if 'partner_ids' in values:
             values['attendee_ids'] = self._attendees_values(values['partner_ids'])
             update_alarms = True
