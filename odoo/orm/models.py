@@ -5571,7 +5571,7 @@ class BaseModel(metaclass=MetaModel):
     #  - the global cache is only an index to "resolve" a record 'id'.
     #
 
-    def __init__(self, env: Environment, ids: tuple[IdType, ...] = (), prefetch_ids: Iterable[IdType] | None = None):
+    def __init__(self, env: Environment, ids: tuple[IdType, ...] = (), prefetch_ids: tuple[IdType, ...] | Prefetch | None = None):
         """ Create a recordset instance.
 
         :param env: an environment
@@ -5599,7 +5599,8 @@ class BaseModel(metaclass=MetaModel):
         else:
             ids = tuple(ids)
             assert all(ids) or all(isinstance(x, NewId) or x for x in ids), "Invalid falsy real id"
-        return self.__class__(self.env, ids)
+        prefetch_ids = Prefetch(ids) if len(ids) > 10 else ids
+        return self.__class__(self.env, ids, prefetch_ids)
 
     #
     # Internal properties, for manipulating the instance's implementation
@@ -5748,6 +5749,8 @@ class BaseModel(metaclass=MetaModel):
         """
         if hasattr(prefetch_ids, '__iter__'):
             prefetch_ids = tuple(prefetch_ids)  # make it hashable
+            if len(prefetch_ids) > 10:
+                prefetch_ids = Prefetch(prefetch_ids)
         return self.__class__(self.env, self._ids, prefetch_ids)
 
     @typing.final
