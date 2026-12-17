@@ -4,7 +4,7 @@ import { ORM } from "@web/core/orm_plugin";
 import { Mutex } from "@web/core/utils/concurrency";
 import { debounce } from "@web/core/utils/timing";
 import IndexedDB from "../models/utils/indexed_db";
-import { DataServiceOptions } from "../models/data_service_options";
+import { PosDataPluginOptions } from "./pos_data_plugin_options";
 import { getOnNotified, uuidv4 } from "@point_of_sale/utils";
 import {
     ConnectionLostError,
@@ -64,7 +64,7 @@ export class PosDataPlugin extends Plugin {
 
         this.mutex = markRaw(new Mutex());
         this.indexedDBMutex = markRaw(new Mutex());
-        this.opts = new DataServiceOptions();
+        this.opts = new PosDataPluginOptions();
         this.debouncedSynchronizeLocalDataInIndexedDB = debounce(
             this.synchronizeLocalDataInIndexedDB.bind(this),
             300
@@ -190,7 +190,7 @@ export class PosDataPlugin extends Plugin {
             await this.syncData();
         } catch (error) {
             logPosMessage(
-                "DataService",
+                "PosDataPlugin",
                 "heartbeat",
                 "Failed to replay offline operations",
                 CONSOLE_COLOR,
@@ -241,7 +241,7 @@ export class PosDataPlugin extends Plugin {
             navigator.storage.persisted().then(async (persisted) => {
                 const granted = persisted || (await navigator.storage.persist());
                 logPosMessage(
-                    "DataService",
+                    "PosDataPlugin",
                     "requestPersistentStorage",
                     `Persistent storage ${granted ? "granted" : "denied by the browser"}`,
                     CONSOLE_COLOR
@@ -253,7 +253,7 @@ export class PosDataPlugin extends Plugin {
     async initIndexedDB(relations) {
         this.requestPersistentStorage();
         // This method initializes indexedDB with all models loaded into the PoS. The default key is ID.
-        // But some models have another key configured in data_service_options.js. These models are
+        // But some models have another key configured in pos_data_plugin_options.js. These models are
         // generally those that can be created in the frontend.
         const allModelNames = Array.from(
             new Set([...Object.keys(relations), ...Object.keys(this.opts.databaseTable)])
@@ -395,7 +395,7 @@ export class PosDataPlugin extends Plugin {
                     await this.indexedDB.create(model, data);
                 } catch {
                     logPosMessage(
-                        "DataService",
+                        "PosDataPlugin",
                         "synchronizeServerDataInIndexedDB",
                         `Error while updating ${model} in indexedDB.`,
                         CONSOLE_COLOR
@@ -404,7 +404,7 @@ export class PosDataPlugin extends Plugin {
             }
         } catch {
             logPosMessage(
-                "DataService",
+                "PosDataPlugin",
                 "synchronizeServerDataInIndexedDB",
                 "Error while synchronizing server data in indexedDB.",
                 CONSOLE_COLOR
@@ -563,7 +563,7 @@ export class PosDataPlugin extends Plugin {
                     localStorage.setItem(key, JSON.stringify(params));
                 } catch (error) {
                     logPosMessage(
-                        "DataService",
+                        "PosDataPlugin",
                         "loadInitialData",
                         "Unable to store the data parameters in the local storage",
                         CONSOLE_COLOR,
@@ -734,9 +734,9 @@ export class PosDataPlugin extends Plugin {
         );
 
         logPosMessage(
-            "DataService",
+            "PosDataPlugin",
             "debugInfos",
-            `PosDataService initialized in ${measure.duration.toFixed(2)}ms`,
+            `PosDataPlugin initialized in ${measure.duration.toFixed(2)}ms`,
             CONSOLE_COLOR
         );
     }
@@ -879,7 +879,7 @@ export class PosDataPlugin extends Plugin {
 
                             if (!fieldsParams) {
                                 logPosMessage(
-                                    "DataService",
+                                    "PosDataPlugin",
                                     "execute",
                                     "Warning, attempt to load a non-existent field.",
                                     CONSOLE_COLOR
@@ -915,7 +915,7 @@ export class PosDataPlugin extends Plugin {
 
                 if (nonExistentRecords.length) {
                     logPosMessage(
-                        "DataService",
+                        "PosDataPlugin",
                         "execute",
                         "Warning, attempt to load a non-existent record with limited fields.",
                         CONSOLE_COLOR
@@ -1258,7 +1258,7 @@ export class PosDataPlugin extends Plugin {
         try {
             return await this.execute({ type: "call", model, method, args, kwargs, queue });
         } catch (e) {
-            logPosMessage("DataService", "silentCall", "Silent call failed", CONSOLE_COLOR, [e]);
+            logPosMessage("PosDataPlugin", "silentCall", "Silent call failed", CONSOLE_COLOR, [e]);
             return false;
         }
     }
