@@ -9,6 +9,7 @@ class TestMrpStockReports(TestReportsCommon):
     def test_report_forecast_1_mo_count(self):
         """ Creates and configures a product who could be produce and could be a component.
         Plans some producing and consumming MO and check the report values.
+        Also checks the cost allocation of normal and Kit by-products.
         """
         # Create a variant attribute.
         product_chocolate = self.env['product.product'].create({
@@ -28,8 +29,23 @@ class TestMrpStockReports(TestReportsCommon):
             'name': 'by-product',
             'is_storable': True,
         })
+        kit_byproduct = self.env['product.product'].create({
+            'name': 'Kit By-Product',
+            'is_storable': True,
+        })
+        self.product1.store_by = 'quantity'
 
-        # Creates two BOM: one creating a regular slime, one using regular slimes.
+        self.env['mrp.bom'].create({
+            'product_id': kit_byproduct.id,
+            'product_tmpl_id': kit_byproduct.product_tmpl_id.id,
+            'product_qty': 1.0,
+            'type': 'phantom',
+            'bom_line_ids': [
+                Command.create({'product_id': self.product.id, 'product_qty': 1}),
+                Command.create({'product_id': self.product1.id, 'product_qty': 1}),
+            ],
+        })
+        # Create BoMs for the finished products.
         bom_chococake = self.env['mrp.bom'].create({
             'product_id': product_chococake.id,
             'product_tmpl_id': product_chococake.product_tmpl_id.id,
@@ -37,10 +53,13 @@ class TestMrpStockReports(TestReportsCommon):
             'product_qty': 1.0,
             'type': 'normal',
             'bom_line_ids': [
-                (0, 0, {'product_id': product_chocolate.id, 'product_qty': 4}),
+                Command.create({'product_id': product_chocolate.id, 'product_qty': 4}),
             ],
             'byproduct_ids':
-                [(0, 0, {'product_id': byproduct.id, 'product_qty': 2, 'cost_share': 1.8})],
+                [
+                Command.create({'product_id': byproduct.id, 'product_qty': 2, 'cost_share': 1.8}),
+                Command.create({'product_id': kit_byproduct.id, 'product_qty': 1, 'cost_share': 20}),
+                ],
         })
         bom_double_chococake = self.env['mrp.bom'].create({
             'product_id': product_double_chococake.id,
@@ -97,17 +116,26 @@ class TestMrpStockReports(TestReportsCommon):
         mo_form = Form(mo_1)
         mo_form.qty_producing = 10
         mo_form.save()
-        mo_1.move_byproduct_ids.quantity = 18
+        normal_byproduct_move = mo_1.move_byproduct_ids[0]
+        self.assertEqual(normal_byproduct_move.product_id, byproduct)
+        normal_byproduct_move.quantity = 18
         mo_1.button_mark_done()
 
         self.env.flush_all()  # flush to correctly build report
         report_values = self.env['report.mrp.report_mo_overview']._get_report_data(mo_1.id)
-        self.assertEqual(report_values['byproducts']['details'][0]['name'], byproduct.name)
-        self.assertEqual(report_values['byproducts']['details'][0]['quantity'], 18)
         # (Component price $10) * (4 unit to produce one finished) * (the mo qty = 10 units) = $400
         self.assertEqual(report_values['components'][0]['summary']['mo_cost'], 400)
-        # cost_share of byproduct = 1.8 -> 1.8 / 100 -> 0.018 * 400 = 7.2
-        self.assertAlmostEqual(report_values['byproducts']['summary']['mo_cost'], 7.2)
+        # Total by-product cost: 1.8% + 20% = 21.8% of $400 = $87.20.
+        self.assertAlmostEqual(report_values['byproducts']['summary']['mo_cost'], 87.2)
+        self.assertAlmostEqual(report_values['summary']['mo_cost'], 312.8)
+        byproducts_details = report_values['byproducts']['details']
+        self.assertEqual(byproducts_details[0]['id'], byproduct.id)
+        self.assertEqual(byproducts_details[0]['quantity'], 18)
+        self.assertAlmostEqual(byproducts_details[0]['mo_cost'], 7.2)
+        self.assertEqual(byproducts_details[1]['id'], self.product.id)
+        self.assertAlmostEqual(byproducts_details[1]['mo_cost'], 40)
+        self.assertEqual(byproducts_details[2]['id'], self.product1.id)
+        self.assertAlmostEqual(byproducts_details[2]['mo_cost'], 40)
         byproduct_report_values = report_values['cost_breakdown'][1]
         self.assertEqual(byproduct_report_values['name'], byproduct.name)
         # 7.2 / 18 units = 0.4
