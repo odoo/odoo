@@ -8,6 +8,7 @@ from contextlib import suppress
 from datetime import date, datetime
 from functools import partial, wraps
 from itertools import product
+from types import FunctionType
 from typing import Generic, TypeVar
 
 from markupsafe import Markup
@@ -159,6 +160,7 @@ class Store:
         self.data_id = None
         self.is_executing_operation_queue = False
         self.operation_queue = []
+        self.__pending_relations = None
         self.target = Store.Target(bus_channel, bus_subchannel)
         self._internal_store = None
         self._auto_send = True
@@ -233,38 +235,50 @@ class Store:
         data_list = []
         self._add_abstract_fields_value(self._format_fields(values), data_list)
         index = self._get_record_index(model_name, [id_data or {}] + data_list)
+        self._add_record_values(model_name, index, data_list, id_data=id_data, ignore_empty=ignore_empty)
+        return self
+
+    def _add_record_values(self, model_name, index, data_list, *, id_data, ignore_empty):
+        """Add the data of the record at the given index, and its id data unless it is empty."""
         for data in data_list:
             self._add_values(data, model_name, index)
-        has_data = any(
-            key not in ("__version__", "__field_versions__") for key in self.data[model_name][index]
-        )
+        target = self.data[model_name][index]
+        has_data = any(key not in ("__version__", "__field_versions__") for key in target)
         if id_data and (has_data or not ignore_empty):
             self._add_values(id_data, model_name, index)
-        if "_DELETE" in self.data[model_name][index]:
-            del self.data[model_name][index]["_DELETE"]
-        return self
+        target.pop("_DELETE", None)
 
     def _add_field_list(self, field_list, *, as_thread=False, ignore_empty):
         """Add the given field list to the store. This is an internal implementation method.
         In business code, Store.add() should be called instead.
         """
         if field_list and field_list.records:
-            for record, record_data_list in self._get_records_data_list(
-                field_list,
-                ignore_empty=ignore_empty,
-            ).items():
-                for record_data in record_data_list:
+            parent_pending, self.__pending_relations = self.__pending_relations, {}
+            try:
+                for record, record_data_list in self._get_records_data_list(
+                    field_list,
+                    ignore_empty=ignore_empty,
+                ).items():
+                    if not any(record_data_list):
+                        continue
                     model_name = record._name
                     id_data = {"id": record.id}
                     if as_thread:
                         model_name = "mail.thread"
                         id_data["model"] = record._name
-                    self.add_model_values(
+                    index = self._get_record_index(model_name, [id_data])
+                    self._add_record_values(
                         model_name,
-                        record_data,
+                        index,
+                        record_data_list,
                         id_data=id_data,
                         ignore_empty=ignore_empty,
                     )
+            finally:
+                pending, self.__pending_relations = self.__pending_relations, parent_pending
+            for recordsets, fields, relation_as_thread in pending.values():
+                records = recordsets[0] if len(recordsets) == 1 else recordsets[0].browse().union(recordsets)
+                self.add(records, fields, as_thread=relation_as_thread, ignore_empty=True)
         if self._internal_store:
             self._internal_store._add_field_list(
                 field_list._internal_field_list,
@@ -272,6 +286,17 @@ class Store:
                 ignore_empty=ignore_empty,
             )
         return self
+
+    def _add_relation(self, relation):
+        """Add the records of the given relation, or postpone it to the end of the current
+        field list so that the relations of all its records are added at once."""
+        if self.__pending_relations is None:
+            self.add(relation.records, relation.fields, as_thread=relation.as_thread, ignore_empty=True)
+        else:
+            self.__pending_relations.setdefault(
+                id(relation.fields),
+                ([], relation.fields, relation.as_thread),
+            )[0].append(relation.records)
 
     @store_enqueue
     def delete(self, records, as_thread=False):
@@ -400,15 +425,25 @@ class Store:
         standard_fields = [f for f in field_list if f not in abstract_fields]
         records_data_list = {record: [] for record in field_list.records}
         if standard_fields or not ignore_empty:
-            for record, data in zip(
-                field_list.records,
-                field_list.records._read_format(standard_fields, load=False),
-            ):
-                records_data_list[record].append(data)
+            # Pair the values by id, because _read_format skips the missing records.
+            record_by_id = {record.id: record for record in records_data_list}
+            for data in field_list.records._read_format(standard_fields, load=False):
+                records_data_list[record_by_id[data["id"]]].append(data)
         has_write_date = field_list.records and field_list.records._log_access
         unversioned = set()
+        relation_by_record_by_field = {
+            field: field._get_relation_by_record(field_list.records)
+            for field in abstract_fields
+            if isinstance(field, Store.Relation) and field.field_name
+        }
         for record, record_data_list in records_data_list.items():
-            self._add_abstract_fields_value(abstract_fields, record_data_list, record, unversioned)
+            self._add_abstract_fields_value(
+                abstract_fields,
+                record_data_list,
+                record,
+                unversioned,
+                relation_by_record_by_field,
+            )
             record_version = None
             if has_write_date:
                 with suppress(MissingError):
@@ -507,37 +542,54 @@ class Store:
             return None
         return max(filter(None, versions), default=None)
 
-    def _add_abstract_fields_value(self, abstract_fields, data_list, record=None, unversioned=None):
+    def _add_abstract_fields_value(
+        self,
+        abstract_fields,
+        data_list,
+        record=None,
+        unversioned=None,
+        relation_by_record_by_field=None,
+    ):
         for field in abstract_fields:
             with suppress(MissingError):
                 if isinstance(field, dict):
                     data_list.append(field)
-                elif not field.predicate or field.predicate(record):
-                    data = {field.field_name: field._get_value(record)}
-                    # A many's version is carried by its commands (see Many._get_id).
-                    if (
-                        not isinstance(field, Store.Many)
-                        and field.field_name
-                        and record is not None
-                    ):
-                        version = NO_VALUE
-                        if field.version is not None:
-                            version = field._get_version(record)
-                        elif field._is_fake_field(record):
-                            if field.value is NO_VALUE:
-                                version = Store._get_unstored_field_version(
-                                    record,
-                                    field.field_name,
-                                )
-                            else:
-                                version = None
-                            if not version and record._log_access:
-                                unversioned.add((record._name, field.field_name))
-                        if version is not NO_VALUE:
-                            data["__field_versions__"] = {
-                                field.field_name: Store._format_version(version),
-                            }
-                    data_list.append(data)
+                    continue
+                # A record missing from the relations read in batch does not match the predicate.
+                relations = (relation_by_record_by_field or {}).get(field)
+                if relations is not None:
+                    if record not in relations:
+                        continue
+                    value = relations[record]
+                elif field.predicate and not field.predicate(record):
+                    continue
+                else:
+                    value = field._get_value(record)
+                data = {field.field_name: value}
+                # A many's version is carried by its commands (see Many._get_id).
+                if (
+                    not isinstance(field, Store.Many)
+                    and field.field_name
+                    and record is not None
+                ):
+                    version = NO_VALUE
+                    if field.version is not None:
+                        version = field._get_version(record)
+                    elif field._is_fake_field(record):
+                        if field.value is NO_VALUE:
+                            version = Store._get_unstored_field_version(
+                                record,
+                                field.field_name,
+                            )
+                        else:
+                            version = None
+                        if not version and record._log_access:
+                            unversioned.add((record._name, field.field_name))
+                    if version is not NO_VALUE:
+                        data["__field_versions__"] = {
+                            field.field_name: Store._format_version(version),
+                        }
+                data_list.append(data)
 
     def _get_record_index(self, model_name, data_list):
         # regroup indentifying fields into values as they might be spread accross data_list entries
@@ -556,23 +608,33 @@ class Store:
         return record.id
 
     @staticmethod
-    def _deep_freeze(obj):
+    def _deep_freeze(obj, compare_closures=False):
         """Recursively convert a data structure into an immutable version that can be hashed and
-        compared for identity."""
+        compared for identity.
+
+        :param compare_closures: if True, functions are equal when they have the same code and
+            capture the same objects, so that they do the same thing. Otherwise functions with the
+            same code are equal.
+        """
+        freeze = partial(Store._deep_freeze, compare_closures=compare_closures)
         if isinstance(obj, (Store.FieldList, Store.Attr)):
-            return Store._deep_freeze(obj._identity())
+            return freeze(obj._identity())
         if isinstance(obj, dict):
-            return (
-                "__dict__",
-                frozenset((Store._deep_freeze(k), Store._deep_freeze(v)) for k, v in obj.items()),
-            )
+            return ("__dict__", frozenset((freeze(k), freeze(v)) for k, v in obj.items()))
         if isinstance(obj, list):
-            return ("__list__", tuple(Store._deep_freeze(i) for i in obj))
+            return ("__list__", tuple(freeze(i) for i in obj))
         if isinstance(obj, tuple):
-            return tuple(Store._deep_freeze(i) for i in obj)
+            return tuple(freeze(i) for i in obj)
         if isinstance(obj, set):
-            return frozenset(Store._deep_freeze(i) for i in obj)
-        if hasattr(obj, "__code__"):
+            return frozenset(freeze(i) for i in obj)
+        if compare_closures and isinstance(obj, FunctionType):
+            try:
+                captured = [cell.cell_contents for cell in obj.__closure__ or ()]
+            except ValueError:  # An empty cell: the function is only equal to itself.
+                return obj
+            captured.extend((*(obj.__defaults__ or ()), *(obj.__kwdefaults__ or {}).values()))
+            return ("__function__", hash(obj.__code__), tuple(map(id, captured)))
+        if hasattr(obj, "__code__") and not compare_closures:
             return ("__code__", hash(obj.__code__))
         return obj
 
@@ -736,43 +798,101 @@ class Store:
                 self.fields_params = None
 
         def _get_value(self, record):
+            return self._copy_with_records(self._get_records(record), calling_record=record)
+
+        def _get_records(self, record):
+            """Return the related records (or fake value) of the given record."""
             records = super()._get_value(record)
             if records is None and self.value is NO_VALUE:
                 res_model_field = "res_model" if "res_model" in record._fields else "model"
                 if self.field_name == "thread" and "thread" not in record._fields:
                     if (res_model := record[res_model_field]) and (res_id := record["res_id"]):
                         records = record.env[res_model].browse(res_id)
-            return self._copy_with_records(records, calling_record=record)
+            return records
 
-        def _copy_with_records(self, records, calling_record):
-            """Returns a new relation with the given records instead of the field name."""
+        def _get_relation_by_record(self, records):
+            """Return the relation of each of the given records that matches the predicate, as
+            ``_get_value`` does. The fields are formatted once for each model and fields shape, so
+            that the related records are added to the store in one batch.
+            """
+            related_by_record = {}
+            for record in records:
+                with suppress(MissingError):
+                    if not self.predicate or self.predicate(record):
+                        related_by_record[record] = self._get_records(record)
+            res = {}
+            records_by_model = defaultdict(list)
+            for record, related in related_by_record.items():
+                if isinstance(related, models.Model) and related:
+                    records_by_model[related._name, related.env].append(record)
+                else:
+                    res[record] = self._copy_with_records(related, calling_record=record)
+            for model_records in records_by_model.values():
+                all_related = related_by_record[model_records[0]].browse().union(
+                    related_by_record[record] for record in model_records
+                )
+                field_list = self.store._format_fields(self.fields, all_related, self.fields_params)
+                records_by_field_list = {None: (field_list, model_records)}
+                if self.dynamic_fields:
+                    records_by_field_list = {}
+                    for record in model_records:
+                        record_field_list = field_list._copy()
+                        self._apply_dynamic_fields(record_field_list, record)
+                        key = Store._deep_freeze(record_field_list._shape(), compare_closures=True)
+                        records_by_field_list.setdefault(key, (record_field_list, []))[1].append(
+                            record,
+                        )
+                for batch_field_list, batch_records in records_by_field_list.values():
+                    batch_field_list.records = all_related.browse().union(
+                        related_by_record[record] for record in batch_records
+                    )
+                    for record in batch_records:
+                        res[record] = self._copy_with_records(
+                            related_by_record[record],
+                            calling_record=record,
+                            field_list=batch_field_list,
+                        )
+            return res
+
+        def _apply_dynamic_fields(self, field_list, calling_record):
+            if (
+                isinstance(self.dynamic_fields, str)
+                and (method := Store._get_fields_method(calling_record, self.dynamic_fields))
+            ):
+                # getattr: only allowed on recordsets for methods starting with _store_ and ending with _fields
+                method(field_list)
+            elif callable(self.dynamic_fields):
+                self.dynamic_fields(field_list, calling_record)
+            else:
+                raise TypeError(f"unexpected dynamic_fields format: '{self.dynamic_fields}'")
+
+        def _copy_with_records(self, records, calling_record, field_list=None):
+            """Returns a new relation with the given records instead of the field name.
+
+            :param field_list: the fields of the records, already formatted for their batch
+            """
             assert self.field_name and self.records is None
             assert not self.dynamic_fields or calling_record
             is_fake_field = self.value is not NO_VALUE and not isinstance(records, models.Model)
-            if not is_fake_field and records:
-                field_list = self.store._format_fields(self.fields, records, self.fields_params)
-                if self.dynamic_fields:
-                    if (
-                        isinstance(self.dynamic_fields, str)
-                        and (method := Store._get_fields_method(calling_record, self.dynamic_fields))
-                    ):
-                        # getattr: only allowed on recordsets for methods starting with _store_ and ending with _fields
-                        method(field_list)
-                    elif callable(self.dynamic_fields):
-                        self.dynamic_fields(field_list, calling_record)
-                    else:
-                        raise TypeError(f"unexpected dynamic_fields format: '{self.dynamic_fields}'")
-            else:
-                field_list = []  # avoid calling field methods (which potentially does queries) on empty records
-            return self.__class__(
+            if field_list is None:
+                if not is_fake_field and records:
+                    field_list = self.store._format_fields(self.fields, records, self.fields_params)
+                    if self.dynamic_fields:
+                        self._apply_dynamic_fields(field_list, calling_record)
+                else:
+                    field_list = []  # avoid calling field methods (which potentially does queries) on empty records
+            res = self.__class__(
                 self.store,
-                None if is_fake_field else records,
+                None,
                 field_list,
                 as_thread=self.as_thread,
                 fields_params=self.fields_params,
                 only_data=self.only_data,
                 value=records if is_fake_field else NO_VALUE,
             )
+            # Not given to __init__, which would format the fields again.
+            res.records = None if is_fake_field else records
+            return res
 
         def _add_to_store(self, store, target, key):
             """Add the current relation to the given store at target[key].
@@ -781,7 +901,7 @@ class Store:
             fields to add for them to avoid top-level records with only ids.
             This prevents duplication as the ids are already sent through the
             relation itself if necessary."""
-            store.add(self.records, self.fields, as_thread=self.as_thread, ignore_empty=True)
+            store._add_relation(self)
 
         def _identity(self):
             return (
@@ -878,10 +998,10 @@ class Store:
             # Not backed by a stored field: linking never writes the comodel record either.
             self._is_unstored = False
 
-        def _copy_with_records(self, records, calling_record):
+        def _copy_with_records(self, records, calling_record, field_list=None):
             if records is None:
                 records = []
-            res = super()._copy_with_records(records, calling_record)
+            res = super()._copy_with_records(records, calling_record, field_list)
             res.mode = self.mode
             res.sort = self.sort
             field = calling_record and calling_record._fields.get(self.field_name)
@@ -1141,6 +1261,21 @@ class Store:
                 tuple(self),
                 *(self._internal_field_list._identity() if self._internal_field_list is not None else ()),
             )
+
+        def _shape(self):
+            """Identity of the fields, regardless of the records they apply to."""
+            return (
+                "FieldList",
+                tuple(self),
+                *(self._internal_field_list._shape() if self._internal_field_list is not None else ()),
+            )
+
+        def _copy(self):
+            res = Store.FieldList(self.store, self.records)
+            res.data = list(self.data)
+            if self._internal_field_list is not None:
+                res._internal_field_list = self._internal_field_list._copy()
+            return res
 
     class FieldListManager:
         """Similar API as Store.FieldList but for multiple field lists at once.
