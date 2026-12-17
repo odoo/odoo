@@ -145,7 +145,7 @@ export function makeActionManager(env, router = _router) {
 
     router.hideKeyFromUrl("globalState");
 
-    rpcBus.addEventListener("RPC:RESPONSE", async (ev) => {
+    async function onRpcResponse(ev) {
         const { model, method } = ev.detail.data.params;
         if (
             model === "ir.actions.act_window" &&
@@ -162,7 +162,8 @@ export function makeActionManager(env, router = _router) {
             );
             controllerStack = nextStack;
         }
-    });
+    }
+    rpcBus.addEventListener("RPC:RESPONSE", onRpcResponse);
 
     // ---------------------------------------------------------------------------
     // misc
@@ -1967,6 +1968,10 @@ export function makeActionManager(env, router = _router) {
         },
         get currentAction() {
             return _getCurrentAction();
+        },
+        /** Stops listening to the rpc bus */
+        destroy() {
+            rpcBus.removeEventListener("RPC:RESPONSE", onRpcResponse);
         },
     };
 }
