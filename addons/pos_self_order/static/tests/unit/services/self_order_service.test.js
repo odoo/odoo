@@ -1,4 +1,4 @@
-import { test, describe, expect, beforeEach } from "@odoo/hoot";
+import { test, describe, expect, afterEach, beforeEach } from "@odoo/hoot";
 import {
     setupSelfPosEnv,
     getFilledSelfOrder,
@@ -488,6 +488,7 @@ test("resetCategorySelection", async () => {
 });
 
 describe("printOrderChanges", () => {
+    let ctx;
     beforeEach(async () => {
         const store = await setupSelfPosEnv();
 
@@ -496,13 +497,13 @@ describe("printOrderChanges", () => {
             relPrinter.delete();
         }
 
-        this.posPrinter = store.models["pos.printer"].create({
+        const posPrinter = store.models["pos.printer"].create({
             product_categories_ids: [],
             pos_config_ids: [store.config],
             printer_type: "epson_epos",
         });
 
-        store.config.preparation_printer_ids = [this.posPrinter];
+        store.config.preparation_printer_ids = [posPrinter];
         await store.ticketPrinter.initPrinters();
 
         const printedData = [];
@@ -519,10 +520,9 @@ describe("printOrderChanges", () => {
             },
         });
 
-        this.printedData = printedData;
-        this.getPrintedOrderLines = () => {
-            expect(this.printedData.length).toBe(1);
-            return this.printedData[0];
+        const getPrintedOrderLines = () => {
+            expect(printedData.length).toBe(1);
+            return printedData[0];
         };
 
         const cat1 = store.models["pos.category"].get(1);
@@ -572,68 +572,74 @@ describe("printOrderChanges", () => {
         expect(orderLines[4].product_id.pos_categ_ids[0]).toBe(cat2);
         expect(orderLines[4].product_id.pos_categ_ids[1]).toBe(cat3);
 
-        this.store = store;
-        this.cat1 = cat1;
-        this.cat2 = cat2;
-        this.comboTemplateCat = cat3;
-
-        this.comboTemplate = comboTemplate;
-        this.comboProduct1 = comboItem1.product_id;
-        this.comboProduct2 = comboItem2.product_id;
-
-        this.testProduct1 = testProduct1;
-        this.testProduct2 = testProduct2;
+        ctx = {
+            store,
+            posPrinter,
+            printedData,
+            getPrintedOrderLines,
+            cat1,
+            cat2,
+            comboTemplateCat: cat3,
+            comboTemplate,
+            comboProduct1: comboItem1.product_id,
+            comboProduct2: comboItem2.product_id,
+            testProduct1,
+            testProduct2,
+        };
+    });
+    afterEach(() => {
+        ctx = null;
     });
 
     test("all matching lines", async () => {
-        this.posPrinter.product_categories_ids = [this.cat1, this.cat2];
-        await this.store.ticketPrinter.printOrderChanges({ order: this.store.currentOrder });
-        const orderLines = this.getPrintedOrderLines();
+        ctx.posPrinter.product_categories_ids = [ctx.cat1, ctx.cat2];
+        await ctx.store.ticketPrinter.printOrderChanges({ order: ctx.store.currentOrder });
+        const orderLines = ctx.getPrintedOrderLines();
         expect(orderLines.length).toBe(5);
-        expect(orderLines[0]).toInclude(this.comboTemplate.name);
-        expect(orderLines[1]).toInclude(this.comboProduct2.name);
-        expect(orderLines[2]).toInclude(this.comboProduct1.name);
-        expect(orderLines[3]).toInclude(this.testProduct1.name);
-        expect(orderLines[4]).toInclude(this.testProduct2.name);
+        expect(orderLines[0]).toInclude(ctx.comboTemplate.name);
+        expect(orderLines[1]).toInclude(ctx.comboProduct2.name);
+        expect(orderLines[2]).toInclude(ctx.comboProduct1.name);
+        expect(orderLines[3]).toInclude(ctx.testProduct1.name);
+        expect(orderLines[4]).toInclude(ctx.testProduct2.name);
     });
 
     test("combo lines and other lines are filtered cat1", async () => {
-        this.posPrinter.product_categories_ids = [this.cat1];
-        await this.store.ticketPrinter.printOrderChanges({ order: this.store.currentOrder });
-        const orderLines = this.getPrintedOrderLines();
+        ctx.posPrinter.product_categories_ids = [ctx.cat1];
+        await ctx.store.ticketPrinter.printOrderChanges({ order: ctx.store.currentOrder });
+        const orderLines = ctx.getPrintedOrderLines();
         expect(orderLines.length).toBe(3);
-        expect(orderLines[0]).toInclude(this.comboTemplate.name);
-        expect(orderLines[1]).toInclude(this.comboProduct1.name);
-        expect(orderLines[2]).toInclude(this.testProduct1.name);
+        expect(orderLines[0]).toInclude(ctx.comboTemplate.name);
+        expect(orderLines[1]).toInclude(ctx.comboProduct1.name);
+        expect(orderLines[2]).toInclude(ctx.testProduct1.name);
     });
 
     test("combo lines and other lines are filtered cat2", async () => {
-        this.posPrinter.product_categories_ids = [this.cat2];
-        await this.store.ticketPrinter.printOrderChanges({ order: this.store.currentOrder });
-        const orderLines = this.getPrintedOrderLines();
+        ctx.posPrinter.product_categories_ids = [ctx.cat2];
+        await ctx.store.ticketPrinter.printOrderChanges({ order: ctx.store.currentOrder });
+        const orderLines = ctx.getPrintedOrderLines();
         expect(orderLines.length).toBe(3);
-        expect(orderLines[0]).toInclude(this.comboTemplate.name);
-        expect(orderLines[1]).toInclude(this.comboProduct2.name);
-        expect(orderLines[2]).toInclude(this.testProduct2.name);
+        expect(orderLines[0]).toInclude(ctx.comboTemplate.name);
+        expect(orderLines[1]).toInclude(ctx.comboProduct2.name);
+        expect(orderLines[2]).toInclude(ctx.testProduct2.name);
     });
 
     test("no category matches", async () => {
-        const cat = this.store.models["pos.category"].create({
+        const cat = ctx.store.models["pos.category"].create({
             id: 999,
             name: "Unmatched Category",
         });
-        this.posPrinter.product_categories_ids = [cat];
-        await this.store.ticketPrinter.printOrderChanges({ order: this.store.currentOrder });
-        expect(this.printedData.length).toBe(0);
+        ctx.posPrinter.product_categories_ids = [cat];
+        await ctx.store.ticketPrinter.printOrderChanges({ order: ctx.store.currentOrder });
+        expect(ctx.printedData.length).toBe(0);
     });
 
     test("ignores combo root category", async () => {
         // The combo root category is not taken into account for printing, only the categories of the combo items are.
-        this.posPrinter.product_categories_ids = [this.comboTemplateCat];
-        await this.store.ticketPrinter.printOrderChanges({ order: this.store.currentOrder });
-        const orderLines = this.getPrintedOrderLines();
+        ctx.posPrinter.product_categories_ids = [ctx.comboTemplateCat];
+        await ctx.store.ticketPrinter.printOrderChanges({ order: ctx.store.currentOrder });
+        const orderLines = ctx.getPrintedOrderLines();
         expect(orderLines.length).toBe(1);
-        expect(orderLines[0]).toInclude(this.testProduct2.name);
+        expect(orderLines[0]).toInclude(ctx.testProduct2.name);
     });
 });
 
