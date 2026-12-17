@@ -1318,7 +1318,7 @@ class AccountMove(models.Model):
                         new_pmt_state = invoice._get_invoice_in_payment_state()
 
                 else:
-                    new_pmt_state = 'paid'
+                    new_pmt_state = 'paid' if invoice.state == 'posted' or reconciliation_vals else 'not_paid'
 
                     reverse_move_types = set()
                     for x in reconciliation_vals:
