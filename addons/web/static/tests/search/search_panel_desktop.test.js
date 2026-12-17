@@ -19,6 +19,7 @@ import {
     getService,
     MockServer,
     models,
+    mountView,
     mountWithCleanup,
     mountWithSearch,
     onRpc,
@@ -1383,11 +1384,12 @@ test("concurrency: delayed get_filter", async () => {
 
     let promise;
     onRpc("search_panel_select_multi_range", () => promise?.promise);
-    await mountWithSearch(TestComponent, {
+    const component = await mountWithSearch(TestComponent, {
         resModel: "partner",
         searchViewId: false,
     });
 
+    expect(component.domain).toEqual([]);
     expect(".o_search_panel_filter_value").toHaveCount(2);
 
     // trigger a reload and delay the get_filter
@@ -1395,12 +1397,47 @@ test("concurrency: delayed get_filter", async () => {
     await toggleSearchBarMenu();
     await toggleMenuItem("Filter");
 
+    expect(component.domain).toEqual([]);
     expect(".o_search_panel_filter_value").toHaveCount(2);
 
     promise.resolve();
     await animationFrame();
 
+    expect(component.domain).toEqual([["id", "=", 1]]);
     expect(".o_search_panel_filter_value").toHaveCount(1);
+});
+
+test("concurrency: data is loaded once when sections are reloaded", async () => {
+    Partner._views.search = /* xml */ `
+        <search>
+            <filter name="Filter" domain="[('id', '=', 1)]"/>
+            <searchpanel>
+                <field name="company_id" select="multi" enable_counters="1"/>
+            </searchpanel>
+        </search>
+    `;
+
+    let promise;
+    onRpc("search_panel_select_multi_range", () => promise?.promise);
+    onRpc("web_search_read", ({ kwargs }) => {
+        expect.step(kwargs.domain);
+    });
+    await mountView({ resModel: "partner", type: "kanban" });
+
+    expect(".o_search_panel_filter_value").toHaveCount(2);
+    expect.verifySteps([[]]);
+
+    promise = Promise.withResolvers();
+    await toggleSearchBarMenu();
+    await toggleMenuItem("Filter");
+
+    expect.verifySteps([]);
+
+    promise.resolve();
+    await animationFrame();
+
+    expect(".o_kanban_record:not(.o_kanban_ghost)").toHaveCount(1);
+    expect.verifySteps([[["id", "=", 1]]]);
 });
 
 test("use filter (on many2one) to refine search", async () => {
