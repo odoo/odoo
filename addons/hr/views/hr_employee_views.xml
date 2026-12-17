@@ -331,11 +331,16 @@
                                     <group name="hr_birth_group">
                                         <field name="legal_name" invisible="split_legal_name"/>
                                         <label for="birthday"/>
-                                        <div class="d-flex align-items-center gap-2" name="birth_and_age">
-                                            <field name="birthday" nolabel="1" class="oe_inline o_hr_narrow_field"/>
-                                            <span class="text-muted ms-3" invisible="not birthday">(<label for="age" class="d-inline"/> <field name="age" nolabel="1" class="oe_inline o_hr_narrow_field"/>)</span>
+                                        <div class="d-flex flex-column" name="div_birthday">
+                                            <div class="d-flex align-items-center gap-2" name="birth_and_age">
+                                                <field name="birthday" nolabel="1" class="oe_inline o_hr_narrow_field"/>
+                                                <span class="text-muted ms-3" invisible="not birthday">(<label for="age" class="d-inline"/> <field name="age" nolabel="1" class="oe_inline o_hr_narrow_field"/>)</span>
+                                            </div>
+                                            <div class="d-flex align-items-center" invisible="not birthday">
+                                                <field name="birthday_public_display" widget="boolean_toggle" class="w-auto"/>
+                                                <label for="birthday_public_display" string="Show in directory" class="fw-normal"/>
+                                            </div>
                                         </div>
-                                        <field name="birthday_public_display" invisible="not birthday" widget="boolean_toggle"/>
                                         <label for="place_of_birth"/>
                                         <div class="o_row" name="birth_location">
                                             <field name="place_of_birth" class="oe_inline o_hr_narrow_field" nolabel="1" placeholder="City"/>
