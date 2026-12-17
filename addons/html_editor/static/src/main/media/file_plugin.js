@@ -5,13 +5,12 @@ import {
 import { Plugin } from "@html_editor/plugin";
 import { isEmpty } from "@html_editor/utils/dom_info";
 import { closestElement, firstLeaf, lastLeaf } from "@html_editor/utils/dom_traversal";
+import { getFileBoxFileModel, isFileMissing, showMissingFileDialog } from "@html_editor/utils/file";
 import { nodeSize } from "@html_editor/utils/position";
 import { withSequence } from "@html_editor/utils/resource";
 import { _t } from "@web/core/l10n/translation";
 import { isHtmlContentSupported } from "@html_editor/core/selection_plugin";
 import { DISABLED_NAMESPACE } from "../toolbar/toolbar_plugin";
-import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
-import { FileModel } from "@web/core/file_viewer/file_model";
 import { downloadFile } from "@web/core/network/download";
 
 export class FilePlugin extends Plugin {
@@ -19,6 +18,7 @@ export class FilePlugin extends Plugin {
     static dependencies = ["clipboard", "dom", "history", "selection"];
     static defaultConfig = {
         allowFile: true,
+        allowFilePreview: true,
     };
     /** @type {import("plugins").EditorResources} */
     resources = {
@@ -102,7 +102,7 @@ export class FilePlugin extends Plugin {
     onClick(ev) {
         // Handles file preview/download from file icon click
         const fileImage = closestElement(ev.target, ".o_file_image");
-        if (fileImage) {
+        if (fileImage && this.config.allowFilePreview) {
             this.onClickFileImage(fileImage);
             return;
         }
@@ -242,30 +242,21 @@ export class FilePlugin extends Plugin {
         return renderStaticFileBox(filename, mimetype, url, id, this.document);
     }
 
-    onClickFileImage(fileImage) {
-        const fileBox = closestElement(fileImage, ".o_file_box");
-        const fileModel = Object.assign(new FileModel(), {
-            id: fileBox.dataset.attachmentId,
-            name: fileImage.title,
-            mimetype: fileImage.dataset.mimetype,
-        });
-        if (fileModel.isViewable) {
+    async onClickFileImage(fileImage) {
+        const fileModel = getFileBoxFileModel(closestElement(fileImage, ".o_file_box"));
+        if (await isFileMissing(fileModel)) {
+            showMissingFileDialog(this.services.dialog, {
+                title: _t("Missing File"),
+                body: _t(
+                    "Oops, the file %s could not be found. Please replace this file box by a new one to re-upload the file.",
+                    fileModel.name
+                ),
+            });
+        } else if (fileModel.isViewable) {
             this.attachmentViewer.open(fileModel);
         } else {
             // If not viewable, download it
-            try {
-                downloadFile(fileModel.downloadUrl);
-            } catch {
-                this.services.dialog.add(AlertDialog, {
-                    body: _t(
-                        "Oops, the file %s could not be found. Please replace this file box by a new one to re-upload the file.",
-                        fileModel.name
-                    ),
-                    title: _t("Missing File"),
-                    confirm: () => {},
-                    confirmLabel: _t("Close"),
-                });
-            }
+            downloadFile(fileModel.downloadUrl);
         }
     }
 }
