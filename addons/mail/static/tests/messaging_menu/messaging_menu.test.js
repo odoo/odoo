@@ -27,6 +27,7 @@ import {
     describe,
     expect,
     mockPermission,
+    mockTouch,
     queryOne,
     rightClick,
     test,
@@ -512,11 +513,13 @@ test("different discuss.channel are not grouped", async () => {
     await waitFor(".o-mail-ChatWindow:count(1)");
 });
 
-test("mobile: active icon is highlighted", async () => {
+test("mobile: active tab is highlighted, search is not autofocused", async () => {
+    mockTouch(true);
     patchUiSize({ size: SIZES.SM });
     await start();
     await openMessagingMenu(MENU_ACTIVE_IDS.CHAT);
     await waitFor(".o-mail-MessagingMenu-tab.active:text('Chats'):count(1)");
+    expect(".o-mail-SearchInput input").not.toBeFocused();
 });
 
 test("open chat window from preview", async () => {
