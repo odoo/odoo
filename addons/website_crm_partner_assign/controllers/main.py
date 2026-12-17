@@ -234,6 +234,7 @@ class WebsiteCrmPartnerAssign(WebsitePartnership, GoogleMap):
         industries = request.env['res.partner.industry'].sudo().search([])
         industry_param = request.env['ir.http']._unslug(post.pop('industry', ''))[1]
         current_industry = industry_param in industries.ids and industries.browse(int(industry_param))
+        filter_industries = self.env.website.is_view_active("website_crm_partner_assign.industries_setting")
 
         search = post.get('search', '')
 
@@ -242,8 +243,13 @@ class WebsiteCrmPartnerAssign(WebsitePartnership, GoogleMap):
         if not country and not country_all:
             if request.geoip.country_code:
                 country = country_obj.search([('code', '=', request.geoip.country_code)], limit=1)
+
+        industry_domain = [('implemented_partner_ids.industry_id', '=', current_industry.id)] if (
+            current_industry and filter_industries
+        ) else []
+
         # Group by country
-        country_domain = list(base_partner_domain)
+        country_domain = list(base_partner_domain) + industry_domain
         if grade:
             country_domain += [('grade_id', '=', grade.id)]
         country_groups = partner_obj.sudo()._read_group(
@@ -256,7 +262,7 @@ class WebsiteCrmPartnerAssign(WebsitePartnership, GoogleMap):
         if fallback_all_countries:
             country = None
 
-        grade_domain = list(base_partner_domain)
+        grade_domain = list(base_partner_domain) + industry_domain
         if country:
             grade_domain += [('country_id', '=', country.id)]
         grades = self._get_grades(grade, grade_domain)
@@ -278,8 +284,18 @@ class WebsiteCrmPartnerAssign(WebsitePartnership, GoogleMap):
             base_partner_domain = Domain.AND([base_partner_domain, Domain('grade_id', '=', grade.id)])
         if self.env.website.is_view_active("website_crm_partner_assign.countries_setting") and country:
             base_partner_domain = Domain.AND([base_partner_domain, Domain('country_id', '=', country.id)])
-        if self.env.website.is_view_active("website_crm_partner_assign.industries_setting") and current_industry:
-            base_partner_domain = Domain.AND([base_partner_domain, Domain('implemented_partner_ids.industry_id', 'in', current_industry.id)])
+        industry_counts = {}
+        all_industries_count = 0
+        if filter_industries:
+            partner_model = partner_obj.sudo()
+            industry_counts = dict(partner_model._read_group(
+                Domain('assigned_partner_id', 'any', base_partner_domain)
+                & Domain('industry_id', '!=', False),
+                ['industry_id'],
+                ['assigned_partner_id:count_distinct'],
+            ))
+            all_industries_count = partner_model.search_count(base_partner_domain)
+        base_partner_domain = Domain.AND([base_partner_domain, Domain(industry_domain)])
 
         # format pager
         slug = request.env['ir.http']._slug
@@ -308,7 +324,8 @@ class WebsiteCrmPartnerAssign(WebsitePartnership, GoogleMap):
         keep = QueryURL('/partners', ['grade', 'country'],
             grade=grade,
             country=country,
-            **{key: value for key, value in post.items() if (key in ['search', 'country_all', 'industry'])}
+            search=search,
+            industry=current_industry and slug(current_industry),
         )
 
         values = {
@@ -320,6 +337,9 @@ class WebsiteCrmPartnerAssign(WebsitePartnership, GoogleMap):
             'grades': grades,
             'current_grade': grade,
             'partners': partners,
+            'industry_counts': industry_counts,
+            'all_industries_count': all_industries_count,
+            'partner_count': partner_count,
             'pager': pager,
             'searches': post,
             'search_path': "%s" % werkzeug.urls.url_encode(post),

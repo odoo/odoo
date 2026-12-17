@@ -3,6 +3,7 @@ from zoneinfo import ZoneInfo
 
 from odoo.addons.http_routing.tests.common import MockRequest
 from odoo.addons.mail.tests.common import mail_new_test_user
+from odoo.addons.website.tests.common import HttpCaseMobileFilters
 from odoo.addons.website_event.tests.common import TestEventOnlineCommon
 from odoo.addons.website_event_track.controllers.event_track import EventTrackController
 from odoo.tests.common import HttpCase, freeze_time, tagged, users
@@ -114,3 +115,22 @@ class TestWebsiteEventTrack(TestEventOnlineCommon, HttpCase):
                     datetime(2020, 7, 5, 19, tzinfo=ZoneInfo('America/New_York')),
                     time_slots[date(2020, 7, 5)]
                 )
+
+
+@tagged('post_install', '-at_install')
+class TestTracksMobileFilters(TestEventOnlineCommon, HttpCaseMobileFilters):
+
+    def test_mobile_filters(self):
+        self.event_0.write({'website_published': True, 'website_track': True})
+        category = self.env['event.track.tag.category'].create({'name': "Room"})
+        tag = self.env['event.track.tag'].create({'name': "Mobile Filter Option", 'category_id': category.id, 'color': 1})
+        self.env['event.track'].create([{
+            'name': name,
+            'event_id': self.event_0.id,
+            'is_published': True,
+            'date': self.event_0.date_begin,
+            'duration': 1,
+            'tag_ids': tags,
+        } for name, tags in (("Mobile Filter Match", tag.ids), ("Mobile Filter Other", []))])
+        slug = self.env['ir.http']._slug
+        self._check_mobile_filter(f'/event/{slug(self.event_0)}/track')

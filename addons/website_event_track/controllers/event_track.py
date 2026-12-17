@@ -101,33 +101,39 @@ class EventTrackController(http.Controller):
         search_tags = self._get_search_tags(searches['tags'])
         if not search_tags and tag:  # backward compatibility
             search_tags = tag
-        if search_tags:
-            # Example: You filter on age: 10-12 and activity: football.
-            # Doing it this way allows to only get events who are tagged "age: 10-12" AND "activity: football".
-            # Add another tag "age: 12-15" to the search and it would fetch the ones who are tagged:
-            # ("age: 10-12" OR "age: 12-15") AND "activity: football
-            grouped_tags = dict()
-            for search_tag in search_tags:
-                grouped_tags.setdefault(search_tag.category_id, list()).append(search_tag)
-            search_domain_items = [
-                [('tag_ids', 'in', [tag.id for tag in grouped_tags[group]])]
-                for group in grouped_tags
-            ]
-            search_domain = Domain.AND([
-                search_domain,
-                *search_domain_items
-            ])
+        # Example: You filter on age: 10-12 and activity: football.
+        # Doing it this way allows to only get events who are tagged
+        # "age: 10-12" AND "activity: football". Add another tag "age: 12-15" to
+        # the search and it would fetch the ones who are tagged:
+        # ("age: 10-12" OR "age: 12-15") AND "activity: football
+        tag_domains = {
+            category.id: [('tag_ids', 'in', category_tags.ids)]
+            for category, category_tags in search_tags.grouped('category_id').items()
+        }
+        domains = [search_domain, *tag_domains.values()]
 
         # fetch data to display with TZ set for both event and tracks
         now_tz = fields.Datetime.now().replace(tzinfo=UTC).astimezone(ZoneInfo(event.date_tz))
         today_tz = now_tz.date()
         event = event.with_context(tz=event.date_tz or 'UTC')
-        tracks_sudo = event.env['event.track'].sudo().search(search_domain, order='is_published desc, date asc')
+        Track = event.env['event.track'].sudo()
+        searched_tracks_sudo = Track.search(search_domain, order='is_published desc, date asc')
         tag_categories = request.env['event.track.tag.category'].sudo().search([])
 
-        # filter on wishlist (as post processing due to costly search on is_reminder_on)
+        # filter on tags, then on wishlist (as post processing due to costly
+        # search on is_reminder_on)
+        tracks_sudo = searched_tracks_sudo.filtered_domain(Domain.AND(tag_domains.values()))
+        all_tracks_count = len(tracks_sudo)
         if searches.get('search_wishlist'):
             tracks_sudo = tracks_sudo.filtered(lambda track: track.is_reminder_on)
+            domains.append([('id', 'in', searched_tracks_sudo.filtered('is_reminder_on').ids)])
+        search_tags, available_tags_by_category = Track._search_get_available_tags(
+            domains=domains,
+            tag_domains=tag_domains,
+            categories=tag_categories,
+            search_tags=search_tags,
+            pinned_category_id=searches.pop('pinned_section_id', ''),
+        )
 
         # organize categories for display: announced, live, soon and day-based
         tracks_announced, tracks_wdate = tracks_sudo.partitioned(lambda track: not track.date)
@@ -168,10 +174,13 @@ class EventTrackController(http.Controller):
             # search information
             'searches': searches,
             'search_count': len(tracks_sudo),
+            'all_tracks_count': all_tracks_count,
+            'wishlist_tracks_count': len(tracks_sudo.filtered('is_reminder_on')),
             'search_key': searches['search'],
             'search_wishlist': searches['search_wishlist'],
             'search_tags': search_tags,
             'tag_categories': tag_categories,
+            'available_tags_by_category': available_tags_by_category,
             # environment
             'is_html_empty': is_html_empty,
             'hostname': request.httprequest.host.split(':')[0],

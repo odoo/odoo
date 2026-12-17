@@ -117,13 +117,25 @@ class WebsiteEventController(http.Controller):
             return request.redirect('/event')
 
         # count by domains without self search
-        domain_search = Domain('name', 'ilike', fuzzy_search_term or searches['search']) if searches['search'] else Domain.TRUE
+        domain_search = Event._search_build_domain(
+            [], fuzzy_search_term or searches['search'],
+            event_details['search_fields'], event_details.get('search_extra'))
+
+        categories = request.env['event.tag.category'].search(
+            Domain('is_published', '=', True) & self.env.website.website_domain())
+
+        search_tags, available_tags_by_category = Event._search_get_available_tags(
+            domains=[*event_details['base_domain'], domain_search],
+            tag_domains=event_details['tag_domains'],
+            categories=categories,
+            search_tags=self._extract_searched_event_tags(searches, slug_tags),
+            pinned_category_id=searches.pop('pinned_section_id', ''),
+        )
 
         no_date_domain = Domain.AND(event_details['no_date_domain'])
         dates = event_details['dates']
         for date in dates:
-            if date[0] not in ['all', 'old']:
-                date[3] = Event.search_count(no_date_domain & domain_search & Domain(date[2]))
+            date[3] = Event.search_count(no_date_domain & domain_search & Domain(date[2]))
 
         no_country_domain = Domain.AND(event_details['no_country_domain'])
         country_groups = Event._read_group(
@@ -136,7 +148,6 @@ class WebsiteEventController(http.Controller):
                 'country_id': g_country and (g_country.id, g_country.sudo().display_name),
             })
 
-        search_tags = self._extract_searched_event_tags(searches, slug_tags)
         current_date = event_details['current_date']
         current_type = None
         current_country = None
@@ -172,8 +183,9 @@ class WebsiteEventController(http.Controller):
             'current_country': current_country,
             'current_type': current_type,
             'event_ids': events,  # event_ids used in website_event_track so we keep name as it is
+            'available_tags_by_category': available_tags_by_category,
             'dates': dates,
-            'categories': request.env['event.tag.category'].search(Domain('is_published', '=', True) & self.env.website.website_domain()),
+            'categories': categories,
             'countries': countries,
             'include_online_events': include_online_events,
             'pager': pager,

@@ -4,6 +4,7 @@
 from datetime import datetime
 from freezegun import freeze_time
 
+from odoo.addons.website.tests.common import HttpCaseMobileFilters
 from odoo.addons.website_event_exhibitor.tests.common import TestEventExhibitorCommon
 from odoo.tests.common import tagged, users
 
@@ -91,3 +92,20 @@ class TestSponsorData(TestEventExhibitorCommon):
         with freeze_time(datetime(2020, 7, 6, 5, 0, 1)):
             sponsor.invalidate_model(fnames=['is_in_opening_hours'])
             self.assertFalse(sponsor.is_in_opening_hours)
+
+
+@tagged('post_install', '-at_install')
+class TestExhibitorsMobileFilters(TestEventExhibitorCommon, HttpCaseMobileFilters):
+
+    def test_mobile_filters(self):
+        self.event_0.write({'website_published': True, 'exhibitor_menu': True})
+        levels = self.env['event.sponsor.type'].create([{'name': "Mobile Filter Option"}, {'name': "Mobile Filter Second"}])
+        self.env['event.sponsor'].create([{
+            'partner_id': self.env['res.partner'].create({'name': name}).id,
+            'event_id': self.event_0.id,
+            'sponsor_type_id': level.id,
+            'exhibitor_type': 'exhibitor',
+            'is_published': True,
+        } for name, level in zip(("Mobile Filter Match", "Mobile Filter Other"), levels)])
+        slug = self.env['ir.http']._slug
+        self._check_mobile_filter(f'/event/{slug(self.event_0)}/exhibitors')

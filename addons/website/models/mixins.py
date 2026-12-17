@@ -944,6 +944,55 @@ class WebsiteSearchableMixin(models.AbstractModel):
         return Domain(field, "ilike", search_term)
 
     @api.model
+    def _search_get_available_tags(self, domains, tag_domains, categories, search_tags, pinned_category_id):
+        """ Return the selected tags to keep and, by category id, the tags to
+        offer. Tags of a same category are OR-ed, categories are AND-ed:
+        a category offers the tags of the records matching the other categories.
+
+        :param list domains: domains of the records, including ``tag_domains``
+        :param dict tag_domains: domain of the selected tags, by category id
+        :param categories: categories whose ``tag_ids`` to offer
+        :param search_tags: selected tags
+        :param str pinned_category_id: id of the clicked category, kept as is
+        :return: the selected tags to keep, and the tags to offer by category id
+        """
+        def get_records_tags(ignored_domain=None):
+            """
+            Return tags of records matching all domains except ignored_domain.
+            """
+            records_domain = Domain.AND(
+                domain for domain in domains if domain is not ignored_domain
+            )
+            return search_tags.browse().union(
+                tag for [tag] in self._read_group(records_domain, ['tag_ids']) if tag
+            )
+
+        results_tags = get_records_tags()
+        available_tags_by_category = {}
+        for category in categories:
+            tag_domain = tag_domains.get(category.id)
+
+            # Get tags reachable when this category's selection changes.
+            reachable_tags = (
+                get_records_tags(ignored_domain=tag_domain)
+                if tag_domain else results_tags
+            )
+
+            # Keep selected tags if they lead to records or the category is
+            # pinned.
+            category_search_tags = search_tags & category.tag_ids
+            if str(category.id) != pinned_category_id and category_search_tags & reachable_tags:
+                search_tags -= category_search_tags - reachable_tags
+
+            # Offer colored tags that lead to records or are already selected.
+            available_tags_by_category[category.id] = category.tag_ids.filtered(
+                lambda tag: tag.color and (
+                    tag in reachable_tags or tag in search_tags
+                ),
+            )
+        return search_tags, available_tags_by_category
+
+    @api.model
     def _search_get_detail(self, website, order, options):
         """
         Returns indications on how to perform the searches

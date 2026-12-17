@@ -1,5 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from lxml import html
+
 from odoo.fields import Command
 from odoo.tests import HttpCase
 
@@ -55,3 +57,63 @@ def set_url_code(lang, url_code=None):
     holder = lang.with_context(active_test=False).search([('url_code', '=', url_code), ('id', '!=', lang.id)])
     holder.url_code = holder.code
     lang.url_code = url_code
+
+
+class HttpCaseMobileFilters(HttpCase):
+    """ Read the mobile filters panel of a page (``website.filters_offcanvas``)
+    and follow its links, as its interaction does. """
+
+    def _get_mobile_filters(self, url):
+        """ Return the filters panel of the page at ``url``.
+
+        :return: dict with ``active`` whether filters are active, ``count`` the
+            number of results, ``clear_url``, ``sections`` the options of each
+            section title by label, each option being a dict with ``checked``
+            and ``url``, and ``page`` the text of the page but the panel
+        """
+        response = self.url_open(url)
+        self.assertEqual(response.status_code, 200)
+        page = html.fromstring(response.content)
+        [panel] = page.xpath("//*[hasclass('o_website_filters_offcanvas')]")
+        [toggler] = page.xpath(f"//*[@data-bs-target='#{panel.get('id')}']")
+        [clear] = panel.xpath(".//button[@data-filter-url]")
+        filters = {
+            'active': bool(toggler.xpath(".//*[hasclass('bg-danger')]")),
+            'count': int(panel.xpath(".//button[hasclass('btn-primary')]/span")[0].text),
+            'clear_url': clear.get('data-filter-url'),
+            'sections': {
+                section.xpath("string(.//button[hasclass('accordion-button')])").strip(): {
+                    option.xpath("string(.//label)").strip(): {
+                        'checked': bool(option.xpath(".//input[@checked]")),
+                        'url': option.xpath(".//input/@data-filter-url")[0],
+                    } for option in section.xpath(".//li")
+                } for section in panel.xpath(".//*[hasclass('accordion-item')]")
+            },
+        }
+        panel.getparent().remove(panel)
+        filters['page'] = page.text_content()
+        return filters
+
+    def _check_mobile_filter(self, url):
+        """ Check on the page at ``url`` that the option "Mobile Filter Option"
+        lists the record "Mobile Filter Match" but not "Mobile Filter Other",
+        and that clearing the filters lists both again. """
+        def find_option(filters):
+            [option] = [
+                options['Mobile Filter Option'] for options in filters['sections'].values()
+                if 'Mobile Filter Option' in options
+            ]
+            return option
+
+        filters = self._get_mobile_filters(url)
+        self.assertFalse(filters['active'])
+        filters = self._get_mobile_filters(find_option(filters)['url'])
+        self.assertTrue(find_option(filters)['checked'])
+        self.assertTrue(filters['active'])
+        self.assertEqual(filters['count'], 1)
+        self.assertIn('Mobile Filter Match', filters['page'])
+        self.assertNotIn('Mobile Filter Other', filters['page'])
+        filters = self._get_mobile_filters(filters['clear_url'])
+        self.assertFalse(filters['active'])
+        self.assertIn('Mobile Filter Match', filters['page'])
+        self.assertIn('Mobile Filter Other', filters['page'])

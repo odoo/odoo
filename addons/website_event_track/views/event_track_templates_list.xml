@@ -27,6 +27,8 @@
 
 <!-- Main topbar -->
 <template id="session_topbar" name="Tracks Tools">
+    <t t-set="has_active_filters" t-value="bool(search_tags or search_wishlist)"/>
+    <t t-set="offcanvas_id" t-value="'o_wevent_talk_offcanvas'"/>
     <div>
         <div class="o_wesession_topbar_filters o_wevent_index_topbar_filters d-print-none d-flex flex-wrap align-items-center justify-content-end gap-2 w-100 mt-1 mt-lg-3 mb-3">
             <h1 class="my-0 me-auto pe-sm-4 h3-fs">Talks</h1>
@@ -42,81 +44,52 @@
                             t-att-name="item" t-att-value="item_value"/>
                     </t>
                 </t>
-                <button class="btn btn-light position-relative ms-2 d-lg-none"
-                    data-bs-toggle="offcanvas"
-                    data-bs-target="#o_wevent_talk_offcanvas"
-                    aria-label="Set filters">
-                    <i class="oi" data-icon="tune" role="img" aria-hidden="true"/>
-                </button>
+                <t t-call="website.filters_toggler"
+                    toggler_classes="'ms-2'"/>
             </div>
         </div>
         <!-- Off canvas filters on mobile-->
-        <div id="o_wevent_talk_offcanvas" class="o_website_offcanvas offcanvas offcanvas-end d-lg-none p-0 overflow-visible mw-75">
-            <div class="offcanvas-header">
-                <h5 class="offcanvas-title">Filters</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"/>
-            </div>
-            <div class="offcanvas-body p-0">
-                <div class="accordion accordion-flush">
-                    <div class="o_wevent_offcanvas_fav accordion">
-                        <div class="accordion-body pt-0">
-                            <ul class="list-group list-group-flush">
-                                <!-- Optional wishlist filter -->
-                                <li class="list-group-item border-0 px-0">
-                                    <a t-att-href="'/event/%s/track?%s' % (
-                                            slug(event),
-                                            keep_query('*', search_wishlist='')
-                                        )"
-                                        class="d-flex align-items-center justify-content-between text-reset">
-                                        All Talks
-                                    </a>
-                                </li>
-                                <li class="list-group-item border-0 px-0">
-                                    <a t-att-href="'/event/%s/track?%s' % (
-                                            slug(event),
-                                            keep_query('*', search_wishlist='1')
-                                        )"
-                                        t-attf-class="d-flex align-items-center justify-content-between text-reset #{'active' if search_wishlist else ''}">
-                                        Favorites
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                    <t t-foreach="tag_categories" t-as="tag_category">
-                    <div class="accordion-item">
-                        <h2 class="accordion-header">
-                            <button class="accordion-button collapsed"
-                                type="button"
-                                data-bs-toggle="collapse"
-                                t-att-data-bs-target="'.o_wevent_offcanvas_tag_%s' % tag_category.name"
-                                aria-expanded="false">
-                                <t t-out="tag_category.name"/>
-                            </button>
-                        </h2>
-                        <div t-attf-class="o_wevent_offcanvas_tag_#{tag_category.name} accordion-collapse collapse">
-                            <div class="accordion-body pt-0">
-                                <ul class="list-group list-group-flush">
-                                    <t t-if="tag_category.tag_ids and any(tag.color for tag in tag_category.tag_ids)" t-foreach="tag_category.tag_ids" t-as="tag">
-                                        <li class="list-group-item border-0 px-0">
-                                            <span t-if="tag.color"
-                                                t-att-data-post="'/event/%s/track?%s' % (
-                                                    slug(event),
-                                                    keep_query('*', tags=str((search_tags - tag).ids if tag in search_tags else (tag | search_tags).ids), prevent_redirect=True)
-                                                )"
-                                                t-attf-class="post_link cursot-pointer d-flex align-items-center justify-content-between text-reset #{'active' if tag in search_tags else ''}">
-                                                <t t-out="tag.name"/>
-                                            </span>
-                                        </li>
-                                    </t>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
+        <t t-call="website.filters_offcanvas"
+            refresh_selectors="'.o_wesession_topbar_filters,.o_wesession_container,#%s' % offcanvas_id"
+            clear_url="'/event/%s/track?%s' % (slug(event), keep_query('search'))">
+            <div class="accordion accordion-flush">
+                <t t-call="website.filters_section"
+                    section_id="'o_wevent_offcanvas_wishlist'"
+                    title.translate="Talks">
+                    <t t-call="website.filters_option"
+                        group_name="'search_wishlist'"
+                        option_id="'o_wevent_offcanvas_wishlist_all'"
+                        label.translate="All Talks"
+                        count="all_tracks_count"
+                        checked="not search_wishlist"
+                        option_url="'/event/%s/track?%s' % (slug(event), keep_query('*', search_wishlist='', pinned_section_id=None))"/>
+                    <t t-if="wishlist_tracks_count or search_wishlist"
+                        t-call="website.filters_option"
+                        group_name="'search_wishlist'"
+                        option_id="'o_wevent_offcanvas_wishlist_favorites'"
+                        label.translate="Favorites"
+                        count="wishlist_tracks_count"
+                        checked="bool(search_wishlist)"
+                        option_url="'/event/%s/track?%s' % (slug(event), keep_query('*', search_wishlist='1', pinned_section_id=None))"/>
+                </t>
+                <t t-foreach="tag_categories" t-as="tag_category">
+                    <t t-set="category_tags" t-value="available_tags_by_category[tag_category.id]"/>
+                    <t t-if="category_tags"
+                        t-call="website.filters_section"
+                        section_id="'o_wevent_offcanvas_tag_category_%s' % tag_category.id"
+                        title="tag_category.name">
+                        <t t-foreach="category_tags" t-as="tag"
+                            t-call="website.filters_option"
+                            input_type="'checkbox'"
+                            group_name="'tags'"
+                            option_id="'o_wevent_offcanvas_track_tag_%s' % tag.id"
+                            label="tag.name"
+                            checked="tag in search_tags"
+                            option_url="'/event/%s/track?%s' % (slug(event), keep_query('*', tags=str((search_tags - tag).ids if tag in search_tags else (tag | search_tags).ids), pinned_section_id=tag.category_id.id, prevent_redirect=True))"/>
                     </t>
-                </div>
+                </t>
             </div>
-        </div>
+        </t>
     </div>
 </template>
 
@@ -135,7 +108,7 @@
                     <t t-foreach="tag_category.tag_ids" t-as="tag">
                         <span t-att-data-post="'/event/%s/track?%s' % (
                                 slug(event),
-                                keep_query('*', tags=str((search_tags - tag).ids if tag in search_tags else (tag | search_tags).ids), prevent_redirect=True)
+                                keep_query('*', tags=str((search_tags - tag).ids if tag in search_tags else (tag | search_tags).ids), pinned_section_id=tag.category_id.id, prevent_redirect=True)
                             )"
                             t-if="tag.color"
                             t-attf-class="post_link cursor-pointer dropdown-item d-flex align-items-center justify-content-between #{'active' if tag in search_tags else ''}">
@@ -395,7 +368,7 @@
         <span t-if="search_wishlist"
             class="align-items-baseline border d-inline-flex rounded">
             <i class="oi oi-filled mx-2 text-muted" data-icon="notifications" role="img" aria-hidden="true"/> Favorite Talks
-            <a t-att-href="'/event/%s/track?%s' % (slug(event), keep_query('*', search_wishlist=''))"
+            <a t-att-href="'/event/%s/track?%s' % (slug(event), keep_query('*', search_wishlist='', pinned_section_id=None))"
                 class="btn border-0 py-1">
                 ×
             </a>
@@ -405,7 +378,7 @@
             <span class="align-items-baseline border d-inline-flex rounded">
                 <i class="oi mx-2 text-muted" data-icon="label" role="img" aria-hidden="true"/>
                 <t t-out="tag.display_name"/>
-                <span t-att-data-post="'/event/%s/track?%s' % (slug(event), keep_query('*', tags=str((search_tags - tag).ids), prevent_redirect=True))"
+                <span t-att-data-post="'/event/%s/track?%s' % (slug(event), keep_query('*', tags=str((search_tags - tag).ids), pinned_section_id=tag.category_id.id, prevent_redirect=True))"
                     class="post_link cursor-pointer btn border-0 py-1">
                     ×
                 </span>
@@ -422,14 +395,14 @@
     <span t-if="search_tags"
         t-att-data-post="'/event/%s/track?%s'% (
             slug(event),
-            keep_query('*', tags=str((search_tags - tag).ids if tag in search_tags else (tag | search_tags).ids), prevent_redirect=True)
+            keep_query('*', tags=str((search_tags - tag).ids if tag in search_tags else (tag | search_tags).ids), pinned_section_id=tag.category_id.id, prevent_redirect=True)
         )"
         t-att-class="'post_link cursor-pointer badge rounded-pill text-decoration-none %s' % ('text-bg-primary opacity-75-hover' if tag in search_tags else 'o_badge o_badge_clickable o_color_0')"
         t-out="tag.name"/>
     <span t-else=""
         t-att-data-post="'/event/%s/track?%s'% (
             slug(event),
-            keep_query('*', tags=str(tag.ids), prevent_redirect=True)
+            keep_query('*', tags=str(tag.ids), pinned_section_id=tag.category_id.id, prevent_redirect=True)
         )"
         t-att-class="'post_link cursor-pointer badge rounded-pill text-decoration-none o_badge o_badge_clickable o_color_%s' % (tag.color)"
         t-out="tag.name"/>
