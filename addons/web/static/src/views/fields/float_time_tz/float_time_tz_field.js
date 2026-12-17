@@ -1,6 +1,6 @@
 import { parseTime, is24HourFormat } from "@web/core/l10n/time";
 import { registry } from "@web/core/registry";
-import { FloatTimeField, floatTimeField } from "@web/views/fields/float_time/float_time_field";
+import { DurationField, durationField } from "@web/views/fields/duration/duration_field";
 import { user } from "@web/core/user";
 import { useInputPreview } from "../input_preview_hook";
 import { InvalidNumberError } from "../parsers";
@@ -14,10 +14,10 @@ const DAY = {
 };
 
 /**
- * Same as `float_time`, but the stored value is a UTC time of day while the
+ * Same as `duration`, but the stored value is a UTC time of day while the
  * displayed one is expressed in the user's timezone and time format.
  */
-export class FloatTimeTzField extends FloatTimeField {
+export class FloatTimeTzField extends DurationField {
     /**
      * The user's UTC offset, expressed in the unit of the field.
      */
@@ -67,6 +67,4 @@ export class FloatTimeTzField extends FloatTimeField {
     }
 }
 
-registry
-    .category("fields")
-    .add("float_time_tz", { ...floatTimeField, component: FloatTimeTzField });
+registry.category("fields").add("float_time_tz", { ...durationField, component: FloatTimeTzField });

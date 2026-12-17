@@ -17,7 +17,7 @@ export class KioskConfirmation extends Component {
     });
 
     setup() {
-        this.formatFloatTime = registry.category("formatters").get("float_time");
+        this.formatFloatTime = registry.category("formatters").get("duration");
         this.state = proxy({
             streamAvailable: null,
         });

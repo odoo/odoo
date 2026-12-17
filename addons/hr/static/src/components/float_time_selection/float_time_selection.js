@@ -4,10 +4,10 @@ import { usePopover } from "@web/core/popover/popover_hook";
 import { FloatTimeSelectionPopover } from "./float_time_selection_popover";
 
 import {
-    FloatTimeField,
-    floatTimeField,
-    floatTimeFieldProps,
-} from "@web/views/fields/float_time/float_time_field";
+    DurationField,
+    durationField,
+    durationFieldProps,
+} from "@web/views/fields/duration/duration_field";
 const { DateTime } = luxon;
 
 function floatToHoursMinutes(floatValue) {
@@ -20,10 +20,10 @@ function hoursMinutesToFloat(hours, minutes) {
     return parseInt(hours) + minutes / 60;
 }
 
-export class FloatTimeSelectionField extends FloatTimeField {
+export class FloatTimeSelectionField extends DurationField {
     static template = "hr.FloatTimeSelectionField";
     props = useProps({
-        ...floatTimeFieldProps,
+        ...durationFieldProps,
     });
 
     setup() {
@@ -99,7 +99,7 @@ export class FloatTimeSelectionField extends FloatTimeField {
 }
 
 export const charHours = {
-    ...floatTimeField,
+    ...durationField,
     component: FloatTimeSelectionField,
 };
 

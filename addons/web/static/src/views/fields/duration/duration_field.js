@@ -9,16 +9,16 @@ import { parseFloatTime } from "../parsers";
 
 import { Component, signal, t, useProps } from "@odoo/owl";
 
-export const floatTimeFieldProps = {
+export const durationFieldProps = {
     ...standardFieldProps,
     showSeconds: t.boolean().optional(),
     numeric: t.boolean().optional(false),
     unit: t.selection(["hours", "minutes", "seconds"]).optional("hours"),
 };
 
-export class FloatTimeField extends Component {
-    static template = "web.FloatTimeField";
-    props = useProps(floatTimeFieldProps);
+export class DurationField extends Component {
+    static template = "web.DurationField";
+    props = useProps(durationFieldProps);
     numpadDecimalRef = signal.ref();
 
     setup() {
@@ -65,9 +65,9 @@ export class FloatTimeField extends Component {
     }
 }
 
-export const floatTimeField = {
-    component: FloatTimeField,
-    displayName: _t("Time"),
+export const durationField = {
+    component: DurationField,
+    displayName: _t("Duration"),
     supportedOptions: [
         {
             label: _t("Show seconds"),
@@ -106,4 +106,4 @@ export const floatTimeField = {
     }),
 };
 
-registry.category("fields").add("float_time", floatTimeField);
+registry.category("fields").add("duration", durationField);

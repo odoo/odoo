@@ -8,7 +8,7 @@
     <function model="account.analytic.line" name="_ensure_uom_hours"/>
 
     <record id="uom.product_uom_hour" model="uom.uom">
-        <field name="timesheet_widget">float_time</field>
+        <field name="timesheet_widget">duration</field>
     </record>
 
     <!-- Force Analytic account creation for projects allowing timesheet (default is True) -->

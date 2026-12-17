@@ -331,7 +331,7 @@ export function formatDuration(value, options = {}) {
 
 /**
  *
- * Returns a string representing a time value, from a float.  The idea is that
+ * Returns a string representing a duration, from a float. The idea is that
  * we sometimes want to display something like 1h 45m instead of 1.75, or 0:15
  * instead of 0.25.
  *
@@ -598,9 +598,9 @@ registry
     .add("char", formatChar)
     .add("date", formatDate)
     .add("datetime", formatDateTime)
+    .add("duration", formatFloatTime)
     .add("float", formatFloat)
     .add("float_factor", formatFloatFactor)
-    .add("float_time", formatFloatTime)
     .add("html", formatHtml)
     .add("integer", formatInteger)
     .add("json", formatJson)
