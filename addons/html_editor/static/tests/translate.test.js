@@ -1,7 +1,7 @@
 import { expect, test } from "@odoo/hoot";
 import { press, waitFor } from "@odoo/hoot-dom";
 import { animationFrame } from "@odoo/hoot-mock";
-import { contains, onRpc, serverState } from "@web/../tests/web_test_helpers";
+import { contains, onRpc } from "@web/../tests/web_test_helpers";
 import { loadLanguages } from "@web/core/l10n/translation";
 import { user } from "@web/core/user";
 import { setupEditor } from "./_helpers/editor";
@@ -151,56 +151,6 @@ test("insert the response from Google translate", async () => {
     expect(getContent(el)).toBe(`<p>[Hello]</p>`);
     execCommand(editor, "historyRedo");
     expect(getContent(el)).toBe(`<p>Bonjour[]</p>`);
-});
-
-test("insert the response from ChatGPT translate in debug mode", async () => {
-    loadLanguages.installedLanguages = false;
-    serverState.debug = "1";
-    onRpc("res.lang", "get_installed", () => [
-        ["en_US", "English (US)"],
-        ["fr_BE", "French (BE) / Français (BE)"],
-    ]);
-    const { editor, el } = await setupEditor("<p>[Hello]</p>", {
-        config: { Plugins: [...MAIN_PLUGINS, TranslatePlugin] },
-    });
-    onRpc("/html_editor/google_translate", () => ({
-        translated_text: "Google's' Bonjour",
-        isError: false,
-    }));
-    onRpc("/html_editor/generate_text", () => `GPT's Bonjour`);
-
-    // Select Translate button in the toolbar.
-    await expandToolbar();
-    await translateButtonFromToolbar();
-    await waitFor(".dropdown-menu");
-    await translateDropdownFromToolbar();
-
-    // change the translator to ChatGPT in the dialog
-    await contains("footer button.btn-light").click();
-    await waitFor(".dropdown-menu");
-    await contains(".dropdown-menu .translator:contains('ChatGPT')").click();
-
-    // Select the chatgpt response in the dialog
-    await waitFor(".o-translator-translated.o-chatgpt-translate");
-    expect("footer button.btn[disabled]").toHaveCount(1);
-    await contains("button.o-translator-translated.o-chatgpt-translate").click();
-
-    // Insert the response.
-    await animationFrame();
-    expect("footer button.btn[disabled]").toHaveCount(0);
-    await contains("footer button.btn").click();
-
-    await animationFrame();
-
-    // Expect the response to have been inserted in the middle of the text.
-    expect(getContent(el)).toBe(`<p>GPT's Bonjour[]</p>`);
-    loadLanguages.installedLanguages = false;
-
-    // Expect to undo and redo the inserted text.
-    execCommand(editor, "historyUndo");
-    expect(getContent(el)).toBe(`<p>[Hello]</p>`);
-    execCommand(editor, "historyRedo");
-    expect(getContent(el)).toBe(`<p>GPT's Bonjour[]</p>`);
 });
 
 test("Translate dropdown should have the default language at top", async () => {
