@@ -1,11 +1,12 @@
 import base64
+import requests
 from lxml import etree
 from unittest.mock import patch
 
 from odoo import Command
 from odoo.tests import freeze_time, tagged
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
-from odoo.addons.l10n_gr_edi_e_invoo_bridge.models.account_move import E_INVOO_TOKEN_NOT_SET
+from odoo.addons.l10n_gr_edi_e_invoo_bridge.models.account_move import E_INVOO_API_URL, E_INVOO_TEST_API_URL, E_INVOO_TOKEN_NOT_SET
 
 
 @freeze_time('2024-01-01')
@@ -97,6 +98,13 @@ class TestMyDATAInvoiceEInvooDirect(AccountTestInvoicingCommon):
                 'provider_qrUrl': 'https://e-invoo.com/veriry/INVOICE-IDENTIFIER/PARENT-TOKEN',
             },
         }
+
+    @staticmethod
+    def _make_response(status_code, content):
+        response = requests.Response()
+        response.status_code = status_code
+        response._content = content
+        return response
 
     def test_l10n_gr_edi_try_send_invoices_no_credentials_and_vat(self):
         self.company_data['company'].write({
@@ -293,3 +301,132 @@ class TestMyDATAInvoiceEInvooDirect(AccountTestInvoicingCommon):
         document = invoice.l10n_gr_edi_document_ids.filtered(lambda document: document.state == 'invoice_error')
         self.assertEqual(len(document), 1)
         self.assertIn(str(E_INVOO_TOKEN_NOT_SET), document.message)
+
+    def test_e_invoo_get_api_url(self):
+        invoice = self.env['account.move']
+        url_test = invoice._l10n_gr_edi_get_api_url(test_env=True)
+        self.assertEqual(url_test, E_INVOO_TEST_API_URL)
+        url_prod = invoice._l10n_gr_edi_get_api_url(test_env=False)
+        self.assertEqual(url_prod, E_INVOO_API_URL)
+        self.env['ir.config_parameter'].sudo().set_param('l10n_gr_edi_ypahes_bridge.e_invoicing_test_api_url', 'https://custom-test.example')
+        self.env['ir.config_parameter'].sudo().set_param('l10n_gr_edi_ypahes_bridge.e_invoicing_api_url', 'https://custom-prod.example')
+        url_test_custom = invoice._l10n_gr_edi_get_api_url(test_env=True)
+        self.assertEqual(url_test_custom, 'https://custom-test.example')
+        url_prod_custom = invoice._l10n_gr_edi_get_api_url(test_env=False)
+        self.assertEqual(url_prod_custom, 'https://custom-prod.example')
+
+    @patch('odoo.addons.l10n_gr_edi_e_invoo_bridge.models.account_move.requests.post')
+    def test_e_invoo_requests_post_args(self, mock_requests_post):
+        mock_requests_post.return_value = self._make_response(200, b'{}')
+        invoice = self._create_mydata_invoice()
+        api_token = self.env.company.l10n_gr_edi_methodoos_api_token
+        _document, request_values = invoice._l10n_gr_edi_prepare_invoice_submission()
+
+        invoice._l10n_gr_edi_issue_invoice(api_token, test_env=True, request_values=request_values)
+        call = mock_requests_post.call_args
+        self.assertEqual(call.args[0], f'{E_INVOO_TEST_API_URL}/send_invoice')
+        self.assertEqual(call.kwargs['headers'], {
+            'Authorization': f'Bearer {api_token}',
+            'Accept': 'application/json',
+        })
+        self.assertEqual(call.kwargs['files'], {
+            'send_action': (None, 'post_invoices'),
+            'xml': (None, request_values['xml']),
+            'invoice_name': (None, request_values['invoice_name']),
+            'invoice_amount_total': (None, request_values['invoice_amount_total']),
+            'invoice_datetime': (None, request_values['invoice_datetime']),
+            'move_id': (None, request_values['invoice_id']),
+            'invoice_currency': (None, request_values['invoice_currency']),
+            'issue_date': (None, request_values['issue_date']),
+        })
+
+    @patch('odoo.addons.l10n_gr_edi_e_invoo_bridge.models.account_move.requests.post')
+    def test_e_invoo_invalid_token(self, mock_requests_post):
+        mock_requests_post.return_value = self._make_response(401, b'{"success": false, "error": "Invalid API token"}')
+        invoice = self._create_mydata_invoice()
+
+        invoice._l10n_gr_edi_send_invoices()
+
+        mock_requests_post.assert_called_once()
+        self.assertRecordValues(invoice.l10n_gr_edi_document_ids, [{
+            'state': 'invoice_error',
+            'message': 'The YPAHES Provider API token is invalid.',
+        }])
+
+    @patch('odoo.addons.l10n_gr_edi_e_invoo_bridge.models.account_move.requests.post')
+    def test_e_invoo_connection_error(self, mock_requests_post):
+        mock_requests_post.side_effect = requests.ConnectionError
+        invoice = self._create_mydata_invoice()
+
+        invoice._l10n_gr_edi_send_invoices()
+
+        mock_requests_post.assert_called_once()
+        self.assertRecordValues(invoice.l10n_gr_edi_document_ids, [{
+            'state': 'invoice_pending',
+            'message': 'The electronic invoicing process could not be completed. Please retry later.',
+        }])
+
+    @patch('odoo.addons.l10n_gr_edi_e_invoo_bridge.models.account_move.requests.post')
+    def test_e_invoo_invalid_or_empty_json(self, mock_requests_post):
+        for content in (b'', b'{"success" : invalid_json_value}'):
+            with self.subTest(content=content):
+                mock_requests_post.reset_mock()
+                mock_requests_post.return_value = self._make_response(200, content)
+                invoice = self._create_mydata_invoice()
+
+                invoice._l10n_gr_edi_send_invoices()
+
+                mock_requests_post.assert_called_once()
+                self.assertRecordValues(invoice.l10n_gr_edi_document_ids, [{
+                    'state': 'invoice_pending',
+                    'message': 'The electronic invoice submission result could not be confirmed. '
+                               'Retry the submission to retrieve the existing result.',
+                }])
+
+    @patch('odoo.addons.l10n_gr_edi_e_invoo_bridge.models.account_move.requests.post')
+    @patch('odoo.addons.l10n_gr_edi_e_invoo_bridge.models.account_move.AccountMove._l10n_gr_edi_issue_invoice')
+    def test_e_invoo_pdf_upload_errors(self, mock_issue_invoice, mock_requests_post):
+        mock_issue_invoice.return_value = self._success_result()
+        invoice = self._create_mydata_invoice()
+        invoice._l10n_gr_edi_send_invoices()
+        document = invoice.l10n_gr_edi_document_ids
+        self.assertRecordValues(document, [{'state': 'invoice_sent', 'provider_pdf_state': 'pending'}])
+        cases = [
+            (self._make_response(400, b'{"success": false, "error": "Invalid PDF"}'), 'Invalid PDF'),
+            (self._make_response(500, b''), 'The invoice was issued, but the electronic invoicing process could not be completed.'),
+        ]
+        for response, expected_message in cases:
+            with self.subTest(expected_message=expected_message):
+                mock_requests_post.reset_mock()
+                mock_requests_post.return_value = response
+                invoice_data = {'pdf_attachment_values': {'raw': b'%PDF-1.4 final invoice'}}
+
+                self.env['account.move.send']._l10n_gr_edi_try_upload_final_pdf(invoice, invoice_data)
+
+                mock_requests_post.assert_called_once()
+                self.assertRecordValues(document, [{
+                    'state': 'invoice_sent',
+                    'provider_pdf_state': 'error',
+                    'provider_pdf_error': expected_message,
+                }])
+                self.assertEqual(invoice_data['error'], {
+                    'error_title': 'Error when completing electronic invoicing',
+                    'errors': [expected_message],
+                })
+        mock_requests_post.reset_mock()
+        mock_requests_post.side_effect = requests.ConnectionError
+        invoice_data = {'pdf_attachment_values': {'raw': b'%PDF-1.4 final invoice'}}
+        network_error_message = 'The electronic invoicing process could not be completed. Please retry later.'
+
+        self.env['account.move.send']._l10n_gr_edi_try_upload_final_pdf(invoice, invoice_data)
+
+        mock_requests_post.assert_called_once()
+        self.assertRecordValues(document, [{
+            'state': 'invoice_sent',
+            'provider_pdf_state': 'error',
+            'provider_pdf_error': network_error_message,
+        }])
+        self.assertEqual(invoice_data['error'], {
+            'error_title': 'Error when completing electronic invoicing',
+            'errors': [network_error_message],
+        })
