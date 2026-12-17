@@ -1,6 +1,6 @@
 <templates xml:space="preserve">
     <t t-name="html_editor.AlignSelector">
-        <Dropdown state="this.dropdown" menuClass="'o-we-toolbar-dropdown'" menuRef="this.menuRef" focusToggleOnClosed="false">
+        <Dropdown state="this.dropdown" menuClass="'o-we-toolbar-dropdown'" menuRef="this.menuRef" navigationOptions="this.navigationOptions" focusToggleOnClosed="false">
             <button type="button" t-ref="this.alignSelector" class="btn btn-light" t-att-title="this.ariaLabel()" t-att-aria-label="this.ariaLabel()" name="text_align">
                 <span class="px-1 d-flex align-items-center">
                     <i class="oi" t-att-data-icon="`format_align_${this.state.displayName}`" aria-hidden="true"/>

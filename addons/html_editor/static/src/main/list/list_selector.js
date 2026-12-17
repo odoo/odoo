@@ -4,6 +4,7 @@ import { toolbarButtonProps } from "../toolbar/toolbar";
 import { closestElement } from "@html_editor/utils/dom_traversal";
 import {
     useDropdownAutoVisibility,
+    useHorizontalToolbarDropdown,
     useToolbarDropdownPreview,
     useKeyboardFocusTooltip,
     useToolbarDropdownFocus,
@@ -25,6 +26,7 @@ export class ListSelector extends Component {
 
     setup() {
         this.menuRef = signal.ref();
+        this.navigationOptions = useHorizontalToolbarDropdown(this.menuRef);
         this.dropdown = useDropdownState();
         useToolbarDropdownFocus(this.dropdown, this.listSelector, this.menuRef);
         useDropdownAutoVisibility(this.env.overlayState, this.menuRef);

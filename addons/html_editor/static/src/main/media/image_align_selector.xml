@@ -1,6 +1,6 @@
 <templates xml:space="preserve">
     <t t-name="html_editor.ImageAlignSelector">
-        <Dropdown state="this.dropdown" menuClass="'o-we-toolbar-dropdown'" menuRef="this.menuRef" focusToggleOnClosed="false">
+        <Dropdown state="this.dropdown" menuClass="'o-we-toolbar-dropdown'" menuRef="this.menuRef" navigationOptions="this.navigationOptions" focusToggleOnClosed="false">
             <button type="button" t-ref="this.imageAlignSelector" class="btn btn-light" t-att-title="this.ariaLabel()" t-att-aria-label="this.ariaLabel()" name="image_align">
                 <span class="oi" t-att-data-icon="this.state.displayIcon" aria-hidden="true"/>
             </button>
