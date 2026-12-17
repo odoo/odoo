@@ -225,12 +225,16 @@ class StockMove(models.Model):
         if not self:
             return
         current_order = self.sale_line_id.order_id
+        # Already linked to this order (e.g. lines copied by the onchange, or
+        # the same order selected again): keep the current links. Moves of
+        # several orders (merged transfer) are left as they are.
         if len(current_order) > 1 or current_order == sale_order:
             return
         if not sale_order:
             self.sale_line_id = False
             return
         lines = sale_order.order_line.filtered(lambda l: not l.display_type and l.product_id in self.product_id)
+        # The moves of a transfer are all at the same step (same locations / type)
         step_key = self[:1]._get_order_step_key()
 
         def get_remaining_qty(line):
@@ -266,6 +270,9 @@ class StockMove(models.Model):
             sequence += 1
             vals['sequence'] = sequence
             vals_list.append(vals)
+        # Same price logic as the standard lines created at delivery (_action_done).
+        # skip_procurement: the goods are already in a transfer, the new line
+        # must not create another delivery.
         lines = self.env['sale.order.line'].with_context(skip_procurement=True).create(vals_list)
         # qty_delivered is computed at creation, before the moves are linked
         self.env.add_to_compute(lines._fields['qty_delivered'], lines)

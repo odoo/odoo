@@ -367,6 +367,9 @@
                                 decoration-warning="state != 'assigned' and products_availability_state in ('expected', 'available')"
                                 decoration-danger="state != 'assigned' and products_availability_state == 'late'"/>
                             <field name="date_done" string="Effective Date" invisible="state != 'done'" readonly="not is_date_editable"/>
+                            <!-- Source Document: free text, or an order (SO / PO / MO) selected in the
+                                 widget, which also sets order_reference and links the moves to the order.
+                                 Editable on done transfers too, to link them afterwards. -->
                             <field name="order_reference" invisible="1" readonly="state == 'cancel'"/>
                             <field name="origin" widget="order_reference" options="{'reference_field': 'order_reference'}"
                                    placeholder="e.g. PO0032, or select an order..." readonly="state == 'cancel'"/>

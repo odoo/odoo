@@ -75,6 +75,8 @@ class StockPicking(models.Model):
         if purchase_order and not references:
             references = purchase_order.reference_ids = self.env['stock.reference'].sudo().create(
                 purchase_order._prepare_reference_vals())
+        # Same as sale_stock `_set_sale_id`: keep the references coming from the
+        # next moves of the chain (e.g. the SO of a MTO PO)
         chain_references = self.move_ids.move_dest_ids.reference_ids
         self._remove_reference(self.reference_ids.filtered('purchase_ids') - references - chain_references)
         if purchase_order and not self.partner_id:

@@ -1,3 +1,50 @@
+"""
+Link a transfer to an order (SO / PO / MO) from its Source Document (POC).
+
+Overview (the detailed reasons are in the docstrings of each method):
+
+- UI: the `order_reference` widget on `origin` (static/src/fields/order_reference)
+  keeps the Source Document a free text, but also proposes the orders of every
+  reference model in one flat list: orders of the transfer contact first, then
+  the other ones, the most relevant model first (`_get_order_reference_flow`)
+  and the most recent first. Selecting one writes `origin` + `order_reference`.
+
+- `order_reference` (computed, not stored) is set through its inverse, which
+  delegates to the order modules (`_link_order_reference`): sale_stock sets
+  `sale_id`, purchase_stock the PO references, mrp the production group.
+
+- Linking a transfer to an order:
+    * empty transfer: one move per goods line of the order is copied, for the
+      quantity not done yet at the step of the transfer (0 when already fully
+      covered: the lines are always copied). The copy is also done by an
+      onchange so that the lines show up before saving.
+    * transfer with moves: the moves are matched with the order lines by
+      product and packaging (`stock.move._match_order_lines`), even if the
+      delivered / received quantity then exceeds the ordered one (product
+      decision: simpler than splitting moves). Moves whose product is not on
+      the SO / PO get a new 0-ordered line. A MO is never changed.
+
+- Multi-steps flows: every move of a chain shares the same order line, so the
+  quantity already covered is computed per step (`_compute_order_step_key`),
+  and returns are deducted at the partner steps (`_get_order_remaining_qty`).
+  Moves linked by hand are chained with the not yet chained moves of the
+  previous / next step of the same line (`_chain_order_step_moves`), so that
+  the standard push does not create duplicated moves.
+
+- Moves linked by hand are made to look like the moves created by the
+  procurements (origin, forecasted location, deadline: see sale_stock), so
+  that later quantity changes on the order merge into them.
+
+Known limits / decisions:
+- On master, the next steps of a delivery are pushed when the previous step is
+  done: before that, the coverage of a later step (e.g. an empty OUT linked
+  while the PICK is not done) does not see the future pushed moves.
+- A receipt recreated by hand for a MTO PO is not chained to the SO delivery:
+  the standard `_trigger_assign` already reserves first the moves sharing a
+  reference with the received goods (soft priority, accepted).
+- MO: only "Pick Components" / "Store Finished Product" transfers are copied /
+  chained (see mrp `_set_production`); other transfers only get the reference.
+"""
 from collections import defaultdict
 
 from odoo import api, fields, models
@@ -37,6 +84,8 @@ class StockPicking(models.Model):
         return domain
 
     # Order of the reference models for each flow, the most relevant first.
+    # Kept in stock (with the models of the other modules) to have the whole
+    # product rule in one place; models not installed are simply skipped.
     _ORDER_REFERENCE_FLOW_MODELS = {
         'sale': ['sale.order', 'mrp.production', 'purchase.order'],
         'purchase': ['purchase.order', 'sale.order', 'mrp.production'],

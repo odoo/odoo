@@ -55,12 +55,16 @@ class StockMove(models.Model):
         if not self:
             return
         current_order = self.purchase_line_id.order_id
+        # Already linked to this order (e.g. lines copied by the onchange, or
+        # the same order selected again): keep the current links. Moves of
+        # several orders (merged transfer) are left as they are.
         if len(current_order) > 1 or current_order == purchase_order:
             return
         if not purchase_order:
             self.purchase_line_id = False
             return
         lines = purchase_order.order_line.filtered(lambda l: not l.display_type and l.product_id in self.product_id)
+        # The moves of a transfer are all at the same step (same locations / type)
         step_key = self[:1]._get_order_step_key()
 
         def get_remaining_qty(line):
@@ -89,6 +93,8 @@ class StockMove(models.Model):
             if same_product_line := purchase_order.order_line.filtered(lambda pol: pol.product_id == product)[:1]:
                 vals['price_unit'] = same_product_line.price_unit
             vals_list.append(vals)
+        # bypass_move_update: the goods are already in a transfer, the new line
+        # must not create / update receipt moves
         lines = self.env['purchase.order.line'].with_context(bypass_move_update=True).create(vals_list)
         for move, line in zip(moves, lines):
             move.purchase_line_id = line

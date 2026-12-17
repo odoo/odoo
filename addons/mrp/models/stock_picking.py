@@ -255,6 +255,8 @@ class StockPickingOrderReference(models.Model):
         return super()._get_order_reference_date_field(model)
 
     def _get_order_reference(self):
+        # A transfer has no MO field: the MO is found through the production
+        # group set on the moves by `_set_production` (sudo: mrp access rights)
         return super()._get_order_reference() or self.sudo().move_ids.production_group_id.production_ids[:1].sudo(False)
 
     def _link_order_reference(self, order):
