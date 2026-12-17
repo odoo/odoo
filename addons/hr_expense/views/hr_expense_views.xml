@@ -144,10 +144,10 @@
                     <button name="action_refuse" string="Refuse" invisible="state not in ('submitted', 'approved')" type="object"
                             groups="hr_expense.group_hr_expense_team_approver" class="o_expense_refuse_manager" data-hotkey="x"/>
                     <button name="action_reset" string="Reset" type="object" data-hotkey="r" class="o_expense_reset_manager"
-                            invisible="not can_reset or state == 'draft'" groups="hr_expense.group_hr_expense_user"/>
+                            invisible="not active or not can_reset or state == 'draft'" groups="hr_expense.group_hr_expense_user"/>
                     <!-- v Once the expense is settled, only the users allowed to pay it can reset it -->
                     <button name="action_reset" string="Reset" type="object" data-hotkey="r" class="o_expense_reset_employee"
-                            invisible="not can_reset or state not in ('submitted', 'approved', 'refused')" groups="!hr_expense.group_hr_expense_user"/>
+                            invisible="not active or not can_reset or state not in ('submitted', 'approved', 'refused')" groups="!hr_expense.group_hr_expense_user"/>
 
                     <!-- Statusbar -->
                     <field name="state" widget="statusbar" statusbar_visible="draft,approved,paid" class="o_expense_status_default"
@@ -165,6 +165,7 @@
                 </div>
                 <sheet>
                     <div class="oe_button_box" name="button_box"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                     <div class="oe_title">
                         <label for="name"/>
                         <h1>
@@ -402,7 +403,7 @@
                     <filter string="My Team" name="my_team_expenses" domain="[('employee_id.parent_id.user_id', '=', uid)]"
                             groups="hr_expense.group_hr_expense_team_approver" help="Expenses of Your Team Member"/>
                     <separator />
-                    <filter string="Action Required" name="action_required" domain="[('state', 'not in', ['paid', 'refused'])]"/>
+                    <filter string="Action Required" name="action_required" domain="[('is_action_required', '=', True)]"/>
                     <separator />
                     <filter string="Paid by Company card" name="by_company" domain="[('payment_mode', '=', 'company_account')]"/>
                     <filter string="Paid by Employee" name="by_employee" domain="[('payment_mode', '=', 'own_account')]"/>
@@ -413,6 +414,8 @@
                             domain="[('state', '=', 'approved'), ('payment_mode', '=', 'own_account')]"/>
                     <separator />
                     <filter string="Expense Date" name="date" date="date"/>
+                    <separator/>
+                    <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
                     <separator/>
                     <!-- Invisible filters -->
                     <filter invisible="1" string="My Activities" name="filter_activities_my"
