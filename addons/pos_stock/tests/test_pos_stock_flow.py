@@ -1645,6 +1645,44 @@ class TestPosStockFlow(CommonPosStockTest):
         # No return picking should be created
         self.assertFalse(refund_order.picking_ids)
 
+    def test_partial_refund_ship_later_custom_attribute_lines(self):
+        engraving = self.env['product.attribute'].create({
+            'name': 'Engraving',
+            'create_variant': 'no_variant',
+            'value_ids': [Command.create({'name': 'Custom', 'is_custom': True})],
+        })
+        mug = self.env['product.template'].create({
+            'name': 'Mug',
+            'list_price': 10,
+            'is_storable': True,
+            'attribute_line_ids': [Command.create({'attribute_id': engraving.id, 'value_ids': [Command.set(engraving.value_ids.ids)]})],
+        })
+        custom_value = mug.attribute_line_ids.product_template_value_ids
+        self.pos_config_usd.ship_later = True
+        order, _ = self.create_backend_pos_order({
+            'order_data': {'partner_id': self.partner.id, 'shipping_date': fields.Date.today() + relativedelta(days=1)},
+            'line_data': [{
+                'product_id': mug.product_variant_id.id,
+                'attribute_value_ids': [Command.set(custom_value.ids)],
+                'custom_attribute_value_ids': [Command.create({
+                    'custom_product_template_attribute_value_id': custom_value.id,
+                    'custom_value': text,
+                })],
+            } for text in ('A', 'B')],
+            'payment_data': [{'payment_method_id': self.cash_payment_method.id}],
+        })
+        picking = order.picking_ids
+
+        refund_order = self.env['pos.order'].browse(order.refund()['res_id'])
+        refund_order.lines.filtered(lambda line: line.refunded_orderline_id.custom_attribute_value_ids.custom_value == 'A').unlink()
+        refund_order._compute_prices()
+        self.env['pos.make.payment'].with_context(active_id=refund_order.id, active_ids=refund_order.ids).create({
+            'payment_method_id': self.cash_payment_method.id,
+        }).check()
+
+        self.assertRecordValues(picking.move_ids, [{'description_picking': 'Engraving: Custom: A', 'product_uom_qty': 1}])
+        self.assertFalse(refund_order.picking_ids)
+
     def test_intercompany_vendor_with_invoice(self):
         """
         Tests that we do not get an access error while trying to sell a

@@ -100,6 +100,7 @@ class PosOrderLine(models.Model):
             'partner_id': self.order_id.partner_id.id,
             'company_id': self.order_id.company_id,
             'reference_ids': self.order_id.stock_reference_ids,
+            'pos_order_line_id': self.id,
         }
 
     def _launch_stock_rule_from_pos_order_lines(self):
