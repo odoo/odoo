@@ -359,15 +359,16 @@ class TooltipPlugin extends Plugin {
     }
 
     /**
-     * Check whether there is a tooltip registered on the event target, and if there is,
-     * cleanup it.
+     * Cleans up the tooltip if the click occurred inside its target.
      * @param {MouseEvent} ev a "click" event
      */
     #onClick(ev) {
         if (this.#isHelpNode(ev.target)) {
             ev.preventDefault();
         }
-        this.#cleanupTooltip(ev);
+        if (this.#target?.contains(ev.target)) {
+            this.#cleanup();
+        }
     }
 
     /**
