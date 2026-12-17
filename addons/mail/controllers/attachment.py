@@ -131,7 +131,7 @@ class AttachmentController(ThreadController):
             for attachment_id, access_token in access_token_by_attachment_id.items()
         }
         attachments = request.env["ir.attachment"].browse(access_token_by_attachment_id.keys()).exists()
-        messages = request.env["mail.message"].sudo().search([("attachment_ids", "in", attachments.ids)])
+        messages = request.env["mail.message"].sudo().search_fetch([("attachment_ids", "in", attachments.ids)])
         is_allowed = len(attachments) == len(access_token_by_attachment_id) and (
             attachments._has_attachments_ownership(
                 [access_token_by_attachment_id[attachment.id] for attachment in attachments]

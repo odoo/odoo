@@ -66,7 +66,7 @@ class MailPushDevice(models.Model):
         if not endpoint or not browser_keys:
             return
         search_endpoint = kw.get('previousEndpoint', endpoint)
-        mail_push_device = self.sudo().search([('endpoint', '=', search_endpoint)])
+        mail_push_device = self.sudo().search_fetch([('endpoint', '=', search_endpoint)])
         if mail_push_device:
             if mail_push_device.partner_id != self.env.user.partner_id:
                 mail_push_device.write({
@@ -113,7 +113,8 @@ class MailPushDevice(models.Model):
         vapid_public_key = self.env["ir.config_parameter"].sudo().get_str("mail.web_push_vapid_public_key")
         if not vapid_private_key or not vapid_public_key:
             return devices_su, None, None
-        return devices_su.search([("partner_id", "in", partner_ids)]), vapid_private_key, vapid_public_key
+        devices = devices_su.search_fetch([("partner_id", "in", partner_ids)])
+        return devices, vapid_private_key, vapid_public_key
 
     def _web_push_send_notification(self, private_key, public_key, payload_by_lang=None, payload=None, force_direct_send=False):
         """Send a push notification to these devices.

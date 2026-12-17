@@ -12,8 +12,8 @@ class MailActivityPlan(models.Model):
     def _get_model_selection(self):
         return [
             (model.model, model.name)
-            for model in self.env['ir.model'].sudo().search(
-                ['&', ('is_mail_activity', '=', True), ('transient', '=', False)])
+            for model in self.env['ir.model'].sudo().search_fetch(
+                ['&', ('is_mail_activity', '=', True), ('transient', '=', False)], ['model', 'name'])
         ]
 
     name = fields.Char('Name', required=True)

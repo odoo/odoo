@@ -60,7 +60,7 @@ class IrWebsocket(models.AbstractModel):
             self.env["res.users"]
             .with_context(active_test=False)
             .sudo()
-            .search([("id", "in", user_ids)])
+            .search_fetch([("id", "in", user_ids)])
             .sudo(False)
         )
         user, guest = self.env["res.users"]._get_current_persona()

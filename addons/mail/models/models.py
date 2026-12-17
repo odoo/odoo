@@ -624,12 +624,12 @@ class Base(models.AbstractModel):
         # begin with aliases (independent from company, alias_domain_id on alias wins)
         reply_to_email = {}
         if model and res_ids:
-            mail_aliases = self.env['mail.alias'].sudo().search([
+            mail_aliases = self.env['mail.alias'].sudo().search_fetch([
                 ('alias_domain_id', '!=', False),
                 ('alias_parent_model_id.model', '=', model),
                 ('alias_parent_thread_id', 'in', res_ids),
                 ('alias_name', '!=', False)
-            ])
+            ], ['alias_parent_thread_id', 'alias_full_name'])
             # take only first found alias for each thread_id, to match order (1 found -> limit=1 for each res_id)
             for alias in mail_aliases:
                 reply_to_email.setdefault(alias.alias_parent_thread_id, alias.alias_full_name)

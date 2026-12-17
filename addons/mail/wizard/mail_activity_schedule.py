@@ -336,8 +336,8 @@ class MailActivitySchedule(models.TransientModel):
         """ Return a list of valid models for a user to define an activity on. """
         functional_models = [
             model.model
-            for model in self.env['ir.model'].sudo().search(
-                ['&', ('is_mail_activity', '=', True), ('transient', '=', False)]
+            for model in self.env['ir.model'].sudo().search_fetch(
+                ['&', ('is_mail_activity', '=', True), ('transient', '=', False)], ['model']
             )
             if model.has_access('read')
         ]

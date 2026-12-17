@@ -45,7 +45,7 @@ class GoogleTranslateController(Controller):
         target_lang = GOOGLE_LANG_CODES.get(request_lang, request_lang.split("_")[0])
         domain = [("message_id", "=", message.id), ("target_lang", "=", target_lang)]
         # sudo: mail.message.translation - searching translations of a message that can be read with standard ACL
-        translation = request.env["mail.message.translation"].sudo().search(domain)
+        translation = request.env["mail.message.translation"].sudo().search_fetch(domain)
         if not translation:
             # Paid API calls: a concurrent request waits for the translation and reads it.
             request.env.cr.execute(SQL(
@@ -93,7 +93,11 @@ class GoogleTranslateController(Controller):
 
     def _detect_source_lang(self, message):
         # sudo: mail.message.translation - searching translations of a message that can be read with standard ACL
-        translation = request.env["mail.message.translation"].sudo().search([("message_id", "=", message.id)], limit=1)
+        translation = (
+            request.env["mail.message.translation"]
+            .sudo()
+            .search_fetch([("message_id", "=", message.id)], ["source_lang"], limit=1)
+        )
         if translation:
             return translation.source_lang
         response = self._post(endpoint="detect", data={"q": str(message.body)})

@@ -81,7 +81,9 @@ class MailAliasDomain(models.Model):
         if not names:
             return
 
-        similar_domains = self.env['mail.alias.domain'].search([('name', 'in', self.mapped('name'))])
+        similar_domains = self.env['mail.alias.domain'].search_fetch(
+            [('name', 'in', self.mapped('name'))]
+        )
         for tocheck in self:
             if any(similar.bounce_alias == tocheck.bounce_alias
                    for similar in similar_domains if similar != tocheck and similar.name == tocheck.name):
@@ -99,7 +101,7 @@ class MailAliasDomain(models.Model):
                 )
 
         # search on left-part only to speedup, then filter on right part
-        potential_aliases = self.env['mail.alias'].search([
+        potential_aliases = self.env['mail.alias'].search_fetch([
             ('alias_name', 'in', list(set(names))),
             ('alias_domain_id', '!=', False)
         ])
@@ -160,7 +162,7 @@ class MailAliasDomain(models.Model):
             self.env['res.company'].with_context(active_test=False).search(
                 [('alias_domain_id', '=', False)]
             ).alias_domain_id = alias_domains[0].id
-            self.env['mail.alias'].sudo().search(
+            self.env['mail.alias'].sudo().search_fetch(
                 [('alias_domain_id', '=', False)]
             ).alias_domain_id = alias_domains[0].id
 
@@ -176,7 +178,9 @@ class MailAliasDomain(models.Model):
     def _check_default_from_not_used_by_users(self):
         """Check that the default from is not used by a personal mail servers."""
         match_from_filter = self.env["ir.mail_server"]._match_from_filter
-        personal_mail_servers = self.env["ir.mail_server"].sudo().search([("owner_user_id", "!=", False)])
+        personal_mail_servers = self.env["ir.mail_server"].sudo().search_fetch(
+            [("owner_user_id", "!=", False)], ["from_filter"]
+        )
         if any(
             match_from_filter(e, server.from_filter)
             for e in self.mapped("default_from_email")
@@ -210,7 +214,7 @@ class MailAliasDomain(models.Model):
         filtered_emails = [e for e in email_list if e and 0 < e.find('@') < len(e) - 1]
         if not filtered_emails:
             return filtered_emails
-        all_domains = self.search([])
+        all_domains = self.search_fetch([])
         aliases = set(all_domains.mapped('bounce_email') +
                     all_domains.mapped('catchall_email') +
                     all_domains.mapped('default_from_email'))
@@ -228,7 +232,7 @@ class MailAliasDomain(models.Model):
 
         # search on aliases using the proposed list, as we could have a lot of aliases
         # better than returning 'all alias emails'
-        potential_aliases = self.env['mail.alias'].search([
+        potential_aliases = self.env['mail.alias'].search_fetch([
             '|',
             ('alias_full_name', 'in', filtered_emails),
             '&', ('alias_name', 'in', email_localparts_tocheck), ('alias_incoming_local', '=', True),

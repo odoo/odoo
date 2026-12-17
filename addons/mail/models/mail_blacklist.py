@@ -69,7 +69,9 @@ class MailBlacklist(models.Model):
 
     def _add(self, email, message=None):
         normalized = tools.email_normalize(email)
-        record = self.env["mail.blacklist"].with_context(active_test=False).search([('email', '=', normalized)])
+        record = self.env["mail.blacklist"].with_context(active_test=False).search_fetch(
+            [('email', '=', normalized)]
+        )
         if len(record) > 0:
             if message:
                 record._track_set_log_message(message)
@@ -85,7 +87,9 @@ class MailBlacklist(models.Model):
 
     def _remove(self, email, message=None):
         normalized = tools.email_normalize(email)
-        record = self.env["mail.blacklist"].with_context(active_test=False).search([('email', '=', normalized)])
+        record = self.env["mail.blacklist"].with_context(active_test=False).search_fetch(
+            [('email', '=', normalized)]
+        )
         if len(record) > 0:
             if message:
                 record._track_set_log_message(message)

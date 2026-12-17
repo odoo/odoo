@@ -249,7 +249,7 @@ odoo_mailgate: "|/path/to/odoo-mailgate.py --host=localhost -u %(uid)d -p PASSWO
         # Then by date ASC (oldest first), date is updated after server is processed by cron
         # This ensures that the fetchmail servers are rotated for each job run
         custom_order = "priority asc, date asc nulls first, id asc"
-        records = self.search(MAIL_SERVER_DOMAIN, order=custom_order)
+        records = self.search_fetch(MAIL_SERVER_DOMAIN, order=custom_order)
         # To ensure that all N inbox can be looped over to be checked (when empty),
         # we add a time buffer of 4*N sec, assuming an EXTREME edge-case of 2*2s latency
         # to connect and check the empty inbox.

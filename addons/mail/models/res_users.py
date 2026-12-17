@@ -158,7 +158,7 @@ class ResUsers(models.Model):
             self.outgoing_mail_server_type = 'default'
             # compute only for the current user
             self = self.filtered(lambda u: u._origin == self.env.user).with_prefetch()  # noqa: PLW0642
-        mail_servers = self.env['ir.mail_server'].sudo().search(fields.Domain.AND([
+        mail_servers = self.env['ir.mail_server'].sudo().search_fetch(fields.Domain.AND([
             [('from_filter', 'ilike', '_@_')],
             fields.Domain.OR([[
                 ('from_filter', '=', user.email_normalized),
@@ -530,8 +530,9 @@ class ResUsers(models.Model):
     @api.model
     def _get_activity_groups(self):
         search_limit = self.env['ir.config_parameter'].sudo().get_int('mail.activity.systray.limit') or 1000
-        activities = self.env["mail.activity"].search(
+        activities = self.env["mail.activity"].search_fetch(
             [("user_id", "=", self.env.uid)],
+            ["res_model", "res_id", "state", "date_deadline"],
             order='id desc', limit=search_limit,
         )
         return self._divide_activities_in_groups(activities)
@@ -620,7 +621,7 @@ class ResUsers(models.Model):
     def _gc_personal_mail_servers(self):
         """In case the user change their email, we need to delete the old personal servers."""
         self.env['ir.mail_server'].with_context(active_test=False) \
-            .search([('owner_user_id', '!=', False)]) \
+            .search_fetch([('owner_user_id', '!=', False)]) \
             .filtered(lambda s: s.owner_user_id.outgoing_mail_server_id != s or not s.active) \
             .unlink()
 
@@ -670,7 +671,7 @@ class ResUsers(models.Model):
             raise UserError(_("Wrong email address %s.", email))
 
         # Check that the user's email is not used by `mail.alias.domain` to avoid leaking the outgoing emails
-        alias_domain = self.env["mail.alias.domain"].sudo().search([])
+        alias_domain = self.env["mail.alias.domain"].sudo().search_fetch([])
         cli_default_from = tools.config.get("email_from")
         match_from_filter = self.env["ir.mail_server"]._match_from_filter
         if (

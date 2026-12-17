@@ -20,8 +20,8 @@ class MailActivityType(models.Model):
     def _get_model_selection(self):
         return [
             (model.model, model.name)
-            for model in self.env['ir.model'].sudo().search(
-                ['&', ('is_mail_thread', '=', True), ('transient', '=', False)])
+            for model in self.env['ir.model'].sudo().search_fetch(
+                ['&', ('is_mail_thread', '=', True), ('transient', '=', False)], ['model', 'name'])
         ]
 
     name = fields.Char('Name', required=True, translate=True)
@@ -83,7 +83,7 @@ class MailActivityType(models.Model):
 
     @api.constrains('res_model')
     def _check_activity_type_res_model(self):
-        self.env['mail.activity.plan.template'].search(
+        self.env['mail.activity.plan.template'].search_fetch(
             [('activity_type_id', 'in', self.ids)])._check_activity_type_res_model()
 
     @api.onchange('res_model')

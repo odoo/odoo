@@ -21,7 +21,7 @@ class WebClient(WebclientController):
     @store_handler("im_livechat.channel")
     def store_im_livechat_channel(self, store: Store):
         store.add(
-            request.env["im_livechat.channel"].search([]),
+            request.env["im_livechat.channel"].search_fetch([]),
             lambda res: (res.attr("are_you_inside", version=False), res.attr("name")),
         )
 
@@ -29,7 +29,7 @@ class WebClient(WebclientController):
     def store_im_livechat_session_data(self, store: Store, channel_id):
         if not channel_id:
             return
-        channel = request.env["discuss.channel"].search([("id", "=", channel_id)])
+        channel = request.env["discuss.channel"].search_fetch([("id", "=", channel_id)])
         store.add(channel, "_store_livechat_extra_fields")
 
     @store_handler("/im_livechat/fetch_self_expertise")
@@ -68,7 +68,7 @@ class WebClient(WebclientController):
             )
         # sudo - im_livechat.channel: allow access to live chat channel to
         # check if operators are available.
-        channel = request.env["im_livechat.channel"].sudo().search([("id", "=", params)])
+        channel = request.env["im_livechat.channel"].sudo().search_fetch([("id", "=", params)])
         if not channel:
             return
         country_id = (

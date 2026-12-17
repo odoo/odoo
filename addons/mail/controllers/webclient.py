@@ -165,7 +165,9 @@ class WebclientController(ThreadController):
     @store_handler("/mail/poll_option/votes", audience="everyone")
     def store_poll_option_votes(self, store: Store, poll_option_id):
         # sudo - mail.poll.option: validated by "_get_thread_with_access" afterwards.
-        if opt_sudo := request.env["mail.poll.option"].sudo().search([("id", "=", poll_option_id)]):
+        if opt_sudo := (
+            request.env["mail.poll.option"].sudo().search_fetch([("id", "=", poll_option_id)])
+        ):
             message = opt_sudo.poll_id.start_message_id
             if self._get_thread_with_access(message.model, message.res_id, mode="read"):
                 store.add(opt_sudo.vote_ids, "_store_vote_fields")
@@ -181,7 +183,7 @@ class WebclientController(ThreadController):
         ]
         # sudo as to not check ACL, which is far too costly
         # sudo: mail.notification - return only failures of current user as author
-        notifications = request.env["mail.notification"].sudo().search(domain, limit=100)
+        notifications = request.env["mail.notification"].sudo().search_fetch(domain, limit=100)
         found = defaultdict(list)
         for message in notifications.mail_message_id:
             found[message.model].append(message.res_id)
@@ -270,7 +272,7 @@ class WebclientController(ThreadController):
             "active_test": False,
             "allowed_company_ids": request.env.user._get_company_ids(),
         }
-        record = request.env[model].with_context(**context).search([("id", "=", id)])
+        record = request.env[model].with_context(**context).search_fetch([("id", "=", id)])
         store.add(record, "_store_avatar_card_fields")
 
     @classmethod

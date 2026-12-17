@@ -752,7 +752,9 @@ class MailThread(models.AbstractModel):
         if bounce_from := self.env.company.bounce_email:
             email_from = formataddr(('MAILER-DAEMON', bounce_from))
         if not email_from:
-            catchall_aliases = self.env['mail.alias.domain'].search([]).mapped('catchall_email')
+            catchall_aliases = self.env['mail.alias.domain'].search_fetch([]).mapped(
+                'catchall_email'
+            )
             if not any(catchall_email in message['To'] for catchall_email in catchall_aliases):
                 email_from = decode_message_header(message, 'To')
         if not email_from:
@@ -790,7 +792,9 @@ class MailThread(models.AbstractModel):
             if bounced_model and bounced_model in self.env and bounced_res_id:
                 bounced_record = self.env[bounced_model].sudo().browse(bounced_res_id).exists()
 
-            bl_models = self.env['ir.model'].sudo().search(['&', ('is_mail_blacklist', '=', True), ('model', '!=', 'mail.thread.blacklist')])
+            bl_models = self.env['ir.model'].sudo().search_fetch(
+                ['&', ('is_mail_blacklist', '=', True), ('model', '!=', 'mail.thread.blacklist')], ['model']
+            )
             for model in [bl_model for bl_model in bl_models if bl_model.model in self.env]:  # transient test mode
                 rec_bounce_w_email = self.env[model.model].sudo().search([('email_normalized', '=', bounced_email)])
                 rec_bounce_w_email._message_receive_bounce(bounced_email, bounced_partner)
@@ -935,7 +939,9 @@ class MailThread(models.AbstractModel):
         """
         normalized_from = email_normalize(message_dict['email_from'])
         if normalized_from:
-            bl_models = self.env['ir.model'].sudo().search(['&', ('is_mail_blacklist', '=', True), ('model', '!=', 'mail.thread.blacklist')])
+            bl_models = self.env['ir.model'].sudo().search_fetch(
+                ['&', ('is_mail_blacklist', '=', True), ('model', '!=', 'mail.thread.blacklist')], ['model']
+            )
             for model in [bl_model for bl_model in bl_models if bl_model.model in self.env]:  # transient test mode
                 self.env[model.model].sudo().search([('message_bounce', '>', 0), ('email_normalized', '=', normalized_from)])._message_reset_bounce(normalized_from)
 
@@ -950,7 +956,7 @@ class MailThread(models.AbstractModel):
           we also need to verify if the message come from "mailer-daemon"
         """
         # detection based on email_to
-        bounce_aliases = self.env['mail.alias.domain'].search([]).mapped('bounce_email')
+        bounce_aliases = self.env['mail.alias.domain'].search_fetch([]).mapped('bounce_email')
         email_to_list = [
             email_normalize(e) or e
             for e in email_split(message_dict['to'])
@@ -1090,7 +1096,9 @@ class MailThread(models.AbstractModel):
         if self.env.context.get("mail_catchall_aliases"):
             catchall_aliases = self.env.context["mail_catchall_aliases"]
         else:
-            catchall_aliases = self.env['mail.alias.domain'].search([]).mapped('catchall_email')
+            catchall_aliases = self.env['mail.alias.domain'].search_fetch([]).mapped(
+                'catchall_email'
+            )
 
         email_to_list = [email_normalize(e) or e for e in email_split(msg_dict['to'])]
         # check it does not directly contact catchall; either (legacy) strict aka
@@ -1143,7 +1151,9 @@ class MailThread(models.AbstractModel):
         catchall_domains_allowed = list(filter(None, self.env["ir.config_parameter"].sudo().get_str(
             "mail.catchall.domain.allowed").split(',')))
         if catchall_domains_allowed:
-            catchall_domains_allowed += self.env['mail.alias.domain'].search([]).mapped('name')
+            catchall_domains_allowed += self.env['mail.alias.domain'].search_fetch([]).mapped(
+                'name'
+            )
 
         def _filter_excluded_local_part(email):
             left, _at, domain = email.partition('@')
@@ -1216,7 +1226,7 @@ class MailThread(models.AbstractModel):
 
         if is_a_reply and reply_model:
             reply_model_id = self.env['ir.model']._get_id(reply_model)
-            dest_aliases = self.env['mail.alias'].search([
+            dest_aliases = self.env['mail.alias'].search_fetch([
                 '&',
                 ('alias_model_id', '=', reply_model_id),
                 '|',
@@ -1239,7 +1249,7 @@ class MailThread(models.AbstractModel):
 
         # 2. Handle new incoming email by checking aliases and applying their settings
         # prefetch catchall aliases as they are used several times
-        all_aliases = self.env['mail.alias.domain'].search([])
+        all_aliases = self.env['mail.alias.domain'].search_fetch([])
         self = self.with_context(mail_catchall_aliases=all_aliases.mapped('catchall_email'))
         if rcpt_tos_list:
             # no route found for a matching reference (or reply), so parent is invalid
@@ -1268,7 +1278,7 @@ class MailThread(models.AbstractModel):
                     reply_to=recipient_company.email)
                 return []
 
-            dest_aliases = self.env['mail.alias'].search([
+            dest_aliases = self.env['mail.alias'].search_fetch([
                 '|',
                 ('alias_full_name', 'in', rcpt_tos_valid_list),
                 '&', ('alias_name', 'in', rcpt_tos_valid_localparts), ('alias_incoming_local', '=', True),
@@ -1773,7 +1783,9 @@ class MailThread(models.AbstractModel):
             if final_recipient_data and ";" in final_recipient_data:
                 bounced_email = email_normalize(final_recipient_data.split(';', 1)[1].strip())
             if bounced_email:
-                bounced_partner = self.env['res.partner'].sudo().search([('email_normalized', '=', bounced_email)])
+                bounced_partner = self.env['res.partner'].sudo().search_fetch(
+                    [('email_normalized', '=', bounced_email)]
+                )
 
         bounced_msg_ids = False
         bounced_message = self.env['mail.message'].sudo()
@@ -3140,7 +3152,7 @@ class MailThread(models.AbstractModel):
         if self._mail_flat_thread and not current_ancestor:
             # parent_message searched in sudo for performance, only used for id.
             # Note that with sudo we will match message with internal subtypes.
-            current_ancestor = MailMessage_sudo.search(
+            current_ancestor = MailMessage_sudo.search_fetch(
                 [('res_id', '=', self.id), ('model', '=', self._name), ('message_type', '!=', 'user_notification')],
                 order='date desc, id desc',
                 limit=200,  # arbitrary, but sometimes loops / spam may creater a long history
@@ -3513,7 +3525,7 @@ class MailThread(models.AbstractModel):
                 lambda: (
                     self.env["mail.followers"]
                     .sudo()
-                    .search(
+                    .search_fetch(
                         [
                             ("res_model", "=", message.model),
                             ("res_id", "=", message.res_id),
@@ -3981,7 +3993,7 @@ class MailThread(models.AbstractModel):
         message_sudo = message.sudo()
         ancestors = self.env['mail.message'].sudo()
         if message_sudo.model and message_sudo.res_id:
-            ancestors = ancestors.search(
+            ancestors = ancestors.search_fetch(
                 [
                     ('model', '=', message_sudo.model), ('res_id', '=', message_sudo.res_id),
                     ('id', '!=', message_sudo.id),
@@ -4308,10 +4320,10 @@ class MailThread(models.AbstractModel):
         if kwargs.pop('skip_existing', False):
             pids = [r['id'] for r in recipients_data if r['id']]
             if pids:
-                existing_notifications = self.env['mail.notification'].sudo().search([
+                existing_notifications = self.env['mail.notification'].sudo().search_fetch([
                     ('res_partner_id', 'in', pids),
                     ('mail_message_id', 'in', message.ids)
-                ])
+                ], ['res_partner_id'])
                 recipients_data = [
                     r for r in recipients_data
                     if r['id'] not in existing_notifications.res_partner_id.ids
@@ -5243,7 +5255,7 @@ class MailThread(models.AbstractModel):
 
     def _get_mail_thread_data_attachments(self):
         self.ensure_one()
-        res = self.env['ir.attachment'].search([('res_id', '=', self.id), ('res_model', '=', self._name)], order='id desc')
+        res = self.env['ir.attachment'].search_fetch([('res_id', '=', self.id), ('res_model', '=', self._name)], order='id desc')
         if 'original_id' in self.env['ir.attachment']._fields:
             # If the image is SVG: We take the png version if exist otherwise we take the svg
             # If the image is not SVG: We take the original one if exist otherwise we take it

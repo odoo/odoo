@@ -37,7 +37,7 @@ class TestPartner(MailCommon):
     @contextmanager
     def mockPartnerCalls(self):
         _original_create = ResPartner.create
-        _original_search = ResPartner.search
+        _original_search = ResPartner.search_fetch
         self._new_partners = self.env['res.partner']
 
         def _res_partner_create(model, *args, **kwargs):
@@ -47,7 +47,7 @@ class TestPartner(MailCommon):
 
         with patch.object(ResPartner, 'create',
                           autospec=True, side_effect=_res_partner_create) as mock_partner_create, \
-             patch.object(ResPartner, 'search',
+             patch.object(ResPartner, 'search_fetch',
                           autospec=True, side_effect=_original_search) as mock_partner_search:
             self._mock_partner_create = mock_partner_create
             self._mock_partner_search = mock_partner_search
