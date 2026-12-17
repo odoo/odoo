@@ -12,7 +12,7 @@
                              if survey.session_question_id and survey.session_question_id.background_image_url
                              else ('background-image: url(' + survey.background_image_url + ');')
                              if survey.background_image_url
-                             else 'background-image: url(\'/survey/static/src/img/survey_background_sample.svg\')')"/>
+                             else 'background-image: url(\'/survey/static/src/img/survey_background_light.svg\')')"/>
             <attribute name="t-att-class" add="'o_survey_background'"/>
         </xpath>
         <xpath expr="//head/t[@t-call-assets][last()]" position="after">
@@ -30,39 +30,34 @@
 
     <template id="user_input_session_open" name="Survey: Open Session">
         <t t-call="survey.user_input_session">
-            <div class="o_survey_session_open o_survey_session_manage position-absolute bottom-0 start-0 end-0 d-flex flex-column justify-content-between gap-md-4 mb-md-3 mx-md-4 text-white"
+            <div class="o_survey_session_open o_survey_session_manage d-flex flex-column align-items-center justify-content-center min-vh-100 p-3"
                 t-att-data-survey-access-token="survey.access_token"
                 t-att-data-survey-id="survey.id"
                 t-att-data-is-start-screen="True">
-
-                <div class="o_survey_session_open_header d-flex flex-column flex-md-row flex-grow-1 flex-md-grow-0 justify-content-between gap-4 p-5 rounded-3 bg-black-50">
-                    <div class="o_survey_session_open_title flex-basis-50">
-                        <h1 t-field="survey.title"/>
-                        <div class="o_survey_session_open_description fs-5 overflow-auto">
-                            <p t-field="survey.description"/>
-                        </div>
+                <div class="o_survey_session_open_card d-flex flex-column gap-4 w-100 p-4 p-md-5 bg-body border rounded-4">
+                    <div class="text-center">
+                        <h1 class="display-5 mb-2" t-field="survey.title"/>
+                        <div class="o_survey_session_open_description fs-5 text-muted overflow-auto" t-field="survey.description"/>
                     </div>
-                    <div class="d-flex flex-column flex-lg-row gap-4">
-                        <div class="o_survey_session_open_counter d-flex flex-column justify-content-center p-4 rounded-3 bg-black-50 text-center">
-                            <span class="o_survey_session_attendees_count" t-out="survey.session_answer_count"/>
-                            <p>Waiting for attendees...</p>
-                        </div>
-                        <div class="o_survey_session_qrcode align-self-center ratio ratio-1x1 rounded-3 order-first order-lg-last">
+                    <div class="d-flex flex-column flex-md-row align-items-center justify-content-center gap-4">
+                        <div class="o_survey_session_qrcode flex-shrink-0 p-2 bg-white rounded-3">
                             <!-- the value 725 makes the qrcode renders nicely for text from 18 to 53 characters. -->
-                            <img t-att-src="'/report/barcode/QR/%s?width=725&amp;height=725' % quote_plus(survey.session_link)"/>
+                            <img class="img-fluid" t-att-src="'/report/barcode/QR/%s?width=725&amp;height=725' % quote_plus(survey.session_link)"/>
+                        </div>
+                        <div class="d-flex flex-column align-items-center align-items-md-start gap-3 text-center text-md-start">
+                            <div>
+                                <h2 class="h4 mb-1">Waiting for participants to join</h2>
+                                <div class="fs-5 text-muted">
+                                    <span class="o_survey_session_attendees_count" t-out="survey.session_answer_count"/> participants
+                                </div>
+                            </div>
+                            <a role="button" href="#" class="o_survey_session_navigation_next btn btn-lg btn-primary">Start now</a>
+                            <div class="o_survey_session_copy d-flex align-items-center gap-2 cursor-pointer text-break">
+                                <a class="o_survey_session_copy_url" href="#" t-out="survey.session_link" aria-label="Copy session link"/>
+                                <i class="oi" data-icon="content_copy" aria-hidden="true"/>
+                            </div>
                         </div>
                     </div>
-                </div>
-
-                <div class="o_survey_session_open_link d-flex flex-column flex-md-row align-items-center gap-3 gap-md-0 justify-content-between px-5 py-4 rounded-3 bg-black-50">
-                    <div class="fs-5 o_survey_session_copy cursor-pointer">
-                        <a class="o_survey_session_copy_url text-white" href="#" t-out="survey.session_link" aria-label="Copy session link"/>
-                        <i class="oi ms-2" data-icon="content_copy" aria-hidden="true"/>
-                    </div>
-                    <a role="button" class="o_survey_session_navigation_next btn btn-lg btn-fill-light w-100 w-md-auto">
-                        <span class="o_survey_session_navigation_next_label">Start</span>
-                        <i class="oi" data-icon="chevron_forward" aria-hidden="true"/>
-                    </a>
                 </div>
             </div>
         </t>
@@ -125,19 +120,7 @@
                     </span>
                 </div>
             </div>
-            <a role="button"
-                href="#"
-                class="oi o_survey_session_navigation o_survey_session_navigation_previous position-absolute start-0 ms-3 rounded p-3 bg-black-50 text-white z-3"
-                data-icon="chevron_backward"
-                aria-label="Previous Question"/>
-            <a role="button"
-                href="#"
-                class="o_survey_session_navigation o_survey_session_navigation_next position-absolute end-0 me-3 rounded p-3 bg-black-50 text-white z-3"
-                aria-label="Next Question">
-                <span class="o_survey_session_navigation_next_label me-2 d-none d-md-inline" aria-hidden="true"/>
-                <i class="fw-bold oi" data-icon="chevron_forward" aria-hidden="true"/>
-            </a>
-            <div class="o_survey_session_manage_container d-flex flex-column p-5 bg-black-50 rounded">
+            <div class="o_survey_session_manage_container my-auto d-flex flex-column p-5 bg-black-50 rounded">
                 <div class="o_survey_session_description_done d-none o_container_small">
                     <h1 class="fs-2">Thank you!</h1>
                     <div t-field="survey.description_done"/>
@@ -184,6 +167,17 @@
                     </div>
                     <div class="o_survey_session_leaderboard_container mt-5 scrollbar-width-none"/>
                 </div>
+            </div>
+            <div class="o_survey_session_navigation_bar position-sticky bottom-0 z-3 d-flex justify-content-center gap-2 py-3">
+                <a role="button" href="#" class="o_survey_session_navigation_previous btn btn-primary">
+                    <i class="oi me-1" data-icon="chevron_backward" aria-hidden="true"/> Previous
+                </a>
+                <a role="button" href="#" class="o_survey_session_navigation_next btn btn-primary">
+                    <span class="o_survey_session_navigation_next_label"/>
+                </a>
+                <a role="button" href="#" class="o_survey_session_navigation_skip btn btn-primary">
+                    Next <i class="oi ms-1" data-icon="chevron_forward" aria-hidden="true"/>
+                </a>
             </div>
         </div>
     </template>

@@ -12,18 +12,26 @@
                 <field name="session_available" invisible="1"/> <!-- drives invisible of the action_start_session button, is_time_limited and 2 more -->
                 <header>
                     <button name="action_send_survey" string="Share" type="object" class="btn-primary" invisible="not active"/>
-                    <button name="action_result_survey" string="See results" type="object" class="btn-primary"
-                      invisible="answer_done_count &lt;= 0"/>
-                    <button name="action_start_session" string="Create Live Session" type="object" class="d-none d-sm-block"
+                    <widget name="survey_results_dropdown" string="See results" invisible="answer_done_count &lt;= 0"/>
+                    <button name="action_start_session" string="Start Live Session" type="object" class="d-none d-sm-block"
                         invisible="session_state or not active or not session_available"/>
-                    <button name="action_open_session_manager" string="Open Session Manager" type="object" class="d-none d-sm-block"
-                        invisible="not session_state" />
-                    <button name="action_end_session" string="Close Live Session" type="object" class="d-none d-sm-block"
-                        invisible="session_state not in ['ready', 'in_progress']" />
-                    <button name="action_test_survey" string="Test" type="object" invisible="not active or not question_ids"/>
-                    <button name="action_unarchive" string="Reopen" class="btn-primary" type="object" invisible="active"/>
-                    <button name="action_archive" string="Close" type="object" invisible="not active"/>
+                    <button name="action_test_survey" string="Preview" type="object" invisible="not active or not question_ids"/>
                 </header>
+                <div class="alert alert-info d-flex gap-3 rounded-3" role="status" invisible="session_state not in ['ready', 'in_progress']">
+                    <i class="oi oi-lg" data-icon="tv" title="Live session"/>
+                    <div class="d-flex flex-column gap-2">
+                        <strong invisible="session_state != 'in_progress'">Live session ongoing</strong>
+                        <strong invisible="session_state != 'ready'">Live session ready to start</strong>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button name="action_open_session_manager" string="Session manager"
+                                type="object" class="btn btn-secondary d-none d-sm-inline-block"/>
+                            <button name="action_end_session" string="End session"
+                                type="object" class="btn btn-secondary"/>
+                            <field name="session_link" widget="CopyClipboardButton" string="Share link"
+                                options="{'btn_class': 'secondary'}"/>
+                        </div>
+                    </div>
+                </div>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_survey_user_input"
@@ -104,7 +112,9 @@
                                     <field name="triggering_question_ids" column_invisible="True"/> <!-- read by the survey question trigger widget of the question list -->
                                     <field name="triggering_answer_ids" column_invisible="True" widget="many2many_tags"/> <!-- widget to fetch display_name -->
                                     <widget name="survey_question_trigger" width="30px"/>
-                                    <button name="copy" type="object" icon="content_copy" title="Duplicate Question"/>
+                                    <!-- copy buttons -->
+                                    <button name="action_duplicate" type="object" icon="content_copy" title="Duplicate Question" invisible="is_page"/>
+                                    <button name="action_duplicate" type="object" icon="content_copy" title="Duplicate Section" invisible="not is_page"/>
                                     <control>
                                         <create name="add_question_control" string="Add a question"/>
                                         <create name="add_section_control" string="Add a section" context="{'default_is_page': True, 'default_questions_selection': 'all'}"/>
@@ -372,10 +382,10 @@
                                     <i class="oi oi-filled" data-icon="share" role="img" title="Share"/>
                                 </button>
                                 <button name="action_test_survey"
-                                        string="Test" type="object"
+                                        string="Preview" type="object"
                                         class="btn btn-secondary text-nowrap"
                                         invisible="not active">
-                                    Test
+                                    Preview
                                 </button>
                                 <button name="action_result_survey"
                                         string="See results" type="object"
@@ -393,7 +403,7 @@
                                         string="End Live Session" type="object"
                                         class="btn btn-secondary text-nowrap"
                                         invisible="session_state not in ['ready', 'in_progress'] or not active">
-                                    End Live Session
+                                    <i class="oi oi-filled text-danger me-1" data-icon="stop_circle"/> End Live Session
                                 </button>
                             </div>
                             <field t-if="!selection_mode" name="activity_ids" widget="kanban_activity"/>

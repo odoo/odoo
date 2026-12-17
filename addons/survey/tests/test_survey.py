@@ -640,6 +640,33 @@ class TestSurveyInternals(common.TestSurveyCommon, MailCase):
         self.assertFalse(bool(get_question_by_title(cloned_survey, 'Q2').triggering_answer_ids))
 
     @users('survey_manager')
+    def test_duplicate_section(self):
+        """ Duplicating a section copies it with all its questions at the end of
+        the survey; conditions inside the section use the copied answers. """
+        q_1 = self._add_question(
+            self.page_0, 'Q1', 'simple_choice', survey_id=self.survey.id,
+            labels=[{'value': 'Yes'}, {'value': 'No'}])
+        q_2 = self._add_question(
+            self.page_0, 'Q2', 'char_box', survey_id=self.survey.id,
+            triggering_answer_ids=q_1.suggested_answer_ids[0].ids)
+        original_questions = self.page_0.question_ids
+        self.page_0.action_duplicate()
+
+        new_page = self.survey.page_ids - self.page_0
+        self.assertEqual(new_page.title, self.page_0.title)
+        self.assertEqual(new_page.question_ids.mapped('title'), original_questions.mapped('title'),
+                        "The copied section contains a copy of each question, in the same order")
+        self.assertEqual(self.page_0.question_ids, original_questions,
+                        "The original section keeps its questions")
+
+        new_q_1 = new_page.question_ids.filtered(lambda q: q.title == 'Q1')
+        new_q_2 = new_page.question_ids.filtered(lambda q: q.title == 'Q2')
+        self.assertEqual(new_q_2.triggering_answer_ids, new_q_1.suggested_answer_ids[0],
+                        "The copied condition uses the copied answer")
+        self.assertEqual(q_2.triggering_answer_ids, q_1.suggested_answer_ids[0],
+                        "The original condition is unchanged")
+
+    @users('survey_manager')
     def test_matrix_rows_display_name(self):
         """Check that matrix rows' display name is not changed."""
         # A case's shape is: (question title, row value, expected row display names)
