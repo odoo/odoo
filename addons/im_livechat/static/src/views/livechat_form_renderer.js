@@ -1,9 +1,10 @@
 import { Discuss } from "@mail/core/public_web/discuss_app/discuss_app";
 
-import { asyncComputed, computed, proxy, useOnChange } from "@odoo/owl";
+import { asyncComputed, computed, proxy, useOnChange, usePlugin } from "@odoo/owl";
 
 import { useService } from "@web/core/utils/hooks";
 import { FormRenderer } from "@web/views/form/form_renderer";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 export class LivechatSessionFormRenderer extends FormRenderer {
     static template = "im_livechat.LivechatDiscuss";
@@ -14,6 +15,7 @@ export class LivechatSessionFormRenderer extends FormRenderer {
 
     setup() {
         super.setup();
+        this.action = usePlugin(ActionPlugin);
         this.store = proxy(useService("mail.store"));
         this.channelAsync = asyncComputed(() =>
             this.store["discuss.channel"].getOrFetch(this.props.record.resId)
@@ -33,7 +35,7 @@ export class LivechatSessionFormRenderer extends FormRenderer {
     }
 
     redirectToSessions() {
-        this.env.services.action.doAction("im_livechat.discuss_channel_action", {
+        this.action.doAction("im_livechat.discuss_channel_action", {
             clearBreadcrumbs: true,
         });
     }

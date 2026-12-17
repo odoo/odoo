@@ -455,6 +455,8 @@ describe("pos_store.js", () => {
             await store.syncAllOrders({ orders: [order] });
             expect(order.isDirty()).toBe(true);
 
+            // Let the heartbeat sent on the lost request end before its 10s timeout aborts it
+            await advanceTime(1000);
             await advanceTime(10000);
             await advanceTime(1000);
 
