@@ -119,14 +119,12 @@
         }
     }
     table.o_main_table{
-        tr {
-            &.o_line_section td {
-                background-color: color-mix(in srgb, var(--gray-300) 50%, transparent);
-            }
-    
-            th {
-                font-weight: bolder;
-            }
+        tr.o_line_section td {
+            background-color: color-mix(in srgb, var(--gray-300) 50%, transparent);
+        }
+
+        tr th {
+            font-weight: bolder;
         }
     }
     div#total {
