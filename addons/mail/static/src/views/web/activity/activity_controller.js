@@ -4,7 +4,7 @@ import { Component, proxy, t, usePlugin, useProps } from "@odoo/owl";
 
 import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { useService } from "@web/core/utils/hooks";
-import { useModel } from "@web/model/model";
+import { useModelWithSampleData } from "@web/model/model";
 import { extractFieldsFromArchInfo } from "@web/model/relational_model/utils";
 import { CogMenu } from "@web/search/cog_menu/cog_menu";
 import { Layout } from "@web/search/layout";
@@ -27,7 +27,9 @@ export class ActivityController extends Component {
 
     setup() {
         this.archInfo = this.props.archInfo;
-        this.model = proxy(useModel(this.props.Model, this.modelParams));
+        this.model = proxy(
+            useModelWithSampleData(this.props.Model, this.modelParams, this.modelOptions)
+        );
 
         this.dialog = usePlugin(DialogPlugin);
         this.action = usePlugin(ActionPlugin);
@@ -54,6 +56,15 @@ export class ActivityController extends Component {
                 updateTotal: hasLimitedCount ? () => this.model.root.fetchCount() : undefined,
             };
         });
+    }
+
+    get modelOptions() {
+        return {
+            lazy:
+                !this.env.config.isReloadingController &&
+                !this.env.inDialog &&
+                !!this.props.display?.controlPanel,
+        };
     }
 
     get modelParams() {
