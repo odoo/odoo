@@ -6,10 +6,12 @@ import { onMounted, onWillUnmount, signal, usePlugin } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { getContrastRatio } from "@web/core/utils/colors";
 import { formatRatios, getCSSColor, isLargeText } from "./contrast";
+import { ThemeAccessibilityWarning } from "./theme_accessibility_warning";
 import { ThemeColorsPreviewDialog } from "./theme_colors_preview_dialog";
 
 export class ThemeColorsOption extends BaseOptionComponent {
     static template = "website.ThemeColorsOption";
+    static components = { ThemeAccessibilityWarning };
     static dependencies = ["builderActions", "themeTab"];
     isThemeColorsPreviewOpen = signal(false);
 
@@ -108,10 +110,14 @@ export class ThemeColorsOption extends BaseOptionComponent {
                 const threshold = isLarge ? 3 : 4.5;
                 const ratio = color && getContrastRatio(color, background);
                 if (color && ratio < threshold) {
-                    preset.headingWarnings[level] = _t(
-                        "Low contrast between this heading color and the background of the preset: %(actualRatio)s (minimum %(thresholdRatio)s)",
-                        formatRatios(ratio, threshold)
-                    );
+                    preset.headingWarnings[level] = {
+                        description: _t("H%(level)s blends into the preset background.", { level }),
+                        value: _t(
+                            "Contrast: %(actualRatio)s (minimum %(thresholdRatio)s)",
+                            formatRatios(ratio, threshold)
+                        ),
+                        fix: _t("Change the H%(level)s color or the background.", { level }),
+                    };
                 }
             }
 

@@ -129,10 +129,7 @@
                                                     enabledTabs="['solid', 'custom']"/>
                                             </BuilderRow>
                                             <BuilderRow label.translate="Headings">
-                                                <span t-if="Object.keys(preset.headingWarnings).length"
-                                                    class="o_hb_headings_contrast_warning oi text-warning" data-icon="warning" role="img"
-                                                    title="Some heading colors lack contrast with the background of the preset"
-                                                    aria-label="Some heading colors lack contrast with the background of the preset"/>
+                                                <t t-set-slot="labelSuffix"><ThemeAccessibilityWarning issues="Object.values(preset.headingWarnings)"/></t>
                                                 <BuilderColorPicker
                                                     action="'customizeWebsiteColor'"
                                                     actionParam="`o-cc${preset.id}-headings`"
@@ -140,10 +137,7 @@
                                                 <t t-set-slot="collapse">
                                                     <t t-foreach="[2, 3, 4, 5, 6]" t-as="j" t-key="j">
                                                         <BuilderRow label="`Headings ${j}`">
-                                                            <span t-if="preset.headingWarnings[j]"
-                                                                class="o_hb_headings_contrast_warning oi text-warning" data-icon="warning" role="img"
-                                                                t-att-title="preset.headingWarnings[j]"
-                                                                t-att-aria-label="preset.headingWarnings[j]"/>
+                                                            <t t-set-slot="labelSuffix"><ThemeAccessibilityWarning issues="preset.headingWarnings[j] ? [preset.headingWarnings[j]] : []"/></t>
                                                             <BuilderColorPicker
                                                                 action="'customizeWebsiteColor'"
                                                                 actionParam="`o-cc${preset.id}-h${j}`"

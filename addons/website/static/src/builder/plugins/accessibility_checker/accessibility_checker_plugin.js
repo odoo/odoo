@@ -7,12 +7,11 @@ import { convertCSSColorToRgba } from "@web/core/utils/colors";
 import { debounce, throttleForAnimation } from "@web/core/utils/timing";
 import { getOwnTextNodes, measureTextContrasts } from "../theme/contrast";
 import { checkContrasts, formatIssues } from "../theme/contrast_checks";
+import { MIN_TARGET_SIZE } from "../theme/theme_accessibility_warning";
 import { AccessibilityCheckerDialog } from "./accessibility_checker_dialog";
 
 // The elements to click whose size depends on the theme.
 const TARGET_SELECTOR = ".btn, .form-control, .form-select";
-// WCAG 2.5.8 Target Size (Minimum), in px.
-const MIN_TARGET_SIZE = 24;
 
 export class AccessibilityCheckerPlugin extends Plugin {
     static id = "accessibilityChecker";

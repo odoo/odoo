@@ -1,4 +1,5 @@
 import { expect, test } from "@odoo/hoot";
+import { queryAllTexts } from "@odoo/hoot-dom";
 import {
     defineWebsiteModels,
     setupWebsiteBuilder,
@@ -36,16 +37,18 @@ test("theme colors flag the headings lacking contrast with their preset", async 
     await contains(".o_hb_snippets_tabs button[data-name=theme]").click();
     await contains(".o_hb_tab_content .o_hb_theme_color_slider_btn").click();
     await contains(".o_theme_tab .o_cc_preview_wrapper:first").click();
-    expect("[data-label='Headings'] .o_hb_headings_contrast_warning").toHaveCount(1);
+    expect("[data-label='Headings'] .o_hb_accessibility_warning").toHaveCount(1);
 
     await contains("[data-label='Headings'] .o_hb_collapse_toggler").click();
     // #cccccc on white is 1.6:1. #949494 is 3:1: enough for bold text from
     // 18.66px only.
-    expect(".o_hb_headings_contrast_warning").toHaveCount(3);
-    expect("[data-label='Headings 4'] .o_hb_headings_contrast_warning").toHaveCount(0);
-    expect("[data-label='Headings 5'] .o_hb_headings_contrast_warning").toHaveCount(1);
-    expect("[data-label='Headings 3'] .o_hb_headings_contrast_warning").toHaveAttribute(
-        "title",
-        "Low contrast between this heading color and the background of the preset: 1.6:1 (minimum 4.5:1)"
-    );
+    expect("[data-label^=Headings] .o_hb_accessibility_warning").toHaveCount(3);
+    expect("[data-label='Headings 4'] .o_hb_accessibility_warning").toHaveCount(0);
+    expect("[data-label='Headings 5'] .o_hb_accessibility_warning").toHaveCount(1);
+    await contains("[data-label='Headings 3'] .o_hb_accessibility_warning").click();
+    expect(queryAllTexts(".o_popover .o_website_accessibility_issue > *")).toEqual([
+        "H3 blends into the preset background.",
+        "Contrast: 1.6:1 (minimum 4.5:1)",
+        "Change the H3 color or the background.",
+    ]);
 });
