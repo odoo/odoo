@@ -561,11 +561,11 @@ class ProductTemplate(models.Model):
         res = super().copy(default=default)
         # Since we don't copy the product template attribute values, we need to match the extra prices.
         for ptal, copied_ptal in zip(self.attribute_line_ids, res.attribute_line_ids):
-            for ptav, copied_ptav in zip(ptal.product_template_value_ids, copied_ptal.product_template_value_ids):
+            copied_ptav_by_value = copied_ptal.product_template_value_ids.grouped('product_attribute_value_id')
+            for ptav in ptal.product_template_value_ids:
                 if not ptav.price_extra:
                     continue
-                # security check
-                if ptav.attribute_id == copied_ptav.attribute_id and ptav.product_attribute_value_id == copied_ptav.product_attribute_value_id:
+                if copied_ptav := copied_ptav_by_value.get(ptav.product_attribute_value_id):
                     copied_ptav.price_extra = ptav.price_extra
         return res
 
