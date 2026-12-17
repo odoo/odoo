@@ -304,6 +304,8 @@ class PaymentPortal(payment_portal.PaymentPortal):
         except AccessError:
             raise ValidationError(_("The access token is invalid."))
 
+        self._validate_order_for_portal_payment(order_sudo)
+
         kwargs.update({
             'reference_prefix': None,  # Allow the reference to be computed based on the order
             'partner_id': order_sudo.partner_invoice_id.id,
@@ -315,6 +317,10 @@ class PaymentPortal(payment_portal.PaymentPortal):
         )
 
         return tx_sudo._get_processing_values()
+
+    def _validate_order_for_portal_payment(self, order_sudo):
+        """Hook for checking that the order can be paid from the customer portal."""
+        return
 
     # Payment overrides
 
@@ -354,6 +360,16 @@ class PaymentPortal(payment_portal.PaymentPortal):
                 'sale_order_id': sale_order_id,
             })
         return super().payment_pay(*args, amount=amount, access_token=access_token, **kwargs)
+
+    @http.route()
+    def payment_transaction(self, *args, sale_order_id=None, **kwargs):
+        """ Override of `payment` to check that the order can be paid. """
+        sale_order_id = self._cast_as_int(sale_order_id)
+        if sale_order_id:
+            order_sudo = request.env['sale.order'].sudo().browse(sale_order_id).exists()
+            if order_sudo:
+                self._validate_order_for_portal_payment(order_sudo)
+        return super().payment_transaction(*args, sale_order_id=sale_order_id, **kwargs)
 
     def _get_custom_rendering_context_values(self, sale_order_id=None, **kwargs):
         """ Override of payment to add the sale order id in the custom rendering context values.
