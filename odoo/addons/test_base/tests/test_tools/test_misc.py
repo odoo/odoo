@@ -563,6 +563,25 @@ class TestFormatLang(TransactionCase):
         self.assertEqual(comma_lang.format(f'%.{1}f', 1200.50, grouping=True), '1 200,5')
         self.assertEqual(comma_lang.format(f'%.{1}f', 1200.50, grouping=False), '1200,5')
 
+    def test_format_numbering(self):
+        arab_lang = self.env['res.lang'].create({
+            'name': 'Arabic Test',
+            'code': 'ar_TS',
+            'iso_code': 'ar_TS',
+            'thousands_sep': ',',
+            'decimal_point': '.',
+            'grouping': '[3,0]',
+            'numbering': 'arab',
+            'active': True,
+        })
+        self.assertEqual(arab_lang.format('%.2f', 1234.5, grouping=True), '١,٢٣٤.٥٠')
+        self.assertEqual(arab_lang.format('%.2f', 1234.5, grouping=False), '١٢٣٤.٥٠')
+        self.assertEqual(arab_lang.format('%d', -1234, grouping=True), '-١,٢٣٤')
+
+        env_ar = self.env(context={'lang': 'ar_TS'})
+        self.assertEqual(misc.formatLang(env_ar, 1234.5), '١,٢٣٤.٥٠')
+        self.assertEqual(misc.formatLang(env_ar, 1000000.0, rounding_unit='millions'), '١M')
+
 
 @tagged('at_install', '-post_install')
 class TestUrlValidate(BaseCase):
@@ -864,6 +883,22 @@ class TestFormatAmountFunction(TransactionCase):
         self.currency_object_format_amount.position = "after"
         self.assert_format_amount(10000, "10#000%sfA" % "\N{NO-BREAK SPACE}", False, "GFL")
 
+    def test_format_amount_numbering(self):
+        self.env['res.lang'].create({
+            'name': 'Arabic Test',
+            'code': 'ar_FA',
+            'iso_code': 'ar_FA',
+            'thousands_sep': ',',
+            'decimal_point': '.',
+            'grouping': '[3,0]',
+            'numbering': 'arab',
+            'active': True,
+        })
+        self.assert_format_amount(1.00, "fA\N{NO-BREAK SPACE}١.٠٠", True, "ar_FA")
+        self.assert_format_amount(1.00, "fA\N{NO-BREAK SPACE}١", False, "ar_FA")
+        self.assert_format_amount(1.50, "fA\N{NO-BREAK SPACE}١.٥", False, "ar_FA")
+        self.assert_format_amount(1000.00, "fA\N{NO-BREAK SPACE}١,٠٠٠", False, "ar_FA")
+
 
 @tagged('at_install', '-post_install')
 class TestHumanSize(BaseCase):
@@ -882,3 +917,20 @@ class TestHumanSize(BaseCase):
         for size, expected in cases:
             with self.subTest(size=size):
                 self.assertEqual(misc.human_size(size), expected)
+
+
+@tagged('at_install', '-post_install')
+class TestLocalizeNormalize(BaseCase):
+    def test_localize_and_normalize_digits(self):
+        self.assertEqual(misc.localize_digits('1,234.50', 'latn'), '1,234.50')
+        self.assertEqual(misc.localize_digits('1,234.50', None), '1,234.50')
+        self.assertEqual(misc.normalize_digits('1,234.50', 'latn'), '1,234.50')
+
+        self.assertEqual(misc.localize_digits('-1,234.50 $', 'arab'), '-١,٢٣٤.٥٠ $')
+        self.assertEqual(misc.localize_digits('1234', 'beng'), '১২৩৪')
+        self.assertEqual(misc.localize_digits('1234', 'guru'), '੧੨੩੪')
+        self.assertEqual(misc.localize_digits('1234', 'tamldec'), '௧௨௩௪')
+        self.assertEqual(misc.localize_digits('1234', 'tibt'), '༡༢༣༤')
+
+        self.assertEqual(misc.normalize_digits('-١,٢٣٤.٥٠ $', 'arab'), '-1,234.50 $')
+        self.assertEqual(misc.normalize_digits('12 ١٢', 'arab'), '12 12')

@@ -13,7 +13,7 @@ from odoo import api, fields, models, tools
 from odoo.tools import BinaryBytes, BinaryValue, posix_to_ldml, float_is_zero, float_utils, format_date, format_duration
 from odoo.tools.image import binary_to_image, image_data_uri
 from odoo.tools.mail import safe_attrs
-from odoo.tools.misc import get_lang, babel_locale_parse
+from odoo.tools.misc import get_lang, babel_locale_parse, localize_digits
 from odoo.tools.translate import _, LazyTranslate
 
 _lt = LazyTranslate(__name__)
@@ -200,7 +200,8 @@ class IrQwebFieldInteger(models.AbstractModel):
     @api.model
     def value_to_html(self, value, options):
         if options.get('format_decimalized_number'):
-            return tools.misc.format_decimalized_number(value, options.get('precision_digits', 1))
+            formatted = tools.misc.format_decimalized_number(value, options.get('precision_digits', 1))
+            return localize_digits(formatted, self.user_lang().numbering)
         return self.user_lang().format('%d', value, grouping=True).replace(r'-', '-\N{ZERO WIDTH NO-BREAK SPACE}')
 
 
@@ -272,7 +273,8 @@ class IrQwebFieldDate(models.AbstractModel):
 
     @api.model
     def value_to_html(self, value, options):
-        return format_date(self.env, value, date_format=options.get('format'))
+        formatted = format_date(self.env, value, date_format=options.get('format'))
+        return localize_digits(formatted, self.user_lang().numbering)
 
 
 class IrQwebFieldDatetime(models.AbstractModel):
@@ -326,11 +328,13 @@ class IrQwebFieldDatetime(models.AbstractModel):
             pattern = pattern.replace(":ss", "").replace(":s", "")
 
         if options.get('time_only'):
-            return babel.dates.format_time(value, format=pattern, tzinfo=tzinfo, locale=locale)
+            formatted = babel.dates.format_time(value, format=pattern, tzinfo=tzinfo, locale=locale)
         elif options.get('date_only'):
-            return babel.dates.format_date(value, format=pattern, locale=locale)
+            formatted = babel.dates.format_date(value, format=pattern, locale=locale)
         else:
-            return babel.dates.format_datetime(value, format=pattern, tzinfo=tzinfo, locale=locale)
+            formatted = babel.dates.format_datetime(value, format=pattern, tzinfo=tzinfo, locale=locale)
+
+        return localize_digits(formatted, lang.numbering)
 
 
 class IrQwebFieldText(models.AbstractModel):
@@ -623,7 +627,7 @@ class IrQwebFieldFloat_Time(models.AbstractModel):
 
     @api.model
     def value_to_html(self, value, options):
-        return format_duration(value)
+        return localize_digits(format_duration(value), self.user_lang().numbering)
 
 
 class IrQwebFieldTime(models.AbstractModel):
@@ -646,10 +650,12 @@ class IrQwebFieldTime(models.AbstractModel):
             raise ValueError(_("The hour must be between 0 and 23"))
         t = time(hour=hours, minute=minutes)
 
-        locale = babel_locale_parse(self.user_lang().code)
+        lang = self.user_lang()
+        locale = babel_locale_parse(lang.code)
         pattern = options.get('format', 'short')
 
-        return babel.dates.format_time(t, format=pattern, tzinfo=None, locale=locale)
+        formatted = babel.dates.format_time(t, format=pattern, tzinfo=None, locale=locale)
+        return localize_digits(formatted, lang.numbering)
 
 
 class IrQwebFieldDuration(models.AbstractModel):
@@ -702,7 +708,8 @@ class IrQwebFieldDuration(models.AbstractModel):
     def value_to_html(self, value, options):
         units = {unit: duration for unit, label, duration in TIMEDELTA_UNITS}
 
-        locale = babel_locale_parse(self.user_lang().code)
+        lang = self.user_lang()
+        locale = babel_locale_parse(lang.code)
         factor = units[options.get('unit', 'second')]
         round_to = units[options.get('round', 'second')]
 
@@ -725,7 +732,7 @@ class IrQwebFieldDuration(models.AbstractModel):
                 if not v and (secs_per_unit > factor or secs_per_unit < round_to):
                     continue
                 sections.append(u"%02.0f" % int(round(v)))
-            return sign + u':'.join(sections)
+            return localize_digits(sign + ':'.join(sections), lang.numbering)
 
         for _unit, _label, secs_per_unit in TIMEDELTA_UNITS:
             v, r = divmod(r, secs_per_unit)
@@ -756,7 +763,7 @@ class IrQwebFieldDuration(models.AbstractModel):
 
         if sign:
             sections.insert(0, sign)
-        return u' '.join(sections)
+        return localize_digits(' '.join(sections), lang.numbering)
 
 
 class IrQwebFieldRelative(models.AbstractModel):
@@ -774,7 +781,8 @@ class IrQwebFieldRelative(models.AbstractModel):
 
     @api.model
     def value_to_html(self, value, options):
-        locale = babel_locale_parse(self.user_lang().code)
+        lang = self.user_lang()
+        locale = babel_locale_parse(lang.code)
 
         if isinstance(value, str):
             value = fields.Datetime.from_string(value)
@@ -782,7 +790,8 @@ class IrQwebFieldRelative(models.AbstractModel):
         # value should be a naive datetime in UTC. So is fields.Datetime.now()
         reference = fields.Datetime.from_string(options['now'])
 
-        return babel.dates.format_timedelta(value - reference, add_direction=True, locale=locale)
+        formatted = babel.dates.format_timedelta(value - reference, add_direction=True, locale=locale)
+        return localize_digits(formatted, lang.numbering)
 
     @api.model
     def record_to_html(self, record, field_name, options):

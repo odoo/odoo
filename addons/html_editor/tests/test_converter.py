@@ -225,6 +225,29 @@ class TestConvertBack(common.TransactionCase):
             "element edition should have been change the m2o id"
         )
 
+    def test_numbering_roundtrip(self):
+        self.env.ref('base.lang_en').numbering = 'arab'
+        self.env.user.tz = 'UTC'
+
+        self.field_roundtrip('integer', 42000)
+        self.field_roundtrip('float', 324542.567890)
+        self.field_rountrip_result('date', '2026-12-08', '2026-12-08')
+        self.field_rountrip_result('datetime', '2026-12-08 14:30:05', '2026-12-08 14:30:05')
+
+        record = self.env['html_editor.converter.test'].create({
+            'date': '2026-12-08',
+            'datetime': '2026-12-08 14:30:05',
+        })
+        date_attrs = self.env['ir.qweb.field.date'].attributes(
+            record, 'date', {'inherit_branding': True, 'translate': False},
+        )
+        self.assertEqual(date_attrs['data-oe-original-with-format'], '١٢/٠٨/٢٠٢٦')
+
+        dt_attrs = self.env['ir.qweb.field.datetime'].attributes(
+            record, 'datetime', {'inherit_branding': True, 'translate': False},
+        )
+        self.assertEqual(dt_attrs['data-oe-original-with-format'], '١٢/٠٨/٢٠٢٦ ٠٢:٣٠:٠٥ PM')
+
 
 class TestHtmlSanitizePreventEdition(common.TransactionCase):
     def test_sanitize_prevent_edition(self):

@@ -83,8 +83,10 @@ __all__ = [
     'html_escape',
     'human_size',
     'is_list_of',
+    'localize_digits',
     'merge_sequences',
     'mute_logger',
+    'normalize_digits',
     'parse_date',
     'partition',
     'posix_to_ldml',
@@ -1309,6 +1311,39 @@ def babel_locale_parse(lang_code: str | None) -> babel.Locale:
         return babel.Locale.parse("en_US")
 
 
+NUMBERING_DIGITS = {
+    'latn': '0123456789',
+    'arab': '٠١٢٣٤٥٦٧٨٩',
+    'beng': '০১২৩৪৫৬৭৮৯',
+    'guru': '੦੧੨੩੪੫੬੭੮੯',
+    'tamldec': '௦௧௨௩௪௫௬௭௮௯',
+    'tibt': '༠༡༢༣༤༥༦༧༨༩',
+}
+
+_LOCALIZE_DIGITS_TABLES = {
+    name: str.maketrans('0123456789', digits)
+    for name, digits in NUMBERING_DIGITS.items()
+    if name != 'latn'
+}
+_NORMALIZE_DIGITS_TABLES = {
+    name: str.maketrans(digits, '0123456789')
+    for name, digits in NUMBERING_DIGITS.items()
+    if name != 'latn'
+}
+
+
+def localize_digits(value: str, numbering: str | None) -> str:
+    if table := _LOCALIZE_DIGITS_TABLES.get(numbering):
+        return value.translate(table)
+    return value
+
+
+def normalize_digits(value: str, numbering: str | None) -> str:
+    if table := _NORMALIZE_DIGITS_TABLES.get(numbering):
+        return value.translate(table)
+    return value
+
+
 def formatLang(
     env: Environment,
     value: float | typing.Literal[''],
@@ -1613,7 +1648,8 @@ def format_amount(env: Environment, amount: float, currency, lang_code: str | No
         .replace(r' ', u'\N{NO-BREAK SPACE}').replace(r'-', u'-\N{ZERO WIDTH NO-BREAK SPACE}')
 
     if not trailing_zeroes and currency.decimal_places:
-        formatted_amount = re.sub(fr'{re.escape(lang.decimal_point)}?0+$', '', formatted_amount)
+        zero = NUMBERING_DIGITS.get(lang.numbering, '0')[0]
+        formatted_amount = re.sub(fr'{re.escape(lang.decimal_point)}?{re.escape(zero)}+$', '', formatted_amount)
 
     pre = post = u''
     if currency.position == 'before':

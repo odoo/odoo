@@ -1451,7 +1451,7 @@ test("test_slot_limit_orders: slot limit order test", async () => {
 
 test("test_slot_selection_arabic: slot selection works in Arabic", async () => {
     await mockDate("2023-07-30 00:00:00");
-    defineParams({ lang: "ar_001" });
+    defineParams({ lang: "ar_001", lang_parameters: { numbering: "arab" } });
     const store = await setupSelfPosEnv("kiosk", "counter", "each", {}, true);
     const preset = store.models["pos.preset"].get(2);
     preset.identification = "name";
