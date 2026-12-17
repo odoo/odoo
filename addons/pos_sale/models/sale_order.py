@@ -28,6 +28,11 @@ class SaleOrder(models.Model):
             )
         )
 
+    @api.model
+    def _get_pay_in_pos_domain(self, config):
+        # show the "Pay in PoS" button only if some amount is not paid and not invoiced yet
+        return self._get_pos_payable_domain(config) & Domain('amount_unpaid', '>', 0)
+
     @api.depends('state', 'invoice_status', 'amount_unpaid', 'amount_total', 'order_line.is_downpayment', 'company_id', 'currency_id')
     def _compute_pos_session_options(self):
         sessions = self.env['pos.session'].search([
@@ -35,7 +40,7 @@ class SaleOrder(models.Model):
             ('company_id', 'in', self.company_id.ids),
         ])
         payable_orders_by_session = {
-            session: self.filtered_domain(self._get_pos_payable_domain(session.config_id))
+            session: self.filtered_domain(self._get_pay_in_pos_domain(session.config_id))
             for session in sessions
         }
         for order in self:
@@ -43,6 +48,7 @@ class SaleOrder(models.Model):
                 {
                     'id': session.id,
                     'name': f"{session.config_id.name} ({session.name})",
+                    'config_name': session.config_id.name,
                     'config_id': session.config_id.id,
                 }
                 for session, payable_orders in payable_orders_by_session.items()
@@ -56,7 +62,7 @@ class SaleOrder(models.Model):
             ('state', '=', 'opened'),
             ('company_id', '=', self.company_id.id),
         ])
-        if not session or not self.filtered_domain(self._get_pos_payable_domain(session.config_id)):
+        if not session or not self.filtered_domain(self._get_pay_in_pos_domain(session.config_id)):
             raise UserError(self.env._("This sale order can no longer be paid in this session."))
         action = session.config_id._action_to_open_ui()
         action['url'] += f'&pay_sale_order={self.id}'
