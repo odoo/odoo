@@ -2,6 +2,7 @@
 
 {
     'name': 'Morocco - Accounting',
+    'version': '1.1',
     'icon': '/account/static/description/l10n.png',
     'countries': ['ma'],
     'author': 'Odoo S.A.',
