@@ -28,7 +28,8 @@ class PaymentProvider(models.Model):
     )
     available_pricelist_ids = fields.Many2many(
         string="Pricelists",
-        help="Only allow this payment provider when the partner's pricelist matches one of these.",
+        help="Only allow this payment provider when the order's pricelist (or the customer's, when"
+             " there is no order) matches one of these.",
         comodel_name='product.pricelist',
     )
 
@@ -142,7 +143,8 @@ class PaymentProvider(models.Model):
         available_providers = super()._find_available_providers(
             company_id, partner_id, *args, report=report, **kwargs
         )
-        if pricelist := self.env['res.partner'].browse(partner_id).property_product_pricelist:
+        pricelist = self._get_pricelist_for_provider_availability(partner_id, **kwargs)
+        if pricelist:
             unfiltered_providers = available_providers
             available_providers = available_providers.filtered(
                 lambda p: not p.available_pricelist_ids or pricelist in p.available_pricelist_ids
@@ -154,6 +156,17 @@ class PaymentProvider(models.Model):
                 reason=REPORT_REASONS_MAPPING['pricelist_not_allowed'],
             )
         return available_providers
+
+    @api.model
+    def _get_pricelist_for_provider_availability(self, partner_id, **kwargs):
+        """Return the pricelist that providers' allowed pricelists are checked against.
+
+        :param int partner_id: The partner making the payment, as a `res.partner` id.
+        :param dict kwargs: The payment context, available to overrides.
+        :return: The pricelist, if any.
+        :rtype: product.pricelist
+        """
+        return self.env['res.partner'].browse(partner_id).property_product_pricelist
 
     #=== BUSINESS METHODS ===#
 
