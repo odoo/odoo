@@ -14,7 +14,7 @@
                     </div>
                     <group>
                         <group>
-                            <field name="use_type" widget="radio" options="{'horizontal': True}" class="pb-1"/>
+                            <field name="use_type" widget="radio" options="{'horizontal': True}" class="pb-1" invisible="not id and context.get('default_use_type')"/>
                             <field name="printer_type" widget="radio" options="{'horizontal': True}" class="pb-1" invisible="True" />  <!-- Invisble to be overrided -->
                             <field name="printer_ip" invisible="printer_type != 'epson_epos'" placeholder="10.100.50.87" required="printer_type == 'epson_epos'"/>
                             <field name="use_lna"/>

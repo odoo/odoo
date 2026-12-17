@@ -163,3 +163,9 @@ class TestConfigureShops(TestPoSCommon):
 
         self.assertEqual(self.env.company.nomenclature_id, default_nomenclature)
         self.assertEqual(pos_config.fallback_nomenclature_id, gs1_nomenclature)
+
+    def test_printer_type_from_field(self):
+        # A new printer opened from a printer field keeps the field's type
+        receipt_form = Form(self.env['pos.printer'].with_context(default_use_type='receipt'))
+        with self.assertRaises(AssertionError):
+            receipt_form.use_type = 'preparation'
