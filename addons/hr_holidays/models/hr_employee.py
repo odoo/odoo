@@ -821,7 +821,7 @@ class HrEmployee(models.Model):
                         return remaining
                     duration = duration_info[counter['unit']] if partial else leave[counter['amount_field']]
                     max_allowed_duration = min(duration, counter['data'][allocation]['virtual_remaining_leaves'])
-                    if not max_allowed_duration:
+                    if max_allowed_duration <= 0:
                         return remaining
                     allocated_time = min(max_allowed_duration, remaining)
                     counter['data'][allocation]['virtual_leaves_taken'] += allocated_time
