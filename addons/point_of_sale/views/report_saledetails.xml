@@ -42,9 +42,7 @@
         <template id="report_saledetails">
             <t t-set="company" t-value="env.company"/>
             <t t-call="point_of_sale.pos_daily_sales_html_container">
-                <t t-call="web.basic_layout">
-                    <t t-call="point_of_sale.pos_session_sales_details"/>
-                </t>
+                <t t-call="point_of_sale.pos_session_sales_details"/>
             </t>
         </template>
     </data>

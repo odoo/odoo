@@ -1,0 +1,14 @@
+/* wkhtmltopdf doesn't understand FILL font feature, so we need to use the "_f" */
+/* suffix to get the filled version of the icon. */
+.oi.oi-filled[data-icon]:not([data-icon=""]):not([data-icon^="oi_"])::before {
+    content: attr(data-icon) "_f";
+}
+
+.oi[data-icon^="oi_"] {
+    /* wkhtmltopdf breaks the ligature at the hyphen (e.g. for `oi_view-kanban` */
+    /* it will see `oi_view` and drop `-kanban`), the following prevents it. */
+    &:before {
+        white-space: pre;
+        width: 1em;
+    }
+}

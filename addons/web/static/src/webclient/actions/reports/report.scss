@@ -5,6 +5,13 @@ $o-default-report-margins: 7mm !default;
 $o-report-printed-mm: 4.43px;
 $o-snailmail-address-padding-top: 42px + (52 - 40) * $o-report-printed-mm;
 
+:root {
+    --o-default-report-margins: #{$o-default-report-margins};
+    --o-default-report-primary-color: #{$o-default-report-primary-color};
+    --o-default-report-secondary-color: #{$o-default-report-secondary-color};
+    --o-report-printed-mm: #{$o-report-printed-mm};
+}
+
 
 html, body {
     height: 100%;

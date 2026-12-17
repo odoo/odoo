@@ -1,0 +1,191 @@
+@font-face {
+    font-family: LiberationSans;
+    src: url('../font/LiberationSans-Bold.woff') format('woff');
+    font-weight: bold;
+}
+@font-face {
+    font-family: LiberationSans;
+    src: url('../font/LiberationSans-Regular.woff') format('woff');
+}
+
+:is(.swissqr_page_title, .swissqr_content_v2) {
+    --l10n-ch-qr-ratio: 1.25;
+}
+
+body.l10n_ch_qr{
+    padding: 0;
+    span{
+        padding-left: 10mm;
+        white-space: nowrap;
+    }
+
+    /* Disable custom bakground */
+    .o_report_layout_striped {
+        background-color: white;
+        min-height: 0;
+    }
+}
+
+.swissqr_page_title {
+    color: black;
+    font-weight: bold;
+    height: calc(7mm * var(--l10n-ch-qr-ratio));
+    padding: 15px;
+    padding-top: 150px;
+    h1{
+        padding-left:20mm;
+        white-space:nowrap;
+    }
+}
+
+.swissqr_content_v2 {
+
+    --l10n-ch-qr-receipt-width: calc(52mm * var(--l10n-ch-qr-ratio));
+    --l10n-ch-qr-left-col-width: calc(46mm * var(--l10n-ch-qr-ratio));
+    --l10n-ch-qr-right-col-width: calc(87mm * var(--l10n-ch-qr-ratio));
+    --l10n-ch-qr-rounding-offset: 0.25mm;
+
+    /* New QR Bill code */
+    background-color: white !important;
+
+    /* Disable custom font-family */
+    .o_company_2_layout {
+        font-family: revert;
+    }
+
+    .title {
+        font-family: LiberationSans;
+        color: black;
+        font-weight: bold;
+    }
+
+    .swissqr_text {
+        font-family: LiberationSans;
+        color: black;
+    }
+
+    .swissqr_section_title {
+        font-family: LiberationSans;
+        color: black;
+        font-weight: bold;
+        width: var(--l10n-ch-qr-receipt-width);
+        height: calc(7mm * var(--l10n-ch-qr-ratio));
+        font-size: calc(11pt * var(--l10n-ch-qr-ratio));
+        line-height: calc(9pt * var(--l10n-ch-qr-ratio));
+    }
+
+    .swissqr_receipt {
+        background-color: white !important;
+        position: absolute;
+        left: 0mm;
+        top: calc(192mm * var(--l10n-ch-qr-ratio));
+        width: calc(62mm * var(--l10n-ch-qr-ratio));
+        height: calc(105mm * var(--l10n-ch-qr-ratio) - var(--l10n-ch-qr-rounding-offset));
+        border-top: calc(0.75pt * var(--l10n-ch-qr-ratio)) dashed black;
+        padding: calc(5mm * var(--l10n-ch-qr-ratio));
+        .title {
+            font-size: calc(6pt * var(--l10n-ch-qr-ratio));
+            line-height: calc(9pt * var(--l10n-ch-qr-ratio));
+        }
+        .content {
+            font-size: calc(8pt * var(--l10n-ch-qr-ratio));
+            line-height: calc(9pt * var(--l10n-ch-qr-ratio));
+        }
+        .receipt_indication_zone {
+            width: var(--l10n-ch-qr-receipt-width);
+            height: calc(56mm * var(--l10n-ch-qr-ratio));
+        }
+        .receipt_amount_zone {
+            width: var(--l10n-ch-qr-receipt-width);
+            height: calc(14mm * var(--l10n-ch-qr-ratio));
+            .column {
+                float: left;
+                margin-right: 5mm;
+            }
+            .content {
+                font-size: calc(8pt * var(--l10n-ch-qr-ratio));
+                line-height: calc(11pt * var(--l10n-ch-qr-ratio));
+            }
+        }
+        .receipt_acceptance_point_zone {
+            width: var(--l10n-ch-qr-receipt-width);
+            height: calc(18mm * var(--l10n-ch-qr-ratio));
+            .content {
+                float: right;
+                padding-right: calc(2mm * var(--l10n-ch-qr-ratio));
+                font-size: calc(6pt * var(--l10n-ch-qr-ratio));
+                line-height: calc(8pt * var(--l10n-ch-qr-ratio));
+            }
+        }
+    }
+
+    .swissqr_body {
+        background-color: white !important;
+        position: absolute;
+        top: calc(192mm * var(--l10n-ch-qr-ratio));
+        left: calc(62mm * var(--l10n-ch-qr-ratio));
+        width: calc(148mm * var(--l10n-ch-qr-ratio));
+        height: calc(105mm * var(--l10n-ch-qr-ratio) - var(--l10n-ch-qr-rounding-offset));
+        border: calc(0.75pt * var(--l10n-ch-qr-ratio)) dashed black;
+        border-bottom: none;
+        border-right: none;
+        padding: calc(5mm * var(--l10n-ch-qr-ratio));
+        .title {
+            font-size: calc(8pt * var(--l10n-ch-qr-ratio));
+            line-height: calc(11pt * var(--l10n-ch-qr-ratio));
+        }
+        .content {
+            font-size: calc(10pt * var(--l10n-ch-qr-ratio));
+            line-height: calc(11pt * var(--l10n-ch-qr-ratio));
+        }
+        .swissqr_column_left {
+            float: left;
+            width: var(--l10n-ch-qr-left-col-width);
+            .swissqr_section_title{
+                height: calc(7mm * var(--l10n-ch-qr-ratio));
+            }
+            .swissqr {
+                margin-top: calc(5mm * var(--l10n-ch-qr-ratio));
+                margin-bottom: calc(5mm * var(--l10n-ch-qr-ratio));
+                height: calc(46mm * var(--l10n-ch-qr-ratio));
+                width: calc(46mm * var(--l10n-ch-qr-ratio));
+            }
+            .amount_zone {
+                width: var(--l10n-ch-qr-left-col-width);
+                height: calc(22mm * var(--l10n-ch-qr-ratio));
+                .column {
+                    margin-right: 3mm;
+                    float: left;
+                }
+                .title {
+                    font-size: calc(8pt * var(--l10n-ch-qr-ratio));
+                    line-height: calc(11pt * var(--l10n-ch-qr-ratio));
+                }
+                .content {
+                    font-size: calc(10pt * var(--l10n-ch-qr-ratio));
+                    line-height: calc(13pt * var(--l10n-ch-qr-ratio));
+                }
+            }
+        }
+        .swissqr_column_right {
+            float: right;
+            width: var(--l10n-ch-qr-right-col-width);
+        }
+    }
+
+    .scissors {
+        width: 16px;
+        height: 16px;
+    }
+    .vertical_scissors {
+        position: absolute;
+        top: calc(5mm * var(--l10n-ch-qr-ratio));
+        left: calc(-1.8mm * var(--l10n-ch-qr-ratio));
+    }
+    .horizontal_scissors {
+        position: absolute;
+        top: calc(-2mm * var(--l10n-ch-qr-ratio));
+        left: calc(6mm * var(--l10n-ch-qr-ratio));
+    }
+
+}

@@ -30,7 +30,7 @@
                     t-options='{"widget": "datetime", "time_only": True, "hide_seconds": True, "tz_name": event.date_tz}'/>
             </div>
         </div>
-        <table class="table mt-3" style="page-break-after:always;">
+        <table class="table mt-3">
             <thead>
                 <tr class="text-start">
                     <th>Name</th>
@@ -58,8 +58,8 @@
 
     <template id="event_registration_attendee_list">
         <t t-call="web.html_container">
-            <t t-call="web.internal_layout">
-                <t t-foreach="docs.grouped('event_id').items()" t-as="group">
+            <t t-foreach="docs.grouped('event_id').items()" t-as="group">
+                <t t-call="web.internal_layout">
                     <t t-call="event.attendee_list"
                         event="group[0].with_context(tz=group[0].date_tz)"
                         attendees="group[1]"/>
@@ -70,9 +70,9 @@
 
     <template id="event_event_attendee_list">
         <t t-call="web.html_container">
-            <t t-call="web.internal_layout">
-                <t t-foreach="docs" t-as="event">
-                    <t t-set="event" t-value="event.with_context(tz=event.date_tz)"/>
+            <t t-foreach="docs" t-as="event">
+                <t t-set="event" t-value="event.with_context(tz=event.date_tz)"/>
+                <t t-call="web.internal_layout">
                     <t t-call="event.attendee_list" event="event" attendees="event.registration_ids"/>
                 </t>
             </t>
