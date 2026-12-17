@@ -189,6 +189,7 @@ export class TimePicker extends Component {
      * @param {Time|null} newValue
      */
     updateStateValue(newValue) {
+        this.state.inputValue = this.formatInputValue(newValue);
         if (
             newValue === this.lastValue ||
             newValue?.equals(this.lastValue, this.props.showSeconds)
@@ -198,16 +199,23 @@ export class TimePicker extends Component {
 
         this.lastValue = newValue?.copy() ?? newValue;
         this.state.value = newValue;
+        this.state.isValid = true;
+    }
+
+    /**
+     * @param {Time|null} value
+     * @returns {string}
+     */
+    formatInputValue(value) {
+        if (!value) {
+            return "";
+        }
         if (this.uiService.isSmall) {
             // Force format as defined in the doc for ´<input type="time">´
             const format = this.props.showSeconds ? "HH:mm:ss" : "HH:mm";
-            this.state.inputValue = newValue
-                ? newValue.toDateTime().setLocale("UTC").toFormat(format)
-                : "";
-        } else {
-            this.state.inputValue = newValue ? newValue.toString(this.props.showSeconds) : "";
+            return value.toDateTime().setLocale("UTC").toFormat(format);
         }
-        this.state.isValid = true;
+        return value.toString(this.props.showSeconds);
     }
 
     /**
@@ -222,6 +230,7 @@ export class TimePicker extends Component {
      * @param {InputEvent} event
      */
     onInput(event) {
+        this.state.inputValue = event.target.value;
         this.ensureOpen();
 
         const value = parseTime(this.inputRef().value, this.props.showSeconds);

@@ -20,7 +20,7 @@
                     t-ref="this.inputRef"
                     class="o_time_picker_input form-control px-0"
                     t-att-class="this.inputCssClass"
-                    t-model.proxy="this.state.inputValue"
+                    t-att-value="this.state.inputValue"
                     t-on-input="this.onInput"
                     t-on-focus="this.ensureOpen"
                     t-on-click="this.ensureOpen"
@@ -46,7 +46,8 @@
                 t-ref="this.inputRef"
                 class="o_time_picker_input form-control px-0"
                 t-att-class="this.inputCssClass"
-                t-model.proxy="this.state.inputValue"
+                t-att-value="this.state.inputValue"
+                t-on-input="(ev) => this.state.inputValue = ev.target.value"
                 t-on-change="this.onChange"
             />
         </div>

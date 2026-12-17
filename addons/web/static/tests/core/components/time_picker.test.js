@@ -115,6 +115,39 @@ test("onChange only triggers if the value has changed", async () => {
 });
 
 test.tags("desktop");
+test("input value is reset to the rounded value", async () => {
+    await mountWithCleanup(TimePicker, {
+        props: {
+            value: "12:15",
+            onChange: (value) => expect.step(`${value.hour}:${value.minute}`),
+        },
+    });
+
+    expect("input.o_time_picker_input").toHaveValue("12:15");
+
+    // Rounded value is the same as the current one
+    await click(".o_time_picker_input");
+    await animationFrame();
+    await edit("12:17", { confirm: false });
+    await press("enter");
+    await animationFrame();
+    await animationFrame();
+
+    expect("input.o_time_picker_input").toHaveValue("12:15");
+    expect.verifySteps([]);
+
+    // Rounded value differs from the current one
+    await click(".o_time_picker_input");
+    await animationFrame();
+    await edit("12:22", { confirm: false });
+    await press("enter");
+    await animationFrame();
+
+    expect("input.o_time_picker_input").toHaveValue("12:20");
+    expect.verifySteps(["12:20"]);
+});
+
+test.tags("desktop");
 test("seconds only shown and usable when 'showSeconds' is true", async () => {
     await mountWithCleanup(TimePicker, {
         props: {
