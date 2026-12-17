@@ -418,9 +418,6 @@ class SaleOrder(models.Model):
         inverse_name="sale_order_id",
         groups="account.group_account_invoice",
     )
-    payment_count = fields.Integer(
-        compute="_compute_payment_count", groups="account.group_account_invoice"
-    )
     amount_paid = fields.Float(
         string="Amount Paid",
         help="Sum of the online payments in the state 'done' or 'authorized', and of the payments"
@@ -828,10 +825,6 @@ class SaleOrder(models.Model):
             order.invoice_ids = invoices
             order.invoice_count = len(invoices)
 
-    def _compute_payment_count(self):
-        for order in self:
-            order.payment_count = len(order._get_payments())
-
     def _search_invoice_ids(self, operator, value):
         if operator in Domain.NEGATIVE_OPERATORS:
             return NotImplemented
@@ -947,16 +940,17 @@ class SaleOrder(models.Model):
             )
             trans.has_authorized_transaction_ids = bool(trans.authorized_transaction_ids)
 
-    @api.depends("transaction_ids.state", "transaction_ids.amount", "payment_ids.state")
+    @api.depends(
+        "transaction_ids.state",
+        "transaction_ids.amount",
+        "payment_ids.state",
+        "payment_ids.payment_transaction_id.state",
+    )
     def _compute_amount_paid(self):
         """Sum of the online transactions and of the payments registered on the order."""
         for order in self:
             order.amount_paid = order.currency_id.round(
-                sum(
-                    tx.amount
-                    for tx in order.transaction_ids
-                    if tx.state in ("authorized", "done")
-                )
+                sum(tx.amount for tx in order.transaction_ids if tx.state in ("authorized", "done"))
                 + sum(
                     payment.currency_id._convert(
                         payment.amount,
@@ -964,8 +958,7 @@ class SaleOrder(models.Model):
                         company=order.company_id,
                         date=payment.date,
                     )
-                    for payment in order.payment_ids
-                    if payment.state in ("paid", "reconciled")
+                    for payment in order.payment_ids._filtered_collected()
                 )
             )
 
@@ -1263,24 +1256,10 @@ class SaleOrder(models.Model):
         "order_line.discount",
         "order_line.price_unit",
         "order_line.product_uom_qty",
-        "amount_paid",
-        "transaction_ids.state",
     )
     def _compute_extra_total_fields(self):
         for order in self:
             basic_group = {"sequence": 1, "name": "basic", "lines": []}
-            # The authorized online payments aren't captured yet
-            authorized_transactions = order.sudo().transaction_ids.filtered(
-                lambda tx: tx.state == "authorized"
-            )
-            paid_amount = order.currency_id.round(
-                order.amount_paid - sum(authorized_transactions.mapped("amount"))
-            )
-            if paid_amount and order._should_show_amount_paid():
-                basic_group["lines"].append({
-                    "label": self.env._("Paid"),
-                    "value": paid_amount,
-                })
             _excl, incl = order._get_advantages()
             if incl:
                 basic_group["lines"].append({
@@ -1296,10 +1275,6 @@ class SaleOrder(models.Model):
                 })
 
             order.extra_total_fields = [basic_group]
-
-    def _should_show_amount_paid(self):
-        self.ensure_one()
-        return True
 
     @api.depends("state")
     @api.depends_context("lang")
@@ -2029,11 +2004,18 @@ class SaleOrder(models.Model):
         return action
 
     def action_view_payments(self):
-        return self._get_payments()._get_records_action(name=self.env._("Payments"))
+        if payments := self._get_payments():
+            return payments._get_records_action(name=self.env._("Payments"))
+        # An authorized amount is paid, but has no payment until it's captured
+        return self.transaction_ids._get_records_action(name=self.env._("Payment Transactions"))
 
     def _get_payments(self):
-        payments = self.payment_ids | self.transaction_ids.payment_id
-        return payments.filtered(lambda payment: payment.state in ("paid", "reconciled"))
+        # Partial captures are paid by child transactions, which aren't linked to the order
+        captures = self.transaction_ids.child_transaction_ids.filtered(
+            lambda tx: tx.operation != "refund"
+        )
+        payments = self.payment_ids | (self.transaction_ids | captures).payment_id
+        return payments._filtered_collected()
 
     def _get_invoice_grouping_keys(self):
         return [
@@ -2420,6 +2402,16 @@ class SaleOrder(models.Model):
         amount = self.amount_unpaid
         if self.state in ("draft", "sent") and self.prepayment_percent:
             amount = max(self._get_prepayment_required_amount() - self.amount_paid, 0)
+        # Don't suggest to collect again what a saved card is being charged
+        pending_amount = sum(
+            payment.currency_id._convert(
+                payment.amount, self.currency_id, company=self.company_id, date=payment.date
+            )
+            for payment in self.payment_ids
+            if payment.state in ("paid", "reconciled")
+            and payment.sudo().payment_transaction_id.state in ("draft", "pending")
+        )
+        amount = max(amount - pending_amount, 0)
         context = {
             "default_company_id": self.company_id.id,
             "default_partner_id": self.partner_invoice_id.id,

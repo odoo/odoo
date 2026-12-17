@@ -106,6 +106,8 @@ class PaymentTransaction(models.Model):
                 # orders to create the invoice even if only a partial payment was made.
                 done_tx._invoice_sale_orders()
             super(PaymentTransaction, done_tx)._post_process()  # Post the invoices.
+            # A payment charged on a saved token pays its order once the charge succeeded
+            done_tx.payment_id._process_order_payments()
             if auto_invoice and not self.env.context.get("skip_sale_auto_invoice_send"):
                 if self.env["ir.config_parameter"].sudo().get_bool("sale.async_emails") and (
                     send_invoice_cron := self.env.ref(

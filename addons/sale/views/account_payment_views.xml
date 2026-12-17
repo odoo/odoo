@@ -7,9 +7,10 @@
         <field name="priority">100</field>
         <field name="arch" type="xml">
             <form string="Pay">
-                <!-- The journals and currency offered depend on them; company_id is computed from
-                the journal, so its default is only applied if in the view -->
+                <!-- The journals, currency and saved tokens offered depend on them; company_id is
+                computed from the journal, so its default is only applied if in the view -->
                 <field name="company_id" invisible="1"/>
+                <field name="partner_id" invisible="1"/>
                 <field name="sale_order_id" invisible="1"/>
                 <group>
                     <group>
@@ -23,6 +24,11 @@
                             context="{'hide_payment_journal_id': 1}"
                             options="{'no_create': True, 'no_open': True}"
                             required="1"
+                        />
+                        <field
+                            name="payment_token_id"
+                            options="{'no_create': True}"
+                            invisible="not use_electronic_payment_method"
                         />
                     </group>
                     <group>
