@@ -240,7 +240,10 @@ export class TicketScreen extends Component {
             return;
         }
         const uuid = this.pos.getScannedOrderUuid(qrcode);
-        const order = uuid && (await this.pos.loadScannedOrder(uuid));
+        const order =
+            uuid &&
+            (this.pos.models["pos.order"].getBy("uuid", uuid) ||
+                (await this.pos.loadScannedOrder(uuid)));
         if (!order) {
             this.env.services.notification.add(_t("Invalid QR Code! Please, Scan again!"), {
                 type: "warning",
@@ -254,11 +257,13 @@ export class TicketScreen extends Component {
         }
         await this.selectScannedOrder(order);
     }
-    async selectScannedOrder(order) {
-        // Reset what could hide the scanned order from the list
+    _clearOrderListFilters() {
         this.state.selectedPreset = null;
-        this.state.search = { fieldName: this.state.search.fieldName, searchTerm: "" };
         this.state.page = 1;
+    }
+    async selectScannedOrder(order) {
+        this._clearOrderListFilters();
+        this.state.search = { fieldName: "RECEIPT_NUMBER", searchTerm: order.pos_reference };
 
         const filter = this.isOrderCancelled(order)
             ? "CANCELLED"
@@ -266,8 +271,6 @@ export class TicketScreen extends Component {
             ? "SYNCED"
             : "ACTIVE_ORDERS";
         await this.onFilterSelected(filter);
-        const index = this.getSortedOrderList().findIndex((o) => o.uuid === order.uuid);
-        this.state.page = Math.floor(Math.max(index, 0) / this.state.nbrByPage) + 1;
         this.setSelectedOrder(order);
     }
     async onSearch(search) {

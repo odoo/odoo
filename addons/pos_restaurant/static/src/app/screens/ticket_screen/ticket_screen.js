@@ -1,7 +1,16 @@
 import { TicketScreen } from "@point_of_sale/app/screens/ticket_screen/ticket_screen";
 import { patch } from "@web/core/utils/patch";
+import { onWillUnmount } from "@odoo/owl";
 
 patch(TicketScreen.prototype, {
+    setup() {
+        super.setup(...arguments);
+        onWillUnmount(() => {
+            if (this.pos.config.module_pos_restaurant) {
+                this.pos.ui.stopCameraScan();
+            }
+        });
+    },
     getTableTag(order) {
         return order.table_id?.table_number;
     },
