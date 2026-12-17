@@ -1,5 +1,13 @@
 import { expect, test } from "@odoo/hoot";
-import { animationFrame, queryAll, queryOne, waitForNone, waitUntil } from "@odoo/hoot-dom";
+import {
+    animationFrame,
+    queryAll,
+    queryAllAttributes,
+    queryAllTexts,
+    queryOne,
+    waitForNone,
+    waitUntil,
+} from "@odoo/hoot-dom";
 import {
     defineWebsiteModels,
     setupWebsiteBuilder,
@@ -122,6 +130,45 @@ test("theme colors preview applies the suggested color of a low contrast text", 
         '/website/static/src/scss/options/colors/user_color_palette.scss {"o-cc1-text":"#757575"}',
     ]);
     await waitForNone(".o_popover .o_website_contrast_fix_popover");
+});
+
+test("theme colors preview suggests changing the background of the color preset", async () => {
+    class WebsiteAssets extends models.Model {
+        _name = "website.assets";
+        make_scss_customization(location, changes) {
+            expect.step(`${location} ${JSON.stringify(changes)}`);
+        }
+    }
+    defineModels([WebsiteAssets]);
+    onRpc("/website/theme_customize_bundle_reload", () => ({}));
+    const builder = await setupWebsiteBuilder("");
+    const previewDocument = await openPreviewWithTexts(
+        builder,
+        `<div class="o_test_background" style="background-color: #ffffff;" data-contrast-background="o-cc1-bg"><span class="o_website_theme_colors_preview_label">Test</span><p style="color: #999999;" data-contrast-color="o-cc1-text">Faint</p></div>`,
+        { "--o-cc1-text": "#999999", "--o-cc1-bg": "#ffffff" }
+    );
+    await contains(
+        queryOne(".o_test_background .o_website_theme_colors_preview_contrast_warning", {
+            root: previewDocument,
+        })
+    ).click();
+    expect(
+        queryAllTexts(".o_popover .o_website_contrast_fix_popover > div > span:first-child")
+    ).toEqual(["Suggested color:", "Or change the background color:"]);
+    // The text color is kept: only the background changes.
+    expect(queryAllAttributes(".o_popover .o_website_contrast_fix_swatch", "title")).toEqual([
+        "#999999",
+        "#757575",
+        "#FFFFFF",
+        "#323232",
+    ]);
+    expect(".o_popover .o_website_contrast_fix_popover .text-muted").toHaveText(
+        "It changes the background of all the blocks with color preset 1."
+    );
+    await contains(".o_popover .o_website_contrast_fix_popover button:last").click();
+    expect.verifySteps([
+        '/website/static/src/scss/options/colors/user_color_palette.scss {"o-cc1-bg":"#323232"}',
+    ]);
 });
 
 test("theme colors preview highlights the texts sharing the color to fix", async () => {

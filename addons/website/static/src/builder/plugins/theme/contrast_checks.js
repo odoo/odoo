@@ -356,6 +356,7 @@ export function checkContrasts(doc, measures, getTarget, applyColor) {
         checksByEl.set(el, {
             variable: hasColor && variable,
             colorType: target.colorType,
+            backgroundVariable: hasBackgroundColor && target.backgroundVariable,
             checks,
         });
     }
@@ -430,7 +431,7 @@ export function checkContrasts(doc, measures, getTarget, applyColor) {
 
     const toCSSColor = (rgb) => convertRgbaToCSSColor(...rgb);
     const warnings = [];
-    for (const [el, { variable, colorType, checks }] of checksByEl) {
+    for (const [el, { variable, colorType, backgroundVariable, checks }] of checksByEl) {
         const failingChecks = checks.filter((check) => check.ratio < check.threshold);
         if (!failingChecks.length) {
             continue;
@@ -485,6 +486,39 @@ export function checkContrasts(doc, measures, getTarget, applyColor) {
             sharingEls = [...new Set(relatedChecks.map((check) => check.el))].filter(
                 (other) => other !== el
             );
+        }
+        // The background of the color preset can be changed instead, if it
+        // keeps readable all the elements on it: the elements using the
+        // preset elsewhere change too, unlike with a text color.
+        if (backgroundVariable) {
+            const currentBackground = getColor(backgroundVariable);
+            const colorOf = (color) => getColorsWith(new Map([[backgroundVariable, color]]));
+            const followers = getFollowers(backgroundVariable);
+            const checks = new Set([
+                ...failingChecks,
+                ...allChecks.filter(
+                    (check) =>
+                        check.variables.some((checkVariable) => followers.has(checkVariable)) &&
+                        isRequiredCheck(check, getColor)
+                ),
+            ]);
+            const suggestedBackground = findReadableColor(currentBackground, (color) =>
+                [...checks].every((check) => check.getRatio(colorOf(color)) >= check.threshold)
+            );
+            if (suggestedBackground && !isSameColor(suggestedBackground, currentBackground)) {
+                fixes.push({
+                    label: fixes.length
+                        ? _t("Or change the background color:")
+                        : _t("Change the background color:"),
+                    currentColor: toCSSColor(currentBackground),
+                    suggestedColor: toCSSColor(suggestedBackground),
+                    note: _t(
+                        "It changes the background of all the blocks with color preset %(preset)s.",
+                        { preset: backgroundVariable.match(/^o-cc(\d)-bg$/)?.[1] }
+                    ),
+                    onApply: () => applyColor(backgroundVariable, toCSSColor(suggestedBackground)),
+                });
+            }
         }
         for (const { name, color, fixedEls, isBackground } of themeFixes) {
             if (!fixedEls.includes(el)) {
