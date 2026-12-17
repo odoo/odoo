@@ -16,6 +16,20 @@ AE_COUNTRY_SUBENTITY_CODES = {
 }
 
 
+class AccountEdiXmlUBL21(models.AbstractModel):
+    _inherit = 'account.edi.xml.ubl_21'
+
+    def _get_customization_ids(self):
+        vals = super()._get_customization_ids()
+        vals['pint_ae'] = 'urn:peppol:pint:billing-1@ae-1'
+        return vals
+
+    def _get_selfbilling_customization_ids(self):
+        vals = super()._get_selfbilling_customization_ids()
+        vals['pint_ae'] = 'urn:peppol:pint:selfbilling-1@ae-1'
+        return vals
+
+
 class AccountEdiXmlPintAe(models.AbstractModel):
     """ United Arab Emirates implementation of Peppol International (PINT) Billing.
 
