@@ -374,8 +374,13 @@ class SaleOrderTemplate(models.Model):
         result = []
         fiscal_position = self.env["account.fiscal.position"].browse(fiscal_position_id)
         currency = self.env["res.currency"].browse(currency_id)
-
-        for line in self.sale_order_template_line_ids:
+        order_vals = order_changes.get("order_id", {})
+        partner = (
+            self.env["res.partner"].browse(partner_id)
+            if (partner_id := order_vals.get("partner_id"))
+            else self.env["sale.order"].browse(order_vals.get("id")).partner_id
+        )
+        for line in self.sale_order_template_line_ids.with_context(lang=partner.lang or self.env.lang):
             onchange_values = {
                 **line._prepare_order_line_values(fiscal_position, currency),
                 **order_changes,
