@@ -21,6 +21,14 @@ class CustomerPortal(payment_portal.PaymentPortal):
             return "sale.order", self._prepare_orders_domain(partner), "read"
         return super()._prepare_portal_counter_values(counter)
 
+    def _prepare_address_data(self, partner_sudo, **kwargs):
+        """Override of `portal` to hide the on-site addresses, which customers can't choose."""
+        address_data = super()._prepare_address_data(partner_sudo, **kwargs)
+        address_data["billing_addresses"] = address_data["billing_addresses"].filtered(
+            lambda address: not address.is_onsite_address
+        )
+        return address_data
+
     def _prepare_quotations_domain(self, partner):
         return [
             ("partner_id", "child_of", [partner.commercial_partner_id.id]),

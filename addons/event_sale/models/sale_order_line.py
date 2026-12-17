@@ -86,6 +86,15 @@ class SaleOrderLine(models.Model):
             if line.event_id != line.event_ticket_id.event_id:
                 line.event_ticket_id = False
 
+    @api.depends('service_tracking', 'event_id.address_id')
+    def _compute_onsite_address_id(self):
+        """Override of `sale` to use the venue of the tickets' event, where they are taxed. Online
+        events have no venue."""
+        super()._compute_onsite_address_id()
+        for line in self:
+            if line.service_tracking == 'event' and line.event_id.address_id:
+                line.onsite_address_id = line.event_id.address_id
+
     @api.depends('event_ticket_id')
     def _compute_price_unit(self):
         super()._compute_price_unit()
