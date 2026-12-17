@@ -12,6 +12,11 @@ from subprocess import Popen, PIPE
 from lxml import etree
 from rjsmin import jsmin as rjsmin
 
+try:
+    import brotli
+except ImportError:
+    brotli = None
+
 from odoo import release
 from odoo.api import SUPERUSER_ID
 from odoo.http import request
@@ -287,8 +292,50 @@ class AssetsBundle(object):
                 attachment = self.env['ir.attachment'].with_user(SUPERUSER_ID).create(values)
                 attachment_id = attachment.id
                 self._clean_attachments(extension, url)
+                self._save_brotli_attachment(extension, attachment, values['raw'], similar=similar)
 
         return self.env['ir.attachment'].sudo().browse(attachment_id)
+
+    def _save_brotli_attachment(self, extension, attachment, content, similar=None):
+        """Store a brotli-compressed copy of a minified bundle at the bundle
+        url + '.br', to be served to the browsers that accept brotli.
+
+        The bundle is compressed once, when it is generated, instead of at each
+        request by a proxy, which makes the highest quality affordable: ~20%
+        smaller than gzip, for ~1.3s per MB of bundle.
+
+        :param extension: extension of the bundle (min.js or min.css)
+        :param attachment: the ir.attachment of the bundle
+        :param content: the content of the bundle
+        :param similar: the ir.attachment the bundle was copied from, if any,
+            whose brotli copy is reused
+        """
+        if not brotli or extension not in ('min.js', 'min.css'):
+            return
+        compressed = similar and self.env['ir.attachment'].sudo().search([
+            ('url', '=', similar.url + '.br'),
+            ('public', '=', True),
+        ], limit=1).raw
+        if not compressed:
+            compressed = brotli.compress(bytes(content), quality=11)
+        url = attachment.url + '.br'
+        self.env['ir.attachment'].with_user(SUPERUSER_ID).create({
+            'name': attachment.name + '.br',
+            'mimetype': attachment.mimetype,
+            'res_model': 'ir.ui.view',
+            'res_id': False,
+            'type': 'binary',
+            'public': True,
+            'raw': compressed,
+            'url': url,
+        })
+        outdated = self.env['ir.attachment'].sudo().search([
+            ('url', '=like', self.get_asset_url(unique=ANY_UNIQUE, extension=extension) + '.br'),
+            ('url', '!=', url),
+            ('public', '=', True),
+        ])
+        if outdated:
+            self._unlink_attachments(outdated)
 
     def save_attachment(self, extension, content):
         """Record the given bundle in an ir.attachment and delete
@@ -338,6 +385,7 @@ class AssetsBundle(object):
         _logger.info('Generating a new asset bundle attachment %s (id:%s)', attachment.url, attachment.id)
 
         self._clean_attachments(extension, url)
+        self._save_brotli_attachment(extension, attachment, values['raw'])
 
         # For end-user assets (common and backend), send a message on the bus
         # to invite the user to refresh their browser

@@ -110,7 +110,7 @@ class HTTPRequest:
 
 _HTTPREQUEST_ATTRIBUTES = [
     '__str__', '__repr__', '__exit__',
-    'accept_charsets', 'accept_languages', 'accept_mimetypes', 'access_route', 'args', 'base_url',
+    'accept_charsets', 'accept_encodings', 'accept_languages', 'accept_mimetypes', 'access_route', 'args', 'base_url',
     'charset', 'content_encoding', 'content_length', 'content_md5', 'content_type', 'cookies', 'data', 'date',
     'encoding_errors', 'files', 'form', 'full_path', 'get_data', 'get_json', 'headers', 'host', 'host_url', 'if_match',
     'if_modified_since', 'if_none_match', 'if_range', 'if_unmodified_since', 'is_json', 'is_secure', 'json',

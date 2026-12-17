@@ -68,6 +68,7 @@ setup(
     ],
     python_requires='>=' + ".".join(map(str, MIN_PY_VERSION)),
     extras_require={
+        'brotli': ['Brotli'],
         'ldap': ['python-ldap'],
     },
     tests_require=[

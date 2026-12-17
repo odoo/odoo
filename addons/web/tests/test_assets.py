@@ -2,10 +2,12 @@
 
 import logging
 import time
+import unittest
 
 import odoo
 import odoo.tests
 
+from odoo.addons.base.models import assetsbundle
 from odoo.tests.common import HttpCase
 from odoo.modules.module import get_manifest
 from odoo.tools import mute_logger
@@ -232,3 +234,75 @@ class TestWebAssetsCursors(HttpCase):
             with patch('odoo.addons.base.models.ir_binary.IrBinary._get_stream_from', autospec=True, side_effect=get_stream_from):
                 response = self.url_open(f'/web/assets/{self.bundle_version}/{self.bundle_name}.min.css', allow_redirects=False)
                 self.assertEqual(response.status_code, 200)
+
+
+@odoo.tests.tagged('post_install', '-at_install')
+@unittest.skipUnless(assetsbundle.brotli, "requires the brotli package")
+class TestWebAssetsBrotli(HttpCase):
+
+    def setUp(self):
+        super().setUp()
+        self.env['ir.attachment'].search([('url', '=like', '/web/assets/%')]).unlink()
+        self.bundle = self.env['ir.qweb']._get_asset_bundle('web.assets_frontend_minimal', css=False, js=True)
+        self.url = self.bundle.get_link('js')
+
+    def _brotli_attachments(self):
+        return self.env['ir.attachment'].search([
+            ('url', '=like', self.bundle.get_asset_url(extension='min.js') + '.br'),
+        ])
+
+    def test_brotli_copy_served_when_accepted(self):
+        plain = self.url_open(self.url, headers={'Accept-Encoding': 'gzip'})
+        self.assertEqual(plain.status_code, 200)
+        self.assertNotIn('Content-Encoding', plain.headers)
+        self.assertIn('Accept-Encoding', plain.headers['Vary'])
+        self.assertEqual(len(self._brotli_attachments()), 1, "the brotli copy is stored with the bundle")
+
+        compressed = self.url_open(self.url, headers={'Accept-Encoding': 'gzip, deflate, br'})
+        self.assertEqual(compressed.status_code, 200)
+        self.assertEqual(compressed.headers['Content-Encoding'], 'br')
+        self.assertIn('Accept-Encoding', compressed.headers['Vary'])
+        self.assertEqual(compressed.headers['Content-Type'], plain.headers['Content-Type'])
+        self.assertLess(int(compressed.headers['Content-Length']), int(plain.headers['Content-Length']))
+        self.assertEqual(compressed.content, plain.content, "the brotli copy decodes to the bundle")
+
+    def test_brotli_refused(self):
+        self.url_open(self.url).raise_for_status()  # generate the bundle
+        response = self.url_open(self.url, headers={'Accept-Encoding': 'br;q=0, gzip'})
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn('Content-Encoding', response.headers)
+
+    def test_brotli_copy_not_delegated_to_proxy(self):
+        """With x_sendfile, the proxy serves the file of the attachment without
+        the Content-Encoding header of Odoo: the brotli copy must be served by
+        Odoo itself."""
+        self.url_open(self.url).raise_for_status()  # generate the bundle
+        with patch.object(odoo.tools.config, 'options', {**odoo.tools.config.options, 'x_sendfile': True}):
+            plain = self.url_open(self.url, headers={'Accept-Encoding': 'gzip'})
+            compressed = self.url_open(self.url, headers={'Accept-Encoding': 'br'})
+        self.assertIn('X-Accel-Redirect', plain.headers)
+        self.assertNotIn('X-Accel-Redirect', compressed.headers)
+        self.assertEqual(compressed.headers['Content-Encoding'], 'br')
+        self.assertTrue(compressed.content)
+
+    def test_brotli_copy_not_served_directly(self):
+        self.url_open(self.url).raise_for_status()  # generate the bundle
+        response = self.url_open(self.url + '.br', headers={'Accept-Encoding': 'br'})
+        self.assertEqual(response.status_code, 404)
+
+    def test_brotli_copy_replaced_with_bundle(self):
+        self.bundle.js()
+        old_url = self._brotli_attachments().url
+        with patch.object(type(self.bundle), 'get_version', return_value='1234567'):
+            self.bundle.save_attachment('min.js', 'console.log("new version");')
+        brotli_attachments = self._brotli_attachments()
+        self.assertEqual(len(brotli_attachments), 1, "the brotli copy of the old version is deleted")
+        self.assertNotEqual(brotli_attachments.url, old_url)
+        self.assertEqual(
+            assetsbundle.brotli.decompress(brotli_attachments.raw),
+            b'console.log("new version");',
+        )
+
+    def test_no_brotli_copy_for_debug_assets(self):
+        self.url_open(self.url.replace(self.url.split('/')[-2], 'debug').replace('.min.js', '.js')).raise_for_status()
+        self.assertFalse(self.env['ir.attachment'].search([('url', '=like', '/web/assets/%.br')]))
