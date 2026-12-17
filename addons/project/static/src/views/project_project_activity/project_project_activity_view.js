@@ -1,11 +1,10 @@
-import { activityView } from "@mail/views/web/activity/activity_view";
+import { ActivityViewPlugin } from "@mail/views/web/activity/activity_view";
 
 import { ProjectActivityModel } from "./project_project_activity_model";
-import { registry } from "@web/core/registry";
+import { viewRegistry } from "@web/views/view_plugin";
 
-export const projectProjectActivityView = {
-    ...activityView,
-    Model: ProjectActivityModel,
+export class ProjectProjectActivityViewPlugin extends ActivityViewPlugin {
+    static Model = ProjectActivityModel;
 }
 
-registry.category("views").add("project_project_activity", projectProjectActivityView);
+viewRegistry.add("project_project_activity", ProjectProjectActivityViewPlugin);

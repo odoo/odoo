@@ -4,6 +4,7 @@ import {
     computed,
     markRaw,
     onWillStart,
+    providePlugins,
     proxy,
     signal,
     t,
@@ -30,7 +31,8 @@ import { Banner } from "@web/views/banner/banner";
 import { extractBannerArchInfo } from "@web/views/banner/banner_arch_parser";
 import { extractHelpArchInfo, HelpArchParser } from "@web/views/help/help_arch_parser";
 import { computeViewClassName } from "./utils";
-import { ViewPlugin } from "./view_plugin";
+import { ViewLoaderPlugin } from "./view_loader_plugin";
+import { viewRegistry } from "./view_plugin";
 
 /**
  * @typedef Config
@@ -100,9 +102,9 @@ import { ViewPlugin } from "./view_plugin";
  * } ViewType
  */
 
-const viewRegistry = registry.category("views");
+const legacyViewRegistry = registry.category("views");
 
-viewRegistry.addValidation(
+legacyViewRegistry.addValidation(
     t.object({
         type: t.customValidator(t.string(), (v) => v in session.view_info),
         Controller: t.component(),
@@ -215,6 +217,26 @@ export const viewProps = {
 /** @type {ViewProps} */
 const viewPropsType = t.object(viewProps);
 
+/**
+ * Provides the plugin of a view (see `ViewPlugin`) to the controller of the
+ * view and the components below it, with the description of the view and the
+ * search, then renders the controller. `View` renders a subclass that sets
+ * `Plugin`.
+ */
+class ViewPluginProvider extends Component {
+    static template = "web.ViewPluginProvider";
+    /** @type {typeof import("./view_plugin").ViewPlugin} */
+    static Plugin;
+
+    props = useProps();
+
+    setup() {
+        const { Plugin } = /** @type {typeof ViewPluginProvider} */ (this.constructor);
+        providePlugins([Plugin], { descr: this.props.descr, search: this.props });
+        this.Controller = Plugin.Controller;
+    }
+}
+
 export class View extends Component {
     static _download = async function () {};
     static template = "web.View";
@@ -222,7 +244,7 @@ export class View extends Component {
     static searchMenuTypes = ["filter", "groupBy", "favorite"];
     static canOrderByCount = false;
 
-    viewPlugin = usePlugin(ViewPlugin);
+    viewLoader = usePlugin(ViewLoaderPlugin);
     keepLast = new KeepLast();
 
     // View accepts any props
@@ -343,7 +365,7 @@ export class View extends Component {
                 options.embeddedParentResId = context.active_id;
             }
             const result = await this.keepLast.add(
-                this.viewPlugin.loadViews({ context, resModel, views }, options)
+                this.viewLoader.loadViews({ context, resModel, views }, options)
             );
             // Note: if props.views is different from views, the cached descriptions
             // will certainly not be reused! (but for the standard flow this will work as
@@ -389,14 +411,16 @@ export class View extends Component {
         const jsClass = archXmlDoc.hasAttribute("js_class")
             ? archXmlDoc.getAttribute("js_class")
             : props.jsClass || type;
-        if (!viewRegistry.contains(jsClass)) {
+        if (!viewRegistry.has(jsClass) && !legacyViewRegistry.contains(jsClass)) {
             await loadBundle(
                 cookie.get("color_scheme") === "dark"
                     ? "web.assets_backend_lazy_dark"
                     : "web.assets_backend_lazy"
             );
         }
-        const descr = viewRegistry.get(jsClass);
+        // a view plugin, or else a legacy view descriptor
+        const ViewPluginClass = viewRegistry.has(jsClass) ? viewRegistry.get(jsClass) : null;
+        const descr = ViewPluginClass || legacyViewRegistry.get(jsClass);
 
         const sample = archXmlDoc.getAttribute("sample");
         const className = computeViewClassName(type, archXmlDoc, [
@@ -471,8 +495,18 @@ export class View extends Component {
         const canOrderByCount = descr.canOrderByCount || this.constructor.canOrderByCount;
 
         // prepare WithSearch props and component props
-        this.Controller.set(descr.Controller);
-        this.componentProps.set(descr.props?.(viewProps, descr, this.env.config) ?? viewProps);
+        if (ViewPluginClass) {
+            // a new provider class: a view loaded again gets a new plugin
+            this.Controller.set(
+                class extends ViewPluginProvider {
+                    static Plugin = ViewPluginClass;
+                }
+            );
+            this.componentProps.set({ descr: viewProps });
+        } else {
+            this.Controller.set(descr.Controller);
+            this.componentProps.set(descr.props?.(viewProps, descr, this.env.config) ?? viewProps);
+        }
 
         const wsProps = {
             ...pick(toRaw(props), ...Object.keys(withSearchProps)),

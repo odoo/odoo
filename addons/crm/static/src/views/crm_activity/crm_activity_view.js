@@ -1,12 +1,11 @@
-import { activityView } from "@mail/views/web/activity/activity_view";
+import { ActivityViewPlugin } from "@mail/views/web/activity/activity_view";
 import { CrmControlPanel } from "@crm/views/crm_control_panel";
 import { CrmSearchModel } from "@crm/views/crm_search_model";
-import { registry } from "@web/core/registry";
+import { viewRegistry } from "@web/views/view_plugin";
 
-export const crmActivityView = {
-    ...activityView,
-    ControlPanel: CrmControlPanel,
-    SearchModel: CrmSearchModel,
-};
+export class CrmActivityViewPlugin extends ActivityViewPlugin {
+    static ControlPanel = CrmControlPanel;
+    static SearchModel = CrmSearchModel;
+}
 
-registry.category("views").add("crm_activity", crmActivityView);
+viewRegistry.add("crm_activity", CrmActivityViewPlugin);

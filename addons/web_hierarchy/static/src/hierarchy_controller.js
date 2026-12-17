@@ -1,7 +1,5 @@
-import { Component, signal, t, useProps } from "@odoo/owl";
+import { Component, signal, useListener, useProps, useScope } from "@odoo/owl";
 
-import { useModel } from "@web/model/model";
-import { addFieldDependencies, extractFieldsFromArchInfo } from "@web/model/relational_model/utils";
 import { useSetupAction } from "@web/search/action_hook";
 import { CogMenu } from "@web/search/cog_menu/cog_menu";
 import { Layout } from "@web/search/layout";
@@ -9,6 +7,7 @@ import { SearchBar } from "@web/search/search_bar/search_bar";
 import { useSearchBarToggler } from "@web/search/search_bar/search_bar_toggler";
 import { standardViewProps } from "@web/views/standard_view_props";
 import { useViewButtons } from "@web/views/view_button/view_button_hook";
+import { useView } from "@web/views/view_plugin";
 import { ActionHelper } from "@web/views/action_helper";
 
 export class HierarchyController extends Component {
@@ -20,37 +19,17 @@ export class HierarchyController extends Component {
     };
     static template = "web_hierarchy.HierarchyView";
 
-    props = useProps({
-        ...standardViewProps,
-        Model: t.function(),
-        Renderer: t.function(),
-        buttonTemplate: t.string(),
-        archInfo: t.object(),
-    });
+    props = useProps(standardViewProps);
+    /** @type {import("./hierarchy_view").HierarchyViewPlugin} */
+    view = /** @type {any} */ (useView());
 
     rootRef = signal.ref();
 
     setup() {
-        const { parentFieldName, childFieldName } = this.props.archInfo;
-        const { activeFields, fields } = extractFieldsFromArchInfo(
-            this.props.archInfo,
-            this.props.fields
-        );
-        const additionalFields = [{ name: parentFieldName }];
-        if (childFieldName) {
-            additionalFields.push({ name: childFieldName });
-        }
-        addFieldDependencies(activeFields, fields, additionalFields);
-        const modelConfig = this.props.state?.modelState?.config || {};
-        this.model = useModel(this.props.Model, {
-            config: modelConfig,
-            resModel: this.props.resModel,
-            activeFields,
-            defaultOrderBy: this.props.archInfo.defaultOrder,
-            fields,
-            parentFieldName,
-            childFieldName,
-        });
+        /** @type {import("./hierarchy_model").HierarchyModel} */
+        this.model = /** @type {any} */ (this.view.model);
+        const scope = useScope();
+        useListener(this.model.bus, "update", () => scope.render(true));
         useViewButtons(this.rootRef, {
             beforeExecuteAction: this.beforeExecuteActionButton.bind(this),
             afterExecuteAction: this.afterExecuteActionButton.bind(this),

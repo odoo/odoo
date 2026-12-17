@@ -19,7 +19,7 @@ import { parseXML } from "@web/core/utils/xml";
 import { extractFieldsFromArchInfo } from "@web/model/relational_model/utils";
 import { CallbackRecorder, useSetupAction } from "@web/search/action_hook";
 import { FormArchParser } from "@web/views/form/form_arch_parser";
-import { ViewPlugin } from "@web/views/view_plugin";
+import { ViewLoaderPlugin } from "@web/views/view_loader_plugin";
 import { MultiCreatePopover } from "./multi_create_popover";
 
 export const multiSelectionButtonsProps = {
@@ -44,7 +44,7 @@ export class MultiSelectionButtons extends Component {
     };
 
     props = useProps(multiSelectionButtonsProps);
-    viewService = usePlugin(ViewPlugin);
+    viewService = usePlugin(ViewLoaderPlugin);
     dialogService = usePlugin(DialogPlugin);
 
     addButtonRef = signal.ref();
