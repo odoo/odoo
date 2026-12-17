@@ -222,7 +222,7 @@ class StockMove(models.Model):
         subcontracting_location = self.picking_id.partner_id.with_company(self.company_id).property_stock_subcontractor
         return (
                 not self.is_subcontract
-                and self.origin_returned_move_id.is_subcontract
+                and self._is_return()
                 and self.location_dest_id.id == subcontracting_location.id
         )
 
