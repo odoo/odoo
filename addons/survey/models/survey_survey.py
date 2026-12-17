@@ -70,7 +70,12 @@ class SurveySurvey(models.Model):
         'res.users', string='Responsible',
         domain=[('share', '=', False)], tracking=1,
         default=lambda self: self.env.user)
-    restrict_user_ids = fields.Many2many('res.users', string='Restricted to', domain=[('share', '=', False)], tracking=2)
+    restrict_user_ids = fields.Many2many(
+        'res.users', string='Restricted to', tracking=2,
+        domain=[('share', '=', False)],
+        ui_domain=[('share', '=', False), ('role', '!=', 'light_user')],
+        help="Only these users can access this survey and its answers. "
+            "Leave empty to share it with everyone who can access it.")
     # questions
     question_and_page_ids = fields.One2many('survey.question', 'survey_id', string='Sections and Questions', copy=True)
     page_ids = fields.One2many('survey.question', string='Pages', compute="_compute_page_and_question_ids")
