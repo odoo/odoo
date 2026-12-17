@@ -77,12 +77,19 @@ class StockPicking(models.Model):
                 purchase_order._prepare_reference_vals())
         chain_references = self.move_ids.move_dest_ids.reference_ids
         self._remove_reference(self.reference_ids.filtered('purchase_ids') - references - chain_references)
+        if purchase_order and not self.partner_id:
+            self.partner_id = self._get_order_reference_partner(purchase_order)
         if purchase_order and not self.move_ids:
             # Empty transfer: fill it with what remains to be received on the order lines
             self._copy_purchase_order_lines(purchase_order)
         if purchase_order:
             self._add_reference(references)
         self.move_ids._reassign_purchase_lines(purchase_order)
+
+    def _get_order_reference_partner(self, order):
+        if order._name != 'purchase.order':
+            return super()._get_order_reference_partner(order)
+        return order.partner_id
 
     def _get_order_reference_copy_vals(self, order):
         if order._name != 'purchase.order':

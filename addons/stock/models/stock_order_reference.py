@@ -132,6 +132,10 @@ class StockPicking(models.Model):
         self.ensure_one()
         return False
 
+    def _get_order_reference_partner(self, order):
+        """ Contact set on the transfer linked to `order` when it has none. """
+        return self.env['res.partner']
+
     def _get_order_reference_copy_vals(self, order):
         """ Values of the moves to create when the empty picking is linked to
         `order` (without `picking_id`): one per goods line of the order. Also
@@ -145,10 +149,13 @@ class StockPicking(models.Model):
 
     @api.onchange('order_reference')
     def _onchange_order_reference(self):
-        """ Empty transfer linked to an order: show the order lines right away.
+        """ Transfer linked to an order: set the order contact if empty and,
+        if the transfer is empty, show the order lines right away.
         They are created with their link to the order lines, so saving only
         has to add the references. """
         order = self.order_reference
+        if order and not self.partner_id:
+            self.partner_id = self._get_order_reference_partner(order)
         if order and not self.move_ids:
             vals_list = self._get_order_reference_copy_vals(order)
             if vals_list:

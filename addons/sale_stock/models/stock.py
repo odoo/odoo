@@ -366,7 +366,7 @@ class StockPicking(models.Model):
             picking._remove_reference(picking.reference_ids.filtered('sale_ids') - references - chain_references)
             if sale_order and not picking.partner_id:
                 # Needed for the procurements of the SO to find the transfer
-                picking.partner_id = sale_order.partner_shipping_id
+                picking.partner_id = picking._get_order_reference_partner(sale_order)
             if sale_order and not picking.move_ids:
                 # Empty transfer: fill it with what remains to be done on the order lines
                 picking._copy_sale_order_lines(sale_order)
@@ -378,6 +378,11 @@ class StockPicking(models.Model):
                     })
                 picking._add_reference(references)
             picking.move_ids._reassign_sale_lines(sale_order)
+
+    def _get_order_reference_partner(self, order):
+        if order._name != 'sale.order':
+            return super()._get_order_reference_partner(order)
+        return order.partner_shipping_id
 
     def _get_order_reference_copy_vals(self, order):
         if order._name != 'sale.order':
