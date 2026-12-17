@@ -54,9 +54,9 @@ export class CameraPreview extends Component {
             () => [
                 this.videoRef(),
                 this.state.videoStream,
-                this.state.blurStream,
+                this.state.backgroundEffectStream,
                 this.rtc.sourceCameraStream,
-                this.rtc.blurManager,
+                this.rtc.backgroundEffectManager,
             ],
             () => this.assignStreamToVideoEl()
         );
@@ -106,26 +106,26 @@ export class CameraPreview extends Component {
             return;
         }
         const sourceCameraStream = this.rtc.sourceCameraStream;
-        const blurManager = this.rtc.blurManager;
-        let callBlurStream;
-        if (sourceCameraStream && blurManager) {
+        const backgroundEffectManager = this.rtc.backgroundEffectManager;
+        let callBackgroundEffectStream;
+        if (sourceCameraStream && backgroundEffectManager) {
             try {
-                callBlurStream = await blurManager.stream;
+                callBackgroundEffectStream = await backgroundEffectManager.stream;
             } catch {
-                // Fall back to the source stream if blur processing fails.
+                // Fall back to the source stream if the background effect fails.
             }
         }
         if (videoEl !== this.videoRef()) {
             return;
         }
-        const currentCallBlurStream =
+        const currentCallBackgroundEffectStream =
             sourceCameraStream === this.rtc.sourceCameraStream &&
-            blurManager === this.rtc.blurManager
-                ? callBlurStream
+            backgroundEffectManager === this.rtc.backgroundEffectManager
+                ? callBackgroundEffectStream
                 : null;
         videoEl.srcObject =
-            currentCallBlurStream ??
-            this.state.blurStream ??
+            currentCallBackgroundEffectStream ??
+            this.state.backgroundEffectStream ??
             this.rtc.sourceCameraStream ??
             this.state.videoStream ??
             null;

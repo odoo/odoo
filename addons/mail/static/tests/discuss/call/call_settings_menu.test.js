@@ -128,7 +128,7 @@ test("Renders the call settings", async () => {
     await waitFor(".o-dropdown-item:text('mockVideoDeviceLabel'):count(1)");
     await waitFor(`.o-dropdown-item:text(${browserDefaultLabel}):count(1)`);
     await waitFor("label span:text('Auto-focus speaker'):count(1)");
-    await waitFor("label span:text('Blur video background'):count(1)");
+    await waitFor("button[title='Soft blur']:count(1)");
 });
 
 test("activate push to talk", async () => {
@@ -175,7 +175,7 @@ test("closing call settings stops registering the push-to-talk key", async () =>
     );
 });
 
-test("activate blur", async () => {
+test("activate a background effect", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "test" });
     patchUiSize({ size: SIZES.SM });
@@ -186,36 +186,29 @@ test("activate blur", async () => {
     await contains("[title='Open Actions Menu']:count(1)").click();
     await contains(".o-dropdown-item:text('Voice & Video Settings'):count(1)").click();
     await contains("button[title='Video']:count(1)").click();
-    await contains("input[title='Blur video background']:count(1)").click();
-    await waitFor("div[title='Background blur intensity'] span:has(:text('Intensity')):count(1)");
+    await waitFor("button[title='Soft blur'][aria-pressed='false']:count(1)");
+    expect("div[title='Edge blur intensity']").toHaveCount(0);
+    await contains("button[title='Soft blur']:count(1)").click();
+    await waitFor("button[title='Soft blur'][aria-pressed='true']:count(1)");
     await waitFor("div[title='Edge blur intensity'] span:has(:text('Edge Softness')):count(1)");
 });
 
 test("local storage for call settings", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "test" });
-    const backgroundBlurAmountKey = makeRecordFieldLocalId(
-        Settings.localId(),
-        "backgroundBlurAmount"
-    );
-    localStorage.setItem(backgroundBlurAmountKey, toRawValue(3));
+    const backgroundEffectKey = makeRecordFieldLocalId(Settings.localId(), "backgroundEffect");
+    localStorage.setItem(backgroundEffectKey, toRawValue({ type: "blur", value: "hard" }));
     const edgeBlurAmountKey = makeRecordFieldLocalId(Settings.localId(), "edgeBlurAmount");
     localStorage.setItem(edgeBlurAmountKey, toRawValue(5));
-    const useBlurLocalStorageKey = makeRecordFieldLocalId(Settings.localId(), "useBlur");
-    localStorage.setItem(useBlurLocalStorageKey, toRawValue(true));
     const voiceActivationThresholdKey = makeRecordFieldLocalId(
         Settings.localId(),
         "voiceActivationThreshold"
     );
-    const callSettingsKeys = [
-        backgroundBlurAmountKey,
-        edgeBlurAmountKey,
-        voiceActivationThresholdKey,
-    ];
+    const callSettingsKeys = [backgroundEffectKey, edgeBlurAmountKey, voiceActivationThresholdKey];
     patch(localStorage, {
         setItem(key, value) {
             if (callSettingsKeys.includes(key)) {
-                expect.step(`${key}: ${parseRawValue(value).value}`);
+                expect.step(`${key}: ${JSON.stringify(parseRawValue(value).value)}`);
             }
             return super.setItem(key, value);
         },
@@ -236,13 +229,16 @@ test("local storage for call settings", async () => {
     await contains(".o-dropdown-item:text('Voice & Video Settings'):count(1)").click();
     await waitFor("label[aria-label='Enable Push-to-talk']:count(1)");
     await editInput(document.body, "input[title='Voice detection sensitivity']", 0.3);
-    await expect.waitForSteps([`${voiceActivationThresholdKey}: 0.3`]);
+    await expect.waitForSteps([
+        `${backgroundEffectKey}: {"type":"blur","value":"hard"}`,
+        `${voiceActivationThresholdKey}: "0.3"`,
+    ]);
     await contains("button[title='Video']:count(1)").click();
-    await waitFor("input[title='Blur video background']:checked:count(1)");
-    await waitFor("div[title='Background blur intensity']:has(:text('15%')):count(1)");
+    await waitFor("button[title='Hard blur'][aria-pressed='true']:count(1)");
     await waitFor("div[title='Edge blur intensity']:has(:text('25%')):count(1)");
-    await contains("input[title='Blur video background']:count(1)").click();
-    expect(localStorage.getItem(useBlurLocalStorageKey)).toBe(null);
+    await contains("button[title='None']:count(1)").click();
+    await expect.waitForSteps([`${backgroundEffectKey}: removed`]);
+    expect(localStorage.getItem(backgroundEffectKey)).toBe(null);
 });
 
 test("Adjust view dialog: each layout option and the prioritize-video toggle persist the setting", async () => {

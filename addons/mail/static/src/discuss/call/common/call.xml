@@ -13,7 +13,7 @@
         }" t-attf-class="{{ this.props.className }}" t-ref="this.rootRef">
             <div class="o-discuss-Call-main d-flex flex-column align-items-center justify-content-center position-relative overflow-x-hidden overflow-y-auto o-scrollbar-thin h-100" t-on-mouseleave="this.onMouseleaveMain">
                 <PttAdBanner t-if="!this.props.compact"/>
-                <BlurPerformanceWarning t-if="this.store.settings.blurPerformanceWarning"/>
+                <BackgroundEffectPerformanceWarning t-if="this.store.settings.backgroundEffectPerformanceWarning"/>
                 <CallPresentationBar t-if="this.isActiveCall and this.isAnyonePresenting" />
                 <div
                     class="o-discuss-Call-mainCards position-relative overflow-hidden w-100 flex-grow-1 o-min-height-0"

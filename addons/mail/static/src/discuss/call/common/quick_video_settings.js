@@ -5,7 +5,7 @@ import { DeviceSelect } from "@mail/discuss/call/common/device_select";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
 import { useService } from "@web/core/utils/hooks";
-import { isBrowserSafari, isMobileOS } from "@web/core/browser/feature_detection";
+import { isMobileOS } from "@web/core/browser/feature_detection";
 import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 export class QuickVideoSettings extends Component {
@@ -18,7 +18,6 @@ export class QuickVideoSettings extends Component {
         this.store = useService("mail.store");
         this.rtc = useService("discuss.rtc");
         this.dialog = usePlugin(DialogPlugin);
-        this.isBrowserSafari = isBrowserSafari;
     }
 
     get canSwitchCamera() {

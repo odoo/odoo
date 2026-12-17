@@ -51,7 +51,7 @@ test("use blur is 'on'", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "test" });
     localStorage.setItem("mail_user_setting_use_blur", "true");
-    localStorage.setItem("mail_user_setting_background_blur_amount", "2"); // range from 0-20, to percentage. 2 => 10%
+    localStorage.setItem("mail_user_setting_background_blur_amount", "2"); // range from 0-20, 2 => soft blur
     localStorage.setItem("mail_user_setting_edge_blur_amount", "6"); // range from 0-20, to percentage. 6 => 30%
     patchUiSize({ size: SIZES.SM });
     await start();
@@ -62,20 +62,12 @@ test("use blur is 'on'", async () => {
     await contains(".o-dropdown-item:text('Voice & Video Settings'):count(1)").click();
     await waitFor(".o-discuss-CallSettings:count(1)");
     await contains("button[title='Video']:count(1)").click();
-    await waitFor("input[title='Blur video background']:checked:count(1)");
-    await waitFor(
-        "div[title='Background blur intensity'] .o-discuss-DiscussCallSettings-width-text-percentage:text('10%'):count(1)"
+    await waitFor("button[title='Soft blur'][aria-pressed='true']:count(1)");
+    await waitFor("div[title='Edge blur intensity']:has(:text('30%')):count(1)");
+    const backgroundEffectKey = makeRecordFieldLocalId(Settings.localId(), "backgroundEffect");
+    expect(localStorage.getItem(backgroundEffectKey)).toBe(
+        toRawValue({ type: "blur", value: "soft" })
     );
-    await waitFor(
-        "div[title='Edge blur intensity'] .o-discuss-DiscussCallSettings-width-text-percentage:text('30%'):count(1)"
-    );
-    const useBlurKey = makeRecordFieldLocalId(Settings.localId(), "useBlur");
-    expect(localStorage.getItem(useBlurKey)).toBe(toRawValue(true));
-    const backgroundBlurAmountKey = makeRecordFieldLocalId(
-        Settings.localId(),
-        "backgroundBlurAmount"
-    );
-    expect(localStorage.getItem(backgroundBlurAmountKey)).toBe(toRawValue(2));
     const edgeBlurAmountKey = makeRecordFieldLocalId(Settings.localId(), "edgeBlurAmount");
     expect(localStorage.getItem(edgeBlurAmountKey)).toBe(toRawValue(6));
     expect(localStorage.getItem("mail_user_setting_use_blur")).toBe(null);

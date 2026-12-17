@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="discuss.BackgroundEffects">
+        <div class="d-flex flex-column gap-1" role="group" aria-label="Background effects">
+            <span class="fw-bold text-muted small text-uppercase">
+                <i class="oi oi-filled ms-1 me-2" data-icon="grain" aria-hidden="true"/>Background effects
+            </span>
+            <div class="o-discuss-BackgroundEffects-grid d-grid gap-2">
+                <div t-foreach="this.state.effects" t-as="effect" t-key="effect.id" class="o-discuss-BackgroundEffects-item position-relative" t-att-title="effect.disabledTitle">
+                    <button type="button" class="o-discuss-BackgroundEffects-tile btn border border-2 position-relative w-100 h-100 overflow-hidden d-flex flex-column justify-content-center gap-1"
+                        t-att-class="{ 'border-primary': effect === this.selectedEffect() }"
+                        t-att-aria-pressed="effect === this.selectedEffect() ? 'true' : 'false'"
+                        t-att-disabled="!!effect.disabledTitle"
+                        t-att-title="effect.disabledTitle ? undefined : effect.label"
+                        t-on-click="() => this.selectEffect(effect)">
+                        <img t-if="effect.url" class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover" t-att-src="effect.url" alt=""/>
+                        <t t-else="">
+                            <i class="oi oi-filled fs-4" t-att-data-icon="effect.icon" aria-hidden="true"/>
+                            <span class="small text-truncate" t-out="effect.label"/>
+                        </t>
+                    </button>
+                    <button t-if="effect.type === 'local-image'" type="button" class="o-discuss-BackgroundEffects-remove btn btn-secondary rounded-circle position-absolute top-0 end-0 p-0 lh-1" title="Remove" t-on-click="() => this.removeBackgroundImage(effect)">
+                        <i class="oi oi-filled" data-icon="close" aria-hidden="true"/>
+                    </button>
+                </div>
+                <div t-att-title="this.uploadTitle()">
+                    <button type="button" class="o-discuss-BackgroundEffects-tile o-discuss-BackgroundEffects-upload btn border border-2 w-100 h-100 d-flex flex-column justify-content-center gap-1"
+                        t-att-disabled="!this.canUploadImage()"
+                        t-on-click="() => this.fileInputRef().click()">
+                        <i class="oi oi-filled fs-4" data-icon="add_photo_alternate" aria-hidden="true"/>
+                        <span class="small">Upload</span>
+                    </button>
+                </div>
+            </div>
+            <div t-if="this.store.settings.hasBackgroundEffect and this.store.settings.hasCanvasFilterSupport" class="d-flex flex-column gap-1 mt-2" title="Edge blur intensity">
+                <span class="d-flex justify-content-between fw-bold text-muted small text-uppercase">
+                    <span>Edge Softness</span>
+                    <span><t t-out="Math.floor(this.store.settings.edgeBlurAmount * 5)"/>%</span>
+                </span>
+                <input class="form-range" type="range" min="0" max="20" step="1" aria-label="Edge Softness" t-att-value="this.store.settings.edgeBlurAmount" t-on-input="this.onInputEdgeBlurAmount"/>
+            </div>
+            <input type="file" class="d-none" t-att-accept="this.IMAGE_TYPES.join(',')" t-ref="this.fileInputRef" t-on-change="this.onChangeFile"/>
+        </div>
+    </t>
+
+</templates>

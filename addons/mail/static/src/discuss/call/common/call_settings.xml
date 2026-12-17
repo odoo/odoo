@@ -94,6 +94,7 @@
                             </span>
                             <DeviceSelect kind="'videoinput'"/>
                         </div>
+                        <BackgroundEffects/>
                         <div class="d-flex flex-column border bg-100 rounded-3">
                             <t t-if="this.rtc.cameraPermission === 'granted'">
                                 <t t-call="discuss.CallSettings.textToggler"
@@ -101,31 +102,6 @@
                                     description.translate="Preview your camera and background settings."
                                     value="this.showCameraPreview()"
                                     onchange="this.onChangeShowCameraPreview"/>
-                            </t>
-                            <t t-if="this.store.settings.hasCanvasFilterSupport">
-                                <t t-call="discuss.CallSettings.textToggler"
-                                    text.translate="Blur video background"
-                                    description.translate="Apply a privacy blur to your surroundings."
-                                    value="this.store.settings.useBlur"
-                                    onchange="this.onChangeBlur"/>
-                            </t>
-                            <t t-if="this.store.settings.useBlur">
-                                <div class="d-flex gap-3 o-py-2_5 px-3" t-att-class="this.props.isCompact or this.isMobileOS() ? 'flex-column' : 'flex-row'">
-                                    <div class="d-flex flex-column flex-grow-1 gap-1" title="Background blur intensity" aria-label="Background blur intensity">
-                                        <span class="flex-shrink-0 d-flex justify-content-between fw-bold text-muted small text-uppercase">
-                                            <span>Intensity</span>
-                                            <span class="o-discuss-DiscussCallSettings-width-text-percentage"><t t-out="Math.floor(this.store.settings.backgroundBlurAmount * 5)"/>%</span>
-                                        </span>
-                                        <input class="form-range" type="range" min="0" max="20" step="1" t-att-value="this.store.settings.backgroundBlurAmount" t-on-input="this.onInputBackgroundBlurAmount"/>
-                                    </div>
-                                    <div class="d-flex flex-column flex-grow-1 gap-1" title="Edge blur intensity" aria-label="Edge blur intensity">
-                                        <span class="flex-shrink-0 d-flex justify-content-between fw-bold text-muted small text-uppercase">
-                                            <span>Edge Softness</span>
-                                            <span class="o-discuss-DiscussCallSettings-width-text-percentage"><t t-out="Math.floor(this.store.settings.edgeBlurAmount * 5)"/>%</span>
-                                        </span>
-                                        <input class="form-range" type="range" min="0" max="20" step="1" t-att-value="this.store.settings.edgeBlurAmount" t-on-input="this.onInputEdgeBlurAmount"/>
-                                    </div>
-                                </div>
                             </t>
                             <t t-call="discuss.CallSettings.textToggler"
                                 text.translate="Auto-focus speaker"
