@@ -159,6 +159,14 @@ export class Navbar extends Component {
     onClickScan() {
         this.pos.toggleScanning();
     }
+    get showScanButton() {
+        const screen = this.pos.router.currentScreen();
+        return (
+            this.isBarcodeScannerSupported() &&
+            (screen === "TicketScreen" ||
+                (screen === "ProductScreen" && !this.pos.config.module_pos_restaurant))
+        );
+    }
     get showCashMoveButton() {
         return this.pos.showCashMoveButton;
     }
