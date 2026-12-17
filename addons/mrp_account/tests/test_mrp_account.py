@@ -623,8 +623,10 @@ class TestMrpAccountWorkorder(TestBomPriceOperationCommon):
     def test_wip_accounting_of_extra_cost(self):
         """ Test that posting a WIP accounting entry with extra costs works as expected.
         """
+        mo = self._create_mo(self.bom_1.sudo().copy({'extra_cost': 50}), 1, confirm=False)
+        mo.bom_id = self.bom_1
+        mo.action_confirm()
         self.bom_1.sudo().write({'extra_cost': 10})
-        mo = self._create_mo(self.bom_1, 1)
         mo.qty_producing = mo.product_qty
         wizard = Form(self.env['mrp.account.wip.accounting'].with_context({'active_ids': [mo.id]}))
         wizard.save().confirm()
