@@ -9,7 +9,7 @@ import { closestBlock } from "@html_editor/utils/blocks";
 import { containsAnyNonPhrasingContent, isVisibleTextNode } from "@html_editor/utils/dom_info";
 import { childNodeIndex, DIRECTIONS, nodeSize } from "@html_editor/utils/position";
 import { BuilderAction } from "@html_builder/core/builder_action";
-import { EmphasizeAnimatedText } from "./emphasize_animated_text";
+import { EmphasizeAnimatedContent } from "./emphasize_animated_content";
 import { handleImagesIfDataset } from "@html_builder/utils/image";
 import { applyFunDependOnSelectorAndExclude } from "@html_builder/plugins/utils";
 
@@ -70,7 +70,7 @@ export class AnimateOptionPlugin extends Plugin {
         },
         normalize_processors: this.normalize.bind(this),
         clean_for_save_processors: this.cleanForSave.bind(this),
-        lower_panel_entries: withSequence(10, { Component: EmphasizeAnimatedText }),
+        lower_panel_entries: withSequence(10, { Component: EmphasizeAnimatedContent }),
         // This is done to clean the dataset of the images saved in the db.
         on_will_save_handlers: () =>
             applyFunDependOnSelectorAndExclude(
