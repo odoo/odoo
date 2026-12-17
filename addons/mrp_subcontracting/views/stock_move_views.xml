@@ -9,7 +9,7 @@
             <list editable="bottom">
                 <field name="company_id" column_invisible="True"/> <!-- used in the python-declared domain of location_dest_id, location_id, lot_id -->
                 <field name="owner_id" column_invisible="True"/> <!-- kept loaded for record data though not shown in this list -->
-                <field name="tracking" column_invisible="True"/> <!-- drives invisible of lot_id and required of lot_id -->
+                <field name="tracking" groups="stock.group_production_lot" column_invisible="True"/> <!-- drives invisible of lot_id and required of lot_id -->
                 <field name="package_id" column_invisible="True"/> <!-- used in the python-declared domain of result_package_id -->
                 <field name="result_package_id" column_invisible="True"/> <!-- kept loaded for record data though not shown in this list -->
                 <field name="location_id" column_invisible="True"/> <!-- used in the python-declared domain of package_id, result_package_id -->
