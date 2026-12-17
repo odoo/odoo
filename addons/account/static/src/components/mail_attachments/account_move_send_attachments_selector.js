@@ -1,4 +1,3 @@
-import { dataUrlToBlob } from "@mail/core/common/attachment_uploader_hook";
 import { onWillStart, Component, signal, useProps } from "@odoo/owl";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
@@ -61,23 +60,27 @@ export class AccountMoveSendAttachmentsSelector extends Component {
         return this.attachments.filter((a) => a.skip);
     }
 
-    async onFileUploaded({ name, data, type }) {
+    /** @param {File[]} files */
+    async onFilesPicked(files) {
         const thread = await this.mailStore["mail.thread"].insert({
             id: this.props.record.data.move_id.id,
             model: this.props.record.data.model,
         });
-
-        const file = new File([dataUrlToBlob(data, type)], name, { type });
-        const attachment = await this.attachmentUploadService.upload(thread, thread.composer, file);
-
-        const fileDict = {
-            id: attachment.id,
-            name: attachment.name,
-            mimetype: attachment.mimetype,
-            placeholder: false,
-            manual: true,
-        };
-        this.props.record.update({ [this.props.name]: this.attachments.concat([fileDict]) });
+        for (const file of files) {
+            const attachment = await this.attachmentUploadService.upload(
+                thread,
+                thread.composer,
+                file
+            );
+            const fileDict = {
+                id: attachment.id,
+                name: attachment.name,
+                mimetype: attachment.mimetype,
+                placeholder: false,
+                manual: true,
+            };
+            this.props.record.update({ [this.props.name]: this.attachments.concat([fileDict]) });
+        }
     }
 
     deleteSkip(attachment) {
