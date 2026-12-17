@@ -180,14 +180,14 @@ class AccountEdiUBLCenEn16931(models.AbstractModel):
         if has_service_outside_scope_of_tax and not has_only_service_outside_scope_of_tax:
             constraints['cen_en16931_tax_category_o'] = _("Taxes of category 'Service outside scope of tax' shall not be mixed with tax from other categories. You should split your invoice in two")
 
-        for party_node, role in (
-            (document_node['cac:AccountingSupplierParty'], 'supplier'),
-            (document_node['cac:AccountingCustomerParty'], 'customer'),
+        for party_node, role, translated_role in (
+            (document_node['cac:AccountingSupplierParty'], 'supplier', self.env._('supplier')),
+            (document_node['cac:AccountingCustomerParty'], 'customer', self.env._('customer')),
         ):
             # [BR-09] Seller postal address must contain Seller country code (BT-40).
             # [BR-11] Buyer postal address must contain Buyer country code (BT-55).
             if dict_to_xml(party_node['cac:Party']['cac:PostalAddress']['cac:Country']['cbc:IdentificationCode'], nsmap=nsmap, tag='cbc:IdentificationCode') is None:
-                constraints[f'cen_en16931_{role}_country'] = _("The country is required for the %s.", role)
+                constraints[f'cen_en16931_{role}_country'] = _("The country is required for the %s.", translated_role)
 
             # [BR-CO-09]-The Seller VAT identifier (BT-31), the Seller tax representative VAT identifier (BT-63)
             # and the Buyer VAT identifier (BT-48) shall have a prefix in accordance with ISO code ISO 3166-1
@@ -197,7 +197,7 @@ class AccountEdiUBLCenEn16931(models.AbstractModel):
                     tax_scheme_node['cac:TaxScheme']['cbc:ID']['_text'] == 'VAT'
                     and not tax_scheme_node['cbc:CompanyID']['_text'][:2].isalpha()
                 ):
-                    constraints[f'cen_en16931_{role}_vat_country_code'] = _("The VAT of the %s should be prefixed with its country code.", role)
+                    constraints[f'cen_en16931_{role}_vat_country_code'] = _("The VAT of the %s should be prefixed with its country code.", translated_role)
 
         # [BR-57]-Each Deliver to address (BG-15) shall contain a Deliver to country code (BT-80).
         if (
