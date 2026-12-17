@@ -29,8 +29,6 @@ class SaleOrder(models.Model):
 
     def _get_reward_values_free_shipping(self, reward, coupon, **_kwargs):
         delivery_line = self.order_line.filtered(lambda line: line.is_delivery)[:1]
-        taxes = delivery_line.product_id.taxes_id._filter_taxes_by_company(self.company_id)
-        taxes = self.fiscal_position_id.map_tax(taxes)
         max_discount = reward.currency_id._convert(
             reward.discount_max_amount, self.currency_id, self.company_id
         ) or float("inf")
@@ -52,7 +50,7 @@ class SaleOrder(models.Model):
                     default=0,
                 )
                 + 1,
-                "tax_ids": [Command.clear()] + [Command.link(tax.id) for tax in taxes],
+                "tax_ids": [Command.set(delivery_line.tax_ids.ids)],
             }
         ]
 
