@@ -9,6 +9,12 @@ NEW_TAXES = (
     "account_tax_template_s_iva_0_bc_tai",
     "account_tax_template_s_iva_0_bc_sus",
 )
+# Records referenced by the new taxes (`tax_group_id`, `fiscal_position_ids`, `original_tax_ids`)
+dependencies = {
+    'account.tax.group': ["tax_group_iva_0"],
+    'account.fiscal.position': ["fp_intra", "fp_intra_private", "fp_recargo", "l10n_es_domestic_fiscal_position"],
+    'account.tax': ["account_tax_template_p_iva0_s_sc"],
+}
 
 
 def migrate(cr, version):
@@ -29,9 +35,10 @@ def migrate(cr, version):
     companies = env["res.company"].search([("chart_template", "=like", "es%"), ("parent_id", "=", False)])
     for company in companies:
         ChartTemplate = env["account.chart.template"].with_company(company)
+        all_tax_data = ChartTemplate._get_chart_template_model_data(company.chart_template, "account.tax")
         tax_data = {
             xmlid: values
-            for xmlid, values in ChartTemplate._get_chart_template_model_data(company.chart_template, "account.tax").items()
+            for xmlid, values in all_tax_data.items()
             if any(template_mod349_tag_ids(line_vals) for _command, _id, line_vals in values.get("repartition_line_ids", []))
         }
 
@@ -53,6 +60,23 @@ def migrate(cr, version):
                             rep_line.tag_ids = [Command.link(tag_id) for tag_id in tag_ids]
 
         if new_taxes:
+            # Create the tax groups, fiscal positions and taxes referenced by the new taxes first
+            for model_name, dependency_xmlids in dependencies.items():
+                if model_name != 'account.tax':
+                    template_data = ChartTemplate._get_chart_template_model_data(company.chart_template, model_name)
+                else:
+                    template_data = all_tax_data
+                data = {
+                    xmlid: values
+                    for xmlid, values in template_data.items()
+                    if xmlid in dependency_xmlids
+                    and not ChartTemplate.ref(xmlid, raise_if_not_found=False)
+                }
+                if data:
+                    data = {model_name: data}
+                    ChartTemplate._pre_load_data(company.chart_template, company, {}, data)
+                    ChartTemplate._load_data(data)
+
             # Create the new taxes
             data = {"account.tax": new_taxes}
             ChartTemplate._pre_load_data(company.chart_template, company, {}, data)
