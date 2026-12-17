@@ -21,6 +21,7 @@ import { expandToolbar } from "./_helpers/toolbar";
 import { nodeSize } from "@html_editor/utils/position";
 import { EmbeddedFilePlugin } from "@html_editor/others/embedded_components/plugins/embedded_file_plugin/embedded_file_plugin";
 import { FilePlugin } from "@html_editor/main/media/file_plugin";
+import { renderStaticFileBox } from "@html_editor/main/media/media_dialog/document_selector";
 
 const configWithEmbeddedFile = {
     includePlugins: [EmbeddedFilePlugin, ...EMBEDDED_COMPONENT_PLUGINS],
@@ -269,6 +270,25 @@ describe("file command", () => {
             // Click the file icon to open the file viewer
             await click(fileImage);
             await expectElementCount(".o-FileViewer", 1);
+        });
+
+        test.tags("desktop");
+        test("Should show a dialog when the file to download is missing", async () => {
+            onRpc("/web/content/1", (request) => {
+                const { pathname, search } = new URL(request.url);
+                expect.step(`${pathname}${search}`);
+                return new Response(new Blob(), { status: 404 });
+            });
+            const fileBoxEl = renderStaticFileBox(
+                "file.zip",
+                "application/zip",
+                "/web/content/1?download=true",
+                1
+            );
+            await setupEditor(`<p>${fileBoxEl.outerHTML}</p>`);
+            await click(".o_file_box .o_file_image");
+            await waitFor(".modal-title:contains('Missing File')");
+            expect.verifySteps(["/web/content/1?filename=file.zip&download=true"]);
         });
     });
 

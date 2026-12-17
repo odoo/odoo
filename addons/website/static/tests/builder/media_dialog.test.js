@@ -1,3 +1,4 @@
+import { renderStaticFileBox } from "@html_editor/main/media/media_dialog/document_selector";
 import { describe, expect, test } from "@odoo/hoot";
 import { click, dblclick, queryOne, waitFor } from "@odoo/hoot-dom";
 import { animationFrame } from "@odoo/hoot-mock";
@@ -74,4 +75,17 @@ test("Video size should be retained when the video or its options are changed", 
         { width: "50% !important" },
         { inline: true }
     );
+});
+
+test.tags("desktop");
+test("Clicking the file icon should not open the file viewer in edit mode", async () => {
+    const fileBoxEl = renderStaticFileBox(
+        "file.txt",
+        "text/plain",
+        "/web/content/1?download=true",
+        1
+    );
+    await setupWebsiteBuilder(`<p>${fileBoxEl.outerHTML}</p>`);
+    await contains(":iframe .o_file_image", { visible: false }).click();
+    expect(".o-FileViewer").toHaveCount(0);
 });
