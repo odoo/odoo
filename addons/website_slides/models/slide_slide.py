@@ -14,7 +14,7 @@ from odoo import api, fields, models, _
 from odoo.exceptions import RedirectWarning, UserError, AccessError
 from odoo.http import request
 from odoo.addons.website.tools import text_from_html
-from odoo.tools import BinaryBytes, html2plaintext, sql
+from odoo.tools import BinaryBytes, frozendict, html2plaintext, sql
 from odoo.tools.pdf import PdfFileReader
 from odoo.addons.portal.controllers.thread import PortalWebClientController
 
@@ -33,12 +33,12 @@ class SlideSlide(models.Model):
     ]
     _description = 'Slide'
     _mail_post_access = 'read'
-    _order_by_strategy = {
+    _order_by_strategy = frozendict({
         'sequence': 'sequence asc, id asc',
         'most_viewed': 'total_views desc',
         'most_voted': 'likes desc',
         'latest': 'published_date desc',
-    }
+    })
     _order = 'sequence asc, is_category asc, id asc'
     _partner_unfollow_enabled = True
     _add_seo_rels = True

@@ -1,6 +1,7 @@
 from odoo import Command, fields
 from odoo.tests import Form, tagged, users
 from odoo.tools import float_compare
+from odoo.addons.stock.models.stock_rule import Procurement
 
 from .common import PurchaseTestCommon
 
@@ -169,7 +170,7 @@ class TestPurchaseOrderProcess(PurchaseTestCommon):
             {'name': 'ref 2'},
         ])
         self.env['stock.rule'].run([
-            self.env['stock.rule'].Procurement(
+            Procurement(
                 self.product,
                 2.0,
                 self.product.uom_id,

@@ -1,14 +1,13 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import logging
-from collections import OrderedDict
 
 import werkzeug
 
 from odoo import api, fields, models
 from odoo.exceptions import MissingError
 from odoo.modules import Manifest
-from odoo.tools import SQL, split_every
+from odoo.tools import SQL, frozendict, split_every
 from odoo.tools.constants import IN_MAX
 from odoo.tools.translate import StoredTranslations
 
@@ -21,18 +20,18 @@ class IrModuleModule(models.Model):
     _inherit = ['ir.module.module']
 
     # The order is important because of dependencies (page need view, menu need page)
-    _theme_model_names = OrderedDict([
+    _theme_model_names = frozendict([  # order matters
         ('ir.ui.view', 'theme.ir.ui.view'),
         ('ir.asset', 'theme.ir.asset'),
         ('website.page', 'theme.website.page'),
         ('website.menu', 'theme.website.menu'),
         ('ir.attachment', 'theme.ir.attachment'),
     ])
-    _theme_translated_fields = {
-        'theme.ir.ui.view': [('theme.ir.ui.view,arch', 'ir.ui.view,arch_db')],
-        'theme.website.menu': [('theme.website.menu,name', 'website.menu,name')],
-        'theme.website.page': [('theme.website.page,url', 'website.page,url')],
-    }
+    _theme_translated_fields = frozendict({
+        'theme.ir.ui.view': (('theme.ir.ui.view,arch', 'ir.ui.view,arch_db'),),
+        'theme.website.menu': (('theme.website.menu,name', 'website.menu,name'),),
+        'theme.website.page': (('theme.website.page,url', 'website.page,url'),),
+    })
 
     image_ids = fields.One2many('ir.attachment', 'res_id',
                                 domain=[('res_model', '=', 'ir.module.module'), ('mimetype', '=like', 'image/%')],
@@ -205,7 +204,7 @@ class IrModuleModule(models.Model):
 
     def _post_copy(self, old_rec, new_rec):
         self.ensure_one()
-        translated_fields = self._theme_translated_fields.get(old_rec._name, [])
+        translated_fields = self._theme_translated_fields.get(old_rec._name, ())
         cur_lang = self.env.lang or 'en_US'
         valid_langs = set(code for code, _ in self.env['res.lang'].get_installed()) | {'en_US'}
         old_rec.flush_recordset()

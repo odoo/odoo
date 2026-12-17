@@ -9,7 +9,7 @@ from markupsafe import Markup
 
 from odoo import _, api, exceptions, fields, models
 from odoo.http.session import SESSION_LIFETIME
-from odoo.tools import SQL
+from odoo.tools import SQL, frozendict
 
 _logger = logging.getLogger(__name__)
 
@@ -164,12 +164,12 @@ class GamificationChallenge(models.Model):
         for challenge in self:
             challenge.user_count = mapped_data.get(challenge.id, 0)
 
-    REPORT_OFFSETS = {
+    REPORT_OFFSETS = frozendict({
         'daily': timedelta(days=1),
         'weekly': timedelta(days=7),
         'monthly': relativedelta(months=1),
         'yearly': relativedelta(years=1),
-    }
+    })
     @api.depends('last_report_date', 'report_message_frequency')
     def _get_next_report_date(self):
         """ Return the next report date based on the last report date and

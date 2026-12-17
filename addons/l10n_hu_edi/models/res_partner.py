@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import api, fields, models
+from odoo.addons.base.models.res_partner import TIN_HU_COMPANIES_RE
 
 
 class ResPartner(models.Model):
@@ -32,7 +33,7 @@ class ResPartner(models.Model):
                 continue
             vat = (partner.vat).replace(' ', '').upper()
             partner.is_company = (vat.startswith('HU') and len(vat) == 10) \
-                or bool(self._check_tin_hu_companies_re.fullmatch(vat)) or False
+                or bool(TIN_HU_COMPANIES_RE.fullmatch(vat)) or False
 
         super(ResPartner, self - l10n_hu_partners)._compute_is_company()
 
