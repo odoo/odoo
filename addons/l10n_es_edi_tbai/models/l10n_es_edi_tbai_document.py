@@ -764,8 +764,12 @@ class L10n_Es_Edi_TbaiDocument(models.Model):
     # -------------------------------------------------------------------------
 
     @api.model
-    def _get_tbai_sequence_and_number_purchase(self):
-        ''' Get the numbers in the case of vendor bills of Bizkaia'''
+    def _get_tbai_sequence_and_number_purchase(self, is_refund=False):
+        ''' Get the numbers in the case of vendor bills of Bizkaia
+
+        :param is_refund: True if the document is a vendor credit note. Batuz requires
+            the SerieFactura to be set on vendor credit notes (B4_2000016).
+        '''
         self.ensure_one()
         original_vendor_bill = self.env['account.move'].search([('l10n_es_tbai_post_document_id', '=', self.id)],
                                                                limit=1)
@@ -777,7 +781,7 @@ class L10n_Es_Edi_TbaiDocument(models.Model):
             if vals['sequence'] and vals['number']:
                 return vals['sequence'], vals['number']
 
-        sequence = "TEST" if self.company_id.l10n_es_tbai_test_env else ""
+        sequence = ("REFUND" if is_refund else "") + ("TEST" if self.company_id.l10n_es_tbai_test_env else "")
         return sequence, self.name[-20:]
 
     @api.model
