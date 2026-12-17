@@ -19,9 +19,14 @@ class TestSaleStockMargin(TestStockValuationCommon):
             'company_id': False,
         })
         cls.env['res.currency.rate'].search([]).unlink()
+<<<<<<< 54731e80c0fedb4f03a6db3de00a615449e701ad
         cls.customer = cls.env['res.partner'].create({
             'name': 'Customer',
         })
+||||||| 362579f7a40879749052f4bd53a763cf71475887
+=======
+        (cls.product_standard | cls.product_avco | cls.product_avco_auto | cls.product_fifo_auto).invoice_policy = 'order'
+>>>>>>> 6881d9f2ac7942a5a15e5310c7fe195d37edc68a
 
     #########
     # UTILS #
