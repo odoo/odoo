@@ -1,7 +1,7 @@
 %global name odoo
 %{!?release: %global release 1}
 %global unmangled_version %{version}
-%global __requires_exclude ^.*odoo/addons/mail/static/scripts/odoo-mailgate.py$
+%global __requires_exclude ^/usr/bin/python2$
 
 Summary: Odoo Server
 Name: %{name}
