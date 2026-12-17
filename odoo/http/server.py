@@ -79,10 +79,10 @@ def _verify_headers(headers):
     # or splitting. "A server MAY reject a request that contains both
     # Content-Length and Transfer-Encoding".
     if (
-        any(h == b'transfert-encoding' for h, _ in headers) and
+        any(h == b'transfer-encoding' for h, _ in headers) and
         any(h == b'content-length' for h, _ in headers)
     ):
-        e = "can't use both Content-Length and Transfert-Encoding"
+        e = "can't use both Content-Length and Transfer-Encoding"
         raise h11.RemoteProtocolError(e)
 
 
