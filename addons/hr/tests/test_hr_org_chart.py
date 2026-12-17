@@ -47,11 +47,13 @@ class TestHrOrgChart(TestHrCommon, HttpCase):
         self.employee_paul.parent_id = self.employee_georges
         self.employee_pierre.parent_id = self.employee_paul
 
-        self.start_tour(f"/odoo/employees/{self.employee_georges.id}", 'indirect_subordinates_tour', login="admin")
-        indirect_subordinates = len(self.employee_georges.subordinate_ids - self.employee_georges.child_ids)
-        self.assertEqual(indirect_subordinates, 1,
-            "Georges should have 1 indirect subordinates: Pierre."
-        )
+        self.authenticate('admin', 'admin')
+        subordinate_ids = self.make_jsonrpc_request('/hr/get_subordinates', {
+            'employee_id': self.employee_georges.id,
+            'subordinates_type': 'indirect',
+            'context': {'allowed_company_ids': self.env.company.ids},
+        })
+        self.assertEqual(subordinate_ids, self.employee_pierre.ids)
 
     def test_is_subordinate(self):
         self.res_users_hr_officer.employee_ids = self.employee_georges

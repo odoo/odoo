@@ -11,7 +11,7 @@ from odoo.fields import Domain
 from odoo.tests import Form, users, new_test_user, HttpCase, tagged, TransactionCase
 from odoo.addons.hr.tests.common import TestHrCommon
 from odoo.tools import mute_logger
-from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.exceptions import AccessError, RedirectWarning, UserError, ValidationError
 from psycopg2.errors import NotNullViolation
 
 # 1x1 px pictures, to tell an employee's own photo from its user's avatar.
@@ -1091,32 +1091,10 @@ class TestHrEmployee(TestHrCommon):
         self.assertEqual(employee_as_user.department_id, department)
         with self.assertRaises(AccessError):
             self.env['hr.employee'].with_user(internal_user).search([('private_email', '!=', False)])
-
-
-@tagged('-at_install', 'post_install')
-class TestHrEmployeeLinks(HttpCase):
-    def test_shared_private_link_permissions(self):
-        """
-        Employees not part of group_hr_user are not supposed to be able to see
-        private employees pages (e.g.: from a shared link).
-        The tour will check if the correct redirection warning appears when such
-        case happens.
-        """
-        user_amy = new_test_user(
-            self.env,
-            name="Amy Rose",
-            login='amy',
-            groups='base.group_user'  # cannot access private employee profiles
-        )
-        employee_sonic = self.env['hr.employee'].create({
-            'name': 'Sonic the Hedgehog',
-        })
-        with mute_logger('odoo.http'):  # ignore raised RedirectWarning
-            self.start_tour(
-                f"/odoo/employees/{employee_sonic.id}",
-                "check_public_employee_link_redirect",
-                login=user_amy.login,
-            )
+        with self.assertRaisesRegex(RedirectWarning, "redirect you to the public employee list"):
+            self.env['hr.employee'].with_user(internal_user).get_views([(False, 'form')])
+        public_form = Form(self.env['hr.employee.public'].with_user(internal_user).browse(employee.id))
+        self.assertEqual(public_form.job_id, job)
 
 
 @tagged('-at_install', 'post_install')
