@@ -66,6 +66,7 @@ import {
     mockService,
     mountWithCleanup,
     onRpc,
+    patchWithCleanup,
     serverState,
 } from "@web/../tests/web_test_helpers";
 
@@ -1070,6 +1071,30 @@ test("Closing picture-in-picture from browser fullscreen restores the windowed m
     await waitFor(".o-mail-Meeting.o-fullscreen:count(1)");
     expect(fullscreen.isBrowserFullscreen()).toBe(false);
     expect(rtc.isBrowserFullscreen).toBe(false);
+});
+
+test("Call tiles follow a picture-in-picture resize while the main tab is hidden", async () => {
+    const { popoutIframe } = mockPipWindow();
+    // Simulate a hidden main tab, where the browser pauses ResizeObserver.
+    patchWithCleanup(window, {
+        ResizeObserver: class {
+            observe() {}
+            unobserve() {}
+            disconnect() {}
+        },
+    });
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(channelId);
+    await click("[title='Start Call']");
+    await click(".o-discuss-CallActionList button[title='More']");
+    await click("[name='picture-in-picture']");
+    const surface = await waitFor("[data-surface]", { root: popoutIframe.contentDocument });
+    const width = await waitUntil(() => surface.style.width);
+    popoutIframe.style.width = `${popoutIframe.clientWidth * 2}px`;
+    popoutIframe.style.height = `${popoutIframe.clientHeight * 2}px`;
+    await waitUntil(() => surface.style.width !== width);
 });
 
 test("Minimize button leaves the meeting view like pressing Escape", async () => {
