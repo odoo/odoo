@@ -442,9 +442,10 @@ def date_range(start: D, end: D, step: relativedelta = relativedelta(months=1)) 
     if start >= start + step:
         raise ValueError("Looks like step is null or negative")
 
-    while start <= end:
-        yield post_process(start)
-        start += step
+    index = 0
+    while (value := start + step * index) <= end:
+        yield post_process(value)
+        index += 1
 
 
 def sum_intervals(intervals: Iterable[tuple[datetime, datetime, ...]]) -> float:
