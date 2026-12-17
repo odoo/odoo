@@ -1057,6 +1057,8 @@ class CalendarEvent(models.Model):
                 values['follow_recurrence'] = False
 
         previous_attendees = self.attendee_ids
+        update_link = 'res_model_id' in values or 'res_id' in values
+        previous_links = {event.id: (event.res_model, event.res_id) for event in self} if update_link else {}
 
         recurrence_values = {field: values.pop(field) for field in self._get_recurrent_fields() if field in values}
         future_edge_case = recurrence_update_setting == 'future_events' and self == self.recurrence_id.base_event_id
@@ -1078,6 +1080,11 @@ class CalendarEvent(models.Model):
         else:
             super().write(values)
             self._sync_activities(fields=values.keys())
+
+        if update_link:
+            self.exists().filtered(
+                lambda event: (event.res_model, event.res_id) != previous_links.get(event.id)
+            )._move_meeting_activities_to_linked_record()
 
         # We reapply recurrence for future events and when we add a rrule and 'recurrency' == True on the event
         if recurrence_update_setting not in ['self_only', 'all_events'] and not future_edge_case and not break_recurrence:
@@ -1627,6 +1634,24 @@ class CalendarEvent(models.Model):
                     activity_values['user_id'] = event.user_id.id
                 if activity_values.keys():
                     event.meeting_activity_ids.with_context(calendar_event_meeting_update=True).write(activity_values)
+
+    def _move_meeting_activities_to_linked_record(self):
+        """ Keep the pending meeting activities on the record the event is linked to:
+        move them to the new record, or remove them when it cannot hold activities."""
+        excluded_models = self._get_activity_excluded_models()
+        activities_to_unlink = self.env['mail.activity']
+        for event in self:
+            activities = event.meeting_activity_ids.filtered(
+                lambda activity: activity.active and (activity.res_model, activity.res_id) != (event.res_model, event.res_id)
+            )
+            if not activities:
+                continue
+            res_model = self.env['ir.model']._get(event.res_model)
+            if event.res_id and res_model.is_mail_activity and res_model.model not in excluded_models:
+                activities.write({'res_model_id': res_model.id, 'res_id': event.res_id})
+            else:
+                activities_to_unlink |= activities
+        activities_to_unlink.unlink()
 
     @api.model
     def _get_activity_deadline_from_start(self, start, allday):

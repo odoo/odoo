@@ -79,6 +79,39 @@ class TestCalendarActivity(ActivityScheduleCase):
         self.assertEqual(test_event.res_id, test_record.id)
         self.assertEqual(len(test_record.activity_ids), 1)
 
+    def test_event_linked_record_change_activity(self):
+        partner_a, partner_b = self.test_partner, self.partner_employee
+        channel = self.env['discuss.channel'].create({'name': 'No Activities'})
+        event, event_cleared, event_done = self.env['calendar.event'].with_context(
+            default_res_model=partner_a._name,
+            default_res_id=partner_a.id,
+        ).create([{
+            'name': name,
+            'start': '2022-07-27 14:30:00',
+            'stop': '2022-07-27 16:30:00',
+        } for name in ('Moved', 'Cleared', 'Done')])
+
+        # pending activity follows the linked record
+        activity = event.meeting_activity_ids
+        event.res_record = partner_b
+        self.assertEqual(event.meeting_activity_ids, activity, 'The same activity is kept')
+        self.assertEqual((activity.res_model, activity.res_id, activity.res_name), ('res.partner', partner_b.id, partner_b.name))
+        event.write({'res_id': partner_a.id})
+        self.assertEqual(activity.res_id, partner_a.id)
+
+        # not offered in "Linked to", but can still be written by code or import
+        event.write({'res_model_id': self.env['ir.model']._get_id(channel._name), 'res_id': channel.id})
+        self.assertFalse(activity.exists(), 'Activities cannot be held by the new record')
+
+        activity = event_cleared.meeting_activity_ids
+        event_cleared.res_record = False
+        self.assertFalse(activity.exists(), 'No linked record anymore')
+
+        activity = event_done.meeting_activity_ids
+        activity.action_done()
+        event_done.res_record = partner_b
+        self.assertEqual(activity.res_id, partner_a.id, 'Done activities stay as history')
+
     def test_activity_event_multiple_meetings(self):
         # Creating multiple meetings from an activity creates additional activities
         # ensure meeting activity type exists
