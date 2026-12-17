@@ -3,7 +3,7 @@
     'name': 'United Kingdom - Accounting',
     'icon': '/account/static/description/l10n.png',
     'countries': ['gb'],
-    'version': '1.1',
+    'version': '1.2',
     'category': 'Accounting/Localizations/Account Charts',
     'description': """
 This is the latest UK Odoo localisation necessary to run Odoo accounting for UK SME's with:
@@ -24,6 +24,7 @@ This is the latest UK Odoo localisation necessary to run Odoo accounting for UK 
         'data/country_group.xml',
         'data/l10n_uk_chart_data.xml',
         'data/account_tax_report_data.xml',
+        'data/account_tax_report_flat_rate_scheme_data.xml',
     ],
     'demo': [
         'demo/l10n_uk_demo.xml',
