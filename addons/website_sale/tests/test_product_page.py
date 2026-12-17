@@ -2,7 +2,7 @@
 
 import json
 
-from odoo.tests import HttpCase, new_test_user, tagged
+from odoo.tests import Form, HttpCase, new_test_user, tagged
 from odoo.tools import file_open, mute_logger
 
 from odoo.addons.product.tests.common import ProductVariantsCommon
@@ -140,32 +140,19 @@ class TestWebsiteSaleProductPage(HttpCase, ProductVariantsCommon, WebsiteSaleCom
         }}), headers={"Content-Type": "application/json"})
         return product.message_ids.filtered(lambda message: message.author_id == user.partner_id)
 
-    def test_product_unpublished_without_category(self):
-        """Test that products created from frontend are unpublished without category."""
-        self.start_tour(
-            self.env["website"].get_client_action_url("/"),
-            "product_unpublished_without_category",
-            login="admin",
-        )
-        product = self.env["product.product"].search(
-            [("name", "=", "Product Without Category")], limit=1
-        )
-        self.assertTrue(product)
-        self.assertFalse(product.website_published)
+    def test_product_published_only_with_category(self):
+        """Test that products created from the website's new product dialog are only published
+        with a category."""
+        category = self.env["product.public.category"].create({"name": "Test Category"})
+        dialog_view = "website_sale.product_product_view_form_normalized_website_sale"
+        with Form(self.env["product.product"], view=dialog_view) as product_form:
+            product_form.name = "Product Without Category"
+        self.assertFalse(product_form.record.website_published)
 
-    def test_product_published_with_category(self):
-        """Test that products with category are published."""
-        self.env["product.public.category"].create({"name": "Test Category"})
-        self.start_tour(
-            self.env["website"].get_client_action_url("/"),
-            "product_published_with_category",
-            login="admin",
-        )
-        product = self.env["product.product"].search(
-            [("name", "=", "Product With Category")], limit=1
-        )
-        self.assertTrue(product)
-        self.assertTrue(product.website_published)
+        with Form(self.env["product.product"], view=dialog_view) as product_form:
+            product_form.name = "Product With Category"
+            product_form.public_categ_ids.add(category)
+        self.assertTrue(product_form.record.website_published)
 
     def test_open_shop_on_product_with_no_variants(self):
         self.env['res.config.settings'].sudo().create({
