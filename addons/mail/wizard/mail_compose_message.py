@@ -594,7 +594,7 @@ class MailComposeMessage(models.TransientModel):
                 rendered_values = composer._generate_template_for_composer(
                     res_ids,
                     {'email_cc', 'email_to', 'partner_ids', 'partner_cc_ids'},
-                    allow_suggested=composer.message_type == 'comment' and not composer.subtype_is_log,
+                    allow_suggested=composer.message_type in self.env['mail.message']._get_comment_message_types() and not composer.subtype_is_log,
                     find_or_create_partners=True,
                 )[res_ids[0]]
                 if rendered_values.get('partner_ids'):
@@ -1303,7 +1303,7 @@ class MailComposeMessage(models.TransientModel):
                 ],
                 allow_suggested=(
                     self.composition_mode == 'comment' and not self.composition_batch and
-                    self.message_type == 'comment' and not self.subtype_is_log
+                    self.message_type in self.env['mail.message']._get_comment_message_types() and not self.subtype_is_log
                 ),
                 find_or_create_partners=self.env.context.get("mail_composer_force_partners", True),
             )
@@ -1750,7 +1750,7 @@ class MailComposeMessage(models.TransientModel):
                     {template_fname},
                     # monorecord comment -> ok to use suggested recipients
                     recipients_allow_suggested=(
-                        self.message_type == 'comment' and not self.subtype_is_log
+                        self.message_type in self.env['mail.message']._get_comment_message_types() and not self.subtype_is_log
                     ),
                 )[rendering_res_ids[0]][template_fname]
             else:

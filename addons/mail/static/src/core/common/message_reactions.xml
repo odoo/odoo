@@ -5,7 +5,7 @@
         t-att-class="{
             'flex-row-reverse me-3': this.ancestors.inChatWindow and this.ancestors.inMessage?.isAlignedRight,
             'ms-3': !(this.ancestors.inChatWindow and this.ancestors.inMessage?.isAlignedRight) and (this.props.message().isDiscussion),
-            'mt-n1': this.props.message().message_type === 'comment' and !this.props.message().attachment_ids.length,
+            'mt-n1': this.props.message().isComment() and !this.props.message().attachment_ids.length,
             'o-mt-0_5': this.props.message().attachment_ids.length,
         }">
         <t t-foreach="this.props.message().sortedReactions" t-as="reaction" t-key="reaction.content">

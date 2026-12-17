@@ -991,6 +991,11 @@ class MailMessage(models.Model):
         ).add(notifications.mail_message_id, "_store_message_fields")
 
     @api.model
+    def _get_comment_message_types(self):
+        """Return the message types written by a user, as a post or a note."""
+        return ("comment",)
+
+    @api.model
     def _message_fetch(
         self, domain, *, thread=None, search_term=None, search_filter=None, before=None,
         after=None, around=None, exclude_ids=None, limit=30,
@@ -1018,12 +1023,12 @@ class MailMessage(models.Model):
             if search_filter == "messages":
                 domain &= (
                     subtype_domain("mail.mt_comment")
-                    & Domain("message_type", "in", ("comment", "email"))
+                    & Domain("message_type", "in", (*self._get_comment_message_types(), "email"))
                 )
             elif search_filter == "notes":
                 domain &= (
                     subtype_domain("mail.mt_note")
-                    & Domain("message_type", "=", "comment")
+                    & Domain("message_type", "in", self._get_comment_message_types())
                 )
             elif search_filter == "activities":
                 domain &= subtype_domain("mail.mt_activities")
