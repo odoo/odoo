@@ -259,7 +259,7 @@ export class HierarchyNode {
                     n.hidden = false;
                     this.tree.addNode(n);
                 });
-                this.model.notify();
+                this.model.notify({ scrollTarget: "bottom" });
             } else {
                 await this.model.fetchSubordinates(this);
             }
@@ -290,7 +290,7 @@ export class HierarchyNode {
             this.data[this.childFieldName] = childrenData;
             this.removeChildNodes();
         }
-        this.model.notify();
+        this.model.notify({ scrollTarget: "bottom" });
     }
 
     removeChildNode(node) {
@@ -572,6 +572,7 @@ export class HierarchyModel extends Model {
     async load(params = {}) {
         nodeId = forestId = treeId = 0;
         const { resIds, ...config } = this._getNextConfig(this.config, params);
+        delete this.config.resIds; // only restored by the first load
         const data = await this.keepLast.add(this._loadData({ ...config, resIds }));
         this.root = this._createRoot(config, data);
         this.config = config;
@@ -590,10 +591,9 @@ export class HierarchyModel extends Model {
 
     /**
      * @override
-     * Each notify should specify a scroll target (default is to scroll to the
-     * bottom).
+     * A notify can specify a scroll target (default is not to scroll).
      */
-    notify(payload = { scrollTarget: "bottom" }) {
+    notify(payload = { scrollTarget: "none" }) {
         super.notify();
         this.bus.trigger("hierarchyScrollTarget", payload);
     }
@@ -624,7 +624,7 @@ export class HierarchyModel extends Model {
             };
             const data = await this._loadData(config);
             this.root = this._createRoot(config, data);
-            this.notify();
+            this.notify({ scrollTarget: "bottom" });
             return;
         }
         const managerData = await this.keepLast.add(this._fetchManager(node));
@@ -689,7 +689,7 @@ export class HierarchyModel extends Model {
             for (const n of nodesToUpdate) {
                 n.setParentNode(node);
             }
-            this.notify();
+            this.notify({ scrollTarget: "bottom" });
         }
     }
 
