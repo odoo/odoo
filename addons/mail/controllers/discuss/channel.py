@@ -89,6 +89,13 @@ class DiscussChannelWebclientController(WebclientController):
         )
         store.add(channel, lambda res: res.attr("member_count", version=False)).add(unknown_members, "_store_member_fields")
 
+    @store_handler("/discuss/channel/details_counts", audience="everyone")
+    def store_get_discuss_channel_details_counts(self, store: Store, channel_id):
+        channel = request.env["discuss.channel"].search([("id", "=", channel_id)])
+        if not channel:
+            return
+        store.add(channel, "_store_details_counts_fields")
+
     @store_handler("/discuss/channel/favorite", audience="everyone", readonly=False)
     def store_set_discuss_channel_favorite(self, store: Store, channel_id, is_favorite):
         if member := request.env["discuss.channel.member"].search(

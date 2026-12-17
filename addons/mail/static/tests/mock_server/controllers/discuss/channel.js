@@ -52,6 +52,19 @@ registerStoreHandler(
 );
 
 registerStoreHandler(
+    "/discuss/channel/details_counts",
+    function store_get_discuss_channel_details_counts(store, params) {
+        /** @type {import("mock_models").DiscussChannel} */
+        const DiscussChannel = this.env["discuss.channel"];
+        const channelIds = DiscussChannel.search([["id", "=", params.channel_id]]);
+        if (channelIds.length) {
+            store.add(DiscussChannel.browse(channelIds), "_store_details_counts_fields");
+        }
+    },
+    { audience: "everyone" }
+);
+
+registerStoreHandler(
     "/discuss/channel/members",
     function store_get_discuss_channel_members(store, params) {
         /** @type {import("mock_models").DiscussChannel} */

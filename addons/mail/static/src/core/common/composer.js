@@ -265,12 +265,12 @@ export class Composer extends Component {
                 const target = ev.composedPath()[0];
                 if (
                     this.ui.isSmall() &&
-                    this.composerActions.panelAction &&
+                    this.composerActions.currentPanelAction &&
                     this.pickerContainerRef() &&
                     target !== this.pickerContainerRef() &&
                     !this.pickerContainerRef().contains(target)
                 ) {
-                    this.composerActions.panelAction.closePanel();
+                    this.composerActions.currentPanelAction.closePanel();
                 }
             },
             { capture: true }
@@ -305,7 +305,7 @@ export class Composer extends Component {
             const editable = this.editor?.editable;
             const hasFocus = editable?.contains(editable.getRootNode().activeElement);
             const hasOpenPanel =
-                this.composerActions.panelAction ||
+                this.composerActions.currentPanelAction ||
                 this.composerActions.actions.some((action) => action.overlayState.isOpen);
             if (!hasFocus && !hasOpenPanel && !this.moreAction()?.isActive) {
                 this.editor?.shared.mail_composer.cancelSelection();

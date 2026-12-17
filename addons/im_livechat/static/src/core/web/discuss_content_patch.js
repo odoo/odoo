@@ -4,10 +4,15 @@ import { patch } from "@web/core/utils/patch";
 patch(DiscussContent.prototype, {
     autoOpenPanel() {
         const livechatInfoAction = this.threadActions.get("livechat-info");
-        if (livechatInfoAction && this.store.discuss.isLivechatInfoPanelOpenByDefault) {
+        if (
+            livechatInfoAction &&
+            this.store.discuss.isLivechatInfoPanelOpenByDefault &&
+            !this.ui.isSmall()
+        ) {
+            this.threadActions.resetPanels();
             livechatInfoAction.openPanel();
-        } else {
-            super.autoOpenPanel();
+            return;
         }
+        super.autoOpenPanel();
     },
 });

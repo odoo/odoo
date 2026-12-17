@@ -500,6 +500,31 @@ export class DiscussChannel extends models.ServerModel {
         }
     }
 
+    _store_details_counts_fields(res) {
+        /** @type {import("mock_models").IrAttachment} */
+        const IrAttachment = this.env["ir.attachment"];
+        /** @type {import("mock_models").MailMessage} */
+        const MailMessage = this.env["mail.message"];
+        res.attr("attachment_count", (channel) =>
+            IrAttachment.search_count([
+                ["res_model", "=", "discuss.channel"],
+                ["res_id", "=", channel.id],
+            ])
+        );
+        res.attr("sub_channel_count", (channel) =>
+            this.search_count([["parent_channel_id", "=", channel.id]])
+        );
+        if (res.is_for_internal_users()) {
+            res.attr("pinned_message_count", (channel) =>
+                MailMessage.search_count([
+                    ["model", "=", "discuss.channel"],
+                    ["res_id", "=", channel.id],
+                    ["pinned_at", "!=", false],
+                ])
+            );
+        }
+    }
+
     _store_channel_fields(res) {
         /** @type {import("mock_models").BusBus} */
         const BusBus = this.env["bus.bus"];

@@ -3,20 +3,35 @@
     <t t-name="mail.SubChannelList">
         <ActionPanel close="this.props.close" title.translate="Threads" minWidth="200" initialWidth="400" icon="'forum'">
             <t t-set-slot="header">
-                <div class="d-flex align-items-center my-0">
+                <div t-if="this.ancestors.inInlineActionPanel" class="d-flex align-items-center flex-nowrap gap-1 mb-1 pb-3">
+                    <SearchInput search="this.search" placeholder.translate="Search by name" classNames="'min-w-0'" inputClassNames="'form-control-sm'" onClear="() => this.search.reset()"/>
+                    <t t-call="mail.SubChannelList.createButton" compact="true"/>
+                </div>
+                <div t-else="" class="d-flex align-items-center my-0">
                     <div class="input-group input-group-sm my-2 gap-2">
                         <SearchInput search="this.search" placeholder.translate="Search by name" autofocus="true"/>
-                        <button t-if="this.props.channel.canCreateSubChannels" class="btn btn-primary rounded-pill ps-2" aria-label="Create Thread" t-on-click="this.onClickCreate"><i class="oi oi-fw me-1 opacity-75" data-icon="add"/>Create</button>
+                        <t t-call="mail.SubChannelList.createButton" compact="false"/>
                     </div>
                 </div>
             </t>
             <div class="o-mail-SubChannelList mw-100 w-100 h-100" t-att-class="{ 'align-items-center justify-content-center': this.subChannels.length === 0 }">
                 <div t-if="this.subChannels.length === 0" class="flex-grow-1 d-flex flex-column justify-content-center align-items-center">
-                    <p class="my-1 text-center fst-italic text-500">
-                        <t t-if="this.offline.isOffline() and !this.props.channel.loadSubChannelsDone">Go online to load threads.</t>
-                        <t t-elif="this.search.searching()">No threads found.</t>
-                        <t t-else="">This conversation has no threads yet.</t>
-                    </p>
+                    <t t-call="mail.ActionPanel.emptyState" icon="'forum'">
+                        <t t-set="isOffline" t-value="this.offline.isOffline() and !this.props.channel.loadSubChannelsDone"/>
+                        <t t-set="isSearching" t-value="this.search.searching()"/>
+                        <t t-set="isLoading" t-value="this.search.loading() or (!isSearching and !this.props.channel.loadSubChannelsDone)"/>
+                        <strong>
+                            <t t-if="isOffline">Threads unavailable offline</t>
+                            <t t-elif="isLoading">Loading threads...</t>
+                            <t t-elif="isSearching">No threads found</t>
+                            <t t-else="">No threads yet</t>
+                        </strong>
+                        <span t-if="isOffline" class="small text-muted">Go online to load threads.</span>
+                        <span t-elif="!isLoading" class="small text-muted">
+                            <t t-if="isSearching">Try a different search.</t>
+                            <t t-else="">Threads created in this conversation will appear here.</t>
+                        </span>
+                    </t>
                 </div>
                 <div class="d-flex flex-column flex-grow-1 gap-2">
                     <SubChannelPreview t-foreach="this.subChannels" t-as="channel" t-key="channel.localId" channel="channel" searchTerm="this.search.searchTerm()" onClick="this.onClickSubChannel"/>
@@ -25,5 +40,9 @@
                 </div>
             </div>
         </ActionPanel>
+    </t>
+
+    <t t-name="mail.SubChannelList.createButton">
+        <button t-if="this.props.channel.canCreateSubChannels" type="button" class="btn btn-primary rounded-pill" t-att-class="compact ? 'btn-sm flex-shrink-0 text-nowrap' : 'ps-2'" aria-label="Create Thread" t-on-click="this.onClickCreate"><i class="oi oi-fw me-1 opacity-75" data-icon="add" role="img" aria-hidden="true"/>Create</button>
     </t>
 </templates>

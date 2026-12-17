@@ -17,13 +17,13 @@
                             t-if="this.props.chatWindow.exists()"
                             class="o-mail-ChatWindow-moreActions btn rounded-0 d-flex align-items-center o-ps-1_5 pe-0 py-1 my-0 w-100 rounded-end-0 bg-inherit"
                             t-att-class="{ 'rounded-top-3': !this.ui.isSmall(), 'o-active': this.state.actionsMenuOpened, 'o-hover': this.actionsMenuButtonHover.isHover and !this.parentChannelHover.isHover }"
-                            t-att-disabled="this.editingName() or this.props.chatWindow.actionsDisabled"
+                            t-att-disabled="this.props.chatWindow.actionsDisabled"
                             t-att-title="this.actionsMenuTitleText"
                             t-ref="this.actionsMenuButtonRef"
                             data-available-offline=""
                         >
                             <t t-call="mail.ChatWindow.headerContent"/>
-                            <i t-if="!this.editingName()" class="oi oi-fw" data-icon="arrow_drop_down"/>
+                            <i class="oi oi-fw" data-icon="arrow_drop_down"/>
                         </button>
                         <t t-set-slot="content">
                             <t t-if="this.props.chatWindow.exists()">
@@ -32,15 +32,6 @@
                         </t>
                     </Dropdown>
                 </div>
-                <AutoresizeInput
-                    t-if="this.editingName()"
-                    className="'fw-bold flex-shrink-1 me-1 py-0 ' + (this.ui.isSmall() ? 'fs-4' : 'fs-5')"
-                    enabled="true"
-                    autofocus="true"
-                    onValidate.bind="this.renameChannel"
-                    value="this.channelDisplayName"
-                />
-                <i t-if="this.editingName()" class="oi oi-fw opacity-50" data-icon="arrow_drop_down"/>
             </t>
             <t t-else="">
                 <t t-call="mail.ChatWindow.headerContent"/>
@@ -53,11 +44,11 @@
                 <ActionList actions="this.quickActionsList" inline="true" actionComponent.bind="this.getActionComponent"/>
             </div>
         </div>
-        <div t-if="!this.props.chatWindow.folded or this.ui.isSmall()" class="d-flex flex-column h-100 overflow-auto o-scrollbar-thin position-relative bg-inherit" t-att-class="{ 'opacity-50': this.editingName() }" t-ref="this.chatWindowContentRef">
+        <div t-if="!this.props.chatWindow.folded or this.ui.isSmall()" class="d-flex flex-column h-100 overflow-auto o-scrollbar-thin position-relative bg-inherit" t-ref="this.chatWindowContentRef">
             <t name="thread content">
-                <t t-set="activePanel" t-value="this.threadActions.activePanel"/>
-                <div t-if="activePanel" class="h-100 bg-inherit">
-                    <t t-component="activePanel.component" t-props="activePanel.props"/>
+                <t t-set="currentPanelContent" t-value="this.threadActions.currentPanelContent"/>
+                <div t-if="currentPanelContent" class="h-100 bg-inherit">
+                    <t t-component="currentPanelContent.component" t-props="currentPanelContent.props"/>
                 </div>
                 <t t-else="">
                     <Thread autofocus="this.autofocusThread" thread="this.channel.thread" t-key="this.channel.thread.localId" jumpPresent="this.state.jumpThreadPresent" jumpToNewMessage="this.props.chatWindow.jumpToNewMessage"/>
@@ -83,7 +74,7 @@
         <i class="oi o-xsmaller ms-1 mt-1 text-muted opacity-75" data-icon="chevron_right"/>
     </t>
     <CountryFlag t-if="this.channel.showCorrespondentCountry" country="this.channel.correspondentCountry" class="'o-mail-ChatWindow-country border shadow-sm'"/>
-    <div t-if="!this.editingName()" class="o-mail-ChatWindow-nameBox d-flex flex-column min-w-0 o-mx-0_5 text-start" t-att-class="{ 'lh-sm': this.hasNameSubline, 'py-1': !this.hasNameSubline }">
+    <div class="o-mail-ChatWindow-nameBox d-flex flex-column min-w-0 o-mx-0_5 text-start" t-att-class="{ 'lh-sm': this.hasNameSubline, 'py-1': !this.hasNameSubline }">
         <div class="d-flex align-items-baseline min-w-0">
             <div class="o-mail-ChatWindow-displayName text-truncate fw-bold border border-transparent my-0" t-att-title="this.props.chatWindow.channel.displayName" t-out="this.props.chatWindow.channel.displayName" t-att-class="this.displayNameFontSizeClass"/>
         </div>

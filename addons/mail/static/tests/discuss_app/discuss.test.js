@@ -194,20 +194,15 @@ test("can change the thread description of #general", async () => {
 
     await start();
     await openDiscuss(channelId);
-    await waitFor(".o-mail-Composer-html:focus:count(1)");
-    await waitFor(
-        "input.o-mail-DiscussContent-threadDescription:value(General announcements...):count(1)"
-    );
-    await insertText(
-        "input.o-mail-DiscussContent-threadDescription:enabled",
-        "I want a burger today!",
-        { replace: true }
-    );
+    await contains(
+        ".o-mail-ConversationDetails-description:text('General announcements...')"
+    ).click();
+    await insertText("textarea.o-mail-ConversationDetails-description", "I want a burger today!", {
+        replace: true,
+    });
     triggerHotkey("Enter");
     await expect.waitForSteps(["/web/dataset/call_kw/discuss.channel/channel_change_description"]);
-    await waitFor(
-        "input.o-mail-DiscussContent-threadDescription:value(I want a burger today!):count(1)"
-    );
+    await waitFor(".o-mail-ConversationDetails-description:text('I want a burger today!')");
 });
 
 test("Message following a notification should not be squashed", async () => {
@@ -1951,8 +1946,10 @@ test("Do not trigger channel description server update when channel has no descr
 
     await start();
     await openDiscuss(channelId);
-    await insertText("input.o-mail-DiscussContent-threadDescription", "");
+    await contains(".o-mail-ConversationDetails-description:text('Add a description')").click();
+    await waitFor("textarea.o-mail-ConversationDetails-description:focus");
     triggerHotkey("Enter");
+    await waitFor(".o-mail-ConversationDetails-description:text('Add a description')");
     await expect.waitForSteps([]);
 });
 
