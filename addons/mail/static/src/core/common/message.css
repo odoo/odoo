@@ -31,13 +31,66 @@
     }
 }
 
+.o-mail-Message.o-isMobileOS {
+    overflow-x: clip;
+}
+
+.o-mail-Message-swipeIcon {
+    inset-inline-end: calc(100% + var(--o-mail-Message-sidebarWidth) + .5rem);
+    width: 2rem;
+    height: 2rem;
+    margin-top: -1rem;
+    background-color: color-mix(in srgb, var(--o-action) 15%, transparent);
+    color: var(--o-action);
+    opacity: var(--o-mail-swipeProgress, 0);
+    transform: scale(calc(.5 + var(--o-mail-swipeProgress, 0) / 2));
+
+    transition: background-color .12s, color .12s;
+
+    &.o-inChatWindow {
+        inset-inline-end: calc(100% + var(--o-mail-Message-sidebarSmallWidth) + .5rem);
+    }
+
+    &.o-alignedRight {
+        inset-inline-end: calc(100% + 2.5rem);
+    }
+}
+
+.o-mail-swipeArmed .o-mail-Message-swipeIcon {
+    background-color: var(--o-action);
+    color: white;
+
+    @media (prefers-reduced-motion: no-preference) {
+        animation: o-mail-Message-swipeIcon-pop .22s ease-out;
+    }
+}
+
+@keyframes o-mail-Message-swipeIcon-pop {
+    40% {
+        scale: 1.25;
+    }
+}
+
+.o-mail-Message-core.o-mail-swipeReleasing {
+    @media (prefers-reduced-motion: no-preference) {
+        transition: transform .25s cubic-bezier(.2, .8, .2, 1);
+
+        &.o-mail-swipeFired {
+            transition: transform .35s cubic-bezier(.3, 1.3, .5, 1);
+        }
+
+        .o-mail-Message-swipeIcon {
+            transition: opacity .25s cubic-bezier(.2, .8, .2, 1), transform .25s cubic-bezier(.2, .8, .2, 1),
+                background-color .25s, color .25s;
+        }
+    }
+}
+
 .o-mail-Message-date {
     color: var(--o-bs-text-muted);
 }
 
 .o-mail-Message-sidebar {
-    --o-mail-Message-sidebarSmallWidth: 36px;
-
     flex-basis: var(--o-mail-Message-sidebarWidth);
     max-width: var(--o-mail-Message-sidebarWidth);
 
