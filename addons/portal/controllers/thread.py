@@ -112,21 +112,10 @@ class PortalWebClientController(WebclientController):
         }
 
         def can_react(thread):
-            thread_mode = False
-            # sudo: mail.thread - can read thread to build _mail_get_operation_for_mail_message_operation
-            for domain, operation in thread.sudo()._mail_get_operation_for_mail_message_operation(
-                getattr(thread, "_mail_message_reaction_access", "create"),
-            ):
-                # sudo: mail.thread - can read thread to filter on access domain
-                if thread.sudo().filtered_domain(domain):
-                    thread_mode = operation
-                    break
-            if not thread_mode:
-                return False
-            has_access = cls._get_thread_with_access(
+            has_access = cls._get_thread_with_message_access(
                 thread._name,
                 thread.id,
-                mode=thread_mode,
+                getattr(thread, "_mail_message_reaction_access", "create"),
                 **access_params,
             )
             if request.env.user._is_public():

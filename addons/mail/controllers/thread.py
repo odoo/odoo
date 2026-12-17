@@ -41,16 +41,19 @@ class ThreadController(StoreController):
     @classmethod
     def _get_thread_with_access_for_post(cls, thread_model, thread_id, **kwargs):
         """ Helper allowing to fetch thread with access when requesting 'create'
-        access on mail.message, aka rights to post on the document. Default
-        behavior is to rely on _mail_post_access but it might be customized.
-        See '_mail_get_operation_for_mail_message_operation'. """
-        thread_su = request.env[thread_model].sudo().browse(int(thread_id))
-        for document_domain, access_mode in thread_su._mail_get_operation_for_mail_message_operation('create'):
-            if thread_su.filtered_domain(document_domain):
-                break
-        else:
-            return request.env[thread_model]  # match _get_thread_with_access void result
-        return cls._get_thread_with_access(thread_model, thread_id, mode=access_mode, **kwargs)
+        access on mail.message, aka rights to post on the document. """
+        return cls._get_thread_with_message_access(thread_model, thread_id, "create", **kwargs)
+
+    @classmethod
+    def _get_thread_with_message_access(cls, thread_model, thread_id, message_operation, **kwargs):
+        """ Simplified getter that filters access params only, making model methods
+        using strong parameters. See 'mail.thread._get_thread_with_message_access'. """
+        return request.env[thread_model]._get_thread_with_message_access(
+            int(thread_id), message_operation, **{
+                key: value for key, value in kwargs.items()
+                if key in request.env[thread_model]._get_allowed_access_params()
+            },
+        )
 
     @classmethod
     def _get_thread_with_access(cls, thread_model, thread_id, mode="read", **kwargs):
@@ -215,18 +218,9 @@ class ThreadController(StoreController):
             if key in thread._get_allowed_message_params()
         }
         if from_create:
-            thread_su = thread.sudo()
-            access_mode = None
-            for domain, mode in thread_su._mail_get_operation_for_mail_message_operation("create"):
-                if thread_su.filtered_domain(domain):
-                    access_mode = mode
-                    break
             if (
                 not request.env.user._is_internal()
-                or not access_mode
-                or not thread.sudo(False)
-                .with_context(allowed_company_ids=[])
-                .has_access(access_mode)
+                or not thread._get_thread_with_message_access(thread.id, "create")
             ):
                 res["message_type"] = "comment"
                 res["subtype_xmlid"] = "mail.mt_comment"

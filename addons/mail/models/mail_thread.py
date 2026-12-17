@@ -3056,14 +3056,7 @@ class MailThread(models.AbstractModel):
         self.ensure_one()
         # pinned messages are part of the thread: (un)pinning requires the
         # same access as posting on it
-        # sudo: mail.thread - can read thread to build _mail_get_operation_for_mail_message_operation
-        thread_su = self.sudo()
-        for domain, operation in thread_su._mail_get_operation_for_mail_message_operation("create"):
-            if thread_su.filtered_domain(domain):
-                break
-        else:
-            operation = False
-        if not operation or not self._get_thread_with_access(self.id, mode=operation):
+        if not self._get_thread_with_message_access(self.id, "create"):
             raise AccessError(self.env._("You cannot pin messages on this thread."))
         message = self.env["mail.message"].search_fetch(
             [
@@ -5293,6 +5286,28 @@ class MailThread(models.AbstractModel):
             allowed_company_ids=[]
         ).has_access(mode):
             return thread
+        return self.browse()
+
+    @api.model
+    def _get_thread_with_message_access(self, thread_id, message_operation, **kwargs):
+        """ Return the thread if the current user or guest can perform
+        'message_operation' on its messages, e.g. 'create' to post on it. The
+        document operation to check is given by
+        '_mail_get_operation_for_mail_message_operation', then checked using
+        '_get_thread_with_access'.
+
+        :param int thread_id: ID of the thread;
+        :param str message_operation: operation on messages, one of 'read',
+          'write', 'create' or 'unlink';
+        :param kwargs: access parameters, see '_get_allowed_access_params';
+
+        :return: thread if accessible, void recordset otherwise
+        """
+        # sudo: mail.thread - reading the thread to find the document operation to check
+        thread_su = self.browse(thread_id).sudo().exists()
+        for domain, operation in thread_su._mail_get_operation_for_mail_message_operation(message_operation):
+            if thread_su.filtered_domain(domain):
+                return self._get_thread_with_access(thread_id, mode=operation, **kwargs)
         return self.browse()
 
     @api.model
