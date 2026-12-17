@@ -835,9 +835,8 @@ class MailComposeMessage(models.TransientModel):
     def action_update_message(self):
         self.ensure_one()
         message = self.env['mail.message'].browse(self.env.context['default_message_id'])
-        # editing is reserved to authors, like in discuss
-        if not (message.is_current_user_or_guest_author or self.env.user._is_admin()):
-            raise UserError(_("Only the author of a message can edit it."))
+        if not message._get_with_access("update"):
+            raise UserError(_("You are not allowed to edit this message."))
         record = self.env[message.model].browse(message.res_id)
         record._message_update_content(
             message,

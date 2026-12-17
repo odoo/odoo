@@ -4,7 +4,7 @@ import hashlib
 import hmac
 
 from odoo import api, models, _
-from odoo.addons.portal.utils import validate_thread_with_hash_pid, validate_thread_with_token
+from odoo.addons.portal.utils import get_portal_partner, validate_thread_with_hash_pid, validate_thread_with_token
 
 
 class MailThread(models.AbstractModel):
@@ -102,3 +102,17 @@ class MailThread(models.AbstractModel):
         if validate_thread_with_hash_pid(thread, hash, pid) or validate_thread_with_token(thread, token):
             return thread
         return self.browse()
+
+    @api.model
+    def _filter_messages_with_update_access(self, messages, *, hash=None, pid=None, token=None, **kwargs):
+        """ Public users holding access parameters (token or hash / pid) can
+        update messages authored by the partner they give access to. """
+        valid = super()._filter_messages_with_update_access(messages, hash=hash, pid=pid, token=token, **kwargs)
+        if not self.env.user._is_public() or not (token or (hash and pid)):
+            return valid
+        for res_id, thread_messages in (messages - valid).filtered("res_id").grouped("res_id").items():
+            # sudo: mail.thread - access parameters are validated against the thread
+            if partner := get_portal_partner(self.browse(res_id).sudo(), hash, pid, token):
+                # sudo: mail.message - checking authorship of readable messages
+                valid |= thread_messages.filtered(lambda message: message.sudo().author_id == partner)
+        return valid

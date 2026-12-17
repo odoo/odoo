@@ -1083,6 +1083,56 @@ class TestMailMessageApi(MessageAccessCommon):
                         record_asuser.set_message_pin(message.id, True)
                     self.assertFalse(message.pinned_at)
 
+    def test_get_with_access_update(self):
+        """ Update mode of '_get_with_access' (updating content through tools,
+        see '_message_update_content') requires read access, then is reserved
+        to authors and admins, whatever write access on the message or its
+        document (see '_filter_messages_with_update_access'). """
+        for msg, user, msg_vals, can_update, reason in [
+            # internal
+            (self.record_internal.message_ids[0], self.user_employee, {}, False, 'W Access on record'),
+            (self.record_internal.message_ids[0], self.user_employee, {
+                'partner_ids': [(4, self.user_employee.partner_id.id)],
+            }, False, 'Recipient'),
+            (self.record_internal.message_ids[0], self.user_employee, {
+                'author_id': self.user_employee.partner_id.id,
+            }, True, 'Author'),
+            (self.record_admin.message_ids[0], self.user_employee, {
+                'author_id': self.user_employee.partner_id.id,
+            }, True, 'Author > no access on record'),
+            (self.record_internal.message_ids[0], self.user_admin, {}, True, 'Admin'),
+            # portal
+            (self.record_portal.message_ids[0], self.user_portal, {}, False, 'W Access on record'),
+            (self.record_portal.message_ids[0], self.user_portal, {
+                'partner_ids': [(4, self.user_portal.partner_id.id)],
+            }, False, 'Recipient'),
+            (self.record_portal.message_ids[0], self.user_portal, {
+                'author_id': self.user_portal.partner_id.id,
+            }, True, 'Author'),
+            (self.record_portal.message_ids[0], self.user_portal_2, {
+                'author_id': self.user_portal.partner_id.id,
+            }, False, 'Other author'),
+            (self.record_internal.message_ids[0], self.user_portal, {
+                'author_id': self.user_portal.partner_id.id,
+                'is_internal': True,
+            }, False, 'Author of non readable message'),
+        ]:
+            original_vals = {
+                'author_id': msg.author_id.id,
+                'is_internal': msg.is_internal,
+                'partner_ids': [(6, 0, msg.partner_ids.ids)],
+            }
+            with self.subTest(msg=msg, user=user.name, reason=reason):
+                if msg_vals:
+                    msg.write(msg_vals)
+                    self.env.invalidate_all()  # access fields are not recomputed on update
+                msg_asuser = msg.with_user(user)
+                self.assertEqual(msg_asuser._get_with_access('update'), msg_asuser if can_update else msg_asuser.browse())
+                # sudo-ed messages (e.g. in controllers) are filtered the same way
+                self.assertEqual(bool(msg_asuser.sudo()._get_with_access('update')), can_update)
+                if msg_vals:
+                    msg.write(original_vals)
+
 
 @tagged('mail_message', 'security', 'post_install', '-at_install')
 class TestMessageSubModelAccess(MessageAccessCommon):
