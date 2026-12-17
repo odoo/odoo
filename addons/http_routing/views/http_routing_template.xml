@@ -23,9 +23,9 @@
     <template id="http_error_debug">
         <div class="container accordion mb32 mt32" id="debug_infos">
             <div class="card" t-if="error_message">
-                <h4 class="card-header">
+                <h2 class="h4 card-header">
                     <a data-bs-toggle="collapse" href="#error_main">Error</a>
-                </h4>
+                </h2>
                 <div id="error_main" class="collapse show">
                     <div class="card-body">
                         <t t-call="http_routing.error_message"/>
@@ -33,9 +33,9 @@
                 </div>
             </div>
             <div class="card" t-if="qweb_exception">
-                <h4 class="card-header">
+                <h2 class="h4 card-header">
                     <a data-bs-toggle="collapse" href="#error_qweb">QWeb</a>
-                </h4>
+                </h2>
                 <div id="error_qweb" class="collapse show">
                     <div class="card-body">
                         <p>
