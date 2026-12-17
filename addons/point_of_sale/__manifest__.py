@@ -229,6 +229,8 @@
             ('remove', 'point_of_sale/static/src/backend/**/*'),
             ('remove', 'point_of_sale/static/src/customer_display/**/*'),
             ('remove', 'point_of_sale/static/src/**/*.dark.css'),
+            # Runs in the dedicated worker of the new storage architecture, never in the page
+            ('remove', 'point_of_sale/static/src/app/storage_next/worker/**/*'),
             ('include', 'point_of_sale.payment_terminals'),
             # main.js boots the pos app, it is only included in the prod bundle as tests mount the app themselves
             ('remove', 'point_of_sale/static/src/app/main.js'),

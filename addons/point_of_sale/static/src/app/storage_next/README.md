@@ -1,0 +1,88 @@
+# storage_next: the new local storage architecture of the PoS
+
+The PoS keeps its data in the browser to start fast and to sell offline. The legacy
+implementation mirrors the in-memory models into IndexedDB (`models/utils/indexed_db.js`,
+the `…IndexedDB` methods of `plugins/pos_data_plugin.js`). This folder holds its
+replacement, written from scratch: SQLite Wasm on the Origin Private File System, run by a
+dedicated worker.
+
+Both architectures live side by side while the new one is built. The system parameter
+`point_of_sale.storage_engine` (`legacy` by default, or `new`; `?pos_storage=` in the URL
+for development) picks one of them, see `engine.js`. The new architecture is migrated flow
+by flow: in `new` mode, a flow that is not migrated yet stores nothing locally and says so.
+
+This folder is temporary as a whole: once the new architecture replaces the legacy one,
+its files move to the usual folders of the PoS, and the switch (`engine.js`,
+`switch.js`) is removed along with the legacy storage.
+
+## Layout
+
+```
+point_of_sale/
+├── static/lib/sqlite-wasm/     SQLite Wasm 3.54.1-build1, official build, unmodified:
+│   ├── index.mjs                 the JavaScript bindings (finds sqlite3.wasm next to it)
+│   ├── sqlite3.wasm              SQLite compiled to WebAssembly
+│   └── LICENSE.md
+│
+└── static/src/app/storage_next/
+    ├── engine.js          which engine runs: legacy or new
+    ├── switch.js          the only file that knows both engines: routes the data plugin to
+    │                      the new architecture in "new" mode
+    ├── not_migrated.js    reports, in the console, a flow that the new architecture does
+    │                      not handle yet
+    │
+    ├── protocol/          shared by the page and the worker: request / response / event
+    │                      messages, serialized errors. No import at all: the page loads it
+    │                      as an Odoo module, the worker as a native ES module
+    ├── client/            page side: starts the worker, sends requests, receives events
+    ├── flows/             page side, one file per flow:
+    │   ├── boot.js            first start and next starts (hot set, then delta)
+    │   ├── orders.js          granular and atomic writes of the orders
+    │   ├── outbox.js          durable queue of the operations to send to the server
+    │   ├── server_updates.js  records changed by the server (bus, RPC responses)
+    │   ├── search.js          product and customer search
+    │   └── records.js         records missing from memory, read locally first
+    └── worker/            runs in the dedicated worker only, as native ES modules
+        │                  (removed from the PoS bundle, `// @odoo-module ignore`):
+        ├── db_worker.js       entry point; checks that the browser has synchronous OPFS
+        │                      access, and fails with a clear error otherwise
+        ├── sqlite.js          opening the database on OPFS ("opfs-sahpool" VFS)
+        └── schema.js          tables, indexes, full-text search, schema version
+```
+
+Folders are created with their first real file: a flow absent from `flows/` is a flow not
+migrated yet.
+
+## Loading
+
+The worker and SQLite are not part of any asset bundle: `index.mjs` finds `sqlite3.wasm`
+through `import.meta.url`, which a bundle would break. They are served as plain files under
+`/pos/storage/` by a route that only knows a fixed list of files:
+
+```
+page /pos/ui/<config>
+  └─ new Worker("/pos/storage/worker/db_worker.js?v=<version>", { type: "module" })
+       ├─ import "../protocol/messages.js"   → /pos/storage/protocol/messages.js
+       └─ import "../lib/index.mjs"          → /pos/storage/lib/index.mjs
+            └─ fetch "sqlite3.wasm"          → /pos/storage/lib/sqlite3.wasm (application/wasm)
+```
+
+Everything is under `/pos/`, the scope of the PoS service worker: it keeps a copy of each
+file, so the worker also starts offline. A worker served from `/web/assets/` or from a
+module's `/static/` would be out of that scope.
+
+`/pos/storage/check` runs the same worker on a test database, without any PoS session: it
+tells whether a browser can run the new architecture, e.g. before installing a register.
+
+## Rules
+
+1. Nothing in this folder imports the legacy storage: not `models/utils/indexed_db.js`,
+   not the `…IndexedDB` methods of the data plugin, not `databaseTable` of
+   `data_service_options.js`. Only `switch.js` knows both engines.
+2. `worker/` never touches the DOM nor Owl. It talks to the page through `protocol/` only.
+3. Flows talk to the worker through `client/` only: no `postMessage` anywhere else.
+4. One flow, one file in `flows/`. While a flow is not migrated, `switch.js` reports it
+   through `not_migrated.js`.
+5. In `new` mode, IndexedDB is never opened: the two engines never share data.
+
+Unit tests live in `static/tests/unit/storage_next/`, with the same layout.
