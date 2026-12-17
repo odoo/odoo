@@ -1626,6 +1626,35 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
         self.assertEqual(downpayment_line.qty_invoiced, 1.0)
         self.assertEqual(downpayment_line.qty_to_invoice, -1.0)
 
+    def test_pay_in_pos_from_sale_order(self):
+        """
+        Tests the "Pay in PoS" button is visible correctly,
+        and it is opens the PoS on the payment screen so the order can be fully paid directly.
+        """
+        self.main_pos_config.open_ui()
+        self.main_pos_config.current_session_id.set_opening_control(0, "")
+        sale_order = self.env['sale.order'].sudo().create({
+            'partner_id': self.partner_a.id,
+            'order_line': [Command.create({
+                'product_id': self.desk_pad.product_variant_id.id,
+                'price_unit': 0,
+                'tax_ids': False,
+            })],
+        })
+        self.assertFalse(sale_order.pos_session_options, "The button should be hidden when there is nothing to pay")
+
+        sale_order.order_line.price_unit = 100
+        self.assertTrue(sale_order.pos_session_options, "The button should be visible when there is an amount to pay")
+
+        sale_order.action_cancel()
+        self.assertFalse(sale_order.pos_session_options, "The button should be hidden on a cancelled order")
+
+        sale_order.action_draft()
+        self.start_tour(f"/odoo/sales/{sale_order.id}", 'test_pay_in_pos_from_sale_order', login="accountman")
+
+        self.assertEqual(sale_order.pos_order_line_ids.order_id.state, 'paid')
+        self.assertEqual(sale_order.amount_unpaid, 0)
+
 
 @tagged('post_install', '-at_install')
 class TestPoSSalePayment(PoSSaleSyncCommon, TestPointOfSaleHttpCommon, PaymentCommon):
