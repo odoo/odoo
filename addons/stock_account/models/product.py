@@ -533,6 +533,7 @@ class ProductProduct(models.Model):
             if lot:
                 lot = lot.with_context(to_date=at_date)
         qty_by_product = {p: (lot.product_qty if lot else p.qty_available) for p in products}
+        product_value_by_product = self._get_last_product_value(date=at_date, lot=lot)
         for product in products:
             quantity = qty_by_product.get(product, 0)
             std_price = lot.standard_price if lot else product.standard_price
@@ -547,7 +548,7 @@ class ProductProduct(models.Model):
                 continue
 
             fifo_stack, qty_on_first_move = product._get_fifo_stack(lot=lot, at_date=at_date)
-            product_value = self._get_last_product_value(date=at_date, lot=lot).get(self)
+            product_value = product_value_by_product.get(product)
             value = 0
             for index, move in enumerate(fifo_stack):
                 # There is a price change after this move. The remaining quantity will be valued with the new price
