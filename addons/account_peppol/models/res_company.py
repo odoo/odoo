@@ -93,6 +93,7 @@ class ResCompany(models.Model):
         comodel_name='account.journal',
         string='PEPPOL Purchase Journal',
         domain=[('type', '=', 'purchase')],
+        check_company=True,
         compute='_compute_peppol_purchase_journal_id', store=True, readonly=False,
         inverse='_inverse_peppol_purchase_journal_id',
     )
