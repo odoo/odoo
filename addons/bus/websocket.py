@@ -82,14 +82,23 @@ class UpgradeRequired(HTTPException):
         return headers
 
 
+# Before gevent 25.4.1, `queue.PriorityQueue` is not patched. Its `put`/`get` call
+# `Condition.notify` which checks the lock to ensure lock is held. In gevent, this leads
+# to 2 yields per frame dispatched. Ensure we always use the gevent priority queue to
+# avoid this issue.
 if odoo.evented and not TYPE_CHECKING:
     from gevent.event import Event as Signal
+    from gevent.queue import PriorityQueue
+
     from .websocket_waiter import EventedWaiter as Waiter
 else:
-    from .websocket_waiter import PipeSignal as Signal, ThreadedWaiter as Waiter
+    from queue import PriorityQueue
+
+    from .websocket_waiter import PipeSignal as Signal
+    from .websocket_waiter import ThreadedWaiter as Waiter
 
 
-class PollablePriorityQueue(queue.PriorityQueue):
+class PollablePriorityQueue(PriorityQueue):  # noqa: OLS01003
     """A priority queue whose ``signal`` is set while it is not empty, for a waiter
     to wait on. The queue owns the signal: it sets, clears and closes it."""
 

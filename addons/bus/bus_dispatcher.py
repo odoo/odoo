@@ -13,7 +13,7 @@ import time
 from bisect import bisect_right, insort
 from collections import defaultdict
 from enum import Enum
-from itertools import chain
+from itertools import chain, count
 from operator import itemgetter
 from typing import TYPE_CHECKING
 from weakref import WeakValueDictionary
@@ -100,6 +100,8 @@ ERROR_RETRY_JITTER = 10
 # How long (in seconds) the listener blocks waiting for a NOTIFY or a worker blocks
 # waiting for the queue.
 POLL_TIMEOUT = 50
+# Counts the frames sent by the dispatcher, across all topics.
+_send_count = count(1)
 
 
 class DispatchState(Enum):
@@ -216,6 +218,10 @@ class ChannelTopic:
             except InvalidStateException:
                 # Closed in the meantime: the state was changed to `CLOSING/CLOSED`.
                 pass
+            if next(_send_count) % 1000 == 0:
+                # Sending does not yield: let the websockets send their frames before
+                # the next ones, so a big dispatch does not block the event loop.
+                time.sleep(0)
 
     def dispatch_notifications(self, notifications: list):
         """Dispatch notifications to subscribers and update the notification history.
