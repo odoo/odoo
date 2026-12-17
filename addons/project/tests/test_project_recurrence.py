@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 
 from odoo import Command, fields
-from odoo.tests import tagged, Form, TransactionCase, users
+from odoo.exceptions import ValidationError
+from odoo.tests import TransactionCase, users
 
 from datetime import datetime, time
 from dateutil.relativedelta import relativedelta
@@ -49,19 +50,30 @@ class TestProjectRecurrence(TransactionCase):
 
     def test_recurrence_simple(self):
         with freeze_time(self.date_01_01):
-            form = Form(self.env['project.task'])
-            form.name = 'test recurring task'
-            form.project_id = self.project_recurring
-            form.recurring_task = True
-            form.repeat_interval = 5
-            form.repeat_unit = 'month'
-            form.repeat_type = 'forever'
-            task = form.save()
+            task = self.env['project.task'].create({
+                'name': 'test recurring task',
+                'project_id': self.project_recurring.id,
+                'recurring_task': True,
+                'interval': 5,
+                'rrule_type': 'monthly',
+                'end_type': 'forever',
+            })
 
             self.assertTrue(bool(task.recurrence_id), 'should create a recurrence')
 
-            task.write(dict(repeat_interval=2))
-            self.assertEqual(task.recurrence_id.repeat_interval, 2, 'recurrence should be updated')
+            # "forever" stays forever (its rrule, serialized with a count limit, is not parsed back)
+            self.env.flush_all()
+            self.env.invalidate_all()
+            self.assertEqual(task.recurrence_id.end_type, 'forever')
+            self.assertEqual(task.end_type, 'forever')
+
+            with self.assertRaises(ValidationError):
+                task.recurrence_id.interval = 0
+            with self.assertRaises(ValidationError):
+                task.recurrence_id.write({'end_type': 'end_date', 'until': fields.Date.today() - relativedelta(days=1)})
+
+            task.write(dict(interval=2))
+            self.assertEqual(task.recurrence_id.interval, 2, 'recurrence should be updated')
 
             task.recurring_task = False
             self.assertFalse(bool(task.recurrence_id), 'the recurrence should be deleted')
@@ -72,21 +84,20 @@ class TestProjectRecurrence(TransactionCase):
         })
 
         with freeze_time(self.date_01_01):
-            form = Form(self.env['project.task'])
-            form.project_id = self.project_recurring
-            form.name = 'name'
-            form.description = 'description'
-            form.priority = '1'
-            form.stage_id = self.stage_b
-            form.tag_ids.add(self.env['project.tags'].search([], limit=1))
-            form.date_deadline = self.date_01_01 + relativedelta(weeks=1)
-            form.user_ids = self.user
-
-            form.recurring_task = True
-            form.repeat_interval = 2
-            form.repeat_unit = 'month'
-            form.repeat_type = 'forever'
-            task = form.save()
+            task = self.env['project.task'].create({
+                'project_id': self.project_recurring.id,
+                'name': 'name',
+                'description': 'description',
+                'priority': '1',
+                'stage_id': self.stage_b.id,
+                'tag_ids': [Command.link(self.env['project.tags'].search([], limit=1).id)],
+                'date_deadline': self.date_01_01 + relativedelta(weeks=1),
+                'user_ids': [Command.set(self.user.ids)],
+                'recurring_task': True,
+                'interval': 2,
+                'rrule_type': 'monthly',
+                'end_type': 'forever',
+            })
 
         with freeze_time(self.date_01_01 + relativedelta(months=1)):
             task.state = '1_done'
@@ -102,27 +113,195 @@ class TestProjectRecurrence(TransactionCase):
         for reset_field in ['priority', 'stage_id', 'state']:
             self.assertNotEqual(other_task[reset_field], task[reset_field], f"Next occurrence's {reset_field} should have been reset")
 
-    def test_recurrence_until(self):
+    def test_recurrence_end(self):
+        """ A recurrence stops at its end date, also for the tasks without deadline, or after its
+        number of tasks: the archived tasks are counted, and the deleted ones lower that number. """
+        # end date
         with freeze_time(self.date_01_01):
-            form = Form(self.env['project.task'])
-            form.name = 'test recurring task'
-            form.project_id = self.project_recurring
-            form.recurring_task = True
-            form.repeat_interval = 1
-            form.repeat_unit = 'month'
-            form.repeat_type = 'until'
-            form.repeat_until = self.date_01_01 + relativedelta(months=1, days=1)
-            form.date_deadline = self.date_01_01
-            task = form.save()
+            task = self.env['project.task'].create({
+                'name': 'test recurring task',
+                'project_id': self.project_recurring.id,
+                'recurring_task': True,
+                'interval': 1,
+                'rrule_type': 'monthly',
+                'end_type': 'end_date',
+                'until': self.date_01_01 + relativedelta(months=1, days=1),
+                'date_deadline': self.date_01_01,
+            })
 
         with freeze_time(self.date_01_01 + relativedelta(days=30)):
             task.state = '1_done'
-        self.assertEqual(len(task.recurrence_id.task_ids), 2, "Since this is before repeat_until, next occurrence should have been created")
+        self.assertEqual(len(task.recurrence_id.task_ids), 2, "Since this is before the end date, next occurrence should have been created")
 
         last_recurring_task = task.recurrence_id.task_ids.filtered(lambda t: t != task)
         with freeze_time(self.date_01_01 + relativedelta(days=32)):
             last_recurring_task.state = '1_done'
-        self.assertEqual(len(task.recurrence_id.task_ids), 2, "Since this is after repeat_until, next occurrence shouldn't have been created")
+        self.assertEqual(len(task.recurrence_id.task_ids), 2, "Since this is after the end date, next occurrence shouldn't have been created")
+
+        # end date, without deadline: the tasks repeat until it is past
+        with freeze_time(self.date_01_01):
+            task = self.env['project.task'].create({
+                'name': 'test recurring task without deadline',
+                'project_id': self.project_recurring.id,
+                'recurring_task': True,
+                'rrule_type': 'daily',
+                'end_type': 'end_date',
+                'until': self.date_01_01 + relativedelta(days=5),
+            })
+            task.state = '1_done'
+        self.assertEqual(len(task.recurrence_id.task_ids), 2, "Before the end date, the next occurrence should be created")
+
+        last_recurring_task = task.recurrence_id.task_ids.filtered(lambda t: t != task)
+        self.assertFalse(last_recurring_task.date_deadline)
+        with freeze_time(self.date_01_01 + relativedelta(days=6)):
+            last_recurring_task.state = '1_done'
+        self.assertEqual(len(task.recurrence_id.task_ids), 2, "After the end date, no occurrence should be created")
+
+        # number of tasks
+        Recurrence = self.env['project.task.recurrence']
+        three_times, five_times = self.env['project.task'].create([{
+            'name': f'{count} times',
+            'project_id': self.project_recurring.id,
+            'date_deadline': datetime(2030, 1, 1, 10, 0),
+            'recurring_task': True,
+            'rrule_type': 'daily',
+            'end_type': 'count',
+            'count': count,
+        } for count in (3, 5)])
+
+        # the archived tasks are counted
+        second_task = Recurrence._create_next_occurrences(three_times)
+        three_times.action_archive()
+        third_task = Recurrence._create_next_occurrences(second_task)
+        self.assertTrue(third_task)
+        self.assertFalse(Recurrence._create_next_occurrences(third_task))
+
+        # 5 tasks, 3 created, 1 deleted: the count becomes 4, so 5 tasks are still created in total
+        third_task = Recurrence._create_next_occurrences(Recurrence._create_next_occurrences(five_times))
+        recurrence = five_times.recurrence_id
+        five_times.unlink()
+        self.assertEqual(recurrence.count, 4)
+        fifth_task = Recurrence._create_next_occurrences(Recurrence._create_next_occurrences(third_task))
+        self.assertTrue(fifth_task)
+        self.assertFalse(Recurrence._create_next_occurrences(fifth_task))
+
+    def test_recurrence_days_from_deadline(self):
+        """ By default, the recurrence repeats on the day of the deadline, so that the next deadline
+        is the current one plus the interval, but this day is never added to the days of the rule. """
+        # without explicit days: the next deadline is the current one plus the interval, for the
+        # task and its sub-tasks
+        weekly_task, monthly_task = self.env['project.task'].create([{
+            'name': 'weekly',
+            'project_id': self.project_recurring.id,
+            'recurring_task': True,
+            'rrule_type': 'weekly',
+            'date_deadline': datetime(2023, 1, 4, 10, 0),  # Wednesday
+            'child_ids': [Command.create({
+                'name': 'weekly sub-task',
+                'project_id': self.project_recurring.id,
+                'date_deadline': datetime(2023, 1, 2, 10, 0),  # Monday
+            })],
+        }, {
+            'name': 'monthly',
+            'project_id': self.project_recurring.id,
+            'recurring_task': True,
+            'rrule_type': 'monthly',
+            'date_deadline': datetime(2023, 1, 15, 10, 0),
+        }])
+        weekly_copy, monthly_copy = self.env['project.task.recurrence']._create_next_occurrences(weekly_task + monthly_task)
+        self.assertEqual(weekly_copy.date_deadline, datetime(2023, 1, 11, 10, 0))
+        self.assertEqual(weekly_copy.child_ids.date_deadline, datetime(2023, 1, 9, 10, 0))
+        self.assertEqual(monthly_copy.date_deadline, datetime(2023, 2, 15, 10, 0))
+
+        # a rule created from a task that is not recurring yet gets the default values
+        task = self.env['project.task'].create({
+            'name': 'not recurring yet',
+            'project_id': self.project_recurring.id,
+            'date_deadline': datetime(2023, 1, 4, 10, 0),  # Wednesday
+        })
+        recurrence = task._create_recurrence_rule(task_ids=[Command.set(task.ids)])
+        self.assertRecordValues(recurrence, [{
+            'rrule_type': 'weekly',
+            'interval': 1,
+            'end_type': 'forever',
+            'wed': True,
+            'mon': False,
+            'day': 4,
+        }])
+
+        # the weekday of the deadline is only a default, never added to the days of the rule
+        Task = self.env['project.task'].with_context(default_project_id=self.project_recurring.id)
+        week_days = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
+
+        # moving the deadline does not tick its weekday
+        task = Task.create({
+            'name': 'every Tuesday',
+            'date_deadline': datetime(2023, 1, 3, 10, 0),  # Tuesday
+            'recurring_task': True,
+            'rrule_type': 'weekly',
+            'tue': True,
+        })
+        task.date_deadline = datetime(2023, 1, 6, 10, 0)  # Friday
+        self.env.invalidate_all()
+        self.assertEqual([day for day in week_days if task[day]], ['tue'])
+
+        # the days given on creation are the only days of the rule
+        task = Task.create({
+            'name': 'every Monday',
+            'date_deadline': datetime(2023, 1, 1, 10, 0),  # Sunday
+            'recurring_task': True,
+            'rrule_type': 'weekly',
+            'mon': True,
+        })
+        self.assertEqual([day for day in week_days if task.recurrence_id[day]], ['mon'])
+
+        # same when a task becomes recurring
+        task = Task.create({
+            'name': 'every Tuesday later',
+            'date_deadline': datetime(2023, 1, 4, 10, 0),  # Wednesday
+        })
+        task.write({'recurring_task': True, 'rrule_type': 'weekly', 'tue': True})
+        self.assertEqual([day for day in week_days if task.recurrence_id[day]], ['tue'])
+
+    def test_recurrence_timezone(self):
+        """ The rule is evaluated in its timezone: the default days are those of the deadline as the
+        user sees it, and the next deadline keeps the same local time. """
+        Task = self.env['project.task'].with_context(default_project_id=self.project_recurring.id)
+        # Monday 2023-01-09 03:00 in Kolkata (UTC+05:30)
+        task = Task.with_context(tz='Asia/Kolkata').create({
+            'name': 'Kolkata',
+            'date_deadline': datetime(2023, 1, 8, 21, 30),
+            'recurring_task': True,
+            'rrule_type': 'weekly',
+        })
+        self.assertRecordValues(task.recurrence_id, [{
+            'recurrence_tz': 'Asia/Kolkata', 'mon': True, 'sun': False, 'day': 9, 'weekday': 'MON',
+        }])
+        next_task = self.env['project.task.recurrence']._create_next_occurrences(task)
+        self.assertEqual(next_task.date_deadline, datetime(2023, 1, 15, 21, 30), "Monday 03:00 in Kolkata")
+
+        # across a DST change (2023-03-26 in Brussels), the local time is kept
+        task = Task.create({
+            'name': 'Brussels',
+            'date_deadline': datetime(2023, 3, 20, 8, 0),  # Monday 09:00 CET
+            'recurring_task': True,
+            'rrule_type': 'weekly',
+            'recurrence_tz': 'Europe/Brussels',
+        })
+        next_task = self.env['project.task.recurrence']._create_next_occurrences(task)
+        self.assertEqual(next_task.date_deadline, datetime(2023, 3, 27, 7, 0), "Monday 09:00 CEST")
+
+        # without timezone, the rule is evaluated in UTC, whoever closes the task
+        task = Task.with_context(tz='Asia/Kolkata').create({
+            'name': 'UTC',
+            'date_deadline': datetime(2023, 1, 8, 21, 30),  # Sunday in UTC
+            'recurring_task': True,
+            'rrule_type': 'weekly',
+            'recurrence_tz': False,
+        })
+        self.assertRecordValues(task.recurrence_id, [{'mon': False, 'sun': True, 'day': 8}])
+        next_task = self.env['project.task.recurrence'].with_context(tz='Asia/Kolkata')._create_next_occurrences(task)
+        self.assertEqual(next_task.date_deadline, datetime(2023, 1, 15, 21, 30))
 
     def test_recurring_settings_change(self):
         test_task = self.env['project.task'].create({
@@ -140,14 +319,14 @@ class TestProjectRecurrence(TransactionCase):
         recurrences option on the tasks linked to that recurrence
         """
         with freeze_time(self.date_01_01):
-            form = Form(self.env['project.task'])
-            form.name = 'test recurring task'
-            form.project_id = self.project_recurring
-            form.recurring_task = True
-            form.repeat_interval = 5
-            form.repeat_unit = 'day'
-            form.repeat_type = 'forever'
-            task = form.save()
+            task = self.env['project.task'].create({
+                'name': 'test recurring task',
+                'project_id': self.project_recurring.id,
+                'recurring_task': True,
+                'interval': 5,
+                'rrule_type': 'daily',
+                'end_type': 'forever',
+            })
 
         with freeze_time(self.date_01_01 + relativedelta(day=1)):
             task.state = '1_done'
@@ -169,14 +348,14 @@ class TestProjectRecurrence(TransactionCase):
         option on the tasks remaining in that suite
         """
         with freeze_time(self.date_01_01):
-            form = Form(self.env['project.task'])
-            form.name = 'test recurring task'
-            form.project_id = self.project_recurring
-            form.recurring_task = True
-            form.repeat_interval = 5
-            form.repeat_unit = 'day'
-            form.repeat_type = 'forever'
-            task = form.save()
+            task = self.env['project.task'].create({
+                'name': 'test recurring task',
+                'project_id': self.project_recurring.id,
+                'recurring_task': True,
+                'interval': 5,
+                'rrule_type': 'daily',
+                'end_type': 'forever',
+            })
 
         with freeze_time(self.date_01_01 + relativedelta(day=1)):
             task.state = '1_done'
@@ -197,14 +376,14 @@ class TestProjectRecurrence(TransactionCase):
         """
         When an active user closes a recurring task, the next occurrence should be created
         """
-        form = Form(self.env['project.task'])
-        form.name = 'test recurring task'
-        form.project_id = self.project_recurring
-        form.recurring_task = True
-        form.repeat_interval = 1
-        form.repeat_unit = 'day'
-        form.repeat_type = 'forever'
-        task = form.save()
+        task = self.env['project.task'].create({
+            'name': 'test recurring task',
+            'project_id': self.project_recurring.id,
+            'recurring_task': True,
+            'interval': 1,
+            'rrule_type': 'daily',
+            'end_type': 'forever',
+        })
 
         self.assertEqual(len(task.recurrence_id.task_ids), 1, "recurrence should have a single task")
         task.state = '1_done'
@@ -216,9 +395,9 @@ class TestProjectRecurrence(TransactionCase):
             'name': 'Recurring Parent Task',
             'project_id': self.project_recurring.id,
             'recurring_task': True,
-            'repeat_interval': 2,
-            'repeat_unit': 'month',
-            'repeat_type': 'forever',
+            'interval': 2,
+            'rrule_type': 'monthly',
+            'end_type': 'forever',
             'child_ids': [
                 Command.create({
                     'name': 'Node 1',
@@ -310,8 +489,8 @@ class TestProjectRecurrence(TransactionCase):
                 'name': 'Recurring Task 1',
                 'project_id': self.project_recurring.id,
                 'recurring_task': True,
-                'repeat_unit': 'week',
-                'repeat_type': 'forever',
+                'rrule_type': 'weekly',
+                'end_type': 'forever',
                 'date_deadline': "2023-01-01 00:00:00",
                 'child_ids': [
                     Command.create({
@@ -332,8 +511,8 @@ class TestProjectRecurrence(TransactionCase):
                 'name': 'Recurring Task 2',
                 'project_id': self.project_recurring.id,
                 'recurring_task': True,
-                'repeat_unit': 'week',
-                'repeat_type': 'forever',
+                'rrule_type': 'weekly',
+                'end_type': 'forever',
                 'date_deadline': "2023-01-04 00:00:00",
                 'child_ids': [
                     Command.create({
@@ -359,7 +538,7 @@ class TestProjectRecurrence(TransactionCase):
             'stage_id': self.stage_b.id,
             'user_ids': [Command.set([self.user.id, self.user_projectuser.id])],
             'recurring_task': True,
-            'repeat_type': 'forever',
+            'end_type': 'forever',
         })
         self.user_projectuser.action_archive()
         task.write({'state': '1_done'})
@@ -380,7 +559,7 @@ class TestProjectRecurrence(TransactionCase):
             'name': 'Task A',
             'stage_id': self.stage_b.id,
             'recurring_task': True,
-            'repeat_type': 'forever',
+            'end_type': 'forever',
             'child_ids': [Command.create({
                 'project_id': self.project_recurring.id,
                 'name': 'Sub task A',
@@ -419,7 +598,7 @@ class TestProjectRecurrence(TransactionCase):
             'project_id': private_project.id,
             'user_ids': [(4, employee.id)],
             'recurring_task': True,
-            'repeat_type': 'forever',
+            'end_type': 'forever',
             'state': '01_in_progress',
         })
 
