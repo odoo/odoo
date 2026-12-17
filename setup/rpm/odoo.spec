@@ -17,6 +17,9 @@ Vendor: Odoo S.A. <info@odoo.com>
 Requires: sassc
 BuildRequires: python3-devel
 BuildRequires: pyproject-rpm-macros
+BuildRequires: systemd-rpm-macros
+Requires(pre): shadow-utils
+%{?systemd_ordering}
 Url: https://www.odoo.com
 
 %description
@@ -37,73 +40,42 @@ customizable reports, and XML-RPC interfaces.
 
 %install
 %py3_install
-
-%post
-#!/bin/sh
-
-set -e
-
-ODOO_CONFIGURATION_DIR=/etc/odoo
-ODOO_CONFIGURATION_FILE=$ODOO_CONFIGURATION_DIR/odoo.conf
-ODOO_DATA_DIR=/var/lib/odoo
-ODOO_GROUP="odoo"
-ODOO_LOG_DIR=/var/log/odoo
-ODOO_LOG_FILE=$ODOO_LOG_DIR/odoo-server.log
-ODOO_USER="odoo"
-
-if ! getent passwd | grep -q "^odoo:"; then
-    groupadd $ODOO_GROUP
-    adduser --system --no-create-home $ODOO_USER -g $ODOO_GROUP
-fi
-# Register "$ODOO_USER" as a postgres user with "Create DB" role attribute
-su - postgres -c "createuser -d -R -S $ODOO_USER" 2> /dev/null || true
-# Configuration file
-mkdir -p $ODOO_CONFIGURATION_DIR
-# can't copy debian config-file as addons_path is not the same
-if [ ! -f $ODOO_CONFIGURATION_FILE ]
-then
-    echo "[options]
+install -D -p -m 0644 debian/odoo.service %{buildroot}%{_unitdir}/odoo.service
+install -d %{buildroot}%{_sysconfdir}/odoo %{buildroot}%{_sharedstatedir}/odoo %{buildroot}%{_localstatedir}/log/odoo
+cat > %{buildroot}%{_sysconfdir}/odoo/odoo.conf << EOF
+[options]
 ; This is the password that allows database operations:
 ; admin_passwd = admin
 db_host = False
 db_port = False
-db_user = $ODOO_USER
+db_user = odoo
 db_password = False
 addons_path = %{python3_sitelib}/odoo/addons
 default_productivity_apps = True
-" > $ODOO_CONFIGURATION_FILE
-    chown $ODOO_USER:$ODOO_GROUP $ODOO_CONFIGURATION_FILE
-    chmod 0640 $ODOO_CONFIGURATION_FILE
-fi
-# Log
-mkdir -p $ODOO_LOG_DIR
-chown $ODOO_USER:$ODOO_GROUP $ODOO_LOG_DIR
-chmod 0750 $ODOO_LOG_DIR
-# Data dir
-mkdir -p $ODOO_DATA_DIR
-chown $ODOO_USER:$ODOO_GROUP $ODOO_DATA_DIR
 
-INIT_FILE=/lib/systemd/system/odoo.service
-touch $INIT_FILE
-chmod 0700 $INIT_FILE
-cat << EOF > $INIT_FILE
-[Unit]
-Description=Odoo Open Source ERP and CRM
-After=network.target
-
-[Service]
-Type=simple
-User=odoo
-Group=odoo
-ExecStart=/usr/bin/odoo --config $ODOO_CONFIGURATION_FILE --logfile $ODOO_LOG_FILE
-KillMode=mixed
-
-[Install]
-WantedBy=multi-user.target
 EOF
 
+%pre
+getent group odoo > /dev/null || groupadd odoo
+getent passwd odoo > /dev/null || useradd --system --no-create-home -g odoo odoo
+
+%post
+# Register odoo as a postgres user with "Create DB" role attribute
+su - postgres -c "createuser -d -R -S odoo" 2> /dev/null || true
+%systemd_post odoo.service
+
+%preun
+%systemd_preun odoo.service
+
+%postun
+%systemd_postun_with_restart odoo.service
 
 %files
 %{_bindir}/odoo
 %{python3_sitelib}/%{name}-*.egg-info
 %{python3_sitelib}/%{name}
+%{_unitdir}/odoo.service
+%dir %{_sysconfdir}/odoo
+%config(noreplace) %attr(0640, odoo, odoo) %{_sysconfdir}/odoo/odoo.conf
+%dir %attr(0750, odoo, odoo) %{_sharedstatedir}/odoo
+%dir %attr(0750, odoo, odoo) %{_localstatedir}/log/odoo
